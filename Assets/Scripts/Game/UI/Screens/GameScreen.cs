@@ -67,7 +67,7 @@ namespace Lemrov.Unity.UI
         DevPanel dev;
 
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
-        VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox, appearanceIcon;
+        VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox;
         /// <summary>The magnifier's top-bar icon (phones in landscape) and More tile (portrait, phone or desktop).</summary>
         VisualElement magnifierButton, magnifierTile;
         VisualElement sidebarHead, sidebarExpand;
@@ -120,19 +120,17 @@ namespace Lemrov.Unity.UI
             top.Add(brand);
             top.Add(Ui.Div("topbar-spacer"));
 
-            // Food and gear pickers and Appearance left of the action box (which fills the rest); daily tasks
-            // (badge = ready to claim) and Settings right of it. Appearance and Settings open panels,
+            // Food, gear and potion pickers left of the action box (which fills the rest); daily tasks
+            // (badge = ready to claim), Appearance and Settings right of it. Appearance and Settings open panels,
             // the others windows. Portrait (SetPortrait): Food and Gear are More tiles; the rest go in the ☰ menu.
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             // Each waits until the tutorial reaches it (GameScreen.Tutorial.cs).
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Food, TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow))));
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow))));
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, TopIcon(topIconsLeft, Art.Skill("herblore"), "Potion belt", () => OpenOnly(potionWindow))));
-            PanelIcon(topIconsLeft, AppearanceKey, "Appearance");
-            appearanceIcon = panelIcons[AppearanceKey];
             top.Add(topIconsLeft);
 
-            // Money counter, right of Appearance (portrait: right of the wordmark); "+N" floats up when coins come
+            // Money counter, right of the potion belt (portrait: right of the wordmark); "+N" floats up when coins come
             // in. Clicking it opens the shop.
             coinBox = CoinBox(out coinText);
             HoverCard.Hint(coinBox, "Coins. Click to open the shop.");
@@ -145,6 +143,7 @@ namespace Lemrov.Unity.UI
                 moreSheet.Close();
                 Select(ShopKey);
             });
+            PenField.OpenShop = () => { menuWindow.Close(); moreSheet.Close(); Select(ShopKey); };
             top.Add(coinBox);
 
             BuildActionBox(top);
@@ -157,6 +156,7 @@ namespace Lemrov.Unity.UI
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
+            PanelIcon(topIconsRight, AppearanceKey, "Appearance");
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
             if (Magnifier.InLandscape) magnifierButton = TopIcon(top, Art.Skill("magnifier"), "Magnifier", Magnifier.Toggle);
@@ -164,7 +164,7 @@ namespace Lemrov.Unity.UI
             top.Add(topIconsRight);
             rightSpacer = Ui.Div("topbar-spacer");
             top.Add(rightSpacer);
-            menuIcons = Ui.Div("row", "menu-icons"); // portrait: the right-hand icons and Appearance, in the ☰ menu
+            menuIcons = Ui.Div("row", "menu-icons"); // portrait: the right-hand icons, in the ☰ menu
             // Portrait only: the collection panels, in the ☰ menu (landscape has them in the sidebar).
             menuCollection = Ui.Div("row", "top-icons", "menu-collection");
             PanelIcon(menuCollection, AchievementsKey, "Achievements");
@@ -545,7 +545,7 @@ namespace Lemrov.Unity.UI
                 toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
         }
 
-        /// <summary>Portrait moves the right-hand top icons, Appearance and the profile box into the ☰ menu (Food and
+        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings) and the profile box into the ☰ menu (Food and
         /// Gear are More tiles; USS hides the left icons and the search box); landscape puts them back where they were
         /// built (icons beside the action box, profile atop the sidebar).</summary>
         public override void SetPortrait(bool on)
@@ -557,8 +557,6 @@ namespace Lemrov.Unity.UI
             if (on)
             {
                 var menu = menuWindow.Content;
-                appearanceIcon.RemoveFromHierarchy();
-                topIconsRight.Insert(1, appearanceIcon); // Daily, Appearance, Settings
                 menuIcons.Add(topIconsRight);
                 menuIcons.Add(menuCollection);
                 menu.Add(menuIcons);
@@ -568,8 +566,6 @@ namespace Lemrov.Unity.UI
             {
                 // Detach first: an index taken while they're still in the top bar is off by one.
                 topIconsRight.RemoveFromHierarchy();
-                appearanceIcon.RemoveFromHierarchy();
-                topIconsLeft.Add(appearanceIcon);
                 topbar.Insert(topbar.IndexOf(rightSpacer), topIconsRight);
                 sidebarHead.Insert(0, profileBox);
                 menuIcons.RemoveFromHierarchy();

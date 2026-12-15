@@ -181,7 +181,7 @@ namespace Lemrov
         static bool IsHome(GameContent c, SkillDef s, string itemId)
         {
             foreach (var n in s.Nodes)
-                if (!n.Plot && n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && n.Outputs[0].ItemId == itemId) return true;
+                if (!n.Plot && !n.Animal && n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && n.Outputs[0].ItemId == itemId) return true;
             return false;
         }
 
@@ -204,7 +204,7 @@ namespace Lemrov
                 bool yields = scaled && Array.IndexOf(GatherYieldSkills, s.Id) >= 0;
                 foreach (var n in s.Nodes)
                 {
-                    if (n.Plot || n.Inputs.Count > 0 || n.LevelRequired > level) continue;
+                    if (n.Plot || n.Animal || n.Inputs.Count > 0 || n.LevelRequired > level) continue;
                     foreach (var o in n.Outputs)
                         if (o.OneOf == null && o.ItemId == itemId)
                             best = Math.Max(best, o.Chance * (o.Min + o.Max) / 2.0 / n.ActionSeconds * (yields ? GatherYieldOf(itemId, n.LevelRequired) : 1));

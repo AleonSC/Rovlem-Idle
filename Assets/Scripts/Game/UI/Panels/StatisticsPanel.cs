@@ -162,6 +162,8 @@ namespace Lemrov.Unity.UI
             Row(tb, "Knocked out", () => s.Get(Stat.KnockedOut));
             Row(tb, "Tea drunk", () => s.Get(Stat.TeaDrunk));
             Row(tb, "Stature restored by tea", () => s.Get(Stat.StatureRestored));
+            var hb = Section(right, "Husbandry");
+            Row(hb, "Animals cared for", () => s.Get(Stat.AnimalCare));
 
             itemsCard = Section(body, "Items obtained");
         }

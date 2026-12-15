@@ -25,6 +25,9 @@ namespace Lemrov
 
             // ---- Farming: plots that grow on their own while you do anything else (Game.Farm.cs) ----
             Farming(c);
+
+            // ---- Husbandry: animals in pens, harvested on their own every few minutes (Game.Pens.cs). After Farming: they eat its crops. ----
+            Husbandry(c);
         }
 
         /// <summary>Woodcutting: trees for logs and bark.</summary>
@@ -800,6 +803,8 @@ namespace Lemrov
             Func<string, string, int, ItemDef> place = (id, name, value) => Item(c, id, name, ItemCategory.Misc, value);
             Recipe(crafting, "craft_logging_camp", place("logging_camp", "Logging Camp", 150).Name, 12, 10.0, 60, "logging_camp",
                 new ItemStack("log_normal", 40), new ItemStack("thread", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_hay_rack", place("hay_rack", "Hay Rack", 150).Name, 16, 10.0, 70, "hay_rack",
+                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
             Recipe(crafting, "craft_rowboat", place("rowboat", "Rowboat", 200).Name, 15, 10.0, 80, "rowboat",
                 new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Workplaces";
             Recipe(crafting, "craft_foragers_basket", place("foragers_basket", "Forager's Basket", 60).Name, 5, 8.0, 40, "foragers_basket",

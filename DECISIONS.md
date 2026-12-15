@@ -17,6 +17,15 @@ Entry format:
 - Why: "make steps wait until you talk to Hale, like the mockup" (the mockup's tracker said "Then talk to Hale").
 - Rejected: steps finishing by themselves with the next dialog popping up.
 
+## 2026-12-15: Animal Husbandry is its own skill, with pens
+- Decision: Husbandry is a separate skill (not part of Farming). Small, medium and large pens (start with small), 4 slots
+  each. Animals are bought in the Shop and placed from stock. Each slot's care actions (Feed, Play, Groom) raise one need;
+  the needs make the animal's happiness, and a pen's happiness is its produce multiplier (chicken: 20 feathers at 50% = 10).
+  Needs drop over time; harvests are automatic every 10 minutes straight to the bank; empty slots don't count; feeding
+  costs a crop.
+- Why: the owner's design; "yes, yes, no, do 4 for all pens" and "yes feed costs a crop".
+- Rejected: Husbandry as a window inside Farming; manual harvests; empty slots counting as 0.
+
 ## 2026-12-15: Tutorial is a starter quest; unreached systems are hidden
 - Decision: build the approved tutorial mockup (`mockups/tutorial`): "First Day", 7 steps given by Foreman Hale (logs, ores, bars, shrimp, dummies, a sale, a farewell about offline progress), a tracker card in the sidebar, a ◆ QUEST ◆ tag on the card it wants, and one-time tips with a wiki link. It must be skippable. Sidebar entries the player hasn't reached are hidden, not shown locked.
 - Why: not given (approved the mockup; "hide unreached systems"; "make it skippable as well").

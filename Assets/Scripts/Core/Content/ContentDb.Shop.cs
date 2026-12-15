@@ -23,6 +23,7 @@ namespace Lemrov
             Pet(c, "pet_fletching", "Quill the Porcupine", "fletching", "Grows its own arrows. Won't share them.");
             Pet(c, "pet_cartography", "Compass the Tortoise", "cartography", "Always knows the way north. Takes a while to get there.");
             Pet(c, "pet_farming", "Clover the Rabbit", "farming", "Guards the cabbages. Eats the cabbages.");
+            Pet(c, "pet_husbandry", "Patch the Sheepdog", "husbandry", "Herds the hens into a neat line. Loses count at three.");
             Pet(c, "pet_herblore", "Bubbles the Toad", "herblore", "Sits in the cauldron and calls it a bath. Every potion tastes faintly of toad.");
             Pet(c, "pet_devotion", "Cinder the Ember Sprite", Devotion.SkillId, "Dances on every pyre. Takes the credit for every blessing.");
             Pet(c, SkillIds.Melee, "Fang the Wolf Pup", SkillIds.Melee, "Bites first, asks questions never.");
@@ -47,6 +48,7 @@ namespace Lemrov
             Upgrades(c, "inscription", "Stylus", "scribe");
             Upgrades(c, "fletching", "Whittling Knife", "fletcher");
             Upgrades(c, "farming", "Hoe", "farmhand");
+            Upgrades(c, "husbandry", "Pitchfork", "stablehand");
             Upgrades(c, "cartography", "Spyglass", "scout");
             Upgrades(c, Devotion.SkillId, "Censer", "acolyte");
             Upgrades(c, "herblore", "Pestle", "herbalist");
@@ -225,7 +227,7 @@ namespace Lemrov
                 new { Skill = "crafting", N = "Artisan" }, new { Skill = "fletching", N = "Fletcher" },
                 new { Skill = "inscription", N = "Scribe" }, new { Skill = "farming", N = "Farmer" },
                 new { Skill = "cartography", N = "Explorer" }, new { Skill = Devotion.SkillId, N = "Acolyte" },
-                new { Skill = "herblore", N = "Herbalist" } })
+                new { Skill = "herblore", N = "Herbalist" }, new { Skill = "husbandry", N = "Herdsman" } })
             {
                 const long cost = 25000;
                 var it = Item(c, "outfit_" + o.Skill, o.N + " Outfit", ItemCategory.Equipment, (int)(cost / 5));
@@ -253,7 +255,8 @@ namespace Lemrov
                 new { Skill = "farming", N = "Farmer's Gloves", P = GlovePerk.Regrow, V = 0.25 },
                 new { Skill = "cartography", N = "Explorer's Gloves", P = GlovePerk.Pathfinder, V = 0.25 },
                 new { Skill = Devotion.SkillId, N = "Acolyte's Gloves", P = GlovePerk.Devout, V = 0.25 },
-                new { Skill = "herblore", N = "Herbalist's Gloves", P = GlovePerk.Spare, V = 0.25 } })
+                new { Skill = "herblore", N = "Herbalist's Gloves", P = GlovePerk.Spare, V = 0.25 },
+                new { Skill = "husbandry", N = "Herdsman's Gloves", P = GlovePerk.Calm, V = 0.25 } })
             {
                 const long cost = 2000000;
                 var it = Item(c, "gloves_" + g.Skill, g.N, ItemCategory.Equipment, (int)(cost / 5));
@@ -290,6 +293,10 @@ namespace Lemrov
                 "Farm in earnest, with a barrow to haul the harvest: herb planters for the teas.",
                 "Run your own farm: plant fruit trees, and hire farmhands to harvest the plots for you.",
                 null, new[] { "Farmhand", "Farmer", "Farm Owner" });
+            Career(c, c.Skill("husbandry"), "hay_rack", "Do chores in other people's barns and keep a few hens in a small pen of your own.",
+                "Keep a herd, with a hay rack to feed it: a medium pen for goats, sheep and pigs.",
+                "Run your own ranch: a large pen for cattle, and hire stablehands to work the barn for you.",
+                null, new[] { "Stablehand", "Herder", "Rancher" });
             Career(c, c.Skill(Devotion.SkillId), "altar", "Tend the temple's kindling pyres for the priests.",
                 "Raise an altar of your own and burn the great pyres.", "Lead a temple: acolytes keep your pyres burning.",
                 null, new[] { "Acolyte", "Priest", "High Priest" });

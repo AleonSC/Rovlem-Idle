@@ -43,7 +43,7 @@ namespace Lemrov
         public static string InUse(GameContent c, GameState s, string skillId, EquipSlot slot)
         {
             var sk = c.Skill(skillId);
-            if (sk == null || !sk.HasPlots || s.GearSetWorn == skillId) return Gear.Worn(s, slot);
+            if (sk == null || (!sk.HasPlots && !sk.HasPens) || s.GearSetWorn == skillId) return Gear.Worn(s, slot);
             GearSet set;
             string id;
             return s.GearSets.TryGetValue(skillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;

@@ -14,6 +14,27 @@ namespace Lemrov
         /// <summary>The tier (and Farming rank) of a plot.</summary>
         public static int FarmPlotTier(int plot) { return plot / FarmPlotsPerTier; }
 
+        /// <summary>
+        /// Husbandry's pens (Game.Pens.cs): three pens of four slots, one pen per rank: small (Stablehand), medium
+        /// (Herder), large (Rancher). An animal lives only in its pen (NodeDef.PenTier). Slots open in order within
+        /// their pen, at a Husbandry level, for coins; the first small slot is open from the start.
+        /// </summary>
+        public const int PenTiers = 3, PenSlotsPerTier = 4, PenSlotCount = PenTiers * PenSlotsPerTier;
+        public static readonly int[] PenSlotLevels = { 1, 5, 12, 20, 40, 44, 50, 56, 60, 66, 74, 82 };
+        public static readonly long[] PenSlotCosts = { 0, 500, 2500, 8000, 15000, 30000, 60000, 100000, 120000, 250000, 400000, 650000 };
+        /// <summary>The pen (and Husbandry rank) of a slot.</summary>
+        public static int PenTier(int slot) { return slot / PenSlotsPerTier; }
+        /// <summary>Seconds between the pens' harvests (every animal gives its produce at once).</summary>
+        public const double PenHarvestSeconds = 600;
+        /// <summary>Hours a need takes to fall from full to empty, by Need: fed, fun, clean.</summary>
+        public static readonly double[] NeedEmptyHours = { 4, 6, 8 };
+        /// <summary>How much one care action (feed, play, groom) raises its need (out of 100).</summary>
+        public static readonly double[] CareAmount = { 30, 25, 30 };
+        /// <summary>An animal put in a pen starts with its needs at this (out of 100).</summary>
+        public const double NewAnimalNeed = 75;
+        /// <summary>XP one care action gives, as a share of the animal's harvest XP.</summary>
+        public const double CareXpShare = 0.05;
+
         /// <summary>Most offline time that counts on load (hours).</summary>
         public const double OfflineCapHours = 24;
         /// <summary>Offline time shorter than this is simulated silently with no report.</summary>

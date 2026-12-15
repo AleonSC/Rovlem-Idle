@@ -1,0 +1,454 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine.UIElements;
+using Lemrov.Util;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// Husbandry's pens at the top of its skill panel (Game.Pens.cs): a tab per pen (small, medium, large: one per rank),
+    /// the pen's bar (happiness, produce multiplier, a bar to the next harvest), then a card per slot. An animal's card
+    /// shows its needs (Fed, Fun, Clean), its happiness, what it gives at the next harvest, a Care menu (Feed costs one
+    /// of its crop) and Back to stock. An empty slot lists the pen's animals with how many you have in stock; a locked
+    /// slot shows the rank, level and coins it needs and Unlock.
+    /// </summary>
+    public sealed class PenField
+    {
+        /// <summary>Opens the Shop (set by GameScreen): animals are bought there.</summary>
+        public static Action OpenShop;
+
+        public readonly VisualElement Root;
+        readonly Game game;
+        readonly SkillDef skill;
+        readonly Toasts toasts;
+        readonly List<SlotCard> cards = new List<SlotCard>();
+        readonly List<PenTab> tabs = new List<PenTab>();
+        readonly VisualElement[] rows = new VisualElement[GameRules.PenTiers];
+        readonly Carousel[] strips = new Carousel[GameRules.PenTiers];
+        readonly VisualElement[] stacks = new VisualElement[GameRules.PenTiers];
+        bool portrait;
+        readonly Label countNums, timerTag, happyText, produceText, clockText;
+        readonly VisualElement countFill;
+        readonly Bar clockBar;
+        long summaryStamp, penStamp;
+        int shown = -1;
+
+        public PenField(Game game, SkillDef skill, Toasts toasts)
+        {
+            this.game = game;
+            this.skill = skill;
+            this.toasts = toasts;
+            // The head, like Farming's field: chevron, framed first animal, ◆ YOUR PENS ◆, "▬ 2 / 12 SLOTS OPEN", the
+            // next-harvest tag and a fading rule. It folds the pens (saved).
+            Root = Ui.Div("node-group", "farm-field", "pen-field");
+            var head = Banner.DimCard("row", "node-group-head", "farm-field-bar");
+            head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
+            foreach (var n in skill.Nodes)
+                if (n.Animal) { head.Add(Banner.Frame(Art.Sprite(Art.Node(n), 0, n.Name, "icon-small"), "node-group-frame")); break; }
+            head.Add(Banner.Gem("node-group-gem"));
+            head.Add(Ui.Text("YOUR PENS", "node-group-title"));
+            head.Add(Banner.Gem("node-group-gem"));
+            var count = Ui.Div("row", "node-group-count");
+            var bar = Ui.Div("node-group-count-bar");
+            countFill = Ui.Div("node-group-count-fill");
+            bar.Add(countFill);
+            count.Add(bar);
+            countNums = Ui.Text("", "node-group-count-nums");
+            count.Add(countNums);
+            count.Add(Ui.Text("SLOTS OPEN", "node-group-count-word"));
+            head.Add(count);
+            timerTag = Banner.Tag("", "small", "pen-timer-tag");
+            HoverCard.Hint(timerTag, "Every pen is harvested every " + Format.Duration(GameRules.PenHarvestSeconds) + ", straight to your bank");
+            head.Add(timerTag);
+            head.Add(Ui.Div("node-group-rule"));
+            Root.Add(head);
+            Ui.Fold(Root, head, "fold." + skill.Id + "/pens", true);
+
+            var body = Ui.Div("node-group-grid", "farm-field-body");
+            var tabRow = Ui.Div("row", "farm-tabs");
+            for (int tier = 0; tier < GameRules.PenTiers; tier++)
+            {
+                var t = new PenTab(this, tier);
+                tabs.Add(t);
+                tabRow.Add(t.Root);
+            }
+            body.Add(tabRow);
+
+            // The picked pen's bar: "HAPPINESS 72%", "PRODUCE ×0.72", and a bar filling to the next harvest.
+            var penBar = Banner.DimCard("row", "pen-bar");
+            happyText = Ui.Text("", "pen-bar-stat");
+            HoverCard.Hint(happyText, "The average happiness of the animals in this pen (empty slots don't count)");
+            penBar.Add(happyText);
+            penBar.Add(Banner.Gem("pen-bar-gem"));
+            produceText = Ui.Text("", "pen-bar-stat");
+            HoverCard.Hint(produceText, "Each animal here gives this share of its produce at a harvest");
+            penBar.Add(produceText);
+            clockBar = new Bar("plot-bar", "pen-clock");
+            clockBar.SetColor(Theme.Skill(skill.Id));
+            var clockRow = Ui.Div("row", "plot-bar-row");
+            clockRow.pickingMode = PickingMode.Ignore;
+            clockRow.Add(Art.Sprite(Art.Load("Ui", "icon_time"), 0, "Time", "action-timer-icon", "icon-time"));
+            clockText = Ui.Text("", "plot-bar-text");
+            clockRow.Add(clockText);
+            clockBar.Add(clockRow);
+            penBar.Add(clockBar);
+            body.Add(penBar);
+
+            for (int tier = 0; tier < GameRules.PenTiers; tier++)
+            {
+                var holder = Ui.Div("farm-tier");
+                var strip = new Carousel("farm-plots", "pen-slots");
+                strip.SetHorizontal(true);
+                var stack = Ui.Div("farm-plots-stack");
+                for (int i = tier * GameRules.PenSlotsPerTier; i < (tier + 1) * GameRules.PenSlotsPerTier && i < game.PenSlotCount; i++)
+                {
+                    var c = new SlotCard(this, i);
+                    cards.Add(c);
+                    strip.Add(c.Root);
+                }
+                holder.Add(strip);
+                holder.Add(stack);
+                Ui.Show(stack, false);
+                strips[tier] = strip;
+                stacks[tier] = stack;
+                rows[tier] = holder;
+                body.Add(holder);
+            }
+            Root.Add(body);
+        }
+
+        public void SetPortrait(bool p)
+        {
+            if (p == portrait) return;
+            portrait = p;
+            foreach (var c in cards)
+            {
+                int tier = GameRules.PenTier(c.Index);
+                if (p) stacks[tier].Add(c.Root); else strips[tier].Add(c.Root);
+            }
+            for (int t = 0; t < rows.Length; t++)
+            {
+                Ui.Show(stacks[t], p);
+                Ui.Show(strips[t], !p);
+            }
+        }
+
+        void Select(int tier)
+        {
+            shown = tier;
+            penStamp = 0;
+            for (int t = 0; t < rows.Length; t++) Ui.Show(rows[t], t == tier);
+            foreach (var t in tabs)
+            {
+                t.Root.EnableInClassList("selected", t.Tier == tier);
+                t.Root.EnableInClassList("picked", t.Tier == tier);
+            }
+        }
+
+        static readonly string[] TierNames = { "Small pen", "Medium pen", "Large pen" };
+
+        /// <summary>A tab over the slots: the pen's name and a tag (its produce, slots open, or the rank it needs).</summary>
+        sealed class PenTab
+        {
+            public readonly Button Root;
+            public readonly int Tier;
+            readonly PenField field;
+            readonly Label info;
+            long stamp;
+
+            public PenTab(PenField field, int tier)
+            {
+                this.field = field;
+                Tier = tier;
+                Root = Ui.Btn("", () => field.Select(tier), "tab", "farm-tab");
+                Root.Add(Banner.Diamond());
+                Root.Add(Ui.Text(TierNames[tier], "farm-tab-title"));
+                info = Banner.Tag("", "small", "farm-tab-info");
+                Root.Add(info);
+            }
+
+            public void Refresh()
+            {
+                var game = field.game;
+                int first = Tier * GameRules.PenSlotsPerTier;
+                bool rankLock = game.PenRankBlocked(first);
+                int animals = game.PenAnimals(Tier), open = game.PenSlotsOpen(Tier);
+                int produce = (int)Math.Round(game.PenHappiness(Tier));
+                if (!new Stamp().Add(rankLock).Add(animals).Add(open).Add(produce).Changed(ref stamp)) return;
+                Root.EnableInClassList("locked", rankLock);
+                info.EnableInClassList("off", animals == 0);
+                Ui.SetText(info, (rankLock ? field.skill.Ranks[Math.Min(Tier, field.skill.Ranks.Count - 1)].Name + " rank"
+                    : animals > 0 ? produce + "% produce" : open + " / " + GameRules.PenSlotsPerTier + " open").ToUpperInvariant());
+            }
+        }
+
+        public void Refresh()
+        {
+            int open = 0;
+            for (int i = 0; i < game.PenSlotCount; i++) if (game.PenSlotUnlocked(i)) open++;
+            long secs = (long)Math.Ceiling(game.PenSecondsLeft);
+            if (new Stamp().Add(open).Add(secs).Changed(ref summaryStamp))
+            {
+                Ui.SetText(countNums, open + " / " + game.PenSlotCount);
+                countFill.style.width = Length.Percent(game.PenSlotCount == 0 ? 0 : 100f * open / game.PenSlotCount);
+                Ui.SetText(timerTag, "HARVEST IN " + Format.Duration(secs).ToUpperInvariant());
+            }
+            if (shown < 0)
+            {
+                int best = 0;
+                for (int i = 0; i < game.PenSlotCount; i++) if (game.PenSlotUnlocked(i)) best = GameRules.PenTier(i);
+                Select(best);
+            }
+            foreach (var t in tabs) t.Refresh();
+
+            clockBar.Set(game.PenClock01);
+            double happy = game.PenHappiness(shown);
+            bool any = game.PenAnimals(shown) > 0;
+            if (new Stamp().Add((int)Math.Round(happy)).Add(any).Add(secs).Changed(ref penStamp))
+            {
+                Ui.SetText(happyText, any ? "HAPPINESS " + Math.Round(happy) + "%" : "NO ANIMALS YET");
+                Ui.SetText(produceText, "PRODUCE ×" + game.PenProduce(shown).ToString("0.00"));
+                Ui.SetText(clockText, "Next harvest in " + Format.Duration(secs));
+            }
+            foreach (var c in cards) if (GameRules.PenTier(c.Index) == shown) c.Refresh();
+        }
+
+        void Show(string reason) { if (reason != null) toasts.Show(reason, "toast-danger"); }
+
+        static readonly string[] NeedNames = { "Fed", "Fun", "Clean" };
+        static readonly string[] CareNames = { "Feed", "Play", "Groom" };
+
+        /// <summary>One slot of a pen.</summary>
+        sealed class SlotCard
+        {
+            public readonly VisualElement Root;
+            readonly PenField field;
+            readonly int index;
+            public int Index { get { return index; } }
+            readonly Label animalName, happyTag, produceText, lockInfo, stockNote;
+            readonly VisualElement sprite, animalBox, picker, locked, careMenu;
+            readonly Bar[] needBars = new Bar[3];
+            readonly Label[] needNums = new Label[3];
+            readonly Button[] careBtns = new Button[3];
+            readonly Label[] careInfo = new Label[3];
+            readonly Button careBtn, remove, unlock;
+            readonly List<AnimalChip> chips = new List<AnimalChip>();
+            long stamp;
+
+            sealed class AnimalChip
+            {
+                public NodeDef Animal;
+                public VisualElement Root;
+                public Label Have, Level;
+            }
+
+            public SlotCard(PenField field, int index)
+            {
+                this.field = field;
+                this.index = index;
+                Root = Banner.DimCard("plot-card", "pen-card");
+
+                var head = Ui.Div("row", "plot-head");
+                head.Add(Banner.Gem("plot-gem"));
+                head.Add(Ui.Text("SLOT " + (index % GameRules.PenSlotsPerTier + 1), "plot-title"));
+                animalName = Ui.Text("", "plot-crop");
+                head.Add(animalName);
+                Root.Add(head);
+
+                // The art: the skill's little scene with the animal on the soil, the slot's level tag and its happiness.
+                var color = Theme.Skill(field.skill.Id);
+                var art = Ui.Div("plot-art");
+                art.style.borderBottomColor = color;
+                var scene = Ui.Div("node-scene");
+                scene.style.unityBackgroundImageTintColor = color;
+                scene.pickingMode = PickingMode.Ignore;
+                art.Add(scene);
+                var soil = Ui.Div("node-soil");
+                soil.pickingMode = PickingMode.Ignore;
+                art.Add(soil);
+                sprite = Art.Slot(0, "plot-sprite", "pen-sprite");
+                art.Add(sprite);
+                art.Add(Ui.LevelBadge(GameRules.PenSlotLevels[index]));
+                var status = Ui.Div("row", "node-status", "plot-status");
+                status.pickingMode = PickingMode.Ignore;
+                status.Add(Banner.Gem("node-status-gem"));
+                happyTag = Ui.Text("", "node-status-text");
+                status.Add(happyTag);
+                art.Add(status);
+                Root.Add(art);
+
+                // An animal: a bar per need, what it gives next harvest, Care ▾ (a menu: Feed, Play, Groom) and Back to stock.
+                animalBox = Ui.Div("pen-animal");
+                for (int k = 0; k < 3; k++)
+                {
+                    var row = Ui.Div("row", "pen-need");
+                    row.Add(Ui.Text(NeedNames[k], "pen-need-name"));
+                    needBars[k] = new Bar("pen-need-bar", "pen-need-" + NeedNames[k].ToLowerInvariant());
+                    row.Add(needBars[k]);
+                    needNums[k] = Ui.Text("", "pen-need-num");
+                    row.Add(needNums[k]);
+                    animalBox.Add(row);
+                }
+                produceText = Ui.Text("", "plot-yield", "pen-produce");
+                animalBox.Add(produceText);
+                var actions = Ui.Div("row", "pen-actions");
+                careBtn = Ui.Btn("", () => ToggleMenu(), "btn-small", "pen-care-btn");
+                careBtn.Add(Ui.Text("CARE", "btn-icon-label"));
+                careBtn.Add(Art.Sprite(Art.Load("Ui", "chevron_down"), 0, "v", "btn-icon-img"));
+                actions.Add(careBtn);
+                remove = Ui.Btn("BACK TO STOCK", null, "btn-ghost", "btn-small", "pen-remove");
+                Ui.OnClick(remove, e => { string why; field.game.RemoveAnimal(index, out why); field.Show(why); });
+                HoverCard.Hint(remove, "Take the animal out of the pen and put it back in your bank");
+                actions.Add(remove);
+                animalBox.Add(actions);
+                careMenu = Ui.Div("pen-care-menu");
+                for (int k = 0; k < 3; k++)
+                {
+                    var care = (CareKind)k;
+                    var b = Ui.Btn("", null, "btn-small", "pen-care-item");
+                    b.Add(Ui.Text(CareNames[k], "pen-care-name"));
+                    careInfo[k] = Ui.Text("", "pen-care-info");
+                    b.Add(careInfo[k]);
+                    Ui.OnClick(b, e => { string why; field.game.Care(index, care, out why); field.Show(why); });
+                    careBtns[k] = b;
+                    careMenu.Add(b);
+                }
+                Ui.Show(careMenu, false);
+                animalBox.Add(careMenu);
+                Root.Add(animalBox);
+
+                // Empty: "CHOOSE AN ANIMAL", a well per animal of this pen with how many you have, and Buy in shop.
+                picker = Ui.Div("plot-picker");
+                picker.Add(Banner.Section("Choose an animal", null, "plot-picker-title"));
+                var chipRow = Ui.Div("row", "plot-seeds");
+                foreach (var n in field.skill.Nodes)
+                {
+                    if (!n.Animal || n.PenTier != GameRules.PenTier(index)) continue;
+                    var animal = n;
+                    var chip = new AnimalChip { Animal = animal, Root = Ui.Div("plot-seed") };
+                    var well = Ui.Div("plot-seed-well");
+                    well.Add(Art.Sprite(Art.Node(animal), 0, animal.Name, "icon-small"));
+                    chip.Root.Add(well);
+                    chip.Have = Banner.Tag("", "small", "plot-seed-have");
+                    chip.Root.Add(chip.Have);
+                    chip.Level = Banner.Tag("LV " + animal.LevelRequired, "small", "plot-seed-level");
+                    chip.Root.Add(chip.Level);
+                    HoverCard.Attach(chip.Root, WikiKind.Node, animal.Id);
+                    Ui.OnClick(chip.Root, e => { string why; field.game.PlaceAnimal(index, animal.Id, out why); field.Show(why); });
+                    chips.Add(chip);
+                    chipRow.Add(chip.Root);
+                }
+                picker.Add(chipRow);
+                stockNote = Ui.Text("", "pen-stock-note");
+                picker.Add(stockNote);
+                var buy = Ui.Btn("BUY IN SHOP", () => { if (OpenShop != null) OpenShop(); }, "btn-small", "pen-buy");
+                HoverCard.Hint(buy, "Animals are sold in the Shop's " + field.skill.Name + " section");
+                picker.Add(buy);
+                Root.Add(picker);
+
+                locked = Ui.Div("plot-locked");
+                lockInfo = Ui.Text("", "plot-lock-info");
+                locked.Add(lockInfo);
+                unlock = Ui.Btn("UNLOCK", null, "btn-small", "plot-unlock");
+                Ui.OnClick(unlock, e => { string why; field.game.UnlockPenSlot(index, out why); field.Show(why); });
+                locked.Add(unlock);
+                Root.Add(locked);
+            }
+
+            void ToggleMenu()
+            {
+                bool open = careMenu.resolvedStyle.display == DisplayStyle.None;
+                Ui.Show(careMenu, open);
+                careBtn.EnableInClassList("selected", open);
+            }
+
+            public void Refresh()
+            {
+                var game = field.game;
+                bool open = game.PenSlotUnlocked(index);
+                var animal = game.PenAnimal(index);
+                int level = game.State.Level(field.skill.Id);
+                var s = new Stamp().Add(open).Add(animal != null ? animal.Id : "").Add(level).Add(game.Rank(field.skill.Id))
+                    .Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.PenSlotCosts[index]);
+                if (animal != null)
+                {
+                    for (int k = 0; k < 3; k++) s = s.Add((int)Math.Floor(game.AnimalNeed(index, (Need)k)));
+                    s = s.Add((int)Math.Round(game.PenHappiness(GameRules.PenTier(index))));
+                    if (animal.Feed != null) s = s.Add(game.State.Bank.Count(animal.Feed));
+                }
+                else if (open) foreach (var c in chips) s = s.Add(game.AnimalsInStock(c.Animal));
+                if (!s.Changed(ref stamp)) return;
+
+                bool empty = open && animal == null;
+                Root.EnableInClassList("locked", !open);
+                Root.EnableInClassList("empty", empty);
+                Ui.Show(animalBox, animal != null);
+                Ui.Show(picker, empty);
+                Ui.Show(locked, !open);
+                Ui.SetText(animalName, animal != null ? animal.Name : !open ? "Locked" : "Empty");
+                Art.Set(sprite, animal != null ? Art.Node(animal) : null);
+
+                if (animal != null)
+                {
+                    double happy = game.AnimalHappiness(index);
+                    Ui.SetText(happyTag, Math.Round(happy) + "% HAPPY");
+                    Root.EnableInClassList("unhappy", happy < 34);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double v = game.AnimalNeed(index, (Need)k);
+                        needBars[k].Set(v / 100);
+                        Ui.SetText(needNums[k], ((int)Math.Floor(v)).ToString());
+                        needBars[k].EnableInClassList("low", v < 25);
+                    }
+                    var parts = new List<string>();
+                    foreach (var d in animal.Outputs)
+                        parts.Add(game.AnimalYield(index, d) + " / " + d.Min + " " + game.Content.ItemName(d.ItemId));
+                    Ui.SetText(produceText, "Next harvest: " + string.Join(", ", parts.ToArray()));
+                    for (int k = 0; k < 3; k++)
+                    {
+                        var care = (CareKind)k;
+                        string info = NeedNames[k] + " +" + GameRules.CareAmount[k];
+                        if (care == CareKind.Feed && animal.Feed != null)
+                            info += " · 1 " + game.Content.ItemName(animal.Feed) + " (" + Format.Compact(game.State.Bank.Count(animal.Feed)) + ")";
+                        Ui.SetText(careInfo[k], info);
+                        string why = game.CanCare(index, care);
+                        careBtns[k].EnableInClassList("short", why != null); // still clickable: the toast says why
+                        HoverCard.Hint(careBtns[k], why);
+                    }
+                }
+                else Root.EnableInClassList("unhappy", false);
+
+                if (empty)
+                {
+                    long total = 0;
+                    foreach (var c in chips)
+                    {
+                        long have = game.AnimalsInStock(c.Animal);
+                        total += have;
+                        bool lvl = level >= c.Animal.LevelRequired;
+                        Ui.SetText(c.Have, Format.Compact(have));
+                        Ui.Show(c.Have, lvl);
+                        Ui.Show(c.Level, !lvl);
+                        c.Root.EnableInClassList("locked", !lvl);
+                        c.Root.EnableInClassList("short", lvl && have == 0);
+                    }
+                    Ui.SetText(stockNote, total > 0 ? "Pick one from your stock" : "No animals in stock: buy one in the Shop");
+                }
+                if (!open)
+                {
+                    int need = GameRules.PenSlotLevels[index];
+                    long cost = GameRules.PenSlotCosts[index];
+                    bool next = index % GameRules.PenSlotsPerTier == 0 || game.PenSlotUnlocked(index - 1);
+                    var rankLock = game.PenRankLock(index);
+                    Ui.SetText(lockInfo, (rankLock != null ? rankLock + "\n" : next ? "" : "Unlock the slot before first\n") + "Needs " + field.skill.Name + " level " + need
+                        + "\n" + (cost > 0 ? "Costs " + Format.Whole(cost) + " coins" : "Free"));
+                    bool can = game.CanUnlockPenSlot(index) == null;
+                    unlock.SetEnabled(can);
+                    unlock.EnableInClassList("btn-primary", can);
+                    unlock.EnableInClassList("btn-secondary", !can);
+                    lockInfo.EnableInClassList("short", !can);
+                }
+            }
+        }
+    }
+}
