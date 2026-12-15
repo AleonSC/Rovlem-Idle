@@ -974,7 +974,7 @@
 .portrait .skill-panel .node-group.locked .node-group-count-bar { display: none; }
 .portrait .skill-panel .node-group-count-nums { margin-right: 0; }
 .portrait .skill-panel .node-group.locked .node-group-count-nums { margin-right: 8px; }
-.portrait .skill-panel .group-fold-btns { margin-left: 6px; }
+.portrait .skill-panel .group-fold-btns { margin-left: 6px; flex-grow: 1; justify-content: flex-end; } /* the rule is hidden here: fill its space so the pair sits at the right end */
 .app.portrait .skill-panel .btn.group-fold-btn { width: 36px; height: 32px; margin-left: 6px; }
 .app.portrait .skill-panel .skill-header > .btn.header-fold-btn { width: 36px; height: 28px; }
 
