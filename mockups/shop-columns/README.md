@@ -11,4 +11,7 @@ each column scrolls on its own (`Carousel`) when it runs long.
 - `shop-columns-b-tiles.png`: **B, tiles.** Today's tiles, two per row inside each card. Closer to the current look,
   but taller: Skill upgrades runs past the screen.
 
+v3: each column is a full-height banner panel of equal width, with the same-height head (◆ TITLE, NEW tag) and
+a one-line note, so tops, section heads and bottoms line up.
+
 Render: `node shot.js 2` (kit from `mockups/banner-restyle/src`).
