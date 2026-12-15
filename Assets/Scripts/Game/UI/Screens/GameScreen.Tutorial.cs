@@ -80,6 +80,17 @@ namespace Lemrov.Unity.UI
             });
         }
 
+        /// <summary>A step's goals are met: a toast says to hand it in (the tracker turns gold too). Not offline.</summary>
+        void OnTutorialStepReady(TutorialStep step)
+        {
+            if (game.IsSimulating || step == null) return;
+            var def = game.Content.Tutorial;
+            var npc = game.Content.Npc(def.NpcId);
+            toasts.Show(def.Name + ": " + step.Objective + " done. Talk to " + (npc != null ? npc.Name : "the foreman"),
+                "toast-level", null, Art.Load("Quests", "npc_" + def.NpcId), 6f);
+            Ui.Pulse(tracker.Root, "pulse", 0.3f);
+        }
+
         /// <summary>The tracker sits under the nav list (landscape) or just above the tab bar (portrait).</summary>
         void PlaceTracker(bool portraitOn)
         {

@@ -3,19 +3,27 @@ using System;
 namespace Lemrov
 {
     /// <summary>
-    /// The tutorial (Tutorial.cs): goal steps finish by themselves once their statistics are reached (checked once a
-    /// second of game time, so offline too); Talk steps finish on their button. Each finished step pays its coins and
-    /// opens its sidebar entries; the last one ends the tutorial and everything shows.
+    /// The tutorial (Tutorial.cs): a goal step's statistics are counted as you play (offline too); once they're reached
+    /// the step waits for you to talk to Hale (the dialog's button hands it in). Talk steps finish on their button.
+    /// Each finished step pays its coins and opens its sidebar entries; the last one ends the tutorial.
     /// </summary>
     public sealed partial class Game
     {
         /// <summary>A tutorial step was finished (the tutorial moved on, or ended).</summary>
         public event Action<TutorialStep> TutorialStepDone;
+        /// <summary>The current step's goals were just reached: it waits for the player to talk to Hale.</summary>
+        public event Action<TutorialStep> TutorialStepReady;
 
-        /// <summary>Finish the current step if its goals are met. Runs with the achievement check.</summary>
+        /// <summary>The step whose readiness was last announced (not saved: a reload announces nothing again, the tracker shows it).</summary>
+        int tutorialReadyShown = -1;
+
+        /// <summary>Announce the current step's goals being met, once. Runs with the achievement check.</summary>
         public void CheckTutorial()
         {
-            if (Tutorial.StepMet(Content, State)) FinishTutorialStep();
+            int step = State.Tutorial.Step;
+            if (step == tutorialReadyShown || !Tutorial.StepMet(Content, State)) return;
+            tutorialReadyShown = step;
+            if (TutorialStepReady != null) TutorialStepReady(Tutorial.Current(Content, State));
         }
 
         /// <summary>The step's dialog was shown: it doesn't open by itself again (the tracker reopens it).</summary>
@@ -25,14 +33,15 @@ namespace Lemrov
             if (!t.Done) t.Seen = Math.Max(t.Seen, t.Step);
         }
 
-        /// <summary>The dialog's button: a Talk step finishes; any step's dialog counts as seen.</summary>
+        /// <summary>The dialog's button: a Talk step finishes, and so does a goal step whose goals are met (handing it
+        /// in to Hale); any step's dialog counts as seen.</summary>
         public string TutorialContinue()
         {
             var t = State.Tutorial;
             if (Content.Tutorial == null || t.Skipped) return "No tutorial";
             t.Seen = Math.Max(t.Seen, t.Step);
             var step = Tutorial.Current(Content, State);
-            if (step != null && step.IsTalk) FinishTutorialStep();
+            if (step != null && (step.IsTalk || Tutorial.StepMet(Content, State))) FinishTutorialStep();
             return null;
         }
 

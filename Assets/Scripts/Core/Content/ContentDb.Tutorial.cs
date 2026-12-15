@@ -8,6 +8,9 @@ namespace Lemrov
             return new TutorialGoal { StatKey = statKey, Count = count, Label = label, ItemId = itemId, SkillId = skillId, NodeId = nodeId, MonsterId = monsterId };
         }
 
+        /// <summary>A goal step's hand-in: what you say to Hale and the button.</summary>
+        static void HandIn(TutorialStep s, string line, string button) { s.DoneLine = line; s.DoneButton = button; }
+
         static TutorialStep TStep(TutorialDef t, string id, string objective, string button, string opens, long coins, params DialogueLine[] lines)
         {
             var s = new TutorialStep { Id = id, Objective = objective, Button = button, Opens = opens, Coins = coins };
@@ -33,6 +36,7 @@ namespace Lemrov
                 Say(hale, "Pick a tree and swing. Once you start, you keep going on your own, even while you're away. Bring me ten logs."));
             s.Goals.Add(Goal(Stat.ItemGained("log_normal"), 10, "Chop Normal Logs", "log_normal", "woodcutting", "tree_normal"));
             s.Reveals.Add("mining");
+            HandIn(s, "Ten logs, as asked.", "Hand them over");
 
             s = TStep(t, "ore", "Mine 5 Copper and 5 Tin", "To the rocks", "mining", 50,
                 Say(hale, "Not bad. Everything you gather goes to the Bank, and stays there till you use it."),
@@ -40,6 +44,7 @@ namespace Lemrov
             s.Goals.Add(Goal(Stat.ItemGained("ore_copper"), 5, "Mine Copper Ore", "ore_copper", "mining", "rock_copper"));
             s.Goals.Add(Goal(Stat.ItemGained("ore_tin"), 5, "Mine Tin Ore", "ore_tin", "mining", "rock_tin"));
             s.Reveals.Add("smithing");
+            HandIn(s, "Copper and tin, five of each.", "Hand them over");
 
             s = TStep(t, "bars", "Smelt 5 Bronze Bars", "To the forge", "smithing", 75,
                 Say(hale, "Ore's no use in a pile. Take it to the forge."),
@@ -47,6 +52,7 @@ namespace Lemrov
             s.Goals.Add(Goal(Stat.ItemGained("bar_bronze"), 5, "Smelt Bronze Bars", "bar_bronze", "smithing", "smelt_bronze"));
             s.Reveals.Add("fishing");
             s.Reveals.Add("cooking");
+            HandIn(s, "Five bronze bars, fresh from the forge.", "Show him");
 
             s = TStep(t, "food", "Catch and cook 5 Shrimp", "Gone fishing", "fishing", 75,
                 Say(hale, "Good bars. Now, nobody fights on an empty stomach."),
@@ -60,17 +66,20 @@ namespace Lemrov
             s.Reveals.Add(SkillIds.Ranged);
             s.Reveals.Add(SkillIds.Magic);
             s.Reveals.Add(SkillIds.Hitpoints);
+            HandIn(s, "Shrimp, caught and cooked.", "Show him");
 
             s = TStep(t, "fight", "Beat 3 Straw Dummies", "To the yard", Tutorial.Combat, 100,
                 Say(hale, "Let's see your sword arm. The Training Yard's dummies won't hurt you much."),
                 Say(hale, "Fighting runs on its own too. Your weapon picks your style: Melee, Ranged or Magic. Pick your food with the Food button up top."));
             s.Goals.Add(Goal(Stat.Kills("straw_dummy"), 3, "Beat Straw Dummies", null, null, null, "straw_dummy"));
             s.Reveals.Add(Tutorial.Shop);
+            HandIn(s, "Three dummies down.", "Report back");
 
             s = TStep(t, "sell", "Sell something in the Shop", "To the shop", Tutorial.Shop, 100,
                 Say(hale, "Ha! Those dummies won't stand up again in a hurry."),
                 Say(hale, "Spare goods are coins. Sell something in the Shop, then save up for better tools and upgrades there."));
             s.Goals.Add(Goal(Stat.CoinsFromSales, 1, "Sell anything", ItemIds.Coins));
+            HandIn(s, "Sold! Coins in the bank.", "Report back");
 
             TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 250,
                 Say(hale, "That's the work. Gather, make, fight, sell."),

@@ -32,6 +32,10 @@ namespace Lemrov
         public readonly List<TutorialGoal> Goals = new List<TutorialGoal>();
         /// <summary>The dialog's main button ("Let's go"); a Talk step finishes on it.</summary>
         public string Button;
+        /// <summary>Goal steps: what you say when you hand it in ("Ten logs, as asked."), shown once the goals are met.</summary>
+        public string DoneLine;
+        /// <summary>Goal steps: the hand-in button ("Hand them over").</summary>
+        public string DoneButton;
         /// <summary>What the button opens (a sidebar key: a skill id, <see cref="Tutorial.Combat"/>, <see cref="Tutorial.Shop"/>), or null.</summary>
         public string Opens;
         /// <summary>Sidebar entries that appear once this step is done (<see cref="Tutorial.Reached"/>).</summary>
@@ -134,7 +138,7 @@ namespace Lemrov
             return (long)Math.Max(0, Math.Min(g.Count, s.Stats.Get(g.StatKey) - base0));
         }
 
-        /// <summary>Every goal of the current step is met (false for Talk steps: they wait for the button).</summary>
+        /// <summary>Every goal of the current step is met: it waits for the player to hand it in (false for Talk steps).</summary>
         public static bool StepMet(GameContent c, GameState s)
         {
             var step = Current(c, s);
@@ -194,6 +198,7 @@ namespace Lemrov
             {
                 unique("tutorial step", st.Id);
                 need(!string.IsNullOrEmpty(st.Objective) && !string.IsNullOrEmpty(st.Button) && st.Lines.Count > 0, st.Id + ": tutorial step needs an objective, a button and lines");
+                need(st.IsTalk || (!string.IsNullOrEmpty(st.DoneLine) && !string.IsNullOrEmpty(st.DoneButton)), st.Id + ": a goal step needs a DoneLine and a DoneButton (the hand-in)");
                 foreach (var l in st.Lines) need(l.Speaker == DialogueLine.Player || c.Npc(l.Speaker) != null, st.Id + ": unknown speaker " + l.Speaker);
                 foreach (var k in st.Reveals) key(st.Id, k);
                 if (st.Opens != null) key(st.Id + " opens", st.Opens);

@@ -517,8 +517,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
   7 steps (chop logs, mine copper and tin, smelt bronze, catch and cook shrimp, beat straw dummies, sell something, a
   farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
-  finishes offline too; goal steps finish by themselves (checked with achievements, once a second), Talk steps on the
-  dialog's button. Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
+  counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
+  a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
+  the dialog's button. Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
   wants wears ◆ QUEST ◆. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
   only what it opened shows (sidebar, portrait tabs and tiles, Food/Gear/Potions/Daily buttons); after it, all, except

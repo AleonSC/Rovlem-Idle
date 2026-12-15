@@ -7,8 +7,9 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The tutorial's dialog (Tutorial.cs): Foreman Hale's lines for the step you're on, its objective and reward, and
-    /// the main button ("Let's go"; on a Talk step it finishes the step). Opens by itself when a step begins and from
-    /// the sidebar tracker. "Skip tutorial" asks once more before it skips.
+    /// the main button ("Let's go"; on a Talk step it finishes the step). Once a goal step's goals are met it's the
+    /// hand-in instead: your line, the goals done, and the hand-in button (the next step's dialog follows). Opens by
+    /// itself when a step begins, and from the sidebar tracker. "Skip tutorial" asks once more before it skips.
     /// </summary>
     public static class TutorialWindow
     {
@@ -43,7 +44,9 @@ namespace Lemrov.Unity.UI
             steps.Add(dots);
             body.Add(steps);
 
-            foreach (var l in step.Lines) body.Add(Line(c, l));
+            bool handIn = Tutorial.StepMet(c, game.State);
+            if (handIn) body.Add(Line(c, new DialogueLine(DialogueLine.Player, step.DoneLine)));
+            else foreach (var l in step.Lines) body.Add(Line(c, l));
 
             VisualElement layer = null;
             if (!step.IsTalk)
@@ -81,9 +84,9 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(skip, "Open everything now and skip the rest of First Day (its rewards too). Also in Settings.");
             foot.Add(skip);
             foot.Add(Ui.Div("spacer"));
-            var go = Ui.Btn(step.Button.ToUpperInvariant(), () =>
+            var go = Ui.Btn((handIn ? step.DoneButton : step.Button).ToUpperInvariant(), () =>
             {
-                string opens = step.Opens;
+                string opens = handIn ? null : step.Opens; // a hand-in: the next step's dialog opens next
                 game.TutorialContinue();
                 Popup.Dismiss(layer);
                 if (opens != null && open != null) open(opens);
