@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: No bank worth on the Sell tab
+- Decision: the shop's Sell items tab shows only its name, never the bank's value, in any orientation.
+- Why: not given ("i dont want the sell button to have the bank value in any orientation").
+
+
 ## 2026-12-15: Clay, pottery and glass for vials
 - Decision: Mining gets clay and sand; Crafting makes a generic Cooking Dish from clay (used by every recipe that needs
   a dish: the soups, stews and pie) and Molten Glass from sand, blown into Empty Vials. The Herblore shop keeps
