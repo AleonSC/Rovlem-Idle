@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: The old adventurer steps out on a profile switch
+- Decision: "Step in" gets the mockup's step-out: the current adventurer steps right and fades (0.2 s) before the new
+  one (and their scene) goes up and drops in.
+- Why: "add the old hero stepping out too".
+
 ## 2026-12-15: Sacrifice as an Altar with Rites
 - Decision: sacrifice is an Altar in Devotion: dedicate Husbandry animals for a burst of favor and a timed Rite
   (blessing at Tier III). The mockup (`mockups/altar`) was approved as is, numbers included, and implemented.

@@ -223,20 +223,14 @@ namespace Lemrov.Unity.UI
             if (pause >= 0f && (pause -= dt) < 0f) Swing();
         }
 
-        void Rebuild()
+        /// <param name="hero">False on a switch: the old adventurer stays up while they step out (<see cref="ApplyHero"/> follows).</param>
+        void Rebuild(bool hero = true)
         {
             var pm = runner.Profiles;
             var profiles = pm.List();
             if (selectedId == null || !profiles.Exists(p => p.Id == selectedId))
                 selectedId = profiles.Exists(p => p.Id == pm.LastProfileId) ? pm.LastProfileId : profiles.Count > 0 ? profiles[0].Id : null;
-
-            // The large adventurer (and its scene) wears the selected profile's outfit, weapon and colours.
-            var selected = profiles.Find(p => p.Id == selectedId);
-            PlayerLook.Menu = selected != null ? selected.Look : null;
-            PlayerLook.Apply((Game)null);
-
-            Root.EnableInClassList("no-profiles", profiles.Count == 0);
-            ApplyBackground();
+            if (hero) ApplyHero();
 
             slots.Clear();
             heroBind = heroCard = null;
@@ -250,6 +244,17 @@ namespace Lemrov.Unity.UI
             bool open = creating || profiles.Count == 0;
             for (int i = profiles.Count; i < pm.MaxProfiles; i++)
                 slots.Add(open && i == profiles.Count ? NewSlot(profiles.Count > 0) : EmptySlot());
+        }
+
+        /// <summary>The large adventurer and their scene, in the selected profile's outfit, weapon and colours.</summary>
+        void ApplyHero()
+        {
+            var profiles = runner.Profiles.List();
+            var selected = profiles.Find(p => p.Id == selectedId);
+            PlayerLook.Menu = selected != null ? selected.Look : null;
+            PlayerLook.Apply((Game)null);
+            Root.EnableInClassList("no-profiles", profiles.Count == 0);
+            ApplyBackground();
         }
 
         static VisualElement Portrait(ProfileSummary p)
@@ -330,7 +335,7 @@ namespace Lemrov.Unity.UI
             return slot;
         }
 
-        /// <summary>Picks another adventurer: rebuilds, then plays the switch (old scene fades, new card and hero step in).</summary>
+        /// <summary>Picks another adventurer: rebuilds the slots, then plays the switch (the old hero steps out, the old scene fades, the new card and hero step in).</summary>
         void Select(string id)
         {
             bool hadScene = Root.ClassListContains("scene-mode");
@@ -338,8 +343,8 @@ namespace Lemrov.Unity.UI
             selectedId = id;
             confirmDeleteId = null;
             creating = false;
-            Rebuild();
-            fx.Switch(hadScene ? oldScene : new StyleBackground(StyleKeyword.None), hadScene);
+            Rebuild(false);
+            fx.Switch(hadScene ? oldScene : new StyleBackground(StyleKeyword.None), hadScene, ApplyHero);
         }
 
         /// <summary>A free save place: "+" in a diamond and "NEW ADVENTURER"; opens the name field.</summary>

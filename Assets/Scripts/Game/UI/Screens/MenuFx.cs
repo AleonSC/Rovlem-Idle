@@ -14,7 +14,7 @@ namespace Lemrov.Unity.UI
     /// <item>Motes (Settings.SceneParticles): gold specks float up through the scene.</item>
     /// <item>Light rays from the top right breathe in and out.</item>
     /// <item>Continue shine: a streak crosses the ribbon now and then. Portrait bob: the hero sprite bobs one art pixel.</item>
-    /// <item>Switch (another adventurer picked): the old scene fades out over the new one, which settles from a slight
+    /// <item>Switch (another adventurer picked): the old adventurer steps out to the right, then the old scene fades out over the new one, which settles from a slight
     /// zoom; the new card unfolds with a gold flash; the adventurer drops in, lands with a squash and a puff of gold
     /// dust; the level tag pops; Continue shines once.</item>
     /// <item>Empty slots: the "+" diamond pulses (a class flip; the fade is a USS transition).</item>
@@ -37,7 +37,7 @@ namespace Lemrov.Unity.UI
         // Switch timings (seconds from the click), as in the approved "Step in" mockup.
         const float SwitchLength = 1.4f, OldFade = 0.5f, SettleZoom = 0.04f, SettleSeconds = 1.4f;
         const float CardSeconds = 0.35f, CardFrom = 0.96f, FlashMax = 0.22f;
-        const float DropDelay = 0.15f, DropSeconds = 0.6f, DropHeight = 56f, DropLand = 0.55f;
+        const float StepOut = 0.2f, StepOutDistance = 70f, DropDelay = StepOut, DropSeconds = 0.6f, DropHeight = 56f, DropLand = 0.55f;
         const float TagDelay = 0.3f, TagSeconds = 0.3f, SwitchShine = 0.5f, SwitchShineLength = 0.7f;
         const float DustDelay = DropDelay + DropSeconds * DropLand, DustSeconds = 0.5f, DustRise = 34f;
         static readonly float[] DustStart = { -35f, 0f, 35f }, DustSpread = { -40f, 4f, 44f };
@@ -67,6 +67,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement[] dust = new VisualElement[3];
         float switchT = -1; // -1 = not switching
         bool oldShown;      // the switch began over another scene, which fades out
+        Action swapHero;    // puts the new adventurer on the stage once the old one has stepped out
 
         float time;
         float introT = -1;   // -1 = done
@@ -143,7 +144,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The slots were rebuilt: pick up the new hero card's parts.</summary>
         public void Bind(VisualElement heroSprite, Button continueButton, VisualElement heroCard, Label tag)
         {
-            EndSwitch();
+            EndSwitch(false); // a rebuild puts its own adventurer on the stage, or a new switch follows
             card = heroCard != null ? Motion.Dynamic(heroCard) : null;
             levelTag = tag != null ? Motion.Dynamic(tag) : null;
             this.heroSprite = heroSprite != null ? Motion.Dynamic(heroSprite) : null;
@@ -161,12 +162,14 @@ namespace Lemrov.Unity.UI
 
         /// <summary>
         /// Another adventurer was picked (after the slots were rebuilt for them): play the switch. <paramref name="old"/> is
-        /// the previous scene (shown on top, fading out) when <paramref name="hadScene"/>. Skipped during the intro or a leave.
+        /// the previous scene (shown on top, fading out) when <paramref name="hadScene"/>. <paramref name="swap"/> puts the new
+        /// adventurer and scene up; it runs once the old one has stepped out (at once during the intro or a leave, which skip the switch).
         /// </summary>
-        public void Switch(StyleBackground old, bool hadScene)
+        public void Switch(StyleBackground old, bool hadScene, Action swap)
         {
-            if (introT >= 0 || leaveT >= 0) return;
+            if (introT >= 0 || leaveT >= 0) { swap(); return; }
             switchT = 0;
+            swapHero = swap;
             if (oldScene != null)
             {
                 oldScene.style.backgroundImage = old;
@@ -186,7 +189,7 @@ namespace Lemrov.Unity.UI
         public void AddDiamond(VisualElement d) { diamonds.Add(d); d.EnableInClassList("pulse", pulseOn); }
 
         /// <summary>Continue / Begin: slide the column away and push in on the scene.</summary>
-        public void Leave() { EndSwitch(); if (leaveT < 0) leaveT = 0; }
+        public void Leave() { EndSwitch(true); if (leaveT < 0) leaveT = 0; }
 
         /// <summary>The load failed and the doors opened on this screen again: put it back.</summary>
         public void Return()
@@ -317,7 +320,8 @@ namespace Lemrov.Unity.UI
             if (switchT < 0) return;
             switchT += dt;
             float t = switchT;
-            if (t >= SwitchLength) { EndSwitch(); return; }
+            if (t >= StepOut) RunSwap();
+            if (t >= SwitchLength) { EndSwitch(true); return; }
             if (oldShown) oldScene.style.opacity = 1 - Mathf.Clamp01(t / OldFade);
 
             float k = Motion.EaseOut(Mathf.Clamp01(t / CardSeconds));
@@ -349,9 +353,18 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>Stops the switch and hands every part back to its stylesheet.</summary>
-        void EndSwitch()
+        void RunSwap()
         {
+            var swap = swapHero;
+            swapHero = null;
+            if (swap != null) swap();
+        }
+
+        /// <summary>Stops the switch and hands every part back to its stylesheet; <paramref name="swap"/>: put the new
+        /// adventurer up if the old one is still stepping out.</summary>
+        void EndSwitch(bool swap)
+        {
+            if (swap) RunSwap(); else swapHero = null;
             switchT = -1;
             oldShown = false;
             if (oldScene != null) oldScene.style.opacity = 0f;
@@ -362,14 +375,19 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// The adventurer's stage: the push-in on Continue, and on a switch the drop (hidden for a beat, then falling in
+        /// The adventurer's stage: the push-in on Continue, and on a switch the old one stepping out to the right, then the drop (falling in
         /// from above and landing with a squash and stretch about the feet; transform-origin is in profile.uss).
         /// </summary>
         void StageTick()
         {
-            float push = Push, sx = 1 + push, sy = 1 + push, y = 0, alpha = 1;
+            float push = Push, sx = 1 + push, sy = 1 + push, x = 0, y = 0, alpha = 1;
             float u = switchT < 0 ? 1 : (switchT - DropDelay) / DropSeconds;
-            if (u < 0) alpha = 0;
+            if (u < 0)
+            {
+                float f = Mathf.Clamp01(switchT / StepOut);
+                x = StepOutDistance * f * f; // eases in: a step, then gone
+                alpha = 1 - f;
+            }
             else if (u < DropLand)
             {
                 float f = u / DropLand;
@@ -385,7 +403,7 @@ namespace Lemrov.Unity.UI
             }
             bool moved = sx != 1 || sy != 1;
             stage.style.scale = moved ? new Scale(new Vector2(sx, sy)) : (StyleScale)StyleKeyword.Null;
-            stage.style.translate = y != 0 ? new Translate(0, y) : (StyleTranslate)StyleKeyword.Null;
+            stage.style.translate = x != 0 || y != 0 ? new Translate(x, y) : (StyleTranslate)StyleKeyword.Null;
             stage.style.opacity = alpha;
         }
 

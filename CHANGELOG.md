@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Title screen: when you pick another adventurer, the current one now steps out to the right before the new one drops in
 - Devotion: the Altar (level 20). Dedicate a Husbandry animal to your patron for a burst of favor and a Rite: their
   blessing works at Tier III for 15 minutes (Hen) up to 8 hours (Golden Ram), offline too; more animals add time, up to 12 hours. Rare variants are worth twice their plain kind
 - Husbandry: a breeding pen (level 30): put a pair of one kind in it and each harvest they may have a baby, free,
