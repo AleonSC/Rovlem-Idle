@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Sacrifice as an Altar with Rites
+- Decision: mock up sacrifice as an Altar in Devotion: dedicate Husbandry animals for a burst of favor and a timed Rite
+  (blessing at Tier III). Mockup in `mockups/altar`, awaiting review.
+- Why: not given. Chosen from three options (produce as offerings, the Altar, Rites); the owner asked for the Altar with the Rite timer.
+- Rejected: none yet. Produce as extra offerings is still open.
+
 ## 2026-12-15: Incense goes inside Devotion
 - Decision: incense is part of Devotion: a censer that uses up sticks on its own (one per pyre burn, Auto-light) and only
   helps Devotion. The mockup (`mockups/incense`) was approved as is, effects and levels included, and implemented.
