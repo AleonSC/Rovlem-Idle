@@ -270,12 +270,13 @@ namespace Lemrov.Unity.UI
         {
             Button btn = null;
             Action apply = null;
-            btn = Btn("", () => { Settings.SetOpen(key, card.ClassListContains("minimized")); apply(); }, "btn-ghost", "btn-small", "min-btn");
+            btn = IconBtn("icon_minus", () => { Settings.SetOpen(key, card.ClassListContains("minimized")); apply(); }, "Minimize", "min-btn");
+            var icon = btn[0]; // pixel art, not a "–"/"+" glyph (the font lacks most symbols)
             apply = () =>
             {
                 bool min = !Settings.IsOpen(key, true);
                 card.EnableInClassList("minimized", min);
-                SetText(btn, min ? "+" : "–");
+                Art.Set(icon, Art.Load("Ui", min ? "icon_plus" : "icon_minus"));
                 HoverCard.Hint(btn, min ? "Expand" : "Minimize");
             };
             apply();
