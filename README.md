@@ -385,8 +385,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
     duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
     duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
-  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 30, steel 75, duskite 150,
-    starsteel 300 bars).
+  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 50, iron 100, steel 200, duskite 400,
+    starsteel 800 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
   - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
