@@ -84,6 +84,11 @@ pass. Finish the content instead.
       `ContentDb.CartographyLinks`, in another skill than Cartography, at no more tiles than its terrain has (`Validate`).
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
+- [ ] A Farming crop another skill also makes (mint: Foraging) stays under 75% of that skill's rate with all of its tier's
+      plots growing it; bones from a skilling node (Tilling Soil) at 50-75% of a fighter's. The `FarmingSideRates` test checks.
+- [ ] A gathering node's drop of another skill's material (Woodcutting's bird nests, a sapphire on a fishing spot) stays
+      under 75% of that skill's rate at the node's level, and at 50-75% if it is the node's main output (Foraging's
+      silverbark). The `GatheringSideRates` test checks.
 - [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, feathers, gems, bird nests...) comes in
       at 50-75% of the per-hour rate of that skill's best node open at the same level (every node of the skill that
       drops it counts: Mining's geode for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
@@ -235,6 +240,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
+- [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
+      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
+      are its signature materials at 50-75% (aim ~62%), the rest small extras. Coins carry the value a change moves.
+      The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
 

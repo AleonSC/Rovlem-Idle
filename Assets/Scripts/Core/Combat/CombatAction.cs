@@ -475,14 +475,14 @@ namespace Lemrov
                 bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
                 if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
                 LastLoot.Clear();
-                int rolls = doubled ? 2 : 1;
-                // A scouting report (Cartography) rolls the drops once more, when switched on and the bank holds one.
+                Game.RollDrops(Monster.Drops, doubled ? 2 : 1, LastLoot);
+                // A scouting report (Cartography) rolls the drops once more, when switched on and the bank holds one:
+                // all but the cargo (other skills' materials, Drop.Cargo), which stays under the skill that makes it.
                 if (!st.ScoutingReportsOff && st.Bank.TryRemove(ItemIds.ScoutingReport, 1))
                 {
-                    rolls++;
+                    Game.RollDrops(Drop.WithoutCargo(Monster.Drops), 1, LastLoot);
                     st.Stats.Add(Stat.ReportsUsed, 1);
                 }
-                Game.RollDrops(Monster.Drops, rolls, LastLoot);
                 st.Stats.Add(Stat.Kills(Monster.Id), 1);
                 Game.SpendTotem(TotemKind.Combat);
                 Kills++;

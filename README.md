@@ -46,8 +46,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   99 (late nodes stay ahead of processing, by less); coal gets ×2.5 more (bars burn 2-5). Gem rocks, nests and other
   chance drops stay as they are. Each such raw material sells for its written price over the yield at its lowest node
   (at least 1), so a gathering hour earns about what it did (items worth 1-2 can't fall that far: those early nodes
-  earn more). Other sources keep their worth: Sailing and Thieving give as many more as the home skill's best node at
-  their level gained (the 50-75% rule holds), monster drops, nests and map finds as many more as the price fell.
+  earn more). Side sources (Sailing, Thieving, monsters, Farming, another skill's gathering node) give as many more as
+  the home skill's best node at their level gained, so the 50-75% rules hold; quest bosses, nests and map finds give as
+  many more as the price fell.
   Content is written at ×1 (one log, its old price); the pass runs in `CreateDefault`. Test: `GatherYield`.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
   processing gets up to 20% chance to keep inputs from mastery 50.
@@ -266,8 +267,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
     (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
     each when you have one, for a second roll of the coins and rare finds; cargo (`Drop.Cargo`) isn't rolled again
-    (`NodeDef.Supply`). A kill uses a scouting report for a second drop
-    roll unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
+    (`NodeDef.Supply`). A kill uses a scouting report for a second drop roll (cargo again excepted: monsters' ores,
+    logs, fish, feathers and gems are `Drop.AsCargo`) unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
   `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm

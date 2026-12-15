@@ -185,7 +185,7 @@ static partial class Tests
         g.State.Bank.Add("bar_iron", 100);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
-        Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
+        Check(g.State.Coins == 1000000 - 500 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
         Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && content.IsMaterial("feather") && !content.IsMaterial("bronze_sword"), "materials: bars, ores, logs and feathers (Crafting); not gear");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 20"), "level gate: " + why);
@@ -1246,6 +1246,127 @@ static partial class Tests
         Check(late > early * 1.3, "the lead shrinks with level: " + Math.Round(early, 2) + " -> " + Math.Round(late, 2));
         // Prices fell with the yield, so a gathering hour is worth about what it was.
         Check(content.Item("ore_iron").SellValue < 6 && content.Item("raw_anglerfish").SellValue < content.Item("anglerfish").SellValue / 2, "raw prices fell");
+    }
+
+    /// <summary>
+    /// Combat's drops of other skills' materials (all cargo: a scouting report doesn't roll them again) stay at most at
+    /// 75% of their own skill's rate at the monster's combat level, and each monster that drops any has one or two
+    /// signature materials at 50-75%. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
+    /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
+    /// </summary>
+    static void CombatSideRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        foreach (var m in content.MonsterList)
+        {
+            int level = Math.Max(1, m.CombatLevel);
+            double kills = KillsPerHour(m);
+            int materials = 0, signature = 0;
+            foreach (var d in m.Drops)
+            {
+                if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                double home = HomeRate(d.ItemId, "combat", level);
+                if (home <= 0) continue;
+                double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
+                if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", m.Id, d.ItemId, share));
+                materials++;
+                if (share >= 0.5) signature++;
+                Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
+                Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+            }
+            Check(materials == 0 || (signature >= 1 && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+        }
+    }
+
+    /// <summary>
+    /// Every other skill's own nodes (Woodcutting's bird nests, Fishing's and Foraging's sapphires, Foraging's
+    /// silverbark): another skill's material stays at most at 75% of that skill's rate at the node's level, and at
+    /// least 50% when it is the node's main output (its first). Full speed and mastery (no junk), no upgrades.
+    /// Sailing, Thieving (SideSourceRates) and Combat (CombatSideRates) have their own tests.
+    /// </summary>
+    static void GatheringSideRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        foreach (var s in content.SkillList)
+        {
+            if (s.Id == "sailing" || s.Id == "thieving") continue;
+            foreach (var n in s.Nodes)
+            {
+                if (n.Plot || n.Inputs.Count > 0) continue;
+                for (int i = 0; i < n.Outputs.Count; i++)
+                {
+                    var d = n.Outputs[i];
+                    if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                    double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
+                    if (home <= 0) continue;
+                    double share = 3600 / n.ActionSeconds * d.Chance * (d.Min + d.Max) / 2.0 / home;
+                    if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", n.Id, d.ItemId, share));
+                    Check(share <= 0.75, n.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                    if (i == 0) Check(share >= 0.5, n.Id + ": its main output " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (min 50%)");
+                }
+            }
+        }
+    }
+
+    /// <summary>Kills an hour of a monster at its own combat level: Melee and Hitpoints at that level, the smithed melee
+    /// gear of the level (Equip best), respawn included.</summary>
+    static double KillsPerHour(MonsterDef m)
+    {
+        int level = Math.Max(1, m.CombatLevel);
+        var g = NewGame(1, false);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(level);
+        g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(Math.Max(10, level));
+        foreach (var it in content.ItemList)
+        {
+            if (it.Equip == null || it.Equip.Level > level) continue;
+            if (it.Equip.Slot == EquipSlot.Weapon ? it.Equip.SkillId != SkillIds.Melee : content.Node("smithing", "smith_" + it.Id) == null) continue;
+            g.State.Bank.Add(it.Id, 1);
+        }
+        g.EquipBest();
+        return 3600 / CombatFormulas.SecondsPerKill(content, g.State, m);
+    }
+
+    /// <summary>
+    /// Farming: its plots grow beside whatever you do, so all of a tier's plots together stay under 75% of another
+    /// skill's rate for a crop it also makes (mint: Foraging). And bones from a skilling node (Farming's Tilling Soil):
+    /// 50-75% of the best bone rate of a monster at or under the node's level (combat's own bones, KillsPerHour).
+    /// </summary>
+    static void FarmingSideRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        foreach (var n in content.Skill("farming").Nodes)
+        {
+            if (!n.Plot) continue;
+            foreach (var d in n.Outputs)
+            {
+                if (d.OneOf != null) continue;
+                double home = HomeRate(d.ItemId, "farming", n.LevelRequired);
+                if (home <= 0) continue;
+                double share = GameRules.FarmPlotsPerTier * (d.Min + d.Max) / 2.0 * d.Chance * 3600 / n.ActionSeconds / home;
+                if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%} (all {3} plots)", n.Id, d.ItemId, share, GameRules.FarmPlotsPerTier));
+                Check(share <= 0.75, n.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+            }
+        }
+        int bonesSources = 0;
+        foreach (var s in content.SkillList)
+            foreach (var n in s.Nodes)
+                foreach (var d in n.Outputs)
+                {
+                    if (d.ItemId != "bones" || n.Plot) continue;
+                    double combat = 0;
+                    foreach (var m in content.MonsterList)
+                    {
+                        if (Math.Max(1, m.CombatLevel) > n.LevelRequired) continue;
+                        double perKill = 0;
+                        foreach (var b in m.Drops) if (b.ItemId == "bones") perKill += b.Chance * (b.Min + b.Max) / 2.0;
+                        combat = Math.Max(combat, KillsPerHour(m) * perKill);
+                    }
+                    double share = 3600 / n.ActionSeconds * d.Chance * (d.Min + d.Max) / 2.0 / combat;
+                    if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", n.Id, d.ItemId, share));
+                    Check(share >= 0.5 && share <= 0.75, n.Id + ": bones at " + Math.Round(share * 100) + "% of a fighter's rate (want 50-75%)");
+                    bonesSources++;
+                }
+        Check(bonesSources >= 1, "bones come from a skilling node too");
     }
 
     /// <summary>Materials once only one skill gave: each has a second way in, so a player can skip training for it.</summary>

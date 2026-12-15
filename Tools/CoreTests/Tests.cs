@@ -81,6 +81,9 @@ static partial class Tests
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("Side sources: Sailing and Thieving materials stay at 50-75% of their own skill", SideSourceRates);
+        Run("Side sources: combat's materials: 1-2 signature ones at 50-75%, the rest under 75%", CombatSideRates);
+        Run("Side sources: other skills' materials from gathering nodes stay under 75%", GatheringSideRates);
+        Run("Side sources: Farming's plots stay under 75% of other skills; its bones at 50-75% of a fighter's", FarmingSideRates);
         Run("Side sources: bones, silver and gold ore have a second way in", SecondSources);
         Run("Gathering yield: early nodes abundant, late ones still ahead of processing", GatherYield);
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
