@@ -29,6 +29,12 @@ Entry format:
 - Why: "make steps wait until you talk to Hale, like the mockup" (the mockup's tracker said "Then talk to Hale").
 - Rejected: steps finishing by themselves with the next dialog popping up.
 
+## 2026-12-15: Husbandry care is tending, not instant; maxed needs lock in a bonus
+- Decision: picking Feed, Play or Groom switches the player's action to tending that animal's stat; it builds up slowly
+  like idling any node. At 100% the stat shows a visible "max" bonus and is locked in until the next harvest.
+- Why: the owner wanted care to be idled like other nodes, not an instant fill.
+- Rejected: one click instantly filling the stat.
+
 ## 2026-12-15: Animal Husbandry is its own skill, with pens
 - Decision: Husbandry is a separate skill (not part of Farming). Small, medium and large pens (start with small), 4 slots
   each. Animals are bought in the Shop and placed from stock. Each slot's care actions (Feed, Play, Groom) raise one need;

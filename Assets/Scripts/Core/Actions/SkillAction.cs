@@ -7,7 +7,17 @@ namespace Lemrov
     {
         public readonly SkillDef Skill;
         public readonly NodeDef Node;
+        /// <summary>Husbandry tending (Game.StartTending): the pen slot of the animal (-1 for any other node) and what is
+        /// being done to it (moves on by itself once its need is maxed).</summary>
+        public readonly int PenSlot = -1;
+        public CareKind Care { get; private set; }
         double elapsed;
+
+        public SkillAction(Game game, SkillDef skill, NodeDef animal, double elapsed, int penSlot, CareKind care) : this(game, skill, animal, elapsed)
+        {
+            PenSlot = penSlot;
+            Care = care;
+        }
 
         public SkillAction(Game game, SkillDef skill, NodeDef node, double elapsed) : base(game)
         {
@@ -18,14 +28,17 @@ namespace Lemrov
             knockedOut = node.Theft != null && -elapsed > node.Theft.StunSeconds;
         }
 
-        public override string Describe { get { return Skill.Name + ": " + Node.Name; } }
+        public override string Describe
+        {
+            get { return Skill.Name + ": " + (PenSlot >= 0 ? (Care == CareKind.Feed ? "Feeding " : Care == CareKind.Play ? "Playing with " : "Grooming ") + Node.Name : Node.Name); }
+        }
 
         int ProficiencyLevel { get { return Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id); } }
 
         /// <summary>Seconds per action after proficiency and shop boosts (workers, tools, know-how).</summary>
         public double Duration
         {
-            get { return Game.ActionSeconds(Node); }
+            get { return PenSlot >= 0 ? Game.TendSeconds(Node) : Game.ActionSeconds(Node); }
         }
 
         public override double Progress01
@@ -144,6 +157,7 @@ namespace Lemrov
 
         void Complete(bool fromClick)
         {
+            if (PenSlot >= 0) { CompleteTend(fromClick); return; }
             if (!Game.HasInputs(Node)) { Game.StopAction("Out of materials"); return; }
 
             int proficiency = ProficiencyLevel;
@@ -280,9 +294,36 @@ namespace Lemrov
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
         }
 
+        /// <summary>
+        /// One tending action (Husbandry): its need rises (Game.TendOnce). Once maxed, tending moves on to the animal's next
+        /// need that isn't, and stops when all are (or feeding runs out of crops).
+        /// </summary>
+        void CompleteTend(bool fromClick)
+        {
+            string why = Game.CanTend(PenSlot, Care);
+            if (why != null && !Switch()) { Game.StopAction(why); return; }
+            var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, FromClick = fromClick };
+            Game.TendOnce(PenSlot, Care, info);
+            RollFinds(PetSeconds());
+            Game.RaiseCompleted(info);
+            if (Game.CanTend(PenSlot, Care) != null && !Switch())
+                Game.StopAction(Game.MaxedNeeds(PenSlot) == 3 ? Node.Name + " is maxed out until the next harvest" : Game.CanTend(PenSlot, Care));
+        }
+
+        /// <summary>Move on to the animal's next need that can be tended; false if there is none.</summary>
+        bool Switch()
+        {
+            int next = Game.NextTendCare(PenSlot, Care);
+            if (next < 0) return false;
+            Care = (CareKind)next;
+            Game.State.CurrentAction = Capture();
+            Game.RaiseActionChanged();
+            return true;
+        }
+
         public override ActionSave Capture()
         {
-            return new ActionSave { Kind = ActionSave.KindSkill, SkillId = Skill.Id, NodeId = Node.Id, Timer = elapsed };
+            return new ActionSave { Kind = ActionSave.KindSkill, SkillId = Skill.Id, NodeId = Node.Id, Timer = elapsed, PenSlot = PenSlot, Care = (int)Care };
         }
     }
 }

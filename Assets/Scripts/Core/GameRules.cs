@@ -28,12 +28,16 @@ namespace Lemrov
         public const double PenHarvestSeconds = 600;
         /// <summary>Hours a need takes to fall from full to empty, by Need: fed, fun, clean.</summary>
         public static readonly double[] NeedEmptyHours = { 4, 6, 8 };
-        /// <summary>How much one care action (feed, play, groom) raises its need (out of 100).</summary>
-        public static readonly double[] CareAmount = { 30, 25, 30 };
+        /// <summary>How much one tending action (feed, play, groom: SkillAction on the animal) raises its need (out of 100).</summary>
+        public const double TendAmount = 2;
+        /// <summary>Seconds per tending action before speed boosts, by pen (small, medium, large).</summary>
+        public static readonly double[] TendSeconds = { 3, 3.5, 4 };
+        /// <summary>Each need tended to 100 is maxed: it stops falling and the animal gives this much more produce, until the next harvest.</summary>
+        public const double MaxedBonus = 0.1;
         /// <summary>An animal put in a pen starts with its needs at this (out of 100).</summary>
         public const double NewAnimalNeed = 75;
-        /// <summary>XP one care action gives, as a share of the animal's harvest XP.</summary>
-        public const double CareXpShare = 0.05;
+        /// <summary>XP one tending action gives, as a share of the animal's harvest XP.</summary>
+        public const double TendXpShare = 0.1;
 
         /// <summary>Most offline time that counts on load (hours).</summary>
         public const double OfflineCapHours = 24;
