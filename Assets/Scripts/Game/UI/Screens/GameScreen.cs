@@ -463,6 +463,7 @@ namespace Lemrov.Unity.UI
                 game.ProficiencyLevelUp -= OnProficiencyLevelUp;
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
+                game.ActionCompleted -= OnAnimalBorn;
                 game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
                 game.RankClaimed -= OnRankClaimed;
@@ -514,6 +515,7 @@ namespace Lemrov.Unity.UI
             game.ProficiencyLevelUp += OnProficiencyLevelUp;
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
+            game.ActionCompleted += OnAnimalBorn;
             game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
             game.RankClaimed += OnRankClaimed;

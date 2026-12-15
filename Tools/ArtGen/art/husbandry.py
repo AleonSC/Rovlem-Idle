@@ -1,5 +1,7 @@
 """Husbandry: animals kept in pens (ContentDb.Husbandry), their produce and a stablehand's barn chores."""
 
+from PIL import Image, ImageDraw, ImageOps
+
 from .core import hexc, shade
 from .pets import _eye
 
@@ -211,6 +213,47 @@ ANIMALS = {
     "yak": (yak, ("#5a3e2a", "#8a6a4a", "#efeae0")),
     "golden_ram": (golden_ram, ("#e8b84a", "#fff4c0", "#c8902a")),
 }
+
+
+
+# ---------------- Rare variants (bred in the breeding pen) ----------------
+# Each animal's rare: its own drawing recoloured (dark/light ends of a ramp blended over it) with a few sparkles.
+# id -> (base animal, dark, light, sparkle).
+RARES = {
+    "golden_hen": ("hen", "#7a4a00", "#ffe040", "#fffbe0"),
+    "jade_duck": ("duck", "#0f4a34", "#a8f0c8", "#e8fff0"),
+    "moon_rabbit": ("rabbit", "#2a2e5a", "#e0e4ff", "#ffffff"),
+    "silver_goat": ("goat", "#22304a", "#b8d4ff", "#ffffff"),
+    "cloud_sheep": ("sheep", "#4a6a9a", "#f4faff", "#ffffff"),
+    "rose_pig": ("pig", "#7a0040", "#ff70b8", "#fff0f8"),
+    "starry_cow": ("cow", "#1a1a4a", "#c8d0ff", "#fff4b0"),
+    "frost_yak": ("yak", "#1a3a5a", "#d8f0ff", "#ffffff"),
+    "sun_ram": ("golden_ram", "#a01000", "#ff9a20", "#fff8d0"),
+}
+
+
+def _variant(base, dark, light, sparkle):
+    def make():
+        inner = base()
+
+        def draw(c):
+            inner(c)
+            img = c.img
+            alpha = img.getchannel("A")
+            tinted = ImageOps.colorize(ImageOps.grayscale(img.convert("RGB")), black=dark, white=light).convert("RGBA")
+            out = Image.blend(img, tinted, 0.88)
+            out.putalpha(alpha)
+            c.img = out
+            c.d = ImageDraw.Draw(out)
+            col = hexc(sparkle)
+            for x, y, r in ((0.18, 0.20, 0.07), (0.84, 0.30, 0.06), (0.60, 0.10, 0.05)):
+                c.rect(x - r, y - r * 0.22, x + r, y + r * 0.22, col)
+                c.rect(x - r * 0.22, y - r, x + r * 0.22, y + r, col)
+        return draw
+    return make
+
+
+RARE_ANIMALS = {rid: (_variant(ANIMALS[b][0], d, l, sp), ANIMALS[b][1]) for rid, (b, d, l, sp) in RARES.items()}
 
 
 # ---------------- Produce ----------------

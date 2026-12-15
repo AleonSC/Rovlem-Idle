@@ -23,9 +23,9 @@ namespace Lemrov.Unity.UI
         readonly Toasts toasts;
         readonly List<SlotCard> cards = new List<SlotCard>();
         readonly List<PenTab> tabs = new List<PenTab>();
-        readonly VisualElement[] rows = new VisualElement[GameRules.PenTiers];
-        readonly Carousel[] strips = new Carousel[GameRules.PenTiers];
-        readonly VisualElement[] stacks = new VisualElement[GameRules.PenTiers];
+        readonly VisualElement[] rows = new VisualElement[Areas];
+        readonly Carousel[] strips = new Carousel[Areas];
+        readonly VisualElement[] stacks = new VisualElement[Areas];
         bool portrait;
         readonly Label countNums, timerTag, happyText, produceText, clockText;
         readonly VisualElement countFill;
@@ -66,7 +66,7 @@ namespace Lemrov.Unity.UI
 
             var body = Ui.Div("node-group-grid", "farm-field-body");
             var tabRow = Ui.Div("row", "farm-tabs");
-            for (int tier = 0; tier < GameRules.PenTiers; tier++)
+            for (int tier = 0; tier < Areas; tier++)
             {
                 var t = new PenTab(this, tier);
                 tabs.Add(t);
@@ -81,7 +81,7 @@ namespace Lemrov.Unity.UI
             penBar.Add(happyText);
             penBar.Add(Banner.Gem("pen-bar-gem"));
             produceText = Ui.Text("", "pen-bar-stat");
-            HoverCard.Hint(produceText, "Each animal here gives this share of its produce at a harvest");
+            HoverCard.Hint(produceText, "Pens: each animal gives this share of its produce at a harvest. Breeding pen: a pair of one kind may have a baby at each harvest (happier and maxed parents, likelier); now and then it's a rare");
             penBar.Add(produceText);
             clockBar = new Bar("plot-bar", "pen-clock");
             clockBar.SetColor(Theme.Skill(skill.Id));
@@ -94,7 +94,7 @@ namespace Lemrov.Unity.UI
             penBar.Add(clockBar);
             body.Add(penBar);
 
-            for (int tier = 0; tier < GameRules.PenTiers; tier++)
+            for (int tier = 0; tier < Areas; tier++)
             {
                 var holder = Ui.Div("farm-tier");
                 var strip = new Carousel("farm-plots", "pen-slots");
@@ -145,7 +145,10 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        static readonly string[] TierNames = { "Small pen", "Medium pen", "Large pen" };
+        static readonly string[] TierNames = { "Small pen", "Medium pen", "Large pen", "Breeding pen" };
+        /// <summary>The tabs: the three pens and the breeding pen (GameRules.BreedTier).</summary>
+        const int Areas = GameRules.PenTiers + 1;
+        static int SlotsIn(int tier) { return tier == GameRules.BreedTier ? GameRules.BreedSlots : GameRules.PenSlotsPerTier; }
 
         /// <summary>A tab over the slots: the pen's name and a tag (its produce, slots open, or the rank it needs).</summary>
         sealed class PenTab
@@ -173,12 +176,14 @@ namespace Lemrov.Unity.UI
                 int first = Tier * GameRules.PenSlotsPerTier;
                 bool rankLock = game.PenRankBlocked(first);
                 int animals = game.PenAnimals(Tier), open = game.PenSlotsOpen(Tier);
-                int produce = (int)Math.Round(game.PenHappiness(Tier));
+                bool breed = Tier == GameRules.BreedTier;
+                int produce = (int)Math.Round(breed ? game.BreedChance() * 100 : game.PenHappiness(Tier));
                 if (!new Stamp().Add(rankLock).Add(animals).Add(open).Add(produce).Changed(ref stamp)) return;
                 Root.EnableInClassList("locked", rankLock);
                 info.EnableInClassList("off", animals == 0);
                 Ui.SetText(info, (rankLock ? field.skill.Ranks[Math.Min(Tier, field.skill.Ranks.Count - 1)].Name + " rank"
-                    : animals > 0 ? produce + "% produce" : open + " / " + GameRules.PenSlotsPerTier + " open").ToUpperInvariant());
+                    : breed && produce > 0 ? produce + "% baby" : !breed && animals > 0 ? produce + "% produce"
+                    : open + " / " + SlotsIn(Tier) + " open").ToUpperInvariant());
             }
         }
 
@@ -196,7 +201,7 @@ namespace Lemrov.Unity.UI
             if (shown < 0)
             {
                 int best = 0;
-                for (int i = 0; i < game.PenSlotCount; i++) if (game.PenSlotUnlocked(i)) best = GameRules.PenTier(i);
+                for (int i = 0; i < game.PenSlotCount; i++) if (game.PenSlotUnlocked(i) && !GameRules.IsBreedSlot(i)) best = GameRules.PenTier(i);
                 Select(best);
             }
             foreach (var t in tabs) t.Refresh();
@@ -204,10 +209,14 @@ namespace Lemrov.Unity.UI
             clockBar.Set(game.PenClock01);
             double happy = game.PenHappiness(shown);
             bool any = game.PenAnimals(shown) > 0;
-            if (new Stamp().Add((int)Math.Round(happy)).Add(any).Add(secs).Changed(ref penStamp))
+            bool breed = shown == GameRules.BreedTier;
+            double chance = game.BreedChance(), rare = game.RareBirthChance();
+            if (new Stamp().Add((int)Math.Round(happy)).Add(any).Add(secs).Add(breed).Add(chance).Add(rare).Changed(ref penStamp))
             {
                 Ui.SetText(happyText, any ? "HAPPINESS " + Math.Round(happy) + "%" : "NO ANIMALS YET");
-                Ui.SetText(produceText, "PRODUCE ×" + game.PenProduce(shown).ToString("0.00"));
+                // The breeding pen: the chance of a baby at the next harvest and of it being rare.
+                Ui.SetText(produceText, breed ? (chance > 0 ? "BABY " + Math.Round(chance * 100) + "% · RARE " + Math.Round(rare * 100) + "%" : "NEEDS A PAIR")
+                    : "PRODUCE ×" + game.PenProduce(shown).ToString("0.00"));
                 Ui.SetText(clockText, "Next harvest in " + Format.Duration(secs));
             }
             foreach (var c in cards) if (GameRules.PenTier(c.Index) == shown) c.Refresh();
@@ -254,7 +263,7 @@ namespace Lemrov.Unity.UI
 
                 var head = Ui.Div("row", "plot-head");
                 head.Add(Banner.Gem("plot-gem"));
-                head.Add(Ui.Text("SLOT " + (index % GameRules.PenSlotsPerTier + 1), "plot-title"));
+                head.Add(Ui.Text((GameRules.IsBreedSlot(index) ? "PARENT " : "SLOT ") + (index % GameRules.PenSlotsPerTier + 1), "plot-title"));
                 animalName = Ui.Text("", "plot-crop");
                 head.Add(animalName);
                 Root.Add(head);
@@ -342,7 +351,7 @@ namespace Lemrov.Unity.UI
                 var chipRow = Ui.Div("row", "plot-seeds");
                 foreach (var n in field.skill.Nodes)
                 {
-                    if (!n.Animal || n.PenTier != GameRules.PenTier(index)) continue;
+                    if (!n.Animal || (!GameRules.IsBreedSlot(index) && n.PenTier != GameRules.PenTier(index))) continue; // breeding: any kind
                     var animal = n;
                     var chip = new AnimalChip { Animal = animal, Root = Ui.Div("plot-seed") };
                     var well = Ui.Div("plot-seed-well");
@@ -392,7 +401,7 @@ namespace Lemrov.Unity.UI
                 if (animal != null)
                 {
                     for (int k = 0; k < 3; k++) s = s.Add((int)Math.Floor(game.AnimalNeed(index, (Need)k)));
-                    s = s.Add((int)Math.Round(game.PenHappiness(GameRules.PenTier(index))));
+                    s = s.Add((int)Math.Round(game.PenHappiness(GameRules.PenTier(index)))).Add(game.BreedChance());
                     if (animal.Feed != null) s = s.Add(game.State.Bank.Count(animal.Feed));
                     for (int k = 0; k < 3; k++) s = s.Add(game.NeedMaxed(index, (Need)k));
                     s = s.Add(game.TendingSlot == index ? 1 + (int)game.TendingCare : 0);
@@ -403,6 +412,7 @@ namespace Lemrov.Unity.UI
                 bool empty = open && animal == null;
                 Root.EnableInClassList("locked", !open);
                 Root.EnableInClassList("empty", empty);
+                Root.EnableInClassList("rare", animal != null && animal.RareOf != null);
                 Ui.Show(animalBox, animal != null);
                 Ui.Show(picker, empty);
                 Ui.Show(locked, !open);
@@ -433,7 +443,11 @@ namespace Lemrov.Unity.UI
                     foreach (var d in animal.Outputs)
                         parts.Add(game.AnimalYield(index, d) + " / " + d.Min + " " + game.Content.ItemName(d.ItemId));
                     double bonus = game.AnimalBonus(index);
-                    Ui.SetText(produceText, "Next harvest: " + string.Join(", ", parts.ToArray())
+                    NodeDef pa, pb;
+                    if (GameRules.IsBreedSlot(index))
+                        Ui.SetText(produceText, game.BreedingPair(out pa, out pb) ? "Breeding: " + Math.Round(game.BreedChance() * 100) + "% a baby each harvest"
+                            : "Needs a partner of the same kind in the other slot");
+                    else Ui.SetText(produceText, "Next harvest: " + string.Join(", ", parts.ToArray())
                         + (bonus > 0 ? " (+" + Math.Round(bonus * 100) + "% maxed)" : ""));
                     for (int k = 0; k < 3; k++)
                     {
@@ -462,6 +476,7 @@ namespace Lemrov.Unity.UI
                         bool lvl = level >= c.Animal.LevelRequired;
                         Ui.SetText(c.Have, Format.Compact(have));
                         Ui.Show(c.Have, lvl);
+                        Ui.Show(c.Root, c.Animal.RareOf == null || have > 0); // a rare shows once you have one
                         Ui.Show(c.Level, !lvl);
                         c.Root.EnableInClassList("locked", !lvl);
                         c.Root.EnableInClassList("short", lvl && have == 0);

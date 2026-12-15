@@ -92,6 +92,24 @@ namespace Lemrov.Unity.UI
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, tex, 8f);
         }
 
+        /// <summary>Husbandry's breeding pen had a baby: a toast, or the rare-find moment for a rare variant.</summary>
+        void OnAnimalBorn(ActionCompletedInfo info)
+        {
+            if (!info.Bred || game.IsSimulating) return; // the welcome-back window lists offline babies with the loot
+            var item = game.Content.Item(info.NodeId);
+            string name = item != null ? item.Name : info.NodeId;
+            var tex = Art.Item(info.NodeId);
+            if (info.RareBirth && Settings.RareMoments)
+            {
+                rareFindFx.Play(new RareFindFx.Find { Icon = tex, Heading = "RARE BIRTH!", Name = name, Tone = "rare-orb",
+                    Sub = "Born in your breeding pen  ·  twice the produce" });
+                return;
+            }
+            if (info.RareBirth) LootFlight.Fly(tex, content);
+            toasts.Show(info.RareBirth ? "Rare birth! A " + name + " was born in your breeding pen" : "A " + name + " was born in your breeding pen",
+                info.RareBirth ? "toast-pet" : "toast-info", null, tex, info.RareBirth ? 8f : 4f);
+        }
+
         void OnWishOrbFound(ItemDef orb)
         {
             if (game.IsSimulating) return; // the welcome-back window lists it with the other loot
