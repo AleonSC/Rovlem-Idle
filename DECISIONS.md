@@ -13,7 +13,8 @@ Entry format:
 ```
 
 ## 2026-12-15: Incense goes inside Devotion
-- Decision: mock up incense as part of Devotion: a censer that uses up sticks on its own (one per pyre burn) and only helps Devotion. Mockup in `mockups/incense`, awaiting review.
+- Decision: incense is part of Devotion: a censer that uses up sticks on its own (one per pyre burn, Auto-light) and only
+  helps Devotion. The mockup (`mockups/incense`) was approved as is, effects and levels included, and implemented.
 - Why: not given. Picked from a list of other kinds of devotion (libation, sacrifice, pilgrimage, temple building, ...).
 - Rejected: none yet. Astrology/Divination came up too: inside Devotion or as its own skill with omens. Not decided.
 

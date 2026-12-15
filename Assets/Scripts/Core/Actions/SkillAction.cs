@@ -156,6 +156,7 @@ namespace Lemrov
                 return;
             }
 
+            if (Node.Pyre != null) Game.RefillIncense(); // a stick made since the last burnt out
             double favor = Node.Pyre != null ? Game.FavorPerBurn(Node) : 0; // Devotion: what this burn's offering is worth, before it burns
             if (Node.QuestId == null) Game.RefillPotion(PotionKind.Skilling); // a potion brewed since the last one ran out
             UseInputs(info);

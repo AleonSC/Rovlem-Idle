@@ -495,6 +495,13 @@ item hide_rift
 item hide_troll
 item hide_wyvern
 item hushstone
+item incense_ash
+item incense_glowcap
+item incense_lavender
+item incense_moonleaf
+item incense_sage
+item incense_starbloom
+item incense_thyme
 item iron_amulet
 item iron_helmet
 item iron_platebody
@@ -1074,6 +1081,13 @@ node inscribe_storm
 node inscribe_void
 node inscribe_water
 node lavender_planter
+node make_incense_ash
+node make_incense_glowcap
+node make_incense_lavender
+node make_incense_moonleaf
+node make_incense_sage
+node make_incense_starbloom
+node make_incense_thyme
 node marsh_herb_beds
 node mend_fences
 node mint_planter

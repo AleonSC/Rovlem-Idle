@@ -15,6 +15,10 @@ GREEN_FLAME = ("#2a8a5a", "#4ac07a", "#9ae8a0", "#eaffd0")
 
 # The gods (ContentDb.DevotionSkill), for their portraits.
 GODS = ["solenne", "aurel", "meridane", "varkhul", "pellwick", "korrath", "morvaine"]
+# Incense (ContentDb.IncenseRecipes): the head's colour, the dish's band colour. Ash is a cone, the rest are sticks.
+INCENSE = {"incense_ash": ("#8a8682", "#6a6662"), "incense_sage": ("#8caa78", "#6e8c5a"), "incense_thyme": ("#6e9650", "#c8a03c"),
+           "incense_lavender": ("#a082c8", "#8264aa"), "incense_moonleaf": ("#96bedc", "#5a78b4"), "incense_glowcap": ("#e68c3c", "#c85a28"),
+           "incense_starbloom": ("#fae68c", "#dcb450")}
 RELICS = ["relic_sun_disc", "relic_gilded_coin", "relic_drowned_crown", "relic_anvil_heart", "relic_loaded_die", "relic_red_standard", "relic_widow_veil"]
 
 
@@ -244,4 +248,34 @@ def pet_ember():
         c.line([(0.68, 0.70), (0.78, 0.62)], hexc("#ee6a2a"), 0.05)
         for x, y in ((0.20, 0.30), (0.82, 0.22), (0.70, 0.08)):
             c.rect(x - 0.02, y - 0.02, x + 0.02, y + 0.02, hexc("#ffe27a"))  # sparks
+    return draw
+
+
+def incense(item_id):
+    """Incense: a clay dish holding a smouldering ash cone or three coloured sticks, smoke curling up."""
+    head, band = (hexc(v) for v in INCENSE[item_id])
+    clay = hexc("#9a6040")
+    smoke = (210, 206, 200, 190)
+
+    def draw(c):
+        c.ellipse(0.20, 0.88, 0.80, 0.98, (0, 0, 0, 60))
+        c.poly([(0.24, 0.74), (0.76, 0.74), (0.68, 0.94), (0.32, 0.94)], clay)  # the dish
+        c.rect(0.24, 0.72, 0.76, 0.76, shade(clay, 1.3))
+        c.rect(0.30, 0.82, 0.70, 0.86, band)
+        if item_id == "incense_ash":
+            c.poly([(0.34, 0.74), (0.50, 0.40), (0.66, 0.74)], head)  # a pressed cone
+            c.poly([(0.42, 0.62), (0.50, 0.44), (0.54, 0.56)], shade(head, 1.3))
+            c.circle(0.50, 0.42, 0.03, hexc("#ee6a2a"))
+            tips = [(0.50, 0.40)]
+        else:
+            tips = []
+            for x, top in ((0.38, 0.40), (0.50, 0.30), (0.62, 0.42)):
+                c.line([(x, top + 0.14), (x, 0.74)], hexc("#6e4a2a"), 0.025)  # reed
+                c.rect(x - 0.035, top, x + 0.035, top + 0.18, head)  # the coated stick
+                c.rect(x - 0.035, top, x - 0.01, top + 0.18, shade(head, 1.25))
+                c.circle(x, top, 0.025, hexc("#f6a33a"))  # lit tip
+                tips.append((x, top))
+        for k, (x, y) in enumerate(tips):  # smoke
+            for j in range(3):
+                c.circle(x + (0.04 if (j + k) % 2 else -0.04), y - 0.08 - j * 0.09, 0.03, (smoke[0], smoke[1], smoke[2], smoke[3] - j * 50))
     return draw

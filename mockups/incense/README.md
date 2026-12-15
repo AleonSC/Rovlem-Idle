@@ -1,6 +1,6 @@
 # Incense mockups (Devotion)
 
-Proposal, awaiting owner review. Incense is part of Devotion and only helps Devotion.
+Approved and implemented (`Widgets/CenserBar.cs`, `Core/Devotion/Incense.cs`). Incense is part of Devotion and only helps Devotion.
 - `incense-1-panel.png`: a **censer** bar between the scene and the pyres. One stick burns at a time and loses one burn per
   pyre action (offline too). **Auto-light** takes the next stick of the same incense from the bank when it runs out (like the potion belt's Auto-drink).
 - `incense-2-recipes.png`: an **Incense** group in Devotion. Herbs + Ash (left over from the pyres) make the sticks.

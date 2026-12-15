@@ -92,6 +92,8 @@ namespace Lemrov
         public string Patron;
         /// <summary>Devotion: god id -> the offering picked for them. No entry = the best one the bank holds.</summary>
         public readonly Dictionary<string, string> Offerings = new Dictionary<string, string>();
+        /// <summary>Devotion: the censer (Incense.cs): the incense picked, burns left on the lit stick, Auto-light.</summary>
+        public readonly CenserState Censer = new CenserState();
 
         /// <summary>Cartography (Cartography.cs): map tiles charted (town is always charted and isn't stored).</summary>
         public readonly HashSet<int> MapCharted = new HashSet<int>();
