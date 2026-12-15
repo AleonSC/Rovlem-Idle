@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Supplies is the shop's first section, listed by skill
+- Decision: the shop gets a Supplies tab first (before Upgrades and Sell), with every skill's supplies grouped under
+  that skill; the Supplies group leaves the per-skill Upgrades page.
+- Why: "make "supplies" the first section in the shop and have supplies listed by skill".
+
 ## 2026-12-15: Shop groups are open columns of compact rows (landscape)
 - Decision: in desktop/landscape the Upgrades tab shows its groups (Skill upgrades, Crew, Gear, Supplies) as open,
   equal-width, equal-height columns; each section is a ruled sub-head over compact rows (icon, name, effect, materials,

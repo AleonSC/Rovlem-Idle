@@ -177,34 +177,52 @@ namespace Lemrov.Unity.UI
             coinsStamp = 0;
         }
     
-        // Supplies (ItemDef.ShopPrice with ShopSkill = this skill, e.g. Herblore's vials): one card each, bought by the
-        // lot (Buy ×10 on the ribbon, ×100 beside it), straight into the bank. Husbandry animals go one at a time
-        // (Buy ×1, ×10 beside it).
+        // Supplies (ItemDef.ShopPrice, e.g. Herblore's vials): the Supplies tab, one section per skill (ShopSkill) in
+        // skill order, one card each, bought by the lot (Buy ×10 on the ribbon, ×100 beside it), straight into the
+        // bank. Husbandry animals go one at a time (Buy ×1, ×10 beside it).
         sealed class Supply { public ItemDef Item; public Offer Offer; public Button Hundred; public int Lot, BigLot; }
         readonly List<Supply> supplies = new List<Supply>();
         long suppliesStamp;
 
+        /// <summary>The Supplies tab's icon: the first supply's sprite (the shop's when there are none).</summary>
+        Texture2D SupplyIcon()
+        {
+            foreach (var it in game.Content.ItemList) if (it.ShopPrice > 0) return Art.Item(it.Id);
+            return Art.Skill("shop");
+        }
+
+        /// <summary>Built once into <see cref="supplyBody"/> as stacked section cards (the portrait layout in both
+        /// orientations), open until folded.</summary>
         void BuildSupplies()
         {
             supplies.Clear();
             suppliesStamp = 0;
-            Section sec = null;
-            var animals = new HashSet<string>();
-            var skill = game.Content.Skill(skillId);
-            if (skill != null) foreach (var n in skill.Nodes) if (n.Animal && n.Stock != null) animals.Add(n.Stock);
-            foreach (var it in game.Content.ItemList)
+            bool wasColumns = columns;
+            columns = false;
+            groupBody = supplyBody;
+            currentGroup = null;
+            foreach (var skill in game.Content.SkillList)
             {
-                if (it.ShopPrice <= 0 || it.ShopSkill != skillId) continue;
-                var item = it;
-                if (sec == null) sec = MakeSection("Supplies", Art.Item(it.Id), "Supplies", "Bought here, used up as you work", true);
-                bool animal = animals.Contains(it.Id);
-                var sup = new Supply { Item = item, Lot = animal ? 1 : 10, BigLot = animal ? 10 : 100 };
-                sup.Offer = MakeOffer(sec, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, Format.Whole(it.ShopPrice) + "g each",
-                    "Goes straight to your bank. Buy as many as you like.", () => BuySupply(item, sup.Lot));
-                sup.Hundred = Ui.Btn("×" + sup.BigLot, () => BuySupply(item, sup.BigLot), "btn-ghost", "btn-small", "shop-supply-more");
-                sup.Offer.Root.Add(sup.Hundred);
-                supplies.Add(sup);
+                Section sec = null;
+                var animals = new HashSet<string>();
+                foreach (var n in skill.Nodes) if (n.Animal && n.Stock != null) animals.Add(n.Stock);
+                foreach (var it in game.Content.ItemList)
+                {
+                    if (it.ShopPrice <= 0 || it.ShopSkill != skill.Id) continue;
+                    var item = it;
+                    if (sec == null) sec = MakeSection(skill.Id, "Supplies", Art.Skill(skill.Id), skill.Name, "Bought here, used up as you work", true);
+                    bool animal = animals.Contains(it.Id);
+                    var sup = new Supply { Item = item, Lot = animal ? 1 : 10, BigLot = animal ? 10 : 100 };
+                    sup.Offer = MakeOffer(sec, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, Format.Whole(it.ShopPrice) + "g each",
+                        "Goes straight to your bank. Buy as many as you like.", () => BuySupply(item, sup.Lot));
+                    sup.Hundred = Ui.Btn("×" + sup.BigLot, () => BuySupply(item, sup.BigLot), "btn-ghost", "btn-small", "shop-supply-more");
+                    sup.Offer.Root.Add(sup.Hundred);
+                    supplies.Add(sup);
+                }
             }
+            if (supplies.Count == 0) supplyBody.Add(Ui.Text("Nothing for sale yet.", "dim"));
+            groupBody = null;
+            columns = wasColumns;
         }
 
         void RefreshSupplies()

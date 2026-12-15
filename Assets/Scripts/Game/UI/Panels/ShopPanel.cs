@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill; in landscape the groups are open side-by-side columns of compact rows, in portrait foldable groups, closed until opened: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a big tab bar under the header, a Supplies tab (first: every skill's shop supplies, one section per skill), an Upgrades tab (per skill; in landscape the groups are open side-by-side columns of compact rows, in portrait foldable groups, closed until opened: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
@@ -18,8 +18,10 @@ namespace Lemrov.Unity.UI
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly Button upgradesTab, sellTab;
-        readonly VisualElement upgradesView, sellView;
+        readonly Button suppliesTab, upgradesTab, sellTab;
+        readonly VisualElement suppliesView, upgradesView, sellView;
+        /// <summary>The Supplies tab's sections, one per skill (built once: the list never changes).</summary>
+        readonly VisualElement supplyBody;
         readonly VisualElement skillChips;
         /// <summary>Portrait: the skill chips go in this sideways strip (one row) instead of wrapping.</summary>
         readonly Carousel skillScroll;
@@ -124,10 +126,12 @@ namespace Lemrov.Unity.UI
             Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;
-            upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", null, () => SetTab(false), out unused);
+            suppliesTab = BigTab(SupplyIcon(), "Supplies", null, () => SetTab(ShopView.Supplies), out unused);
+            upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", null, () => SetTab(ShopView.Upgrades), out unused);
             upgradesNew = TabTag(upgradesTab);
-            sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(true), out sellTabValue);
+            sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(ShopView.Sell), out sellTabValue);
             sellNew = TabTag(sellTab);
+            tabs.Add(suppliesTab);
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
             Ui.MarkEnds(tabs);
@@ -135,6 +139,15 @@ namespace Lemrov.Unity.UI
             var left = Ui.Div("shop-body");
             left.Add(tabs);
             Root.Add(left);
+
+            // ---- Supplies ----
+            suppliesView = Ui.Div("shop-view");
+            var supplyScroll = new Carousel("panel-scroll", "shop-main");
+            supplyBody = Ui.Div("upgrade-body", "supply-body");
+            supplyScroll.Add(supplyBody);
+            suppliesView.Add(supplyScroll);
+            left.Add(suppliesView);
+            BuildSupplies();
 
             // ---- Upgrades ----
             upgradesView = Ui.Div("shop-view");
@@ -201,7 +214,7 @@ namespace Lemrov.Unity.UI
             sellView.Add(sellScroll);
             left.Add(sellView);
 
-            SetTab(false);
+            SetTab(ShopView.Supplies);
         }
 
         public override void OnShow()
@@ -278,14 +291,22 @@ namespace Lemrov.Unity.UI
 
         public override void OnHide() { if (selling) MarkListedSeen(); }
 
-        void SetTab(bool sell)
+        enum ShopView { Supplies, Upgrades, Sell }
+        ShopView view;
+
+        void SetTab(ShopView v)
         {
+            bool sell = v == ShopView.Sell;
             if (selling && !sell) MarkListedSeen();
             selling = sell;
-            upgradesTab.EnableInClassList("selected", !sell);
+            view = v;
+            suppliesTab.EnableInClassList("selected", v == ShopView.Supplies);
+            upgradesTab.EnableInClassList("selected", v == ShopView.Upgrades);
             sellTab.EnableInClassList("selected", sell);
-            Ui.Show(upgradesView, !sell);
+            Ui.Show(suppliesView, v == ShopView.Supplies);
+            Ui.Show(upgradesView, v == ShopView.Upgrades);
             Ui.Show(sellView, sell);
+            suppliesStamp = 0;
             sellDirty = true;
             confirmUntil = -1;
             upgradeStamp = 0;
@@ -327,6 +348,7 @@ namespace Lemrov.Unity.UI
             if (new Stamp().Add((long)game.State.Bank.Version).Changed(ref worthStamp))
                 Ui.SetText(sellTabValue, "Bank worth " + Format.Compact(game.BankValue()) + "g");
             if (selling) { RefreshSell(); PollAmounts(); }
+            else if (view == ShopView.Supplies) { if (coinCheck.Due(0.2f)) RefreshSupplies(); }
             else RefreshUpgrades();
             RefreshNew();
         }
@@ -352,7 +374,6 @@ namespace Lemrov.Unity.UI
             if (!rebuilt && !due) return;
             RefreshOutfit();
             RefreshGloves();
-            RefreshSupplies();
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
@@ -391,7 +412,7 @@ namespace Lemrov.Unity.UI
             var skill = game.Content.Skill(skillId);
             var b = game.Boosts(skillId);
 
-            // Three groups: what makes you better at the skill, the crew that works it for you, and what you wear.
+            // Three groups (supplies have their own tab): what makes you better at the skill, the crew that works it for you, and what you wear.
             groups.Clear();
             if (skill.Kind == SkillKind.Combat)
             {
@@ -415,8 +436,6 @@ namespace Lemrov.Unity.UI
             Group("Gear", "Clothing worn for " + skill.Name);
             BuildOutfit();
             BuildGloves();
-            Group("Supplies", "Bought for " + skill.Name);
-            BuildSupplies();
             groupBody = null;
             currentGroup = null;
             // A group with nothing in it (combat has no crew; skills without an outfit) isn't shown.
@@ -523,6 +542,12 @@ namespace Lemrov.Unity.UI
         /// <summary>A section card added to the upgrade body; fill <see cref="Section.Body"/>.</summary>
         Section MakeSection(string key, Texture2D icon, string title, string hint, bool defaultOpen)
         {
+            return MakeSection(skillId, key, icon, title, hint, defaultOpen);
+        }
+
+        /// <summary>As above, folded per <paramref name="foldSkill"/> (the Supplies tab has one section per skill).</summary>
+        Section MakeSection(string foldSkill, string key, Texture2D icon, string title, string hint, bool defaultOpen)
+        {
             var sec = new Section();
             // A dim banner card: well icon, title, NEW tag, dim hint, gold progress at the right, chevron.
             // Landscape columns: a plain ruled sub-head instead, always open (USS: .shop-columns).
@@ -544,7 +569,7 @@ namespace Lemrov.Unity.UI
             sec.Body = Ui.Div("shop-section-body");
             sec.Root.Add(sec.Body);
             if (columns) sec.Root.AddToClassList("open");
-            else Ui.Fold(sec.Root, head, "fold.shop/" + skillId + "/" + key, defaultOpen);
+            else Ui.Fold(sec.Root, head, "fold.shop/" + foldSkill + "/" + key, defaultOpen);
             (groupBody ?? upgradeBody).Add(sec.Root);
             if (currentGroup != null) currentGroup.Sections.Add(sec);
             return sec;
