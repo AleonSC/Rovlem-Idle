@@ -7,10 +7,10 @@ const AVG=Math.floor((NODES.reduce((a,n)=>a+n[3],0)/NODES.length-1)/98*100); // 
 const UNLOCKS=[[5,'+2% skill XP on every Mining node'],[10,'+1% double output on every node'],[25,'−5% action time on every node'],[40,'+5% skill XP on every node'],
  [50,'Foreman and workers +10% faster'],[75,'+2% double output on every node'],[90,'−5% more action time on every node'],[100,'Mining proficiency cape + the ◆ VIRTUOSO ◆ title']];
 const next=UNLOCKS.find(u=>u[0]>AVG);
-const profBtn=(hl)=>`<div class="ib" style="${hl?'border-color:#d9ad55;box-shadow:0 0 12px rgba(243,205,117,.45)':''}">${I('icon_proficiency',26)}<span class="tag" style="position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:9px;padding:0 5px">${AVG}%</span></div>`;
+const profBtn=(hl)=>`<div class="ib sm" style="${hl?'border-color:#d9ad55;box-shadow:0 0 12px rgba(243,205,117,.45)':''}">${I('icon_proficiency',26)}</div>`;
 const newMark=(t,st)=>`<div style="position:absolute;${st};z-index:6;display:flex;align-items:center;gap:6px;pointer-events:none"><span style="background:#c2483f;color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 6px;border:1px solid #000">${t}</span></div>`;
 const pchip=(ic,v,l,off)=>`<span style="display:inline-flex;align-items:center;gap:4px;padding:1px 7px;background:#0d0b09;border:1px solid ${off?'#3e342b':'#3e5a80'};font-size:11px;${off?'color:#6f6352':''}">${ic?I(ic,11):''}<b style="color:${off?'#6f6352':'#9fc0ea'}">${v}</b>${l}</span>`;
-const speedCard=`<div class="bc dim" style="position:absolute;top:56px;right:-40px;z-index:7;width:230px;padding:10px 12px;background:rgba(24,20,17,.98);font-size:12px;display:flex;flex-direction:column;gap:5px;box-shadow:0 6px 20px rgba(0,0,0,.6)">
+const speedCard=`<div class="bc dim" style="position:absolute;top:56px;right:0;z-index:7;width:230px;padding:10px 12px;background:rgba(24,20,17,.98);font-size:12px;display:flex;flex-direction:column;gap:5px;box-shadow:0 6px 20px rgba(0,0,0,.6)">
  <div class="lbl" style="color:#d9ad55">SPEED (HOVER)</div>
  <div style="display:flex;justify-content:space-between"><span>Shop upgrades</span><b>×2.31</b></div>
  <div style="display:flex;justify-content:space-between"><span>Mining proficiency 32%</span><b style="color:#9fc0ea">×1.05</b></div>
@@ -21,6 +21,7 @@ const headBlock=(hl)=>`
   <div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:2"><span class="plank" style="min-width:220px;height:34px"><span style="font-size:20px;letter-spacing:5px">MINING</span></span></div>
   <div style="flex:1;max-width:740px;display:flex;gap:16px;align-items:center">
    <div class="frame" style="width:104px;height:104px;border-color:#b9824e;margin:10px 0">${I('mining',84)}<span class="ft">${tag('LV 42')}</span><span style="position:absolute;bottom:-12px;left:50%;transform:translateX(-50%)"><span class="tag d" style="font-size:10px;padding:1px 8px;letter-spacing:1.5px">JOURNEYMAN</span></span></div>
+   <div style="display:flex;flex-direction:column;gap:6px;margin-left:-6px"><div class="ib sm">${I('icon_about',22)}</div><div class="ib sm">${I('mining',22)}</div>${profBtn(hl)}</div>
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:30px">
    <div style="display:flex;gap:10px;margin-top:6px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
    <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px">
@@ -28,7 +29,7 @@ const headBlock=(hl)=>`
     <div class="bar" style="height:9px;border-color:#3e5a80"><i style="width:${AVG}%;background:${PB}"></i></div></div>
    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span><span class="dim" style="margin-left:4px">Next unlock at ${next[0]}%</span></div></div>
   </div>
-  <div style="margin-left:auto;display:flex;gap:10px;align-items:center"><span style="position:relative;display:flex;flex-direction:column;gap:5px;align-items:stretch">${tag('×2.43 SPEED').replace('class="tag "','class="tag " style="justify-content:center"')}${tag('+1% EXTRA RESOURCE').replace('class="tag "','class="tag " style="justify-content:center"')}${hl?speedCard:''}</span><div class="ib">${I('icon_about',24)}</div><div class="ib">${I('mining',26)}</div>${profBtn(hl)}</div>
+  <div style="margin-left:auto;display:flex;gap:10px;align-items:center"><span style="position:relative;display:flex;flex-direction:column;gap:5px;align-items:stretch">${tag('×2.43 SPEED').replace('class="tag "','class="tag " style="justify-content:center"')}${tag('+1% EXTRA RESOURCE').replace('class="tag "','class="tag " style="justify-content:center"')}${hl?speedCard:''}</span></div>
  </div>`;
 const grpHead=(ic,t,prog,open,p)=>`<div class="bc dim" style="display:flex;align-items:center;gap:10px;padding:8px 12px;flex-shrink:0">${I(open?'chevron_down':'chevron_right',10)}${I(ic,24)}<b style="color:#d9ad55;font-size:14px">${t}</b><div style="margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid #5a4b3c;background:#0d0b09;padding:3px 10px">${p?`<div class="bar" style="width:46px;height:4px;border:0"><i style="width:${p}%;background:#d9ad55"></i></div>`:''}${prog}</div></div>`;
 const card=(n,act)=>`<div class="bc ${act?'':'dim'}" style="width:200px;padding:0;display:flex;flex-direction:column;${act?'box-shadow:0 0 18px rgba(243,205,117,.25)':''}">
@@ -40,7 +41,8 @@ const panelBody=(hl)=>`${headBlock(hl)}
  ${grpHead('ore_copper','Core Ores','<b style="font-size:12px">5 / 5</b><span class=lbl>UNLOCKED</span>',1,100)}
  <div style="display:flex;gap:8px;justify-content:center">${NODES.slice(0,5).map((n,i)=>card(n,i==0)).join('')}</div>`;
 
-S.push(chrome('mining',panelBody(true)+newMark('◀ NEW: PROFICIENCY BAR','left:500px;top:140px')+newMark('NEW BUTTON','right:22px;top:2px')));
+const _st=`<style>.ib.sm{width:36px;height:36px}</style>`;
+S.push(chrome('mining',_st+panelBody(true)+newMark('◀ NEW: PROFICIENCY BAR','left:500px;top:140px')+newMark('▲ NEW BUTTON','left:150px;top:152px')));
 
 // ---- the window ----
 const row=u=>{const got=AVG>=u[0],nx=u===next;return `<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;background:${nx?'#312922':got?'#1f1a15':'#161310'};border:1px solid ${nx?'#d9ad55':got?'#5a4b3c':'#3e342b'};${got||nx?'':'opacity:.6'}">
@@ -63,4 +65,4 @@ const win=`<div style="position:absolute;inset:0;background:rgba(5,4,3,.72);z-in
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:-4px">${sorted.slice(0,6).map(nodeTile).join('')}</div>
  <div class="dim" style="font-size:11px;text-align:center">+ ${NODES.length-6} more · scroll</div>
 </div>`;
-S.push(chrome('mining',panelBody(false)+win));
+S.push(chrome('mining',_st+panelBody(false)+win));
