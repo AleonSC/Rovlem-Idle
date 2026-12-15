@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Fold animation also on node cards
+- Decision: a node card's fold uses the same motion (0.22 s, eased out): the card swaps to its folded one-row layout
+  (or back) and its height runs from the old size to the new one while its content fades up from dim.
+- Why: not given ("add it to the node card folds too").
+
 ## 2026-12-15: No Equip best button anywhere
 - Decision: the Gear window loses its Equip best button as well, so the game has none (gear goes on from the bank).
   `Game.EquipBest` stays in Core.
