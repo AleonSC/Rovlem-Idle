@@ -46,43 +46,6 @@
 .combat-streak.streak-4 { font-size: 16px; color: var(--flame); border-color: var(--flame); }
 .combat-streak.streak-5 { font-size: 18px; color: var(--danger-bright); border-color: var(--danger-bright); }
 .combat-streak.streak-pop { scale: 1.35 1.35; }
-.splats { top: 24px; }
-.combat-monster.pulse { scale: 0.95 0.95; }
-.combat-shot {
-    position: absolute; top: 84px; width: 30px; height: 4px; border-radius: 2px;
-    background-color: var(--arrow-shaft); border-right-width: 6px; border-color: var(--arrow-head);
-}
-.combat-shot-magic {
-    top: 52px; width: 18px; height: 18px; border-radius: 9px; border-right-width: 0;
-    background-color: var(--steel-light); border-width: 3px; border-color: var(--steel);
-}
-.combat-plate {
-    position: absolute; top: 8px; width: 190px;
-    padding: 5px 8px; border-radius: 6px; background-color: var(--scrim-panel);
-}
-.combat-plate-left { left: 8px; }
-.combat-plate-right { right: 8px; }
-.combat-plate-row { justify-content: space-between; }
-.combat-plate-name { font-size: 13px; -unity-font-style: bold; color: var(--text); }
-.combat-plate-hp { font-size: 12px; color: var(--text-dim); }
-.combat-plate-bar { height: 8px; border-radius: 4px; margin-top: 4px; }
-.combat-plate-swing { margin-top: 3px; height: 3px; }
-.combat-caption {
-    position: absolute; bottom: 6px; left: 0; right: 0; -unity-text-align: middle-center;
-    font-size: 12px; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
-}
-.combat-loot { top: 30px; }
-/* Kill streak (CombatScene.ShowStreak): "×12" top centre, bigger and warmer per tier; pops on each kill. */
-.combat-streak {
-    position: absolute; top: 8px; left: 0; right: 0; -unity-text-align: middle-center;
-    font-size: 16px; -unity-font-style: bold; color: var(--text); text-shadow: 0 2px 2px rgba(0, 0, 0, 1);
-    transition-property: scale, color, font-size; transition-duration: 0.12s;
-}
-.combat-streak.streak-2 { font-size: 18px; color: var(--gold-bright); }
-.combat-streak.streak-3 { font-size: 22px; color: var(--flame-tip); }
-.combat-streak.streak-4 { font-size: 26px; color: var(--flame); }
-.combat-streak.streak-5 { font-size: 28px; color: var(--danger-bright); -unity-text-outline-width: 1px; -unity-text-outline-color: var(--gold-bright); }
-.combat-streak.streak-pop { scale: 1.35 1.35; }
 .splats { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .splat {
     position: absolute; top: 40%;
@@ -127,8 +90,9 @@
 .min-corner > .banner-section { margin-right: 30px; }
 .min-corner.minimized > .banner-section { margin-bottom: 0; }
 .combat-cell > .min-btn, .food-box > .min-btn {
-    min-width: 22px; height: 20px; padding: 0 4px; border-radius: 0; font-size: 12px; top: 9px; right: 10px;
+    width: 22px; min-width: 22px; height: 20px; padding: 0; border-radius: 0; top: 9px; right: 10px;
 }
+.min-btn .btn-icon-img { width: 10px; height: 10px; } /* Art/Ui/icon_minus, icon_plus */
 
 /* Square corners on everything inside the combat cards and the panel's buttons and bars (the kit is square). */
 .combat-panel .btn, .food-box .btn { border-radius: 0; }
@@ -152,7 +116,9 @@
 .style-tile.selected .style-tile-name { color: var(--gold-bright); }
 .style-tile-level { font-size: 10px; color: var(--text-dim); }
 /* Skill tree: a plain button bottom-right, free points in a small square gold badge on its corner. */
-.tree-btn { align-self: flex-end; margin: 8px 0 0 0; padding: 0 14px; height: 30px; font-size: 12px; letter-spacing: 1px; }
+.tree-btn { align-self: flex-end; justify-content: center; margin: 8px 0 0 0; padding: 0 14px; height: 30px; font-size: 12px; letter-spacing: 1px; }
+/* The name is a child label: a button with children is sized by them, not by its own text. */
+.tree-btn-label { margin: 0; padding: 0; }
 .tree-badge {
     position: absolute; top: -7px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px;
     background-color: var(--gold); border-width: 1px; border-color: var(--bg-deep);
