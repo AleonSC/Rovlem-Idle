@@ -60,7 +60,9 @@ namespace Lemrov
             mining.Depletes = true;
             Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
             Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
+            Node(mining, "rock_clay", "Clay Rock", 1, 3.0, 6, "clay");
             Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 14, "ore_iron");
+            Node(mining, "rock_sand", "Sand Pit", 10, 3.5, 10, "sand");
             Node(mining, "rock_silver", "Silver Rock", 20, 4.5, 17, "ore_silver");
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
             Node(mining, "rock_gold", "Gold Rock", 45, 5.5, 26, "ore_gold");
@@ -104,10 +106,15 @@ namespace Lemrov
             Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp").Group = "Coast";
             Node(fishing, "spot_perch", "Perch Pond", 10, 4.5, 15, "raw_perch").Group = "Lake";
             Node(fishing, "spot_trout", "Trout Stream", 20, 5.0, 20, "raw_trout").Group = "River";
-            Node(fishing, "spot_mackerel", "Mackerel Shoal", 30, 5.5, 26, "raw_mackerel").Group = "Coast";
+            // The coast spots wash up a little sand (Mining's Sand Pit is its home).
+            var mackerel = Node(fishing, "spot_mackerel", "Mackerel Shoal", 30, 5.5, 26, "raw_mackerel");
+            mackerel.Group = "Coast";
+            mackerel.Outputs.Add(new Drop("sand", 1, 2, 0.08));
             Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon").Group = "River";
             Node(fishing, "spot_pike", "Pike Reeds", 45, 6.3, 35, "raw_pike").Group = "Lake";
-            Node(fishing, "spot_sea_bass", "Sea Bass Rocks", 50, 6.6, 38, "raw_sea_bass").Group = "Coast";
+            var seaBass = Node(fishing, "spot_sea_bass", "Sea Bass Rocks", 50, 6.6, 38, "raw_sea_bass");
+            seaBass.Group = "Coast";
+            seaBass.Outputs.Add(new Drop("sand", 1, 2, 0.08));
             Node(fishing, "spot_catfish", "Catfish Hole", 55, 6.8, 41, "raw_catfish").Group = "River";
             Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin").Group = "Lake";
             Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 7.5, 54, "raw_sturgeon").Group = "River";
@@ -323,7 +330,7 @@ namespace Lemrov
             Recipe(cooking, "cook_glimmerfin", "Glimmerfin", 60, 3.5, 60, "glimmerfin", new ItemStack("raw_glimmerfin", 1));
             Recipe(cooking, "cook_sturgeon", "Sturgeon", 70, 3.8, 72, "sturgeon", new ItemStack("raw_sturgeon", 1));
             Recipe(cooking, "cook_moonray", "Moonray", 80, 4.0, 85, "moonray", new ItemStack("raw_moonray", 1));
-            Recipe(cooking, "cook_fish_stew", "Hearty Fish Stew", 85, 4.2, 92, "fish_stew", new ItemStack("sturgeon", 1), new ItemStack("mushroom", 1));
+            Recipe(cooking, "cook_fish_stew", "Hearty Fish Stew", 85, 4.2, 92, "fish_stew", new ItemStack("sturgeon", 1), new ItemStack("mushroom", 1), Dish);
             Recipe(cooking, "cook_anglerfish", "Anglerfish", 90, 4.3, 96, "anglerfish", new ItemStack("raw_anglerfish", 1));
             Recipe(cooking, "cook_glazed_moonray", "Glazed Moonray", 92, 4.5, 102, "glazed_moonray", new ItemStack("moonray", 1), new ItemStack("sunfruit", 1));
             Recipe(cooking, "cook_starfeast", "Starfeast Platter", 99, 5.0, 118, "starfeast",
@@ -333,7 +340,7 @@ namespace Lemrov
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
-            crafting.HowTo = "Turn logs, flax, feathers, bones, nests and gems into unstrung bows, bowstrings, blank staves, totems, armour and jewellery. Totems boost XP in other skills.";
+            crafting.HowTo = "Turn logs, flax, feathers, bones, nests, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, armour, jewellery, cooking dishes and vials. Totems boost XP in other skills.";
 
             // ---- Fletching: bows and arrows for the Ranged style, from logs, flax, feathers and bars ----
             var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "fletch", "fletch ", "fletch");
@@ -348,6 +355,7 @@ namespace Lemrov
             StaffInscriptions(c, inscription);
             MagicSpells(c);
             RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
+            PotteryRecipes(c, crafting);
             Workplaces(c, crafting, smithing); // some take cloth
         }
 
@@ -506,7 +514,7 @@ namespace Lemrov
         /// strings each unstrung bow with a bowstring. Inscription finishes the staves (Magic): StaffInscriptions.
         /// Items are added here too, so the recipes and what they make stay together. Each recipe sits under a skill panel
         /// header (NodeDef.Group) by what it makes: Crafting's Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather and
-        /// Robes, in that order (a group's place is where its first recipe is added); Fletching's Bows, then Arrows.
+        /// Robes, then Pottery & Glass (PotteryRecipes), in that order (a group's place is where its first recipe is added); Fletching's Bows, then Arrows.
         /// </summary>
         static void CraftingRecipes(GameContent c, SkillDef crafting, SkillDef fletching)
         {
@@ -709,6 +717,16 @@ namespace Lemrov
         }
 
         /// <summary>Crafting's last group, Robes: Magic armour from cloth and glyphs.</summary>
+        /// <summary>Crafting's Pottery & Glass: the cooking dish from clay, and vials from sand.</summary>
+        static void PotteryRecipes(GameContent c, SkillDef crafting)
+        {
+            // Pottery & Glass: Mining's clay shaped into the dish Cooking's soups, stews and pies need; its sand melted
+            // into glass and blown into vials (cheaper than the Herblore shop's).
+            Recipe(crafting, "craft_cooking_dish", "Cooking Dish", 1, 2.5, 6, "cooking_dish", new ItemStack("clay", 1)).Group = "Pottery & Glass";
+            Recipe(crafting, "craft_molten_glass", "Molten Glass", 10, 2.5, 10, "molten_glass", new ItemStack("sand", 1)).Group = "Pottery & Glass";
+            Recipe(crafting, "craft_vial", "Empty Vial", 12, 2.5, 12, VialId, new ItemStack("molten_glass", 1)).Group = "Pottery & Glass";
+        }
+
         static void RobeRecipes(GameContent c, SkillDef crafting)
         {
             // Magic robes: cloth woven from Foraging's cotton (1 hat, 2 bottom, 3 top) + 3 glyphs per cloth, a
@@ -968,6 +986,9 @@ namespace Lemrov
         /// <summary>
         /// Cooking's dishes from Farming's crops. Each sits between the fish on Cooking's heal ladder (CookingReaches99).
         /// </summary>
+        /// <summary>Crafting's clay dish: every soup, stew and pie is cooked in one, and it goes with the food.</summary>
+        static ItemStack Dish { get { return new ItemStack("cooking_dish", 1); } }
+
         static void FarmDishes(GameContent c, SkillDef cooking)
         {
             Item(c, "baked_potato", "Baked Potato", ItemCategory.Food, 5).Heal = 120;
@@ -977,10 +998,10 @@ namespace Lemrov
             Item(c, "starbread", "Starbread", ItemCategory.Food, 110).Heal = 3100;
             Recipe(cooking, "cook_baked_potato", "Baked Potato", 5, 2.1, 15, "baked_potato", new ItemStack("potato", 1));
             Recipe(cooking, "cook_vegetable_soup", "Vegetable Soup", 15, 2.4, 24, "vegetable_soup",
-                new ItemStack("potato", 1), new ItemStack("onion", 1), new ItemStack("cabbage", 1));
-            Recipe(cooking, "cook_pumpkin_pie", "Pumpkin Pie", 35, 2.9, 38, "pumpkin_pie", new ItemStack("pumpkin", 1), new ItemStack("wheat", 2));
+                new ItemStack("potato", 1), new ItemStack("onion", 1), new ItemStack("cabbage", 1), Dish);
+            Recipe(cooking, "cook_pumpkin_pie", "Pumpkin Pie", 35, 2.9, 38, "pumpkin_pie", new ItemStack("pumpkin", 1), new ItemStack("wheat", 2), Dish);
             Recipe(cooking, "cook_ember_stew", "Ember Stew", 65, 3.6, 68, "ember_stew",
-                new ItemStack("emberpepper", 1), new ItemStack("onion", 1), new ItemStack("potato", 1));
+                new ItemStack("emberpepper", 1), new ItemStack("onion", 1), new ItemStack("potato", 1), Dish);
             Recipe(cooking, "cook_starbread", "Starbread", 88, 4.2, 94, "starbread", new ItemStack("starwheat", 2), new ItemStack("wheat", 1));
         }
 

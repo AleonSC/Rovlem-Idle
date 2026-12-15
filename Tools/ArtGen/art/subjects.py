@@ -2,6 +2,7 @@
 
 from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, shrimp, straw_dummy, tree, wooden_dummy
 from .rocks import ROCK_DRAW
+from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
 from .icons import icon_anvil, icon_axe, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_surplus, icon_thrift, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
@@ -47,6 +48,12 @@ SUBJECTS = {
     "ore_tin": ("Items", ore("#6d6762", "#cfd6de")),
     "ore_iron": ("Items", ore("#6d6762", "#a8563c")),
     "coal": ("Items", coal()),
+    "clay": ("Items", clay()),
+    "sand": ("Items", sand()),
+    "cooking_dish": ("Items", cooking_dish()),
+    "molten_glass": ("Items", molten_glass()),
+    "rock_clay": ("Nodes", node_clay),
+    "rock_sand": ("Nodes", node_sand),
     "bar_bronze": ("Items", bar("#c98a3d")),
     "bar_iron": ("Items", bar("#9aa0a8")),
     "bar_steel": ("Items", bar("#7f97b4")),

@@ -113,6 +113,7 @@ namespace Lemrov
             golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.78));
             golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.55));
             golem.Drops.Add(new Drop("ore_starsteel", 1, 2, 0.06));
+            golem.Drops.Add(Drop.AsCargo("sand", 2, 6, 0.2)); // it crumbles
             golem.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
             golem.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));

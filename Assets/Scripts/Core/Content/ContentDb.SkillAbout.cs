@@ -16,7 +16,7 @@ namespace Lemrov
             About(c, "mining",
                 "Break open the rocks of the land for ore, coal and the odd gem. Every bar the smith pours, and so every piece of metal gear, begins in the mine.",
                 "The deeper seams hold stranger metals, harder to cut and worth far more.")
-                .Feed("smithing", "ore, coal").Feed("crafting", "gems");
+                .Feed("smithing", "ore, coal").Feed("crafting", "gems, clay, sand");
             About(c, "fishing",
                 "Work the rivers, lakes and coasts for fish. Cooked into meals, your catch is what keeps you standing in a fight.",
                 "Patient anglers find stranger things in deeper water.")
@@ -55,7 +55,7 @@ namespace Lemrov
             About(c, "crafting",
                 "The workshop at the heart of it all: carve bows and staves, sew robes and leathers, set gems into jewellery and build the tools other trades depend on.",
                 "Totems carved here quietly speed the learning of other skills.")
-                .Feed("fletching", "bows, strings").Feed("inscription", "staves").Feed("magic", "robes").Feed("ranged", "leathers").Feed("sailing", "boats");
+                .Feed("fletching", "bows, strings").Feed("inscription", "staves").Feed("magic", "robes").Feed("ranged", "leathers").Feed("sailing", "boats").Feed("cooking", "dishes").Feed("herblore", "vials");
             About(c, "fletching",
                 "String bows and make arrows. Every shot a ranger fires starts on the fletcher's bench.",
                 "Finer woods and metals make bows that hit harder and arrows that fly truer.")

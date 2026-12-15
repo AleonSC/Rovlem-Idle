@@ -6,6 +6,8 @@ stone (anim.py writes them as bg_<rockId>, WorkScene shows a node's own backdrop
   silver  - fine branching wires, tarnished dark with bright fresh breaks
   gold    - flecks and nuggets in white quartz veins, the rock around stained red
   coal    - flat horizontal beds with shale partings
+  clay    - soft wet banks of grey and reddish clay in wavy beds, scooped by the pick, damp and dripping
+  sand    - pale sandy strata crumbling out of the rock, trickles running down into heaps on the floor
   gems    - rough mottled clumps with a few crystal points (cut gems only look like gems after cutting)
   fantasy - (duskite, starsteel) branching veins
   fallen star - an impact node in a crater, cracks radiating out with metal seeped into them, glowing. It pulses:
@@ -256,6 +258,66 @@ def coal(wl):
     for x in range(0, wl.w, 9):                          # cleat cracks across the beds
         wl.set(x + 2, beds[1][0] + 1, hexc("#3a3532"))
 
+def clay(wl):
+    """Clay lies in soft banks: thick wavy beds of grey and reddish clay, smoothed and scooped by the pick, damp
+    and glistening, with drips running down."""
+    grey, red, wet = hexc("#5e524e"), hexc("#6e3e30"), hexc("#a8b4c0")
+    beds = ((14, 6, grey), (22, 4, red), (28, 6, grey))
+    m = set()
+    for y0, th, col in beds:
+        for x in range(wl.w):
+            wav = int(round(math.sin(x * 2 * math.pi / wl.w * 2 + y0) * 1.5 + math.sin(x * .4 + y0) * .5))
+            t = max(1, int(round(th + 1.5 * math.sin(x * 2 * math.pi / wl.w * 3 + y0))))
+            for k in range(t):
+                y = y0 + wav + k
+                if not wl.ok(x, y): continue
+                c = shade(col, 1.2 if k == 0 else .8 if k == t - 1 else 1)
+                if (x * 7 + y * 3) % 11 == 0: c = shade(c, .9)
+                wl.set(x, y, c); m.add((x % wl.w, y))
+    for _ in range(9):                                   # scoops cut by the pick: a dark rim under a smooth hollow
+        cx, cy = wl.rnd.randrange(wl.w), wl.rnd.randint(15, 31)
+        for dx in range(-3, 4):
+            dy = int(round(math.sqrt(max(0, 9 - dx * dx)) * .6))
+            if (cx + dx) % wl.w in range(wl.w) and ((cx + dx) % wl.w, cy + dy) in m:
+                wl.tint(cx + dx, cy + dy, hexc("#3a302c"), .5)
+                wl.tint(cx + dx, cy + dy - 1, hexc("#ffffff"), .12)
+    for (x, y) in sorted(m):                             # wet sheen
+        if wl.rnd.random() < .04: wl.tint(x, y, wet, .4)
+    for _ in range(7):                                   # drips running down from the lowest bed
+        x = wl.rnd.randrange(wl.w)
+        for d in range(wl.rnd.randint(2, 6)):
+            wl.tint(x, 35 + d, hexc("#6a7680"), .4 - d * .05)
+
+def sand(wl):
+    """Soft sandstone crumbling into sand: pale banded strata in the wall, and fine trickles running down into
+    heaps against the floor."""
+    pale, gold, dark = hexc("#a08a5e"), hexc("#86683e"), hexc("#4a3c28")
+    for y0, th, col in ((13, 4, gold), (20, 3, pale), (27, 5, gold)):
+        for x in range(wl.w):
+            wav = int(round(math.sin(x * 2 * math.pi / wl.w + y0 * .7) * 1.6 + math.sin(x * .3 + y0) * .7))
+            t = int(round(th + 1.8 * math.sin(x * 2 * math.pi / wl.w * 3 + y0 * 1.3)))
+            if t < 1: continue                                                 # the bed pinches out
+            for k in range(t):
+                c = shade(col, 1.15 if k == 0 else .85 if k == t - 1 else 1)
+                if (x * 5 + (y0 + k) * 3) % 13 == 0: c = shade(c, .82)      # grains
+                elif (x * 3 + k) % 17 == 0: c = shade(c, 1.2)
+                wl.tint(x, y0 + wav + k, c, .8)
+            if x % 11 == 3: wl.set(x, y0 + wav + t, dark)                     # crumbling lip
+    for _ in range(8):                                   # trickles of sand running down
+        x, y = wl.rnd.randrange(wl.w), wl.rnd.randint(18, 30)
+        for yy in range(y, wl.h - 9):
+            if (yy + x) % 3: wl.tint(x, yy, pale, .4)
+    w, h = wl.w, wl.h
+    for cx in (10, 52, 70, 112):                         # heaps on the floor
+        r = wl.rnd.randint(6, 9)
+        for x in range(cx - r, cx + r + 1):
+            top = int(round((1 - abs(x - cx) / (r + 1)) * 5))
+            for y in range(h - 8 - top, h - 6):
+                xx = x % w
+                c = shade(pale, 1.1) if y == h - 8 - top else shade(gold, .9) if x > cx else gold
+                if (xx * 7 + y * 5) % 9 == 0: c = shade(c, .8)
+                wl.px[xx, y] = c
+
 def silver(wl):
     """Native silver grows in fine branching wires and sheets, tarnished dark; only fresh breaks shine."""
     m = set()
@@ -373,7 +435,7 @@ from art.core import Canvas
 
 
 WALLS = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_silver": silver, "rock_coal": coal,
-         "rock_gold": gold, "rock_deep_coal": coal}
+         "rock_gold": gold, "rock_deep_coal": coal, "rock_clay": clay, "rock_sand": sand}
 # Ore colour of the rocks whose wall is drawn from it (gems, the geode, the fantasy metals).
 ORE = {"rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_starsteel_vein": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_geode": "#4f7fd8",
        **{"rock_" + g: c for g, c in GEMS.items()}}
@@ -414,5 +476,5 @@ def rock_wall_glow(rock_id):
 
 
 PULSE_LOW = 0.1  # the backdrop's (dim) glow; WorkScene fades bgglow_ in over it
-ROCK_WALLS = ["rock_copper", "rock_tin", "rock_iron", "rock_silver", "rock_coal", "rock_gold", "rock_deep_coal", "rock_duskite", "rock_starsteel", "rock_aurorite", "rock_rift_vein", "rock_copper_seam", "rock_starfall_seam",
+ROCK_WALLS = ["rock_copper", "rock_tin", "rock_clay", "rock_sand", "rock_iron", "rock_silver", "rock_coal", "rock_gold", "rock_deep_coal", "rock_duskite", "rock_starsteel", "rock_aurorite", "rock_rift_vein", "rock_copper_seam", "rock_starfall_seam",
               "rock_starsteel_vein", "rock_geode", "rock_fallen_star"] + ["rock_" + g for g in GEMS]

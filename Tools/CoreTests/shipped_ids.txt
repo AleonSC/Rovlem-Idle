@@ -397,10 +397,12 @@ item cabbage_seed
 item catfish
 item cherry
 item cherry_sapling
+item clay
 item cloth
 item cloud_sheep
 item coal
 item coins
+item cooking_dish
 item cotton
 item cow
 item crowbar
@@ -543,6 +545,7 @@ item mint
 item mint_mending
 item mint_seed
 item mint_tea
+item molten_glass
 item moon_rabbit
 item moonleaf
 item moonleaf_fortune
@@ -633,6 +636,7 @@ item sage_focus
 item sage_seed
 item sage_tea
 item salmon
+item sand
 item sapphire
 item sapphire_ring
 item scouting_report
@@ -925,6 +929,7 @@ node craft_bone_totem_yew_5
 node craft_bowstring
 node craft_bronze_amulet
 node craft_cloth
+node craft_cooking_dish
 node craft_crude_staff
 node craft_diamond_ring
 node craft_drakehide_body
@@ -954,6 +959,7 @@ node craft_leather_body
 node craft_leather_chaps
 node craft_leather_coif
 node craft_logging_camp
+node craft_molten_glass
 node craft_mystic_hat
 node craft_mystic_robe_bottom
 node craft_mystic_robe_top
@@ -1027,6 +1033,7 @@ node craft_unstrung_bow_oak
 node craft_unstrung_bow_willow
 node craft_unstrung_bow_yew
 node craft_unstrung_crude_bow
+node craft_vial
 node craft_void_hat
 node craft_void_robe_bottom
 node craft_void_robe_top
@@ -1149,6 +1156,7 @@ node quest_ward_lantern
 node rabbit
 node rock_amethyst
 node rock_aurorite
+node rock_clay
 node rock_coal
 node rock_copper
 node rock_copper_seam
@@ -1162,6 +1170,7 @@ node rock_gold
 node rock_iron
 node rock_rift_vein
 node rock_ruby
+node rock_sand
 node rock_sapphire
 node rock_silver
 node rock_starfall_seam
