@@ -444,13 +444,17 @@
 .node-group-frame { width: 34px; height: 34px; margin-right: 14px; }
 .node-group-frame > .banner-frame-sprite { width: 24px; height: 24px; }
 .node-group-gem { width: 9px; height: 9px; margin: 0 10px; }
-/* A gold line fading out between the count box and the fold buttons. */
+/* A gold line between the count box and the fold buttons. Folding (FoldMotion, 0.22 s like the body's slide): closed,
+   a short dim stub; open, it sweeps out to full length in gold. */
 .node-group-rule {
     flex-grow: 1; height: 1px; margin-left: 14px; background-color: var(--gold-dark); opacity: 0.6;
+    scale: 0.12 1; transform-origin: left;
+    transition-property: scale, opacity, background-color; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
 }
+.node-group.open .node-group-rule { scale: 1 1; opacity: 0.9; background-color: var(--gold); }
 .node-group-caret {
     width: 8px; height: 12px; margin-right: 12px; -unity-background-image-tint-color: var(--gold);
-    transition-property: rotate; transition-duration: 0.12s;
+    transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
 }
 .node-group-title { font-size: 20px; color: var(--gold); -unity-font-style: bold; letter-spacing: 3px; }
 .node-group-info { font-size: 12px; color: var(--text-dim); margin-left: auto; }
@@ -469,6 +473,9 @@
 .group-fold-icon { width: 12px; height: 8px; margin: 1px 0; -unity-background-image-tint-color: var(--gold); }
 .node-group-grid { display: none; padding-bottom: 4px; }
 .node-group.open .node-group-grid { display: flex; }
+/* Closing (FoldMotion): shown while its height runs down to 0; clipped only while it moves. */
+.node-group.folding .node-group-grid { display: flex; }
+.fold-running { overflow: hidden; }
 .node-group.open .node-group-caret { rotate: 90deg; }
 .node-group.active > .node-group-head { border-color: var(--gold); }
 .node-group.locked .node-group-title { color: var(--text-dim); }
