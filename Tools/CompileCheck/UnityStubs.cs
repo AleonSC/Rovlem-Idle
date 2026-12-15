@@ -304,6 +304,7 @@ namespace UnityEditor
     public enum TextureImporterType { Default, NormalMap, GUI, Sprite, Cursor }
     public enum TextureImporterCompression { Uncompressed, Compressed, CompressedHQ, CompressedLQ }
     public enum TextureImporterNPOTScale { None, ToNearest, ToLarger, ToSmaller }
+    public enum TextureImporterMipFilter { BoxFilter, KaiserFilter }
     public class TextureImporter : AssetImporter
     {
         public TextureImporterType textureType;
@@ -312,6 +313,7 @@ namespace UnityEditor
         public bool mipmapEnabled, alphaIsTransparency, isReadable;
         public UnityEngine.TextureWrapMode wrapMode;
         public TextureImporterNPOTScale npotScale;
+        public TextureImporterMipFilter mipmapFilter;
     }
     public struct AudioImporterSampleSettings { public UnityEngine.AudioClipLoadType loadType; }
     public class AudioImporter : AssetImporter { public AudioImporterSampleSettings defaultSampleSettings; }

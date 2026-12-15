@@ -106,8 +106,18 @@ def _title_glyph(ch):
     return img
 
 
+# The title is saved TITLE_SCALE x (nearest neighbour) and imported with trilinear filtering + mipmaps (PixelArtImporter):
+# the UI scales with the screen, so at a fractional scale a 1x point-filtered wordmark gets uneven, jagged pixels.
+# 8 is a power of two, so every mip level is an exact box-downscale of the art.
+TITLE_SCALE = 8
+
+
+def _save_title(img, path):
+    img.resize((img.width * TITLE_SCALE, img.height * TITLE_SCALE), Image.NEAREST).save(path)
+
+
 def title_art():
-    """Art/Ui/title_wordmark.png (whole word) and title_glyph_<i>.png (one per character, for the splash)."""
+    """Art/Ui/title_wordmark.png (whole word) and title_glyph_<i>.png (one per character, for the splash), at TITLE_SCALE."""
     d = os.path.join(ART, "Ui")
     glyphs = [_title_glyph(ch) for ch in TITLE_WORD]
     width = sum(g.width for g in glyphs) + TITLE_GAP * (len(glyphs) - 1) - 2 * (len(glyphs) - 1)
@@ -115,9 +125,9 @@ def title_art():
     x = 0
     for i, g in enumerate(glyphs):
         word.alpha_composite(g, (x, 0))
-        g.save(os.path.join(d, "title_glyph_%d.png" % i))
+        _save_title(g, os.path.join(d, "title_glyph_%d.png" % i))
         x += g.width - 2 + TITLE_GAP
-    word.save(os.path.join(d, "title_wordmark.png"))
+    _save_title(word, os.path.join(d, "title_wordmark.png"))
     print("title: word %dx%d, glyphs %s" % (word.width, word.height, [g.width for g in glyphs]))
 
 

@@ -12,7 +12,7 @@ namespace Lemrov.EditorTools
     {
         const string Folder = "Assets/Resources/Art/";
 
-        public override uint GetVersion() { return 4; }
+        public override uint GetVersion() { return 5; }
 
         void OnPreprocessTexture()
         {
@@ -25,6 +25,14 @@ namespace Lemrov.EditorTools
             ti.alphaIsTransparency = true;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.npotScale = TextureImporterNPOTScale.None;
+            // The "LEMROV." title is saved pre-upscaled 8x (Tools/ArtGen title_art): smooth filtering + mipmaps keep its
+            // pixels even at the UI's fractional screen scales, where point filtering makes them jagged.
+            if (assetPath.StartsWith(Folder + "Ui/title_"))
+            {
+                ti.filterMode = FilterMode.Trilinear;
+                ti.mipmapEnabled = true;
+                ti.mipmapFilter = TextureImporterMipFilter.BoxFilter;
+            }
             // The character customizer recolours the player's sprites from their pixels (PlayerLook).
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             ti.isReadable = (assetPath.StartsWith(Folder + "Anim/") && file.StartsWith("player_")) || assetPath == Folder + "Characters/player.png"
