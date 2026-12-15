@@ -719,7 +719,7 @@ FARM_CROPS.update({t: col for t, (_, _, col, _) in artgen.FRUIT_TREES.items()})
 def chore_clips(node_id):
     """A farmhand's or stablehand's chores and Husbandry's animals (WorkScene.cs, PenField.cs): the job sways a
     little (idle); each go (an animal's harvest) kicks up its bits (hit)."""
-    table = artgen.CHORES if node_id in artgen.CHORES else artgen.BARN_CHORES if node_id in artgen.BARN_CHORES else artgen.ANIMALS
+    table = artgen.CHORES if node_id in artgen.CHORES else artgen.BARN_CHORES if node_id in artgen.BARN_CHORES else artgen.RARE_ANIMALS if node_id in artgen.RARE_ANIMALS else artgen.ANIMALS
     cols = [hexc(c) for c in table[node_id][1]]
     layer = node_layer(node_id)
     clips = {"idle": [place(sway(layer, dx)) for dx in (0, 1, 0, -1)]}
@@ -971,7 +971,7 @@ SCENE_NODES = {
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS + ["astral"]] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS),
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
-    "husbandry": list(artgen.BARN_CHORES) + list(artgen.ANIMALS),
+    "husbandry": list(artgen.BARN_CHORES) + list(artgen.ANIMALS) + list(artgen.RARE_ANIMALS),
     "sailing": list(VOYAGES),
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS] + ["make_" + i for i in artgen.INCENSE],

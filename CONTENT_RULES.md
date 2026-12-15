@@ -226,6 +226,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       sold in the skill's shop, the feed has a source, and the tier. Art: `ANIMALS` in `art/husbandry.py` (saved to both
       `Items/<id>` and `Nodes/<id>`). Barn chores are plain nodes with art from `BARN_CHORES`. A full pen stays under 75%
       of an item's home rate (the `GatheringSideRates` test checks).
+      Every plain animal has a rare variant from `Rare(...)` (`RareOf`/`Rare` link both ways, same pen and feed, twice
+      the produce, not sold: `Validate()` checks); its art is an entry in `RARES` in `art/husbandry.py` (a recolour).
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
       `WorldMap`, in the `cartography` skill only. A new terrain is a new letter in the grid plus its survey node; land
       you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks

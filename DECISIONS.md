@@ -54,6 +54,12 @@ Entry format:
 - Why: "make steps wait until you talk to Hale, like the mockup" (the mockup's tracker said "Then talk to Hale").
 - Rejected: steps finishing by themselves with the next dialog popping up.
 
+## 2026-12-15: Husbandry breeding: a dedicated pen, more stock plus rare variants, free
+- Decision: a dedicated breeding pen (2 slots for a pair of one kind). Breeding gives more stock (babies to the bank) and
+  sometimes a rare variant; it costs nothing.
+- Why: the owner's choice from the options offered ("dedicated breeding pen, more stock plus rare variants, free").
+- Rejected: breeding in any pen; inherited traits; breeding costing feed or coins.
+
 ## 2026-12-15: Husbandry care is tending, not instant; maxed needs lock in a bonus
 - Decision: picking Feed, Play or Groom switches the player's action to tending that animal's stat; it builds up slowly
   like idling any node. At 100% the stat shows a visible "max" bonus and is locked in until the next harvest.

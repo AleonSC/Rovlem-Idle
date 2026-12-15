@@ -398,6 +398,7 @@ item catfish
 item cherry
 item cherry_sapling
 item cloth
+item cloud_sheep
 item coal
 item coins
 item cotton
@@ -433,6 +434,7 @@ item flax
 item fletchers_bench
 item foragers_basket
 item forged_seal
+item frost_yak
 item frostplate
 item glazed_moonray
 item glimmerfin
@@ -480,6 +482,7 @@ item gold_ruby_pendant
 item gold_sapphire_band
 item gold_sapphire_pendant
 item golden_fleece
+item golden_hen
 item golden_ram
 item golem_helm
 item grubbs_tooth
@@ -509,6 +512,7 @@ item iron_platelegs
 item iron_shield
 item iron_stove
 item iron_sword
+item jade_duck
 item lamplighter_lantern
 item lavender
 item lavender_focus
@@ -539,6 +543,7 @@ item mint
 item mint_mending
 item mint_seed
 item mint_tea
+item moon_rabbit
 item moonleaf
 item moonleaf_fortune
 item moonleaf_seed
@@ -619,6 +624,7 @@ item rift_ring
 item rifthide_body
 item rifthide_chaps
 item rifthide_coif
+item rose_pig
 item rowboat
 item ruby
 item ruby_ring
@@ -644,6 +650,7 @@ item silver_diamond_band
 item silver_diamond_pendant
 item silver_emerald_band
 item silver_emerald_pendant
+item silver_goat
 item silver_ruby_band
 item silver_ruby_pendant
 item silver_sapphire_band
@@ -665,6 +672,7 @@ item starfeast
 item starfruit
 item starfruit_sapling
 item starfruit_swiftness
+item starry_cow
 item starsteel_amulet
 item starsteel_helmet
 item starsteel_platebody
@@ -681,6 +689,7 @@ item steel_platelegs
 item steel_shield
 item steel_sword
 item sturgeon
+item sun_ram
 item sunfruit
 item sunfruit_tea
 item sunfruit_vigor
@@ -828,6 +837,7 @@ node chest_royal_strongbox
 node chest_strongbox
 node chest_tackle_box
 node cliffside_nests
+node cloud_sheep
 node collect_eggs
 node cook_anglerfish
 node cook_baked_potato
@@ -1050,9 +1060,11 @@ node fletch_bow_oak
 node fletch_bow_willow
 node fletch_bow_yew
 node fletch_crude_bow
+node frost_yak
 node gather_water
 node glowcap_hollow
 node goat
+node golden_hen
 node golden_ram
 node heist_bank_vault
 node heist_royal_treasury
@@ -1080,6 +1092,7 @@ node inscribe_steam
 node inscribe_storm
 node inscribe_void
 node inscribe_water
+node jade_duck
 node lavender_planter
 node make_incense_ash
 node make_incense_glowcap
@@ -1091,6 +1104,7 @@ node make_incense_thyme
 node marsh_herb_beds
 node mend_fences
 node mint_planter
+node moon_rabbit
 node moonleaf_planter
 node moonmelon_patch
 node muck_out
@@ -1154,6 +1168,7 @@ node rock_starfall_seam
 node rock_starsteel
 node rock_starsteel_vein
 node rock_tin
+node rose_pig
 node sage_planter
 node sail_coastal_run
 node sail_edge_of_map
@@ -1163,6 +1178,7 @@ node sail_river_trade
 node sail_trade_route
 node shear_sheep
 node sheep
+node silver_goat
 node silverbark_thicket
 node smelt_astralite
 node smelt_aurorite
@@ -1236,7 +1252,9 @@ node spot_sturgeon_falls
 node spot_trout
 node starbloom_glade
 node starfruit_tree
+node starry_cow
 node starwheat_field
+node sun_ram
 node sunfruit_bush
 node survey_copper_hills
 node survey_crater

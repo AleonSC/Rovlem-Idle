@@ -73,7 +73,10 @@ namespace Lemrov
             return PenRankBlocked(slot) ? "Requires " + PenSkill.Ranks[PenRankNeeded(slot)].Name + " rank" : null;
         }
 
-        int PenRankNeeded(int slot) { return Math.Min(GameRules.PenTier(slot), PenSkill.Ranks.Count - 1); }
+        int PenRankNeeded(int slot)
+        {
+            return GameRules.IsBreedSlot(slot) ? 0 : Math.Min(GameRules.PenTier(slot), PenSkill.Ranks.Count - 1); // breeding: any rank, a level
+        }
 
         /// <summary>Null if you can unlock the slot now (the one before it in its pen open, your rank and level, the coins), else why not.</summary>
         public string CanUnlockPenSlot(int slot)
@@ -142,7 +145,7 @@ namespace Lemrov
         public long AnimalYield(int slot, Drop output)
         {
             var node = PenAnimal(slot);
-            if (node == null) return 0;
+            if (node == null || GameRules.IsBreedSlot(slot)) return 0; // the breeding pen breeds instead
             return (long)Math.Floor(output.Min * PenProduce(GameRules.PenTier(slot)) * (1 + AnimalBonus(slot)) + 1e-9) * Yield(node);
         }
 
@@ -166,7 +169,13 @@ namespace Lemrov
             if (PenRankBlocked(slot)) return PenRankLock(slot);
             var node = PenSkill != null && animalId != null ? PenSkill.Node(animalId) : null;
             if (node == null || !node.Animal) return "That isn't an animal";
-            if (node.PenTier != GameRules.PenTier(slot)) return node.Name + " lives in " + PenName(node.PenTier);
+            if (GameRules.IsBreedSlot(slot))
+            {
+                // The breeding pen takes any animal, but the pair must be one kind (an animal and its rare count as one).
+                var other = PenAnimal(slot ^ 1);
+                if (other != null && Kind(other) != Kind(node)) return "A pair must be one kind: " + PenSkill.Node(Kind(other)).Name + "s";
+            }
+            else if (node.PenTier != GameRules.PenTier(slot)) return node.Name + " lives in " + PenName(node.PenTier);
             var why = Ranks.NodeLock(Content, State, node);
             if (why != null) return why;
             if (AnimalsInStock(node) <= 0) return "No " + Content.ItemName(node.Stock) + ": buy one in the shop";
@@ -202,7 +211,7 @@ namespace Lemrov
         /// <summary>"a small pen": what a pen of the tier is, for messages.</summary>
         public static string PenName(int tier)
         {
-            return tier == 0 ? "a small pen" : tier == 1 ? "a medium pen" : "a large pen";
+            return tier == 0 ? "a small pen" : tier == 1 ? "a medium pen" : tier == 2 ? "a large pen" : "the breeding pen";
         }
 
         /// <summary>The need a tending care raises (feed: fed, play: fun, groom: clean).</summary>
@@ -337,17 +346,68 @@ namespace Lemrov
             }
         }
 
+        /// <summary>The plain animal of a kind: itself, or the animal a rare is a variant of.</summary>
+        string Kind(NodeDef animal) { return animal.RareOf ?? animal.Id; }
+
+        /// <summary>The breeding pen's pair (both slots, one kind), or false.</summary>
+        public bool BreedingPair(out NodeDef a, out NodeDef b)
+        {
+            int first = GameRules.BreedTier * GameRules.PenSlotsPerTier;
+            a = PenAnimal(first);
+            b = PenAnimal(first + 1);
+            return a != null && b != null && Kind(a) == Kind(b);
+        }
+
+        /// <summary>0..1: the chance the breeding pair has a baby at the next harvest (0 without a pair).</summary>
+        public double BreedChance()
+        {
+            NodeDef a, b;
+            if (!BreedingPair(out a, out b)) return 0;
+            int first = GameRules.BreedTier * GameRules.PenSlotsPerTier;
+            double happy = (AnimalHappiness(first) + AnimalHappiness(first + 1)) / 200;
+            return Math.Min(1, GameRules.BreedChance * happy + GameRules.BreedChancePerMaxed * (MaxedNeeds(first) + MaxedNeeds(first + 1)));
+        }
+
+        /// <summary>0..1: the chance a baby of the pair is its kind's rare (more with rare parents).</summary>
+        public double RareBirthChance()
+        {
+            NodeDef a, b;
+            if (!BreedingPair(out a, out b)) return 0;
+            int rares = (a.RareOf != null ? 1 : 0) + (b.RareOf != null ? 1 : 0);
+            return rares == 2 ? GameRules.RareBirthTwoParents : rares == 1 ? GameRules.RareBirthOneParent : GameRules.RareBirthChance;
+        }
+
+        /// <summary>The breeding pen at a harvest: maybe a baby (its kind, or its rare) to the bank as stock, with XP.</summary>
+        void Breed()
+        {
+            NodeDef a, b;
+            double chance = BreedChance();
+            if (chance <= 0 || Rng.NextDouble() >= chance) return;
+            BreedingPair(out a, out b);
+            var plain = PenSkill.Node(Kind(a));
+            bool rare = plain.Rare != null && Rng.NextDouble() < RareBirthChance();
+            var baby = rare ? PenSkill.Node(plain.Rare) : plain;
+            var info = new ActionCompletedInfo { SkillId = baby.SkillId, NodeId = baby.Id, Xp = baby.Xp, Pen = GameRules.BreedTier * GameRules.PenSlotsPerTier, Bred = true, RareBirth = rare };
+            GainItem(baby.Stock, 1);
+            info.Gained.Add(new ItemStack(baby.Stock, 1));
+            AddXp(baby.SkillId, info.Xp);
+            State.Stats.Add(Stat.AnimalsBred, 1);
+            if (rare) State.Stats.Add(Stat.RaresBred, 1);
+            if (ActionCompleted != null) ActionCompleted(info);
+        }
+
         /// <summary>Every animal gives its produce and XP times its pen's happiness (nothing at 0).</summary>
         void HarvestPens()
         {
-            var produce = new double[GameRules.PenTiers];
-            for (int t = 0; t < produce.Length; t++) produce[t] = PenProduce(t);
+            var produce = new double[GameRules.PenTiers + 1]; // the breeding pen's stays 0: it breeds instead
+            for (int t = 0; t < GameRules.PenTiers; t++) produce[t] = PenProduce(t);
             for (int i = 0; i < PenSlotCount; i++)
             {
                 var node = PenAnimal(i);
                 double share = node != null ? produce[GameRules.PenTier(i)] : 0;
                 if (share > 0) HarvestAnimal(i, node, share * (1 + AnimalBonus(i)));
             }
+            Breed();
             // The maxed needs' lock ends with the harvest: they fall again until tended back to 100.
             foreach (var p in State.Pens) for (int k = 0; k < p.Maxed.Length; k++) p.Maxed[k] = false;
         }

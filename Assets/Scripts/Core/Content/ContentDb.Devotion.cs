@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Lemrov
@@ -86,6 +87,17 @@ namespace Lemrov
                 new { Id = "cow", Favor = 3500.0, Hours = 3.0 }, new { Id = "yak", Favor = 4500.0, Hours = 4.0 },
                 new { Id = "golden_ram", Favor = 7500.0, Hours = 8.0 } };
             foreach (var r in rows) c.Item(r.Id).Dedication = new DedicationDef { Favor = r.Favor, RiteHours = r.Hours };
+            // A rare variant (bred only): twice its plain kind's favor and Rite, within a full bar and the Rite cap.
+            foreach (var n in c.Skill("husbandry").Nodes)
+            {
+                if (!n.Animal || n.RareOf == null) continue;
+                var plain = c.Item(n.RareOf).Dedication;
+                c.Item(n.Stock).Dedication = new DedicationDef
+                {
+                    Favor = Math.Min(Devotion.MaxFavor, plain.Favor * 2),
+                    RiteHours = Math.Min(Devotion.RiteMaxSeconds / 3600, plain.RiteHours * 2)
+                };
+            }
         }
 
         static OfferingDef O(string itemId, double favor) { return new OfferingDef(itemId, favor); }

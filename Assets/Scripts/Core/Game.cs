@@ -33,6 +33,8 @@ namespace Lemrov
         public int Plot = -1;
         /// <summary>Husbandry: which pen slot's animal was harvested; -1 for other actions.</summary>
         public int Pen = -1;
+        /// <summary>Husbandry: a baby born in the breeding pen (<see cref="RareBirth"/>: its kind's rare variant).</summary>
+        public bool Bred, RareBirth;
         /// <summary>Cartography: the map tile this action surveyed (Cartography.NoTile when patrolling charted land).</summary>
         public int SurveyedTile = Cartography.NoTile;
         /// <summary>Cartography: the point of interest this action explored on (else null), and whether that finished it.</summary>

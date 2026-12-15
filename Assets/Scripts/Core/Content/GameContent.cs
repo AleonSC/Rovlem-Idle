@@ -513,14 +513,18 @@ namespace Lemrov
                         need(s.Kind == SkillKind.Gathering && !n.Plot && n.Theft == null && n.Forage == null && n.SceneVerb == null && n.Inputs.Count == 0,
                             n.Id + ": an animal is a plain gathering node (no plot, theft, forage, scene verb or inputs)");
                         var stock = Item(n.Stock);
-                        need(stock != null && stock.ShopPrice > 0 && stock.ShopSkill == s.Id, n.Id + ": an animal needs a Stock item the skill's shop page sells");
+                        var plain = n.RareOf != null ? s.Node(n.RareOf) : null;
+                        if (n.RareOf != null)
+                            need(plain != null && plain.Animal && plain.RareOf == null && plain.Rare == n.Id && n.PenTier == plain.PenTier && stock != null && stock.ShopPrice == 0,
+                                n.Id + ": a rare animal names its plain animal (which names it back), shares its pen and isn't sold");
+                        else need(stock != null && stock.ShopPrice > 0 && stock.ShopSkill == s.Id, n.Id + ": an animal needs a Stock item the skill's shop page sells");
                         need(Item(n.Feed) != null && Completion.Sources(this, n.Feed).Count > 0, n.Id + ": an animal needs a Feed item something gives");
                         need(n.PenTier >= 0 && n.PenTier < GameRules.PenTiers && n.Rank >= n.PenTier,
                             n.Id + ": an animal's PenTier is 0.." + (GameRules.PenTiers - 1) + " and it needs at least that rank");
                         foreach (var d in n.Outputs)
                             need(d.Chance >= 1 && d.OneOf == null && d.Min == d.Max && d.Min > 0, n.Id + ": an animal's produce is a sure amount (Min = Max)");
                     }
-                    else need(n.Stock == null && n.Feed == null && n.PenTier == 0, n.Id + ": only animals have a Stock, Feed or PenTier");
+                    else need(n.Stock == null && n.Feed == null && n.PenTier == 0 && n.RareOf == null && n.Rare == null, n.Id + ": only animals have a Stock, Feed, PenTier or rare");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
                     if (n.Materials.Count > 0)
                     {

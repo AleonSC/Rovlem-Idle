@@ -663,6 +663,7 @@
 .pen-produce { white-space: normal; }
 /* Tending: the card wears a gold edge, the need being raised a gold name; a maxed need shows a gold MAX tag (+produce). */
 .pen-card.tending { border-color: var(--gold); }
+.pen-card.rare .plot-crop { color: var(--gold-bright); -unity-font-style: bold; }
 .pen-need.tending .pen-need-name { color: var(--gold-bright); }
 .pen-max-tag { width: 34px; margin-left: 4px; border-color: var(--gold); color: var(--gold-bright); -unity-text-align: middle-center; }
 .pen-need.maxed .pen-need-bar { border-color: var(--gold); }

@@ -320,6 +320,12 @@ static partial class Tests
         {
             if (!n.Animal) continue;
             var d = content.Item(n.Stock).Dedication;
+            if (n.RareOf != null)
+            {
+                var p = content.Item(n.RareOf).Dedication;
+                Check(d != null && d.Favor >= p.Favor && d.RiteHours >= p.RiteHours && (d.Favor > p.Favor || d.RiteHours > p.RiteHours), n.Stock + ": a rare variant is worth more than its plain kind");
+                continue;
+            }
             Check(d != null && d.Favor > prevFavor, n.Stock + " can be dedicated, worth more than the one before");
             if (d != null) prevFavor = d.Favor;
         }

@@ -334,6 +334,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,
   `TickPens`, so offline too) each animal gives floor(produce × its pen's happiness), XP and proficiency the same way,
   straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
+  The **breeding pen** (`GameRules.BreedTier`, the last `BreedSlots` = 2 slots, level 30 and coins, any rank) holds a pair
+  of any one kind (an animal and its rare count as one). It gives no produce; instead, at each harvest, the pair may have
+  a baby (`Game.BreedChance`: 20% times the pair's happiness, +3% per maxed need), free, to the bank as stock. A baby is
+  sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 3% from a plain pair, 25% with
+  one rare parent, always with two): bred only, never sold, twice the produce, in the plain kind's pen.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
   three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a workplace
   another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
@@ -397,7 +402,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   favor, 20% spare). Only Devotion: skilling potions still work alongside. Saved as "devotion"/"censer" (additive).
   UI: `Widgets/CenserBar.cs` under the shrine (lit stick, burns bar, Auto/Off, Change popup, Put out). **Altar**
   (`Core/Game.Altar.cs`, `ContentDb.AltarDedications`, Devotion level `Devotion.AltarLevel` 20): dedicate a Husbandry
-  animal from the bank (`ItemDef.Dedication`: favor, Rite hours; Hen 250/15m to Golden Ram 7,500/8h) to the patron
+  animal from the bank (`ItemDef.Dedication`: favor, Rite hours; Hen 250/15m to Golden Ram 7,500/8h; a bred rare variant twice its plain kind, within a full bar and 12h) to the patron
   (`Game.Dedicate`): its favor at once (past a full bar is lost), favor × 0.15 Devotion XP, and a **Rite** (`State.RiteGod`,
   `RiteSeconds`; `Devotion.BlessingTier`): the god's blessing works at Tier III while it runs, only while they are
   patron. More dedications add time up to `RiteMaxSeconds` (12h); one for another god replaces it. `TickRite` runs it

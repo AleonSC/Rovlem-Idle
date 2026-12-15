@@ -121,11 +121,14 @@ namespace Lemrov.Unity.UI
             readonly ItemDef animal;
             readonly Label held;
             readonly Button dedicate;
+            readonly bool rare; // a bred-only variant: shown once you hold one
 
             public AnimalCard(AltarBar bar, ItemDef animal)
             {
                 this.bar = bar;
                 this.animal = animal;
+                var node = bar.game.Content.Skill("husbandry") != null ? bar.game.Content.Skill("husbandry").Node(animal.Id) : null;
+                rare = node != null && node.RareOf != null;
                 Root = Banner.Card("altar-card");
                 var well = Banner.Well(Art.Sprite(Art.Item(animal.Id), 0, animal.Name), "altar-card-well");
                 held = Ui.Text("", "altar-card-held");
@@ -146,6 +149,7 @@ namespace Lemrov.Unity.UI
                 string why = g.CanDedicate(animal.Id);
                 Ui.SetText(held, "×" + Format.Compact(n));
                 Root.EnableInClassList("empty", n == 0);
+                Ui.Show(Root, !rare || n > 0);
                 Ui.SetText(dedicate, n == 0 ? "Buy in Shop" : "Dedicate");
                 dedicate.SetEnabled(why == null);
                 HoverCard.Hint(dedicate, why);

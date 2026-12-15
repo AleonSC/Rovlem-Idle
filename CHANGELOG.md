@@ -5,7 +5,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-15
 
 - Devotion: the Altar (level 20). Dedicate a Husbandry animal to your patron for a burst of favor and a Rite: their
-  blessing works at Tier III for 15 minutes (Hen) up to 8 hours (Golden Ram), offline too; more animals add time, up to 12 hours
+  blessing works at Tier III for 15 minutes (Hen) up to 8 hours (Golden Ram), offline too; more animals add time, up to 12 hours. Rare variants are worth twice their plain kind
+- Husbandry: a breeding pen (level 30): put a pair of one kind in it and each harvest they may have a baby, free,
+  straight to your bank; now and then it's a rare variant (Golden Hen, Jade Duck, ...) with twice the produce
 - Title screen: picking another adventurer now animates: their scene fades in and settles, their card unfolds with a gold flash, they drop in and land with a puff of gold dust, the level tag pops and Continue shines
 - Skills with a scene behind the node list (Fishing, Mining...) have a small eye button bottom right: it hides the node headers and cards so you can see the scene, and brings them back (remembered per skill)
 - Devotion: incense. Roll herbs and Ash into seven kinds of incense (Ash Cone to Starbloom) and light one in the new

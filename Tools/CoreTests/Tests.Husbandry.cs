@@ -128,4 +128,58 @@ static partial class Tests
         Check(Math.Abs((n0 - c.AnimalNeed(0, Need.Fed)) - 0.75 * (d0 - d.AnimalNeed(0, Need.Fed))) < 1e-6, "gloves: needs fall 25% slower");
         Check(g.CanStartSkill(hen.SkillId, hen.Id) != null, "an animal can't be started as an action");
     }
+
+    static void PensBreeding()
+    {
+        var g = NewGame();
+        var hen = content.Node("husbandry", "hen");
+        var duck = content.Node("husbandry", "duck");
+        int a = GameRules.BreedTier * GameRules.PenSlotsPerTier, b = a + 1;
+        string why;
+        Check(GameRules.IsBreedSlot(a) && GameRules.IsBreedSlot(b) && b == GameRules.PenSlotCount - 1, "the breeding pen is the last two slots");
+        Check(g.CanUnlockPenSlot(a) != null, "the breeding pen needs a level");
+        g.State.Skill("husbandry").Xp = XpTable.XpForLevel(30);
+        g.DevGive("coins", 100000);
+        Check(g.UnlockPenSlot(a, out why) && g.UnlockPenSlot(b, out why), "a Stablehand at 30 opens the breeding pen: " + why);
+        g.DevGive(hen.Stock, 2);
+        g.DevGive(duck.Stock, 1);
+        Check(g.PlaceAnimal(a, hen.Id, out why), "a hen in the breeding pen: " + why);
+        Check(g.BreedChance() == 0, "one animal can't breed");
+        Check(!g.PlaceAnimal(b, duck.Id, out why), "a pair must be one kind: " + why);
+        Check(g.PlaceAnimal(b, hen.Id, out why), "a second hen: " + why);
+        NodeDef pa, pb;
+        Check(g.BreedingPair(out pa, out pb), "a pair");
+        Check(Math.Abs(g.BreedChance() - GameRules.BreedChance * GameRules.NewAnimalNeed / 100) < 1e-9, "the chance follows the pair's happiness: " + g.BreedChance());
+        Check(g.AnimalYield(a, hen.Outputs[0]) == 0, "the breeding pen gives no produce");
+        long feathers = g.State.Bank.Count("feather");
+        long hens = g.State.Bank.Count(hen.Stock), coins = g.State.Bank.Count("coins");
+        int born = 0, rare = 0;
+        g.ActionCompleted += i => { if (i.Bred) { born++; if (i.RareBirth) rare++; } };
+        for (int h = 0; h < 200; h++)
+        {
+            // Keep them happy (as tending would), so the chance stays put.
+            foreach (var s in new[] { a, b }) for (int k = 0; k < 3; k++) g.State.Pens[s].Needs[k] = 100;
+            g.Tick(GameRules.PenHarvestSeconds);
+        }
+        Check(born > 0 && g.State.Bank.Count(hen.Stock) + g.State.Bank.Count("golden_hen") - hens == born, "babies go to the bank as stock: " + born);
+        Check(born > 200 * 0.1 && born < 200 * 0.35, "about 20% a harvest at full happiness: " + born);
+        Check(g.State.Bank.Count("coins") >= coins, "breeding is free: " + (g.State.Bank.Count("coins") - coins));
+        Check(g.State.Bank.Count("feather") == feathers, "breeding animals don't produce: " + (g.State.Bank.Count("feather") - feathers));
+        Check(g.State.Stats.Get(Stat.AnimalsBred) == born && g.State.Stats.Get(Stat.RaresBred) == rare, "births are counted");
+
+        // A rare: lives in its plain kind's pen, twice the produce; two rare parents always have a rare.
+        var golden = content.Node("husbandry", "golden_hen");
+        Check(golden.RareOf == hen.Id && hen.Rare == golden.Id && content.Item(golden.Stock).ShopPrice == 0, "the golden hen is the hen's rare, never sold");
+        Check(golden.Outputs[0].Min == 2 * hen.Outputs[0].Min, "a rare gives twice the produce");
+        g.RemoveAnimal(a, out why);
+        g.RemoveAnimal(b, out why);
+        g.DevGive(golden.Stock, 2);
+        Check(g.PlaceAnimal(a, golden.Id, out why) && g.PlaceAnimal(b, hen.Id, out why), "a golden hen and a hen are one kind: " + why);
+        Check(g.RareBirthChance() == GameRules.RareBirthOneParent, "one rare parent: " + g.RareBirthChance());
+        g.RemoveAnimal(b, out why);
+        Check(g.PlaceAnimal(b, golden.Id, out why) && g.RareBirthChance() == 1, "two rare parents: always rare");
+        Check(g.PlaceAnimal(0, golden.Id, out why) || g.PenAnimal(0) != null, "a rare lives in the small pen too: " + why);
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(back.PenAnimal(a) == golden && back.PenAnimal(b) == golden && back.PenSlotUnlocked(b), "the breeding pen is saved");
+    }
 }
