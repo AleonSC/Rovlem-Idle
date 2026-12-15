@@ -492,7 +492,7 @@ namespace Lemrov.Unity.UI
             g.Add(head);
             groupBody = Ui.Div("shop-group-body");
             g.Add(groupBody);
-            Ui.Fold(g, head, "fold.shopgroup/" + title, false);
+            FoldMotion.Bind(g, head, groupBody, "fold.shopgroup/" + title, false);
             upgradeBody.Add(g);
             groups.Add(new KeyValuePair<VisualElement, VisualElement>(g, groupBody));
         }
@@ -596,7 +596,7 @@ namespace Lemrov.Unity.UI
             sec.Body = Ui.Div("shop-section-body");
             sec.Root.Add(sec.Body);
             if (columns) sec.Root.AddToClassList("open");
-            else Ui.Fold(sec.Root, head, "fold.shop/" + foldSkill + "/" + key, defaultOpen);
+            else FoldMotion.Bind(sec.Root, head, sec.Body, "fold.shop/" + foldSkill + "/" + key, defaultOpen);
             (groupBody ?? upgradeBody).Add(sec.Root);
             if (currentGroup != null) currentGroup.Sections.Add(sec);
             return sec;
