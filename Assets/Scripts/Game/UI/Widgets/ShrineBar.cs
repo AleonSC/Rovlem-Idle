@@ -17,8 +17,8 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly List<GodTile> tiles = new List<GodTile>();
-        readonly VisualElement patronCard, noPatron, patronArt;
-        readonly Label patronName, patronTitle, patronTier, blessingText, favorText, fadeText, relicText, summary;
+        readonly VisualElement patronCard, noPatron, patronArt, secondaryRow;
+        readonly Label patronName, patronTitle, patronTier, blessingText, secondaryText, favorText, fadeText, relicText, summary;
         readonly Bar favorBar;
         GodPopup popup;
         long stamp;
@@ -52,6 +52,12 @@ namespace Lemrov.Unity.UI
             col.Add(patronTitle);
             blessingText = Ui.Text("", "devotion-blessing");
             col.Add(blessingText);
+            // A god's second blessing (Aurel's coins), on its own line under the first.
+            secondaryRow = Ui.Div("row", "devotion-secondary-row");
+            secondaryRow.Add(Banner.Tag("ALSO", "small", "dim"));
+            secondaryText = Ui.Text("", "devotion-blessing", "devotion-secondary");
+            secondaryRow.Add(secondaryText);
+            col.Add(secondaryRow);
             favorBar = FavorBar(out favorText, "devotion-favor");
             col.Add(favorBar);
             var notes = Ui.Div("row", "devotion-notes");
@@ -152,6 +158,10 @@ namespace Lemrov.Unity.UI
             Ui.SetText(blessingText, tier == 0
                 ? "Reach " + Format.Whole(Devotion.TierFavor[0]) + " favor for " + Devotion.Describe(game.Content, g, Devotion.BlessingAt(g, 1, relic))
                 : Devotion.Describe(game.Content, g, Devotion.Blessing(game.Content, st, g)));
+            Ui.Show(secondaryRow, g.SecondaryKind != null);
+            if (g.SecondaryKind != null)
+                Ui.SetText(secondaryText, Devotion.DescribeSecondary(game.Content, g, Devotion.SecondaryAt(g, Math.Max(1, tier), relic)));
+            secondaryText.EnableInClassList("off", tier == 0);
             favorBar.Set(favor / Devotion.MaxFavor);
             Ui.SetText(favorText, FavorLine(favor));
             Ui.SetText(fadeText, "Fades " + Format.Whole(Devotion.Decay(game.Content, st, g)) + " / hour");
@@ -253,7 +263,8 @@ namespace Lemrov.Unity.UI
                 ribbonRow.Add(worshipRibbon);
                 body.Add(ribbonRow);
 
-                body.Add(Banner.Section("Blessing", god.Blessing.ToString().ToLowerInvariant()));
+                body.Add(Banner.Section("Blessing", god.Blessing.ToString().ToLowerInvariant()
+                    + (god.SecondaryKind != null ? " · " + god.SecondaryKind.Value.ToString().ToLowerInvariant() : "")));
                 for (int t = 1; t <= Devotion.TierFavor.Length; t++)
                 {
                     var row = Ui.Div("row", "devotion-tier-row");
@@ -314,7 +325,9 @@ namespace Lemrov.Unity.UI
                 for (int t = 1; t <= tierRows.Count; t++)
                 {
                     var row = tierRows[t - 1];
-                    Ui.SetText(row, Devotion.Describe(game.Content, god, Devotion.BlessingAt(god, t, relic)));
+                    string text = Devotion.Describe(game.Content, god, Devotion.BlessingAt(god, t, relic));
+                    if (god.SecondaryKind != null) text += "  ·  " + Devotion.DescribeSecondary(game.Content, god, Devotion.SecondaryAt(god, t, relic));
+                    Ui.SetText(row, text);
                     row.parent.EnableInClassList("reached", tier >= t);
                 }
                 var current = game.Offering(god);

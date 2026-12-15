@@ -59,14 +59,25 @@ namespace Lemrov
             return count;
         }
 
-        /// <summary>Sell up to count of an item for its SellValue in coins. Returns coins gained.</summary>
+        /// <summary>Coins the shop pays for this many of an item: its SellValue, plus the patron's Coins blessing
+        /// (Aurel's), rounded down. Every shop sale and "Sell all" value goes through here.</summary>
+        public long SellPrice(string itemId, long count)
+        {
+            var item = Content.Item(itemId);
+            if (item == null || count <= 0) return 0;
+            long baseCoins = count * item.SellValue;
+            double bonus = Devotion.Bonus(Content, State, BlessingKind.Coins, null);
+            return bonus <= 0 ? baseCoins : (long)Math.Floor(baseCoins * (1 + bonus) + 1e-6);
+        }
+
+        /// <summary>Sell up to count of an item for <see cref="SellPrice"/> in coins. Returns coins gained.</summary>
         public long SellItem(string itemId, long count)
         {
             var item = Content.Item(itemId);
             if (item == null || item.Category == ItemCategory.Currency || count <= 0 || State.LockedItems.Contains(itemId)) return 0;
             count = Math.Min(count, State.Bank.Count(itemId));
             if (count <= 0 || State.Bank.Take(itemId, count) != count) return 0;
-            long coins = count * item.SellValue;
+            long coins = SellPrice(itemId, count);
             GainItem(ItemIds.Coins, coins);
             State.Stats.Add(Stat.ItemSold(itemId), count);
             State.Stats.Add(Stat.CoinsFromSales, coins);
@@ -134,7 +145,7 @@ namespace Lemrov
         public long ValueOfSellAll(ItemCategory? category = null)
         {
             long v = 0;
-            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId, category)) v += st.Count * Content.Item(st.ItemId).SellValue;
+            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId, category)) v += SellPrice(st.ItemId, st.Count);
             return v;
         }
 
@@ -346,7 +357,7 @@ namespace Lemrov
         {
             long v = 0;
             if (index < 0 || index >= State.BankTabs.Count) return 0;
-            foreach (var id in State.BankTabs[index].Items) if (SellsWithAll(id)) v += State.Bank.Count(id) * Content.Item(id).SellValue;
+            foreach (var id in State.BankTabs[index].Items) if (SellsWithAll(id)) v += SellPrice(id, State.Bank.Count(id));
             return v;
         }
 

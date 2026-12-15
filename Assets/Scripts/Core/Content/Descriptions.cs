@@ -385,6 +385,7 @@ namespace Lemrov
             { "altar", "A carved stone table for burnt offerings, with a groove to let the ash run off." },
             { "ash", "Grey, soft and still warm. Some say the dead prize it." },
             { "relic_sun_disc", "A disc of beaten gold that is warm even at midnight." },
+            { "relic_gilded_coin", "A gold coin stamped with scales. Merchants pay a little more to whoever carries it." },
             { "relic_drowned_crown", "A coral crown from the sea floor. It drips, though it never gets wet." },
             { "relic_anvil_heart", "A fist-sized lump of iron that beats like a heart when struck." },
             { "relic_loaded_die", "A bone die that always lands on the side you didn't bet on. Except today." },

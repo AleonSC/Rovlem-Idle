@@ -77,7 +77,7 @@ namespace Lemrov.Unity.UI
                 var item = game.Content.Item(stack.ItemId);
                 var row = sellRows.Get(item.Id);
                 Ui.SetText(row.Count, "×" + Format.Compact(stack.Count));
-                Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");
+                Ui.SetText(row.Total, Format.Compact(game.SellPrice(item.Id, stack.Count)) + "g");
                 bool locked = game.State.LockedItems.Contains(item.Id);
                 row.Root.EnableInClassList("locked", locked);
                 if (locked) lockedKinds++;
@@ -95,8 +95,17 @@ namespace Lemrov.Unity.UI
             int kinds = sellRows.Count;
             Ui.SetText(sellSummary, kinds == 0 ? "Nothing to sell yet. Gather something first."
                 : kinds + (kinds == 1 ? " kind of item" : " kinds of items")
-                  + (lockedKinds > 0 ? "  ·  " + lockedKinds + " locked won't be sold" : ""));
+                  + (lockedKinds > 0 ? "  ·  " + lockedKinds + " locked won't be sold" : "")
+                  + CoinBlessingNote());
             UpdateSellAll();
+        }
+
+        /// <summary>"  ·  +5% coins from Aurel" while the patron's blessing raises sell prices, else "".</summary>
+        string CoinBlessingNote()
+        {
+            double bonus = Devotion.Bonus(game.Content, game.State, BlessingKind.Coins, null);
+            var patron = Devotion.Patron(game.Content, game.State);
+            return bonus <= 0 || patron == null ? "" : "  ·  +" + Format.Percent(bonus) + " coins from " + patron.Name;
         }
 
         SellRow MakeRow(ItemDef item)
@@ -177,7 +186,7 @@ namespace Lemrov.Unity.UI
 
         void UpdateSellBtn(SellRow r)
         {
-            Ui.SetText(r.SellBtn, "Sell · " + Format.Compact(r.Value * r.Item.SellValue) + "g");
+            Ui.SetText(r.SellBtn, "Sell · " + Format.Compact(game.SellPrice(r.Item.Id, r.Value)) + "g");
         }
 
         /// <summary>Read typed amounts (digits only). Clamping waits for focus-out or Sell, so typing isn't fought.</summary>

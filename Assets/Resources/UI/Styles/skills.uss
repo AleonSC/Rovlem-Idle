@@ -872,6 +872,10 @@
 .devotion-name-row > .gold-tag { margin-left: 10px; }
 .devotion-title { color: var(--text-dim); font-size: 13px; margin-bottom: 4px; }
 .devotion-blessing { color: var(--gold-bright); font-size: 14px; white-space: normal; margin-bottom: 6px; }
+.devotion-secondary-row { align-items: center; margin: -2px 0 6px 0; }
+.devotion-secondary-row > .gold-tag { margin-right: 6px; }
+.devotion-secondary { color: var(--gold); font-size: 13px; margin-bottom: 0; flex-shrink: 1; }
+.devotion-secondary.off { color: var(--text-dim); }
 .devotion-favor-bar { height: 16px; border-radius: 0; margin: 4px 0 4px 0; }
 .devotion-favor-bar > .bar-fill { border-radius: 0; }
 .devotion-tier-mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background-color: var(--gold-dark); }
