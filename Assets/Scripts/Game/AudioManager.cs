@@ -17,6 +17,10 @@ namespace Lemrov.Unity
         const int Voices = 6;
         const float MinGap = 0.06f;
         const float FadeSeconds = 1.5f;
+        /// <summary>Music level while a ducking jingle plays, and how fast it dips and comes back.</summary>
+        const float DuckLevel = 0.3f, DuckAttack = 0.12f, DuckRelease = 0.6f;
+        /// <summary>Clips that dip the music while they play (fanfares that clash with it).</summary>
+        static readonly HashSet<string> Ducks = new HashSet<string> { "levelup" };
 
 
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
@@ -24,6 +28,7 @@ namespace Lemrov.Unity
         readonly AudioSource[] voices = new AudioSource[Voices];
         AudioSource musicOn, musicOff; // playing track, and the one fading out
         float musicOnFade, musicOffFade;
+        float duck = 1f, duckUntil;
         MusicLibrary library;
         GameAction musicFor;
         bool musicResolved;
@@ -238,6 +243,7 @@ namespace Lemrov.Unity
             float trim;
             if (!Trim.TryGetValue(name, out trim)) trim = 1f;
             v.PlayOneShot(clip, volume * trim * Settings.MasterVolume * Settings.SfxVolume);
+            if (Ducks.Contains(name)) duckUntil = Mathf.Max(duckUntil, now + clip.length / Mathf.Max(0.1f, v.pitch));
         }
 
         void ApplyVolumes() { UpdateMusic(0); }
@@ -266,7 +272,10 @@ namespace Lemrov.Unity
             musicOnFade = Mathf.MoveTowards(musicOnFade, 1f, dt / FadeSeconds);
             musicOffFade = Mathf.MoveTowards(musicOffFade, 0f, dt / FadeSeconds);
             if (musicOffFade <= 0 && musicOff.clip != null) { musicOff.Stop(); musicOff.clip = null; }
-            float vol = Settings.Muted ? 0f : Settings.MasterVolume * Settings.MusicVolume * 0.6f;
+            bool ducking = Time.unscaledTime < duckUntil;
+            duck = Mathf.MoveTowards(duck, ducking ? DuckLevel : 1f,
+                dt * (1f - DuckLevel) / (ducking ? DuckAttack : DuckRelease));
+            float vol = Settings.Muted ? 0f : Settings.MasterVolume * Settings.MusicVolume * 0.6f * duck;
             musicOn.volume = vol * musicOnFade;
             musicOff.volume = vol * musicOffFade;
         }
