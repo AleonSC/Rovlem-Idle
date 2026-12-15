@@ -1,6 +1,7 @@
 # Shop: groups as open columns
 
-Proposal, awaiting owner review. Desktop / landscape only: phone portrait keeps today's stacked, foldable groups.
+Proposal, awaiting owner review. v2 follows main as of 2026-12-15: no Overtime card (it moved to the skill scene's
+worker button) and the Know-how header shows the skill speed (×1.62) with the speed line on top of the section. Desktop / landscape only: phone portrait keeps today's stacked, foldable groups.
 The Upgrades tab's groups (Skill upgrades, Crew, Gear) become side-by-side columns, always open (no fold carets);
 each column scrolls on its own (`Carousel`) when it runs long.
 
