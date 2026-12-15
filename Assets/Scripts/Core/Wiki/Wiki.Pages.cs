@@ -53,6 +53,13 @@ namespace Lemrov
                 o.Add("Totem", Totems.Describe(it.Totem) + (pk != null ? "  ·  " + Format.Whole(pk.Count) + " in " + Totems.PocketName(pi.Value).ToLowerInvariant()
                     + (on ? ", active, " + Format.Whole(pk.Charges) + " left" : ", waiting") : ""), null, on ? ToneGood : 0);
             }
+            if (it.Potion != null)
+            {
+                var slot = Potions.Slot(st, it.Potion.Kind);
+                bool open = slot != null && slot.ItemId == it.Id && slot.Doses > 0;
+                o.Add("Potion", Potions.Describe(it.Potion) + (open ? "  ·  on your belt, " + Format.Whole(slot.Doses) + " left" : ""), null, open ? ToneGood : 0);
+            }
+            if (it.ShopPrice > 0 && c.Skill(it.ShopSkill) != null) o.Add("Price", it.ShopPrice + "g each in the " + c.Skill(it.ShopSkill).Name + " shop", Find(WikiKind.Skill, it.ShopSkill));
             if (it.Arrow != null)
             {
                 bool firing = Arrows.Firing(g.Content, st) == it;
@@ -182,6 +189,7 @@ namespace Lemrov
                 }
             if (it.Arrow != null) uses.Add("Ranged: ammo", "a bow fires the best arrow you have, one per shot  ·  Ranged Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
                 st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
+            if (it.Potion != null) uses.Add(Potions.KindName(it.Potion.Kind) + " potion", "put it on the potion belt (top bar): " + Potions.Describe(it.Potion));
             if (it.Totem != null) uses.Add("XP boost", "wear the stack in a gear pocket (Gear window or bank): " + Totems.Describe(it.Totem));
             if (it.Outfit != null) uses.Add("Skilling outfit", Outfits.Describe(c, it.Outfit) + "  ·  wear it in your " + c.Skill(it.Outfit.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Outfit.SkillId));
             else if (it.Glove != null) uses.Add("Skill gloves", Gloves.Describe(it.Glove) + "  ·  wear them in your " + c.Skill(it.Glove.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Glove.SkillId));

@@ -10,10 +10,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | Path | What |
 |---|---|
 | `Assets/Scripts/Core/` | All game rules, plain C# (no Unity), namespace `Lemrov`. Tested without Unity. |
-| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, tea, equipment incl. totems in pockets), `Game.GearSets.cs` (per-skill gear loadouts), `Game.Shop.cs` (upgrades, cosmetics). |
+| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, tea, equipment incl. totems in pockets), `Game.GearSets.cs` (per-skill gear loadouts), `Game.Shop.cs` (upgrades, cosmetics), `Game.Potions.cs` (potion belt, shop supplies). |
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
-| `Core/Items/` | Item definitions and the `Bank`. |
+| `Core/Items/` | Item definitions and the `Bank`. `Potions.cs`: Herblore's potion belt (effects, doses). |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), proficiency bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
 | `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
@@ -375,6 +375,19 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   blessing is 25% stronger. Acolyte's Gloves: 25% chance a burn spares its offering (`GlovePerk.Devout`). Career:
   Acolyte, Priest (an Altar, Crafting), High Priest. Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the pyres (patron
   card, gods strip, a god's popup with Worship, tiers and the offering pick); pyre cards show the offering line.
+- **Herblore** (processing, `ContentDb.Herblore.cs`, `Core/Items/Potions.cs`, `Core/Game.Potions.cs`): brew herbs,
+  fruit, bark, ash and bones with an **Empty Vial** into 14 potions (`PotionRows`, levels 1-95; recipes `brew_<id>`,
+  groups Combat Potions and Skilling Potions). Vials are a **shop supply** (`ItemDef.ShopPrice`/`ShopSkill`: 5g each,
+  bought ×10/×100 in the Herblore shop's Supplies group, `Game.BuySupply`). A potion (`ItemDef.Potion`: kind, effect,
+  value, doses) goes on the **potion belt**: one combat and one skilling slot (`State.Potions`, `Game.UsePotion`,
+  `ClearPotion`, `SetPotionAuto`). Combat potions (accuracy, max hit, defence, regen, all three) lose a dose per attack,
+  skilling potions (XP, speed, keep materials, extra output; gathering and processing skills only) one per action of
+  yours (`SpendPotion` in `CombatAction`/`SkillAction`, so offline too). An untouched potion that's replaced or cleared
+  goes back to the bank; a started one is used up. With Auto-drink on, the next one of the same potion is drunk from
+  the bank when one runs out (or as soon as one is back, `RefillPotion`). Sell all keeps belt potions (`Game.OnBelt`).
+  Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
+  Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
+  More tile in portrait), the effect line on brew cards, the shop's Supplies group.
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
   **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest

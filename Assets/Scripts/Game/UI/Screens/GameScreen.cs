@@ -62,6 +62,7 @@ namespace Lemrov.Unity.UI
         VisualElement dailyButton;
         DailyWindow dailyWindow;
         FoodWindow foodWindow;
+        PotionWindow potionWindow;
         GearWindow gearWindow;
         DevPanel dev;
 
@@ -124,6 +125,7 @@ namespace Lemrov.Unity.UI
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
             TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow));
+            TopIcon(topIconsLeft, Art.Skill("herblore"), "Potion belt", () => OpenOnly(potionWindow));
             PanelIcon(topIconsLeft, AppearanceKey, "Appearance");
             appearanceIcon = panelIcons[AppearanceKey];
             top.Add(topIconsLeft);
@@ -425,7 +427,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Android back: close an open top-bar window, menu or sheet. False if none was open.</summary>
         public bool CloseWindow()
         {
-            foreach (var w in new Window[] { foodWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var w in new Window[] { foodWindow, potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
             return false;
         }
@@ -434,7 +436,7 @@ namespace Lemrov.Unity.UI
         void OpenOnly(Window w)
         {
             if (w == null) return;
-            foreach (var other in new Window[] { foodWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var other in new Window[] { foodWindow, potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (other != null && other != w) other.Close();
             w.Toggle();
         }
@@ -481,6 +483,7 @@ namespace Lemrov.Unity.UI
             windowHost.Add(moreSheet.Root);
             dailyWindow = null;
             foodWindow = null;
+            potionWindow = null;
             gearWindow = null;
             game = g;
             shopNews = new ShopNews(g);
@@ -523,6 +526,8 @@ namespace Lemrov.Unity.UI
             foodWindow = new FoodWindow(game);
             gearWindow = new GearWindow(game, toasts);
             windowHost.Add(foodWindow.Root);
+            potionWindow = new PotionWindow(game);
+            windowHost.Add(potionWindow.Root);
             windowHost.Add(gearWindow.Root);
             Select(DefaultSelection());
             var warning = runner.Profiles.LoadWarning;
@@ -708,6 +713,7 @@ namespace Lemrov.Unity.UI
             }
             if (dailyWindow != null) dailyWindow.Refresh();
             if (foodWindow != null) foodWindow.Refresh();
+            if (potionWindow != null) potionWindow.Refresh();
             if (gearWindow != null) gearWindow.Refresh();
             string q = topSearch.value ?? "";
             if (q != lastTopSearch)

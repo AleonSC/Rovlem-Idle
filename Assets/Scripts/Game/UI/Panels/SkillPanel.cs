@@ -1005,6 +1005,10 @@ namespace Lemrov.Unity.UI
                 titleRow.Add(timer);
                 body.Add(titleRow);
                 if (plotHint != null) body.Add(plotHint);
+                // A brew: what the potion does on your belt ("+4% accuracy for 300 attacks").
+                var brewed = node.Outputs.Count > 0 ? panel.game.Content.Item(node.Outputs[0].ItemId) : null;
+                if (brewed != null && brewed.Potion != null)
+                    body.Add(Ui.Text(Potions.Describe(brewed.Potion), "node-potion", brewed.Potion.Kind == PotionKind.Combat ? "potion-combat" : "potion-skilling"));
                 if (node.Theft != null)
                 {
                     // Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.

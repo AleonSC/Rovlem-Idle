@@ -398,3 +398,6 @@
 .app.portrait .sell-amount { width: 64px; }
 .app.portrait .sell-amount .unity-base-text-field__input { height: 36px; font-size: 13px; -unity-text-align: middle-center; }
 .portrait .sell-step.step-50 { display: none; }
+
+/* Supplies (ShopPanel.Cards BuildSupplies): ×100 under the Buy ribbon. */
+.shop-supply-more { margin-top: 4px; align-self: center; }

@@ -983,3 +983,8 @@
 .skill-prof-unlock-pct.node-prof-tag { width: 84px; }
 .node-prof-lines { flex-grow: 1; flex-shrink: 1; }
 .node-prof-lines > .skill-prof-unlock-text { white-space: normal; margin: 1px 0; }
+
+/* Herblore node cards (SkillPanel NodeCard): the potion's effect under the title. */
+.node-potion { font-size: 11px; margin-top: 2px; white-space: normal; }
+.node-potion.potion-combat { color: var(--danger); }
+.node-potion.potion-skilling { color: var(--good); }

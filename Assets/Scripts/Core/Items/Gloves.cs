@@ -33,6 +33,8 @@ namespace Lemrov
         Pathfinder,
         /// <summary>Devotion: a burn may spare its offering (chance = Value).</summary>
         Devout,
+        /// <summary>Herblore: a brew may give back its bought vial (chance = Value).</summary>
+        Spare,
     }
 
     /// <summary>A pair of skill gloves: the skill it is for, its perk, and its shop price.</summary>
@@ -138,6 +140,7 @@ namespace Lemrov
                 case GlovePerk.Regrow: return "Plots start " + p + " grown when planted";
                 case GlovePerk.Pathfinder: return p + " chance a survey counts twice towards charting";
                 case GlovePerk.Devout: return p + " chance a burn spares its offering";
+                case GlovePerk.Spare: return p + " chance a brew gives back its vial";
             }
             return g.Perk.ToString();
         }
