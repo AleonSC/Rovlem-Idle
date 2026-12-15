@@ -178,10 +178,10 @@ static partial class Tests
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(10);
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
-        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bars", "tools need bars too: " + why);
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 50 more Bronze Bars", "tools need bars too: " + why);
         Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks", "plurals");
-        g.State.Bank.Add("bar_bronze", 12);
-        g.State.Bank.Add("bar_iron", 30);
+        g.State.Bank.Add("bar_bronze", 52);
+        g.State.Bank.Add("bar_iron", 100);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
         Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
@@ -206,8 +206,8 @@ static partial class Tests
     {
         var g = NewGame();
         g.State.Bank.Add(ItemIds.Coins, 10000000);
-        g.State.Bank.Add("bar_bronze", 100);
-        g.State.Bank.Add("bar_iron", 100);
+        g.State.Bank.Add("bar_bronze", 500);
+        g.State.Bank.Add("bar_iron", 500);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(70);
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
@@ -236,7 +236,7 @@ static partial class Tests
     {
         var g = NewGame();
         g.State.Bank.Add(ItemIds.Coins, 100000000);
-        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 300);
+        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 800);
         g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
         string why;
         foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" })
