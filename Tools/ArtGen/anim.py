@@ -183,7 +183,7 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_silver": "#d4dae2", "rock_coal": "#3a3634", "rock_gold": "#f0c848",
          "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_geode": "#4f7fd8",
-         "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
+         "rock_clay": "#9a8a82", "rock_sand": "#e0c27a", "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
          **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
 
 
@@ -951,7 +951,8 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_hay_rack"])
+                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_hay_rack"]
+               + ["craft_cooking_dish", "craft_molten_glass", "craft_vial"])
 CRAFT_SHOW = {}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).

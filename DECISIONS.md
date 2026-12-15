@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Clay, pottery and glass for vials
+- Decision: Mining gets clay and sand; Crafting makes a generic Cooking Dish from clay (used by every recipe that needs
+  a dish: the soups, stews and pie) and Molten Glass from sand, blown into Empty Vials. The Herblore shop keeps
+  selling vials. Sand is mined, and also comes from other places (coastal fishing spots and Stone Golems).
+- Why: owner: "just make a generic cooking dish item that can be used for any recipe that needs a dish for now";
+  shop vials kept (recommended option); sand: "mining but make it come from some other areas".
+- Rejected: sell-only pottery, a Herblore-only use, removing shop vials, sand only from coastal fishing.
+
 ## 2026-12-15: No Equip best button anywhere
 - Decision: the Gear window loses its Equip best button as well, so the game has none (gear goes on from the bank).
   `Game.EquipBest` stays in Core.

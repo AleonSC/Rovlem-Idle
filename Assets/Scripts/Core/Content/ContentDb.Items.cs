@@ -42,6 +42,11 @@ namespace Lemrov
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
             Item(c, "coal", "Coal", ItemCategory.Resource, 8);
+            // Clay and sand: Crafting's pottery (the cooking dish) and glass (vials).
+            Item(c, "clay", "Clay", ItemCategory.Resource, 1);
+            Item(c, "sand", "Sand", ItemCategory.Resource, 2);
+            Item(c, "cooking_dish", "Cooking Dish", ItemCategory.Misc, 3);
+            Item(c, "molten_glass", "Molten Glass", ItemCategory.Resource, 4);
             Item(c, "ore_silver", "Silver Ore", ItemCategory.Resource, 8);
             Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 30);
             Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
