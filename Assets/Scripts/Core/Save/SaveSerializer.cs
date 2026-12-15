@@ -40,6 +40,17 @@ namespace Lemrov.Save
             d["saveSerial"] = s.SaveSerial;
             if (s.LastExportUtc != DateTime.MinValue) d["lastExportUtc"] = Time(s.LastExportUtc);
 
+            WriteSkillsAndBank(s, d);
+            WriteWorld(s, d);
+            WriteLook(s, d);
+            WriteCombat(s, d);
+            WriteSystems(s, d);
+            return Json.Write(d, pretty, nonFinite);
+        }
+
+        /// <summary>Bank, skills, the current action, stats, pets, upgrades, bank settings and node materials.</summary>
+        static void WriteSkillsAndBank(GameState s, Dictionary<string, object> d)
+        {
             var bank = new List<object>();
             foreach (var it in s.Bank.Items)
                 bank.Add(new Dictionary<string, object> { { "id", it.ItemId }, { "n", it.Count } });
@@ -95,7 +106,11 @@ namespace Lemrov.Save
             var mats = new Dictionary<string, object>();
             foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
             d["materials"] = mats;
+        }
 
+        /// <summary>Devotion, the world map, achievements, history, daily tasks and the queue.</summary>
+        static void WriteWorld(GameState s, Dictionary<string, object> d)
+        {
             // Devotion (additive): the patron, favor per god and the offering picked for each.
             var favor = new Dictionary<string, object>();
             foreach (var kv in s.Favor) favor[kv.Key] = kv.Value;
@@ -160,7 +175,11 @@ namespace Lemrov.Save
             foreach (var e in s.Queue) queue.Add(QueueToJson(e));
             d["queue"] = queue;
             if (s.QueueActive != null) d["queueActive"] = QueueToJson(s.QueueActive);
+        }
 
+        /// <summary>Cosmetics, theme colours and the player's look.</summary>
+        static void WriteLook(GameState s, Dictionary<string, object> d)
+        {
             // Additive: saves without it load with only the defaults, so no version bump.
             var ownedIds = new List<string>(s.Cosmetics.Owned);
             ownedIds.Sort(StringComparer.Ordinal);
@@ -178,7 +197,11 @@ namespace Lemrov.Save
             if (look.Count > 0) d["look"] = look;
             if (s.Look.Outfit != null) d["outfit"] = s.Look.Outfit; // additive: none = the default outfit
             if (s.Look.Weapon != null) d["lookWeapon"] = s.Look.Weapon; // additive: none = the default weapon
+        }
 
+        /// <summary>Combat, thieving, stances, worn gear and gear sets, talents, areas and the Reaper.</summary>
+        static void WriteCombat(GameState s, Dictionary<string, object> d)
+        {
             d["combat"] = new Dictionary<string, object>
             {
                 { "food", s.FoodItemId }, { "hp", s.PlayerHp }, { "spell", s.SpellId },
@@ -227,6 +250,11 @@ namespace Lemrov.Save
             var reaper = new Dictionary<string, object> { { "offer", new List<object>(s.Reaper.Offer) }, { "keep", keep }, { "mark", s.Reaper.MarkSeconds } };
             if (s.Reaper.Offer.Count > 0) reaper["arrived"] = Time(s.Reaper.ArrivedUtc);
             d["reaper"] = reaper;
+        }
+
+        /// <summary>Overtime, the farm, foremen, quests, ranks and the exchange.</summary>
+        static void WriteSystems(GameState s, Dictionary<string, object> d)
+        {
             // Additive: saves without it load with no overtime.
             var overtime = new Dictionary<string, object>();
             foreach (var kv in s.Overtime) if (kv.Value > 0) overtime[kv.Key] = kv.Value;
@@ -269,7 +297,6 @@ namespace Lemrov.Save
             var taken = new Dictionary<string, object>();
             foreach (var kv in s.ExchangeTaken) if (kv.Value > 0) taken[kv.Key] = kv.Value;
             d["exchangeTaken"] = taken;
-            return Json.Write(d, pretty, nonFinite);
         }
 
         /// <summary>Throws FormatException on unreadable or newer-than-supported saves.</summary>

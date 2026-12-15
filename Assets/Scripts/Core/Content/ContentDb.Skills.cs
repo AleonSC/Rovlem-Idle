@@ -10,6 +10,26 @@ namespace Lemrov
         static void GatheringSkills(GameContent c)
         {
             // ---- Gathering ----
+            WoodcuttingSkill(c);
+            MiningSkill(c);
+            FishingSkill(c);
+            ForagingSkill(c);
+            ThievingSkill(c);
+
+            // ---- Sailing: a career in three ranks (Ranks.cs). Crew other people's ships for a wage, then sail a skiff
+            // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
+            Sailing(c);
+
+            // ---- Cartography: chart the world map tile by tile (Cartography.cs). After Sailing: the tower isle needs a ship. ----
+            CartographySkill(c);
+
+            // ---- Farming: plots that grow on their own while you do anything else (Game.Farm.cs) ----
+            Farming(c);
+        }
+
+        /// <summary>Woodcutting: trees for logs and bark.</summary>
+        static void WoodcuttingSkill(GameContent c)
+        {
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
             wc.About = "Chop trees for logs and bark. Logs feed Crafting (bows, staves, totems); bark feeds Inscription. Trees sometimes drop bird nests.";
             wc.Depletes = true;
@@ -27,7 +47,11 @@ namespace Lemrov
             // Every log tree, whatever its level, sometimes drops Basic Bark.
             foreach (var n in wc.Nodes)
                 if (n.Outputs[0].ItemId.StartsWith("log_", StringComparison.Ordinal)) n.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
+        }
 
+        /// <summary>Mining: ore, coal, the late rocks and one rock per gem.</summary>
+        static void MiningSkill(GameContent c)
+        {
             var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "mine");
             mining.About = "Mine rocks for ore and coal. Smithing smelts them into bars, the base of all metal gear.";
             mining.Depletes = true;
@@ -66,7 +90,11 @@ namespace Lemrov
             }
             // Headers: the gem rocks above, everything else (ore, coal, the late rocks) under Core Ores.
             foreach (var n in mining.Nodes) if (n.Group == null) n.Group = "Core Ores";
+        }
 
+        /// <summary>Fishing: spots filed under Coast, River and Lake.</summary>
+        static void FishingSkill(GameContent c)
+        {
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat.";
             // Spots are filed under the water they're in (NodeDef.Group): Coast, River, Lake, three each.
@@ -97,7 +125,11 @@ namespace Lemrov
             ferry.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.08));
             ferry.RequiresQuest = "lantern_in_the_reeds";
             ferry.Group = "Lake";
+        }
 
+        /// <summary>Foraging: plants picked by hand, with weeds now and then on a new plant.</summary>
+        static void ForagingSkill(GameContent c)
+        {
             // ---- Foraging: plants picked by hand. Flax feeds Crafting's bowstrings; berries and mushrooms are food
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
             // A new plant's picks often turn up weeds instead; that fades out by proficiency 50 (ForageDef). ----
@@ -132,7 +164,11 @@ namespace Lemrov
                 new { Id = "silverbark_thicket", Junk = 0.60 }, new { Id = "starbloom_glade", Junk = 0.60 },
                 new { Id = "henhouse", Junk = 0.30 } })
                 foraging.Node(f.Id).Forage = new ForageDef { JunkItemId = "weeds", JunkChance = f.Junk };
+        }
 
+        /// <summary>Thieving: pickpockets, chests, break-ins and heists, and its stealth items.</summary>
+        static void ThievingSkill(GameContent c)
+        {
             // ---- Thieving: pickpockets, chests, break-ins and heists. Fails knock your Stature down (teas restore it) and stun. ----
             // The coin skill: at 100% success each pickpocket earns about twice the best gathering node of its level
             // (Tools/Balance). XP per hour is in line with the other skills.
@@ -222,16 +258,6 @@ namespace Lemrov
                 new Drop("starwheat_seed", 2, 4, 0.10), new Drop("moonray", 2, 4, 0.04)).Rank = gangBoss;
 
             StealthItems(c, thieving);
-
-            // ---- Sailing: a career in three ranks (Ranks.cs). Crew other people's ships for a wage, then sail a skiff
-            // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
-            Sailing(c);
-
-            // ---- Cartography: chart the world map tile by tile (Cartography.cs). After Sailing: the tower isle needs a ship. ----
-            CartographySkill(c);
-
-            // ---- Farming: plots that grow on their own while you do anything else (Game.Farm.cs) ----
-            Farming(c);
         }
 
         /// <summary>

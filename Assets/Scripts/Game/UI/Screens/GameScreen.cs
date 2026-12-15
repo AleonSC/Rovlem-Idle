@@ -20,17 +20,17 @@ namespace Lemrov.Unity.UI
         Game game;
 
         // Top bar
-        readonly VisualElement actionBox;
-        readonly VisualElement actionIcon;
-        readonly Label actionText;
-        readonly Label actionHint;
-        readonly Bar actionBar;
-        readonly Button stopButton;
+        VisualElement actionBox;
+        VisualElement actionIcon;
+        Label actionText;
+        Label actionHint;
+        Bar actionBar;
+        Button stopButton;
         Label profileName;
         Label totalLevel;
         Bar totalBar;
-        readonly VisualElement coinBox, shopCoinBox;
-        readonly Label coinText, shopCoinText;
+        VisualElement coinBox, shopCoinBox;
+        Label coinText, shopCoinText;
         long shownCoins = -1;
         int shownFormat = -1;
         int seenCatchUps = -1;
@@ -45,38 +45,38 @@ namespace Lemrov.Unity.UI
         readonly VisualElement[] totemIcons = new VisualElement[Totems.PocketSlots.Length];
 
         // Sidebar + content
-        readonly VisualElement sidebar;
-        readonly Carousel carousel;
+        VisualElement sidebar;
+        Carousel carousel;
         readonly Dictionary<string, NavItem> navByKey = new Dictionary<string, NavItem>();
-        readonly VisualElement content;
+        VisualElement content;
         readonly List<NavItem> navItems = new List<NavItem>();
         readonly Dictionary<string, Panel> panels = new Dictionary<string, Panel>();
         Panel shown;
 
-        readonly Toasts toasts;
-        readonly GainFeed gainFeed;
-        readonly GainTray gainTray;
-        readonly OfflineModal modal;
-        readonly VisualElement windowHost;
-        readonly Label dailyBadge;
-        readonly VisualElement dailyButton;
+        Toasts toasts;
+        GainFeed gainFeed;
+        GainTray gainTray;
+        OfflineModal modal;
+        VisualElement windowHost;
+        Label dailyBadge;
+        VisualElement dailyButton;
         DailyWindow dailyWindow;
         FoodWindow foodWindow;
         GearWindow gearWindow;
-        readonly DevPanel dev;
+        DevPanel dev;
 
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
-        readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox, appearanceIcon;
+        VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox, appearanceIcon;
         /// <summary>The magnifier's top-bar icon (phones in landscape) and More tile (portrait, phone or desktop).</summary>
         VisualElement magnifierButton, magnifierTile;
-        readonly VisualElement sidebarHead, sidebarExpand;
+        VisualElement sidebarHead, sidebarExpand;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
-        readonly Label menuBadge;
-        readonly MenuWindow menuWindow;
-        readonly NavSheet skillsSheet, moreSheet;
+        Label menuBadge;
+        MenuWindow menuWindow;
+        NavSheet skillsSheet, moreSheet;
         readonly Dictionary<string, VisualElement> tabs = new Dictionary<string, VisualElement>();
-        readonly VisualElement skillsTabIcon;
-        readonly Label shopBadge;
+        VisualElement skillsTabIcon;
+        Label shopBadge;
         bool portrait;
         const string SkillsTab = "@skills", MoreTab = "@more";
 
@@ -92,9 +92,9 @@ namespace Lemrov.Unity.UI
         const string SettingsKey = "#settings";
         const string AppearanceKey = "#appearance";
         readonly GameRunner runner;
-        readonly AchievementFx achievementFx;
-        readonly LootFlight lootFlight;
-        readonly RareFindFx rareFindFx;
+        AchievementFx achievementFx;
+        LootFlight lootFlight;
+        RareFindFx rareFindFx;
         GameAction shownAction;
         TextField topSearch;
         string lastTopSearch = "";
@@ -102,6 +102,14 @@ namespace Lemrov.Unity.UI
         public GameScreen(GameRunner runner) : base("screen", "game-screen")
         {
             this.runner = runner;
+            BuildTopBar();
+            BuildBody();
+            BuildOverlays(runner);
+        }
+
+        /// <summary>The top bar: wordmark, icons, coins, the action box, totem chips, the portrait menu and the wiki search.</summary>
+        void BuildTopBar()
+        {
             // ---- Top bar ----
             var top = topbar = Ui.Div("topbar");
             top.Add(InnerRule("rule-bottom")); // the gold bottom edge's inner line
@@ -135,50 +143,9 @@ namespace Lemrov.Unity.UI
             });
             top.Add(coinBox);
 
-            // A banner card: the node or monster in a well, name and hint over a thin bar, a small square Stop.
-            actionBox = Banner.Card("action-box");
-            Ui.OnClick(actionBox, e => ClickAction());
-            var actionWell = Ui.Div("action-well");
-            actionIcon = Art.Slot(0, "action-icon");
-            actionWell.Add(actionIcon);
-            HoverCard.Attach(actionIcon, () =>
-            {
-                if (game == null) return new HoverRef();
-                var sa = game.CurrentAction as SkillAction;
-                if (sa != null) return new HoverRef(WikiKind.Node, sa.Node.Id);
-                var ca = game.CurrentAction as CombatAction;
-                return ca != null ? new HoverRef(WikiKind.Monster, ca.Monster.Id) : new HoverRef();
-            });
-            var actionCol = Ui.Div("action-col");
-            var actionRow = Ui.Div("row");
-            actionText = Ui.Text("Idle", "action-text");
-            actionHint = Ui.Text("click to work faster", "action-hint");
-            actionRow.Add(actionText);
-            actionRow.Add(actionHint);
-            actionBar = new Bar("bar-action");
-            actionCol.Add(actionRow);
-            actionCol.Add(actionBar);
-            stopButton = Ui.Btn("Stop", () => { if (game != null) game.StopAction(); }, "btn-ghost", "btn-small", "action-stop");
-            actionBox.Add(actionWell);
-            actionBox.Add(actionCol);
-            actionBox.Add(stopButton);
-            top.Add(actionBox);
+            BuildActionBox(top);
 
-            for (int pocket = 0; pocket < Totems.PocketSlots.Length; pocket++)
-            {
-                var chip = Ui.Div("totem-chip");
-                var icon = Art.Slot(Art.Px1, "totem-icon");
-                chip.Add(icon);
-                var text = Ui.Text("", "totem-text");
-                chip.Add(text);
-                var slot = Totems.PocketSlots[pocket];
-                Ui.OnClick(chip, e => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Pick(slot); });
-                totemChips[pocket] = chip;
-                totemTexts[pocket] = text;
-                totemIcons[pocket] = icon;
-                Ui.Show(chip, false);
-                top.Add(chip);
-            }
+            BuildTotemChips(top);
 
             topIconsRight = Ui.Div("row", "top-icons", "top-icons-right");
             dailyButton = TopIcon(topIconsRight, Art.Skill("daily"), "Daily tasks", () => OpenOnly(dailyWindow));
@@ -234,8 +201,63 @@ namespace Lemrov.Unity.UI
             top.Add(searchBox);
 
             Root.Add(top);
+        }
 
-            // ---- Body ----
+        /// <summary>The action box: a banner card with the node or monster in a well, name and hint over a thin bar, a small square Stop.</summary>
+        void BuildActionBox(VisualElement top)
+        {
+            actionBox = Banner.Card("action-box");
+            Ui.OnClick(actionBox, e => ClickAction());
+            var actionWell = Ui.Div("action-well");
+            actionIcon = Art.Slot(0, "action-icon");
+            actionWell.Add(actionIcon);
+            HoverCard.Attach(actionIcon, () =>
+            {
+                if (game == null) return new HoverRef();
+                var sa = game.CurrentAction as SkillAction;
+                if (sa != null) return new HoverRef(WikiKind.Node, sa.Node.Id);
+                var ca = game.CurrentAction as CombatAction;
+                return ca != null ? new HoverRef(WikiKind.Monster, ca.Monster.Id) : new HoverRef();
+            });
+            var actionCol = Ui.Div("action-col");
+            var actionRow = Ui.Div("row");
+            actionText = Ui.Text("Idle", "action-text");
+            actionHint = Ui.Text("click to work faster", "action-hint");
+            actionRow.Add(actionText);
+            actionRow.Add(actionHint);
+            actionBar = new Bar("bar-action");
+            actionCol.Add(actionRow);
+            actionCol.Add(actionBar);
+            stopButton = Ui.Btn("Stop", () => { if (game != null) game.StopAction(); }, "btn-ghost", "btn-small", "action-stop");
+            actionBox.Add(actionWell);
+            actionBox.Add(actionCol);
+            actionBox.Add(stopButton);
+            top.Add(actionBox);
+        }
+
+        /// <summary>One chip per totem pocket (hidden until something is worn there); clicking one opens the gear window at that slot.</summary>
+        void BuildTotemChips(VisualElement top)
+        {
+            for (int pocket = 0; pocket < Totems.PocketSlots.Length; pocket++)
+            {
+                var chip = Ui.Div("totem-chip");
+                var icon = Art.Slot(Art.Px1, "totem-icon");
+                chip.Add(icon);
+                var text = Ui.Text("", "totem-text");
+                chip.Add(text);
+                var slot = Totems.PocketSlots[pocket];
+                Ui.OnClick(chip, e => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Pick(slot); });
+                totemChips[pocket] = chip;
+                totemTexts[pocket] = text;
+                totemIcons[pocket] = icon;
+                Ui.Show(chip, false);
+                top.Add(chip);
+            }
+        }
+
+        /// <summary>The body: the sidebar (profile, collapse, nav), the portrait tab bar and the content area.</summary>
+        void BuildBody()
+        {
             var body = Ui.Div("body");
             sidebar = Ui.Div("sidebar");
             sidebar.Add(InnerRule("rule-right")); // the gold right edge's inner line
@@ -277,7 +299,11 @@ namespace Lemrov.Unity.UI
             body.Add(tabbar);
             body.Add(content);
             Root.Add(body);
+        }
 
+        /// <summary>Layers over the body: achievement and rare-find effects, toasts, gain feed and tray, the offline modal, windows, sheets and the dev panel.</summary>
+        void BuildOverlays(GameRunner runner)
+        {
             achievementFx = new AchievementFx(AchievementsNavItem);
             Root.Add(achievementFx.Root);
             toasts = new Toasts();
