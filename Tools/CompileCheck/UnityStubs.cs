@@ -223,7 +223,7 @@ namespace UnityEngine.UIElements
     public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
     [System.Flags] public enum UsageHints { None = 0, DynamicTransform = 1, GroupTransform = 2 }
     public class FocusOutEvent : EventBase<FocusOutEvent> { }
-    public interface IVisualElementScheduledItem { IVisualElementScheduledItem Every(long intervalMs); }
+    public interface IVisualElementScheduledItem { IVisualElementScheduledItem Every(long intervalMs); IVisualElementScheduledItem Until(System.Func<bool> stop); }
     public interface IVisualElementScheduler { IVisualElementScheduledItem Execute(System.Action a); }
     public class VisualElement
     {

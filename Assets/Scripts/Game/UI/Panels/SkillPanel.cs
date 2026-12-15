@@ -948,7 +948,7 @@ namespace Lemrov.Unity.UI
                 grid = FillGrid(Ui.Div("card-grid", "node-group-grid"));
                 Root.Add(grid);
                 foldKey = "fold." + first.SkillId + "/" + Name;
-                Ui.Fold(Root, head, foldKey);
+                FoldMotion.Bind(Root, head, grid, foldKey);
             }
 
             public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
@@ -956,7 +956,7 @@ namespace Lemrov.Unity.UI
             /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
             public void SetOpen(bool open, bool save)
             {
-                Root.EnableInClassList("open", open);
+                FoldMotion.Set(Root, grid, open);
                 if (save) Settings.SetOpen(foldKey, open);
                 else Settings.SetOpenUnsaved(foldKey, open);
             }

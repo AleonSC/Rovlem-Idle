@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Fold animation C, "gold sweep", for group headers
+- Decision: node-group headers in the skill panel animate when folded or unfolded, as option C of the fold animations
+  mockup (artifact canvas "Fold animations mockup"): the cards slide open or shut over 0.22 s (eased out, no bounce)
+  and the header's gold rule sweeps out from the count box to full length when open, back to a short dim stub when
+  closed; the chevron turns over the same 0.22 s. The mockup also lit the header's edge gold when open; that was left
+  out because a gold edge already means "your current action is in this group".
+- Why: not given (owner picked C: "build c").
+- Rejected: A (slide and fade), B (stagger), D (node card fold), all in the same mockup.
+
 ## 2026-12-15: Shop design B, "Next up" boxes (landscape)
 - Decision: the Buy items tab (was Upgrades) becomes three columns of full boxes, as in the approved mockup
   (`mockups/shop-next-up`, artifact canvas B): **Upgrades** (tools as one tier box at the top, then the skill's
