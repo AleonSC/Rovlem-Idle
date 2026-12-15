@@ -308,7 +308,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, gold ore, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
   rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
-  slower; Thieving's materials keep to the same 75% ceiling (`SideSourceRates` test). Seeds (mint, sage, thyme,
+  slower; Thieving's materials, gems included, keep to the same 50-75% (its coins carry the rest of a mark's value;
+  `SideSourceRates` test). Seeds (mint, sage, thyme,
   lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
   (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11

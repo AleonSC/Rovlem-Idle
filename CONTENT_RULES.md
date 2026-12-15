@@ -84,9 +84,11 @@ pass. Finish the content instead.
       `ContentDb.CartographyLinks`, in another skill than Cartography, at no more tiles than its terrain has (`Validate`).
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
-- [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, feathers...) comes in at most at 75% of
-      the per-hour rate of that skill's best node open at the same level, and Sailing's cargo (`Drop.AsCargo`, which a
-      sea chart doesn't roll again) at least at 50%. Aim at ~62%. Coins, gems, seeds and bars are free of it. The
+- [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, feathers, gems, bird nests...) comes in
+      at 50-75% of the per-hour rate of that skill's best node open at the same level (every node of the skill that
+      drops it counts: Mining's geode for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
+      cargo is `Drop.AsCargo` (a sea chart doesn't roll it again). Thieving pays the value a change takes away (or
+      adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it. The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
 ## Skill (gathering or processing)

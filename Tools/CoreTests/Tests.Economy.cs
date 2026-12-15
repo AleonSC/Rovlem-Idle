@@ -1165,7 +1165,7 @@ static partial class Tests
     /// <summary>
     /// Side sources (Sailing, Thieving) never beat the skill that makes a material: each item comes in at most at 75% of
     /// the per-hour rate of that skill's best node open at the same level (full speed, no upgrades, every theft a
-    /// success, a sea chart's extra roll counted where it applies). Sailing's cargo (Drop.Cargo) is at least 50%.
+    /// success, a sea chart's extra roll counted where it applies), and at least at 50%. Gems count (Mining's gem rocks).
     /// LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
     static void SideSourceRates()
@@ -1191,8 +1191,8 @@ static partial class Tests
                         Check(share <= 0.75, n.Id + ": " + id + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
                     }
                     // A pool ("Random fish") is one material: the whole pool against the best of its items' skills.
-                    if (d.Cargo && bestHome > 0)
-                        Check(perHour / bestHome >= 0.5, n.Id + ": cargo " + (d.Label ?? d.ItemId) + " at " + Math.Round(perHour / bestHome * 100) + "% of its own skill's rate (min 50%)");
+                    if (bestHome > 0)
+                        Check(perHour / bestHome >= 0.5, n.Id + ": " + (d.Label ?? d.ItemId) + " at " + Math.Round(perHour / bestHome * 100) + "% of its own skill's rate (min 50%)");
                 }
             }
     }
@@ -1209,20 +1209,25 @@ static partial class Tests
         }
     }
 
-    /// <summary>Per hour of an item from the best node of another skill whose main output (first, guaranteed, no inputs) it
-    /// is, open at this level. 0 when no such node is open (the side source is the only way at that level).</summary>
+    /// <summary>Per hour of an item from the best node, open at this level, of a skill that makes it as a node's main
+    /// output (its first, with no inputs: a tree, a rock, a gem rock), counting every node of that skill that drops it
+    /// (Mining's geode gives sapphires too). 0 when no such skill has a node open (the side source is the only way then).</summary>
     static double HomeRate(string itemId, string notSkill, int level)
     {
         double best = 0;
         foreach (var s in content.SkillList)
         {
             if (s.Id == notSkill || s.Id == "sailing" || s.Id == "thieving") continue;
+            bool home = false;
+            foreach (var n in s.Nodes)
+                if (!n.Plot && n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && n.Outputs[0].ItemId == itemId) home = true;
+            if (!home) continue;
             foreach (var n in s.Nodes)
             {
-                if (n.Plot || n.Inputs.Count > 0 || n.Outputs.Count == 0 || n.LevelRequired > level) continue;
-                var o = n.Outputs[0];
-                if (o.OneOf != null || o.Chance < 1 || o.ItemId != itemId) continue;
-                best = Math.Max(best, 3600 / n.ActionSeconds * (o.Min + o.Max) / 2.0);
+                if (n.Plot || n.Inputs.Count > 0 || n.LevelRequired > level) continue;
+                foreach (var o in n.Outputs)
+                    if (o.OneOf == null && o.ItemId == itemId)
+                        best = Math.Max(best, 3600 / n.ActionSeconds * o.Chance * (o.Min + o.Max) / 2.0);
             }
         }
         return best;
