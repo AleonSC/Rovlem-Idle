@@ -625,7 +625,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one
     (framed icon, h1, dim subtitle, square close box top-right, then a `Banner.Rule`).
   - `Banner.Head`: every panel's head (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
-    coins), a gold ◆ rule to "◆ TITLE ◆" on a wooden plank in the middle, the rule again and a right slot (a
+    coins), a gold ◆ rule to the TITLE on a wooden plank in the middle, the rule again and a right slot (a
     `Banner.Tag`, buttons); a square bar and the subtitle centred under it.
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
     in a square box with a thin `--gold-dark` edge (row and card icons). `gold-tag dim`: a gold-dark tag for facts.
