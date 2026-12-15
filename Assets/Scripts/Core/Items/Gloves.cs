@@ -108,7 +108,10 @@ namespace Lemrov
             foreach (var d in drops)
             {
                 string cooked = d.OneOf != null ? null : CookedOf(c, d.ItemId);
-                list.Add(cooked == null ? d : new Drop(cooked, d.Min, d.Max, d.Chance));
+                if (cooked == null) { list.Add(d); continue; }
+                var c2 = new Drop(cooked, d.Min, d.Max, d.Chance);
+                c2.Cargo = d.Cargo;
+                list.Add(c2);
             }
             return list;
         }

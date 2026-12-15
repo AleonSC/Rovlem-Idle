@@ -256,7 +256,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Map table** (Cartography's recipes, the one gathering skill with inputs): Inscription writes Parchment from any
     bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
     (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
-    each when you have one, for a second cargo roll (`NodeDef.Supply`). A kill uses a scouting report for a second drop
+    each when you have one, for a second roll of the coins and rare finds; cargo (`Drop.Cargo`) isn't rolled again
+    (`NodeDef.Supply`). A kill uses a scouting report for a second drop
     roll unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
@@ -305,7 +306,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
   maple, coal). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
   Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
-  hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
+  hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
+  rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
+  slower; Thieving's materials keep to the same 75% ceiling (`SideSourceRates` test). Seeds (mint, sage, thyme,
+  lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
   (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,

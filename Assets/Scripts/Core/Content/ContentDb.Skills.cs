@@ -152,10 +152,10 @@ namespace Lemrov
                 new Drop("bread", 1, 2, 0.30), new Drop("potato_seed", 1, 3, 0.20), new Drop("onion_seed", 1, 3, 0.10),
                 new Drop("cabbage_seed", 1, 2, 0.05), new Drop("bird_nest", 1, 1, 0.02));
             Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 6),
-                new Drop("raw_shrimp", 2, 4, 0.30), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
+                new Drop("raw_shrimp", 2, 4, 0.15), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
                 new Drop("bird_nest", 1, 1, 0.01));
             Chest(thieving, "chest_tackle_box", "Tackle Box", 15, 3.0, 13, 5, 22, 3, "lockpicks", Coins(3, 8),
-                new Drop("raw_perch", 2, 4, 0.30), new Drop("feather", 5, 12, 0.25), new Drop("raw_trout", 1, 3, 0.15),
+                new Drop("raw_perch", 2, 4, 0.14), new Drop("feather", 5, 12, 0.25), new Drop("raw_trout", 1, 3, 0.15),
                 new Drop("bird_nest", 1, 1, 0.02));
             Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 9),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
@@ -164,7 +164,7 @@ namespace Lemrov
                 new Drop("bread", 2, 3, 0.25), new Drop("bar_iron", 1, 3, 0.20), new Drop("wheat_seed", 1, 3, 0.10),
                 new Drop("bar_steel", 1, 2, 0.06), new Drop("amethyst", 1, 1, 0.03));
             Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(5, 15),
-                new Drop("coal", 2, 5, 0.25), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
+                new Drop("coal", 2, 5, 0.12), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06));
             Job(thieving, TheftKind.BreakIn, "breakin_townhouse", "Townhouse", 40, 8.0, 58, 15, 60, 5, Coins(30, 60),
                 new Drop("cloth", 2, 4, 0.30), new Drop("thread", 3, 6, 0.25), new Drop("bar_steel", 1, 2, 0.12),
@@ -176,7 +176,7 @@ namespace Lemrov
                 new Drop("bar_iron", 2, 4, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("pumpkin_seed", 1, 3, 0.10),
                 new Drop("sapphire", 1, 1, 0.08), new Drop("gold_ring", 1, 1, 0.02));
             Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(30, 60),
-                new Drop("coal", 5, 10, 0.35), new Drop("ore_iron", 4, 8, 0.30), new Drop("log_willow", 4, 8, 0.25),
+                new Drop("coal", 5, 10, 0.15), new Drop("ore_iron", 4, 8, 0.23), new Drop("log_willow", 4, 8, 0.19),
                 new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.03));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(8, 20),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.06),
@@ -402,6 +402,8 @@ namespace Lemrov
                 null, new[] { "Wanderer", "Surveyor", "Cartographer" });
         }
 
+        static Drop Cargo(Drop d) { d.Cargo = true; return d; }
+
         static void Sailing(GameContent c)
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
@@ -423,43 +425,49 @@ namespace Lemrov
                 n.Outputs.Add(pay);
                 return n;
             };
-            // Apprentice: crew for a wage, and now and then something from the hold. Deliberately slow for materials:
-            // a shiphand's catch shouldn't beat Fishing or Foraging at them.
+            // Sailing pays in coins and carries other skills' materials as cargo (Drop.Cargo). Rule: each material comes
+            // in at 50-75% of the rate of its own skill's best node at the voyage's level (aimed at ~62%, at full speed,
+            // no upgrades), so sailing feeds the other skills without replacing them. A sea chart rolls only the coins
+            // and rare finds again, never the cargo. The SideSourceRates test holds the 75% ceiling.
+            // Apprentice: crew for a wage, and a share of the hold.
             voyage(deck, "crew_ferry", "Harbour Ferry Shiphand", 1, 3.0, 8, Coins(1, 3));
-            var fish = new List<string>();
-            foreach (var n in c.Skill("fishing").Nodes)
-                if (n.Outputs.Count > 0 && !fish.Contains(n.Outputs[0].ItemId)) fish.Add(n.Outputs[0].ItemId);
+            // A share of the catch: the small fish a boat brings in at Fishing 10, together ~62% of a fisher's rate there.
             voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 10, 3.5, 13, Coins(2, 4))
-                .Outputs.Add(Drop.Random("Random fish", 1, 1, 0.05, fish.ToArray()));
+                .Outputs.Add(Cargo(Drop.Random("Random fish", 1, 1, 0.48, "raw_shrimp", "raw_perch")));
+            // A crate from the hold: one or two of a basic material, together ~62% of a copper-seam miner's rate there.
             voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 25, 4.0, 18, Coins(3, 6))
-                .Outputs.Add(Drop.Random(null, 1, 1, 0.15, "log_normal", "ore_copper", "ore_tin", "flax", "feather"));
-            // Practitioner (your skiff): your own cargo, worth more than the wage. Coins per hour stay a little under Thieving's at the
-            // same level (Tools/Balance): Thieving is the coin skill, Sailing brings materials.
-            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 40, 4.5, 24, new Drop("raw_trout", 1, 3, 0.5));
-            coast.Outputs.Add(new Drop("cotton", 2, 4, 0.35));
+                .Outputs.Add(Cargo(Drop.Random(null, 1, 2, 0.83, "log_normal", "ore_copper", "ore_tin", "flax")));
+            // Practitioner (your skiff): your own cargo, worth more than the wage.
+            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 40, 4.5, 24, Drop.AsCargo("raw_trout", 1, 3, 0.28));
+            coast.Outputs.Add(Drop.AsCargo("cotton", 2, 4, 0.37));
             coast.Outputs.Add(Coins(2, 6));
-            var islands = voyage(skip, "sail_island_hop", "Island Hop", 45, 5.0, 30, new Drop("feather", 4, 10, 0.5));
-            islands.Outputs.Add(new Drop("sunfruit", 1, 2, 0.2));
+            var islands = voyage(skip, "sail_island_hop", "Island Hop", 45, 5.0, 30, Drop.AsCargo("feather", 4, 10, 0.5));
+            islands.Outputs.Add(Drop.AsCargo("sunfruit", 1, 2, 0.34));
             islands.Outputs.Add(Coins(3, 8));
             islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
-            var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, new Drop("log_maple", 2, 3, 0.35));
-            river.Outputs.Add(new Drop("coal", 2, 3, 0.3));
+            islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
+            var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.31));
+            river.Outputs.Add(Drop.AsCargo("coal", 1, 3, 0.34));
+            river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.38));
             river.Outputs.Add(Coins(3, 8));
-            river.Outputs.Add(new Drop("bar_iron", 1, 2, 0.08));
-            // Master (your ship): long voyages for late materials.
-            var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, new Drop("raw_salmon", 2, 3, 0.4));
-            trade.Outputs.Add(new Drop("bar_steel", 1, 2, 0.15));
+            river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));
+            // Master (your ship): long voyages for late materials, and seeds from far-off gardens.
+            var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.31));
+            trade.Outputs.Add(Drop.AsCargo("bar_steel", 1, 2, 0.15));
             trade.Outputs.Add(Coins(8, 18));
             trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.04));
-            var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, new Drop("ore_duskite", 2, 4, 0.3));
-            isles.Outputs.Add(new Drop("raw_glimmerfin", 1, 3, 0.3));
+            trade.Outputs.Add(new Drop("sage_seed", 1, 1, 0.015));
+            var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, Drop.AsCargo("ore_duskite", 1, 3, 0.36));
+            isles.Outputs.Add(Drop.AsCargo("raw_glimmerfin", 1, 3, 0.43));
             isles.Outputs.Add(Coins(15, 35));
             isles.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
-            var edge = voyage(capt, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, new Drop("ore_starsteel", 1, 3, 0.3));
-            edge.Outputs.Add(new Drop("raw_moonray", 1, 2, 0.3));
+            isles.Outputs.Add(new Drop("thyme_seed", 1, 1, 0.015));
+            var edge = voyage(capt, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, Drop.AsCargo("ore_starsteel", 1, 3, 0.5));
+            edge.Outputs.Add(Drop.AsCargo("raw_moonray", 1, 2, 0.41));
             edge.Outputs.Add(Coins(25, 55));
             edge.Outputs.Add(new Drop("sapphire", 1, 2, 0.06));
             edge.Outputs.Add(new Drop("gold_ring", 1, 1, 0.03));
+            edge.Outputs.Add(new Drop("lavender_seed", 1, 1, 0.015));
         }
 
         /// <summary>

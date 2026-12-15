@@ -75,9 +75,20 @@ namespace Lemrov
         public double Chance;
         public string[] OneOf;
         public string Label;
+        /// <summary>Another skill's material carried as cargo (Sailing's voyages): a supply's extra roll
+        /// (<see cref="NodeDef.Supply"/>, sea charts) skips it, so a voyage stays under the skill that makes it.</summary>
+        public bool Cargo;
         public Drop(string itemId, int min = 1, int max = 1, double chance = 1)
         {
-            ItemId = itemId; Min = min; Max = max; Chance = chance; OneOf = null; Label = null;
+            ItemId = itemId; Min = min; Max = max; Chance = chance; OneOf = null; Label = null; Cargo = false;
+        }
+
+        /// <summary>A <see cref="Cargo"/> drop: a supply's extra roll skips it.</summary>
+        public static Drop AsCargo(string itemId, int min, int max, double chance)
+        {
+            var d = new Drop(itemId, min, max, chance);
+            d.Cargo = true;
+            return d;
         }
 
         /// <summary>Chance to get Min..Max of one of the items, picked evenly.</summary>
@@ -95,7 +106,7 @@ namespace Lemrov
             foreach (var d in drops)
             {
                 if (d.OneOf == null || d.Label != null) { list.Add(d); continue; }
-                foreach (var id in d.OneOf) list.Add(new Drop(id, d.Min, d.Max, d.Chance / d.OneOf.Length));
+                foreach (var id in d.OneOf) { var one = new Drop(id, d.Min, d.Max, d.Chance / d.OneOf.Length); one.Cargo = d.Cargo; list.Add(one); }
             }
             return list;
         }

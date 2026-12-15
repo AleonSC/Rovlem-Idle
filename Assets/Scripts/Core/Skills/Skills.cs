@@ -212,7 +212,8 @@ namespace Lemrov
         public int RequiresChartedTiles { get; set; }
         /// <summary>
         /// A supply this node uses up when the bank holds one (Sailing's sea charts): one per action, and the outputs
-        /// roll once more. Null for most nodes. The action runs without it, just without the extra roll.
+        /// roll once more, except <see cref="Drop.Cargo"/> (other skills' materials). Null for most nodes. The action
+        /// runs without it, just without the extra roll.
         /// </summary>
         public string Supply { get; set; }
 
