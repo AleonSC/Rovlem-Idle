@@ -211,6 +211,7 @@ namespace Lemrov.Unity
         static readonly Dictionary<string, float> Trim = new Dictionary<string, float>
         {
             { "chop", 0.4f },
+            { "coin", 0.8f },
         };
 
         /// <summary>Play a sound effect by name (also used by the UI for button clicks).</summary>
