@@ -382,7 +382,7 @@ static partial class Tests
             Check(!text.Contains(gone), "node page drops " + gone);
         var speed = p.Sections[0].Lines[0];
         Check(speed.Label == "Current harvest speed" && speed.Base == Format.Seconds(oak.ActionSeconds), "speed with its base");
-        Check(p.Sections[0].Lines.Exists(l => l.Label == "Current double output chance" && l.Base == Format.Percent(Mastery.DoubleChance(1)) && !l.Value.Contains("(")), "double output: percent only, with base");
+        Check(p.Sections[0].Lines.Exists(l => l.Label == "Current extra resource chance" && l.Base == Format.Percent(Mastery.ExtraChance(1)) && !l.Value.Contains("(")), "double output: percent only, with base");
         Check(text.Contains("Gives|" + Format.Qty(oak.Outputs[0]).Substring(1) + " × Oak Logs|100%"), "gives: amount, name and chance: " + text);
         // Recipes add the keep chance; their needs are per action only.
         var bar = content.Node("smithing", "smelt_bronze");
@@ -719,7 +719,7 @@ static partial class Tests
             foreach (var n in sk.QuestNodes)
             {
                 checkedNodes++;
-                Check(g.KeepChance(n) == 0 && g.DoubleChance(n) == 0, n.Id + ": no shop keep/double chance");
+                Check(g.KeepChance(n) == 0 && g.ExtraChance(n) == 0, n.Id + ": no shop keep/double chance");
             }
         }
         Check(checkedNodes > 0, "there are quest nodes");

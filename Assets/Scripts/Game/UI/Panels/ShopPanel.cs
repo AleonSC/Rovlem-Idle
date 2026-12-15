@@ -405,7 +405,7 @@ namespace Lemrov.Unity.UI
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
                 Strip("Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
                 Strip("Know-how", "+speed per level", UpgradeKind.Efficiency);
-                Strip("Yield", "Chance to keep materials or make double", UpgradeKind.Thrift, UpgradeKind.Surplus);
+                Strip("Yield", "Chance to keep materials or make extra", UpgradeKind.Thrift, UpgradeKind.Surplus);
                 Group("Crew", "People who work " + skill.Name + " for you");
                 Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
                 Strip(skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
@@ -572,7 +572,7 @@ namespace Lemrov.Unity.UI
             parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
             parts.Add("Know-how " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
             if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");
-            if (b.DoubleChance > 0) parts.Add(Format.Percent(b.DoubleChance) + " double");
+            if (b.ExtraChance > 0) parts.Add(Format.Percent(b.ExtraChance) + " extra");
             return string.Join("  ·  ", parts.ToArray());
         }
     }

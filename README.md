@@ -52,8 +52,15 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
   Inputs that aren't gathered (bars, totems) don't count; quest nodes keep their times. Big crafts are long on purpose.
   Test: `RecipePace`.
-- **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
-  processing gets up to 20% chance to keep inputs from mastery 50.
+- **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerMastery` / `PreserveCap`):
+  one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
+  gathering nodes (no inputs, or a farm plot) skill level and node mastery each give up to +50% at 99; the shop's
+  Surplus, gloves, devotion and thieving stealth add on any node. Recipes get keep-materials instead (mastery up to 20%,
+  plus Thrift and gloves), capped at 80%. So at base gathering pulls ahead as you level: an hour of it feeds 1.25 hours
+  of processing at level 1, 2 at level and mastery 99. A new source (skill mastery, a perk) adds in `ExtraChance`, so the
+  `ExtraResources` test sees it.
+- **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
+  (up to +50% at 99, see "Extra resources"); recipes: up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
 - **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.

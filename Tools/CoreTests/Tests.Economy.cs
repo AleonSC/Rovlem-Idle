@@ -282,12 +282,12 @@ static partial class Tests
         string why;
         Check(content.Upgrade("woodcutting_thrift") == null && content.Upgrade("woodcutting_surplus") == null, "gathering has no thrift/surplus");
         var node = content.Skill("smithing").Nodes[0];
-        double baseDouble = g.DoubleChance(node); // mastery's own
-        Check(g.KeepChance(node) == 0 && Math.Abs(baseDouble - Mastery.DoubleChance(1)) < 1e-9, "only mastery's chances without upgrades");
+        double baseDouble = g.ExtraChance(node); // mastery's own
+        Check(g.KeepChance(node) == 0 && Math.Abs(baseDouble - Mastery.ExtraChance(1)) < 1e-9, "only mastery's chances without upgrades");
         for (int i = 0; i < 10; i++) g.Buy("smithing_thrift", out why);
         for (int i = 0; i < 10; i++) g.Buy("smithing_surplus", out why);
         Check(g.State.UpgradeLevel("smithing_thrift") == 10 && g.State.UpgradeLevel("smithing_surplus") == 10, "both maxed");
-        Check(Math.Abs(g.KeepChance(node) - 0.20) < 1e-9 && Math.Abs(g.DoubleChance(node) - baseDouble - 0.25) < 1e-9, "thrift 20% keep, surplus 25% double");
+        Check(Math.Abs(g.KeepChance(node) - 0.20) < 1e-9 && Math.Abs(g.ExtraChance(node) - baseDouble - 0.25) < 1e-9, "thrift 20% keep, surplus 25% double");
         Check(g.KeepChance(content.Skill("mining").Nodes[0]) == 0, "gathering nodes never keep inputs");
 
         // 2000 smelts: about 20% keep their ore (mastery's keep only starts at 50) and at least 25% double
@@ -1197,6 +1197,53 @@ static partial class Tests
                         Check(perHour / bestHome >= 0.5, n.Id + ": " + (d.Label ?? d.ItemId) + " at " + Math.Round(perHour / bestHome * 100) + "% of its own skill's rate (min 50%)");
                 }
             }
+    }
+
+    /// <summary>
+    /// Extra resources (Game.ExtraChance): gathering gets them from skill level and mastery, with no cap; recipes get
+    /// keep-materials instead, capped at GameRules.PreserveCap. At base, gathering's lead grows from GatherAhead at
+    /// level 1 to 2 at level and mastery 99.
+    /// </summary>
+    static void ExtraResources()
+    {
+        var tree = content.Node("woodcutting", "tree_normal");
+        var bronze = content.Node("smithing", "smelt_bronze");
+        Func<int, double> lead = lvl =>
+        {
+            var g = NewGame();
+            g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(lvl);
+            g.State.Skill("woodcutting").MasteryXp[tree.Id] = XpTable.XpForLevel(lvl);
+            g.State.Skill("smithing").Xp = XpTable.XpForLevel(lvl);
+            g.State.Skill("smithing").MasteryXp[bronze.Id] = XpTable.XpForLevel(lvl);
+            // Logs per hour of chopping over logs an hour of a recipe would burn, with the recipe paced like bronze.
+            return GameRules.GatherAhead * (1 + g.ExtraChance(tree)) * (1 - g.KeepChance(bronze));
+        };
+        double l1 = lead(1), l50 = lead(50), l99 = lead(99);
+        Check(Math.Abs(l1 - GameRules.GatherAhead) < 1e-9, "level 1: lead is GatherAhead: " + l1);
+        Check(l50 > l1 && l99 > l50, "the lead grows: " + Math.Round(l1, 2) + " -> " + Math.Round(l50, 2) + " -> " + Math.Round(l99, 2));
+        Check(Math.Abs(l99 - 2) < 0.01, "level 99: an hour of gathering feeds 2 of processing: " + l99);
+
+        // Recipes get no extra from level or mastery: they keep materials instead.
+        var r = NewGame();
+        r.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
+        r.State.Skill("smithing").MasteryXp[bronze.Id] = XpTable.XpForLevel(99);
+        Check(r.ExtraChance(bronze) == 0 && Math.Abs(r.KeepChance(bronze) - 0.2) < 1e-9, "recipes: no extra, 20% keep at 99");
+        // Keep-materials stops at the cap however much is stacked.
+        foreach (var u in content.UpgradeList)
+            if (u.SkillId == "smithing" && u.Kind == UpgradeKind.Thrift) r.State.Upgrades[u.Id] = u.MaxLevel;
+        Check(r.KeepChance(bronze) <= GameRules.PreserveCap + 1e-9, "keep is capped: " + r.KeepChance(bronze));
+
+        // Past 100%: one more lot for sure, then a roll for the rest.
+        var x = NewGame();
+        x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
+        x.State.Skill("woodcutting").MasteryXp[tree.Id] = XpTable.XpForLevel(99);
+        Check(Math.Abs(x.ExtraChance(tree) - 1) < 1e-9, "level and mastery 99: +100%");
+        Check(x.RollExtra(tree, new FixedRng { Value = 0.99 }) == 1 && x.RollExtra(tree, new FixedRng { Value = 0 }) == 1, "100%: always exactly one more");
+        // A chop at 99 really gives two logs.
+        string why;
+        Check(x.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        x.Tick(x.ActionSeconds(tree) + 0.01);
+        Check(x.State.Bank.Count("log_normal") >= 2, "a chop at 99 gives two logs: " + x.State.Bank.Count("log_normal"));
     }
 
     /// <summary>

@@ -480,7 +480,7 @@ static partial class Tests
         var cook = content.Node("cooking", "cook_shrimp");
         var plainCook = NewGame();
         var ck = GlovedGame("cooking", "cook_shrimp", new SystemRng(1));
-        Check(Math.Abs(ck.DoubleChance(cook) - plainCook.DoubleChance(cook) - 0.15) < 1e-9, "Double: +15% double output");
+        Check(Math.Abs(ck.ExtraChance(cook) - plainCook.ExtraChance(cook) - 0.15) < 1e-9, "Double: +15% double output");
         Check(Math.Abs(plainCook.ActionSeconds(cook) - ck.ActionSeconds(cook)) < 1e-9 && plainSail.KeepChance(cook) == ck.KeepChance(cook), "no other skill's perk");
         // Crafting: double mastery XP; Fletching: clicks push twice as far
         var craftNode = content.Skill("crafting").Nodes[0];

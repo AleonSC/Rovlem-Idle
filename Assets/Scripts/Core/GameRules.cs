@@ -118,6 +118,17 @@ namespace Lemrov
             return GatherYieldHigh + (GatherYieldLow - GatherYieldHigh) * System.Math.Pow(t, GatherYieldCurve);
         }
 
+        // Extra resources (Game.ExtraChance): gathering's chance of more items per action. It has no cap: 130% is one
+        // more item for sure and a 30% chance of a second. At base, skill level and node mastery each give up to +50% at
+        // 99, so with recipes preserving 20% at mastery 99 an hour of gathering feeds 2 hours of processing (1.25 at
+        // level 1). Upgrades, gear and devotion stack on top.
+        /// <summary>Extra chance per skill level above 1 on gathering nodes (+50% at 99).</summary>
+        public const double ExtraPerLevel = 0.5 / 98;
+        /// <summary>Extra chance per node mastery level above 1 on gathering nodes (+50% at 99).</summary>
+        public const double ExtraPerMastery = 0.5 / 98;
+        /// <summary>Most a recipe's keep-materials chance can reach: at 100% materials would never run out.</summary>
+        public const double PreserveCap = 0.8;
+
         // Recipe pace (ContentDb.RecipePace): a recipe that uses gathered materials takes this many times as long as
         // gathering its inputs at the best base node open at its level, so at base an hour of gathering feeds this many
         // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
