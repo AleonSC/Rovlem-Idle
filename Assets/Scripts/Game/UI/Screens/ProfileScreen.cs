@@ -15,6 +15,7 @@ namespace Lemrov.Unity.UI
     /// keep-wall cosmetic and the standing sprite.
     /// Every adventurer is drawn in their own profile's outfit, weapon and colours (<see cref="PlayerLook"/>).
     /// Look: "Profile screen" in Lemrov.uss; portrait puts the adventurer above the column.
+    /// Motion (intro, glint, drift, motes, rays, shine, the step back on Continue): <see cref="MenuFx"/>.
     /// </summary>
     public sealed class ProfileScreen : Panel
     {
@@ -35,11 +36,15 @@ namespace Lemrov.Unity.UI
         readonly List<CosmeticDef> backgrounds;
         readonly VisualElement stage, figure, heroSprite;
         readonly AnimSprite worker, target;
+        readonly MenuFx fx;
         string selectedId;
         string confirmDeleteId;
         bool creating;
         // The hold-to-delete bar while confirming: how long it has been held (-1 = not held).
         Bar holdBar;
+        // The hero card's sprite and Continue button, for MenuFx (set while the slots are rebuilt).
+        VisualElement heroBind;
+        Button continueBtn;
         float held = -1f;
 
         // The scene's swing loop: wind up and land, the node shakes, a short pause, again.
@@ -62,6 +67,9 @@ namespace Lemrov.Unity.UI
             sceneBg = Ui.Div("menu-scene");
             sceneBg.pickingMode = PickingMode.Ignore;
             Root.Add(sceneBg);
+            var rays = Ui.Div("menu-rays-slot"); // MenuFx's rays go here: over the backdrop, under the adventurer
+            rays.pickingMode = PickingMode.Ignore;
+            Root.Add(rays);
             var scrim = Ui.Div("menu-scrim");
             scrim.pickingMode = PickingMode.Ignore;
             Root.Add(scrim);
@@ -82,9 +90,10 @@ namespace Lemrov.Unity.UI
             Root.Add(stage);
 
             var left = Ui.Div("profile-left");
-            // "LEMROV." pixel wordmark (Tools/ArtGen title_art).
+            // "LEMROV." pixel wordmark: one element per glyph (Art/Ui/title_glyph_<i>), so MenuFx can drop them in and glint them.
             var brand = Ui.Div("brand");
-            brand.Add(Ui.Div("brand-title"));
+            var brandTitle = Ui.Div("brand-title");
+            brand.Add(brandTitle);
             left.Add(brand);
             left.Add(Ui.Div("hero-spacer")); // portrait: room for the adventurer under the wordmark
             var scroll = new Carousel("slots-scroll");
@@ -93,10 +102,14 @@ namespace Lemrov.Unity.UI
             left.Add(scroll);
             error = Ui.Text("", "error-text");
             left.Add(error);
+
+            fx = new MenuFx(left, stage, new[] { menuBg, sceneBg }, brandTitle, slots, () => transitions.SplashCovering);
+            rays.Add(fx.Rays);
+            Root.Insert(Root.IndexOf(scrim), fx.Motes); // over the backdrop, under the scrim, the adventurer and the column
             Root.Add(left);
         }
 
-        public override void OnShow() { selectedId = null; confirmDeleteId = null; creating = false; Rebuild(); }
+        public override void OnShow() { selectedId = null; confirmDeleteId = null; creating = false; fx.Show(); Rebuild(); }
 
         /// <summary>Advances the hold-to-delete bar; deletes once it's full.</summary>
         void TickHold(float dt)
@@ -198,6 +211,7 @@ namespace Lemrov.Unity.UI
         {
             float dt = UnityEngine.Time.unscaledDeltaTime;
             TickHold(dt);
+            fx.Tick(dt);
             if (swing == null) return;
             worker.Tick(dt);
             target.Tick(dt);
@@ -220,9 +234,12 @@ namespace Lemrov.Unity.UI
             ApplyBackground();
 
             slots.Clear();
+            heroBind = null;
+            continueBtn = null;
             holdBar = null;
             held = -1f;
             foreach (var p in profiles) slots.Add(p.Id == selectedId ? HeroSlot(p, pm.LastProfileId) : Slot(p));
+            fx.Bind(heroBind, continueBtn);
             if (!pm.CanCreate) return;
             bool open = creating || profiles.Count == 0;
             for (int i = profiles.Count; i < pm.MaxProfiles; i++)
@@ -248,7 +265,9 @@ namespace Lemrov.Unity.UI
             var slot = Banner.Card("slot", "slot-hero", "selected");
             slot.EnableInClassList("confirming", confirming);
             // In that profile's look.
-            slot.Add(Banner.Portrait(Art.Sprite(PlayerLook.Portrait(p.Id, p.Look), 0, p.Name), "LV " + p.TotalLevel, "hero-portrait"));
+            var heroArt = Art.Sprite(PlayerLook.Portrait(p.Id, p.Look), 0, p.Name);
+            slot.Add(Banner.Portrait(heroArt, "LV " + p.TotalLevel, "hero-portrait"));
+            heroBind = heroArt;
             slot.Add(Banner.Plank(p.Name, false, "hero-plank"));
 
             if (confirming)
@@ -259,8 +278,8 @@ namespace Lemrov.Unity.UI
                 return slot;
             }
             var name = p.Name;
-            slot.Add(Banner.Ribbon(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
-                () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"), "hero-ribbon"));
+            continueBtn = Ui.Btn(id == lastId ? "CONTINUE" : "PLAY", () => Enter(name, false, () => runner.LoadProfile(id)), "btn-primary", "hero-continue");
+            slot.Add(Banner.Ribbon(continueBtn, "hero-ribbon"));
             var del = Ui.Div("hero-delete");
             del.Add(Art.Sprite(Art.Load("Ui", "icon_trash"), 0, "Delete", "hero-delete-icon"));
             HoverCard.Hint(del, "Delete " + p.Name);
@@ -312,6 +331,7 @@ namespace Lemrov.Unity.UI
             var diamond = Ui.Div("empty-diamond");
             diamond.Add(Ui.Text("+", "slot-empty-plus"));
             slot.Add(diamond);
+            fx.AddDiamond(diamond);
             slot.Add(Ui.Text("NEW ADVENTURER", "empty-label"));
             slot.Add(Ui.Div("empty-line", "right"));
             Ui.OnClick(slot, e => { creating = true; confirmDeleteId = null; Rebuild(); });
@@ -331,7 +351,7 @@ namespace Lemrov.Unity.UI
             slot.Add(Ui.Btn("BEGIN", () =>
             {
                 var name = field.value;
-                transitions.EnterGame(name == null ? null : name.Trim(), true, () => Try(() => runner.CreateProfile(name)));
+                Enter(name == null ? null : name.Trim(), true, () => runner.CreateProfile(name));
             }, "btn-primary"));
             if (canClose)
             {
@@ -339,6 +359,19 @@ namespace Lemrov.Unity.UI
                 field.schedule.Execute(() => field.Focus());
             }
             return slot;
+        }
+
+        /// <summary>Continue / Begin: the menu steps back while the keep doors close, then the load runs behind them.</summary>
+        void Enter(string name, bool isNew, Action load)
+        {
+            if (Transitions.Busy) return;
+            fx.Leave();
+            transitions.EnterGame(name, isNew, () =>
+            {
+                bool ok = Try(load);
+                if (!ok) fx.Return(); // the doors open on this screen again
+                return ok;
+            });
         }
 
         /// <summary>Runs a load; on failure shows the message under the slots and returns false.</summary>
