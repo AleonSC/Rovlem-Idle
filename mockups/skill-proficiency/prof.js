@@ -17,7 +17,7 @@ const headBlock=(hl)=>`
    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
    <div style="position:relative;margin-top:7px;${hl?'outline:1px dashed rgba(243,205,117,.6);outline-offset:3px':''}">
     <div class="bar" style="height:7px;border-color:#3e5a80"><i style="width:${AVG}%;background:${PB}"></i></div>
-    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b> · 100% = all ${NODES.length} nodes at 99</span><span class="dim">Next unlock at ${next[0]}%: ${next[1].replace(' on every node','')}</span></div>
+    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span><span class="dim">Next unlock at ${next[0]}%: ${next[1].replace(' on every node','')}</span></div>
    </div></div>
   <div style="margin-left:auto;display:flex;gap:10px;align-items:center">${tag('×2.31 SPEED')}<div class="ib">${I('icon_about',24)}</div><div class="ib">${I('mining',26)}</div>${profBtn(hl)}</div>
  </div>`;
