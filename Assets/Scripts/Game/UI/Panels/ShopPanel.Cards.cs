@@ -33,10 +33,14 @@ namespace Lemrov.Unity.UI
             var row = Ui.Div("shop-offer-row");
             o.Root = Ui.Div("shop-tile", "shop-offer");
             o.Root.Add(art);
-            o.Root.Add(Ui.Text(name, "shop-tile-name"));
-            o.Root.Add(Ui.Text(effect, "shop-tile-desc"));
+            // Landscape rows: the text stacks beside the art, and the explanation is the name's hover text.
+            var text = columns ? Ui.Div("shop-tile-text") : o.Root;
+            if (columns) o.Root.Add(text);
+            var nameLabel = Ui.Text(name, "shop-tile-name");
+            text.Add(nameLabel);
+            text.Add(Ui.Text(effect, "shop-tile-desc"));
             o.State = Ui.Text("", "shop-offer-state");
-            o.Root.Add(o.State);
+            text.Add(o.State);
             o.Root.Add(Ui.Div("shop-tile-spacer"));
             o.Status = Banner.Tag("", "small", "shop-tile-status");
             o.Root.Add(o.Status);
@@ -44,7 +48,8 @@ namespace Lemrov.Unity.UI
             o.Wrap = Banner.Ribbon(o.Buy, "small", "shop-tile-buy-wrap");
             o.Root.Add(o.Wrap);
             row.Add(o.Root);
-            row.Add(Ui.Text(note, "dim", "small", "shop-offer-note"));
+            if (columns) HoverCard.Hint(nameLabel, note);
+            else row.Add(Ui.Text(note, "dim", "small", "shop-offer-note"));
             sec.Body.Add(row);
             return o;
         }

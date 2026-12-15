@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill, foldable groups, closed until opened: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill; in landscape the groups are open side-by-side columns of compact rows, in portrait foldable groups, closed until opened: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
@@ -88,6 +88,12 @@ namespace Lemrov.Unity.UI
         /// <summary>Each group's root and body, so empty groups can be hidden.</summary>
         readonly List<KeyValuePair<VisualElement, VisualElement>> groups = new List<KeyValuePair<VisualElement, VisualElement>>();
         Section outfitSection, glovesSection;
+        /// <summary>Landscape: the groups are side-by-side open columns (<see cref="Group"/>); built from <c>!portrait</c>.</summary>
+        bool columns;
+        /// <summary>Landscape column heads: each group's "N NEW" tag and the sections under it.</summary>
+        sealed class GroupNew { public Label New; public readonly List<Section> Sections = new List<Section>(); }
+        readonly List<GroupNew> groupNews = new List<GroupNew>();
+        GroupNew currentGroup;
 
         sealed class Tile
         {
@@ -248,6 +254,13 @@ namespace Lemrov.Unity.UI
                 foreach (var t in sec.Tiles) if (t.Root.ClassListContains("new")) n++;
                 Ui.SetPip(sec.New, n, " NEW");
             }
+            foreach (var g in groupNews)
+            {
+                int n = 0;
+                foreach (var sec in g.Sections)
+                    foreach (var t in sec.Tiles) if (t.Root.ClassListContains("new")) n++;
+                Ui.SetPip(g.New, n, " NEW");
+            }
         }
 
         /// <summary>Tiles that can be bought now glow; the NEW ones get the tag.</summary>
@@ -294,6 +307,7 @@ namespace Lemrov.Unity.UI
         {
             if (p == portrait) return;
             portrait = p;
+            upgradeStamp = 0; // landscape lays the groups out as columns, portrait as folds: rebuild
             foreach (var r in liveRows) PlaceSellButton(r);
         }
 
@@ -370,6 +384,10 @@ namespace Lemrov.Unity.UI
             buyButtons.Clear();
             matLabels.Clear();
             sections.Clear();
+            groupNews.Clear();
+            currentGroup = null;
+            columns = !portrait;
+            upgradeBody.EnableInClassList("shop-columns", columns);
             var skill = game.Content.Skill(skillId);
             var b = game.Boosts(skillId);
 
@@ -400,14 +418,24 @@ namespace Lemrov.Unity.UI
             Group("Supplies", "Bought for " + skill.Name);
             BuildSupplies();
             groupBody = null;
+            currentGroup = null;
             // A group with nothing in it (combat has no crew; skills without an outfit) isn't shown.
-            foreach (var g in groups) Ui.Show(g.Key, g.Value.childCount > 0);
+            VisualElement lastShown = null;
+            foreach (var g in groups)
+            {
+                bool show = g.Value.childCount > 0;
+                Ui.Show(g.Key, show);
+                g.Key.RemoveFromClassList("last");
+                if (show) lastShown = g.Key;
+            }
+            if (lastShown != null) lastShown.AddToClassList("last"); // the last column has no gap on its right
         }
 
         /// <summary>Starts a group: a chevron and a section title (gold caps, dim note, fading rule), then the sections
         /// built after it until the next group. Click the head to fold it; closed until first opened, saved per group.</summary>
         void Group(string title, string hint)
         {
+            if (columns) { GroupColumn(title, hint); return; }
             var g = Ui.Div("shop-group");
             var head = Banner.Section(title, hint, "shop-group-head");
             var caret = Ui.Div("shop-group-caret"); // turns down while open (USS)
@@ -420,6 +448,27 @@ namespace Lemrov.Unity.UI
             Ui.Fold(g, head, "fold.shopgroup/" + title, false);
             upgradeBody.Add(g);
             groups.Add(new KeyValuePair<VisualElement, VisualElement>(g, groupBody));
+        }
+
+        /// <summary>Landscape: a group as an open column, a dim banner card the full height of the row: a head (gold
+        /// diamond, GOLD CAPS title, "N NEW" tag at the right), a dim one-line note, then its sections as ruled
+        /// sub-heads over rows (see <see cref="MakeSection"/>, <see cref="MakeTile"/>). No fold.</summary>
+        void GroupColumn(string title, string hint)
+        {
+            var col = Banner.Card("shop-col", "dim");
+            var head = Ui.Div("shop-col-head");
+            head.Add(Ui.Div("shop-col-diamond"));
+            head.Add(Ui.Text(title.ToUpperInvariant(), "shop-col-title"));
+            currentGroup = new GroupNew { New = Banner.Tag("", "small", "shop-col-new") };
+            Ui.Show(currentGroup.New, false);
+            head.Add(currentGroup.New);
+            col.Add(head);
+            col.Add(Ui.Text(hint, "shop-col-note"));
+            groupBody = Ui.Div("shop-col-body");
+            col.Add(groupBody);
+            upgradeBody.Add(col);
+            groups.Add(new KeyValuePair<VisualElement, VisualElement>(col, groupBody));
+            groupNews.Add(currentGroup);
         }
 
         /// <summary>The skill's speed, "Mining speed ×2.31" (number in gold) over its breakdown, at the top of the
@@ -465,6 +514,7 @@ namespace Lemrov.Unity.UI
                 track.Add(MakeTile(list[i]));
                 sec.Tiles.Add(tiles[tiles.Count - 1]);
             }
+            Ui.MarkEnds(track); // landscape rows: no rule above the first
             sec.Body.Add(track);
             sections.Add(sec);
             return sec;
@@ -475,7 +525,8 @@ namespace Lemrov.Unity.UI
         {
             var sec = new Section();
             // A dim banner card: well icon, title, NEW tag, dim hint, gold progress at the right, chevron.
-            sec.Root = Banner.Card("shop-section", "dim");
+            // Landscape columns: a plain ruled sub-head instead, always open (USS: .shop-columns).
+            sec.Root = columns ? Ui.Div("shop-section") : Banner.Card("shop-section", "dim");
             var head = Ui.Div("shop-section-head");
             var well = Ui.Div("shop-well", "shop-section-well");
             well.Add(Art.Sprite(icon, 0, title, "shop-section-icon"));
@@ -492,8 +543,10 @@ namespace Lemrov.Unity.UI
             sec.Root.Add(head);
             sec.Body = Ui.Div("shop-section-body");
             sec.Root.Add(sec.Body);
-            Ui.Fold(sec.Root, head, "fold.shop/" + skillId + "/" + key, defaultOpen);
+            if (columns) sec.Root.AddToClassList("open");
+            else Ui.Fold(sec.Root, head, "fold.shop/" + skillId + "/" + key, defaultOpen);
             (groupBody ?? upgradeBody).Add(sec.Root);
+            if (currentGroup != null) currentGroup.Sections.Add(sec);
             return sec;
         }
 
@@ -517,9 +570,12 @@ namespace Lemrov.Unity.UI
             art.Add(HoverCard.Attach(icon, WikiKind.Upgrade, u.Id));
             if (!maxed && u.LevelRequired > 1 && st.Level(u.SkillId) < u.LevelRequired) art.Add(Ui.LevelBadge(u.LevelRequired));
             root.Add(art);
-            root.Add(HoverCard.Attach(Ui.Text(u.Name, "shop-tile-name"), WikiKind.Upgrade, u.Id));
-            if (u.MaxLevel > 1) root.Add(Ui.Text("Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
-            root.Add(Ui.Text(u.Description, "shop-tile-desc"));
+            // Landscape rows: name, level, effect and materials stack in a column beside the art.
+            var text = columns ? Ui.Div("shop-tile-text") : root;
+            if (columns) root.Add(text);
+            text.Add(HoverCard.Attach(Ui.Text(u.Name, "shop-tile-name"), WikiKind.Upgrade, u.Id));
+            if (u.MaxLevel > 1) text.Add(Ui.Text("Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
+            text.Add(Ui.Text(u.Description, "shop-tile-desc"));
             if (!maxed && u.Materials.Count > 0)
             {
                 // Bars it's forged from: icon, "12 / 25" (green when there's enough, red while short), "Iron Bars".
@@ -534,7 +590,7 @@ namespace Lemrov.Unity.UI
                     chip.Add(Ui.Text(Format.Plural(game.Content.ItemName(m.ItemId), m.Count), "shop-tile-mat-name"));
                     mats.Add(chip);
                 }
-                root.Add(mats);
+                text.Add(mats);
             }
             root.Add(Ui.Div("shop-tile-spacer"));
             if (maxed) root.Add(Banner.Tag(u.MaxLevel == 1 ? "OWNED" : "MAXED", "small", "shop-tile-status"));

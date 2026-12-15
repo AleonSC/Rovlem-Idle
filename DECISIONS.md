@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Shop groups are open columns of compact rows (landscape)
+- Decision: in desktop/landscape the Upgrades tab shows its groups (Skill upgrades, Crew, Gear, Supplies) as open,
+  equal-width, equal-height columns; each section is a ruled sub-head over compact rows (icon, name, effect, materials,
+  then Buy / OWNED / lock), as in `mockups/shop-columns` (A, v3). Phone portrait keeps the folding groups and tiles.
+  The earlier "Shop group headers fold, closed by default" now applies to portrait only.
+- Why: "go with the compact rows layout and build it ... make sure portrait remains good"; the columns had to "look even".
+- Rejected: B (the current tiles, two per row, inside the columns): too tall, runs past the screen.
+
 ## 2026-12-15: The censer lives in a window opened from the scene
 - Decision: the censer row under the scene goes; a censer icon top right of the Devotion scene (lit: gold edge, a
   burns-left bar and count; grey when nothing burns) opens a Censer window with the lit stick, Auto-light, Put out and
