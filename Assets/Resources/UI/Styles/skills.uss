@@ -523,6 +523,11 @@
     opacity: 0.2; /* as .node-backdrop's */
 }
 .themed .node-blur { display: flex; }
+/* The eye (SkillPanel.EyeButton): bottom right over the scene; "nodes-hidden" hides the list (kept in place, so
+   nothing reflows) and the fold strip. */
+.app .skill-panel .btn.node-eye-btn { position: absolute; right: 6px; bottom: 20px; width: 30px; height: 24px; min-width: 30px; }
+.node-eye-btn .btn-icon-img { width: 13px; height: 7px; }
+.nodes-hidden > .panel-scroll, .nodes-hidden > .fold-all-strip { visibility: hidden; }
 .themed .node-group-head { overflow: hidden; }
 .themed .node-art, .themed .node-card > .node-art { background-color: var(--well-glass); }
 /* A ripe farming plot waiting for you (SkillPanel.RefreshPlot). */

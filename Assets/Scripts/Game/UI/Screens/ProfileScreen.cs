@@ -15,7 +15,7 @@ namespace Lemrov.Unity.UI
     /// keep-wall cosmetic and the standing sprite.
     /// Every adventurer is drawn in their own profile's outfit, weapon and colours (<see cref="PlayerLook"/>).
     /// Look: "Profile screen" in Lemrov.uss; portrait puts the adventurer above the column.
-    /// Motion (intro, glint, drift, motes, rays, shine, the step back on Continue): <see cref="MenuFx"/>.
+    /// Motion (intro, glint, drift, motes, rays, shine, the switch to another adventurer, the step back on Continue): <see cref="MenuFx"/>.
     /// </summary>
     public sealed class ProfileScreen : Panel
     {
@@ -32,7 +32,7 @@ namespace Lemrov.Unity.UI
         readonly Label error;
         readonly VisualElement menuBg;
         readonly FxPaint menuFx;
-        readonly VisualElement sceneBg;
+        readonly VisualElement sceneBg, sceneOld;
         readonly List<CosmeticDef> backgrounds;
         readonly VisualElement stage, figure, heroSprite;
         readonly AnimSprite worker, target;
@@ -43,7 +43,8 @@ namespace Lemrov.Unity.UI
         // The hold-to-delete bar while confirming: how long it has been held (-1 = not held).
         Bar holdBar;
         // The hero card's sprite and Continue button, for MenuFx (set while the slots are rebuilt).
-        VisualElement heroBind;
+        VisualElement heroBind, heroCard;
+        Label heroTag;
         Button continueBtn;
         float held = -1f;
 
@@ -67,6 +68,9 @@ namespace Lemrov.Unity.UI
             sceneBg = Ui.Div("menu-scene");
             sceneBg.pickingMode = PickingMode.Ignore;
             Root.Add(sceneBg);
+            sceneOld = Ui.Div("menu-scene", "menu-scene-old"); // the previous adventurer's scene, fading out on a switch
+            sceneOld.pickingMode = PickingMode.Ignore;
+            Root.Add(sceneOld);
             var rays = Ui.Div("menu-rays-slot"); // MenuFx's rays go here: over the backdrop, under the adventurer
             rays.pickingMode = PickingMode.Ignore;
             Root.Add(rays);
@@ -103,8 +107,9 @@ namespace Lemrov.Unity.UI
             error = Ui.Text("", "error-text");
             left.Add(error);
 
-            fx = new MenuFx(left, stage, new[] { menuBg, sceneBg }, brandTitle, slots, () => transitions.SplashCovering);
+            fx = new MenuFx(left, stage, new[] { menuBg, sceneBg, sceneOld }, brandTitle, slots, () => transitions.SplashCovering);
             rays.Add(fx.Rays);
+            fx.SetSwitchLayers(sceneOld);
             Root.Insert(Root.IndexOf(scrim), fx.Motes); // over the backdrop, under the scrim, the adventurer and the column
             Root.Add(left);
         }
@@ -234,12 +239,13 @@ namespace Lemrov.Unity.UI
             ApplyBackground();
 
             slots.Clear();
-            heroBind = null;
+            heroBind = heroCard = null;
+            heroTag = null;
             continueBtn = null;
             holdBar = null;
             held = -1f;
             foreach (var p in profiles) slots.Add(p.Id == selectedId ? HeroSlot(p, pm.LastProfileId) : Slot(p));
-            fx.Bind(heroBind, continueBtn);
+            fx.Bind(heroBind, continueBtn, heroCard, heroTag);
             if (!pm.CanCreate) return;
             bool open = creating || profiles.Count == 0;
             for (int i = profiles.Count; i < pm.MaxProfiles; i++)
@@ -266,8 +272,9 @@ namespace Lemrov.Unity.UI
             slot.EnableInClassList("confirming", confirming);
             // In that profile's look.
             var heroArt = Art.Sprite(PlayerLook.Portrait(p.Id, p.Look), 0, p.Name);
-            slot.Add(Banner.Portrait(heroArt, "LV " + p.TotalLevel, "hero-portrait"));
+            slot.Add(Banner.Portrait(heroArt, "LV " + p.TotalLevel, out heroTag, "hero-portrait"));
             heroBind = heroArt;
+            heroCard = slot;
             slot.Add(Banner.Plank(p.Name, false, "hero-plank"));
 
             if (confirming)
@@ -314,13 +321,25 @@ namespace Lemrov.Unity.UI
         {
             var id = p.Id;
             var slot = Ui.Div("slot", "slot-row");
-            Ui.OnClick(slot, e => { selectedId = id; confirmDeleteId = null; creating = false; Rebuild(); });
+            Ui.OnClick(slot, e => Select(id));
             slot.Add(Portrait(p));
             var info = Ui.Div("slot-info");
             info.Add(Banner.Plank(p.Name, true));
             slot.Add(info);
             slot.Add(Banner.Tag("LV " + p.TotalLevel));
             return slot;
+        }
+
+        /// <summary>Picks another adventurer: rebuilds, then plays the switch (old scene fades, new card and hero step in).</summary>
+        void Select(string id)
+        {
+            bool hadScene = Root.ClassListContains("scene-mode");
+            var oldScene = sceneBg.style.backgroundImage;
+            selectedId = id;
+            confirmDeleteId = null;
+            creating = false;
+            Rebuild();
+            fx.Switch(hadScene ? oldScene : new StyleBackground(StyleKeyword.None), hadScene);
         }
 
         /// <summary>A free save place: "+" in a diamond and "NEW ADVENTURER"; opens the name field.</summary>
