@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Title screen: picking another adventurer now animates: their scene fades in and settles, their card unfolds with a gold flash, they drop in and land with a puff of gold dust, the level tag pops and Continue shines
 - Skills with a scene behind the node list (Fishing, Mining...) have a small eye button bottom right: it hides the node headers and cards so you can see the scene, and brings them back (remembered per skill)
 - Devotion: incense. Roll herbs and Ash into seven kinds of incense (Ash Cone to Starbloom) and light one in the new
   censer under your gods: each stick helps 25 pyre burns (more favor, spared offerings, faster burns, more relics, or

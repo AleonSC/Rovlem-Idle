@@ -13,6 +13,8 @@
 /* Activity scene: the skill's 128x48 work-scene strip, scaled to cover. */
 .menu-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; display: none; }
 .scene-mode .menu-scene { display: flex; }
+/* The previous adventurer's scene over the new one while MenuFx fades it out on a switch (opacity 0 otherwise). */
+.menu-scene.menu-scene-old { display: flex; opacity: 0; }
 .menu-scrim {
     position: absolute; left: 0; top: 0; bottom: 0; width: 72%;
     background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
@@ -21,6 +23,8 @@
 
 /* The adventurer: worker + node in scene mode, else the standing sprite on a glow. Feet sit on the scene's grass. */
 .hero-stage { position: absolute; left: 44%; right: 3%; top: 14%; bottom: 11%; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; }
+/* Switch: gold diamonds that puff from the adventurer's feet as they land (MenuFx moves them from the centre). */
+.hero-dust { position: absolute; left: 50%; bottom: 4px; width: 10px; height: 10px; margin-left: -5px; rotate: 45deg; opacity: 0; background-color: var(--gold); }
 .hero-glow { position: absolute; left: 30%; right: 30%; bottom: 0; height: 36px; border-radius: 18px; background-color: var(--hero-glow); }
 .hero-figure { flex-direction: row; align-items: flex-end; display: none; }
 .scene-mode .hero-figure { display: flex; }
@@ -117,6 +121,8 @@
 .hero-warning { font-size: 14px; -unity-font-style: bold; color: var(--danger-bright); margin: -8px 0 12px 0; }
 .hero-ribbon { width: 440px; height: 58px; }
 .btn.hero-continue { font-size: 20px; overflow: hidden; }
+/* Switch: a pale flash over the new hero card that fades as it unfolds (MenuFx). */
+.slot-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; background-color: var(--gold-pale); }
 /* Continue shine: a pale streak MenuFx sweeps across the ribbon now and then (clipped by the button). */
 .ribbon-shine { position: absolute; left: 0; top: -12px; bottom: -12px; width: 34px; rotate: 20deg; background-color: var(--gold-pale); opacity: 0.45; }
 /* Trash: a small red diamond in the card's top-right corner. */
