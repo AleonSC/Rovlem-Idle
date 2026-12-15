@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Gear window's not-worn note
+- Decision: for a set you don't wear, the note says "Currently editing X skill's loadouts" instead of "Saved for X: put
+  on when you start ... Pockets are shared."
+- Why: not given.
+- Rejected: none.
+
 ## 2026-12-15: Gear window header and empty slot cleanup
 - Decision: from the owner's comments on the gear window mockup: drop the LOADOUT label and the "› wearing · saves
   here" note; centre the loadout tabs; subtitle reads "Wearing Mining Loadout 1"; drop "click a slot to see it" and
