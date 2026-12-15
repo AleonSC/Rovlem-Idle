@@ -114,12 +114,10 @@ namespace Lemrov.Unity.UI
             game.TalentsChanged += OnGearChanged;
             game.State.Bank.Changed += OnBankChanged;
 
-            // ---- Header: the combat icon in a square gold frame, the title and a dim line of levels ----
-            VisualElement col;
-            var headFrame = Ui.Div("framed-portrait", "combat-head-frame");
-            headFrame.Add(Art.Sprite(Art.Skill("combat"), 40, "Combat", "combat-head-icon"));
-            Root.Add(Ui.Header(headFrame, "Combat", out col));
-            levels = Ui.Text("", "dim", "combat-levels");
+            // ---- Header (Banner.Head): the combat icon, "◆ COMBAT ◆" on a plank, a dim line of levels under it ----
+            VisualElement titleRow, col;
+            Root.Add(Banner.Head(Art.Sprite(Art.Skill("combat"), 0, "Combat"), "Combat", out titleRow, out col));
+            levels = Ui.Text("", "dim", "small", "combat-levels");
             col.Add(levels);
 
             var scroll = new Carousel("panel-scroll");

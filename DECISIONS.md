@@ -20,6 +20,13 @@ Entry format:
   shop vials kept (recommended option); sand: "mining but make it come from some other areas".
 - Rejected: sell-only pottery, a Herblore-only use, removing shop vials, sand only from coastal fishing.
 
+## 2026-12-15: Every panel header uses the shop's plank header
+- Decision: Bank, Combat, Queue, Completion log, Achievements, Wiki, Settings and Appearance (and every other panel on `Banner.Head`) share
+  the shop's header design and layout: icon frame at the left, "◆ TITLE ◆" on a wooden plank in the middle between
+  gold ◆ rules; extras (coins, buttons, tags) beside the frame or after the right rule; bar and subtitle centred below.
+- Why: not given (the owner asked for these screens' titles to match the shop).
+- Rejected: none.
+
 ## 2026-12-15: Fold animation also on Statistics and Settings folds
 - Decision: the Statistics panel's sections and the Settings panel's folds use the same fold animation; Statistics
   section heads get the gold line sweep like the shop's group heads.

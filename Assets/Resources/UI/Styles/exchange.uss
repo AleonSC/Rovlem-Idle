@@ -162,20 +162,6 @@
 .upgrade-body { padding-bottom: 20px; }
 
 /* Header: [icon frame, coins, gold rule ◆] [◆ SHOP ◆ on a wooden plank] [◆ gold rule]; the plank stays centred. */
-.shop-header { flex-direction: row; align-items: center; margin-bottom: 14px; flex-shrink: 0; }
-.shop-head-side { flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; min-width: 0; }
-.shop-head-rule { flex-grow: 1; flex-direction: row; align-items: center; min-width: 20px; margin: 0 14px; }
-.shop-head-rule-line { flex-grow: 1; height: 1px; background-color: var(--gold-dark); }
-.shop-head-rule-diamond { width: 7px; height: 7px; margin: 0 0 0 8px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
-.shop-head-rule.right > .shop-head-rule-diamond { margin: 0 8px 0 0; }
-.wood-plank.shop-head-plank { flex-direction: row; min-width: 260px; }
-.shop-head-plank > .wood-plank-text { flex-grow: 1; margin: 0 14px; }
-.shop-plank-diamond { width: 8px; height: 8px; rotate: 45deg; background-color: var(--gold-bright); flex-shrink: 0; }
-.shop-head-frame {
-    width: 52px; height: 52px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold);
-}
-.shop-head-icon { width: 40px; height: 40px; }
 /* The coins (GameScreen's twin counter) in a banner card: a big gold number. Not a button: no hover. */
 .shop-coin-slot { flex-shrink: 0; margin-left: 12px; padding: 8px 14px; flex-direction: row; align-items: center; }
 .shop-coin-slot .coin-box {
@@ -385,12 +371,6 @@
 
 /* Portrait: smaller header and tabs, two tiles a row, and sell rows in two lines (ShopPanel.PlaceSellButton: name,
    count, total and Sell on top; the counter fills a line of its own; ±50 is dropped so the rest fit). */
-.portrait .shop-head-frame { width: 44px; height: 44px; }
-.portrait .shop-head-icon { width: 32px; height: 32px; }
-.portrait .shop-head-side.right, .portrait .shop-head-rule { display: none; }
-.portrait .shop-head-side.left { flex-grow: 0; }
-.portrait .wood-plank.shop-head-plank { min-width: 0; flex-grow: 1; flex-shrink: 1; height: 44px; margin-left: 10px; padding: 0 14px; }
-.portrait .shop-head-plank > .wood-plank-text { font-size: 20px; }
 .app.portrait .btn.tab.shop-tab { width: auto; flex-grow: 1; flex-basis: 0; }
 .portrait .shop-coin-slot { padding: 6px 10px; }
 .portrait .shop-coin-slot .coin-text { font-size: 18px; }
