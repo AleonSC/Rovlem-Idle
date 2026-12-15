@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Phone layout: the unfold/fold buttons on skill group headers (Logs, Bark, ...) sit at the right end of the header
 - Daily tasks and every pop-up (About, skill tree, proficiency, Overtime, the Reaper, Censer, altar and shrine, tips, tutorial, ...) now have the same plank header as the panels
 - Gear window: tidier header. The subtitle says "Wearing Mining Loadout 1" (or "... · not worn"), the Loadout 1/2/3 tabs are centred with no LOADOUT label or "wearing · saves here" note, the slot title is centred between gold lines, and an empty slot reads "NOTHING EQUIPPED IN HEAD SLOT", centred
 - The Gear, Food and Potion belt windows get the same plank header as the panels (icon, "◆ TITLE ◆" on a plank, close box at the right, the subtitle under it)
