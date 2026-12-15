@@ -15,7 +15,8 @@ namespace Lemrov.Unity.UI
     /// <item>Light rays from the top right breathe in and out.</item>
     /// <item>Continue shine: a streak crosses the ribbon now and then. Portrait bob: the hero sprite bobs one art pixel.</item>
     /// <item>Switch (another adventurer picked): the old adventurer steps out to the right, then the old scene fades out over the new one, which settles from a slight
-    /// zoom; the new card unfolds with a gold flash; the adventurer drops in, lands with a squash and a puff of gold
+    /// zoom; a gold frame grows from the picked row to the new card (with a flash), the other rows slide to their places
+    /// and the card fades in over it; the adventurer drops in, lands with a squash and a puff of gold
     /// dust; the level tag pops; Continue shines once.</item>
     /// <item>Empty slots: the "+" diamond pulses (a class flip; the fade is a USS transition).</item>
     /// <item>Leave: on Continue / Begin the column slides away and the scene pushes in on the adventurer while the keep
@@ -36,9 +37,9 @@ namespace Lemrov.Unity.UI
         const float IntroLength = 1.6f;
         // Switch timings (seconds from the click), as in the approved "Step in" mockup.
         const float SwitchLength = 1.4f, OldFade = 0.5f, SettleZoom = 0.04f, SettleSeconds = 1.4f;
-        const float CardSeconds = 0.35f, CardFrom = 0.96f, FlashMax = 0.22f;
+        const float GrowSeconds = 0.35f, CardIn = 0.2f, CardInSeconds = 0.2f, GhostOut = 0.1f, FlashMax = 0.22f;
         const float StepOut = 0.2f, StepOutDistance = 70f, DropDelay = StepOut, DropSeconds = 0.6f, DropHeight = 56f, DropLand = 0.55f;
-        const float TagDelay = 0.3f, TagSeconds = 0.3f, SwitchShine = 0.5f, SwitchShineLength = 0.7f;
+        const float TagDelay = 0.35f, TagSeconds = 0.3f, SwitchShine = 0.5f, SwitchShineLength = 0.7f;
         const float DustDelay = DropDelay + DropSeconds * DropLand, DustSeconds = 0.5f, DustRise = 34f;
         static readonly float[] DustStart = { -35f, 0f, 35f }, DustSpread = { -40f, 4f, 44f };
 
@@ -63,6 +64,16 @@ namespace Lemrov.Unity.UI
 
         // The switch: the hero card, its level tag and its flash; the old scene layer; the landing dust.
         VisualElement card, flash, oldScene;
+        // The grow: a gold frame (ghost) from the picked row's old place to the card's, and the other slots sliding from
+        // where they were (FLIP: measured when the rebuilt list is laid out, before it is drawn).
+        VisualElement ghost;
+        Rect growFrom;
+        bool measured;
+        Dictionary<string, Rect> before;
+        string pickedName;
+        readonly List<VisualElement> shifted = new List<VisualElement>();
+        readonly List<float> shiftFrom = new List<float>();
+        readonly EventCallback<GeometryChangedEvent> measure;
         Label levelTag;
         readonly VisualElement[] dust = new VisualElement[3];
         float switchT = -1; // -1 = not switching
@@ -84,6 +95,7 @@ namespace Lemrov.Unity.UI
             this.backdrops = backdrops;
             this.slots = slots;
             this.splashCovering = splashCovering;
+            measure = e => Measure();
             foreach (var b in backdrops) Motion.Dynamic(b);
             Motion.Dynamic(stage);
             Motion.Dynamic(column);
@@ -164,8 +176,10 @@ namespace Lemrov.Unity.UI
         /// Another adventurer was picked (after the slots were rebuilt for them): play the switch. <paramref name="old"/> is
         /// the previous scene (shown on top, fading out) when <paramref name="hadScene"/>. <paramref name="swap"/> puts the new
         /// adventurer and scene up; it runs once the old one has stepped out (at once during the intro or a leave, which skip the switch).
+        /// <paramref name="slotsBefore"/>: each slot's place (by element name) before the rebuild; <paramref name="picked"/>: the
+        /// name of the row that was clicked.
         /// </summary>
-        public void Switch(StyleBackground old, bool hadScene, Action swap)
+        public void Switch(StyleBackground old, bool hadScene, Action swap, Dictionary<string, Rect> slotsBefore, string picked)
         {
             if (introT >= 0 || leaveT >= 0) { swap(); return; }
             switchT = 0;
@@ -176,13 +190,41 @@ namespace Lemrov.Unity.UI
                 oldScene.style.opacity = hadScene ? 1f : 0f;
             }
             oldShown = hadScene && oldScene != null;
+            before = slotsBefore;
+            pickedName = picked;
+            measured = false;
             if (card != null)
             {
-                flash = Ui.Div("slot-flash");
-                flash.pickingMode = PickingMode.Ignore;
-                card.Add(flash);
+                card.style.opacity = 0f; // hidden until the frame has grown
+                card.RegisterCallback(measure);
             }
             SwitchTick(0);
+        }
+
+        /// <summary>The rebuilt list was laid out: start the frame at the picked row and every slot where it was.</summary>
+        void Measure()
+        {
+            if (card != null) card.UnregisterCallback(measure);
+            if (switchT < 0 || before == null || measured) return;
+            measured = true;
+            foreach (var c in slots.Children())
+            {
+                Rect r;
+                if (c == card || string.IsNullOrEmpty(c.name) || !before.TryGetValue(c.name, out r) || r.y == c.layout.y) continue;
+                shifted.Add(Motion.Dynamic(c));
+                shiftFrom.Add(r.y - c.layout.y);
+            }
+            if (before.TryGetValue(pickedName, out growFrom))
+            {
+                ghost = Motion.Dynamic(Banner.Card("slot", "slot-hero", "slot-ghost"));
+                ghost.pickingMode = PickingMode.Ignore;
+                flash = Ui.Div("slot-flash");
+                flash.pickingMode = PickingMode.Ignore;
+                ghost.Add(flash);
+                slots.Insert(0, ghost); // absolute, under the slots
+            }
+            before = null;
+            SwitchTick(0); // place everything before this frame is drawn
         }
 
         /// <summary>An empty slot's "+" diamond, to pulse.</summary>
@@ -324,14 +366,7 @@ namespace Lemrov.Unity.UI
             if (t >= SwitchLength) { EndSwitch(true); return; }
             if (oldShown) oldScene.style.opacity = 1 - Mathf.Clamp01(t / OldFade);
 
-            float k = Motion.EaseOut(Mathf.Clamp01(t / CardSeconds));
-            if (card != null)
-            {
-                float s = CardFrom + (1 - CardFrom) * k;
-                card.style.scale = new Scale(new Vector2(s, s));
-                card.style.opacity = 0.3f + 0.7f * k;
-            }
-            if (flash != null) flash.style.opacity = FlashMax * (1 - k);
+            Grow(t);
 
             if (levelTag != null)
             {
@@ -360,6 +395,24 @@ namespace Lemrov.Unity.UI
             if (swap != null) swap();
         }
 
+        void Grow(float t)
+        {
+            if (!measured) return;
+            float g = Motion.EaseOut(Mathf.Clamp01(t / GrowSeconds));
+            if (ghost != null && card != null)
+            {
+                var to = card.layout;
+                ghost.style.left = Mathf.Lerp(growFrom.x, to.x, g);
+                ghost.style.top = Mathf.Lerp(growFrom.y, to.y, g);
+                ghost.style.width = Mathf.Lerp(growFrom.width, to.width, g);
+                ghost.style.height = Mathf.Lerp(growFrom.height, to.height, g);
+                ghost.style.opacity = 1 - Mathf.Clamp01((t - GrowSeconds) / GhostOut);
+            }
+            if (flash != null) flash.style.opacity = FlashMax * (1 - g);
+            for (int i = 0; i < shifted.Count; i++) shifted[i].style.translate = new Translate(0, shiftFrom[i] * (1 - g));
+            if (card != null) card.style.opacity = Motion.EaseOut(Mathf.Clamp01((t - CardIn) / CardInSeconds));
+        }
+
         /// <summary>Stops the switch and hands every part back to its stylesheet; <paramref name="swap"/>: put the new
         /// adventurer up if the old one is still stepping out.</summary>
         void EndSwitch(bool swap)
@@ -368,9 +421,15 @@ namespace Lemrov.Unity.UI
             switchT = -1;
             oldShown = false;
             if (oldScene != null) oldScene.style.opacity = 0f;
-            if (card != null) { card.style.scale = StyleKeyword.Null; card.style.opacity = 1f; }
+            if (card != null) { card.UnregisterCallback(measure); card.style.opacity = 1f; }
+            if (ghost != null) { ghost.RemoveFromHierarchy(); ghost = null; }
+            foreach (var s in shifted) s.style.translate = StyleKeyword.Null;
+            shifted.Clear();
+            shiftFrom.Clear();
+            before = null;
+            measured = false;
             if (levelTag != null) { levelTag.style.scale = StyleKeyword.Null; levelTag.style.opacity = 1f; }
-            if (flash != null) { flash.RemoveFromHierarchy(); flash = null; }
+            flash = null; // it was on the ghost
             foreach (var p in dust) if (p != null) p.style.opacity = 0f;
         }
 

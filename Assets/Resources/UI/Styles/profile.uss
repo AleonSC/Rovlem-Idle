@@ -116,6 +116,8 @@
     border-width: 1px; border-color: var(--gold); background-color: var(--panel);
 }
 .slot.slot-hero:hover { border-color: var(--gold-bright); }
+/* Switch: the gold frame MenuFx grows from the picked row to the new card (placed and sized from code). */
+.slot.slot-ghost { position: absolute; margin: 0; padding: 0; min-height: 0; }
 .hero-portrait { margin-top: -31px; } /* the card's margin-top (46) = this jut + the tag's 14 px rise + 1, so the tag is not clipped */
 .hero-plank { min-width: 320px; margin: 14px 0 18px 0; }
 .hero-warning { font-size: 14px; -unity-font-style: bold; color: var(--danger-bright); margin: -8px 0 12px 0; }

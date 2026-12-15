@@ -238,13 +238,16 @@ namespace Lemrov.Unity.UI
             continueBtn = null;
             holdBar = null;
             held = -1f;
-            foreach (var p in profiles) slots.Add(p.Id == selectedId ? HeroSlot(p, pm.LastProfileId) : Slot(p));
+            // Named so a switch can find where each slot was (MenuFx slides them from there).
+            foreach (var p in profiles) Named(p.Id == selectedId ? HeroSlot(p, pm.LastProfileId) : Slot(p), p.Id);
             fx.Bind(heroBind, continueBtn, heroCard, heroTag);
             if (!pm.CanCreate) return;
             bool open = creating || profiles.Count == 0;
             for (int i = profiles.Count; i < pm.MaxProfiles; i++)
-                slots.Add(open && i == profiles.Count ? NewSlot(profiles.Count > 0) : EmptySlot());
+                Named(open && i == profiles.Count ? NewSlot(profiles.Count > 0) : EmptySlot(), "free-" + i);
         }
+
+        void Named(VisualElement slot, string key) { slot.name = "slot-" + key; slots.Add(slot); }
 
         /// <summary>The large adventurer and their scene, in the selected profile's outfit, weapon and colours.</summary>
         void ApplyHero()
@@ -335,16 +338,18 @@ namespace Lemrov.Unity.UI
             return slot;
         }
 
-        /// <summary>Picks another adventurer: rebuilds the slots, then plays the switch (the old hero steps out, the old scene fades, the new card and hero step in).</summary>
+        /// <summary>Picks another adventurer: rebuilds the slots, then plays the switch (the old hero steps out, the old scene fades, the card grows from the row, the new hero steps in).</summary>
         void Select(string id)
         {
             bool hadScene = Root.ClassListContains("scene-mode");
+            var before = new Dictionary<string, UnityEngine.Rect>();
+            foreach (var c in slots.Children()) if (!string.IsNullOrEmpty(c.name)) before[c.name] = c.layout;
             var oldScene = sceneBg.style.backgroundImage;
             selectedId = id;
             confirmDeleteId = null;
             creating = false;
             Rebuild(false);
-            fx.Switch(hadScene ? oldScene : new StyleBackground(StyleKeyword.None), hadScene, ApplyHero);
+            fx.Switch(hadScene ? oldScene : new StyleBackground(StyleKeyword.None), hadScene, ApplyHero, before, "slot-" + id);
         }
 
         /// <summary>A free save place: "+" in a diamond and "NEW ADVENTURER"; opens the name field.</summary>
