@@ -25,6 +25,26 @@ namespace Lemrov.Unity.UI
         readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly List<NodeCard> questCards = new List<NodeCard>();
         VisualElement questSection;
+        /// <summary>The header's minimize button, top right: a square fold box with a gold chevron like the groups'
+        /// (up folds the header to name and level, down opens it). Toggles "minimized" on the header; saved per key.</summary>
+        static Button HeaderFoldButton(VisualElement header, string key)
+        {
+            Button btn = null;
+            Action apply = null;
+            btn = Ui.Btn("", () => { Settings.SetOpen(key, header.ClassListContains("minimized")); apply(); }, "btn-ghost", "square-fold-btn", "header-fold-btn");
+            var icon = Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "Minimize", "header-fold-icon");
+            btn.Add(icon);
+            apply = () =>
+            {
+                bool min = !Settings.IsOpen(key, true);
+                header.EnableInClassList("minimized", min);
+                Art.Set(icon, Art.Load("Ui", min ? "chevron_down" : "chevron_up"));
+                HoverCard.Hint(btn, min ? "Show the skill details" : "Hide the skill details");
+            };
+            apply();
+            return btn;
+        }
+
         /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, <see cref="MapScene"/> for Cartography,
         /// else <see cref="WorkScene"/>.</summary>
         Panel scene;
@@ -123,7 +143,6 @@ namespace Lemrov.Unity.UI
             miniLevelText = Ui.Text("", "skill-header-mini-level");
             mini.Add(miniLevelText);
             header.Add(mini);
-            header.AddToClassList("min-corner");
             // The badge: the skill's art in a square frame edged in the skill's colour, its level on a gold tag on top and
             // its name on one across the bottom (the tier shows in the ranks window, not here).
             badge = Banner.Portrait(Art.Sprite(Art.Skill(skill.Id), 0, skill.Name), "", out levelText, "skill-badge");
@@ -187,7 +206,7 @@ namespace Lemrov.Unity.UI
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
             if (ranks.Available) { ranks.Root.AddToClassList("min-body"); header.Add(ranks.Root); }
-            header.Add(Ui.MinimizeButton(header, "min.skill.header/" + skill.Id));
+            header.Add(HeaderFoldButton(header, "min.skill.header/" + skill.Id));
             aboutWindow = new SkillAbout(game, skill);
 
             // At the end of the bars: About, Ranks and Proficiency as square icon boxes.

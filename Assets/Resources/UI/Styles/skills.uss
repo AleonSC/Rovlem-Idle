@@ -216,8 +216,10 @@
 .skill-header { align-items: stretch; margin-bottom: 14px; }
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .skill-header > .side-fold { display: none; }
-/* Minimize (Ui.MinimizeButton, top right): the header shrinks to the skill name and level. */
-.skill-header > .min-btn { top: 0; right: 0; width: 22px; min-width: 22px; height: 20px; padding: 0; border-radius: 0; }
+/* Minimize (SkillPanel.HeaderFoldButton, top right; a square fold box like the group headers'): the header shrinks
+   to the skill name and level. */
+.app .skill-panel .skill-header > .btn.header-fold-btn { position: absolute; top: 0; right: 0; width: 30px; height: 22px; margin: 0; }
+.header-fold-icon { width: 12px; height: 8px; -unity-background-image-tint-color: var(--gold); }
 .skill-header-mini { display: none; align-items: center; flex-grow: 1; min-height: 22px; }
 .skill-header.minimized { margin-bottom: 8px; }
 .skill-header.minimized > .skill-header-mini { display: flex; }
@@ -866,6 +868,7 @@
 .portrait .skill-panel .node-group.locked .node-group-count-nums { margin-right: 8px; }
 .portrait .skill-panel .group-fold-btns { margin-left: 6px; }
 .app.portrait .skill-panel .btn.group-fold-btn { width: 36px; height: 32px; margin-left: 6px; }
+.app.portrait .skill-panel .skill-header > .btn.header-fold-btn { width: 36px; height: 28px; }
 
 /* ---------------- Devotion: the shrine (ShrineBar.cs) ---------------- */
 .devotion-shrine { margin-bottom: 6px; }
