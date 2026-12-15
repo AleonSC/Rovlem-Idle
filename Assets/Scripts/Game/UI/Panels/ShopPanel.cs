@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill, foldable groups, closed until opened: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman, overtime) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill, foldable groups, closed until opened: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
@@ -87,7 +87,7 @@ namespace Lemrov.Unity.UI
         VisualElement groupBody;
         /// <summary>Each group's root and body, so empty groups can be hidden.</summary>
         readonly List<KeyValuePair<VisualElement, VisualElement>> groups = new List<KeyValuePair<VisualElement, VisualElement>>();
-        Section overtimeSection, outfitSection, glovesSection;
+        Section outfitSection, glovesSection;
 
         sealed class Tile
         {
@@ -336,7 +336,6 @@ namespace Lemrov.Unity.UI
             // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
             bool due = coinCheck.Due(0.2f);
             if (!rebuilt && !due) return;
-            RefreshOvertime();
             RefreshOutfit();
             RefreshGloves();
             RefreshSupplies();
@@ -394,7 +393,6 @@ namespace Lemrov.Unity.UI
                 Group("Crew", "People who work " + skill.Name + " for you");
                 Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
                 Strip(skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
-                BuildOvertime();
             }
             Group("Gear", "Clothing worn for " + skill.Name);
             BuildOutfit();

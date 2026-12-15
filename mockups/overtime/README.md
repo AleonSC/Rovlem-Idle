@@ -1,6 +1,6 @@
 # Overtime in the skill panel (v2: discreet)
 
-Proposal, awaiting owner review. v1 (a full strip under the work scene) was too loud; owner asked for "a worker icon
+Approved and built (`OvertimeWindow.cs`); the button is hidden while the skill has no hired worker. v1 (a full strip under the work scene) was too loud; owner asked for "a worker icon
 at the bottom left of the animation bar that opens a window". Numbers are today's rules (+50% per hired worker,
 1 h shifts, 8 h cap, 3% of the workers' hire cost per shift).
 

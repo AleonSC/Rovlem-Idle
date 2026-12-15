@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Overtime moved out of the Shop: a small worker button in the bottom-left of a skill's animation (once you hire a worker) opens an Overtime window with the time left, your crew's speed, +1H and Max. While it runs the button turns gold with the time left beside it
 - Entering the game: the "Welcome back" card now waits for the keep doors to finish slamming, then rises and fades in gently instead of popping up at once
 - Devotion: the censer box now looks like a pyre card (art well with the incense, CENSER badge, burns-left box, gold edge while lit)
 - Devotion: the Your gods and Altar headers now match the Pyres and Incense ones (framed icon, ◆ GOLD CAPS ◆, status box, gold rule)
