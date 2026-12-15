@@ -1175,3 +1175,45 @@
 .node-potion.potion-combat { color: var(--danger); }
 .node-potion.potion-skilling { color: var(--good); }
 .node-potion.node-incense { color: var(--gold-bright); }
+
+/* Overtime (OvertimeWindow): a small worker button in the scene's bottom-left corner (shown once a worker is hired;
+   gold with a clock pip and the time left while it runs), and the popup it opens. */
+.overtime-corner { position: absolute; left: 12px; bottom: 12px; flex-direction: row; align-items: center; }
+.app .btn.overtime-btn {
+    width: 36px; height: 36px; min-width: 0; padding: 0; margin: 0; align-items: center; justify-content: center;
+    border-width: 1px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--scrim); background-image: none;
+}
+.app .btn.overtime-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.overtime-btn-icon { width: 28px; height: 28px; }
+.overtime-btn-pip { display: none; position: absolute; right: -5px; top: -5px; width: 14px; height: 14px; }
+.overtime-corner.active .btn.overtime-btn { border-color: var(--gold-bright); }
+.overtime-corner.active .overtime-btn-pip { display: flex; }
+.overtime-left { margin-left: 6px; background-color: var(--scrim); }
+.map-scene.expanded .overtime-corner { display: none; } /* the expanded map puts its buttons there */
+.portrait .overtime-corner { left: 8px; bottom: 8px; }
+.portrait .btn.overtime-btn { width: 30px; height: 30px; }
+.portrait .overtime-btn-icon { width: 24px; height: 24px; }
+
+.popup.overtime-popup { width: 480px; max-width: 96%; }
+.overtime-intro { font-size: 13px; color: var(--text); white-space: normal; margin-bottom: 12px; }
+.overtime-well { background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); padding: 10px 12px; margin-bottom: 12px; }
+.overtime-well-top { justify-content: space-between; align-items: flex-end; margin-bottom: 6px; }
+.overtime-caps { font-size: 10px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); }
+.overtime-big { font-size: 20px; -unity-font-style: bold; color: var(--text-dim); }
+.popup-layer.active .overtime-big { color: var(--gold-bright); }
+.overtime-bar { height: 10px; margin: 0; border-radius: 0; }
+.overtime-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
+.overtime-tick { position: absolute; top: 0; bottom: 0; width: 1px; background-color: var(--bg-deep); }
+.overtime-ends { justify-content: space-between; margin-top: 4px; }
+.overtime-end { font-size: 9px; letter-spacing: 1px; color: var(--text-dim); }
+.overtime-section { margin: 0 0 6px 0; }
+.overtime-row { justify-content: space-between; margin-bottom: 4px; }
+.overtime-row-name { font-size: 13px; color: var(--text); }
+.overtime-row-val { font-size: 13px; -unity-font-style: bold; color: var(--text); }
+.overtime-crew-name { -unity-font-style: bold; }
+.overtime-crew { color: var(--gold-bright); }
+.overtime-row-rule { height: 1px; background-color: var(--border); margin: 2px 0 6px 0; }
+.overtime-note { white-space: normal; margin: 4px 0 12px 0; }
+.overtime-buttons { justify-content: center; align-items: center; }
+.overtime-max { margin-right: 16px; }
+.overtime-ribbon.ribbon.small { width: 170px; }
