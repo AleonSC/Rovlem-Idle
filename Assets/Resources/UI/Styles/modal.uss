@@ -183,9 +183,10 @@
 /* Head: the same as a Window's (.window-head, below), without the icon. */
 .popup-head { flex-shrink: 0; }
 .popup-title { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 8px; }
-/* With an icon (Popup.Open with a Texture2D), the title column sits after the frame, as in a Window. */
-.popup-head .header-col { margin-left: 0; }
-.popup-head .window-icon { margin-right: 12px; flex-shrink: 0; }
+/* Popup.Open with an icon and subtitle: the framed icon, then the title column (h1 and a dim line). */
+.window-head .header-col.popup-title { margin-left: 0; }
+.popup-head .window-icon { margin-right: 12px; }
+.popup-subtitle { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
 .popup .modal-scroll { margin: 0; }
 
 /* Skill tree popup (SkillTree.cs), in the banner kit: the skill's art in a gold frame, the points as a gold tag, three

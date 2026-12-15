@@ -65,16 +65,12 @@ namespace Lemrov.Unity.UI
         public void Open(VisualElement from)
         {
             Refresh();
-            var kicker = Ui.Div("row", "about-kicker");
-            kicker.Add(Banner.Gem());
-            kicker.Add(Ui.Text(KindName(skill.Kind), "about-kicker-text"));
-            kicker.Add(Banner.Gem());
-            Popup.Open(from, Art.Skill(skill.Id), "About " + skill.Name, kicker, body, "about-popup");
+            Popup.Open(from, Art.Skill(skill.Id), "About " + skill.Name, Ui.Text(KindName(skill.Kind)), body, "about-popup");
         }
 
         static string KindName(SkillKind k)
         {
-            return k == SkillKind.Processing ? "PROCESSING SKILL" : k == SkillKind.Combat ? "COMBAT SKILL" : k == SkillKind.Quest ? "QUEST SKILL" : "GATHERING SKILL";
+            return k == SkillKind.Processing ? "Processing skill" : k == SkillKind.Combat ? "Combat skill" : k == SkillKind.Quest ? "Quest skill" : "Gathering skill";
         }
 
         /// <summary>Redraws the bonuses (when stats change; cheap enough to run while closed).</summary>

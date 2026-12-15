@@ -237,7 +237,6 @@
 .skill-prof-row { align-items: center; flex-wrap: wrap; }
 .skill-prof-icon { width: 14px; height: 14px; margin-right: 5px; }
 .skill-prof-text { font-size: 14px; -unity-font-style: bold; color: var(--steel); margin-right: 14px; }
-.skill-prof-next-text { font-size: 13px; color: var(--text-dim); }
 /* The xp line: xp icon, "412 / 1,358" in gold, "XP · 946 to LV 43", then the dim "Next level in 1h 12m · 12.3K xp/h". */
 .skill-xp-row { align-items: center; flex-wrap: wrap; }
 .skill-xp-icon { width: 14px; height: 14px; margin-right: 5px; }
@@ -356,8 +355,6 @@
 /* The About window (Widgets/SkillAbout.cs): the skill in broad strokes, its Uses / Feeds into chips, then
    "Your bonuses" tiles (total on the right, a bar split by source, the sources under it). */
 .popup.about-popup { width: 460px; }
-.about-kicker { align-items: center; margin: 3px 0 0 -6px; }
-.about-kicker-text { font-size: 11px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; padding: 0; margin: 0; }
 .about-text { margin: 0 0 8px 0; font-size: 14px; color: var(--text); white-space: normal; }
 .about-flavor { color: var(--text-dim); }
 .about-section { margin-top: 8px; }
@@ -770,25 +767,67 @@
 .portrait .skill-panel .foreman-bar .foreman-title { font-size: 14px; }
 .portrait .skill-panel .foreman-bar .foreman-status { font-size: 12px; }
 
-/* Proficiency popup (RankBar's body, lent to a popup): a RANKS section with the summary as its note, the ranks as square
-   tiles (reached: --gold-dark edge; current: gold, with a ◆ on top), a ◆ rule, what the next needs and the Claim
-   ribbon (tails only while it can be claimed). */
-.fold-popup .rank-head { margin-bottom: 12px; }
-.rank-ready .rank-summary { color: var(--gold-bright); -unity-font-style: bold; }
-.fold-popup .rank-steps { align-items: center; flex-wrap: wrap; margin-top: 4px; }
-.fold-popup .rank-step {
-    flex-direction: row; align-items: center; padding: 6px 12px 6px 6px; margin: 4px 0;
-    border-width: 1px; border-radius: 0; border-color: var(--border); background-color: var(--panel-2); opacity: 0.55;
+/* Ranks popup (RankBar's body, lent to a popup with the skill's framed icon and "Rank 1 of 3 · Apprentice" under the
+   title). The track: each rank's portrait (level tag on top; the one you hold gold, with a ◆ over its tag; ranks out of
+   reach dim, with a lock) between two arms of a line that is gold up to the rank you hold and bright gold on the leg to
+   a rank you can claim; the name on a small plank and what it does. Then the NEXT checklist (rows on --panel-2, a
+   --gold-dark edge and a green check once met), the hint and the Claim ribbon. Portrait: portrait.uss. */
+.popup.rank-popup { width: 640px; max-width: 96%; }
+.rank-subtitle.ready { color: var(--gold-bright); -unity-font-style: bold; }
+.rank-track { flex-direction: row; align-items: flex-start; padding-top: 26px; }
+.rank-step-wrap { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.rank-link { display: none; background-color: var(--border); }
+.rank-tile { align-items: center; }
+.rank-port-col { flex-direction: row; align-items: center; align-self: stretch; }
+.rank-arm { flex-grow: 1; height: 4px; background-color: var(--border); }
+.rank-arm.lit, .rank-link.lit { background-color: var(--gold); }
+.rank-arm.ready, .rank-link.ready { background-color: var(--gold-bright); }
+.rank-arm.none { opacity: 0; }
+.rank-portrait { width: 84px; height: 84px; border-color: var(--border-light); }
+.rank-portrait > .framed-portrait-sprite { width: 64px; height: 64px; }
+.rank-portrait > .framed-portrait-tag-row { top: -10px; }
+.rank-portrait > .rank-diamond { top: -24px; }
+.rank-tile.reached .rank-portrait { border-color: var(--gold-dark); }
+.rank-tile.current .rank-portrait { border-color: var(--gold); background-color: var(--panel-3); }
+.rank-tile.locked .framed-portrait-sprite { opacity: 0.4; }
+.rank-tile.next .framed-portrait-sprite { opacity: 0.85; }
+.rank-lock {
+    display: none; position: absolute; right: -7px; bottom: -7px; width: 22px; height: 24px;
+    align-items: center; justify-content: center; background-color: var(--panel); border-width: 1px; border-color: var(--border-light);
 }
-.fold-popup .rank-step.reached { opacity: 1; border-color: var(--gold-dark); }
-.fold-popup .rank-step.current { border-color: var(--gold); background-color: var(--panel-3); }
-.fold-popup .rank-icon { width: 32px; height: 32px; }
-.fold-popup .rank-name { font-size: 13px; }
-.fold-popup .rank-level { font-size: 10px; letter-spacing: 1px; }
-.fold-popup .rank-arrow { width: 8px; height: 12px; margin: 0 8px; -unity-background-image-tint-color: var(--gold-dark); }
-.rank-rule { margin: 12px 0 10px 0; }
-.fold-popup .rank-next { align-items: center; margin-top: 0; }
-.rank-ribbon { margin-left: 12px; }
+.rank-tile.locked .rank-lock { display: flex; }
+.rank-lock-img { width: 9px; height: 11px; }
+.rank-info { align-items: center; margin-top: 12px; padding: 0 6px; }
+.rank-tile.locked .rank-plank { opacity: 0.6; }
+.rank-about { margin-top: 8px; font-size: 12px; color: var(--text-dim); white-space: normal; -unity-text-align: upper-center; }
+.rank-tile.current .rank-about { color: var(--text); }
+.rank-section { margin: 18px 0 8px 0; }
+.rank-req {
+    align-items: center; padding: 8px 10px; margin-bottom: 6px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.rank-req.met { border-color: var(--gold-dark); }
+.rank-req-well { width: 40px; height: 40px; margin-right: 12px; }
+.rank-req-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.rank-req-title { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.rank-req-note { margin-top: 2px; font-size: 12px; color: var(--text-dim); white-space: normal; }
+.rank-req-bar { height: 6px; margin-top: 6px; border-radius: 0; border-width: 1px; border-color: var(--border); }
+.rank-req-bar > .bar-fill { border-radius: 0; }
+.rank-req-count { flex-shrink: 0; margin: 0 12px; font-size: 14px; -unity-font-style: bold; color: var(--text-dim); }
+.rank-req.met .rank-req-count { color: var(--good); }
+.rank-req-mark {
+    width: 24px; height: 24px; flex-shrink: 0; align-items: center; justify-content: center;
+    border-width: 1px; border-color: var(--border-light);
+}
+.rank-req.met .rank-req-mark { border-color: var(--good); background-color: var(--good-wash); }
+.rank-mark-ok { display: none; width: 14px; height: 14px; }
+.rank-mark-no { width: 9px; height: 11px; opacity: 0.6; }
+.rank-req.met .rank-mark-ok { display: flex; }
+.rank-req.met .rank-mark-no { display: none; }
+.rank-foot { align-items: center; margin-top: 10px; }
+.rank-hint { flex-grow: 1; flex-shrink: 1; margin-right: 12px; font-size: 13px; color: var(--text-dim); white-space: normal; }
+.rank-hint.ready { color: var(--gold-bright); -unity-font-style: bold; }
+.rank-ribbon.ribbon.small { width: 230px; }
 .rank-ribbon .ribbon-tail { display: none; }
 .rank-ribbon.ready .ribbon-tail { display: flex; }
 

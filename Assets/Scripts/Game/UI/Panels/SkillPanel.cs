@@ -37,7 +37,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The skill's overall proficiency (Core Proficiency.SkillPercent) under the xp bar, its line and the button
         /// for its unlocks window; null for skills without nodes (combat styles).</summary>
         Bar profBar;
-        Label profText, profNextText;
+        Label profText;
         /// <summary>The banner card framing the work scene (and Farming's chore scene); null for Cartography's map,
         /// which sizes itself from its parent and wears the gold edge itself.</summary>
         VisualElement sceneCard;
@@ -161,13 +161,11 @@ namespace Lemrov.Unity.UI
             col.Add(barsRow);
             if (hasProf)
             {
-                // "Mining proficiency 32%   Next unlock at 40%".
+                // "Mining proficiency 32%".
                 var profRow = Ui.Div("row", "skill-prof-row");
                 profRow.Add(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency", "skill-prof-icon"));
                 profText = Ui.Text("", "skill-prof-text");
                 profRow.Add(profText);
-                profNextText = Ui.Text("", "skill-prof-next-text");
-                profRow.Add(profNextText);
                 HoverCard.Hint(profRow, "How far every " + skill.Name + " node is toward proficiency 99 (100% = all at 99). Reaching a step unlocks a bonus for the whole skill.");
                 col.Add(profRow);
             }
@@ -193,7 +191,7 @@ namespace Lemrov.Unity.UI
             {
                 Button mBtn = null;
                 var rankBody = ranks.Body;
-                mBtn = rankBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " ranks", rankBody), "btn-ghost", "header-icon-btn", "header-rank-btn");
+                mBtn = rankBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " ranks", rankBody, Art.Skill(skill.Id), ranks.Subtitle, "rank-popup"), "btn-ghost", "header-icon-btn", "header-rank-btn");
                 // A claim is ready: the box glows gold and wears a "!" (USS, ".ready").
                 var glow = Ui.Div("header-ready-glow");
                 glow.pickingMode = PickingMode.Ignore;
@@ -462,11 +460,12 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
         /// back in their fold when the popup closes.</summary>
-        static void Lend(VisualElement from, string title, VisualElement body)
+        static void Lend(VisualElement from, string title, VisualElement body, UnityEngine.Texture2D icon = null, Label subtitle = null, string extraClass = null)
         {
             var home = body.parent;
             int index = home.IndexOf(body);
-            var layer = Popup.Open(from, title, body, "fold-popup");
+            var layer = extraClass == null ? Popup.Open(from, icon, title, subtitle, body, "fold-popup")
+                : Popup.Open(from, icon, title, subtitle, body, "fold-popup", extraClass);
             layer.RegisterCallback<DetachFromPanelEvent>(e =>
             {
                 // Next frame: not while the popup is still being taken off the panel.
@@ -753,8 +752,6 @@ namespace Lemrov.Unity.UI
             int pct = game.SkillProficiency(skill.Id);
             profBar.Set(pct / 100.0);
             Ui.SetText(profText, skill.Name + " proficiency " + pct + "%");
-            var next = Proficiency.NextSkillUnlock(pct);
-            Ui.SetText(profNextText, next != null ? "Next unlock at " + next.Percent + "%" : "Every unlock reached");
             aboutWindow.Refresh();
         }
 
