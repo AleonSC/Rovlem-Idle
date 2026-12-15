@@ -17,14 +17,15 @@ namespace Lemrov
         /// <summary>Nodes a foreman can work: gathering ones that take nothing and can't catch you.</summary>
         public static bool ForemanCanWork(NodeDef node)
         {
-            return node != null && node.Inputs.Count == 0 && node.Theft == null && !node.Plot; // plots have farmhands instead
+            return node != null && node.Inputs.Count == 0 && node.Theft == null && !node.Plot && !node.Animal; // plots have farmhands, animals live in pens
         }
 
         /// <summary>Skills that sell a foreman: gathering skills with a node a foreman can work.</summary>
         public static bool ForemanSkill(SkillDef skill)
         {
-            // Farming: a farm owner's hands work the plots (farmhands), not someone else's field.
-            if (skill == null || skill.Kind != SkillKind.Gathering || skill.HasPlots) return false;
+            // Farming: a farm owner's hands work the plots (farmhands), not someone else's field. Husbandry: a rancher's
+            // stablehands work the barn the same way.
+            if (skill == null || skill.Kind != SkillKind.Gathering || skill.HasPlots || skill.HasPens) return false;
             foreach (var n in skill.Nodes) if (ForemanCanWork(n)) return true;
             return false;
         }

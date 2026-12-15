@@ -217,6 +217,12 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py`
       `plot_clips`, `FARM_CROPS`): a vegetable's head in `FARM_PLOTS` and seed in `SEEDS`, a herb in `HERBS`, a tree in
       `FRUIT_TREES` and its fruit in `FRUITS`.
+- [ ] Husbandry animals: use `Animal(...)` in `ContentDb.Husbandry` (sets `NodeDef.Animal`, `PenTier`, `Rank` = tier, the
+      pen's Group, `Stock` = a Misc item with the node's id sold in the Husbandry shop, and `Feed` = a crop). Its outputs
+      are sure amounts (Min == Max): a harvest gives floor(Min × the pen's happiness). `Validate()` checks the stock is
+      sold in the skill's shop, the feed has a source, and the tier. Art: `ANIMALS` in `art/husbandry.py` (saved to both
+      `Items/<id>` and `Nodes/<id>`). Barn chores are plain nodes with art from `BARN_CHORES`. A full pen stays under 75%
+      of an item's home rate (the `GatheringSideRates` test checks).
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
       `WorldMap`, in the `cartography` skill only. A new terrain is a new letter in the grid plus its survey node; land
       you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks

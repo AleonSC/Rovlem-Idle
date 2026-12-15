@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- New skill: Animal Husbandry. Buy animals in the Shop and put them in small, medium and large pens (4 slots each);
+  feed (costs a crop), play with and groom them; every 10 minutes each pen gives produce times its animals' happiness
+- Husbandry: barn chores, Hay Rack workplace, Pitchfork upgrades, Patch the Sheepdog pet, Herdsman outfit and gloves
 - Minimized skill header shows the xp bar too
 - Shop: group headers (Skill upgrades, Crew, Gear, Supplies) fold with a click and start closed
 - Skill header minimize button: a gold chevron fold box (like the group headers) instead of the small +/–

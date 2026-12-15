@@ -633,6 +633,44 @@
 .plot-lock-info.short { color: var(--text-dim); }
 .app .skill-panel .btn.plot-unlock { margin: 0; border-radius: 0; background-image: none; font-size: 11px; letter-spacing: 1.5px; }
 /* Farm scene: an empty plot you have the seed for wears a green "+" (FarmScene.cs; the bed itself is the untilled clip). */
+/* Husbandry's pens (PenField): Farming's field and plot cards, plus the pen bar, need bars and the Care menu. */
+.pen-timer-tag { margin-left: 10px; border-color: var(--gold-dark); color: var(--gold); }
+.pen-bar { align-items: center; margin: 0 14px 12px 0; padding: 6px 10px; }
+.pen-bar-stat { font-size: 12px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--gold); }
+.pen-bar-gem { margin: 0 10px; }
+.pen-clock { flex-grow: 1; margin: 0 0 0 14px; }
+.pen-slots { height: 380px; }
+.pen-card.unhappy .node-status { color: var(--danger-bright); }
+.pen-card.unhappy .node-status-gem { background-color: var(--danger-bright); }
+.pen-card.locked .pen-sprite { opacity: 0.4; }
+.pen-animal { margin-top: 8px; }
+.pen-need { align-items: center; margin-bottom: 4px; }
+.pen-need-name { width: 42px; font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
+.pen-need-bar { flex-grow: 1; height: 10px; margin: 0; border-radius: 0; border-color: var(--gold-dark); background-color: var(--bg-deep); }
+.pen-need-bar > .bar-fill { border-radius: 0; }
+.pen-need-fed > .bar-fill { background-color: var(--gold); }
+.pen-need-fun > .bar-fill { background-color: var(--pet); }
+.pen-need-clean > .bar-fill { background-color: var(--pt-water); }
+.pen-need-bar.low > .bar-fill { background-color: var(--danger-bright); }
+.pen-need-num { width: 26px; font-size: 11px; color: var(--text); -unity-text-align: middle-right; }
+.pen-produce { white-space: normal; }
+.pen-actions { justify-content: center; margin-top: 8px; }
+.app .skill-panel .btn.pen-care-btn { flex-direction: row; align-items: center; margin: 0 6px 0 0; border-radius: 0; background-image: none; letter-spacing: 1.5px; }
+.app .skill-panel .btn.pen-care-btn.selected { border-color: var(--gold); color: var(--gold-bright); }
+.pen-care-btn .btn-icon-img { width: 12px; height: 12px; margin-left: 4px; }
+.app .skill-panel .btn.pen-remove { margin: 0; border-radius: 0; letter-spacing: 1px; }
+.pen-care-menu { margin-top: 6px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); }
+.app .skill-panel .btn.pen-care-item {
+    flex-direction: row; justify-content: space-between; align-items: center; margin: 0; border-radius: 0;
+    border-width: 0 0 1px 0; border-color: var(--border); background-image: none; background-color: transparent;
+}
+.app .skill-panel .btn.pen-care-item:hover { background-color: var(--panel-hover); }
+.pen-care-name { font-size: 12px; -unity-font-style: bold; color: var(--gold); }
+.pen-care-info { font-size: 11px; color: var(--text-dim); }
+.btn.pen-care-item.short .pen-care-name, .btn.pen-care-item.short .pen-care-info { color: var(--text-faint); }
+.pen-stock-note { font-size: 11px; color: var(--text-dim); white-space: normal; -unity-text-align: middle-center; margin-bottom: 6px; }
+.app .skill-panel .btn.pen-buy { align-self: center; margin: 0; border-radius: 0; background-image: none; letter-spacing: 1.5px; }
+
 .farm-plant-badge { position: absolute; left: 25px; bottom: 30px; width: 22px; height: 22px; }
 .node-art {
     height: 112px;

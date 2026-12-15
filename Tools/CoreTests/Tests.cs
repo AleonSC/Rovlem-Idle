@@ -258,6 +258,9 @@ static partial class Tests
         Run("Farming: farmhands harvest from the far end, offline the same as online", FarmFarmhands);
         Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
         Run("Farming: old saves fill the field, farmhands replant, seeds are loot", FarmSeeds);
+        Run("Husbandry: place animals from stock, care raises needs (feed costs a crop)", PensPlaceAndCare);
+        Run("Husbandry: needs fall, harvests every 10 minutes at the pen's happiness, empty slots don't count", PensHarvest);
+        Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");

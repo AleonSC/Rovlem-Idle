@@ -69,6 +69,7 @@ namespace Lemrov.Unity.UI
         readonly bool hasTheft;
         FoodBox teaBox;
         FarmField farmField; // Farming only: the plots
+        PenField penField; // Husbandry only: the pens
         ShrineBar shrine; // Devotion only: patron and gods
         Carousel nodeScroll;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
@@ -310,6 +311,12 @@ namespace Lemrov.Unity.UI
                 farmField = new FarmField(game, skill, toasts);
                 scroll.Add(farmField.Root);
             }
+            // Husbandry: the pens above the barn chores (place animals, care for them; harvested every 10 minutes).
+            if (skill.HasPens)
+            {
+                penField = new PenField(game, skill, toasts);
+                scroll.Add(penField.Root);
+            }
             // Devotion: your patron and the gods above the pyres.
             if (skill.Id == Devotion.SkillId)
             {
@@ -354,6 +361,8 @@ namespace Lemrov.Unity.UI
             {
                 // Farming's vegetables are planted from the field's beds (FarmField), not listed as cards.
                 if (n.Plot && n.PlotTier == 0) continue;
+                // Husbandry's animals live in the pens (PenField), not as cards.
+                if (n.Animal) continue;
                 var card = new NodeCard(this, n);
                 cards.Add(card);
                 if (n.Group == null)
@@ -514,6 +523,7 @@ namespace Lemrov.Unity.UI
             scene.SetPortrait(portrait);
             if (pickScene != null) pickScene.SetPortrait(portrait);
             if (farmField != null) farmField.SetPortrait(portrait);
+            if (penField != null) penField.SetPortrait(portrait);
             if (shrine != null) shrine.SetPortrait(portrait);
             var movable = new List<VisualElement>();
             if (foreman.Available) movable.Add(foreman.Root);
@@ -682,6 +692,7 @@ namespace Lemrov.Unity.UI
             var foremanAt = game.ForemanWorking(skill.Id) ? game.ForemanNode(skill.Id) : null;
             bool ownField = !skill.HasPlots || doing == null || doing.Node.SkillId != skill.Id || doing.Node.Plot;
             if (farmField != null) farmField.Refresh();
+            if (penField != null) penField.Refresh();
             if (shrine != null) shrine.Refresh();
             if (pickScene != null)
             {

@@ -1326,6 +1326,18 @@ static partial class Tests
             foreach (var n in s.Nodes)
             {
                 if (n.Plot || n.Inputs.Count > 0) continue;
+                if (n.Animal) // a full pen of it, harvested on the pens' clock (Game.Pens.cs), happy: under 75% too
+                {
+                    foreach (var d in n.Outputs)
+                    {
+                        double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
+                        if (home <= 0) continue;
+                        double share = GameRules.PenSlotsPerTier * d.Min * 3600 / GameRules.PenHarvestSeconds / home;
+                        if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%} (a full pen)", n.Id, d.ItemId, share));
+                        Check(share <= 0.75, n.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                    }
+                    continue;
+                }
                 for (int i = 0; i < n.Outputs.Count; i++)
                 {
                     var d = n.Outputs[i];
@@ -1454,11 +1466,11 @@ static partial class Tests
             if (s.Id == notSkill || s.Id == "sailing" || s.Id == "thieving") continue;
             bool home = false;
             foreach (var n in s.Nodes)
-                if (!n.Plot && n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && n.Outputs[0].ItemId == itemId) home = true;
+                if (!n.Plot && !n.Animal && n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && n.Outputs[0].ItemId == itemId) home = true;
             if (!home) continue;
             foreach (var n in s.Nodes)
             {
-                if (n.Plot || n.Inputs.Count > 0 || n.LevelRequired > level) continue;
+                if (n.Plot || n.Animal || n.Inputs.Count > 0 || n.LevelRequired > level) continue;
                 foreach (var o in n.Outputs)
                     if (o.OneOf == null && o.ItemId == itemId)
                         best = Math.Max(best, 3600 / n.ActionSeconds * o.Chance * (o.Min + o.Max) / 2.0);

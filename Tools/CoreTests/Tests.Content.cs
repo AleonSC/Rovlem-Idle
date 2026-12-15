@@ -496,6 +496,16 @@ static partial class Tests
                     Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) > 0, n.Id + " completes actions");
                     continue;
                 }
+                if (n.Animal) // animals live in pens and are harvested on the pens' clock (Game.Pens.cs)
+                {
+                    ng.DevGive(n.Stock, 1);
+                    int slot = n.PenTier * GameRules.PenSlotsPerTier; // the first slot of its pen
+                    ng.State.Pens[slot].Open = true;
+                    Check(ng.PlaceAnimal(slot, n.Id, out why), "place " + n.Id + ": " + why);
+                    ng.Tick(GameRules.PenHarvestSeconds + 1);
+                    Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) > 0, n.Id + " completes actions");
+                    continue;
+                }
                 Check(ng.StartSkill(sk.Id, n.Id, out why), "start " + n.Id + ": " + why);
                 ng.Tick(n.ActionSeconds * 20);
                 Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) + ng.State.Stats.Get(Stat.SkillFails(sk.Id)) > 0, n.Id + " completes actions");

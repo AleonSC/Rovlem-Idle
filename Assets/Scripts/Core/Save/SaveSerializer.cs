@@ -274,6 +274,19 @@ namespace Lemrov.Save
                 plots.Add(e);
             }
             d["farm"] = new Dictionary<string, object> { { "plots", plots } };
+            // Husbandry's pens. Additive: saves without them load with the first small slot open and no animals.
+            var pens = new List<object>();
+            foreach (var p in s.Pens)
+            {
+                var e = new Dictionary<string, object> { { "open", p.Open } };
+                if (p.AnimalId != null)
+                {
+                    e["animal"] = p.AnimalId;
+                    e["needs"] = new List<object> { p.Needs[0], p.Needs[1], p.Needs[2] };
+                }
+                pens.Add(e);
+            }
+            d["pens"] = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) } };
             // Additive: saves without it load with no foreman sent anywhere.
             var foremen = new Dictionary<string, object>();
             foreach (var kv in s.Foremen)
@@ -731,6 +744,27 @@ namespace Lemrov.Save
                     p.Planted = p.CropId != null && Json.GetBool(e, "planted");
                     p.Grown = grown >= 0 && !double.IsNaN(grown) && !double.IsInfinity(grown) ? grown : 0;
                     p.Open = i == 0 || Json.GetBool(e, "open");
+                }
+            }
+            var pensObj = Json.GetObject(d, "pens");
+            if (pensObj != null)
+            {
+                double clock = Json.GetDouble(pensObj, "clock");
+                s.PenClock = clock >= 0 && clock <= GameRules.PenHarvestSeconds ? clock : 0;
+                var ps = Json.GetArray(pensObj, "slots");
+                for (int i = 0; ps != null && i < ps.Count && i < s.Pens.Length; i++)
+                {
+                    var e = ps[i] as Dictionary<string, object>;
+                    if (e == null) continue;
+                    var p = s.Pens[i];
+                    p.Open = i == 0 || Json.GetBool(e, "open");
+                    p.AnimalId = Json.GetString(e, "animal");
+                    var needs = Json.GetArray(e, "needs");
+                    for (int k = 0; k < p.Needs.Length; k++)
+                    {
+                        double v = needs != null && k < needs.Count && needs[k] is double ? (double)needs[k] : needs != null && k < needs.Count && needs[k] is long ? (long)needs[k] : 0;
+                        p.Needs[k] = v >= 0 && v <= 100 && !double.IsNaN(v) ? v : 0;
+                    }
                 }
             }
             var ex = Json.GetObject(d, "exchange");

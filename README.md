@@ -320,6 +320,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     (`GameRules.ForageCleanProficiency`). XP and proficiency either way. The node card's Loot list and the wiki show the
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
     Counted as `skill.junk.*` (Statistics → General).
+- **Husbandry** (gathering, `ContentDb.Husbandry`, `Core/Game.Pens.cs`, UI `Widgets/PenField.cs`): three **pens**
+  (small / medium / large; one per rank: Stablehand, Herder at 40, Rancher at 60), each with **4 slots**
+  (`GameRules.PenTier`, `PenSlotLevels`/`PenSlotCosts`; `State.Pens`, saved as "pens"). The first small slot is open; the
+  rest unlock in order for a level and coins (`Game.UnlockPenSlot`). **Animals** are nodes with `NodeDef.Animal` (their
+  `PenTier`, `Stock` item bought in the Shop, `Feed` crop): `Game.PlaceAnimal(slot, id)` takes one from the bank,
+  `RemoveAnimal` puts it back. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 4/6/8 h,
+  `GameRules.NeedEmptyHours`; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **care**
+  (`Game.Care(slot, Feed|Play|Groom)`; feed uses one of its crop) for a little XP. Its **happiness** is their average; a
+  pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,
+  `TickPens`, so offline too) each animal gives floor(produce × its pen's happiness), XP and proficiency the same way,
+  straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
   three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a workplace
   another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires

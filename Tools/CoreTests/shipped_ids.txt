@@ -27,6 +27,9 @@ achievement act_foraging_10000
 achievement act_herblore_100
 achievement act_herblore_1000
 achievement act_herblore_10000
+achievement act_husbandry_100
+achievement act_husbandry_1000
+achievement act_husbandry_10000
 achievement act_inscription_100
 achievement act_inscription_1000
 achievement act_inscription_10000
@@ -122,6 +125,11 @@ achievement lvl_hitpoints_25
 achievement lvl_hitpoints_50
 achievement lvl_hitpoints_75
 achievement lvl_hitpoints_99
+achievement lvl_husbandry_10
+achievement lvl_husbandry_25
+achievement lvl_husbandry_50
+achievement lvl_husbandry_75
+achievement lvl_husbandry_99
 achievement lvl_inscription_10
 achievement lvl_inscription_25
 achievement lvl_inscription_50
@@ -393,6 +401,7 @@ item cloth
 item coal
 item coins
 item cotton
+item cow
 item crowbar
 item crude_bow
 item crude_staff
@@ -403,6 +412,7 @@ item drakefang
 item drakehide_body
 item drakehide_chaps
 item drakehide_coif
+item duck
 item duskite_amulet
 item duskite_helmet
 item duskite_platebody
@@ -410,6 +420,7 @@ item duskite_platelegs
 item duskite_shield
 item duskite_sword
 item eelskin_gloves
+item egg
 item ember_stew
 item emberpepper
 item emberpepper_seed
@@ -434,6 +445,7 @@ item gloves_fishing
 item gloves_fletching
 item gloves_foraging
 item gloves_herblore
+item gloves_husbandry
 item gloves_inscription
 item gloves_mining
 item gloves_sailing
@@ -455,6 +467,7 @@ item glyph_steam
 item glyph_storm
 item glyph_void
 item glyph_water
+item goat
 item gold_amethyst_band
 item gold_amethyst_pendant
 item gold_diamond_band
@@ -466,11 +479,15 @@ item gold_ruby_band
 item gold_ruby_pendant
 item gold_sapphire_band
 item gold_sapphire_pendant
+item golden_fleece
+item golden_ram
 item golem_helm
 item grubbs_tooth
 item hardleather_body
 item hardleather_chaps
 item hardleather_coif
+item hay_rack
+item hen
 item hide_drake
 item hide_hard
 item hide_leather
@@ -509,6 +526,7 @@ item logging_camp
 item mackerel
 item masquerade_mask
 item midnight_cloak
+item milk
 item mine_cart
 item mint
 item mint_mending
@@ -549,6 +567,7 @@ item outfit_fishing
 item outfit_fletching
 item outfit_foraging
 item outfit_herblore
+item outfit_husbandry
 item outfit_inscription
 item outfit_mining
 item outfit_sailing
@@ -559,6 +578,7 @@ item parchment
 item pear
 item pear_sapling
 item perch
+item pig
 item pike
 item plum
 item plum_sapling
@@ -567,6 +587,7 @@ item potato_seed
 item pumpkin
 item pumpkin_pie
 item pumpkin_seed
+item rabbit
 item raft
 item raw_anglerfish
 item raw_catfish
@@ -606,6 +627,7 @@ item scribes_desk
 item sea_bass
 item sea_chart
 item shadow_key
+item sheep
 item ship
 item shrimp
 item shuttered_lantern
@@ -703,6 +725,7 @@ item trollhide_body
 item trollhide_chaps
 item trollhide_coif
 item trout
+item truffle
 item unstrung_bow_astral
 item unstrung_bow_elderwood
 item unstrung_bow_ironwood
@@ -729,11 +752,13 @@ item wish_orb_4
 item wish_orb_5
 item wish_orb_6
 item wish_orb_7
+item wool
 item wraith_blade
 item wyvern_shield
 item wyvernhide_body
 item wyvernhide_chaps
 item wyvernhide_coif
+item yak
 monster armoured_dummy
 monster astral_titan
 monster bandit
@@ -784,7 +809,9 @@ node brew_sunfruit_tea
 node brew_sunfruit_vigor
 node brew_thyme_haste
 node brew_thyme_tea
+node brush_horses
 node cabbage_patch
+node carry_hay
 node cherry_tree
 node chest_farmhouse
 node chest_footlocker
@@ -794,6 +821,7 @@ node chest_royal_strongbox
 node chest_strongbox
 node chest_tackle_box
 node cliffside_nests
+node collect_eggs
 node cook_anglerfish
 node cook_baked_potato
 node cook_catfish
@@ -815,6 +843,7 @@ node cook_sturgeon
 node cook_trout
 node cook_vegetable_soup
 node cotton_bush
+node cow
 node craft_adept_hat
 node craft_adept_robe_bottom
 node craft_adept_robe_top
@@ -902,6 +931,7 @@ node craft_gold_sapphire_pendant
 node craft_hardleather_body
 node craft_hardleather_chaps
 node craft_hardleather_coif
+node craft_hay_rack
 node craft_iron_amulet
 node craft_leather_body
 node craft_leather_chaps
@@ -992,6 +1022,7 @@ node crew_merchant_ship
 node draw_scouting_report
 node draw_sea_chart
 node draw_treasure_map
+node duck
 node emberpepper_patch
 node flax_field
 node flax_patch
@@ -1014,9 +1045,12 @@ node fletch_bow_yew
 node fletch_crude_bow
 node gather_water
 node glowcap_hollow
+node goat
+node golden_ram
 node heist_bank_vault
 node heist_royal_treasury
 node heist_wizard_tower
+node hen
 node henhouse
 node inscribe_air
 node inscribe_dust
@@ -1045,6 +1079,7 @@ node mend_fences
 node mint_planter
 node moonleaf_planter
 node moonmelon_patch
+node muck_out
 node mushroom_ring
 node nesting_hedge
 node npc_archmage
@@ -1060,6 +1095,7 @@ node npc_treasurer
 node onion_patch
 node pear_tree
 node pick_vegetables
+node pig
 node plant_seeds
 node plum_tree
 node potato_patch
@@ -1082,6 +1118,7 @@ node quest_stake_out
 node quest_star_binding
 node quest_wade_reeds
 node quest_ward_lantern
+node rabbit
 node rock_amethyst
 node rock_aurorite
 node rock_coal
@@ -1110,6 +1147,8 @@ node sail_far_isles
 node sail_island_hop
 node sail_river_trade
 node sail_trade_route
+node shear_sheep
+node sheep
 node silverbark_thicket
 node smelt_astralite
 node smelt_aurorite
@@ -1213,6 +1252,7 @@ node tree_silverbark
 node tree_willow
 node tree_yew
 node wheat_field
+node yak
 pet pet_cartography
 pet pet_cooking
 pet pet_crafting
@@ -1223,6 +1263,7 @@ pet pet_fletching
 pet pet_foraging
 pet pet_herblore
 pet pet_hitpoints
+pet pet_husbandry
 pet pet_inscription
 pet pet_magic
 pet pet_melee
@@ -1246,6 +1287,7 @@ skill fletching
 skill foraging
 skill herblore
 skill hitpoints
+skill husbandry
 skill inscription
 skill magic
 skill melee
@@ -1398,6 +1440,16 @@ upgrade herblore_worker2
 upgrade herblore_worker3
 upgrade herblore_worker4
 upgrade herblore_worker5
+upgrade husbandry_knowhow
+upgrade husbandry_tool_bronze
+upgrade husbandry_tool_duskite
+upgrade husbandry_tool_iron
+upgrade husbandry_tool_starsteel
+upgrade husbandry_tool_steel
+upgrade husbandry_worker2
+upgrade husbandry_worker3
+upgrade husbandry_worker4
+upgrade husbandry_worker5
 upgrade inscription_knowhow
 upgrade inscription_surplus
 upgrade inscription_thrift

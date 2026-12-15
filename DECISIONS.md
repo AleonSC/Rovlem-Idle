@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Animal Husbandry is its own skill, with pens
+- Decision: Husbandry is a separate skill (not part of Farming). Small, medium and large pens (start with small), 4 slots
+  each. Animals are bought in the Shop and placed from stock. Each slot's care actions (Feed, Play, Groom) raise one need;
+  the needs make the animal's happiness, and a pen's happiness is its produce multiplier (chicken: 20 feathers at 50% = 10).
+  Needs drop over time; harvests are automatic every 10 minutes straight to the bank; empty slots don't count; feeding
+  costs a crop.
+- Why: the owner's design; "yes, yes, no, do 4 for all pens" and "yes feed costs a crop".
+- Rejected: Husbandry as a window inside Farming; manual harvests; empty slots counting as 0.
+
 ## 2026-12-15: Shop group headers fold, closed by default
 - Decision: the shop's group headers (Skill upgrades, Crew, Gear, Supplies) fold with a click and start collapsed; the open state is remembered per group.
 - Why: not given.

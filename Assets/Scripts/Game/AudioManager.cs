@@ -153,10 +153,14 @@ namespace Lemrov.Unity
 
         // ---------------- events ----------------
 
+        int penFrame = -1;
+
         void OnCompleted(ActionCompletedInfo info)
         {
             if (Quiet) return;
             if (info.Failed) { Play("caught"); return; }
+            // A pen harvest completes every animal at once: one sound for the lot.
+            if (info.Pen >= 0) { if (Time.frameCount == penFrame) return; penFrame = Time.frameCount; }
             var skill = game.Content.Skill(info.SkillId);
             if (skill != null && skill.Sound != null) Play(skill.Sound, 0.7f, 0.08f);
             if (info.Doubled) Play("double", 0.5f);

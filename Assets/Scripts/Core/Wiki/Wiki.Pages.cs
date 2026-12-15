@@ -424,6 +424,14 @@ namespace Lemrov
                 o.Add("Growing now", g.CropsGrowing(n) + " of your plots");
                 AddCurrent(o, "Current grow time", Format.Duration(g.ActionSeconds(n)), Format.Duration(n.ActionSeconds));
             }
+            else if (n.Animal)
+            {
+                p.Summary = "A " + s.Name + " animal. Buy a " + ItemName(n.Stock) + " in the shop and put it in an empty slot of " + Game.PenName(n.PenTier) + " from " + s.Name + " level " + n.LevelRequired + ". Keep it fed (" + ItemName(n.Feed) + "), played with and groomed: every " + Format.Duration(GameRules.PenHarvestSeconds) + " it gives its produce and XP times its pen's happiness.";
+                int kept = 0;
+                for (int i = 0; i < g.PenSlotCount; i++) if (g.PenAnimal(i) == n) kept++;
+                o.Add("In your pens", kept.ToString());
+                o.Add("Eats", ItemName(n.Feed), Find(WikiKind.Item, n.Feed));
+            }
             else AddCurrent(o, "Current harvest speed", Format.Seconds(g.ActionSeconds(n)), Format.Seconds(n.ActionSeconds));
             var needRank = Ranks.Needed(c, n);
             if (needRank != null)

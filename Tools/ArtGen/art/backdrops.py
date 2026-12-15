@@ -24,6 +24,7 @@ BACKDROPS = {
     "sailing": gathering.sailing,
     "cartography": gathering.cartography,
     "farming": gathering.farming,
+    "husbandry": gathering.husbandry,
     "smithing": workshops.smithing,
     "cooking": workshops.cooking,
     "crafting": workshops.crafting,

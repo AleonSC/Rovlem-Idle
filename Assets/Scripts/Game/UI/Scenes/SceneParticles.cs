@@ -58,6 +58,7 @@ namespace Lemrov.Unity.UI
             { "cooking", new[] { Rising(Ember) } },
             { "foraging", new[] { Chips(Leaf, 3, 2) } },
             { "farming", new[] { Chips(Dirt, 3, 2), Falling(Leaf, 1) } },
+            { "husbandry", new[] { Chips(Dirt, 2, 2), Puff(DustColors) } },
             { "crafting", new[] { Puff(Wood) } },
             { "fletching", new[] { Chips(Wood, 3, 2) } },
             { "inscription", new[] { Puff(Paper) } },

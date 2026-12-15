@@ -40,11 +40,13 @@ def build(style_name):
     style = STYLES[style_name]
     sprites = []
     for sid, (folder, fn) in SUBJECTS.items():
-        d = os.path.join(ART, folder)
-        os.makedirs(d, exist_ok=True)
         img = render(fn, style)
-        img.save(os.path.join(d, sid + ".png"))
-        sprites.append((folder, sid, img))
+        # A subject saved under several folders (a tuple): Husbandry's animals are an item and a node of one id.
+        for f in folder if isinstance(folder, tuple) else (folder,):
+            d = os.path.join(ART, f)
+            os.makedirs(d, exist_ok=True)
+            img.save(os.path.join(d, sid + ".png"))
+        sprites.append((folder if isinstance(folder, str) else folder[0], sid, img))
     contact_sheet(sprites)
     print("built %d sprites (%s)" % (len(sprites), style_name))
     ui_assets()

@@ -29,6 +29,8 @@ namespace Lemrov
         Stipend,
         /// <summary>Farming: a harvested plot starts again Value of the way grown (0.25 = a quarter grown).</summary>
         Regrow,
+        /// <summary>Husbandry: animals' needs fall Value slower (0.25 = a quarter slower).</summary>
+        Calm,
         /// <summary>Cartography: a survey may count twice towards charting its tile (chance = Value).</summary>
         Pathfinder,
         /// <summary>Devotion: a burn may spare its offering (chance = Value).</summary>
@@ -138,6 +140,7 @@ namespace Lemrov
                 case GlovePerk.Nimble: return "Clicks push the action " + Util.Format.Percent(1 + g.Value) + " as far";
                 case GlovePerk.Stipend: return "Each action also pays coins worth " + p + " of what you made";
                 case GlovePerk.Regrow: return "Plots start " + p + " grown when planted";
+                case GlovePerk.Calm: return "Animals' needs fall " + p + " slower";
                 case GlovePerk.Pathfinder: return p + " chance a survey counts twice towards charting";
                 case GlovePerk.Devout: return p + " chance a burn spares its offering";
                 case GlovePerk.Spare: return p + " chance a brew gives back its vial";

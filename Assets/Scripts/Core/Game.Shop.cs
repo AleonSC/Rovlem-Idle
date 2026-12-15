@@ -56,12 +56,12 @@ namespace Lemrov
             double m = Proficiency.ActionTimeMultiplier(proficiency);
             var b = Boosts(node.SkillId);
             if (!withOvertime) b.Overtime = false;
-            if (node.Plot) { b.Workers = 1; b.Overtime = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
+            if (node.Plot || node.Animal) { b.Workers = 1; b.Overtime = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
             double gloves = 1 + Gloves.Value(Content, State, node.SkillId, GlovePerk.Swift);
             double band = 1 + Jewellery.Bonus(Content, State, node.SkillId, JewelKind.Speed);
             double blessed = 1 + Devotion.Bonus(Content, State, BlessingKind.Speed, node.SkillId);
             double skillProf = 1 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Speed);
-            if (!node.Plot) skillProf *= 1 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Speed); // a skilling potion (crops grow on their own)
+            if (!node.Plot && !node.Animal) skillProf *= 1 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Speed); // a skilling potion (crops grow on their own)
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
@@ -72,7 +72,7 @@ namespace Lemrov
         /// </summary>
         public double XpShare(NodeDef node)
         {
-            if (node.QuestId != null || node.Plot) return 1;
+            if (node.QuestId != null || node.Plot || node.Animal) return 1;
             return 1 / Boosts(node.SkillId).WorkerPower;
         }
 
@@ -111,7 +111,7 @@ namespace Lemrov
 
         /// <summary>True for a node that gathers (no inputs, or a farm plot): skill level and proficiency give it extra
         /// resources. Recipes get keep-materials from proficiency instead.</summary>
-        public static bool Gathers(NodeDef node) { return node.Inputs.Count == 0 || node.Plot; }
+        public static bool Gathers(NodeDef node) { return node.Inputs.Count == 0 || node.Plot || node.Animal; }
 
         /// <summary>
         /// Extra resource chance, with no cap (<see cref="RollExtra"/>): on gathering nodes skill level and proficiency

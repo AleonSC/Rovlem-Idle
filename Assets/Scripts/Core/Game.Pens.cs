@@ -1,0 +1,318 @@
+using System;
+using System.Collections.Generic;
+
+namespace Lemrov
+{
+    /// <summary>
+    /// Husbandry: a career in three ranks, each with a pen of its own (<see cref="GameRules.PenTier"/>): a Stablehand
+    /// does barn chores (plain gathering nodes) and keeps a small pen, a Herder adds a medium pen, a Rancher a large one.
+    /// Each pen has <see cref="GameRules.PenSlotsPerTier"/> slots (<see cref="GameState.Pens"/>); the first small slot
+    /// is open and the rest are unlocked in order within their pen at a Husbandry level for coins
+    /// (<see cref="UnlockPenSlot"/>). The skill's animal nodes (<see cref="NodeDef.Animal"/>) are bought in the shop as
+    /// their <see cref="NodeDef.Stock"/> item and put in an empty slot of their pen (<see cref="PlaceAnimal"/>; back to
+    /// the bank with <see cref="RemoveAnimal"/>). An animal's three needs (<see cref="Need"/>) fall over time; care
+    /// (<see cref="Care"/>: feed uses one of its <see cref="NodeDef.Feed"/> crop, play, groom) raises one. Its happiness
+    /// is the average of its needs, and a pen's happiness the average of its animals'. Every
+    /// <see cref="GameRules.PenHarvestSeconds"/> every animal gives its outputs' Min and its XP times its pen's happiness
+    /// (rounded down), straight to the bank. All of it runs in <see cref="Tick"/>, so offline time counts too.
+    /// </summary>
+    public sealed partial class Game
+    {
+        SkillDef penSkill;
+        bool penSkillKnown;
+
+        /// <summary>The skill whose nodes include animals (Husbandry), or null.</summary>
+        public SkillDef PenSkill
+        {
+            get
+            {
+                if (!penSkillKnown)
+                {
+                    penSkillKnown = true;
+                    foreach (var s in Content.SkillList) if (s.HasPens) { penSkill = s; break; }
+                }
+                return penSkill;
+            }
+        }
+
+        public int PenSlotCount { get { return State.Pens.Length; } }
+
+        static bool InPens(int slot) { return slot >= 0 && slot < GameRules.PenSlotCount; }
+
+        public bool PenSlotUnlocked(int slot) { return InPens(slot) && State.Pens[slot].Open; }
+
+        /// <summary>Open slots in a pen.</summary>
+        public int PenSlotsOpen(int tier)
+        {
+            int n = 0;
+            for (int i = tier * GameRules.PenSlotsPerTier; i < (tier + 1) * GameRules.PenSlotsPerTier; i++) if (PenSlotUnlocked(i)) n++;
+            return n;
+        }
+
+        /// <summary>Animals living in a pen.</summary>
+        public int PenAnimals(int tier)
+        {
+            int n = 0;
+            for (int i = tier * GameRules.PenSlotsPerTier; i < (tier + 1) * GameRules.PenSlotsPerTier; i++) if (PenAnimal(i) != null) n++;
+            return n;
+        }
+
+        /// <summary>True if your Husbandry rank is too low for this slot's pen.</summary>
+        public bool PenRankBlocked(int slot)
+        {
+            var skill = PenSkill;
+            if (!InPens(slot) || skill == null || !skill.HasRanks) return false;
+            return Ranks.Of(State, skill.Id) < PenRankNeeded(slot);
+        }
+
+        /// <summary>Null if your Husbandry rank works this slot's pen, else which rank it needs.</summary>
+        public string PenRankLock(int slot)
+        {
+            return PenRankBlocked(slot) ? "Requires " + PenSkill.Ranks[PenRankNeeded(slot)].Name + " rank" : null;
+        }
+
+        int PenRankNeeded(int slot) { return Math.Min(GameRules.PenTier(slot), PenSkill.Ranks.Count - 1); }
+
+        /// <summary>Null if you can unlock the slot now (the one before it in its pen open, your rank and level, the coins), else why not.</summary>
+        public string CanUnlockPenSlot(int slot)
+        {
+            if (!InPens(slot)) return "No such slot";
+            if (PenSlotUnlocked(slot)) return "Already unlocked";
+            if (slot % GameRules.PenSlotsPerTier != 0 && !PenSlotUnlocked(slot - 1)) return "Unlock the slot before it first";
+            var rank = PenRankLock(slot);
+            if (rank != null) return rank;
+            var skill = PenSkill;
+            int level = GameRules.PenSlotLevels[slot];
+            if (skill != null && State.Level(skill.Id) < level) return "Requires " + skill.Name + " level " + level;
+            long cost = GameRules.PenSlotCosts[slot];
+            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Needs " + Util.Format.Whole(cost) + " coins";
+            return null;
+        }
+
+        /// <summary>Pay for a pen slot and open it.</summary>
+        public bool UnlockPenSlot(int slot, out string reason)
+        {
+            reason = CanUnlockPenSlot(slot);
+            if (reason != null) return false;
+            long cost = GameRules.PenSlotCosts[slot];
+            if (cost > 0) State.Bank.TryRemove(ItemIds.Coins, cost);
+            State.Pens[slot].Open = true;
+            return true;
+        }
+
+        /// <summary>The animal living in the slot, or null.</summary>
+        public NodeDef PenAnimal(int slot)
+        {
+            if (!PenSlotUnlocked(slot) || PenSkill == null) return null;
+            var id = State.Pens[slot].AnimalId;
+            var n = id != null ? PenSkill.Node(id) : null;
+            return n != null && n.Animal ? n : null;
+        }
+
+        /// <summary>A need of the animal in the slot, 0..100 (0 when empty).</summary>
+        public double AnimalNeed(int slot, Need need)
+        {
+            return PenAnimal(slot) != null ? State.Pens[slot].Needs[(int)need] : 0;
+        }
+
+        /// <summary>0..100: the average of the animal's needs (0 when empty).</summary>
+        public double AnimalHappiness(int slot)
+        {
+            if (PenAnimal(slot) == null) return 0;
+            var n = State.Pens[slot].Needs;
+            return (n[0] + n[1] + n[2]) / 3;
+        }
+
+        /// <summary>0..100: the average happiness of the animals in a pen (empty slots don't count; 0 with none).</summary>
+        public double PenHappiness(int tier)
+        {
+            double sum = 0;
+            int n = 0;
+            for (int i = tier * GameRules.PenSlotsPerTier; i < (tier + 1) * GameRules.PenSlotsPerTier; i++)
+                if (PenAnimal(i) != null) { sum += AnimalHappiness(i); n++; }
+            return n == 0 ? 0 : sum / n;
+        }
+
+        /// <summary>0..1: what each animal in the pen gives of its produce at a harvest (its happiness).</summary>
+        public double PenProduce(int tier) { return PenHappiness(tier) / 100; }
+
+        /// <summary>What the animal in the slot gives of an output at the next harvest, at its pen's happiness now.</summary>
+        public long AnimalYield(int slot, Drop output)
+        {
+            var node = PenAnimal(slot);
+            if (node == null) return 0;
+            return (long)Math.Floor(output.Min * PenProduce(GameRules.PenTier(slot)) + 1e-9) * Yield(node);
+        }
+
+        /// <summary>Seconds until the pens are harvested next.</summary>
+        public double PenSecondsLeft { get { return Math.Max(0, GameRules.PenHarvestSeconds - State.PenClock); } }
+
+        /// <summary>0..1: how far it is to the next harvest.</summary>
+        public double PenClock01 { get { return Math.Min(1, State.PenClock / GameRules.PenHarvestSeconds); } }
+
+        /// <summary>Animals of this kind in the bank (bought, not in a pen).</summary>
+        public long AnimalsInStock(NodeDef animal)
+        {
+            return animal != null && animal.Stock != null ? State.Bank.Count(animal.Stock) : 0;
+        }
+
+        /// <summary>Null if you can put this animal in the slot now (open and empty, its pen, level and rank, one in stock), else why not.</summary>
+        public string CanPlaceAnimal(int slot, string animalId)
+        {
+            if (!PenSlotUnlocked(slot)) return "That slot is locked";
+            if (PenAnimal(slot) != null) return "An animal already lives there";
+            if (PenRankBlocked(slot)) return PenRankLock(slot);
+            var node = PenSkill != null && animalId != null ? PenSkill.Node(animalId) : null;
+            if (node == null || !node.Animal) return "That isn't an animal";
+            if (node.PenTier != GameRules.PenTier(slot)) return node.Name + " lives in " + PenName(node.PenTier);
+            var why = Ranks.NodeLock(Content, State, node);
+            if (why != null) return why;
+            if (AnimalsInStock(node) <= 0) return "No " + Content.ItemName(node.Stock) + ": buy one in the shop";
+            return null;
+        }
+
+        /// <summary>Put an animal from the bank in an empty slot; its needs start at <see cref="GameRules.NewAnimalNeed"/>.</summary>
+        public bool PlaceAnimal(int slot, string animalId, out string reason)
+        {
+            reason = CanPlaceAnimal(slot, animalId);
+            if (reason != null) return false;
+            var node = PenSkill.Node(animalId);
+            State.Bank.TryRemove(node.Stock, 1);
+            var p = State.Pens[slot];
+            p.AnimalId = node.Id;
+            for (int i = 0; i < p.Needs.Length; i++) p.Needs[i] = GameRules.NewAnimalNeed;
+            return true;
+        }
+
+        /// <summary>Take the animal out of its slot, back to the bank.</summary>
+        public bool RemoveAnimal(int slot, out string reason)
+        {
+            var node = PenAnimal(slot);
+            reason = node == null ? "No animal lives there" : null;
+            if (reason != null) return false;
+            GainItem(node.Stock, 1);
+            State.Pens[slot].AnimalId = null;
+            return true;
+        }
+
+        /// <summary>"a small pen": what a pen of the tier is, for messages.</summary>
+        public static string PenName(int tier)
+        {
+            return tier == 0 ? "a small pen" : tier == 1 ? "a medium pen" : "a large pen";
+        }
+
+        /// <summary>The need a care action raises (feed: fed, play: fun, groom: clean).</summary>
+        public static Need CareNeed(CareKind care) { return (Need)(int)care; }
+
+        /// <summary>Null if you can give the animal in the slot this care now (it isn't full, and for feed you have its crop), else why not.</summary>
+        public string CanCare(int slot, CareKind care)
+        {
+            var node = PenAnimal(slot);
+            if (node == null) return "No animal lives there";
+            if (AnimalNeed(slot, CareNeed(care)) >= 100 - 1e-9)
+                return node.Name + (care == CareKind.Feed ? " isn't hungry" : care == CareKind.Play ? " doesn't want to play" : " is already clean");
+            if (care == CareKind.Feed && !State.Bank.Has(node.Feed)) return "No " + Content.ItemName(node.Feed) + " to feed it";
+            return null;
+        }
+
+        /// <summary>Feed, play with or groom the animal in the slot: its need goes up by <see cref="GameRules.CareAmount"/>
+        /// (feed uses one of its crop), for a little XP.</summary>
+        public bool Care(int slot, CareKind care, out string reason)
+        {
+            reason = CanCare(slot, care);
+            if (reason != null) return false;
+            var node = PenAnimal(slot);
+            if (care == CareKind.Feed) State.Bank.TryRemove(node.Feed, 1);
+            var needs = State.Pens[slot].Needs;
+            int k = (int)CareNeed(care);
+            needs[k] = Math.Min(100, needs[k] + GameRules.CareAmount[k]);
+            AddXp(node.SkillId, node.Xp * GameRules.CareXpShare);
+            State.Stats.Add(Stat.AnimalCare, 1);
+            return true;
+        }
+
+        /// <summary>How much slower needs fall (the Husbandry gloves): 0.25 = a quarter slower.</summary>
+        double NeedSlowdown()
+        {
+            var skill = PenSkill;
+            return skill == null ? 0 : Math.Min(0.9, Gloves.Value(Content, State, skill.Id, GlovePerk.Calm));
+        }
+
+        /// <summary>Needs fall for dt seconds.</summary>
+        void FallNeeds(double dt)
+        {
+            double slow = 1 - NeedSlowdown();
+            for (int i = 0; i < PenSlotCount; i++)
+            {
+                if (PenAnimal(i) == null) continue;
+                var needs = State.Pens[i].Needs;
+                for (int k = 0; k < needs.Length; k++)
+                    needs[k] = Math.Max(0, needs[k] - dt * slow * 100 / (GameRules.NeedEmptyHours[k] * 3600));
+            }
+        }
+
+        /// <summary>
+        /// The pens' time runs for dt: needs fall, and each time the clock reaches <see cref="GameRules.PenHarvestSeconds"/>
+        /// every animal gives its produce at the happiness its pen has at that moment.
+        /// </summary>
+        void TickPens(double dt)
+        {
+            var skill = PenSkill;
+            if (skill == null || dt <= 0) return;
+            bool any = false;
+            for (int i = 0; i < PenSlotCount && !any; i++) if (PenAnimal(i) != null) any = true;
+            if (!any) { State.PenClock = Math.Min(State.PenClock + dt, GameRules.PenHarvestSeconds); return; }
+            State.Stats.Add(Stat.SkillSeconds(skill.Id), dt);
+            double left = dt;
+            for (int guard = 0; left > 1e-12 && guard < MaxHarvestsPerTick; guard++)
+            {
+                double step = Math.Min(left, Math.Max(0, GameRules.PenHarvestSeconds - State.PenClock));
+                FallNeeds(step);
+                State.PenClock += step;
+                left -= step;
+                if (State.PenClock >= GameRules.PenHarvestSeconds - 1e-9)
+                {
+                    State.PenClock = 0;
+                    HarvestPens();
+                }
+            }
+        }
+
+        /// <summary>Every animal gives its produce and XP times its pen's happiness (nothing at 0).</summary>
+        void HarvestPens()
+        {
+            var produce = new double[GameRules.PenTiers];
+            for (int t = 0; t < produce.Length; t++) produce[t] = PenProduce(t);
+            for (int i = 0; i < PenSlotCount; i++)
+            {
+                var node = PenAnimal(i);
+                double share = node != null ? produce[GameRules.PenTier(i)] : 0;
+                if (share > 0) HarvestAnimal(i, node, share);
+            }
+        }
+
+        /// <summary>One animal's harvest: its outputs' Min times share (rounded down; doubled on a proficiency proc), XP,
+        /// proficiency, pet and wish-orb rolls.</summary>
+        void HarvestAnimal(int slot, NodeDef node, double share)
+        {
+            var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id, Xp = node.Xp * share, Pen = slot };
+            info.Extra = RollExtra(node, Rng);
+            long mult = (1 + info.Extra) * (long)Yield(node);
+            foreach (var d in node.Outputs)
+            {
+                long n = (long)Math.Floor(d.Min * share + 1e-9) * mult;
+                if (n <= 0) continue;
+                GainItem(d.ItemId, n);
+                info.Gained.Add(new ItemStack(d.ItemId, n));
+            }
+            CountAction(node, info.Doubled, false);
+            AddXp(node.SkillId, info.Xp);
+            AddProficiencyXp(node.SkillId, node.Id, node.ProficiencyXpPerAction * share);
+            RollFinds(node.SkillId, null, GameRules.PenHarvestSeconds);
+            if (ActionCompleted != null) ActionCompleted(info);
+        }
+    }
+
+    /// <summary>Husbandry care (Game.Care): each raises one <see cref="Need"/> (same order).</summary>
+    public enum CareKind { Feed, Play, Groom }
+}
