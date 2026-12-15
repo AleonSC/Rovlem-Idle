@@ -957,11 +957,12 @@
 
 /* Portrait header (phone mockup): a smaller badge and name, the tier tag without its gems; the group counts keep their
    thin bar but drop "UNLOCKED" (locked groups still say "FROM LEVEL 40"). */
-.portrait .skill-badge { width: 64px; height: 64px; }
-.portrait .skill-badge > .framed-portrait-sprite { width: 48px; height: 48px; }
+.portrait .skill-badge { width: 84px; height: 84px; } /* wide enough for the longest name tag (WOODCUTTING, INSCRIPTION at 9 px) */
+.portrait .skill-badge > .framed-portrait-sprite { width: 60px; height: 60px; }
 .portrait .node-group-title { font-size: 15px; letter-spacing: 1px; }
 .portrait .node-group-rule { display: none; }
 .portrait .skill-badge .gold-tag { padding: 0 3px; font-size: 10px; letter-spacing: 0; }
+.portrait .skill-badge .gold-tag.skill-badge-name { font-size: 9px; }
 .portrait .skill-header-main > .header-col { margin-left: 12px; }
 .portrait .skill-header .bar-xp { margin: 5px 0 3px 0; }
 .portrait .skill-header-icons { padding-left: 8px; align-self: flex-start; }
