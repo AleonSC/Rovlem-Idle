@@ -455,7 +455,7 @@
 }
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
 .backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
-.themed > .panel-scroll > .carousel-track { padding: 14px 0 0 14px; }
+.themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
 .node-blur {
     position: absolute; display: none;
     background-size: cover; background-repeat: no-repeat;
