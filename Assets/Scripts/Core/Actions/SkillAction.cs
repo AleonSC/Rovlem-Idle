@@ -35,7 +35,7 @@ namespace Lemrov
 
         int ProficiencyLevel { get { return Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id); } }
 
-        /// <summary>Seconds per action after proficiency and shop boosts (workers, tools, know-how).</summary>
+        /// <summary>Seconds per action after proficiency and shop boosts (workers, tools, encyclopedia).</summary>
         public double Duration
         {
             get { return PenSlot >= 0 ? Game.TendSeconds(Node) : Game.ActionSeconds(Node); }

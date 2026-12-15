@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a big tab bar under the header, a Supplies tab (first: every skill's shop supplies, one section per skill), an Upgrades tab (per skill; in landscape the groups are open side-by-side columns of compact rows, in portrait foldable groups, closed until opened: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop supplies, one section per skill), a Buy items tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, closed until opened: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
@@ -116,18 +116,29 @@ namespace Lemrov.Unity.UI
             foreach (var s in game.Content.SkillList)
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
-            // Banner header: the shop's icon in a square gold frame, the title and a dim line, the coins in a banner card.
+            // Banner header: at the left the shop's icon in a square gold frame and the coins in a banner card, then a
+            // fading gold rule to "◆ SHOP ◆" on a wooden plank in the middle, and the rule again to the right.
+            var header = Ui.Div("shop-header");
+            var headLeft = Ui.Div("shop-head-side", "left");
             var frame = Ui.Div("shop-head-frame");
             frame.Add(Art.Sprite(Art.Skill("shop"), 0, "Shop", "shop-head-icon"));
-            var header = Ui.Header(frame, "Shop", "Sell your goods, then spend the coins on faster skills.");
-            header.AddToClassList("shop-header");
-            CoinSlot = Banner.Card("shop-coin-slot"); // GameScreen puts a coin counter here, top right
-            header.Add(CoinSlot);
+            headLeft.Add(frame);
+            CoinSlot = Banner.Card("shop-coin-slot"); // GameScreen puts a coin counter here
+            headLeft.Add(CoinSlot);
+            headLeft.Add(HeadRule(false));
+            header.Add(headLeft);
+            var plank = Banner.Plank("SHOP", false, "shop-head-plank");
+            plank.Insert(0, Ui.Div("shop-plank-diamond"));
+            plank.Add(Ui.Div("shop-plank-diamond"));
+            header.Add(plank);
+            var headRight = Ui.Div("shop-head-side", "right");
+            headRight.Add(HeadRule(true));
+            header.Add(headRight);
             Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;
             suppliesTab = BigTab(SupplyIcon(), "Supplies", null, () => SetTab(ShopView.Supplies), out unused);
-            upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", null, () => SetTab(ShopView.Upgrades), out unused);
+            upgradesTab = BigTab(Art.Skill("shop"), "Buy items", null, () => SetTab(ShopView.Upgrades), out unused);
             upgradesNew = TabTag(upgradesTab);
             sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(ShopView.Sell), out sellTabValue);
             sellNew = TabTag(sellTab);
@@ -226,6 +237,19 @@ namespace Lemrov.Unity.UI
             sellDirty = true;
             confirmUntil = -1;
             upgradeStamp = 0;
+        }
+
+        /// <summary>The header's gold line fading toward the plank, a ◆ at the plank's end (<paramref name="right"/>:
+        /// the mirror, on the right of the plank).</summary>
+        static VisualElement HeadRule(bool right)
+        {
+            var r = Ui.Div("shop-head-rule");
+            r.EnableInClassList("right", right);
+            var line = Ui.Div("shop-head-rule-line");
+            var dia = Ui.Div("shop-head-rule-diamond");
+            if (right) { r.Add(dia); r.Add(line); }
+            else { r.Add(line); r.Add(dia); }
+            return r;
         }
 
         /// <summary>A large tab, a wide square box: icon, a bold label and a dim second line (returned so it can change;
@@ -414,7 +438,8 @@ namespace Lemrov.Unity.UI
 
             // Three groups (supplies have their own tab): what makes you better at the skill, the crew that works it for you, and what you wear.
             groups.Clear();
-            if (skill.Kind == SkillKind.Combat)
+            if (columns) BuildBoxes(skill);
+            else if (skill.Kind == SkillKind.Combat)
             {
                 Group("Skill upgrades", "Make you better at " + skill.Name);
                 SpeedLine(Strip("Training", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b,
@@ -427,15 +452,18 @@ namespace Lemrov.Unity.UI
                 UpgradeDef firstTool = null;
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
                 Strip("Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
-                SpeedLine(Strip("Know-how", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b, BoostBreakdown(b));
+                SpeedLine(Strip("Encyclopedia", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b, BoostBreakdown(b));
                 Strip("Yield", "Chance to keep materials or make extra", UpgradeKind.Thrift, UpgradeKind.Surplus);
                 Group("Crew", "People who work " + skill.Name + " for you");
                 Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
                 Strip(skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
             }
-            Group("Gear", "Clothing worn for " + skill.Name);
-            BuildOutfit();
-            BuildGloves();
+            if (!columns)
+            {
+                Group("Gear", "Clothing worn for " + skill.Name);
+                BuildOutfit();
+                BuildGloves();
+            }
             groupBody = null;
             currentGroup = null;
             // A group with nothing in it (combat has no crew; skills without an outfit) isn't shown.
@@ -482,7 +510,6 @@ namespace Lemrov.Unity.UI
             Ui.Show(currentGroup.New, false);
             head.Add(currentGroup.New);
             col.Add(head);
-            col.Add(Ui.Text(hint, "shop-col-note"));
             groupBody = Ui.Div("shop-col-body");
             col.Add(groupBody);
             upgradeBody.Add(col);
@@ -599,12 +626,16 @@ namespace Lemrov.Unity.UI
             var text = columns ? Ui.Div("shop-tile-text") : root;
             if (columns) root.Add(text);
             text.Add(HoverCard.Attach(Ui.Text(u.Name, "shop-tile-name"), WikiKind.Upgrade, u.Id));
-            if (u.MaxLevel > 1) text.Add(Ui.Text("Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
+            if (u.MaxLevel > 1 && !columns) text.Add(Ui.Text("Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
             text.Add(Ui.Text(u.Description, "shop-tile-desc"));
+            lastText = columns ? text : null;
+            lastTrack = u.MaxLevel > 1 && columns ? LevelTrack(lvl, u.MaxLevel) : null; // boxes: a gold bar and "4 / 20"
+            if (lastTrack != null) text.Add(lastTrack);
+            VisualElement mats = null;
             if (!maxed && u.Materials.Count > 0)
             {
                 // Bars it's forged from: icon, "12 / 25" (green when there's enough, red while short), "Iron Bars".
-                var mats = Ui.Div("upgrade-mats", "shop-tile-mats");
+                mats = Ui.Div("upgrade-mats", "shop-tile-mats");
                 foreach (var m in u.Materials)
                 {
                     var chip = Ui.Div("row", "upgrade-mat", "shop-tile-mat-row");
@@ -615,9 +646,11 @@ namespace Lemrov.Unity.UI
                     chip.Add(Ui.Text(Format.Plural(game.Content.ItemName(m.ItemId), m.Count), "shop-tile-mat-name"));
                     mats.Add(chip);
                 }
-                text.Add(mats);
+                if (!columns) text.Add(mats);
             }
             root.Add(Ui.Div("shop-tile-spacer"));
+            // Boxes: the bars it needs sit at the left of the bottom line, under the divider, with Buy at the right.
+            if (columns && mats != null) root.Add(mats);
             if (maxed) root.Add(Banner.Tag(u.MaxLevel == 1 ? "OWNED" : "MAXED", "small", "shop-tile-status"));
             else if (locked) root.Add(Ui.Text(lockedWhy, "shop-tile-lock"));
             else
@@ -658,7 +691,7 @@ namespace Lemrov.Unity.UI
             var parts = new List<string>();
             parts.Add(b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
             parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
-            parts.Add("Know-how " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
+            parts.Add("Encyclopedia " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
             if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");
             if (b.ExtraChance > 0) parts.Add(Format.Percent(b.ExtraChance) + " extra");
             return string.Join("  ·  ", parts.ToArray());

@@ -21,7 +21,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
-| `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
+| `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
@@ -299,7 +299,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   plot (`Game.Plant(plot, crop)`), which needs the crop's Farming level (and rank) and uses one of its seed
   (`NodeDef.Seed`). **Seeds are loot**: monster drops, pickpocket targets, bird nests and chores; tree **saplings** are
   rare drops from Wyvern up. A planted plot grows on its own, whatever you're doing and offline, over the crop's grow
-  time (`ActionSeconds`: proficiency, tools and know-how shorten it, workers don't). A ripe plot waits until you harvest it
+  time (`ActionSeconds`: proficiency, tools and encyclopedia shorten it, workers don't). A ripe plot waits until you harvest it
   (`Game.Harvest(plot)`, instant: the crop, XP and proficiency of one action, and the pet/wish-orb rolls for the whole grow
   time), then is left empty; it remembers its crop for **Plant all** (`Game.PlantAll`) and a quick click
   (`Game.SuggestedCrop`). A **tree** (`NodeDef.Perennial`) grows again after each harvest with no new sapling, until
@@ -451,7 +451,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Thieving page's Tea card or in the bank). At 0 Stature you're **knocked out**: a 60 s stun
   (`GameRules.KnockoutStunSeconds`), Stature refills and thieving carries on (no items lost). Built so combat can hit
   Stature later. Teas (Cooking, from foraged plants): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mushroom
-  Brew (30, +140), Sunfruit Tea (50, +250), Glowcap Brew (70, +400), Starbloom Tonic (85, +600). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
+  Brew (30, +140), Sunfruit Tea (50, +250), Glowcap Brew (70, +400), Starbloom Tonic (85, +600). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
   pickpockets).
 - **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
   has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
@@ -485,10 +485,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
     Every monster outside the Training Yard also tops up Ranged and Magic (`ContentDb.CombatSupplies`): arrows of its
     level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
-  - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
+  - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
   top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
-  (tools, know-how, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
+  (tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
   - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
     `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
@@ -498,9 +498,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     75 steel bars), duskite (level 60, 120K + 150 bars) and starsteel (level 80, 750K + 300 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
-  - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.35 cost per level (starting at 500).
+  - **Encyclopedia**: repeatable, +5% speed per level, up to 20 levels, ×1.35 cost per level (starting at 500).
   - **Melee / Ranged / Magic Training** (combat's only shop lines, `ContentDb.Training`, the same for every style):
-    know-how for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
+    encyclopedia for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to proficiency's chances (`Game.KeepChance` / `Game.DoubleChance`).
@@ -513,7 +513,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
-    your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,
+    your speed on that node (`GameRules.ForemanRate`, workers/tools/encyclopedia/overtime counted), items only: no XP,
     proficiency or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
     time each action step ran, and `Game.Tick` stops the action at each foreman trip (`TimeToForemanEvent`) so what
     they bring is banked at the right moment; they roll on their own `Game.ForemanRng`. So big ticks match small
@@ -521,7 +521,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     report counts trips. Work scene: while the foreman works and you're elsewhere, they stand in your place with a
     clipboard (`Anim/foreman_idle`, pointing on each trip with `foreman_point`, drawn by `foreman_clips` in anim.py)
     and the hired workers swing at the foreman's pace (`Game.ForemanProgress01`). Clicking the scene takes over.
-  - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
+  - Speed = workers (overtime counted) × (1 + encyclopedia) × (1 + tools). This divides the action time, so it also applies offline.
     Only workers' share is items-only (see Workers). Pets and wish orbs roll on real time spent, so speed doesn't change how often they come.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
   Count, Category) over the grid; a lock toggle and a placeholder toggle per item (padlock top-left, bookmark bottom-left on its tile; ghost tiles skip the bookmark). The
@@ -752,9 +752,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   that way. Add children to the carousel as normal. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the fight scene to work faster.
-- Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with the coins in a banner card, two big
-  square tabs (the selected one a banner card). Upgrades: square skill chips (red ◆ = something new), a dim speed strip,
-  group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Know-how, Yield, Workers,
+- Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
+  and the coins in a banner card at its left), three big square tabs (Supplies, Buy items, Sell items; the selected one
+  a banner card). Buy items: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
+  (`ShopPanel.Boxes.cs`): three columns, Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman) and
+  Gear (outfit, gloves), each a stack of full boxes; tools and workers are one tier box each that shows the next tier
+  and a strip checking off the owned ones. Portrait: a dim speed strip,
+  group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Encyclopedia, Yield, Workers,
   Foreman, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square
   tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Sell: a dim summary
   strip with the red "Sell all unlocked", sort chips, and a row per item with the −100…+100 counter, Max and its own red
