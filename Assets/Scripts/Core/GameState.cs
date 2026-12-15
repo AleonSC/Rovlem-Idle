@@ -86,6 +86,13 @@ namespace Lemrov
         /// <summary>Recipes with a material choice (NodeDef.Materials): node id -> the material picked. No entry = first option.</summary>
         public readonly Dictionary<string, string> NodeMaterials = new Dictionary<string, string>();
 
+        /// <summary>Devotion: favor per god (0..Devotion.MaxFavor). No entry = none.</summary>
+        public readonly Dictionary<string, double> Favor = new Dictionary<string, double>();
+        /// <summary>Devotion: the god the pyres burn for (one at a time). Null = none chosen yet.</summary>
+        public string Patron;
+        /// <summary>Devotion: god id -> the offering picked for them. No entry = the best one the bank holds.</summary>
+        public readonly Dictionary<string, string> Offerings = new Dictionary<string, string>();
+
         /// <summary>Cartography (Cartography.cs): map tiles charted (town is always charted and isn't stored).</summary>
         public readonly HashSet<int> MapCharted = new HashSet<int>();
         /// <summary>Cartography: surveys done on tiles not yet charted, by tile.</summary>

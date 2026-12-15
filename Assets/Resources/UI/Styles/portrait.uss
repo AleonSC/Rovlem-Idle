@@ -628,3 +628,7 @@
 .portrait .skill-header-main .header-col > .dim { white-space: normal; }
 .portrait .skill-xp-sep { display: none; } /* the "to Lv" part wraps to its own line */
 .portrait .skill-xp-to { margin-left: 0; }
+
+/* Devotion: a smaller patron portrait. */
+.portrait .devotion-patron-art, .portrait .devotion-patron-sprite { width: 72px; height: 72px; }
+.portrait .devotion-portrait { margin-right: 12px; }

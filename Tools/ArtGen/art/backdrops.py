@@ -29,6 +29,7 @@ BACKDROPS = {
     "crafting": workshops.crafting,
     "fletching": workshops.fletching,
     "inscription": workshops.inscription,
+    "devotion": workshops.devotion,
     "melee": combat.melee,
     "ranged": combat.ranged,
     "magic": combat.magic,

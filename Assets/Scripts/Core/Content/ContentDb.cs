@@ -24,6 +24,7 @@ namespace Lemrov
             Dictionary<string, string> gatherHome;
             var gathered = GatherPrices(c, out gatherHome); // before processing: recipe prices built from raw materials use the new prices
             ProcessingSkills(c, gearRecipes);
+            DevotionSkill(c); // after the skills whose goods it burns
             Combat(c);
             CartographyLinks(c); // after every skill: it links Cartography to Inscription, Sailing, Combat and the gathering skills
             PetsAndShop(c);

@@ -70,8 +70,9 @@ namespace Lemrov
             var sp = lo.Spell;
             var ar = lo.Arrow;
             int flat = PlayerMaxHit(s.Level(style), lo.Gear.Strength) + (sp != null ? sp.MaxHit : 0) + (ar != null ? ar.Arrow.MaxHit : 0);
+            double blessed = 1 + Devotion.Bonus(c, s, BlessingKind.Damage, null); // Korrath's blessing
             return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.DamageOf(lo.Stance) * (1 + Talent(c, s, style, TalentEffect.MaxHit))
-                * CombatStyle.WeaknessMultiplier(vs, style) + 1e-9);
+                * CombatStyle.WeaknessMultiplier(vs, style) * blessed + 1e-9);
         }
 
         /// <summary>Seconds between your attacks on this monster: your speed, or its speed in the Cautious stance
@@ -475,7 +476,7 @@ namespace Lemrov
             Game.RaiseHit(hit);
             if (MonsterHp <= 0)
             {
-                double twice = Talents.Bonus(c, st, style, TalentEffect.Loot);
+                double twice = Talents.Bonus(c, st, style, TalentEffect.Loot) + Devotion.Bonus(c, st, BlessingKind.Loot, null); // + Morvaine's blessing
                 bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
                 if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
                 LastLoot.Clear();

@@ -59,7 +59,8 @@ namespace Lemrov
             if (node.Plot) { b.Workers = 1; b.Overtime = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
             double gloves = 1 + Gloves.Value(Content, State, node.SkillId, GlovePerk.Swift);
             double band = 1 + Jewellery.Bonus(Content, State, node.SkillId, JewelKind.Speed);
-            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
+            double blessed = 1 + Devotion.Bonus(Content, State, BlessingKind.Speed, node.SkillId);
+            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
         /// <summary>
@@ -96,6 +97,7 @@ namespace Lemrov
             if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no mastery)
             int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
             return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
+                + Devotion.Bonus(Content, State, BlessingKind.Yield, node.SkillId)
                 + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0));
         }
 

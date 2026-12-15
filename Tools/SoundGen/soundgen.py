@@ -314,6 +314,20 @@ def forage():
     return out
 
 
+def pyre():
+    """Devotion: a soft whoosh as the offering catches, crackles, then a low temple chime. Own fixed seed, like carve()."""
+    r = np.random.default_rng(57)
+    sec = 0.7
+    out = np.zeros(int(SR * sec))
+    n = int(SR * 0.25)
+    out += at(lowpass(r.uniform(-1, 1, n), 900) * env(n, 0.06, 0.12) * 0.7, 0.0, sec)
+    for start in (0.10, 0.17, 0.26, 0.31):
+        k = int(SR * 0.02)
+        out += at(highpass(r.uniform(-1, 1, k), 1800) * env(k, 0.001, 0.01) * 0.5, start, sec)
+    out += at(bell(660, 0.4, decay=0.25) * 0.2, 0.22, sec)
+    return out
+
+
 def harvest():
     """A hoe biting the soil (a dull thud with a gritty scrape), then the crop pulled free with a leafy rustle.
     Own fixed seed, like carve()."""
@@ -538,7 +552,7 @@ SFX = {
     # Appended last so the shared rng the sounds above draw from is untouched by them.
     "mastery": mastery, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
-    "hover": hover,
+    "hover": hover, "pyre": pyre,
 }
 
 

@@ -216,6 +216,11 @@ namespace Lemrov
         /// runs without it, just without the extra roll.
         /// </summary>
         public string Supply { get; set; }
+        /// <summary>
+        /// Devotion pyre: besides its inputs, every burn uses one of the patron god's offerings (Game.Offering) and wins
+        /// their favor (Game.Devotion.cs). Read its inputs through Game.Inputs. Null for normal nodes.
+        /// </summary>
+        public PyreDef Pyre;
 
         public NodeDef()
         {

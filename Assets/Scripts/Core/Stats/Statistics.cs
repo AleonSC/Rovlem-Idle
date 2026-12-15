@@ -142,6 +142,10 @@ namespace Lemrov
         public const string OfflineSessions = "offline.sessions";
         public const string PetsFound = "pets.found";
         public const string WishOrbsFound = "wishOrbs.found";
+        /// <summary>Devotion: favor won on the pyres, all gods together.</summary>
+        public const string FavorGained = "devotion.favor";
+        /// <summary>Devotion: relics found.</summary>
+        public const string RelicsFound = "devotion.relics";
         public const string TotemsUsed = "totems.used";
         public const string TotemXp = "totems.xp";
         /// <summary>Extra XP skilling outfits gave (Outfits.cs).</summary>
