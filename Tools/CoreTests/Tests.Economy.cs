@@ -184,7 +184,7 @@ static partial class Tests
         g.State.Bank.Add("bar_iron", 100);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
-        Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
+        Check(g.State.Coins == 1000000 - 500 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
         Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && content.IsMaterial("feather") && !content.IsMaterial("bronze_sword"), "materials: bars, ores, logs and feathers (Crafting); not gear");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 20"), "level gate: " + why);
