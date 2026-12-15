@@ -269,8 +269,8 @@ namespace Lemrov.Unity.UI
 
             list.Clear();
             bool inSet = GearSets.InSet(slot);
-            // A set you don't wear: why its items aren't on you (pockets are shared, so they show as worn).
-            if (!worn && inSet) list.Add(Ui.Text(setText, "gear-set-box"));
+            // A set you don't wear: say which skill's loadouts you're editing (the full why is the subtitle's hover text).
+            if (!worn && inSet) list.Add(Ui.Text("Currently editing " + setName + " skill's loadouts", "gear-set-box"));
             Label _;
             list.Add(Banner.Kicker((Gear.SlotName(slot) + " slot").ToUpperInvariant(), out _, "loadout-section"));
             if (!worn && inSet) { BuildSaved(loadout, upgrade); return; }
