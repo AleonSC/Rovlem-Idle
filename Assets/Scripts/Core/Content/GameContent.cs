@@ -289,6 +289,28 @@ namespace Lemrov
                 need(id == null || IsSnakeCase(id), kind + " id must be lower_snake_case: " + id);
             };
 
+            ValidateItems(need, unique);
+            ValidateSkills(need, unique);
+            ValidateCartography(need);
+            ValidateMonsters(need, unique);
+            ValidateQuests(need, unique);
+            ValidateAreas(need, unique);
+            ValidateProgression(need, unique);
+            ValidateCombatGear(need, unique);
+
+            // ---- Descriptions: one short line for every item, node and monster (Descriptions.cs) ----
+            Action<string, string> line = (id, d) =>
+                need(!string.IsNullOrEmpty(d) && d.Length <= Descriptions.MaxLength, id + ": needs a description of at most " + Descriptions.MaxLength + " characters (Descriptions.cs)");
+            foreach (var it in ItemList) line(it.Id, it.Description);
+            foreach (var m in MonsterList) line(m.Id, m.Description);
+            foreach (var s in SkillList) foreach (var n in s.Nodes) line(n.Id, n.Description);
+            foreach (var p in PetList) line(p.Id, p.Flavour);
+            return errors;
+        }
+
+        /// <summary>Items: names, values, categories and where each comes from.</summary>
+        void ValidateItems(Action<bool, string> need, Action<string, string> unique)
+        {
             // ---- Items ----
             foreach (var it in ItemList)
             {
@@ -367,7 +389,11 @@ namespace Lemrov
                 }
                 need(Completion.Sources(this, it.Id).Count > 0, it.Id + ": nothing gives this item (node output, monster drop or searched item), so the completion log can't be finished");
             }
+        }
 
+        /// <summary>Skills and their nodes.</summary>
+        void ValidateSkills(Action<bool, string> need, Action<string, string> unique)
+        {
             // ---- Skills and nodes ----
             var nodeIds = new HashSet<string>();
             foreach (var s in SkillList)
@@ -483,6 +509,11 @@ namespace Lemrov
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                 }
+        }
+
+        /// <summary>Cartography: one survey node per terrain on the world map, points of interest, and nodes gated by charting or a quest.</summary>
+        void ValidateCartography(Action<bool, string> need)
+        {
             // Cartography: one survey node per terrain on the world map, and nothing else surveys (Cartography.cs).
             var terrains = new HashSet<char>();
             foreach (var s in SkillList)
@@ -533,7 +564,11 @@ namespace Lemrov
                         need(q != null && q.Reward.NodeId == n.Id && q.Reward.NodeSkillId == s.Id,
                             n.Id + ": a node behind a quest (RequiresQuest) must be that quest's Reward.NodeId, so players learn of it");
                     }
+        }
 
+        /// <summary>Monsters.</summary>
+        void ValidateMonsters(Action<bool, string> need, Action<string, string> unique)
+        {
             // ---- Monsters ----
             foreach (var m in MonsterList)
             {
@@ -546,10 +581,11 @@ namespace Lemrov
                 need(AreaOf(m.Id) != null, m.Id + ": monster is in no area (add it to an area in ContentDb)");
                 need(CombatStyle.IsStyle(m.Weakness), m.Id + ": monster needs a Weakness (Melee, Ranged or Magic)");
             }
+        }
 
-            // ---- Quests ----
-            ValidateQuests(need, unique);
-
+        /// <summary>Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before.</summary>
+        void ValidateAreas(Action<bool, string> need, Action<string, string> unique)
+        {
             // ---- Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before ----
             int next = 0;
             var placed = new HashSet<string>();
@@ -575,7 +611,11 @@ namespace Lemrov
                         a.Id + ": opens on UnlockKills > 0 of the last monster of " + prev.Id);
                 }
             }
+        }
 
+        /// <summary>Pets, shop upgrades, skill trees and achievements.</summary>
+        void ValidateProgression(Action<bool, string> need, Action<string, string> unique)
+        {
             // ---- Pets ----
             var petSkills = new HashSet<string>();
             foreach (var p in PetList)
@@ -609,7 +649,7 @@ namespace Lemrov
                 // Walk the chain: a loop makes every upgrade in it impossible to buy.
                 var seen = new HashSet<string> { u.Id };
                 for (var r = req; r != null; r = r.Requires == null ? null : Upgrade(r.Requires))
-                    if (!seen.Add(r.Id)) { errors.Add(u.Id + ": Requires chain loops back on itself"); break; }
+                    if (!seen.Add(r.Id)) { need(false, u.Id + ": Requires chain loops back on itself"); break; }
             }
 
             // ---- Skill trees ----
@@ -633,7 +673,7 @@ namespace Lemrov
                 }
                 var seen = new HashSet<string> { t.Id };
                 for (var r = req; r != null; r = r.Requires == null ? null : Talent(r.Requires))
-                    if (!seen.Add(r.Id)) { errors.Add(t.Id + ": Requires chain loops back on itself"); break; }
+                    if (!seen.Add(r.Id)) { need(false, t.Id + ": Requires chain loops back on itself"); break; }
                 foreach (var o in TalentsFor(t.SkillId))
                     need(o == t || o.Row != t.Row || o.Col != t.Col, t.Id + ": shares its tree box (row " + t.Row + ", col " + t.Col + ") with " + o.Id);
             }
@@ -664,7 +704,11 @@ namespace Lemrov
                 need(a.Target > 0 && a.Value != null, a.Id + ": achievement needs a Target > 0 and a Value");
                 need(a.SkillId == null || Skill(a.SkillId) != null, a.Id + ": unknown skill " + a.SkillId);
             }
+        }
 
+        /// <summary>Cosmetics, spells, arrows, wish orbs, stealth, devotion and the combat skills and items every game needs.</summary>
+        void ValidateCombatGear(Action<bool, string> need, Action<string, string> unique)
+        {
             // ---- Cosmetics ----
             foreach (var c in CosmeticList)
             {
@@ -672,14 +716,14 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(c.Name), c.Id + ": cosmetic needs a name");
                 string prefix = CosmeticPrefix(c.Slot);
                 need(c.Id != null && c.Id.StartsWith(prefix, StringComparison.Ordinal), c.Id + ": " + c.Slot + " ids start with " + prefix + " (it's the USS class)");
-                if (c.IsDefault && c.Cost != 0) errors.Add(c.Id + ": a default cosmetic is free");
-                if (c.Cost < 0) errors.Add(c.Id + ": negative cost");
+                if (c.IsDefault && c.Cost != 0) need(false, c.Id + ": a default cosmetic is free");
+                if (c.Cost < 0) need(false, c.Id + ": negative cost");
             }
             foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
             {
                 int defaults = 0;
                 foreach (var c in CosmeticList) if (c.Slot == slot && c.IsDefault) defaults++;
-                if (defaults != 1) errors.Add("cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
+                if (defaults != 1) need(false, "cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
 
             // ---- Spells ----
@@ -727,15 +771,6 @@ namespace Lemrov
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints })
                 need(Skill(id) != null && Skill(id).Kind == SkillKind.Combat, "missing required skill " + id);
             need(Item(ItemIds.Coins) != null, "missing required item " + ItemIds.Coins);
-
-            // ---- Descriptions: one short line for every item, node and monster (Descriptions.cs) ----
-            Action<string, string> line = (id, d) =>
-                need(!string.IsNullOrEmpty(d) && d.Length <= Descriptions.MaxLength, id + ": needs a description of at most " + Descriptions.MaxLength + " characters (Descriptions.cs)");
-            foreach (var it in ItemList) line(it.Id, it.Description);
-            foreach (var m in MonsterList) line(m.Id, m.Description);
-            foreach (var s in SkillList) foreach (var n in s.Nodes) line(n.Id, n.Description);
-            foreach (var p in PetList) line(p.Id, p.Flavour);
-            return errors;
         }
 
         void ValidateQuests(Action<bool, string> need, Action<string, string> unique)

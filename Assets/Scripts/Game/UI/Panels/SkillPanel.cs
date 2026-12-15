@@ -14,52 +14,52 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly SkillDef skill;
         readonly Toasts toasts;
-        readonly Label levelText;
-        readonly Label xpText, xpToText, xpNextText;
-        readonly Label etaText;
+        Label levelText;
+        Label xpText, xpToText, xpNextText;
+        Label etaText;
         long etaStamp;
-        readonly Bar xpBar;
+        Bar xpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
         readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly List<NodeCard> questCards = new List<NodeCard>();
-        readonly VisualElement questSection;
+        VisualElement questSection;
         /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, <see cref="MapScene"/> for Cartography,
         /// else <see cref="WorkScene"/>.</summary>
-        readonly Panel scene;
-        readonly bool sceneShown;
+        Panel scene;
+        bool sceneShown;
         /// <summary>Farming: while you do a chore (a plain Farming node) its WorkScene shows in place of the FarmScene,
         /// which shows your own plots the rest of the time. Null for other skills.</summary>
-        readonly WorkScene pickScene;
-        readonly ForemanBar foreman;
-        readonly RankBar ranks;
+        WorkScene pickScene;
+        ForemanBar foreman;
+        RankBar ranks;
         /// <summary>The About box's stat lines: total speed (shop × skill proficiency), extra resource and keep chances.</summary>
-        readonly Label speedText, yieldText, keepText;
+        Label speedText, yieldText, keepText;
         /// <summary>The skill's overall proficiency (Core Proficiency.SkillPercent) under the xp bar, its line and the button
         /// for its unlocks window; null for skills without nodes (combat styles).</summary>
-        readonly Bar profBar;
-        readonly Label profText, profNextText;
+        Bar profBar;
+        Label profText, profNextText;
         /// <summary>The banner card framing the work scene (and Farming's chore scene); null for Cartography's map,
         /// which sizes itself from its parent and wears the gold edge itself.</summary>
-        readonly VisualElement sceneCard;
+        VisualElement sceneCard;
         // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
-        readonly FoodBox teaBox;
-        readonly FarmField farmField; // Farming only: the plots
-        readonly ShrineBar shrine; // Devotion only: patron and gods
-        readonly Carousel nodeScroll;
+        FoodBox teaBox;
+        FarmField farmField; // Farming only: the plots
+        ShrineBar shrine; // Devotion only: patron and gods
+        Carousel nodeScroll;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
-        readonly VisualElement nodeArea;
+        VisualElement nodeArea;
         /// <summary>The header row: name and XP, then the About and Proficiency icon buttons (their folds stay hidden).</summary>
-        readonly VisualElement header;
+        VisualElement header;
         /// <summary>The About fold: hidden in the header; its contents open in a popup from the About icon.</summary>
-        readonly VisualElement about;
+        VisualElement about;
         /// <summary>Icon buttons at the end of the bars: About, the career ranks (skills with ranks) and the proficiency unlocks.</summary>
-        readonly Button aboutBtn, rankBtn;
-        readonly VisualElement rankIcon;
+        Button aboutBtn, rankBtn;
+        VisualElement rankIcon;
         int rankIconRank = -1;
         long xpStamp, statsStamp;
         /// <summary>The header's skill badge (a framed portrait edged in the skill's colour, the level tag on top).</summary>
-        readonly VisualElement badge;
+        VisualElement badge;
         /// <summary>The look shown: 0 plain (setting off), else a <see cref="LevelTier"/>; -1 before the first Refresh.</summary>
         int shownTier = -1;
         /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
@@ -91,6 +91,25 @@ namespace Lemrov.Unity.UI
             this.game = game;
             this.skill = skill;
             this.toasts = toasts;
+            bool style = CombatStyle.IsStyle(skill.Id);
+            foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
+            BuildHeader(style);
+            BuildScene();
+            BuildNodeList(style);
+            BuildNodeArea();
+
+            onCompleted = info =>
+            {
+                if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
+                foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(info.Damage); else c.Hit(); }
+                if (info.KnockedOut) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
+            };
+            game.ActionCompleted += onCompleted;
+        }
+
+        /// <summary>The header: badge, xp and proficiency bars and lines, the About box with the skill's stats, and the About, Ranks and Proficiency icon buttons.</summary>
+        void BuildHeader(bool style)
+        {
             var color = Theme.Skill(skill.Id);
 
             // Header: the badge (level on top, name below), then the xp line, the xp and proficiency bars with the About,
@@ -160,8 +179,6 @@ namespace Lemrov.Unity.UI
             Halo(xpBar, "tier-halo-bar", 16, true);
             Root.Add(header);
 
-            bool style = CombatStyle.IsStyle(skill.Id);
-            foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
             string hint = style
                 ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
                 : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
@@ -220,7 +237,11 @@ namespace Lemrov.Unity.UI
                 icons.Add(pBtn);
             }
             barsRow.Add(icons);
+        }
 
+        /// <summary>The animated strip (farm, world map or work scene), the foreman and, for theft skills, the tea box.</summary>
+        void BuildScene()
+        {
             if (skill.HasPlots)
             {
                 var farm = new FarmScene(game, skill);
@@ -269,7 +290,11 @@ namespace Lemrov.Unity.UI
                 teaBox = new FoodBox(game, true);
                 Root.Add(teaBox.Root);
             }
+        }
 
+        /// <summary>The scrolling node list: the farm field or shrine, quest nodes, node cards under their group headers, and a combat style's skill tree.</summary>
+        void BuildNodeList(bool style)
+        {
             var scroll = nodeScroll = new Carousel("panel-scroll");
             // Farming: the field of plots above the crops (choose a seed per plot, harvest, unlock more).
             if (skill.HasPlots)
@@ -345,6 +370,12 @@ namespace Lemrov.Unity.UI
                 game.EquipmentChanged += RedrawTree;
                 game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
             }
+        }
+
+        /// <summary>The node area: the list with the skill's themed backdrop (and blurs) behind it, and the fold strip.</summary>
+        void BuildNodeArea()
+        {
+            var scroll = nodeScroll;
             nodeArea = Ui.Div("row", "node-area");
             // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind the whole
             // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
@@ -379,14 +410,6 @@ namespace Lemrov.Unity.UI
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
             if (groups.Count == 0 && cards.Count > 0) nodeArea.Add(FoldAllStrip());
             Root.Add(nodeArea);
-
-            onCompleted = info =>
-            {
-                if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
-                foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(info.Damage); else c.Hit(); }
-                if (info.KnockedOut) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
-            };
-            game.ActionCompleted += onCompleted;
         }
 
         /// <summary>Landscape: the grid's cards share its width inside its side padding (as many columns as fit at the

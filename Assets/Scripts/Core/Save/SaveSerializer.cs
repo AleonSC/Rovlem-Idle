@@ -310,6 +310,17 @@ namespace Lemrov.Save
             var exported = Json.GetString(d, "lastExportUtc");
             s.LastExportUtc = exported != null ? ParseTime(exported) : DateTime.MinValue;
 
+            ReadSkillsAndLook(d, s);
+            ReadBankSettings(d, s);
+            ReadWorld(d, s);
+            ReadCombat(d, s);
+            ReadSystems(d, s);
+            return s;
+        }
+
+        /// <summary>Bank items, skills, the current action, stats, pets, upgrades, cosmetics and the player's look.</summary>
+        static void ReadSkillsAndLook(Dictionary<string, object> d, GameState s)
+        {
             var bank = Json.GetArray(d, "bank");
             if (bank != null)
                 foreach (var o in bank)
@@ -406,7 +417,11 @@ namespace Lemrov.Save
                 }
             s.Look.Outfit = Json.GetString(d, "outfit"); // an unknown id reads as the default (Game.OutfitOf)
             s.Look.Weapon = Json.GetString(d, "lookWeapon"); // likewise (Game.WeaponOf)
+        }
 
+        /// <summary>Locked items, bank tabs and order, placeholders, what's been seen, and node materials. Needs the bank read first.</summary>
+        static void ReadBankSettings(Dictionary<string, object> d, GameState s)
+        {
             var locked = Json.GetArray(d, "locked");
             if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);
             var bankTabs = Json.GetArray(d, "bankTabs");
@@ -440,7 +455,11 @@ namespace Lemrov.Save
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
+        }
 
+        /// <summary>Devotion, the world map, achievements, history, daily tasks and the queue.</summary>
+        static void ReadWorld(Dictionary<string, object> d, GameState s)
+        {
             var devotion = Json.GetObject(d, "devotion");
             if (devotion != null)
             {
@@ -546,7 +565,11 @@ namespace Lemrov.Save
                     if (e != null) s.Queue.Add(e);
                 }
             s.QueueActive = QueueFromJson(Json.GetObject(d, "queueActive"));
+        }
 
+        /// <summary>Thieving, combat, worn gear and gear sets, areas, talents and totem stacks.</summary>
+        static void ReadCombat(Dictionary<string, object> d, GameState s)
+        {
             var th = Json.GetObject(d, "thieving");
             if (th != null)
             {
@@ -620,6 +643,11 @@ namespace Lemrov.Save
                     int charges = Json.GetInt(e, "charges");
                     if (e != null && n > 0 && charges > 0 && Enum.TryParse(kv.Key, out slot)) s.TotemStacks[slot] = new TotemStack { Count = n, Charges = charges };
                 }
+        }
+
+        /// <summary>The Reaper, overtime, the farm, the exchange, ranks, foremen and quests.</summary>
+        static void ReadSystems(Dictionary<string, object> d, GameState s)
+        {
             var rp = Json.GetObject(d, "reaper");
             if (rp != null)
             {
@@ -706,7 +734,6 @@ namespace Lemrov.Save
                         Done = done, DoneUtc = done ? ParseTime(Json.GetString(e, "doneAt")) : default(DateTime),
                     };
                 }
-            return s;
         }
 
         static Dictionary<string, object> QueueToJson(QueueEntry e)
