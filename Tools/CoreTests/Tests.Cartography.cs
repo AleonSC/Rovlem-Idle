@@ -247,6 +247,22 @@ static partial class Tests
         v.Tick(v.ActionSeconds(trade));
         Check(!v.IsIdle && v.State.Stats.Get(Stat.NodeActions(trade.Id)) == 2 && v.State.Stats.Get(Stat.SuppliesUsed) == 1, "and sails on without one");
 
+        // The chart's extra roll skips cargo (other skills' materials, Drop.Cargo): only coins and rare finds roll again.
+        var c2 = ContentDb.CreateDefault();
+        var route = c2.Node("sailing", "sail_trade_route");
+        route.Outputs.Clear();
+        route.Outputs.Add(Drop.AsCargo("raw_salmon", 1, 1, 1));
+        route.Outputs.Add(new Drop("sapphire", 1, 1, 1));
+        var cg = new Game(c2, GameState.CreateNew("p2", "Test", T0), new Lemrov.Util.SystemRng(4));
+        AllMasters(cg);
+        cg.State.Skill("sailing").Xp = XpTable.XpForLevel(route.LevelRequired);
+        cg.DevGive("sea_chart", 5);
+        Check(cg.StartSkill("sailing", route.Id, out why), "sail with charts: " + why);
+        for (int i = 0; i < 8; i++) cg.Tick(cg.ActionSeconds(route) + 0.01);
+        double charts = cg.State.Stats.Get(Stat.SuppliesUsed);
+        Check(charts == 5 && cg.State.Bank.Count("sapphire") - cg.State.Bank.Count("raw_salmon") == charts,
+            "a chart rolls the sapphire again, not the cargo: " + cg.State.Bank.Count("sapphire") + " sapphires, " + cg.State.Bank.Count("raw_salmon") + " salmon, " + charts + " charts");
+
         // Scouting reports: a kill uses one for a second drop roll, unless switched off (saved).
         var f = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 });
         f.DevGive(ItemIds.ScoutingReport, 2);

@@ -718,16 +718,21 @@ static partial class Tests
         Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
         Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
 
-        // Shiphands: named so; the hold gives little. The fishing boat: a slow random fish of any level, one loot row.
+        // Shiphands: named so. The fishing boat: a share of the small fish caught at its level (no deep-water fish), one loot row.
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Name.EndsWith(" Shiphand"), n.Id + " is a shiphand job");
         var boat = content.Node("sailing", "crew_fishing_boat");
         var catchDrop = boat.Outputs[1];
-        Check(catchDrop.Label == "Random fish" && catchDrop.Min == 1 && catchDrop.Max == 1 && catchDrop.Chance <= 0.1
-            && Array.IndexOf(catchDrop.OneOf, "raw_moonray") >= 0 && Array.IndexOf(catchDrop.OneOf, "raw_shrimp") >= 0, "random fish of any level, slowly");
+        Check(catchDrop.Label == "Random fish" && catchDrop.Min == 1 && catchDrop.Max == 1 && catchDrop.Cargo
+            && Array.IndexOf(catchDrop.OneOf, "raw_moonray") < 0 && Array.IndexOf(catchDrop.OneOf, "raw_shrimp") >= 0, "random small fish, as cargo");
+        foreach (var f in catchDrop.OneOf)
+        {
+            var spot = content.Skill("fishing").Nodes.Find(n => n.Outputs.Count > 0 && n.Outputs[0].ItemId == f);
+            Check(spot != null && spot.LevelRequired <= boat.LevelRequired, f + ": caught at Fishing " + boat.LevelRequired + " or below");
+        }
         var boatLoot = ForageDef.Loot(boat, 1);
         Check(boatLoot.Count == 2 && boatLoot[1].Label == "Random fish", "one 'Random fish' loot row");
         var merchantLoot = ForageDef.Loot(content.Node("sailing", "crew_merchant_ship"), 1);
-        Check(merchantLoot.Count == 6 && merchantLoot.Exists(d => d.ItemId == "ore_tin") && merchantLoot.Exists(d => d.ItemId == "feather"), "the merchant ship lists each basic material");
+        Check(merchantLoot.Count == 5 && merchantLoot.Exists(d => d.ItemId == "ore_tin") && merchantLoot.Exists(d => d.ItemId == "flax"), "the merchant ship lists each basic material");
         var fishSeen = new HashSet<string>();
         var rg = NewGame(3);
         for (int i = 0; i < 400; i++)
@@ -1155,5 +1160,71 @@ static partial class Tests
         got.Clear();
         foreach (var st in b.Items) got.Add(st.ItemId);
         Check(got.Count == 1 && got[0] == "x", "cleared, then one item");
+    }
+
+    /// <summary>
+    /// Side sources (Sailing, Thieving) never beat the skill that makes a material: each item comes in at most at 75% of
+    /// the per-hour rate of that skill's best node open at the same level (full speed, no upgrades, every theft a
+    /// success, a sea chart's extra roll counted where it applies). Sailing's cargo (Drop.Cargo) is at least 50%.
+    /// LEMROV_SIDE_RATES=1 prints every rate.
+    /// </summary>
+    static void SideSourceRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        foreach (var skillId in new[] { "sailing", "thieving" })
+            foreach (var n in content.Skill(skillId).Nodes)
+            {
+                double actions = 3600 / n.ActionSeconds;
+                foreach (var d in n.Outputs)
+                {
+                    if (d.ItemId == ItemIds.Coins) continue; // the wage: Sailing and Thieving are coin skills
+                    var ids = d.OneOf ?? new[] { d.ItemId };
+                    double perHour = actions * d.Chance * (d.Min + d.Max) / 2.0 * (n.Supply != null && !d.Cargo ? 2 : 1);
+                    double bestHome = 0;
+                    foreach (var id in ids)
+                    {
+                        double home = HomeRate(id, skillId, n.LevelRequired);
+                        if (home <= 0) continue;
+                        bestHome = Math.Max(bestHome, home);
+                        double share = perHour / ids.Length / home;
+                        if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,6:0}/h  {3,4:0%}", n.Id, id, perHour / ids.Length, share));
+                        Check(share <= 0.75, n.Id + ": " + id + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                    }
+                    // A pool ("Random fish") is one material: the whole pool against the best of its items' skills.
+                    if (d.Cargo && bestHome > 0)
+                        Check(perHour / bestHome >= 0.5, n.Id + ": cargo " + (d.Label ?? d.ItemId) + " at " + Math.Round(perHour / bestHome * 100) + "% of its own skill's rate (min 50%)");
+                }
+            }
+    }
+
+    /// <summary>Materials once only one skill gave: each has a second way in, so a player can skip training for it.</summary>
+    static void SecondSources()
+    {
+        foreach (var pair in new[] { new[] { "bones", "farming" }, new[] { "ore_silver", "sailing" }, new[] { "ore_gold", "sailing" } })
+        {
+            bool found = false;
+            foreach (var n in content.Skill(pair[1]).Nodes)
+                foreach (var d in n.Outputs) if (d.ItemId == pair[0] && d.Chance > 0) found = true;
+            Check(found, pair[0] + " comes from " + pair[1] + " too");
+        }
+    }
+
+    /// <summary>Per hour of an item from the best node of another skill whose main output (first, guaranteed, no inputs) it
+    /// is, open at this level. 0 when no such node is open (the side source is the only way at that level).</summary>
+    static double HomeRate(string itemId, string notSkill, int level)
+    {
+        double best = 0;
+        foreach (var s in content.SkillList)
+        {
+            if (s.Id == notSkill || s.Id == "sailing" || s.Id == "thieving") continue;
+            foreach (var n in s.Nodes)
+            {
+                if (n.Plot || n.Inputs.Count > 0 || n.Outputs.Count == 0 || n.LevelRequired > level) continue;
+                var o = n.Outputs[0];
+                if (o.OneOf != null || o.Chance < 1 || o.ItemId != itemId) continue;
+                best = Math.Max(best, 3600 / n.ActionSeconds * (o.Min + o.Max) / 2.0);
+            }
+        }
+        return best;
     }
 }
