@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Fold animation C also on the farm field and shop groups
+- Decision: the farm field and the shop's folding groups and sections use the same fold animation as the skill
+  panel's group headers (body slides over 0.22 s; the shop group head's gold line sweeps out when open).
+- Why: not given ("add it to the farm field and shop groups too").
+
 ## 2026-12-15: Fold animation C, "gold sweep", for group headers
 - Decision: node-group headers in the skill panel animate when folded or unfolded, as option C of the fold animations
   mockup (artifact canvas "Fold animations mockup"): the cards slide open or shut over 0.22 s (eased out, no bounce)
