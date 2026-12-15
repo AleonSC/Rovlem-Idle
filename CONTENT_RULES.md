@@ -318,7 +318,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       that should wait for the player needs a key in `Tutorial.Keys`, a rule in `Tutorial.Reached` and a line in
       `GameScreen.Tutorial.cs`; a new skill shows after the tutorial on its own.
 - [ ] **Shipped steps: never reorder or remove** (saves store the step index); add new ones before the farewell only
-      with a save migration.
+      with a save migration (bump `TutorialOrder` in `SaveSerializer.Tutorial.cs` and remap older indices there).
 - [ ] A new tip: a `TipDef` in `Tips.All`, its trigger in `Tips.Triggered` and its icon in `TipPopup.Icon`. The
       `TutorialTips` test checks each has a title and text.
 

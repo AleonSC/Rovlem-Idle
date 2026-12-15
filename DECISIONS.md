@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Husbandry is taught in the tutorial
+- Decision: a "pen" step after selling and before the farewell: buy a hen, put her in the pen, play with and groom her.
+  Feeding is left out (it needs a Farming crop, which the tutorial doesn't reach). Saves from before it are remapped.
+- Why: "add the Husbandry skill to the tutorial".
+
 ## 2026-12-15: Tutorial steps wait for a hand-in to Hale
 - Decision: a tutorial step whose goals are met doesn't move on by itself; the player talks to Foreman Hale (tracker or dialog) and hands it in, then the next step's dialog opens.
 - Why: "make steps wait until you talk to Hale, like the mockup" (the mockup's tracker said "Then talk to Hale").

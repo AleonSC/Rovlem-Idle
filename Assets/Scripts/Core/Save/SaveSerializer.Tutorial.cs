@@ -7,13 +7,17 @@ namespace Lemrov.Save
     // The tutorial's progress and the tips seen (Tutorial.cs).
     public static partial class SaveSerializer
     {
+        /// <summary>The tutorial's step order: bump it when a step goes in before shipped ones, and remap older saves'
+        /// step indices in <see cref="ReadTutorial"/>. 2: the "pen" step went in at index 6, before the farewell.</summary>
+        const int TutorialOrder = 2;
+
         static void WriteTutorial(GameState s, Dictionary<string, object> d)
         {
             var t = s.Tutorial;
             var e = new Dictionary<string, object>
             {
                 { "step", (long)t.Step }, { "done", t.Done }, { "skipped", t.Skipped },
-                { "seen", (long)Math.Min(t.Seen, int.MaxValue) },
+                { "seen", (long)Math.Min(t.Seen, int.MaxValue) }, { "order", (long)TutorialOrder },
             };
             var baselines = new List<object>();
             foreach (var b in t.Baselines) baselines.Add(b);
@@ -44,6 +48,12 @@ namespace Lemrov.Save
             t.Done = Json.GetBool(e, "done", true);
             t.Skipped = Json.GetBool(e, "skipped");
             t.Seen = (int)Math.Max(-1, Math.Min(int.MaxValue, Json.GetLong(e, "seen", int.MaxValue)));
+            if (Json.GetInt(e, "order", 1) < 2)
+            {
+                // Order 1 had no "pen" step: its farewell (index 6) is now index 7.
+                if (t.Step >= 6) t.Step++;
+                if (t.Seen >= 6 && t.Seen < int.MaxValue) t.Seen++;
+            }
             var baselines = Json.GetArray(e, "baselines");
             if (baselines != null) foreach (var b in baselines) t.Baselines.Add(Num(b));
             var revealed = Json.GetArray(e, "revealed");
