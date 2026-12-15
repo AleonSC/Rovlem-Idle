@@ -656,6 +656,14 @@
 .pen-need-bar.low > .bar-fill { background-color: var(--danger-bright); }
 .pen-need-num { width: 26px; font-size: 11px; color: var(--text); -unity-text-align: middle-right; }
 .pen-produce { white-space: normal; }
+/* Tending: the card wears a gold edge, the need being raised a gold name; a maxed need shows a gold MAX tag (+produce). */
+.pen-card.tending { border-color: var(--gold); }
+.pen-need.tending .pen-need-name { color: var(--gold-bright); }
+.pen-max-tag { width: 34px; margin-left: 4px; border-color: var(--gold); color: var(--gold-bright); -unity-text-align: middle-center; }
+.pen-need.maxed .pen-need-bar { border-color: var(--gold); }
+.pen-need.maxed .pen-need-bar > .bar-fill { background-color: var(--gold-bright); }
+.app .skill-panel .btn.pen-care-item.selected { background-color: var(--panel-3); }
+.btn.pen-care-item.selected .pen-care-name { color: var(--gold-bright); }
 .pen-actions { justify-content: center; margin-top: 8px; }
 .app .skill-panel .btn.pen-care-btn { flex-direction: row; align-items: center; margin: 0 6px 0 0; border-radius: 0; background-image: none; letter-spacing: 1.5px; }
 .app .skill-panel .btn.pen-care-btn.selected { border-color: var(--gold); color: var(--gold-bright); }

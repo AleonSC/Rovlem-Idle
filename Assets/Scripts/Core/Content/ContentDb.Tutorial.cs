@@ -85,10 +85,10 @@ namespace Lemrov
 
             s = TStep(t, "pen", "Buy a Hen and look after it", "To the pen", "husbandry", 150,
                 Say(hale, "Coins in your pocket already. Spend a few on something that works while you sleep."),
-                Say(hale, "Buy a hen in the Shop and put her in your pen. Play with her and groom her; feeding takes crops, for later."),
+                Say(hale, "Buy a hen in the Shop and put her in your pen. Tend her: pick Play or Groom and you'll work at it like any job. Feeding takes crops, for later."),
                 Say(hale, "A happy hen lays eggs and drops feathers every ten minutes, even while you're away."));
             s.Goals.Add(Goal(Stat.ItemGained("hen"), 1, "Buy a Hen", "hen", "husbandry", "hen"));
-            s.Goals.Add(Goal(Stat.AnimalCare, 2, "Play with and groom her", "egg", "husbandry"));
+            s.Goals.Add(Goal(Stat.AnimalCare, 2, "Tend her (play or groom)", "egg", "husbandry"));
             HandIn(s, "One hen, settled in.", "She'll lay for you now. Keep her happy and she'll keep you in eggs.", "Show him");
 
             TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 250,
