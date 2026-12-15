@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Shop: the skill speed (×1.23 and its breakdown) moved from the top of the Upgrades tab into the Know-how section (Training for combat); its header shows the speed too
 - Title screen: the picked adventurer's card now grows out of their row, and the other rows slide to their new places
 - Magnifier: fix an occasional crash to a blank screen when opening or closing it, or coming back to the app while it is on
 - Shop: Husbandry animals can be bought one at a time (Buy ×1), with ×10 beside it

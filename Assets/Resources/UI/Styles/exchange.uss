@@ -212,14 +212,8 @@
 .shop-panel .shop-skill-chip.selected .chip-label { color: var(--gold-bright); }
 .shop-chip-new { width: 6px; height: 6px; margin-left: 6px; rotate: 45deg; background-color: var(--danger); }
 
-/* Speed summary: a dim banner strip, the skill's framed badge (its colour set in code), "Mining speed ×2.31". */
-.boost-summary { flex-direction: row; align-items: center; padding: 10px 14px; margin-bottom: 14px; flex-shrink: 0; }
-.shop-speed-frame {
-    width: 40px; height: 40px; flex-shrink: 0; margin-right: 12px; align-items: center; justify-content: center;
-    background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold);
-}
-.shop-speed-icon { width: 32px; height: 32px; }
-.shop-speed-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+/* Speed line at the top of the Know-how (Training) section: "Mining speed ×2.31" over its breakdown. */
+.shop-speed-col { margin-bottom: 12px; flex-shrink: 0; }
 .shop-speed-line { flex-wrap: wrap; }
 .shop-speed-title { font-size: 16px; -unity-font-style: bold; color: var(--text); }
 .shop-speed-value { margin-left: 6px; font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
@@ -382,7 +376,6 @@
 .app.portrait .btn.tab.shop-tab.last { margin-right: 0; }
 .portrait .shop-tab-icon { width: 24px; height: 24px; margin-right: 8px; }
 .portrait .shop-tab-label { font-size: 14px; }
-.portrait .boost-summary { padding: 8px 10px; }
 .portrait .shop-section { padding: 8px 10px; }
 .portrait .shop-section-hint { display: none; }
 .portrait .shop-tile { width: 48.4%; margin: 0 1.5% 10px 0; padding: 8px 6px; }
