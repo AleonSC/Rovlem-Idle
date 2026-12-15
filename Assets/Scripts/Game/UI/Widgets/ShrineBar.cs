@@ -42,7 +42,6 @@ namespace Lemrov.Unity.UI
             head.Add(box);
             head.Add(Ui.Div("node-group-rule"));
             Root.Add(head);
-            Ui.Fold(Root, head, "fold." + Devotion.SkillId + "/shrine", true);
 
             var body = Ui.Div("node-group-grid", "devotion-body");
             // The patron: who you burn for now.
@@ -91,6 +90,7 @@ namespace Lemrov.Unity.UI
             }
             body.Add(strip);
             Root.Add(body);
+            FoldMotion.Bind(Root, head, body, "fold." + Devotion.SkillId + "/shrine", true);
         }
 
         /// <summary>A favor bar with marks at each tier's threshold and the favor written over it.</summary>

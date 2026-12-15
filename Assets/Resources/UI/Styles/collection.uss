@@ -80,14 +80,22 @@
    or hide what follows; saved per profile. */
 .stats-fold { margin-top: 14px; }
 .stats-fold-head { margin-bottom: 0; padding: 2px 0; }
-.stats-fold.open > .stats-fold-head { margin-bottom: 8px; }
-.stats-fold-caret { width: 10px; height: 10px; margin-right: 6px; -unity-background-image-tint-color: var(--gold); rotate: -90deg; }
+.stats-fold-caret {
+    width: 10px; height: 10px; margin-right: 6px; -unity-background-image-tint-color: var(--gold); rotate: -90deg;
+    transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
+}
+/* FoldMotion: the body slides (its 8 px top padding with it) and the head's gold line sweeps out when open. */
+.stats-fold-head > .banner-section-line {
+    scale: 0.12 1; transform-origin: left; opacity: 0.6;
+    transition-property: scale, opacity; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
+}
+.stats-fold.open > .stats-fold-head > .banner-section-line { scale: 1 1; opacity: 1; }
 .stats-fold.open > .stats-fold-head > .stats-fold-caret { rotate: 0deg; }
 .stats-fold-head:hover .banner-section-title { color: var(--gold-bright); }
 .stats-fold-head:hover > .stats-fold-caret { -unity-background-image-tint-color: var(--gold-bright); }
 .stats-fold-count { -unity-font-style: normal; letter-spacing: 0; }
-.stats-fold-body { display: none; }
-.stats-fold.open > .stats-fold-body { display: flex; }
+.stats-fold-body { display: none; padding-top: 8px; }
+.stats-fold.open > .stats-fold-body, .stats-fold.folding > .stats-fold-body { display: flex; }
 
 /* Time split: a square bar with a --gold-dark edge, then a legend of coloured diamonds. */
 .stats-graphs { padding: 14px 16px; }

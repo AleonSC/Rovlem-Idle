@@ -62,7 +62,6 @@ namespace Lemrov.Unity.UI
             head.Add(timerTag);
             head.Add(Ui.Div("node-group-rule"));
             Root.Add(head);
-            Ui.Fold(Root, head, "fold." + skill.Id + "/pens", true);
 
             var body = Ui.Div("node-group-grid", "farm-field-body");
             var tabRow = Ui.Div("row", "farm-tabs");
@@ -115,6 +114,7 @@ namespace Lemrov.Unity.UI
                 body.Add(holder);
             }
             Root.Add(body);
+            FoldMotion.Bind(Root, head, body, "fold." + skill.Id + "/pens", true);
         }
 
         public void SetPortrait(bool p)

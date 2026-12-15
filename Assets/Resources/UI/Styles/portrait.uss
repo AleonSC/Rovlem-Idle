@@ -485,12 +485,13 @@
 .set-chevron {
     width: 8px; height: 8px; margin-right: 4px; rotate: -45deg;
     border-right-width: 2px; border-bottom-width: 2px; border-color: var(--text-dim);
+    transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
 }
 .set-fold.open .set-chevron { rotate: 45deg; }
 .set-danger .set-label { color: var(--danger-light); }
 .set-danger-diamond { width: 8px; height: 8px; margin: 0 12px 0 2px; rotate: 45deg; background-color: var(--danger); }
 .set-body { display: none; padding: 0 12px 12px 12px; }
-.set-fold.open .set-body { display: flex; }
+.set-fold.open .set-body, .set-fold.folding .set-body { display: flex; } /* folding: FoldMotion closing */
 .set-actions { margin-top: 8px; align-items: center; }
 .set-actions .btn { margin-left: 0; margin-right: 6px; }
 .set-vol { min-height: 40px; }

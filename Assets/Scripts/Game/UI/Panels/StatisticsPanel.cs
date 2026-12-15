@@ -425,7 +425,7 @@ namespace Lemrov.Unity.UI
             box.Add(foldBody);
             parent.Add(box);
             folds.Add(new KeyValuePair<Label, VisualElement>(count, foldBody));
-            Ui.Fold(box, head, "fold.stats/" + key, true);
+            FoldMotion.Bind(box, head, foldBody, "fold.stats/" + key, true);
             return foldBody;
         }
 
