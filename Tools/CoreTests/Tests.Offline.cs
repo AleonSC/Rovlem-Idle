@@ -402,7 +402,7 @@ static partial class Tests
         Check(g.ForemanStatus("woodcutting") == "Gathering at Normal Tree", g.ForemanStatus("woodcutting"));
         Check(Math.Abs(g.ForemanSeconds(content.Skill("woodcutting").Node("tree_normal")) - 4 * g.ActionSeconds(content.Skill("woodcutting").Node("tree_normal"))) < 1e-9, "trip = 4x your time");
 
-        // Idle: 25% of what you'd chop yourself, no XP or mastery.
+        // Idle: 25% of what you'd chop yourself, no XP or proficiency.
         double xp = g.State.Skill("woodcutting").Xp;
         double trip = g.ForemanSeconds(content.Skill("woodcutting").Node("tree_normal"));
         g.Tick(trip / 2);
@@ -410,7 +410,7 @@ static partial class Tests
         g.Tick(trip * 99.5 + 0.01);
         Check(g.State.Stats.Get(Stat.ForemanTrips("woodcutting")) == 100 && g.State.Stats.Get(Stat.ForemanTripsTotal) == 100, "100 trips: " + g.State.Stats.Get(Stat.ForemanTrips("woodcutting")));
         Check(g.State.Bank.Count("log_normal") >= 100, "100+ logs: " + g.State.Bank.Count("log_normal"));
-        Check(g.State.Skill("woodcutting").Xp == xp && g.State.Skill("woodcutting").GetMasteryXp("tree_normal") == 0, "no XP or mastery");
+        Check(g.State.Skill("woodcutting").Xp == xp && g.State.Skill("woodcutting").GetProficiencyXp("tree_normal") == 0, "no XP or proficiency");
         Check(g.State.Stats.Get(Stat.SkillActions("woodcutting")) == 0, "not counted as your actions");
 
         // Training another skill: still works. Training woodcutting: rests (and you get the usual rate).

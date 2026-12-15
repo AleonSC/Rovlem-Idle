@@ -200,7 +200,7 @@
 .portrait.short-screen .exchange-chart { height: 110px; }
 /* Skill panels: the fixed blocks above the list never squash (the scene is absolute art). */
 .portrait .skill-panel > .work-scene, .portrait .skill-panel > .panel-header { flex-shrink: 0; }
-/* Fold heads, fold button, loot/needs heads and mastery bar: ~36 px tap targets (a miss starts or stops the action). */
+/* Fold heads, fold button, loot/needs heads and proficiency bar: ~36 px tap targets (a miss starts or stops the action). */
 .portrait .foreman-bar { padding-top: 0; padding-bottom: 0; }
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
@@ -208,7 +208,7 @@
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .monster-head > .queue-add { right: auto; } /* in the monster header it sits in the row, not the corner */
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
-.portrait .mastery-bar { height: 30px; }
+.portrait .proficiency-bar { height: 30px; }
 /* Scene caption: stays inside the scene. */
 .portrait .scene-caption { max-width: 96%; font-size: 11px; }
 /* Combat: plates wide enough for "Elder Drake 2200 / 2200" on one line; stacked cards get a gap. */
@@ -596,7 +596,7 @@
 .tooltip-foot { margin-top: 10px; font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; }
 .tooltip-name-row { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .tooltip-name-row .tooltip-name { flex-shrink: 1; margin-right: 2px; white-space: normal; }
-/* Tags beside the name (dim gold tags, Banner.IconTag): sell price, bank count, mastery, kills, cost, reward. */
+/* Tags beside the name (dim gold tags, Banner.IconTag): sell price, bank count, proficiency, kills, cost, reward. */
 .gold-tag.tooltip-chip { margin: 1px 0 1px 6px; padding: 0 7px; }
 .tooltip-chip .gold-tag-icon { width: 12px; height: 12px; margin-right: 5px; }
 .tooltip-chip .gold-tag-text { font-size: 12px; letter-spacing: 1px; }

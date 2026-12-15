@@ -64,7 +64,7 @@ static partial class Tests
         var s = SaveSerializer.FromJson(json);
         Check(s.ProfileId == "p1" && s.ProfileName == "Test" && s.CreatedUtc == T0, "header");
         Check(s.Bank.Count("log_normal") == g.State.Bank.Count("log_normal"), "bank");
-        Check(s.Skill("woodcutting").Xp == 100 && s.Skill("woodcutting").GetMasteryXp("tree_normal") == g.State.Skill("woodcutting").GetMasteryXp("tree_normal"), "skills + mastery");
+        Check(s.Skill("woodcutting").Xp == 100 && s.Skill("woodcutting").GetProficiencyXp("tree_normal") == g.State.Skill("woodcutting").GetProficiencyXp("tree_normal"), "skills + proficiency");
         Check(s.Level(SkillIds.Hitpoints) == 1, "hitpoints level kept");
         Check(s.CurrentAction != null && s.CurrentAction.NodeId == "tree_normal" && Math.Abs(s.CurrentAction.Timer - 1) < 1e-9, "action + timer");
         Check(s.FoodItemId == "shrimp" && s.PlayTimeSeconds == 123.5, "settings");
@@ -332,7 +332,7 @@ static partial class Tests
         var v1 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v1.json"));
         Check(v1.ProfileId == "v1sample" && v1.ProfileName == "Old Timer", "v1: profile");
         Check(v1.Bank.Count("coins") == 1234 && v1.Bank.Count("log_normal") == 101, "v1: bank");
-        Check(Math.Abs(v1.Skill("woodcutting").Xp - 1000) < 1e-9 && Math.Abs(v1.Skill("woodcutting").GetMasteryXp("tree_normal") - 900) < 1e-9, "v1: skill xp and mastery");
+        Check(Math.Abs(v1.Skill("woodcutting").Xp - 1000) < 1e-9 && Math.Abs(v1.Skill("woodcutting").GetProficiencyXp("tree_normal") - 900) < 1e-9, "v1: skill xp and proficiency");
         Check(v1.Stats.Get(Stat.ItemGained("log_normal")) == 101 && v1.Stats.Get(Stat.SkillXp("woodcutting")) == 1000, "v1: logs seeded from bank and skills");
         var a = v1.CurrentAction;
         Check(a != null && a.Kind == ActionSave.KindCombat && a.MonsterId == "chicken" && a.Timer == 1.5 && a.MonsterHp == 20, "v1: combat action");
@@ -443,7 +443,7 @@ static partial class Tests
 
     static void MigrateV5NestNode()
     {
-        // The Crafting node that searched nests is gone: actions, queue steps and mastery on it are dropped.
+        // The Crafting node that searched nests is gone: actions, queue steps and proficiency on it are dropped.
         var st = GameState.CreateNew("old", "Old", T0);
         st.Skill("crafting").Xp = 500;
         var d = Json.ParseObject(SaveSerializer.ToJson(st));
@@ -458,8 +458,23 @@ static partial class Tests
         var s = SaveSerializer.FromJson(Json.Write(d));
         Check(s.CurrentAction == null && s.QueueActive == null, "action and running step dropped");
         Check(s.Queue.Count == 1 && s.Queue[0].NodeId == "craft_totem_normal", "other steps kept");
-        Check(!s.Skill("crafting").MasteryXp.ContainsKey("search_bird_nest") && s.Skill("crafting").MasteryXp.ContainsKey("craft_totem_normal") && s.Skill("crafting").Xp == 500,
-            "its mastery goes, Crafting XP stays");
+        Check(!s.Skill("crafting").ProficiencyXp.ContainsKey("search_bird_nest") && s.Skill("crafting").ProficiencyXp.ContainsKey("craft_totem_normal") && s.Skill("crafting").Xp == 500,
+            "its proficiency goes, Crafting XP stays");
+    }
+
+    static void MigrateV17Proficiency()
+    {
+        // Mastery was renamed Proficiency: the save key, two achievements and a talent move to their new names.
+        var d = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("old", "Old", T0)));
+        d["version"] = 17L;
+        Json.GetObject(d, "skills")["woodcutting"] = new Dictionary<string, object> { { "xp", 0.0 },
+            { "mastery", new Dictionary<string, object> { { "tree_normal", 900.0 } } } };
+        d["achievements"] = new Dictionary<string, object> { { "mastery_50", "2024-01-01T00:00:00Z" } };
+        d["talents"] = new Dictionary<string, object> { { "melee_weapon_mastery", 3L } };
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(Math.Abs(s.Skill("woodcutting").GetProficiencyXp("tree_normal") - 900) < 1e-9, "proficiency XP kept");
+        Check(s.Achievements.ContainsKey("proficiency_50") && !s.Achievements.ContainsKey("mastery_50"), "achievement renamed");
+        Check(s.Talents.ContainsKey("melee_weapon_proficiency") && s.Talents["melee_weapon_proficiency"] == 3 && !s.Talents.ContainsKey("melee_weapon_mastery"), "talent renamed");
     }
 
     static void PlayTime()

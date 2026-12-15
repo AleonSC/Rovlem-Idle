@@ -20,7 +20,7 @@ const pyre=(id,name,lv,t,xp,fav,o={})=>`<div class="bc ${o.active?'':'dim'}" sty
   <b style="font-size:15px;text-align:center">${name}</b>
   <div class="timer" style="height:22px;justify-content:center;gap:6px;font-size:11px">${o.active?'<i style="width:48%"></i>':''}<span><img src="icon_time.png" style="width:12px;height:12px">${t}</span><span style="color:#a8977e">/</span><span><img src="icon_xp.png" style="width:12px;height:12px">+${xp} xp</span></div>
   <div style="display:flex;align-items:center;gap:6px;background:#26201b;border:1px solid #3e342b;padding:3px 6px;font-size:11px">${I('log_'+id,18)}<span>1</span><span class="dim">+</span>${I('wheat',18)}<span>1</span><b style="margin-left:auto;color:#e0899a">+${fav} favor</b></div>
-  ${o.locked?'':`<div class="mast" style="height:20px"><i style="width:${o.m||0}%;background:rgba(90,130,190,.55)"></i><span>Mastery ${o.mv||0} ${I('icon_mastery',12)}</span></div>`}
+  ${o.locked?'':`<div class="mast" style="height:20px"><i style="width:${o.m||0}%;background:rgba(90,130,190,.55)"></i><span>Proficiency ${o.mv||0} ${I('icon_proficiency',12)}</span></div>`}
  </div></div>`;
 const g0=GODS[0];
 const panel=chrome('devotion',`
@@ -29,7 +29,7 @@ const panel=chrome('devotion',`
   <div style="flex:1;max-width:640px"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px;font-weight:800">Devotion</span>${tag('◆ ACOLYTE ◆','d')}</div>
    <div class="bar" style="margin-top:6px;height:10px;border-color:#8a6a2c"><i style="width:58%;background:${RC}"></i></div>
    <div style="display:flex;gap:10px;margin-top:5px;font-size:12px"><span><img src="icon_xp.png" style="width:12px;height:12px;vertical-align:-2px"> <b style="color:#f3cd75">8,120 / 13,960</b> XP · 5,840 to LV 35</span><span class="dim">Burn logs with an offering to win a god's favor</span></div></div>
-  <div style="margin-left:auto;display:flex;gap:10px;align-items:center">${tag('×1.40 SPEED')}<div class="ib">${I('icon_about',24)}</div><div class="ib">${I('icon_mastery',24)}</div></div>
+  <div style="margin-left:auto;display:flex;gap:10px;align-items:center">${tag('×1.40 SPEED')}<div class="ib">${I('icon_about',24)}</div><div class="ib">${I('icon_proficiency',24)}</div></div>
  </div>
  <div style="display:flex;gap:12px;flex-shrink:0">
   <div class="bc" style="width:470px;flex-shrink:0;padding:14px 16px;display:flex;gap:14px;align-items:center">

@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// A skill's career (Ranks.cs) on its page: Apprentice, Practitioner, Master as steps (reached ones lit), what the
     /// next one needs (level, and a workplace from another skill or a guild fee, with what you have) and a Claim
-    /// button. Hidden for skills without ranks (combat). Its body opens in a popup from the skill header's Mastery icon,
+    /// button. Hidden for skills without ranks (combat). Its body opens in a popup from the skill header's Proficiency icon,
     /// which is lit gold while a claim is ready.
     /// </summary>
     public sealed class RankBar
@@ -37,7 +37,7 @@ namespace Lemrov.Unity.UI
             Available = skill.HasRanks;
             if (!Available) return;
 
-            var body = Body = Ui.SideFold(Root, "MASTERY", skill.Name + " mastery", "fold.ranks/" + skill.Id);
+            var body = Body = Ui.SideFold(Root, "PROFICIENCY", skill.Name + " proficiency", "fold.ranks/" + skill.Id);
             // Banner look: a "RANKS" section title with the summary as its note, the ranks as square tiles (the current
             // one gold with a ◆ on top), a ◆ rule, then what the next needs and the Claim ribbon.
             body.Add(Banner.Section("Ranks", out summary, "rank-head"));

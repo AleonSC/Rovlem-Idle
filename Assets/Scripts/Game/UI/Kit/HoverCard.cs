@@ -20,7 +20,7 @@ namespace Lemrov.Unity.UI
 
     /// <summary>
     /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters, pets, shop upgrades, skills, achievements and cosmetics
-    /// (<see cref="Wiki.Tip"/>): icon, name with chips (price, bank count, mastery, kills), subtitle, stat boxes, one boxed
+    /// (<see cref="Wiki.Tip"/>): icon, name with chips (price, bank count, proficiency, kills), subtitle, stat boxes, one boxed
     /// requirement / status line, and lists that scroll through a few rows while the card is open (<see cref="ScrollList"/>). Attached by <see cref="ItemIcon"/>,
     /// <see cref="WikiLinks"/> and the node, monster and pet sprites around the UI. Appears after a short
     /// hover, follows the pointer, stays on screen, hides on click (back after a pause) or when the element
@@ -402,7 +402,7 @@ namespace Lemrov.Unity.UI
         const int ListRows = 3;
 
         /// <summary>
-        /// Lay out a card: icon, name with its tags (price, bank count, mastery...) and the category in gold caps, summary,
+        /// Lay out a card: icon, name with its tags (price, bank count, proficiency...) and the category in gold caps, summary,
         /// the top stat boxes and rows, the notice (requirement / found / owned), a progress bar, a ◆ rule, then each list
         /// section titled with its count. Used by the hover card, which passes <paramref name="scroll"/> so long lists
         /// glide through a few-row window, and by panels that show the same card in place (the bank's detail card,
@@ -532,7 +532,7 @@ namespace Lemrov.Unity.UI
             {
                 case WikiIcons.Coins: return Art.Item(ItemIds.Coins);
                 case WikiIcons.Bank: return Art.Skill("bank");
-                case WikiIcons.Mastery: return Art.Load("Ui", "icon_mastery");
+                case WikiIcons.Proficiency: return Art.Load("Ui", "icon_proficiency");
                 case WikiIcons.Xp: return Art.Load("Ui", "icon_graph");
                 case WikiIcons.Kills: return Art.Skill("combat");
                 default: return null;

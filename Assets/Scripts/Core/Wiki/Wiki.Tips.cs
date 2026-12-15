@@ -25,7 +25,7 @@ namespace Lemrov
 
         /// <summary>
         /// The short version of a page for hover cards. Key numbers become <see cref="WikiPage.Chips"/> (sell price,
-        /// bank count, mastery, kills, cost) and <see cref="WikiSection.Stats"/> boxes (bonuses, heals, action time,
+        /// bank count, proficiency, kills, cost) and <see cref="WikiSection.Stats"/> boxes (bonuses, heals, action time,
         /// xp, monster stats, pickpocket odds); requirements, found / owned and rank become the one-line
         /// <see cref="WikiPage.Notice"/>. Lists (sources, uses, needs, gives, drops, nodes) keep at most
         /// <paramref name="perSection"/> rows as bare names (the hover card scrolls them), with a "+N more" row past
@@ -138,10 +138,10 @@ namespace Lemrov
             var st = game.State;
             var s = c.Skill(n.SkillId);
             tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? TheftDef.Noun(n.Theft.Kind) : n.Plot ? "plot" : n.Inputs.Count > 0 ? "recipe" : "gathering");
-            tip.Chips.Add(new WikiChip(WikiIcons.Mastery, st.Skill(n.SkillId).MasteryLevel(n.Id).ToString()));
+            tip.Chips.Add(new WikiChip(WikiIcons.Proficiency, st.Skill(n.SkillId).ProficiencyLevel(n.Id).ToString()));
             top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : Format.Seconds(game.ActionSeconds(n)), n.Plot ? "to grow" : "per action", ToneGood));
             top.Stats.Add(new WikiStat("+" + Format.Whole(game.XpPerAction(n)), "xp", ToneGood)); // your share: workers add items, not XP
-            top.Stats.Add(new WikiStat("+" + Format.Whole(n.MasteryXpPerAction * game.XpShare(n)), "mastery xp", ToneGood));
+            top.Stats.Add(new WikiStat("+" + Format.Whole(n.ProficiencyXpPerAction * game.XpShare(n)), "proficiency xp", ToneGood));
             var rank = Ranks.Needed(c, n);
             tip.Notice = new WikiLine("Requires " + (s != null ? s.Name : n.SkillId) + " " + n.LevelRequired + (rank != null ? " · " + rank.Name + " rank" : ""), "", null,
                 Ranks.NodeOpen(c, st, n) ? ToneGood : ToneBad);
@@ -152,7 +152,7 @@ namespace Lemrov
         {
             var st = game.State;
             var ss = st.Skill(n.SkillId);
-            int m = ss.MasteryLevel(n.Id);
+            int m = ss.ProficiencyLevel(n.Id);
             if (n.Theft != null)
             {
                 keep.Stats.Add(new WikiStat(Format.Percent(game.TheftChance(n)), "success", ToneGood));

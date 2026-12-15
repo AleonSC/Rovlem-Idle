@@ -17,7 +17,7 @@ namespace Lemrov.Unity.UI
         static readonly string[] CursorExtras =
         {
             "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "top-icon",
-            "legend-chip", "loot-head", "mastery-tree-btn", "wiki-name", "wiki-result", "wiki-link", "work-scene", "carousel-chevron",
+            "legend-chip", "loot-head", "proficiency-tree-btn", "wiki-name", "wiki-result", "wiki-link", "work-scene", "carousel-chevron",
             "stats-fold-head",
         };
 

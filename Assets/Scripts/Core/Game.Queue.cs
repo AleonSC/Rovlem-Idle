@@ -46,7 +46,7 @@ namespace Lemrov
 
         /// <summary>
         /// About how many seconds a skill step needs to reach its early stop (N actions or level N) at
-        /// today's speed: shop boosts, mastery, pet, and for theft the success chance and stuns. -1 when
+        /// today's speed: shop boosts, proficiency, pet, and for theft the success chance and stuns. -1 when
         /// there is no early stop or no estimate (combat, unknown node). Ignores speed-ups along the way.
         /// </summary>
         public double QueueStopSeconds(QueueEntry e)

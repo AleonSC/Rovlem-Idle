@@ -8,7 +8,7 @@ namespace Lemrov
     /// <summary>
     /// In-game wiki, built from the content, so new content shows up with no extra work. Search is
     /// forgiving (any word order, plurals, small typos); pages mix the rules (sources, uses, levels,
-    /// prices) with the player's own numbers (owned, gathered, kills, mastery).
+    /// prices) with the player's own numbers (owned, gathered, kills, proficiency).
     /// </summary>
     public sealed partial class Wiki
     {
@@ -204,11 +204,11 @@ namespace Lemrov
             new[] { "gathering", "Gathering", "gather gatherer resources nodes" },
             new[] { "processing", "Processing", "process processor recipe craft make inputs" },
             new[] { "combat", "Combat", "fight fighting monster style weakness weak melee ranged magic food gear hitpoints death reaper toll mark" },
-            new[] { "mastery", "Mastery", "master node recipe double output keep materials faster action time milestone" },
+            new[] { "proficiency", "Proficiency", "master node recipe double output keep materials faster action time milestone" },
         };
-        public const string MasteryTopic = "mastery";
+        public const string ProficiencyTopic = "proficiency";
 
-        /// <summary>The skill whose colour and icon stand for a skill-type topic, or null (Mastery has its own icon).</summary>
+        /// <summary>The skill whose colour and icon stand for a skill-type topic, or null (Proficiency has its own icon).</summary>
         public static string TopicSkill(GameContent c, string topicId)
         {
             if (topicId == "combat" && c.Skill(SkillIds.Melee) != null) return SkillIds.Melee;

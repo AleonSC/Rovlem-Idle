@@ -673,11 +673,11 @@ static partial class Tests
         Check(content.Skill("fletching").Kind == SkillKind.Processing && content.Item("fletchers_bench") != null
             && content.IsRankWorkplace("fletchers_bench"), "Fletching is a trade: its practitioners claim a Fletcher's Bench");
 
-        // v10 saves: bows and arrows were Crafting's. Action, queue, mastery and node stats follow them to Fletching.
+        // v10 saves: bows and arrows were Crafting's. Action, queue, proficiency and node stats follow them to Fletching.
         var old = NewGame(6);
-        old.State.Skill("crafting").MasteryXp["craft_bowstring"] = 50;
+        old.State.Skill("crafting").ProficiencyXp["craft_bowstring"] = 50;
         var json = SaveSerializer.ToJson(old.State)
-            .Replace("\"craft_bowstring\"", "\"craft_arrow_iron\"");
+            .Replace("\"craft_bowstring\"", "\"craft_arrow_iron\"").Replace("\"proficiency\":", "\"mastery\":");
         var v10 = Json.ParseObject(json);
         v10["version"] = 10L;
         v10["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_arrow_bronze" }, { "timer", 1.0 } };
@@ -689,7 +689,7 @@ static partial class Tests
         var moved = SaveSerializer.FromJson(Json.Write(v10, false, null));
         Check(moved.CurrentAction != null && moved.CurrentAction.SkillId == "fletching" && moved.CurrentAction.NodeId == "fletch_arrow_bronze", "action moved to Fletching");
         Check(moved.Queue.Count == 1 && moved.Queue[0].SkillId == "fletching" && moved.Queue[0].NodeId == "fletch_arrow_steel", "queue step moved");
-        Check(moved.Skill("fletching").MasteryXp.ContainsKey("fletch_arrow_iron") && !moved.Skill("crafting").MasteryXp.ContainsKey("craft_arrow_iron"), "mastery moved");
+        Check(moved.Skill("fletching").ProficiencyXp.ContainsKey("fletch_arrow_iron") && !moved.Skill("crafting").ProficiencyXp.ContainsKey("craft_arrow_iron"), "proficiency moved");
         Check(moved.Stats.Get(Stat.NodeActions("fletch_arrow_iron")) == 7 && moved.Stats.Get(Stat.NodeActions("fletch_bow_oak")) == 3, "node stats moved (arrows and bows)");
         Check(moved.Stats.Get(Stat.NodeActions("craft_bone_totem_oak")) == 2, "Crafting's own recipes stay");
 
@@ -755,10 +755,10 @@ static partial class Tests
         Check(sg.State.Bank.Count("staff_normal") == 1 && sg.State.Bank.Count("glyph_air") == 0 && sg.State.Bank.Count("blank_staff_normal") == 0
             && sg.Equip("staff_normal"), "inscribed and worn");
 
-        // v12 saves: craft_staff_X becomes craft_blank_staff_X (action, queue, mastery, node stats).
+        // v12 saves: craft_staff_X becomes craft_blank_staff_X (action, queue, proficiency, node stats).
         var oldSave = NewGame(4);
-        oldSave.State.Skill("crafting").MasteryXp["craft_bowstring"] = 40;
-        var v12 = Json.ParseObject(SaveSerializer.ToJson(oldSave.State).Replace("\"craft_bowstring\"", "\"craft_staff_oak\""));
+        oldSave.State.Skill("crafting").ProficiencyXp["craft_bowstring"] = 40;
+        var v12 = Json.ParseObject(SaveSerializer.ToJson(oldSave.State).Replace("\"craft_bowstring\"", "\"craft_staff_oak\"").Replace("\"proficiency\":", "\"mastery\":"));
         v12["version"] = 12L;
         v12["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_staff_willow" }, { "timer", 1.0 } };
         v12["queue"] = new List<object> { new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_staff_yew" }, { "limit", "UntilStops" }, { "minutes", 60L } } };
@@ -768,7 +768,7 @@ static partial class Tests
         var up = SaveSerializer.FromJson(Json.Write(v12, false, null));
         Check(up.CurrentAction != null && up.CurrentAction.SkillId == "crafting" && up.CurrentAction.NodeId == "craft_blank_staff_willow", "v12 action carves the blank");
         Check(up.Queue.Count == 1 && up.Queue[0].NodeId == "craft_blank_staff_yew", "v12 queue step carves the blank");
-        Check(up.Skill("crafting").MasteryXp.ContainsKey("craft_blank_staff_oak") && !up.Skill("crafting").MasteryXp.ContainsKey("craft_staff_oak"), "v12 mastery moved");
+        Check(up.Skill("crafting").ProficiencyXp.ContainsKey("craft_blank_staff_oak") && !up.Skill("crafting").ProficiencyXp.ContainsKey("craft_staff_oak"), "v12 proficiency moved");
         Check(up.Stats.Get(Stat.NodeActions("craft_blank_staff_oak")) == 4 && up.Stats.Get(Stat.NodeActions("craft_crude_staff")) == 2, "v12 node stats moved, crude staff kept");
         // New skills came with pets, achievements and a wiki page listing the tree.
         foreach (var id in new[] { SkillIds.Ranged, SkillIds.Magic })
@@ -802,18 +802,18 @@ static partial class Tests
         Check(!g.LearnTalent("nope", out why), "unknown talent");
         st.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
         Check(Talents.PointsFree(content, st, SkillIds.Melee) == 10 && Talents.PointsFree(content, st, SkillIds.Magic) == 0, "points are per style");
-        Check(!g.LearnTalent("melee_weapon_mastery", out why) && why == "Needs Might rank 3", "needs the talent above: " + why);
+        Check(!g.LearnTalent("melee_weapon_proficiency", out why) && why == "Needs Might rank 3", "needs the talent above: " + why);
         Check(!g.LearnTalent("magic_arcane_power", out why), "melee points don't buy magic talents");
         for (int i = 0; i < 5; i++) Check(g.LearnTalent("melee_might", out why), "might rank " + (i + 1) + ": " + why);
         Check(!g.LearnTalent("melee_might", out why) && why == "Already at rank 5", "max rank: " + why);
-        for (int i = 0; i < 5; i++) Check(g.LearnTalent("melee_weapon_mastery", out why), "weapon mastery: " + why);
+        for (int i = 0; i < 5; i++) Check(g.LearnTalent("melee_weapon_proficiency", out why), "weapon proficiency: " + why);
         Check(Talents.PointsFree(content, st, SkillIds.Melee) == 0 && Talents.PointsSpent(content, st, SkillIds.Melee) == 10 && changes == 10, "ten spent");
         Check(!g.LearnTalent("melee_iron_skin", out why) && why.StartsWith("No skill points"), "out of points: " + why);
         Check(st.Stats.Get(Stat.TalentRanks) == 10, "stat counts ranks");
 
         // Saved, and bad data is dropped or harmless.
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
-        Check(Talents.Rank(back, "melee_might") == 5 && Talents.Rank(back, "melee_weapon_mastery") == 5 && back.Talents.Count == 2, "talents saved");
+        Check(Talents.Rank(back, "melee_might") == 5 && Talents.Rank(back, "melee_weapon_proficiency") == 5 && back.Talents.Count == 2, "talents saved");
         st.Talents["gone_talent"] = 4;
         st.Talents["melee_frenzy"] = -2;
         back = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
@@ -839,8 +839,8 @@ static partial class Tests
         double kill0 = CombatFormulas.SecondsPerKill(content, st, m);
         for (int i = 0; i < 5; i++) g.LearnTalent("melee_might");
         Check(CombatFormulas.PlayerMaxHit(content, st) == (int)Math.Floor(hit0 * 1.2 + 1e-9), "might: +20% max hit");
-        for (int i = 0; i < 3; i++) g.LearnTalent("melee_weapon_mastery");
-        Check(CombatFormulas.PlayerHitChance(content, st, m) > acc0, "weapon mastery: more hits");
+        for (int i = 0; i < 3; i++) g.LearnTalent("melee_weapon_proficiency");
+        Check(CombatFormulas.PlayerHitChance(content, st, m) > acc0, "weapon proficiency: more hits");
         for (int i = 0; i < 4; i++) g.LearnTalent("melee_frenzy");
         Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - GameRules.PlayerAttackSeconds * 0.92) < 1e-9, "frenzy: -8% attack time");
         for (int i = 0; i < 3; i++) g.LearnTalent("melee_iron_skin");

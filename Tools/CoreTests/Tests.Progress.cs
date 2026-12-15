@@ -77,11 +77,11 @@ static partial class Tests
     {
         var g = new Game(content, GameState.CreateNew("p", "P", T0));
         var wiki = new Wiki(content);
-        // Nodes: role in the subtitle, mastery chip, time / xp / mastery xp boxes, level (and rank) as the notice.
+        // Nodes: role in the subtitle, proficiency chip, time / xp / proficiency xp boxes, level (and rank) as the notice.
         var node = wiki.Tip(WikiKind.Node, "rock_copper", g);
         string n = TipText(node);
         Check(node.Subtitle == "Mining · gathering" && node.Summary != null && node.Summary == Descriptions.For("rock_copper"), "node card subtitle/summary: " + node.Subtitle);
-        Check(HasChip(node, WikiIcons.Mastery, "1") && HasStat(node, "per action") && HasStat(node, "xp") && HasStat(node, "mastery xp"), "node chips and stats");
+        Check(HasChip(node, WikiIcons.Proficiency, "1") && HasStat(node, "per action") && HasStat(node, "xp") && HasStat(node, "proficiency xp"), "node chips and stats");
         Check(!HasStat(node, "xp / hour") && !n.Contains("xp/h"), "no xp per hour: " + n);
         Check(node.Notice != null && node.Notice.Label == "Requires Mining 1" && node.Notice.Tone == Wiki.ToneGood, "node requirement: " + (node.Notice != null ? node.Notice.Label : "none"));
         Check(n.Contains("Gives|" + Format.Qty(content.Node("mining", "rock_copper").Outputs[0]).Substring(1) + " × Copper Ore|") && !n.Contains("Selling it all") && !n.Contains("Level needed") && !n.Contains("Times done"), "simple node tip: " + n);
@@ -350,7 +350,7 @@ static partial class Tests
     static void WikiSearch()
     {
         var w = new Wiki(content);
-        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count + content.QuestList.Count + 4; // 4 topics: Gathering, Processing, Combat, Mastery
+        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count + content.QuestList.Count + 4; // 4 topics: Gathering, Processing, Combat, Proficiency
         foreach (var s in content.SkillList) expected += s.Nodes.Count;
         Check(w.Entries.Count == expected && w.Search("", 5000).Count == expected, "every thing has an entry");
         var e = First(w, "bronze bar");
@@ -376,13 +376,13 @@ static partial class Tests
         // Skill, level and both xps are chips; the skill chip links to its page, the level is red below it.
         Check(p.Chips.Count == 4 && p.Chips[0].Link != null && p.Chips[0].Link.Id == "woodcutting", "skill chip links: " + p.Chips.Count);
         Check(p.Chips[1].Text == "Lv " + oak.LevelRequired && p.Chips[1].Tone == Wiki.ToneBad, "level chip");
-        Check(p.Chips[2].Icon == WikiIcons.Xp && p.Chips[3].Icon == WikiIcons.Mastery, "xp and mastery xp chips");
+        Check(p.Chips[2].Icon == WikiIcons.Xp && p.Chips[3].Icon == WikiIcons.Proficiency, "xp and proficiency xp chips");
         string text = TipText(p);
-        foreach (var gone in new[] { "|Skill|", "Level needed", "Action time", "XP per action", "|Mastery|", "Selling it all", "Mastery 25", "you have" })
+        foreach (var gone in new[] { "|Skill|", "Level needed", "Action time", "XP per action", "|Proficiency|", "Selling it all", "Proficiency 25", "you have" })
             Check(!text.Contains(gone), "node page drops " + gone);
         var speed = p.Sections[0].Lines[0];
         Check(speed.Label == "Current harvest speed" && speed.Base == Format.Seconds(oak.ActionSeconds), "speed with its base");
-        Check(p.Sections[0].Lines.Exists(l => l.Label == "Current double output chance" && l.Base == Format.Percent(Mastery.DoubleChance(1)) && !l.Value.Contains("(")), "double output: percent only, with base");
+        Check(p.Sections[0].Lines.Exists(l => l.Label == "Current double output chance" && l.Base == Format.Percent(Proficiency.DoubleChance(1)) && !l.Value.Contains("(")), "double output: percent only, with base");
         Check(text.Contains("Gives|" + Format.Qty(oak.Outputs[0]).Substring(1) + " × Oak Logs|100%"), "gives: amount, name and chance: " + text);
         // Recipes add the keep chance; their needs are per action only.
         var bar = content.Node("smithing", "smelt_bronze");
@@ -569,7 +569,7 @@ static partial class Tests
         Check(g.QuestTalk(Lantern) == null && Quests.Current(g.State, q).Id == "wade_reeds", "talking moves on");
         Check(g.State.Skill(SkillIds.Questing).Xp == q.Steps[0].Xp, "a step pays Questing XP");
 
-        // Node step: stops exactly at the count, gives skill XP but no mastery, and ignores shop speed.
+        // Node step: stops exactly at the count, gives skill XP but no proficiency, and ignores shop speed.
         g.DevGive("coins", 10000000);
         g.DevGive("bar_bronze", 100);
         Check(g.Buy("foraging_tool_bronze", out why), "buy a sickle: " + why);
@@ -577,7 +577,7 @@ static partial class Tests
         double foragingXp = g.State.Skill("foraging").Xp;
         IdleQuestNode(g, q);
         Check(g.IsIdle && g.State.Stats.Get(Stat.NodeActions(wade.Id)) == q.Step("wade_reeds").Count, "stopped at exactly the count");
-        Check(g.State.Skill("foraging").Xp > foragingXp && g.State.Skill("foraging").GetMasteryXp(wade.Id) == 0, "skill XP, no mastery");
+        Check(g.State.Skill("foraging").Xp > foragingXp && g.State.Skill("foraging").GetProficiencyXp(wade.Id) == 0, "skill XP, no proficiency");
         Check(Quests.KeyItems(g.State, q).Contains("Tobin's Lantern") && Quests.Journal(g.State, q).Count == 2, "key item and journal");
         Check(!g.StartSkill("foraging", wade.Id, out why), "a finished step's node closes");
 

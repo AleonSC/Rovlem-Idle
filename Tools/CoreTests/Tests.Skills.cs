@@ -175,7 +175,7 @@ static partial class Tests
             var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
             Check(v.PlotUnlocked(0) && v.PlotUnlocked(2) && !v.PlotUnlocked(3) && v.PlotsOpen == 3 && v.PlotCrop(0).Id == "onion_patch" && v.PlotPlanted(0),
                 "v15 save: the first three beds stay open, the crop keeps growing");
-            Check(v.State.Skill("farming").GetMasteryXp("pull_weeds") == 500, "picking potatoes' mastery moves to pulling weeds");
+            Check(v.State.Skill("farming").GetProficiencyXp("pull_weeds") == 500, "picking potatoes' proficiency moves to pulling weeds");
             Check(v.State.Stats.Get(Stat.NodeActions("plant_seeds")) == 7, "and reaping wheat's actions to planting seeds");
             var sa = v.CurrentAction as SkillAction;
             Check(sa != null && sa.Node.Id == "till_soil", "an action picking onions becomes tilling soil");
@@ -293,7 +293,7 @@ static partial class Tests
         Check(completions == 10, "10 chops in 30s, got " + completions);
         Check(g.State.Bank.Count("log_normal") >= 10, "logs in bank");
         Check(g.State.Skill("woodcutting").Xp == 100, "100 xp");
-        Check(g.State.Skill("woodcutting").GetMasteryXp("tree_normal") > 0, "mastery xp");
+        Check(g.State.Skill("woodcutting").GetProficiencyXp("tree_normal") > 0, "proficiency xp");
         Check(!g.IsIdle && Math.Abs(g.CurrentAction.Progress01) < 1e-9, "still running, fresh progress");
     }
 
@@ -415,28 +415,28 @@ static partial class Tests
         Check(g.State.Bank.Count("ore_tin") == 0 || g.State.Bank.Count("ore_copper") == 0, "used up one ore");
     }
 
-    static void MasterySpeed()
+    static void ProficiencySpeed()
     {
         var g = NewGame();
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         var a = (SkillAction)g.CurrentAction;
         Check(Math.Abs(a.Duration - 3.0) < 1e-9, "base 3s");
-        g.State.Skill("woodcutting").MasteryXp["tree_normal"] = XpTable.XpForLevel(50);
-        Check(Math.Abs(a.Duration - 2.7) < 1e-9, "mastery 50 = -10%");
-        g.State.Skill("woodcutting").MasteryXp["tree_normal"] = XpTable.XpForLevel(99);
-        Check(Math.Abs(a.Duration - 2.4) < 1e-9, "mastery 99 = -20%");
+        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(50);
+        Check(Math.Abs(a.Duration - 2.7) < 1e-9, "proficiency 50 = -10%");
+        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(99);
+        Check(Math.Abs(a.Duration - 2.4) < 1e-9, "proficiency 99 = -20%");
 
-        Check(Mastery.NextMilestone(0) == 25 && Mastery.NextMilestone(25) == 50 && Mastery.NextMilestone(98) == 99
-              && Mastery.NextMilestone(99) == 0, "next milestone");
-        Check(Mastery.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Mastery.Benefits(0, true));
-        Check(Mastery.Benefits(35, false) == "−5% time · 17.5% double", "benefits at 35: " + Mastery.Benefits(35, false));
-        Check(Mastery.Benefits(54, true) == "−10% time · 27% double · 2% keep", "benefits at 54: " + Mastery.Benefits(54, true));
+        Check(Proficiency.NextMilestone(0) == 25 && Proficiency.NextMilestone(25) == 50 && Proficiency.NextMilestone(98) == 99
+              && Proficiency.NextMilestone(99) == 0, "next milestone");
+        Check(Proficiency.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Proficiency.Benefits(0, true));
+        Check(Proficiency.Benefits(35, false) == "−5% time · 17.5% double", "benefits at 35: " + Proficiency.Benefits(35, false));
+        Check(Proficiency.Benefits(54, true) == "−10% time · 27% double · 2% keep", "benefits at 54: " + Proficiency.Benefits(54, true));
         var c = ContentDb.CreateDefault();
         foreach (var s in c.SkillList)
             foreach (var n in s.Nodes)
             {
-                var tree = Mastery.Tree(n);
+                var tree = Proficiency.Tree(n);
                 Check(tree.Count == 5 && tree[0].Level == 1 && tree[4].Level == 99, "tree steps for " + n.Id);
                 bool keeps = tree[2].Lines.Exists(l => l.StartsWith("Keep materials"));
                 Check(keeps == (n.Inputs.Count > 0), "keep-materials step only on recipes: " + n.Id);
@@ -643,7 +643,7 @@ static partial class Tests
         ((Dictionary<string, object>)v7["combat"])["spell"] = "frost_blast";
         var v8 = SaveSerializer.FromJson(Json.Write(v7));
         Check(v8.Bank.Count("glyph_storm") == 5 && v8.Bank.Count("glyph_frost") == 0, "frost glyphs became storm");
-        Check(v8.CurrentAction == null && v8.Skill("inscription").MasteryXp["inscribe_storm"] == 75, "frost action dropped, mastery added to storm");
+        Check(v8.CurrentAction == null && v8.Skill("inscription").ProficiencyXp["inscribe_storm"] == 75, "frost action dropped, proficiency added to storm");
         Check(v8.Stats.Get(Stat.ItemGained("glyph_storm")) == 3 && v8.Stats.Get(Stat.NodeActions("inscribe_storm")) == 4, "frost stats moved");
         Check(v8.SpellId == "storm_blast", "Frost Blast became Storm Blast");
 
@@ -694,7 +694,7 @@ static partial class Tests
 
         // Forage flax, spin it, string a bow: the whole chain, through Game.Tick.
         var g = NewGame(3);
-        g.State.Skill("foraging").MasteryXp["flax_patch"] = XpTable.XpForLevel(GameRules.ForageCleanMastery); // clean picks only
+        g.State.Skill("foraging").ProficiencyXp["flax_patch"] = XpTable.XpForLevel(GameRules.ForageCleanProficiency); // clean picks only
         string why;
         Check(g.StartSkill("foraging", "flax_patch", out why), "forage flax: " + why);
         g.Tick(g.ActionSeconds(patch) * 2 + 0.01);
@@ -723,29 +723,29 @@ static partial class Tests
         Check(weeds != null && weeds.SellValue > 0 && weeds.SellValue < content.Item("flax").SellValue * (flaxDrop.Min + flaxDrop.Max) / 2.0, "weeds sell for less than a pick of flax");
         Check(Completion.Sources(content, "weeds").Count == content.Skill("foraging").Nodes.Count + 1, "every plant is a source of weeds (and Farming's weeding chore)");
 
-        // Chance: full at mastery 1, falling evenly, none from the clean mastery on.
+        // Chance: full at proficiency 1, falling evenly, none from the clean proficiency on.
         var patch = content.Node("foraging", "flax_patch");
         var f = patch.Forage;
-        int clean = GameRules.ForageCleanMastery;
-        Check(f.Junk(1) == f.JunkChance && f.Clean(1) == 1 - f.JunkChance, "base chance at mastery 1");
-        Check(f.Junk(20) < f.Junk(10), "shrinks with mastery");
+        int clean = GameRules.ForageCleanProficiency;
+        Check(f.Junk(1) == f.JunkChance && f.Clean(1) == 1 - f.JunkChance, "base chance at proficiency 1");
+        Check(f.Junk(20) < f.Junk(10), "shrinks with proficiency");
         Check(Math.Abs(f.Junk(25) - f.JunkChance * (1 - 24.0 / (clean - 1))) < 1e-9, "falls evenly");
-        Check(f.Junk(clean) == 0 && f.Clean(99) == 1, "none from mastery " + clean);
-        Check(Mastery.Tree(patch).Exists(st => st.Level == clean && st.Lines.Contains("No more junk: every pick succeeds")), "mastery tree says so");
+        Check(f.Junk(clean) == 0 && f.Clean(99) == 1, "none from proficiency " + clean);
+        Check(Proficiency.Tree(patch).Exists(st => st.Level == clean && st.Lines.Contains("No more junk: every pick succeeds")), "proficiency tree says so");
 
         // The loot list shows the success chance on the plant and names the junk with its chance.
         var loot1 = ForageDef.Loot(patch, 1);
         Check(loot1.Count == 2 && loot1[0].ItemId == "flax" && Math.Abs(loot1[0].Chance - (1 - f.JunkChance)) < 1e-9
-            && loot1[1].ItemId == "weeds" && Math.Abs(loot1[1].Chance - f.JunkChance) < 1e-9, "mastery 1: flax " + loot1[0].Chance + ", weeds " + loot1[1].Chance);
+            && loot1[1].ItemId == "weeds" && Math.Abs(loot1[1].Chance - f.JunkChance) < 1e-9, "proficiency 1: flax " + loot1[0].Chance + ", weeds " + loot1[1].Chance);
         var loot25 = ForageDef.Loot(patch, 25);
-        Check(loot25[0].Chance > loot1[0].Chance && Math.Abs(loot25[0].Chance + loot25[1].Chance - 1) < 1e-9, "evolves with mastery, adds up to 100%");
+        Check(loot25[0].Chance > loot1[0].Chance && Math.Abs(loot25[0].Chance + loot25[1].Chance - 1) < 1e-9, "evolves with proficiency, adds up to 100%");
         var mastered = ForageDef.Loot(patch, clean);
         Check(mastered[0].Chance == 1 && mastered[1].Chance == 0, "mastered: flax 100%, weeds 0%");
         var hedge = ForageDef.Loot(content.Node("foraging", "nesting_hedge"), 1);
         Check(hedge.Count == 3 && Math.Abs(hedge[1].Chance - 0.01 * content.Node("foraging", "nesting_hedge").Forage.Clean(1)) < 1e-9, "extra drops scale with success too");
         Check(ForageDef.Loot(content.Node("woodcutting", "tree_normal"), 1).Count == content.Node("woodcutting", "tree_normal").Outputs.Count, "other nodes: outputs as they are");
 
-        // Every pick gives something: junk below the chance, the plant above it. XP and mastery every time.
+        // Every pick gives something: junk below the chance, the plant above it. XP and proficiency every time.
         var rng = new FixedRng();
         var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
         string why;
@@ -760,30 +760,30 @@ static partial class Tests
         var bank = g.State.Bank;
         Check(seen.Count == 2 && seen[0].Junk && seen[0].Gained.Count == 1 && !seen[1].Junk && seen[1].Gained.Count == 1, "junk, then the plant: always an item");
         Check(bank.Count("flax") >= patch.Outputs[0].Min && bank.Count("flax") <= patch.Outputs[0].Max && bank.Count("weeds") == 1, "a pick of flax, one weeds: " + bank.Count("flax") + "/" + bank.Count("weeds"));
-        Check(g.State.Skill("foraging").Xp == 2 * patch.Xp && g.State.Skill("foraging").GetMasteryXp(patch.Id) == 2 * patch.MasteryXpPerAction, "XP and mastery every pick");
+        Check(g.State.Skill("foraging").Xp == 2 * patch.Xp && g.State.Skill("foraging").GetProficiencyXp(patch.Id) == 2 * patch.ProficiencyXpPerAction, "XP and proficiency every pick");
         var stats = g.State.Stats;
         Check(stats.Get(Stat.SkillJunk("foraging")) == 1 && stats.Get(Stat.SkillFails("foraging")) == 0 && stats.Get(Stat.SkillActions("foraging")) == 2, "counted");
 
         // Mastered: the same low roll gives the plant.
-        g.State.Skill("foraging").MasteryXp[patch.Id] = XpTable.XpForLevel(clean);
+        g.State.Skill("foraging").ProficiencyXp[patch.Id] = XpTable.XpForLevel(clean);
         rng.Value = 0.0001;
         g.Tick(g.ActionSeconds(patch) + 1e-6);
         Check(bank.Count("flax") >= 2 && bank.Count("weeds") == 1, "mastered: no junk");
 
-        // Over many picks at mastery 1 the junk rate comes out near the chance, and no pick is empty.
+        // Over many picks at proficiency 1 the junk rate comes out near the chance, and no pick is empty.
         var h = NewGame(9);
         h.StartSkill("foraging", patch.Id, out why);
         int picks = 4000;
         for (int i = 0; i < picks; i++)
         {
-            h.State.Skill("foraging").MasteryXp[patch.Id] = 0;
+            h.State.Skill("foraging").ProficiencyXp[patch.Id] = 0;
             h.Tick(h.ActionSeconds(patch));
         }
         long got = h.State.Bank.Count("weeds") + h.State.Bank.Count("flax");
         double junk = h.State.Bank.Count("weeds") / (double)picks;
         Check(Math.Abs(junk - f.JunkChance) < 0.03, "junk rate " + junk);
         Check(got >= picks, "every pick gave an item: " + got + " from " + picks);
-        // The wiki shows the chances at your mastery, junk named.
+        // The wiki shows the chances at your proficiency, junk named.
         var wiki = new Wiki(content);
         var page = wiki.Page(wiki.Find(WikiKind.Node, patch.Id), new Game(content, GameState.CreateNew("q", "T", T0)));
         var gives = page.Sections.Find(sec => sec.Title == "Gives");

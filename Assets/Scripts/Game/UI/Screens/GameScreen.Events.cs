@@ -41,12 +41,12 @@ namespace Lemrov.Unity.UI
             toasts.Show(GearSets.Name(game.Content, key) + " gear: " + GearWindow.MissingText(game, missing), "toast-danger", null, Art.Skill("gear"));
         }
 
-        void OnMasteryLevelUp(string skillId, string nodeId, int level)
+        void OnProficiencyLevelUp(string skillId, string nodeId, int level)
         {
             if (game.IsSimulating) return;
             var node = game.Content.Node(skillId, nodeId);
-            if (Mastery.WorthAnnouncing(level))
-                toasts.Show((node != null ? node.Name : nodeId) + " mastery " + level, "toast-mastery", Theme.Skill(skillId));
+            if (Proficiency.WorthAnnouncing(level))
+                toasts.Show((node != null ? node.Name : nodeId) + " proficiency " + level, "toast-proficiency", Theme.Skill(skillId));
         }
 
         void OnActionChanged(string stopReason)

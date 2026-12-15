@@ -21,8 +21,8 @@ namespace Lemrov
         Keep,
         /// <summary>Cooking: Value more chance to double an action's output.</summary>
         Double,
-        /// <summary>Crafting: mastery XP is multiplied by 1 + Value.</summary>
-        Mastery,
+        /// <summary>Crafting: proficiency XP is multiplied by 1 + Value.</summary>
+        Proficiency,
         /// <summary>Fletching: clicks push the action 1 + Value times as far.</summary>
         Nimble,
         /// <summary>Inscription: each action also pays coins worth Value of what it made.</summary>
@@ -132,7 +132,7 @@ namespace Lemrov
                 case GlovePerk.Swift: return "Actions " + p + " faster";
                 case GlovePerk.Keep: return "+" + p + " chance to keep your materials";
                 case GlovePerk.Double: return "+" + p + " chance to double your output";
-                case GlovePerk.Mastery: return "+" + p + " mastery XP";
+                case GlovePerk.Proficiency: return "+" + p + " proficiency XP";
                 case GlovePerk.Nimble: return "Clicks push the action " + Util.Format.Percent(1 + g.Value) + " as far";
                 case GlovePerk.Stipend: return "Each action also pays coins worth " + p + " of what you made";
                 case GlovePerk.Regrow: return "Plots start " + p + " grown when planted";

@@ -18,7 +18,7 @@ House style: README "UI style" and `Assets/Scripts/Game/UI/Kit/Banner.cs`. `.bc`
 - Skill node cards: keep the game's own internal layout.
   - Art: full width with a skill-colour bottom edge, LV badge and "+ Queue" stacked top-left, fold top-right, status
     bottom-right.
-  - Body: centred name, a compact centred "3.0s / +7 xp" timer, the Loot box in its current look, the Mastery bar.
+  - Body: centred name, a compact centred "3.0s / +7 xp" timer, the Loot box in its current look, the Proficiency bar.
   - Rows are centred in their group with ~24px side padding. Group headers are banner strips.
 - Bank item detail:
   - Set is a dropdown, not chips. Loadout keeps the 1/2/3 chips. Both rows are centred.

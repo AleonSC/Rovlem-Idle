@@ -77,7 +77,7 @@ namespace Lemrov
 
     /// <summary>
     /// A skill's boosts from the shop. Action time is divided by SpeedMultiplier; processing recipes also get
-    /// KeepChance / DoubleChance on top of mastery's.
+    /// KeepChance / DoubleChance on top of proficiency's.
     /// </summary>
     public struct SkillBoosts
     {

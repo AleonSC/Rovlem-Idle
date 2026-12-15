@@ -157,8 +157,8 @@ namespace Lemrov
         public int Rank { get; set; }
         public double ActionSeconds { get; set; }
         public double Xp { get; set; }
-        /// <summary>Mastery XP per action; 0 means use the default (ActionSeconds-based).</summary>
-        public double MasteryXp { get; set; }
+        /// <summary>Proficiency XP per action; 0 means use the default (ActionSeconds-based).</summary>
+        public double ProficiencyXp { get; set; }
         public readonly List<ItemStack> Inputs = new List<ItemStack>();
         public readonly List<Drop> Outputs = new List<Drop>();
         /// <summary>Heading the skill panel files this node under ("Bronze"); null for none. All of a skill's nodes have one, or none do.</summary>
@@ -171,7 +171,7 @@ namespace Lemrov
         public string SceneVerb { get; set; }
         /// <summary>Pickpocket target (Thieving): success roll, Stature lost and stun on failure. Null for normal nodes.</summary>
         public TheftDef Theft;
-        /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with mastery. Null for normal nodes.</summary>
+        /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with proficiency. Null for normal nodes.</summary>
         public ForageDef Forage;
         /// <summary>Cartography: the terrain this node charts on the world map (Cartography.cs). Null for normal nodes.</summary>
         public SurveyDef Survey;
@@ -200,7 +200,7 @@ namespace Lemrov
         /// multiplied by the picked material's Yield. Empty for normal nodes.
         /// </summary>
         public readonly List<MaterialOption> Materials = new List<MaterialOption>();
-        /// <summary>Quest-only node (<see cref="SkillDef.QuestNodes"/>): the quest it belongs to. No mastery, no shop speed.</summary>
+        /// <summary>Quest-only node (<see cref="SkillDef.QuestNodes"/>): the quest it belongs to. No proficiency, no shop speed.</summary>
         public string QuestId { get; set; }
         /// <summary>Normal node that opens only once this quest is done (a quest reward). Null for most nodes.</summary>
         public string RequiresQuest { get; set; }
@@ -228,7 +228,7 @@ namespace Lemrov
             ActionSeconds = 3;
         }
 
-        public double MasteryXpPerAction { get { return MasteryXp > 0 ? MasteryXp : Math.Max(1, ActionSeconds * 3); } }
+        public double ProficiencyXpPerAction { get { return ProficiencyXp > 0 ? ProficiencyXp : Math.Max(1, ActionSeconds * 3); } }
     }
 
     /// <summary>One material a recipe can be made from (NodeDef.Materials), and how many outputs it gives per action.</summary>
@@ -239,27 +239,27 @@ namespace Lemrov
         public MaterialOption(string itemId, int yield) { ItemId = itemId; Yield = yield; }
     }
 
-    /// <summary>Saved progress in one skill: skill XP plus mastery XP per node.</summary>
+    /// <summary>Saved progress in one skill: skill XP plus proficiency XP per node.</summary>
     public sealed class SkillState
     {
         public readonly string SkillId;
         public double Xp;
-        public readonly Dictionary<string, double> MasteryXp = new Dictionary<string, double>();
+        public readonly Dictionary<string, double> ProficiencyXp = new Dictionary<string, double>();
 
         public SkillState(string skillId) { SkillId = skillId; }
 
         public int Level { get { return XpTable.LevelForXp(Xp); } }
 
-        public double GetMasteryXp(string nodeId)
+        public double GetProficiencyXp(string nodeId)
         {
             double xp;
-            return MasteryXp.TryGetValue(nodeId, out xp) ? xp : 0;
+            return ProficiencyXp.TryGetValue(nodeId, out xp) ? xp : 0;
         }
 
-        public int MasteryLevel(string nodeId) { return XpTable.LevelForXp(GetMasteryXp(nodeId)); }
+        public int ProficiencyLevel(string nodeId) { return XpTable.LevelForXp(GetProficiencyXp(nodeId)); }
     }
 
-    /// <summary>XP curve shared by skills and mastery (classic idle-MMO curve, 99 max).</summary>
+    /// <summary>XP curve shared by skills and proficiency (classic idle-MMO curve, 99 max).</summary>
     public static class XpTable
     {
         public const int MaxLevel = 99;
@@ -321,83 +321,83 @@ namespace Lemrov
         }
     }
 
-    /// <summary>What a node's mastery level is worth. All bonuses read from here.</summary>
-    public static class Mastery
+    /// <summary>What a node's proficiency level is worth. All bonuses read from here.</summary>
+    public static class Proficiency
     {
-        /// <summary>-5% action time at mastery 25, 50 and 75; -20% at 99.</summary>
-        public static double ActionTimeMultiplier(int masteryLevel)
+        /// <summary>-5% action time at proficiency 25, 50 and 75; -20% at 99.</summary>
+        public static double ActionTimeMultiplier(int proficiencyLevel)
         {
-            if (masteryLevel >= 99) return 0.80;
-            return 1.0 - 0.05 * (masteryLevel / 25);
+            if (proficiencyLevel >= 99) return 0.80;
+            return 1.0 - 0.05 * (proficiencyLevel / 25);
         }
 
         /// <summary>Chance to double a gathered or crafted output: 0.5% per level (49.5% at 99).</summary>
-        public static double DoubleChance(int masteryLevel) { return masteryLevel * 0.005; }
+        public static double DoubleChance(int proficiencyLevel) { return proficiencyLevel * 0.005; }
 
-        /// <summary>Processing only: chance to keep the inputs, from mastery 50 (up to 20% at 99).</summary>
-        public static double PreserveChance(int masteryLevel)
+        /// <summary>Processing only: chance to keep the inputs, from proficiency 50 (up to 20% at 99).</summary>
+        public static double PreserveChance(int proficiencyLevel)
         {
-            return masteryLevel < 50 ? 0 : (masteryLevel - 49) * 0.004;
+            return proficiencyLevel < 50 ? 0 : (proficiencyLevel - 49) * 0.004;
         }
 
         /// <summary>Levels where a step bonus unlocks (action time; keeping materials starts at 50).</summary>
         public static readonly int[] Milestones = { 25, 50, 75, 99 };
 
-        /// <summary>Mastery levels worth telling the player about: every 10th and each milestone.</summary>
-        public static bool WorthAnnouncing(int masteryLevel)
+        /// <summary>Proficiency levels worth telling the player about: every 10th and each milestone.</summary>
+        public static bool WorthAnnouncing(int proficiencyLevel)
         {
-            return masteryLevel % 10 == 0 || Array.IndexOf(Milestones, masteryLevel) >= 0;
+            return proficiencyLevel % 10 == 0 || Array.IndexOf(Milestones, proficiencyLevel) >= 0;
         }
 
-        /// <summary>The next milestone above <paramref name="masteryLevel"/>, or 0 at 99.</summary>
-        public static int NextMilestone(int masteryLevel)
+        /// <summary>The next milestone above <paramref name="proficiencyLevel"/>, or 0 at 99.</summary>
+        public static int NextMilestone(int proficiencyLevel)
         {
-            foreach (int m in Milestones) if (m > masteryLevel) return m;
+            foreach (int m in Milestones) if (m > proficiencyLevel) return m;
             return 0;
         }
 
         /// <summary>What you have now: "−5% time · 17.5% double · 2% keep", or "No bonus yet".</summary>
-        public static string Benefits(int masteryLevel, bool processing)
+        public static string Benefits(int proficiencyLevel, bool processing)
         {
             var parts = new List<string>();
-            double t = 1 - ActionTimeMultiplier(masteryLevel);
+            double t = 1 - ActionTimeMultiplier(proficiencyLevel);
             if (t > 0) parts.Add("−" + Format.Percent(t) + " time");
-            if (DoubleChance(masteryLevel) > 0) parts.Add(Format.Percent(DoubleChance(masteryLevel)) + " double");
-            if (processing && PreserveChance(masteryLevel) > 0) parts.Add(Format.Percent(PreserveChance(masteryLevel)) + " keep");
+            if (DoubleChance(proficiencyLevel) > 0) parts.Add(Format.Percent(DoubleChance(proficiencyLevel)) + " double");
+            if (processing && PreserveChance(proficiencyLevel) > 0) parts.Add(Format.Percent(PreserveChance(proficiencyLevel)) + " keep");
             return parts.Count == 0 ? "No bonus yet" : string.Join(" · ", parts.ToArray());
         }
 
-        /// <summary>The mastery tree for one node: what each step unlocks, from level 1 to 99 (popup on node cards).</summary>
-        public static List<MasteryStep> Tree(NodeDef node)
+        /// <summary>The proficiency tree for one node: what each step unlocks, from level 1 to 99 (popup on node cards).</summary>
+        public static List<ProficiencyStep> Tree(NodeDef node)
         {
             bool processing = node.Inputs.Count > 0, theft = node.Theft != null;
-            var steps = new List<MasteryStep>();
+            var steps = new List<ProficiencyStep>();
             var first = new List<string> { "+" + Format.Percent(DoubleChance(1)) + " double output per level" };
             if (theft) first.Add("+1 stealth on this mark per level");
             if (node.Forage != null)
-                first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until mastery " + GameRules.ForageCleanMastery);
-            steps.Add(new MasteryStep(1, first));
+                first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until proficiency " + GameRules.ForageCleanProficiency);
+            steps.Add(new ProficiencyStep(1, first));
             foreach (int m in Milestones)
             {
                 var lines = new List<string> { "−" + Format.Percent(1 - ActionTimeMultiplier(m)) + " action time" };
                 if (processing && m == 50) lines.Add("Keep materials: +" + Format.Percent(PreserveChance(50)) + " per level");
-                if (node.Forage != null && m == GameRules.ForageCleanMastery) lines.Add("No more junk: every pick succeeds");
+                if (node.Forage != null && m == GameRules.ForageCleanProficiency) lines.Add("No more junk: every pick succeeds");
                 if (m == 99)
                 {
                     lines.Add(Format.Percent(DoubleChance(99)) + " double output");
                     if (processing) lines.Add(Format.Percent(PreserveChance(99)) + " keep materials");
                 }
-                steps.Add(new MasteryStep(m, lines));
+                steps.Add(new ProficiencyStep(m, lines));
             }
             return steps;
         }
     }
 
-    /// <summary>One step of a node's mastery tree: the level it unlocks at and what it gives.</summary>
-    public sealed class MasteryStep
+    /// <summary>One step of a node's proficiency tree: the level it unlocks at and what it gives.</summary>
+    public sealed class ProficiencyStep
     {
         public readonly int Level;
         public readonly List<string> Lines;
-        public MasteryStep(int level, List<string> lines) { Level = level; Lines = lines; }
+        public ProficiencyStep(int level, List<string> lines) { Level = level; Lines = lines; }
     }
 }

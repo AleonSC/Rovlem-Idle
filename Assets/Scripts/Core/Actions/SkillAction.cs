@@ -20,9 +20,9 @@ namespace Lemrov
 
         public override string Describe { get { return Skill.Name + ": " + Node.Name; } }
 
-        int MasteryLevel { get { return Game.State.Skill(Skill.Id).MasteryLevel(Node.Id); } }
+        int ProficiencyLevel { get { return Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id); } }
 
-        /// <summary>Seconds per action after mastery and shop boosts (workers, tools, know-how).</summary>
+        /// <summary>Seconds per action after proficiency and shop boosts (workers, tools, know-how).</summary>
         public double Duration
         {
             get { return Game.ActionSeconds(Node); }
@@ -131,7 +131,7 @@ namespace Lemrov
         double clicked;
 
         /// <summary>
-        /// Real seconds this action took, for the pet roll: the boosted time (workers, tools, mastery, overtime) less
+        /// Real seconds this action took, for the pet roll: the boosted time (workers, tools, proficiency, overtime) less
         /// what clicks skipped. Pets come once per <see cref="GameRules.PetAverageHours"/> of training on average,
         /// however fast you work, so speed-ups don't make them more common per hour.
         /// </summary>
@@ -146,7 +146,7 @@ namespace Lemrov
         {
             if (!Game.HasInputs(Node)) { Game.StopAction("Out of materials"); return; }
 
-            int mastery = MasteryLevel;
+            int proficiency = ProficiencyLevel;
             double share = Game.XpShare(Node); // workers add items, not XP
             var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp * share, FromClick = fromClick };
 
@@ -160,7 +160,7 @@ namespace Lemrov
             UseInputs(info);
 
             var gloves = WornGloves();
-            info.Junk = Game.RollJunk(Node, mastery, gloves != null && gloves.Perk == GlovePerk.NoJunk, info.Gained, Game.Rng);
+            info.Junk = Game.RollJunk(Node, proficiency, gloves != null && gloves.Perk == GlovePerk.NoJunk, info.Gained, Game.Rng);
             if (!info.Junk)
             {
                 info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
@@ -184,7 +184,7 @@ namespace Lemrov
             Game.CountAction(Node, info.Doubled, info.Junk);
             Game.AddXp(Skill.Id, info.Xp);
             Game.SpendTotem(TotemKind.Skilling, share);
-            if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction * share * (1 + PerkValue(gloves, GlovePerk.Mastery)));
+            if (Node.QuestId == null) Game.AddProficiencyXp(Skill.Id, Node.Id, Node.ProficiencyXpPerAction * share * (1 + PerkValue(gloves, GlovePerk.Proficiency)));
             double seconds = PetSeconds();
             if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, seconds); // Devotion: favor and the relic roll
             RollFinds(seconds); // quest work can turn up the Questing pet too
@@ -248,7 +248,7 @@ namespace Lemrov
             info.Failed = true;
             info.Xp = Game.XpPerAction(Node) * GameRules.TheftFailXp;
             Game.AddXp(Skill.Id, info.Xp);
-            info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).MasteryLevel(Node.Id));
+            info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id));
             PlayerStature.Hurt(st, info.Damage);
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);
             st.Stats.Add(Stat.SkillFails(Skill.Id), 1);

@@ -100,9 +100,9 @@ namespace Lemrov
 
             // ---- Foraging: plants picked by hand. Flax feeds Crafting's bowstrings; berries and mushrooms are food
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
-            // A new plant's picks often turn up weeds instead; that fades out by mastery 50 (ForageDef). ----
+            // A new plant's picks often turn up weeds instead; that fades out by proficiency 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
-            foraging.About = "Pick plants by hand: flax for bowstrings and thread, cotton for Magic robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds or break; that fades with mastery.";
+            foraging.About = "Pick plants by hand: flax for bowstrings and thread, cotton for Magic robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds or break; that fades with proficiency.";
             Node(foraging, "flax_patch", "Flax Patch", 1, 3.0, 8, "flax");
             Node(foraging, "berry_bush", "Berry Bush", 10, 3.5, 14, "wild_berries");
             Node(foraging, "cotton_bush", "Cotton Bush", 15, 3.75, 17, "cotton").Outputs[0] = new Drop("cotton", 1, 2);
@@ -125,7 +125,7 @@ namespace Lemrov
             henhouse.Outputs[0] = new Drop("feather", 2, 4);
             henhouse.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
             henhouse.RequiresQuest = "hen_thief";
-            // Junk chance at mastery 1: trickier plants go wrong more often.
+            // Junk chance at proficiency 1: trickier plants go wrong more often.
             foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 }, new { Id = "cotton_bush", Junk = 0.38 },
                 new { Id = "nesting_hedge", Junk = 0.40 }, new { Id = "mushroom_ring", Junk = 0.45 }, new { Id = "flax_field", Junk = 0.50 },
                 new { Id = "sunfruit_bush", Junk = 0.50 }, new { Id = "cliffside_nests", Junk = 0.55 }, new { Id = "glowcap_hollow", Junk = 0.55 },
@@ -137,7 +137,7 @@ namespace Lemrov
             // The coin skill: at 100% success each pickpocket earns about twice the best gathering node of its level
             // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
-            thieving.About = "Pickpocket townsfolk, pick chests (each try uses a lockpick from Smithing), break into buildings and, as Gang Boss, pull heists. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Your stealth (level, mastery of the mark, stealth items marks drop) against its perception sets the odds.";
+            thieving.About = "Pickpocket townsfolk, pick chests (each try uses a lockpick from Smithing), break into buildings and, as Gang Boss, pull heists. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Your stealth (level, proficiency of the mark, stealth items marks drop) against its perception sets the odds.";
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
             // Four kinds of job (TheftKind), each under its own header. Cutpurse (1-39): pickpockets and chests;
             // Thief (40-59): break-ins too; Gang Boss (60+, Rank = Master): heists and the top job of every kind.
@@ -237,7 +237,7 @@ namespace Lemrov
         /// <summary>
         /// Thieving's stealth items (Stealth.cs): each pickpocket mark rarely drops its own, one of each at most. Held in
         /// the bank, each adds its Stealth on every mark, so they build up as you climb the marks: early ones are small
-        /// and quick to find, later ones bigger and rarer. Together they let level 99 and mastery 99 beat every mark's
+        /// and quick to find, later ones bigger and rarer. Together they let level 99 and proficiency 99 beat every mark's
         /// perception. Chance per success: one in (hours of successful attempts at base speed), raised by your stealth.
         /// </summary>
         static void StealthItems(GameContent c, SkillDef thieving)

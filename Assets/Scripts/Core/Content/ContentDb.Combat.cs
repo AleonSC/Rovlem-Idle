@@ -270,7 +270,7 @@ namespace Lemrov
         static void SkillTrees(GameContent c)
         {
             Tree(c, SkillIds.Melee,
-                T("might", "Might", TalentEffect.MaxHit, 0.04), T("weapon_mastery", "Weapon Mastery", TalentEffect.Accuracy, 0.05), T("frenzy", "Frenzy", TalentEffect.Speed, 0.02),
+                T("might", "Might", TalentEffect.MaxHit, 0.04), T("weapon_proficiency", "Weapon Proficiency", TalentEffect.Accuracy, 0.05), T("frenzy", "Frenzy", TalentEffect.Speed, 0.02),
                 T("iron_skin", "Iron Skin", TalentEffect.Evasion, 0.06), T("bloodthirst", "Bloodthirst", TalentEffect.Lifesteal, 0.02), T("second_wind", "Second Wind", TalentEffect.Regen, 0.25),
                 T("veteran", "Veteran", TalentEffect.Xp, 0.02), T("plunder", "Plunder", TalentEffect.Loot, 0.03), T("brutality", "Brutality", TalentEffect.Crit, 0.02));
             Tree(c, SkillIds.Ranged,

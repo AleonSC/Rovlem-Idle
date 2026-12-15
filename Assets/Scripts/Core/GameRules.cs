@@ -71,8 +71,8 @@ namespace Lemrov
         // Pets
         /// <summary>Average hours of training a skill to find its pet (chance per action scales with action time).</summary>
         public const double PetAverageHours = 30;
-        // Foraging (ForageDef): the junk chance shrinks to nothing at this node mastery.
-        public const int ForageCleanMastery = 50;
+        // Foraging (ForageDef): the junk chance shrinks to nothing at this node proficiency.
+        public const int ForageCleanProficiency = 50;
 
         // Thieving: Stealth vs Perception (Stealth.cs). Success = min(1, (StealthBase + stealth) / (StealthBase + perception)).
         /// <summary>Added to both sides of the success ratio, so a stealth point matters less the higher the numbers.</summary>
@@ -86,7 +86,7 @@ namespace Lemrov
         public const double StealthDoubleMax = 0.20;
         /// <summary>Share of the NPC's XP still given when caught.</summary>
         public const double TheftFailXp = 0.25;
-        /// <summary>Hit roll skew (TheftDef.HitSkew): mastery 1 uses u^(1/3) (avg ~75% up the range), mastery 99 u^3 (~25%).</summary>
+        /// <summary>Hit roll skew (TheftDef.HitSkew): proficiency 1 uses u^(1/3) (avg ~75% up the range), proficiency 99 u^3 (~25%).</summary>
         public const double TheftHitSkew = 3.0;
         /// <summary>Max Stature: base plus this per Thieving level (PlayerStature.Max).</summary>
         public const int StatureBase = 90;

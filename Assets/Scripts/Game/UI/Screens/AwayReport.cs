@@ -343,7 +343,7 @@ namespace Lemrov.Unity.UI
                 var skill = c.Skill(kv.Key);
                 string n = skill != null ? skill.Name : kv.Key;
                 var h = Highlight("tone-gold", Art.Sprite(Art.Skill(kv.Key), 0, n, "away-icon"), "LEVEL UP", n + " " + kv.Value[0] + " → " + kv.Value[1]);
-                AddBeat(h, "mastery", 0.6f, 2f).Flash = true;
+                AddBeat(h, "proficiency", 0.6f, 2f).Flash = true;
                 sec.Add(h);
             }
             foreach (var p in r.Pets)

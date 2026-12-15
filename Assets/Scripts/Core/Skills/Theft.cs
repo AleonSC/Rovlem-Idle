@@ -86,28 +86,28 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Skew of the hit roll: the roll u in [0,1) is raised to this power. Below 1 at low mastery (hits lean
-        /// high), 1 at mid mastery (even), above 1 at high mastery (hits lean low).
+        /// Skew of the hit roll: the roll u in [0,1) is raised to this power. Below 1 at low proficiency (hits lean
+        /// high), 1 at mid proficiency (even), above 1 at high proficiency (hits lean low).
         /// </summary>
-        public static double HitSkew(int mastery)
+        public static double HitSkew(int proficiency)
         {
-            double t = Math.Max(0, Math.Min(1, (mastery - 1) / (double)(XpTable.MaxLevel - 1)));
+            double t = Math.Max(0, Math.Min(1, (proficiency - 1) / (double)(XpTable.MaxLevel - 1)));
             return Math.Pow(GameRules.TheftHitSkew, 2 * t - 1);
         }
 
         /// <summary>Stature lost when caught: MinHit..MaxHit, leaning high on a new NPC and low once mastered.</summary>
-        public int RollHit(double u, int mastery)
+        public int RollHit(double u, int proficiency)
         {
             int lo = Math.Max(1, MinHit), hi = Math.Max(lo, MaxHit);
-            int hit = lo + (int)Math.Floor(Math.Pow(u, HitSkew(mastery)) * (hi - lo + 1));
+            int hit = lo + (int)Math.Floor(Math.Pow(u, HitSkew(proficiency)) * (hi - lo + 1));
             return Math.Min(hi, hit);
         }
 
         /// <summary>Average Stature lost when caught (exact over the integer range).</summary>
-        public double AverageHit(int mastery)
+        public double AverageHit(int proficiency)
         {
             int lo = Math.Max(1, MinHit), hi = Math.Max(lo, MaxHit);
-            double e = HitSkew(mastery), n = hi - lo + 1, sum = 0;
+            double e = HitSkew(proficiency), n = hi - lo + 1, sum = 0;
             for (int k = 0; k < n; k++) sum += (lo + k) * (Math.Pow((k + 1) / n, 1 / e) - Math.Pow(k / n, 1 / e));
             return sum;
         }

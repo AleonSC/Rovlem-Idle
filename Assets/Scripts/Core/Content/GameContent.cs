@@ -920,7 +920,7 @@ namespace Lemrov
         }
 
         /// <summary>Thieving (Stealth.cs): stealth items are unique Misc finds dropped by a mark; every mark has a
-        /// perception, and at Thieving 99 with mastery 99 and every stealth item it never fails.</summary>
+        /// perception, and at Thieving 99 with proficiency 99 and every stealth item it never fails.</summary>
         void ValidateStealth(Action<bool, string> need)
         {
             int all = Stealth.MaxFromItems(this);
@@ -938,7 +938,7 @@ namespace Lemrov
                     if (n.Theft == null) continue;
                     need(n.Theft.Perception > 0, n.Id + ": a Thieving mark needs a Perception (Stealth.PerceptionFor)");
                     need(XpTable.MaxLevel + XpTable.MaxLevel + all >= n.Theft.Perception,
-                        n.Id + ": perception " + n.Theft.Perception + " is out of reach (level 99 + mastery 99 + every stealth item = " + (2 * XpTable.MaxLevel + all) + ")");
+                        n.Id + ": perception " + n.Theft.Perception + " is out of reach (level 99 + proficiency 99 + every stealth item = " + (2 * XpTable.MaxLevel + all) + ")");
                 }
         }
 

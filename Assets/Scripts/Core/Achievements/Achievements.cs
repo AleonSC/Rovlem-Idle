@@ -54,8 +54,8 @@ namespace Lemrov
             foreach (var t in new[] { 50, 100, 250, 500, 1000 })
                 Add(c, "total_" + t, "Total level " + t, "Reach a total level of " + t, "Skills", null, "statistics",
                     t, st => TotalLevel(c, st), t * 100L);
-            Add(c, "mastery_50", "Getting good", "Reach mastery 50 on any node", "Skills", null, "statistics", 50, st => BestMastery(c, st), 5000);
-            Add(c, "mastery_99", "Perfectionist", "Reach mastery 99 on any node", "Skills", null, "statistics", 99, st => BestMastery(c, st), 100000);
+            Add(c, "proficiency_50", "Getting good", "Reach proficiency 50 on any node", "Skills", null, "statistics", 50, st => BestProficiency(c, st), 5000);
+            Add(c, "proficiency_99", "Perfectionist", "Reach proficiency 99 on any node", "Skills", null, "statistics", 99, st => BestProficiency(c, st), 100000);
 
             foreach (var n in new[] { 10, 100, 1000, 10000 })
                 Add(c, "kills_" + n, Format.Compact(n) + " kills", "Defeat " + Format.Whole(n) + " monsters", "Combat", null, "combat",
@@ -102,14 +102,14 @@ namespace Lemrov
 
         // ---- One check pass (Game.CheckAchievements): what several achievements read is worked out once ----
         static GameState passState;
-        static double passTotalLevel, passBestMastery, passTotalKills;
+        static double passTotalLevel, passBestProficiency, passTotalKills;
 
         /// <summary>From here until <see cref="EndPass"/>, shared values for <paramref name="s"/> are read once.
-        /// The pass must not change levels, mastery or kills.</summary>
+        /// The pass must not change levels, proficiency or kills.</summary>
         internal static void BeginPass(GameState s)
         {
             passState = s;
-            passTotalLevel = passBestMastery = passTotalKills = -1;
+            passTotalLevel = passBestProficiency = passTotalKills = -1;
         }
 
         internal static void EndPass() { passState = null; }
@@ -121,11 +121,11 @@ namespace Lemrov
             return passTotalLevel;
         }
 
-        static double BestMastery(GameContent c, GameState st)
+        static double BestProficiency(GameContent c, GameState st)
         {
-            if (st != passState) return ComputeBestMastery(c, st);
-            if (passBestMastery < 0) passBestMastery = ComputeBestMastery(c, st);
-            return passBestMastery;
+            if (st != passState) return ComputeBestProficiency(c, st);
+            if (passBestProficiency < 0) passBestProficiency = ComputeBestProficiency(c, st);
+            return passBestProficiency;
         }
 
         static double TotalKills(GameContent c, GameState st)
@@ -135,11 +135,11 @@ namespace Lemrov
             return passTotalKills;
         }
 
-        static double ComputeBestMastery(GameContent c, GameState st)
+        static double ComputeBestProficiency(GameContent c, GameState st)
         {
             int best = 0;
             foreach (var s in c.SkillList)
-                foreach (var n in s.Nodes) best = Math.Max(best, st.Skill(s.Id).MasteryLevel(n.Id));
+                foreach (var n in s.Nodes) best = Math.Max(best, st.Skill(s.Id).ProficiencyLevel(n.Id));
             return best;
         }
 

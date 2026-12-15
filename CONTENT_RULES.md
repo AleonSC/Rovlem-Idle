@@ -190,9 +190,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
       each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
-- [ ] Foraging plants: give the node a `ForageDef` (junk item and junk chance at mastery 1; it reaches 0 at
-      `GameRules.ForageCleanMastery`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
-      loot through `ForageDef.Loot(node, mastery)` so the chances include the junk. The junk item counts as a source
+- [ ] Foraging plants: give the node a `ForageDef` (junk item and junk chance at proficiency 1; it reaches 0 at
+      `GameRules.ForageCleanProficiency`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
+      loot through `ForageDef.Loot(node, proficiency)` so the chances include the junk. The junk item counts as a source
       for the wiki and completion log.
 - [ ] Farming crops: use `Plot(...)` with a tier (sets `NodeDef.Plot`, `Seed`, `PlotTier`, `Rank` = tier and the tier's
       Group). Each rank has its tier of plots (`GameRules.FarmPlotTier`: 0 vegetable beds, Farmhand; 1 herb planters,
@@ -219,7 +219,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
       (checked by the `Thieving: loot rarity` test).
 - [ ] Thieving marks get a `TheftDef.Perception` (`ContentDb.Job` sets `Stealth.PerceptionFor(level)`; a quest node
-      sets its own). `Validate()` checks level 99 + mastery 99 + every stealth item reaches it, so every mark can hit 100%.
+      sets its own). `Validate()` checks level 99 + proficiency 99 + every stealth item reaches it, so every mark can hit 100%.
 - [ ] A new pickpocket mark gets its own stealth item: a row in `ContentDb.StealthItems` (Unique Misc, `Stealth` > 0,
       rising up the chain), a description, and a draw function in `STEALTH_ITEMS` (`Tools/ArtGen/art/thieving.py`).
       `Validate()` checks it's dropped by a mark.
@@ -228,7 +228,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
   - Scene clips `Anim/<id>_idle` and `_hit`.
   - Also `_deplete`, `_empty` and `_respawn` if the skill `Depletes`.
   - Also `_alert` for theft nodes.
-- Automatic: skill panel card, "+ Queue", wiki page and hover card, mastery, statistics, pets.
+- Automatic: skill panel card, "+ Queue", wiki page and hover card, proficiency, statistics, pets.
 
 ## Monster
 - [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.

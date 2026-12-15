@@ -14,7 +14,7 @@ namespace Lemrov.Unity.UI
         static readonly HashSet<string> open = new HashSet<string>();
 
         /// <param name="infos">If given, gets each row's "x 1 - 100%" label (same order as drops), so the caller can
-        /// update chances that change (foraging: <see cref="Info"/> with <c>ForageDef.Loot</c> at the new mastery).</param>
+        /// update chances that change (foraging: <see cref="Info"/> with <c>ForageDef.Loot</c> at the new proficiency).</param>
         public static VisualElement Make(GameContent c, string key, IList<Drop> drops, List<Label> infos = null)
         {
             var box = Ui.Div("loot-table");

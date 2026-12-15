@@ -71,8 +71,8 @@ static partial class Tests
         g.State.PlayerHp = 0;
         Check(PlayerHealth.Shown(g.State) == 0, "0 hp shows as 0");
 
-        Check(Mastery.WorthAnnouncing(10) && Mastery.WorthAnnouncing(25) && Mastery.WorthAnnouncing(75) && Mastery.WorthAnnouncing(99)
-            && !Mastery.WorthAnnouncing(11) && !Mastery.WorthAnnouncing(98), "mastery levels worth a toast");
+        Check(Proficiency.WorthAnnouncing(10) && Proficiency.WorthAnnouncing(25) && Proficiency.WorthAnnouncing(75) && Proficiency.WorthAnnouncing(99)
+            && !Proficiency.WorthAnnouncing(11) && !Proficiency.WorthAnnouncing(98), "proficiency levels worth a toast");
 
         var s = new Statistics();
         s.Add(Stat.Kills("chicken"), 3);
@@ -435,17 +435,17 @@ static partial class Tests
             Check(found[0].SkillId != null, "topic " + t + " has an icon skill");
         }
         {
-            var mt = First(w, "mastery");
-            Check(mt != null && mt.Kind == WikiKind.Topic && mt.Id == Wiki.MasteryTopic, "wiki search 'mastery' opens the Mastery topic");
+            var mt = First(w, "proficiency");
+            Check(mt != null && mt.Kind == WikiKind.Topic && mt.Id == Wiki.ProficiencyTopic, "wiki search 'proficiency' opens the Proficiency topic");
             if (mt != null)
             {
                 var mg = NewGame();
                 var mn = content.SkillList[0].Nodes[0];
-                mg.AddMasteryXp(content.SkillList[0].Id, mn.Id, 1e6);
+                mg.AddProficiencyXp(content.SkillList[0].Id, mn.Id, 1e6);
                 var mp = w.Page(mt, mg);
                 bool listed = false;
                 foreach (var sec in mp.Sections) foreach (var l in sec.Lines) if (l.Link != null && l.Link.Id == mn.Id) listed = true;
-                Check(!string.IsNullOrEmpty(mp.Summary) && listed, "Mastery topic lists your trained nodes");
+                Check(!string.IsNullOrEmpty(mp.Summary) && listed, "Proficiency topic lists your trained nodes");
             }
         }
         foreach (var d in defs)

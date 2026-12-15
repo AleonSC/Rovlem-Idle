@@ -46,14 +46,14 @@ namespace Lemrov.Unity.UI
         readonly Carousel nodeScroll;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
         readonly VisualElement nodeArea;
-        /// <summary>The header row: name and XP, then the About and Mastery icon buttons (their folds stay hidden).</summary>
+        /// <summary>The header row: name and XP, then the About and Proficiency icon buttons (their folds stay hidden).</summary>
         readonly VisualElement header;
         /// <summary>The About fold: hidden in the header; its contents open in a popup from the About icon.</summary>
         readonly VisualElement about;
-        /// <summary>Icon buttons right of the name that open About and Mastery as popups.</summary>
-        readonly Button aboutBtn, masteryBtn;
-        readonly VisualElement masteryIcon;
-        int masteryIconRank = -1;
+        /// <summary>Icon buttons right of the name that open About and Proficiency as popups.</summary>
+        readonly Button aboutBtn, proficiencyBtn;
+        readonly VisualElement proficiencyIcon;
+        int proficiencyIconRank = -1;
         long xpStamp, statsStamp;
         /// <summary>The header's skill badge (a framed portrait edged in the skill's colour, the level tag on top).</summary>
         readonly VisualElement badge;
@@ -87,7 +87,7 @@ namespace Lemrov.Unity.UI
             this.toasts = toasts;
             var color = Theme.Skill(skill.Id);
 
-            // Header: badge, name and XP; About and Mastery icon buttons on the right open their folds in popups.
+            // Header: badge, name and XP; About and Proficiency icon buttons on the right open their folds in popups.
             header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main");
             header.Add(main);
@@ -144,7 +144,7 @@ namespace Lemrov.Unity.UI
                 ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
                 : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
                 : hasTheft
-                ? "Stealth (level + mastery of the mark + stealth items found on marks) vs the mark's perception: reach it and you never get caught. Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
+                ? "Stealth (level + proficiency of the mark + stealth items found on marks) vs the mark's perception: reach it and you never get caught. Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.HasPlots
                 ? "Each rank has its own plots. Farmhand: do chores on other people's farms for a wage (now and then you keep a seed) and grow vegetables in beds of your own. Farmer: herb planters, for Cooking's teas. Farm Owner: fruit trees, which fruit again after every harvest, and farmhands from the Shop, each working a plot from the far end in. Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing, bird nests and chores. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again."
                 : skill.Kind == SkillKind.Processing
@@ -158,7 +158,7 @@ namespace Lemrov.Unity.UI
             about = AboutBox(skill, hint, out aboutBody);
             header.Add(about);
 
-            // Right of the name: the speed tag, then About and Mastery as square icon boxes.
+            // Right of the name: the speed tag, then About and Proficiency as square icon boxes.
             var icons = headerIcons = Ui.Div("skill-header-icons");
             if (game.Content.UpgradesForSkill(skill.Id).Count > 0) icons.Add(boostText);
             Button aBtn = null;
@@ -170,16 +170,16 @@ namespace Lemrov.Unity.UI
             {
                 Button mBtn = null;
                 var rankBody = ranks.Body;
-                mBtn = masteryBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " mastery", rankBody), "btn-ghost", "header-icon-btn", "header-mastery-btn");
+                mBtn = proficiencyBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " proficiency", rankBody), "btn-ghost", "header-icon-btn", "header-proficiency-btn");
                 // A claim is ready: the box glows gold and wears a "!" (USS, ".ready").
                 var glow = Ui.Div("header-ready-glow");
                 glow.pickingMode = PickingMode.Ignore;
-                masteryBtn.Add(glow);
-                masteryIcon = Art.Sprite(ranks.Icon(skill.Ranks[0]), 0, "Mastery", "header-icon", "header-rank-icon");
-                masteryBtn.Add(masteryIcon);
-                masteryBtn.Add(Ui.Text("!", "header-ready-mark"));
-                HoverCard.Hint(masteryBtn, skill.Name + " mastery: ranks and the next claim");
-                icons.Add(masteryBtn);
+                proficiencyBtn.Add(glow);
+                proficiencyIcon = Art.Sprite(ranks.Icon(skill.Ranks[0]), 0, "Proficiency", "header-icon", "header-rank-icon");
+                proficiencyBtn.Add(proficiencyIcon);
+                proficiencyBtn.Add(Ui.Text("!", "header-ready-mark"));
+                HoverCard.Hint(proficiencyBtn, skill.Name + " proficiency: ranks and the next claim");
+                icons.Add(proficiencyBtn);
             }
             main.Add(icons);
 
@@ -621,11 +621,11 @@ namespace Lemrov.Unity.UI
             }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
-            if (masteryBtn != null)
+            if (proficiencyBtn != null)
             {
-                masteryBtn.EnableInClassList("ready", ranks.Ready);
+                proficiencyBtn.EnableInClassList("ready", ranks.Ready);
                 int rank = game.Rank(skill.Id);
-                if (rank != masteryIconRank) { masteryIconRank = rank; Art.Set(masteryIcon, ranks.Icon(skill.Ranks[rank])); }
+                if (rank != proficiencyIconRank) { proficiencyIconRank = rank; Art.Set(proficiencyIcon, ranks.Icon(skill.Ranks[rank])); }
             }
         }
 
@@ -843,19 +843,19 @@ namespace Lemrov.Unity.UI
             readonly List<long> haveNeed = new List<long>();
             // Material picker (NodeDef.Materials): one chip per option, the picked one highlighted.
             readonly List<VisualElement> materialChips = new List<VisualElement>();
-            readonly Label masteryText;
-            readonly Bar masteryBar;
+            readonly Label proficiencyText;
+            readonly Bar proficiencyBar;
             readonly ActionTimer timer;
             readonly Label status;
             readonly VisualElement statusBox;
             readonly Label odds; // thieving only
-            readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with mastery
+            readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
             readonly Label lockText;
             readonly VisualElement sprite;
             readonly Button plantBtn; // crops only: shown while a plot is empty and you could plant this
             readonly Label plotHint; // crops only: where the seed drops ("No Potato Seed · drops from Chicken, Farmer"), while you have none
             readonly QuestDef quest;
-            long masteryStamp, haveStamp, statusStamp;
+            long proficiencyStamp, haveStamp, statusStamp;
             readonly string foldKey;
             string lockReason; // null = unlocked (Game.NodeLockReason: level, and rank for skills with ranks)
             bool lockKnown;
@@ -1007,26 +1007,26 @@ namespace Lemrov.Unity.UI
                     }
                     body.Add(needs);
                 }
-                // Foraging lists the junk too, and its chances follow mastery (set in Refresh).
+                // Foraging lists the junk too, and its chances follow proficiency (set in Refresh).
                 if (node.Outputs.Count > 0)
                     body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, ForageDef.Loot(node, 1), node.Forage != null ? lootInfos : null));
 
-                // Mastery bar with "Mastery 51 [tree]" centred on it.
-                masteryBar = new Bar("bar-mastery", "mastery-bar").Ease();
-                var mrow = Ui.Div("row", "mastery-row");
-                masteryText = Ui.Text("", "mastery-text");
-                mrow.Add(masteryText);
-                var treeBtn = Art.Sprite(Art.Load("Ui", "icon_mastery"), 0, "M", "mastery-tree-btn");
-                HoverCard.Hint(treeBtn, "Mastery bonuses");
-                // The whole bar opens the mastery tree, not just the icon.
-                Ui.OnClick(masteryBar, e =>
+                // Proficiency bar with "Proficiency 51 [tree]" centred on it.
+                proficiencyBar = new Bar("bar-proficiency", "proficiency-bar").Ease();
+                var mrow = Ui.Div("row", "proficiency-row");
+                proficiencyText = Ui.Text("", "proficiency-text");
+                mrow.Add(proficiencyText);
+                var treeBtn = Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "M", "proficiency-tree-btn");
+                HoverCard.Hint(treeBtn, "Proficiency bonuses");
+                // The whole bar opens the proficiency tree, not just the icon.
+                Ui.OnClick(proficiencyBar, e =>
                 {
                     e.StopPropagation();
-                    MasteryTree.Open(treeBtn, panel.game, node);
+                    ProficiencyTree.Open(treeBtn, panel.game, node);
                 });
                 mrow.Add(treeBtn);
-                masteryBar.Add(mrow);
-                if (quest == null) body.Add(masteryBar); // quest nodes have no mastery
+                proficiencyBar.Add(mrow);
+                if (quest == null) body.Add(proficiencyBar); // quest nodes have no proficiency
                 Root.Add(body);
 
                 lockText = Ui.Text("", "lock-text");
@@ -1129,7 +1129,7 @@ namespace Lemrov.Unity.UI
                         : active ? "WORKING" : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
                 }
 
-                RefreshMastery(ss, statsChanged);
+                RefreshProficiency(ss, statsChanged);
                 RefreshHave();
             }
 
@@ -1159,18 +1159,18 @@ namespace Lemrov.Unity.UI
                 }
             }
 
-            /// <summary>Speed/odds line and mastery bar (redone when mastery or the skill's stats change).</summary>
-            void RefreshMastery(SkillState ss, bool statsChanged)
+            /// <summary>Speed/odds line and proficiency bar (redone when proficiency or the skill's stats change).</summary>
+            void RefreshProficiency(SkillState ss, bool statsChanged)
             {
                 var game = panel.game;
-                int m = ss.MasteryLevel(Node.Id);
-                if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)
+                int m = ss.ProficiencyLevel(Node.Id);
+                if (new Stamp().Add(m).Changed(ref proficiencyStamp) | statsChanged)
                 {
                     timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
                     if (Node.Theft != null)
                     {
                         Ui.SetText(odds, Math.Round(game.TheftChance(Node) * 100) + "% success");
-                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + mastery " + m + " + items " + Stealth.FromItems(game.Content, game.State)
+                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + items " + Stealth.FromItems(game.Content, game.State)
                             + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
                     }
                     if (Node.Forage != null)
@@ -1178,9 +1178,9 @@ namespace Lemrov.Unity.UI
                         var loot = ForageDef.Loot(Node, m);
                         for (int i = 0; i < loot.Count && i < lootInfos.Count; i++) Ui.SetText(lootInfos[i], LootTable.Info(loot[i]));
                     }
-                    Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
+                    Ui.SetText(proficiencyText, "Proficiency " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 }
-                masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
+                proficiencyBar.Set(XpTable.ProgressToNext(ss.GetProficiencyXp(Node.Id)));
             }
 
             /// <summary>A crop (Game.Farm.cs): how many plots grow it; "+ Plant" while a plot is empty and you could plant
@@ -1211,7 +1211,7 @@ namespace Lemrov.Unity.UI
                 timer.Set(0);
                 if (new Stamp().Add(growing).Changed(ref statusStamp))
                     SetStatus(growing == 0 ? "" : growing == 1 ? "GROWING" : "GROWING ×" + growing);
-                RefreshMastery(ss, statsChanged);
+                RefreshProficiency(ss, statsChanged);
                 RefreshHave();
             }
         }

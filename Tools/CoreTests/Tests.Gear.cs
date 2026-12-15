@@ -471,7 +471,7 @@ static partial class Tests
         Check(fr.State.Stats.Get(Stat.SkillJunk("foraging")) == 0 && fr.State.Bank.Count("flax") > 0, "NoJunk: no junk");
         var th = GlovedGame("thieving", "npc_farmer", new SystemRng(1));
         var farmer = content.Node("thieving", "npc_farmer");
-        double plain = TheftDef.Chance(farmer, 99 + 1); // stealth: level 99, mastery 1, no items
+        double plain = TheftDef.Chance(farmer, 99 + 1); // stealth: level 99, proficiency 1, no items
         Check(Math.Abs(((SkillAction)th.CurrentAction).SuccessChance - (1 - (1 - plain) * 0.5)) < 1e-9, "Slippery: caught half as often");
         var sail = content.Skill("sailing").Nodes[0];
         var plainSail = NewGame(); plainSail.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
@@ -482,11 +482,11 @@ static partial class Tests
         var ck = GlovedGame("cooking", "cook_shrimp", new SystemRng(1));
         Check(Math.Abs(ck.DoubleChance(cook) - plainCook.DoubleChance(cook) - 0.15) < 1e-9, "Double: +15% double output");
         Check(Math.Abs(plainCook.ActionSeconds(cook) - ck.ActionSeconds(cook)) < 1e-9 && plainSail.KeepChance(cook) == ck.KeepChance(cook), "no other skill's perk");
-        // Crafting: double mastery XP; Fletching: clicks push twice as far
+        // Crafting: double proficiency XP; Fletching: clicks push twice as far
         var craftNode = content.Skill("crafting").Nodes[0];
         var cr = GlovedGame("crafting", craftNode.Id, new FixedRng { Value = 0.99 });
         cr.Tick(cr.ActionSeconds(craftNode) + 0.01);
-        Check(Math.Abs(cr.State.Skill("crafting").GetMasteryXp(craftNode.Id) - craftNode.MasteryXpPerAction * 2) < 1e-9, "Mastery: double mastery XP");
+        Check(Math.Abs(cr.State.Skill("crafting").GetProficiencyXp(craftNode.Id) - craftNode.ProficiencyXpPerAction * 2) < 1e-9, "Proficiency: double proficiency XP");
         var fl = GlovedGame("fletching", "fletch_crude_bow", new SystemRng(1));
         fl.ActiveClick();
         Check(Math.Abs(fl.CurrentAction.Progress01 - GameRules.ActiveClickFraction * 2) < 1e-9, "Nimble: a click pushes twice as far");

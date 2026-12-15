@@ -55,7 +55,7 @@
 .bar-xp { height: 10px; margin: 8px 0 4px 0; }
 .bar-hp { height: 14px; border-radius: 7px; margin-top: 10px; }
 .bar-action { margin-top: 5px; height: 6px; }
-.bar-mastery > .bar-fill { background-color: var(--steel); }
+.bar-proficiency > .bar-fill { background-color: var(--steel); }
 /* Bar.Ease: amount bars (xp, hp) glide to new values; ".bar-trail" (hp) is the pale strip of what was just lost,
    draining after a short wait. ".bar-snap" (one frame) jumps without the glide: first value, a level wrap, a respawn. */
 .bar-eased > .bar-fill { transition-property: width; transition-duration: 0.18s; transition-timing-function: ease-out; }

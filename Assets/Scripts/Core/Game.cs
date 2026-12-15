@@ -71,8 +71,8 @@ namespace Lemrov
         public event Action<ActionCompletedInfo> ActionCompleted;
         /// <summary>(skillId, newLevel)</summary>
         public event Action<string, int> LevelUp;
-        /// <summary>(skillId, nodeId, newMasteryLevel)</summary>
-        public event Action<string, string, int> MasteryLevelUp;
+        /// <summary>(skillId, nodeId, newProficiencyLevel)</summary>
+        public event Action<string, string, int> ProficiencyLevelUp;
         public event Action<CombatHitInfo> CombatHit;
         /// <summary>(monsterId)</summary>
         public event Action<string> MonsterKilled;
@@ -126,7 +126,7 @@ namespace Lemrov
 
         /// <summary>
         /// Moves on whenever something that changes action times, XP or combat stats may have changed: gear, gear sets,
-        /// upgrades, overtime, levels, mastery levels, ranks, quests, pets, talents, stances, spells, foremen, the map.
+        /// upgrades, overtime, levels, proficiency levels, ranks, quests, pets, talents, stances, spells, foremen, the map.
         /// Not bumped by ticks that change none of them, so the UI can use it as a cheap stamp ("re-read stats when it
         /// moves"). Core caches (<see cref="ActionSeconds(NodeDef)"/>) key on it. Code that edits <see cref="State"/>
         /// directly (tests, dev tools) calls <see cref="InvalidateStats"/>.
@@ -263,7 +263,7 @@ namespace Lemrov
         public void CheckAchievements()
         {
             var list = Content.AchievementList;
-            // Values many achievements share (total level, best mastery, kills) are read once per pass; the
+            // Values many achievements share (total level, best proficiency, kills) are read once per pass; the
             // completion log is memoized (Completion.Of). Paying rewards changes none of them.
             Achievements.BeginPass(State);
             try
@@ -383,19 +383,19 @@ namespace Lemrov
             return amount * (1 + bonus);
         }
 
-        public void AddMasteryXp(string skillId, string nodeId, double amount)
+        public void AddProficiencyXp(string skillId, string nodeId, double amount)
         {
             if (amount <= 0) return;
             var s = State.Skill(skillId);
-            int before = s.MasteryLevel(nodeId);
-            s.MasteryXp[nodeId] = s.GetMasteryXp(nodeId) + amount;
-            int after = s.MasteryLevel(nodeId);
+            int before = s.ProficiencyLevel(nodeId);
+            s.ProficiencyXp[nodeId] = s.GetProficiencyXp(nodeId) + amount;
+            int after = s.ProficiencyLevel(nodeId);
             if (after <= before) return;
             InvalidateStats();
-            if (MasteryLevelUp != null) MasteryLevelUp(skillId, nodeId, after);
+            if (ProficiencyLevelUp != null) ProficiencyLevelUp(skillId, nodeId, after);
         }
 
-        /// <summary>Roll a drop list into the bank. multiplier doubles counts on a mastery proc.</summary>
+        /// <summary>Roll a drop list into the bank. multiplier doubles counts on a proficiency proc.</summary>
         public void RollDrops(IList<Drop> drops, int multiplier, List<ItemStack> gained)
         {
             RollDrops(drops, multiplier, gained, Rng);
@@ -425,14 +425,14 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Foraging: a pick may turn up junk instead of the plant (the chance fades out with mastery: no roll once gone).
+        /// Foraging: a pick may turn up junk instead of the plant (the chance fades out with proficiency: no roll once gone).
         /// True if it did; the junk is then in the bank and <paramref name="gained"/>.
         /// </summary>
-        internal bool RollJunk(NodeDef node, int mastery, bool noJunk, List<ItemStack> gained, IRng rng)
+        internal bool RollJunk(NodeDef node, int proficiency, bool noJunk, List<ItemStack> gained, IRng rng)
         {
             var forage = node.Forage;
-            if (forage == null || forage.Clean(mastery) >= 1 || noJunk) return false;
-            if (rng.NextDouble() >= forage.Junk(mastery)) return false;
+            if (forage == null || forage.Clean(proficiency) >= 1 || noJunk) return false;
+            if (rng.NextDouble() >= forage.Junk(proficiency)) return false;
             GainDrop(forage.JunkItemId, 1, gained, rng);
             return true;
         }

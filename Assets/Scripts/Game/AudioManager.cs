@@ -104,7 +104,7 @@ namespace Lemrov.Unity
                 game.UpgradeBought -= OnBought;
                 game.AchievementUnlocked -= OnAchievement;
                 game.FoodEaten -= OnEat;
-                game.MasteryLevelUp -= OnMastery;
+                game.ProficiencyLevelUp -= OnProficiency;
                 game.QuestCompleted -= OnQuest;
                 game.QuestStepDone -= OnQuestStep;
                 game.RankClaimed -= OnRank;
@@ -129,7 +129,7 @@ namespace Lemrov.Unity
                 game.UpgradeBought += OnBought;
                 game.AchievementUnlocked += OnAchievement;
                 game.FoodEaten += OnEat;
-                game.MasteryLevelUp += OnMastery;
+                game.ProficiencyLevelUp += OnProficiency;
                 game.QuestCompleted += OnQuest;
                 game.QuestStepDone += OnQuestStep;
                 game.RankClaimed += OnRank;
@@ -179,7 +179,7 @@ namespace Lemrov.Unity
         /// <summary>Food or tea: FoodEaten fires for both (tea restores Stature, never HP).</summary>
         void OnEat(ItemDef food) { if (!Quiet) Play(food.Stature > 0 ? "drink" : "eat", 0.7f); }
 
-        void OnMastery(string skillId, string nodeId, int level) { if (!Quiet && Mastery.WorthAnnouncing(level)) Play("mastery", 0.7f); }
+        void OnProficiency(string skillId, string nodeId, int level) { if (!Quiet && Proficiency.WorthAnnouncing(level)) Play("proficiency", 0.7f); }
         void OnQuest(QuestDef q) { if (!Quiet) Play("quest"); }
         /// <summary>Same steps as the toast: idle ones (node, boss) that aren't the last.</summary>
         void OnQuestStep(QuestDef q, QuestStep step)

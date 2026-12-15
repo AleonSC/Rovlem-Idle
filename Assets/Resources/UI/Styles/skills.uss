@@ -121,9 +121,9 @@
 .scene-banner-head { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); }
 .scene-banner-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
 .scene-banner-pet .scene-banner-name { color: var(--pet); }
-/* A mastery milestone (WorkScene.OnMastery): steel, like the mastery bar. */
-.scene-banner-mastery { border-color: var(--steel); }
-.scene-banner-mastery .scene-banner-name { color: var(--steel-light); }
+/* A proficiency milestone (WorkScene.OnProficiency): steel, like the proficiency bar. */
+.scene-banner-proficiency { border-color: var(--steel); }
+.scene-banner-proficiency .scene-banner-name { color: var(--steel-light); }
 
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
@@ -210,7 +210,7 @@
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
 /* Skill page header (banner style): the badge (a framed portrait edged in the skill's colour, "LV 42" on top), the name
-   with the tier's soft tag, a square xp bar, the xp line; right: the speed tag, then About and Mastery as square icon
+   with the tier's soft tag, a square xp bar, the xp line; right: the speed tag, then About and Proficiency as square icon
    boxes. Each box opens its fold's contents in a popup (SkillPanel.Lend); the folds themselves stay hidden. */
 .skill-header { align-items: stretch; margin-bottom: 14px; }
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
@@ -296,8 +296,8 @@
 .tier-halo-bar { -unity-background-image-tint-color: var(--tier-gold-halo-bar); }
 .tier-gold .tier-glow { display: flex; }
 .tier-gold.tier-glow-dim .tier-glow { opacity: 0.75; }
-/* About and Mastery: square icon boxes (42x42, --gold-dark edge on --panel-2). High specificity so button skins
-   (cosmetics.uss) leave them square. Mastery with a claim ready: a gold edge, a soft gold glow and a "!" mark. */
+/* About and Proficiency: square icon boxes (42x42, --gold-dark edge on --panel-2). High specificity so button skins
+   (cosmetics.uss) leave them square. Proficiency with a claim ready: a gold edge, a soft gold glow and a "!" mark. */
 .app .skill-header .btn.header-icon-btn {
     width: 42px; height: 42px; min-width: 0; padding: 0; margin: 0 0 0 10px; align-items: center; justify-content: center;
     border-width: 1px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel-2); background-image: none;
@@ -305,7 +305,7 @@
 .app .skill-header .btn.header-icon-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
 .header-icon { width: 22px; height: 18px; }
 .header-rank-icon { width: 28px; height: 28px; }
-.app .skill-header .btn.header-mastery-btn.ready { border-color: var(--gold); }
+.app .skill-header .btn.header-proficiency-btn.ready { border-color: var(--gold); }
 .header-ready-glow {
     display: none; position: absolute; left: -14px; top: -14px; right: -14px; bottom: -14px;
     background-image: resource("Art/Ui/glow_tight");
@@ -317,7 +317,7 @@
     -unity-text-align: middle-center; font-size: 11px; -unity-font-style: bold; color: var(--on-gold);
     background-color: var(--gold); border-width: 1px; border-color: var(--bg-deep);
 }
-.header-mastery-btn.ready > .header-ready-glow, .header-mastery-btn.ready > .header-ready-mark { display: flex; }
+.header-proficiency-btn.ready > .header-ready-glow, .header-proficiency-btn.ready > .header-ready-mark { display: flex; }
 /* A fold's contents lent to a popup (SkillPanel.Lend): always shown, the popup title replaces the fold's. */
 .fold-popup .side-fold-body { display: flex; padding: 0; }
 .fold-popup .side-fold-title { display: none; }
@@ -399,7 +399,7 @@
 
 /* Node cards: banner cards (Banner.Card), dim gold edge, gold while active. Inside: the art well (skill-colour bottom
    edge; LV badge and "+ Queue" top-left, fold top-right, "◆ WORKING" bottom-right), then the centred name, the compact
-   time / xp timer, Needs, Loot and the Mastery bar. */
+   time / xp timer, Needs, Loot and the Proficiency bar. */
 .node-card {
     width: 212px; margin: 0 5px 12px 5px; padding: 0;
     overflow: hidden; border-color: var(--gold-dark); background-color: var(--panel);
@@ -606,16 +606,16 @@
 .loot-row > .icon-small { margin-right: 6px; flex-shrink: 0; }
 .loot-name { font-size: 12px; flex-shrink: 1; }
 .loot-info { font-size: 11px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
-/* Mastery: a square deep bar filling blue (steel), "Mastery 20" and its icon centred on it. */
-.mastery-bar { height: 22px; margin-top: 6px; border-radius: 0; border-color: var(--border); background-color: var(--bg-deep); }
-.mastery-bar > .bar-fill { opacity: 0.6; border-radius: 0; }
-.mastery-bar:hover { border-color: var(--steel-light); }
-.mastery-bar:hover .mastery-tree-btn { opacity: 1; scale: 1.15 1.15; }
-.mastery-row {
+/* Proficiency: a square deep bar filling blue (steel), "Proficiency 20" and its icon centred on it. */
+.proficiency-bar { height: 22px; margin-top: 6px; border-radius: 0; border-color: var(--border); background-color: var(--bg-deep); }
+.proficiency-bar > .bar-fill { opacity: 0.6; border-radius: 0; }
+.proficiency-bar:hover { border-color: var(--steel-light); }
+.proficiency-bar:hover .proficiency-tree-btn { opacity: 1; scale: 1.15 1.15; }
+.proficiency-row {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
     justify-content: center; align-items: center;
 }
-.mastery-bar .mastery-text { font-size: 12px; color: var(--text); margin-right: 5px; }
+.proficiency-bar .proficiency-text { font-size: 12px; color: var(--text); margin-right: 5px; }
 /* Thieving: success / max hit box, styled like the ActionTimer box above it. */
 .theft-stats {
     height: 20px; margin-top: 6px; align-self: stretch; justify-content: center; align-items: center;
@@ -626,9 +626,9 @@
 .theft-icon { width: 14px; height: 14px; margin-right: 4px; }
 .theft-success { font-size: 11px; -unity-font-style: bold; color: var(--good); }
 .theft-hit { font-size: 11px; -unity-font-style: bold; color: var(--danger-bright); }
-.mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
-.mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
-.mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
+.proficiency-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
+.proficiency-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
+.proficiency-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
 /* Fold button (top-right of the art) and the folded card: one row of small art, name and time / xp. */
 .node-fold {
     position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
@@ -654,7 +654,7 @@
 .node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }
 .node-card.folded .queue-add, .node-card.folded .node-status, .node-card.folded .lock-text,
 .node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
-.node-card.folded .mastery-bar, .node-card.folded .plot-hint { display: none; }
+.node-card.folded .proficiency-bar, .node-card.folded .plot-hint { display: none; }
 
 .node-card .lock-text {
     position: absolute; left: 0; right: 0; top: 36px;
@@ -686,7 +686,7 @@
 .pt-dust { background-color: var(--pt-dust); opacity: 0.8; }
 .pt-dust-dark { background-color: var(--pt-dust-dark); opacity: 0.8; }
 
-/* ---- Skill panel, banner restyle: the foreman strip, the Mastery popup (RankBar), the skill-tree card and the portrait
+/* ---- Skill panel, banner restyle: the foreman strip, the Proficiency popup (RankBar), the skill-tree card and the portrait
    header. The foreman and rank rules out-rank the older ones in exchange.uss / portrait.uss (both load after this). ---- */
 /* Foreman (ForemanBar): a dim banner strip; chevron, the foreman in a small well, "Foreman", the status dim. */
 .skill-panel .foreman-bar { padding: 8px 12px; margin: 0 0 14px 0; }
@@ -703,7 +703,7 @@
 .portrait .skill-panel .foreman-bar .foreman-title { font-size: 14px; }
 .portrait .skill-panel .foreman-bar .foreman-status { font-size: 12px; }
 
-/* Mastery popup (RankBar's body, lent to a popup): a RANKS section with the summary as its note, the ranks as square
+/* Proficiency popup (RankBar's body, lent to a popup): a RANKS section with the summary as its note, the ranks as square
    tiles (reached: --gold-dark edge; current: gold, with a ◆ on top), a ◆ rule, what the next needs and the Claim
    ribbon (tails only while it can be claimed). */
 .fold-popup .rank-head { margin-bottom: 12px; }

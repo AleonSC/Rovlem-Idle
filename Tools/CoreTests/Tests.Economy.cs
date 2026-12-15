@@ -249,7 +249,7 @@ static partial class Tests
         Check(g.CanBuy("mining_worker5") == "Owned", "fifth worker is the last");
     }
 
-    /// <summary>Hired workers add items only: XP and mastery per hour stay what you'd get alone, items grow with the crew.</summary>
+    /// <summary>Hired workers add items only: XP and proficiency per hour stay what you'd get alone, items grow with the crew.</summary>
     static void WorkersGiveNoXp()
     {
         Func<int, Game> run = workers =>
@@ -268,8 +268,8 @@ static partial class Tests
         Check(Math.Abs(crew.XpShare(node) - 0.2) < 1e-9 && Math.Abs(crew.XpPerAction(node) - node.Xp / 5) < 1e-9, "5 workers: a fifth of the XP per action");
         double soloXp = solo.State.Skill("woodcutting").Xp - XpTable.XpForLevel(90), crewXp = crew.State.Skill("woodcutting").Xp - XpTable.XpForLevel(90);
         Check(Math.Abs(crewXp - soloXp) <= node.Xp, "same XP per hour with or without workers: " + soloXp + " vs " + crewXp);
-        double soloM = solo.State.Skill("woodcutting").GetMasteryXp(node.Id), crewM = crew.State.Skill("woodcutting").GetMasteryXp(node.Id);
-        Check(Math.Abs(crewM - soloM) <= node.MasteryXpPerAction * 2, "same mastery XP per hour: " + soloM + " vs " + crewM);
+        double soloM = solo.State.Skill("woodcutting").GetProficiencyXp(node.Id), crewM = crew.State.Skill("woodcutting").GetProficiencyXp(node.Id);
+        Check(Math.Abs(crewM - soloM) <= node.ProficiencyXpPerAction * 2, "same proficiency XP per hour: " + soloM + " vs " + crewM);
         long soloLogs = solo.State.Bank.Count("log_normal"), crewLogs = crew.State.Bank.Count("log_normal");
         Check(crewLogs > soloLogs * 4.5, "five times the logs: " + soloLogs + " vs " + crewLogs);
     }
@@ -282,16 +282,16 @@ static partial class Tests
         string why;
         Check(content.Upgrade("woodcutting_thrift") == null && content.Upgrade("woodcutting_surplus") == null, "gathering has no thrift/surplus");
         var node = content.Skill("smithing").Nodes[0];
-        double baseDouble = g.DoubleChance(node); // mastery's own
-        Check(g.KeepChance(node) == 0 && Math.Abs(baseDouble - Mastery.DoubleChance(1)) < 1e-9, "only mastery's chances without upgrades");
+        double baseDouble = g.DoubleChance(node); // proficiency's own
+        Check(g.KeepChance(node) == 0 && Math.Abs(baseDouble - Proficiency.DoubleChance(1)) < 1e-9, "only proficiency's chances without upgrades");
         for (int i = 0; i < 10; i++) g.Buy("smithing_thrift", out why);
         for (int i = 0; i < 10; i++) g.Buy("smithing_surplus", out why);
         Check(g.State.UpgradeLevel("smithing_thrift") == 10 && g.State.UpgradeLevel("smithing_surplus") == 10, "both maxed");
         Check(Math.Abs(g.KeepChance(node) - 0.20) < 1e-9 && Math.Abs(g.DoubleChance(node) - baseDouble - 0.25) < 1e-9, "thrift 20% keep, surplus 25% double");
         Check(g.KeepChance(content.Skill("mining").Nodes[0]) == 0, "gathering nodes never keep inputs");
 
-        // 2000 smelts: about 20% keep their ore (mastery's keep only starts at 50) and at least 25% double
-        // (mastery adds its own 0.5% per level as it grows).
+        // 2000 smelts: about 20% keep their ore (proficiency's keep only starts at 50) and at least 25% double
+        // (proficiency adds its own 0.5% per level as it grows).
         g.State.Bank.Add("ore_copper", 2000);
         g.State.Bank.Add("ore_tin", 2000);
         g.StartSkill("smithing", "smelt_bronze", out why);
@@ -1083,11 +1083,11 @@ static partial class Tests
         double t1 = same("after a tool");
         Check(t1 < t0 && g.StatVersion != v, "a tool speeds it up at once and moves the version");
 
-        // A mastery level.
+        // A proficiency level.
         g.ActionSeconds(node);
-        g.AddMasteryXp(skill, node.Id, XpTable.XpForLevel(25));
-        double t2 = same("after mastery 25");
-        Check(t2 < t1, "mastery 25 speeds it up at once");
+        g.AddProficiencyXp(skill, node.Id, XpTable.XpForLevel(25));
+        double t2 = same("after proficiency 25");
+        Check(t2 < t1, "proficiency 25 speeds it up at once");
 
         // Overtime: starts with a shift, ends when used up (or is taken away).
         foreach (var u in content.UpgradesForSkill(skill)) if (u.Kind == UpgradeKind.Worker) g.Buy(u.Id, out why);
@@ -1281,7 +1281,7 @@ static partial class Tests
     /// <summary>
     /// Every other skill's own nodes (Woodcutting's bird nests, Fishing's and Foraging's sapphires, Foraging's
     /// silverbark): another skill's material stays at most at 75% of that skill's rate at the node's level, and at
-    /// least 50% when it is the node's main output (its first). Full speed and mastery (no junk), no upgrades.
+    /// least 50% when it is the node's main output (its first). Full speed and proficiency (no junk), no upgrades.
     /// Sailing, Thieving (SideSourceRates) and Combat (CombatSideRates) have their own tests.
     /// </summary>
     static void GatheringSideRates()

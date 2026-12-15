@@ -422,8 +422,8 @@ def survey():
 
 # ---- event stingers (each its own fixed seed, so adding them leaves the sounds above unchanged) ----
 
-def mastery():
-    """A node's mastery level: two quick steel bells, rising (softer and shorter than levelup)."""
+def proficiency():
+    """A node's proficiency level: two quick steel bells, rising (softer and shorter than levelup)."""
     sec = 0.6
     out = np.zeros(int(SR * sec))
     for i, s in enumerate((10, 17)):  # G D
@@ -569,7 +569,7 @@ SFX = {
     "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest, "survey": survey,
     "shutter_close": shutter_close, "shutter_open": shutter_open, "drink": drink,
     # Appended last so the shared rng the sounds above draw from is untouched by them.
-    "mastery": mastery, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
+    "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
     "hover": hover, "pyre": pyre, "double": double,
 }

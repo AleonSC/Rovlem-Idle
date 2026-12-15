@@ -24,7 +24,7 @@ namespace Lemrov.Unity.UI
     /// takes over (starts the node yourself, so the foreman rests).
     ///
     /// Timing: the tool winds up with the action's progress and lands when the action completes, so it
-    /// stays in sync with any action time, mastery speed-up or click. Every completion plays the target's
+    /// stays in sync with any action time, proficiency speed-up or click. Every completion plays the target's
     /// "hit" clip and pops the loot. Targets with a "deplete" clip (trees, rocks) are used up every 5th
     /// action and come back (cosmetic). A failed theft plays the NPC's "alert" clip; while stunned the
     /// thief stands still.
@@ -134,7 +134,7 @@ namespace Lemrov.Unity.UI
             game.ForemanCompleted += OnForeman;
             game.LevelUp += OnLevelUp;
             game.PetFound += OnPetFound;
-            game.MasteryLevelUp += OnMastery;
+            game.ProficiencyLevelUp += OnProficiency;
             game.AchievementUnlocked += OnAchievement;
             game.ActiveClicked += OnActiveClicked;
         }
@@ -145,7 +145,7 @@ namespace Lemrov.Unity.UI
             game.ForemanCompleted -= OnForeman;
             game.LevelUp -= OnLevelUp;
             game.PetFound -= OnPetFound;
-            game.MasteryLevelUp -= OnMastery;
+            game.ProficiencyLevelUp -= OnProficiency;
             game.AchievementUnlocked -= OnAchievement;
             game.ActiveClicked -= OnActiveClicked;
         }
@@ -453,16 +453,16 @@ namespace Lemrov.Unity.UI
             Banner(Art.Load("Pets", found.Id), found.Name, "Pet found!", "scene-banner-pet");
         }
 
-        /// <summary>A mastery milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives.</summary>
-        void OnMastery(string skillId, string nodeId, int level)
+        /// <summary>A proficiency milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives.</summary>
+        void OnProficiency(string skillId, string nodeId, int level)
         {
             if (game.IsSimulating || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
-            if (Array.IndexOf(Mastery.Milestones, level) < 0) return;
+            if (Array.IndexOf(Proficiency.Milestones, level) < 0) return;
             var n = game.Content.Node(skillId, nodeId);
             if (n == null) return;
             string gives = null;
-            foreach (var step in Mastery.Tree(n)) if (step.Level == level && step.Lines.Count > 0) gives = step.Lines[0];
-            Banner(Art.Node(n), n.Name, "Mastery " + level + (gives != null ? "  ·  " + gives : ""), "scene-banner-mastery");
+            foreach (var step in Proficiency.Tree(n)) if (step.Level == level && step.Lines.Count > 0) gives = step.Lines[0];
+            Banner(Art.Node(n), n.Name, "Proficiency " + level + (gives != null ? "  ·  " + gives : ""), "scene-banner-proficiency");
         }
 
         void OnAchievement(AchievementDef a)
@@ -477,7 +477,7 @@ namespace Lemrov.Unity.UI
         const float BannerTurn = 2.9f, MaxBannerWait = 4 * BannerTurn;
 
         /// <summary>A banner across the top of the scene: icon, a small heading and the name; rises and fades.
-        /// Several at once (achievement + mastery + pet) play one after another.</summary>
+        /// Several at once (achievement + proficiency + pet) play one after another.</summary>
         void Banner(Texture2D icon, string name, string heading, string tone)
         {
             float now = Time.unscaledTime;

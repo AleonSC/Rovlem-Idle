@@ -135,7 +135,7 @@ namespace Lemrov.Save
                     hp["xp"] = Math.Max(0, Json.GetDouble(hp, "xp") - XpTable.XpForLevel(GameRules.OldStartingHitpointsLevel));
                 },
                 // v5 -> v6: bird nests are searched from the bank, so the Crafting node that did it is gone. An action
-                // or queue step on it is dropped (you go idle), and so is its mastery. Crafting XP earned is kept.
+                // or queue step on it is dropped (you go idle), and so is its proficiency. Crafting XP earned is kept.
                 [5] = d =>
                 {
                     const string node = "search_bird_nest";
@@ -147,8 +147,8 @@ namespace Lemrov.Save
                     if (queue != null) queue.RemoveAll(o => Json.GetString(o as Dictionary<string, object>, "node") == node);
                     var skills = Json.GetObject(d, "skills");
                     var crafting = skills != null ? Json.GetObject(skills, "crafting") : null;
-                    var mastery = crafting != null ? Json.GetObject(crafting, "mastery") : null;
-                    if (mastery != null) mastery.Remove(node);
+                    var proficiency = crafting != null ? Json.GetObject(crafting, "mastery") : null;
+                    if (proficiency != null) proficiency.Remove(node);
                 },
                 // v6 -> v7: bark has three tiers. Oak and Yew Bark become Inscription Bark (the middle tier), Elder Bark
                 // becomes Silverbark (the high one): bank, recipe picks and item statistics.
@@ -228,7 +228,34 @@ namespace Lemrov.Save
                 [15] = FarmTiers,
                 // v16 -> v17: the paid themes are gone; players colour the interface themselves for free.
                 [16] = FreeThemes,
+                // v17 -> v18: mastery is renamed Proficiency (save key, achievement and talent ids).
+                [17] = RenameMastery,
             };
+
+        /// <summary>v17 -> v18: "mastery" becomes "proficiency": each skill's "mastery" key, the mastery_50/mastery_99
+        /// achievements and the melee_weapon_mastery talent move to their new names, keeping their values.</summary>
+        static void RenameMastery(Dictionary<string, object> d)
+        {
+            var skills = Json.GetObject(d, "skills");
+            if (skills != null)
+                foreach (var kv in skills)
+                {
+                    var skill = kv.Value as Dictionary<string, object>;
+                    if (skill == null || !skill.ContainsKey("mastery")) continue;
+                    skill["proficiency"] = skill["mastery"];
+                    skill.Remove("mastery");
+                }
+            RenameKey(Json.GetObject(d, "achievements"), "mastery_50", "proficiency_50");
+            RenameKey(Json.GetObject(d, "achievements"), "mastery_99", "proficiency_99");
+            RenameKey(Json.GetObject(d, "talents"), "melee_weapon_mastery", "melee_weapon_proficiency");
+        }
+
+        static void RenameKey(Dictionary<string, object> d, string from, string to)
+        {
+            if (d == null || !d.ContainsKey(from)) return;
+            d[to] = d[from];
+            d.Remove(from);
+        }
 
         /// <summary>v16 -> v17: the paid themes (theme_ember, theme_frost, theme_grove) leave the game. Each one owned is
         /// refunded (its 50,000 coins go back into the bank), and the one worn becomes its preset's colours.</summary>
@@ -275,7 +302,7 @@ namespace Lemrov.Save
 
         /// <summary>v15 -> v16: the field's count of open plots becomes an "open" flag on each plot (the old five are the
         /// vegetable beds, in the same order), and the farmhand's picking jobs become chores: an action, queue step,
-        /// foreman or daily task on one moves to its chore, and so do its mastery and node statistics.</summary>
+        /// foreman or daily task on one moves to its chore, and so do its proficiency and node statistics.</summary>
         static void FarmTiers(Dictionary<string, object> d)
         {
             var farm = Json.GetObject(d, "farm");
@@ -352,7 +379,7 @@ namespace Lemrov.Save
         }
 
         /// <summary>v12 -> v13: Crafting's staff recipes make blank staves now (craft_staff_X becomes craft_blank_staff_X,
-        /// still Crafting). An action, queue step, foreman or daily task on one follows it, and so do its mastery, material pick and node
+        /// still Crafting). An action, queue step, foreman or daily task on one follows it, and so do its proficiency, material pick and node
         /// statistics.</summary>
         static void BlankStaves(Dictionary<string, object> d)
         {
@@ -361,7 +388,7 @@ namespace Lemrov.Save
         }
 
         /// <summary>Moves nodes of one skill to new ids (moved: the new id, or null to keep it): the action, queue steps,
-        /// foremen, daily tasks, mastery, material picks and node statistics.</summary>
+        /// foremen, daily tasks, proficiency, material picks and node statistics.</summary>
         static void RenameNodes(Dictionary<string, object> d, string skillId, Func<string, string> moved)
         {
             Action<Dictionary<string, object>, string> move = (e, key) =>
@@ -379,12 +406,12 @@ namespace Lemrov.Save
             if (tasks != null) foreach (var o in tasks) move(o as Dictionary<string, object>, "target");
             var skills = Json.GetObject(d, "skills");
             var skill = skills != null ? Json.GetObject(skills, skillId) : null;
-            var mastery = skill != null ? Json.GetObject(skill, "mastery") : null;
-            if (mastery != null)
-                foreach (var node in new List<string>(mastery.Keys))
+            var proficiency = skill != null ? Json.GetObject(skill, "mastery") : null;
+            if (proficiency != null)
+                foreach (var node in new List<string>(proficiency.Keys))
                 {
                     var to = moved(node);
-                    if (to != null) AddInto(mastery, node, to);
+                    if (to != null) AddInto(proficiency, node, to);
                 }
             var mats = Json.GetObject(d, "materials");
             if (mats != null)
@@ -436,7 +463,7 @@ namespace Lemrov.Save
             bank.RemoveAll(o => { var b = o as Dictionary<string, object>; return b != null && Json.GetLong(b, "n") <= 0; });
         }
 
-        /// <summary>v7 -> v8: Frost glyphs are gone (Storm is its nearest combination). Items, the recipe (mastery and stats
+        /// <summary>v7 -> v8: Frost glyphs are gone (Storm is its nearest combination). Items, the recipe (proficiency and stats
         /// add into Storm's; an action or queue step on it is dropped, since Storm takes other inputs), daily tasks and
         /// the Frost Blast spell move to Storm.</summary>
         static void RetireFrost(Dictionary<string, object> d)
@@ -457,8 +484,8 @@ namespace Lemrov.Save
             if (queue != null) queue.RemoveAll(o => Json.GetString(o as Dictionary<string, object>, "node") == node);
             var skills = Json.GetObject(d, "skills");
             var insc = skills != null ? Json.GetObject(skills, "inscription") : null;
-            var mastery = insc != null ? Json.GetObject(insc, "mastery") : null;
-            if (mastery != null) AddInto(mastery, node, toNode);
+            var proficiency = insc != null ? Json.GetObject(insc, "mastery") : null;
+            if (proficiency != null) AddInto(proficiency, node, toNode);
             var mats = Json.GetObject(d, "materials");
             if (mats != null) mats.Remove(node);
             var stats = Json.GetObject(d, "stats");
@@ -484,7 +511,7 @@ namespace Lemrov.Save
 
         /// <summary>v10 -> v11: the bow and arrow recipes are Fletching's now (craft_X becomes fletch_X); Crafting carves the
         /// bows unstrung and keeps the bowstring.
-        /// An action, queue step or daily task on one follows it (skill and node), and so do its mastery and node
+        /// An action, queue step or daily task on one follows it (skill and node), and so do its proficiency and node
         /// statistics. Crafting XP already earned from them is kept.</summary>
         static void MoveArrowsToFletching(Dictionary<string, object> d)
         {
@@ -509,9 +536,9 @@ namespace Lemrov.Save
             if (tasks != null) foreach (var o in tasks) { var e = o as Dictionary<string, object>; if (e != null) move(e, "target"); }
             var skills = Json.GetObject(d, "skills");
             var crafting = skills != null ? Json.GetObject(skills, "crafting") : null;
-            var mastery = crafting != null ? Json.GetObject(crafting, "mastery") : null;
-            if (mastery != null)
-                foreach (var node in new List<string>(mastery.Keys))
+            var proficiency = crafting != null ? Json.GetObject(crafting, "mastery") : null;
+            if (proficiency != null)
+                foreach (var node in new List<string>(proficiency.Keys))
                 {
                     var to = moved(node);
                     if (to == null) continue;
@@ -519,8 +546,8 @@ namespace Lemrov.Save
                     if (fl == null) skills["fletching"] = fl = new Dictionary<string, object> { { "xp", 0.0 } };
                     var fm = Json.GetObject(fl, "mastery");
                     if (fm == null) fl["mastery"] = fm = new Dictionary<string, object>();
-                    fm[to] = mastery[node];
-                    mastery.Remove(node);
+                    fm[to] = proficiency[node];
+                    proficiency.Remove(node);
                 }
             var stats = Json.GetObject(d, "stats");
             if (stats != null)

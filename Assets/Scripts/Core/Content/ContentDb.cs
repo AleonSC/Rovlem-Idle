@@ -249,7 +249,7 @@ namespace Lemrov
 
         static Drop Coins(int min, int max) { return new Drop(ItemIds.Coins, min, max); }
 
-        /// <summary>A pickpocket target: loot on success; on failure minHit..maxHit Stature lost (mastery-weighted) and a stun.</summary>
+        /// <summary>A pickpocket target: loot on success; on failure minHit..maxHit Stature lost (proficiency-weighted) and a stun.</summary>
         static NodeDef Mark(SkillDef s, string id, string name, int level, double seconds, double xp, int minHit, int maxHit, double stun, params Drop[] loot)
         {
             return Job(s, TheftKind.Pickpocket, id, name, level, seconds, xp, minHit, maxHit, stun, loot);

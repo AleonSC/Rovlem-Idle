@@ -267,14 +267,14 @@ def ui_assets():
             if ch != ".":
                 graph.putpixel((x, y), {"A": hexc("#8a6a2c"), "Y": hexc("#f3cd75")}[ch])
     graph.save(os.path.join(d, "icon_graph.png"))
-    # 7x9 medal: opens a node's mastery tree (node cards), shown at 2x.
+    # 7x9 medal: opens a node's proficiency tree (node cards), shown at 2x.
     medal = Image.new("RGBA", (7, 9))
     rows = ["RR...RR", ".RR.RR.", "..RRR..", ".GGGGG.", "GGYYYGG", "GYYWYYG", "GYYYYYG", "GGYYYGG", ".GGGGG."]
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch != ".":
                 medal.putpixel((x, y), {"R": hexc("#6489b3"), "G": hexc("#8a6a2c"), "Y": hexc("#d9ad55"), "W": hexc("#fff0c4")}[ch])
-    medal.save(os.path.join(d, "icon_mastery.png"))
+    medal.save(os.path.join(d, "icon_proficiency.png"))
     # Thieving stat icons (node cards), shown at 2x: 7x7 green tick (success chance) and 7x7 violet shield (Stature lost when caught).
     tick = Image.new("RGBA", (7, 7))
     rows = [".......", "......L", ".....LG", "L...LG.", "GL.LG..", ".GLG...", "..G...."]

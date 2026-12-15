@@ -5,11 +5,11 @@ namespace Lemrov
 {
     /// <summary>
     /// Thieving's Stealth vs Perception. Each mark has a fixed perception (<see cref="TheftDef.Perception"/>); your
-    /// stealth on it is your Thieving level + your mastery of that mark + the stealth items in your bank
+    /// stealth on it is your Thieving level + your proficiency of that mark + the stealth items in your bank
     /// (<see cref="ItemDef.Stealth"/>, one unique find per pickpocket mark). Success = min(1, (100 + stealth) /
     /// (100 + perception)), so a new mark is risky and mastering it takes you to 100%; the top marks also need some
     /// stealth items. Stealth above perception adds a chance to double the loot, and stealth raises the chance of the
-    /// mark's stealth item. Nothing is saved: it's worked out from levels, mastery and the bank.
+    /// mark's stealth item. Nothing is saved: it's worked out from levels, proficiency and the bank.
     /// </summary>
     public static class Stealth
     {
@@ -35,10 +35,10 @@ namespace Lemrov
             return total;
         }
 
-        /// <summary>Your stealth on a mark: Thieving level + mastery of that mark + stealth items.</summary>
+        /// <summary>Your stealth on a mark: Thieving level + proficiency of that mark + stealth items.</summary>
         public static int Of(GameContent c, GameState s, NodeDef node)
         {
-            return s.Level(node.SkillId) + s.Skill(node.SkillId).MasteryLevel(node.Id) + FromItems(c, s);
+            return s.Level(node.SkillId) + s.Skill(node.SkillId).ProficiencyLevel(node.Id) + FromItems(c, s);
         }
 
         /// <summary>Extra chance to double a mark's loot: <see cref="GameRules.StealthDoublePerPoint"/> per point of

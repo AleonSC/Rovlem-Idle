@@ -164,8 +164,8 @@ achievement lvl_woodcutting_25
 achievement lvl_woodcutting_50
 achievement lvl_woodcutting_75
 achievement lvl_woodcutting_99
-achievement mastery_50
-achievement mastery_99
+achievement proficiency_50
+achievement proficiency_99
 achievement pets_1
 achievement pets_5
 achievement pets_all
@@ -1241,7 +1241,7 @@ talent melee_might
 talent melee_plunder
 talent melee_second_wind
 talent melee_veteran
-talent melee_weapon_mastery
+talent melee_weapon_proficiency
 talent ranged_deadeye
 talent ranged_field_dressing
 talent ranged_fleet_foot

@@ -31,12 +31,12 @@ namespace Lemrov
         public WikiEntry Link;
         /// <summary>Highlight (good = owned/found, bad = locked/missing), for the UI's colours.</summary>
         public int Tone;
-        /// <summary>The same stat with no bonuses (level, mastery or shop), shown under a "Current …" row for comparison; or null.</summary>
+        /// <summary>The same stat with no bonuses (level, proficiency or shop), shown under a "Current …" row for comparison; or null.</summary>
         public string Base;
         public WikiLine(string label, string value, WikiEntry link = null, int tone = 0) { Label = label; Value = value; Link = link; Tone = tone; }
     }
 
-    /// <summary>A small icon and number beside a hover card's name: sell price, bank count, mastery, kills, cost, reward.
+    /// <summary>A small icon and number beside a hover card's name: sell price, bank count, proficiency, kills, cost, reward.
     /// <see cref="Icon"/> is one of the <see cref="WikiIcons"/> names; the UI picks the sprite.</summary>
     public sealed class WikiChip
     {
@@ -50,7 +50,7 @@ namespace Lemrov
 
     public static class WikiIcons
     {
-        public const string Coins = "coins", Bank = "bank", Mastery = "mastery", Kills = "kills", Xp = "xp";
+        public const string Coins = "coins", Bank = "bank", Proficiency = "proficiency", Kills = "kills", Xp = "xp";
     }
 
     /// <summary>A boxed number on a hover card with a short label under it ("+4" / "defence").</summary>
@@ -89,7 +89,7 @@ namespace Lemrov
         /// <summary>Line under the name; null = the entry's subtitle. Item hover cards set just the category.</summary>
         public string Subtitle;
         public readonly List<WikiSection> Sections = new List<WikiSection>();
-        /// <summary>Hover cards: chips beside the name. Node pages: a row of chips under the name (skill, level, xp, mastery xp).</summary>
+        /// <summary>Hover cards: chips beside the name. Node pages: a row of chips under the name (skill, level, xp, proficiency xp).</summary>
         public readonly List<WikiChip> Chips = new List<WikiChip>();
         /// <summary>Hover cards: one boxed line under the stats (a requirement, found / owned, a rank), or null.
         /// Label on the left, Value (may be empty) on the right; Tone colours it.</summary>

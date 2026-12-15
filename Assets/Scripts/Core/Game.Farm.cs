@@ -13,8 +13,8 @@ namespace Lemrov
     /// which one to plant in an empty plot (<see cref="Plant"/>), which takes one of its <see cref="NodeDef.Seed"/> from
     /// the bank and needs the crop's Farming level (and rank). Seeds are loot (monsters, pickpockets, bird nests, chores).
     /// A planted plot grows on its own, whatever you're doing, over the crop's grow time (<see cref="ActionSeconds(NodeDef)"/>:
-    /// mastery, tools and know-how make it faster; hired workers don't), then waits ripe until harvested
-    /// (<see cref="Harvest"/>, instant: the crop, XP and mastery of one action) and is left empty; the plot remembers its
+    /// proficiency, tools and know-how make it faster; hired workers don't), then waits ripe until harvested
+    /// (<see cref="Harvest"/>, instant: the crop, XP and proficiency of one action) and is left empty; the plot remembers its
     /// crop for <see cref="PlantAll"/>. A fruit tree (<see cref="NodeDef.Perennial"/>) grows again after each harvest
     /// with no new sapling, until uprooted (<see cref="Uproot"/>).
     /// Hired farmhands (the skill's workers) each work an open plot from the far end of the field inwards: they plant
@@ -270,7 +270,7 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>Harvest a ripe plot by hand: the crop, XP and mastery. Your plot is left empty for you to plant
+        /// <summary>Harvest a ripe plot by hand: the crop, XP and proficiency. Your plot is left empty for you to plant
         /// again; a farmhand's is replanted by them.</summary>
         public bool Harvest(int plot, out string reason)
         {
@@ -314,7 +314,7 @@ namespace Lemrov
             return false;
         }
 
-        /// <summary>One harvest: the crop (doubled on a mastery proc), XP, mastery, pet and wish-orb rolls. Returns the
+        /// <summary>One harvest: the crop (doubled on a proficiency proc), XP, proficiency, pet and wish-orb rolls. Returns the
         /// seconds a farmhand's replanted plot starts on (the Farmer's Gloves give it a head start).</summary>
         double HarvestPlot(int plot, bool farmhand)
         {
@@ -326,7 +326,7 @@ namespace Lemrov
             CountAction(node, info.Doubled, false);
             AddXp(node.SkillId, node.Xp);
             SpendTotem(TotemKind.Skilling);
-            AddMasteryXp(node.SkillId, node.Id, node.MasteryXpPerAction);
+            AddProficiencyXp(node.SkillId, node.Id, node.ProficiencyXpPerAction);
             // The plot grew for a whole grow time: that's the "action" pets and wish orbs are rolled for.
             RollFinds(node.SkillId, null, grow);
             if (ActionCompleted != null) ActionCompleted(info);
@@ -366,7 +366,7 @@ namespace Lemrov
                     double head = HarvestPlot(i, true);
                     if (!Replant(i, head)) break; // out of seeds: the plot is left empty
                     t += head;
-                    grow = ActionSeconds(crop); // mastery may have made it quicker
+                    grow = ActionSeconds(crop); // proficiency may have made it quicker
                 }
                 if (p.Planted) p.Grown = Math.Min(grow, t);
             }

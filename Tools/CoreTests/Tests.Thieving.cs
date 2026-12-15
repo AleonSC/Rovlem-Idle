@@ -69,17 +69,17 @@ static partial class Tests
         Check(TheftDef.Chance(noble, 51) < 0.6 && TheftDef.Chance(noble, 51) > 0.45, "a new mark is risky: " + TheftDef.Chance(noble, 51));
         Check(TheftDef.Chance(noble, 75 + 50) < 1 && TheftDef.Chance(noble, 99 + 99) == 1.0, "mastering a mark takes it to 100%");
 
-        // Stealth on a mark: level + mastery of that mark + stealth items in the bank.
+        // Stealth on a mark: level + proficiency of that mark + stealth items in the bank.
         var g = NewGame();
         g.State.Skill("thieving").Xp = XpTable.XpForLevel(30);
-        g.State.Skill("thieving").MasteryXp["npc_farmer"] = XpTable.XpForLevel(20);
-        Check(g.StealthOn(farmer) == 50 && g.StealthOn(noble) == 31, "level + this mark's mastery: " + g.StealthOn(farmer) + ", " + g.StealthOn(noble));
+        g.State.Skill("thieving").ProficiencyXp["npc_farmer"] = XpTable.XpForLevel(20);
+        Check(g.StealthOn(farmer) == 50 && g.StealthOn(noble) == 31, "level + this mark's proficiency: " + g.StealthOn(farmer) + ", " + g.StealthOn(noble));
         g.State.Bank.Add("burlap_hood", 1);
         g.State.Bank.Add("eelskin_gloves", 1);
         Check(g.StealthOn(farmer) == 53 && g.StealthOn(noble) == 34, "stealth items count on every mark");
         Check(Math.Abs(g.TheftChance(farmer) - TheftDef.Chance(farmer, 53)) < 1e-9, "Game.TheftChance uses your stealth");
 
-        // Every mark is beatable: level 99 + mastery 99 + every stealth item; the top marks need some items.
+        // Every mark is beatable: level 99 + proficiency 99 + every stealth item; the top marks need some items.
         int all = Stealth.MaxFromItems(content);
         var heist = content.Node("thieving", "heist_royal_treasury");
         foreach (var n in content.Skill("thieving").Nodes)
@@ -117,14 +117,14 @@ static partial class Tests
 
         // A farmer run with a mastered mark: finds the hood once, never a second.
         g.State.Skill("thieving").Xp = XpTable.XpForLevel(99);
-        g.State.Skill("thieving").MasteryXp["npc_farmer"] = XpTable.XpForLevel(99);
+        g.State.Skill("thieving").ProficiencyXp["npc_farmer"] = XpTable.XpForLevel(99);
         string why;
         Check(g.StartSkill("thieving", "npc_farmer", out why), "start: " + why);
         Check(g.TheftChance(farmer) == 1.0, "mastered farmer never fails");
         g.Tick(20 * 3600);
         Check(g.State.Bank.Count("burlap_hood") == 1, "found the hood, one at most: " + g.State.Bank.Count("burlap_hood"));
         Check(g.State.Stats.Get(Stat.SkillFails("thieving")) == 0, "no fails at 100%");
-        Check(g.DoubleChance(farmer) > Mastery.DoubleChance(99), "stealth over perception adds double chance");
+        Check(g.DoubleChance(farmer) > Proficiency.DoubleChance(99), "stealth over perception adds double chance");
         g.SellAllUnlocked();
         Check(g.State.Bank.Count("burlap_hood") == 1, "Sell all keeps stealth items");
     }
@@ -135,14 +135,14 @@ static partial class Tests
         Check(t.MinHit == 2 && t.MaxHit == 10, "farmer hits 2-10");
         foreach (int m in new[] { 1, 50, 99 })
         {
-            Check(t.RollHit(0, m) == t.MinHit && t.RollHit(0.999999, m) == t.MaxHit, "roll covers min..max at mastery " + m);
+            Check(t.RollHit(0, m) == t.MinHit && t.RollHit(0.999999, m) == t.MaxHit, "roll covers min..max at proficiency " + m);
             int prev = 0;
             for (double u = 0; u < 1; u += 0.01) { int h = t.RollHit(u, m); Check(h >= prev && h >= t.MinHit && h <= t.MaxHit, "monotonic, in range"); prev = h; }
         }
-        Check(t.RollHit(0.5, 1) > t.RollHit(0.5, 50) && t.RollHit(0.5, 50) > t.RollHit(0.5, 99), "same roll hits lower with mastery");
+        Check(t.RollHit(0.5, 1) > t.RollHit(0.5, 50) && t.RollHit(0.5, 50) > t.RollHit(0.5, 99), "same roll hits lower with proficiency");
         double a1 = t.AverageHit(1), a50 = t.AverageHit(50), a99 = t.AverageHit(99);
-        Check(a1 > a50 && a50 > a99, "average falls with mastery: " + a1 + " " + a50 + " " + a99);
-        Check(Math.Abs(a50 - 6) < 0.2, "mid mastery is about even: " + a50);
+        Check(a1 > a50 && a50 > a99, "average falls with proficiency: " + a1 + " " + a50 + " " + a99);
+        Check(Math.Abs(a50 - 6) < 0.2, "mid proficiency is about even: " + a50);
         // Average matches sampling.
         double sum = 0; int n = 100000;
         for (int i = 0; i < n; i++) sum += t.RollHit((i + 0.5) / n, 99);
@@ -161,7 +161,7 @@ static partial class Tests
         g.Tick(10);
         Check(g.State.Coins >= 4 * 1 && g.State.Skill("thieving").Xp == 4 * 6, "4 successes: coins and xp");
 
-        // Always fail (roll 0.999 at mastery 1): no loot, damage 10 (max), stunned 3 s, so 2.5 + 3 s per attempt.
+        // Always fail (roll 0.999 at proficiency 1): no loot, damage 10 (max), stunned 3 s, so 2.5 + 3 s per attempt.
         g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
         int fails = 0, hurt = 0;
         g.ActionCompleted += i => { if (i.Failed) { fails++; hurt += i.Damage; } };

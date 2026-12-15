@@ -14,7 +14,7 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>A "Current …" row (yours, with level, mastery and shop) with the base value under it.</summary>
+        /// <summary>A "Current …" row (yours, with level, proficiency and shop) with the base value under it.</summary>
         static void AddCurrent(WikiSection sec, string label, string current, string baseValue)
         {
             sec.Add(label, current);
@@ -104,8 +104,8 @@ namespace Lemrov
             if (it.Glove != null) from.Add("Shop: " + c.Skill(it.Glove.SkillId).Name, Format.Compact(it.Glove.Cost) + "g at level " + Gloves.Level, Find(WikiKind.Skill, it.Glove.SkillId));
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
-                    // Foraging chances include the junk at your mastery (ForageDef.Loot).
-                    foreach (var d in ForageDef.Loot(n, st.Skill(s.Id).MasteryLevel(n.Id)))
+                    // Foraging chances include the junk at your proficiency (ForageDef.Loot).
+                    foreach (var d in ForageDef.Loot(n, st.Skill(s.Id).ProficiencyLevel(n.Id)))
                         if (d.ItemId == it.Id && d.Label == null) // a labelled random drop ("Random fish") isn't a source of its icon item
                             from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
                                 Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
@@ -209,7 +209,7 @@ namespace Lemrov
 
         void TopicPage(WikiPage p, string id, Game g)
         {
-            if (id == MasteryTopic) { MasteryTopicPage(p, g); return; }
+            if (id == ProficiencyTopic) { ProficiencyTopicPage(p, g); return; }
             SkillKind kind;
             try { kind = (SkillKind)Enum.Parse(typeof(SkillKind), id, true); }
             catch (ArgumentException) { return; }
@@ -221,14 +221,14 @@ namespace Lemrov
                     p.Summary = "Gathering skills take resources from nodes (trees, rocks, fishing spots) without using anything up. Everything goes to the bank.";
                     how.Add("Nodes", "pick one on the skill's page; it repeats until you stop it");
                     how.Add("Levels", "higher-level nodes give rarer resources and more XP");
-                    how.Add("Mastery", "each node has its own mastery: faster actions and a chance of double output", Find(WikiKind.Topic, MasteryTopic));
+                    how.Add("Proficiency", "each node has its own proficiency: faster actions and a chance of double output", Find(WikiKind.Topic, ProficiencyTopic));
                     how.Add("Used for", "processing skills turn what you gather into bars, food and gear");
                     break;
                 case SkillKind.Processing:
                     p.Summary = "Processing skills turn items from your bank into new items (bars, food, gear). Each recipe uses up its inputs every action.";
                     how.Add("Recipes", "each one lists its inputs; it stops when the bank runs out");
                     how.Add("Inputs", "come from gathering, combat drops, or other recipes");
-                    how.Add("Mastery", "faster actions, double output, and from mastery 50 a chance to keep the inputs", Find(WikiKind.Topic, MasteryTopic));
+                    how.Add("Proficiency", "faster actions, double output, and from proficiency 50 a chance to keep the inputs", Find(WikiKind.Topic, ProficiencyTopic));
                     break;
                 case SkillKind.Combat:
                     p.Summary = "Combat is idle: you and a monster attack on your own timers until one falls. Kills train your combat style and Hitpoints and drop loot into the bank.";
@@ -264,36 +264,36 @@ namespace Lemrov
             }
         }
 
-        void MasteryTopicPage(WikiPage p, Game g)
+        void ProficiencyTopicPage(WikiPage p, Game g)
         {
             var st = g.State;
-            p.Summary = "Every node and recipe has its own mastery level (1 to 99). Each action there gives mastery XP, and higher mastery makes that node better.";
+            p.Summary = "Every node and recipe has its own proficiency level (1 to 99). Each action there gives proficiency XP, and higher proficiency makes that node better.";
             var how = p.NewSection("How it works");
-            how.Add("Earning", "every action on a node gives mastery XP for that node only");
-            how.Add("Double output", "+" + Format.Percent(Mastery.DoubleChance(1)) + " per level  (" + Format.Percent(Mastery.DoubleChance(99)) + " at 99)");
-            how.Add("Action time", "−5% at mastery 25, 50 and 75; −20% at 99");
-            how.Add("Keep materials", "recipes and chests: from mastery 50, up to " + Format.Percent(Mastery.PreserveChance(99)) + " at 99");
-            how.Add("Foraging", "the junk chance shrinks to nothing at mastery " + GameRules.ForageCleanMastery);
+            how.Add("Earning", "every action on a node gives proficiency XP for that node only");
+            how.Add("Double output", "+" + Format.Percent(Proficiency.DoubleChance(1)) + " per level  (" + Format.Percent(Proficiency.DoubleChance(99)) + " at 99)");
+            how.Add("Action time", "−5% at proficiency 25, 50 and 75; −20% at 99");
+            how.Add("Keep materials", "recipes and chests: from proficiency 50, up to " + Format.Percent(Proficiency.PreserveChance(99)) + " at 99");
+            how.Add("Foraging", "the junk chance shrinks to nothing at proficiency " + GameRules.ForageCleanProficiency);
             how.Add("Thieving", "+1 stealth on that mark per level");
-            how.Add("Mastery tree", "the medal next to a node's mastery shows every step");
+            how.Add("Proficiency tree", "the medal next to a node's proficiency shows every step");
             var ms = p.NewSection("Milestones");
-            foreach (int m in Mastery.Milestones)
-                ms.Add("Mastery " + m, Mastery.Benefits(m, true));
+            foreach (int m in Proficiency.Milestones)
+                ms.Add("Proficiency " + m, Proficiency.Benefits(m, true));
             var best = new List<KeyValuePair<int, NodeDef>>();
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
                 {
-                    int lv = st.Skill(s.Id).MasteryLevel(n.Id);
+                    int lv = st.Skill(s.Id).ProficiencyLevel(n.Id);
                     if (lv > 1) best.Add(new KeyValuePair<int, NodeDef>(lv, n));
                 }
             best.Sort((a, b) => b.Key.CompareTo(a.Key));
-            var yours = p.NewSection("Your highest mastery");
+            var yours = p.NewSection("Your highest proficiency");
             if (best.Count == 0) yours.Add("Nothing yet", "train any node to start");
             for (int i = 0; i < best.Count && i < 10; i++)
             {
                 var n = best[i].Value;
                 var sk = c.Skill(n.SkillId);
-                yours.Add((sk != null ? sk.Name + ": " : "") + n.Name, "mastery " + best[i].Key + "  ·  " + Mastery.Benefits(best[i].Key, n.Inputs.Count > 0),
+                yours.Add((sk != null ? sk.Name + ": " : "") + n.Name, "proficiency " + best[i].Key + "  ·  " + Proficiency.Benefits(best[i].Key, n.Inputs.Count > 0),
                     Find(WikiKind.Node, n.Id), best[i].Key >= 99 ? ToneGood : 0);
             }
         }
@@ -399,19 +399,19 @@ namespace Lemrov
             var st = g.State;
             var s = c.Skill(n.SkillId);
             var ss = st.Skill(n.SkillId);
-            int m = ss.MasteryLevel(n.Id);
-            p.Summary = (n.Inputs.Count > 0 ? "A " + s.Name + " recipe." : "A " + s.Name + " node.") + " Every action gives XP and mastery for this " + (n.Inputs.Count > 0 ? "recipe." : "node.");
+            int m = ss.ProficiencyLevel(n.Id);
+            p.Summary = (n.Inputs.Count > 0 ? "A " + s.Name + " recipe." : "A " + s.Name + " node.") + " Every action gives XP and proficiency for this " + (n.Inputs.Count > 0 ? "recipe." : "node.");
             // Skill, level needed and xp per action sit in a row of chips under the name, not in Overview.
             bool ok = ss.Level >= n.LevelRequired;
             p.Chips.Add(new WikiChip(null, s.Name, 0, Find(WikiKind.Skill, s.Id)));
             p.Chips.Add(new WikiChip(null, "Lv " + n.LevelRequired, ok ? ToneGood : ToneBad));
             p.Chips.Add(new WikiChip(WikiIcons.Xp, Format.Whole(n.Xp) + " xp"));
-            p.Chips.Add(new WikiChip(WikiIcons.Mastery, Format.Whole(n.MasteryXpPerAction) + " xp"));
+            p.Chips.Add(new WikiChip(WikiIcons.Proficiency, Format.Whole(n.ProficiencyXpPerAction) + " xp"));
             var o = p.NewSection("Overview");
-            // "Current" rows are yours (level, mastery, shop); Base is the same with none of that, for comparison.
+            // "Current" rows are yours (level, proficiency, shop); Base is the same with none of that, for comparison.
             if (n.Plot)
             {
-                p.Summary = "A " + s.Name + " crop. Plant a " + ItemName(n.Seed) + " (seeds are loot) in an empty plot from " + s.Name + " level " + n.LevelRequired + ": it grows on its own and waits ripe for you to harvest. Each harvest gives XP and mastery.";
+                p.Summary = "A " + s.Name + " crop. Plant a " + ItemName(n.Seed) + " (seeds are loot) in an empty plot from " + s.Name + " level " + n.LevelRequired + ": it grows on its own and waits ripe for you to harvest. Each harvest gives XP and proficiency.";
                 o.Add("Growing now", g.CropsGrowing(n) + " of your plots");
                 AddCurrent(o, "Current grow time", Format.Duration(g.ActionSeconds(n)), Format.Duration(n.ActionSeconds));
             }
@@ -422,8 +422,8 @@ namespace Lemrov
                 bool have = Ranks.Of(st, s.Id) >= needRank.Index;
                 o.Add("Rank needed", needRank.Name + (have ? "" : "  ·  you are " + Ranks.Current(c, st, s.Id).Name), Find(WikiKind.Skill, s.Id), have ? ToneGood : ToneBad);
             }
-            AddCurrent(o, "Current double output chance", Format.Percent(g.DoubleChance(n)), Format.Percent(Mastery.DoubleChance(1)));
-            if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Format.Percent(g.KeepChance(n)), Format.Percent(Mastery.PreserveChance(1)));
+            AddCurrent(o, "Current double output chance", Format.Percent(g.DoubleChance(n)), Format.Percent(Proficiency.DoubleChance(1)));
+            if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Format.Percent(g.KeepChance(n)), Format.Percent(Proficiency.PreserveChance(1)));
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
@@ -433,10 +433,10 @@ namespace Lemrov
                 AddCurrent(t, "Current success chance", Format.Percent(g.TheftChance(n)), Format.Percent(TheftDef.Chance(n, n.LevelRequired + 1)));
                 int stealth = g.StealthOn(n), items = Stealth.FromItems(g.Content, st);
                 t.Add("Perception", Format.Whole(n.Theft.Perception) + " (fixed): success = (100 + stealth) / (100 + perception), 100% once your stealth reaches it");
-                t.Add("Your stealth", Format.Whole(stealth) + " = level " + ss.Level + " + mastery " + m + " + items " + items);
+                t.Add("Your stealth", Format.Whole(stealth) + " = level " + ss.Level + " + proficiency " + m + " + items " + items);
                 var own = Stealth.ItemOf(g.Content, n);
                 if (own != null) t.Add("Stealth item", own.Name + " (+" + own.Stealth + " stealth, rare; likelier with more stealth)", Find(WikiKind.Item, own.Id));
-                t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
+                t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with proficiency) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
             if (n.Forage != null)
@@ -445,7 +445,7 @@ namespace Lemrov
                 AddCurrent(f, "Current success chance", Format.Percent(n.Forage.Clean(m)), Format.Percent(n.Forage.Clean(1)));
                 f.Add("Junk chance", Format.Percent(n.Forage.Junk(m)) + " for you: " + ItemName(n.Forage.JunkItemId) + " instead of the plant",
                     Find(WikiKind.Item, n.Forage.JunkItemId));
-                f.Add("Junk so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " (all " + s.Name + "); every pick gives XP and mastery");
+                f.Add("Junk so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " (all " + s.Name + "); every pick gives XP and proficiency");
             }
 
             if (n.Inputs.Count > 0)
@@ -471,7 +471,7 @@ namespace Lemrov
                 ins.Add(ItemName(n.Seed), "1 per crop  ·  " + Format.Whole(st.Bank.Count(n.Seed)) + " in the bank", Find(WikiKind.Item, n.Seed),
                     st.Bank.Count(n.Seed) > 0 || g.CropsGrowing(n) > 0 ? ToneGood : ToneBad);
             }
-            // Each output as "amount × name" with its chance per action (foraging: at your mastery, junk included).
+            // Each output as "amount × name" with its chance per action (foraging: at your proficiency, junk included).
             var outs = p.NewSection(n.Theft != null ? TheftDef.LootHeading(n.Theft.Kind) : "Gives");
             foreach (var d in ForageDef.Loot(n, m))
             {

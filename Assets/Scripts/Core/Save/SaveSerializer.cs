@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 17;
+        public const int CurrentVersion = 18;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -48,9 +48,9 @@ namespace Lemrov.Save
             var skills = new Dictionary<string, object>();
             foreach (var kv in s.Skills)
             {
-                var mastery = new Dictionary<string, object>();
-                foreach (var m in kv.Value.MasteryXp) mastery[m.Key] = m.Value;
-                skills[kv.Key] = new Dictionary<string, object> { { "xp", kv.Value.Xp }, { "mastery", mastery } };
+                var proficiency = new Dictionary<string, object>();
+                foreach (var m in kv.Value.ProficiencyXp) proficiency[m.Key] = m.Value;
+                skills[kv.Key] = new Dictionary<string, object> { { "xp", kv.Value.Xp }, { "proficiency", proficiency } };
             }
             d["skills"] = skills;
 
@@ -325,10 +325,10 @@ namespace Lemrov.Save
                     var e = kv.Value as Dictionary<string, object>;
                     var st = s.Skill(kv.Key);
                     st.Xp = Json.GetDouble(e, "xp");
-                    var mastery = Json.GetObject(e, "mastery");
-                    if (mastery != null)
-                        foreach (var m in mastery)
-                            st.MasteryXp[m.Key] = m.Value is long ? (long)m.Value : m.Value is double ? (double)m.Value : 0;
+                    var proficiency = Json.GetObject(e, "proficiency");
+                    if (proficiency != null)
+                        foreach (var m in proficiency)
+                            st.ProficiencyXp[m.Key] = m.Value is long ? (long)m.Value : m.Value is double ? (double)m.Value : 0;
                 }
 
             var a = Json.GetObject(d, "action");

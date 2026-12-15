@@ -429,7 +429,7 @@ namespace Lemrov.Unity.UI
             if (game != null)
             {
                 game.LevelUp -= OnLevelUp;
-                game.MasteryLevelUp -= OnMasteryLevelUp;
+                game.ProficiencyLevelUp -= OnProficiencyLevelUp;
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
                 game.WishOrbFound -= OnWishOrbFound;
@@ -476,7 +476,7 @@ namespace Lemrov.Unity.UI
             BuildSidebar();
             if (game == null) return;
             game.LevelUp += OnLevelUp;
-            game.MasteryLevelUp += OnMasteryLevelUp;
+            game.ProficiencyLevelUp += OnProficiencyLevelUp;
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
             game.WishOrbFound += OnWishOrbFound;

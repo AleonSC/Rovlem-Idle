@@ -11,7 +11,7 @@ namespace Lemrov
 
         public SkillBoosts Boosts(string skillId) { return SkillBoosts.Of(Content, State, skillId); }
 
-        /// <summary>Seconds per action for a node after mastery, shop boosts, gloves, jewellery and quest rewards. Quest nodes always take their base time.</summary>
+        /// <summary>Seconds per action for a node after proficiency, shop boosts, gloves, jewellery and quest rewards. Quest nodes always take their base time.</summary>
         public double ActionSeconds(NodeDef node) { return ActionSeconds(node, true); }
 
         /// <summary>As <see cref="ActionSeconds(NodeDef)"/>; withOvertime false leaves out overtime (it runs out, so
@@ -20,40 +20,40 @@ namespace Lemrov
         {
             if (node.QuestId != null) return node.ActionSeconds;
             // Cached per node: this runs several times per action, per foreman, per plot and per frame. The entry holds
-            // while StatVersion, the node's mastery level and whether the skill has overtime left are unchanged.
-            int mastery = State.Skill(node.SkillId).MasteryLevel(node.Id);
-            if (previewing > 0) return ComputeActionSeconds(node, withOvertime, mastery); // gear swapped in for a moment
+            // while StatVersion, the node's proficiency level and whether the skill has overtime left are unchanged.
+            int proficiency = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
+            if (previewing > 0) return ComputeActionSeconds(node, withOvertime, proficiency); // gear swapped in for a moment
             bool overtime = State.OvertimeLeft(node.SkillId) > 0;
             SpeedCache e;
             if (!speedCache.TryGetValue(node, out e)) speedCache[node] = e = new SpeedCache();
-            if (e.Version != StatVersion || e.Mastery != mastery || e.Overtime != overtime)
+            if (e.Version != StatVersion || e.Proficiency != proficiency || e.Overtime != overtime)
             {
                 e.Version = StatVersion;
-                e.Mastery = mastery;
+                e.Proficiency = proficiency;
                 e.Overtime = overtime;
                 e.With = e.Without = double.NaN;
             }
             if (withOvertime)
             {
-                if (double.IsNaN(e.With)) e.With = ComputeActionSeconds(node, true, mastery);
+                if (double.IsNaN(e.With)) e.With = ComputeActionSeconds(node, true, proficiency);
                 return e.With;
             }
-            if (double.IsNaN(e.Without)) e.Without = ComputeActionSeconds(node, false, mastery);
+            if (double.IsNaN(e.Without)) e.Without = ComputeActionSeconds(node, false, proficiency);
             return e.Without;
         }
 
         sealed class SpeedCache
         {
-            public int Version, Mastery;
+            public int Version, Proficiency;
             public bool Overtime;
             public double With, Without;
         }
 
         readonly Dictionary<NodeDef, SpeedCache> speedCache = new Dictionary<NodeDef, SpeedCache>();
 
-        double ComputeActionSeconds(NodeDef node, bool withOvertime, int mastery)
+        double ComputeActionSeconds(NodeDef node, bool withOvertime, int proficiency)
         {
-            double m = Mastery.ActionTimeMultiplier(mastery);
+            double m = Proficiency.ActionTimeMultiplier(proficiency);
             var b = Boosts(node.SkillId);
             if (!withOvertime) b.Overtime = false;
             if (node.Plot) { b.Workers = 1; b.Overtime = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
@@ -64,7 +64,7 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Share of a completed action's XP and mastery that is yours: hired workers (and their overtime) only add items,
+        /// Share of a completed action's XP and proficiency that is yours: hired workers (and their overtime) only add items,
         /// so each action gives 1 / <see cref="SkillBoosts.WorkerPower"/> of the node's XP. XP per hour stays what you
         /// would earn alone, while items per hour grow with the crew. 1 for quest nodes and farm plots (no workers).
         /// </summary>
@@ -77,26 +77,26 @@ namespace Lemrov
         /// <summary>XP one completed action of this node gives now (before pet, outfit, jewellery and totem bonuses).</summary>
         public double XpPerAction(NodeDef node) { return node.Xp * XpShare(node); }
 
-        /// <summary>Your stealth on a Thieving mark (<see cref="Lemrov.Stealth"/>): level + mastery of it + stealth items.</summary>
+        /// <summary>Your stealth on a Thieving mark (<see cref="Lemrov.Stealth"/>): level + proficiency of it + stealth items.</summary>
         public int StealthOn(NodeDef node) { return Lemrov.Stealth.Of(Content, State, node); }
 
         /// <summary>Thieving success chance on a mark now, before the Slippery gloves (<see cref="TheftDef.Chance"/>).</summary>
         public double TheftChance(NodeDef node) { return node.Theft == null ? 1 : TheftDef.Chance(node, StealthOn(node)); }
 
-        /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
+        /// <summary>Chance a recipe keeps its inputs: proficiency plus the shop's Thrift (0 for gathering).</summary>
         public double KeepChance(NodeDef node)
         {
             if (node.Inputs.Count == 0 || node.QuestId != null) return 0; // quest nodes ignore the shop, as for speed
-            int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
-            return Math.Min(1, Mastery.PreserveChance(m) + Boosts(node.SkillId).KeepChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Keep));
+            int m = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
+            return Math.Min(1, Proficiency.PreserveChance(m) + Boosts(node.SkillId).KeepChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Keep));
         }
 
-        /// <summary>Chance to double an action's output: mastery plus the shop's Surplus.</summary>
+        /// <summary>Chance to double an action's output: proficiency plus the shop's Surplus.</summary>
         public double DoubleChance(NodeDef node)
         {
-            if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no mastery)
-            int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
-            return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
+            if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no proficiency)
+            int m = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
+            return Math.Min(1, Proficiency.DoubleChance(m) + Boosts(node.SkillId).DoubleChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
                 + Devotion.Bonus(Content, State, BlessingKind.Yield, node.SkillId)
                 + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0));
         }

@@ -1,6 +1,6 @@
 # Lemrov
 
-Idle game with skills, mastery, a shared bank, idle combat and offline progress. Unity 6 (`6000.6.7f1`).
+Idle game with skills, proficiency, a shared bank, idle combat and offline progress. Unity 6 (`6000.6.7f1`).
 
 ## Open it
 Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns the runner and the UI
@@ -14,7 +14,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
 | `Core/Items/` | Item definitions and the `Bank`. |
-| `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. `Totems.cs`: Crafting's XP boosts. |
+| `Core/Skills/` | Skills, nodes, XP curve (99 max), proficiency bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
 | `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
@@ -24,11 +24,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
-| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Mastery (rules, milestones, your highest nodes; node pages' Mastery row links there). |
+| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. Save safety, in layers: atomic write + `.bak`; a damaged main file is quarantined and the `.bak` (then the newest readable snapshot) loads; **snapshots** (`snap_<id>_<ticks>_<tag>`: newest 5 at most hourly, one a day for a week, and the save before each version migration and each restore), restorable in Settings → Data; `saveSerial` refuses a save from a stale second window (`SaveConflictException`); export as a code or a file in `persistentDataPath/backups` (`Game/SaveFiles`; import also takes a raw save JSON); `Backups.ShouldRemind` nudges on load when no export for 3 days. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Lemrov.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Banner` (the house style's parts: README "UI style"), `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Throttle` (time-based "every N seconds"), `Motion` (arc/easing for flyers), `Clickables` (what counts as clickable for hover/cursor/click sound), `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen` (title screen; its motion: `MenuFx`: intro, wordmark glint, backdrop drift, motes, light rays, Continue shine, the step back on Continue), `Transitions` (launch splash, keep doors + offline report on entering a profile; seam dust, seal glint, the game screen settling as they open), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `StatsGraphs` (the Statistics panel's charts), `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`, sharing `SceneKit` (background strip, helper looks, `PopLayer` pooled pop-ups and splats). `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs), `LootFlight` (rare finds fly to the Bank or Pets entry) and `Magnifier` (a draggable box that enlarges part of the screen; taps inside it reach what it shows. Opened from the More sheet in portrait (phone or desktop), or a top-bar icon on phones in landscape. While on, the game panel renders into a texture that a second panel draws). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Lemrov.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Banner` (the house style's parts: README "UI style"), `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Throttle` (time-based "every N seconds"), `Motion` (arc/easing for flyers), `Clickables` (what counts as clickable for hover/cursor/click sound), `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen` (title screen; its motion: `MenuFx`: intro, wordmark glint, backdrop drift, motes, light rays, Continue shine, the step back on Continue), `Transitions` (launch splash, keep doors + offline report on entering a profile; seam dust, seal glint, the game screen settling as they open), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`) and popups (`ProficiencyTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `StatsGraphs` (the Statistics panel's charts), `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`, sharing `SceneKit` (background strip, helper looks, `PopLayer` pooled pop-ups and splats). `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs), `LootFlight` (rare finds fly to the Bank or Pets entry) and `Magnifier` (a draggable box that enlarges part of the screen; taps inside it reach what it shows. Opened from the More sheet in portrait (phone or desktop), or a top-bar icon on phones in landscape. While on, the game panel renders into a texture that a second panel draws). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Lemrov.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `banner` (the house style's parts), `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `LemrovTheme.tss`: default control theme. |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -50,10 +50,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   the home skill's best node at their level gained, so the 50-75% rules hold; quest bosses, nests and map finds give as
   many more as the price fell.
   Content is written at ×1 (one log, its old price); the pass runs in `CreateDefault`. Test: `GatherYield`.
-- **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
-  processing gets up to 20% chance to keep inputs from mastery 50.
-  The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
-  every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
+- **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
+  processing gets up to 20% chance to keep inputs from proficiency 50.
+  The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
+  every step from `Proficiency.Tree(node)`, reached ones lit and the next one highlighted.
 - **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.
   - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Ranged** (2.0 s,
     ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
@@ -169,7 +169,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     that skill's shop page once it reaches level 99 (`Game.BuyGloves`, one pair, into the bank only; the card shows locked before). Gloves slot,
     only in their skill's gear set (`Outfits.WrongSet`/`SkillOf`), no combat stats. Each has its own `GlovePerk`:
     Woodcutting bird nests, Mining sapphires, Fishing catches already cooked, Foraging no junk, Thieving caught half as
-    often, Sailing 15% faster, Smithing +15% keep, Cooking +15% double, Crafting double mastery XP, Fletching clicks
+    often, Sailing 15% faster, Smithing +15% keep, Cooking +15% double, Crafting double proficiency XP, Fletching clicks
     push twice as far, Inscription coins worth 25% of what it makes. Rules in `SkillAction` and `Game.Shop.cs`.
 - **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`; its panel was removed while the Exchange is reworked): a simulated market for the main
   output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
@@ -285,8 +285,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   plot (`Game.Plant(plot, crop)`), which needs the crop's Farming level (and rank) and uses one of its seed
   (`NodeDef.Seed`). **Seeds are loot**: monster drops, pickpocket targets, bird nests and chores; tree **saplings** are
   rare drops from Wyvern up. A planted plot grows on its own, whatever you're doing and offline, over the crop's grow
-  time (`ActionSeconds`: mastery, tools and know-how shorten it, workers don't). A ripe plot waits until you harvest it
-  (`Game.Harvest(plot)`, instant: the crop, XP and mastery of one action, and the pet/wish-orb rolls for the whole grow
+  time (`ActionSeconds`: proficiency, tools and know-how shorten it, workers don't). A ripe plot waits until you harvest it
+  (`Game.Harvest(plot)`, instant: the crop, XP and proficiency of one action, and the pet/wish-orb rolls for the whole grow
   time), then is left empty; it remembers its crop for **Plant all** (`Game.PlantAll`) and a quick click
   (`Game.SuggestedCrop`). A **tree** (`NodeDef.Perennial`) grows again after each harvest with no new sapling, until
   uprooted (`Game.Uproot`). Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
@@ -294,7 +294,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (48), Lavender (52), Moonleaf (56): Cooking brews them into teas (`ContentDb.Teas`). Fruit trees: Apple (60), Pear
   (66), Plum (72), Cherry (80), Starfruit (90): fruit is eaten raw. UI: `FarmField` (folds; a tab per tier over one sideways row of its plot
   cards, each with a seed picker for its tier, Harvest, Uproot, Unlock) above the chore and crop cards (vegetables have no
-  card: they are planted from the beds) (mastery, seeds, "+ Plant"
+  card: they are planted from the beds) (proficiency, seeds, "+ Plant"
   into the first empty plot of its tier). The skill's workers are **farmhands**: the first works the last open plot,
   the next the one before; they replant its crop when a seed turns up and harvest it as soon as it ripens. No foreman,
   overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when planted) count from Farming's gear set
@@ -302,10 +302,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (one plot per crop) fill the field with what was growing; a v14 save that had worked its field starts at Farmer
   (v15); v15 saves keep their open beds, and the old picking jobs (Pick Potatoes …) move to the chores (v16).
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
-    instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
-    to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's mastery to 0 at mastery 50
-    (`GameRules.ForageCleanMastery`). XP and mastery either way. The node card's Loot list and the wiki show the
-    chances at your mastery (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at mastery 1, Flax 100% / Weeds 0% at 50.
+    instead of the plant, so every pick still gives an item. The junk chance at proficiency 1 goes from 30% (Flax Patch)
+    to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's proficiency to 0 at proficiency 50
+    (`GameRules.ForageCleanProficiency`). XP and proficiency either way. The node card's Loot list and the wiki show the
+    chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
     Counted as `skill.junk.*` (Statistics → General).
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
   three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a workplace
@@ -327,7 +327,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
   (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
-  queue steps, daily tasks, mastery and node statistics to `fletch_*`.
+  queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
     Inscription Bark (2) on the card (`ContentDb.Barks`).
@@ -337,7 +337,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Staves** (`ContentDb.StaffInscriptions`): Inscription finishes the blank staves Crafting carves, with one glyph
     per wood: Wooden (5, 10 Air), Oak (15, 10 Earth), Willow (25, 10 Fire), Maple (45, 10 Storm), Yew (62, 10 Magma),
     Ironwood (78, 8 Void), Elderwood (92, 8 Soul). Each glyph unlocks before its staff. Saves before v13 had
-    `craft_staff_*`; the migration renames it to `craft_blank_staff_*` (actions, queue, foremen, dailies, mastery, stats).
+    `craft_staff_*`; the migration renames it to `craft_blank_staff_*` (actions, queue, foremen, dailies, proficiency, stats).
   - XP is per action. Glyphs feed Magic spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
@@ -370,18 +370,18 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success is
   **Stealth vs Perception** (`Core/Skills/Stealth.cs`): `min(1, (100 + stealth) / (100 + perception))`. A mark's
   perception is fixed (`TheftDef.Perception` = 100 + 1.2 × its level, `Stealth.PerceptionFor`); your stealth on it is
-  your Thieving level + your mastery of that mark + your **stealth items**. A new mark is about 50-60%; mastering it
-  takes you to **100%** (then it never fails, so it can idle safely). Level 99 + mastery 99 beats every mark but the
+  your Thieving level + your proficiency of that mark + your **stealth items**. A new mark is about 50-60%; mastering it
+  takes you to **100%** (then it never fails, so it can idle safely). Level 99 + proficiency 99 beats every mark but the
   top few, which also need stealth items. Stealth above perception adds up to +20% double loot
   (`Stealth.DoubleBonus`, in `Game.DoubleChance`). **Stealth items** (`ContentDb.StealthItems`,
   `GameContent.StealthItemList`, `ItemDef.Stealth`): each pickpocket mark rarely drops its own unique one, Burlap Hood
   (Farmer, +1) to Shadow Key (Royal Treasurer, +8), 40 in all; each counts on every mark while it's in the bank
   (Sell all keeps them). More stealth makes them likelier (`Stealth.ItemFactor`). Nothing is saved: stealth is worked
-  out from levels, mastery and the bank. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
+  out from levels, proficiency and the bank. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
   the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`) and gold per hour. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
   lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s. The hit leans high on a new NPC and
-  low once mastered (`TheftDef.RollHit`: roll^3 at mastery 99, roll^(1/3) at mastery 1; average ~75% → ~25% up the range).
+  low once mastered (`TheftDef.RollHit`: roll^3 at proficiency 99, roll^(1/3) at proficiency 1; average ~75% → ~25% up the range).
   **Stature** (`Core/Skills/PlayerStature.cs`) is thieving's own bar, separate from HP: max 90 + 10 per Thieving
   level, regen 0.2%/s, and you auto-drink your chosen **tea** below 40% (`GameState.TeaItemId`, picked on the
   Thieving page's Tea card or in the bank). At 0 Stature you're **knocked out**: a 60 s stun
@@ -400,7 +400,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
   pets get theirs automatically.
   - Skill levels 10/25/50/75/99, and 100/1K/10K actions per skill.
-  - Total level and mastery milestones.
+  - Total level and proficiency milestones.
   - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
     announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
@@ -427,7 +427,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (tools, know-how, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
   - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
-    `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and mastery XP, so XP per hour is what you'd earn alone
+    `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
     (totem charges are spent at the same share). Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
   - **Tools**: bronze (level 10, 250 + 10 bronze bars), iron (level 20, 2.5K + 30 iron bars), steel (level 40, 15K +
@@ -439,7 +439,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     know-how for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
-    8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
+    8K) +2.5% per level to double the output. Both add to proficiency's chances (`Game.KeepChance` / `Game.DoubleChance`).
   - **Overtime** (shop section under the upgrade groups, `Game.BuyOvertime`): with at least one hired worker, pay for 1 h shifts
     (up to 8 h booked). Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
     that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
@@ -449,7 +449,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,
-    mastery or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
+    proficiency or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
     time each action step ran, and `Game.Tick` stops the action at each foreman trip (`TimeToForemanEvent`) so what
     they bring is banked at the right moment; they roll on their own `Game.ForemanRng`. So big ticks match small
     ones, even when a foreman feeds your food or a recipe. Saved as `"foremen"` (additive): node + trip timer per skill. The node card shows "FOREMAN"; the offline
@@ -488,7 +488,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
   choice. Node and boss steps count a stat's growth since the step began, so they finish offline too and stop the
   action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
-  bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give no mastery and
+  bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give no proficiency and
   ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
   Quests: The Hen Thief (Town Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
   and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
@@ -525,7 +525,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - UI Toolkit, built in code (no UXML). Each screen is a `Panel`: built once, `Refresh()` every frame updates text, bars and state classes only.
   Panels that subscribe to `Game` events unsubscribe in `Unbind()` (called when the profile closes).
 - Per-frame text: build a string only when the values behind it change (`Stamp`, `Kit/Stamp.cs`), then `Ui.SetText`.
-  Cheap stamp inputs: `Game.StatVersion` (gear, upgrades, levels, mastery, quests, ...: also guards the cached
+  Cheap stamp inputs: `Game.StatVersion` (gear, upgrades, levels, proficiency, quests, ...: also guards the cached
   `ActionSeconds`; call `InvalidateStats()` after editing `State` by hand), `Bank.Version`, `Statistics.KeysVersion`.
   For checks run every frame use the bool queries (`CanBuyNow`, `CanPlantNow`, `NodeLocked`, ...), not the ones that
   return a reason string. Move animated elements with `style.translate`, not `left`/`top`.
@@ -602,7 +602,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows
   everything about the entry. For items: category, sell price, owned, total obtained, where to get it (node, level,
   quantity, chance, time; monster drops), what uses it (recipes, food, selling). For nodes: level, base and your
-  action time, XP and XP/h, mastery, double/keep chances, needs and gives, gold/h. Skills, monsters, pets and
+  action time, XP and XP/h, proficiency, double/keep chances, needs and gives, gold/h. Skills, monsters, pets and
   upgrades have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
 - Appearance layout (`AppearancePanel.cs`, compact): landscape has the character customizer as a column on the left
@@ -718,7 +718,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Holding anything with a hover card still (mouse 0.6 s, touch 1.25 s) opens its wiki page; a small bar fills while
   held and the release is swallowed at the root so the press doesn't also act. Drags (moving 8 px, bank tile lift) cancel it.
   - Items (icons and names everywhere): sell price, healing, owned, locked/food, top 3 sources and uses.
-  - Nodes (skill cards, work-scene targets, queue, top-bar action icon): skill, level needed, your action time, XP, mastery, needs and
+  - Nodes (skill cards, work-scene targets, queue, top-bar action icon): skill, level needed, your action time, XP, proficiency, needs and
     gives; thieving NPCs add success chance and what happens when caught.
   - Monsters (combat list, the fight, queue, completion log): stats, your kills, top drops.
   - Pets (pets panel, completion log, welcome-back): skill, bonus, drop rate, when found. Unfound pets and

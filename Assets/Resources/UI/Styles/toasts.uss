@@ -93,7 +93,7 @@
 .lvl-fill { height: 100%; width: 0; background-color: var(--gold); transition-property: width; transition-duration: 0.8s; transition-timing-function: ease-out; }
 .toast-level { border-color: var(--gold); }
 .toast-level .toast-text { color: var(--gold-bright); }
-.toast-mastery .toast-text { color: var(--steel-light); }
+.toast-proficiency .toast-text { color: var(--steel-light); }
 .toast-danger { border-color: var(--danger); }
 .toast-icon { margin-left: 12px; flex-shrink: 0; }
 .toast-pet { border-color: var(--pet); background-color: var(--pet-bg); }

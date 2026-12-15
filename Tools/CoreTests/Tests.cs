@@ -31,7 +31,7 @@ static partial class Tests
         Run("Fishing spots are grouped by body of water", FishingGroups);
         Run("Mining rocks are grouped into Core Ores and Gem Rocks", MiningGroups);
         Run("Crafting recipes are grouped by kind; crude weapons at level 1", CraftingGroups);
-        Run("Mastery speeds up actions", MasterySpeed);
+        Run("Proficiency speeds up actions", ProficiencySpeed);
         Run("Active click speeds up an action", ActiveClick);
         Run("Combat kills, loots and trains", CombatIdle);
         Run("Combat death stops the fight", CombatDeath);
@@ -130,7 +130,7 @@ static partial class Tests
         Run("Thieving: stealth items", StealthItems);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
-        Run("Thieving: hit range leans low with mastery", TheftHitRange);
+        Run("Thieving: hit range leans low with proficiency", TheftHitRange);
         Run("Thieving offline", TheftOffline);
         Run("Thieving: Stature and teas", StatureTeas);
         Run("Thieving: ranks and kinds of job", TheftKinds);
@@ -185,6 +185,7 @@ static partial class Tests
         Run("Fletching: stringing bows and making arrows earns coins", FletchingProfit);
         Run("XP rate and time to next level", XpRateToLevel);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
+        Run("Saves: v17 renames mastery to proficiency", MigrateV17Proficiency);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
         Run("Arrows: a bow fires the best arrow you have; out of arrows, the fight stops", BowArrows);
@@ -194,7 +195,7 @@ static partial class Tests
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Combat stances: speed, damage, defence, counters, slowed enemies; picking a style", CombatStances);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
-        Run("Foraging: junk instead of the plant, fading out with mastery; loot shows it", ForagingJunk);
+        Run("Foraging: junk instead of the plant, fading out with proficiency; loot shows it", ForagingJunk);
         Run("Style armour: plate Melee, leather Ranged, robes Magic; bonuses only with their style", StyleArmour);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);

@@ -244,7 +244,7 @@ namespace Lemrov
                 new { Skill = "sailing", N = "Sailor's Gloves", P = GlovePerk.Swift, V = 0.15 },
                 new { Skill = "smithing", N = "Blacksmith's Gloves", P = GlovePerk.Keep, V = 0.15 },
                 new { Skill = "cooking", N = "Chef's Gloves", P = GlovePerk.Double, V = 0.15 },
-                new { Skill = "crafting", N = "Artisan's Gloves", P = GlovePerk.Mastery, V = 1.0 },
+                new { Skill = "crafting", N = "Artisan's Gloves", P = GlovePerk.Proficiency, V = 1.0 },
                 new { Skill = "fletching", N = "Fletcher's Gloves", P = GlovePerk.Nimble, V = 1.0 },
                 new { Skill = "inscription", N = "Scribe's Gloves", P = GlovePerk.Stipend, V = 0.25 },
                 new { Skill = "farming", N = "Farmer's Gloves", P = GlovePerk.Regrow, V = 0.25 },

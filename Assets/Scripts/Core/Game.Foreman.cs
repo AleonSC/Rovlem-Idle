@@ -5,7 +5,7 @@ namespace Lemrov
 {
     /// <summary>
     /// Foremen: bought once per gathering skill (the "_foreman" upgrade), they keep that skill's crew gathering on one
-    /// node while you train something else (or nothing), at GameRules.ForemanRate of your speed there. No XP, mastery or
+    /// node while you train something else (or nothing), at GameRules.ForemanRate of your speed there. No XP, proficiency or
     /// pets: only items. Time moves through Tick, so it works offline too. While you train the skill yourself the
     /// foreman rests (you're already working the crew).
     /// </summary>
@@ -238,12 +238,12 @@ namespace Lemrov
             }
         }
 
-        /// <summary>One trip: the node's outputs (mastery and foraging rolls as yours), no XP, mastery or pets.</summary>
+        /// <summary>One trip: the node's outputs (proficiency and foraging rolls as yours), no XP, proficiency or pets.</summary>
         void ForemanTrip(NodeDef node)
         {
             var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id };
-            int mastery = State.Skill(node.SkillId).MasteryLevel(node.Id);
-            info.Junk = RollJunk(node, mastery, false, info.Gained, ForemanRng);
+            int proficiency = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
+            info.Junk = RollJunk(node, proficiency, false, info.Gained, ForemanRng);
             if (!info.Junk)
             {
                 info.Doubled = ForemanRng.NextDouble() < DoubleChance(node);

@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// In-game wiki: type anything, results update as you type (left), the chosen page shows on the
     /// right with every fact from <see cref="Wiki"/>. Linked rows open that page; Back walks the history.
-    /// The page's values (owned, kills, mastery) update in place, looked at again when what they come from moves (the
+    /// The page's values (owned, kills, proficiency) update in place, looked at again when what they come from moves (the
     /// bank, stats, levels; checked twice a second, and every few seconds regardless); it is rebuilt only when its layout changes.
     /// </summary>
     public sealed class WikiPanel : Panel
@@ -106,7 +106,7 @@ namespace Lemrov.Unity.UI
             if (current != null && pageCheck.Due(0.5f) && (PageInputs().Changed(ref inputsStamp) | pageForce.Due(5f))) BuildPage();
         }
 
-        /// <summary>What wiki pages mostly read: the bank, stats behind StatVersion (levels, mastery, gear, upgrades),
+        /// <summary>What wiki pages mostly read: the bank, stats behind StatVersion (levels, proficiency, gear, upgrades),
         /// which stats exist, achievements, pets, and the page's skill XP.</summary>
         Stamp PageInputs()
         {

@@ -241,7 +241,7 @@ namespace Lemrov.Unity.UI
                 art.Add(status);
                 Root.Add(art);
 
-                bar = new Bar("bar-mastery", "plot-bar");
+                bar = new Bar("bar-proficiency", "plot-bar");
                 bar.SetColor(Theme.Skill(field.skill.Id));
                 Root.Add(bar);
                 harvest = Ui.Btn("Harvest", null, "btn-primary", "btn-small", "plot-action");
