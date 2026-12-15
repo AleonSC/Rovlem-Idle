@@ -719,7 +719,8 @@ static partial class Tests
         foreach (var n in content.Skill("foraging").Nodes)
             Check(n.Forage != null && n.Forage.JunkItemId == "weeds" && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1, n.Id + " can give junk");
         var weeds = content.Item("weeds");
-        Check(weeds != null && weeds.SellValue > 0 && weeds.SellValue < content.Item("flax").SellValue, "weeds sell for a little");
+        var flaxDrop = content.Node("foraging", "flax_patch").Outputs[0];
+        Check(weeds != null && weeds.SellValue > 0 && weeds.SellValue < content.Item("flax").SellValue * (flaxDrop.Min + flaxDrop.Max) / 2.0, "weeds sell for less than a pick of flax");
         Check(Completion.Sources(content, "weeds").Count == content.Skill("foraging").Nodes.Count + 1, "every plant is a source of weeds (and Farming's weeding chore)");
 
         // Chance: full at mastery 1, falling evenly, none from the clean mastery on.
@@ -758,7 +759,7 @@ static partial class Tests
         }
         var bank = g.State.Bank;
         Check(seen.Count == 2 && seen[0].Junk && seen[0].Gained.Count == 1 && !seen[1].Junk && seen[1].Gained.Count == 1, "junk, then the plant: always an item");
-        Check(bank.Count("flax") == 1 && bank.Count("weeds") == 1, "one flax, one weeds: " + bank.Count("flax") + "/" + bank.Count("weeds"));
+        Check(bank.Count("flax") >= patch.Outputs[0].Min && bank.Count("flax") <= patch.Outputs[0].Max && bank.Count("weeds") == 1, "a pick of flax, one weeds: " + bank.Count("flax") + "/" + bank.Count("weeds"));
         Check(g.State.Skill("foraging").Xp == 2 * patch.Xp && g.State.Skill("foraging").GetMasteryXp(patch.Id) == 2 * patch.MasteryXpPerAction, "XP and mastery every pick");
         var stats = g.State.Stats;
         Check(stats.Get(Stat.SkillJunk("foraging")) == 1 && stats.Get(Stat.SkillFails("foraging")) == 0 && stats.Get(Stat.SkillActions("foraging")) == 2, "counted");
@@ -787,6 +788,6 @@ static partial class Tests
         var page = wiki.Page(wiki.Find(WikiKind.Node, patch.Id), new Game(content, GameState.CreateNew("q", "T", T0)));
         var gives = page.Sections.Find(sec => sec.Title == "Gives");
         Check(page.Sections.Exists(sec => sec.Title == "Picking") && gives != null && gives.Lines.Exists(l => l.Label == "1 × Weeds")
-            && gives.Lines.Exists(l => l.Label == "1 × Flax" && l.Value == Format.Percent(1 - f.JunkChance)), "wiki: Gives lists flax at its success chance and the weeds");
+            && gives.Lines.Exists(l => l.Label == Format.Qty(patch.Outputs[0]).Substring(1) + " × Flax" && l.Value == Format.Percent(1 - f.JunkChance)), "wiki: Gives lists flax at its success chance and the weeds");
     }
 }

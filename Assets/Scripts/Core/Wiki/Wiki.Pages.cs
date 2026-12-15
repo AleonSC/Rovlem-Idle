@@ -326,6 +326,9 @@ namespace Lemrov
                 foreach (var it in c.ItemList)
                     if (it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == s.Id)
                         ws.Add(it.Name, "Lv " + it.Equip.Level + "  ·  " + Gear.Describe(it.Equip), Find(WikiKind.Item, it.Id), ss.Level >= it.Equip.Level ? 0 : ToneBad);
+                var weakTo = p.NewSection("Monsters weak to " + s.Name + " (+" + Format.Percent(GameRules.WeaknessBonus) + " accuracy and max hit)");
+                foreach (var m in c.MonsterList)
+                    if (CombatStyle.IsWeakTo(m, s.Id)) weakTo.Add(m.Name, "Combat level " + m.CombatLevel, Find(WikiKind.Monster, m.Id));
                 var ts = p.NewSection("Skill tree (Combat → Skill trees)");
                 foreach (var t in c.TalentsFor(s.Id))
                 {
@@ -502,8 +505,13 @@ namespace Lemrov
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());
-            var style = c.Skill(CombatStyle.Of(c, st));
-            o.Add("You hit it", Format.Percent(CombatFormulas.PlayerHitChance(c, st, m)) + " of attacks, up to " + CombatFormulas.PlayerMaxHit(c, st)
+            var lo = CombatLoadout.Of(c, st);
+            var style = c.Skill(lo.Style);
+            var weak = m.Weakness != null ? c.Skill(m.Weakness) : null;
+            if (weak != null)
+                o.Add("Weak to", weak.Name + " (+" + Format.Percent(GameRules.WeaknessBonus) + " accuracy and max hit)", Find(WikiKind.Skill, weak.Id),
+                    CombatStyle.IsWeakTo(m, lo.Style) ? ToneGood : 0);
+            o.Add("You hit it", Format.Percent(CombatFormulas.PlayerHitChance(c, st, m, lo)) + " of attacks, up to " + CombatFormulas.PlayerMaxHit(c, st, lo, m)
                 + (style != null ? " with " + style.Name : ""));
             o.Add("It hits you", Format.Percent(CombatFormulas.MonsterHitChance(c, st, m)) + " of swings");
             o.Add("Time per kill", "about " + Format.Seconds(CombatFormulas.SecondsPerKill(c, st, m)) + " at your levels and gear");

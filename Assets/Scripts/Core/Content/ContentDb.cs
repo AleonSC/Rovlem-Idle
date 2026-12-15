@@ -21,6 +21,8 @@ namespace Lemrov
             // In order: each part uses what the ones before it added.
             var gearRecipes = Items(c);
             GatheringSkills(c);
+            Dictionary<string, string> gatherHome;
+            var gathered = GatherPrices(c, out gatherHome); // before processing: recipe prices built from raw materials use the new prices
             ProcessingSkills(c, gearRecipes);
             DevotionSkill(c); // after the skills whose goods it burns
             Combat(c);
@@ -30,12 +32,162 @@ namespace Lemrov
 
             // ---- Quests (after areas and skills: bosses live in an area, quest nodes in a skill) ----
             QuestContent(c);
+            GatherYields(c, gathered, gatherHome); // after quests: their gathering nodes (Royal Oak, Copper Seam...) scale too
 
             // Last, so every skill, monster, pet and quest above gets its achievements.
             Achievements.AddDefaults(c);
 
             Descriptions.Apply(c);
             return c;
+        }
+
+        // ---- Gathering yield (GameRules.GatherYield): gathering outpaces the processing that eats it ----
+        // A raw material's guaranteed drop at a Woodcutting, Mining, Fishing or Foraging node is multiplied by the yield
+        // for the node's level, and the item sells for its old price over the yield at its lowest node (at least 1),
+        // so gathering's coins per hour stay about where they were (items already worth 1-2 can't drop that far: those
+        // nodes earn more). Every side source (Sailing, Thieving, monsters, Farming, another gathering skill's node,
+        // like Foraging's silverbark) gives as many more as the home skill's best node at its level gained, so it keeps
+        // its 50-75% share (CONTENT_RULES); quest bosses, nests and map finds give as many more as the price fell.
+
+        static readonly string[] GatherYieldSkills = { "woodcutting", "mining", "fishing", "foraging" };
+
+        /// <summary>The yield a guaranteed drop of this item gets at a gathering node of this level.</summary>
+        static double GatherYieldOf(string itemId, int level)
+        {
+            return GameRules.GatherYield(level) * (itemId == "coal" ? GameRules.GatherYieldCoal : 1);
+        }
+
+        static bool Guaranteed(Drop d) { return d.Chance >= 1 && d.OneOf == null && d.ItemId != "bird_nest"; }
+
+        /// <summary>
+        /// Reprices the raw materials of the gathering skills (run before processing, so recipe prices built from them
+        /// follow). Returns how far each repriced item's price fell (old / new). Only nodes defined so far count: a later
+        /// node's own item (charted mint, which Farming also grows) keeps its price and its yield.
+        /// </summary>
+        /// <param name="home">Each repriced item's home: the gathering skill of its lowest node (silverbark: Woodcutting,
+        /// not Foraging's late thicket).</param>
+        static Dictionary<string, double> GatherPrices(GameContent c, out Dictionary<string, string> home)
+        {
+            var lowest = new Dictionary<string, int>();
+            var gatherHome = home = new Dictionary<string, string>();
+            foreach (var skillId in GatherYieldSkills)
+                foreach (var n in c.Skill(skillId).Nodes)
+                    foreach (var d in n.Outputs)
+                    {
+                        int lvl;
+                        if (Guaranteed(d) && (!lowest.TryGetValue(d.ItemId, out lvl) || n.LevelRequired < lvl))
+                        {
+                            lowest[d.ItemId] = n.LevelRequired;
+                            gatherHome[d.ItemId] = skillId;
+                        }
+                    }
+            var fell = new Dictionary<string, double>();
+            foreach (var kv in lowest)
+            {
+                var it = c.Item(kv.Key);
+                int old = it.SellValue;
+                it.SellValue = Math.Max(1, (int)Math.Round(old / GatherYieldOf(kv.Key, kv.Value)));
+                fell[kv.Key] = (double)old / it.SellValue;
+            }
+            return fell;
+        }
+
+        /// <summary>Multiplies every drop of a repriced item, everywhere (run once all content is in). Every factor is
+        /// worked out from the content as written before any drop changes.</summary>
+        static void GatherYields(GameContent c, Dictionary<string, double> fell, Dictionary<string, string> gatherHome)
+        {
+            var work = new List<KeyValuePair<List<Drop>, Func<string, double>>>();
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    int level = n.LevelRequired;
+                    string skillId = s.Id;
+                    // The item's own skill: the yield for the node's level. Anyone else's node (Foraging's silverbark,
+                    // Sailing, Thieving, Farming): as much more as the home skill's best node at that level gained.
+                    work.Add(new KeyValuePair<List<Drop>, Func<string, double>>(n.Outputs, id =>
+                        gatherHome[id] == skillId ? GatherYieldOf(id, level) : HomeGain(c, id, level, skillId)));
+                }
+            foreach (var m in c.MonsterList)
+            {
+                int level = Math.Max(1, m.CombatLevel);
+                work.Add(new KeyValuePair<List<Drop>, Func<string, double>>(m.Drops, id => HomeGain(c, id, level, "combat")));
+            }
+            Func<string, double> byPrice = id => fell[id];
+            foreach (var m in c.QuestBossList) work.Add(new KeyValuePair<List<Drop>, Func<string, double>>(m.Drops, byPrice));
+            foreach (var p in c.PoiList) work.Add(new KeyValuePair<List<Drop>, Func<string, double>>(p.Reward, byPrice));
+            foreach (var it in c.ItemList) if (it.Contents != null) work.Add(new KeyValuePair<List<Drop>, Func<string, double>>(it.Contents, byPrice));
+
+            var factors = new List<double[]>();
+            foreach (var w in work) factors.Add(Factors(w.Key, fell, w.Value));
+            for (int i = 0; i < work.Count; i++) ScaleDrops(work[i].Key, factors[i]);
+        }
+
+        /// <summary>A skill is an item's home when one of its nodes with no inputs makes it as its main output.</summary>
+        static bool IsHome(GameContent c, SkillDef s, string itemId)
+        {
+            foreach (var n in s.Nodes)
+                if (!n.Plot && n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && n.Outputs[0].ItemId == itemId) return true;
+            return false;
+        }
+
+        /// <summary>How much more of an item the best home node open at this level makes once yields apply (1 when
+        /// there's no home node open: the side source is the only way then).</summary>
+        static double HomeGain(GameContent c, string itemId, int level, string notSkill)
+        {
+            double before = HomeRate(c, itemId, level, notSkill, false);
+            return before > 0 ? HomeRate(c, itemId, level, notSkill, true) / before : 1;
+        }
+
+        /// <summary>Per second of an item from the best node open at this level, with no inputs, of a home skill (not
+        /// <paramref name="notSkill"/>, Sailing or Thieving); <paramref name="scaled"/>: once yields apply.</summary>
+        static double HomeRate(GameContent c, string itemId, int level, string notSkill, bool scaled)
+        {
+            double best = 0;
+            foreach (var s in c.SkillList)
+            {
+                if (s.Id == notSkill || s.Id == "sailing" || s.Id == "thieving" || !IsHome(c, s, itemId)) continue;
+                bool yields = scaled && Array.IndexOf(GatherYieldSkills, s.Id) >= 0;
+                foreach (var n in s.Nodes)
+                {
+                    if (n.Plot || n.Inputs.Count > 0 || n.LevelRequired > level) continue;
+                    foreach (var o in n.Outputs)
+                        if (o.OneOf == null && o.ItemId == itemId)
+                            best = Math.Max(best, o.Chance * (o.Min + o.Max) / 2.0 / n.ActionSeconds * (yields ? GatherYieldOf(itemId, n.LevelRequired) : 1));
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Each drop's factor: for a repriced item <paramref name="factor"/>, a pool ("Random fish") the mean over
+        /// its items (items that weren't repriced count as 1), anything else 1.</summary>
+        static double[] Factors(List<Drop> drops, Dictionary<string, double> fell, Func<string, double> factor)
+        {
+            var fs = new double[drops.Count];
+            for (int i = 0; i < drops.Count; i++)
+            {
+                var ids = drops[i].OneOf ?? new[] { drops[i].ItemId };
+                double f = 0;
+                foreach (var id in ids) f += id != null && fell.ContainsKey(id) ? factor(id) : 1;
+                fs[i] = f / ids.Length;
+            }
+            return fs;
+        }
+
+        /// <summary>Gives each drop its factor times as many. A factor under 1.01 changes nothing (an item already worth
+        /// 1 elsewhere: its price didn't fall).</summary>
+        static void ScaleDrops(List<Drop> drops, double[] factors)
+        {
+            for (int i = 0; i < drops.Count; i++)
+            {
+                double f = factors[i];
+                if (f < 1.01) continue;
+                var d = drops[i];
+                // Whole numbers whose mean stays as close as it can to the old mean times f.
+                int min = Math.Max(1, (int)Math.Floor(d.Min * f));
+                d.Max = Math.Max(min, (int)Math.Round((d.Min + d.Max) * f - min));
+                d.Min = min;
+                drops[i] = d;
+            }
         }
 
         static TalentDef T(string id, string name, TalentEffect effect, double value)

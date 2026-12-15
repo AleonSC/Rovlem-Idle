@@ -336,7 +336,7 @@ static partial class Tests
         Check(g.DevGive("bar_steel", -1000) == -250 && g.State.Bank.Count("bar_steel") == 0, "remove clamps to owned");
         Check(g.DevGive("nope", 5) == 0, "unknown item ignored");
         g.DevGive(ItemIds.Coins, 1000000);
-        g.DevGive("bar_bronze", 10);
+        g.DevGive("bar_bronze", 50);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(10);
         string why;
         Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
