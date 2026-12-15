@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Statistics sections and the Settings folds (Restore a backup, Import a save, Error log) slide open and shut too; Statistics section titles get the gold line sweep
 - Loot tables slide open and shut, and the Ranks side-tab slides out and back instead of snapping
 - The foreman bar, Husbandry's pens and the node cards' Needs boxes slide open and shut too
 - Devotion: the Your Gods and Altar groups slide open and shut too, with the gold line sweep

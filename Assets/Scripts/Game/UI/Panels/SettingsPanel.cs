@@ -302,7 +302,7 @@ namespace Lemrov.Unity.UI
             var item = Ui.Div("set-item", "set-fold");
             var row = LinkRow(label, meta, out metaLabel);
             var body = Ui.Div("set-body");
-            Ui.OnClick(row, e => item.ToggleInClassList("open"));
+            Ui.OnClick(row, e => FoldMotion.Set(item, body, !item.ClassListContains("open")));
             item.Add(row);
             item.Add(body);
             card.Add(item);

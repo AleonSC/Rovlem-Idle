@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Fold animation also on Statistics and Settings folds
+- Decision: the Statistics panel's sections and the Settings panel's folds use the same fold animation; Statistics
+  section heads get the gold line sweep like the shop's group heads.
+- Why: not given ("do the statistics and settings folds too").
+
 ## 2026-12-15: Fold animation also on loot tables and the rank side-tab
 - Decision: loot tables slide open and shut like Needs boxes; the Ranks side-tab folds sideways with the same timing
   (its width runs to the new size while its content fades up).
