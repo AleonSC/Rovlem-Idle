@@ -343,7 +343,7 @@
    tab. Boxes inside the cards: square, --border on --panel-2, the picked one gold with a ◆ (Banner.Diamond). */
 .appear-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 16px; }
 .appear-side { width: 300px; flex-shrink: 0; flex-grow: 0; margin-right: 18px; }
-.appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 16px 18px 18px 18px; margin-top: 26px; }
+.appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 16px 18px 18px 18px; margin-top: 40px; }
 .appear-tabs {
     flex-shrink: 0; margin-bottom: 14px; border-bottom-width: 2px; border-color: var(--gold-dark);
 }
@@ -423,7 +423,8 @@
    margin leaves it room inside the column), the name on a plank, a ◆ rule, then a section per part. */
 /* Sized so the whole card fits the column without scrolling on a 16:9 screen: a 104 px portrait, tight rules and rows,
    every colour row on one line (12 swatches of 20 + 2 px fit the 274 px inside) and the outfits two rows of four. */
-.char-card { margin-top: 26px; padding: 0 12px 12px 12px; }
+/* 40 = the 26 px the portrait juts above the card + 14 px for its level tag (the column clips above its top). */
+.char-card { margin-top: 40px; padding: 0 12px 12px 12px; }
 .char-hero { align-items: center; margin-top: -26px; }
 .char-portrait { width: 104px; height: 104px; background-color: var(--bg-deep); }
 .char-plank { margin-top: -10px; min-width: 150px; }
