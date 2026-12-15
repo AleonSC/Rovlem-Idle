@@ -116,7 +116,7 @@ namespace Lemrov.Unity.UI
             box.RemoveFromClassList("folding");
             body.RemoveFromClassList("fold-running");
             body.style.height = StyleKeyword.Null;
-            if (fade) body.style.opacity = StyleKeyword.Null;
+            if (fade) body.style.opacity = new StyleFloat(StyleKeyword.Null); // back to the USS value
         }
     }
 }
