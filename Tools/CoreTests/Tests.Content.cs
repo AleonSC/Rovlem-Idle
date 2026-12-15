@@ -385,11 +385,19 @@ static partial class Tests
         Check(g.State.PlayerHp <= PlayerHealth.Max(g.State), "HP kept within the new max");
     }
 
+    /// <summary>A generated .wav, or the owner's own clip (.mp3/.ogg) that soundgen.py leaves alone.</summary>
+    static bool SfxExists(string name)
+    {
+        foreach (var ext in new[] { ".wav", ".mp3", ".ogg" })
+            if (File.Exists("Assets/Resources/Audio/Sfx/" + name + ext)) return true;
+        return false;
+    }
+
     static void ContentWiredIn()
     {
         var missing = new List<string>();
         foreach (var sk in content.SkillList)
-            if (sk.Sound != null && !File.Exists("Assets/Resources/Audio/Sfx/" + sk.Sound + ".wav")) missing.Add("Sfx/" + sk.Sound + " (soundgen.py)");
+            if (sk.Sound != null && !SfxExists(sk.Sound)) missing.Add("Sfx/" + sk.Sound + " (soundgen.py)");
         foreach (var a in content.AchievementList)
         {
             string icon = a.SkillId ?? a.IconId;
