@@ -45,8 +45,6 @@
 /* The seal: a banner portrait (Banner.Portrait) with the adventurer's level on top, over the panel's top edge. */
 .door-seal { position: absolute; left: 50%; top: 9%; width: 112px; height: 112px; margin-left: -56px; }
 .door-info { position: absolute; left: 0; right: 0; top: 9%; bottom: 3%; margin-top: 56px; align-items: center; }
-.door-bar { height: 4px; flex-shrink: 0; background-color: var(--bg-deep); }
-.door-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
 
 /* Door touches (Transitions.cs): a dim under the doors that fades as they open, grit from the seam, a glint on the seal. */
 .door-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--scrim-light); }

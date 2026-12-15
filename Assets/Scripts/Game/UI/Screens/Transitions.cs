@@ -35,7 +35,7 @@ namespace Lemrov.Unity.UI
         enum Doors { Idle, Closing, Shut, Opening }
         const float DoorSeconds = 0.5f;
         const float ShakeSeconds = 0.22f, ShakePixels = 6f;
-        readonly VisualElement doorLeft, doorRight, seal, info, barFill;
+        readonly VisualElement doorLeft, doorRight, seal, info;
         readonly Label sealLevel;
         readonly AwayReport report;
         Doors doors = Doors.Idle;
@@ -124,13 +124,9 @@ namespace Lemrov.Unity.UI
                 Root.Add(d);
             }
 
-            // The welcome panel (shared with the in-game modal), with a loading bar under its header.
+            // The welcome panel (shared with the in-game modal).
             info = Ui.Div("door-info");
             report = new AwayReport(runner, Open, false, "card", "away-doors");
-            var bar = Ui.Div("door-bar");
-            barFill = Ui.Div("door-bar-fill");
-            bar.Add(barFill);
-            report.Panel.Insert(report.Panel.IndexOf(report.Header) + 1, bar);
             info.Add(report.Root);
             Root.Add(info);
             // The seal sits on the panel's top edge, so it goes after it.
@@ -225,7 +221,6 @@ namespace Lemrov.Unity.UI
                     seal.style.scale = new Scale(Vector2.one * BackOut(pop));
                     info.style.opacity = Clamp01((t - 0.1f) / 0.25f);
                     float barK = Clamp01((t - 0.15f) / (hasReport ? 0.8f : 0.5f));
-                    barFill.style.width = Length.Percent(barK * 100f);
                     if (barK >= 1f)
                     {
                         // The report reveals row by row (AwayReport.Play), then Collect pops in; no report: open on our own.
@@ -288,7 +283,6 @@ namespace Lemrov.Unity.UI
             info.style.opacity = 0;
             info.style.translate = new Translate(0, 0);
             info.style.scale = new Scale(Vector2.one);
-            barFill.style.width = Length.Percent(0);
             Ui.Show(seal, true);
             Ui.Show(info, true);
             // Collect keeps its room while the report reveals (no jump), then pops in by itself (AwayReport).
