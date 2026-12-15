@@ -19,6 +19,12 @@ Entry format:
 - Why: "go with the step in animation" (chosen from the HTML mockup).
 - Rejected: "Gold wipe" (a gold seam sweeping the new scene across) and "Quick fade" (a plain 0.2 s crossfade).
 
+## 2026-12-15: Eye button on skill scenes, remembered per skill
+- Decision: a small eye bottom right of a skill's node area hides the node headers and cards to show the backdrop
+  scene; whether the list is hidden is saved per skill.
+- Why: not given.
+- Rejected: one setting shared by every skill.
+
 ## 2026-12-15: Incense goes inside Devotion
 - Decision: incense is part of Devotion: a censer that uses up sticks on its own (one per pyre burn, Auto-light) and only
   helps Devotion. The mockup (`mockups/incense`) was approved as is, effects and levels included, and implemented.
