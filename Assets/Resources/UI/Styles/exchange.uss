@@ -124,6 +124,7 @@
 /* ---- Skill panel: the foreman folds to one line (click the head); ranks fold sideways (Ui.SideFold) ---- */
 .fold-caret { margin-right: 6px; }
 .foreman-bar.open .fold-caret { rotate: 90deg; }
+.foreman-bar .fold-caret { transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic; }
 .foreman-col:hover .card-title { color: var(--gold-bright); }
 .rank-bar.ready { border-color: var(--gold); }
 .rank-bar.ready > .side-fold-tab { background-color: var(--gold-dark); }

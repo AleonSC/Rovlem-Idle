@@ -159,7 +159,7 @@ namespace UnityEngine.UIElements
     public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } public static implicit operator StyleScale(StyleKeyword k) { return new StyleScale(); } }
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } public static implicit operator StyleLength(StyleKeyword k) { return new StyleLength(); } public StyleLength(StyleKeyword k) { } public StyleLength(float f) { } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
-    public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
+    public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } public StyleFloat(StyleKeyword k) { } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } public static implicit operator StyleEnum<T>(StyleKeyword k) { return new StyleEnum<T>(); } }
     public class IResolvedStyle
     {
@@ -170,9 +170,9 @@ namespace UnityEngine.UIElements
     }
     public class IStyle
     {
-        public StyleLength width, height, left, top, right, bottom, marginLeft, marginBottom, paddingBottom, letterSpacing, minHeight;
+        public StyleLength flexBasis, width, height, left, top, right, bottom, marginLeft, marginBottom, paddingBottom, letterSpacing, minHeight;
         public StyleColor backgroundColor, color, borderTopColor, borderBottomColor, borderLeftColor, borderRightColor, unityBackgroundImageTintColor;
-        public StyleFloat opacity, flexGrow;
+        public StyleFloat opacity, flexGrow, flexShrink;
         public StyleTranslate translate;
         public StyleScale scale;
         public StyleRotate rotate;

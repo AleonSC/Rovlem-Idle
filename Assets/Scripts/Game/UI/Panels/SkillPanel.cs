@@ -1124,7 +1124,7 @@ namespace Lemrov.Unity.UI
                     needs.Add(head);
                     var needList = Ui.Div("node-needs-list");
                     needs.Add(needList);
-                    Ui.Fold(needs, head, "fold.needs/" + node.Id);
+                    FoldMotion.Bind(needs, head, needList, "fold.needs/" + node.Id);
                     head.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // a header click shouldn't start/stop the card's action
                     needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                     var content = panel.game.Content;
@@ -1217,7 +1217,7 @@ namespace Lemrov.Unity.UI
             /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
             public void SetFolded(bool folded, bool save = true)
             {
-                ApplyFolded(folded);
+                if (Root.ClassListContains("folded") != folded) FoldMotion.Morph(Root, () => ApplyFolded(folded));
                 if (save) Settings.SetOpen(foldKey, !folded);
                 else Settings.SetOpenUnsaved(foldKey, !folded);
             }

@@ -60,7 +60,6 @@ namespace Lemrov.Unity.UI
             gh.Add(Ui.Div("node-group-rule"));
             HoverCard.Hint(gh, "Dedicate an animal from your bank: favor and a Rite");
             group.Add(gh);
-            Ui.Fold(group, gh, "fold." + Devotion.SkillId + "/altar", true);
             var body = Ui.Div("node-group-grid", "altar-body");
             locked = Ui.Text("Opens at Devotion level " + Devotion.AltarLevel + ".", "devotion-note", "altar-locked");
             body.Add(locked);
@@ -74,6 +73,7 @@ namespace Lemrov.Unity.UI
             }
             body.Add(grid);
             group.Add(body);
+            FoldMotion.Bind(group, gh, body, "fold." + Devotion.SkillId + "/altar", true);
             Root.Add(group);
         }
 

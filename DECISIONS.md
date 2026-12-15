@@ -20,6 +20,31 @@ Entry format:
   shop vials kept (recommended option); sand: "mining but make it come from some other areas".
 - Rejected: sell-only pottery, a Herblore-only use, removing shop vials, sand only from coastal fishing.
 
+## 2026-12-15: Fold animation also on Statistics and Settings folds
+- Decision: the Statistics panel's sections and the Settings panel's folds use the same fold animation; Statistics
+  section heads get the gold line sweep like the shop's group heads.
+- Why: not given ("do the statistics and settings folds too").
+
+## 2026-12-15: Fold animation also on loot tables and the rank side-tab
+- Decision: loot tables slide open and shut like Needs boxes; the Ranks side-tab folds sideways with the same timing
+  (its width runs to the new size while its content fades up).
+- Why: not given ("do the loot tables and rank side-tab too").
+
+## 2026-12-15: Fold animation also on the foreman bar, pens and Needs boxes
+- Decision: the foreman bar, Husbandry's pens and node cards' Needs boxes use the same fold animation (0.22 s, eased
+  out). The foreman bar changes its whole layout when it opens, so it animates like a node card (height runs to the new
+  size, content fades up).
+- Why: not given ("yes, do the foreman bar, pens and needs boxes too").
+
+## 2026-12-15: Fold animation also on the Devotion shrine and altar
+- Decision: the shrine (Your Gods) and Altar groups use the same fold animation as the skill panel's group headers.
+- Why: not given ("add it to the shrine and altar folds too").
+
+## 2026-12-15: Fold animation also on node cards
+- Decision: a node card's fold uses the same motion (0.22 s, eased out): the card swaps to its folded one-row layout
+  (or back) and its height runs from the old size to the new one while its content fades up from dim.
+- Why: not given ("add it to the node card folds too").
+
 ## 2026-12-15: No Equip best button anywhere
 - Decision: the Gear window loses its Equip best button as well, so the game has none (gear goes on from the bank).
   `Game.EquipBest` stays in Core.
