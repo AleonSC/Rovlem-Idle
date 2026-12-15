@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Shop Supplies: the cards sit side by side and wrap, several to a row, instead of one per row with the same note beside each
 - Shop: a new Supplies tab comes first (and opens by default), listing every skill's supplies under that skill's own heading (vials under Herblore, animals under Husbandry, ...). Supplies no longer sit in each skill's Upgrades page
 - Shop (desktop and landscape): Skill upgrades, Crew and Gear sit side by side as open columns of equal width and height, each upgrade a compact row (icon, name, effect, materials, then Buy, OWNED or its level lock) so a skill's whole shop fits on one screen. Phone portrait keeps the folding groups and tiles
 - Devotion: the censer button on the scene has its own icon (a brass censer, embers glowing through its lid, smoke rising)

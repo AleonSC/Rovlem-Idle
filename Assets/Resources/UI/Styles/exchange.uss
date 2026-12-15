@@ -400,7 +400,10 @@
 .app.portrait .sell-amount .unity-base-text-field__input { height: 36px; font-size: 13px; -unity-text-align: middle-center; }
 .portrait .sell-step.step-50 { display: none; }
 
-/* Supplies (ShopPanel.Cards BuildSupplies): ×100 under the Buy ribbon. */
+/* Supplies (ShopPanel.Cards BuildSupplies): cards wrap into a grid, ×10/×100 under the Buy ribbon. */
+.shop-section-body.shop-supply-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+.shop-supply-grid > .shop-tile { width: 168px; margin: 0 10px 10px 0; }
+.portrait .shop-supply-grid > .shop-tile { width: 48.4%; margin: 0 1.5% 10px 0; }
 .shop-supply-more { margin-top: 4px; align-self: center; }
 
 /* Landscape Upgrades: the groups are open columns side by side (ShopPanel.GroupColumn; upgrade-body gets .shop-columns,
