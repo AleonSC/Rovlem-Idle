@@ -209,15 +209,17 @@
 .portrait .food-tile .item-icon { width: 38px; height: 38px; }
 
 /* Equipment: the gear window's body layout (GearDoll) with square slots; gold edge when the bank has something better. */
-.gear-head { align-items: center; margin-bottom: 8px; }
-.gear-head .header-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.gear-head > .btn { flex-shrink: 0; }
-.gear-slot-empty { width: 64px; height: 64px; border-radius: 8px; background-color: var(--panel-2); opacity: 0.5; }
-.gear-hint { margin-top: 2px; white-space: normal; }
-.gear-card .loadout-doll { border-radius: 0; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); }
-.gear-card .loadout-slot { border-radius: 0; background-color: var(--panel-2); }
-.gear-card .loadout-slot .gear-slot-empty { border-radius: 0; }
-.gear-card .loadout-link-h.on, .gear-card .loadout-link-line.on { background-color: var(--gold-dark); }
+/* Equipment card (CombatPanel.BuildGear): a centred title over a Banner.Rule, the four stat boxes (the Gear window's
+   .gear-stat) centred, the loadout's name as a Banner.Kicker, then the doll. */
+.gear-card-title {
+    -unity-text-align: middle-center; margin: 2px 0 0 0; padding: 0;
+    font-size: 16px; letter-spacing: 3px; -unity-font-style: bold; color: var(--gold-bright);
+}
+.gear-card .banner-rule { margin: 8px 0 12px 0; }
+.gear-card .gear-totals { justify-content: center; margin: 0 0 14px 0; }
+.gear-card .gear-stat { flex-grow: 0; flex-basis: auto; width: 86px; }
+.gear-card .gear-stat.last { margin-right: 0; }
+.gear-card .kicker { margin-bottom: 10px; }
 
 /* Route from town: square wells as stops (the picked one gold with a glow), gold-dark links, a lock on shut ones. */
 .route-title { margin-top: 4px; }

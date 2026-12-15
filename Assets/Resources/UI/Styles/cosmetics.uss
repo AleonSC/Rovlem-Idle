@@ -575,9 +575,9 @@
    square segmented control, the doll in a deep well, four stat boxes beside Equip best, the picked slot's row. */
 .gear-set-scroll { height: 40px; flex-grow: 0; flex-shrink: 0; margin: 0 0 10px 0; }
 .gear-set-row { flex-direction: row; flex-wrap: nowrap; flex-shrink: 0; padding-top: 6px; }
-.gear-set-chip { height: 32px; padding: 0 12px; font-size: 13px; letter-spacing: 0; }
-.gear-set-icon { width: 20px; height: 20px; margin-right: 6px; }
-.gear-set-label { font-size: 13px; -unity-font-style: bold; }
+/* Icon-only set chips: square, the skill's icon; its name is the hover text. */
+.gear-set-chip { width: 40px; height: 32px; padding: 0; letter-spacing: 0; }
+.gear-set-icon { width: 22px; height: 22px; }
 .gear-loadout-row { margin: 0 0 12px 0; }
 .gear-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 10px; }
 .gear-presets { flex-shrink: 0; }
@@ -602,37 +602,50 @@
     background-color: var(--panel-2); border-width: 1px; border-left-width: 3px; border-color: var(--border); border-left-color: var(--gold-dark);
 }
 
-/* The doll (Widgets/GearDoll.cs; also the Combat panel's Equipment card, scoped in combat.uss under .gear-card): a deep
-   well of square 66 px slots joined by gold-dark lines. Filled: gold-dark edge; empty: --border and a faint mark;
-   picked: 2 px gold-bright edge and a halo (Art/Ui/glow_ring); the bank has better: a small green ◆ top-right. */
+/* The doll (Widgets/GearDoll.cs; also the Combat panel's Equipment card): a deep well with a gold-dark edge holding
+   square 88 px slots joined by gold-dark lines. Each slot: a slight top-to-bottom gradient (Art/Ui/slot_fill, tinted),
+   gold corner brackets, and a framed well for the item, or a faded silhouette of the slot's kind while empty
+   (Art/Ui/slot_*). Filled: gold-dark edge; picked: 2 px gold-bright edge and a halo (Art/Ui/glow_ring); the bank has
+   better: a small green ◆ top-right. */
 .loadout-doll {
-    align-self: center; align-items: center; padding: 14px 18px; margin-bottom: 6px; border-radius: 0;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
+    align-self: center; align-items: center; padding: 14px 20px; margin-bottom: 6px; border-radius: 0;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
 }
 .loadout-doll-row { justify-content: center; }
-.loadout-slot-gap { width: 66px; height: 66px; }
+.loadout-slot-gap { width: 88px; height: 88px; }
 .loadout-link-h { width: 14px; height: 2px; align-self: center; }
 .loadout-link-row { justify-content: center; height: 12px; }
-.loadout-link-v { width: 66px; height: 12px; align-items: center; margin: 0 7px; }
+.loadout-link-v { width: 88px; height: 12px; align-items: center; margin: 0 7px; }
 .loadout-link-v.first { margin-left: 0; }
 .loadout-link-v.last { margin-right: 0; }
 .loadout-link-line { width: 2px; height: 100%; }
 .loadout-link-h.on, .loadout-link-line.on { background-color: var(--gold-dark); }
 .loadout-slot {
-    width: 66px; height: 66px; align-items: center; justify-content: center; padding-bottom: 10px; border-radius: 0;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+    width: 88px; height: 88px; align-items: center; justify-content: center; padding-bottom: 16px; border-radius: 0;
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
+    border-width: 1px; border-color: var(--gold-dark);
     transition-property: border-color, scale; transition-duration: 0.15s;
 }
 .loadout-slot.empty { border-color: var(--border); }
 .loadout-slot:hover { border-color: var(--gold); scale: 1.04 1.04; }
 .loadout-slot.selected { border-width: 2px; border-color: var(--gold-bright); }
 .loadout-slot > .item-icon { max-width: 40px; max-height: 40px; }
-.loadout-slot .gear-slot-empty {
-    width: 28px; height: 28px; border-radius: 0; background-color: rgba(0, 0, 0, 0); opacity: 1;
-    border-width: 1px; border-color: var(--border);
+/* The item's well: square, deep, a gold-dark edge. */
+.loadout-slot-well {
+    width: 44px; height: 44px; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
 }
+.loadout-slot-well > .item-icon { max-width: 40px; max-height: 40px; }
+.loadout-slot-silhouette { width: 32px; height: 32px; -unity-background-image-tint-color: var(--text-dim); opacity: 0.35; }
+/* Gold corner brackets (12 px, 2 px thick) on each slot's corners. */
+.loadout-slot-corner { position: absolute; width: 12px; height: 12px; border-color: var(--gold); }
+.loadout-slot-corner.tl { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+.loadout-slot-corner.tr { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
+.loadout-slot-corner.bl { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
+.loadout-slot-corner.br { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
 .loadout-slot-name {
-    position: absolute; left: 0; right: 0; bottom: 2px; font-size: 10px; -unity-font-style: bold;
+    position: absolute; left: 0; right: 0; bottom: 5px; font-size: 10px; -unity-font-style: bold; letter-spacing: 1px;
     color: var(--text-dim); -unity-text-align: middle-center;
 }
 /* A pocketed totem stack's size, on the slot's corner */
@@ -656,7 +669,10 @@
 .portrait .gear-totals { flex-wrap: wrap; }
 .portrait .gear-stat { margin-bottom: 6px; }
 .portrait .gear-best { width: 100%; height: 38px; }
-.portrait .gear-set-chip { height: 34px; }
+.portrait .gear-set-chip { width: 42px; height: 34px; }
+/* Portrait: smaller slots so the doll fits a phone's width. */
+.portrait .loadout-slot, .portrait .loadout-slot-gap { width: 72px; height: 72px; }
+.portrait .loadout-link-v { width: 72px; }
 
 /* Daily tasks (DailyWindow): a banner card. Streak line (◆ per day, gold when done), task cards (dim banner cards:
    well, bold name, square gold bar, "96 / 150 · +900 coins"; Claim is a small ribbon when ready), the bonus box, a
