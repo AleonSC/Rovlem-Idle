@@ -224,6 +224,32 @@ def tool_censer(metal):
     return draw
 
 
+def icon_censer():
+    """The Censer window's icon (Devotion scene, top right): a brass censer on three feet, embers glowing through its
+    pierced dome, a curl of smoke rising from the finial."""
+    brass, ember = hexc("#c9953a"), hexc("#ee6a2a")
+    smoke = (214, 208, 200, 210)
+
+    def draw(c):
+        c.ellipse(0.20, 0.90, 0.80, 0.98, (0, 0, 0, 60))
+        for x in (0.30, 0.70):
+            c.poly([(x - 0.05, 0.94), (x + 0.05, 0.94), (x + 0.02, 0.80), (x - 0.02, 0.80)], shade(brass, 0.6))  # feet
+        c.ellipse(0.18, 0.60, 0.82, 0.92, shade(brass, 0.7))  # the bowl
+        c.ellipse(0.18, 0.60, 0.82, 0.86, brass)
+        c.ellipse(0.26, 0.64, 0.46, 0.76, shade(brass, 1.35))  # shine
+        c.rect(0.16, 0.58, 0.84, 0.64, shade(brass, 0.55))  # dark rim band
+        c.poly([(0.24, 0.58), (0.30, 0.42), (0.40, 0.32), (0.60, 0.32), (0.70, 0.42), (0.76, 0.58)], shade(brass, 0.95))  # pierced dome
+        c.poly([(0.30, 0.56), (0.34, 0.42), (0.42, 0.36), (0.48, 0.36), (0.42, 0.56)], shade(brass, 1.25))
+        c.rect(0.28, 0.48, 0.72, 0.54, ember)  # a pierced band, embers glowing through
+        for x in (0.36, 0.45, 0.55, 0.64):
+            c.rect(x - 0.015, 0.48, x + 0.015, 0.54, shade(brass, 0.6))
+        c.rect(0.46, 0.24, 0.54, 0.33, shade(brass, 0.8))  # finial
+        c.circle(0.50, 0.22, 0.05, shade(brass, 1.3))
+        for k, (x, y, r) in enumerate(((0.56, 0.14, 0.06), (0.62, 0.08, 0.055), (0.54, 0.02, 0.05))):
+            c.circle(x, y, r, (smoke[0], smoke[1], smoke[2], smoke[3] - k * 45))  # smoke curl
+    return draw
+
+
 def icon_pyre():
     """Devotion's skill icon: a flame burning on a stone altar."""
     stone = hexc("#8a8682")

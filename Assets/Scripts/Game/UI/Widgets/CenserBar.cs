@@ -33,7 +33,7 @@ namespace Lemrov.Unity.UI
             Root.Add(iconCount);
         }
 
-        static UnityEngine.Texture2D Icon { get { return Art.Load("Upgrades", "devotion_tool_bronze"); } }
+        static UnityEngine.Texture2D Icon { get { return Art.Load("Ui", "icon_censer"); } }
 
         public void Refresh()
         {
