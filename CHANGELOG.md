@@ -5,6 +5,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-15
 
 - Entering the game: the "Welcome back" card now waits for the keep doors to finish slamming, then rises and fades in gently instead of popping up at once
+- Devotion: the censer box now looks like a pyre card (art well with the incense, CENSER badge, burns-left box, gold edge while lit)
+- Devotion: the Your gods and Altar headers now match the Pyres and Incense ones (framed icon, ◆ GOLD CAPS ◆, status box, gold rule)
+- Shop: the skill speed (×1.23 and its breakdown) moved from the top of the Upgrades tab into the Know-how section (Training for combat); its header shows the speed too
+- Title screen: the picked adventurer's card now grows out of their row, and the other rows slide to their new places
 - Magnifier: fix an occasional crash to a blank screen when opening or closing it, or coming back to the app while it is on
 - Shop: Husbandry animals can be bought one at a time (Buy ×1), with ×10 beside it
 - Title screen: when you pick another adventurer, the current one now steps out to the right before the new one drops in

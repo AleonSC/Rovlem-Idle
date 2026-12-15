@@ -28,11 +28,19 @@ namespace Lemrov.Unity.UI
             this.game = game;
             this.toasts = toasts;
             Root = Ui.Div("node-group", "devotion-shrine");
-            var head = Ui.Div("row", "node-group-head");
-            head.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
-            head.Add(Ui.Text("Your gods", "node-group-title"));
-            summary = Ui.Text("", "node-group-info");
-            head.Add(summary);
+            // The head, like the Pyres group's: chevron, framed Devotion icon, ◆ YOUR GODS ◆, the patron in a count box,
+            // a fading rule.
+            var head = Banner.DimCard("row", "node-group-head");
+            head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
+            head.Add(Banner.Frame(Art.Sprite(Art.Skill(Devotion.SkillId), 0, "Devotion", "icon-small"), "node-group-frame"));
+            head.Add(Banner.Gem("node-group-gem"));
+            head.Add(Ui.Text("YOUR GODS", "node-group-title"));
+            head.Add(Banner.Gem("node-group-gem"));
+            var box = Ui.Div("row", "node-group-count");
+            summary = Ui.Text("", "node-group-count-word");
+            box.Add(summary);
+            head.Add(box);
+            head.Add(Ui.Div("node-group-rule"));
             Root.Add(head);
             Ui.Fold(Root, head, "fold." + Devotion.SkillId + "/shrine", true);
 
@@ -126,7 +134,7 @@ namespace Lemrov.Unity.UI
             {
                 Ui.Show(patronCard, patron != null);
                 Ui.Show(noPatron, patron == null);
-                Ui.SetText(summary, patron == null ? "no patron" : patron.Name + " · tier " + Roman(Devotion.BlessingTier(st, patron.Id)));
+                Ui.SetText(summary, patron == null ? "NO PATRON" : patron.Name.ToUpperInvariant() + " · TIER " + Roman(Devotion.BlessingTier(st, patron.Id)));
                 if (patron != null) ShowPatron(patron);
                 foreach (var t in tiles) t.Refresh(patron, lvl);
             }

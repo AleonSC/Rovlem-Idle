@@ -266,6 +266,7 @@ namespace UnityEngine.UIElements
         public void SetEnabled(bool v) { }
         public bool enabledInHierarchy;
         public void RegisterCallback<T>(EventCallback<T> cb) where T : EventBase<T>, new() { }
+        public void UnregisterCallback<T>(EventCallback<T> cb) where T : EventBase<T>, new() { }
         public void RegisterCallback<T>(EventCallback<T> cb, TrickleDown t) where T : EventBase<T>, new() { }
         public Rect worldBound;
         public Vector2 WorldToLocal(Vector2 p) { return p; }
