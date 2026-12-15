@@ -1,0 +1,78 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#efe3cc;background:#000}
+img{image-rendering:pixelated}
+:root{--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--border:#3e342b;--bl:#5a4b3c;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--dim:#a8977e}
+.shot{padding:22px 24px;background:var(--bg);position:relative;overflow:hidden}
+.shot.bgd::before{content:'';position:absolute;inset:0;background:url(bg_crafting.png) center/cover;opacity:.55;image-rendering:auto}
+.shot>*{position:relative}
+.cap{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--gold);margin:0 0 12px}
+.cap small{font-weight:400;letter-spacing:0;color:var(--dim);margin-left:8px}
+/* dim banner strip (Banner.DimCard) */
+.head{position:relative;display:flex;align-items:center;height:50px;padding:0 12px;margin-bottom:12px;background:rgba(28,24,21,.88);border:1px solid var(--gd)}
+.head::before{content:'';position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none;opacity:.7}
+.head.active{border-color:var(--gold)}
+.caret{width:8px;height:12px;flex-shrink:0;transition:none}
+.open .caret{transform:rotate(90deg)}
+.frame{width:34px;height:34px;flex-shrink:0;background:var(--deep);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center}
+.frame img{width:24px;height:24px}
+.title{font-size:20px;font-weight:800;letter-spacing:3px;color:var(--gold);white-space:nowrap}
+.locked .title{color:var(--dim)}
+.count{display:flex;align-items:center;flex-shrink:0;padding:3px 10px;background:var(--deep);border:1px solid var(--bl)}
+.count .bar{width:46px;height:4px;margin-right:8px;background:#2a231d}.count .bar i{display:block;height:100%;background:var(--gold)}
+.count b{font-size:12px;margin-right:8px}
+.count .lv{display:none}.count span{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--dim)}
+.locked .count .bar,.locked .count b{display:none}
+.fold{display:flex;gap:8px;flex-shrink:0}
+.fb{width:34px;height:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent;border:1px solid var(--gd)}
+.fb img{width:12px;height:8px;margin:1px 0}
+/* current: rule after the count */
+.cur .frame{margin:0 14px 0 12px}.cur .count{margin-left:14px}
+.cur .rule{flex:1;height:1px;margin-left:14px;background:var(--gd);opacity:.6;transform:scaleX(.12);transform-origin:left}
+.cur.open .rule{transform:none;background:var(--gold);opacity:.9}
+.cur .fold{margin-left:10px}
+/* new: three columns, the title truly centred */
+.nw{display:grid;grid-template-columns:1fr auto 1fr;column-gap:0}
+.nw .l,.nw .r{display:flex;align-items:center;min-width:0}
+.nw .r{justify-content:flex-end}
+.nw .count{margin-left:12px}
+.nw .mid{display:flex;align-items:center;gap:12px;padding:0 14px}
+.dia{width:7px;height:7px;transform:rotate(45deg);background:var(--gold);flex-shrink:0}
+.locked .dia{background:var(--gd)}
+/* rules run from the title outward: closed, short dim stubs beside the diamonds; open, full gold */
+.nw .rl,.nw .rr{flex:1;height:1px;background:var(--gd);opacity:.6;transform:scaleX(.25)}
+.nw .rl{margin:0 0 0 14px;transform-origin:right;background:linear-gradient(90deg,transparent,var(--gd))}
+.nw .rr{margin:0 14px 0 0;transform-origin:left;background:linear-gradient(270deg,transparent,var(--gd))}
+.nw.open .rl{transform:none;opacity:1;background:linear-gradient(90deg,transparent,var(--gold))}
+.nw.open .rr{transform:none;opacity:1;background:linear-gradient(270deg,transparent,var(--gold))}
+.cards{display:flex;gap:12px;margin:-2px 0 14px}
+.card{width:220px;height:74px;background:rgba(28,24,21,.9);border:1px solid var(--gd)}
+.ph{width:390px}
+.ph .head{height:46px;padding:0 8px}
+.ph .title{font-size:15px;letter-spacing:1px}
+.ph .count .lv{display:none}.count span{display:none}.ph .locked .count span.lv{display:inline}.ph .count b{margin-right:0}
+.ph .locked .count{}
+.ph .nw .mid{gap:8px;padding:0 8px}.ph .frame{width:30px;height:30px}.ph .frame img{width:22px}
+.ph .nw .rl,.ph .nw .rr,.ph .dia{display:none}
+.ph .nw{grid-template-columns:auto 1fr auto}.ph .nw .mid{justify-content:center;min-width:0}.ph .title{overflow:hidden;text-overflow:ellipsis}
+.ph .count .lv{display:none}.ph .locked .count .lv{display:inline}.ph .locked .count .full{display:none}
+.ph .fb{width:36px;height:32px}.ph .fold{gap:6px}
+.ph .nw .count{margin-left:8px;padding:3px 7px}.ph .count .bar{width:30px}
+</style></head><body>
+<div id="out"></div>
+<script>
+const G=[['bow_normal','BOWS',2,10,1,0],['blank_staff_normal','STAVES',1,9,0,1],['totem_elderwood','TOTEMS',1,35,0,0],['bone_totem_normal','BONE TOTEMS',0,0,0,0,4],['aurorite_amulet','JEWELLERY',0,0,0,0,20],['amethyst_ring','SKILLING JEWELLERY',0,0,0,0,20],['bark_basic','BARK',1,1,0,0],['hardleather_body','LEATHER',1,19,0,0]];
+const cnt=g=>`<div class="count"><div class="bar"><i style="width:${g[3]?100*g[2]/g[3]:0}%"></i></div><b>${g[2]} / ${g[3]}</b><span class="full">${g[6]?'FROM LEVEL '+g[6]:'UNLOCKED'}</span><span class="lv">LV ${g[6]}</span></div>`;
+const fold=`<div class="fold"><div class="fb"><img src="chevron_down.png"><img src="chevron_down.png"></div><div class="fb"><img src="chevron_up.png"><img src="chevron_up.png"></div></div>`;
+const cls=g=>`${g[4]?'open':''} ${g[5]?'active':''} ${g[6]?'locked':''}`;
+const cur=g=>`<div class="head cur ${cls(g)}"><img class="caret" src="chevron_right.png"><div class="frame"><img src="${g[0]}.png"></div><div class="title">${g[1]}</div>${cnt(g)}<div class="rule"></div>${fold}</div>`;
+const nw=g=>`<div class="head nw ${cls(g)}"><div class="l"><img class="caret" src="chevron_right.png">${cnt(g)}<div class="rl"></div></div><div class="mid"><div class="dia"></div><div class="frame"><img src="${g[0]}.png"></div><div class="title">${g[1]}</div><div class="dia"></div></div><div class="r"><div class="rr"></div>${fold}</div></div>`;
+const cards=`<div class="cards">${'<div class="card"></div>'.repeat(4)}</div>`;
+const list=f=>G.map(g=>f(g)+(g[4]?cards:'')).join('');
+const shot=(id,w,cap,f,extra='')=>`<div id="${id}" class="shot bgd ${extra}" style="width:${w}px"><div class="cap">${cap}</div>${list(f)}</div>`;
+document.getElementById('out').innerHTML=
+ shot('s0',1060,'NOW<small>title after the icon, count after the title, fold pair right</small>',cur)+
+ shot('s1',1060,'PROPOSED<small>count far left · ◆ icon TITLE ◆ centred · fold pair far right</small>',nw)+
+ shot('s2',390,'PROPOSED · PHONE',nw,'ph');
+</script></body></html>
