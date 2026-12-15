@@ -23,7 +23,8 @@ static partial class Tests
         Check(g.State.Bank.Count("bar_bronze") >= 3, "smelted everything");
         Check(((SkillAction)g.CurrentAction).Node.Id == "tree_normal", "moved on when out of materials");
         for (int i = 0; i < 20; i++) g.Tick(1);
-        Check(g.State.Bank.Count("log_normal") == 5 || g.State.Bank.Count("log_normal") == 6, "5 chops then moved on: " + g.State.Bank.Count("log_normal"));
+        long chop = PerAction("log_normal");
+        Check(g.State.Bank.Count("log_normal") == 5 * chop || g.State.Bank.Count("log_normal") == 6 * chop, "5 chops then moved on: " + g.State.Bank.Count("log_normal"));
         Check(((SkillAction)g.CurrentAction).Node.Id == "rock_copper", "now mining");
         for (int i = 0; i < 70; i++) g.Tick(1);
         Check(g.IsIdle && !g.QueueRunning && g.State.Queue.Count == 0, "idle after the last step");
@@ -51,7 +52,8 @@ static partial class Tests
         foreach (var id in new[] { "log_normal", "ore_copper" })
         {
             long a = small.State.Bank.Count(id), b = big.State.Bank.Count(id), c = mixed.State.Bank.Count(id);
-            Check(a > 0 && Math.Abs(a - b) <= 1 && Math.Abs(a - c) <= 1, id + ": small " + a + ", big " + b + ", mixed " + c);
+            long one = PerAction(id); // a finishing action can land on either side of a step change
+            Check(a > 0 && Math.Abs(a - b) <= one && Math.Abs(a - c) <= one, id + ": small " + a + ", big " + b + ", mixed " + c);
         }
         Check(Math.Abs(small.State.Stats.Get(Stat.SkillSeconds("fishing")) - big.State.Stats.Get(Stat.SkillSeconds("fishing"))) < 3.01,
             "the leftover goes on to the third step");
@@ -63,7 +65,14 @@ static partial class Tests
         // Offline (60 s chunks) loses nothing at step changes either.
         var off = QueueGame();
         OfflineProgress.Apply(off, 150);
-        Check(Math.Abs(off.State.Bank.Count("ore_copper") - small.State.Bank.Count("ore_copper")) <= 1, "offline matches live");
+        Check(Math.Abs(off.State.Bank.Count("ore_copper") - small.State.Bank.Count("ore_copper")) <= PerAction("ore_copper"), "offline matches live");
+    }
+
+    /// <summary>The most one action of the queue's gathering nodes gives of an item (gathering yields several).</summary>
+    static long PerAction(string itemId)
+    {
+        var n = itemId == "log_normal" ? content.Node("woodcutting", "tree_normal") : content.Node("mining", "rock_copper");
+        return n.Outputs[0].Max;
     }
 
     static void QueueEdit()

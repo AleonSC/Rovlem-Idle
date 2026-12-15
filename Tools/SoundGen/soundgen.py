@@ -619,6 +619,9 @@ def build():
         d = os.path.join(OUT, folder)
         os.makedirs(d, exist_ok=True)
         for name, fn in table.items():
+            if folder == "Music" and any(f.startswith(name + ".") and not f.endswith((".wav", ".meta")) for f in os.listdir(d)):
+                print("%-6s %-14s kept (own track)" % (folder, name))
+                continue
             x = fn()
             if peak:
                 x = normalize(x, peak)

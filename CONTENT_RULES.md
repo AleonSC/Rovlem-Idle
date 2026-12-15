@@ -177,6 +177,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (item + `Yield`, worst first) and puts the first one in `Inputs[0]`. Read inputs through `Game.Inputs(node)` /
       `Game.HasInputs(node)`, never `node.Inputs`, wherever the picked material matters (checked by `Validate()`).
 - [ ] Drops: `0 < Chance ≤ 1` and `1 ≤ Min ≤ Max`.
+- [ ] Gathering nodes (Woodcutting, Mining, Fishing, Foraging): write drops and the raw item's `SellValue` at ×1 (one
+      log, one ore). `ContentDb.GatherYields` multiplies guaranteed drops by `GameRules.GatherYield(level)` and
+      `GatherPrices` divides the price to match (README "Gathering yield"). Don't pre-scale them by hand. Recipes keep
+      their real input counts.
 - [ ] `Group` (required, `Validate` checks): the folding header the skill panel files the node under. Smithing groups
       by metal ("Bronze": the bar and everything made from it). Mining: a gem rock goes under "Gem Rocks", every other
       rock under "Core Ores". Woodcutting, Foraging, Cartography and Cooking list theirs in `ContentDb.NodeGroups`
@@ -226,6 +230,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Monster
 - [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
+- [ ] `Weakness`: the style it is weak to (`SkillIds.Melee`, `Ranged` or `Magic`; `Validate` checks). Fit the flavour
+      (flyers → Ranged, bones and stone → Melee, spirits and beasts that fear fire → Magic) and keep each area mixed.
 - [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`). A player at that
       combat level with no gear must not find it Deadly (`MonsterLevelMatchesPlayer` test): tune HP / max hit if so.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).

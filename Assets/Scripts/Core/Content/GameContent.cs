@@ -14,6 +14,9 @@ namespace Lemrov
         public int AttackLevel { get; set; }
         public int DefenceLevel { get; set; }
         public int MaxHit { get; set; }
+        /// <summary>The combat style (a <see cref="CombatStyle.Skills"/> id) it is weak to: fighting it with that style
+        /// gives <see cref="GameRules.WeaknessBonus"/> accuracy and max hit. Null: none (quest bosses may have none).</summary>
+        public string Weakness { get; set; }
         public readonly List<Drop> Drops = new List<Drop>();
 
         /// <summary>How tough it is, on the player's combat level scale (<see cref="CombatStyle.Level"/>): the mean of
@@ -528,6 +531,7 @@ namespace Lemrov
                 need(HasAchievement("kill_" + m.Id + "_100"), m.Id + ": no kill achievement");
                 foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
                 need(AreaOf(m.Id) != null, m.Id + ": monster is in no area (add it to an area in ContentDb)");
+                need(CombatStyle.IsStyle(m.Weakness), m.Id + ": monster needs a Weakness (Melee, Ranged or Magic)");
             }
 
             // ---- Quests ----

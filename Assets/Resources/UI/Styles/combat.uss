@@ -310,6 +310,12 @@
 .monster-level.matchup-within { border-color: var(--gold-dark); color: var(--gold); }
 .monster-level.matchup-stretch { border-color: var(--gold); color: var(--gold-bright); }
 .monster-level.matchup-beyond { border-color: var(--danger); color: var(--danger-light); }
+/* Weak tag: the style it is weak to (icon + WEAK); green while you fight with that style. */
+.monster-weak { margin: 1px 6px 1px 0; padding: 1px 7px; }
+.monster-weak .gold-tag-icon { width: 12px; height: 12px; margin-right: 4px; }
+.monster-weak .gold-tag-text { font-size: 11px; letter-spacing: 1.3px; }
+.monster-weak.weak-active { border-color: var(--good); }
+.monster-weak.weak-active .gold-tag-text { color: var(--good); }
 .monster-head > .queue-add {
     flex-shrink: 0; align-self: center; margin: 0 0 0 6px; height: 22px; padding: 0 8px; font-size: 10px; letter-spacing: 0.5px;
     color: var(--text); background-color: var(--panel-2);

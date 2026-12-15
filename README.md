@@ -40,6 +40,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
+- **Gathering yield** (`GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): gathering outpaces the
+  processing that eats it, so players stock up. Every guaranteed drop of a Woodcutting, Mining, Fishing or Foraging node
+  is multiplied by a curve on the node's level: ×6 at level 1 (normal logs, copper, shrimp come in bulk) easing to ×3 at
+  99 (late nodes stay ahead of processing, by less); coal gets ×2.5 more (bars burn 2-5). Gem rocks, nests and other
+  chance drops stay as they are. Each such raw material sells for its written price over the yield at its lowest node
+  (at least 1), so a gathering hour earns about what it did (items worth 1-2 can't fall that far: those early nodes
+  earn more). Side sources (Sailing, Thieving, monsters, Farming, another skill's gathering node) give as many more as
+  the home skill's best node at their level gained, so the 50-75% rules hold; quest bosses, nests and map finds give as
+  many more as the price fell.
+  Content is written at ×1 (one log, its old price); the pass runs in `CreateDefault`. Test: `GatherYield`.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
   processing gets up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
@@ -49,6 +59,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
     is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** and gear defence,
     whatever you hold.
+  - **Weaknesses** (`MonsterDef.Weakness`, `CombatStyle.IsWeakTo`): every monster is weak to one style; fighting it with
+    that style gives +15% accuracy and max hit (`GameRules.WeaknessBonus`). No resistances: other styles fight it as
+    usual. Monster cards show a "WEAK" tag with the style's icon (green while you use it); the wiki lists it both ways.
   - **Combat level** (`CombatStyle.Level`): 40% best style + 15% each other style + 30% Hitpoints (1-99). Each
     monster has one too (`MonsterDef.CombatLevel`, mean of Attack and Defence); cards colour it by
     `CombatFormulas.MatchupOf` (at or below yours / up to 10 above / beyond). Weapons and style armour need their own
@@ -486,7 +499,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     `skill_woodcutting.mp3`), or
   - create Assets → Create → Lemrov → Music Library, save it as `Assets/Resources/Audio/MusicLibrary.asset` and
     drag clips into its slots (wins over files).
-  The shipped `gameplay`/`combat` tracks come from `soundgen.py`; replace them the same way.
+  The shipped `menu`/`gameplay`/`combat` tracks are the owner's mp3s. `soundgen.py` still has generated `gameplay`/`combat`
+  fallbacks but skips any slot that already has a non-wav track. Music clips import as Streaming (`Editor/MusicImporter.cs`).
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save, swapped in atomically. If a
   save is corrupt, the game loads the backup, moves the bad file to `.corrupt-<ticks>` and tells the player. A save
   from a newer game version is refused, never replaced by its backup. The index file is rebuilt if it's missing.
