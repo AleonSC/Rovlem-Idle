@@ -173,7 +173,7 @@
 .bank-panel .bank-wiki-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
 .bank-wiki-icon { width: 24px; height: 24px; }
 .bank-detail-head { align-items: center; }
-.bank-detail-portrait { width: 88px; height: 88px; margin-top: 14px; }
+.bank-detail-portrait { width: 88px; height: 88px; } /* the kit leaves room for the tag */
 .bank-detail-portrait .gold-tag { padding: 0 7px; font-size: 11px; }
 .bank-detail-kicker { margin-top: 14px; }
 .bank-detail-name {
