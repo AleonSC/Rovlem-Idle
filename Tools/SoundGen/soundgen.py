@@ -532,11 +532,15 @@ def close_sfx():
 
 
 def hover():
-    """Barely-there airy tick when the mouse moves onto something clickable (played quietly)."""
+    """Soft, dull tap (a fingertip on felt-covered wood) when the mouse moves onto something clickable
+    (played quietly): a short low thump with a muffled noise edge, no bright highs."""
     r = np.random.default_rng(11)  # own rng: leaves the shared one (and every sound above) untouched
-    sec = 0.05
-    x = r.uniform(-1, 1, int(SR * sec))
-    return lowpass(highpass(x, 1500), 3000) * env(len(x), 0.003, 0.006)
+    sec = 0.06
+    n = int(SR * sec)
+    f = np.linspace(340, 210, n)
+    thump = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.002, 0.012)
+    felt = lowpass(lowpass(highpass(r.uniform(-1, 1, n), 200), 900), 900) * env(n, 0.002, 0.006)
+    return thump + felt * 0.6
 
 
 def reaper():
