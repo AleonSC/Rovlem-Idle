@@ -355,6 +355,10 @@
 /* The About window (Widgets/SkillAbout.cs): the skill in broad strokes, its Uses / Feeds into chips, then
    "Your bonuses" tiles (total on the right, a bar split by source, the sources under it). */
 .popup.about-popup { width: 460px; }
+/* "◆ GATHERING SKILL ◆" under the title: gold caps between two Banner.Gem diamonds. */
+.about-kicker { align-items: center; margin-top: 4px; }
+.about-kicker-gem.banner-gem { margin: 0; }
+.about-kicker-text { font-size: 11px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); padding: 0; margin: 0 7px; }
 .about-text { margin: 0 0 8px 0; font-size: 14px; color: var(--text); white-space: normal; }
 .about-flavor { color: var(--text-dim); }
 .about-section { margin-top: 8px; }

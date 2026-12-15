@@ -51,8 +51,8 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A popup with a Window's full head: <paramref name="icon"/> in a gold frame before the h1 and
-        /// <paramref name="subtitle"/> (a dim label the caller keeps updating) under it. Either may be null.</summary>
-        public static VisualElement Open(VisualElement from, Texture2D icon, string title, Label subtitle, VisualElement body, params string[] classes)
+        /// <paramref name="subtitle"/> under it: a dim label the caller keeps updating, or any element (the About window's gold kicker). Either may be null.</summary>
+        public static VisualElement Open(VisualElement from, Texture2D icon, string title, VisualElement subtitle, VisualElement body, params string[] classes)
         {
             var host = from;
             while (host.parent != null && !host.ClassListContains("app")) host = host.parent;
