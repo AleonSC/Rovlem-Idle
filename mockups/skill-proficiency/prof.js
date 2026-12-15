@@ -20,10 +20,10 @@ const headBlock=(hl)=>`
  <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;position:relative">
   <div class="frame" style="width:70px;height:70px;margin-top:8px;border-color:#b9824e">${I('mining',56)}<span class="ft">${tag('LV 42')}</span></div>
   <div style="flex:1;max-width:640px"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px;font-weight:800">Mining</span>${tag('◆ JOURNEYMAN ◆','d')}</div>
-   <div class="bar" style="margin-top:6px;height:10px;border-color:#8a6a2c"><i style="width:30%;background:#b9824e"></i></div>
-   <div style="display:flex;gap:10px;margin-top:4px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
-   <div style="position:relative;margin-top:7px;${hl?'outline:1px dashed rgba(243,205,117,.6);outline-offset:3px':''}">
-    <div class="bar" style="height:7px;border-color:#3e5a80"><i style="width:${AVG}%;background:${PB}"></i></div>
+   <div style="display:flex;gap:10px;margin-top:6px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
+   <div class="bar" style="margin-top:4px;height:9px;border-color:#8a6a2c"><i style="width:30%;background:#b9824e"></i></div>
+   <div style="position:relative;margin-top:3px;${hl?'outline:1px dashed rgba(243,205,117,.6);outline-offset:3px':''}">
+    <div class="bar" style="height:9px;border-color:#3e5a80"><i style="width:${AVG}%;background:${PB}"></i></div>
     <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span><span class="dim" style="margin-left:4px">Next unlock at ${next[0]}%</span></div>
    </div></div>
   <div style="margin-left:auto;display:flex;gap:10px;align-items:center"><span style="position:relative;display:flex;flex-direction:column;gap:5px;align-items:stretch">${tag('×2.43 SPEED').replace('class="tag "','class="tag " style="justify-content:center"')}${tag('+1% EXTRA RESOURCE').replace('class="tag "','class="tag " style="justify-content:center"')}${hl?speedCard:''}</span><div class="ib">${I('icon_about',24)}</div><div class="ib">${I('mining',26)}</div>${profBtn(hl)}</div>
