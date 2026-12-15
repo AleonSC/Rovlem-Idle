@@ -174,7 +174,7 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>Whether the shop flags this upgrade as NEW: it can be bought now and isn't know-how (open from the start,
+        /// <summary>Whether the shop flags this upgrade as NEW: it can be bought now and isn't encyclopedia (open from the start,
         /// so it would always be flagged). Other repeatables (Thrift, Surplus) are NEW only until their first level, or
         /// they would nag every time you could afford one more.</summary>
         public bool IsNewInShop(string upgradeId)

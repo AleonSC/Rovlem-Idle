@@ -12,6 +12,22 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Shop design B, "Next up" boxes (landscape)
+- Decision: the Buy items tab (was Upgrades) becomes three columns of full boxes, as in the approved mockup
+  (`mockups/shop-next-up`, artifact canvas B): **Upgrades** (tools as one tier box at the top, then the skill's
+  Encyclopedia, thrift, surplus), **Crew** (workers as one tier box, then the foreman), **Gear** (outfit and gloves, no
+  "next"). A tier box shows the tier to buy next with its cost and Buy inside it, and under it a strip of every tier
+  that checks off the owned ones. No column subtext, no speed strip (the speed breakdown is the Encyclopedia bar's
+  hover). Header: "◆ SHOP ◆" on a wooden plank, icon and coins at the top left, no subtitle; tabs centred. Skill tabs:
+  icons only, the selected one named. "Know-how" is renamed "{Skill} Encyclopedia" (ids unchanged, saves safe).
+  Phone portrait keeps its folds (only the renames apply there). Replaces "Shop groups are open columns of compact rows".
+- Why: the shop felt "too cramped". Comments on B: "make the "worker" box a multi tiered single box that just keeps
+  changing when a player buys one and checks off the tier", "make the tool upgrades sit at the top and look like the
+  workers layout", "call this "Woodcutting Encyclopedia" and make it for every skill", "make it so only the tab youre
+  on shows the skill name, everything else is icons", "make the shop text fancy", "move the icon and gold count to the
+  top left again"; then "approved, build B in the game".
+- Rejected: A (upgrade tracks) and C (list + detail).
+
 ## 2026-12-15: Supplies is the shop's first section, listed by skill
 - Decision: the shop gets a Supplies tab first (before Upgrades and Sell), with every skill's supplies grouped under
   that skill; the Supplies group leaves the per-skill Upgrades page.

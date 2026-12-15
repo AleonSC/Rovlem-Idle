@@ -209,7 +209,7 @@ namespace Lemrov
                 Find(WikiKind.Skill, "thieving"), st.TeaItemId == it.Id ? ToneGood : 0);
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
-                uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");
+                uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and encyclopedias");
             if (it.Contents != null) uses.Add("Search it", "from the bank: no skill or level needed, each one is used up");
             if (uses.Lines.Count > 0) p.Sections.Add(uses);
 
