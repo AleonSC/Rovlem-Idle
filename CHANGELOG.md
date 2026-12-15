@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Title screen: the picked adventurer's card now grows out of their row, and the other rows slide to their new places
 - Magnifier: fix an occasional crash to a blank screen when opening or closing it, or coming back to the app while it is on
 - Shop: Husbandry animals can be bought one at a time (Buy ×1), with ×10 beside it
 - Title screen: when you pick another adventurer, the current one now steps out to the right before the new one drops in

@@ -16,6 +16,11 @@ Entry format:
 - Decision: Husbandry animals buy one at a time (Buy ×1, with ×10 beside it) instead of only in lots of 10/100.
 - Why: not given ("buy singles of each animal from the store instead of multiples only").
 
+## 2026-12-15: The card grows from the row on a profile switch
+- Decision: as in the mockup, the picked row grows into the hero card (a gold frame from the row's place to the card's,
+  the other rows sliding along, the card's contents fading in), replacing the in-place unfold.
+- Why: "make the card grow from the row like the mockup".
+
 ## 2026-12-15: The old adventurer steps out on a profile switch
 - Decision: "Step in" gets the mockup's step-out: the current adventurer steps right and fades (0.2 s) before the new
   one (and their scene) goes up and drops in.
