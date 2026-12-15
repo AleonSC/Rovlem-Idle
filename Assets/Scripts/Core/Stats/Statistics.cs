@@ -147,6 +147,12 @@ namespace Lemrov
         /// <summary>Devotion: relics found.</summary>
         public const string RelicsFound = "devotion.relics";
         public const string TotemsUsed = "totems.used";
+        /// <summary>Herblore potions drunk from the bank onto the belt (Game.Potions.cs).</summary>
+        public const string PotionsDrunk = "potions.drunk";
+        /// <summary>Potion doses used: attacks and actions a potion helped.</summary>
+        public const string PotionDoses = "potions.doses";
+        /// <summary>Extra XP skilling potions gave.</summary>
+        public const string PotionXp = "potions.xp";
         public const string TotemXp = "totems.xp";
         /// <summary>Extra XP skilling outfits gave (Outfits.cs).</summary>
         public const string OutfitXp = "outfits.xp";

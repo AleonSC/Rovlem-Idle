@@ -127,6 +127,9 @@ static partial class Tests
         Run("Devotion: favor fades, slower with the relic, same offline", DevotionDecay);
         Run("Devotion: relics", DevotionRelics);
         Run("Devotion: Devout gloves, saves", DevotionGlovesAndSave);
+        Run("Herblore: potion belt, doses, auto-drink, save", PotionBelt);
+        Run("Herblore: skilling and combat potion effects", PotionEffects);
+        Run("Herblore: vials from the shop, brewing, gloves", HerbloreBrewing);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);

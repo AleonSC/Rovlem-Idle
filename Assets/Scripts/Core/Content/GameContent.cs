@@ -388,6 +388,13 @@ namespace Lemrov
                 if (it.Totem != null)
                     need(it.Totem.XpBonus > 0 && it.Totem.Charges > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0,
                         it.Id + ": totems need an XpBonus and Charges > 0, and are Misc items (not food or gear)");
+                if (it.Potion != null)
+                    need(it.Potion.Value > 0 && it.Potion.Doses > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Totem == null
+                        && Potions.IsCombat(it.Potion.Effect) == (it.Potion.Kind == PotionKind.Combat),
+                        it.Id + ": potions need a Value and Doses > 0, an effect of their kind, and are Misc items (not food, gear or totems)");
+                if (it.ShopPrice > 0)
+                    need(it.ShopSkill != null && Skill(it.ShopSkill) != null && it.ShopPrice > it.SellValue,
+                        it.Id + ": a shop supply needs a ShopSkill (the shop page selling it) and a price above its sell value");
                 if (it.Contents != null)
                 {
                     need(it.Contents.Count > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Totem == null,

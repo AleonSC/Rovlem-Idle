@@ -848,3 +848,11 @@
 .quest-nodes .node-group-title { color: var(--gold-bright); }
 .portrait .quest-body { flex-direction: column; }
 .portrait .quest-list-scroll { width: auto; height: 180px; margin: 0 0 10px 0; }
+
+/* Potion belt (top bar, PotionWindow.cs): the loadout rows plus a doses bar and an Auto/Off seg + Clear on the right. */
+.potion-scroll { max-height: 300px; }
+.potion-doses { height: 6px; margin-top: 5px; }
+.potion-doses-combat > .bar-fill { background-color: var(--danger); }
+.potion-doses-skilling > .bar-fill { background-color: var(--good); }
+.potion-side { align-items: flex-end; }
+.potion-auto { margin-bottom: 6px; }

@@ -585,6 +585,40 @@ def pyre_clips(node_id):
     return {"idle": idle, "hit": hit}
 
 
+def cauldron_frame(liquid, k=0, rise=0.0):
+    """Herblore: a black cauldron on a small fire, the brew (its potion's colour) bubbling in it."""
+    f = frame()
+    d = ImageDraw.Draw(f)
+    cx, base = PIVOT[0], PIVOT[1]
+    for i, col in enumerate(("#e2512b", "#f59a2f", "#ffe27a")):  # the fire under it
+        h = 4 - i + (k + i) % 2
+        d.polygon([(cx - 6 + i * 2, base), (cx + 5 - i * 2, base), (cx, base - h)], fill=hexc(col))
+    pot, rim = hexc("#2c2a30"), hexc("#45424a")
+    d.ellipse([cx - 11, base - 18, cx + 10, base - 2], fill=OUTLINE)
+    d.ellipse([cx - 10, base - 17, cx + 9, base - 3], fill=pot)
+    d.rectangle([cx - 12, base - 18, cx + 11, base - 16], fill=OUTLINE)
+    d.rectangle([cx - 11, base - 18, cx + 10, base - 17], fill=rim)
+    d.ellipse([cx - 9, base - 20, cx + 8, base - 16], fill=liquid)
+    d.line([(cx - 6, base - 19), (cx + 3, base - 19)], fill=shade(liquid, 1.35))
+    for j in range(2):  # bubbles rising off the brew
+        x = cx - 5 + ((k * 4 + j * 7) % 11)
+        y = base - 22 - ((k * 2 + j * 5) % 6) - int(rise * 6)
+        d.ellipse([x - 1, y - 1, x + 1, y + 1], outline=shade(liquid, 1.4))
+    return f
+
+
+def cauldron_clips(potion_id):
+    liquid = hexc(artgen.POTIONS[potion_id][0])
+    clips = {"idle": [cauldron_frame(liquid, k) for k in range(4)]}
+    hit = []
+    for i in range(4):
+        f = cauldron_frame(liquid, i, rise=i / 3)
+        burst(f, PIVOT[0], PIVOT[1] - 20, i + 1, [shade(liquid, 1.3), liquid, (255, 255, 255, 220)], n=8, speed=2.0, grav=-0.1, size=1, seed=13)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
 def npc_clips(npc_id):
     layer = node_layer(npc_id)
     clips = {"idle": [place(layer), place(layer, dy=1)]}
@@ -865,6 +899,8 @@ def target_clips(skill, node_id):
         return desk_clips(node_id[len("draw_"):]) if node_id in MAP_TABLE else survey_clips(node_id)
     if skill == "devotion":
         return pyre_clips(node_id)
+    if skill == "herblore":
+        return cauldron_clips(node_id[len("brew_"):])
     if skill == "sailing":
         if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
@@ -890,7 +926,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar"])
+                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table"])
 CRAFT_SHOW = {}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
@@ -913,6 +949,7 @@ SCENE_NODES = {
     "sailing": list(VOYAGES),
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS],
+    "herblore": ["brew_" + p for p in artgen.POTIONS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
                  "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
@@ -985,7 +1022,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16, "brew": 0.34}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "survey":  # a leather spyglass with rings in the tier's metal
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (hx + ca * 0.10, hy - sa * 0.10)], hexc("#6b4426"), 0.08)
@@ -994,6 +1031,13 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
                 rx, ry = hx + ca * k, hy - sa * k
                 c.line([(rx - ca * 0.015, ry + sa * 0.015), (rx + ca * 0.015, ry - sa * 0.015)], steel, w)
             c.circle(tx, ty, 0.02, hexc("#bfe6f2"))
+            c.circle(hx, hy, 0.03, skin)
+            return
+        if tool == "brew":  # stirring the cauldron with a long paddle, its band in the tier's metal
+            c.line([(hx - ca * 0.06, hy + sa * 0.06), (tx, ty)], wood, 0.04)
+            mx, my = hx + ca * 0.08, hy - sa * 0.08
+            c.line([(mx - ca * 0.02, my + sa * 0.02), (mx + ca * 0.02, my - sa * 0.02)], steel, 0.06)
+            c.ellipse(tx - 0.03, ty - 0.02, tx + 0.05, ty + 0.06, shade(wood, 1.2))
             c.circle(hx, hy, 0.03, skin)
             return
         if tool == "pray":  # a censer swinging on its chain (the tool tier), trailing smoke
@@ -1091,11 +1135,12 @@ VERB_POSES = {
     "sail": (20, 40, 60, 75, 45, 5, 15),             # reach up the line, then haul it down hand over hand
     "harvest": (-20, 10, 40, 70, 30, -25, -30),      # lift the hoe, then chop it into the bed
     "survey": (-10, 5, 18, 26, 30, 4, -6),            # raise the spyglass to the eye, hold, lower it on the sighting
-    "pray": (-20, -5, 10, 25, 40, 55, 10),            # swing the censer up over the pyre, then let it fall back
+    "pray": (-20, -5, 10, 25, 40, 55, 10),
+    "brew": (-50, -40, -30, -45, -60, -70, -55),       # stir the paddle round the pot            # swing the censer up over the pyre, then let it fall back
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25, "brew": -50}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -1957,6 +2002,29 @@ def background_devotion(w=128, h=48):
     return img
 
 
+def background_herblore(w=128, h=48):
+    """An apothecary's cellar: stone walls, shelves of coloured jars, herbs hanging from a beam, a flagstone floor."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#221e26", "#28232c", "#2e2830", "#342c32"])
+    d.rectangle([0, 3, w, 4], fill=hexc("#4a3a2a"))  # beam
+    for x in range(6, w, 11):  # herb bundles
+        d.line([(x, 4), (x, 7)], fill=hexc("#7a6a4a"))
+        d.polygon([(x - 2, 7), (x + 2, 7), (x, 13)], fill=hexc(("#5a9a4a", "#8a6ab0", "#4e8a5a")[(x // 11) % 3]))
+    cols = [hexc(c) for c in ("#c23a5a", "#4ec0e0", "#6ea43c", "#f0b03a", "#a07ad2", "#5ad2a0")]
+    for sx in (6, 86):  # shelves of jars, left and right
+        for sy in (20, 30):
+            d.rectangle([sx, sy, sx + 36, sy + 1], fill=hexc("#5a3b1f"))
+            for k in range(6):
+                x = sx + 2 + k * 6
+                d.rectangle([x, sy - 5, x + 3, sy - 1], fill=hexc("#8aa0a8"))
+                d.rectangle([x, sy - 3, x + 3, sy - 1], fill=cols[(k + sy + sx) % len(cols)])
+    d.rectangle([0, h - 8, w, h], fill=hexc("#3a3236"))
+    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#5a5054"))
+    for x in range(0, w, 14):
+        d.line([(x, h - 7), (x, h)], fill=hexc("#2a2428"))
+    return img
+
+
 def background_cooking(w=128, h=48):
     """Cosy kitchen: plank wall, a shelf of pots, a night window, floorboards."""
     img = Image.new("RGBA", (w, h))
@@ -2437,7 +2505,7 @@ BACKGROUNDS = {
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
     "sailing": background_sailing, "farming": background_farming, "cartography": background_cartography,
-    "devotion": background_devotion,
+    "devotion": background_devotion, "herblore": background_herblore,
 }
 
 

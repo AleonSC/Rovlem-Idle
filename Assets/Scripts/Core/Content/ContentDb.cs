@@ -25,6 +25,7 @@ namespace Lemrov
             var gathered = GatherPrices(c, out gatherHome); // before processing: recipe prices built from raw materials use the new prices
             ProcessingSkills(c, gearRecipes);
             DevotionSkill(c); // after the skills whose goods it burns
+            HerbloreSkill(c); // after Devotion: it brews its ash
             Combat(c);
             CartographyLinks(c); // after every skill: it links Cartography to Inscription, Sailing, Combat and the gathering skills
             SkillAbout(c); // after every skill: About text and Feeds links

@@ -333,6 +333,20 @@ def pyre():
     return out
 
 
+def brew():
+    """Herblore: a few thick bubbles popping in the cauldron, then the clink of a glass vial. Own fixed seed, like carve()."""
+    r = np.random.default_rng(71)
+    sec = 0.6
+    out = np.zeros(int(SR * sec))
+    for start, f in ((0.00, 180), (0.08, 240), (0.15, 160), (0.22, 210)):
+        n = int(SR * 0.06)
+        t = np.arange(n) / SR
+        pop = np.sin(2 * np.pi * (f + 900 * t) * t) * env(n, 0.002, 0.05) * 0.45
+        out += at(pop + lowpass(r.uniform(-1, 1, n), 600) * env(n, 0.001, 0.03) * 0.15, start, sec)
+    out += at(bell(1760, 0.3, decay=0.12) * 0.18, 0.30, sec)
+    return out
+
+
 def harvest():
     """A hoe biting the soil (a dull thud with a gritty scrape), then the crop pulled free with a leafy rustle.
     Own fixed seed, like carve()."""
@@ -571,7 +585,7 @@ SFX = {
     # Appended last so the shared rng the sounds above draw from is untouched by them.
     "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
-    "hover": hover, "pyre": pyre, "double": double,
+    "hover": hover, "pyre": pyre, "brew": brew, "double": double,
 }
 
 

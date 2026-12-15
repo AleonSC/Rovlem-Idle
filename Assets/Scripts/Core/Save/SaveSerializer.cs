@@ -210,6 +210,12 @@ namespace Lemrov.Save
             if (s.ScoutingReportsOff) ((Dictionary<string, object>)d["combat"])["reportsOff"] = true;
             // Additive: saves without it load at full Stature with no tea, so no version bump.
             d["thieving"] = new Dictionary<string, object> { { "tea", s.TeaItemId }, { "stature", s.PlayerStature } };
+            // Additive: saves without it load with an empty potion belt, so no version bump.
+            var potions = new Dictionary<string, object>();
+            foreach (var kv in s.Potions)
+                potions[kv.Key == PotionKind.Combat ? "combat" : "skilling"] = new Dictionary<string, object>
+                    { { "item", kv.Value.ItemId }, { "doses", (long)kv.Value.Doses }, { "auto", kv.Value.Auto } };
+            d["potions"] = potions;
             // Additive: saves without it load with no stances, so no version bump.
             var stances = new Dictionary<string, object>();
             foreach (var kv in s.Stances) stances[kv.Key] = kv.Value;
@@ -603,6 +609,15 @@ namespace Lemrov.Save
                 s.TeaItemId = Json.GetString(th, "tea");
                 s.PlayerStature = Json.GetDouble(th, "stature", -1);
             }
+            var potions = Json.GetObject(d, "potions"); // checked against the content by Potions.Normalize when the Game is made
+            if (potions != null)
+                foreach (var kind in Potions.Kinds)
+                {
+                    var p = Json.GetObject(potions, kind == PotionKind.Combat ? "combat" : "skilling");
+                    string item = p != null ? Json.GetString(p, "item") : null;
+                    if (item == null) continue;
+                    s.Potions[kind] = new PotionSlot { ItemId = item, Doses = Json.GetInt(p, "doses"), Auto = Json.GetBool(p, "auto", true) };
+                }
             var c = Json.GetObject(d, "combat");
             if (c != null)
             {

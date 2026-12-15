@@ -177,6 +177,7 @@ namespace Lemrov
             }
             var outfit = c.Item(itemId);
             if (Outfits.SkillOf(outfit) != null) return true; // the shop (outfits, skill gloves)
+            if (outfit != null && outfit.ShopPrice > 0) return true; // the shop's supplies (vials)
             return itemId == ItemIds.Coins;
         }
 
@@ -212,6 +213,7 @@ namespace Lemrov
             var item = c.Item(itemId);
             if (item != null && c.WishOrbList.Contains(item)) list.Add("Any action (very rare, one at a time)");
             if (item != null && item.Outfit != null) list.Add("Shop: " + c.Skill(item.Outfit.SkillId).Name);
+            if (item != null && item.ShopPrice > 0 && c.Skill(item.ShopSkill) != null) list.Add("Shop: " + c.Skill(item.ShopSkill).Name + " (" + item.ShopPrice + "g each)");
             var god = c.GodOfRelic(itemId);
             if (god != null) list.Add("Devotion: any pyre with " + god.Name + " as patron (rare)");
             if (item != null && item.Glove != null) list.Add("Shop: " + c.Skill(item.Glove.SkillId).Name + " (level " + Gloves.Level + ")");

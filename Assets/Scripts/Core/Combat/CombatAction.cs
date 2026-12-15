@@ -70,7 +70,8 @@ namespace Lemrov
             var sp = lo.Spell;
             var ar = lo.Arrow;
             int flat = PlayerMaxHit(s.Level(style), lo.Gear.Strength) + (sp != null ? sp.MaxHit : 0) + (ar != null ? ar.Arrow.MaxHit : 0);
-            double blessed = 1 + Devotion.Bonus(c, s, BlessingKind.Damage, null); // Korrath's blessing
+            double blessed = (1 + Devotion.Bonus(c, s, BlessingKind.Damage, null)) // Korrath's blessing
+                * (1 + Potions.Bonus(c, s, PotionEffect.MaxHit)); // a combat potion
             return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.DamageOf(lo.Stance) * (1 + Talent(c, s, style, TalentEffect.MaxHit))
                 * CombatStyle.WeaknessMultiplier(vs, style) * blessed + 1e-9);
         }
@@ -104,7 +105,7 @@ namespace Lemrov
             var sp = lo.Spell;
             var ar = lo.Arrow;
             double acc = Rating(s.Level(style), lo.Gear.Accuracy + (sp != null ? sp.Accuracy : 0) + (ar != null ? ar.Arrow.Accuracy : 0)) * (1 + Talent(c, s, style, TalentEffect.Accuracy))
-                * CombatStyle.WeaknessMultiplier(m, style);
+                * CombatStyle.WeaknessMultiplier(m, style) * (1 + Potions.Bonus(c, s, PotionEffect.Accuracy));
             return HitChance(acc, Rating(m.DefenceLevel));
         }
 
@@ -130,7 +131,7 @@ namespace Lemrov
 
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
-            double eva = Rating(CombatStyle.Level(s), lo.Gear.Defence) * (1 + Talent(c, s, lo.Style, TalentEffect.Evasion) + Stances.EvasionOf(lo.Stance));
+            double eva = Rating(CombatStyle.Level(s), lo.Gear.Defence) * (1 + Talent(c, s, lo.Style, TalentEffect.Evasion) + Stances.EvasionOf(lo.Stance)) * (1 + Potions.Bonus(c, s, PotionEffect.Defence));
             return HitChance(Rating(m.AttackLevel), eva);
         }
 
@@ -247,7 +248,7 @@ namespace Lemrov
         {
             double taken = DamageTakenPerKill(c, s, m, lo);
             if (double.IsInfinity(taken)) return taken;
-            double regen = PlayerHealth.Max(s) * GameRules.HpRegenPerSecond * SecondsPerKill(c, s, m, lo) * (1 + Talent(c, s, lo.Style, TalentEffect.Regen));
+            double regen = PlayerHealth.Max(s) * GameRules.HpRegenPerSecond * SecondsPerKill(c, s, m, lo) * (1 + Talent(c, s, lo.Style, TalentEffect.Regen) + Potions.Bonus(c, s, PotionEffect.Regen));
             return Math.Max(0, taken - regen);
         }
 
@@ -341,7 +342,7 @@ namespace Lemrov
             tickCounter = Stances.CounterOf(stance);
             tickAttackSeconds = CombatFormulas.AttackSeconds(c, s, style, stance);
             tickMonsterSeconds = Monster.AttackSeconds * Stances.MonsterSlowOf(stance);
-            tickRegenMore = Talents.Bonus(c, s, style, TalentEffect.Regen);
+            tickRegenMore = Talents.Bonus(c, s, style, TalentEffect.Regen) + Potions.Bonus(c, s, PotionEffect.Regen);
             timingVersion = Game.StatVersion;
             timingValid = true;
         }
@@ -433,6 +434,7 @@ namespace Lemrov
             // Ranged and Magic need ammo: out of it, the fight stops (and says why) instead of swinging for nothing.
             string noAmmo = Game.AmmoProblem();
             if (noAmmo != null) { Game.StopAction(noAmmo); return; }
+            Game.RefillPotion(PotionKind.Combat); // a potion brewed since the last one ran out
             // Your gear, read once for the whole attack.
             var lo = CombatLoadout.Of(c, st);
             string style = lo.Style;
@@ -466,6 +468,7 @@ namespace Lemrov
             }
             st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
             UseAmmo(spell, arrow);
+            Game.SpendPotion(PotionKind.Combat); // a dose of the combat potion, hit or miss
             if (counter) st.Stats.Add(Stat.Counters, 1);
             // Each attack trains the style and hitpoints, so it rolls for both pets.
             st.Stats.Add(Stat.SkillActions(style), 1);

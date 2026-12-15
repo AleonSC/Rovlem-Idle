@@ -56,6 +56,12 @@ pass. Finish the content instead.
 - [ ] A totem (`ItemDef.Totem`: kind, `Tier`, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
       `ContentDb.CraftingRecipes` (a new wood is a row in `logs`: it gets tiers I-V, ids from `Totems.ItemId`), the wood in
       `TOTEM_WOOD` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`), and in `Descriptions.TotemWoods`. The `TotemTierRules` test checks.
+- [ ] A potion (`ItemDef.Potion`: kind, effect, `Value`, `Doses`) is a `Misc` item with an effect of its kind (combat
+      effects for combat potions; `Potions.IsCombat`). Add it as a row in `PotionRows` (`ContentDb.Herblore.cs`: its
+      recipe, value and group follow), a description in `Descriptions`, and its colour and flask shape in `POTIONS`
+      (`art/herblore.py`). `Validate()` and the `HerbloreBrewing` test check (it must sell above its vial and inputs).
+- [ ] A shop supply (`ItemDef.ShopPrice` > 0) names the skill whose shop page sells it (`ShopSkill`) and costs more
+      than it sells for. It counts as obtainable (`Completion`), and gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
       body and legs (`Validate` checks); the shop is its source. Sprite: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`.

@@ -61,6 +61,7 @@ namespace Lemrov
             double band = 1 + Jewellery.Bonus(Content, State, node.SkillId, JewelKind.Speed);
             double blessed = 1 + Devotion.Bonus(Content, State, BlessingKind.Speed, node.SkillId);
             double skillProf = 1 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Speed);
+            if (!node.Plot) skillProf *= 1 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Speed); // a skilling potion (crops grow on their own)
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
@@ -104,7 +105,8 @@ namespace Lemrov
         {
             if (node.Inputs.Count == 0 || node.QuestId != null) return 0; // quest nodes ignore the shop, as for speed
             int m = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
-            return Math.Min(GameRules.PreserveCap, Proficiency.PreserveChance(m) + Boosts(node.SkillId).KeepChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Keep));
+            return Math.Min(GameRules.PreserveCap, Proficiency.PreserveChance(m) + Boosts(node.SkillId).KeepChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Keep)
+                + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Keep));
         }
 
         /// <summary>True for a node that gathers (no inputs, or a farm plot): skill level and proficiency give it extra
@@ -128,6 +130,7 @@ namespace Lemrov
             return e + Boosts(node.SkillId).ExtraChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
                 + Devotion.Bonus(Content, State, BlessingKind.Yield, node.SkillId)
                 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Yield)
+                + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Extra)
                 + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0);
         }
 

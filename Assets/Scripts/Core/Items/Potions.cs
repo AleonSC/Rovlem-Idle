@@ -1,0 +1,137 @@
+using System.Collections.Generic;
+
+namespace Lemrov
+{
+    /// <summary>Combat potions help Melee, Ranged and Magic fights; skilling potions every gathering and processing skill.</summary>
+    public enum PotionKind { Combat, Skilling }
+
+    /// <summary>What a potion does while it's open on the belt (<see cref="PotionDef.Value"/> is the size).</summary>
+    public enum PotionEffect
+    {
+        /// <summary>Combat: accuracy rating ×(1 + Value).</summary>
+        Accuracy,
+        /// <summary>Combat: max hit ×(1 + Value).</summary>
+        MaxHit,
+        /// <summary>Combat: defence (evasion) rating ×(1 + Value).</summary>
+        Defence,
+        /// <summary>Combat: HP regen ×(1 + Value).</summary>
+        Regen,
+        /// <summary>Combat: accuracy, max hit and defence, each ×(1 + Value).</summary>
+        AllCombat,
+        /// <summary>Skilling: XP ×(1 + Value) in every gathering and processing skill.</summary>
+        Xp,
+        /// <summary>Skilling: speed ×(1 + Value).</summary>
+        Speed,
+        /// <summary>Skilling: + Value extra resource chance.</summary>
+        Extra,
+        /// <summary>Skilling: + Value chance a recipe keeps its materials.</summary>
+        Keep,
+    }
+
+    /// <summary>A Herblore potion (<see cref="ItemDef.Potion"/>): one is drunk from the bank onto the belt and lasts
+    /// <see cref="Doses"/> attacks (combat) or actions (skilling).</summary>
+    public sealed class PotionDef
+    {
+        public PotionKind Kind;
+        public PotionEffect Effect;
+        public double Value;
+        public int Doses;
+    }
+
+    /// <summary>One belt slot (saved): the potion picked, the doses left on the open one (0 = none open), and whether a
+    /// new one is drunk from the bank when it runs out.</summary>
+    public sealed class PotionSlot
+    {
+        public string ItemId;
+        public int Doses;
+        public bool Auto = true;
+    }
+
+    /// <summary>
+    /// The potion belt: one combat and one skilling potion at a time (<see cref="GameState.Potions"/>). Each attack
+    /// (combat) or action of yours (skilling) uses a dose of the open potion; when it runs out, the next one is drunk
+    /// from the bank if Auto-drink is on. Rules for using doses are in Game.Potions.cs.
+    /// </summary>
+    public static class Potions
+    {
+        public static readonly PotionKind[] Kinds = { PotionKind.Combat, PotionKind.Skilling };
+
+        public static bool IsCombat(PotionEffect e)
+        {
+            return e == PotionEffect.Accuracy || e == PotionEffect.MaxHit || e == PotionEffect.Defence || e == PotionEffect.Regen || e == PotionEffect.AllCombat;
+        }
+
+        public static PotionSlot Slot(GameState s, PotionKind kind)
+        {
+            PotionSlot p;
+            return s.Potions.TryGetValue(kind, out p) ? p : null;
+        }
+
+        /// <summary>The open potion of a kind (doses left), or null.</summary>
+        public static PotionDef Active(GameContent c, GameState s, PotionKind kind)
+        {
+            var p = Slot(s, kind);
+            if (p == null || p.Doses <= 0) return null;
+            var it = c.Item(p.ItemId);
+            return it != null && it.Potion != null && it.Potion.Kind == kind ? it.Potion : null;
+        }
+
+        /// <summary>The open potion's bonus for this effect (AllCombat counts for accuracy, max hit and defence); 0 without one.</summary>
+        public static double Bonus(GameContent c, GameState s, PotionEffect effect)
+        {
+            var d = Active(c, s, IsCombat(effect) ? PotionKind.Combat : PotionKind.Skilling);
+            if (d == null) return 0;
+            if (d.Effect == effect) return d.Value;
+            bool all = d.Effect == PotionEffect.AllCombat && (effect == PotionEffect.Accuracy || effect == PotionEffect.MaxHit || effect == PotionEffect.Defence);
+            return all ? d.Value : 0;
+        }
+
+        /// <summary>A skilling potion's bonus for a skill: only gathering and processing skills (not quest work).</summary>
+        public static double SkillBonus(GameContent c, GameState s, string skillId, PotionEffect effect)
+        {
+            var sk = c.Skill(skillId);
+            if (sk == null || (sk.Kind != SkillKind.Gathering && sk.Kind != SkillKind.Processing)) return 0;
+            return Bonus(c, s, effect);
+        }
+
+        /// <summary>"attacks" / "actions": what a dose lasts.</summary>
+        public static string Unit(PotionKind kind) { return kind == PotionKind.Combat ? "attacks" : "actions"; }
+
+        public static string KindName(PotionKind kind) { return kind == PotionKind.Combat ? "Combat" : "Skilling"; }
+
+        /// <summary>"+4% max hit".</summary>
+        public static string Effect(PotionDef p)
+        {
+            string pct = "+" + Util.Format.Percent(p.Value);
+            switch (p.Effect)
+            {
+                case PotionEffect.Accuracy: return pct + " accuracy";
+                case PotionEffect.MaxHit: return pct + " max hit";
+                case PotionEffect.Defence: return pct + " defence";
+                case PotionEffect.Regen: return pct + " HP regen";
+                case PotionEffect.AllCombat: return pct + " accuracy, max hit and defence";
+                case PotionEffect.Xp: return pct + " skilling XP";
+                case PotionEffect.Speed: return pct + " skilling speed";
+                case PotionEffect.Extra: return pct + " extra resource chance";
+                case PotionEffect.Keep: return pct + " chance to keep materials";
+            }
+            return p.Effect.ToString();
+        }
+
+        /// <summary>"+4% max hit for 300 attacks".</summary>
+        public static string Describe(PotionDef p) { return Effect(p) + " for " + p.Doses + " " + Unit(p.Kind); }
+
+        /// <summary>Load fix-up: a slot whose potion is gone from the game, or of the wrong kind, is emptied.</summary>
+        public static void Normalize(GameContent c, GameState s)
+        {
+            foreach (var kind in new List<PotionKind>(s.Potions.Keys))
+            {
+                var p = s.Potions[kind];
+                var it = c.Item(p.ItemId);
+                if (it == null || it.Potion == null || it.Potion.Kind != kind) { s.Potions.Remove(kind); continue; }
+                if (p.Doses < 0) p.Doses = 0;
+                if (p.Doses > it.Potion.Doses) p.Doses = it.Potion.Doses;
+            }
+        }
+    }
+}

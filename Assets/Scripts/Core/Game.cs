@@ -123,6 +123,7 @@ namespace Lemrov
             NormalizeUpgrades(content, state);
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             Totems.Normalize(content, state);
+            Potions.Normalize(content, state);
             RestoreAction();
             NormalizeGearSets();
         }
@@ -362,6 +363,7 @@ namespace Lemrov
             amount = XpBonus(amount, Jewellery.Bonus(Content, State, skillId, JewelKind.Xp), Stat.JewelleryXp);
             amount = XpBonus(amount, Totems.Bonus(Content, State, skillId), Stat.TotemXp);
             amount = XpBonus(amount, Proficiency.SkillBonus(SkillProficiency(skillId), SkillUnlockKind.Xp), Stat.ProficiencyXp);
+            amount = XpBonus(amount, Potions.SkillBonus(Content, State, skillId, PotionEffect.Xp), Stat.PotionXp);
             double mark = Reaper.XpMultiplier(Content, State, skillId);
             if (mark < 1)
             {

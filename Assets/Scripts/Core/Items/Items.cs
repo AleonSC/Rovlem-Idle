@@ -54,6 +54,12 @@ namespace Lemrov
         public int Stealth { get; set; }
         /// <summary>You can hold at most one (wish orbs, stealth items): <see cref="Game.GainItem"/> drops any extra.</summary>
         public bool Unique { get; set; }
+        /// <summary>A Herblore potion (<see cref="Potions"/>): drunk onto the potion belt. Null for everything else.</summary>
+        public PotionDef Potion { get; set; }
+        /// <summary>A supply sold in a skill's shop page (Herblore's vials): coins per one. 0 = not sold.</summary>
+        public int ShopPrice { get; set; }
+        /// <summary>The skill whose shop page sells it (with <see cref="ShopPrice"/>).</summary>
+        public string ShopSkill { get; set; }
     }
 
     public struct ItemStack

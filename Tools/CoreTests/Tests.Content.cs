@@ -691,6 +691,7 @@ static partial class Tests
                 if (it.Equip != null && it.Equip.SkillId == id) set.Add(it.Id);
                 if (id == SkillIds.Hitpoints && it.Heal > 0) set.Add(it.Id);
                 if (id == "thieving" && it.Stature > 0) set.Add(it.Id);
+                if (CombatStyle.IsStyle(id) && it.Potion != null && it.Potion.Kind == PotionKind.Combat) set.Add(it.Id); // the potion belt
             }
             return set;
         };

@@ -339,6 +339,7 @@ namespace Lemrov.Unity.UI
             RefreshOvertime();
             RefreshOutfit();
             RefreshGloves();
+            RefreshSupplies();
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
@@ -414,6 +415,8 @@ namespace Lemrov.Unity.UI
             Group("Gear", "Clothing worn for " + skill.Name);
             BuildOutfit();
             BuildGloves();
+            Group("Supplies", "Bought for " + skill.Name);
+            BuildSupplies();
             groupBody = null;
             // A group with nothing in it (combat has no crew; skills without an outfit) isn't shown.
             foreach (var g in groups) Ui.Show(g.Key, g.Value.childCount > 0);

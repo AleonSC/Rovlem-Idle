@@ -135,7 +135,15 @@ namespace Lemrov
         {
             var item = Content.Item(itemId);
             return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && item.Stealth == 0 // stealth items work from the bank
-                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId && itemId != State.TeaItemId;
+                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId && itemId != State.TeaItemId
+                && !OnBelt(itemId); // the potion belt drinks from the bank
+        }
+
+        /// <summary>True for a potion picked in a belt slot (Sell all keeps it).</summary>
+        public bool OnBelt(string itemId)
+        {
+            foreach (var p in State.Potions.Values) if (p.ItemId == itemId) return true;
+            return false;
         }
 
         /// <summary>Used by something: a recipe input (ores, raw food) or a shop upgrade's cost (bars).</summary>

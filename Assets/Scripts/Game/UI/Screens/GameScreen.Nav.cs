@@ -172,6 +172,7 @@ namespace Lemrov.Unity.UI
             // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
             WindowTile(moreGrid, "food", "Food", () => foodWindow);
+            WindowTile(moreGrid, "herblore", "Potions", () => potionWindow);
             WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
             magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });

@@ -404,3 +404,45 @@ def devotion(rng):
     for _ in range(wn(14)):  # embers drifting up
         d.point((rng.randint(wx(120), wx(312)), rng.randint(20, 100)), fill=hexc(rng.choice(["#ffd060", "#ff8a2a", "#e0603a"])))
     return img
+
+
+def herblore(rng):
+    """An apothecary's cellar: dark stone walls, shelves of coloured jars on both sides, herbs hung from a beam, a big
+    cauldron bubbling green over a fire in the middle and a worktable with a mortar beside it."""
+    img = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(img)
+    bricks(d, 0, 0, W, 128, ["#262228", "#2c272e", "#221e24", "#2a2428"], "#141014", rng, 16, 7)
+    d.rectangle([0, 6, W, 11], fill=hexc("#3e2e20"))  # beam
+    jar = ["#c23a5a", "#4ec0e0", "#6ea43c", "#f0b03a", "#a07ad2", "#5ad2a0", "#b8d2fa"]
+    for x in range(wx(8), W, 22):  # herb bundles
+        d.line([x, 11, x, 18], fill=hexc("#7a6a4a"))
+        d.polygon([(x - 5, 18), (x + 5, 18), (x + 1, 34), (x - 1, 34)], fill=hexc(rng.choice(["#3e6a34", "#4e7a3e", "#5a4a7a", "#3a5a44"])))
+    for sx in (wx(12), wx(160)):  # shelves of jars
+        for sy in (60, 92):
+            d.rectangle([sx, sy, sx + wx(68), sy + 3], fill=hexc("#4a3220"))
+            x = sx + 4
+            while x < sx + wx(64):
+                w, h = rng.choice((6, 8, 10)), rng.choice((9, 12, 15))
+                d.rectangle([x, sy - h, x + w, sy - 1], fill=hexc("#5a6a72"))
+                d.rectangle([x + 1, sy - h + 4, x + w - 1, sy - 1], fill=hexc(rng.choice(jar)))
+                d.rectangle([x + 2, sy - h - 2, x + w - 2, sy - h], fill=hexc("#6a4a2a"))
+                x += w + rng.choice((2, 3, 5))
+    _floor(d, 128, ("#241e20", "#181416"), rng, 20)
+    cx = W // 2  # the cauldron on its fire
+    _fire(img, cx, 140, 14, rng)
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - 30, 98, cx + 30, 140], fill=hexc("#1e1c22"))
+    d.rectangle([cx - 33, 98, cx + 33, 103], fill=hexc("#38363e"))
+    d.ellipse([cx - 27, 95, cx + 27, 106], fill=hexc("#4ac07a"))
+    glow(img, cx, 96, (120, 230, 150), 1.0)
+    d = ImageDraw.Draw(img)
+    for _ in range(wn(10)):  # bubbles drifting up
+        bx, by, r = cx + rng.randint(-22, 22), rng.randint(40, 92), rng.randint(1, 3)
+        d.ellipse([bx - r, by - r, bx + r, by + r], outline=hexc("#9ae8a0"))
+    tx = wx(178)  # the worktable with its mortar
+    d.rectangle([tx - 30, 118, tx + 30, 122], fill=hexc("#5a3b1f"))
+    for lx in (tx - 26, tx + 24):
+        d.rectangle([lx, 122, lx + 3, 140], fill=hexc("#3e2814"))
+    d.pieslice([tx - 12, 106, tx + 6, 124], 180, 360, fill=hexc("#7a746c"))
+    d.line([tx, 102, tx - 4, 114], fill=hexc("#a8a094"), width=3)
+    return img

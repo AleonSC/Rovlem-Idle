@@ -157,6 +157,7 @@ namespace Lemrov
             }
 
             double favor = Node.Pyre != null ? Game.FavorPerBurn(Node) : 0; // Devotion: what this burn's offering is worth, before it burns
+            if (Node.QuestId == null) Game.RefillPotion(PotionKind.Skilling); // a potion brewed since the last one ran out
             UseInputs(info);
 
             var gloves = WornGloves();
@@ -184,6 +185,7 @@ namespace Lemrov
             Game.CountAction(Node, info.Doubled, info.Junk);
             Game.AddXp(Skill.Id, info.Xp);
             Game.SpendTotem(TotemKind.Skilling, share);
+            if (Node.QuestId == null) Game.SpendPotion(PotionKind.Skilling, share);
             if (Node.QuestId == null) Game.AddProficiencyXp(Skill.Id, Node.Id, Node.ProficiencyXpPerAction * share * (1 + PerkValue(gloves, GlovePerk.Proficiency)));
             double seconds = PetSeconds();
             if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, seconds); // Devotion: favor and the relic roll
@@ -232,7 +234,15 @@ namespace Lemrov
         {
             if (Node.Inputs.Count == 0) return;
             info.Preserved = Game.Rng.NextDouble() < Game.KeepChance(Node);
-            if (!info.Preserved) Game.TakeInputs(Node);
+            if (!info.Preserved)
+            {
+                Game.TakeInputs(Node);
+                // Herblore's gloves: now and then a bought supply (the vial) comes back.
+                double spare = PerkValue(WornGloves(), GlovePerk.Spare);
+                if (spare > 0 && Game.Rng.NextDouble() < spare)
+                    foreach (var i in Game.Inputs(Node))
+                        if (Game.Content.Item(i.ItemId) != null && Game.Content.Item(i.ItemId).ShopPrice > 0) Game.State.Bank.Add(i.ItemId, i.Count);
+            }
             if (info.Preserved) Game.State.Stats.Add(Stat.SkillPreserved(Skill.Id), 1);
         }
 

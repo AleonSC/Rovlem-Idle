@@ -223,5 +223,57 @@ namespace Lemrov.Unity.UI
             toasts.Show(glovesItem.Name + " bought: they're in your bank. Equip them in your " + game.Content.Skill(glovesItem.Glove.SkillId).Name + " gear set", "toast-level", null, Art.Item(glovesItem.Id));
             coinsStamp = 0;
         }
+    
+        // Supplies (ItemDef.ShopPrice with ShopSkill = this skill, e.g. Herblore's vials): one card each, bought by the
+        // lot (Buy ×10 on the ribbon, ×100 beside it), straight into the bank.
+        sealed class Supply { public ItemDef Item; public Offer Offer; public Button Hundred; }
+        readonly List<Supply> supplies = new List<Supply>();
+        long suppliesStamp;
+
+        void BuildSupplies()
+        {
+            supplies.Clear();
+            suppliesStamp = 0;
+            Section sec = null;
+            foreach (var it in game.Content.ItemList)
+            {
+                if (it.ShopPrice <= 0 || it.ShopSkill != skillId) continue;
+                var item = it;
+                if (sec == null) sec = MakeSection("Supplies", Art.Item(it.Id), "Supplies", "Bought here, used up as you work", true);
+                var sup = new Supply { Item = item };
+                sup.Offer = MakeOffer(sec, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, Format.Whole(it.ShopPrice) + "g each",
+                    "Goes straight to your bank. Buy as many as you like.", () => BuySupply(item, 10));
+                sup.Hundred = Ui.Btn("×100", () => BuySupply(item, 100), "btn-ghost", "btn-small", "shop-supply-more");
+                sup.Offer.Root.Add(sup.Hundred);
+                supplies.Add(sup);
+            }
+        }
+
+        void RefreshSupplies()
+        {
+            if (supplies.Count == 0) return;
+            var s = new Stamp().Add(game.State.Coins);
+            foreach (var sup in supplies) s = s.Add(game.State.Bank.Count(sup.Item.Id));
+            if (!s.Changed(ref suppliesStamp)) return;
+            foreach (var sup in supplies)
+            {
+                Ui.SetText(sup.Offer.State, "In your bank: " + Format.Whole(game.State.Bank.Count(sup.Item.Id)));
+                string why = game.CanBuySupply(sup.Item.Id, 10);
+                SetOffer(sup.Offer, "BUY ×10 · " + Format.Compact((long)sup.Item.ShopPrice * 10) + "g", null, why);
+                sup.Offer.Root.EnableInClassList("can-buy", why == null);
+                string why100 = game.CanBuySupply(sup.Item.Id, 100);
+                sup.Hundred.SetEnabled(why100 == null);
+                HoverCard.Hint(sup.Hundred, why100 ?? "Buy 100 for " + Format.Compact((long)sup.Item.ShopPrice * 100) + "g");
+            }
+        }
+
+        void BuySupply(ItemDef item, int count)
+        {
+            string why;
+            if (!game.BuySupply(item.Id, count, out why)) { toasts.Show(why, "toast-danger"); return; }
+            toasts.Show("Bought " + count + " × " + item.Name, "toast-info", null, Art.Item(item.Id));
+            suppliesStamp = 0;
+            coinsStamp = 0;
+        }
     }
 }
