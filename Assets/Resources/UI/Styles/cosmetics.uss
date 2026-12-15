@@ -572,7 +572,7 @@
 .loadout-empty-text { font-size: 12px; white-space: normal; }
 
 /* Gear window: set chips (square .banner-chip with the skill icon; the worn set's gold ◆ on top), LOADOUT + the
-   square segmented control, the doll in a deep well, four stat boxes beside Equip best, the picked slot's row. */
+   square segmented control, the doll in a deep well, four stat boxes, the picked slot's row. */
 .gear-set-scroll { height: 40px; flex-grow: 0; flex-shrink: 0; margin: 0 0 10px 0; }
 .gear-set-row { flex-direction: row; flex-wrap: nowrap; flex-shrink: 0; padding-top: 6px; }
 /* Icon-only set chips: square, the skill's icon; its name is the hover text. */
@@ -595,7 +595,6 @@
 }
 .gear-stat-value { font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); -unity-text-align: middle-center; }
 .gear-stat-label { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-top: 2px; -unity-text-align: middle-center; }
-.gear-best { margin: 0; padding: 0 14px; border-radius: 0; flex-shrink: 0; }
 /* A set you don't wear: why its items aren't on you, a box with a gold-dark left edge. */
 .gear-set-box {
     margin: 0 0 12px 0; padding: 8px 10px; font-size: 12px; white-space: normal;
@@ -663,12 +662,11 @@
 }
 .loadout-slot.selected > .loadout-slot-glow { display: flex; }
 
-/* Portrait: the totals wrap (Equip best on its own line), the set note under the loadout control. */
+/* Portrait: the totals wrap, the set note under the loadout control. */
 .portrait .gear-loadout-row { flex-wrap: wrap; }
 .portrait .gear-set-note { margin: 6px 0 0 0; padding-left: 0; width: 100%; }
 .portrait .gear-totals { flex-wrap: wrap; }
 .portrait .gear-stat { margin-bottom: 6px; }
-.portrait .gear-best { width: 100%; height: 38px; }
 .portrait .gear-set-chip { width: 42px; height: 34px; }
 /* Portrait: smaller slots so the doll fits a phone's width. */
 .portrait .loadout-slot, .portrait .loadout-slot-gap { width: 72px; height: 72px; }

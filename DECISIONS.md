@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: No Equip best button anywhere
+- Decision: the Gear window loses its Equip best button as well, so the game has none (gear goes on from the bank).
+  `Game.EquipBest` stays in Core.
+- Why: owner: "remove equip best from the gear window too".
+
 ## 2026-12-15: Fold animation C also on the farm field and shop groups
 - Decision: the farm field and the shop's folding groups and sections use the same fold animation as the skill
   panel's group headers (body slides over 0.22 s; the shop group head's gold line sweeps out when open).
