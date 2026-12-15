@@ -38,7 +38,7 @@ namespace Lemrov
                 : it.Jewel != null ? it.Name + " is skilling jewellery made in Crafting: wear it in the " + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot of any gear set."
                 : it.Stealth > 0 ? it.Name + " is a stealth item: while it's in your bank it adds " + it.Stealth + " stealth on every Thieving mark. A rare find, one at most."
                 : it.Equip != null ? it.Name + " is gear you can wear in combat (" + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot)."
-                : it.Name + " is " + Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : it.Stature > 0 ? ": a tea you drink while thieving to restore Stature." : ".");
+                : it.Name + " is " + Format.Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : it.Stature > 0 ? ": a tea you drink while thieving to restore Stature." : ".");
 
             var o = p.NewSection("Overview");
             o.Add("Category", it.Category.ToString());
@@ -621,11 +621,6 @@ namespace Lemrov
                     o.Add("Trip time", Format.Seconds(g.ForemanSeconds(node)));
             }
             else o.Add("Your " + s.Name + " speed", "×" + b.SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
-        }
-
-        static string Article(string word)
-        {
-            return ("aeiou".IndexOf(word[0]) >= 0 ? "an " : "a ") + word;
         }
     }
 }

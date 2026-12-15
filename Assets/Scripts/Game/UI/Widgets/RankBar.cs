@@ -6,26 +6,47 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A skill's career (Ranks.cs) on its page: Apprentice, Practitioner, Master as steps (reached ones lit), what the
-    /// next one needs (level, and a workplace from another skill or a guild fee, with what you have) and a Claim
-    /// button. Hidden for skills without ranks (combat). Its body opens in a popup from the skill header's Proficiency icon,
-    /// which is lit gold while a claim is ready.
+    /// A skill's career (Ranks.cs), shown in a popup from the skill header's Ranks icon (lit gold while a claim is ready).
+    /// Banner look: the ranks as a track of portraits (level tag on top, name on a plank, what the rank does under it),
+    /// joined by a gold line that lights up to the ranks you hold; then a "NEXT · PRACTITIONER" checklist (the level with
+    /// an XP bar, the workplace from another skill, the guild fee), each row with have / need and a check or a lock;
+    /// then a hint and the Claim ribbon. Portrait stacks the track as a ladder (portrait.uss). Hidden for skills
+    /// without ranks (combat).
     /// </summary>
     public sealed class RankBar
     {
         public readonly VisualElement Root;
         public readonly bool Available;
-        /// <summary>The fold's contents: portrait lends it to a popup (SkillPanel), which hands it back on close.</summary>
+        /// <summary>The fold's contents: SkillPanel lends it to a popup, which hands it back on close.</summary>
         public readonly VisualElement Body;
+        /// <summary>"Rank 1 of 3 · Apprentice": the popup's subtitle (SkillPanel puts it in the popup head).</summary>
+        public readonly Label Subtitle;
         readonly Game game;
         readonly SkillDef skill;
         readonly Toasts toasts;
-        readonly List<VisualElement> steps = new List<VisualElement>();
-        readonly Label needText;
+
+        /// <summary>One rank on the track.</summary>
+        sealed class Step
+        {
+            public VisualElement Tile, Portrait, ArmIn, ArmOut, Link;
+            public Label Tag;
+        }
+        readonly List<Step> steps = new List<Step>();
+
+        /// <summary>One requirement of the next rank: icon, what, a note, have / need and a check or lock.</summary>
+        sealed class Req
+        {
+            public VisualElement Row, Icon;
+            public Label Title, Note, Count;
+            public Bar Bar;
+        }
+        readonly Req levelReq, itemReq, feeReq;
+
+        readonly Label sectionTitle, sectionNote, hint;
+        readonly VisualElement reqs;
         readonly Button claim;
         /// <summary>Claim on a small gold ribbon: its tails show only while the claim is ready (".ready").</summary>
         readonly VisualElement claimRibbon;
-        readonly Label summary;
         long stamp;
 
         public RankBar(Game game, SkillDef skill, Toasts toasts)
@@ -37,37 +58,98 @@ namespace Lemrov.Unity.UI
             Available = skill.HasRanks;
             if (!Available) return;
 
-            var body = Body = Ui.SideFold(Root, "PROFICIENCY", skill.Name + " proficiency", "fold.ranks/" + skill.Id);
-            // Banner look: a "RANKS" section title with the summary as its note, the ranks as square tiles (the current
-            // one gold with a ◆ on top), a ◆ rule, then what the next needs and the Claim ribbon.
-            body.Add(Banner.Section("Ranks", out summary, "rank-head"));
-            summary.AddToClassList("rank-summary");
+            var body = Body = Ui.SideFold(Root, "RANKS", skill.Name + " ranks", "fold.ranks/" + skill.Id);
+            body.AddToClassList("rank-body");
+            Subtitle = Ui.Text("", "rank-subtitle");
 
-            var path = Ui.Div("row", "rank-steps");
-            foreach (var r in skill.Ranks)
-            {
-                if (r.Index > 0) path.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "rank-arrow"));
-                var step = Ui.Div("rank-step");
-                step.Add(Banner.Diamond());
-                step.Add(Art.Sprite(Icon(r), Art.Px1, r.Name, "rank-icon"));
-                var col = Ui.Div("rank-col");
-                col.Add(Ui.Text(r.Name, "rank-name"));
-                col.Add(Ui.Text(r.Index == 0 ? "start" : "Lv " + r.Level, "rank-level"));
-                step.Add(col);
-                HoverCard.Hint(step, r.Name + ": " + r.About + (r.Index > 0 ? "\nNeeds " + skill.Name + " " + r.Level + " and " + Cost(r) + "." : ""));
-                steps.Add(step);
-                path.Add(step);
-            }
-            body.Add(path);
-            body.Add(Banner.Rule("rank-rule"));
+            var track = Ui.Div("rank-track");
+            for (int i = 0; i < skill.Ranks.Count; i++) track.Add(BuildStep(skill.Ranks[i], i));
+            body.Add(track);
 
-            var next = Ui.Div("row", "rank-next");
-            needText = Ui.Text("", "small", "rank-need");
-            next.Add(needText);
+            var section = Banner.Section("Next", out sectionNote, "rank-section");
+            foreach (var c in section.Children()) { sectionTitle = c as Label; break; } // its GOLD CAPS title
+            body.Add(section);
+
+            reqs = Ui.Div("rank-reqs");
+            levelReq = BuildReq(Art.Skill(skill.Id), true);
+            itemReq = BuildReq(null, false);
+            feeReq = BuildReq(Art.Item(ItemIds.Coins), false);
+            Ui.SetText(feeReq.Title, "Guild fee");
+            Ui.SetText(feeReq.Note, "Paid when you claim");
+            body.Add(reqs);
+
+            var foot = Ui.Div("row", "rank-foot");
+            hint = Ui.Text("", "rank-hint");
+            foot.Add(hint);
             claim = Ui.Btn("CLAIM", Claim, "rank-claim");
             claimRibbon = Banner.Ribbon(claim, "small", "rank-ribbon");
-            next.Add(claimRibbon);
-            body.Add(next);
+            foot.Add(claimRibbon);
+            body.Add(foot);
+        }
+
+        /// <summary>A rank's tile: its portrait between two arms of the track line (a link before it, shown in
+        /// portrait where the track runs down), then its name on a plank and what it does.</summary>
+        VisualElement BuildStep(RankDef r, int i)
+        {
+            var s = new Step();
+            var wrap = Ui.Div("rank-step-wrap");
+            s.Link = Ui.Div("rank-link");
+            if (i == 0) s.Link.AddToClassList("none");
+            wrap.Add(s.Link);
+
+            var tile = s.Tile = Ui.Div("rank-tile");
+            var col = Ui.Div("rank-port-col");
+            s.ArmIn = Ui.Div("rank-arm", "in");
+            if (i == 0) s.ArmIn.AddToClassList("none");
+            col.Add(s.ArmIn);
+            s.Portrait = Banner.Portrait(Art.Sprite(Icon(r), 0, r.Name), r.Index == 0 ? "START" : "LV " + r.Level, out s.Tag, "rank-portrait");
+            s.Tag.AddToClassList("small");
+            s.Portrait.Add(Banner.Diamond("rank-diamond"));
+            var lockBox = Ui.Div("rank-lock");
+            lockBox.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "rank-lock-img"));
+            s.Portrait.Add(lockBox);
+            col.Add(s.Portrait);
+            s.ArmOut = Ui.Div("rank-arm", "out");
+            if (i == skill.Ranks.Count - 1) s.ArmOut.AddToClassList("none");
+            col.Add(s.ArmOut);
+            tile.Add(col);
+
+            var info = Ui.Div("rank-info");
+            info.Add(Banner.Plank(r.Name, true, "rank-plank"));
+            info.Add(Ui.Text(r.About ?? "", "rank-about"));
+            tile.Add(info);
+            HoverCard.Hint(tile, r.Name + ": " + r.About + (r.Index > 0 ? "\nNeeds " + skill.Name + " " + r.Level + " and " + Cost(r) + "." : ""));
+            wrap.Add(tile);
+            steps.Add(s);
+            return wrap;
+        }
+
+        Req BuildReq(Texture2D icon, bool bar)
+        {
+            var q = new Req();
+            q.Row = Ui.Div("row", "rank-req");
+            q.Icon = Art.Slot(0);
+            if (icon != null) Art.Set(q.Icon, icon);
+            q.Row.Add(Banner.Well(q.Icon, "rank-req-well"));
+            var col = Ui.Div("rank-req-col");
+            q.Title = Ui.Text("", "rank-req-title");
+            q.Note = Ui.Text("", "rank-req-note");
+            col.Add(q.Title);
+            col.Add(q.Note);
+            if (bar)
+            {
+                q.Bar = new Bar("rank-req-bar").Ease();
+                col.Add(q.Bar);
+            }
+            q.Row.Add(col);
+            q.Count = Ui.Text("", "rank-req-count");
+            q.Row.Add(q.Count);
+            var mark = Ui.Div("rank-req-mark");
+            mark.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Done", "rank-mark-ok"));
+            mark.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Not yet", "rank-mark-no"));
+            q.Row.Add(mark);
+            reqs.Add(q.Row);
+            return q;
         }
 
         public void Refresh()
@@ -76,53 +158,115 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             int rank = game.Rank(skill.Id);
             var nextRank = Ranks.Next(game.Content, st, skill.Id);
-            var sig = new Stamp().Add(rank).Add(st.Level(skill.Id));
+            double xp = st.Skill(skill.Id).Xp;
+            var sig = new Stamp().Add(rank).Add((long)xp);
             if (nextRank != null && nextRank.WorkplaceId != null) sig = sig.Add(st.Bank.Count(nextRank.WorkplaceId));
-            if (nextRank != null && nextRank.Fee > 0) sig = sig.Add(st.Coins >= nextRank.Fee);
+            if (nextRank != null && nextRank.Fee > 0) sig = sig.Add(System.Math.Min(st.Coins, nextRank.Fee));
             if (!sig.Changed(ref stamp)) return;
 
+            string why = nextRank == null ? "top" : game.CanClaimRank(skill.Id);
+            bool ready = why == null;
             for (int i = 0; i < steps.Count; i++)
             {
-                steps[i].EnableInClassList("reached", i <= rank);
-                steps[i].EnableInClassList("current", i == rank);
-                steps[i].EnableInClassList("picked", i == rank); // the ◆ on its top edge
+                var s = steps[i];
+                s.Tile.EnableInClassList("reached", i <= rank);
+                s.Tile.EnableInClassList("current", i == rank);
+                s.Tile.EnableInClassList("next", i == rank + 1);
+                s.Tile.EnableInClassList("locked", i > rank);
+                s.Portrait.EnableInClassList("picked", i == rank); // the ◆ above its tag
+                s.Tag.EnableInClassList("off", i > rank + 1);
+                s.Tag.EnableInClassList("dim", i == rank + 1);
+                // The line lights up to the ranks you hold; the leg to the next one glows while it can be claimed.
+                Leg(s.ArmIn, i, rank, ready);
+                Leg(s.Link, i, rank, ready);
+                Leg(s.ArmOut, i + 1, rank, ready);
             }
+
+            var current = skill.Ranks[rank];
+            Root.EnableInClassList("ready", ready);
+            Body.EnableInClassList("rank-ready", ready);
+            Subtitle.EnableInClassList("ready", ready);
             if (nextRank == null)
             {
-                SetNeed("You are a " + skill.Ranks[rank].Name + ". " + skill.Ranks[rank].About);
+                Ui.SetText(Subtitle, "Rank " + (rank + 1) + " of " + skill.Ranks.Count + "  ·  " + current.Name + ", the top rank");
+                Ui.SetText(sectionTitle, "TOP RANK");
+                Ui.SetText(sectionNote, "");
+                Ui.Show(reqs, false);
                 Ui.Show(claimRibbon, false);
-                Ui.SetText(summary, skill.Ranks[rank].Name + "  ·  top rank");
-                Root.EnableInClassList("ready", false);
-                Body.EnableInClassList("rank-ready", false);
+                Ui.SetText(hint, "You are " + Format.Article(current.Name) + ": there is no rank above it.");
+                hint.EnableInClassList("ready", false);
                 return;
             }
-            string why = game.CanClaimRank(skill.Id);
-            string need = "Next: " + nextRank.Name + "  ·  " + skill.Name + " " + nextRank.Level + (st.Level(skill.Id) >= nextRank.Level ? " ✓" : "");
+
+            Ui.SetText(Subtitle, "Rank " + (rank + 1) + " of " + skill.Ranks.Count + "  ·  " + current.Name
+                + (ready ? "  ·  " + nextRank.Name + " ready to claim" : ""));
+            Ui.SetText(sectionTitle, "NEXT  ·  " + nextRank.Name.ToUpperInvariant());
+            Ui.Show(reqs, true);
+            var todo = new List<string>();
+            int met = 0, total = 0;
+
+            // Level: an XP bar from the rank before it.
+            int level = st.Level(skill.Id);
+            bool levelOk = level >= nextRank.Level;
+            double from = XpTable.XpForLevel(current.Level), to = XpTable.XpForLevel(nextRank.Level);
+            Ui.SetText(levelReq.Title, skill.Name + " level " + nextRank.Level);
+            Ui.SetText(levelReq.Note, levelOk ? "Reached" : Format.Compact((long)System.Math.Ceiling(to - xp)) + " XP to go");
+            levelReq.Bar.Set(levelOk ? 1 : to > from ? (xp - from) / (to - from) : 0);
+            Ui.Show(levelReq.Bar, !levelOk);
+            SetCount(levelReq, level + " / " + nextRank.Level, levelOk);
+            total++; if (levelOk) met++; else todo.Add("reach level " + nextRank.Level);
+
+            // Workplace: an item made by another skill, used up.
+            Ui.Show(itemReq.Row, nextRank.WorkplaceId != null);
             if (nextRank.WorkplaceId != null)
             {
                 long have = st.Bank.Count(nextRank.WorkplaceId);
-                need += "  ·  a " + game.Content.ItemName(nextRank.WorkplaceId) + " (" + Format.Compact(have) + ")"
-                    + (have > 0 ? " ✓" : ", made with " + MadeBy(nextRank.WorkplaceId));
+                string name = game.Content.ItemName(nextRank.WorkplaceId);
+                Art.Set(itemReq.Icon, Art.Item(nextRank.WorkplaceId));
+                Ui.SetText(itemReq.Title, name);
+                Ui.SetText(itemReq.Note, (have > 0 ? "In your bank" : "Made with " + MadeBy(nextRank.WorkplaceId)) + "  ·  used up when you claim");
+                SetCount(itemReq, Format.Compact(have) + " / 1", have > 0);
+                total++; if (have > 0) met++; else todo.Add("bring " + Format.Article(name));
             }
-            if (nextRank.Fee > 0) need += "  ·  guild fee " + Format.Compact(nextRank.Fee) + "g" + (st.Coins >= nextRank.Fee ? " ✓" : "");
-            SetNeed(need + "  ·  " + nextRank.About);
+
+            // Guild fee: coins.
+            Ui.Show(feeReq.Row, nextRank.Fee > 0);
+            if (nextRank.Fee > 0)
+            {
+                bool rich = st.Coins >= nextRank.Fee;
+                SetCount(feeReq, Format.Compact(st.Coins) + " / " + Format.Compact(nextRank.Fee), rich);
+                total++; if (rich) met++; else todo.Add("save " + Format.Compact(nextRank.Fee) + " coins");
+            }
+
+            Ui.SetText(sectionNote, met == total ? "all met" : (total - met) + " to go");
+            string doText = todo.Count > 0 ? string.Join(", ", todo.ToArray()) : null;
+            Ui.SetText(hint, ready ? "Ready! Claim to become " + Format.Article(nextRank.Name) + "."
+                : doText != null ? char.ToUpperInvariant(doText[0]) + doText.Substring(1) + "." : why);
+            hint.EnableInClassList("ready", ready);
+
             Ui.Show(claimRibbon, true);
-            Ui.SetText(summary, skill.Ranks[rank].Name + "  ·  " + (why == null ? "claim " + nextRank.Name + " now!" : "next: " + nextRank.Name + " (Lv " + nextRank.Level + ")"));
-            Root.EnableInClassList("ready", why == null);
-            claim.SetEnabled(why == null);
-            claim.EnableInClassList("ready", why == null);
-            claim.EnableInClassList("btn-primary", why == null);
-            claim.EnableInClassList("btn-secondary", why != null);
-            claimRibbon.EnableInClassList("ready", why == null);
-            Body.EnableInClassList("rank-ready", why == null);
-            HoverCard.Hint(claim, why ?? "Become a " + nextRank.Name + ": costs " + Cost(nextRank));
+            Ui.SetText(claim, "CLAIM " + nextRank.Name.ToUpperInvariant());
+            claim.SetEnabled(ready);
+            claim.EnableInClassList("ready", ready);
+            claim.EnableInClassList("btn-primary", ready);
+            claim.EnableInClassList("btn-secondary", !ready);
+            claimRibbon.EnableInClassList("ready", ready);
+            claimRibbon.EnableInClassList("off", !ready);
+            HoverCard.Hint(claim, ready ? "Become " + Format.Article(nextRank.Name) + ": costs " + Cost(nextRank) : why);
         }
 
-        /// <summary>In the header the line is cut to one row, so hovering it shows all of it.</summary>
-        void SetNeed(string text)
+        /// <summary>A piece of the track line leading into rank <paramref name="to"/>: lit once it's held, "ready"
+        /// while it's the next one and can be claimed.</summary>
+        static void Leg(VisualElement e, int to, int rank, bool ready)
         {
-            Ui.SetText(needText, text);
-            HoverCard.Hint(needText, text);
+            e.EnableInClassList("lit", to <= rank);
+            e.EnableInClassList("ready", to == rank + 1 && ready);
+        }
+
+        static void SetCount(Req q, string text, bool ok)
+        {
+            Ui.SetText(q.Count, text);
+            q.Row.EnableInClassList("met", ok);
         }
 
         /// <summary>A rank's picture: the first rank is the skill itself; later ones show their workplace (a logging
@@ -135,11 +279,11 @@ namespace Lemrov.Unity.UI
         /// <summary>Whether the next rank can be claimed now (lit gold).</summary>
         public bool Ready { get { return Available && Root.ClassListContains("ready"); } }
 
-        /// <summary>"a Logging Camp (used up)", "a 25K coin guild fee".</summary>
+        /// <summary>"a Logging Camp (used up)", "an Altar (used up)", "a 25K coin guild fee".</summary>
         string Cost(RankDef r)
         {
             var parts = new List<string>();
-            if (r.WorkplaceId != null) parts.Add("a " + game.Content.ItemName(r.WorkplaceId) + " (used up)");
+            if (r.WorkplaceId != null) parts.Add(Format.Article(game.Content.ItemName(r.WorkplaceId)) + " (used up)");
             if (r.Fee > 0) parts.Add("a " + Format.Compact(r.Fee) + " coin guild fee");
             return string.Join(" and ", parts.ToArray());
         }
@@ -158,7 +302,7 @@ namespace Lemrov.Unity.UI
             string why;
             if (!game.ClaimRank(skill.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
             stamp = 0;
-            Ui.Pulse(Root, "pulse", 0.3f);
+            Ui.Pulse(Body, "pulse", 0.3f);
         }
     }
 }

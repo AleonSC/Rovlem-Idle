@@ -125,13 +125,9 @@
 .fold-caret { margin-right: 6px; }
 .foreman-bar.open .fold-caret { rotate: 90deg; }
 .foreman-col:hover .card-title { color: var(--gold-bright); }
-.rank-head { align-items: center; }
-.rank-summary { flex-shrink: 1; color: var(--text-dim); }
-.rank-bar.ready .rank-summary { color: var(--gold-bright); -unity-font-style: bold; }
 .rank-bar.ready { border-color: var(--gold); }
 .rank-bar.ready > .side-fold-tab { background-color: var(--gold-dark); }
 .rank-bar.ready .side-fold-label, .rank-bar.ready .side-fold-caret { color: var(--on-gold-dark); }
-.rank-head { margin-bottom: 4px; }
 .rank-bar { margin-bottom: 8px; }
 .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; flex-shrink: 0; }
 .foreman-head { align-items: center; flex-grow: 1; flex-shrink: 1; }
