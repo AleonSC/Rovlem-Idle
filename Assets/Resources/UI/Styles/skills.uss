@@ -767,7 +767,8 @@
 .devotion-none { padding: 12px 14px; margin-bottom: 10px; }
 .devotion-none-text { color: var(--text-dim); white-space: normal; }
 
-.devotion-gods { margin-top: 6px; }
+.devotion-gods { height: 166px; flex-grow: 0; flex-shrink: 0; margin-top: 6px; }
+.devotion-gods .devotion-god { flex-shrink: 0; align-self: flex-start; }
 .devotion-god { width: 118px; align-items: center; padding: 10px 8px 8px 8px; margin-right: 8px; }
 .devotion-god-well { width: 64px; height: 64px; }
 .devotion-god-well > .banner-well-sprite { width: 56px; height: 56px; }
