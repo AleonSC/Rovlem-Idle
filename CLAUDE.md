@@ -36,7 +36,7 @@ Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fi
   yet, never a faded gold); `btn-danger` = sells or destroys; `btn-ghost` = helpers (Max, Reset, Cancel, steppers);
   plain = everything else. `btn-small` on cards and rows. The same label gets the same variant everywhere.
   Pick-one-of-N: `.tab` (views), `.seg` (compact toggle), `.chip` (filters); all share one selected look via the
-  `selected` class. Dialogs: `Window` or `Popup` (same head: h1 title + close top-right; no "Close" text button).
+  `selected` class. Dialogs: `Window` or `Popup` (same head as panels, `Banner.Head`: "◆ TITLE ◆" plank + close at the right; no "Close" text button).
   Headings: `h1` (panel/dialog), `h2` (row/card title), `Ui.FancyHeader` (card section), `.section-title` (list section).
   Radii: 2/4/6/8/10/12 or a pill (half the height). Font sizes: 9-16, 18, 20, 22, 26, then display sizes.
   Click handlers on non-Button elements go through `Ui.OnClick` (marks them `clickable` for the hover tick).
