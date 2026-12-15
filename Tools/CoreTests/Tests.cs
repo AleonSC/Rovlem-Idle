@@ -128,6 +128,7 @@ static partial class Tests
         Run("Devotion: relics", DevotionRelics);
         Run("Devotion: Devout gloves, saves", DevotionGlovesAndSave);
         Run("Devotion: incense in the censer", DevotionIncense);
+        Run("Devotion: the Altar and its Rite", DevotionAltar);
         Run("Herblore: potion belt, doses, auto-drink, save", PotionBelt);
         Run("Herblore: skilling and combat potion effects", PotionEffects);
         Run("Herblore: vials from the shop, brewing, gloves", HerbloreBrewing);

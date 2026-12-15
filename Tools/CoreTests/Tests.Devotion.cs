@@ -298,4 +298,70 @@ static partial class Tests
         var fresh = SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("p3", "New", T0)));
         Check(fresh.Censer.ItemId == null && fresh.Censer.Auto, "a new profile: empty censer, auto on");
     }
+
+    static void DevotionAltar()
+    {
+        var g = DevotionGame("solenne", 10);
+        string why;
+        g.State.Bank.Add("hen", 2);
+        g.State.Bank.Add("golden_ram", 1);
+        Check(g.CanDedicate("wheat") == "Only animals can be dedicated", "only animals");
+        Check(g.CanDedicate("hen") == "Needs Devotion level " + Devotion.AltarLevel, "altar locked below its level");
+        g = DevotionGame(null, 40);
+        g.State.Bank.Add("hen", 2);
+        g.State.Bank.Add("golden_ram", 1);
+        Check(g.CanDedicate("hen") == "Choose a patron god first", "needs a patron");
+        Check(g.Worship("solenne", out why), why);
+        Check(g.CanDedicate("cow") == "None in your bank", "needs one in the bank");
+
+        // Every animal has a dedication, growing with its price.
+        double prevFavor = 0;
+        foreach (var n in content.Skill("husbandry").Nodes)
+        {
+            if (!n.Animal) continue;
+            var d = content.Item(n.Stock).Dedication;
+            if (n.RareOf != null)
+            {
+                var p = content.Item(n.RareOf).Dedication;
+                Check(d != null && d.Favor >= p.Favor && d.RiteHours >= p.RiteHours && (d.Favor > p.Favor || d.RiteHours > p.RiteHours), n.Stock + ": a rare variant is worth more than its plain kind");
+                continue;
+            }
+            Check(d != null && d.Favor > prevFavor, n.Stock + " can be dedicated, worth more than the one before");
+            if (d != null) prevFavor = d.Favor;
+        }
+
+        // A hen: favor, XP, a 15 minute Rite with the blessing at Tier III.
+        var sol = content.God("solenne");
+        double xp = g.State.Skill(Devotion.SkillId).Xp;
+        double plain = Devotion.Bonus(content, g.State, BlessingKind.Yield, "farming");
+        Check(plain == 0, "no favor, no blessing");
+        Check(g.Dedicate("hen", out why), "dedicate: " + why);
+        Check(g.State.Bank.Count("hen") == 1 && Math.Abs(Devotion.Favor(g.State, "solenne") - 250) < 1e-6, "hen used, +250 favor");
+        Check(Math.Abs(g.State.Skill(Devotion.SkillId).Xp - xp - 250 * Devotion.DedicationXpPerFavor) < 1e-6, "Devotion XP");
+        Check(Devotion.RiteOn(g.State, "solenne") && Math.Abs(g.State.RiteSeconds - 900) < 1e-6, "15 minute Rite");
+        Check(Devotion.BlessingTier(g.State, "solenne") == 3 && Math.Abs(Devotion.Bonus(content, g.State, BlessingKind.Yield, "farming") - sol.Value) < 1e-9, "Tier III during the Rite");
+        Check(g.State.Stats.Get(Stat.AnimalsDedicated) == 1, "counted");
+
+        // More time adds up to the cap; the ram overflows the favor bar.
+        Check(g.Dedicate("golden_ram", out why) && Math.Abs(g.State.RiteSeconds - (900 + 8 * 3600)) < 1e-6, "Rite time adds");
+        Check(Math.Abs(g.RiteAfter(content.Item("golden_ram")) - Devotion.RiteMaxSeconds) < 1e-6, "capped at 12h");
+        Check(Math.Abs(Devotion.Favor(g.State, "solenne") - 7750) < 1e-6, "favor adds");
+        g.State.Bank.Add("golden_ram", 1);
+        g.Dedicate("golden_ram", out why);
+        Check(Devotion.Favor(g.State, "solenne") == Devotion.MaxFavor && g.State.RiteSeconds == Devotion.RiteMaxSeconds, "full bar and 12h cap");
+
+        // The Rite only counts while its god is your patron, and runs down (offline too).
+        g.DevSetFavor("meridane", 0);
+        Check(g.Worship("meridane", out why), why);
+        Check(Devotion.Bonus(content, g.State, BlessingKind.Speed, "fishing") == 0 && Devotion.RiteOn(g.State, "solenne"), "Meridane gets no Rite blessing");
+        Check(g.Dedicate("hen", out why) && g.State.RiteGod == "meridane" && Math.Abs(g.State.RiteSeconds - 900) < 1e-6, "a Rite for another god replaces the old one");
+        g.Tick(600);
+        Check(Math.Abs(g.State.RiteSeconds - 300) < 1e-6, "runs down");
+        g.SyncState();
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.RiteGod == "meridane" && Math.Abs(back.RiteSeconds - 300) < 1e-6, "Rite saved");
+        OfflineProgress.Apply(g, 3600);
+        Check(g.State.RiteGod == null && g.State.RiteSeconds == 0 && Devotion.BlessingTier(g.State, "meridane") == Devotion.Tier(g.State, "meridane"), "ends offline");
+        Check(Math.Abs(g.State.Stats.Get(Stat.RiteSeconds) - 900) < 1e-6, "Rite time counted");
+    }
 }

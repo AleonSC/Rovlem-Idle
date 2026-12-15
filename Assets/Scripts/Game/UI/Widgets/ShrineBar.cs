@@ -120,13 +120,13 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var patron = Devotion.Patron(game.Content, st);
             int lvl = st.Skill(Devotion.SkillId).Level;
-            var s = new Stamp().Add(patron).Add(lvl).Add((long)game.StatVersion).Add(st.Bank.Version);
+            var s = new Stamp().Add(patron).Add(lvl).Add((long)game.StatVersion).Add(st.Bank.Version).Add(st.RiteGod);
             foreach (var g in game.Content.GodList) s = s.Add(Math.Floor(Devotion.Favor(st, g.Id)));
             if (s.Changed(ref stamp))
             {
                 Ui.Show(patronCard, patron != null);
                 Ui.Show(noPatron, patron == null);
-                Ui.SetText(summary, patron == null ? "no patron" : patron.Name + " · tier " + Roman(Devotion.Tier(st, patron.Id)));
+                Ui.SetText(summary, patron == null ? "no patron" : patron.Name + " · tier " + Roman(Devotion.BlessingTier(st, patron.Id)));
                 if (patron != null) ShowPatron(patron);
                 foreach (var t in tiles) t.Refresh(patron, lvl);
             }
@@ -149,11 +149,12 @@ namespace Lemrov.Unity.UI
                 patronArt.Add(GodArt(g, "devotion-patron-sprite"));
             }
             double favor = Devotion.Favor(st, g.Id);
-            int tier = Devotion.Tier(favor);
+            int tier = Devotion.BlessingTier(st, g.Id); // Tier III during a Rite (the Altar)
+            bool rite = Devotion.RiteOn(st, g.Id);
             bool relic = Devotion.HasRelic(game.Content, st, g);
             Ui.SetText(patronName, g.Name);
             Ui.SetText(patronTitle, g.Title + " · " + g.Domain);
-            Ui.SetText(patronTier, tier == 0 ? "NO BLESSING" : "TIER " + Roman(tier));
+            Ui.SetText(patronTier, tier == 0 ? "NO BLESSING" : "TIER " + Roman(tier) + (rite ? " · RITE" : ""));
             patronTier.EnableInClassList("off", tier == 0);
             Ui.SetText(blessingText, tier == 0
                 ? "Reach " + Format.Whole(Devotion.TierFavor[0]) + " favor for " + Devotion.Describe(game.Content, g, Devotion.BlessingAt(g, 1, relic))

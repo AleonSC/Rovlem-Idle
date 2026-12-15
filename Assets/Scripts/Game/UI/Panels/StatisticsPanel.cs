@@ -145,6 +145,8 @@ namespace Lemrov.Unity.UI
             Row(cb, "Potion doses used", () => s.Get(Stat.PotionDoses));
             Row(cb, "Incense sticks lit", () => s.Get(Stat.IncenseLit));
             Row(cb, "Pyre burns with incense", () => s.Get(Stat.IncenseBurns));
+            Row(cb, "Animals dedicated", () => s.Get(Stat.AnimalsDedicated));
+            Row(cb, "Hours of Rites", () => s.Get(Stat.RiteSeconds) / 3600.0);
             Row(cb, "XP from outfits", () => s.Get(Stat.OutfitXp));
             Row(cb, "XP from skill proficiency", () => s.Get(Stat.ProficiencyXp));
             Row(cb, "XP from jewellery", () => s.Get(Stat.JewelleryXp));

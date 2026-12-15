@@ -400,7 +400,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster), Lavender 50 (+25% favor),
   Moonleaf 60 (relics twice as often), Glowcap 80 (10% of each burn's favor to every other open god), Starbloom 95 (+40%
   favor, 20% spare). Only Devotion: skilling potions still work alongside. Saved as "devotion"/"censer" (additive).
-  UI: `Widgets/CenserBar.cs` under the shrine (lit stick, burns bar, Auto/Off, Change popup, Put out).
+  UI: `Widgets/CenserBar.cs` under the shrine (lit stick, burns bar, Auto/Off, Change popup, Put out). **Altar**
+  (`Core/Game.Altar.cs`, `ContentDb.AltarDedications`, Devotion level `Devotion.AltarLevel` 20): dedicate a Husbandry
+  animal from the bank (`ItemDef.Dedication`: favor, Rite hours; Hen 250/15m to Golden Ram 7,500/8h; a bred rare variant twice its plain kind, within a full bar and 12h) to the patron
+  (`Game.Dedicate`): its favor at once (past a full bar is lost), favor × 0.15 Devotion XP, and a **Rite** (`State.RiteGod`,
+  `RiteSeconds`; `Devotion.BlessingTier`): the god's blessing works at Tier III while it runs, only while they are
+  patron. More dedications add time up to `RiteMaxSeconds` (12h); one for another god replaces it. `TickRite` runs it
+  down, offline too. Saved as "devotion"/"rite" (additive). UI: `Widgets/AltarBar.cs` (Rite banner, animal cards, Dedicate popup).
   Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the pyres (patron
   card, gods strip, a god's popup with Worship, tiers and the offering pick); pyre cards show the offering line.
 - **Herblore** (processing, `ContentDb.Herblore.cs`, `Core/Items/Potions.cs`, `Core/Game.Potions.cs`): brew herbs,
