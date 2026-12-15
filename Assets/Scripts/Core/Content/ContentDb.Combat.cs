@@ -69,7 +69,7 @@ namespace Lemrov
 
             var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Weakness = SkillIds.Melee, Name = "Skeleton", Hitpoints = 220, MaxHit = 450, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
-            skeleton.Drops.Add(new Drop("coins", 21, 63, 0.6));
+            skeleton.Drops.Add(new Drop("coins", 24, 71, 0.6));
             skeleton.Drops.Add(new Drop("coal", 2, 5, 0.3));
             skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
@@ -109,9 +109,9 @@ namespace Lemrov
             // The last four areas hit for about 60% of your HP at their level: without armour one hit can finish you from
             // where you eat (GameRules.AutoEatThreshold); a full set of their tier soaks about half (GameRules.ArmourSoak).
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 3600, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
-            golem.Drops.Add(new Drop("coins", 293, 712, 0.8));
-            golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.92));
-            golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.67));
+            golem.Drops.Add(new Drop("coins", 308, 748, 0.8));
+            golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.78));
+            golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.55));
             golem.Drops.Add(new Drop("ore_starsteel", 1, 2, 0.06));
             golem.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
@@ -170,8 +170,8 @@ namespace Lemrov
 
             var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 8600, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
             titan.Drops.Add(new Drop("bones", 5, 10));
-            titan.Drops.Add(new Drop("coins", 1766, 4012, 0.9));
-            titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.68));
+            titan.Drops.Add(new Drop("coins", 1839, 4179, 0.9));
+            titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.58));
             titan.Drops.Add(new Drop("bar_astralite", 1, 2, 0.06));
             titan.Drops.Add(Drop.AsCargo("ore_aurorite", 2, 5, 0.2));
             titan.Drops.Add(Drop.AsCargo("feather", 20, 40, 0.4));
@@ -210,7 +210,7 @@ namespace Lemrov
                       G = new[] { new Drop("glyph_air", 3, 8, 0.25), new Drop("glyph_water", 2, 5, 0.15) } },
                 new { M = "bandit", R = new[] { new Drop("arrow_iron", 4, 10, 0.15), new Drop("log_oak", 2, 4, 0.20) },
                       G = new[] { new Drop("glyph_earth", 2, 6, 0.20), new Drop("cotton", 2, 5, 0.15) } },
-                new { M = "skeleton", R = new[] { new Drop("arrow_steel", 4, 10, 0.15), Drop.AsCargo("feather", 10, 30, 0.99) },
+                new { M = "skeleton", R = new[] { new Drop("arrow_steel", 4, 10, 0.15), Drop.AsCargo("feather", 10, 30, 0.83) },
                       G = new[] { new Drop("glyph_fire", 3, 8, 0.20), Drop.AsCargo("bark_birch", 1, 3, 0.2) } },
                 new { M = "troll", R = new[] { new Drop("arrow_steel", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_dust", 2, 5, 0.15), new Drop("glyph_mud", 2, 5, 0.10) } },
