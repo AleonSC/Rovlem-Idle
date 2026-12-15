@@ -19,6 +19,36 @@ Entry format:
 - Why: not given (the owner asked for these screens' titles to match the shop).
 - Rejected: none.
 
+## 2026-12-15: Fold animation also on node cards
+- Decision: a node card's fold uses the same motion (0.22 s, eased out): the card swaps to its folded one-row layout
+  (or back) and its height runs from the old size to the new one while its content fades up from dim.
+- Why: not given ("add it to the node card folds too").
+
+## 2026-12-15: No Equip best button anywhere
+- Decision: the Gear window loses its Equip best button as well, so the game has none (gear goes on from the bank).
+  `Game.EquipBest` stays in Core.
+- Why: owner: "remove equip best from the gear window too".
+
+## 2026-12-15: Fold animation C also on the farm field and shop groups
+- Decision: the farm field and the shop's folding groups and sections use the same fold animation as the skill
+  panel's group headers (body slides over 0.22 s; the shop group head's gold line sweeps out when open).
+- Why: not given ("add it to the farm field and shop groups too").
+
+## 2026-12-15: Equipment card and gear slots restyled (mockup approved)
+- Decision: build the approved Equipment mockup (artifact canvas "Equipment panel mockup") in the Combat panel's
+  Equipment card: centred EQUIPMENT title over a ◆ rule, four stat boxes (Max hit, Speed, Accuracy, Defence) centred,
+  the loadout's name as a kicker ("── LOADOUT 1 ──") in place of "Worn when you fight", then the doll. No Equip best
+  button and no help text on the card. Gear slots (shared by the Gear window) are bigger (88 px), have a slight
+  top-to-bottom gradient, gold corner brackets and a framed well; an empty slot shows a faded silhouette of its item
+  type. No feathered edges anywhere. The Gear window gets the same slots, and its skill set chips are icons only.
+- Why: the owner's comments: "makes this fancy and match the UI standard design", "remove this text" (help text),
+  "make the squares larger", "remove the equip best button", "center the headers and subtext", "put faded icons in
+  each of these boxes as a background indicator of the type of item for that slot", "replace 'Worn when you fight' with
+  the loadout number", "no feathered edges anywhere", "add a slight gradient in the light brown box", "this box, make
+  it have a fancy but simple border"; then "build it for this one too [the Gear window] but make it so the skills are
+  only icons not the names".
+- Rejected: feathered edges on the doll well and on the slots (tried, undone).
+
 ## 2026-12-15: Fold animation C, "gold sweep", for group headers
 - Decision: node-group headers in the skill panel animate when folded or unfolded, as option C of the fold animations
   mockup (artifact canvas "Fold animations mockup"): the cards slide open or shut over 0.22 s (eased out, no bounce)

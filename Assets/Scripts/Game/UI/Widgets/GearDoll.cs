@@ -7,9 +7,10 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The gear slots laid out like a body (head, cape/amulet/ammo, weapon/body/shield, pocket/legs/pocket,
-    /// gloves/boots/ring) as square wells joined by gold-dark lines: a gold-dark edge when filled, a faint mark when empty,
-    /// a green ◆ top-right when the bank has better, and a gold edge with a halo on the picked one. Used by the Gear
-    /// window and the Combat panel's Equipment card.
+    /// gloves/boots/ring) as square slots joined by gold-dark lines: a slight top-to-bottom gradient, gold corner
+    /// brackets, a framed well for the item (a faded silhouette of the slot's kind while empty, Art/Ui/slot_*), a green
+    /// ◆ top-right when the bank has better, and a gold edge with a halo on the picked one. Used by the Gear window and
+    /// the Combat panel's Equipment card.
     /// </summary>
     public sealed class GearDoll
     {
@@ -78,6 +79,14 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        static readonly string[] Corners = { "tl", "tr", "bl", "br" };
+
+        /// <summary>The slot's silhouette art (Art/Ui/slot_&lt;key&gt;, drawn by artgen's gear_slots): both pockets share one.</summary>
+        static string ArtKey(EquipSlot sl)
+        {
+            return sl == EquipSlot.Pocket2 ? "pocket" : sl.ToString().ToLowerInvariant();
+        }
+
         /// <summary>Redraw every slot; <paramref name="selected"/> gets the bright edge, <paramref name="clickHint"/> ends
         /// each hover text. True when the bank has something better for any slot.</summary>
         public bool Fill(Game game, EquipSlot? selected, string clickHint)
@@ -102,10 +111,19 @@ namespace Lemrov.Unity.UI
                 var glow = Ui.Div("loadout-slot-glow");
                 glow.pickingMode = PickingMode.Ignore;
                 tab.Add(glow);
-                if (worn != null) tab.Add(ItemIcon.Plain(worn, worn.Id, "icon-large"));
-                else tab.Add(Ui.Div("gear-slot-empty"));
+                foreach (var corner in Corners)
+                {
+                    var bracket = Ui.Div("loadout-slot-corner", corner);
+                    bracket.pickingMode = PickingMode.Ignore;
+                    tab.Add(bracket);
+                }
+                var well = Ui.Div("loadout-slot-well");
+                well.pickingMode = PickingMode.Ignore;
+                if (worn != null) well.Add(ItemIcon.Plain(worn, worn.Id, "icon-large"));
+                else well.Add(Art.Sprite(Art.Load("Ui", "slot_" + ArtKey(sl)), Art.Px1, Gear.SlotName(sl), "loadout-slot-silhouette"));
+                tab.Add(well);
                 if (stack != null && worn != null) tab.Add(Ui.Text("×" + Format.Compact(stack.Count), "small", "loadout-slot-count"));
-                tab.Add(Ui.Text(Gear.SlotName(sl), "small", "loadout-slot-name"));
+                tab.Add(Ui.Text(Gear.SlotName(sl).ToUpperInvariant(), "small", "loadout-slot-name"));
                 // "The bank has better": a small green ◆ top-right (shown by USS while .upgrade).
                 var upMark = Ui.Div("loadout-slot-up");
                 upMark.pickingMode = PickingMode.Ignore;

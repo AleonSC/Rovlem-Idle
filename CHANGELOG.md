@@ -5,6 +5,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-15
 
 - Bank, Combat, Action queue, Completion log, Pets, Achievements, Quests, Wiki, Settings and Appearance now have the shop's header: the icon at the left and the title in gold caps on a wooden plank between ◆ rules, with any subtitle or progress bar centred under it
+- Node cards fold and unfold smoothly too: the card shrinks to its one-row size (or grows back) instead of snapping
+- Gear window: the Equip best button is gone too (put gear on from the Bank)
+- The farm field and the shop's folding groups and sections now slide open and shut too, with the same gold line sweep on the shop's group headers
+- Equipment (Combat panel) and the Gear window: bigger gear slots with a slight gradient, gold corner brackets and a framed well; an empty slot shows a faded outline of what goes there (helmet, cloak, sword, ...). The Combat panel's Equipment card has a centred title, four stat boxes (Max hit, Speed, Accuracy, Defence) and the loadout's name over the slots; its Equip best button and help text are gone (Equip best stays in the Gear window). The Gear window's skill buttons are icons only (name on hover)
 - Skill panels: group headers (Bronze, Iron, ...) now slide open and shut instead of snapping, and the gold line in the header sweeps out when a group opens
 - Shop Supplies: the cards sit side by side and wrap, several to a row, instead of one per row with the same note beside each
 - Shop redesign: the header is "◆ SHOP ◆" on a wooden plank with your coins at the top left; "Upgrades" is now "Buy items"; skill tabs are icons, only the one you're on shows its name. On desktop and landscape the Buy items tab is three roomy columns (Upgrades, Crew, Gear) of full boxes: tools and workers are each one box showing the next tier, with a strip under it that checks off the ones you own

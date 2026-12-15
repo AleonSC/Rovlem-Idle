@@ -219,14 +219,20 @@
 
 /* Groups (Skill upgrades, Crew, Gear): a chevron + kit section title over their section cards. */
 .shop-group { flex-shrink: 0; }
-/* Fold (Ui.Fold toggles "open", saved per group; closed until opened): click the head, the chevron turns down. */
+/* Fold (FoldMotion toggles "open", saved per group; closed until opened): click the head, the body slides, the chevron
+   turns down and the head's gold line sweeps out (0.22 s, like the skill panel's groups). */
 .shop-group-body { flex-direction: column; display: none; }
-.shop-group.open > .shop-group-body { display: flex; }
+.shop-group.open > .shop-group-body, .shop-group.folding > .shop-group-body { display: flex; }
+.shop-group-head > .banner-section-line {
+    scale: 0.12 1; transform-origin: left; opacity: 0.6;
+    transition-property: scale, opacity; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
+}
+.shop-group.open > .shop-group-head > .banner-section-line { scale: 1 1; opacity: 1; }
 .shop-group-head { margin: 4px 0 12px 0; }
 .shop-group-caret {
     width: 7px; height: 10px; margin: 0 7px 0 1px; flex-shrink: 0;
     -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold);
-    transition-property: rotate; transition-duration: 0.12s;
+    transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
 }
 .shop-group.open > .shop-group-head > .shop-group-caret { rotate: 90deg; }
 .shop-group-head:hover .banner-section-title { color: var(--gold-bright); }
@@ -257,11 +263,12 @@
 }
 .shop-section-caret {
     width: 12px; height: 12px; margin-left: 10px; flex-shrink: 0; -unity-background-image-tint-color: var(--gold);
-    transition-property: rotate; transition-duration: 0.12s;
+    transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
 }
 .shop-section.open .shop-section-caret { rotate: 90deg; }
-.shop-section-body { display: none; margin-top: 12px; }
-.shop-section.open > .shop-section-body { display: flex; }
+/* Padding, not margin, above the body: it slides with the body's height (FoldMotion) instead of snapping. */
+.shop-section-body { display: none; padding-top: 12px; }
+.shop-section.open > .shop-section-body, .shop-section.folding > .shop-section-body { display: flex; }
 
 /* Tiles (ShopPanel.MakeTile, MakeOffer): square boxes. Well art (red LV tag while too low), name, dim effect,
    materials (count green or red), then a small Buy ribbon, an OWNED tag or the dim lock reason; NEW top-right. */
@@ -425,7 +432,7 @@
    the right. Tiers (tools, workers) add a head on top and a strip of every tier at the bottom. */
 .shop-columns .shop-section { padding: 0; margin: 0; }
 .shop-columns .shop-section-head { display: none; }
-.shop-columns .shop-section-body { flex-direction: column; margin-top: 0; }
+.shop-columns .shop-section-body { flex-direction: column; padding-top: 0; }
 .shop-columns .shop-strip-tiles { flex-direction: column; flex-wrap: nowrap; }
 .shop-columns .shop-offer-row { flex-direction: column; }
 .shop-columns .shop-tile {

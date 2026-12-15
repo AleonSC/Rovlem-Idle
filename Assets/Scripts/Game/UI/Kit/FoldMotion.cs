@@ -5,10 +5,11 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The fold animation for node-group headers (the owner's pick, "gold sweep"): toggling "open" slides the body's
-    /// height between 0 and its content, eased out over <see cref="Seconds"/>, while USS sweeps the header's gold rule
-    /// out from the count box (.node-group-rule). UI Toolkit can't transition to an auto height, so the body runs on a
-    /// px height measured from layout and goes back to auto when done. "folding" keeps the body shown while it closes.
+    /// The fold animation (the owner's pick, "gold sweep"), used by the skill panel's node groups and node cards
+    /// (<see cref="Morph"/>), the farm field and the shop's groups and sections: toggling "open" slides the body's height between 0 and its content, eased out over
+    /// <see cref="Seconds"/>, while USS sweeps the header's gold line out (.node-group-rule, the shop group's
+    /// .banner-section-line). UI Toolkit can't transition to an auto height, so the body runs on a px height measured
+    /// from layout and goes back to auto when done. USS must keep the body shown while its box has "folding" (closing).
     /// </summary>
     public static class FoldMotion
     {
@@ -41,7 +42,7 @@ namespace Lemrov.Unity.UI
             bool onScreen = box.panel != null && box.layout.width > 0;
             float from = body.layout.height; // where it is now (mid-fold or open); 0 when closed
             box.EnableInClassList("open", open);
-            if (!onScreen) { End(box, body, run); return; }
+            if (!onScreen) { End(box, body, run, false); return; }
             if (open)
             {
                 // Measure at full (auto) height in the layout pass, then start from where it was before the paint.
@@ -53,22 +54,45 @@ namespace Lemrov.Unity.UI
                 {
                     body.UnregisterCallback(measure);
                     if (!Current(body, run)) return;
-                    Tween(box, body, run, start, body.layout.height);
+                    Tween(box, body, run, start, body.layout.height, false);
                 };
                 body.RegisterCallback(measure);
             }
             else
             {
                 box.AddToClassList("folding");
-                Tween(box, body, run, from, 0f);
+                Tween(box, body, run, from, 0f, false);
             }
+        }
+
+        /// <summary>A card that changes its own layout (a node card folding to one row): <paramref name="change"/>
+        /// swaps the layout at once, then the card's height runs from the old size to the new one while its content
+        /// fades up from dim, so the swap reads as one fold rather than a snap.</summary>
+        public static void Morph(VisualElement el, System.Action change)
+        {
+            int run = ++nextRun;
+            runs[el] = run;
+            bool onScreen = el.panel != null && el.layout.width > 0;
+            float from = el.layout.height;
+            change();
+            el.style.height = StyleKeyword.Null;
+            if (!onScreen) { End(el, el, run, true); return; }
+            EventCallback<GeometryChangedEvent> measure = null;
+            measure = e =>
+            {
+                el.UnregisterCallback(measure);
+                if (!Current(el, run)) return;
+                Tween(el, el, run, from, el.layout.height, true);
+            };
+            el.RegisterCallback(measure);
         }
 
         static bool Current(VisualElement body, int run) { int r; return runs.TryGetValue(body, out r) && r == run; }
 
-        static void Tween(VisualElement box, VisualElement body, int run, float from, float to)
+        static void Tween(VisualElement box, VisualElement body, int run, float from, float to, bool fade)
         {
             body.style.height = from;
+            if (fade) body.style.opacity = 0.35f;
             body.AddToClassList("fold-running"); // clips the cards only while it moves (tags and hovers may jut out)
             float t0 = Time.unscaledTime;
             bool done = false;
@@ -77,19 +101,22 @@ namespace Lemrov.Unity.UI
                 if (done) return;
                 if (!Current(body, run)) { done = true; return; }
                 float k = Mathf.Clamp01((Time.unscaledTime - t0) / Seconds);
-                body.style.height = from + (to - from) * Motion.EaseOut(k);
-                if (k >= 1) { done = true; End(box, body, run); }
+                float eased = Motion.EaseOut(k);
+                body.style.height = from + (to - from) * eased;
+                if (fade) body.style.opacity = 0.35f + 0.65f * eased;
+                if (k >= 1) { done = true; End(box, body, run, fade); }
             }).Every(0).Until(() => done);
         }
 
         /// <summary>The resting state: auto height, and a closed body hidden by USS again.</summary>
-        static void End(VisualElement box, VisualElement body, int run)
+        static void End(VisualElement box, VisualElement body, int run, bool fade)
         {
             if (!Current(body, run)) return;
             runs.Remove(body);
             box.RemoveFromClassList("folding");
             body.RemoveFromClassList("fold-running");
             body.style.height = StyleKeyword.Null;
+            if (fade) body.style.opacity = new StyleFloat(StyleKeyword.Null); // back to the USS value
         }
     }
 }

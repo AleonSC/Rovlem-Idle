@@ -61,13 +61,13 @@ namespace Lemrov.Unity.UI
             return side;
         }
         GearDoll gearDoll;
-        Label gearTotals, treePoints, abilityTitle, abilityHint;
+        Label gearMaxHit, gearSpeed, gearAccuracy, gearDefence, gearLoadoutText, treePoints, abilityTitle, abilityHint;
+        VisualElement gearLoadout;
         Button treeBtn;
         // Abilities box: the stance chips of Melee and Ranged (one row per style), shown for the style you fight with.
         readonly List<KeyValuePair<string, VisualElement>> stanceRows = new List<KeyValuePair<string, VisualElement>>();
         readonly List<KeyValuePair<StanceDef, VisualElement>> stanceChips = new List<KeyValuePair<StanceDef, VisualElement>>();
         long stanceStamp;
-        Button equipBestBtn;
         readonly List<KeyValuePair<string, VisualElement>> styleChips = new List<KeyValuePair<string, VisualElement>>();
         readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
         long styleStamp, areaStamp;
@@ -303,26 +303,27 @@ namespace Lemrov.Unity.UI
             return abilities;
         }
 
-        /// <summary>Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best".</summary>
+        /// <summary>Equipment: a centred title over a rule, four stat boxes, the loadout's name, and the gear window's body
+        /// layout (click a slot to change it there).</summary>
         VisualElement BuildGear(Action<EquipSlot> openGear)
         {
             var gear = Banner.Card("gear-card", "combat-cell", "dim");
-            gear.Add(Banner.Section("Equipment", null));
+            gear.Add(Ui.Text("EQUIPMENT", "gear-card-title"));
             gear.Add(Ui.MinimizeButton(gear, "min.combat.gear"));
             gear.AddToClassList("min-corner");
-            var gearHead = Ui.Div("row", "gear-head", "min-body");
-            var gearCol = Ui.Div("header-col");
-            gearTotals = Ui.Text("", "dim", "small");
-            gearCol.Add(gearTotals);
-            gearHead.Add(gearCol);
-            equipBestBtn = Ui.Btn("Equip best", EquipBest, "btn-secondary", "btn-small");
-            HoverCard.Hint(equipBestBtn, "Wear the best gear in your bank that your levels allow.");
-            gearHead.Add(equipBestBtn);
-            gear.Add(gearHead);
+            gear.Add(Banner.Rule("min-body"));
+            var totals = Ui.Div("row", "gear-totals", "min-body");
+            gearMaxHit = GearWindow.Stat(totals, "MAX HIT", "Your biggest hit with this gear.");
+            gearSpeed = GearWindow.Stat(totals, "SPEED", "Time between your attacks.");
+            gearAccuracy = GearWindow.Stat(totals, "ACCURACY", "Accuracy bonus from your gear.");
+            gearDefence = GearWindow.Stat(totals, "DEFENCE", "Defence bonus from your gear.");
+            Ui.MarkEnds(totals);
+            gear.Add(totals);
+            gearLoadout = Banner.Kicker("", out gearLoadoutText, "min-body");
+            gear.Add(gearLoadout);
             gearDoll = new GearDoll(sl => { if (openGear != null) openGear(sl); });
             gearDoll.Root.AddToClassList("min-body");
             gear.Add(gearDoll.Root);
-            gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint", "min-body"));
             return gear;
         }
 
@@ -483,12 +484,6 @@ namespace Lemrov.Unity.UI
             if (it != null && it.Equip != null) gearVersion++;
         }
 
-        void EquipBest()
-        {
-            int n = game.EquipBest(GearSets.Combat);
-            toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
-        }
-
         /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear, talents, levels or
         /// attack speed change (max HP too: it decides which monsters are marked dangerous).</summary>
         /// <summary>Pocketed totem stacks (their counts show on the slots).</summary>
@@ -506,13 +501,16 @@ namespace Lemrov.Unity.UI
             if (!AddPockets(new Stamp()).Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(st)).Add(lo.Spell).Add(lo.Arrow)
                 .Add((long)(CombatFormulas.AttackSeconds(c, st, lo) * 1000)).Add(lo.Stance)
                 .Add(game.WornGearSet).Add(game.GearSet(GearSets.Combat).Active).Changed(ref gearStamp)) return;
-            bool better = gearDoll.Fill(game, null, "Click to change");
-            equipBestBtn.EnableInClassList("btn-primary", better);
-            equipBestBtn.EnableInClassList("btn-secondary", !better);
+            gearDoll.Fill(game, null, "Click to change");
             var t = lo.Gear;
             double swing = CombatFormulas.AttackSeconds(c, st, lo);
             bool worn = game.WornGearSet == GearSets.Combat;
-            Ui.SetText(gearTotals, GearSets.PresetName(game.GearSet(GearSets.Combat).Active) + (worn ? "" : " (put on when you fight)") + "  ·  Max hit " + CombatFormulas.PlayerMaxHit(c, st, lo) + "  ·  every " + Format.Seconds(swing) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
+            Ui.SetText(gearMaxHit, CombatFormulas.PlayerMaxHit(c, st, lo).ToString());
+            Ui.SetText(gearSpeed, Format.Seconds(swing));
+            Ui.SetText(gearAccuracy, "+" + t.Accuracy);
+            Ui.SetText(gearDefence, "+" + t.Defence);
+            Ui.SetText(gearLoadoutText, GearSets.PresetName(game.GearSet(GearSets.Combat).Active).ToUpperInvariant());
+            HoverCard.Hint(gearLoadout, worn ? "The combat loadout you're wearing" : "Your combat loadout: you put it on when you fight");
             foreach (var kv in monsterTimers)
             {
                 // Time / xp per kill; a kill you can't make shows no time (the threat tag says Deadly).

@@ -73,7 +73,6 @@ namespace Lemrov.Unity.UI
                 head.Add(b);
             }
             Root.Add(head);
-            Ui.Fold(Root, head, "fold." + skill.Id + "/field", true);
 
             var body = Ui.Div("node-group-grid", "farm-field-body");
             var tabRow = Ui.Div("row", "farm-tabs");
@@ -106,6 +105,7 @@ namespace Lemrov.Unity.UI
                 body.Add(holder);
             }
             Root.Add(body);
+            FoldMotion.Bind(Root, head, body, "fold." + skill.Id + "/field", true);
         }
 
         /// <summary>Portrait stacks each tier's plots down the column; landscape puts them back in a sideways row.</summary>
