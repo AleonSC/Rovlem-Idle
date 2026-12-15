@@ -22,10 +22,11 @@ namespace Lemrov
 
             // ---- Map table: Cartography draws maps from parchment and glyph ink ----
             var carto = c.Skill(Cartography.SkillId);
+            // Other skills' finds stay under 75% of their rate at Cartography 25, drawing maps nonstop (ContainerSideRates).
             Item(c, "treasure_map", "Treasure Map", ItemCategory.Misc, 15).Contents = new List<Drop> {
-                Coins(10, 40), new Drop("ore_gold", 1, 2, 0.10), new Drop("amethyst", 1, 1, 0.06), new Drop("sapphire", 1, 1, 0.02),
+                Coins(11, 41), new Drop("ore_gold", 1, 2, 0.10), new Drop("amethyst", 1, 1, 0.06), new Drop("sapphire", 1, 1, 0.02),
                 new Drop("emerald", 1, 1, 0.01), new Drop("ruby", 1, 1, 0.004), new Drop("diamond", 1, 1, 0.001),
-                new Drop("bird_nest", 1, 1, 0.04), new Drop("apple_sapling", 1, 1, 0.01) };
+                new Drop("bird_nest", 1, 1, 0.02), new Drop("apple_sapling", 1, 1, 0.01) };
             Item(c, ItemIds.ScoutingReport, "Scouting Report", ItemCategory.Misc, 7);
             Item(c, "sea_chart", "Sea Chart", ItemCategory.Misc, 19);
             Recipe(carto, "draw_treasure_map", "Treasure Map", 25, 10.0, 30, "treasure_map",
