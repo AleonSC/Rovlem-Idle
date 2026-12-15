@@ -97,6 +97,9 @@ namespace Lemrov
         public readonly Dictionary<string, string> Offerings = new Dictionary<string, string>();
         /// <summary>Devotion: the censer (Incense.cs): the incense picked, burns left on the lit stick, Auto-light.</summary>
         public readonly CenserState Censer = new CenserState();
+        /// <summary>Devotion: the god a Rite runs for (from the Altar), and seconds left. Null / 0 = none.</summary>
+        public string RiteGod;
+        public double RiteSeconds;
 
         /// <summary>Cartography (Cartography.cs): map tiles charted (town is always charted and isn't stored).</summary>
         public readonly HashSet<int> MapCharted = new HashSet<int>();

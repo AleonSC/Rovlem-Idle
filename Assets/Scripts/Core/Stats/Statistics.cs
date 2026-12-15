@@ -151,6 +151,10 @@ namespace Lemrov
         public const string RelicsFound = "devotion.relics";
         /// <summary>Devotion: sticks of incense lit in the censer.</summary>
         public const string IncenseLit = "devotion.incenseLit";
+        /// <summary>Devotion: animals dedicated on the Altar.</summary>
+        public const string AnimalsDedicated = "devotion.dedicated";
+        /// <summary>Devotion: seconds a Rite ran.</summary>
+        public const string RiteSeconds = "devotion.riteSeconds";
         /// <summary>Devotion: pyre burns the censer helped.</summary>
         public const string IncenseBurns = "devotion.incenseBurns";
         public const string TotemsUsed = "totems.used";

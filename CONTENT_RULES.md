@@ -104,6 +104,9 @@ pass. Finish the content instead.
       adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it. The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
+- [ ] A Husbandry animal gets an Altar dedication in `ContentDb.AltarDedications` (favor and Rite hours, growing with its
+      price; `Validate()` checks every animal has one and only animals do).
+
 ## Skill (gathering or processing)
 - [ ] `ContentDb.Skill(c, id, name, kind, color, verb, phrase, sound)`:
   - `color`: `"#rrggbb"`. Used for badges, bars and card edges.

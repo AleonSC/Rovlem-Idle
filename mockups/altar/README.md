@@ -1,6 +1,6 @@
 # Altar mockups (Devotion: sacrifice)
 
-Proposal, awaiting owner review. Husbandry's animals (items you buy in the Shop) can be **dedicated** to your patron
+Approved and implemented (`Widgets/AltarBar.cs`, `Core/Game.Altar.cs`). Husbandry's animals (items you buy in the Shop) can be **dedicated** to your patron
 on an Altar in Devotion. The animal goes to the god's temple grounds (it isn't killed) and gives two things:
 - **Favor**: a one-off burst for your patron (anything past the full bar is lost).
 - **A Rite**: for a time, your patron's blessing works at Tier III whatever your favor (with the relic's boost if

@@ -19,7 +19,7 @@ namespace Lemrov
                 new ItemStack("log_oak", 25), new ItemStack("cloth", 4)).Group = "Workplaces"; // the Priest rank's workplace
 
             var dev = Skill(c, Devotion.SkillId, "Devotion", SkillKind.Processing, "#b8475e", "pray", "burn the ", "pyre");
-            dev.HowTo = "Burn logs on a pyre with an offering to win your patron god's favor. Favor brings their blessing to other skills or to Combat; it fades slowly, so keep the fires going. Roll herbs and Ash into incense and light it in the censer: each stick helps the pyres (more favor, spared offerings, faster burns, relics) for a number of burns, and Auto-light lights the next from your bank.";
+            dev.HowTo = "Burn logs on a pyre with an offering to win your patron god's favor. Favor brings their blessing to other skills or to Combat; it fades slowly, so keep the fires going. Roll herbs and Ash into incense and light it in the censer: each stick helps the pyres (more favor, spared offerings, faster burns, relics) for a number of burns, and Auto-light lights the next from your bank. From level " + Devotion.AltarLevel + ", dedicate a Husbandry animal on the Altar: a burst of favor for your patron and a Rite, their blessing at Tier III for a few hours whatever your favor (more animals add time, up to 12 hours; it only counts while that god is your patron).";
             var pyres = new[] {
                 new { Id = "pyre_normal", N = "Kindling Pyre", Log = "log_normal", Lvl = 1, Sec = 2.5, Xp = 10.0, Scale = 1.0 },
                 new { Id = "pyre_oak", N = "Oak Pyre", Log = "log_oak", Lvl = 15, Sec = 2.8, Xp = 20.0, Scale = 1.5 },
@@ -35,6 +35,7 @@ namespace Lemrov
                 n.Group = "Pyres";
             }
             IncenseRecipes(c, dev);
+            AltarDedications(c);
 
             God(c, "solenne", "Solenne", "the Dawn Mother", "Harvest", 1, BlessingKind.Yield, 0.10, "relic_sun_disc", new[] { "farming", "foraging" },
                 O("wheat", 2), O("potato", 2), O("cabbage", 3), O("wild_berries", 3), O("apple", 5), O("sunfruit", 8));
@@ -72,6 +73,19 @@ namespace Lemrov
                 var inputs = r.Herb == null ? new[] { new ItemStack("ash", r.Ash) } : new[] { new ItemStack(r.Herb, 1), new ItemStack("ash", r.Ash) };
                 Recipe(dev, "make_" + r.Id, r.N, r.Lvl, 3.0, r.Xp, r.Id, inputs).Group = "Incense";
             }
+        }
+
+        /// <summary>The Altar: what each Husbandry animal gives when dedicated (favor at once, Rite hours). Husbandry runs
+        /// before Devotion, so its animals exist here.</summary>
+        static void AltarDedications(GameContent c)
+        {
+            var rows = new[] {
+                new { Id = "hen", Favor = 250.0, Hours = 0.25 }, new { Id = "duck", Favor = 500.0, Hours = 0.5 },
+                new { Id = "rabbit", Favor = 800.0, Hours = 0.75 }, new { Id = "goat", Favor = 1500.0, Hours = 1.0 },
+                new { Id = "sheep", Favor = 2000.0, Hours = 1.5 }, new { Id = "pig", Favor = 2500.0, Hours = 2.0 },
+                new { Id = "cow", Favor = 3500.0, Hours = 3.0 }, new { Id = "yak", Favor = 4500.0, Hours = 4.0 },
+                new { Id = "golden_ram", Favor = 7500.0, Hours = 8.0 } };
+            foreach (var r in rows) c.Item(r.Id).Dedication = new DedicationDef { Favor = r.Favor, RiteHours = r.Hours };
         }
 
         static OfferingDef O(string itemId, double favor) { return new OfferingDef(itemId, favor); }

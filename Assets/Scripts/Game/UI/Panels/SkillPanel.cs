@@ -72,6 +72,7 @@ namespace Lemrov.Unity.UI
         PenField penField; // Husbandry only: the pens
         ShrineBar shrine; // Devotion only: patron and gods
         CenserBar censer; // Devotion only: the lit incense
+        AltarBar altar; // Devotion only: the Rite and the animals to dedicate
         Carousel nodeScroll;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
         VisualElement nodeArea;
@@ -325,6 +326,8 @@ namespace Lemrov.Unity.UI
                 scroll.Add(shrine.Root);
                 censer = new CenserBar(game, toasts);
                 scroll.Add(censer.Root);
+                altar = new AltarBar(game, toasts);
+                scroll.Add(altar.Root);
             }
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -698,6 +701,7 @@ namespace Lemrov.Unity.UI
             if (penField != null) penField.Refresh();
             if (shrine != null) shrine.Refresh();
             if (censer != null) censer.Refresh();
+            if (altar != null) altar.Refresh();
             if (pickScene != null)
             {
                 Ui.Show(pickScene.Root, !ownField);

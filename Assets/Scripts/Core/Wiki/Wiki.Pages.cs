@@ -195,6 +195,8 @@ namespace Lemrov
             if (it.Arrow != null) uses.Add("Ranged: ammo", "a bow fires the best arrow you have, one per shot  ·  Ranged Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
                 st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
             if (it.Potion != null) uses.Add(Potions.KindName(it.Potion.Kind) + " potion", "put it on the potion belt (top bar): " + Potions.Describe(it.Potion));
+            if (it.Dedication != null) uses.Add("Altar", "dedicate it to your patron in Devotion (level " + Devotion.AltarLevel + "): +" + Format.Whole(it.Dedication.Favor)
+                + " favor and a " + Format.Duration(it.Dedication.RiteHours * 3600) + " Rite (blessing at Tier III)", Find(WikiKind.Skill, Devotion.SkillId));
             if (it.Incense != null) uses.Add("Incense", "light it in Devotion's censer: " + Incense.Describe(it.Incense), Find(WikiKind.Skill, Devotion.SkillId));
             if (it.Totem != null) uses.Add("XP boost", "wear the stack in a gear pocket (Gear window or bank): " + Totems.Describe(it.Totem));
             if (it.Outfit != null) uses.Add("Skilling outfit", Outfits.Describe(c, it.Outfit) + "  ·  wear it in your " + c.Skill(it.Outfit.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Outfit.SkillId));

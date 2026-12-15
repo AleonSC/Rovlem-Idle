@@ -1069,6 +1069,17 @@ namespace Lemrov
                     need(n.Pyre != null || n.QuestId != null || (made != null && made.Incense != null && n.Group == "Incense"),
                         n.Id + ": Devotion nodes are pyres or Incense recipes");
                 }
+            // The Altar: every Husbandry animal can be dedicated, and only animals.
+            var stock = new HashSet<string>();
+            foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Animal && n.Stock != null) stock.Add(n.Stock);
+            foreach (var it in ItemList)
+            {
+                if (stock.Contains(it.Id)) need(it.Dedication != null, it.Id + ": a Husbandry animal needs a Dedication (ContentDb.AltarDedications)");
+                if (it.Dedication == null) continue;
+                need(stock.Contains(it.Id), it.Id + ": only Husbandry animals can be dedicated");
+                need(it.Dedication.Favor > 0 && it.Dedication.Favor <= Devotion.MaxFavor && it.Dedication.RiteHours > 0
+                    && it.Dedication.RiteHours * 3600 <= Devotion.RiteMaxSeconds, it.Id + ": dedication favor and Rite hours out of range");
+            }
             foreach (var it in ItemList)
             {
                 if (it.Incense == null) continue;
