@@ -6,17 +6,17 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
-## 2026-12-15: The censer lives in a window opened from the scene
-- Decision: the censer row under the scene goes; a censer icon top right of the Devotion scene (lit: gold edge, a
-  burns-left bar and count; grey when nothing burns) opens a Censer window with the lit stick, Auto-light, Put out and
-  the incense list. Built from the approved mockup (`mockups/censer-window`); it must work in portrait too.
-- Why: "approved, implement the censer window. make sure it works for portrait too".
-
 ## YYYY-MM-DD: Short title
 - Decision: what was chosen.
 - Why: the owner's reasoning (their words where possible; "not given" if they gave none).
 - Rejected: the other options, if there were any.
 ```
+
+## 2026-12-15: The censer lives in a window opened from the scene
+- Decision: the censer row under the scene goes; a censer icon top right of the Devotion scene (lit: gold edge, a
+  burns-left bar and count; grey when nothing burns) opens a Censer window with the lit stick, Auto-light, Put out and
+  the incense list. Built from the approved mockup (`mockups/censer-window`); it must work in portrait too.
+- Why: "approved, implement the censer window. make sure it works for portrait too".
 
 ## 2026-12-15: Skill speed shown in the Know-how section, not atop the shop
 - Decision: drop the speed card at the top of the shop's Upgrades tab; show the speed and its breakdown inside the
