@@ -21,6 +21,8 @@ namespace Lemrov.Unity.UI
         Label etaText;
         long etaStamp;
         Bar xpBar;
+        /// <summary>Minimized header: the xp bar after the level.</summary>
+        Bar miniXpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
         readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly List<NodeCard> questCards = new List<NodeCard>();
@@ -137,11 +139,14 @@ namespace Lemrov.Unity.UI
             header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main", "min-body");
             header.Add(main);
-            // Minimized (the button at the top right, saved per skill): only the name and level stay.
+            // Minimized (the button at the top right, saved per skill): only the name, level and xp bar stay.
             var mini = Ui.Div("row", "skill-header-mini");
             mini.Add(Banner.Tag(skill.Name.ToUpperInvariant(), "skill-header-mini-name"));
             miniLevelText = Ui.Text("", "skill-header-mini-level");
             mini.Add(miniLevelText);
+            miniXpBar = new Bar("bar-xp", "skill-header-mini-bar").Ease();
+            miniXpBar.SetColor(color);
+            mini.Add(miniXpBar);
             header.Add(mini);
             // The badge: the skill's art in a square frame edged in the skill's colour, its level on a gold tag on top and
             // its name on one across the bottom (the tier shows in the ranks window, not here).
@@ -650,6 +655,7 @@ namespace Lemrov.Unity.UI
                 treeLevel = lvl;
             }
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
+            miniXpBar.Set(XpTable.ProgressToNext(ss.Xp));
             RefreshTier(lvl);
             if (new Stamp().Add(Math.Floor(ss.Xp)).Add(lvl).Changed(ref xpStamp))
             {
