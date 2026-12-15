@@ -111,7 +111,7 @@ namespace Lemrov
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 3600, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 293, 712, 0.8));
             golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.92));
-            golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.67));
+            golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.64));
             golem.Drops.Add(new Drop("ore_starsteel", 1, 2, 0.06));
             golem.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
