@@ -12,9 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Skill speed shown in the Know-how section, not atop the shop
+- Decision: drop the speed card at the top of the shop's Upgrades tab; show the speed and its breakdown inside the
+  Know-how section (Training for combat), with the speed in the section header.
+- Why: not given ("dont show the speed of the skill at the top of the shop anymore, integrate it into the know-how panel").
+
 ## 2026-12-15: Animals can be bought singly in the shop
 - Decision: Husbandry animals buy one at a time (Buy ×1, with ×10 beside it) instead of only in lots of 10/100.
 - Why: not given ("buy singles of each animal from the store instead of multiples only").
+
+## 2026-12-15: The card grows from the row on a profile switch
+- Decision: as in the mockup, the picked row grows into the hero card (a gold frame from the row's place to the card's,
+  the other rows sliding along, the card's contents fading in), replacing the in-place unfold.
+- Why: "make the card grow from the row like the mockup".
 
 ## 2026-12-15: The old adventurer steps out on a profile switch
 - Decision: "Step in" gets the mockup's step-out: the current adventurer steps right and fades (0.2 s) before the new

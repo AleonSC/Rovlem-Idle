@@ -330,7 +330,7 @@ namespace Lemrov.Unity.UI
             // which would eat clicks mid-press).
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId)).Add(game.Rank(skillId)); // a new rank can open hiring (Ranks.cs)
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
-            sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the speed summary changes when overtime starts or ends
+            sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the Know-how speed line changes when overtime starts or ends
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
@@ -374,30 +374,14 @@ namespace Lemrov.Unity.UI
             var skill = game.Content.Skill(skillId);
             var b = game.Boosts(skillId);
 
-            // Speed summary: a dim banner strip with the skill's framed badge, "Mining speed ×2.31" (number in gold)
-            // and the breakdown.
-            var summary = Banner.Card("boost-summary", "dim");
-            var badge = Ui.Div("shop-speed-frame");
-            badge.style.borderTopColor = badge.style.borderRightColor = badge.style.borderBottomColor = badge.style.borderLeftColor = Theme.Skill(skillId); // content colour
-            badge.Add(Art.Sprite(Art.Skill(skillId), 0, skill.Name, "shop-speed-icon"));
-            summary.Add(badge);
-            var col = Ui.Div("shop-speed-col");
-            var line = Ui.Div("row", "shop-speed-line");
-            line.Add(Ui.Text(skill.Name + " speed", "shop-speed-title"));
-            line.Add(Ui.Text("×" + b.SpeedMultiplier.ToString("0.##"), "shop-speed-value"));
-            col.Add(line);
-            col.Add(Ui.Text(skill.Kind == SkillKind.Combat
-                ? "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every " + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State, skillId))
-                : BoostBreakdown(b), "shop-speed-sub"));
-            summary.Add(col);
-            upgradeBody.Add(summary);
-
             // Three groups: what makes you better at the skill, the crew that works it for you, and what you wear.
             groups.Clear();
             if (skill.Kind == SkillKind.Combat)
             {
                 Group("Skill upgrades", "Make you better at " + skill.Name);
-                Strip("Training", "Repeatable: each level attacks faster", UpgradeKind.Efficiency);
+                SpeedLine(Strip("Training", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b,
+                    "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every "
+                    + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State, skillId)));
             }
             else
             {
@@ -405,7 +389,7 @@ namespace Lemrov.Unity.UI
                 UpgradeDef firstTool = null;
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
                 Strip("Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
-                Strip("Know-how", "+speed per level", UpgradeKind.Efficiency);
+                SpeedLine(Strip("Know-how", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b, BoostBreakdown(b));
                 Strip("Yield", "Chance to keep materials or make extra", UpgradeKind.Thrift, UpgradeKind.Surplus);
                 Group("Crew", "People who work " + skill.Name + " for you");
                 Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
@@ -440,13 +424,28 @@ namespace Lemrov.Unity.UI
             groups.Add(new KeyValuePair<VisualElement, VisualElement>(g, groupBody));
         }
 
-        /// <summary>A section of every upgrade of the given kinds (in kind order). The first kind names its fold state.</summary>
-        void Strip(string title, string hint, params UpgradeKind[] kinds)
+        /// <summary>The skill's speed, "Mining speed ×2.31" (number in gold) over its breakdown, at the top of the
+        /// Know-how (Training) section.</summary>
+        static void SpeedLine(Section sec, SkillDef skill, SkillBoosts b, string breakdown)
+        {
+            if (sec == null) return;
+            var col = Ui.Div("shop-speed-col");
+            var line = Ui.Div("row", "shop-speed-line");
+            line.Add(Ui.Text(skill.Name + " speed", "shop-speed-title"));
+            line.Add(Ui.Text("×" + b.SpeedMultiplier.ToString("0.##"), "shop-speed-value"));
+            col.Add(line);
+            col.Add(Ui.Text(breakdown, "shop-speed-sub"));
+            sec.Body.Insert(0, col);
+        }
+
+        /// <summary>A section of every upgrade of the given kinds (in kind order). The first kind names its fold state.
+        /// Null when there are none.</summary>
+        Section Strip(string title, string hint, params UpgradeKind[] kinds)
         {
             var list = new List<UpgradeDef>();
             foreach (var kind in kinds)
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
-            if (list.Count == 0) return;
+            if (list.Count == 0) return null;
             bool anyNew = false, allRepeatable = true;
             int owned = 0, levels = 0, maxLevels = 0;
             foreach (var u in list)
@@ -470,6 +469,7 @@ namespace Lemrov.Unity.UI
             }
             sec.Body.Add(track);
             sections.Add(sec);
+            return sec;
         }
 
         /// <summary>A section card added to the upgrade body; fill <see cref="Section.Body"/>.</summary>
