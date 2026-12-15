@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .core import ART, OUT, STYLES, font, hexc, render, tile
 from .subjects import SAMPLE, SUBJECTS
+from .underwater import underwater
 from .backdrops import backdrops
 from .backgrounds import backgrounds
 from .cursors import cursors
@@ -50,6 +51,7 @@ def build(style_name):
     title_art()
     backgrounds()
     backdrops()
+    underwater()
     cursors()
     buttons()
     import anim  # work-scene animation strips use these sprites

@@ -14,6 +14,7 @@ Usage:
   python3 Tools/ArtGen/artgen.py build [style]     # write Assets/Resources/Art/** + contact sheet + anim strips
   python3 Tools/ArtGen/artgen.py backgrounds       # only the Background cosmetic tiles (also part of build)
   python3 Tools/ArtGen/artgen.py backdrops         # only the skill backdrops behind node lists (also part of build)
+  python3 Tools/ArtGen/artgen.py underwater        # only Fishing's underwater backdrops (also part of build)
   python3 Tools/ArtGen/artgen.py cursors           # only the Cursor cosmetic sprites (also part of build)
   python3 Tools/ArtGen/artgen.py buttons           # only the Button cosmetic sprites (also part of build)
   python3 Tools/ArtGen/anim.py preview             # chop_preview.gif + chop_frames.png
@@ -33,6 +34,7 @@ from art.subjects import SUBJECTS  # noqa: F401 (used by anim.py)
 from art.backdrops import backdrops
 from art.backgrounds import backgrounds
 from art.buttons import buttons
+from art.underwater import underwater
 from art.cursors import cursors
 from art.sheets import build, sample_sheet
 
@@ -45,6 +47,8 @@ if __name__ == "__main__":
         backgrounds()
     elif cmd == "backdrops":
         backdrops()
+    elif cmd == "underwater":
+        underwater()
     elif cmd == "cursors":
         cursors()
     elif cmd == "buttons":
