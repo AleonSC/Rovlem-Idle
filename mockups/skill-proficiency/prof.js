@@ -18,14 +18,15 @@ const speedCard=`<div class="bc dim" style="position:absolute;top:56px;right:-40
  <div style="display:flex;justify-content:space-between"><b>Total</b><b style="color:#f3cd75">×2.43</b></div></div>`;
 const headBlock=(hl)=>`
  <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;position:relative">
-  <div class="frame" style="width:70px;height:70px;margin-top:8px;border-color:#b9824e">${I('mining',56)}<span class="ft">${tag('LV 42')}</span></div>
-  <div style="flex:1;max-width:640px"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px;font-weight:800">Mining</span>${tag('◆ JOURNEYMAN ◆','d')}</div>
+  <div style="flex:1;max-width:740px;display:grid;grid-template-columns:84px 1fr;column-gap:14px;align-items:end">
+   <div class="frame" style="grid-row:1/4;align-self:stretch;border-color:#b9824e;margin-top:10px">${I('mining',60)}<span class="ft">${tag('LV 42')}</span></div>
+   <div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px;font-weight:800;line-height:1.1">Mining</span>${tag('◆ JOURNEYMAN ◆','d')}</div>
    <div style="display:flex;gap:10px;margin-top:6px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
-   <div class="bar" style="margin-top:4px;height:9px;border-color:#8a6a2c"><i style="width:30%;background:#b9824e"></i></div>
-   <div style="position:relative;margin-top:3px;">
-    <div class="bar" style="height:9px;border-color:#3e5a80"><i style="width:${AVG}%;background:${PB}"></i></div>
-    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span><span class="dim" style="margin-left:4px">Next unlock at ${next[0]}%</span></div>
-   </div></div>
+   <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px">
+    <div class="bar" style="height:9px;border-color:#8a6a2c"><i style="width:30%;background:#b9824e"></i></div>
+    <div class="bar" style="height:9px;border-color:#3e5a80"><i style="width:${AVG}%;background:${PB}"></i></div></div>
+   <div style="grid-column:2;display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span><span class="dim" style="margin-left:4px">Next unlock at ${next[0]}%</span></div>
+  </div>
   <div style="margin-left:auto;display:flex;gap:10px;align-items:center"><span style="position:relative;display:flex;flex-direction:column;gap:5px;align-items:stretch">${tag('×2.43 SPEED').replace('class="tag "','class="tag " style="justify-content:center"')}${tag('+1% EXTRA RESOURCE').replace('class="tag "','class="tag " style="justify-content:center"')}${hl?speedCard:''}</span><div class="ib">${I('icon_about',24)}</div><div class="ib">${I('mining',26)}</div>${profBtn(hl)}</div>
  </div>`;
 const grpHead=(ic,t,prog,open,p)=>`<div class="bc dim" style="display:flex;align-items:center;gap:10px;padding:8px 12px;flex-shrink:0">${I(open?'chevron_down':'chevron_right',10)}${I(ic,24)}<b style="color:#d9ad55;font-size:14px">${t}</b><div style="margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid #5a4b3c;background:#0d0b09;padding:3px 10px">${p?`<div class="bar" style="width:46px;height:4px;border:0"><i style="width:${p}%;background:#d9ad55"></i></div>`:''}${prog}</div></div>`;
