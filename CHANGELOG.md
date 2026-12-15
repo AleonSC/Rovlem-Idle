@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Devotion: the Your Gods and Altar groups slide open and shut too, with the gold line sweep
 - Node cards fold and unfold smoothly too: the card shrinks to its one-row size (or grows back) instead of snapping
 - Gear window: the Equip best button is gone too (put gear on from the Bank)
 - The farm field and the shop's folding groups and sections now slide open and shut too, with the same gold line sweep on the shop's group headers

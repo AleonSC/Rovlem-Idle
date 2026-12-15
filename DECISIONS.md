@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Fold animation also on the Devotion shrine and altar
+- Decision: the shrine (Your Gods) and Altar groups use the same fold animation as the skill panel's group headers.
+- Why: not given ("add it to the shrine and altar folds too").
+
 ## 2026-12-15: Fold animation also on node cards
 - Decision: a node card's fold uses the same motion (0.22 s, eased out): the card swaps to its folded one-row layout
   (or back) and its height runs from the old size to the new one while its content fades up from dim.
