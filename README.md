@@ -384,7 +384,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   skilling potions (XP, speed, keep materials, extra output; gathering and processing skills only) one per action of
   yours (`SpendPotion` in `CombatAction`/`SkillAction`, so offline too). An untouched potion that's replaced or cleared
   goes back to the bank; a started one is used up. With Auto-drink on, the next one of the same potion is drunk from
-  the bank when one runs out (or as soon as one is back, `RefillPotion`). Sell all keeps belt potions (`Game.OnBelt`).
+  the bank when one runs out (or as soon as one is back, `RefillPotion`); the choice is per slot and holds while the slot is empty. Sell all keeps belt potions (`Game.OnBelt`).
   Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
   Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
   More tile in portrait), the effect line on brew cards, the shop's Supplies group.

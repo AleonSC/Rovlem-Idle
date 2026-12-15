@@ -121,12 +121,14 @@ namespace Lemrov
         /// <summary>"+4% max hit for 300 attacks".</summary>
         public static string Describe(PotionDef p) { return Effect(p) + " for " + p.Doses + " " + Unit(p.Kind); }
 
-        /// <summary>Load fix-up: a slot whose potion is gone from the game, or of the wrong kind, is emptied.</summary>
+        /// <summary>Load fix-up: a slot whose potion is gone from the game, or of the wrong kind, is dropped. An empty slot
+        /// (no potion, only its Auto-drink choice) stays, with no doses.</summary>
         public static void Normalize(GameContent c, GameState s)
         {
             foreach (var kind in new List<PotionKind>(s.Potions.Keys))
             {
                 var p = s.Potions[kind];
+                if (p.ItemId == null) { p.Doses = 0; continue; }
                 var it = c.Item(p.ItemId);
                 if (it == null || it.Potion == null || it.Potion.Kind != kind) { s.Potions.Remove(kind); continue; }
                 if (p.Doses < 0) p.Doses = 0;

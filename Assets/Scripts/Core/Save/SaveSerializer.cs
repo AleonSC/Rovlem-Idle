@@ -614,8 +614,8 @@ namespace Lemrov.Save
                 foreach (var kind in Potions.Kinds)
                 {
                     var p = Json.GetObject(potions, kind == PotionKind.Combat ? "combat" : "skilling");
-                    string item = p != null ? Json.GetString(p, "item") : null;
-                    if (item == null) continue;
+                    if (p == null) continue;
+                    string item = Json.GetString(p, "item"); // null: an empty slot keeping its Auto-drink choice
                     s.Potions[kind] = new PotionSlot { ItemId = item, Doses = Json.GetInt(p, "doses"), Auto = Json.GetBool(p, "auto", true) };
                 }
             var c = Json.GetObject(d, "combat");
