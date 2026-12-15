@@ -784,6 +784,6 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 
 ## Check changes
 ```bash
-Tools/CompileCheck/check.sh   # compile Core + Game (Unity stubs), warnings = errors
+Tools/CompileCheck/check.sh   # size check (Tools/SizeCheck), then compile Core + Game (Unity stubs), warnings = errors
 Tools/CoreTests/run.sh        # core tests, one PASS/FAIL line
 ```

@@ -10,6 +10,10 @@ Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fi
 - Save format changes: update `SaveSerializer`. If old saves need converting, bump `CurrentVersion` and add a migration
   (`SaveSerializer.Migrations.cs`).
 - Code must compile with `mcs`, which supports C# 7 at most: no records, switch expressions or pattern variables.
+- Size: a file over 3000 lines or a method over 300 fails `check.sh` (`Tools/SizeCheck`). Split one that is within 100
+  lines of its limit (the check warns) before adding a feature to it, not after. Never add to `allow.txt`.
+- Player-typed text (profile and bank tab names) goes through `Format.PlayerText` wherever it is stored or loaded, so
+  labels never read it as rich-text tags.
 - Before committing, run `Tools/CompileCheck/check.sh` and `Tools/CoreTests/run.sh`. Add tests for new Core behaviour
   in the matching `Tools/CoreTests/Tests.<Area>.cs` and register them in `Main` (`Tests.cs`).
 - If Mono is missing: `apt-get update && apt-get install -y mono-mcs mono-runtime`.

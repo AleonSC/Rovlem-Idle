@@ -23,6 +23,7 @@ static partial class Tests
         Run("Bank", BankBasics);
         Run("Bank: first-seen order survives emptied stacks", BankOrderWithHoles);
         Run("Json round trip", JsonRoundTrip);
+        Run("Player-typed names lose rich-text tags", PlayerTextStripsTags);
         Run("Content validates", ContentValidates);
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);

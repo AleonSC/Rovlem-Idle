@@ -422,7 +422,7 @@ namespace Lemrov.Save
 
         static string CleanName(string name)
         {
-            name = (name ?? "").Trim();
+            name = (Format.PlayerText(name) ?? "").Trim();
             if (name.Length == 0) name = "Player";
             return name.Length > 24 ? Cut(name, 24) : name;
         }
@@ -523,7 +523,7 @@ namespace Lemrov.Save
                     var sum = new ProfileSummary
                     {
                         Id = id,
-                        Name = Json.GetString(e, "name", "Player"),
+                        Name = Format.PlayerText(Json.GetString(e, "name", "Player")),
                         CreatedUtc = new DateTime(Json.GetLong(e, "created"), DateTimeKind.Utc),
                         LastSavedUtc = new DateTime(Json.GetLong(e, "saved"), DateTimeKind.Utc),
                         PlayTimeSeconds = Json.GetDouble(e, "play"),

@@ -163,7 +163,7 @@ namespace Lemrov
         /// icon (icon-only tab); otherwise it becomes "Tab N".</summary>
         public static string CleanBankTabName(string name, int number, bool hasIcon)
         {
-            name = (name ?? "").Trim();
+            name = (Format.PlayerText(name) ?? "").Trim();
             if (name.Length > MaxBankTabName) name = name.Substring(0, MaxBankTabName).TrimEnd();
             return name.Length == 0 && !hasIcon ? "Tab " + number : name;
         }

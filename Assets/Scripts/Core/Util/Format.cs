@@ -8,6 +8,15 @@ namespace Lemrov.Util
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>Text a player typed (profile and bank tab names), made safe to show: drops '&lt;' and '&gt;' so
+        /// labels can't read it as rich-text tags (&lt;size=200&gt;). Every place that stores or loads such text calls this.</summary>
+        public static string PlayerText(string text)
+        {
+            if (text == null) return null;
+            if (text.IndexOf('<') < 0 && text.IndexOf('>') < 0) return text;
+            return text.Replace("<", "").Replace(">", "");
+        }
+
         /// <summary>Setting: show every number in full (12,345,678) instead of 12.3M.</summary>
         public static bool FullNumbers
         {

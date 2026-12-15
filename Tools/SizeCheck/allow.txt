@@ -1,0 +1,6 @@
+# Methods already over the 300-line limit when the check was added, with their size then.
+# They may shrink but not grow. Split one, then delete its line.
+Assets/Scripts/Core/Content/GameContent.cs:Validate 460
+Assets/Scripts/Core/Save/SaveSerializer.cs:FromJson 435
+Assets/Scripts/Game/UI/Panels/CombatPanel.cs:CombatPanel 332
+Assets/Scripts/Game/UI/Panels/SkillPanel.cs:SkillPanel 302

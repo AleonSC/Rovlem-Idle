@@ -7,6 +7,18 @@ using Lemrov.Util;
 
 static partial class Tests
 {
+    static void PlayerTextStripsTags()
+    {
+        Check(Format.PlayerText("<size=200>Bob</size>") == "size=200Bob/size", "tags lose their brackets");
+        Check(Format.PlayerText("Plain name") == "Plain name" && Format.PlayerText(null) == null, "plain text and null untouched");
+        Check(Game.CleanBankTabName(" <b>Ores ", 1, false) == "bOres", "bank tab names stripped");
+        Check(Game.CleanBankTabName("<>", 3, false) == "Tab 3", "all-bracket tab name falls back");
+        // Saves written before the rule still load clean.
+        var st = GameState.CreateNew("x", "X", T0);
+        st.ProfileName = "<color=red>Al";
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(st)).ProfileName == "color=redAl", "loaded profile name stripped");
+    }
+
     static void JsonRoundTrip()
     {
         var d = new Dictionary<string, object>

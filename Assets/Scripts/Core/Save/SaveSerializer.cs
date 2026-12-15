@@ -291,7 +291,7 @@ namespace Lemrov.Save
             var s = new GameState
             {
                 ProfileId = Json.GetString(d, "profileId"),
-                ProfileName = Json.GetString(d, "profileName", "Player"),
+                ProfileName = Format.PlayerText(Json.GetString(d, "profileName", "Player")),
                 CreatedUtc = ParseTime(Json.GetString(d, "createdUtc")),
                 LastSavedUtc = ParseTime(Json.GetString(d, "lastSavedUtc")),
                 PlayTimeSeconds = Json.GetDouble(d, "playTimeSeconds"),
@@ -415,7 +415,7 @@ namespace Lemrov.Save
                 {
                     var td = o as Dictionary<string, object>;
                     if (td == null) continue;
-                    var t = new BankTab { Name = Json.GetString(td, "name") ?? "Tab", IconId = Json.GetString(td, "icon") };
+                    var t = new BankTab { Name = Format.PlayerText(Json.GetString(td, "name")) ?? "Tab", IconId = Json.GetString(td, "icon") };
                     var items = Json.GetArray(td, "items");
                     if (items != null) foreach (var it in items) if (it is string && !t.Items.Contains((string)it)) t.Items.Add((string)it);
                     s.BankTabs.Add(t);
