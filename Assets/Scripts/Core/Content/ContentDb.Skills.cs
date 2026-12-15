@@ -115,7 +115,8 @@ namespace Lemrov
             var cliff = Node(foraging, "cliffside_nests", "Cliffside Nests", 70, 6.5, 52, "bird_nest"); // a nest every pick
             cliff.Outputs.Add(new Drop("feather", 4, 8));
             Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 7.0, 60, "glowcap");
-            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 7.5, 70, "bark_silver").Outputs[0] = new Drop("bark_silver", 1, 2);
+            // Woodcutting's silverbark, gathered wild: one a pick, ~67% of a woodcutter's rate (CONTENT_RULES side sources).
+            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 7.5, 70, "bark_silver");
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 8.0, 80, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));

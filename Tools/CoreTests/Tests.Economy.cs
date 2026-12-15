@@ -1237,6 +1237,36 @@ static partial class Tests
         }
     }
 
+    /// <summary>
+    /// Every other skill's own nodes (Woodcutting's bird nests, Fishing's and Foraging's sapphires, Foraging's
+    /// silverbark): another skill's material stays at most at 75% of that skill's rate at the node's level, and at
+    /// least 50% when it is the node's main output (its first). Full speed and mastery (no junk), no upgrades.
+    /// Sailing, Thieving (SideSourceRates) and Combat (CombatSideRates) have their own tests.
+    /// </summary>
+    static void GatheringSideRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        foreach (var s in content.SkillList)
+        {
+            if (s.Id == "sailing" || s.Id == "thieving") continue;
+            foreach (var n in s.Nodes)
+            {
+                if (n.Plot || n.Inputs.Count > 0) continue;
+                for (int i = 0; i < n.Outputs.Count; i++)
+                {
+                    var d = n.Outputs[i];
+                    if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                    double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
+                    if (home <= 0) continue;
+                    double share = 3600 / n.ActionSeconds * d.Chance * (d.Min + d.Max) / 2.0 / home;
+                    if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", n.Id, d.ItemId, share));
+                    Check(share <= 0.75, n.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                    if (i == 0) Check(share >= 0.5, n.Id + ": its main output " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (min 50%)");
+                }
+            }
+        }
+    }
+
     /// <summary>Materials once only one skill gave: each has a second way in, so a player can skip training for it.</summary>
     static void SecondSources()
     {

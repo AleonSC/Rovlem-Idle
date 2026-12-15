@@ -84,6 +84,9 @@ pass. Finish the content instead.
       `ContentDb.CartographyLinks`, in another skill than Cartography, at no more tiles than its terrain has (`Validate`).
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
+- [ ] A gathering node's drop of another skill's material (Woodcutting's bird nests, a sapphire on a fishing spot) stays
+      under 75% of that skill's rate at the node's level, and at 50-75% if it is the node's main output (Foraging's
+      silverbark). The `GatheringSideRates` test checks.
 - [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, feathers, gems, bird nests...) comes in
       at 50-75% of the per-hour rate of that skill's best node open at the same level (every node of the skill that
       drops it counts: Mining's geode for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
