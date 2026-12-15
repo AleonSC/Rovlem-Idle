@@ -47,12 +47,10 @@ namespace Lemrov.Unity.UI
 
             group = Ui.Div("node-group", "altar-group");
             var gh = Banner.DimCard("row", "node-group-head");
-            // The head, like the Pyres group's: chevron, framed altar, ◆ ALTAR ◆, "FROM LEVEL 20" in a count box, a fading rule.
+            // The head, like the Pyres group's: chevron, framed altar, ALTAR, "FROM LEVEL 20" in a count box, a fading rule.
             gh.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
             gh.Add(Banner.Frame(Art.Sprite(Art.Item("altar"), 0, "Altar", "icon-small"), "node-group-frame"));
-            gh.Add(Banner.Gem("node-group-gem"));
             gh.Add(Ui.Text("ALTAR", "node-group-title"));
-            gh.Add(Banner.Gem("node-group-gem"));
             var box = Ui.Div("row", "node-group-count");
             summary = Ui.Text("", "node-group-count-word");
             box.Add(summary);

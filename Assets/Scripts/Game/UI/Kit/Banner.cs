@@ -202,7 +202,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A panel's head, the shop's look: at the left <paramref name="sprite"/> in a square gold frame and
-        /// <paramref name="left"/> (extras such as the coins), a gold rule to "◆ TITLE ◆" on a wooden plank in the middle,
+        /// <paramref name="left"/> (extras such as the coins), a gold rule to the TITLE on a wooden plank in the middle,
         /// then the rule again and <paramref name="right"/> (a tag, buttons). <paramref name="col"/>, under the row, takes
         /// the bar and a subtitle (centred). Portrait drops the rules and the plank fills the row.</summary>
         public static VisualElement Head(VisualElement sprite, string title, out VisualElement left, out VisualElement right, out VisualElement col, params string[] classes)
@@ -217,8 +217,6 @@ namespace Lemrov.Unity.UI
             l.Add(HeadRule(false));
             row.Add(l);
             var plank = Plank(title.ToUpperInvariant(), false, "banner-head-plank");
-            plank.Insert(0, Ui.Div("banner-head-plank-diamond"));
-            plank.Add(Ui.Div("banner-head-plank-diamond"));
             row.Add(plank);
             var r = Ui.Div("banner-head-side", "right");
             r.Add(HeadRule(true));
