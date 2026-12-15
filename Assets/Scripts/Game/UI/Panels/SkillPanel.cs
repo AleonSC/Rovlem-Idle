@@ -842,6 +842,14 @@ namespace Lemrov.Unity.UI
 
                 var art = Ui.Div("node-art");
                 art.style.borderBottomColor = color;
+                // A little scene behind the sprite: sky and hills in the skill's colour over an earth strip (USS).
+                var scene = Ui.Div("node-scene");
+                scene.style.unityBackgroundImageTintColor = color;
+                scene.pickingMode = PickingMode.Ignore;
+                art.Add(scene);
+                var soil = Ui.Div("node-soil");
+                soil.pickingMode = PickingMode.Ignore;
+                art.Add(soil);
                 quest = node.QuestId != null ? panel.game.Content.Quest(node.QuestId) : null;
                 sprite = Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite");
                 if (quest == null) HoverCard.Attach(sprite, WikiKind.Node, node.Id); // quest nodes have no wiki page
