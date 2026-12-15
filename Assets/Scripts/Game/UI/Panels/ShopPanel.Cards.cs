@@ -26,7 +26,7 @@ namespace Lemrov.Unity.UI
         /// <summary>What each offer card shows was last built from (whole seconds left, coins, owned, worn, level).</summary>
         long outfitStamp, glovesStamp;
 
-        /// <summary>Adds an offer card and its explanation to a section's body.</summary>
+        /// <summary>Adds an offer card and its explanation to a section's body (no note: the bare card, for grids).</summary>
         Offer MakeOffer(Section sec, VisualElement art, string name, string effect, string note, Action onBuy)
         {
             var o = new Offer();
@@ -47,6 +47,7 @@ namespace Lemrov.Unity.UI
             o.Buy = Ui.Btn("", onBuy);
             o.Wrap = Banner.Ribbon(o.Buy, "small", "shop-tile-buy-wrap");
             o.Root.Add(o.Wrap);
+            if (note == null) { sec.Body.Add(o.Root); return o; }
             row.Add(o.Root);
             if (columns) HoverCard.Hint(nameLabel, note);
             else row.Add(Ui.Text(note, "dim", "small", "shop-offer-note"));
@@ -210,11 +211,15 @@ namespace Lemrov.Unity.UI
                 {
                     if (it.ShopPrice <= 0 || it.ShopSkill != skill.Id) continue;
                     var item = it;
-                    if (sec == null) sec = MakeSection(skill.Id, "Supplies", Art.Skill(skill.Id), skill.Name, "Bought here, used up as you work", true);
+                    if (sec == null)
+                    {
+                        sec = MakeSection(skill.Id, "Supplies", Art.Skill(skill.Id), skill.Name, "Bought here, sent to your bank, used up as you work", true);
+                        sec.Body.AddToClassList("shop-supply-grid");
+                    }
                     bool animal = animals.Contains(it.Id);
                     var sup = new Supply { Item = item, Lot = animal ? 1 : 10, BigLot = animal ? 10 : 100 };
                     sup.Offer = MakeOffer(sec, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, Format.Whole(it.ShopPrice) + "g each",
-                        "Goes straight to your bank. Buy as many as you like.", () => BuySupply(item, sup.Lot));
+                        null, () => BuySupply(item, sup.Lot));
                     sup.Hundred = Ui.Btn("×" + sup.BigLot, () => BuySupply(item, sup.BigLot), "btn-ghost", "btn-small", "shop-supply-more");
                     sup.Offer.Root.Add(sup.Hundred);
                     supplies.Add(sup);

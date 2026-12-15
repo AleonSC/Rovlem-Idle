@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Shop Supplies: the cards sit side by side and wrap, several to a row, instead of one per row with the same note beside each
 - Shop redesign: the header is "◆ SHOP ◆" on a wooden plank with your coins at the top left; "Upgrades" is now "Buy items"; skill tabs are icons, only the one you're on shows its name. On desktop and landscape the Buy items tab is three roomy columns (Upgrades, Crew, Gear) of full boxes: tools and workers are each one box showing the next tier, with a strip under it that checks off the ones you own
 - "Know-how" is now each skill's Encyclopedia ("Woodcutting Encyclopedia"); same effect and price, your levels are kept
 - Shop: a new Supplies tab comes first (and opens by default), listing every skill's supplies under that skill's own heading (vials under Herblore, animals under Husbandry, ...). Supplies no longer sit in each skill's Upgrades page
