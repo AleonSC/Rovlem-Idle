@@ -68,13 +68,19 @@ namespace Lemrov.Unity.UI
         /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
         BackdropFx backdropFx;
         /// <summary>Fishing: the water under the spot you fish, its catch swimming in it (null for other skills). The skill's
-        /// own scene and blur come back when you stop.</summary>
-        UnderwaterFish underwater;
+        /// own scene and blur come back when you stop. Two layers (the backdrop and a twin over it, each with its own fish
+        /// and its own blur behind every card): a change of water fills the hidden one and cross-fades to it.</summary>
+        VisualElement[] waterLayers;
+        UnderwaterFish[] swimmers;
+        int waterOn;
+        float waterFade = 1f; // 0..1 through the cross-fade; 1 = settled
+        const float WaterFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef underwaterNode;
         /// <summary>The blurred scene behind each card and group header (".node-blur"), kept lined up with the backdrop
-        /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).</summary>
-        sealed class Blur { public VisualElement El, Host; public float L = float.NaN, T, W, H; }
+        /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).
+        /// Twin: Fishing's second water layer's blur (null for other skills).</summary>
+        sealed class Blur { public VisualElement El, Twin, Host; public float L = float.NaN, T, W, H; }
         readonly List<Blur> blurs = new List<Blur>();
         VisualElement questHead;
         static readonly string[] TierClasses = { null, "tier-iron", "tier-bronze", "tier-gold" };
@@ -319,7 +325,15 @@ namespace Lemrov.Unity.UI
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
                 nodeArea.Add(backdrop);
-                if (skill.Id == "fishing") underwater = new UnderwaterFish(backdrop);
+                if (skill.Id == "fishing")
+                {
+                    var twin = Ui.Div("node-backdrop");
+                    twin.pickingMode = PickingMode.Ignore;
+                    twin.style.opacity = 0f;
+                    nodeArea.Add(twin);
+                    waterLayers = new[] { backdrop, twin };
+                    swimmers = new[] { new UnderwaterFish(backdrop), new UnderwaterFish(twin) };
+                }
                 blurTex = Art.Load("BackdropBlur", skill.Id);
                 if (blurTex != null)
                 {
@@ -490,7 +504,15 @@ namespace Lemrov.Unity.UI
             el.pickingMode = PickingMode.Ignore;
             el.style.backgroundImage = new StyleBackground(tex);
             host.Insert(0, el);
-            blurs.Add(new Blur { El = el, Host = host });
+            VisualElement twin = null;
+            if (waterLayers != null)
+            {
+                twin = Ui.Div("node-blur");
+                twin.pickingMode = PickingMode.Ignore;
+                twin.style.opacity = 0f;
+                host.Insert(1, twin);
+            }
+            blurs.Add(new Blur { El = el, Twin = twin, Host = host });
         }
 
         /// <summary>Puts each blur exactly over the backdrop's rectangle, in its host's own coordinates (so scrolling and a
@@ -512,11 +534,12 @@ namespace Lemrov.Unity.UI
                 if (Math.Abs(l - b.L) < 0.25f && Math.Abs(t - b.T) < 0.25f && Math.Abs(w - b.W) < 0.25f && Math.Abs(h - b.H) < 0.25f) continue;
                 b.L = l; b.T = t; b.W = w; b.H = h;
                 b.El.style.left = l; b.El.style.top = t; b.El.style.width = w; b.El.style.height = h;
+                if (b.Twin != null) { b.Twin.style.left = l; b.Twin.style.top = t; b.Twin.style.width = w; b.Twin.style.height = h; }
             }
         }
 
-        /// <summary>Fishing: swaps the backdrop and the cards' blur to the water of the spot being fished (the skill's own
-        /// scene when none is), then swims its fish.</summary>
+        /// <summary>Fishing: when the water changes (you start fishing a spot, move to another water, or stop), fills the
+        /// hidden layer with the new scene, blur and fish and cross-fades to it; swims the fish on both layers.</summary>
         void RefreshUnderwater()
         {
             var doing = game.CurrentAction as SkillAction;
@@ -525,13 +548,36 @@ namespace Lemrov.Unity.UI
             if (n != underwaterNode)
             {
                 underwaterNode = n;
+                int next = 1 - waterOn;
                 var scene = n != null ? UnderwaterFish.Scene(n) : backdropTex;
                 var blur = n != null ? UnderwaterFish.Blur(n) ?? blurTex : blurTex;
-                backdrop.style.backgroundImage = new StyleBackground(scene);
-                foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blur);
-                underwater.SetNode(n);
+                waterLayers[next].style.backgroundImage = new StyleBackground(scene);
+                foreach (var b in blurs) Layer(b, next).style.backgroundImage = new StyleBackground(blur);
+                swimmers[next].SetNode(n);
+                waterOn = next;
+                // Settled: from the start. Changed again mid-fade: carry on from the layers' current opacities (smoothstep
+                // is symmetric, so 1 - t gives the outgoing layer the opacity it had as the incoming one).
+                waterFade = 1f - waterFade;
             }
-            underwater.Tick(UnityEngine.Time.unscaledDeltaTime);
+            float dt = UnityEngine.Time.unscaledDeltaTime;
+            if (waterFade < 1f)
+            {
+                waterFade = Math.Min(1f, waterFade + Math.Min(dt, 0.1f) / WaterFadeSeconds);
+                float k = waterFade * waterFade * (3f - 2f * waterFade); // smoothstep
+                SetWaterOpacity(waterOn, BackdropOpacity * k);
+                SetWaterOpacity(1 - waterOn, BackdropOpacity * (1f - k));
+                if (waterFade >= 1f) swimmers[1 - waterOn].SetNode(null); // the old water's fish leave with it
+            }
+            swimmers[waterOn].Tick(dt);
+            if (waterFade < 1f) swimmers[1 - waterOn].Tick(dt);
+        }
+
+        VisualElement Layer(Blur b, int i) { return i == 0 ? b.El : b.Twin; }
+
+        void SetWaterOpacity(int i, float a)
+        {
+            waterLayers[i].style.opacity = a;
+            foreach (var b in blurs) Layer(b, i).style.opacity = a;
         }
 
         /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
@@ -541,6 +587,7 @@ namespace Lemrov.Unity.UI
             if (on == backdropShown) return;
             backdropShown = on;
             if (backdrop != null) Ui.Show(backdrop, on == 1);
+            if (waterLayers != null) Ui.Show(waterLayers[1], on == 1);
             nodeArea.EnableInClassList("themed", on == 1);
         }
 
@@ -552,7 +599,7 @@ namespace Lemrov.Unity.UI
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (underwater != null && backdropShown == 1)
+            if (waterLayers != null && backdropShown == 1)
             {
                 try { RefreshUnderwater(); } catch (Exception e) { UiRoot.Report(e); }
             }
