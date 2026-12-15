@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Devotion: the censer moved off the page into a window: a censer icon top right of the scene (gold edge, burns left and a count while a stick is lit) opens it, with the lit stick, Auto-light, Put out and every incense to light; it fits phones too
 - Entering the game: the "Welcome back" card now waits for the keep doors to finish slamming, then rises and fades in gently instead of popping up at once
 - Devotion: the censer box now looks like a pyre card (art well with the incense, CENSER badge, burns-left box, gold edge while lit)
 - Devotion: the Your gods and Altar headers now match the Pyres and Incense ones (framed icon, ◆ GOLD CAPS ◆, status box, gold rule)

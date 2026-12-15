@@ -1,6 +1,6 @@
 # Censer window mockup (Devotion)
 
-Not approved yet. The censer row between the scene and Your Gods goes away; a censer icon sits top right of the scene.
+Approved and implemented (`Widgets/CenserBar.cs`). The censer row between the scene and Your Gods goes away; a censer icon sits top right of the scene.
 - `censer-1-icon.png`: the icon. Lit: gold edge, a burns-left bar along its bottom and a count badge (14). Hover shows the
   incense, its effect, burns left and Auto-light.
 - `censer-2-window.png`: click opens the Censer window: the lit stick card (effect, burns bar), Auto-light, Put out,
