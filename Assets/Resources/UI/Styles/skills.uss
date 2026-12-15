@@ -517,6 +517,14 @@
 }
 /* A node card's art: a deep well 5 px in from the card's edge (over its inner line), square. */
 .node-card > .node-art { margin: 5px 5px 0 5px; background-color: var(--bg-deep); }
+/* The art's scene (Art/Ui/node_scene, tinted with the skill's colour in C#, over node_soil): 100x56, 2x at full width. */
+.node-scene, .node-soil {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.node-scene { background-image: resource("Art/Ui/node_scene"); }
+.node-soil { background-image: resource("Art/Ui/node_soil"); }
+.node-card.folded .node-scene, .node-card.folded .node-soil { display: none; }
 .node-sprite {
     transform-origin: center bottom;
     transition-property: rotate, scale; transition-duration: 0.08s; transition-timing-function: ease-out;
