@@ -432,6 +432,7 @@ namespace Lemrov.Unity.UI
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
             if (groups.Count == 0 && cards.Count > 0) nodeArea.Add(FoldAllStrip());
+            if (backdrop != null) nodeArea.Add(eyeBtn = EyeButton());
             Root.Add(nodeArea);
         }
 
@@ -639,6 +640,29 @@ namespace Lemrov.Unity.UI
             foreach (var b in blurs) Layer(b, i).style.opacity = a;
         }
 
+        /// <summary>The eye, bottom right over the backdrop: hides the node list (headers, cards, fold buttons) so the
+        /// scene shows clear, or brings it back. Saved per skill.</summary>
+        Button eyeBtn;
+        VisualElement eyeIcon;
+        string NodeListKey { get { return "skill-node-list:" + skill.Id; } }
+
+        Button EyeButton()
+        {
+            var btn = Ui.IconBtn("icon_eye", () => { Settings.SetOpen(NodeListKey, !Settings.IsOpen(NodeListKey, true)); ApplyEye(); },
+                "Hide the list", "node-eye-btn");
+            eyeIcon = btn[0]; // IconBtn's only child: the icon
+            return btn;
+        }
+
+        void ApplyEye()
+        {
+            if (eyeBtn == null) return;
+            bool hidden = backdropShown == 1 && !Settings.IsOpen(NodeListKey, true);
+            nodeArea.EnableInClassList("nodes-hidden", hidden);
+            Art.Set(eyeIcon, Art.Load("Ui", hidden ? "icon_eye_closed" : "icon_eye"));
+            HoverCard.Hint(eyeBtn, hidden ? "Show the list" : "Hide the list to see the scene");
+        }
+
         /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
         void RefreshBackdrop()
         {
@@ -648,6 +672,7 @@ namespace Lemrov.Unity.UI
             if (backdrop != null) Ui.Show(backdrop, on == 1);
             if (waterLayers != null) Ui.Show(waterLayers[1], on == 1);
             nodeArea.EnableInClassList("themed", on == 1);
+            if (eyeBtn != null) { Ui.Show(eyeBtn, on == 1); ApplyEye(); }
         }
 
         public override void Refresh()
