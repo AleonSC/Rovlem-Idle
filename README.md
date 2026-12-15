@@ -499,7 +499,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     `skill_woodcutting.mp3`), or
   - create Assets → Create → Lemrov → Music Library, save it as `Assets/Resources/Audio/MusicLibrary.asset` and
     drag clips into its slots (wins over files).
-  The shipped `gameplay`/`combat` tracks come from `soundgen.py`; replace them the same way.
+  The shipped `menu`/`gameplay`/`combat` tracks are the owner's mp3s. `soundgen.py` still has generated `gameplay`/`combat`
+  fallbacks but skips any slot that already has a non-wav track. Music clips import as Streaming (`Editor/MusicImporter.cs`).
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save, swapped in atomically. If a
   save is corrupt, the game loads the backup, moves the bad file to `.corrupt-<ticks>` and tells the player. A save
   from a newer game version is refused, never replaced by its backup. The index file is rebuilt if it's missing.

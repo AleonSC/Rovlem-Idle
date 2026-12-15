@@ -66,6 +66,7 @@ namespace UnityEngine
     public enum LogType { Error, Assert, Warning, Log, Exception }
     public enum RuntimePlatform { WindowsPlayer, OSXPlayer, LinuxPlayer, Android, IPhonePlayer, WebGLPlayer }
     public class AudioClip : Object { }
+    public enum AudioClipLoadType { DecompressOnLoad, CompressedInMemory, Streaming }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour
     {
@@ -312,6 +313,8 @@ namespace UnityEditor
         public UnityEngine.TextureWrapMode wrapMode;
         public TextureImporterNPOTScale npotScale;
     }
+    public struct AudioImporterSampleSettings { public UnityEngine.AudioClipLoadType loadType; }
+    public class AudioImporter : AssetImporter { public AudioImporterSampleSettings defaultSampleSettings; }
     public class AssetPostprocessor
     {
         public string assetPath;
