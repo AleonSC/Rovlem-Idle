@@ -453,7 +453,7 @@ namespace Lemrov
             river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));
             // Master (your ship): long voyages for late materials, and seeds from far-off gardens.
             var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.31));
-            trade.Outputs.Add(Drop.AsCargo("bar_steel", 1, 2, 0.15));
+            trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.34));
             trade.Outputs.Add(Coins(8, 18));
             trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.04));
             trade.Outputs.Add(new Drop("sage_seed", 1, 1, 0.015));
@@ -874,7 +874,9 @@ namespace Lemrov
             Item(c, "starfruit_sapling", "Starfruit Sapling", ItemCategory.Resource, 1000);
             // Farmhand (rank 0): chores on someone else's farm for a wage, now and then pocketing a seed.
             Chore(farming, "pull_weeds", "Pulling Weeds", 1, 2.5, 6, new Drop("weeds", 1, 2), new Drop("potato_seed", 1, 1, 0.05));
-            Chore(farming, "till_soil", "Tilling Soil", 5, 3.0, 9, Coins(1, 3), new Drop("onion_seed", 1, 1, 0.05));
+            // Old bones turn up in the furrows: ~190 an hour, ~62% of what a low-level fighter collects (bone totems and
+            // staves without fighting).
+            Chore(farming, "till_soil", "Tilling Soil", 5, 3.0, 9, Coins(1, 3), new Drop("onion_seed", 1, 1, 0.05), new Drop("bones", 1, 1, 0.16));
             Chore(farming, "gather_water", "Gathering Water", 12, 3.5, 14, Coins(2, 4), new Drop("cabbage_seed", 1, 1, 0.05));
             Chore(farming, "plant_seeds", "Planting Seeds", 20, 4.0, 20, Coins(2, 5), new Drop("wheat_seed", 1, 1, 0.06));
             Chore(farming, "mend_fences", "Mending Fences", 30, 4.5, 27, Coins(3, 7), new Drop("pumpkin_seed", 1, 1, 0.05));

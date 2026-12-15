@@ -81,6 +81,7 @@ static partial class Tests
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("Side sources: Sailing and Thieving materials stay at 50-75% of their own skill", SideSourceRates);
+        Run("Side sources: bones, silver and gold ore have a second way in", SecondSources);
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);
         Run("All content has art", ContentArt);

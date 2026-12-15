@@ -304,8 +304,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: crew other people's ships for a wage (Harbour Ferry 1,
   Fishing Boat 10, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
   logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
-  maple, coal). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
-  Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
+  maple, coal, silver ore). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
+  Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, gold ore, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
   rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
   slower; Thieving's materials keep to the same 75% ceiling (`SideSourceRates` test). Seeds (mint, sage, thyme,

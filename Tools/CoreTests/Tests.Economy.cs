@@ -1197,6 +1197,18 @@ static partial class Tests
             }
     }
 
+    /// <summary>Materials once only one skill gave: each has a second way in, so a player can skip training for it.</summary>
+    static void SecondSources()
+    {
+        foreach (var pair in new[] { new[] { "bones", "farming" }, new[] { "ore_silver", "sailing" }, new[] { "ore_gold", "sailing" } })
+        {
+            bool found = false;
+            foreach (var n in content.Skill(pair[1]).Nodes)
+                foreach (var d in n.Outputs) if (d.ItemId == pair[0] && d.Chance > 0) found = true;
+            Check(found, pair[0] + " comes from " + pair[1] + " too");
+        }
+    }
+
     /// <summary>Per hour of an item from the best node of another skill whose main output (first, guaranteed, no inputs) it
     /// is, open at this level. 0 when no such node is open (the side source is the only way at that level).</summary>
     static double HomeRate(string itemId, string notSkill, int level)
