@@ -464,7 +464,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     75 steel bars), duskite (level 60, 120K + 150 bars) and starsteel (level 80, 750K + 300 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
-  - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
+  - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.35 cost per level (starting at 500).
   - **Melee / Ranged / Magic Training** (combat's only shop lines, `ContentDb.Training`, the same for every style):
     know-how for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
