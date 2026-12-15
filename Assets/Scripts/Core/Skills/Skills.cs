@@ -343,18 +343,19 @@ namespace Lemrov
         /// <summary>Levels where a step bonus unlocks (action time; keeping materials starts at 50).</summary>
         public static readonly int[] Milestones = { 25, 50, 75, 99 };
 
-        /// <summary>A skill's overall proficiency: the average of its nodes' proficiency levels, rounded down (quest
-        /// nodes don't count). 99 only once every node is 99. Separate from the skill's own level.</summary>
-        public static int SkillLevel(SkillDef def, SkillState st)
+        /// <summary>A skill's overall proficiency in percent: how far its nodes' proficiency levels are, on average, from 1
+        /// toward 99, rounded down (quest nodes don't count). 0 when fresh, 100 only once every node is 99. Separate from the
+        /// skill's own level.</summary>
+        public static int SkillPercent(SkillDef def, SkillState st)
         {
-            long sum = 0;
+            long gained = 0;
             int n = 0;
             foreach (var node in def.Nodes)
             {
-                sum += st != null ? st.ProficiencyLevel(node.Id) : 1;
+                gained += (st != null ? st.ProficiencyLevel(node.Id) : 1) - 1;
                 n++;
             }
-            return n == 0 ? 1 : (int)(sum / n);
+            return n == 0 ? 0 : (int)(gained * 100 / (98L * n));
         }
 
         /// <summary>Proficiency levels worth telling the player about: every 10th and each milestone.</summary>

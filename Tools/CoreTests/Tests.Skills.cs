@@ -217,15 +217,16 @@ static partial class Tests
     static void SkillProficiency()
     {
         var def = content.Skill("woodcutting");
+        int n = def.Nodes.Count;
         var st = new SkillState("woodcutting");
-        Check(Proficiency.SkillLevel(def, st) == 1, "fresh skill: proficiency 1");
-        foreach (var n in def.Nodes) st.ProficiencyXp[n.Id] = XpTable.XpForLevel(99);
-        Check(Proficiency.SkillLevel(def, st) == 99, "every node 99: skill proficiency 99");
+        Check(Proficiency.SkillPercent(def, st) == 0, "fresh skill: proficiency 0%");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = XpTable.XpForLevel(99);
+        Check(Proficiency.SkillPercent(def, st) == 100, "every node 99: 100%");
         st.ProficiencyXp[def.Nodes[0].Id] = XpTable.XpForLevel(98);
-        Check(Proficiency.SkillLevel(def, st) == 98, "one node short of 99: skill proficiency 98");
-        foreach (var n in def.Nodes) st.ProficiencyXp[n.Id] = 0;
+        Check(Proficiency.SkillPercent(def, st) == 99, "one node a level short: 99%");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = 0;
         st.ProficiencyXp[def.Nodes[0].Id] = XpTable.XpForLevel(99);
-        Check(Proficiency.SkillLevel(def, st) == (99 + def.Nodes.Count - 1) / def.Nodes.Count, "the average of the nodes, rounded down");
+        Check(Proficiency.SkillPercent(def, st) == 100 / n, "one node at 99 of " + n + ": " + Proficiency.SkillPercent(def, st) + "%");
     }
 
     static void CookingReaches99()
