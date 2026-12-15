@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Fold animation also on the foreman bar, pens and Needs boxes
+- Decision: the foreman bar, Husbandry's pens and node cards' Needs boxes use the same fold animation (0.22 s, eased
+  out). The foreman bar changes its whole layout when it opens, so it animates like a node card (height runs to the new
+  size, content fades up).
+- Why: not given ("yes, do the foreman bar, pens and needs boxes too").
+
 ## 2026-12-15: Fold animation also on the Devotion shrine and altar
 - Decision: the shrine (Your Gods) and Altar groups use the same fold animation as the skill panel's group headers.
 - Why: not given ("add it to the shrine and altar folds too").

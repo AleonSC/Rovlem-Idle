@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The fold animation (the owner's pick, "gold sweep"), used by the skill panel's node groups and node cards
-    /// (<see cref="Morph"/>), the farm field, the Devotion shrine and altar, and the shop's groups and sections: toggling "open" slides the body's height between 0 and its content, eased out over
+    /// and Needs boxes, the foreman bar (<see cref="Morph"/>), the farm field and pens, the Devotion shrine and altar, and the shop's groups and sections: toggling "open" slides the body's height between 0 and its content, eased out over
     /// <see cref="Seconds"/>, while USS sweeps the header's gold line out (.node-group-rule, the shop group's
     /// .banner-section-line). UI Toolkit can't transition to an auto height, so the body runs on a px height measured
     /// from layout and goes back to auto when done. USS must keep the body shown while its box has "folding" (closing).
@@ -31,6 +31,20 @@ namespace Lemrov.Unity.UI
                 Set(box, body, open);
                 Settings.SetOpen(key, open);
             });
+        }
+
+        /// <summary>For a box whose whole layout changes when it opens (the foreman bar: one line closed, picks and a
+        /// wider column open): clicking any of <paramref name="heads"/> toggles "open" through <see cref="Morph"/>.</summary>
+        public static void BindMorph(VisualElement box, string key, bool defaultOpen, params VisualElement[] heads)
+        {
+            box.EnableInClassList("open", Settings.IsOpen(key, defaultOpen));
+            foreach (var head in heads)
+                Ui.OnClick(head, e =>
+                {
+                    bool open = !box.ClassListContains("open");
+                    Morph(box, () => box.EnableInClassList("open", open));
+                    Settings.SetOpen(key, open);
+                });
         }
 
         /// <summary>Opens or closes <paramref name="box"/>, animated when it is on screen.</summary>

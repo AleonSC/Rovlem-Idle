@@ -50,8 +50,7 @@ namespace Lemrov.Unity.UI
             col.Add(status);
             head.Add(col);
             Root.Add(head);
-            Ui.Fold(Root, col, "fold.foreman/" + skill.Id);
-            Ui.Fold(Root, caret, "fold.foreman/" + skill.Id);
+            FoldMotion.BindMorph(Root, "fold.foreman/" + skill.Id, false, col, caret);
             HoverCard.Hint(col, "Gathers at " + Format.Percent(GameRules.ForemanRate) + " of your speed on the node you pick, whenever you're not training "
                 + skill.Name + ", offline too. No XP.");
 
