@@ -977,3 +977,9 @@
 .portrait .skill-prof-node { width: 100%; }
 .portrait .skill-prof-unlock { padding: 6px 10px; }
 .portrait .skill-prof-unlock-pct { margin-right: 10px; }
+
+/* Node proficiency popup (ProficiencyTree): the skill-prof look, narrower; a step can hold several lines. */
+.popup.node-prof-popup { width: 620px; }
+.skill-prof-unlock-pct.node-prof-tag { width: 84px; }
+.node-prof-lines { flex-grow: 1; flex-shrink: 1; }
+.node-prof-lines > .skill-prof-unlock-text { white-space: normal; margin: 1px 0; }
