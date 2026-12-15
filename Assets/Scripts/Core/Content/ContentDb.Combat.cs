@@ -11,12 +11,12 @@ namespace Lemrov
         {
             // ---- Combat skills ----
             // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
-            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f").About = "Close-range combat style. Trains while you fight with a melee weapon (blades, clubs); raises your accuracy and max hit. Spend its skill points in the tree below.";
-            Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").About = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Crafting (the best you have). Spend its skill points in the tree below.";
-            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").About = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. Spend its skill points in the tree below.";
+            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f").HowTo = "Close-range combat style. Trains while you fight with a melee weapon (blades, clubs); raises your accuracy and max hit. Spend its skill points in its skill tree.";
+            Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").HowTo = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Crafting (the best you have). Spend its skill points in its skill tree.";
+            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").HowTo = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. Spend its skill points in its skill tree.";
             SkillTrees(c);
-            Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").About = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP; later quests need a Questing level.";
-            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").About = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
+            Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP; later quests need a Questing level.";
+            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
             // ---- Monsters (HP is x10 scale like the player's), nearest to town first ----
             // Training Yard: dummies to practise on. They barely hit back, so a new player needs no food.

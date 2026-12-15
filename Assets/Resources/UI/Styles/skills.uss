@@ -238,9 +238,6 @@
 .skill-prof-icon { width: 14px; height: 14px; margin-right: 5px; }
 .skill-prof-text { font-size: 14px; -unity-font-style: bold; color: var(--steel); margin-right: 14px; }
 .skill-prof-next-text { font-size: 13px; color: var(--text-dim); }
-/* About box stats: speed, extra resource, preservation. */
-.about-stats { margin-top: 8px; padding-top: 6px; border-top-width: 1px; border-color: var(--border-dark); }
-.about-stat { font-size: 12px; color: var(--gold); -unity-font-style: bold; margin: 1px 0; white-space: normal; }
 /* The xp line: xp icon, "412 / 1,358" in gold, "XP · 946 to LV 43", then the dim "Next level in 1h 12m · 12.3K xp/h". */
 .skill-xp-row { align-items: center; flex-wrap: wrap; }
 .skill-xp-icon { width: 14px; height: 14px; margin-right: 5px; }
@@ -337,7 +334,7 @@
 .fold-popup .side-fold-body { display: flex; padding: 0; }
 .fold-popup .side-fold-title { display: none; }
 
-/* Ui.SideFold (ranks, About): a tab on the left edge folds the box sideways to just the tab (caret points back out). */
+/* Ui.SideFold (ranks): a tab on the left edge folds the box sideways to just the tab (caret points back out). */
 .side-fold {
     flex-direction: row; flex-shrink: 0; min-height: 80px; overflow: hidden;
     border-width: 1px; border-color: var(--border); border-radius: 6px; background-color: var(--panel);
@@ -355,7 +352,55 @@
 .side-fold-body { display: none; flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 6px 10px; }
 .side-fold.open > .side-fold-body { display: flex; }
 .side-fold-title { font-size: 13px; color: var(--gold); -unity-font-style: bold; margin-bottom: 2px; flex-grow: 1; }
-.about-text { margin-top: 2px; font-size: 12px; color: var(--text); white-space: normal; }
+
+/* The About window (Widgets/SkillAbout.cs): the skill in broad strokes, its Uses / Feeds into chips, then
+   "Your bonuses" tiles (total on the right, a bar split by source, the sources under it). */
+.popup.about-popup { width: 460px; }
+.about-kicker { align-items: center; margin: 3px 0 0 -6px; }
+.about-kicker-text { font-size: 11px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; padding: 0; margin: 0; }
+.about-text { margin: 0 0 8px 0; font-size: 14px; color: var(--text); white-space: normal; }
+.about-flavor { color: var(--text-dim); }
+.about-section { margin-top: 8px; }
+.about-links { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; }
+.about-link {
+    flex-direction: row; align-items: center; margin: 0 6px 6px 0; padding: 3px 10px 3px 4px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.about-link:hover { border-color: var(--gold-dark); }
+.about-link-icon { width: 20px; height: 20px; margin-right: 6px; }
+.about-link-name { font-size: 13px; color: var(--text); padding: 0; margin: 0 6px 0 0; }
+.about-link-what { font-size: 12px; color: var(--text-dim); padding: 0; margin: 0; }
+.about-stat-tile {
+    padding: 10px 12px; margin-bottom: 6px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.about-stat-tile.active { border-color: var(--gold-dark); }
+.about-stat-top { align-items: center; }
+.about-stat-well { width: 32px; height: 32px; margin-right: 10px; }
+.about-stat-well > .banner-well-sprite { width: 20px; height: 20px; }
+.about-stat-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.about-stat-name { font-size: 15px; padding: 0; margin: 0; }
+.about-stat-what { font-size: 12px; color: var(--text-dim); white-space: normal; padding: 0; margin: 2px 0 0 0; }
+.about-stat-value-col { align-items: flex-end; margin-left: 10px; }
+.about-stat-value { font-size: 14px; -unity-font-style: bold; color: var(--text-faint); padding: 0; margin: 0; }
+.about-stat-tile.active .about-stat-value { font-size: 22px; color: var(--gold-bright); }
+.about-stat-unit { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); padding: 0; margin: 0; }
+.about-stat-bar {
+    height: 8px; margin-top: 10px; overflow: hidden;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-dark);
+}
+.about-stat-seg { height: 100%; }
+.about-stat-sources { flex-wrap: wrap; margin-top: 7px; }
+.about-stat-source { align-items: center; margin-right: 14px; }
+.about-stat-dot { width: 6px; height: 6px; rotate: 45deg; margin-right: 6px; }
+.about-stat-source-name { font-size: 12px; color: var(--text-dim); padding: 0; margin: 0 5px 0 0; }
+.about-stat-source-value { font-size: 12px; -unity-font-style: bold; color: var(--text); padding: 0; margin: 0; }
+.about-stat-note { font-size: 12px; color: var(--text-faint); -unity-font-style: italic; white-space: normal; padding: 0; margin: 7px 0 0 0; }
+.src-shop { background-color: var(--gold); }
+.src-level { background-color: var(--good); }
+.src-prof { background-color: var(--steel); }
+.src-gear { background-color: var(--gold-pale); }
+.src-blessing { background-color: var(--stature); }
 
 /* Node list and, on its right, the "unfold all" / "fold all" buttons (SkillPanel.FoldAllStrip). */
 .node-area { flex-grow: 1; flex-shrink: 1; min-height: 0; align-items: stretch; }

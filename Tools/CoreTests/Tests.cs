@@ -157,6 +157,8 @@ static partial class Tests
         Run("Play time counts live play only", PlayTime);
         Run("Content: every system covers every definition", ContentWiredIn);
         Run("Content: a bare new skill/item is rejected", ContentRulesCatchGaps);
+        Run("Content: About window skill links are real", SkillFeedsAreReal);
+        Run("About window bonuses match the game", SkillBonusesMatchTheGame);
         Run("Content: shipped ids are never renamed or removed", ShippedIds);
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);

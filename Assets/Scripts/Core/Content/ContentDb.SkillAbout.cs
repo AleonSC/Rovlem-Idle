@@ -1,0 +1,91 @@
+namespace Lemrov
+{
+    public static partial class ContentDb
+    {
+        /// <summary>
+        /// Every skill's About window text (SkillDef.About and Flavor: broad strokes, no numbers or controls) and where
+        /// its goods go (SkillDef.Feeds). The detailed rules stay on each skill as HowTo (the wiki). Runs after every
+        /// skill is added.
+        /// </summary>
+        static void SkillAbout(GameContent c)
+        {
+            About(c, "woodcutting",
+                "Fell the trees of the realm for timber and bark. Almost everything carved or written begins here: bows and staves start life as logs, and magic glyphs are inked onto bark.",
+                "Deeper forests hold rarer woods, and now and then a bird's nest tumbles from the branches.")
+                .Feed("crafting", "logs").Feed("fletching", "logs").Feed("inscription", "bark").Feed("devotion", "logs");
+            About(c, "mining",
+                "Break open the rocks of the land for ore, coal and the odd gem. Every bar the smith pours, and so every piece of metal gear, begins in the mine.",
+                "The deeper seams hold stranger metals, harder to cut and worth far more.")
+                .Feed("smithing", "ore, coal").Feed("crafting", "gems");
+            About(c, "fishing",
+                "Work the rivers, lakes and coasts for fish. Cooked into meals, your catch is what keeps you standing in a fight.",
+                "Patient anglers find stranger things in deeper water.")
+                .Feed("cooking", "raw fish");
+            About(c, "foraging",
+                "Gather what grows wild: fibres, feathers, herbs and fruit. A little of everything, feeding half the crafts in the land.",
+                "Unfamiliar plants fight back at first; a practised hand learns to pick them clean.")
+                .Feed("crafting", "flax, cotton").Feed("fletching", "feathers").Feed("cooking", "herbs").Feed("inscription", "silverbark");
+            About(c, "thieving",
+                "Live by quick hands and quiet feet: pick pockets, crack chests, break into homes and, in time, plan heists. The surest road to coin, but every mark watches back.",
+                "Getting caught costs you your standing; a good cup of tea helps you carry on.")
+                .Feed("farming", "seeds");
+            About(c, "sailing",
+                "Go to sea: crew other people's boats, then sail a vessel of your own and, one day, captain a ship with a crew of your own.",
+                "The longer the voyage, the richer the hold.")
+                .Feed("farming", "herb seeds");
+            About(c, "cartography",
+                "Explore the world map and chart it, tile by tile. Each charted tile opens the land around it, and with it new places to work.",
+                "Every terrain asks for its own survey; the far edges of the map hold the strangest country.");
+            About(c, "farming",
+                "Work the land: start on other people's farms, then tend beds, herb planters and orchards of your own. Crops grow by themselves while you do anything else.",
+                "Seeds turn up everywhere: in loot, in nests, in strangers' pockets.")
+                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones");
+            About(c, "smithing",
+                "Smelt ore into bars at the furnace, then work them on the anvil into weapons and armour. The smith is the backbone of any warrior's kit.",
+                "Better metals ask more of your hammer, and repay it with tougher gear.")
+                .Feed("melee", "weapons, armour").Feed("crafting", "bars").Feed("fletching", "bars").Feed("thieving", "lockpicks");
+            About(c, "cooking",
+                "Turn raw fish, crops and herbs into hearty meals and calming teas. Food keeps you fighting; tea steadies your nerve on a job.",
+                "Finer ingredients make richer dishes.")
+                .Feed("hitpoints", "food").Feed("thieving", "teas");
+            About(c, "crafting",
+                "The workshop at the heart of it all: carve bows and staves, sew robes and leathers, set gems into jewellery and build the tools other trades depend on.",
+                "Totems carved here quietly speed the learning of other skills.")
+                .Feed("fletching", "bows, strings").Feed("inscription", "staves").Feed("magic", "robes").Feed("ranged", "leathers").Feed("sailing", "boats");
+            About(c, "fletching",
+                "String bows and make arrows. Every shot a ranger fires starts on the fletcher's bench.",
+                "Finer woods and metals make bows that hit harder and arrows that fly truer.")
+                .Feed("ranged", "bows, arrows");
+            About(c, "inscription",
+                "Write magic glyphs onto bark, bind them into stronger ones and inscribe staves. Every spell a mage casts burns glyphs made here.",
+                "Rarer barks hold greater power.")
+                .Feed("magic", "glyphs, staves").Feed("crafting", "glyphs").Feed("cartography", "parchment");
+            About(c, "devotion",
+                "Burn offerings on a pyre to win the favour of your patron god. Their blessing carries over into your other skills and into battle.",
+                "Favour fades with time, so keep the fires burning.");
+            About(c, "melee",
+                "Fight up close with blade and club, clad in armour from the forge. Grows with every battle you fight in this style.",
+                "Some monsters fear cold steel more than arrows or spells.");
+            About(c, "ranged",
+                "Fight from a distance with a bow. Every shot looses an arrow, so keep the fletcher busy.",
+                "Some monsters can't stand being struck from afar.");
+            About(c, "magic",
+                "Fight with staff and spell. Every cast burns glyphs, so keep the scribes at work.",
+                "Some monsters have no answer to the arcane.");
+            About(c, "hitpoints",
+                "Your health. It grows with every fight, whatever style you use, so you can stand up to tougher foes.",
+                "Food heals what the fight takes away.");
+            About(c, "questing",
+                "Help the people of the land with their troubles. Taking on quests and seeing them through is the only way to grow it.",
+                "The later quests ask for a seasoned adventurer.");
+        }
+
+        static SkillDef About(GameContent c, string skillId, string about, string flavor)
+        {
+            var s = c.Skill(skillId);
+            s.About = about;
+            s.Flavor = flavor;
+            return s;
+        }
+    }
+}

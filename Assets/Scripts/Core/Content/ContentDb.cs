@@ -27,6 +27,7 @@ namespace Lemrov
             DevotionSkill(c); // after the skills whose goods it burns
             Combat(c);
             CartographyLinks(c); // after every skill: it links Cartography to Inscription, Sailing, Combat and the gathering skills
+            SkillAbout(c); // after every skill: About text and Feeds links
             PetsAndShop(c);
             NodeGroups(c);
 

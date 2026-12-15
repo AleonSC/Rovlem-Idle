@@ -126,6 +126,17 @@ namespace Lemrov
             return itemId != null && materials.Contains(itemId);
         }
 
+        /// <summary>Skills whose goods this skill uses (the reverse of <see cref="SkillDef.Feeds"/>), in skill order,
+        /// each with what it sends: the About window's "Uses".</summary>
+        public List<SkillLink> SkillsFeeding(string skillId)
+        {
+            var list = new List<SkillLink>();
+            foreach (var s in SkillList)
+                foreach (var f in s.Feeds)
+                    if (f.SkillId == skillId) list.Add(new SkillLink(s.Id, f.What));
+            return list;
+        }
+
         /// <summary>An item claimed for a rank (a logging camp, a skiff): see Ranks.cs.</summary>
         public bool IsRankWorkplace(string itemId)
         {
@@ -402,6 +413,9 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(s.Name), s.Id + ": skill needs a name");
                 need(IsHexColor(s.Color), s.Id + ": skill needs Color \"#rrggbb\"");
                 need(!string.IsNullOrEmpty(s.About), s.Id + ": skill needs About text (what it does and is for)");
+                need(!string.IsNullOrEmpty(s.Flavor), s.Id + ": skill needs Flavor (a line under About)");
+                need(!string.IsNullOrEmpty(s.HowTo), s.Id + ": skill needs HowTo (its rules in detail, for the wiki)");
+                foreach (var f in s.Feeds) need(Skill(f.SkillId) != null && f.SkillId != s.Id && !string.IsNullOrEmpty(f.What), s.Id + ": Feeds names an unknown skill or no goods: " + f.SkillId);
                 need(PetForSkill(s.Id) != null, s.Id + ": skill needs a pet (ContentDb.Pet)");
                 need(HasAchievement("lvl_" + s.Id + "_99"), s.Id + ": no level achievements (add skills before Achievements.AddDefaults)");
                 if (s.Kind == SkillKind.Quest)

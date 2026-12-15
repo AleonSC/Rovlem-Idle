@@ -32,8 +32,8 @@ namespace Lemrov.Unity.UI
         WorkScene pickScene;
         ForemanBar foreman;
         RankBar ranks;
-        /// <summary>The About box's stat lines: total speed (shop × skill proficiency), extra resource and keep chances.</summary>
-        Label speedText, yieldText, keepText;
+        /// <summary>The About window (the About icon): what the skill is, its links and your bonuses.</summary>
+        SkillAbout aboutWindow;
         /// <summary>The skill's overall proficiency (Core Proficiency.SkillPercent) under the xp bar, its line and the button
         /// for its unlocks window; null for skills without nodes (combat styles).</summary>
         Bar profBar;
@@ -51,8 +51,6 @@ namespace Lemrov.Unity.UI
         VisualElement nodeArea;
         /// <summary>The header row: name and XP, then the About and Proficiency icon buttons (their folds stay hidden).</summary>
         VisualElement header;
-        /// <summary>The About fold: hidden in the header; its contents open in a popup from the About icon.</summary>
-        VisualElement about;
         /// <summary>Icon buttons at the end of the bars: About, the career ranks (skills with ranks) and the proficiency unlocks.</summary>
         Button aboutBtn, rankBtn;
         VisualElement rankIcon;
@@ -107,7 +105,7 @@ namespace Lemrov.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
-        /// <summary>The header: badge, xp and proficiency bars and lines, the About box with the skill's stats, and the About, Ranks and Proficiency icon buttons.</summary>
+        /// <summary>The header: badge, xp and proficiency bars and lines, the About window, and the About, Ranks and Proficiency icon buttons.</summary>
         void BuildHeader(bool style)
         {
             var color = Theme.Skill(skill.Id);
@@ -179,37 +177,15 @@ namespace Lemrov.Unity.UI
             Halo(xpBar, "tier-halo-bar", 16, true);
             Root.Add(header);
 
-            string hint = style
-                ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
-                : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
-                : hasTheft
-                ? "Stealth (level + proficiency of the mark + stealth items found on marks) vs the mark's perception: reach it and you never get caught. Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
-                : skill.HasPlots
-                ? "Each rank has its own plots. Farmhand: do chores on other people's farms for a wage (now and then you keep a seed) and grow vegetables in beds of your own. Farmer: herb planters, for Cooking's teas. Farm Owner: fruit trees, which fruit again after every harvest, and farmhands from the Shop, each working a plot from the far end in. Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing, bird nests and chores. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again."
-                : skill.Kind == SkillKind.Processing
-                ? "Uses materials from your bank. Click the active recipe to work faster."
-                : "Click the active node to work faster.";
-
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
             if (ranks.Available) header.Add(ranks.Root);
-            VisualElement aboutBody;
-            about = AboutBox(skill, hint, out aboutBody);
-            header.Add(about);
-            // The skill's stats in the About box: total speed (with the shop and proficiency parts), extra resource, keep.
-            var stats = Ui.Div("about-stats");
-            speedText = Ui.Text("", "about-stat");
-            yieldText = Ui.Text("", "about-stat");
-            keepText = Ui.Text("", "about-stat");
-            stats.Add(speedText);
-            stats.Add(yieldText);
-            stats.Add(keepText);
-            if (hasProf) aboutBody.Add(stats);
+            aboutWindow = new SkillAbout(game, skill);
 
             // At the end of the bars: About, Ranks and Proficiency as square icon boxes.
             var icons = Ui.Div("skill-header-icons");
             Button aBtn = null;
-            aBtn = aboutBtn = Ui.Btn("", () => Lend(aBtn, "About " + skill.Name, aboutBody), "btn-ghost", "header-icon-btn");
+            aBtn = aboutBtn = Ui.Btn("", () => aboutWindow.Open(aBtn), "btn-ghost", "header-icon-btn");
             aboutBtn.Add(Art.Sprite(Art.Load("Ui", "icon_about"), 0, "About", "header-icon"));
             HoverCard.Hint(aboutBtn, "About " + skill.Name);
             icons.Add(aboutBtn);
@@ -482,19 +458,6 @@ namespace Lemrov.Unity.UI
                 pair.Add(btn);
             }
             return pair;
-        }
-
-        /// <summary>The header's "About Woodcutting" box with SkillDef.About (and the panel's hint line). A tab on its
-        /// left edge folds it sideways down to the tab. Open at first; the player's choice is saved.</summary>
-        static VisualElement AboutBox(SkillDef skill, string hint, out VisualElement body)
-        {
-            var box = Ui.Div("about-box");
-            body = Ui.SideFold(box, "ABOUT", "About " + skill.Name, "fold.about/" + skill.Id);
-            body.Add(Ui.Text("About " + skill.Name, "side-fold-title"));
-            body.Add(Ui.Text(skill.About ?? "", "about-text"));
-            HoverCard.Hint(body, skill.About ?? ""); // in landscape the box has a fixed height, so long text can be cut
-            body.Add(Ui.Text(hint, "about-text", "about-hint"));
-            return box;
         }
 
         /// <summary>Shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
@@ -784,7 +747,7 @@ namespace Lemrov.Unity.UI
             for (int i = 1; i < TierClasses.Length; i++) Root.EnableInClassList(TierClasses[i], i == tier);
         }
 
-        /// <summary>The proficiency bar and line, and the About box's stats (when stats change).</summary>
+        /// <summary>The proficiency bar and line, and the About window's bonuses (when stats change).</summary>
         void RefreshProficiency()
         {
             int pct = game.SkillProficiency(skill.Id);
@@ -792,17 +755,7 @@ namespace Lemrov.Unity.UI
             Ui.SetText(profText, skill.Name + " proficiency " + pct + "%");
             var next = Proficiency.NextSkillUnlock(pct);
             Ui.SetText(profNextText, next != null ? "Next unlock at " + next.Percent + "%" : "Every unlock reached");
-            var b = game.Boosts(skill.Id);
-            double prof = 1 + Proficiency.SkillBonus(pct, SkillUnlockKind.Speed);
-            Ui.SetText(speedText, "Speed ×" + (b.SpeedMultiplier * prof).ToString("0.##") + "  (shop ×" + b.SpeedMultiplier.ToString("0.##")
-                + " · proficiency ×" + prof.ToString("0.##") + ")");
-            // Skill-wide extra resource: skill level (gathering), the shop and the proficiency unlocks; each node adds its own.
-            bool gathers = skill.Kind != SkillKind.Processing;
-            double extra = (gathers ? Math.Max(0, game.State.Level(skill.Id) - 1) * GameRules.ExtraPerLevel : 0)
-                + b.ExtraChance + Proficiency.SkillBonus(pct, SkillUnlockKind.Yield);
-            Ui.SetText(yieldText, "Extra resource +" + Format.Percent(extra) + "  (+ each node's proficiency)");
-            Ui.SetText(keepText, "Resource preservation " + Format.Percent(b.KeepChance));
-            Ui.Show(keepText, skill.Kind == SkillKind.Processing);
+            aboutWindow.Refresh();
         }
 
         /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>

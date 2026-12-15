@@ -832,4 +832,28 @@ static partial class Tests
         Check(page.Sections.Exists(sec => sec.Title == "Picking") && gives != null && gives.Lines.Exists(l => l.Label == "1 × Weeds")
             && gives.Lines.Exists(l => l.Label == Format.Qty(patch.Outputs[0]).Substring(1) + " × Flax" && l.Value == Format.Percent(1 - f.JunkChance)), "wiki: Gives lists flax at its success chance and the weeds");
     }
+
+    /// <summary>The About window's bonus breakdown (SkillBonuses) adds up to what the game uses: a node with no
+    /// proficiency of its own works at base time / (1 + SpeedTotal) and rolls ExtraTotal extra (KeepTotal keep).</summary>
+    static void SkillBonusesMatchTheGame()
+    {
+        var g = NewGame();
+        g.State.Upgrades["woodcutting_knowhow"] = 5;
+        g.State.Upgrades["woodcutting_worker2"] = 1;
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(30);
+        g.InvalidateStats();
+        var node = content.Skill("woodcutting").Nodes[0];
+        var b = SkillBonuses.Of(g, "woodcutting");
+        Check(b.Speed.Count >= 2 && b.SpeedTotal > 0, "know-how and a worker show as speed: " + b.SpeedTotal);
+        Check(Math.Abs(g.ActionSeconds(node, false) - node.ActionSeconds / (1 + b.SpeedTotal)) < 1e-6,
+            "speed: " + g.ActionSeconds(node, false) + " vs " + node.ActionSeconds / (1 + b.SpeedTotal));
+        Check(Math.Abs(g.ExtraChance(node) - b.ExtraTotal) < 1e-9 && b.ExtraTotal > 0, "extra: " + g.ExtraChance(node) + " vs " + b.ExtraTotal);
+
+        g.State.Upgrades["smithing_thrift"] = 3;
+        g.InvalidateStats();
+        var recipe = content.Skill("smithing").Nodes[0];
+        var k = SkillBonuses.Of(g, "smithing");
+        Check(Math.Abs(g.KeepChance(recipe) - k.KeepTotal) < 1e-9 && k.KeepTotal > 0, "keep: " + g.KeepChance(recipe) + " vs " + k.KeepTotal);
+        Check(Math.Abs(g.ExtraChance(recipe) - k.ExtraTotal) < 1e-9, "recipe extra: " + g.ExtraChance(recipe) + " vs " + k.ExtraTotal);
+    }
 }

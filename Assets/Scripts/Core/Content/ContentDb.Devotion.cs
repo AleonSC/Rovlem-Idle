@@ -19,7 +19,7 @@ namespace Lemrov
                 new ItemStack("log_oak", 25), new ItemStack("cloth", 4)).Group = "Workplaces"; // the Priest rank's workplace
 
             var dev = Skill(c, Devotion.SkillId, "Devotion", SkillKind.Processing, "#b8475e", "pray", "burn the ", "pyre");
-            dev.About = "Burn logs on a pyre with an offering to win your patron god's favor. Favor brings their blessing to other skills or to Combat; it fades slowly, so keep the fires going.";
+            dev.HowTo = "Burn logs on a pyre with an offering to win your patron god's favor. Favor brings their blessing to other skills or to Combat; it fades slowly, so keep the fires going.";
             var pyres = new[] {
                 new { Id = "pyre_normal", N = "Kindling Pyre", Log = "log_normal", Lvl = 1, Sec = 2.5, Xp = 10.0, Scale = 1.0 },
                 new { Id = "pyre_oak", N = "Oak Pyre", Log = "log_oak", Lvl = 15, Sec = 2.8, Xp = 20.0, Scale = 1.5 },

@@ -29,6 +29,14 @@ namespace Lemrov
         public const string Questing = "questing";
     }
 
+    /// <summary>A skill's goods going to another skill (<see cref="SkillDef.Feeds"/>): which skill, and what ("logs").</summary>
+    public sealed class SkillLink
+    {
+        public readonly string SkillId;
+        public readonly string What;
+        public SkillLink(string skillId, string what) { SkillId = skillId; What = what; }
+    }
+
     public sealed class SkillDef
     {
         public string Id { get; set; }
@@ -37,8 +45,17 @@ namespace Lemrov
         public readonly List<NodeDef> Nodes = new List<NodeDef>();
 
         // ---- Presentation (plain data; the Unity layer reads it). Validate() requires each one. ----
-        /// <summary>What the skill does and is for, in a sentence or two: the skill page's "About" box.</summary>
+        /// <summary>What the skill is, in a sentence or two of broad strokes for the skill's About window: no numbers,
+        /// no controls ("click ..."), no exact rules. Those go in <see cref="HowTo"/>.</summary>
         public string About { get; set; }
+        /// <summary>One more line of flavour under <see cref="About"/> (shown dimmer). Same rules.</summary>
+        public string Flavor { get; set; }
+        /// <summary>How the skill works in detail (rules, sources, controls): the wiki skill page's summary.</summary>
+        public string HowTo { get; set; }
+        /// <summary>Skills this one's goods go to, with what ("logs"): the About window's "Feeds into". The reverse
+        /// ("Uses") is <see cref="GameContent.SkillsFeeding"/>. The ContentWiredIn test checks each link is real.</summary>
+        public readonly List<SkillLink> Feeds = new List<SkillLink>();
+        public SkillDef Feed(string skillId, string what) { Feeds.Add(new SkillLink(skillId, what)); return this; }
         /// <summary>UI colour, "#rrggbb": badges, XP bars, card edges.</summary>
         public string Color { get; set; }
         /// <summary>What the UI uses for a skill it doesn't know (gold).</summary>

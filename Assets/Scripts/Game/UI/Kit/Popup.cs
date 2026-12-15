@@ -47,6 +47,13 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement Open(VisualElement from, string title, VisualElement body, params string[] classes)
         {
+            return Open(from, null, title, null, body, classes);
+        }
+
+        /// <summary>The same with a Window's head: <paramref name="icon"/> in a gold frame, and <paramref name="subtitle"/>
+        /// (any element, or null) under the title.</summary>
+        public static VisualElement Open(VisualElement from, Texture2D icon, string title, VisualElement subtitle, VisualElement body, params string[] classes)
+        {
             var host = from;
             while (host.parent != null && !host.ClassListContains("app")) host = host.parent;
             var layer = Ui.Div("modal-layer", "popup-layer");
@@ -54,7 +61,11 @@ namespace Lemrov.Unity.UI
             foreach (var c in classes) dialog.AddToClassList(c);
             // Same head as a Window: the h1 title, then the pixel close box top-right, then a ◆ rule.
             var head = Ui.Div("row", "window-head", "popup-head");
-            head.Add(Ui.Text(title, "h1", "popup-title"));
+            if (icon != null) head.Add(Banner.Frame(Art.Sprite(icon, 0, title), "window-icon"));
+            var col = Ui.Div("header-col", "popup-title");
+            col.Add(Ui.Text(title, "h1"));
+            if (subtitle != null) col.Add(subtitle);
+            head.Add(col);
             head.Add(Ui.CloseBtn(() => Dismiss(layer), "Close", "window-close"));
             dialog.Add(head);
             dialog.Add(Banner.Rule("window-rule"));

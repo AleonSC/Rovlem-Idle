@@ -306,6 +306,7 @@ namespace Lemrov
                 : s.Kind == SkillKind.Combat ? s.Name + " trains by fighting."
                 : s.Kind == SkillKind.Quest ? s.Name + " trains by doing quest steps. It has no nodes of its own."
                 : s.Name + " gathers resources from nodes.";
+            if (!string.IsNullOrEmpty(s.HowTo)) p.Summary = s.HowTo; // the rules in detail (the About window keeps to broad strokes)
             var o = p.NewSection("Overview");
             o.Add("Type", s.Kind.ToString(), Find(WikiKind.Topic, s.Kind.ToString().ToLowerInvariant()));
             o.Add("Your level", ss.Level + " / " + XpTable.MaxLevel);
@@ -318,7 +319,7 @@ namespace Lemrov
 
             if (CombatStyle.IsStyle(s.Id))
             {
-                p.Summary = s.Name + " is a combat style: wear a " + s.Name + " weapon to fight with it. It trains by fighting.";
+                if (string.IsNullOrEmpty(s.HowTo)) p.Summary = s.Name + " is a combat style: wear a " + s.Name + " weapon to fight with it. It trains by fighting.";
                 o.Add("Attacks every", Format.Seconds(CombatStyle.AttackSeconds(s.Id)) + "  ·  ×" + CombatStyle.DamageMultiplier(s.Id).ToString("0.##", CultureInfo.InvariantCulture) + " max hit");
                 o.Add("Skill points", Talents.PointsFree(c, st, s.Id) + " to spend  ·  " + Talents.PointsSpent(c, st, s.Id) + " spent  ·  1 every "
                     + GameRules.LevelsPerSkillPoint + " levels", null, Talents.PointsFree(c, st, s.Id) > 0 ? ToneGood : 0);

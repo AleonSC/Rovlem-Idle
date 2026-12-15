@@ -654,4 +654,62 @@ static partial class Tests
         Check(t.State.Stats.Get(Stat.KnockedOut) == 1 && t.State.PlayerStature == PlayerStature.Max(t.State), "counted, Stature refilled");
         Check(!Reaper.Awaits(t.State) && !Reaper.Marked(t.State) && t.State.Stats.Get(Stat.Deaths) == 0, "no Reaper for a knockout");
     }
+
+    /// <summary>Every About window "Feeds into" link (SkillDef.Feeds) is real: one of the skill's node outputs is a
+    /// recipe input, seed or workplace of the other skill, or its spell glyph, arrow or gear (Magic, Ranged, Melee),
+    /// food (Hitpoints) or tea (Thieving). And every recipe input has a maker that lists the recipe's skill.</summary>
+    static void SkillFeedsAreReal()
+    {
+        var makes = new Dictionary<string, HashSet<string>>();
+        foreach (var s in content.SkillList)
+        {
+            var set = makes[s.Id] = new HashSet<string>();
+            foreach (var n in s.Nodes)
+                foreach (var d in n.Outputs)
+                {
+                    if (d.Cargo) continue;
+                    set.Add(d.ItemId);
+                    if (d.OneOf != null) foreach (var o in d.OneOf) set.Add(o);
+                }
+        }
+        Func<string, HashSet<string>> takes = id =>
+        {
+            var set = new HashSet<string>();
+            var sk = content.Skill(id);
+            foreach (var n in sk.Nodes)
+            {
+                foreach (var i in n.Inputs) set.Add(i.ItemId);
+                foreach (var m in n.Materials) set.Add(m.ItemId);
+                if (n.Seed != null) set.Add(n.Seed);
+            }
+            foreach (var r in sk.Ranks) if (r.WorkplaceId != null) set.Add(r.WorkplaceId);
+            if (id == SkillIds.Magic) foreach (var sp in content.SpellList) foreach (var g in sp.Glyphs) set.Add(g.ItemId);
+            if (id == SkillIds.Ranged) foreach (var a in content.ArrowList) set.Add(a.Id);
+            foreach (var it in content.ItemList)
+            {
+                if (it.Equip != null && it.Equip.SkillId == id) set.Add(it.Id);
+                if (id == SkillIds.Hitpoints && it.Heal > 0) set.Add(it.Id);
+                if (id == "thieving" && it.Stature > 0) set.Add(it.Id);
+            }
+            return set;
+        };
+        foreach (var s in content.SkillList)
+            foreach (var f in s.Feeds)
+                Check(makes[s.Id].Overlaps(takes(f.SkillId)), s.Id + " feeds " + f.SkillId + " (" + f.What + "), but nothing it makes is used there");
+        foreach (var s in content.SkillList)
+        {
+            if (s.Kind != SkillKind.Processing) continue;
+            var listed = new HashSet<string>();
+            foreach (var l in content.SkillsFeeding(s.Id)) listed.Add(l.SkillId);
+            foreach (var n in s.Nodes)
+                foreach (var i in n.Inputs)
+                {
+                    bool made = false, covered = false;
+                    foreach (var kv in makes)
+                        if (kv.Key != s.Id && kv.Key != "thieving" && kv.Key != "sailing" && kv.Value.Contains(i.ItemId))
+                        { made = true; if (listed.Contains(kv.Key)) covered = true; }
+                    Check(!made || covered, s.Id + ": " + n.Name + " uses " + i.ItemId + ", but no skill that makes it lists " + s.Id + " in Feeds");
+                }
+        }
+    }
 }
