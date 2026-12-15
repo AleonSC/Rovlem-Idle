@@ -9,6 +9,7 @@ const UNLOCKS=[[5,'+2% skill XP on every Mining node'],[10,'+1% double output on
 const next=UNLOCKS.find(u=>u[0]>AVG);
 const profBtn=(hl)=>`<div class="ib" style="${hl?'border-color:#d9ad55;box-shadow:0 0 12px rgba(243,205,117,.45)':''}">${I('icon_proficiency',26)}<span class="tag" style="position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:9px;padding:0 5px">${AVG}%</span></div>`;
 const newMark=(t,st)=>`<div style="position:absolute;${st};z-index:6;display:flex;align-items:center;gap:6px;pointer-events:none"><span style="background:#c2483f;color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 6px;border:1px solid #000">${t}</span></div>`;
+const pchip=(ic,v,l,off)=>`<span style="display:inline-flex;align-items:center;gap:4px;padding:1px 7px;background:#0d0b09;border:1px solid ${off?'#3e342b':'#3e5a80'};font-size:11px;${off?'color:#6f6352':''}">${ic?I(ic,11):''}<b style="color:${off?'#6f6352':'#9fc0ea'}">${v}</b>${l}</span>`;
 const headBlock=(hl)=>`
  <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;position:relative">
   <div class="frame" style="width:70px;height:70px;margin-top:8px;border-color:#b9824e">${I('mining',56)}<span class="ft">${tag('LV 42')}</span></div>
@@ -17,7 +18,7 @@ const headBlock=(hl)=>`
    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
    <div style="position:relative;margin-top:7px;${hl?'outline:1px dashed rgba(243,205,117,.6);outline-offset:3px':''}">
     <div class="bar" style="height:7px;border-color:#3e5a80"><i style="width:${AVG}%;background:${PB}"></i></div>
-    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span><span class="dim">Next unlock at ${next[0]}%: ${next[1].replace(' on every node','')}</span></div>
+    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span>${pchip('icon_time','+5%',' speed')}${pchip('','+1%',' extra ore')}<span class="dim" style="margin-left:4px">Next unlock at ${next[0]}%</span></div>
    </div></div>
   <div style="margin-left:auto;display:flex;gap:10px;align-items:center">${tag('×2.31 SPEED')}<div class="ib">${I('icon_about',24)}</div><div class="ib">${I('mining',26)}</div>${profBtn(hl)}</div>
  </div>`;
