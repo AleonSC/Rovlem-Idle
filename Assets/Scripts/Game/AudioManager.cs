@@ -205,6 +205,14 @@ namespace Lemrov.Unity
             if (Instance != null) Instance.Play(name, volume);
         }
 
+        /// <summary>
+        /// Per-clip volume trim for the owner's own clips, which aren't normalized like soundgen.py's. 1 = as is.
+        /// </summary>
+        static readonly Dictionary<string, float> Trim = new Dictionary<string, float>
+        {
+            { "chop", 0.4f },
+        };
+
         /// <summary>Play a sound effect by name (also used by the UI for button clicks).</summary>
         public void Play(string name, float volume = 1f, float pitchJitter = 0.03f)
         {
@@ -218,7 +226,9 @@ namespace Lemrov.Unity
             var v = voices[nextVoice];
             nextVoice = (nextVoice + 1) % Voices;
             v.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
-            v.PlayOneShot(clip, volume * Settings.MasterVolume * Settings.SfxVolume);
+            float trim;
+            if (!Trim.TryGetValue(name, out trim)) trim = 1f;
+            v.PlayOneShot(clip, volume * trim * Settings.MasterVolume * Settings.SfxVolume);
         }
 
         void ApplyVolumes() { UpdateMusic(0); }
