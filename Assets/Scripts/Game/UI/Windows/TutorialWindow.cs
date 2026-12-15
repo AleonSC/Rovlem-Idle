@@ -45,7 +45,11 @@ namespace Lemrov.Unity.UI
             body.Add(steps);
 
             bool handIn = Tutorial.StepMet(c, game.State);
-            if (handIn) body.Add(Line(c, new DialogueLine(DialogueLine.Player, step.DoneLine)));
+            if (handIn)
+            {
+                body.Add(Line(c, new DialogueLine(DialogueLine.Player, step.DoneLine)));
+                body.Add(Line(c, new DialogueLine(def.NpcId, step.DoneReply)));
+            }
             else foreach (var l in step.Lines) body.Add(Line(c, l));
 
             VisualElement layer = null;

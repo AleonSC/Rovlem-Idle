@@ -120,6 +120,7 @@ S[3]=S[3].replace(/<\/div>$/,`${dim}<div class="bc" style="position:absolute;z-i
  <div style="display:flex;align-items:center;justify-content:space-between">${kick('STEP 1 OF 7')}${steps(1)}</div>
  ${rule}
  ${line('YOU','player','Ten logs, as asked.',1)}
+ ${line('FOREMAN HALE','npc_hale','Let\'s see... straight and dry. They\'ll do.')}
  ${sec('OBJECTIVE')}
  <div style="display:flex;gap:10px;margin-top:-4px">
   <div class="box" style="flex:1;display:flex;align-items:center;gap:10px;padding:8px 10px;border-color:#79a85a"><div class="well" style="width:36px;height:36px">${I('log_normal',30)}</div><div style="flex:1"><b style="font-size:14px">Chop Normal Logs</b><div class="bar" style="height:6px;margin-top:5px"><i style="width:100%;background:${WC}"></i></div></div><b style="color:#79a85a">10 / 10</b></div>
