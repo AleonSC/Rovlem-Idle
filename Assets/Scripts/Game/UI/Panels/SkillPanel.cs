@@ -909,7 +909,7 @@ namespace Lemrov.Unity.UI
                 Name = first.Group;
                 game = panel.game;
                 Root = Ui.Div("node-group");
-                // The header is a dim banner strip: chevron, framed icon, ◆ TITLE ◆, the count box, a fading rule, the fold pair.
+                // The header is a dim banner strip: chevron, framed icon, TITLE, the count box, a fading rule, the fold pair.
                 var head = Head = Banner.DimCard("row", "node-group-head");
                 head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
                 // The icon is what the group's first node makes: for a metal, its bar. A rank's group (Sailing) shows
@@ -920,10 +920,8 @@ namespace Lemrov.Unity.UI
                     string id = rank != null && rank.WorkplaceId != null ? rank.WorkplaceId : first.Outputs[0].ItemId;
                     head.Add(Banner.Frame(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"), "node-group-frame"));
                 }
-                // ◆ CORE ORES ◆: the title in big gold caps between diamonds.
-                head.Add(Banner.Gem("node-group-gem"));
+                // CORE ORES: the title in big gold caps.
                 head.Add(Ui.Text(Name.ToUpperInvariant(), "node-group-title"));
-                head.Add(Banner.Gem("node-group-gem"));
                 // "▬▬ 1 / 8 UNLOCKED" in a dark square box: a thin gold bar, the count and the word in spaced capitals
                 // (locked: "FROM LEVEL 40").
                 var count = Ui.Div("row", "node-group-count");

@@ -443,7 +443,6 @@
 .node-group-head > .icon-small { margin-right: 10px; flex-shrink: 0; }
 .node-group-frame { width: 34px; height: 34px; margin-right: 14px; }
 .node-group-frame > .banner-frame-sprite { width: 24px; height: 24px; }
-.node-group-gem { width: 9px; height: 9px; margin: 0 10px; }
 /* A gold line between the count box and the fold buttons. Folding (FoldMotion, 0.22 s like the body's slide): closed,
    a short dim stub; open, it sweeps out to full length in gold. */
 .node-group-rule {
@@ -545,7 +544,7 @@
 .node-card.short .node-status { color: var(--danger); }
 .plot-hint { font-size: 11px; color: var(--danger-light); margin-top: 4px; white-space: normal; }
 
-/* Farming's field (FarmField.cs), banner style: a node-group head (dim banner strip: chevron, framed crop, ◆ YOUR FIELD ◆,
+/* Farming's field (FarmField.cs), banner style: a node-group head (dim banner strip: chevron, framed crop, YOUR FIELD,
    "▬ 3 / 15 PLOTS OPEN", a green "1 RIPE" tag, the rule, PLANT ALL and the HARVEST ALL ribbon), square tabs per tier,
    then a dim banner card per plot. */
 .farm-field { margin-bottom: 6px; }
@@ -962,7 +961,6 @@
 .portrait .skill-badge > .framed-portrait-sprite { width: 48px; height: 48px; }
 .portrait .node-group-title { font-size: 15px; letter-spacing: 1px; }
 .portrait .node-group-rule { display: none; }
-.portrait .node-group-gem { display: none; }
 .portrait .skill-badge .gold-tag { padding: 0 3px; font-size: 10px; letter-spacing: 0; }
 .portrait .skill-header-main > .header-col { margin-left: 12px; }
 .portrait .skill-header .bar-xp { margin: 5px 0 3px 0; }

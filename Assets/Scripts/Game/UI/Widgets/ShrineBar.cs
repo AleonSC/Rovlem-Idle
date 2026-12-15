@@ -28,14 +28,12 @@ namespace Lemrov.Unity.UI
             this.game = game;
             this.toasts = toasts;
             Root = Ui.Div("node-group", "devotion-shrine");
-            // The head, like the Pyres group's: chevron, framed Devotion icon, ◆ YOUR GODS ◆, the patron in a count box,
+            // The head, like the Pyres group's: chevron, framed Devotion icon, YOUR GODS, the patron in a count box,
             // a fading rule.
             var head = Banner.DimCard("row", "node-group-head");
             head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
             head.Add(Banner.Frame(Art.Sprite(Art.Skill(Devotion.SkillId), 0, "Devotion", "icon-small"), "node-group-frame"));
-            head.Add(Banner.Gem("node-group-gem"));
             head.Add(Ui.Text("YOUR GODS", "node-group-title"));
-            head.Add(Banner.Gem("node-group-gem"));
             var box = Ui.Div("row", "node-group-count");
             summary = Ui.Text("", "node-group-count-word");
             box.Add(summary);
