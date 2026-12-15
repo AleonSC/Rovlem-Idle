@@ -19,7 +19,7 @@ namespace Lemrov
         Swift,
         /// <summary>Smithing: Value more chance to keep a recipe's materials.</summary>
         Keep,
-        /// <summary>Cooking: Value more chance to double an action's output.</summary>
+        /// <summary>Cooking: Value more extra resource chance (Game.ExtraChance).</summary>
         Double,
         /// <summary>Crafting: mastery XP is multiplied by 1 + Value.</summary>
         Mastery,
@@ -131,7 +131,7 @@ namespace Lemrov
                 case GlovePerk.Slippery: return "Caught " + p + " less often, so fewer stuns";
                 case GlovePerk.Swift: return "Actions " + p + " faster";
                 case GlovePerk.Keep: return "+" + p + " chance to keep your materials";
-                case GlovePerk.Double: return "+" + p + " chance to double your output";
+                case GlovePerk.Double: return "+" + p + " extra resource chance";
                 case GlovePerk.Mastery: return "+" + p + " mastery XP";
                 case GlovePerk.Nimble: return "Clicks push the action " + Util.Format.Percent(1 + g.Value) + " as far";
                 case GlovePerk.Stipend: return "Each action also pays coins worth " + p + " of what you made";

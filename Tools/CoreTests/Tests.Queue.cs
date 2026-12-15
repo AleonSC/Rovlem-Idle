@@ -19,10 +19,10 @@ static partial class Tests
         g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 1));
         g.StartQueue();
         Check(g.QueueRunning && ((SkillAction)g.CurrentAction).Node.Id == "smelt_bronze", "starts the first step");
-        g.Tick(6.01); // 3 bars at 2 s, then out of ores
+        g.Tick(3 * content.Node("smithing", "smelt_bronze").ActionSeconds + 0.01); // 3 bars, then out of ores
         Check(g.State.Bank.Count("bar_bronze") >= 3, "smelted everything");
         Check(((SkillAction)g.CurrentAction).Node.Id == "tree_normal", "moved on when out of materials");
-        for (int i = 0; i < 20; i++) g.Tick(1);
+        for (int i = 0; i < 17; i++) g.Tick(1);
         long chop = PerAction("log_normal");
         Check(g.State.Bank.Count("log_normal") == 5 * chop || g.State.Bank.Count("log_normal") == 6 * chop, "5 chops then moved on: " + g.State.Bank.Count("log_normal"));
         Check(((SkillAction)g.CurrentAction).Node.Id == "rock_copper", "now mining");

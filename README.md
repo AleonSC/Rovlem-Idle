@@ -40,18 +40,27 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
-- **Gathering yield** (`GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): gathering outpaces the
-  processing that eats it, so players stock up. Every guaranteed drop of a Woodcutting, Mining, Fishing or Foraging node
-  is multiplied by a curve on the node's level: ×6 at level 1 (normal logs, copper, shrimp come in bulk) easing to ×3 at
-  99 (late nodes stay ahead of processing, by less); coal gets ×2.5 more (bars burn 2-5). Gem rocks, nests and other
-  chance drops stay as they are. Each such raw material sells for its written price over the yield at its lowest node
-  (at least 1), so a gathering hour earns about what it did (items worth 1-2 can't fall that far: those early nodes
-  earn more). Side sources (Sailing, Thieving, monsters, Farming, another skill's gathering node) give as many more as
-  the home skill's best node at their level gained, so the 50-75% rules hold; quest bosses, nests and map finds give as
-  many more as the price fell.
-  Content is written at ×1 (one log, its old price); the pass runs in `CreateDefault`. Test: `GatherYield`.
-- **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
-  processing gets up to 20% chance to keep inputs from mastery 50.
+- **Gathering yield** (`GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): **off for now**: one
+  gathering action gives one item (one log, one ore) and raw materials keep their written prices. The pass still runs in
+  `CreateDefault`, as a dial: raising `GatherYieldLow` / `GatherYieldHigh` (a curve on the node's level) or
+  `GatherYieldCoal` multiplies every guaranteed drop of a Woodcutting, Mining, Fishing or Foraging node, divides the raw
+  price to match, and scales side sources (Sailing, Thieving, monsters, Farming) so the 50-75% rules hold. Nodes written
+  at more than one (Royal Oak, feather hedges) keep their counts. Content is written at ×1. Test: `GatherYield`.
+- **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, mastery);
+  speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
+  best base node open at its level needs to gather its inputs (bronze: 3 s copper + 3 s tin → 7.5 s), so an hour of
+  gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
+  Inputs that aren't gathered (bars, totems) don't count; quest nodes keep their times. Big crafts are long on purpose.
+  Test: `RecipePace`.
+- **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerMastery` / `PreserveCap`):
+  one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
+  gathering nodes (no inputs, or a farm plot) skill level and node mastery each give up to +50% at 99; the shop's
+  Surplus, gloves, devotion and thieving stealth add on any node. Recipes get keep-materials instead (mastery up to 20%,
+  plus Thrift and gloves), capped at 80%. So at base gathering pulls ahead as you level: an hour of it feeds 1.25 hours
+  of processing at level 1, 2 at level and mastery 99. A new source (skill mastery, a perk) adds in `ExtraChance`, so the
+  `ExtraResources` test sees it.
+- **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
+  (up to +50% at 99, see "Extra resources"); recipes: up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
 - **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.

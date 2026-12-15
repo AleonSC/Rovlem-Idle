@@ -331,8 +331,9 @@ namespace Lemrov
             return 1.0 - 0.05 * (masteryLevel / 25);
         }
 
-        /// <summary>Chance to double a gathered or crafted output: 0.5% per level (49.5% at 99).</summary>
-        public static double DoubleChance(int masteryLevel) { return masteryLevel * 0.005; }
+        /// <summary>Gathering only: extra resource chance from node mastery (GameRules.ExtraPerMastery a level above 1,
+        /// +50% at 99). Recipes get <see cref="PreserveChance"/> instead.</summary>
+        public static double ExtraChance(int masteryLevel) { return Math.Max(0, masteryLevel - 1) * GameRules.ExtraPerMastery; }
 
         /// <summary>Processing only: chance to keep the inputs, from mastery 50 (up to 20% at 99).</summary>
         public static double PreserveChance(int masteryLevel)
@@ -356,13 +357,13 @@ namespace Lemrov
             return 0;
         }
 
-        /// <summary>What you have now: "−5% time · 17.5% double · 2% keep", or "No bonus yet".</summary>
+        /// <summary>What you have now: "−5% time · 17.5% extra" (gathering) or "−5% time · 2% keep" (recipes), or "No bonus yet".</summary>
         public static string Benefits(int masteryLevel, bool processing)
         {
             var parts = new List<string>();
             double t = 1 - ActionTimeMultiplier(masteryLevel);
             if (t > 0) parts.Add("−" + Format.Percent(t) + " time");
-            if (DoubleChance(masteryLevel) > 0) parts.Add(Format.Percent(DoubleChance(masteryLevel)) + " double");
+            if (!processing && ExtraChance(masteryLevel) > 0) parts.Add(Format.Percent(ExtraChance(masteryLevel)) + " extra");
             if (processing && PreserveChance(masteryLevel) > 0) parts.Add(Format.Percent(PreserveChance(masteryLevel)) + " keep");
             return parts.Count == 0 ? "No bonus yet" : string.Join(" · ", parts.ToArray());
         }
@@ -372,7 +373,8 @@ namespace Lemrov
         {
             bool processing = node.Inputs.Count > 0, theft = node.Theft != null;
             var steps = new List<MasteryStep>();
-            var first = new List<string> { "+" + Format.Percent(DoubleChance(1)) + " double output per level" };
+            var first = new List<string>();
+            if (!processing) first.Add("+" + Format.Percent(GameRules.ExtraPerMastery) + " extra resource chance per level");
             if (theft) first.Add("+1 stealth on this mark per level");
             if (node.Forage != null)
                 first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until mastery " + GameRules.ForageCleanMastery);
@@ -384,8 +386,8 @@ namespace Lemrov
                 if (node.Forage != null && m == GameRules.ForageCleanMastery) lines.Add("No more junk: every pick succeeds");
                 if (m == 99)
                 {
-                    lines.Add(Format.Percent(DoubleChance(99)) + " double output");
-                    if (processing) lines.Add(Format.Percent(PreserveChance(99)) + " keep materials");
+                    if (!processing) lines.Add(Format.Percent(ExtraChance(99)) + " extra resource chance");
+                    else lines.Add(Format.Percent(PreserveChance(99)) + " keep materials");
                 }
                 steps.Add(new MasteryStep(m, lines));
             }

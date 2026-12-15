@@ -76,16 +76,16 @@ static partial class Tests
         var g = DevotionGame("solenne");
         var crop = content.Node("foraging", "berry_bush");
         var rock = content.Node("mining", "rock_copper");
-        double baseCrop = g.DoubleChance(crop), baseRock = g.DoubleChance(rock);
+        double baseCrop = g.ExtraChance(crop), baseRock = g.ExtraChance(rock);
         Check(Devotion.Tier(0) == 0 && Devotion.Tier(2500) == 1 && Devotion.Tier(5000) == 2 && Devotion.Tier(Devotion.MaxFavor) == 3, "tiers at 25/50/100%");
         g.DevSetFavor("solenne", 5000);
-        Check(Math.Abs(g.DoubleChance(crop) - baseCrop - 0.05) < 1e-9, "Solenne Tier II: +5% double Foraging: " + (g.DoubleChance(crop) - baseCrop));
-        Check(g.DoubleChance(rock) == baseRock, "but not Mining");
+        Check(Math.Abs(g.ExtraChance(crop) - baseCrop - 0.05) < 1e-9, "Solenne Tier II: +5% double Foraging: " + (g.ExtraChance(crop) - baseCrop));
+        Check(g.ExtraChance(rock) == baseRock, "but not Mining");
         g.DevSetFavor("solenne", Devotion.MaxFavor);
-        Check(Math.Abs(g.DoubleChance(crop) - baseCrop - 0.10) < 1e-9, "Tier III: +10%");
+        Check(Math.Abs(g.ExtraChance(crop) - baseCrop - 0.10) < 1e-9, "Tier III: +10%");
         g.State.Bank.Add("relic_sun_disc", 1);
         g.InvalidateStats();
-        Check(Math.Abs(g.DoubleChance(crop) - baseCrop - 0.125) < 1e-9, "the Sun Disc: 25% stronger");
+        Check(Math.Abs(g.ExtraChance(crop) - baseCrop - 0.125) < 1e-9, "the Sun Disc: 25% stronger");
 
         // Speed: Meridane makes Fishing faster, and only while she is patron.
         var spot = content.Node("fishing", "spot_shrimp");
@@ -95,7 +95,7 @@ static partial class Tests
         Check(g.ActionSeconds(spot) == before, "not patron: no blessing");
         Check(g.Worship("meridane", out why), "worship Meridane: " + why);
         Check(Math.Abs(before / g.ActionSeconds(spot) - 1.08) < 1e-9, "+8% Fishing speed: " + before / g.ActionSeconds(spot));
-        Check(Math.Abs(g.DoubleChance(crop) - baseCrop) < 1e-9, "Solenne's blessing is gone");
+        Check(Math.Abs(g.ExtraChance(crop) - baseCrop) < 1e-9, "Solenne's blessing is gone");
 
         // Combat blessings.
         g.DevSetFavor("korrath", Devotion.MaxFavor);
@@ -104,7 +104,7 @@ static partial class Tests
         Check(Devotion.Bonus(content, g.State, BlessingKind.Loot, null) == 0, "no loot blessing from Korrath");
         foreach (var god in content.GodList)
             Check(!string.IsNullOrEmpty(Devotion.Describe(content, god, god.Value)), god.Id + " blessing described");
-        Check(Devotion.Describe(content, content.God("solenne"), 0.1) == "+10% chance of double Farming & Foraging output", Devotion.Describe(content, content.God("solenne"), 0.1));
+        Check(Devotion.Describe(content, content.God("solenne"), 0.1) == "+10% extra resource chance in Farming & Foraging", Devotion.Describe(content, content.God("solenne"), 0.1));
     }
 
     static void DevotionDecay()

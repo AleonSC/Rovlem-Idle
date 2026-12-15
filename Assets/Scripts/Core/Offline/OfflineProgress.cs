@@ -48,7 +48,7 @@ namespace Lemrov
     public static class OfflineProgress
     {
         /// <summary>Simulated in chunks so long absences stay responsive to future per-chunk rules.</summary>
-        const double ChunkSeconds = 60;
+        public const double ChunkSeconds = 60;
         /// <summary>Idle with no foreman working, nothing happens per action: bigger chunks (one graph sample each)
         /// keep a long absence quick to catch up. Exchange decay and restock are exact for any chunk size.</summary>
         const double IdleChunkSeconds = History.Interval;

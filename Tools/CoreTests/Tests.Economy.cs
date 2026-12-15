@@ -282,12 +282,12 @@ static partial class Tests
         string why;
         Check(content.Upgrade("woodcutting_thrift") == null && content.Upgrade("woodcutting_surplus") == null, "gathering has no thrift/surplus");
         var node = content.Skill("smithing").Nodes[0];
-        double baseDouble = g.DoubleChance(node); // mastery's own
-        Check(g.KeepChance(node) == 0 && Math.Abs(baseDouble - Mastery.DoubleChance(1)) < 1e-9, "only mastery's chances without upgrades");
+        double baseDouble = g.ExtraChance(node); // mastery's own
+        Check(g.KeepChance(node) == 0 && Math.Abs(baseDouble - Mastery.ExtraChance(1)) < 1e-9, "only mastery's chances without upgrades");
         for (int i = 0; i < 10; i++) g.Buy("smithing_thrift", out why);
         for (int i = 0; i < 10; i++) g.Buy("smithing_surplus", out why);
         Check(g.State.UpgradeLevel("smithing_thrift") == 10 && g.State.UpgradeLevel("smithing_surplus") == 10, "both maxed");
-        Check(Math.Abs(g.KeepChance(node) - 0.20) < 1e-9 && Math.Abs(g.DoubleChance(node) - baseDouble - 0.25) < 1e-9, "thrift 20% keep, surplus 25% double");
+        Check(Math.Abs(g.KeepChance(node) - 0.20) < 1e-9 && Math.Abs(g.ExtraChance(node) - baseDouble - 0.25) < 1e-9, "thrift 20% keep, surplus 25% double");
         Check(g.KeepChance(content.Skill("mining").Nodes[0]) == 0, "gathering nodes never keep inputs");
 
         // 2000 smelts: about 20% keep their ore (mastery's keep only starts at 50) and at least 25% double
@@ -1200,52 +1200,85 @@ static partial class Tests
     }
 
     /// <summary>
-    /// Gathering outpaces the processing that eats it (GameRules.GatherYield): early nodes by a lot, late ones by less but
-    /// still ahead. Checked on one-step chains at the recipe's level, against the gathering node of the same tier.
+    /// Extra resources (Game.ExtraChance): gathering gets them from skill level and mastery, with no cap; recipes get
+    /// keep-materials instead, capped at GameRules.PreserveCap. At base, gathering's lead grows from GatherAhead at
+    /// level 1 to 2 at level and mastery 99.
+    /// </summary>
+    static void ExtraResources()
+    {
+        var tree = content.Node("woodcutting", "tree_normal");
+        var bronze = content.Node("smithing", "smelt_bronze");
+        Func<int, double> lead = lvl =>
+        {
+            var g = NewGame();
+            g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(lvl);
+            g.State.Skill("woodcutting").MasteryXp[tree.Id] = XpTable.XpForLevel(lvl);
+            g.State.Skill("smithing").Xp = XpTable.XpForLevel(lvl);
+            g.State.Skill("smithing").MasteryXp[bronze.Id] = XpTable.XpForLevel(lvl);
+            // Logs per hour of chopping over logs an hour of a recipe would burn, with the recipe paced like bronze.
+            return GameRules.GatherAhead * (1 + g.ExtraChance(tree)) * (1 - g.KeepChance(bronze));
+        };
+        double l1 = lead(1), l50 = lead(50), l99 = lead(99);
+        Check(Math.Abs(l1 - GameRules.GatherAhead) < 1e-9, "level 1: lead is GatherAhead: " + l1);
+        Check(l50 > l1 && l99 > l50, "the lead grows: " + Math.Round(l1, 2) + " -> " + Math.Round(l50, 2) + " -> " + Math.Round(l99, 2));
+        Check(Math.Abs(l99 - 2) < 0.01, "level 99: an hour of gathering feeds 2 of processing: " + l99);
+
+        // Recipes get no extra from level or mastery: they keep materials instead.
+        var r = NewGame();
+        r.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
+        r.State.Skill("smithing").MasteryXp[bronze.Id] = XpTable.XpForLevel(99);
+        Check(r.ExtraChance(bronze) == 0 && Math.Abs(r.KeepChance(bronze) - 0.2) < 1e-9, "recipes: no extra, 20% keep at 99");
+        // Keep-materials stops at the cap however much is stacked.
+        foreach (var u in content.UpgradeList)
+            if (u.SkillId == "smithing" && u.Kind == UpgradeKind.Thrift) r.State.Upgrades[u.Id] = u.MaxLevel;
+        Check(r.KeepChance(bronze) <= GameRules.PreserveCap + 1e-9, "keep is capped: " + r.KeepChance(bronze));
+
+        // Past 100%: one more lot for sure, then a roll for the rest.
+        var x = NewGame();
+        x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
+        x.State.Skill("woodcutting").MasteryXp[tree.Id] = XpTable.XpForLevel(99);
+        Check(Math.Abs(x.ExtraChance(tree) - 1) < 1e-9, "level and mastery 99: +100%");
+        Check(x.RollExtra(tree, new FixedRng { Value = 0.99 }) == 1 && x.RollExtra(tree, new FixedRng { Value = 0 }) == 1, "100%: always exactly one more");
+        // A chop at 99 really gives two logs.
+        string why;
+        Check(x.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        x.Tick(x.ActionSeconds(tree) + 0.01);
+        Check(x.State.Bank.Count("log_normal") >= 2, "a chop at 99 gives two logs: " + x.State.Bank.Count("log_normal"));
+    }
+
+    /// <summary>
+    /// Recipe pace (GameRules.GatherAhead): at base, a recipe that uses gathered materials takes GatherAhead times as
+    /// long as gathering them, so an hour of gathering feeds a bit more than an hour of processing.
+    /// </summary>
+    static void RecipePace()
+    {
+        Check(GameRules.GatherAhead > 1, "gathering stays ahead");
+        // Bronze: one copper and one tin, each 3 s at level 1.
+        var bronze = content.Node("smithing", "smelt_bronze");
+        double gather = 0;
+        foreach (var i in bronze.Inputs) gather += i.Count * content.Node("mining", i.ItemId == "ore_copper" ? "rock_copper" : "rock_tin").ActionSeconds;
+        Check(Math.Abs(bronze.ActionSeconds - gather * GameRules.GatherAhead) < 0.06, "bronze takes " + bronze.ActionSeconds + "s for " + gather + "s of mining");
+        var shrimp = content.Node("cooking", "cook_shrimp");
+        Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
+        // A recipe with no gathered inputs (bars into gear) keeps its written time.
+        Check(content.Node("smithing", "smith_aurorite_platebody").ActionSeconds < 10, "gear from bars keeps its time");
+    }
+
+    /// <summary>
+    /// Gathering yield is off for now (GameRules.GatherYield is 1 at every level): one action gathers one item, and raw
+    /// materials keep their written prices.
     /// </summary>
     static void GatherYield()
     {
-        Check(GameRules.GatherYield(1) == GameRules.GatherYieldLow && Math.Abs(GameRules.GatherYield(99) - GameRules.GatherYieldHigh) < 1e-9, "curve ends");
-        for (int l = 2; l <= 99; l++) Check(GameRules.GatherYield(l) <= GameRules.GatherYield(l - 1), "never rises: " + l);
-        Check(GameRules.GatherYieldHigh > 1, "late nodes still give more than one");
+        for (int l = 1; l <= 99; l++) Check(GameRules.GatherYield(l) == 1, "yield is 1 at level " + l);
+        Check(GameRules.GatherYieldCoal == 1, "coal gets no extra");
+        // The base nodes, written at one: no pass multiplies them (special nodes written at more, like Royal Oak, keep theirs).
+        foreach (var n in new[] { content.Node("woodcutting", "tree_normal"), content.Node("woodcutting", "tree_oak"), content.Node("mining", "rock_copper"),
+            content.Node("mining", "rock_coal"), content.Node("fishing", "spot_shrimp") })
+            Check(n.Outputs[0].Min == 1 && n.Outputs[0].Max == 1, n.Id + ": one per action, not " + n.Outputs[0].Min + "-" + n.Outputs[0].Max);
         var tree = content.Node("woodcutting", "tree_normal").Outputs[0];
-        Check(tree.Min >= 5 && content.Item("log_normal").SellValue == 1, "normal logs come in bulk: " + tree.Min + "-" + tree.Max);
+        Check(tree.ItemId == "log_normal" && tree.Min == 1 && tree.Max == 1, "a normal tree gives one log");
         Check(content.Node("woodcutting", "tree_normal").Outputs[1].Min == 1 && content.Node("woodcutting", "tree_normal").Outputs[1].ItemId == "bird_nest", "a nest stays one nest");
-        var amethyst = content.Node("mining", "rock_amethyst").Outputs[0];
-        Check(amethyst.Min == 1 && amethyst.Max == 1 && amethyst.Chance < 1, "gem rocks stay rare");
-        // Seconds of gathering per second of processing, per pair: well under 1 early, under 1 late.
-        var pairs = new[] {
-            new { Rec = "smelt_iron", Node = "rock_iron", Max = 0.6 }, new { Rec = "cook_shrimp", Node = "spot_shrimp", Max = 0.5 },
-            new { Rec = "craft_bowstring", Node = "flax_patch", Max = 0.5 }, new { Rec = "cook_salmon", Node = "spot_salmon", Max = 0.8 },
-            new { Rec = "cook_moonray", Node = "spot_moonray", Max = 0.9 }, new { Rec = "cook_anglerfish", Node = "spot_anglerfish", Max = 0.9 },
-            new { Rec = "smelt_aurorite", Node = "rock_aurorite", Max = 0.9 } };
-        double early = 0, late = 0;
-        foreach (var p in pairs)
-        {
-            NodeDef rec = null, node = null;
-            foreach (var s in content.SkillList) foreach (var n in s.Nodes) { if (n.Id == p.Rec) rec = n; if (n.Id == p.Node) node = n; }
-            var out0 = node.Outputs[0];
-            double gather = 0;
-            foreach (var i in rec.Inputs)
-            {
-                if (i.ItemId == out0.ItemId) gather += i.Count * node.ActionSeconds / ((out0.Min + out0.Max) / 2.0);
-                else // coal: the best coal rock open at the recipe's level
-                {
-                    double best = double.MaxValue;
-                    foreach (var n in content.Skill("mining").Nodes)
-                        if (n.LevelRequired <= rec.LevelRequired && n.RequiresQuest == null && n.Outputs[0].ItemId == i.ItemId)
-                            best = Math.Min(best, n.ActionSeconds / ((n.Outputs[0].Min + n.Outputs[0].Max) / 2.0));
-                    gather += i.Count * best;
-                }
-            }
-            double ratio = gather / rec.ActionSeconds;
-            Check(ratio < p.Max, p.Rec + ": " + Math.Round(ratio, 2) + "s of gathering per second of processing (max " + p.Max + ")");
-            if (p.Rec == "cook_shrimp") early = ratio;
-            if (p.Rec == "cook_anglerfish") late = ratio;
-        }
-        Check(late > early * 1.3, "the lead shrinks with level: " + Math.Round(early, 2) + " -> " + Math.Round(late, 2));
-        // Prices fell with the yield, so a gathering hour is worth about what it was.
-        Check(content.Item("ore_iron").SellValue < 6 && content.Item("raw_anglerfish").SellValue < content.Item("anglerfish").SellValue / 2, "raw prices fell");
     }
 
     /// <summary>

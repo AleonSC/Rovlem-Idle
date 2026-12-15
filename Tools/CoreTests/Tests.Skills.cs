@@ -430,8 +430,8 @@ static partial class Tests
         Check(Mastery.NextMilestone(0) == 25 && Mastery.NextMilestone(25) == 50 && Mastery.NextMilestone(98) == 99
               && Mastery.NextMilestone(99) == 0, "next milestone");
         Check(Mastery.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Mastery.Benefits(0, true));
-        Check(Mastery.Benefits(35, false) == "−5% time · 17.5% double", "benefits at 35: " + Mastery.Benefits(35, false));
-        Check(Mastery.Benefits(54, true) == "−10% time · 27% double · 2% keep", "benefits at 54: " + Mastery.Benefits(54, true));
+        Check(Mastery.Benefits(35, false) == "−5% time · 17.3% extra", "benefits at 35: " + Mastery.Benefits(35, false));
+        Check(Mastery.Benefits(54, true) == "−10% time · 2% keep", "benefits at 54: " + Mastery.Benefits(54, true));
         var c = ContentDb.CreateDefault();
         foreach (var s in c.SkillList)
             foreach (var n in s.Nodes)

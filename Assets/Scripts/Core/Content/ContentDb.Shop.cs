@@ -112,7 +112,7 @@ namespace Lemrov
 
         /// <summary>
         /// Tool tiers (bronze/iron/steel/duskite/starsteel, +10% speed each, all stacking), repeatable know-how, and
-        /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (double output).
+        /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (extra output).
         /// Worker tiers are a list: add a worker by adding a row here (and a look in anim.py).
         /// </summary>
         static void Upgrades(GameContent c, string skillId, string tool, string worker)

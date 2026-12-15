@@ -480,7 +480,7 @@ static partial class Tests
         var cook = content.Node("cooking", "cook_shrimp");
         var plainCook = NewGame();
         var ck = GlovedGame("cooking", "cook_shrimp", new SystemRng(1));
-        Check(Math.Abs(ck.DoubleChance(cook) - plainCook.DoubleChance(cook) - 0.15) < 1e-9, "Double: +15% double output");
+        Check(Math.Abs(ck.ExtraChance(cook) - plainCook.ExtraChance(cook) - 0.15) < 1e-9, "Double: +15% double output");
         Check(Math.Abs(plainCook.ActionSeconds(cook) - ck.ActionSeconds(cook)) < 1e-9 && plainSail.KeepChance(cook) == ck.KeepChance(cook), "no other skill's perk");
         // Crafting: double mastery XP; Fletching: clicks push twice as far
         var craftNode = content.Skill("crafting").Nodes[0];
@@ -661,7 +661,7 @@ static partial class Tests
         Check(ore >= 5, "aurorite ore mined: " + ore);
         g.State.Bank.Add("coal", ore * 4);
         Check(g.StartSkill("smithing", "smelt_aurorite", out why), "smelt aurorite: " + why);
-        g.Tick(4.0 * ore + 1);
+        g.Tick(content.Node("smithing", "smelt_aurorite").ActionSeconds * ore + 1);
         Check(g.State.Bank.Count("bar_aurorite") >= 5, "aurorite bars smelted: " + g.State.Bank.Count("bar_aurorite"));
         Check(g.StartSkill("smithing", "smith_aurorite_platebody", out why), "smith an aurorite platebody: " + why);
         g.Tick(5);
@@ -706,7 +706,7 @@ static partial class Tests
         Check(ore >= 10, "starsteel ore mined: " + ore);
         g.State.Bank.Add("coal", ore * 3);
         Check(g.StartSkill("smithing", "smelt_starsteel", out why), "smelt starsteel: " + why);
-        g.Tick(3.5 * ore + 1);
+        g.Tick(content.Node("smithing", "smelt_starsteel").ActionSeconds * ore + 1);
         Check(g.State.Bank.Count("bar_starsteel") >= ore, "bars smelted: " + g.State.Bank.Count("bar_starsteel"));
         Check(g.StartSkill("smithing", "smith_starsteel_sword", out why), "smith a starsteel sword: " + why);
         g.Tick(3);
@@ -751,7 +751,7 @@ static partial class Tests
         g.State.Bank.Add("log_normal", 10);
         g.State.Bank.Add("feather", 5);
         Check(g.StartSkill("crafting", "craft_totem_normal_2", out why), "start upgrade: " + why);
-        g.Tick(10);
+        g.Tick(content.Node("crafting", "craft_totem_normal_2").ActionSeconds + 0.01);
         Check(g.State.Bank.Count("totem_normal_2") == 1 && g.State.Bank.Count("totem_normal") == 0, "upgraded: " + g.State.Bank.Count("totem_normal_2"));
     }
 
