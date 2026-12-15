@@ -37,7 +37,7 @@ namespace Lemrov.Unity.UI
             this.skill = skill;
             this.toasts = toasts;
             // Folds like a node group (saved): the head stays, the tabs and plots hide. The head is the node groups' dim
-            // banner strip: chevron, framed crop, ◆ YOUR FIELD ◆, "▬ 3 / 15 PLOTS OPEN", a "1 RIPE" tag, a fading rule,
+            // banner strip: chevron, framed crop, YOUR FIELD, "▬ 3 / 15 PLOTS OPEN", a "1 RIPE" tag, a fading rule,
             // then Plant all and the Harvest all ribbon (the field's main action).
             Root = Ui.Div("node-group", "farm-field");
             var head = Banner.DimCard("row", "node-group-head", "farm-field-bar");
@@ -48,9 +48,7 @@ namespace Lemrov.Unity.UI
                 string id = firstCrop.Outputs[0].ItemId;
                 head.Add(Banner.Frame(ItemIcon.Plain(game.Content.Item(id), id, "icon-small"), "node-group-frame"));
             }
-            head.Add(Banner.Gem("node-group-gem"));
             head.Add(Ui.Text("YOUR FIELD", "node-group-title"));
-            head.Add(Banner.Gem("node-group-gem"));
             var count = Ui.Div("row", "node-group-count");
             var bar = Ui.Div("node-group-count-bar");
             countFill = Ui.Div("node-group-count-fill");

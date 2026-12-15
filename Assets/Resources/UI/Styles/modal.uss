@@ -246,12 +246,12 @@
 .window-icon { width: 44px; height: 44px; }
 .window-rule { margin: 12px 0; }
 /* Close: a square box with the pixel x (Ui.CloseBtn). */
-.window-head .btn.window-close {
+.window-head .btn.window-close, .window-plank-head .btn.window-close {
     width: 32px; height: 32px; min-width: 32px; margin: 0 0 0 8px; padding: 0; align-self: center;
     border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel-2);
 }
-.window-head .btn.window-close:hover { border-color: var(--gold); background-color: var(--panel-3); }
-.window-head .btn.window-close .btn-icon-img { width: 16px; height: 16px; }
+.window-head .btn.window-close:hover, .window-plank-head .btn.window-close:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.window-head .btn.window-close .btn-icon-img, .window-plank-head .btn.window-close .btn-icon-img { width: 16px; height: 16px; }
 /* Body scrolls (Carousel sized to its content) once the window hits max-height. */
 .window-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
 /* Dropdowns (portrait menu and sheets, GameScreen.Nav) have no head: no rule or inner frame either. */
@@ -259,3 +259,10 @@
 .dropdown > .banner-card-frame, .dropdown > .window-rule { display: none; }
 .portrait .window { padding: 14px; }
 .portrait .window-head .h1 { font-size: 20px; }
+/* Plank head (Window plankHead, Gear/Food/Potion belt): a slimmer plank to fit the window. */
+.window-plank-head .wood-plank.banner-head-plank { min-width: 200px; height: 44px; padding: 0 16px; }
+.window-plank-head .banner-head-plank > .wood-plank-text { font-size: 22px; }
+.window-plank-head .banner-head-frame { width: 44px; height: 44px; }
+.window-plank-head .banner-head-frame > .banner-frame-sprite { width: 32px; height: 32px; }
+.portrait .window-plank-head .wood-plank.banner-head-plank { min-width: 0; height: 40px; }
+.portrait .window-plank-head .banner-head-plank > .wood-plank-text { font-size: 18px; }

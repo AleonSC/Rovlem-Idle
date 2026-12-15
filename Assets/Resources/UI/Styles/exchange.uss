@@ -161,7 +161,7 @@
 .shop-main { flex-shrink: 1; }
 .upgrade-body { padding-bottom: 20px; }
 
-/* Header: [icon frame, coins, gold rule ◆] [◆ SHOP ◆ on a wooden plank] [◆ gold rule]; the plank stays centred. */
+/* Header: [icon frame, coins, gold rule ◆] [SHOP on a wooden plank] [◆ gold rule]; the plank stays centred. */
 /* The coins (GameScreen's twin counter) in a banner card: a big gold number. Not a button: no hover. */
 .shop-coin-slot { flex-shrink: 0; margin-left: 12px; padding: 8px 14px; flex-direction: row; align-items: center; }
 .shop-coin-slot .coin-box {
@@ -186,7 +186,6 @@
 .shop-tab-icon { width: 28px; height: 28px; margin-right: 10px; }
 .shop-tab-col { flex-direction: column; flex-shrink: 1; }
 .shop-tab-label { font-size: 16px; -unity-font-style: bold; color: var(--text); }
-.shop-tab-sub { font-size: 11px; color: var(--text-dim); }
 .shop-tab.selected .shop-tab-label { color: var(--gold-bright); }
 .shop-tab > .shop-tab-new { margin-left: auto; border-color: var(--gold-dark); color: var(--gold); }
 .shop-tab.selected > .shop-tab-new { border-color: var(--gold); color: var(--gold-bright); }
@@ -374,10 +373,12 @@
 .app.portrait .btn.tab.shop-tab { width: auto; flex-grow: 1; flex-basis: 0; }
 .portrait .shop-coin-slot { padding: 6px 10px; }
 .portrait .shop-coin-slot .coin-text { font-size: 18px; }
-.app.portrait .btn.tab.shop-tab { padding: 8px 10px; margin-right: 8px; }
+.app.portrait .btn.tab.shop-tab { padding: 4px 8px; margin-right: 8px; min-height: 0; height: 42px; }
 .app.portrait .btn.tab.shop-tab.last { margin-right: 0; }
 .portrait .shop-tab-icon { width: 24px; height: 24px; margin-right: 8px; }
-.portrait .shop-tab-label { font-size: 14px; }
+.portrait .shop-tab-label { font-size: 14px; white-space: nowrap; }
+/* Portrait: the "NEW" tag sits on the tab's top-right corner so the tab stays one line tall. */
+.portrait .shop-tab > .shop-tab-new { position: absolute; top: -7px; right: 4px; margin-left: 0; }
 .portrait .shop-section { padding: 8px 10px; }
 .portrait .shop-section-hint { display: none; }
 .portrait .shop-tile { width: 48.4%; margin: 0 1.5% 10px 0; padding: 8px 6px; }

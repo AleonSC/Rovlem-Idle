@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop supplies, one section per skill), a Buy items tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, closed until opened: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
-    /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
+    /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes. What can be bought now is "new": an "N NEW" tag on the Upgrades tab, a red ◆ on its skill chip, a NEW tag on the tile.
     /// Sell rows not looked at yet are new too ("N NEW" on the Sell tab, NEW on the row) until pointed at or the tab is left.
@@ -28,7 +28,7 @@ namespace Lemrov.Unity.UI
         bool portrait;
         readonly VisualElement upgradeBody;
         readonly VisualElement sellList;
-        readonly Label sellSummary, sellTabValue;
+        readonly Label sellSummary;
         /// <summary>"New" = can be bought now (the same count as the sidebar's "N new"): on the Upgrades tab, each skill chip and each tile.</summary>
         readonly Label upgradesNew, sellNew;
         /// <summary>A small red ◆ on each skill chip while that skill has something new.</summary>
@@ -47,7 +47,7 @@ namespace Lemrov.Unity.UI
         readonly List<ItemStack> sellStacks = new List<ItemStack>();
         readonly List<string> shopSkills = new List<string>();
         string skillId;
-        long upgradeStamp, coinsStamp, worthStamp;
+        long upgradeStamp, coinsStamp;
         /// <summary>Top right of the header: holds GameScreen's second coin counter (the first is in the top bar).</summary>
         public readonly VisualElement CoinSlot;
         bool sellDirty = true;
@@ -122,11 +122,10 @@ namespace Lemrov.Unity.UI
             CoinSlot = Banner.Card("shop-coin-slot"); // GameScreen puts a coin counter here
             headLeft.Add(CoinSlot);
             var tabs = Ui.Div("shop-tabs");
-            Label unused;
-            suppliesTab = BigTab(SupplyIcon(), "Supplies", null, () => SetTab(ShopView.Supplies), out unused);
-            upgradesTab = BigTab(Art.Skill("shop"), "Buy items", null, () => SetTab(ShopView.Upgrades), out unused);
+            suppliesTab = BigTab(SupplyIcon(), "Supplies", () => SetTab(ShopView.Supplies));
+            upgradesTab = BigTab(Art.Skill("shop"), "Buy items", () => SetTab(ShopView.Upgrades));
             upgradesNew = TabTag(upgradesTab);
-            sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(ShopView.Sell), out sellTabValue);
+            sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", () => SetTab(ShopView.Sell));
             sellNew = TabTag(sellTab);
             tabs.Add(suppliesTab);
             tabs.Add(upgradesTab);
@@ -227,15 +226,13 @@ namespace Lemrov.Unity.UI
 
         /// <summary>A large tab, a wide square box: icon, a bold label and a dim second line (returned so it can change;
         /// null = no line), then a NEW tag at the right (<see cref="TabTag"/>). The selected one is a banner card.</summary>
-        static Button BigTab(Texture2D icon, string label, string sub, Action onClick, out Label subLabel)
+        static Button BigTab(Texture2D icon, string label, Action onClick)
         {
             var b = Ui.Btn("", onClick, "tab", "shop-tab");
             Banner.Card(b); // the inner line shows only while selected (USS)
             b.Add(Art.Sprite(icon, 0, label, "shop-tab-icon"));
             var col = Ui.Div("shop-tab-col");
             col.Add(Ui.Text(label, "shop-tab-label"));
-            subLabel = Ui.Text(sub ?? "", "shop-tab-sub");
-            if (sub != null) col.Add(subLabel);
             b.Add(col);
             return b;
         }
@@ -342,8 +339,6 @@ namespace Lemrov.Unity.UI
         public override void Refresh()
         {
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
-            if (new Stamp().Add((long)game.State.Bank.Version).Changed(ref worthStamp))
-                Ui.SetText(sellTabValue, "Bank worth " + Format.Compact(game.BankValue()) + "g");
             if (selling) { RefreshSell(); PollAmounts(); }
             else if (view == ShopView.Supplies) { if (coinCheck.Due(0.2f)) RefreshSupplies(); }
             else RefreshUpgrades();

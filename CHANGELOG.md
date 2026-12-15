@@ -5,6 +5,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-15
 
 - Gear window: tidier header. The subtitle says "Wearing Mining Loadout 1" (or "... · not worn"), the Loadout 1/2/3 tabs are centred with no LOADOUT label or "wearing · saves here" note, the slot title is centred between gold lines, and an empty slot reads "NOTHING EQUIPPED IN HEAD SLOT", centred
+- The Gear, Food and Potion belt windows get the same plank header as the panels (icon, "◆ TITLE ◆" on a plank, close box at the right, the subtitle under it)
+- Shop (portrait): the Supplies, Buy items and Sell items tabs are shorter, one line each; the "NEW" tag sits on the tab's top corner
+- Shop: the Sell items tab no longer shows the bank's worth under its name
+- Panel headers and section headers (ore groups, Your Field, Your Pens, Your Gods, Altar) no longer have ◆ diamonds inside the box next to the title
 - Phone layout: the skill badge is a little bigger so long skill names (Woodcutting, Inscription) fit on its name tag
 - Mining: the Clay Rock and Sand Pit have their own tunnel walls behind the work scene (wavy grey and red clay beds; crumbling sandy layers with sand heaped on the floor)
 - Clay, sand, pottery and glass: Mining has a Clay Rock (level 1) and a Sand Pit (level 10); coastal fishing spots (Mackerel Shoal, Sea Bass Rocks) and Stone Golems also turn up sand. Crafting's new Pottery & Glass group shapes clay into a Cooking Dish, melts sand into Molten Glass and blows it into Empty Vials (the Herblore shop still sells them). Vegetable Soup, Pumpkin Pie, Ember Stew and Hearty Fish Stew now each use a Cooking Dish
