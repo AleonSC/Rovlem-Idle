@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- The Gear, Food and Potion belt windows get the same plank header as the panels (icon, "◆ TITLE ◆" on a plank, close box at the right, the subtitle under it)
 - Shop (portrait): the Supplies, Buy items and Sell items tabs are shorter, one line each; the "NEW" tag sits on the tab's top corner
 - Shop: the Sell items tab no longer shows the bank's worth under its name
 - Panel headers and section headers (ore groups, Your Field, Your Pens, Your Gods, Altar) no longer have ◆ diamonds inside the box next to the title

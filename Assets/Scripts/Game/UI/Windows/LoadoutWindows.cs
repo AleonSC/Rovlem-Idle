@@ -17,7 +17,7 @@ namespace Lemrov.Unity.UI
         long stamp;
         float nextCheck;
 
-        public FoodWindow(Game game) : base(Art.Skill("food"), "Food", "loadout-window")
+        public FoodWindow(Game game) : base(Art.Skill("food"), "Food", "loadout-window", true)
         {
             this.game = game;
             Body.Add(Banner.Section("Your food", "auto-eaten in combat", "loadout-section"));
@@ -108,7 +108,7 @@ namespace Lemrov.Unity.UI
         long stamp;
         float nextCheck;
 
-        public GearWindow(Game game, Toasts toasts) : base(Art.Skill("gear"), "Gear", "loadout-window")
+        public GearWindow(Game game, Toasts toasts) : base(Art.Skill("gear"), "Gear", "loadout-window", true)
         {
             this.game = game;
             this.toasts = toasts;
