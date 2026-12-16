@@ -4,7 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
-- Fixed a crash ("UI error ... NavTarget") in portrait mode when the tutorial guide pointed at a skill tile
+- Fixed a crash ("UI error ... NavTarget") when the tutorial guide looked for a skill whose sidebar entry was folded or scrolled out of view
+- Welcome back report: the level-up jingle plays once, even when several skills levelled up while you were away
 - Tutorial: the guide now leads you through the hen step too: the Shop, the Supplies tab and the hen's Buy button, then putting her in the pen, Tend and Play
 - Tutorial: a soft gold glow and a "◆ OPEN MINING" / "START HERE" pointer show where to go next: the skill in the sidebar, then the node to work, then the next node, then the tracker when it's time to talk to Hale. The tracker lists each goal of the step (done in green, current in gold)
 - Potion belt window: the full "POTION BELT" title fits; no subtitle, "YOUR BELT" heading or hint text at the bottom; a gold rule under the header; the bank section is just a centred "IN YOUR BANK" title

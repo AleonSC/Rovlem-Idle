@@ -55,6 +55,9 @@ namespace Lemrov.Unity.UI
         }
 
         readonly List<Beat> beats = new List<Beat>();
+        /// <summary>Long jingles that play once per reveal: later beats with one get a click (beats overlap).</summary>
+        static readonly HashSet<string> OncePerReveal = new HashSet<string> { "levelup" };
+        readonly HashSet<string> jinglesPlayed = new HashSet<string>();
         float clock = -1;
         bool done = true;
 
@@ -140,6 +143,7 @@ namespace Lemrov.Unity.UI
             }
             clock = 0;
             done = false;
+            jinglesPlayed.Clear();
             // Sections without beats (the Reaper alert) come in at the start.
             for (int i = 0; i < Body.childCount; i++)
             {
@@ -204,7 +208,9 @@ namespace Lemrov.Unity.UI
             if (b.Section != null) b.Section.AddToClassList("shown");
             if (b.Bar != null) b.Bar.style.width = Length.Percent(b.BarTo);
             if (b.Flash) Ui.Pulse(b.El, "beat-flash", 0.25f);
-            if (sound && b.Sound != null) AudioManager.Sfx(b.Sound, b.Volume);
+            if (!sound || b.Sound == null) return;
+            if (OncePerReveal.Contains(b.Sound) && !jinglesPlayed.Add(b.Sound)) AudioManager.Sfx("click", 0.3f);
+            else AudioManager.Sfx(b.Sound, b.Volume);
         }
 
         /// <summary>Make <paramref name="el"/> a beat of the reveal, in the order it is called (the order on screen).</summary>
