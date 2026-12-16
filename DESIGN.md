@@ -104,7 +104,8 @@ and, at 99, gloves with a perk of their own.
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Ranged/
   Magic, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
   town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
-  cards: the LV tag on the icon's top edge, HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
+  cards: the LV tag on the icon's top edge, the armour tier it needs ("TIER 2") on its bottom edge (dim gold: your
+  armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
   its max hit), time and xp per kill, Loot and Fight.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
 - **Abilities** (every style): landing hits raises that style's proficiency (1-99). Each style unlocks 7 abilities (at

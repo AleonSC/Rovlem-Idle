@@ -38,6 +38,9 @@ namespace Lemrov.Unity.UI
         {
             public MonsterDef Monster;
             public Label Level, YouHit, YouSub, ItHit, ItSub;
+            /// <summary>The armour tier tag on the portrait's bottom edge (null if the monster needs none) and its text.</summary>
+            public VisualElement Armour;
+            public Label ArmourText;
             public Bar YouBar, ItBar;
         }
 
@@ -395,6 +398,14 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(odds.Level, "Combat level " + m.CombatLevel + ". At or below yours you can take it on; up to "
                 + CombatFormulas.StretchLevels + " above needs good gear and food.");
             well.Add(odds.Level);
+            // Armour tier tag across the portrait's bottom edge, coloured by how your armour stands (Refresh).
+            if (m.ArmourTier > ArmourTiers.None)
+            {
+                odds.Armour = Banner.IconTag(Art.Load("Ui", "slot_head"), "Armour tier", out odds.ArmourText, "monster-armour");
+                Ui.SetText(odds.ArmourText, "TIER " + m.ArmourTier);
+                well.Add(odds.Armour);
+                well.AddToClassList("has-armour");
+            }
             head.Add(well);
             var headCol = Ui.Div("monster-head-col");
             var nameRow = Ui.Div("monster-name-row");
@@ -510,9 +521,15 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(o.ItHit, Format.Percent(taken));
                 o.ItBar.Set(taken);
                 Ui.SetText(o.ItSub, "max " + CombatFormulas.MonsterMaxHit(m, lo) + " dmg");
-                string armour = ArmourTiers.Describe(m, lo.ArmourTier);
-                HoverCard.Hint(o.ItSub, "It hits up to " + CombatFormulas.MonsterMaxHit(m, lo) + " every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo))
-                    + (armour != null ? "\nArmour tier needed: " + armour : ""));
+                HoverCard.Hint(o.ItSub, "It hits up to " + CombatFormulas.MonsterMaxHit(m, lo) + " every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo)));
+                if (o.Armour != null)
+                {
+                    int behind = ArmourTiers.Behind(m, lo.ArmourTier);
+                    o.Armour.EnableInClassList("armour-ok", behind == 0);
+                    o.Armour.EnableInClassList("armour-behind", behind == 1);
+                    o.Armour.EnableInClassList("armour-far", behind >= 2);
+                    HoverCard.Hint(o.Armour, ArmourTiers.Hint(m, lo.ArmourTier));
+                }
                 o.ItHit.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m, lo));
                 var match = CombatFormulas.MatchupOf(st, m);
                 for (int i = 0; i < MatchupClasses.Length; i++) o.Level.EnableInClassList(MatchupClasses[i], i == (int)match);

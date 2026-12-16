@@ -1,4 +1,6 @@
-# Armour tier tag on monster cards (mockup)
+# Armour tier tag on monster cards (mockup, option A approved and built)
+
+Approved 2026-12-16 (see DECISIONS.md): option A, built in `CombatPanel.MonsterCard` (`.monster-armour` in combat.uss).
 
 Monsters from the Goblin on need an armour tier (`ArmourTiers.cs`). Today only the wiki page and the "It hits" hover
 say so; this puts it on the monster card. Three placements, same three states (the LV tag's colour scheme):

@@ -46,6 +46,12 @@ Entry format:
   on any part, depending on the items design ... i want an item for each slot at least").
 - Rejected: only the Burlap Hood worn; every stealth item in the two pockets; one extra stealth slot.
 
+## 2026-12-16: Armour tier tag on the monster card's portrait (mockup option A)
+- Decision: build `mockups/armour-tier-tag` option A: a "TIER N" tag across the bottom edge of the monster portrait,
+  mirroring the LV tag; dim gold = enough, bright gold = 1 behind, red = 2+ behind; a hover explains it.
+- Why: owner picked A (the recommended one: the most compact, the card keeps its size).
+- Rejected: B (a fourth stat chip), C (a third line in the odds box).
+
 ## 2026-12-16: Armour tiers are numbers set on the items
 - Decision: every helmet, body and legs piece carries an armour tier, 1 to 7 (bronze/leather/apprentice 1 ... astralite/
   rifthide/astral 7); monsters show "Tier N". The tier is set on the item, not worked out from its wear level.

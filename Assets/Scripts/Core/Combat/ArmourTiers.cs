@@ -48,6 +48,18 @@ namespace Lemrov
         /// <summary>"Tier 2", or "None".</summary>
         public static string Name(int tier) { return tier <= None ? "None" : "Tier " + tier; }
 
+        /// <summary>The monster card's armour tag hover: what the tier means and how yours stands, or null if it needs none.</summary>
+        public static string Hint(MonsterDef m, int yourTier)
+        {
+            if (m.ArmourTier <= None) return null;
+            int behind = Behind(m, yourTier);
+            string head = "Needs armour tier " + m.ArmourTier + ": your helmet, body and legs tiers, averaged, must reach it.\n";
+            if (behind == 0) return head + "Yours is tier " + yourTier + ": enough.";
+            return head + "Yours is tier " + yourTier + " (" + behind + " behind): it gets +" + Math.Round(GameRules.TierBehindAccuracy * behind * 100)
+                + "% accuracy and +" + Math.Round(GameRules.TierBehindDamage * behind * 100) + "% max hit."
+                + (behind >= 2 ? " One hit can kill you." : " Bring plenty of food.");
+        }
+
         /// <summary>What a monster needs and how your armour stands, for the wiki and the monster card's hover:
         /// "Tier 2 (yours: tier 2)", or "Tier 2 (yours: tier 1): you're 1 tier behind, +50% accuracy and +60% max hit
         /// for it". Null if it needs none.</summary>

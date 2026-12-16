@@ -209,6 +209,8 @@ static partial class Tests
         Check(skel.ArmourTier == 3 && ArmourTiers.Behind(skel, 3) == 0 && ArmourTiers.Behind(skel, 1) == 2 && ArmourTiers.Behind(skel, 6) == 0, "tiers behind");
         Check(ArmourTiers.Behind(content.Monster("chicken"), ArmourTiers.None) == 0, "a monster with no tier never punishes");
         Check(ArmourTiers.Describe(skel, 3) == "Tier 3 (yours: tier 3)" && ArmourTiers.Describe(skel, 2).Contains("1 tier behind") && ArmourTiers.Describe(content.Monster("chicken"), 0) == null, "described: " + ArmourTiers.Describe(skel, 2));
+        Check(ArmourTiers.Hint(skel, 3).Contains("enough") && ArmourTiers.Hint(skel, 2).Contains("+60% max hit") && ArmourTiers.Hint(skel, 1).Contains("+120% max hit")
+            && ArmourTiers.Hint(skel, 1).Contains("can kill") && ArmourTiers.Hint(content.Monster("chicken"), 0) == null, "the card tag's hover: " + ArmourTiers.Hint(skel, 2));
         var bare = NewGame();
         Check(CombatFormulas.MonsterMaxHit(content, bare.State, skel) == (int)Math.Floor(skel.MaxHit * ArmourTiers.DamageMultiplier(3) + 1e-9), "three tiers behind: max hit raised");
         var even = new MonsterDef { Id = "even", MaxHit = 100, AttackLevel = 20 };
