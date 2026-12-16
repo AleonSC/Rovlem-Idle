@@ -183,18 +183,18 @@ static partial class Tests
                     if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
                 break;
             }
-        // Fight scene clips (CombatScene.cs, anim.py build_combat): each style, its sword metals, and every monster.
+        // Fight scene clips (CombatScene.cs, anim.py build_combat): the body, each style's arm, every monster, and a
+        // fight look (art/fight_gear.py) for every weapon, helmet, body, legs and shield (not a skilling outfit's).
+        if (!File.Exists(art + "Anim/player_fight_body.png")) missing.Add("Anim/player_fight_body");
         foreach (var style in CombatStyle.Skills)
-            foreach (var name in new[] { "player_fight_" + style, "player_fight_" + style + "_idle" })
-                if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
-        if (!File.Exists(art + "Anim/player_hurt.png")) missing.Add("Anim/player_hurt");
+            if (!File.Exists(art + "Anim/player_fight_" + style + "_arm.png")) missing.Add("Anim/player_fight_" + style + "_arm");
         foreach (var it in content.ItemList)
-            if (it.Equip != null && it.Id.EndsWith("_sword"))
-            {
-                string metal = it.Id.Substring(0, it.Id.Length - "_sword".Length);
-                foreach (var name in new[] { "player_fight_melee_" + metal, "player_fight_melee_idle_" + metal })
-                    if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
-            }
+        {
+            var e = it.Equip;
+            if (e == null || e.Covers != null) continue;
+            if (e.Slot != EquipSlot.Weapon && e.Slot != EquipSlot.Head && e.Slot != EquipSlot.Body && e.Slot != EquipSlot.Legs && e.Slot != EquipSlot.Shield) continue;
+            if (!File.Exists(art + "Anim/gear_" + it.Id + ".png")) missing.Add("Anim/gear_" + it.Id);
+        }
         foreach (var m in content.MonsterList)
             foreach (var clip in new[] { "idle", "attack", "hit", "death" })
                 if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);

@@ -91,8 +91,8 @@ and, at 99, gloves with a perk of their own.
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it; combat has 3 per
   style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel, top to bottom:
-  a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (your
-  nameplate at its top left: HP with the eat line and swing), then the loadout bar: four buttons (Rotation, Style, Food,
+  a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
+  your equipped weapon, helmet, body, legs and shield; your nameplate at its top left: HP with the eat line and swing), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Ranged/
   Magic, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
   town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster

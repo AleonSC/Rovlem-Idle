@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Fight scene: your character now wears the weapon, helmet, body armour, legs and shield you have equipped (every metal, leather and robe tier, each bow and staff, and the rare pieces). With no weapon you fight bare-handed
 - Fixed the Combat Rotation, Style, Food and Gear popups being too narrow (the Rotation popup's text ran down one letter per line)
 - Combat panel layout: under the fight scene, one bar with four buttons (Rotation, Style, Food, Gear) that show what's set and open each in a popup; this replaces the rotation bar, the style bar, the food on your nameplate and the Gear button on the scene. Your nameplate shows just HP (with the gold eat line) and swing
 - Combat route: one sideways row you can scroll, under a centred "ROUTE FROM TOWN" header; the area's name (gold) and its flavour line sit centred under their own header. Both fold away with the chevron at the far right

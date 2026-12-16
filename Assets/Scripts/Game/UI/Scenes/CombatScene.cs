@@ -12,9 +12,11 @@ namespace Lemrov.Unity.UI
     /// (Tools/ArtGen/anim.py <c>build_combat</c>). The enemy's nameplate (a small banner card, top right) carries its HP
     /// and swing bars (yours are in the Combat panel's bar under the scene), the kill streak is a gold tag at the top centre; damage splats float over each fighter.
     ///
-    /// Clips: "player_fight_&lt;style&gt;[_&lt;metal&gt;]" (7 frames: ready, raise, raise, high, swing, impact, recover;
-    /// melee shows the worn sword's metal) and its "_idle", "player_hurt", and per monster "&lt;id&gt;_idle", "_attack"
-    /// (same 7 frames), "_hit" and "_death".
+    /// You are drawn in layers that share one frame (Tools/ArtGen art/fight_gear.py): "player_fight_body", the worn
+    /// legs, body, head and shield ("gear_&lt;id&gt;", body layout: idle 0-1 (0 also while attacking), hurt 2-4), the
+    /// worn weapon ("gear_&lt;id&gt;") and "player_fight_&lt;style&gt;_arm" on top (arm layout: attack 0-6 = ready, raise,
+    /// raise, high, swing, impact, recover; idle 7-8; hurt 9-11). Per monster: "&lt;id&gt;_idle", "_attack" (the same 7
+    /// attack frames), "_hit" and "_death".
     ///
     /// Timing follows the rules, never leads them: each side winds up with its swing bar (frames 0-4), and on
     /// <see cref="Game.CombatHit"/> lunges in (Melee and monsters) or looses an arrow / spell orb (Ranged, Magic).
@@ -40,7 +42,12 @@ namespace Lemrov.Unity.UI
         readonly List<VisualElement> tiles = new List<VisualElement>();
         readonly VisualElement stage, player, monster, playerSplats, monsterSplats, popups, shot;
         readonly PopLayer playerSplatPops, monsterSplatPops, lootPops;
-        readonly AnimSprite playerSprite, monsterSprite;
+        readonly AnimSprite playerSprite, monsterSprite, armSprite;
+        /// <summary>The worn gear's layers between the body and the arm, in <see cref="GearOrder"/>.</summary>
+        readonly AnimSprite[] gearSprites = new AnimSprite[GearOrder.Length];
+        readonly Clip[] gearClips = new Clip[GearOrder.Length];
+        readonly string[] gearWorn = new string[GearOrder.Length];
+        static readonly EquipSlot[] GearOrder = { EquipSlot.Legs, EquipSlot.Body, EquipSlot.Head, EquipSlot.Shield, EquipSlot.Weapon };
         readonly Bar monsterHp, monsterSwing;
         readonly Label monsterName, monsterHpText, caption, streak;
         /// <summary>Kill counts where the streak badge steps up a tier (bigger, warmer): "streak-1" from the first, and so on.</summary>
@@ -64,10 +71,10 @@ namespace Lemrov.Unity.UI
         float freeze, shakeT = 99f, shownShake;
         bool pDashes, shotMagic;
         Action fall;
-        // The fight clips for the worn weapon (its style, a sword's metal), looked up again only when it changes.
-        bool fightClipsSet;
-        string fightWeapon;
-        Clip fightIdle, fightAttack, hurt;
+        // The body and the style's arm (looked up again when the style changes); the idle bob's clock.
+        string armStyle;
+        Clip bodyClip, armClip;
+        float idleT;
 
         public CombatScene(Game game) : base("work-scene", "combat-scene")
         {
@@ -78,8 +85,16 @@ namespace Lemrov.Unity.UI
             Root.Add(stage);
 
             player = Ui.Div("combat-fighter");
-            playerSprite = new AnimSprite(FramePx, "combat-sprite");
+            playerSprite = new AnimSprite(FramePx, "combat-sprite", "combat-layer");
             player.Add(playerSprite);
+            for (int i = 0; i < gearSprites.Length; i++)
+            {
+                gearSprites[i] = new AnimSprite(FramePx, "combat-sprite", "combat-layer");
+                Ui.Show(gearSprites[i], false);
+                player.Add(gearSprites[i]);
+            }
+            armSprite = new AnimSprite(FramePx, "combat-sprite", "combat-layer");
+            player.Add(armSprite);
             playerSplats = Ui.Div("splats");
             playerSplatPops = new PopLayer(playerSplats, game, true);
             player.Add(playerSplats);
@@ -330,31 +345,30 @@ namespace Lemrov.Unity.UI
             SceneKit.SetTiles(tiles, tex);
         }
 
-        /// <summary>Look the fight clips up again when the worn weapon (and so the style) changes.</summary>
+        /// <summary>Look the layers up again when the worn gear (or the style) changes. Gear with no fight look shows nothing.</summary>
         void SyncFightClips()
         {
-            var weapon = Gear.Worn(game.State, EquipSlot.Weapon);
-            if (fightClipsSet && (object)weapon == (object)fightWeapon) return;
-            fightClipsSet = true;
-            fightWeapon = weapon;
+            for (int i = 0; i < GearOrder.Length; i++)
+            {
+                var id = Gear.Worn(game.State, GearOrder[i]);
+                if ((object)id == (object)gearWorn[i]) continue;
+                gearWorn[i] = id;
+                gearClips[i] = id != null ? Clip.Load("gear_" + id) : null;
+                Ui.Show(gearSprites[i], gearClips[i] != null);
+            }
             string style = CombatStyle.Of(game.Content, game.State);
-            fightIdle = FightClip(style, true, weapon);
-            fightAttack = FightClip(style, false, weapon);
+            if (bodyClip == null) bodyClip = Clip.Load("player_fight_body");
+            if (style != armStyle) { armStyle = style; armClip = Clip.Load("player_fight_" + style + "_arm"); }
         }
 
-        /// <summary>The style's clip, with the worn sword's metal for Melee ("iron_sword" → "_iron").</summary>
-        static Clip FightClip(string style, bool idle, string weapon)
+        /// <summary>Every layer at one moment: <paramref name="arm"/> in the arm layout, the rest follow (body layout).</summary>
+        void ShowPlayer(int arm)
         {
-            string name = "player_fight_" + style + (idle ? "_idle" : "");
-            if (style == SkillIds.Melee)
-            {
-                if (weapon != null && weapon.EndsWith("_sword"))
-                {
-                    var metal = Clip.Load(name + "_" + weapon.Substring(0, weapon.Length - "_sword".Length));
-                    if (metal != null) return metal;
-                }
-            }
-            return Clip.Load(name);
+            int body = arm < 7 ? 0 : arm - 7;
+            playerSprite.Show(bodyClip, body);
+            armSprite.Show(armClip, arm);
+            for (int i = 0; i < GearOrder.Length; i++)
+                if (gearClips[i] != null) gearSprites[i].Show(gearClips[i], GearOrder[i] == EquipSlot.Weapon ? arm : body);
         }
 
         /// <summary>Attack frames: wind up with the swing (0-4), impact when the blow lands, then recover.</summary>
@@ -392,15 +406,11 @@ namespace Lemrov.Unity.UI
             float reach = Math.Max(0, (mx + MonsterBody) - (px + PlayerBody) - 80f);
             SyncFightClips();
 
-            // You: wind up with the swing bar, dash in on a melee blow, flinch when hit.
-            if (hurt == null) hurt = Clip.Load("player_hurt");
-            if (pHurt < HurtSeconds && hurt != null) playerSprite.Show(hurt, (int)(pHurt / HurtSeconds * hurt.Count));
-            else if (ca == null)
-            {
-                if (playerSprite.Current != fightIdle) playerSprite.Play(fightIdle, 2f, true);
-            }
-            else playerSprite.Show(fightAttack, AttackFrame(pAtk, pTravel, alive ? ca.PlayerSwing01 : 0));
-            playerSprite.Tick(dt);
+            // You: wind up with the swing bar, dash in on a melee blow, flinch when hit; bob at 2 frames a second between fights.
+            idleT = (idleT + dt) % 1f;
+            if (pHurt < HurtSeconds) ShowPlayer(9 + Math.Min(2, (int)(pHurt / HurtSeconds * 3)));
+            else if (ca == null) ShowPlayer(7 + (int)(idleT * 2f) % 2);
+            else ShowPlayer(AttackFrame(pAtk, pTravel, alive ? ca.PlayerSwing01 : 0));
             float pOff = (pDashes ? Lunge(pAtk, reach) : 0) - Knock(pKnock, 10f);
             player.style.left = px;
             player.style.translate = new Translate(pOff, 0);
