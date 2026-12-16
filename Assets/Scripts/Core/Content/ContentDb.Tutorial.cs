@@ -61,7 +61,6 @@ namespace Lemrov
             s.Goals.Add(Goal(Stat.ItemGained("raw_shrimp"), 5, "Catch Raw Shrimp", "raw_shrimp", "fishing", "spot_shrimp"));
             s.Goals.Add(Goal(Stat.ItemGained("shrimp"), 5, "Cook Shrimp", "shrimp", "cooking", "cook_shrimp"));
             s.Reveals.Add(Tutorial.Combat);
-            s.Reveals.Add(Tutorial.Food);
             s.Reveals.Add(Tutorial.Gear);
             s.Reveals.Add(SkillIds.Melee);
             s.Reveals.Add(SkillIds.Ranged);
@@ -71,7 +70,7 @@ namespace Lemrov
 
             s = TStep(t, "fight", "Beat 3 Straw Dummies", "To the yard", Tutorial.Combat, 100,
                 Say(hale, "Let's see your sword arm. The Training Yard's dummies won't hurt you much."),
-                Say(hale, "Fighting runs on its own too. Your weapon picks your style: Melee, Ranged or Magic. Pick your food with the Food button up top."));
+                Say(hale, "Fighting runs on its own too. Your weapon picks your style: Melee, Ranged or Magic. Pick your food with the Food button in the Combat panel."));
             s.Goals.Add(Goal(Stat.Kills("straw_dummy"), 3, "Beat Straw Dummies", null, null, null, "straw_dummy"));
             s.Reveals.Add(Tutorial.Shop);
             HandIn(s, "Three dummies down.", "I saw. Straw everywhere.", "Report back");

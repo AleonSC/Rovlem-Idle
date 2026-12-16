@@ -11,7 +11,7 @@ namespace Lemrov.Unity.UI
     /// the "welcome back" modal.
     ///
     /// Portrait (phones) keeps one row on top: the action, totems (icons only) and a ☰ button whose menu holds
-    /// the wiki search, the Food/Gear/Daily icons and the profile buttons (the same elements, moved by
+    /// the wiki search, the Gear/Daily icons and the profile buttons (the same elements, moved by
     /// <see cref="SetPortrait"/>). The sidebar becomes five bottom tabs: Skills and More open a sheet of tiles, Combat,
     /// Bank and Shop go straight to their panel.
     /// </summary>
@@ -61,7 +61,6 @@ namespace Lemrov.Unity.UI
         Label dailyBadge;
         VisualElement dailyButton;
         DailyWindow dailyWindow;
-        FoodWindow foodWindow;
         PotionWindow potionWindow;
         GearWindow gearWindow;
         DevPanel dev;
@@ -120,12 +119,11 @@ namespace Lemrov.Unity.UI
             top.Add(brand);
             top.Add(Ui.Div("topbar-spacer"));
 
-            // Food, gear and potion pickers left of the action box (which fills the rest); daily tasks
+            // Gear and potion pickers left of the action box (which fills the rest); daily tasks
             // (badge = ready to claim), Appearance and Settings right of it. Appearance and Settings open panels,
-            // the others windows. Portrait (SetPortrait): Food and Gear are More tiles; the rest go in the ☰ menu.
+            // the others windows. Food is picked in the Combat panel. Portrait (SetPortrait): Gear and Potions are More tiles; the rest go in the ☰ menu.
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             // Each waits until the tutorial reaches it (GameScreen.Tutorial.cs).
-            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Food, TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow))));
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", OpenGear)));
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, TopIcon(topIconsLeft, Art.Skill("herblore"), "Potion belt", () => OpenOnly(potionWindow))));
             top.Add(topIconsLeft);
@@ -430,7 +428,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Android back: close an open top-bar window, menu or sheet. False if none was open.</summary>
         public bool CloseWindow()
         {
-            foreach (var w in new Window[] { foodWindow, potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var w in new Window[] { potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
             return false;
         }
@@ -459,7 +457,7 @@ namespace Lemrov.Unity.UI
         void OpenOnly(Window w)
         {
             if (w == null) return;
-            foreach (var other in new Window[] { foodWindow, potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var other in new Window[] { potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (other != null && other != w) other.Close();
             w.Toggle();
         }
@@ -508,7 +506,6 @@ namespace Lemrov.Unity.UI
             windowHost.Add(skillsSheet.Root);
             windowHost.Add(moreSheet.Root);
             dailyWindow = null;
-            foodWindow = null;
             potionWindow = null;
             gearWindow = null;
             game = g;
@@ -554,9 +551,7 @@ namespace Lemrov.Unity.UI
             game.ActiveClicked += OnActiveClicked;
             dailyWindow = new DailyWindow(game, toasts);
             windowHost.Add(dailyWindow.Root);
-            foodWindow = new FoodWindow(game);
             gearWindow = new GearWindow(game, toasts);
-            windowHost.Add(foodWindow.Root);
             potionWindow = new PotionWindow(game);
             windowHost.Add(potionWindow.Root);
             windowHost.Add(gearWindow.Root);
@@ -569,8 +564,8 @@ namespace Lemrov.Unity.UI
                 toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
         }
 
-        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings) and the profile box into the ☰ menu (Food and
-        /// Gear are More tiles; USS hides the left icons and the search box); landscape puts them back where they were
+        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings) and the profile box into the ☰ menu (Gear
+        /// and Potions are More tiles; USS hides the left icons and the search box); landscape puts them back where they were
         /// built (icons beside the action box, profile atop the sidebar).</summary>
         public override void SetPortrait(bool on)
         {
@@ -742,7 +737,6 @@ namespace Lemrov.Unity.UI
                 Ui.Show(menuBadge, claim > 0);
             }
             if (dailyWindow != null) dailyWindow.Refresh();
-            if (foodWindow != null) foodWindow.Refresh();
             if (potionWindow != null) potionWindow.Refresh();
             if (gearWindow != null) gearWindow.Refresh();
             string q = topSearch.value ?? "";

@@ -176,7 +176,6 @@ namespace Lemrov.Unity.UI
             // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
             reachTiles.Clear();
-            reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Food, WindowTile(moreGrid, "food", "Food", () => foodWindow)));
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, ActionTile(moreGrid, "gear", "Gear", OpenGear)));
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.

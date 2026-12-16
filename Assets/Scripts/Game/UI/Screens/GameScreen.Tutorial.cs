@@ -123,7 +123,7 @@ namespace Lemrov.Unity.UI
         {
             if (game == null || game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return true;
             if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return true;
-            foreach (var w in new Window[] { foodWindow, potionWindow, gearWindow, dailyWindow, menuWindow })
+            foreach (var w in new Window[] { potionWindow, gearWindow, dailyWindow, menuWindow })
                 if (w != null && w.IsOpen) return true;
             return false;
         }

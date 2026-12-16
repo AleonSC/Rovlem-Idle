@@ -199,7 +199,7 @@ namespace Lemrov.Unity.UI
             {
                 var sk = c.Skill(k);
                 if (sk != null && sk.Kind == SkillKind.Combat) continue; // they come with Combat
-                if (k == Tutorial.Food || k == Tutorial.Gear) continue;
+                if (k == Tutorial.Gear) continue;
                 names.Add(sk != null ? sk.Name : char.ToUpperInvariant(k[0]) + k.Substring(1));
             }
             if (names.Count == 0) return null;

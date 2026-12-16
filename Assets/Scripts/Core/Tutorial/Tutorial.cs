@@ -94,8 +94,7 @@ namespace Lemrov
         public const string Achievements = "achievements";
         public const string Statistics = "statistics";
         public const string Wiki = "wiki";
-        /// <summary>Top-bar buttons: Food and Gear come with Combat; Daily tasks and the potion belt once it's over.</summary>
-        public const string Food = "food";
+        /// <summary>Top-bar buttons: Gear comes with Combat; Daily tasks and the potion belt once it's over.</summary>
         public const string Gear = "gear";
         public const string Daily = "daily";
         public const string Potions = "potions";
@@ -289,6 +288,6 @@ namespace Lemrov
         }
 
         /// <summary>The sidebar keys that aren't skills.</summary>
-        public static readonly string[] Keys = { Bank, Shop, Queue, Combat, Pets, Completion, Achievements, Statistics, Wiki, Food, Gear, Daily, Potions };
+        public static readonly string[] Keys = { Bank, Shop, Queue, Combat, Pets, Completion, Achievements, Statistics, Wiki, Gear, Daily, Potions };
     }
 }

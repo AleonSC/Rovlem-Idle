@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Top bar: the Food button is gone (and the Food tile in the portrait More sheet). Pick your food with the Food button in the Combat panel, or "Use as combat food" in the bank
 - HP: you start with 100 HP and each Hitpoints level adds 10 (1,080 at level 99, was 100 a level). Monster hits and food healing shrink to match, so fights feel the same at the monster's level (e.g. Salmon heals 120, the Hollow Star hits up to 870)
 - Hitpoints page: no longer empty. A Vitals card shows your HP (with the auto-eat line), regen, damage taken, how much your food heals, when you auto-eat, your knock-out time and Hitpoints' share of your combat level. Below it, the Survival tree: a point every 3 Hitpoints levels, always on whatever you fight with. Thick Hide (more max HP), Hardy (less damage), Last Stand (less damage when low), Steady Breath (more regen), Hearty Appetite (food heals more), Light Eater (bites sometimes free), Shake It Off (shorter knock-outs while thieving), Watchful (eat sooner), Undying (a chance to survive a killing blow, once a fight). Food labels and the eat line follow the tree
 - Bank: a "Skilling" filter chip next to Sort shows only your skilling items (outfits, skill gloves, skilling jewellery, Thieving stealth items, Devotion relics) in whichever tab is open

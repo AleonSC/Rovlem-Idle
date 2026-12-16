@@ -40,7 +40,7 @@ namespace Lemrov
             new TipDef { Id = WishOrbs, Title = "Wish orbs",
                 Body = "Any action or attack may turn up one of seven wish orbs, about one every 40 hours. You can hold one of each. Collect them all." },
             new TipDef { Id = Death, Title = "You were knocked out",
-                Body = "When your HP runs out the fight stops. Bring food: you eat it on your own when your HP gets low. Pick it with the Food button at the top.",
+                Body = "When your HP runs out the fight stops. Bring food: you eat it on your own when your HP gets low. Pick it with the Food button in the Combat panel.",
                 WikiKind = Lemrov.WikiKind.Topic, WikiId = "combat" },
             new TipDef { Id = Quests, Title = "Quests",
                 Body = "Someone needs your help. Quests tell a story in a few steps and pay Questing XP and rewards. Find them under Quests in the sidebar." },

@@ -7,8 +7,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The food you eat in combat or the tea you drink while thieving: a square well with the chosen item and its stack
-    /// count, the name with a "HEALS +12" tag and when it eats, and a picker of icon tiles (the same foods as the top-bar
-    /// <see cref="FoodWindow"/>, plus "No food"). Rules are in <see cref="Game.SetFood"/> / <see cref="Game.SetTea"/>.
+    /// count, the name with a "HEALS +12" tag and when it eats, and a picker of icon tiles (every food in the bank,
+    /// plus "No food"). Rules are in <see cref="Game.SetFood"/> / <see cref="Game.SetTea"/>.
     /// Card mode (the Thieving page's tea card): a dim banner card with your Stature bar, Change and the picker inline.
     /// Plate mode (the Combat panel): <see cref="Well"/> (tagged FOOD) and <see cref="Line"/> may be placed by the panel;
     /// the well, or <see cref="OpenPicker"/> (the panel's Food button), opens the picker as a <see cref="Popup"/>; the line shows about how many fights of the current
