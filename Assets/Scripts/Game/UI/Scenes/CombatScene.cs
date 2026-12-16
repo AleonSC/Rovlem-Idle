@@ -9,8 +9,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The fight at the top of the Combat panel, drawn like a skill's <see cref="WorkScene"/>: the area's backdrop
     /// ("bg_area_&lt;areaId&gt;") tiled at 3x, you on the left and the monster on the right, both 48px clips at 3x
-    /// (Tools/ArtGen/anim.py <c>build_combat</c>). Nameplates in the corners (small banner cards) carry HP and swing
-    /// bars, the kill streak is a gold tag at the top centre; damage splats float over each fighter.
+    /// (Tools/ArtGen/anim.py <c>build_combat</c>). The enemy's nameplate (a small banner card, top right) carries its HP
+    /// and swing bars (yours are in the Combat panel's bar under the scene), the kill streak is a gold tag at the top centre; damage splats float over each fighter.
     ///
     /// Clips: "player_fight_&lt;style&gt;[_&lt;metal&gt;]" (7 frames: ready, raise, raise, high, swing, impact, recover;
     /// melee shows the worn sword's metal) and its "_idle", "player_hurt", and per monster "&lt;id&gt;_idle", "_attack"
@@ -41,8 +41,8 @@ namespace Lemrov.Unity.UI
         readonly VisualElement stage, player, monster, playerSplats, monsterSplats, popups, shot;
         readonly PopLayer playerSplatPops, monsterSplatPops, lootPops;
         readonly AnimSprite playerSprite, monsterSprite;
-        readonly Bar playerHp, playerSwing, monsterHp, monsterSwing;
-        readonly Label playerHpText, monsterName, monsterHpText, caption, streak;
+        readonly Bar monsterHp, monsterSwing;
+        readonly Label monsterName, monsterHpText, caption, streak;
         /// <summary>Kill counts where the streak badge steps up a tier (bigger, warmer): "streak-1" from the first, and so on.</summary>
         static readonly int[] StreakTiers = { 2, 10, 25, 50, 100 };
         int shownStreak = -1;
@@ -54,7 +54,7 @@ namespace Lemrov.Unity.UI
 
         AreaDef shownArea;
         bool shownBg;
-        long hpStamp, monsterStamp, captionStamp;
+        long monsterStamp, captionStamp;
         string monsterId;
         Clip mIdle, mAttack, mHit, mDeath;
         MonsterState mState;
@@ -107,28 +107,6 @@ namespace Lemrov.Unity.UI
             lootPops = new PopLayer(popups, game);
             stage.Add(popups);
 
-            Label youName;
-            var youPlate = Plate("combat-plate-left", out youName, out playerHpText, out playerHp, out playerSwing);
-            youName.text = "You";
-            // Under your plate: the rotation's cooldowns (Core Abilities) and which one fires next.
-            cooldownRow = Ui.Div("row", "combat-plate-abilities");
-            for (int i = 0; i < cooldownCells.Length; i++)
-            {
-                var cell = Ui.Div("combat-cd");
-                cooldownIcons[i] = Art.Slot(0, "combat-cd-icon");
-                cell.Add(cooldownIcons[i]);
-                cooldownTexts[i] = Ui.Text("", "combat-cd-text");
-                cell.Add(cooldownTexts[i]);
-                cooldownCells[i] = cell;
-                cooldownRow.Add(cell);
-            }
-            nextText = Ui.Text("", "combat-cd-next");
-            cooldownRow.Add(nextText);
-            youPlate.Add(cooldownRow);
-            wardTag = Banner.Tag("", "combat-stun-tag", "combat-ward-tag");
-            Ui.Show(wardTag, false);
-            youPlate.Add(wardTag);
-            Root.Add(youPlate);
             var monsterPlate = Plate("combat-plate-right", out monsterName, out monsterHpText, out monsterHp, out monsterSwing);
             stunTag = Banner.Tag("STUNNED  ·  SKIPS 1 ATTACK", "combat-stun-tag");
             Ui.Show(stunTag, false);
@@ -161,58 +139,26 @@ namespace Lemrov.Unity.UI
             game.ActiveClicked -= OnActiveClicked;
         }
 
-        // Your plate's cooldown row: one cell per rotation slot; the enemy plate's stun tag; the ability's name over the foe.
-        readonly VisualElement[] cooldownCells = new VisualElement[5], cooldownIcons = new VisualElement[5];
-        readonly Label[] cooldownTexts = new Label[5];
-        VisualElement cooldownRow;
-        Label nextText, stunTag, wardTag, abilityPop;
+        // The enemy plate's state tag; the ability's name over the foe.
+        Label stunTag, abilityPop;
         float abilityPopT = 99f;
-        long cooldownStamp;
-        readonly List<AbilityDef> rotation = new List<AbilityDef>();
         const float AbilityPopSeconds = 1.1f;
 
-        /// <summary>The rotation under your plate: each ability's icon with its cooldown left ("5s", gold when ready), and
-        /// "Rend next". Hidden when the style you fight with has none switched on.</summary>
+        /// <summary>The enemy's state tag (stunned or frozen, bleeding or burning, marked) and the ability pop's fade.</summary>
         void RefreshCooldowns(CombatAction ca, float dt)
         {
             abilityPopT += dt;
             if (abilityPopT > AbilityPopSeconds && abilityPop.ClassListContains("hidden") == false) Ui.Show(abilityPop, false);
-            // The enemy's state (stunned, bleeding or burning, marked) and yours (ward, Barrage).
-            string enemy = null, you = null;
+            string enemy = null;
             if (ca != null && ca.MonsterAlive)
             {
                 bool magic = CombatStyle.Of(game.Content, game.State) == SkillIds.Magic;
                 if (ca.EnemyStunned) enemy = magic ? "FROZEN  ·  SKIPS 1 ATTACK" : "STUNNED  ·  SKIPS 1 ATTACK";
                 else if (ca.EnemyBleeding) enemy = magic ? "BURNING" : "BLEEDING";
                 if (ca.EnemyMarked) enemy = enemy != null ? enemy + "  ·  MARKED" : "MARKED  ·  +DAMAGE";
-                if (ca.WardHits > 0) you = "WARD  ·  " + ca.WardHits + (ca.WardHits == 1 ? " HIT" : " HITS");
-                if (ca.HasteShots > 0) you = (you != null ? you + "  ·  " : "") + "BARRAGE  ·  " + ca.HasteShots + " LEFT";
             }
             if (enemy != null) Ui.SetText(stunTag, enemy);
             Ui.Show(stunTag, enemy != null);
-            if (you != null) Ui.SetText(wardTag, you);
-            Ui.Show(wardTag, you != null);
-            string style = ca != null ? CombatStyle.Of(game.Content, game.State) : null;
-            if (style == null) rotation.Clear();
-            else Abilities.Rotation(game.Content, game.State, style, rotation);
-            var next = ca != null ? ca.NextAbility : null;
-            var stamp = new Stamp().Add((long)rotation.Count).Add(next);
-            for (int i = 0; i < rotation.Count; i++) stamp = stamp.Add(rotation[i]).Add((long)Math.Ceiling(ca.CooldownLeft(rotation[i].Id)));
-            if (!stamp.Changed(ref cooldownStamp)) return;
-            Ui.Show(cooldownRow, rotation.Count > 0);
-            for (int i = 0; i < cooldownCells.Length; i++)
-            {
-                bool has = i < rotation.Count;
-                Ui.Show(cooldownCells[i], has);
-                if (!has) continue;
-                var ab = rotation[i];
-                Art.Set(cooldownIcons[i], Art.Ability(ab.Id));
-                double left = ca.CooldownLeft(ab.Id);
-                Ui.SetText(cooldownTexts[i], left > 0 ? Math.Ceiling(left) + "s" : "");
-                cooldownCells[i].EnableInClassList("ready", left <= 0);
-                cooldownCells[i].EnableInClassList("next", ab == next);
-            }
-            Ui.SetText(nextText, next != null ? next.Name + " next" : "");
         }
 
         /// <summary>A nameplate: a small banner card with the name and HP numbers, a square red HP bar and a thin gold swing bar.</summary>
@@ -437,7 +383,6 @@ namespace Lemrov.Unity.UI
             pAtk += dt; mAtk += dt; pKnock += dt; mKnock += dt; pHurt += dt; shotT += dt;
 
             var c = game.Content;
-            var st = game.State;
             var ca = game.CurrentAction as CombatAction;
             ShowArea(ca != null ? c.AreaOf(ca.Monster.Id) ?? IdleArea : IdleArea);
             Root.EnableInClassList("idle", ca == null);
@@ -490,12 +435,7 @@ namespace Lemrov.Unity.UI
                 shot.style.left = from + (to - from) * (shotT / ShotSeconds);
             }
 
-            // Nameplates.
-            double maxHp = PlayerHealth.Max(st);
-            playerHp.Set(PlayerHealth.Current(st) / maxHp);
-            playerHp.EnableInClassList("low", PlayerHealth.IsLow(st));
-            if (new Stamp().Add(PlayerHealth.Shown(st)).Add(maxHp).Changed(ref hpStamp)) Ui.SetText(playerHpText, Ui.HpText(st));
-            playerSwing.Set(ca != null ? ca.PlayerSwing01 : 0);
+            // The enemy's nameplate (yours is the Combat panel's bar).
             if (ca != null)
             {
                 var m = ca.Monster;

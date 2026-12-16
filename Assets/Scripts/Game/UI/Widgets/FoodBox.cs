@@ -25,7 +25,7 @@ namespace Lemrov.Unity.UI
         readonly bool row;
         float nextFights;
 
-        /// <param name="row">A row inside another card (the Combat panel's Equipment card): no title, frame or HP bar;
+        /// <param name="row">A row inside the Combat panel's bar under the scene: no title, frame or HP bar;
         /// the status line sits under the name.</param>
         public FoodBox(Game game, bool tea = false, bool row = false)
         {

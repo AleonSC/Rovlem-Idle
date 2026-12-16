@@ -226,7 +226,7 @@ namespace Lemrov
         }
 
         /// <summary><see cref="PreviewGearSet{T}"/> for one loadout of a set, not only its active one (the Combat panel's
-        /// Equipment card shows the loadout tab you pick). Runs the body plainly for the loadout you wear.</summary>
+        /// Gear popup shows the loadout tab you pick). Runs the body plainly for the loadout you wear.</summary>
         public void PreviewLoadout<T>(string key, int preset, Action<T> body, T arg)
         {
             if (key == null || IsWornLoadout(key, preset) || preset < 0 || preset >= GearSets.PresetCount) { body(arg); return; }

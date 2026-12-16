@@ -15,12 +15,11 @@
     background-color: var(--steel-light); border-width: 3px; border-color: var(--steel);
 }
 /* Banner frame round the scene (CombatPanel): gold edge, inner line, the scene 5 px in. */
-.combat-scene-frame { flex-shrink: 0; padding: 5px; margin-bottom: 14px; max-width: 1254px; }
+.combat-scene-frame { flex-shrink: 0; padding: 5px; margin-bottom: 10px; max-width: 1254px; }
 .combat-scene-frame > .combat-scene { margin: 0; border-width: 0; border-radius: 0; }
 /* Nameplates: small banner cards (Banner.Card) in the top corners, name and HP numbers, a square red HP bar and a
    thin gold swing bar. */
 .combat-plate { position: absolute; top: 8px; width: 220px; padding: 7px 10px; background-color: var(--scrim-panel); }
-.combat-plate-left { left: 8px; }
 .combat-plate-right { right: 8px; }
 .combat-plate-row { justify-content: space-between; }
 .combat-plate-name { font-size: 13px; -unity-font-style: bold; color: var(--text); }
@@ -65,7 +64,6 @@
 /* Combat: two rows of two dim banner cards (food | combat style, equipment | abilities). Cells stretch to the row's
    tallest, so the abilities box is the equipment box's size. Titles are banner sections; the minimize button sits in
    the corner. */
-.combat-row { flex-direction: row; align-items: stretch; flex-shrink: 0; max-width: 1254px; margin-bottom: 14px; }
 .combat-cell { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 14px; padding: 12px 14px; }
 .combat-cell.last { margin-right: 0; }
 /* Minimize (Ui.MinimizeButton): "minimized" hides the card's .min-body parts and stops it stretching to its row-mate. */
@@ -141,8 +139,6 @@
 .stance-tag.up { color: var(--good); }
 .stance-tag.down { color: var(--danger-light); }
 .stance-desc { margin-top: 3px; font-size: 10px; color: var(--text-dim); white-space: normal; -unity-text-align: middle-center; }
-.ability-hint { margin: 4px 0 2px 0; font-size: 10px; color: var(--text-dim); -unity-font-style: italic; -unity-text-align: middle-center; }
-.abilities-card .spell-chip { border-radius: 0; padding: 3px 10px 3px 3px; }
 
 /* Food card (FoodBox; also the Thieving tea card): a square well with the food and its count, the name with a
    "HEALS +12" tag, fights left, the HP bar with a gold tick at the auto-eat line, Change. Change opens a picker. */
@@ -206,17 +202,6 @@
 .portrait .food-tile .item-icon { width: 38px; height: 38px; }
 
 /* Equipment: the gear window's body layout (GearDoll) with square slots; gold edge when the bank has something better. */
-/* Equipment card (CombatPanel.BuildGear): a centred title over a Banner.Rule, the four stat boxes (the Gear window's
-   .gear-stat) centred, the loadout's name as a Banner.Kicker, then the doll. */
-.gear-card-title {
-    -unity-text-align: middle-center; margin: 2px 0 0 0; padding: 0;
-    font-size: 16px; letter-spacing: 3px; -unity-font-style: bold; color: var(--gold-bright);
-}
-.gear-card .banner-rule { margin: 8px 0 12px 0; }
-.gear-card .gear-totals { justify-content: center; margin: 0 0 14px 0; }
-.gear-card .gear-stat { flex-grow: 0; flex-basis: auto; width: 86px; }
-.gear-card .gear-stat.last { margin-right: 0; }
-.gear-card .kicker { margin-bottom: 10px; }
 
 /* Route from town: square wells as stops (the picked one gold with a glow), gold-dark links, a lock on shut ones. */
 .route-title { margin-top: 4px; }
@@ -329,6 +314,4 @@
 .monster-card.folded .monster-kill-timer { margin-top: 8px; }
 .monster-card.folded .monster-foot { margin-top: 8px; }
 
-/* Portrait: the stacked cells carry their own gap (portrait.uss), so the rows add none. */
-.portrait .combat-row { margin-bottom: 0; }
 .portrait .monster-card { padding: 10px; }

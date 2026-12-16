@@ -6,10 +6,10 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The Combat panel's two cards beside the fight: Equipment (the 3 loadouts of the style you fight with, Core
-    /// <see cref="GearSets"/>: tabs, Wear, stats, the doll with a slot picker from the bank, and the food row) and Attack
-    /// style (style tabs, stance, the ability rotation with its cooldowns, Core <see cref="Abilities"/>). Minimized, each
-    /// is a one-line strip of the same height.
+    /// The Combat panel's parts around the fight: the Gear button on the scene and its popup (the 3 loadouts of the
+    /// style you fight with, Core <see cref="GearSets"/>: tabs, Wear, stats, the doll with a slot picker from the bank),
+    /// and your bar under the scene (HP with the eat line, swing, ward/Barrage, food, the ability rotation with its
+    /// cooldowns, Core <see cref="Abilities"/>).
     /// </summary>
     public sealed partial class CombatPanel
     {
@@ -25,21 +25,23 @@ namespace Lemrov.Unity.UI
         long loadoutStamp;
         readonly Action<string> openSkill;
 
-        // ---- Attack style: the rotation strip and the footer ----
+        // ---- Your bar: the rotation strip ----
         const int RotationCells = 5;
-        VisualElement rotationBox, footer;
+        VisualElement rotationBox;
         readonly VisualElement[] rotCells = new VisualElement[RotationCells], rotIcons = new VisualElement[RotationCells];
         readonly Label[] rotTimes = new Label[RotationCells], rotNames = new Label[RotationCells];
-        Label dpsText, profFootText, wearingStyleText, stanceTitle;
+        Label dpsText, rotNextText, stanceTitle;
         long rotationStamp;
         readonly List<AbilityDef> rotation = new List<AbilityDef>();
 
-        // ---- Minimized strips ----
-        readonly VisualElement[] gearSumIcons = new VisualElement[GearSets.PresetCount];
-        Label gearSumText, gearSumFood, styleSumText, styleSumPoints;
-        readonly List<KeyValuePair<string, VisualElement>> styleSumIcons = new List<KeyValuePair<string, VisualElement>>();
-        readonly VisualElement[] styleSumRot = new VisualElement[RotationCells];
-        long summaryStamp;
+        // ---- Your bar: HP, swing, your state ----
+        Bar youHp, youSwing;
+        Label youHpText, youTag;
+        long youStamp;
+
+        // ---- The Gear button on the scene and its popup ----
+        VisualElement gearBody, gearBtn, gearBtnIcon;
+        Label gearBtnName, gearBtnStats;
 
         string CombatKey { get { return game.CombatSet; } }
         int ViewPreset { get { return viewPreset >= 0 ? viewPreset : game.GearSet(CombatKey).Active; } }
@@ -53,7 +55,7 @@ namespace Lemrov.Unity.UI
             head.Add(loadoutIcon);
             loadoutTitle = Ui.Text("", "loadout-head-title");
             head.Add(loadoutTitle);
-            loadoutNote = Ui.Text(GearSets.PresetCount + " per style, follows the Attack style tab", "loadout-head-note");
+            loadoutNote = Ui.Text(GearSets.PresetCount + " per style  ·  the style bar picks the style", "loadout-head-note");
             head.Add(loadoutNote);
             gear.Add(head);
             var tabs = Ui.Div("row", "loadout-tabs", "min-body");
@@ -135,7 +137,7 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Slot picker ----------------
 
-        /// <summary>A slot on the Equipment card: a popup listing what can go there in the loadout shown: what it holds
+        /// <summary>A slot in the Gear popup: a popup listing what can go there in the loadout shown: what it holds
         /// (Remove), then the bank's pieces that fit (Equip), with why one can't. Pockets are shared: the Gear window.</summary>
         void OpenSlotPicker(EquipSlot slot, Action<EquipSlot> openGear)
         {
@@ -221,44 +223,131 @@ namespace Lemrov.Unity.UI
 
         static string Upper(string s) { return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1); }
 
+        // ---------------- Gear button ----------------
+
+        /// <summary>The scene's bottom-left button: the weapon you fight with in a gold frame tagged GEAR, "Melee ·
+        /// Loadout 1" and its stats beside it. Opens the Gear popup.</summary>
+        VisualElement BuildGearButton()
+        {
+            gearBtn = Ui.Div("row", "combat-gear-btn");
+            var frame = Ui.Div("banner-well", "combat-gear-well");
+            gearBtnIcon = Art.Slot(0, "combat-gear-icon");
+            frame.Add(gearBtnIcon);
+            frame.Add(Banner.Tag("GEAR", "combat-gear-tag"));
+            gearBtn.Add(frame);
+            var col = Ui.Div("combat-gear-col");
+            gearBtnName = Ui.Text("", "combat-gear-name");
+            col.Add(gearBtnName);
+            gearBtnStats = Ui.Text("", "combat-gear-stats");
+            col.Add(gearBtnStats);
+            gearBtn.Add(col);
+            Ui.OnClick(gearBtn, e => OpenGear());
+            HoverCard.Hint(gearBtn, "Your combat gear: the style's " + GearSets.PresetCount + " loadouts");
+            return gearBtn;
+        }
+
+        void RefreshGearButton()
+        {
+            var c = game.Content;
+            string key = CombatKey;
+            var set = game.GearSet(key);
+            var weapon = c.Item(Weapon(set, set.Active));
+            Art.Set(gearBtnIcon, weapon != null ? Art.Item(weapon.Id) : Art.Load("Ui", "slot_weapon"));
+            gearBtnIcon.EnableInClassList("empty", weapon == null);
+            Ui.SetText(gearBtnName, GearSets.Name(c, key) + "  ·  " + GearSets.PresetName(set.Active));
+        }
+
+        /// <summary>The Gear popup: the style's loadouts (the body is built once and moved into each popup).</summary>
+        void OpenGear()
+        {
+            string key = CombatKey;
+            viewPreset = -1;
+            loadoutStamp = 0;
+            gearStamp = 0;
+            combatSetStamp = 0;
+            Popup.Open(gearBtn, Art.Skill(key), GearSets.Name(game.Content, key) + " gear", null, gearBody, "combat-gear-popup");
+        }
+
+        // ---------------- Your bar ----------------
+
+        /// <summary>"YOU 37 / 40" with a ward or Barrage tag, the HP bar with the eat line and the swing bar under it; the
+        /// food; then the rotation.</summary>
+        VisualElement BuildVitals()
+        {
+            var bar = Banner.Card("row", "combat-bar", "combat-vitals", "dim");
+            var you = Ui.Div("combat-you");
+            var line = Ui.Div("row", "combat-you-line");
+            line.Add(Ui.Text("YOU", "combat-bar-label"));
+            youHpText = Ui.Text("", "combat-you-hp");
+            line.Add(youHpText);
+            youTag = Banner.Tag("", "combat-you-tag");
+            Ui.Show(youTag, false);
+            line.Add(youTag);
+            you.Add(line);
+            youHp = new Bar("combat-you-bar", "tone-danger").Ease(true);
+            var eat = Ui.Div("food-eat-tick");
+            eat.style.left = Length.Percent((float)(GameRules.AutoEatThreshold * 100));
+            youHp.Add(eat);
+            HoverCard.Hint(youHp, "Your HP. Food is eaten below the line (" + (int)(GameRules.AutoEatThreshold * 100) + "%)");
+            you.Add(youHp);
+            youSwing = new Bar("bar-thin", "combat-you-swing", "tone-gold");
+            you.Add(youSwing);
+            bar.Add(you);
+            bar.Add(foodBox.Root);
+            bar.Add(Ui.Div("combat-bar-sep"));
+            BuildRotation(bar);
+            return bar;
+        }
+
+        void RefreshVitals(CombatAction ca)
+        {
+            var st = game.State;
+            double max = PlayerHealth.Max(st);
+            youHp.Set(PlayerHealth.Current(st) / max);
+            youHp.EnableInClassList("low", PlayerHealth.IsLow(st));
+            youSwing.Set(ca != null && ca.MonsterAlive ? ca.PlayerSwing01 : 0);
+            int ward = ca != null && ca.MonsterAlive ? ca.WardHits : 0, haste = ca != null && ca.MonsterAlive ? ca.HasteShots : 0;
+            if (!new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Add((long)ward).Add((long)haste).Changed(ref youStamp)) return;
+            Ui.SetText(youHpText, Ui.HpText(st));
+            string tag = null;
+            if (ward > 0) tag = "WARD  ·  " + ward + (ward == 1 ? " HIT" : " HITS");
+            if (haste > 0) tag = (tag != null ? tag + "  ·  " : "") + "BARRAGE  ·  " + haste + " LEFT";
+            if (tag != null) Ui.SetText(youTag, tag);
+            Ui.Show(youTag, tag != null);
+        }
+
         // ---------------- Rotation ----------------
 
-        /// <summary>"ROTATION · first ready fires next swing [Edit abilities]", five slots (icon with its cooldown, the
-        /// name or NEXT SWING under it; shut ones show the proficiency that opens them), then the footer.</summary>
-        void BuildRotation(VisualElement body)
+        /// <summary>"ROTATION", five slots (icon with its cooldown; shut ones show the proficiency that opens them), what
+        /// fires next with the DPS it adds, and Edit (the style's page).</summary>
+        void BuildRotation(VisualElement bar)
         {
-            rotationBox = Ui.Div("rotation-box");
-            var head = Ui.Div("row", "rotation-head");
-            head.Add(Banner.Section("Rotation", "first ready fires next swing", "rotation-section"));
-            var edit = Ui.Btn("Edit abilities", () => { if (openSkill != null) openSkill(CombatStyle.Of(game.Content, game.State)); }, "btn-small", "rotation-edit");
-            HoverCard.Hint(edit, "Switch abilities on and off, and set their order, on the style's page");
-            head.Add(edit);
-            rotationBox.Add(head);
-            var strip = Ui.Div("row", "rotation-strip");
+            rotationBox = Ui.Div("row", "rotation-box");
+            rotationBox.Add(Ui.Text("ROTATION", "combat-bar-label"));
             for (int i = 0; i < RotationCells; i++)
             {
-                var cell = Ui.Div("rotation-cell");
-                var well = Ui.Div("banner-well", "rotation-well");
+                var cell = Ui.Div("banner-well", "rotation-cell");
                 rotIcons[i] = Art.Slot(0, "rotation-icon");
-                well.Add(rotIcons[i]);
-                well.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "rotation-lock"));
-                rotTimes[i] = Ui.Text("", "rotation-time");
-                well.Add(rotTimes[i]);
-                cell.Add(well);
-                rotNames[i] = Ui.Text("", "rotation-name");
+                cell.Add(rotIcons[i]);
+                cell.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "rotation-lock"));
+                rotNames[i] = Ui.Text("", "rotation-name"); // "P50" under a shut slot's lock
                 cell.Add(rotNames[i]);
+                rotTimes[i] = Ui.Text("", "rotation-time");
+                cell.Add(rotTimes[i]);
                 rotCells[i] = cell;
-                strip.Add(cell);
+                rotationBox.Add(cell);
             }
-            rotationBox.Add(strip);
-            body.Add(rotationBox);
-            footer = Ui.Div("row", "rotation-foot");
+            var info = Ui.Div("rotation-info");
+            rotNextText = Ui.Text("", "rotation-next");
+            info.Add(rotNextText);
             dpsText = Ui.Text("", "rotation-dps");
-            HoverCard.Hint(dpsText, "About how much more damage your switched-on abilities add over plain attacks");
-            footer.Add(dpsText);
-            profFootText = Ui.Text("", "rotation-prof");
-            footer.Add(profFootText);
-            body.Add(footer);
+            info.Add(dpsText);
+            HoverCard.Hint(info, "The first ready ability fires on your next attack, else a plain attack. The DPS is about how much your switched-on abilities add");
+            rotationBox.Add(info);
+            var edit = Ui.Btn("Edit", () => { if (openSkill != null) openSkill(CombatStyle.Of(game.Content, game.State)); }, "btn-small", "rotation-edit");
+            HoverCard.Hint(edit, "Switch abilities on and off, and set their order, on the style's page");
+            rotationBox.Add(edit);
+            bar.Add(rotationBox);
         }
 
         /// <summary>The rotation of the style you fight with: cooldowns tick in a fight, shut slots show where they open.
@@ -276,7 +365,6 @@ namespace Lemrov.Unity.UI
             foreach (var a in rotation) s = s.Add(a).Add(ca != null ? (long)Math.Ceiling(ca.CooldownLeft(a.Id)) : 0);
             if (!s.Changed(ref rotationStamp)) return;
             Ui.Show(rotationBox, has);
-            Ui.Show(footer, has);
             if (!has) return;
             for (int i = 0; i < RotationCells; i++)
             {
@@ -290,92 +378,18 @@ namespace Lemrov.Unity.UI
                 double left = ab != null && ca != null ? ca.CooldownLeft(ab.Id) : 0;
                 Ui.SetText(rotTimes[i], left > 0 ? Math.Ceiling(left) + "s" : "");
                 cell.EnableInClassList("cooling", left > 0);
-                Ui.SetText(rotNames[i], !open ? "Prof " + Abilities.SlotLevels[i] : ab == null ? "Empty" : ab == next ? (style == SkillIds.Magic ? "NEXT CAST" : style == SkillIds.Ranged ? "NEXT SHOT" : "NEXT SWING") : ab.Name);
+                Ui.SetText(rotNames[i], !open ? "P" + Abilities.SlotLevels[i] : "");
                 HoverCard.Hint(cell, !open ? "Opens at " + c.Skill(style).Name + " proficiency " + Abilities.SlotLevels[i]
-                    : ab == null ? "An empty slot: switch an ability on (Edit abilities)"
+                    : ab == null ? "An empty slot: switch an ability on (Edit)"
                     : ab.Name + ": " + ab.Description + "\n" + Format.Seconds(ab.Cooldown) + " cooldown");
             }
             double swing = CombatFormulas.AttackSeconds(c, st);
             int bonus = (int)Math.Round(Abilities.DamageBonus(c, st, style, swing) * 100);
-            Ui.SetText(dpsText, rotation.Count == 0 ? "No abilities switched on" : "Abilities this fight +" + bonus + "% DPS");
-            int nextAt = 0;
+            Ui.SetText(rotNextText, rotation.Count == 0 ? "No abilities on" : next != null ? next.Name + " next" : ca != null && ca.MonsterAlive ? "Cooling down" : "Ready");
             AbilityDef coming = null;
             foreach (var a in c.AbilitiesFor(style)) if (a.Proficiency > level && (coming == null || a.Proficiency < coming.Proficiency)) coming = a;
-            nextAt = coming != null ? coming.Proficiency : 0;
-            Ui.SetText(profFootText, "Proficiency " + level + (coming != null ? "  ·  " + coming.Name + " at " + nextAt : ""));
-        }
-
-        // ---------------- Minimized strips ----------------
-
-        /// <summary>Equipment minimized: the three loadouts' weapons, "Melee · Loadout 1" and the food.</summary>
-        void BuildGearSummary(VisualElement gear)
-        {
-            var strip = Ui.Div("row", "min-summary");
-            for (int i = 0; i < GearSets.PresetCount; i++)
-            {
-                gearSumIcons[i] = Art.Slot(0, "min-summary-icon");
-                strip.Add(gearSumIcons[i]);
-            }
-            gearSumText = Ui.Text("", "min-summary-text");
-            strip.Add(gearSumText);
-            gearSumFood = Ui.Text("", "min-summary-dim");
-            strip.Add(gearSumFood);
-            gear.Add(strip);
-        }
-
-        /// <summary>Attack style minimized: the three style icons (yours lit), the stance, the rotation and free points.</summary>
-        void BuildStyleSummary(VisualElement card)
-        {
-            var strip = Ui.Div("row", "min-summary");
-            foreach (var id in CombatStyle.Skills)
-            {
-                var icon = Art.Sprite(Art.Skill(id), 0, id, "min-summary-icon", "min-summary-style");
-                styleSumIcons.Add(new KeyValuePair<string, VisualElement>(id, icon));
-                strip.Add(icon);
-            }
-            styleSumText = Ui.Text("", "min-summary-text");
-            strip.Add(styleSumText);
-            for (int i = 0; i < RotationCells; i++)
-            {
-                styleSumRot[i] = Art.Slot(0, "min-summary-icon", "min-summary-rot");
-                strip.Add(styleSumRot[i]);
-            }
-            styleSumPoints = Ui.Text("", "min-summary-points");
-            strip.Add(styleSumPoints);
-            card.Add(strip);
-        }
-
-        void RefreshSummaries()
-        {
-            var c = game.Content;
-            var st = game.State;
-            string key = CombatKey, style = CombatStyle.Of(c, st);
-            var set = game.GearSet(key);
-            var stance = Stances.Picked(st, style);
-            int free = Talents.PointsFree(c, st, style);
-            var s = new Stamp().Add(key).Add(style).Add((long)set.Active).Add(st.FoodItemId).Add(stance != null ? stance.Id : null)
-                .Add((long)free).Add((long)gearVersion).Add((long)rotation.Count);
-            foreach (var a in rotation) s = s.Add(a);
-            if (!s.Changed(ref summaryStamp)) return;
-            for (int i = 0; i < GearSets.PresetCount; i++)
-            {
-                var weapon = c.Item(Weapon(set, i));
-                Art.Set(gearSumIcons[i], weapon != null ? Art.Item(weapon.Id) : Art.Load("Ui", "slot_weapon"));
-                gearSumIcons[i].EnableInClassList("selected", i == set.Active);
-            }
-            Ui.SetText(gearSumText, GearSets.Name(c, key) + "  ·  " + GearSets.PresetName(set.Active));
-            var food = c.Item(st.FoodItemId);
-            Ui.SetText(gearSumFood, food != null ? food.Name + " ×" + Format.Compact(st.Bank.Count(food.Id)) : "No food");
-            foreach (var kv in styleSumIcons) kv.Value.EnableInClassList("selected", kv.Key == style);
-            Ui.SetText(styleSumText, stance != null ? stance.Name : style == SkillIds.Magic ? "Spells" : "Plain attacks");
-            for (int i = 0; i < RotationCells; i++)
-            {
-                bool has = i < rotation.Count;
-                Ui.Show(styleSumRot[i], has);
-                if (has) Art.Set(styleSumRot[i], Art.Ability(rotation[i].Id));
-            }
-            Ui.SetText(styleSumPoints, free > 0 ? free + (free == 1 ? " point" : " points") : "");
-            Ui.Show(styleSumPoints, free > 0);
+            Ui.SetText(dpsText, (rotation.Count > 0 ? "+" + bonus + "% DPS  ·  " : "") + "Prof " + level
+                + (rotation.Count == 0 && coming != null ? "  ·  " + coming.Name + " at " + coming.Proficiency : ""));
         }
     }
 }
