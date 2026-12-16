@@ -89,7 +89,9 @@
 .tutorial-foot { align-items: center; margin-top: 14px; }
 .tutorial-foot > .spacer { flex-grow: 1; }
 .btn.tutorial-skip { margin: 0; color: var(--text-dim); }
-.tutorial-ribbon { width: 220px; height: 46px; }
+/* Wide enough for the longest step label ("SEE YOU TOMORROW"). */
+.tutorial-ribbon { width: 300px; height: 46px; }
+.tutorial-ribbon > .btn { font-size: 16px; letter-spacing: 2px; }
 
 /* One-time tips (TipPopup). */
 .popup.tip-window { width: 500px; }
