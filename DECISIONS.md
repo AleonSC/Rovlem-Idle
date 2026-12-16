@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Combat header matches the skill pages
+- Decision: the Combat panel's header and scene frame look like a skill page's; the header shows the style you fight
+  with (its level, XP and proficiency) and changes with the style bar. The "◆ COMBAT ◆" plank and levels line go.
+- Why: "make the combat animation bar and headers match the skills. just make it show the exp bar based on which
+  combat style youre using".
+
 ## 2026-12-16: Combat panel: two long bars, gear behind a button on the scene
 - Decision: build `mockups/combat-layout`: under the scene, your bar (HP with the eat line, food, rotation), then the
   style bar (style, stance or spell, skill tree), then the route. Gear moves to a button at the scene's bottom left that

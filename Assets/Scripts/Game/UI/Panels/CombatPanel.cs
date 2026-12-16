@@ -6,7 +6,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Idle combat: combat levels, the fight scene (<see cref="CombatScene"/>: you and the monster trading blows in the
+    /// Idle combat: a skill-page header for the style you fight with (CombatPanel.Header.cs), the fight scene (<see cref="CombatScene"/>: you and the monster trading blows in the
     /// area's backdrop; the Gear button at its bottom left opens the style's loadouts), then two long bars (yours: HP,
     /// food and the ability rotation; the style bar: Melee/Ranged/Magic, stance or spell, skill tree;
     /// CombatPanel.Cards.cs), the route map of areas from town outward (Areas.cs), and the selected area's monsters.
@@ -16,7 +16,7 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
 
-        readonly Label levels;
+        string setStyle; // the combat set's style (read inside its preview), for the header
         readonly CombatScene scene;
         readonly FoodBox foodBox;
         readonly ReaperCard reaper;
@@ -99,7 +99,7 @@ namespace Lemrov.Unity.UI
             public VisualElement Root;
             public Label Sub;
         }
-        long levelsStamp, gearStamp, combatSetStamp;
+        long gearStamp, combatSetStamp;
         readonly Action<long> refreshCombatSet;
         readonly Action<int> fillLoadout;
         int gearVersion = 1;
@@ -118,18 +118,15 @@ namespace Lemrov.Unity.UI
             game.TalentsChanged += OnGearChanged;
             game.State.Bank.Changed += OnBankChanged;
 
-            // ---- Header (Banner.Head): the combat icon, "◆ COMBAT ◆" on a plank, a dim line of levels under it ----
-            VisualElement titleRow, col;
-            Root.Add(Banner.Head(Art.Sprite(Art.Skill("combat"), 0, "Combat"), "Combat", out titleRow, out col));
-            levels = Ui.Text("", "dim", "small", "combat-levels");
-            col.Add(levels);
+            // ---- Header: like a skill page's, for the style you fight with ----
+            Root.Add(BuildHeader());
 
             var scroll = new Carousel("panel-scroll");
 
             // ---- Fight scene in a banner frame (above the scrolling list, like a skill's work scene); the Gear button
             // sits at its bottom left (outside the scene, so a click on it doesn't attack sooner). ----
             scene = new CombatScene(game);
-            var sceneFrame = Banner.Card("combat-scene-frame");
+            var sceneFrame = Banner.Card("scene-card", "combat-scene-frame");
             sceneFrame.Add(scene.Root);
             sceneFrame.Add(BuildGearButton());
             Root.Add(sceneFrame);
@@ -691,6 +688,7 @@ namespace Lemrov.Unity.UI
             RefreshArrows();
             RefreshReports();
             string style = CombatStyle.Of(c, st);
+            setStyle = style;
             if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Add(game.WornGearSet).Add((long)game.GearSet(game.CombatSet).Active).Changed(ref styleStamp))
             {
                 foreach (var kv in styleChips) kv.Value.EnableInClassList("selected", kv.Key == style);
@@ -722,19 +720,13 @@ namespace Lemrov.Unity.UI
             int hpl = st.Level(SkillIds.Hitpoints);
             long styleLevels = 0;
             foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);
-            if (new Stamp().Add(styleLevels).Add(hpl).Changed(ref levelsStamp))
-            {
-                var parts = new List<string> { "Combat " + CombatStyle.Level(st) };
-                foreach (var id in CombatStyle.Skills) parts.Add(c.Skill(id).Name + " " + st.Level(id));
-                parts.Add("Hitpoints " + hpl);
-                Ui.SetText(levels, string.Join("  ·  ", parts.ToArray()));
-            }
             // Everything below shows the combat set, even while another skill's gear is worn. Putting it on for a look is
             // not free, so only when something it shows may have changed.
             if (CombatSetInputs(styleLevels, hpl).Changed(ref combatSetStamp))
                 game.PreviewGearSet(game.CombatSet, refreshCombatSet, styleLevels);
 
             var ca = game.CurrentAction as CombatAction;
+            RefreshHeader(setStyle ?? CombatStyle.Of(c, st));
             foodBox.Refresh();
             RefreshLoadouts();
             RefreshRotation(ca);

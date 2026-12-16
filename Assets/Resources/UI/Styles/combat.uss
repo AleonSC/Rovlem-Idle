@@ -15,7 +15,7 @@
     background-color: var(--steel-light); border-width: 3px; border-color: var(--steel);
 }
 /* Banner frame round the scene (CombatPanel): gold edge, inner line, the scene 5 px in. */
-.combat-scene-frame { flex-shrink: 0; padding: 5px; margin-bottom: 10px; max-width: 1254px; }
+.combat-scene-frame { flex-shrink: 0; }
 .combat-scene-frame > .combat-scene { margin: 0; border-width: 0; border-radius: 0; }
 /* Nameplates: small banner cards (Banner.Card) in the top corners, name and HP numbers, a square red HP bar and a
    thin gold swing bar. */

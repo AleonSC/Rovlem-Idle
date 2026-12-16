@@ -100,7 +100,7 @@
 .slot-picker-empty, .slot-picker-note { margin-top: 6px; -unity-text-align: middle-center; white-space: normal; }
 
 /* ---- The Combat panel's two long bars (CombatPanel.BuildVitals, BuildStyleBar): dim banner cards in one row ---- */
-.combat-bar { align-items: center; flex-shrink: 0; max-width: 1254px; margin-bottom: 10px; padding: 8px 14px; }
+.combat-bar { align-items: center; flex-shrink: 0; margin-bottom: 10px; padding: 8px 14px; }
 .combat-bar-label { font-size: 10px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); margin-right: 8px; flex-shrink: 0; }
 .combat-bar-sep { width: 1px; align-self: stretch; margin: 4px 12px; background-color: var(--border); flex-shrink: 0; }
 /* Bar 1: you (HP with the eat line, swing), the food, the rotation. */
