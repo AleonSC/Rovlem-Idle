@@ -139,9 +139,9 @@ namespace Lemrov.Unity.UI
             long have = item != null ? st.Bank.Count(item.Id) : 0;
             Art.Set(barFood.Icon, item != null ? Art.Item(item.Id) : Art.Skill("food"));
             Ui.SetText(barFood.Title, item != null ? item.Name + " ×" + Format.Compact(have) : "No food");
-            int eat = (int)(GameRules.AutoEatThreshold * 100);
+            int eat = (int)Math.Round(PlayerHealth.AutoEatAt(c, st) * 100);
             SetChips(barFood, item == null ? Chips("Not eating", "warn") : have == 0 ? Chips("None left", "warn")
-                : Chips("Heals " + Format.Whole(item.Heal), "up", "Eats < " + eat + "%", "gold"));
+                : Chips("Heals " + Format.Whole(PlayerHealth.FoodHeal(c, st, item)), "up", "Eats < " + eat + "%", "gold"));
 
             // Gear: the weapon, "Loadout 1", max hit, speed and defence (from RefreshGear).
             var weapon = c.Item(Weapon(set, set.Active));

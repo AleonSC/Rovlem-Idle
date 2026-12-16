@@ -87,7 +87,7 @@ namespace Lemrov.Unity.UI
             eatLine.style.left = Length.Percent((float)(Threshold * 100));
             hpBar.Add(eatLine);
             HoverCard.Hint(hpBar, tea
-                ? "Your Stature. Getting caught knocks it down; at 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s. Tea is drunk below the line (" + (int)(Threshold * 100) + "%)"
+                ? "Your Stature. Getting caught knocks it down; at 0 you're knocked out for " + (int)PlayerHealth.KnockoutSeconds(game.Content, game.State) + "s. Tea is drunk below the line (" + (int)(Threshold * 100) + "%)"
                 : "Your HP. Food is eaten below the line (" + (int)(Threshold * 100) + "%)");
             info.Add(hpBar);
             hpText = Ui.Text("", "food-hp-text");
@@ -114,7 +114,7 @@ namespace Lemrov.Unity.UI
             Refresh();
         }
 
-        double Threshold { get { return tea ? GameRules.TeaThreshold : GameRules.AutoEatThreshold; } }
+        double Threshold { get { return tea ? GameRules.TeaThreshold : PlayerHealth.AutoEatAt(game.Content, game.State); } }
 
         /// <summary>What the item restores: HP for food, Stature for tea.</summary>
         int Restores(ItemDef item) { return tea ? item.Stature : item.Heal; }
@@ -167,10 +167,10 @@ namespace Lemrov.Unity.UI
                     Ui.SetText(hpText, "Stature " + Format.Whole(PlayerStature.Shown(st)) + " / " + Format.Whole(smax));
                 return;
             }
-            double max = PlayerHealth.Max(st);
-            hpBar.Set(PlayerHealth.Current(st) / max);
-            hpBar.EnableInClassList("low", PlayerHealth.IsLow(st)); // the HP bar is red; brighter when low
-            if (new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Changed(ref hpStamp)) Ui.SetText(hpText, "HP " + Ui.HpText(st));
+            double max = PlayerHealth.Max(game.Content, st);
+            hpBar.Set(PlayerHealth.Current(game.Content, st) / max);
+            hpBar.EnableInClassList("low", PlayerHealth.IsLow(game.Content, st)); // the HP bar is red; brighter when low
+            if (new Stamp().Add(PlayerHealth.Shown(game.Content, st)).Add(max).Changed(ref hpStamp)) Ui.SetText(hpText, "HP " + Ui.HpText(game.Content, st));
         }
 
         /// <summary>Fights left on food vs the monster you're fighting (hidden when not fighting or no food). Twice a second.</summary>
@@ -265,7 +265,7 @@ namespace Lemrov.Unity.UI
                 t.Add(ItemIcon.Plain(item, item.Id, "icon-large"));
                 t.Add(Ui.Text("×" + Format.Compact(count), "food-tile-count"));
                 t.Add(Ui.Text("+" + Format.Compact(Restores(item)), "food-tile-heal"));
-                HoverCard.Hint(t, item.Name + (tea ? ": restores " + Format.Whole(item.Stature) + " Stature, " : ": heals " + Format.Whole(item.Heal) + ", ") + Format.Whole(count) + " in bank");
+                HoverCard.Hint(t, item.Name + (tea ? ": restores " + Format.Whole(item.Stature) + " Stature, " : ": heals " + Format.Whole(PlayerHealth.FoodHeal(game.Content, game.State, item)) + ", ") + Format.Whole(count) + " in bank");
             }
             Ui.OnClick(t, e => Pick(id));
             return t;

@@ -286,6 +286,11 @@ namespace Lemrov
                 T("arcane_power", "Arcane Power", TalentEffect.MaxHit, 0.05), T("focus", "Focus", TalentEffect.Accuracy, 0.05), T("overload", "Overload", TalentEffect.Crit, 0.02),
                 T("mana_shield", "Mana Shield", TalentEffect.Evasion, 0.05), T("drain_life", "Drain Life", TalentEffect.Lifesteal, 0.02), T("meditation", "Meditation", TalentEffect.Regen, 0.20),
                 T("scholar", "Scholar", TalentEffect.Xp, 0.02), T("transmute", "Transmute", TalentEffect.Loot, 0.03), T("quicken", "Quicken", TalentEffect.Speed, 0.02));
+            // Hitpoints' Survival tree: always on. Branches Endurance, Recovery and Grit (top to bottom in each).
+            Tree(c, SkillIds.Hitpoints,
+                T("thick_hide", "Thick Hide", TalentEffect.MaxHp, 0.03), T("hardy", "Hardy", TalentEffect.Toughness, 0.02), T("last_stand", "Last Stand", TalentEffect.LastStand, 0.06),
+                T("steady_breath", "Steady Breath", TalentEffect.Regen, 0.15), T("hearty_appetite", "Hearty Appetite", TalentEffect.FoodHeal, 0.06), T("light_eater", "Light Eater", TalentEffect.LightEater, 0.04),
+                T("shake_it_off", "Shake It Off", TalentEffect.Knockout, 8), T("watchful", "Watchful", TalentEffect.AutoEat, 0.03), T("undying", "Undying", TalentEffect.Undying, 0.04));
         }
 
         /// <summary>

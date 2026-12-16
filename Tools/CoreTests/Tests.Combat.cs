@@ -180,7 +180,7 @@ static partial class Tests
                     g.EquipBest();
                     Check(ArmourTiers.Of(content, g.State) == t, n + ": tier " + t);
                     Check(!CombatFormulas.IsDangerous(content, g.State, m), m.Id + ": " + n + " and a shield can't be one-shot past the eat line ("
-                        + CombatFormulas.MonsterMaxHit(content, g.State, m) + " of " + PlayerHealth.Max(g.State) + ")");
+                        + CombatFormulas.MonsterMaxHit(content, g.State, m) + " of " + PlayerHealth.Max(g.Content, g.State) + ")");
                     Check(CombatFormulas.DamageReduction(content, g.State) < CombatFormulas.DamageReduction(content, plate.State), n + ": plate still blocks more");
                 }
             }
@@ -277,9 +277,9 @@ static partial class Tests
     {
         var g = NewGame();
         Check(g.State.Level(SkillIds.Hitpoints) == 1, "hitpoints starts at 1: " + g.State.Level(SkillIds.Hitpoints));
-        Check(PlayerHealth.Max(g.State) == 100, "100 HP at level 1");
+        Check(PlayerHealth.Max(g.Content, g.State) == 100, "100 HP at level 1");
         g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(5);
-        Check(PlayerHealth.Max(g.State) == 500, "100 HP a level: " + PlayerHealth.Max(g.State));
+        Check(PlayerHealth.Max(g.Content, g.State) == 500, "100 HP a level: " + PlayerHealth.Max(g.Content, g.State));
     }
 
     static void CombatTimersSaved()
@@ -313,8 +313,8 @@ static partial class Tests
     static void HpFloor()
     {
         var s = GameState.CreateNew("hp", "H", T0);
-        PlayerHealth.Hurt(s, 1e9);
-        Check(s.PlayerHp == 0 && PlayerHealth.Current(s) == 0, "lethal hit reads as 0, not full");
+        PlayerHealth.Hurt(content, s, 1e9);
+        Check(s.PlayerHp == 0 && PlayerHealth.Current(content, s) == 0, "lethal hit reads as 0, not full");
     }
 
     static void FoodEatenEvent()
@@ -324,7 +324,7 @@ static partial class Tests
         Check(g.SetFood("shrimp"), "shrimp is food");
         int eaten = 0;
         g.FoodEaten += f => { if (f.Id == "shrimp") eaten++; };
-        PlayerHealth.Ensure(g.State);
+        PlayerHealth.Ensure(g.Content, g.State);
         g.State.PlayerHp = 1;
         PlayerHealth.AutoEat(g);
         Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
@@ -333,12 +333,12 @@ static partial class Tests
     static void EatFoodNow()
     {
         var g = NewGame(5);
-        PlayerHealth.Ensure(g.State);
+        PlayerHealth.Ensure(g.Content, g.State);
         Check(g.EatFood() != null, "no food chosen: can't eat");
         g.State.Bank.Add("shrimp", 2);
         g.SetFood("shrimp");
         Check(g.EatFood() != null && g.State.Bank.Count("shrimp") == 2, "full HP: nothing eaten");
-        double max = PlayerHealth.Max(g.State);
+        double max = PlayerHealth.Max(g.Content, g.State);
         g.State.PlayerHp = 1;
         Check(g.EatFood() == null && g.State.Bank.Count("shrimp") == 1, "eats one");
         Check(g.State.PlayerHp == System.Math.Min(max, 1 + content.Item("shrimp").Heal), "heals by the food, capped at max");
@@ -359,7 +359,7 @@ static partial class Tests
         g.State.Bank.Add("moonray", 1000);
         g.SetFood("moonray");
         double taken = CombatFormulas.DamageTakenPerKill(content, g.State, m), lost = CombatFormulas.HpLostPerKill(content, g.State, m);
-        double regen = PlayerHealth.Max(g.State) * GameRules.HpRegenPerSecond * CombatFormulas.SecondsPerKill(content, g.State, m);
+        double regen = PlayerHealth.Max(g.Content, g.State) * GameRules.HpRegenPerSecond * CombatFormulas.SecondsPerKill(content, g.State, m);
         Check(taken > 0 && Math.Abs(lost - Math.Max(0, taken - regen)) < 1e-6, "HP lost = damage taken - regen: " + taken + " - " + regen);
         if (lost > 0) Check(CombatFormulas.KillsOnFood(content, g.State, m) == Math.Floor(1000 * 2400 / lost), "kills = food healing / HP lost per kill");
         string why;
@@ -414,7 +414,7 @@ static partial class Tests
         Check(firstFood != null && g.State.FoodItemId != null && g.State.FoodItemId != firstFood, "cycles through owned food");
         g.CycleFood();
         Check(g.State.FoodItemId == null, "then back to none");
-        Check(PlayerHealth.Current(g.State) <= PlayerHealth.Max(g.State), "current hp");
+        Check(PlayerHealth.Current(g.Content, g.State) <= PlayerHealth.Max(g.Content, g.State), "current hp");
     }
 
     static readonly string[] Fish = { "shrimp", "perch", "trout", "mackerel", "salmon", "pike", "sea_bass", "catfish", "glimmerfin", "sturgeon", "moonray" };
@@ -976,8 +976,8 @@ static partial class Tests
         Check(Math.Abs(CombatFormulas.CritChance(content, l.State) - 0.04) < 1e-9, "brutality: 4% crits");
         int crits = 0, biggest = 0;
         l.CombatHit += h => { if (h.ByPlayer && h.Crit) { crits++; if (h.AbilityId == null) biggest = Math.Max(biggest, h.Damage); } };
-        PlayerHealth.Ensure(l.State);
-        PlayerHealth.Hurt(l.State, 3000);
+        PlayerHealth.Ensure(l.Content, l.State);
+        PlayerHealth.Hurt(l.Content, l.State, 3000);
         l.StartCombat("troll", out why);
         OfflineProgress.Apply(l, 600);
         double kills = l.State.Stats.Get(Stat.Kills("troll"));
@@ -999,12 +999,12 @@ static partial class Tests
         for (int k = 0; k < 2; k++)
         {
             var x = k == 0 ? r0 : r1;
-            PlayerHealth.Ensure(x.State);
-            PlayerHealth.Hurt(x.State, 50);
-            double hp = PlayerHealth.Current(x.State);
+            PlayerHealth.Ensure(x.Content, x.State);
+            PlayerHealth.Hurt(x.Content, x.State, 50);
+            double hp = PlayerHealth.Current(x.Content, x.State);
             Check(x.StartCombat("chicken", out why), "fight: " + why);
             x.Tick(0.5);
-            healed[k] = PlayerHealth.Current(x.State) - hp;
+            healed[k] = PlayerHealth.Current(x.Content, x.State) - hp;
         }
         Check(healed[0] > 0 && Math.Abs(healed[1] / healed[0] - 2) < 1e-6, "second wind doubles regen in combat: " + healed[0] + " vs " + healed[1]);
     }
@@ -1020,7 +1020,7 @@ static partial class Tests
         Check(g.StartCombat(monster, out why), "fight " + monster + ": " + why);
         for (double t = 0; t < total - 1e-9; t += step) g.Tick(step);
         return "kills " + s.Stats.Get(Stat.Kills(monster)) + " deaths " + s.Stats.Get(Stat.Deaths) + " eaten " + s.Stats.Get(Stat.FoodEaten)
-            + " hp " + PlayerHealth.Current(s).ToString("0.000") + " xp " + s.Skill(SkillIds.Melee).Xp.ToString("0.000");
+            + " hp " + PlayerHealth.Current(g.Content, s).ToString("0.000") + " xp " + s.Skill(SkillIds.Melee).Xp.ToString("0.000");
     }
 
     static void CombatTickSize()
@@ -1156,5 +1156,85 @@ static partial class Tests
         g.State.Bank.Take("bronze_sword", 1); // sold since
         Check(g.ReaperChoices().Count == 0, "nothing left to give");
         Check(g.AcceptReaperMark() == null && !Reaper.Awaits(g.State) && Reaper.Marked(g.State), "he settles for the Mark");
+    }
+
+    /// <summary>Hitpoints' Survival tree: points from Hitpoints levels, always on, and each of its nine effects.</summary>
+    static void SurvivalTree()
+    {
+        var tree = content.TalentsFor(SkillIds.Hitpoints);
+        Check(tree.Count == 9 && Talents.HasTree(SkillIds.Hitpoints) && !Talents.HasTree("mining"), "nine talents; Hitpoints has a tree, Mining doesn't");
+        var g = NewGame();
+        var st = g.State;
+        g.DevSetLevel(SkillIds.Hitpoints, 9); // 3 points
+        Check(Talents.PointsFree(content, st, SkillIds.Hitpoints) == 3 && g.CanLearnTalent("hitpoints_thick_hide") == null, "points from Hitpoints levels");
+        Check(g.CanLearnTalent("hitpoints_hardy") != null, "Hardy needs Thick Hide 3 first");
+
+        // Thick Hide: +3% max HP a rank, whatever the weapon.
+        double baseMax = PlayerHealth.Max(content, st);
+        for (int i = 0; i < 3; i++) Check(g.LearnTalent("hitpoints_thick_hide"), "learn Thick Hide " + (i + 1));
+        Check(Math.Abs(PlayerHealth.Max(content, st) - baseMax * 1.09) < 1e-9, "Thick Hide 3: +9% max HP: " + PlayerHealth.Max(content, st));
+        Check(g.CanLearnTalent("hitpoints_hardy") != null && g.CanLearnTalent("hitpoints_hardy").StartsWith("No skill points"), "Hardy open, but no points left");
+        Check(g.ResetTalents(SkillIds.Hitpoints) == 3 && PlayerHealth.Max(content, st) == baseMax, "reset refunds and takes the HP back");
+
+        // Hardy and Last Stand: less damage taken; Last Stand only under 25% HP; never more than half off.
+        st.Talents["hitpoints_hardy"] = 5;
+        st.PlayerHp = PlayerHealth.Max(content, st);
+        Check(Math.Abs(PlayerHealth.DamageTaken(content, st) - 0.9) < 1e-9, "Hardy 5: 10% less damage");
+        st.Talents["hitpoints_last_stand"] = 5;
+        Check(Math.Abs(PlayerHealth.DamageTaken(content, st) - 0.9) < 1e-9, "Last Stand idle above 25% HP");
+        st.PlayerHp = PlayerHealth.Max(content, st) * 0.2;
+        Check(Math.Abs(PlayerHealth.DamageTaken(content, st) - 0.6) < 1e-9, "Last Stand 5 under 25% HP: 40% off in all");
+        Check(Math.Abs(PlayerHealth.DamageTakenSteady(content, st) - 0.9) < 1e-9, "forecasts count Hardy only");
+
+        // Hearty Appetite and Light Eater: more HP a bite; a saved bite leaves the food in the bank.
+        var fish = content.Item("trout");
+        st.Talents["hitpoints_hearty_appetite"] = 5;
+        Check(Math.Abs(PlayerHealth.FoodHeal(content, st, fish) - fish.Heal * 1.3) < 1e-9, "Hearty Appetite 5: +30% healing");
+        st.Talents["hitpoints_light_eater"] = 5;
+        foreach (var roll in new[] { 0.0, 0.99 })
+        {
+            var x = new Game(content, GameState.CreateNew("le", "L", T0), new FixedRng { Value = roll });
+            foreach (var kv in st.Talents) x.State.Talents[kv.Key] = kv.Value;
+            x.State.Bank.Add("trout", 5);
+            x.SetFood("trout");
+            PlayerHealth.Ensure(content, x.State);
+            x.State.PlayerHp = 1;
+            Check(x.EatFood() == null, "eat");
+            Check(x.State.Bank.Count("trout") == (roll < 0.2 ? 5 : 4) && x.State.Stats.Get(Stat.FoodSaved) == (roll < 0.2 ? 1 : 0),
+                "Light Eater 5 (20%): roll " + roll + " leaves " + x.State.Bank.Count("trout"));
+        }
+        Check(Math.Abs(PlayerHealth.FoodValue(content, st, fish) - fish.Heal * 1.3 / 0.8) < 1e-9, "food forecasts count saved bites");
+
+        // Watchful: the auto-eat line rises 3% a rank (capped); Shake It Off: 8s off the knock-out a rank.
+        Check(PlayerHealth.AutoEatAt(content, st) == GameRules.AutoEatThreshold, "auto-eat line starts at 40%");
+        st.Talents["hitpoints_watchful"] = 5;
+        Check(Math.Abs(PlayerHealth.AutoEatAt(content, st) - 0.55) < 1e-9, "Watchful 5: eat below 55%");
+        st.Talents["hitpoints_shake_it_off"] = 5;
+        Check(PlayerHealth.KnockoutSeconds(content, st) == GameRules.KnockoutStunSeconds - 40, "Shake It Off 5: 40s off");
+
+        // Steady Breath stacks with the style's own regen talent.
+        st.Talents["hitpoints_steady_breath"] = 2;
+        st.Talents["melee_second_wind"] = 1;
+        Check(Math.Abs(PlayerHealth.RegenBonus(content, st, SkillIds.Melee) - 0.55) < 1e-9, "Steady Breath 2 + Second Wind 1: +55% regen");
+        Check(Math.Abs(PlayerHealth.RegenBonus(content, st, SkillIds.Magic) - 0.30) < 1e-9, "fighting with Magic: Steady Breath only");
+    }
+
+    /// <summary>Undying: a killing blow leaves you on 1 HP instead, once a fight; the next one kills.</summary>
+    static void SurvivalUndying()
+    {
+        Func<bool, Game> fight = undying =>
+        {
+            var g = new Game(content, GameState.CreateNew("u", "U", T0), new FixedRng { Value = 0 }); // every hit lands, max damage
+            g.DevOpenAllAreas();
+            if (undying) g.State.Talents["hitpoints_undying"] = 1;
+            string why;
+            Check(g.StartCombat("elder_drake", out why), "fight: " + why);
+            for (int i = 0; i < 400 && g.State.Stats.Get(Stat.Deaths) == 0; i++) g.Tick(0.25);
+            return g;
+        };
+        var plain = fight(false);
+        Check(plain.State.Stats.Get(Stat.Deaths) == 1 && plain.State.Stats.Get(Stat.Undying) == 0, "no Undying: the first hit kills");
+        var saved = fight(true);
+        Check(saved.State.Stats.Get(Stat.Deaths) == 1 && saved.State.Stats.Get(Stat.Undying) == 1, "Undying: up once on 1 HP, then the next hit kills");
     }
 }

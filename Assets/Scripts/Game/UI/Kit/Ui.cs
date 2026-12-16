@@ -207,13 +207,13 @@ namespace Lemrov.Unity.UI
         public static string FoodText(Game game)
         {
             var food = game.Content.Item(game.State.FoodItemId);
-            return food == null ? null : food.Name + " ×" + Lemrov.Util.Format.Compact(game.State.Bank.Count(food.Id)) + " (heals " + food.Heal + ")";
+            return food == null ? null : food.Name + " ×" + Lemrov.Util.Format.Compact(game.State.Bank.Count(food.Id)) + " (heals " + Lemrov.Util.Format.Whole(PlayerHealth.FoodHeal(game.Content, game.State, food)) + ")";
         }
 
         /// <summary>"94 / 100": current HP (rounded up, see <see cref="PlayerHealth.Shown"/>) over the maximum.</summary>
-        public static string HpText(GameState s)
+        public static string HpText(GameContent c, GameState s)
         {
-            return Lemrov.Util.Format.Whole(PlayerHealth.Shown(s)) + " / " + Lemrov.Util.Format.Whole(PlayerHealth.Max(s));
+            return Lemrov.Util.Format.Whole(PlayerHealth.Shown(c, s)) + " / " + Lemrov.Util.Format.Whole(PlayerHealth.Max(c, s));
         }
 
         /// <summary>A box that folds sideways: a tab on its left edge (caret and a vertical <paramref name="label"/>)

@@ -36,6 +36,8 @@ namespace Lemrov.Unity.UI
 
         // ---- Your bar: HP, swing, your state ----
         Bar youHp, youSwing;
+        VisualElement youEat; // the auto-eat line on your HP bar (Watchful moves it)
+        double youEatAt = -1;
         Label youHpText, youTag, eatText;
         VisualElement eatIcon;
         Button eatBtn;
@@ -258,10 +260,8 @@ namespace Lemrov.Unity.UI
             you.Add(line);
             youHp = new Bar("combat-plate-bar", "tone-danger").Ease(true);
             youHp.AddToClassList("combat-you-bar");
-            var eat = Ui.Div("food-eat-tick");
-            eat.style.left = Length.Percent((float)(GameRules.AutoEatThreshold * 100));
-            youHp.Add(eat);
-            HoverCard.Hint(youHp, "Your HP. Food is eaten below the line (" + (int)(GameRules.AutoEatThreshold * 100) + "%)");
+            youEat = Ui.Div("food-eat-tick");
+            youHp.Add(youEat);
             you.Add(youHp);
             youSwing = new Bar("bar-thin", "combat-plate-swing", "tone-gold");
             you.Add(youSwing);
@@ -288,27 +288,34 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var food = game.Content.Item(st.FoodItemId);
             long have = food != null ? st.Bank.Count(food.Id) : 0;
-            bool full = PlayerHealth.Current(st) >= max;
+            bool full = PlayerHealth.Current(game.Content, st) >= max;
             if (!new Stamp().Add(food).Add(have).Add(full).Changed(ref eatStamp)) return;
             Art.Set(eatIcon, food != null ? Art.Item(food.Id) : Art.Skill("food"));
             Ui.SetText(eatText, food != null ? food.Name + " ×" + Format.Compact(have) : "No food");
             eatText.EnableInClassList("warn", food == null || have == 0);
             eatBtn.SetEnabled(food != null && have > 0 && !full);
             HoverCard.Hint(eatBtn, food == null ? "Choose a food first (the Food button)" : have == 0 ? "No " + food.Name + " left"
-                : full ? "You're at full HP" : "Eat one " + food.Name + " now: heals " + Format.Whole(food.Heal));
+                : full ? "You're at full HP" : "Eat one " + food.Name + " now: heals " + Format.Whole(PlayerHealth.FoodHeal(game.Content, st, food)));
         }
 
         void RefreshVitals(CombatAction ca)
         {
             var st = game.State;
-            double max = PlayerHealth.Max(st);
-            youHp.Set(PlayerHealth.Current(st) / max);
-            youHp.EnableInClassList("low", PlayerHealth.IsLow(st));
+            double max = PlayerHealth.Max(game.Content, st);
+            youHp.Set(PlayerHealth.Current(game.Content, st) / max);
+            youHp.EnableInClassList("low", PlayerHealth.IsLow(game.Content, st));
             youSwing.Set(ca != null && ca.MonsterAlive ? ca.PlayerSwing01 : 0);
+            double eatAt = PlayerHealth.AutoEatAt(game.Content, st);
+            if (eatAt != youEatAt)
+            {
+                youEatAt = eatAt;
+                youEat.style.left = Length.Percent((float)(eatAt * 100));
+                HoverCard.Hint(youHp, "Your HP. Food is eaten below the line (" + (int)Math.Round(eatAt * 100) + "%)");
+            }
             RefreshEat(max);
             int ward = ca != null && ca.MonsterAlive ? ca.WardHits : 0, haste = ca != null && ca.MonsterAlive ? ca.HasteShots : 0;
-            if (!new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Add((long)ward).Add((long)haste).Changed(ref youStamp)) return;
-            Ui.SetText(youHpText, Ui.HpText(st));
+            if (!new Stamp().Add(PlayerHealth.Shown(game.Content, st)).Add(max).Add((long)ward).Add((long)haste).Changed(ref youStamp)) return;
+            Ui.SetText(youHpText, Ui.HpText(game.Content, st));
             string tag = null;
             if (ward > 0) tag = "WARD  ·  " + ward + (ward == 1 ? " HIT" : " HITS");
             if (haste > 0) tag = (tag != null ? tag + "  ·  " : "") + "BARRAGE  ·  " + haste + " LEFT";

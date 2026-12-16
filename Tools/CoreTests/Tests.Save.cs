@@ -387,7 +387,7 @@ static partial class Tests
         Check(Math.Abs(v4.Skill(SkillIds.Melee).Xp - 1021.2) < 1e-6 && v4.FoodItemId == "shrimp", "v4: melee xp and food kept");
         var g4 = new Game(content, v4);
         g4.Tick(1);
-        Check(!g4.IsIdle && g4.CurrentAction is CombatAction && PlayerHealth.Current(v4) <= PlayerHealth.Max(v4), "v4: fight resumes, hp within the new maximum");
+        Check(!g4.IsIdle && g4.CurrentAction is CombatAction && PlayerHealth.Current(content, v4) <= PlayerHealth.Max(content, v4), "v4: fight resumes, hp within the new maximum");
         // And they save at the current version.
         Check(SaveSerializer.ToJson(v2).Contains("\"version\": " + SaveSerializer.CurrentVersion), "re-saved at current version");
     }

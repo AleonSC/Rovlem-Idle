@@ -2,44 +2,96 @@ using System;
 
 namespace Lemrov
 {
-    /// <summary>The player's HP outside one fight. Combat only: thieving uses <see cref="PlayerStature"/>.</summary>
+    /// <summary>
+    /// The player's HP outside one fight. Combat only: thieving uses <see cref="PlayerStature"/>. Hitpoints' Survival
+    /// tree (<see cref="Talents.Survival"/>) changes max HP, damage taken, food, the auto-eat line and regen here.
+    /// </summary>
     public static class PlayerHealth
     {
-        public static double Max(GameState s) { return CombatFormulas.PlayerMaxHp(s.Level(SkillIds.Hitpoints)); }
+        public static double Max(GameContent c, GameState s)
+        {
+            return CombatFormulas.PlayerMaxHp(s.Level(SkillIds.Hitpoints)) * (1 + Talents.Survival(c, s, TalentEffect.MaxHp));
+        }
 
         /// <summary>HP now (a stored negative means full).</summary>
-        public static double Current(GameState s) { return s.PlayerHp < 0 ? Max(s) : s.PlayerHp; }
+        public static double Current(GameContent c, GameState s) { return s.PlayerHp < 0 ? Max(c, s) : s.PlayerHp; }
 
         /// <summary>HP as the UI shows it: rounded up, so it never reads 0 while you're still standing.</summary>
-        public static long Shown(GameState s) { return (long)Math.Ceiling(Current(s)); }
+        public static long Shown(GameContent c, GameState s) { return (long)Math.Ceiling(Current(c, s)); }
 
         /// <summary>Below the share of max HP the UI warns at.</summary>
-        public static bool IsLow(GameState s) { return Current(s) < Max(s) * LowFraction; }
+        public static bool IsLow(GameContent c, GameState s) { return Current(c, s) < Max(c, s) * LowFraction; }
         public const double LowFraction = 0.3;
 
         /// <summary>A fresh profile (or one revived) starts at full HP.</summary>
-        public static void Ensure(GameState s) { if (s.PlayerHp < 0) s.PlayerHp = Max(s); }
+        public static void Ensure(GameContent c, GameState s) { if (s.PlayerHp < 0) s.PlayerHp = Max(c, s); }
 
         /// <summary>Take damage. HP stops at 0: a negative value means "full", so it must never go below.</summary>
-        public static void Hurt(GameState s, double damage)
+        public static void Hurt(GameContent c, GameState s, double damage)
         {
-            Ensure(s);
+            Ensure(c, s);
             s.PlayerHp = Math.Max(0, s.PlayerHp - damage);
+        }
+
+        /// <summary>Share of a hit you take after Hardy, and Last Stand while under <see cref="GameRules.LastStandFraction"/>
+        /// of max HP (at most <see cref="GameRules.MaxDamageCut"/> off).</summary>
+        public static double DamageTaken(GameContent c, GameState s)
+        {
+            double cut = Talents.Survival(c, s, TalentEffect.Toughness);
+            if (Current(c, s) < Max(c, s) * GameRules.LastStandFraction) cut += Talents.Survival(c, s, TalentEffect.LastStand);
+            return 1 - Math.Min(GameRules.MaxDamageCut, cut);
+        }
+
+        /// <summary>Share of a hit you take on average from full HP (Hardy only), for the fight forecasts.</summary>
+        public static double DamageTakenSteady(GameContent c, GameState s)
+        {
+            return 1 - Math.Min(GameRules.MaxDamageCut, Talents.Survival(c, s, TalentEffect.Toughness));
+        }
+
+        /// <summary>HP one bite of this food heals (Hearty Appetite).</summary>
+        public static double FoodHeal(GameContent c, GameState s, ItemDef food)
+        {
+            return food == null ? 0 : food.Heal * (1 + Talents.Survival(c, s, TalentEffect.FoodHeal));
+        }
+
+        /// <summary>HP a food item in the bank is worth on average, the bites Light Eater saves included.</summary>
+        public static double FoodValue(GameContent c, GameState s, ItemDef food)
+        {
+            return FoodHeal(c, s, food) / (1 - Math.Min(0.9, Talents.Survival(c, s, TalentEffect.LightEater)));
+        }
+
+        /// <summary>The auto-eat line as a share of max HP (Watchful raises it).</summary>
+        public static double AutoEatAt(GameContent c, GameState s)
+        {
+            return Math.Min(GameRules.MaxAutoEatThreshold, GameRules.AutoEatThreshold + Talents.Survival(c, s, TalentEffect.AutoEat));
+        }
+
+        /// <summary>Regen while fighting on top of the base rate: Steady Breath plus the fighting style's own regen talent.</summary>
+        public static double RegenBonus(GameContent c, GameState s, string style)
+        {
+            return Talents.Survival(c, s, TalentEffect.Regen) + Talents.Bonus(c, s, style, TalentEffect.Regen);
+        }
+
+        /// <summary>The stun at 0 Stature (Shake It Off takes seconds off).</summary>
+        public static double KnockoutSeconds(GameContent c, GameState s)
+        {
+            return Math.Max(GameRules.MinKnockoutSeconds, GameRules.KnockoutStunSeconds - Talents.Survival(c, s, TalentEffect.Knockout));
         }
 
         /// <summary>HP hit 0: refill, count it, and stop the action with a message for the player.</summary>
         public static void KnockOut(Game game, string stat, string message)
         {
             var st = game.State;
-            st.PlayerHp = Max(st);
+            st.PlayerHp = Max(game.Content, st);
             st.Stats.Add(stat, 1);
             game.StopAction(message);
         }
 
-        public static void Regen(GameState s, double seconds)
+        /// <summary>Regenerate over <paramref name="seconds"/> (already scaled by any regen bonus).</summary>
+        public static void Regen(GameContent c, GameState s, double seconds)
         {
-            Ensure(s);
-            double max = Max(s);
+            Ensure(c, s);
+            double max = Max(c, s);
             if (s.PlayerHp < max) s.PlayerHp = Math.Min(max, s.PlayerHp + max * GameRules.HpRegenPerSecond * seconds);
         }
 
@@ -49,33 +101,37 @@ namespace Lemrov
             var st = game.State;
             var food = game.Content.Item(st.FoodItemId);
             if (food == null || food.Heal <= 0) return "Choose a food first";
-            double max = Max(st);
-            if (Current(st) >= max) return "You're at full HP";
-            if (!st.Bank.TryRemove(food.Id, 1)) return "No " + food.Name + " left";
-            Ensure(st);
-            double before = st.PlayerHp;
-            st.PlayerHp = Math.Min(max, st.PlayerHp + food.Heal);
-            st.Stats.Add(Stat.FoodEaten, 1);
-            st.Stats.Add(Stat.HpHealed, st.PlayerHp - before);
-            game.RaiseFoodEaten(food);
+            if (Current(game.Content, st) >= Max(game.Content, st)) return "You're at full HP";
+            if (st.Bank.Count(food.Id) <= 0) return "No " + food.Name + " left";
+            Bite(game, food);
             return null;
         }
 
-        /// <summary>Eat the chosen food while below the auto-eat threshold.</summary>
+        /// <summary>Eat the chosen food while below the auto-eat line.</summary>
         public static void AutoEat(Game game)
         {
+            var c = game.Content;
             var st = game.State;
-            var food = game.Content.Item(st.FoodItemId);
+            var food = c.Item(st.FoodItemId);
             if (food == null || food.Heal <= 0) return;
-            double max = Max(st);
-            while (st.PlayerHp > 0 && st.PlayerHp < max * GameRules.AutoEatThreshold && st.Bank.TryRemove(food.Id, 1))
-            {
-                double before = st.PlayerHp;
-                st.PlayerHp = Math.Min(max, st.PlayerHp + food.Heal);
-                st.Stats.Add(Stat.FoodEaten, 1);
-                st.Stats.Add(Stat.HpHealed, st.PlayerHp - before);
-                game.RaiseFoodEaten(food);
-            }
+            double line = Max(c, st) * AutoEatAt(c, st);
+            while (st.PlayerHp > 0 && st.PlayerHp < line && st.Bank.Count(food.Id) > 0) Bite(game, food);
+        }
+
+        /// <summary>One bite: heal (Hearty Appetite), and use up the food unless Light Eater saves it.</summary>
+        static void Bite(Game game, ItemDef food)
+        {
+            var c = game.Content;
+            var st = game.State;
+            double light = Talents.Survival(c, st, TalentEffect.LightEater);
+            if (!(light > 0 && game.Rng.NextDouble() < light)) st.Bank.TryRemove(food.Id, 1);
+            else st.Stats.Add(Stat.FoodSaved, 1);
+            Ensure(c, st);
+            double before = st.PlayerHp;
+            st.PlayerHp = Math.Min(Max(c, st), st.PlayerHp + FoodHeal(c, st, food));
+            st.Stats.Add(Stat.FoodEaten, 1);
+            st.Stats.Add(Stat.HpHealed, st.PlayerHp - before);
+            game.RaiseFoodEaten(food);
         }
     }
 }

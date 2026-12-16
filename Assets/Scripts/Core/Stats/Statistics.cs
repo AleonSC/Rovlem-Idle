@@ -123,6 +123,9 @@ namespace Lemrov
         public const string ReaperXpLost = "reaper.xpLost";
         public const string FoodEaten = "combat.foodEaten";
         public const string HpHealed = "combat.hpHealed";
+        /// <summary>Survival tree: bites Light Eater saved, and killing blows Undying lived through.</summary>
+        public const string FoodSaved = "combat.foodSaved";
+        public const string Undying = "combat.undying";
         public const string CombatClicks = "combat.clicks";
         /// <summary>Skill tree procs: critical hits, HP healed by lifesteal, kills that dropped double loot.</summary>
         public const string Crits = "combat.crits";
