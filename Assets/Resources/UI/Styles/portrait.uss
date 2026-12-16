@@ -131,6 +131,8 @@
 .portrait .node-card.unlock-bounce { scale: 1.06 1.06; }
 .portrait .route-stop { width: 76px; }
 .portrait .route-link { width: 6px; }
+.portrait .route-scroll { height: 122px; }
+.portrait .route-name { white-space: normal; }
 .portrait .bank-split { flex-direction: column; }
 /* Portrait item detail: a sheet over the bottom of the grid (the grid is padded to scroll clear of it). */
 .portrait .item-detail {
@@ -160,10 +162,12 @@
 .portrait .bank-editor-hint { white-space: normal; font-size: 11px; }
 .portrait .bank-editor-buttons { flex-wrap: nowrap; flex-shrink: 0; }
 .portrait .bank-editor-delete { margin-left: 0; }
-.portrait .combat-bar { flex-wrap: wrap; }
-.portrait .combat-bar-sep { display: none; }
-.portrait .rotation-box, .portrait .combat-style-bar .stance-pick { width: 100%; flex-grow: 0; margin-top: 8px; }
-.portrait .combat-style-bar .style-tile { flex-grow: 1; width: auto; }
+.portrait .combat-loadout-bar { flex-wrap: wrap; padding-bottom: 0; }
+.portrait .combat-bar-btn { flex-basis: 40%; margin-bottom: 6px; }
+.portrait .combat-bar-btn.second { margin-right: 0; } /* Ui.MarkEnds: two per row */
+.portrait .combat-bar-chips { display: none; }
+.portrait .combat-rotation-body .rotation-box { flex-wrap: wrap; }
+.portrait .combat-style-bar .stance-pick { flex-wrap: wrap; }
 /* Column direction: a 0 basis would mean 0 height, so cells take their content's height. */
 .portrait .combat-cell { margin-right: 0; flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
 /* Stacked cards keep the full width when minimized, so the column stays even. */

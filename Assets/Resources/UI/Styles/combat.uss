@@ -203,11 +203,31 @@
 
 /* Equipment: the gear window's body layout (GearDoll) with square slots; gold edge when the bank has something better. */
 
-/* Route from town: square wells as stops (the picked one gold with a glow), gold-dark links, a lock on shut ones. */
-.route-title { margin-top: 4px; }
-.route { flex-direction: row; flex-wrap: wrap; align-items: flex-start; margin: 4px 0 12px 0; }
-.route-link { width: 40px; height: 2px; margin-top: 24px; background-color: var(--gold-dark); }
-.route-stop { width: 130px; margin: 0 0 8px 0; align-items: center; }
+/* Fold headers (CombatPanel.FoldHeader): "── ◆ TITLE ◆ ──" centred across the panel (a dim line under the title for the
+   area), a chevron box at the far right; click to fold what's under it. */
+.fold-head { flex-direction: row; align-items: center; flex-shrink: 0; margin: 2px 0 6px 0; }
+.fold-head-spacer { width: 24px; flex-shrink: 0; }
+.fold-head-line { flex-grow: 1; height: 1px; background-color: var(--border); }
+.fold-head-diamond { width: 7px; height: 7px; margin: 0 10px; background-color: var(--gold); rotate: 45deg; flex-shrink: 0; }
+.fold-head-col { align-items: center; flex-shrink: 0; }
+.fold-head-title { font-size: 12px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--gold); }
+.fold-head-sub { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+.fold-head-chevron {
+    width: 24px; height: 24px; margin-left: 10px; flex-shrink: 0; align-items: center; justify-content: center;
+    border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel);
+    transition-property: border-color; transition-duration: 0.12s;
+}
+.fold-head:hover .fold-head-chevron { border-color: var(--gold); }
+.fold-head-chevron-icon { width: 10px; height: 7px; }
+.fold-head.folded .fold-head-chevron-icon { rotate: 180deg; }
+
+/* Route from town: one sideways row (a horizontal Carousel) of square wells as stops (the picked one gold with a
+   glow), gold-dark links, a lock on shut ones. */
+.route-title { margin-top: 2px; }
+.route-scroll { height: 108px; flex-shrink: 0; margin-bottom: 8px; }
+.route { flex-direction: row; flex-wrap: nowrap; align-items: flex-start; padding: 18px 8px 0 8px; }
+.route-link { width: 40px; height: 2px; margin-top: 24px; flex-shrink: 0; background-color: var(--gold-dark); }
+.route-stop { width: 120px; flex-shrink: 0; align-items: center; }
 .route-well { width: 48px; height: 48px; transition-property: border-color; transition-duration: 0.12s; }
 .route-stop:hover .route-well { border-color: var(--gold); }
 .route-stop.selected .route-well { border-color: var(--gold-bright); }
@@ -223,16 +243,15 @@
 .route-stop.locked .route-sprite { display: none; }
 .route-stop.locked .route-lock { display: flex; }
 .route-stop.here .route-well { border-bottom-width: 2px; border-bottom-color: var(--danger); } /* where you fight */
-.route-name { font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; margin-top: 4px; color: var(--text); }
+.route-name { font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; margin-top: 4px; color: var(--text); }
 .route-stop.selected .route-name { color: var(--gold-bright); }
 .route-stop.locked .route-name { color: var(--text-dim); }
 .route-sub { font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; }
-/* The picked area: its name, then a dim "· in town – flavour" on the same line. */
+/* The picked area's fold header: its name in gold, the flavour under it; the lock reason, then the cards, centred. */
 .area-head { margin: 2px 0 12px 0; }
-.area-line { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
-.area-title { font-size: 16px; -unity-font-style: bold; color: var(--text); margin-right: 6px; }
-.area-flavour { font-size: 12px; flex-shrink: 1; padding-bottom: 1px; }
-.area-lock { color: var(--danger-light); margin-top: 2px; }
+.area-head .fold-head-title { font-size: 16px; letter-spacing: 0; }
+.area-lock { color: var(--danger-light); margin: -4px 0 10px 0; -unity-text-align: middle-center; }
+.monster-grid { justify-content: center; }
 
 /* Monster cards: banner cards, dim until you fight one (then gold, with a glow ring behind). */
 .monster-card { width: 316px; margin: 0 14px 14px 0; padding: 10px 12px; }
@@ -243,73 +262,71 @@
     -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
 }
 .monster-card.fighting > .monster-glow { display: flex; }
-/* Head: sprite well, name with threat and LV tags, dim stats, "+ Queue" and the fold. */
-.monster-head { flex-direction: row; align-items: center; }
-.monster-well { width: 56px; height: 56px; margin-right: 10px; }
-.monster-head-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+/* Head: sprite well (the LV tag across its top edge, the sprite at the bottom), name, stat chips, "+ Queue", fold. */
+.monster-head { flex-direction: row; align-items: flex-start; }
+.monster-well { width: 56px; height: 68px; margin: 9px 10px 0 0; align-items: center; justify-content: flex-end; padding-bottom: 3px; overflow: visible; }
+.monster-head-col { flex-grow: 1; flex-shrink: 1; min-width: 0; padding-top: 9px; }
 .monster-name-row { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .monster-name { font-size: 15px; -unity-font-style: bold; color: var(--text); margin-right: 6px; white-space: normal; }
-.monster-meta-text { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
-.monster-threat, .monster-level { margin: 1px 6px 1px 0; padding: 1px 9px; font-size: 11px; letter-spacing: 1.3px; }
-.monster-threat.threat-trivial, .monster-threat.threat-easy { border-color: var(--good); color: var(--good); }
-.monster-threat.threat-fair { border-color: var(--gold); color: var(--gold-bright); }
-.monster-threat.threat-hard { border-color: var(--danger); color: var(--danger-light); }
-.monster-threat.threat-deadly { border-color: var(--danger-light); color: var(--danger-text); background-color: var(--danger-bg); }
 /* LV tag: dim gold, coloured by the matchup (at or below your level / a stretch / beyond). */
+.monster-level { position: absolute; top: -10px; margin: 0; padding: 0 7px; font-size: 10px; letter-spacing: 1.3px; background-color: var(--panel); }
 .monster-level { border-color: var(--gold-dark); color: var(--gold); }
-.monster-level.matchup-within { border-color: var(--gold-dark); color: var(--gold); }
-.monster-level.matchup-stretch { border-color: var(--gold); color: var(--gold-bright); }
+.monster-level.matchup-within { border-color: var(--gold); color: var(--gold-bright); }
+.monster-level.matchup-stretch { border-color: var(--gold-bright); color: var(--gold-bright); }
 .monster-level.matchup-beyond { border-color: var(--danger); color: var(--danger-light); }
-/* Weak tag: the style it is weak to (icon + WEAK); green while you fight with that style. */
-.monster-weak { margin: 1px 6px 1px 0; padding: 1px 7px; }
-.monster-weak .gold-tag-icon { width: 12px; height: 12px; margin-right: 4px; }
-.monster-weak .gold-tag-text { font-size: 11px; letter-spacing: 1.3px; }
-.monster-weak.weak-active { border-color: var(--good); }
-.monster-weak.weak-active .gold-tag-text { color: var(--good); }
+/* Stat chips: icon, bold number (HP red, ATK gold, DEF steel), dim label. */
+.monster-stats { flex-wrap: wrap; margin-top: 6px; }
+.monster-stat { height: 20px; margin: 0 4px 2px 0; padding: 0 6px 0 4px; align-items: center; border-width: 1px; border-color: var(--border); background-color: var(--bg); }
+.monster-stat-icon { width: 14px; height: 14px; margin-right: 4px; }
+.monster-stat-value { font-size: 12px; -unity-font-style: bold; color: var(--text); }
+.monster-stat-label { font-size: 9px; color: var(--text-dim); margin-left: 3px; }
+.monster-stat.hp .monster-stat-value { color: var(--danger-light); }
+.monster-stat.atk .monster-stat-value { color: var(--gold-bright); }
+.monster-stat.def .monster-stat-value { color: var(--steel-light); }
 .monster-head > .queue-add {
-    flex-shrink: 0; align-self: center; margin: 0 0 0 6px; height: 22px; padding: 0 8px; font-size: 10px; letter-spacing: 0.5px;
+    flex-shrink: 0; align-self: flex-start; margin: 9px 0 0 6px; height: 22px; padding: 0 8px; font-size: 10px; letter-spacing: 0.5px;
     color: var(--text); background-color: var(--panel-2);
 }
 .monster-head > .node-fold {
-    position: relative; top: auto; right: auto; flex-shrink: 0; align-self: center; margin-left: 6px;
+    position: relative; top: auto; right: auto; flex-shrink: 0; align-self: flex-start; margin: 10px 0 0 6px;
     width: 20px; height: 20px; border-radius: 0; background-color: var(--panel-2); border-color: var(--border);
 }
 .monster-head > .node-fold .node-fold-icon { width: 10px; height: 7px; }
-/* YOU / IT rows: who (gold), hit chance, a square bar, and a dim line at the end. */
-.monster-versus { margin-top: 8px; }
-.versus-side { flex-direction: row; align-items: center; margin-bottom: 6px; }
-.versus-who { width: 30px; font-size: 11px; -unity-font-style: bold; color: var(--gold); }
-.versus-hit { width: 58px; font-size: 11px; color: var(--text); }
-.versus-hit.danger-text { color: var(--danger-light); -unity-font-style: bold; }
-.versus-bar { flex-grow: 1; flex-shrink: 1; height: 8px; margin: 0 8px 0 0; border-color: var(--border); }
-.versus-sub { width: 104px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-right; }
+/* Odds box: "You hit" (green) over "It hits" (red): icon, who, a square bar of the hit chance, the chance in bold,
+   and a dim line at the end ("every 2.4s" / "max 3 dmg"). */
+.monster-versus { margin-top: 10px; padding: 4px 8px; border-width: 1px; border-color: var(--border); background-color: var(--bg); }
+.versus-side { flex-direction: row; align-items: center; height: 22px; }
+.versus-icon { width: 14px; height: 14px; margin-right: 6px; flex-shrink: 0; }
+.versus-who { width: 52px; font-size: 11px; -unity-font-style: bold; flex-shrink: 0; }
+.versus-you .versus-who, .versus-you .versus-hit { color: var(--good-bright); }
+.versus-it .versus-who, .versus-it .versus-hit { color: var(--danger-light); }
+.versus-bar { flex-grow: 1; flex-shrink: 1; height: 8px; margin: 0; border-radius: 0; border-color: var(--border); background-color: var(--bg-deep); }
+.versus-bar > .bar-fill { border-radius: 0; }
+.versus-hit { width: 48px; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-right; flex-shrink: 0; }
+.versus-it .versus-hit.danger-text { color: var(--danger-bright); }
+.versus-sub { width: 76px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-right; flex-shrink: 0; }
 /* Time / xp per kill, filling gold as the kill progresses. */
 .monster-kill-timer {
-    height: 26px; margin: 2px 0 0 0; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep);
+    height: 26px; margin: 8px 0 0 0; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep);
 }
 .monster-kill-timer > .bar-fill { opacity: 0.3; }
 .monster-kill-timer > .action-timer-row { padding: 0 8px; }
 .monster-kill-timer .action-timer-time, .monster-kill-timer .action-timer-xp { font-size: 13px; }
 .monster-kill-timer .action-timer-extra { font-size: 11px; margin-left: 4px; }
-/* Foot: the Loot box (square, "Loot ▸" centred) left, Fight ribbon or Retreat right. Open, the loot list takes the
+/* Foot: the Loot box (square, "Loot ▸" centred) left, Fight or Retreat right. Open, the loot list takes the
    card's width and the button drops under it. */
 .monster-foot { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .monster-foot > .loot-table { width: 120px; margin: 0; border-radius: 0; }
 .monster-foot > .loot-table.open { width: 100%; margin-bottom: 8px; }
-.monster-ribbon { width: 140px; height: 34px; margin-left: auto; }
-.monster-ribbon > .ribbon-tail { top: 6px; width: 22px; height: 28px; }
-.monster-ribbon > .ribbon-tail.left { left: -5px; }
-.monster-ribbon > .ribbon-tail.right { right: -5px; }
-.monster-ribbon > .btn { left: 9px; right: 9px; bottom: 6px; padding: 0; font-size: 12px; letter-spacing: 2px; }
-.monster-ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
+.monster-fight { width: 140px; height: 30px; margin: 0 0 0 auto; padding: 0; font-size: 12px; letter-spacing: 2px; }
 .monster-card .btn-locked { color: var(--text-dim); border-color: var(--border-light); }
 .monster-retreat { width: 130px; height: 30px; margin: 0 0 0 auto; padding: 0; font-size: 12px; letter-spacing: 1px; }
 .monster-card.locked .monster-head-sprite { opacity: 0.45; }
-/* Folded: the header (small well, name and tags), kill timer and Fight. */
+/* Folded: the header (small well, name), kill timer and Fight. */
 .monster-card.folded { align-self: flex-start; } /* not stretched to its row's tallest card */
 .monster-card.folded .node-fold-icon { rotate: 180deg; }
-.monster-card.folded .monster-well { width: 40px; height: 40px; }
-.monster-card.folded .monster-meta-text, .monster-card.folded .monster-head > .queue-add,
+.monster-card.folded .monster-well { width: 40px; height: 48px; }
+.monster-card.folded .monster-stats, .monster-card.folded .monster-head > .queue-add,
 .monster-card.folded .monster-versus, .monster-card.folded .loot-table { display: none; }
 .monster-card.folded .monster-kill-timer { margin-top: 8px; }
 .monster-card.folded .monster-foot { margin-top: 8px; }

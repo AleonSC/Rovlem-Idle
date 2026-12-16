@@ -99,30 +99,41 @@
 .slot-picker-why { color: var(--danger-light); }
 .slot-picker-empty, .slot-picker-note { margin-top: 6px; -unity-text-align: middle-center; white-space: normal; }
 
-/* ---- The Combat panel's two long bars (CombatPanel.BuildVitals, BuildStyleBar): dim banner cards in one row ---- */
-.combat-bar { align-items: center; flex-shrink: 0; margin-bottom: 10px; padding: 8px 14px; }
+/* ---- The Combat panel's loadout bar (CombatPanel.Bar.cs): one banner card holding four buttons (Rotation, Style,
+   Food, Gear): icon, gold kicker over what's set, value chips on the right, a chevron. Each opens its popup. ---- */
+.combat-loadout-bar { align-items: center; flex-shrink: 0; margin-bottom: 12px; padding: 6px 8px; }
+.combat-bar-btn {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; height: 54px; margin-right: 8px; padding: 0 10px;
+    align-items: center; border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel-2);
+    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+}
+.combat-bar-btn.last { margin-right: 0; }
+.combat-bar-btn:hover { border-color: var(--gold); background-color: var(--panel-hover); }
+.combat-bar-btn:active { scale: 0.98 0.98; }
+.combat-bar-icon { width: 34px; height: 34px; flex-shrink: 0; margin-right: 10px; }
+.combat-bar-col { flex-grow: 1; flex-shrink: 1; min-width: 0; justify-content: center; }
+.combat-bar-kicker { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); margin-bottom: 2px; }
+.combat-bar-title { font-size: 14px; -unity-font-style: bold; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-bar-chips { flex-shrink: 0; align-items: flex-end; justify-content: center; margin-left: 6px; }
+.combat-bar-chips.wrap { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-content: center; max-width: 128px; }
+.combat-bar-chip {
+    margin: 1px 0 1px 3px; padding: 0 5px; font-size: 10px; color: var(--text); white-space: nowrap;
+    background-color: var(--bg); border-width: 1px; border-color: var(--border);
+}
+.combat-bar-chip.up { color: var(--good-bright); }
+.combat-bar-chip.down, .combat-bar-chip.warn { color: var(--danger-light); }
+.combat-bar-chip.warn { -unity-font-style: bold; }
+.combat-bar-chip.gold { color: var(--gold-bright); }
+.combat-bar-chevron { width: 8px; height: 12px; margin-left: 8px; flex-shrink: 0; opacity: 0.7; }
 .combat-bar-label { font-size: 10px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); margin-right: 8px; flex-shrink: 0; }
-.combat-bar-sep { width: 1px; align-self: stretch; margin: 4px 12px; background-color: var(--border); flex-shrink: 0; }
-/* Bar 1: you (HP with the eat line, swing), the food, the rotation. */
-/* Your nameplate (CombatPanel.BuildYouPlate): top left of the scene frame (5 px in, like the enemy's at the right),
-   the food well tagged FOOD (FoodBox plate mode, opens the food popup) beside YOU, HP, swing and the food line. */
-.combat-you-plate { left: 13px; top: 13px; width: 300px; align-items: center; padding: 7px 10px 7px 8px; }
-.combat-you { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 10px; }
+/* Your nameplate (CombatPanel.BuildYouPlate): top left of the scene frame (5 px in, like the enemy's at the right):
+   YOU, HP with the gold eat line, swing. */
+.combat-you-plate { left: 13px; top: 13px; width: 240px; padding: 7px 10px; }
+.combat-you { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .combat-you-line { align-items: center; }
 .combat-you-spacer { flex-grow: 1; }
 .combat-you-tag { margin-left: 8px; padding: 0 5px; font-size: 9px; color: var(--steel-light); border-color: var(--steel); }
 .bar.combat-you-bar { overflow: visible; }
-.food-plate-slot { align-items: center; flex-shrink: 0; margin-bottom: 6px; }
-.food-plate-slot .food-slot { width: 44px; height: 44px; border-width: 2px; border-color: var(--gold); background-color: var(--scrim-panel); transition-property: border-color, scale; transition-duration: 0.12s; }
-.food-plate-slot .food-slot:hover { border-color: var(--gold-bright); scale: 1.05 1.05; }
-.food-plate-slot .food-slot .item-icon { width: 32px; height: 32px; }
-.food-plate-slot .food-slot.empty { border-color: var(--border-light); }
-.food-plate-slot .food-slot.out { border-color: var(--danger); }
-.food-plate-tag { position: absolute; bottom: -8px; padding: 0 5px; font-size: 9px; }
-.food-plate-line { margin-top: 5px; align-items: center; overflow: hidden; }
-.food-plate-line .food-name { font-size: 11px; -unity-font-style: bold; flex-shrink: 1; }
-.food-plate-line .food-heal-tag { margin-left: 6px; flex-shrink: 0; }
-.food-plate-status { margin-left: 6px; font-size: 10px; color: var(--text-dim); flex-shrink: 1; }
 .food-popup { width: 420px; }
 .food-popup .food-tiles { justify-content: center; }
 .rotation-box { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: center; }
@@ -143,14 +154,20 @@
 .rotation-next { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
 .rotation-dps { font-size: 10px; color: var(--text-dim); }
 .rotation-edit { margin: 0 0 0 8px; flex-shrink: 0; }
-/* Bar 2: style tiles, stances or spells (compact row tiles), the skill tree. */
+/* The Rotation popup: the rotation strip (cells, what fires next, Edit). */
+.combat-rotation-popup { width: 560px; }
+.combat-rotation-body .rotation-box { padding: 4px 0; }
+/* The Style popup: STYLE and the style tiles, STANCE (or SPELL) and its chips, then the skill tree. */
+.combat-style-popup { width: 620px; }
+.combat-style-bar > .combat-bar-label { margin: 12px 0 6px 0; }
+.combat-style-bar > .combat-bar-label.first { margin-top: 0; }
 .combat-style-bar .style-tiles { flex-shrink: 0; }
-.combat-style-bar .style-tile { flex-grow: 0; flex-basis: auto; width: 104px; height: 44px; padding: 0 8px; margin-right: 6px; }
+.combat-style-bar .style-tile { flex-grow: 1; flex-basis: 0; height: 48px; padding: 0 10px; margin-right: 6px; }
 .combat-style-bar .style-tile.last { margin-right: 0; }
-.combat-style-bar .style-tile-icon { width: 24px; height: 24px; }
-.combat-style-bar .stance-pick { flex-grow: 1; flex-shrink: 1; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; }
+.combat-style-bar .style-tile-icon { width: 26px; height: 26px; }
+.combat-style-bar .stance-pick { flex-wrap: nowrap; justify-content: flex-start; }
 .combat-style-bar .stance-chip {
-    flex-grow: 1; flex-basis: 0; min-width: 0; width: auto; height: 44px; margin: 0 6px 0 0; padding: 0 8px;
+    flex-grow: 1; flex-basis: 0; min-width: 0; width: auto; height: 48px; margin: 0 6px 0 0; padding: 0 8px;
     align-items: center; border-radius: 0;
 }
 .combat-style-bar .stance-chip.last { margin-right: 0; }
@@ -162,18 +179,9 @@
 .combat-style-bar .spell-chip.picked { background-color: var(--panel-3); border-color: var(--gold); }
 .combat-style-bar .spell-chip.picked .stance-name { color: var(--gold-bright); }
 .combat-style-bar .spell-chip.picked .spell-chip-casts { color: var(--text-dim); }
-.combat-style-bar .tree-btn { margin: 0; align-self: center; flex-shrink: 0; }
+.combat-style-bar .tree-btn { margin: 14px 0 0 0; align-self: flex-end; flex-shrink: 0; }
 
-/* ---- The Gear button on the scene (bottom left) and its popup ---- */
-.combat-gear-btn { position: absolute; left: 14px; bottom: 14px; align-items: center; }
-.combat-gear-well { width: 54px; height: 54px; align-items: center; justify-content: center; border-width: 2px; border-color: var(--gold); background-color: var(--scrim-panel); transition-property: border-color, scale; transition-duration: 0.12s; }
-.combat-gear-btn:hover .combat-gear-well { border-color: var(--gold-bright); scale: 1.05 1.05; }
-.combat-gear-icon { width: 38px; height: 38px; }
-.combat-gear-icon.empty { opacity: 0.3; }
-.combat-gear-tag { position: absolute; bottom: -9px; padding: 0 5px; font-size: 9px; }
-.combat-gear-col { margin-left: 8px; padding: 3px 8px; background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border-light); }
-.combat-gear-name { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
-.combat-gear-stats { font-size: 10px; color: var(--text-dim); }
+/* ---- The Gear popup (the bar's Gear button) ---- */
 .combat-gear-popup { width: 520px; }
 .combat-gear-body .gear-totals { justify-content: center; margin: 0 0 12px 0; }
 .combat-gear-body .gear-stat { flex-grow: 0; flex-basis: auto; width: 96px; }
