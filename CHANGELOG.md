@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Melee abilities: landing Melee hits now raises Melee proficiency, which unlocks 7 abilities (Heavy Strike, Shield Bash, Rend, Whirlwind, Riposte, Execute, Battle Cry) and up to 5 rotation slots. Switch them on and set their order in the new Abilities card beside the Melee skill tree; the proficiency button shows what each level unlocks
+- Combat: abilities fire in fights (cooldowns show under your nameplate, the enemy's plate says when it's stunned, and the ability's name pops over it); Statistics count abilities used and enemies stunned
+- Combat gear: 3 loadouts per style (Melee, Ranged, Magic) instead of one set for all; each style's loadouts only take its own weapons. Your old combat loadouts are sorted by their weapon
+- Combat panel: two even cards. Equipment shows the current style's 3 loadouts (tabs, Wear, click a slot to pick gear from the bank) with your food at the bottom; Attack style has the Melee/Ranged/Magic tabs (each puts on that style's loadout), the stance, and your rotation. Minimized, both are one-line strips of the same height
 - Tutorial: during the "beat 3 Straw Dummies" step, the Training Yard shows only the Straw Dummy (the others return once you hand it in to Hale); monster cards no longer carry a "◆ QUEST ◆" tag, the glow marks the target
 - Tutorial: when the node it wants is in a folded group (e.g. BRONZE), the guide glows the group's header first ("OPEN BRONZE"), then the node once it's open
 - Fixed a crash ("UI error ... NavTarget") when the tutorial guide looked for a skill whose sidebar entry was folded or scrolled out of view

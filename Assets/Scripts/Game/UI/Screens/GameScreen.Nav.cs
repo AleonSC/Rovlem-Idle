@@ -323,7 +323,7 @@ namespace Lemrov.Unity.UI
             if (!panels.TryGetValue(key, out p))
             {
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
-                else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(GearSets.Combat, sl); });
+                else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(game.CombatSet, sl); }, Select);
                 else if (key == ShopKey) { var shop = new ShopPanel(game, toasts, shopNews); shop.CoinSlot.Add(shopCoinBox); p = shop; }
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == CompletionKey) p = new CompletionPanel(game);

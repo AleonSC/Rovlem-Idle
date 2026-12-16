@@ -435,7 +435,8 @@ static partial class Tests
         st.Bank.Add("bow_normal", 1);
         Check(g.UseStyle(SkillIds.Ranged) == null && CombatStyle.Of(content, st) == SkillIds.Ranged, "picking ranged wears the bow");
         Check(CombatFormulas.MonsterAttackSeconds(content, st, m) > m.AttackSeconds, "sniper slows enemies");
-        Check(g.UseStyle(SkillIds.Melee) == null && CombatStyle.Of(content, st) == SkillIds.Melee && st.Bank.Count("bow_normal") == 1, "melee with no sword: fists");
+        Check(g.UseStyle(SkillIds.Melee) == null && CombatStyle.Of(content, st) == SkillIds.Melee && g.CombatSet == SkillIds.Melee
+            && g.GearSet(SkillIds.Ranged).Presets[0][EquipSlot.Weapon] == "bow_normal", "melee with no sword: fists; the bow stays in the Ranged loadout");
 
         // Saved.
         var loaded = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
@@ -468,12 +469,13 @@ static partial class Tests
         Check(st.Skill(SkillIds.Magic).Xp > 0 && st.Skill(SkillIds.Ranged).Xp == ranged && !g.IsIdle, "now magic trains");
         var ca = (CombatAction)g.CurrentAction;
         Check(Math.Abs(ca.AttackSeconds - GameRules.MagicAttackSeconds) < 1e-9 && ca.PlayerSwing01 >= 0 && ca.PlayerSwing01 <= 1, "magic attack speed");
-        // A quicker weapon doesn't wait out the slow one's swing.
-        g.Equip("bow_normal");
+        // A quicker weapon doesn't wait out the slow one's swing (the bow is held by the Ranged loadout).
+        Check(g.UseStyle(SkillIds.Ranged) == null && Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "back to the bow: Ranged's set goes on");
         g.Tick(0.01);
         Check(ca.PlayerSwing01 >= 0 && ca.PlayerSwing01 <= 1, "swing bar stays in range after a swap");
         // Equip best never switches style; with no weapon it picks one.
-        Check(g.EquipBest() == 0 && Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "equip best keeps the bow");
+        g.EquipBest();
+        Check(Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "equip best keeps the bow");
         g.Unequip(EquipSlot.Weapon);
         Check(g.EquipBest() == 1 && Gear.Worn(st, EquipSlot.Weapon) != null, "equip best arms empty hands");
         // Offline uses the same path.
@@ -879,7 +881,7 @@ static partial class Tests
             Check(l.LearnTalent(t, out why), t + ": " + why);
         Check(Math.Abs(CombatFormulas.CritChance(content, l.State) - 0.04) < 1e-9, "brutality: 4% crits");
         int crits = 0, biggest = 0;
-        l.CombatHit += h => { if (h.ByPlayer && h.Crit) { crits++; biggest = Math.Max(biggest, h.Damage); } };
+        l.CombatHit += h => { if (h.ByPlayer && h.Crit) { crits++; if (h.AbilityId == null) biggest = Math.Max(biggest, h.Damage); } };
         PlayerHealth.Ensure(l.State);
         PlayerHealth.Hurt(l.State, 3000);
         l.StartCombat("troll", out why);

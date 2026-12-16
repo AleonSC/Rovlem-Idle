@@ -176,6 +176,27 @@ namespace Lemrov
             return skillId != null && talentsBySkill.TryGetValue(skillId, out list) ? list : noTalents;
         }
 
+        public readonly List<AbilityDef> AbilityList = new List<AbilityDef>();
+        readonly Dictionary<string, AbilityDef> abilities = new Dictionary<string, AbilityDef>();
+        static readonly List<AbilityDef> noAbilities = new List<AbilityDef>();
+
+        public AbilityDef AddAbility(AbilityDef a)
+        {
+            abilities[a.Id] = a;
+            AbilityList.Add(a);
+            return a;
+        }
+
+        public AbilityDef Ability(string id) { AbilityDef v; return id != null && abilities.TryGetValue(id, out v) ? v : null; }
+
+        /// <summary>A combat style's abilities, in unlock order.</summary>
+        public List<AbilityDef> AbilitiesFor(string style)
+        {
+            var list = new List<AbilityDef>();
+            foreach (var a in AbilityList) if (a.Style == style) list.Add(a);
+            return list.Count > 0 ? list : noAbilities;
+        }
+
         public readonly List<CosmeticDef> CosmeticList = new List<CosmeticDef>();
         readonly Dictionary<string, CosmeticDef> cosmetics = new Dictionary<string, CosmeticDef>();
 
@@ -739,6 +760,17 @@ namespace Lemrov
                 foreach (var it in ItemList)
                     if (it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == id && it.Equip.Level == 1) weapon = true;
                 need(weapon, id + ": combat style needs a level 1 weapon, or it can't be started");
+            }
+
+            // ---- Abilities ----
+            foreach (var ab in AbilityList)
+            {
+                unique("ability", ab.Id);
+                need(!string.IsNullOrEmpty(ab.Name) && !string.IsNullOrEmpty(ab.Description), ab.Id + ": ability needs a name and a description");
+                need(CombatStyle.IsStyle(ab.Style) && ab.Id.StartsWith(ab.Style + "_"), ab.Id + ": abilities belong to a combat style and take its prefix (melee_...)");
+                need(ab.Proficiency >= 1 && ab.Proficiency <= XpTable.MaxLevel, ab.Id + ": unlock proficiency must be 1-" + XpTable.MaxLevel);
+                need(ab.Cooldown > 0 && ab.Power > 0 && ab.Hits >= 1, ab.Id + ": ability needs a Cooldown > 0, Power > 0 and Hits >= 1");
+                need((ab.Kind != AbilityKind.Bleed && ab.Kind != AbilityKind.BattleCry) || ab.Duration > 0, ab.Id + ": bleed and battle cry need a Duration > 0");
             }
 
             // ---- Achievements ----

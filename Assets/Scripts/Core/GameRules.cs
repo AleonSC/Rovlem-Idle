@@ -79,6 +79,10 @@ namespace Lemrov
         public const double CritDamage = 1.5;
         /// <summary>Levels in a combat style per skill point for its tree.</summary>
         public const int LevelsPerSkillPoint = 3;
+        /// <summary>Style proficiency XP per point of damage a landed hit deals (Abilities.cs): a little slower than the style's XP.</summary>
+        public const double ProficiencyPerDamage = 0.3;
+        /// <summary>Execute is only ready while the enemy is under this share of its HP.</summary>
+        public const double ExecuteBelow = 0.25;
         /// <summary>Skill tree attack speed can't cut the attack time by more than this.</summary>
         public const double MaxTalentSpeed = 0.5;
         public const double MonsterRespawnSeconds = 2.0;

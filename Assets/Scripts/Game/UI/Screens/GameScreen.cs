@@ -461,6 +461,7 @@ namespace Lemrov.Unity.UI
             {
                 game.LevelUp -= OnLevelUp;
                 game.ProficiencyLevelUp -= OnProficiencyLevelUp;
+                game.StyleProficiencyLevelUp -= OnStyleProficiencyLevelUp;
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
                 game.ActionCompleted -= OnAnimalBorn;
@@ -513,6 +514,7 @@ namespace Lemrov.Unity.UI
             if (game == null) return;
             game.LevelUp += OnLevelUp;
             game.ProficiencyLevelUp += OnProficiencyLevelUp;
+            game.StyleProficiencyLevelUp += OnStyleProficiencyLevelUp;
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
             game.ActionCompleted += OnAnimalBorn;

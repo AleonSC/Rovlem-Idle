@@ -22,19 +22,30 @@ namespace Lemrov.Unity.UI
         readonly Bar hpBar;
         readonly Button change;
         long stamp, hpStamp, fightsStamp;
+        readonly bool row;
         float nextFights;
 
-        public FoodBox(Game game, bool tea = false)
+        /// <param name="row">A row inside another card (the Combat panel's Equipment card): no title, frame or HP bar;
+        /// the status line sits under the name.</param>
+        public FoodBox(Game game, bool tea = false, bool row = false)
         {
             this.game = game;
             this.tea = tea;
-            Root = Banner.Card("combat-settings", tea ? "tea-box" : "combat-cell", "food-box", "dim");
-
-            // "FOOD  Eats below 50% HP ───": the note is the status (red when not eating or out).
-            Root.Add(Banner.Section(tea ? "Tea" : "Food", out status));
-            status.AddToClassList("food-status");
-            Root.Add(Ui.MinimizeButton(Root, tea ? "min.thieving.tea" : "min.combat.food"));
-            Root.AddToClassList("min-corner");
+            if (row)
+            {
+                Root = Ui.Div("food-box", "food-row", "min-body");
+                status = Ui.Text("", "food-status", "food-row-status");
+            }
+            else
+            {
+                Root = Banner.Card("combat-settings", tea ? "tea-box" : "combat-cell", "food-box", "dim");
+                // "FOOD  Eats below 50% HP ───": the note is the status (red when not eating or out).
+                Root.Add(Banner.Section(tea ? "Tea" : "Food", out status));
+                status.AddToClassList("food-status");
+                Root.Add(Ui.MinimizeButton(Root, tea ? "min.thieving.tea" : "min.combat.food"));
+                Root.AddToClassList("min-corner");
+            }
+            this.row = row;
 
             var main = Ui.Div("row", "food-main", "min-body");
             slot = Ui.Div("banner-well", "food-slot");
@@ -52,6 +63,7 @@ namespace Lemrov.Unity.UI
             healTag = Banner.Tag("", "dim", "food-heal-tag");
             nameRow.Add(healTag);
             info.Add(nameRow);
+            if (row) info.Add(status);
             heal = Ui.Text("", "food-heal"); // what to do with nothing chosen
             info.Add(heal);
             fights = Ui.Text("", "food-fights");
@@ -65,15 +77,15 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(hpBar, tea
                 ? "Your Stature. Getting caught knocks it down; at 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s. Tea is drunk below the line (" + (int)(Threshold * 100) + "%)"
                 : "Your HP. Food is eaten below the line (" + (int)(Threshold * 100) + "%)");
-            info.Add(hpBar);
             hpText = Ui.Text("", "food-hp-text");
-            info.Add(hpText);
+            if (!row) { info.Add(hpBar); info.Add(hpText); } // in a row the fight scene shows your HP
             main.Add(info);
             change = Ui.Btn("Change", Toggle, "food-change");
             main.Add(change);
             Root.Add(main);
 
-            picker = Ui.Div("food-picker", "min-body");
+            picker = Ui.Div("food-picker");
+            if (!row) picker.AddToClassList("min-body");
             picker.Add(Ui.Text(tea ? "Choose tea" : "Choose food", "food-picker-title"));
             tiles = Ui.Div("food-tiles");
             picker.Add(tiles);
@@ -169,7 +181,7 @@ namespace Lemrov.Unity.UI
             slotArt.Clear();
             if (chosen != null) slotArt.Add(ItemIcon.Plain(chosen, chosen.Id, "icon-large"));
             Ui.SetText(slotCount, chosen != null ? "×" + Format.Compact(have) : "");
-            Ui.SetText(name, chosen != null ? chosen.Name : tea ? "No tea" : "No food");
+            Ui.SetText(name, (row ? "Food: " : "") + (chosen != null ? chosen.Name : tea ? "No tea" : "No food"));
             Ui.SetText(healTag, chosen != null ? (tea ? "STATURE +" : "HEALS +") + Format.Whole(Restores(chosen)) : "");
             Ui.Show(healTag, chosen != null);
             Ui.SetText(heal, chosen != null ? "" : tea ? "Brew tea (Cooking) to restore Stature" : "Pick food to heal in combat");

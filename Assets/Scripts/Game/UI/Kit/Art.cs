@@ -39,6 +39,7 @@ namespace Lemrov.Unity.UI
         public static Texture2D Character(string id) { return Load("Characters", id); }
         /// <summary>Skill tree talents share one icon per effect (Tools/ArtGen "Talents").</summary>
         public static Texture2D Talent(TalentEffect effect) { return Load("Talents", Talents.IconId(effect)); }
+        public static Texture2D Ability(string id) { return Load("Abilities", id); }
 
         /// <summary>Tools have their own sprite; encyclopedia shares a scroll; workers show worker2/worker3 (Tools/ArtGen).</summary>
         public static Texture2D Upgrade(UpgradeDef u)

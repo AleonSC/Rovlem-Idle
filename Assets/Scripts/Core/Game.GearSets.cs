@@ -10,8 +10,11 @@ namespace Lemrov
         /// weren't in the bank (sold or used up; dropped from the loadout).</summary>
         public event Action<string, List<string>> GearSetWorn;
 
-        /// <summary>The set you wear now (<see cref="GearSets.Combat"/> or a skill id).</summary>
+        /// <summary>The set you wear now (a combat style's or a skill's id).</summary>
         public string WornGearSet { get { return State.GearSetWorn; } }
+
+        /// <summary>The gear set fights wear: the picked combat style's (<see cref="GearSets.CombatKey"/>).</summary>
+        public string CombatSet { get { return GearSets.CombatKey(State); } }
 
         /// <summary>A set's saved loadouts (a new set starts empty). The worn loadout is what you wear; every other
         /// loadout holds its items itself, out of the bank.</summary>
@@ -219,7 +222,14 @@ namespace Lemrov
         /// delegate (no closure) can run it every frame without allocating.</summary>
         public void PreviewGearSet<T>(string key, Action<T> body, T arg)
         {
-            if (key == null || key == State.GearSetWorn) { body(arg); return; }
+            PreviewLoadout(key, key == null ? 0 : GearSet(key).Active, body, arg);
+        }
+
+        /// <summary><see cref="PreviewGearSet{T}"/> for one loadout of a set, not only its active one (the Combat panel's
+        /// Equipment card shows the loadout tab you pick). Runs the body plainly for the loadout you wear.</summary>
+        public void PreviewLoadout<T>(string key, int preset, Action<T> body, T arg)
+        {
+            if (key == null || IsWornLoadout(key, preset) || preset < 0 || preset >= GearSets.PresetCount) { body(arg); return; }
             // One scratch copy reused while previews don't nest (the usual case: once a frame).
             var saved = previewing == 0 ? previewSaved : new Dictionary<EquipSlot, string>();
             saved.Clear();
@@ -229,7 +239,7 @@ namespace Lemrov
             try
             {
                 foreach (var slot in Gear.Slots) if (GearSets.InSet(slot)) State.Equipment.Remove(slot);
-                foreach (var kv in set.Presets[set.Active]) State.Equipment[kv.Key] = kv.Value;
+                foreach (var kv in set.Presets[preset]) State.Equipment[kv.Key] = kv.Value;
                 body(arg);
             }
             finally
@@ -272,6 +282,8 @@ namespace Lemrov
         /// (or skill gloves) only stays in its own skill's set: one anywhere else goes back to the bank.</summary>
         void NormalizeGearSets()
         {
+            SplitLegacyCombatSet();
+            if (State.CombatStyle != null && !CombatStyle.IsStyle(State.CombatStyle)) State.CombatStyle = null;
             foreach (var kv in State.GearSets)
             {
                 if (kv.Value.Active < 0 || kv.Value.Active >= GearSets.PresetCount) kv.Value.Active = 0;
@@ -284,10 +296,54 @@ namespace Lemrov
                     foreach (var sl in wrong) { if (held) ReleaseHeld(p, sl); else p.Remove(sl); }
                 }
             }
-            if (State.GearSetWorn == null) State.GearSetWorn = GearSets.For(current) ?? GearSets.Combat;
+            if (State.GearSetWorn == null) State.GearSetWorn = GearSets.For(State, current) ?? GearSets.CombatKey(State);
             if (Outfits.WrongSet(Content, Gear.Worn(State, EquipSlot.Body), State.GearSetWorn) != null) TakeOff(EquipSlot.Body);
             if (Outfits.WrongSet(Content, Gear.Worn(State, EquipSlot.Gloves), State.GearSetWorn) != null) TakeOff(EquipSlot.Gloves);
             SyncWornLoadout();
+        }
+
+        /// <summary>
+        /// Saves from before per-style loadouts had one Combat set of 3. Each of its loadouts moves to the set of the
+        /// style its weapon is for (no weapon: Melee), in the same place when free, else the first free one. The
+        /// loadout that was active picks the combat style; if it was worn, that style's set is the worn one. Items
+        /// stay where they were (held or worn), so nothing goes through the bank.
+        /// </summary>
+        internal void SplitLegacyCombatSet()
+        {
+            GearSet legacy;
+            if (!State.GearSets.TryGetValue(GearSets.LegacyCombat, out legacy)) return;
+            State.GearSets.Remove(GearSets.LegacyCombat);
+            bool worn = State.GearSetWorn == GearSets.LegacyCombat;
+            string activeStyle = SkillIds.Melee;
+            int activeIndex = 0;
+            var used = new HashSet<string>();
+            for (int i = 0; i < legacy.Presets.Length; i++)
+            {
+                var p = legacy.Presets[i];
+                bool active = i == legacy.Active;
+                if (p.Count == 0 && !active) continue;
+                string style = StyleOfLoadout(p);
+                var set = GearSet(style);
+                int to = -1;
+                if (!used.Contains(style + i) && set.Presets[i].Count == 0) to = i;
+                for (int j = 0; to < 0 && j < set.Presets.Length; j++)
+                    if (!used.Contains(style + j) && set.Presets[j].Count == 0) to = j;
+                if (to < 0) { foreach (var kv in p) if (!active && Content.Item(kv.Value) != null) State.Bank.Add(kv.Value, 1); continue; }
+                used.Add(style + to);
+                foreach (var kv in p) set.Presets[to][kv.Key] = kv.Value;
+                if (active) { activeStyle = style; activeIndex = to; }
+            }
+            State.CombatStyle = activeStyle;
+            GearSet(activeStyle).Active = activeIndex;
+            if (worn) State.GearSetWorn = activeStyle;
+        }
+
+        /// <summary>The style a loadout's weapon is for (Melee with none).</summary>
+        string StyleOfLoadout(Dictionary<EquipSlot, string> p)
+        {
+            string id;
+            var it = p.TryGetValue(EquipSlot.Weapon, out id) ? Content.Item(id) : null;
+            return it != null && it.Equip != null && CombatStyle.IsStyle(it.Equip.SkillId) ? it.Equip.SkillId : SkillIds.Melee;
         }
     }
 }

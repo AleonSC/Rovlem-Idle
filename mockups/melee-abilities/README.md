@@ -1,4 +1,4 @@
-# Melee rework: skill tree + proficiency abilities (mockup, not yet reviewed)
+# Melee rework: skill tree + proficiency abilities (mockup, approved and built)
 
 Two tracks on the Melee page:
 - **Skill tree** (today's tree, banner look): 1 point per 3 Melee levels, passive bonuses. Rules unchanged.

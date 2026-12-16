@@ -55,6 +55,11 @@ namespace Lemrov
         public bool Crit;
         /// <summary>A Cautious strike back after the monster's attack.</summary>
         public bool Counter;
+        /// <summary>Player attacks: the ability that made it (Abilities.cs), or null; Rend's bleed damage.</summary>
+        public string AbilityId;
+        public bool Bleed;
+        /// <summary>Monster attacks: skipped to a stun (Shield Bash).</summary>
+        public bool Stunned;
     }
 
     /// <summary>
@@ -185,7 +190,7 @@ namespace Lemrov
             if (reason == null && Content.IsQuestBoss(m) && Quests.BossQuest(Content, State, m) == null)
                 reason = m.Name + " is a quest foe: you can only fight it on its quest step";
             // The combat set goes on first: its weapon decides the style, and so what ammo is needed.
-            if (reason == null) { WearSetFor(GearSets.Combat); reason = AmmoProblem(); }
+            if (reason == null) { WearSetFor(GearSets.CombatKey(State)); reason = AmmoProblem(); }
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null;
             SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
@@ -208,7 +213,7 @@ namespace Lemrov
 
         void SetAction(GameAction action)
         {
-            WearSetFor(GearSets.For(action));
+            WearSetFor(GearSets.For(State, action));
             current = action;
             State.CurrentAction = action.Capture();
             if (ActionChanged != null) ActionChanged(null);

@@ -190,7 +190,9 @@ namespace Lemrov.Unity.UI
             xpBar.SetColor(color);
             bars.Add(xpBar);
             bool hasProf = skill.Nodes.Count > 0;
-            if (hasProf)
+            // A combat style with abilities: its proficiency (from landing hits) in the same blue bar.
+            styleProf = style && game.Content.AbilitiesFor(skill.Id).Count > 0;
+            if (hasProf || styleProf)
             {
                 profBar = new Bar("bar-skill-prof").Ease();
                 bars.Add(profBar);
@@ -205,6 +207,18 @@ namespace Lemrov.Unity.UI
                 profText = Ui.Text("", "skill-prof-text");
                 profRow.Add(profText);
                 HoverCard.Hint(profRow, "How far every " + skill.Name + " node is toward proficiency 99 (100% = all at 99). Reaching a step unlocks a bonus for the whole skill.");
+                col.Add(profRow);
+            }
+            if (styleProf)
+            {
+                // "Melee proficiency 34 · from landing melee hits · next ability at 45: Riposte".
+                var profRow = Ui.Div("row", "skill-prof-row");
+                profRow.Add(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency", "skill-prof-icon"));
+                profText = Ui.Text("", "skill-prof-text");
+                profRow.Add(profText);
+                profNote = Ui.Text("", "skill-prof-note");
+                profRow.Add(profNote);
+                HoverCard.Hint(profRow, "Every " + skill.Name + " hit you land raises it. It unlocks abilities for your rotation and more rotation slots.");
                 col.Add(profRow);
             }
             main.Add(col);
@@ -240,6 +254,14 @@ namespace Lemrov.Unity.UI
                 rankBtn.Add(Ui.Text("!", "header-ready-mark"));
                 HoverCard.Hint(rankBtn, skill.Name + " ranks: your tier and the next claim");
                 icons.Add(rankBtn);
+            }
+            if (styleProf)
+            {
+                Button sBtn = null;
+                sBtn = Ui.Btn("", () => StyleProficiencyWindow.Open(sBtn, game, skill), "btn-ghost", "header-icon-btn", "header-skill-prof-btn");
+                sBtn.Add(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency", "header-icon", "header-prof-icon"));
+                HoverCard.Hint(sBtn, skill.Name + " proficiency: what each level unlocks");
+                icons.Add(sBtn);
             }
             if (hasProf)
             {
@@ -391,12 +413,21 @@ namespace Lemrov.Unity.UI
             }
             if (style)
             {
-                // Combat styles have no nodes: their page is the skill tree.
+                // Combat styles have no nodes: their page is the skill tree, beside the Abilities card when it has any.
                 var treeCard = Banner.Card("card", "skilltree-card");
                 treeCard.Add(Banner.Section("Skill tree", null));
                 tree = SkillTree.Build(game, skill);
                 treeCard.Add(tree);
-                scroll.Add(treeCard);
+                if (game.Content.AbilitiesFor(skill.Id).Count > 0)
+                {
+                    var pair = Ui.Div("style-page-row");
+                    pair.Add(treeCard);
+                    abilities = new AbilitiesCard(game, skill);
+                    pair.Add(abilities.Root);
+                    Ui.MarkEnds(pair);
+                    scroll.Add(pair);
+                }
+                else scroll.Add(treeCard);
                 game.EquipmentChanged += RedrawTree;
                 game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
             }
@@ -556,12 +587,32 @@ namespace Lemrov.Unity.UI
         {
             game.ActionCompleted -= onCompleted;
             if (tree != null) { game.EquipmentChanged -= RedrawTree; game.TalentsChanged -= RedrawTree; }
+            if (abilities != null) abilities.Unbind();
             scene.Unbind();
             if (pickScene != null) pickScene.Unbind();
         }
 
         VisualElement tree;
         int treeLevel = -1;
+        /// <summary>A combat style's Abilities card and proficiency line (null / false for other skills).</summary>
+        AbilitiesCard abilities;
+        bool styleProf;
+        Label profNote;
+        long styleProfStamp;
+
+        /// <summary>The style's proficiency bar and "Melee proficiency 34 · next ability at 45: Riposte".</summary>
+        void RefreshStyleProficiency()
+        {
+            var st = game.State;
+            double xp = Abilities.ProficiencyXp(st, skill.Id);
+            int level = Abilities.Level(st, skill.Id);
+            profBar.Set(XpTable.ProgressToNext(xp));
+            if (!new Stamp().Add((long)level).Changed(ref styleProfStamp)) return;
+            Ui.SetText(profText, skill.Name + " proficiency " + level);
+            AbilityDef next = null;
+            foreach (var a in game.Content.AbilitiesFor(skill.Id)) if (a.Proficiency > level && (next == null || a.Proficiency < next.Proficiency)) next = a;
+            Ui.SetText(profNote, "from landing " + skill.Name.ToLowerInvariant() + " hits" + (next != null ? "  ·  next ability at " + next.Proficiency + ": " + next.Name : ""));
+        }
 
         void RedrawTree() { if (tree != null) SkillTree.Redraw(tree, game, skill); }
 
@@ -697,6 +748,8 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var ss = st.Skill(skill.Id);
             int lvl = ss.Level;
+            if (styleProf) RefreshStyleProficiency();
+            if (abilities != null) abilities.Refresh();
             if (tree != null && lvl != treeLevel)
             {
                 if (treeLevel >= 0) RedrawTree(); // a level-up may bring a skill point
@@ -720,7 +773,7 @@ namespace Lemrov.Unity.UI
                 .Add(game.Rank(skill.Id)).Add(st.OvertimeLeft(skill.Id) > 0).Changed(ref statsStamp);
             if (statsChanged)
             {
-                if (profBar != null) RefreshProficiency();
+                if (profBar != null && !styleProf) RefreshProficiency();
             }
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();

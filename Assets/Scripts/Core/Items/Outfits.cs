@@ -49,13 +49,17 @@ namespace Lemrov
             return s.GearSets.TryGetValue(skillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
         }
 
-        /// <summary>Null if the item may go in that gear set; for a skilling outfit or skill gloves outside its own skill's set, why not.</summary>
+        /// <summary>Null if the item may go in that gear set, else why not: a skilling outfit or skill gloves only go in
+        /// their own skill's set, and a combat style's set only takes that style's weapons (a bow goes in Ranged's).</summary>
         public static string WrongSet(GameContent c, string itemId, string setKey)
         {
             var it = c.Item(itemId);
             string skill = SkillOf(it);
-            if (skill == null || skill == setKey) return null;
-            return "Only for your " + GearSets.Name(c, skill) + " gear set";
+            if (skill != null && skill != setKey) return "Only for your " + GearSets.Name(c, skill) + " gear set";
+            if (GearSets.IsCombat(setKey) && it != null && it.Equip != null && Gear.Fits(it.Equip, EquipSlot.Weapon)
+                && CombatStyle.IsStyle(it.Equip.SkillId) && it.Equip.SkillId != setKey)
+                return "Goes in your " + GearSets.Name(c, it.Equip.SkillId) + " loadouts";
+            return null;
         }
 
         /// <summary>The skill whose gear set a skilling outfit or skill gloves belong to, or null for any other item.</summary>

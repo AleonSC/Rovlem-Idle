@@ -6,18 +6,27 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
-## 2026-12-16: Combat loadouts: 3 per style
-- Decision: combat gear gets 3 loadouts per style (Melee, Ranged, Magic: 9 in all) instead of one Combat set of 3.
-  The Combat panel's Equipment card shows only the current style's 3 (follows the Attack style tab); a style's
-  weapon slot only takes that style's weapons. Shown in the melee rework mockup (`mockups/melee-abilities`); not built.
-- Why: not given ("make it 3 loadouts per style").
-- Rejected: one Combat set of 3 loadouts shared by every style (today's rule).
-
 ## YYYY-MM-DD: Short title
 - Decision: what was chosen.
 - Why: the owner's reasoning (their words where possible; "not given" if they gave none).
 - Rejected: the other options, if there were any.
 ```
+
+## 2026-12-16: Melee rework built (abilities, proficiency, per-style loadouts)
+- Decision: build the melee rework mockup (`mockups/melee-abilities`) as shown: Melee proficiency from landing hits
+  unlocks 7 abilities and rotation slots, switched on and ordered on the Melee page beside the skill tree; the Combat
+  panel keeps two even cards (Equipment with the style's 3 loadouts, a slot picker from the bank and the food row;
+  Attack style with the style tabs, stance and rotation), and cooldowns show under your nameplate. Unlocked abilities
+  are announced, not switched on by themselves, so a fight (and its kill-time estimate) never changes on its own.
+- Why: "build and merge".
+- Rejected: separate Food and Combat style cards; one Combat set of loadouts for every style.
+
+## 2026-12-16: Combat loadouts: 3 per style
+- Decision: combat gear gets 3 loadouts per style (Melee, Ranged, Magic: 9 in all) instead of one Combat set of 3.
+  The Combat panel's Equipment card shows only the current style's 3 (follows the Attack style tab); a style's
+  weapon slot only takes that style's weapons.
+- Why: not given ("make it 3 loadouts per style").
+- Rejected: one Combat set of 3 loadouts shared by every style (today's rule).
 
 ## 2026-12-16: Design doc split from the README
 - Decision: `DESIGN.md` holds the player-facing design in plain words; README "How the systems fit" stays the technical

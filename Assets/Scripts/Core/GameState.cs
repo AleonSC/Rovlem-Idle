@@ -167,8 +167,14 @@ namespace Lemrov
         public readonly Dictionary<string, GearSet> GearSets = new Dictionary<string, GearSet>();
         /// <summary>The set worn now (a GearSets key). Its active loadout matches <see cref="Equipment"/>.</summary>
         public string GearSetWorn;
+        /// <summary>The combat style picked on the Combat panel: fights wear its gear set (<see cref="GearSets.CombatKey"/>). Null = Melee.</summary>
+        public string CombatStyle;
         /// <summary>Skill tree ranks bought, by talent id (Talents.cs).</summary>
         public readonly Dictionary<string, int> Talents = new Dictionary<string, int>();
+        /// <summary>Proficiency XP per combat style (Abilities.cs): style skill id → XP.</summary>
+        public readonly Dictionary<string, double> StyleProficiency = new Dictionary<string, double>();
+        /// <summary>Switched-on abilities per combat style, in rotation order: style skill id → ability ids.</summary>
+        public readonly Dictionary<string, List<string>> Rotation = new Dictionary<string, List<string>>();
         /// <summary>Stacks behind totems worn in the gear pockets (Totems.cs): count and charges, by pocket slot.</summary>
         public readonly Dictionary<EquipSlot, TotemStack> TotemStacks = new Dictionary<EquipSlot, TotemStack>();
         /// <summary>Fighting areas opened (Areas.cs). Never close.</summary>

@@ -1109,7 +1109,7 @@ static partial class Tests
         Check(g.Equip(gloves.Id, out why), "gloves on: " + why);
         double t6 = same("gloves on");
         Check(t6 < t5, "gloves speed it up at once");
-        g.WearGearSet(GearSets.Combat, 0);
+        g.WearGearSet(SkillIds.Melee, 0);
         double t7 = same("combat set on");
         Check(t7 == t5, "another set: the gloves are off");
         v = g.StatVersion;

@@ -85,16 +85,24 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>Fight with a style: put your best weapon of it in the combat set's loadout (worn now if you wear
-        /// that set; Melee with none in the bank: bare hands). Null if done, else why not.</summary>
+        /// <summary>Raised when the combat style picked on the Combat panel changes.</summary>
+        public event Action CombatStyleChanged;
+
+        /// <summary>
+        /// Fight with a style: its gear set becomes the combat set (<see cref="GearSets.CombatKey"/>), put on now if you
+        /// wear a combat set. A loadout with no weapon of the style gets your best one from the bank. Ranged and Magic
+        /// need one (Melee can fight bare-handed). Null if done, else why not.
+        /// </summary>
         public string UseStyle(string style)
         {
             if (!CombatStyle.IsStyle(style)) return "Unknown style";
-            string now = null;
-            ItemDef best = null;
-            PreviewGearSet(GearSets.Combat, () =>
+            var set = GearSet(style);
+            string weapon;
+            var held = Content.Item(set.Presets[set.Active].TryGetValue(EquipSlot.Weapon, out weapon) ? weapon : null);
+            if (State.GearSetWorn == style) held = Content.Item(Gear.Worn(State, EquipSlot.Weapon));
+            if (held == null)
             {
-                now = CombatStyle.Of(Content, State);
+                ItemDef best = null;
                 foreach (var st in State.Bank.Items)
                 {
                     var it = Content.Item(st.ItemId);
@@ -102,14 +110,18 @@ namespace Lemrov
                     if (Gear.CanWear(Content, State, it.Id) != null) continue;
                     if (best == null || Gear.Score(it.Equip, style) > Gear.Score(best.Equip, style)) best = it;
                 }
-            });
-            if (now == style) return null;
-            string why;
-            int preset = GearSet(GearSets.Combat).Active;
-            if (best != null) return SetLoadoutItem(GearSets.Combat, preset, EquipSlot.Weapon, best.Id, out why) ? null : why;
-            if (style == SkillIds.Melee) { SetLoadoutItem(GearSets.Combat, preset, EquipSlot.Weapon, null, out why); return null; }
-            return style == SkillIds.Ranged ? "No bow you can use in your bank: carve one in Crafting, then string it in Fletching"
-                : "No staff you can use in your bank: carve one in Crafting, then inscribe it in Inscription";
+                if (best == null && style != SkillIds.Melee)
+                    return style == SkillIds.Ranged ? "No bow you can use in your bank: carve one in Crafting, then string it in Fletching"
+                        : "No staff you can use in your bank: carve one in Crafting, then inscribe it in Inscription";
+                string why;
+                if (best != null && !SetLoadoutItem(style, set.Active, EquipSlot.Weapon, best.Id, out why)) return why;
+            }
+            bool changed = GearSets.CombatKey(State) != style;
+            State.CombatStyle = style;
+            if (State.GearSetWorn != style && GearSets.IsCombat(State.GearSetWorn)) WearGearSet(style, set.Active);
+            InvalidateStats();
+            if (changed && CombatStyleChanged != null) CombatStyleChanged();
+            return null;
         }
 
         /// <summary>
@@ -168,6 +180,14 @@ namespace Lemrov
                 return SetLoadoutItem(it.Outfit.SkillId, GearSet(it.Outfit.SkillId).Active, EquipSlot.Body, itemId, out reason);
             if (it.Glove != null && it.Glove.SkillId != State.GearSetWorn)
                 return SetLoadoutItem(it.Glove.SkillId, GearSet(it.Glove.SkillId).Active, EquipSlot.Gloves, itemId, out reason);
+            // Another style's weapon while you wear a combat set: that style's set goes on first (a bow makes you an archer).
+            if (it.Equip != null && GearSets.IsCombat(State.GearSetWorn) && Outfits.WrongSet(Content, itemId, State.GearSetWorn) != null
+                && GearSets.IsCombat(it.Equip.SkillId))
+            {
+                State.CombatStyle = it.Equip.SkillId;
+                WearGearSet(it.Equip.SkillId, GearSet(it.Equip.SkillId).Active);
+                if (CombatStyleChanged != null) CombatStyleChanged();
+            }
             return Equip(itemId, it.Totem != null ? Totems.SlotFor(State, itemId) : Gear.SlotFor(State, it.Equip), out reason);
         }
 
@@ -297,6 +317,8 @@ namespace Lemrov
                 var it = Content.Item(st.ItemId);
                 if (it == null || it.Equip == null || it.Jewel != null || Outfits.SkillOf(it) != null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
                 if (style != null && it.Equip.SkillId != style) continue;
+                if (Outfits.WrongSet(Content, it.Id, State.GearSetWorn) != null) continue; // a combat set takes its own style's weapons
+
                 if (slot == EquipSlot.Weapon && style == null && !HasAmmoFor(it.Equip.SkillId)) continue;
                 if (best == null || Gear.Score(it.Equip, fight) > Gear.Score(best.Equip, fight)) best = it;
             }

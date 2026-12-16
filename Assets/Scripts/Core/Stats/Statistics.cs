@@ -128,6 +128,9 @@ namespace Lemrov
         public const string Crits = "combat.crits";
         /// <summary>Cautious stance strikes back after a monster attack.</summary>
         public const string Counters = "combat.counters";
+        /// <summary>Abilities fired (Abilities.cs), and enemy attacks skipped to a stun.</summary>
+        public const string AbilitiesUsed = "combat.abilities";
+        public const string Stuns = "combat.stuns";
         public const string HpLeeched = "combat.hpLeeched";
         public const string DoubleLoot = "combat.doubleLoot";
         /// <summary>Scouting reports used up on kills (one more drop roll each).</summary>

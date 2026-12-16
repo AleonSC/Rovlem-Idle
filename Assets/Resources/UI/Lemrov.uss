@@ -8,6 +8,7 @@
 @import url("Styles/skills.uss");
 @import url("Styles/bank.uss");
 @import url("Styles/combat.uss");
+@import url("Styles/abilities.uss");
 @import url("Styles/collection.uss");
 @import url("Styles/toasts.uss");
 @import url("Styles/modal.uss");
