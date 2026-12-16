@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Potion belt window: the full "POTION BELT" title fits; no subtitle, "YOUR BELT" heading or hint text at the bottom; a gold rule under the header; the bank section is just a centred "IN YOUR BANK" title
 - Pop-up headers: the title plank is wider, so titles like "FIRST DAY" no longer get cut off
 - Tutorial: the main button is wider, so "SEE YOU TOMORROW" fits
 

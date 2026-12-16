@@ -867,3 +867,9 @@
 .potion-doses-skilling > .bar-fill { background-color: var(--good); }
 .potion-side { align-items: flex-end; }
 .potion-auto { margin-bottom: 6px; }
+/* The head has no subtitle; a gold rule sits under it. The bank title is centred, with no line after it. */
+.potion-rule { margin: -4px 0 12px 0; }
+.potion-bank-title { justify-content: center; margin-top: 8px; }
+.potion-bank-title > .banner-section-line { display: none; }
+/* "POTION BELT" is long for this window: keep the plank wide enough (Unity measures letter-spaced text short). */
+.potion-window .window-plank-head .wood-plank.banner-head-plank { min-width: 290px; flex-shrink: 0; }
