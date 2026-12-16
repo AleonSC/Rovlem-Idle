@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Cartography: the expanded map has the new gold-edged look. Its hint sits across the top of the map, Auto explore is an Off / On switch, and a small box at the top right expands or collapses the map. The side panel shows the tile's node in a gold frame with its timer and survey count, and a PROGRESS section. "Survey here" (also "Survey faster", "Explore" and "Patrol") is now a big gold ribbon that is much easier to click
 - Shrine: the god tiles and the "Gods" title sit centred
 - Farming: every plot card in the row is now the same height (a short one leaves empty space at the bottom, a tall one scrolls under its picture), and the row is centred under the field header (Husbandry's pens too)
 - Quests always show in the sidebar after the tutorial (before, they stayed hidden until a quest could be started)
