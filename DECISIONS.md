@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Tutorial guides with a soft glow and pointer
+- Decision: build the `mockups/tutorial-guide` look: the tutorial glows the one thing to click next (sidebar entry, then
+  the node card, then the next goal's card, then the tracker for the hand-in) with a gold "◆ OPEN MINING" pointer, and
+  the tracker lists the step's goals. Nothing is dimmed or blocked. The glow is soft, not a ring.
+- Why: "make the tutorial guide the player where to go with highlighted buttons and nodes"; then "make it a soft glow
+  instead"; approved with "yes build it".
+- Rejected: a hard gold ring with a dashed outline (the first mockup).
+
 ## 2026-12-16: Potion belt window cleanup
 - Decision: from the owner's comments on the potion belt mockup: the title must fit in full; drop the subtitle ("No
   potions open" / "2 of 2 open"), the "YOUR BELT · one of each kind" heading and the hint text at the bottom; add a

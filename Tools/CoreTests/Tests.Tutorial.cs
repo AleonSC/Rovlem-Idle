@@ -210,3 +210,33 @@ static partial class Tests
         Check(Tips.Due(content, fresh.State).Id == Tips.Death, "during the tutorial only the death tip shows");
     }
 }
+
+static partial class Tests
+{
+    /// <summary>The guide points at one thing: the first open goal's card, then the next, none once all are met.</summary>
+    static void TutorialGuide()
+    {
+        var g = TutorialGame();
+        g.TutorialContinue();
+        Check(Tutorial.NextGoal(content, g.State) == 0 && Tutorial.Guides(content, g.State, "tree_normal", null), "step 1: the Normal Tree");
+        Check(Tutorial.GoalPlace(Tutorial.Current(content, g.State), Tutorial.Current(content, g.State).Goals[0]) == "woodcutting", "worked in Woodcutting");
+        WorkUntilStep(g, "woodcutting", "tree_normal", 1);
+        g.TutorialContinue();
+        Check(Tutorial.Guides(content, g.State, "rock_copper", null) && !Tutorial.Guides(content, g.State, "rock_tin", null)
+            && Tutorial.Wants(content, g.State, "rock_tin", null), "step 2: copper glows, tin only tagged");
+        WorkUntilStep(g, "mining", "rock_copper", 99);
+        Check(Tutorial.NextGoal(content, g.State) == 1 && Tutorial.Guides(content, g.State, "rock_tin", null)
+            && !Tutorial.Guides(content, g.State, "rock_copper", null), "copper done: the guide moves to tin");
+        g.StopAction();
+        WorkUntilStep(g, "mining", "rock_tin", 99);
+        Check(Tutorial.StepMet(content, g.State) && Tutorial.NextGoal(content, g.State) == -1
+            && !Tutorial.Guides(content, g.State, "rock_tin", null), "all met: no card (the tracker: talk to Hale)");
+        Check(!Tutorial.GuidesSale(content, g.State), "not a sale");
+        var sell = content.Tutorial.Steps.Find(s => s.Id == "sell");
+        Check(Tutorial.GoalPlace(sell, sell.Goals[0]) == Tutorial.Shop, "the sale is in the Shop");
+        var fight = content.Tutorial.Steps.Find(s => s.Id == "fight");
+        Check(Tutorial.GoalPlace(fight, fight.Goals[0]) == Tutorial.Combat, "dummies are in Combat");
+        g.SkipTutorial();
+        Check(Tutorial.NextGoal(content, g.State) == -1, "skipped: nothing to point at");
+    }
+}

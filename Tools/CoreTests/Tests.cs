@@ -219,6 +219,7 @@ static partial class Tests
         Run("Tutorial: Skip opens everything, pays nothing", TutorialSkip);
         Run("Tutorial: save round trip, offline steps, old saves load finished", TutorialSaveAndOffline);
         Run("Tutorial: one-time tips are due once, saved, and quiet during the tutorial", TutorialTips);
+        Run("Tutorial: the guide points at the next open goal, one at a time", TutorialGuide);
         Run("ItemGained fires for gains, not moves", ItemGainedEvent);
         Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
         Run("Ranks: every trade has a career; workplace, guild fee, old saves seeded", Careers);

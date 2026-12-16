@@ -171,6 +171,41 @@ namespace Lemrov
             return false;
         }
 
+        /// <summary>The first open goal of the current step: the one the guide points at. -1 when there is none (a Talk
+        /// step, every goal met, or no tutorial).</summary>
+        public static int NextGoal(GameContent c, GameState s)
+        {
+            var step = Current(c, s);
+            if (step == null) return -1;
+            for (int i = 0; i < step.Goals.Count; i++) if (GoalDone(c, s, i) < step.Goals[i].Count) return i;
+            return -1;
+        }
+
+        /// <summary>The sidebar key where a goal is worked: Combat for a monster, its skill, else what the step opens.</summary>
+        public static string GoalPlace(TutorialStep step, TutorialGoal g)
+        {
+            if (g.MonsterId != null) return Combat;
+            if (g.SkillId != null) return g.SkillId;
+            return step.Opens;
+        }
+
+        /// <summary>The guide's target: whether this node or monster is where the next goal (<see cref="NextGoal"/>) is
+        /// worked. Only one card glows at a time; <see cref="Wants"/> tags every open goal's card.</summary>
+        public static bool Guides(GameContent c, GameState s, string nodeId, string monsterId)
+        {
+            int i = NextGoal(c, s);
+            if (i < 0) return false;
+            var g = Current(c, s).Goals[i];
+            return (nodeId != null && g.NodeId == nodeId) || (monsterId != null && g.MonsterId == monsterId);
+        }
+
+        /// <summary>The next goal is a sale (the guide points at the Shop's Sell tab).</summary>
+        public static bool GuidesSale(GameContent c, GameState s)
+        {
+            int i = NextGoal(c, s);
+            return i >= 0 && Current(c, s).Goals[i].StatKey == Stat.CoinsFromSales;
+        }
+
         /// <summary>
         /// Whether a sidebar entry (a skill id or one of the keys above) shows. While the tutorial runs, only what it
         /// has opened. After it (or with no tutorial): everything, except a few that wait for their first use: Pets

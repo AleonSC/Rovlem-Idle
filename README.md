@@ -555,7 +555,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
   the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
-  wants wears ◆ QUEST ◆. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
+  wants wears ◆ QUEST ◆. The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
+  next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait
+  tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`), the Shop's Sell tab for the sale,
+  and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
   only what it opened shows (sidebar, portrait tabs and tiles, Food/Gear/Potions/Daily buttons, and in a skill only
   the nodes you can do: locked cards are hidden); after it, all, except
   Pets (a pet found), Achievements (one unlocked) and Quests (one you can start). Saved under `"tutorial"`; a save

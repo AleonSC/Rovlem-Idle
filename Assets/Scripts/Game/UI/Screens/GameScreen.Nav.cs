@@ -342,6 +342,7 @@ namespace Lemrov.Unity.UI
             if (shown != null && shown != p) shown.OnHide();
             if (shown != null) shown.Root.RemoveFromHierarchy();
             shown = p;
+            shownKey = key;
             content.Add(p.Root);
             p.OnShow();
             foreach (var n in navItems) n.SetSelected(n.Key == key);
