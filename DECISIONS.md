@@ -6,6 +6,13 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Cartography expanded map restyled (mockup approved)
+- Decision: build `mockups/cartography-map` as shown. The map and side panel go in one banner card. The hint becomes a dark ◆ strip across the top of
+  the map. Auto explore becomes an Off / On seg. A square fold box replaces "Collapse map". The side panel gets a status tag, the node in a
+  framed portrait with its ActionTimer and survey count, a PROGRESS section and the legend. The main action is a
+  big gold ribbon across the panel.
+- Why: the owner asked for the map to match the new UI standard and for a bigger "Survey here" button for manual clicking.
+
 ## YYYY-MM-DD: Short title
 - Decision: what was chosen.
 - Why: the owner's reasoning (their words where possible; "not given" if they gave none).

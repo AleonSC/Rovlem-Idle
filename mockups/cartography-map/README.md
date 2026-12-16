@@ -1,6 +1,6 @@
 # Cartography: expanded map, banner restyle (mockup)
 
-Not built yet; waiting for the owner. The expanded map card (`MapScene`) moved to the banner kit:
+Approved 2026-12-16 (see DECISIONS.md), built in `MapScene.cs` / `MapScene.Info.cs`. The expanded map card (`MapScene`) moved to the banner kit:
 - One gold-edged banner card; the fold box (chevron up) top right replaces the "Collapse map" button.
 - The map's hint is a dark ◆ strip across the top of the map (it used to overlap the side panel's title).
 - Auto explore is a compact `.seg` (Off / On) on the map, bottom left.

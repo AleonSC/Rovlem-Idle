@@ -19,29 +19,25 @@ namespace Lemrov.Unity.UI
     /// Points of interest (PoiDef) show a gold sign on their tile once it's charted (a faded one when explored);
     /// clicking an open one sends its terrain's node to explore it.
     /// </summary>
-    public sealed class MapScene : Panel
+    public sealed partial class MapScene : Panel
     {
         const int TilePx = 10; // world_map.png: 10 px a tile
         const int FoldedScale = 3;
         const string ExpandKey = "fold.cartography-map";
+        const int InfoWidth = 360, CardPad = 5; // USS: .map-scene.expanded .map-info min-width, .map-scene padding
 
         readonly Game game;
         readonly SkillDef skill;
         readonly Toasts toasts;
-        readonly VisualElement view, canvas, marker, info;
+        readonly VisualElement view, canvas, marker;
         readonly VisualElement[] tiles = new VisualElement[WorldMap.Tiles];
         readonly VisualElement[] bars = new VisualElement[WorldMap.Tiles];
         readonly VisualElement[] poiSigns = new VisualElement[WorldMap.Tiles];
         readonly Texture2D poiArt, poiDoneArt;
         readonly string[] hints = new string[WorldMap.Tiles];
         readonly Label caption;
-        readonly Button toggle, autoBtn;
-        // Side panel (expanded)
-        readonly Label infoStatus, infoCoord, infoTitle, infoText, infoWhy, infoNodeName, infoSurveys, infoTerrain, infoTotal, infoReward, infoPois;
-        readonly VisualElement infoNode, infoNodeArt;
-        readonly Label infoLevel;
-        readonly Button infoAct;
-        readonly Bar totalBar;
+        readonly Button toggle, autoOff, autoOn;
+        readonly VisualElement toggleIcon;
 
         /// <summary>True when the map art is there (the panel shows the work scene otherwise).</summary>
         public readonly bool Available;
@@ -60,6 +56,7 @@ namespace Lemrov.Unity.UI
             var map = Art.Load("Ui", "world_map");
             Available = map != null;
             if (!Available) return;
+            Banner.Card(Root); // gold edge and inner line (the map sits 5 px in, USS)
             poiArt = Art.Load("Ui", "map_poi");
             poiDoneArt = Art.Load("Ui", "map_poi_done");
 
@@ -98,73 +95,34 @@ namespace Lemrov.Unity.UI
             canvas.Add(marker);
             Root.Add(view);
 
-            // The side panel about the picked tile (shown when expanded).
-            info = Ui.Div("map-info");
-            var head = Ui.Div("row", "map-info-head");
-            infoStatus = Ui.Text("", "map-info-status");
-            infoCoord = Ui.Text("", "dim", "small");
-            head.Add(infoStatus);
-            head.Add(infoCoord);
-            info.Add(head);
-            infoTitle = Ui.Text("", "map-info-title");
-            info.Add(infoTitle);
-            infoText = Ui.Text("", "map-info-text");
-            info.Add(infoText);
-            infoWhy = Ui.Text("", "map-info-why");
-            info.Add(infoWhy);
-            infoNode = Ui.Div("row", "map-info-node");
-            var art = Ui.Div("map-info-art");
-            infoNodeArt = Art.Slot(0, "map-info-sprite");
-            art.Add(infoNodeArt);
-            infoLevel = Ui.LevelBadge(1);
-            art.Add(infoLevel);
-            infoNode.Add(art);
-            var col = Ui.Div("map-info-col");
-            infoNodeName = Ui.Text("", "map-info-node-name");
-            infoSurveys = Ui.Text("", "dim", "small");
-            col.Add(infoNodeName);
-            col.Add(infoSurveys);
-            infoNode.Add(col);
-            info.Add(infoNode);
-            infoReward = Ui.Text("", "map-info-reward", "small");
-            info.Add(infoReward);
-            infoAct = Ui.Btn("", Act, "btn-primary", "map-info-act");
-            info.Add(infoAct);
-            var foot = Ui.Div("map-info-foot");
-            infoTerrain = Ui.Text("", "dim", "small");
-            foot.Add(infoTerrain);
-            var totalRow = Ui.Div("row", "map-info-total");
-            totalRow.Add(Ui.Text("Land charted", "dim", "small"));
-            infoTotal = Ui.Text("", "dim", "small");
-            totalRow.Add(infoTotal);
-            foot.Add(totalRow);
-            totalBar = new Bar("bar-xp", "map-total-bar");
-            totalBar.SetColor(Theme.Skill(skill.Id));
-            foot.Add(totalBar);
-            infoPois = Ui.Text("", "dim", "small", "map-info-pois");
-            foot.Add(infoPois);
-            var legend = Ui.Div("row", "map-legend");
-            foreach (var l in new[] { new[] { "charted", "Charted" }, new[] { "reach", "In reach" }, new[] { "fog", "Uncharted" }, new[] { "poi", "Point of interest" } })
-            {
-                var item = Ui.Div("row", "map-legend-item");
-                item.Add(Ui.Div("map-legend-swatch", "map-legend-" + l[0]));
-                item.Add(Ui.Text(l[1], "small"));
-                legend.Add(item);
-            }
-            foot.Add(legend);
-            info.Add(foot);
+            // The side panel about the picked tile (shown when expanded; MapScene.Info.cs).
+            info = BuildInfo();
             Root.Add(info);
 
-            caption = Ui.Text("", "scene-caption");
-            Ui.NoPicking(caption);
-            Root.Add(caption);
-            toggle = Ui.Btn("", () => SetExpanded(!expanded), "btn-primary", "btn-small", "map-toggle");
-            autoBtn = Ui.Btn("", () => { game.SetAutoExplore(!game.State.MapAutoExplore); autoStamp = 0; }, "btn-small", "map-auto");
-            HoverCard.Hint(autoBtn, "On: after charting a tile, go on to the next tile of the same land. Off: stop there.");
-            var buttons = Ui.Div("row", "map-buttons");
-            buttons.Add(autoBtn);
-            buttons.Add(toggle);
-            Root.Add(buttons);
+            // The hint: a dark strip across the top of the map (expanded), a small plate top right (folded).
+            var capRow = Ui.Div("row", "map-caption");
+            Ui.NoPicking(capRow);
+            capRow.Add(Banner.Gem("map-caption-gem"));
+            caption = Ui.Text("", "map-caption-text");
+            capRow.Add(caption);
+            capRow.Add(Banner.Gem("map-caption-gem"));
+            view.Add(capRow);
+            // Expand / collapse: a square fold box at the top right, like the node groups'.
+            toggle = Ui.Btn("", () => SetExpanded(!expanded), "btn-ghost", "square-fold-btn", "map-toggle");
+            toggleIcon = Art.Sprite(Art.Load("Ui", "chevron_down"), 0, "Expand map", "map-toggle-icon");
+            toggle.Add(toggleIcon);
+            Root.Add(toggle);
+            // Auto explore: an Off / On seg on the map.
+            var auto = Ui.Div("row", "map-auto");
+            auto.Add(Ui.Text("AUTO EXPLORE", "map-auto-label"));
+            var seg = Banner.Seg("map-auto-seg");
+            autoOff = Ui.Btn("Off", () => SetAuto(false), "seg-btn");
+            autoOn = Ui.Btn("On", () => SetAuto(true), "seg-btn");
+            seg.Add(autoOff);
+            seg.Add(autoOn);
+            auto.Add(seg);
+            HoverCard.Hint(auto, "On: after charting a tile, go on to the next tile of the same land. Off: stop there.");
+            view.Add(auto);
             SetExpanded(Settings.IsOpen(ExpandKey, false));
 
             Root.RegisterCallback<AttachToPanelEvent>(e => MarkParent());
@@ -189,13 +147,20 @@ namespace Lemrov.Unity.UI
             Layout();
         }
 
+        void SetAuto(bool on)
+        {
+            if (game.State.MapAutoExplore != on) game.SetAutoExplore(on);
+            autoStamp = 0;
+        }
+
         void SetExpanded(bool on)
         {
             expanded = on;
             Settings.SetOpen(ExpandKey, on);
             Root.EnableInClassList("expanded", on);
             MarkParent();
-            Ui.SetText(toggle, on ? "Collapse map" : "Expand map");
+            Art.Set(toggleIcon, Art.Load("Ui", on ? "chevron_up" : "chevron_down"));
+            HoverCard.Hint(toggle, on ? "Collapse map" : "Expand map");
             panStamp = 0;
             Layout();
         }
@@ -358,8 +323,9 @@ namespace Lemrov.Unity.UI
             if (expanded)
             {
                 if (float.IsNaN(Root.layout.width) || Root.layout.width <= 0) return;
-                // Landscape: the side panel takes 280 px (USS .map-info); portrait: the map fills the width.
-                float room = portrait ? Root.layout.width : Root.layout.width - 280;
+                // Landscape: the side panel takes InfoWidth (USS .map-info) and the card 5 px a side (.map-scene); portrait:
+                // the map fills the width.
+                float room = (portrait ? Root.layout.width : Root.layout.width - InfoWidth) - 2 * CardPad;
                 scale = Mathf.Max(1, Mathf.Floor(Mathf.Min(room / mw, (portrait ? 9999 : 450) / (float)mh)));
                 if (portrait)
                 {
@@ -443,10 +409,11 @@ namespace Lemrov.Unity.UI
             RefreshCaption(target);
             if (new Stamp().Add(st.MapAutoExplore).Changed(ref autoStamp))
             {
-                Ui.SetText(autoBtn, st.MapAutoExplore ? "Auto explore: On" : "Auto explore: Off");
-                autoBtn.EnableInClassList("btn-primary", st.MapAutoExplore);
+                autoOn.EnableInClassList("selected", st.MapAutoExplore);
+                autoOff.EnableInClassList("selected", !st.MapAutoExplore);
             }
             if (expanded) RefreshInfo(focus, target);
+            if (expanded) RefreshTimer(focus, target);
         }
 
         void RedrawTiles(int target)
@@ -527,74 +494,6 @@ namespace Lemrov.Unity.UI
             else
                 text = "Click a gold-edged tile, then click it again to survey it";
             Ui.SetText(caption, text);
-        }
-
-        void RefreshInfo(int t, int target)
-        {
-            var st = game.State;
-            var active = Active();
-            var s = StateOf(t);
-            var poi = s == TileState.Charted ? FoundPoi(t) : null;
-            bool explored = Cartography.PoiExplored(st, poi);
-            string poiLock = Cartography.PoiLock(game.Content, st, poi);
-            int done = poi != null ? Cartography.PoiProgress(st, poi) : WorldMap.Chartable(t) ? Cartography.Surveys(st, t) : 0;
-            if (!new Stamp().Add(t).Add((long)s).Add(done).Add(target).Add(active).Add(st.MapCharted.Count).Add(st.PoisExplored.Count)
-                .Add(st.Level(skill.Id)).Add(game.StatVersion).Changed(ref infoStamp)) return;
-            var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
-            string status = WorldMap.At(t) == WorldMap.Town ? "TOWN" : n == null ? "NO LAND TO CHART"
-                : poi != null ? (explored ? "EXPLORED" : t == target ? "EXPLORING" : "POINT OF INTEREST")
-                : s == TileState.Charted ? "CHARTED" : s == TileState.Fog ? "UNCHARTED" : t == target ? "SURVEYING" : "IN REACH";
-            Ui.SetText(infoStatus, status);
-            infoStatus.EnableInClassList("good-text", (s == TileState.Charted && (poi == null || explored)) || WorldMap.At(t) == WorldMap.Town);
-            infoStatus.EnableInClassList("gold-text", s == TileState.Reach || s == TileState.ReachLocked || (poi != null && !explored));
-            Ui.SetText(infoCoord, "Tile " + Coord(t));
-            Ui.SetText(infoTitle, poi != null ? poi.Name : PlaceName(t));
-            Ui.SetText(infoText, poi != null ? poi.Description : n != null ? n.Description ?? ""
-                : WorldMap.At(t) == WorldMap.Town ? "Home. Already on every map you'll ever draw."
-                : WorldMap.At(t) == WorldMap.Isles ? "Little isles off the south coast. Only a boat goes there." : "Open water.");
-            string why = null;
-            if (poi != null) why = poiLock;
-            else if (n != null && s != TileState.Charted)
-                why = s == TileState.Fog ? "Out of reach: chart the land next to it first." : game.NodeLockReason(n);
-            Ui.SetText(infoWhy, why ?? "");
-            Ui.Show(infoWhy, why != null);
-            Ui.SetText(infoReward, poi != null ? (explored ? "Found: " : "Reward: ") + RewardText(poi) : "");
-            Ui.Show(infoReward, poi != null);
-            Ui.Show(infoNode, n != null);
-            if (n != null)
-            {
-                Art.Set(infoNodeArt, Art.Node(n));
-                Ui.SetText(infoLevel, "LV " + (poi != null ? poi.Level : n.LevelRequired));
-                Ui.SetText(infoNodeName, poi != null ? poi.Verb : n.Name);
-                Ui.SetText(infoSurveys, poi != null ? (explored ? "Explored" : "Explore " + done + " / " + Cartography.PoiSurveys(game.Content, poi))
-                    : s == TileState.Charted ? "Charted" : "Surveys " + done + " / " + Cartography.SurveysToChart(game.Content, t));
-                Ui.SetText(infoTerrain, n.Name + ": " + Cartography.ChartedCount(st, n.Survey.Terrain) + " / "
-                    + WorldMap.TilesOf(n.Survey.Terrain).Count + " tiles charted");
-            }
-            Ui.Show(infoTerrain, n != null);
-            bool canAct;
-            string act;
-            if (poi != null && !explored)
-            {
-                canAct = poiLock == null && !game.NodeLocked(n);
-                act = t == target ? "Explore faster" : "Explore";
-            }
-            else
-            {
-                bool patrolling = s == TileState.Charted && active == n && target == Cartography.NoTile;
-                canAct = n != null && !game.NodeLocked(n) && (s == TileState.Reach || s == TileState.Charted) && !patrolling;
-                act = s == TileState.Charted ? (patrolling ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
-                    : t == target ? "Survey faster" : "Survey here";
-            }
-            Ui.SetText(infoAct, act);
-            infoAct.SetEnabled(canAct);
-            Ui.Show(infoAct, n != null);
-            int total = Cartography.ChartableTotal();
-            Ui.SetText(infoTotal, Cartography.ChartedTotal(st) + " / " + total);
-            totalBar.Set((double)Cartography.ChartedTotal(st) / total);
-            int found = 0;
-            foreach (var p in game.Content.PoiList) if (Cartography.PoiFound(st, p)) found++;
-            Ui.SetText(infoPois, "Points of interest: " + st.PoisExplored.Count + " explored, " + found + " / " + game.Content.PoiList.Count + " found");
         }
     }
 }
