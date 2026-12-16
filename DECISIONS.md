@@ -20,6 +20,13 @@ Entry format:
   instead"; approved with "yes build it".
 - Rejected: a hard gold ring with a dashed outline (the first mockup).
 
+## 2026-12-16: Potion belt window cleanup
+- Decision: from the owner's comments on the potion belt mockup: the title must fit in full; drop the subtitle ("No
+  potions open" / "2 of 2 open"), the "YOUR BELT · one of each kind" heading and the hint text at the bottom; add a
+  separator under the header; the bank heading only says "In your bank" (no note), centred.
+- Why: not given (mockup review comments).
+- Rejected: none.
+
 ## 2026-12-15: Gear window's not-worn note
 - Decision: for a set you don't wear, the note says "Currently editing X skill's loadouts" instead of "Saved for X: put
   on when you start ... Pockets are shared."

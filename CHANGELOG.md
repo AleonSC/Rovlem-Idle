@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-16
 
 - Tutorial: a soft gold glow and a "◆ OPEN MINING" / "START HERE" pointer show where to go next: the skill in the sidebar, then the node to work, then the next node, then the tracker when it's time to talk to Hale. The tracker lists each goal of the step (done in green, current in gold)
+- Potion belt window: the full "POTION BELT" title fits; no subtitle, "YOUR BELT" heading or hint text at the bottom; a gold rule under the header; the bank section is just a centred "IN YOUR BANK" title
 - Combat route: each row of stops now spans the full width, ending flush with the right edge (no stray link at a row start)
 - Pop-up headers: the title plank is wider, so titles like "FIRST DAY" no longer get cut off
 - Tutorial: the main button is wider, so "SEE YOU TOMORROW" fits

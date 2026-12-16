@@ -6,8 +6,8 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Potion belt (top-bar flask): one combat and one skilling slot, each a banner row with the open potion, its doses
-    /// left as a bar, an Auto-drink toggle and Clear. Below, every potion in the bank as a dim row with Use (drinks one
+    /// Potion belt (top-bar flask): under the head a gold rule, then one combat and one skilling slot, each a banner row with the open potion, its doses
+    /// left as a bar, an Auto-drink toggle and Clear. Below, under a centred IN YOUR BANK title, every potion in the bank as a dim row with Use (drinks one
     /// into its slot). Rules are in <see cref="Game.UsePotion"/> and <see cref="Potions"/>.
     /// </summary>
     public sealed class PotionWindow : Window
@@ -22,16 +22,15 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             Card.AddToClassList("potion-window");
-            Body.Add(Banner.Section("Your belt", "one of each kind", "loadout-section"));
+            Ui.Show(Subtitle, false);
+            Body.Add(Banner.Rule("potion-rule"));
             slots = Ui.Div("loadout-list");
             Body.Add(slots);
-            Body.Add(Banner.Section("In your bank", "use one to fill its slot", "loadout-section"));
+            Body.Add(Banner.Section("In your bank", null, "loadout-section", "potion-bank-title"));
             scroll = new Carousel("potion-scroll");
             list = Ui.Div("loadout-list");
             scroll.Add(list);
             Body.Add(scroll);
-            Body.Add(Ui.Text("Combat potions count down per attack, skilling potions per action. With Auto-drink on, the next one " +
-                "of the same potion is drunk from the bank when one runs out. Brew them with Herblore.", "dim", "small", "loadout-hint"));
             game.PotionsChanged += Dirty;
         }
 
@@ -54,9 +53,6 @@ namespace Lemrov.Unity.UI
             foreach (var p in bank) s = s.Add(p.Id).Add(st.Bank.Count(p.Id));
             if (!s.Changed(ref stamp)) return;
 
-            int open = 0;
-            foreach (var k in Potions.Kinds) if (Potions.Active(game.Content, st, k) != null) open++;
-            Ui.SetText(Subtitle, open == 0 ? "No potions open" : open + " of 2 open");
             slots.Clear();
             foreach (var k in Potions.Kinds) slots.Add(SlotRow(k));
             list.Clear();
