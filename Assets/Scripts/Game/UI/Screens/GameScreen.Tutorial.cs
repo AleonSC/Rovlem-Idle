@@ -110,7 +110,8 @@ namespace Lemrov.Unity.UI
                             if (target == null && TutorialGuide.OnScreen(e, out r)) target = e;
                         });
                         if (target != null && (target.ClassListContains("active") || target.ClassListContains("fighting"))) target = null; // doing it
-                        text = Tutorial.GuidesSale(c, game.State) ? "SELL SOMETHING" : "START HERE";
+                        text = target != null ? TutorialGuide.TextOf(target) : null;
+                        if (text == null) text = Tutorial.GuidesSale(c, game.State) ? "SELL SOMETHING" : "START HERE";
                     }
                 }
             }

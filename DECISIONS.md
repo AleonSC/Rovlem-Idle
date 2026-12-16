@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Tutorial guide covers the hen step
+- Decision: the guide also points at the hen's Buy button in the Shop (via Supplies), the hen to put in the pen, Tend
+  and Play.
+- Why: "make the guide point at the hen buy and tend buttons too".
+- Rejected: none.
+
 ## 2026-12-16: Tutorial guides with a soft glow and pointer
 - Decision: build the `mockups/tutorial-guide` look: the tutorial glows the one thing to click next (sidebar entry, then
   the node card, then the next goal's card, then the tracker for the hand-in) with a gold "◆ OPEN MINING" pointer, and
