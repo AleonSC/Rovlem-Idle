@@ -88,6 +88,7 @@ namespace Lemrov.Unity.UI
         long arrowStamp;
         // Route map: one stop per area, town outward. The monster list shows the selected area only.
         readonly List<AreaStop> stops = new List<AreaStop>();
+        readonly List<VisualElement> routeLinks = new List<VisualElement>(); // routeLinks[i] sits before stops[i + 1]
         readonly List<KeyValuePair<MonsterDef, VisualElement>> monsterCards = new List<KeyValuePair<MonsterDef, VisualElement>>();
         readonly List<KeyValuePair<MonsterDef, VisualElement>> questTags = new List<KeyValuePair<MonsterDef, VisualElement>>();
         Label areaTitle, areaFlavour, areaLock;
@@ -335,7 +336,7 @@ namespace Lemrov.Unity.UI
             for (int i = 0; i < game.Content.AreaList.Count; i++)
             {
                 var a = game.Content.AreaList[i];
-                if (i > 0) route.Add(Ui.Div("route-link"));
+                if (i > 0) { var link = Ui.Div("route-link"); routeLinks.Add(link); route.Add(link); }
                 var stop = new AreaStop { Area = a, Root = Ui.Div("route-stop") };
                 var icon = Ui.Div("banner-well", "route-well");
                 var glow = Ui.Div("route-glow");
@@ -353,7 +354,27 @@ namespace Lemrov.Unity.UI
                 route.Add(stop.Root);
                 stops.Add(stop);
             }
+            route.RegisterCallback<GeometryChangedEvent>(e => LayoutRoute(route));
             scroll.Add(route);
+        }
+
+        /// <summary>Fits the route to its width: as many stops per row as fit, links stretched so each full row ends flush
+        /// with the right edge (the last row keeps the same spacing), and no dangling link at the start of a row.</summary>
+        void LayoutRoute(VisualElement route)
+        {
+            if (stops.Count == 0) return;
+            float w = route.contentRect.width, stopW = stops[0].Root.resolvedStyle.width;
+            if (w <= 0 || stopW <= 0) return;
+            float minLink = stopW >= 100 ? 40 : 6; // matches .route-link / .portrait .route-link
+            int perRow = Math.Max(1, (int)((w + minLink) / (stopW + minLink)));
+            perRow = Math.Min(perRow, stops.Count);
+            float linkW = perRow > 1 ? (w - perRow * stopW) / (perRow - 1) - 0.01f : 0;
+            for (int i = 0; i < routeLinks.Count; i++)
+            {
+                bool rowStart = (i + 1) % perRow == 0;
+                routeLinks[i].style.display = rowStart ? DisplayStyle.None : DisplayStyle.Flex;
+                routeLinks[i].style.width = linkW;
+            }
         }
 
         /// <summary>Monsters of the selected area: one line with the area's name, then dim "· in town — flavour"; the lock reason under it; then a card per monster.</summary>
