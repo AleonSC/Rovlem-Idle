@@ -279,7 +279,7 @@ namespace Lemrov
 
         /// <summary>Check the sets after loading: a save from before gear sets adopts what you wear as the set of
         /// what you're doing (combat when idle); the worn loadout is made to match what you wear. A skilling outfit
-        /// (or skill gloves) only stays in its own skill's set: one anywhere else goes back to the bank.</summary>
+        /// (or skill gloves, or stealth gear) only stays in its own skill's set: one anywhere else goes back to the bank.</summary>
         void NormalizeGearSets()
         {
             SplitLegacyCombatSet();
@@ -297,8 +297,8 @@ namespace Lemrov
                 }
             }
             if (State.GearSetWorn == null) State.GearSetWorn = GearSets.For(State, current) ?? GearSets.CombatKey(State);
-            if (Outfits.WrongSet(Content, Gear.Worn(State, EquipSlot.Body), State.GearSetWorn) != null) TakeOff(EquipSlot.Body);
-            if (Outfits.WrongSet(Content, Gear.Worn(State, EquipSlot.Gloves), State.GearSetWorn) != null) TakeOff(EquipSlot.Gloves);
+            foreach (var sl in Gear.Slots)
+                if (GearSets.InSet(sl) && Outfits.WrongSet(Content, Gear.Worn(State, sl), State.GearSetWorn) != null) TakeOff(sl);
             SyncWornLoadout();
         }
 

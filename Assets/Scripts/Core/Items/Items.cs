@@ -49,10 +49,10 @@ namespace Lemrov
         public GloveDef Glove { get; set; }
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): crafted, speeds up or adds XP to a few skills. Null for everything else.</summary>
         public JewelDef Jewel { get; set; }
-        /// <summary>Thieving stealth while it's in the bank (<see cref="Stealth"/>): a unique find from a pickpocket mark.
-        /// 0 for everything else.</summary>
+        /// <summary>Thieving stealth while worn in your Thieving gear set or a pocket (<see cref="Stealth"/>): unique
+        /// gear found on a Thieving job. 0 for everything else.</summary>
         public int Stealth { get; set; }
-        /// <summary>You can hold at most one (wish orbs, stealth items): <see cref="Game.GainItem"/> drops any extra.</summary>
+        /// <summary>You can own at most one (wish orbs, stealth gear, relics): <see cref="Game.GainItem"/> drops any extra.</summary>
         public bool Unique { get; set; }
         /// <summary>A Herblore potion (<see cref="Potions"/>): drunk onto the potion belt. Null for everything else.</summary>
         public PotionDef Potion { get; set; }

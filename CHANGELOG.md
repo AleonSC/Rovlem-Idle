@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Thieving: stealth items are now stealth gear and only count while you wear them, in your Thieving gear set (pocket items in a pocket). Equip them from the bank or the Gear window; each needs the Thieving level of the job that drops it. Every gear slot has a piece: the Hood and Masquerade Mask go on the head, the Lantern in the shield hand, the Forged Seal is now a signet ring, the Hushstone a pendant, and so on. Four new pieces: Cutpurse's Knife (Farmhouse Chest), Smoke Pellets (Guardhouse Chest), Padded Breeches (Townhouse) and Shadowweave Vest (Warehouse). Stealth items you already have stay in your bank until you equip them
 - Music: the old generated tracks no longer sometimes play instead of the owner's. A leftover generated gameplay or combat .wav is removed when the editor reimports the music
 - Tutorial: once you start chopping your first tree, a tip explains that clicking the node or the action bar pushes the job 15% ahead
 - Cartography: the expanded map has the new gold-edged look. Its hint sits across the top of the map, Auto explore is an Off / On switch, and a small box at the top right expands or collapses the map. The side panel shows the tile's node in a gold frame with its timer and survey count, and a PROGRESS section. "Survey here" (also "Survey faster", "Explore" and "Patrol") is now a big gold ribbon that is much easier to click

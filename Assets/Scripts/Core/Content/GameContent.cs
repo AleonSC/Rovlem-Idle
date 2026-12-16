@@ -57,7 +57,7 @@ namespace Lemrov
         public readonly List<ItemDef> ArrowList = new List<ItemDef>();
         /// <summary>The seven wish orbs (1 to 7 stars): a very rare find on any action, one of each at most (<see cref="Game.RollWishOrb"/>).</summary>
         public readonly List<ItemDef> WishOrbList = new List<ItemDef>();
-        /// <summary>Thieving's stealth items (<see cref="ItemDef.Stealth"/>), one per pickpocket mark, in level order.</summary>
+        /// <summary>Thieving's stealth gear (<see cref="ItemDef.Stealth"/>), in level order: at least one for every gear slot.</summary>
         public readonly List<ItemDef> StealthItemList = new List<ItemDef>();
 
         // ---- Lookups derived from the content, built on first use (rebuilt if the list they read grows) ----
@@ -119,7 +119,7 @@ namespace Lemrov
                 foreach (var sp in SpellList) foreach (var g in sp.Glyphs) materials.Add(g.ItemId);
                 foreach (var a in ArrowList) materials.Add(a.Id);
                 foreach (var o in WishOrbList) materials.Add(o.Id); // collectables: Sell all keeps them
-                foreach (var o in StealthItemList) materials.Add(o.Id); // they give stealth while you hold them
+                foreach (var o in StealthItemList) materials.Add(o.Id); // stealth gear: rare, one of each
                 foreach (var g in GodList) if (g.RelicId != null) materials.Add(g.RelicId); // relics help while you hold them
                 foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Seed != null) materials.Add(n.Seed); // planted (Game.Farm.cs)
             }
@@ -391,6 +391,7 @@ namespace Lemrov
                     need(it.Equip != null && it.Equip.Slot == Jewellery.SlotOf(j.Kind) && it.Equip.Covers == null && Gear.Score(it.Equip) == 0,
                         it.Id + ": skilling jewellery is gear with no combat bonus, bands in the ring slot and pendants in the amulet slot (ContentDb.JewelGems)");
                 }
+                else if (it.Stealth > 0) { } // stealth gear: ValidateStealth
                 else if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
@@ -1033,19 +1034,27 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>Thieving (Stealth.cs): stealth items are unique Misc finds dropped by a mark; every mark has a
-        /// perception, and at Thieving 99 with proficiency 99 and every stealth item it never fails.</summary>
+        /// <summary>Thieving (Stealth.cs): stealth gear is unique Equipment dropped by a Thieving job, worn in the Thieving
+        /// gear set (a pocket item in a pocket), with at least one piece for every gear slot; every mark has a perception,
+        /// and at Thieving 99 with proficiency 99 and the best stealth gear it never fails.</summary>
         void ValidateStealth(Action<bool, string> need)
         {
             int all = Stealth.MaxFromItems(this);
+            var slots = new HashSet<EquipSlot>();
             foreach (var it in StealthItemList)
             {
-                need(it.Stealth > 0 && it.Unique && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Stature == 0 && it.Contents == null && Item(it.Id) == it,
-                    it.Id + ": a stealth item is a Unique Misc item with Stealth > 0 (not food, gear or searchable)");
+                var e = it.Equip;
+                need(it.Stealth > 0 && it.Unique && it.Category == ItemCategory.Equipment && e != null && Gear.Score(e) == 0 && e.Covers == null
+                    && e.Slot != EquipSlot.Pocket2 && e.SkillId == Stealth.SkillId && e.Level >= 1 && e.Level <= XpTable.MaxLevel
+                    && it.Heal == 0 && it.Stature == 0 && it.Contents == null && it.Outfit == null && it.Glove == null && it.Jewel == null && Item(it.Id) == it,
+                    it.Id + ": stealth gear is Unique Equipment with Stealth > 0, no combat bonus, one slot (pockets: Pocket) and a Thieving level");
+                if (e != null) slots.Add(e.Slot);
                 bool dropped = false;
                 foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Theft != null) foreach (var d in n.Outputs) if (d.ItemId == it.Id) dropped = true;
-                need(dropped, it.Id + ": a stealth item must be dropped by a Thieving mark");
+                need(dropped, it.Id + ": stealth gear must be dropped by a Thieving job");
             }
+            foreach (var sl in Gear.Slots)
+                need(sl == EquipSlot.Pocket2 || slots.Contains(sl), "stealth gear: every gear slot needs at least one piece (none for " + sl + ")");
             foreach (var s in SkillList)
                 foreach (var n in s.Nodes)
                 {

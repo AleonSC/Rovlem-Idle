@@ -69,15 +69,30 @@ static partial class Tests
         Check(TheftDef.Chance(noble, 51) < 0.6 && TheftDef.Chance(noble, 51) > 0.45, "a new mark is risky: " + TheftDef.Chance(noble, 51));
         Check(TheftDef.Chance(noble, 75 + 50) < 1 && TheftDef.Chance(noble, 99 + 99) == 1.0, "mastering a mark takes it to 100%");
 
-        // Stealth on a mark: level + proficiency of that mark + stealth items in the bank.
+        // Stealth on a mark: level + proficiency of that mark + the stealth gear you wear.
         var g = NewGame();
         g.State.Skill("thieving").Xp = XpTable.XpForLevel(30);
         g.State.Skill("thieving").ProficiencyXp["npc_farmer"] = XpTable.XpForLevel(20);
         Check(g.StealthOn(farmer) == 50 && g.StealthOn(noble) == 31, "level + this mark's proficiency: " + g.StealthOn(farmer) + ", " + g.StealthOn(noble));
         g.State.Bank.Add("burlap_hood", 1);
         g.State.Bank.Add("eelskin_gloves", 1);
-        Check(g.StealthOn(farmer) == 53 && g.StealthOn(noble) == 34, "stealth items count on every mark");
-        Check(Math.Abs(g.TheftChance(farmer) - TheftDef.Chance(farmer, 53)) < 1e-9, "Game.TheftChance uses your stealth");
+        g.State.Bank.Add("decoy_purse", 1);
+        Check(g.StealthOn(farmer) == 50, "stealth gear in the bank does nothing");
+        g.State.Skill("thieving").Xp = XpTable.XpForLevel(35);
+        string why;
+        Check(g.Equip("burlap_hood", out why) && g.Equip("eelskin_gloves", out why), "equip from the bank: " + why);
+        Check(g.State.GearSetWorn != "thieving" && g.GearSet("thieving").Presets[g.GearSet("thieving").Active].ContainsValue("burlap_hood"),
+            "stealth gear goes in the Thieving set (held there while you wear another)");
+        Check(g.Equip("decoy_purse", out why) && Gear.Worn(g.State, EquipSlot.Pocket) == "decoy_purse", "a stealth pocket item goes in a pocket: " + why);
+        Check(g.StealthOn(farmer) == 61 && g.StealthOn(noble) == 42, "worn stealth gear counts on every mark: " + g.StealthOn(farmer) + ", " + g.StealthOn(noble));
+        Check(Math.Abs(g.TheftChance(farmer) - TheftDef.Chance(farmer, 61)) < 1e-9, "Game.TheftChance uses your stealth");
+        Check(Outfits.WrongSet(content, "burlap_hood", SkillIds.Melee) != null && Outfits.WrongSet(content, "decoy_purse", SkillIds.Melee) == null,
+            "stealth gear only goes in the Thieving set; pocket items in any");
+        Check(g.StartSkill("thieving", "npc_farmer", out why) && Gear.Worn(g.State, EquipSlot.Head) == "burlap_hood" && g.StealthOn(farmer) == 61,
+            "thieving puts the stealth gear on: " + why);
+        g.StopAction();
+        g.State.Skill("thieving").Xp = XpTable.XpForLevel(1);
+        Check(Gear.CanWear(content, g.State, "felt_slippers") != null, "stealth gear needs the Thieving level of its job");
 
         // Every mark is beatable: level 99 + proficiency 99 + every stealth item; the top marks need some items.
         int all = Stealth.MaxFromItems(content);
@@ -91,13 +106,17 @@ static partial class Tests
     /// perception doubles loot; Sell all keeps them.</summary>
     static void StealthItems()
     {
-        Check(content.StealthItemList.Count == 10, "a stealth item per pickpocket mark");
+        Check(content.StealthItemList.Count >= 12, "stealth gear for every slot");
         int prev = 0;
+        var slots = new HashSet<EquipSlot>();
         foreach (var it in content.StealthItemList)
         {
-            Check(it.Unique && it.Stealth >= prev, it.Id + ": unique, stealth rising up the chain");
+            Check(it.Unique && it.Stealth >= prev && it.Equip != null, it.Id + ": unique gear, stealth rising up the chain");
             prev = it.Stealth;
+            slots.Add(it.Equip.Slot);
         }
+        foreach (var sl in Gear.Slots) Check(sl == EquipSlot.Pocket2 || slots.Contains(sl), "stealth gear for the " + sl + " slot");
+        Check(Stealth.ItemOf(content, content.Node("thieving", "breakin_warehouse")).Id == "shadowweave_vest", "jobs drop stealth gear too");
         var farmer = content.Node("thieving", "npc_farmer");
         var hood = Stealth.ItemOf(content, farmer);
         Check(hood != null && hood.Id == "burlap_hood", "the farmer drops the Burlap Hood");
@@ -126,7 +145,10 @@ static partial class Tests
         Check(g.State.Stats.Get(Stat.SkillFails("thieving")) == 0, "no fails at 100%");
         Check(g.ExtraChance(farmer) > Proficiency.ExtraChance(99), "stealth over perception adds double chance");
         g.SellAllUnlocked();
-        Check(g.State.Bank.Count("burlap_hood") == 1, "Sell all keeps stealth items");
+        Check(g.State.Bank.Count("burlap_hood") == 1, "Sell all keeps stealth gear");
+        Check(g.Equip("burlap_hood", out why) && g.State.Bank.Count("burlap_hood") == 0, "wear the hood: " + why);
+        g.GainItem("burlap_hood", 1);
+        Check(g.OwnedCount("burlap_hood") == 1 && g.State.Bank.Count("burlap_hood") == 0, "a worn unique item isn't found again");
     }
 
     static void TheftHitRange()

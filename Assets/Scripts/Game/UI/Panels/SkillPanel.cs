@@ -1396,7 +1396,7 @@ namespace Lemrov.Unity.UI
                     if (Node.Theft != null)
                     {
                         Ui.SetText(odds, Math.Round(game.TheftChance(Node) * 100) + "% success");
-                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + items " + Stealth.FromItems(game.Content, game.State)
+                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + gear " + Stealth.FromItems(game.Content, game.State)
                             + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
                     }
                     if (Node.Forage != null)

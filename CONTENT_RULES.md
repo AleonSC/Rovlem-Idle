@@ -78,6 +78,11 @@ pass. Finish the content instead.
       metal's bar and the gem. Gear with no combat bonus, worn in any gear set (`Validate` checks). A new gathering or
       processing skill must join exactly one gem's group (`SkillingJewellery` test). Sprites come from `JEWEL_GEMS` and
       `JEWEL_METALS` in `Tools/ArtGen/art/crafting.py`.
+- [ ] Stealth gear (`ItemDef.Stealth`) is a row in `ContentDb.StealthItems`: Unique `Equipment` with no combat bonus, a
+      slot that fits its design (pocket items `Pocket`), `EquipStats.SkillId` = thieving and the level of the Thieving
+      job that drops it. Keep at least one piece per gear slot and the rows in stealth order (`Validate` and the
+      `StealthItems` test check). It only goes in the Thieving gear set, so it needs no fight look. Sprite: a draw
+      function in `STEALTH_ITEMS` (`Tools/ArtGen/art/thieving.py`).
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
       checks the drops).

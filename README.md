@@ -533,14 +533,20 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success is
   **Stealth vs Perception** (`Core/Skills/Stealth.cs`): `min(1, (100 + stealth) / (100 + perception))`. A mark's
   perception is fixed (`TheftDef.Perception` = 100 + 1.2 × its level, `Stealth.PerceptionFor`); your stealth on it is
-  your Thieving level + your proficiency of that mark + your **stealth items**. A new mark is about 50-60%; mastering it
+  your Thieving level + your proficiency of that mark + your **stealth gear**. A new mark is about 50-60%; mastering it
   takes you to **100%** (then it never fails, so it can idle safely). Level 99 + proficiency 99 beats every mark but the
-  top few, which also need stealth items. Stealth above perception adds up to +20% double loot
-  (`Stealth.DoubleBonus`, in `Game.DoubleChance`). **Stealth items** (`ContentDb.StealthItems`,
-  `GameContent.StealthItemList`, `ItemDef.Stealth`): each pickpocket mark rarely drops its own unique one, Burlap Hood
-  (Farmer, +1) to Shadow Key (Royal Treasurer, +8), 40 in all; each counts on every mark while it's in the bank
-  (Sell all keeps them). More stealth makes them likelier (`Stealth.ItemFactor`). Nothing is saved: stealth is worked
-  out from levels, proficiency and the bank. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
+  top few, which also need stealth gear. Stealth above perception adds up to +20% double loot
+  (`Stealth.DoubleBonus`, in `Game.DoubleChance`). **Stealth gear** (`ContentDb.StealthItems`,
+  `GameContent.StealthItemList`, `ItemDef.Stealth`): Unique `Equipment` with no combat bonus. Each pickpocket mark and
+  four jobs (Farmhouse Chest, Guardhouse Chest, Townhouse, Warehouse) rarely drop their own piece, Burlap Hood (Farmer,
+  head, +1) to Shadow Key (Royal Treasurer, pocket, +8), 14 pieces with at least one per gear slot (`Validate` checks);
+  the best per slot add up to 43 (`Stealth.MaxFromItems`). It counts only while worn: in the Thieving gear set
+  (`Outfits.SkillOf` returns `thieving`, so `WrongSet` keeps it out of other sets and the bank's Equip opens on it), or a
+  pocket item in either pocket (shared by every set). `Stealth.InThievingGear` reads the Thieving set's active loadout
+  while you wear another, so the odds shown are the ones you'll get. Wearing a piece needs the Thieving level of its job
+  (`EquipStats.SkillId` = thieving). Equip best leaves it alone; Sell all keeps it; `Game.GainItem` counts worn and
+  held copies (`Game.OwnedCount`). More stealth makes it likelier (`Stealth.ItemFactor`). It's never in a fight, so it
+  has no fight look. Nothing is saved: stealth is worked out from levels, proficiency and what you wear. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
   the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`) and gold per hour. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
   lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s. The hit leans high on a new NPC and

@@ -5,11 +5,13 @@ namespace Lemrov
 {
     /// <summary>
     /// Thieving's Stealth vs Perception. Each mark has a fixed perception (<see cref="TheftDef.Perception"/>); your
-    /// stealth on it is your Thieving level + your proficiency of that mark + the stealth items in your bank
-    /// (<see cref="ItemDef.Stealth"/>, one unique find per pickpocket mark). Success = min(1, (100 + stealth) /
-    /// (100 + perception)), so a new mark is risky and mastering it takes you to 100%; the top marks also need some
-    /// stealth items. Stealth above perception adds a chance to double the loot, and stealth raises the chance of the
-    /// mark's stealth item. Nothing is saved: it's worked out from levels, proficiency and the bank.
+    /// stealth on it is your Thieving level + your proficiency of that mark + the stealth gear you wear
+    /// (<see cref="ItemDef.Stealth"/>: unique finds from marks and jobs, at least one for every gear slot). Gear goes in
+    /// your Thieving gear set (<see cref="Outfits.SkillOf"/>), pocket items in a pocket (shared by every set).
+    /// Success = min(1, (100 + stealth) / (100 + perception)), so a new mark is risky and mastering it takes you to
+    /// 100%; the top marks also need some stealth gear. Stealth above perception adds a chance to double the loot, and
+    /// stealth raises the chance of the job's stealth item. Nothing is saved: it's worked out from levels, proficiency
+    /// and what you wear.
     /// </summary>
     public static class Stealth
     {
@@ -19,20 +21,62 @@ namespace Lemrov
             return (int)Math.Round(GameRules.PerceptionBase + GameRules.PerceptionPerLevel * level);
         }
 
-        /// <summary>Stealth from the stealth items in the bank (each counts once).</summary>
+        /// <summary>The skill whose gear set stealth gear goes in.</summary>
+        public const string SkillId = "thieving";
+
+        /// <summary>What a slot holds for thieving: the pockets as they are, every other slot from the Thieving gear set
+        /// (what you wear while it's on, else its active loadout, which is put on when you start thieving).</summary>
+        public static string InThievingGear(GameState s, EquipSlot slot)
+        {
+            if (!GearSets.InSet(slot) || s.GearSetWorn == SkillId) return Gear.Worn(s, slot);
+            GearSet set;
+            string id;
+            return s.GearSets.TryGetValue(SkillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
+        }
+
+        /// <summary>True if this stealth item is in your thieving gear (<see cref="InThievingGear"/>).</summary>
+        public static bool Wearing(GameState s, string itemId)
+        {
+            foreach (var slot in Gear.Slots) if (InThievingGear(s, slot) == itemId) return true;
+            return false;
+        }
+
+        /// <summary>Stealth from the stealth gear in your thieving gear (<see cref="InThievingGear"/>).</summary>
         public static int FromItems(GameContent c, GameState s)
         {
             int total = 0;
-            foreach (var it in c.StealthItemList) if (s.Bank.Count(it.Id) > 0) total += it.Stealth;
+            foreach (var slot in Gear.Slots)
+            {
+                var it = c.Item(InThievingGear(s, slot));
+                if (it != null && it.Stealth > 0) total += it.Stealth;
+            }
             return total;
         }
 
-        /// <summary>Stealth from every stealth item there is.</summary>
+        /// <summary>The most stealth gear can give: the best item for each slot, the two best pocket items.</summary>
         public static int MaxFromItems(GameContent c)
         {
             int total = 0;
-            foreach (var it in c.StealthItemList) total += it.Stealth;
+            foreach (var slot in Gear.Slots)
+            {
+                if (slot == EquipSlot.Pocket2) continue;
+                int best = 0, second = 0;
+                foreach (var it in c.StealthItemList)
+                {
+                    if (it.Equip == null || it.Equip.Slot != slot) continue;
+                    if (it.Stealth > best) { second = best; best = it.Stealth; }
+                    else if (it.Stealth > second) second = it.Stealth;
+                }
+                total += best + (slot == EquipSlot.Pocket ? second : 0);
+            }
             return total;
+        }
+
+        /// <summary>"+3 stealth on every Thieving job · wear it in your Thieving gear set" (a pocket item: "in a pocket").</summary>
+        public static string Describe(ItemDef it)
+        {
+            return "+" + it.Stealth + " stealth on every Thieving job  ·  "
+                + (it.Equip != null && Totems.IsPocket(it.Equip.Slot) ? "wear it in a pocket" : "wear it in your Thieving gear set");
         }
 
         /// <summary>Your stealth on a mark: Thieving level + proficiency of that mark + stealth items.</summary>
@@ -73,7 +117,7 @@ namespace Lemrov
             return boosted ?? loot;
         }
 
-        /// <summary>The stealth item a mark drops, or null.</summary>
+        /// <summary>The stealth item a mark or job drops, or null.</summary>
         public static ItemDef ItemOf(GameContent c, NodeDef node)
         {
             foreach (var d in node.Outputs)

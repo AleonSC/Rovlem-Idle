@@ -178,11 +178,10 @@ namespace Lemrov
             reason = CanEquip(itemId);
             if (reason != null) return false;
             var it = Content.Item(itemId);
-            // A skilling outfit or skill gloves go in their own skill's set: held there if you wear another set.
-            if (it.Outfit != null && it.Outfit.SkillId != State.GearSetWorn)
-                return SetLoadoutItem(it.Outfit.SkillId, GearSet(it.Outfit.SkillId).Active, EquipSlot.Body, itemId, out reason);
-            if (it.Glove != null && it.Glove.SkillId != State.GearSetWorn)
-                return SetLoadoutItem(it.Glove.SkillId, GearSet(it.Glove.SkillId).Active, EquipSlot.Gloves, itemId, out reason);
+            // A skilling outfit, skill gloves or stealth gear go in their own skill's set: held there if you wear another set.
+            string own = Outfits.SkillOf(it);
+            if (own != null && own != State.GearSetWorn)
+                return SetLoadoutItem(own, GearSet(own).Active, it.Equip.Slot, itemId, out reason);
             // Another style's weapon while you wear a combat set: that style's set goes on first (a bow makes you an archer).
             if (it.Equip != null && GearSets.IsCombat(State.GearSetWorn) && Outfits.WrongSet(Content, itemId, State.GearSetWorn) != null
                 && GearSets.IsCombat(it.Equip.SkillId))
@@ -311,14 +310,14 @@ namespace Lemrov
         public ItemDef BestFor(EquipSlot slot)
         {
             var worn = Content.Item(Gear.Worn(State, slot));
-            if (worn != null && (worn.Totem != null || worn.Jewel != null || Outfits.SkillOf(worn) != null)) return null; // a pocketed totem, skilling jewellery, an outfit or skill gloves stay until you take them out
+            if (worn != null && (worn.Totem != null || worn.Jewel != null || worn.Stealth > 0 || Outfits.SkillOf(worn) != null)) return null; // a pocketed totem, skilling jewellery, an outfit, skill gloves or stealth gear stay until you take them out
             ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
             string style = slot == EquipSlot.Weapon && worn != null && worn.Equip != null ? worn.Equip.SkillId : null;
             string fight = CombatStyle.Of(Content, State);
             foreach (var st in State.Bank.Items)
             {
                 var it = Content.Item(st.ItemId);
-                if (it == null || it.Equip == null || it.Jewel != null || Outfits.SkillOf(it) != null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
+                if (it == null || it.Equip == null || it.Jewel != null || it.Stealth > 0 || Outfits.SkillOf(it) != null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
                 if (style != null && it.Equip.SkillId != style) continue;
                 if (Outfits.WrongSet(Content, it.Id, State.GearSetWorn) != null) continue; // a combat set takes its own style's weapons
 

@@ -183,7 +183,7 @@ namespace Lemrov
             // The coin skill: at 100% success each pickpocket earns about twice the best gathering node of its level
             // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
-            thieving.HowTo = "Pickpocket townsfolk, pick chests (each try uses a lockpick from Smithing), break into buildings and, as Gang Boss, pull heists. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Your stealth (level, proficiency of the mark, stealth items marks drop) against its perception sets the odds.";
+            thieving.HowTo = "Pickpocket townsfolk, pick chests (each try uses a lockpick from Smithing), break into buildings and, as Gang Boss, pull heists. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Your stealth (level, proficiency of the mark, stealth gear you find and wear) against its perception sets the odds.";
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
             // Four kinds of job (TheftKind), each under its own header. Cutpurse (1-39): pickpockets and chests;
             // Thief (40-59): break-ins too; Gang Boss (60+, Rank = Master): heists and the top job of every kind.
@@ -271,32 +271,39 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Thieving's stealth items (Stealth.cs): each pickpocket mark rarely drops its own, one of each at most. Held in
-        /// the bank, each adds its Stealth on every mark, so they build up as you climb the marks: early ones are small
-        /// and quick to find, later ones bigger and rarer. Together they let level 99 and proficiency 99 beat every mark's
-        /// perception. Chance per success: one in (hours of successful attempts at base speed), raised by your stealth.
+        /// Thieving's stealth gear (Stealth.cs): each pickpocket mark, and a few chests and break-ins, rarely drop their
+        /// own piece, one of each at most. Worn in its slot of your Thieving gear set (a pocket item in a pocket), it adds
+        /// its Stealth on every job, so a full set builds up as you climb: early pieces are small and quick to find, later
+        /// ones bigger and rarer, and every gear slot has at least one. The best piece for each slot lets level 99 and
+        /// proficiency 99 beat every mark's perception. Wearing it needs the Thieving level of the job that drops it.
+        /// Chance per success: one in (hours of successful attempts at base speed), raised by your stealth.
         /// </summary>
         static void StealthItems(GameContent c, SkillDef thieving)
         {
             var items = new[] {
-                new { Mark = "npc_farmer", Id = "burlap_hood", N = "Burlap Hood", Stealth = 1, Hours = 0.75 },
-                new { Mark = "npc_fisherman", Id = "eelskin_gloves", N = "Eel-Skin Gloves", Stealth = 2, Hours = 1.0 },
-                new { Mark = "npc_guard", Id = "shuttered_lantern", N = "Shuttered Lantern", Stealth = 2, Hours = 1.25 },
-                new { Mark = "npc_merchant", Id = "decoy_purse", N = "Decoy Purse", Stealth = 3, Hours = 1.5 },
-                new { Mark = "npc_courier", Id = "felt_slippers", N = "Felt Slippers", Stealth = 3, Hours = 1.75 },
-                new { Mark = "npc_noble", Id = "masquerade_mask", N = "Masquerade Mask", Stealth = 4, Hours = 2.0 },
-                new { Mark = "npc_banker", Id = "forged_seal", N = "Forged Seal", Stealth = 5, Hours = 2.5 },
-                new { Mark = "npc_knight", Id = "midnight_cloak", N = "Midnight Cloak", Stealth = 5, Hours = 3.0 },
-                new { Mark = "npc_archmage", Id = "hushstone", N = "Hushstone", Stealth = 7, Hours = 3.5 },
-                new { Mark = "npc_treasurer", Id = "shadow_key", N = "Shadow Key", Stealth = 8, Hours = 4.0 } };
+                new { From = "npc_farmer", Id = "burlap_hood", N = "Burlap Hood", Slot = EquipSlot.Head, Stealth = 1, Hours = 0.75 },
+                new { From = "chest_farmhouse", Id = "cutpurse_knife", N = "Cutpurse's Knife", Slot = EquipSlot.Weapon, Stealth = 1, Hours = 0.75 },
+                new { From = "npc_fisherman", Id = "eelskin_gloves", N = "Eel-Skin Gloves", Slot = EquipSlot.Gloves, Stealth = 2, Hours = 1.0 },
+                new { From = "npc_guard", Id = "shuttered_lantern", N = "Shuttered Lantern", Slot = EquipSlot.Shield, Stealth = 2, Hours = 1.25 },
+                new { From = "chest_guardhouse", Id = "smoke_pellets", N = "Smoke Pellets", Slot = EquipSlot.Ammo, Stealth = 2, Hours = 1.25 },
+                new { From = "npc_merchant", Id = "decoy_purse", N = "Decoy Purse", Slot = EquipSlot.Pocket, Stealth = 3, Hours = 1.5 },
+                new { From = "breakin_townhouse", Id = "padded_breeches", N = "Padded Breeches", Slot = EquipSlot.Legs, Stealth = 3, Hours = 1.5 },
+                new { From = "npc_courier", Id = "felt_slippers", N = "Felt Slippers", Slot = EquipSlot.Boots, Stealth = 3, Hours = 1.75 },
+                new { From = "breakin_warehouse", Id = "shadowweave_vest", N = "Shadowweave Vest", Slot = EquipSlot.Body, Stealth = 4, Hours = 2.0 },
+                new { From = "npc_noble", Id = "masquerade_mask", N = "Masquerade Mask", Slot = EquipSlot.Head, Stealth = 4, Hours = 2.0 },
+                new { From = "npc_banker", Id = "forged_seal", N = "Forged Seal", Slot = EquipSlot.Ring, Stealth = 5, Hours = 2.5 },
+                new { From = "npc_knight", Id = "midnight_cloak", N = "Midnight Cloak", Slot = EquipSlot.Cape, Stealth = 5, Hours = 3.0 },
+                new { From = "npc_archmage", Id = "hushstone", N = "Hushstone", Slot = EquipSlot.Amulet, Stealth = 7, Hours = 3.5 },
+                new { From = "npc_treasurer", Id = "shadow_key", N = "Shadow Key", Slot = EquipSlot.Pocket, Stealth = 8, Hours = 4.0 } };
             foreach (var t in items)
             {
-                var it = Item(c, t.Id, t.N, ItemCategory.Misc, 250 * t.Stealth);
+                var job = thieving.Node(t.From);
+                var it = Item(c, t.Id, t.N, ItemCategory.Equipment, 250 * t.Stealth);
+                it.Equip = new EquipStats { Slot = t.Slot, SkillId = thieving.Id, Level = job.LevelRequired };
                 it.Stealth = t.Stealth;
                 it.Unique = true;
                 c.StealthItemList.Add(it);
-                var mark = thieving.Node(t.Mark);
-                mark.Outputs.Add(new Drop(t.Id, 1, 1, Math.Round(mark.ActionSeconds / (3600 * t.Hours), 6)));
+                job.Outputs.Add(new Drop(t.Id, 1, 1, Math.Round(job.ActionSeconds / (3600 * t.Hours), 6)));
             }
         }
 

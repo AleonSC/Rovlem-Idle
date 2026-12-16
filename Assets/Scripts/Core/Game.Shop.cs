@@ -312,6 +312,16 @@ namespace Lemrov
             return State.Bank.Count(itemId) + (Gear.Worn(State, EquipSlot.Gloves) == itemId ? 1 : 0) + HeldCount(itemId);
         }
 
+        /// <summary>How many of an item you own: in the bank, worn (a piece filling several slots once), or held by a loadout.</summary>
+        public long OwnedCount(string itemId)
+        {
+            long n = State.Bank.Count(itemId) + HeldCount(itemId);
+            var it = Content.Item(itemId);
+            foreach (var kv in State.Equipment)
+                if (kv.Value == itemId && (it == null || it.Equip == null || it.Equip.Covers == null || kv.Key == it.Equip.Slot)) n++;
+            return n;
+        }
+
         /// <summary>How many of an outfit you own: in the bank, worn, or held by a loadout.</summary>
         public long OutfitsOwned(string itemId)
         {

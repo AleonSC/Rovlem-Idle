@@ -134,7 +134,7 @@ namespace Lemrov
         public bool SellsWithAll(string itemId)
         {
             var item = Content.Item(itemId);
-            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && item.Stealth == 0 // stealth items work from the bank
+            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && item.Stealth == 0 // stealth gear: rare, one of each
                 && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId && itemId != State.TeaItemId
                 && !OnBelt(itemId); // the potion belt drinks from the bank
         }

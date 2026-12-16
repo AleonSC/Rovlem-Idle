@@ -408,6 +408,7 @@ item cow
 item crowbar
 item crude_bow
 item crude_staff
+item cutpurse_knife
 item decoy_purse
 item diamond
 item diamond_ring
@@ -593,6 +594,7 @@ item outfit_sailing
 item outfit_smithing
 item outfit_thieving
 item outfit_woodcutting
+item padded_breeches
 item parchment
 item pear
 item pear_sapling
@@ -648,6 +650,7 @@ item scribes_desk
 item sea_bass
 item sea_chart
 item shadow_key
+item shadowweave_vest
 item sheep
 item ship
 item shrimp
@@ -664,6 +667,7 @@ item silver_ruby_pendant
 item silver_sapphire_band
 item silver_sapphire_pendant
 item skiff
+item smoke_pellets
 item staff_astral
 item staff_elderwood
 item staff_ironwood

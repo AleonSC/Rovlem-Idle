@@ -19,6 +19,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Stealth items become worn stealth gear
+- Decision: all stealth items only give stealth while worn, equipped from the bank like totems. Each goes in the slot its
+  design suggests (hood on the head, slippers on the feet, a pocket item in a pocket), with at least one item for every
+  gear slot: 14 pieces, the 4 new ones from chests and break-ins. They go in the Thieving gear set (pocket items in
+  either pocket) and need the Thieving level of the job that drops them.
+- Why: owner request ("i want it to be worn to get the bonus ... equipable from the bank like the totems are"; "theyre worn
+  on any part, depending on the items design ... i want an item for each slot at least").
+- Rejected: only the Burlap Hood worn; every stealth item in the two pockets; one extra stealth slot.
+
 ## 2026-12-16: Quests always show in the sidebar
 - Decision: after the tutorial, Questing is always in the sidebar, not hidden until a quest can be started.
 - Why: "always show Questing in the sidebar" (it had gone missing from the list).

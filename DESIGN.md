@@ -68,6 +68,9 @@ and, at 99, gloves with a perk of their own.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar, refilled by tea). The coin skill.
+  **Stealth gear**: rare finds from marks, chests and break-ins (one of each), at least one for every gear slot (Burlap
+  Hood +1 ... Shadow Key +8, 14 in all). It only counts while worn in your Thieving gear set (pocket items in a pocket),
+  equipped from the bank or the Gear window, and needs the Thieving level of the job that drops it.
 - **Cartography**: survey a 20×15 world map tile by tile. Charted land opens richer nodes in other skills; points of
   interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
 
@@ -87,7 +90,7 @@ and, at 99, gloves with a perk of their own.
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
 - **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
   second is about the same. Each monster is weak to one style (+15%).
-- **Gear**: 7 slots, plus 2 pockets for totems. Every style's gear comes in the same tiers, worn at
+- **Gear**: 7 slots, plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it; combat has 3 per
   style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel, top to bottom:
