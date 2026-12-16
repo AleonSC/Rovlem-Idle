@@ -10,12 +10,13 @@ Numbers are placeholders: abilities at proficiency 5/15/25/30/45/60/80, slots 3/
 Ability icons reuse the talent sprites; real ones would come from `artgen.py`.
 
 - `melee-1-page.png`: Melee page: tree (left) beside Abilities (rotation strip + list with On/Off).
-- `melee-2-fight.png`: the Combat panel as in game (short scene). The Combat style card is gone: Food | Equipment share
-  a row, and a full-width **Attack style** card holds Melee/Ranged/Magic tabs (a tab equips your best sword, bow or
-  staff, as the old chips did), the style's skill tree button, Stance, and the Rotation. Small cooldown icons sit
-  under your nameplate.
-- `melee-3-fight-collapsed.png`: everything collapsed: Food | Equipment strips, then a full-width Attack style strip
-  (style icons, stance, rotation cooldowns, free points). Same height, one-line summaries.
-- `melee-4-proficiency.png`: the Melee proficiency window: what each level unlocks.
+- `melee-2-fight.png`: the Combat panel as in game (short scene), now two even cards:
+  - **Equipment** = the Gear window locked to the Combat set: Loadout 1/2/3 tabs (weapon icon each, ◆ on the worn
+    one), stat boxes, the doll, and Food as a row at the bottom (the Food card is gone).
+  - **Attack style**: Melee/Ranged/Magic tabs (equip your best sword, bow or staff), Skill tree, Stance, Rotation.
+- `melee-3-fight-collapsed.png`: both collapsed: two even strips with one-line summaries.
+- `melee-4-loadout-picker.png`: editing Loadout 2 (not worn; Wear button): click a slot, pick from the bank (filter
+  chips, stat changes, where each item is held, Equip / Remove). Same rules as the bank and the Gear window.
+- `melee-5-proficiency.png`: the Melee proficiency window: what each level unlocks.
 
 Render: `node shot.js 2` (HTML in `index.html` + `abil.js`).
