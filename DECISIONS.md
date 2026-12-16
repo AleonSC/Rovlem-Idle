@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: An Eat button under your HP bar
+- Decision: your nameplate in the fight scene gets your food and an Eat button (eats one now) under the HP bar.
+- Why: "add an eat button and health bar ... instead add it under the players HP bar".
+- Rejected: putting it on the loadout bar's Food button ("dont add it to the button").
+
 ## 2026-12-16: Combat panel rebuilt from the commented mockup
 - Decision: build the combat-screen mockup the owner shaped through comments: a loadout bar of four buttons
   (Rotation, Style, Food, Gear: icon, kicker over title, value chips, chevron) that open popups; your nameplate is HP

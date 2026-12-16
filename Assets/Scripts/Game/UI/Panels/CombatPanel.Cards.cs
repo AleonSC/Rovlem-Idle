@@ -36,8 +36,10 @@ namespace Lemrov.Unity.UI
 
         // ---- Your bar: HP, swing, your state ----
         Bar youHp, youSwing;
-        Label youHpText, youTag;
-        long youStamp;
+        Label youHpText, youTag, eatText;
+        VisualElement eatIcon;
+        Button eatBtn;
+        long youStamp, eatStamp;
 
         // ---- The Gear popup (opened from the loadout bar) ----
         VisualElement gearBody;
@@ -238,7 +240,7 @@ namespace Lemrov.Unity.UI
         // ---------------- Your bar ----------------
 
         /// <summary>Your nameplate at the scene's top left (the enemy's is at the right): "YOU 37 / 40" with a ward or
-        /// Barrage tag, the HP bar with the gold line where food is eaten, and the swing bar.</summary>
+        /// Barrage tag, the HP bar with the gold line where food is eaten, the swing bar, then your food and Eat.</summary>
         VisualElement BuildYouPlate()
         {
             var plate = Banner.Card("row", "combat-plate", "combat-you-plate");
@@ -261,8 +263,37 @@ namespace Lemrov.Unity.UI
             you.Add(youHp);
             youSwing = new Bar("bar-thin", "combat-plate-swing", "tone-gold");
             you.Add(youSwing);
+            // Under the bars: the food (icon, "Shrimp ×8") and Eat, which eats one now.
+            var food = Ui.Div("row", "combat-you-food");
+            eatIcon = Art.Slot(0, "combat-you-food-icon");
+            food.Add(eatIcon);
+            eatText = Ui.Text("", "combat-you-food-text");
+            food.Add(eatText);
+            eatBtn = Ui.Btn("Eat", () =>
+            {
+                var why = game.EatFood();
+                if (why != null) toasts.Show(why, "toast-danger");
+            }, "btn-small", "combat-eat-btn");
+            food.Add(eatBtn);
+            you.Add(food);
             plate.Add(you);
             return plate;
+        }
+
+        /// <summary>The plate's food line and Eat (enabled with food left and HP below max).</summary>
+        void RefreshEat(double max)
+        {
+            var st = game.State;
+            var food = game.Content.Item(st.FoodItemId);
+            long have = food != null ? st.Bank.Count(food.Id) : 0;
+            bool full = PlayerHealth.Current(st) >= max;
+            if (!new Stamp().Add(food).Add(have).Add(full).Changed(ref eatStamp)) return;
+            Art.Set(eatIcon, food != null ? Art.Item(food.Id) : Art.Skill("food"));
+            Ui.SetText(eatText, food != null ? food.Name + " ×" + Format.Compact(have) : "No food");
+            eatText.EnableInClassList("warn", food == null || have == 0);
+            eatBtn.SetEnabled(food != null && have > 0 && !full);
+            HoverCard.Hint(eatBtn, food == null ? "Choose a food first (the Food button)" : have == 0 ? "No " + food.Name + " left"
+                : full ? "You're at full HP" : "Eat one " + food.Name + " now: heals " + Format.Whole(food.Heal));
         }
 
         void RefreshVitals(CombatAction ca)
@@ -272,6 +303,7 @@ namespace Lemrov.Unity.UI
             youHp.Set(PlayerHealth.Current(st) / max);
             youHp.EnableInClassList("low", PlayerHealth.IsLow(st));
             youSwing.Set(ca != null && ca.MonsterAlive ? ca.PlayerSwing01 : 0);
+            RefreshEat(max);
             int ward = ca != null && ca.MonsterAlive ? ca.WardHits : 0, haste = ca != null && ca.MonsterAlive ? ca.HasteShots : 0;
             if (!new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Add((long)ward).Add((long)haste).Changed(ref youStamp)) return;
             Ui.SetText(youHpText, Ui.HpText(st));
