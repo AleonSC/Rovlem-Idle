@@ -37,6 +37,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Guiding direction: "what did I want Melvor to be"
+- Decision: the game's design filter is "what did I want Melvor to be". The owner loved Melvor 1, felt Melvor 2 let
+  them down, and builds Lemrov as the Melvor 2 they pictured. Weigh new features and changes against that.
+- Why: "i made it because i wanted a better melvor. i loved melvor 1 and saw potential. but melvor 2 let me down so
+  this is what i picture melvor 2 to be". A design philosophy, not marketing: "im not going to advertise it as
+  better".
+- Rejected: pitching the game publicly as "better than Melvor".
+
 ## 2026-12-16: Hitpoints page gets Vitals and a Survival tree
 - Decision: build `mockups/hitpoints-survival`: a Vitals card on top, then a 9-talent Survival tree (Endurance,
   Recovery, Grit) drawn in the new skill tree layout (as the Melee page's Skill tree tab, detail card and + Rank).
