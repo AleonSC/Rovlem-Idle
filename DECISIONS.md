@@ -29,6 +29,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Combat skill pages use one window with Abilities / Skill tree tabs
+- Decision: the Melee, Ranged and Magic pages put Abilities and the Skill tree in one full-width window with tabs
+  (mockup `mockups/skill-page-layout`, option B). Abilities are tall tiles with big icons and full descriptions, and can
+  be dragged and dropped onto rotation slots. The Skill tree is drawn as a tree (root, 3 branches, links) with sockets
+  left for side nodes.
+- Why: the side-by-side windows weren't the same size and "look off"; abilities needed "more emphasis on the icons
+  and the descriptions"; "the abilities section is perfect, except make it so players can drag and drop ability icons
+  into the rotation slot"; "make it more like a tree since i want to add side nodes one day".
+- Rejected: option A (both windows side by side at the same height).
+
 ## 2026-12-16: Stealth follows a curve
 - Decision: a job's perception = the Thieving level you'll have 10 levels past it (99 max) + proficiency 99 + the gear
   stealth it needs, 1 + 44 × (level / 95)^2.2 (+1 at the Farmer, +45 at the top heist of the 49 a full set gives).

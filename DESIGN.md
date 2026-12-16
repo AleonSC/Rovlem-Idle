@@ -107,10 +107,12 @@ and, at 99, gloves with a perk of their own.
   cards: the LV tag on the icon's top edge, the armour tier it needs ("TIER 2") on its bottom edge (dim gold: your
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
   its max hit), time and xp per kill, Loot and Fight.
-- **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
+- **Combat style pages** (Melee, Ranged, Magic): one window with Abilities / Skill tree tabs.
+- **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
+  icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
 - **Abilities** (every style): landing hits raises that style's proficiency (1-99). Each style unlocks 7 abilities (at
-  5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on and order them on the style's
-  page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.
+  5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on, or drag their icons onto rotation slots
+  (dropping on a full slot swaps; drag one off the strip to remove), on the style's page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.
   - Melee: Heavy Strike (200%), Shield Bash (stun: skips an enemy attack), Rend (bleed), Whirlwind (3 hits), Riposte
     (strikes back after a miss), Execute (300% under 25% HP), Battle Cry (+20% damage and accuracy for 10 s).
   - Ranged: Power Shot (200%), Pinning Shot (stun), Volley (3 arrows at 70%), Aimed Shot (can't miss, 150%), Hunter's

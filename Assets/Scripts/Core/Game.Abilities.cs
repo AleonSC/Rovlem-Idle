@@ -47,6 +47,43 @@ namespace Lemrov
             return true;
         }
 
+        /// <summary>
+        /// Put an unlocked ability in rotation slot <paramref name="slot"/> (0 = first), as a drag and drop does. One
+        /// already in the rotation swaps places with the slot's ability (or goes last if the slot is empty); one not in it
+        /// takes the slot (its ability is switched off), or goes last when the slot is empty. False with a reason if the
+        /// slot isn't open yet or the ability is locked.
+        /// </summary>
+        public bool PlaceAbility(string abilityId, int slot, out string reason)
+        {
+            var a = Content.Ability(abilityId);
+            reason = a == null ? "Unknown ability" : !Abilities.Unlocked(State, a) ? Abilities.CanSwitchOn(Content, State, a) : null;
+            if (reason != null) return false;
+            int open = Abilities.Slots(State, a.Style);
+            if (slot < 0 || slot >= open)
+            {
+                int i = Math.Max(0, Math.Min(Abilities.SlotLevels.Length - 1, slot));
+                reason = "That slot opens at " + Content.Skill(a.Style).Name + " proficiency " + Abilities.SlotLevels[i];
+                return false;
+            }
+            // Work on the rotation as it fights (stale ids and any past the open slots are dropped).
+            var rot = new List<string>();
+            foreach (var x in Abilities.Rotation(Content, State, a.Style)) rot.Add(x.Id);
+            int from = rot.IndexOf(a.Id);
+            if (from == slot) return true;
+            if (from >= 0)
+            {
+                if (slot < rot.Count) { rot[from] = rot[slot]; rot[slot] = a.Id; }
+                else { rot.RemoveAt(from); rot.Add(a.Id); }
+            }
+            else if (slot < rot.Count) rot[slot] = a.Id;
+            else rot.Add(a.Id);
+            var ids = Abilities.RotationIds(State, a.Style);
+            ids.Clear();
+            ids.AddRange(rot);
+            RaiseAbilitiesChanged();
+            return true;
+        }
+
         /// <summary>A saved rotation can hold ids no longer in the game: they're dropped before it is edited.</summary>
         void DropStale(string style)
         {
