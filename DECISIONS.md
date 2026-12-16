@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Quests always show in the sidebar
+- Decision: after the tutorial, Questing is always in the sidebar, not hidden until a quest can be started.
+- Why: "always show Questing in the sidebar" (it had gone missing from the list).
+- Rejected: keeping it hidden with a hint when it's close; leaving it as is.
+
 ## 2026-12-16: An Eat button under your HP bar
 - Decision: your nameplate in the fight scene gets your food and an Eat button (eats one now) under the HP bar.
 - Why: "add an eat button and health bar ... instead add it under the players HP bar".

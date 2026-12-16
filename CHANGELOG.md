@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Quests always show in the sidebar after the tutorial (before, they stayed hidden until a quest could be started)
 - Combat: your nameplate shows your food under the HP bar, with an Eat button that eats one now (when you're below full HP)
 - Fixed the Combat Rotation, Style, Food and Gear popups being too narrow (the Rotation popup's text ran down one letter per line; the Gear popup's outer loadout tabs lost an edge)
 - Combat panel layout: under the fight scene, one bar with four buttons (Rotation, Style, Food, Gear) that show what's set and open each in a popup; this replaces the rotation bar, the style bar, the food on your nameplate and the Gear button on the scene. Your nameplate shows just HP (with the gold eat line) and swing
