@@ -118,9 +118,11 @@ and, at 99, gloves with a perk of their own.
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Ranged and Magic abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark.
-- **Armour tiers**: from the Goblin on, each monster needs an armour tier (bronze 1, iron 10, steel 20, duskite 40,
-  starsteel 60, aurorite 80, astralite 90; leather and robes have the same tiers). Your tier is the average of your
-  helmet, body and legs (an empty slot counts as none). Each tier behind gives the monster +50% accuracy and +60% max
+- **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 7, shown on the item: bronze, leather
+  and apprentice robes are tier 1 (worn at 1), then iron/studded/initiate 2 (10), steel 3 (20), duskite 4 (40),
+  starsteel 5 (60), aurorite 6 (80), astralite/rifthide/astral 7 (90); rare pieces carry their own (Bone Helmet 3,
+  Golem Helm 4, Frostplate 5). From the Goblin (tier 1) on, each monster says the tier it needs. Your tier is the
+  average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0). Each tier behind gives the monster +50% accuracy and +60% max
   hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%
   (lots of food); two behind over 40%, so one hit can kill you from the eat line whatever you eat. No armour dies from
   the Bandit (combat 11) on. Leather and robes soak less than plate; from the 40 tier (Troll Hide, Mystic) on they

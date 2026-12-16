@@ -46,6 +46,13 @@ Entry format:
   on any part, depending on the items design ... i want an item for each slot at least").
 - Rejected: only the Burlap Hood worn; every stealth item in the two pockets; one extra stealth slot.
 
+## 2026-12-16: Armour tiers are numbers set on the items
+- Decision: every helmet, body and legs piece carries an armour tier, 1 to 7 (bronze/leather/apprentice 1 ... astralite/
+  rifthide/astral 7); monsters show "Tier N". The tier is set on the item, not worked out from its wear level.
+- Why: owner's idea: "bronze and leather are just tier 1 and the monster says need tier 1", so similar tiers and other
+  ways to get them (drops, quest rewards, new armour lines) can be added later.
+- Rejected: tier from the wear level, named by metal / leather / robe (the earlier build).
+
 ## 2026-12-16: Late leather and robes get more defence
 - Decision: leather and robe tiers worn at 40+ get extra defence (leather ×1.2, robes ×1.6), so with a shield one
   armour tier behind is survivable for every style, as with plate. Plate still blocks the most.

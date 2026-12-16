@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Armour tiers are now numbers, 1 to 7, set on each helmet, body and legs piece (bronze, leather and apprentice robes are tier 1 ... astralite, rifthide and astral tier 7; the rare Bone Helmet, Golem Helm and Frostplate have their own). Monsters say "Tier 3" instead of a list of armour names. The item's wiki page shows its tier. Skilling outfits and thieving gear no longer count towards your armour tier
 - Ranged leather and Magic robes from the 40 tier on (Troll Hide, Wyvern Hide, Drakehide, Rifthide; Mystic, Arcane, Void, Astral) have more defence: leather ×1.2, robes ×1.6. With a shield, being one armour tier behind a late monster now costs food instead of getting you one-shot, as with plate. Plate still blocks the most
 - Thieving: how much stealth a job needs now follows a curve. Early and mid jobs are mastered by level and proficiency alone (just doing the Farmer reaches 100% around level 55, with no gear); from the Knight's Footlocker up you need stealth gear even at 99, and the top heist needs nearly the full set. New jobs start a little riskier (about 48-71% instead of 51-78%). Slipping past the Lightkeepers in the quest is a bit harder
 - Gear: clicking an empty slot (Gear window or the Combat Gear popup) now lists everything in your bank that fits it, best first, with Equip (or why it can't go on yet). Clicking a filled slot just shows that item's stats and a button to send it back to the bank

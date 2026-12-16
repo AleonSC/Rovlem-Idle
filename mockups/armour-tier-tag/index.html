@@ -88,13 +88,13 @@ const M=[
  {id:'bandit',n:'Bandit',lv:11,hp:120,atk:12,def:10,you:[68,'every 2.4s'],it:[45,'max 350 dmg'],t:'26.0s',xp:'72',need:'iron',state:'behind1',behind:1},
  {id:'skeleton',n:'Skeleton',lv:22,hp:220,atk:22,def:22,you:[54,'every 2.4s'],it:[72,'max 1,112 dmg'],t:'47.6s',xp:'132',need:'steel',state:'behind2',behind:2,danger:true},
  {id:'chicken',n:'Chicken',lv:1,hp:20,atk:1,def:1,you:[84,'every 2.4s'],it:[14,'max 4 dmg'],t:'6.8s',xp:'12',need:null}];
-const NAME={bronze:'BRONZE',iron:'IRON',steel:'STEEL'};
+const NAME={bronze:'TIER 1',iron:'TIER 2',steel:'TIER 3'};const NUM={bronze:1,iron:2,steel:3};
 const PEN=b=>b==0?'':b==1?'−1 TIER':'−'+b+' TIERS';
-const helm=m=>`<img src="${m.need}_helmet.png">`;
+const helm=m=>`<img src="slot_head.png">`;
 function card(m,opt){
   const tagA=opt=='A'&&m.need?`<span class="tag armA ${m.state}">${helm(m)}${NAME[m.need]}</span>`:'';
   const chipB=opt=='B'&&m.need?`<div class="stat arm ${m.state}">${helm(m)}<b>${NAME[m.need]}</b>${m.behind?`<span class="pen">${PEN(m.behind)}</span>`:'<small>ARMOUR</small>'}</div>`:'';
-  const lineC=opt=='C'&&m.need?`<div class="armC ${m.state}">${helm(m)}<span class="who">Armour</span><span class="txt"><b>${NAME[m.need][0]+NAME[m.need].slice(1).toLowerCase()}</b>${m.behind?` · ${m.behind} tier${m.behind>1?'s':''} behind`:' · yours is enough'}</span><span class="pen">${m.behind?'+'+(60*m.behind)+'% hit':''}</span></div>`:'';
+  const lineC=opt=='C'&&m.need?`<div class="armC ${m.state}">${helm(m)}<span class="who">Armour</span><span class="txt"><b>Tier ${NUM[m.need]}</b>${m.behind?` · ${m.behind} tier${m.behind>1?'s':''} behind`:' · yours is enough'}</span><span class="pen">${m.behind?'+'+(60*m.behind)+'% hit':''}</span></div>`:'';
   return `<div class="card"><div class="head">
    <div class="well ${opt=='A'?'wellA':''}"><span class="tag lv ${m.lv<=15?'within':''}">LV ${m.lv}</span><img class="spr" src="${m.id}.png">${tagA}</div>
    <div class="col"><div class="name">${m.n}</div><div class="stats">
@@ -107,15 +107,15 @@ function card(m,opt){
    <div class="timer"><span><img src="icon_time.png">${m.t}</span><span><img src="icon_xp.png">${m.xp} xp</span></div>
    <div class="foot"><div class="loot">Loot</div><div class="fight">FIGHT</div></div></div>`;
 }
-const hover=(x,y)=>`<div class="hover" style="left:${x}px;top:${y}px"><h4>NEEDS IRON ARMOUR</h4>Iron plate, Studded leather or Initiate robes (worn at 10).<br><span class="bad">You're 1 tier behind:</span> it gets +50% accuracy and +60% max hit.<br><span class="dimt">Your armour: Bronze (helmet, body, legs).</span></div>`;
-const you=`<span class="you"><img src="bronze_helmet.png">You: Melee, combat 15, bronze armour</span>`;
+const hover=(x,y)=>`<div class="hover" style="left:${x}px;top:${y}px"><h4>NEEDS ARMOUR TIER 2</h4>Your helmet, body and legs tiers, averaged, must reach 2. Iron plate, Studded leather and Initiate robes are tier 2.<br><span class="bad">Yours is tier 1 (1 behind):</span> it gets +50% accuracy and +60% max hit.</div>`;
+const you=`<span class="you"><img src="bronze_helmet.png">You: Melee, combat 15, tier 1 armour (bronze)</span>`;
 const OPT={
- A:['A · TAG ON THE PORTRAIT','The armour tier sits across the bottom edge of the portrait, mirroring the LV tag on top. Its icon is the helmet of the tier <b>for the style you fight with</b> (plate for Melee, coif for Ranged, hat for Magic), and so is the word (IRON / STUDDED / INITIATE). Dim gold = your armour is enough, bright gold = 1 tier behind, red = 2+ behind. Monsters that need no armour have no tag. Hover explains it.'],
+ A:['A · TAG ON THE PORTRAIT','The tier the monster needs sits across the bottom edge of the portrait, mirroring the LV tag on top: <b>TIER 2</b>, the same for every style. Dim gold = your armour is enough, bright gold = 1 tier behind, red = 2+ behind. Monsters that need no armour have no tag. Hover explains it.'],
  B:['B · A FOURTH STAT CHIP','The tier joins HP / ATK / DEF as a fourth chip. When you are behind, "ARMOUR" becomes how far ("−1 TIER", "−2 TIERS"). Same colours as A. Takes the stats row\'s spare width; no change to the portrait.'],
- C:['C · A LINE IN THE ODDS BOX','A third line under "It hits", with the reason in words: "Iron · 1 tier behind" and the penalty to its hit on the right. The most explicit, but every card gets a row taller.']};
+ C:['C · A LINE IN THE ODDS BOX','A third line under "It hits", with the reason in words: "Tier 2 · 1 tier behind" and the penalty to its hit on the right. The most explicit, but every card gets a row taller.']};
 document.getElementById('out').innerHTML=['A','B','C'].map((o,i)=>`<div class="shot" id="s${i}" style="position:relative">
  <div class="title"><span class="plank"><span>◆ ${OPT[o][0]} ◆</span></span>${you}</div>
  <p class="note">${OPT[o][1]}</p>
  <div class="cards">${M.map(m=>card(m,o)).join('')}</div>${o=='A'?hover(378,252):''}
- <div class="legend"><span class="tag ok">${'<img src="bronze_helmet.png">'}BRONZE</span>your armour is enough<span class="tag behind1"><img src="iron_helmet.png">IRON</span>1 tier behind: lots of food<span class="tag behind2"><img src="steel_helmet.png">STEEL</span>2+ behind: one hit can kill</div></div>`).join('');
+ <div class="legend" style="margin-top:${o=='A'?70:18}px"><span class="tag ok"><img src="slot_head.png">TIER 1</span>your armour is enough<span class="tag behind1"><img src="slot_head.png">TIER 2</span>1 tier behind: lots of food<span class="tag behind2"><img src="slot_head.png">TIER 3</span>2+ behind: one hit can kill</div></div>`).join('');
 </script></body></html>
