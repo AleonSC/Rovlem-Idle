@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Bank: picking style armour (plate, leather, robes) now opens Equip on that style's combat set, the way weapons already did (a bow or leather opens on Ranged, plate on Melee, robes on Magic). Jewellery still opens on the set you wear
 - Music: the old generated tracks no longer sometimes play instead of the owner's. A leftover generated gameplay or combat .wav is removed when the editor reimports the music
 - Tutorial: once you start chopping your first tree, a tip explains that clicking the node or the action bar pushes the job 15% ahead
 - Cartography: the expanded map has the new gold-edged look. Its hint sits across the top of the map, Auto explore is an Off / On switch, and a small box at the top right expands or collapses the map. The side panel shows the tile's node in a gold frame with its timer and survey count, and a PROGRESS section. "Survey here" (also "Survey faster", "Explore" and "Patrol") is now a big gold ribbon that is much easier to click
