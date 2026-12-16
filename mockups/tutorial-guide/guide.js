@@ -34,13 +34,13 @@ const sideMining=(h,guide,sel)=>{
  }
  return parts.join('<div class="ent sk ');
 };
-const G=[];
+const G=[];const noOld=h=>h.split(';box-shadow:0 0 0 1px #d9ad55, 0 0 18px rgba(217,173,85,.35)').join('');
 // ---- 1: step 2 accepted; still on Woodcutting. The guide rings Mining in the sidebar.
 let h=chrome(panel(5,40,{active:1,p:55}),['tree_normal','Woodcutting · Normal Tree',55],
  trackG('Mine 5 Copper and 5 Tin',[['now','Open Mining'],['todo','Mine Copper Ore 0/5'],['todo','Mine Tin Ore 0/5']],'0 / 10',0),['woodcutting','mining']);
 h=sideMining(h,1,0);
 h=h.replace(/<\/div>$/,ptr('OPEN MINING','left','left:236px;top:254px')+'</div>');
-G.push(h);
+G.push(noOld(h));
 
 // ---- 2: on Mining. The guide moves to the Copper Rock's Mine button.
 h=chrome(mining({xp:0,scene:'rock_copper',copper:{quest:1,guide:1},tin:{quest:1},
@@ -58,4 +58,4 @@ G.push(sideMining(h,0,1));
 h=chrome(mining({xp:70,scene:'rock_tin',copper:{},tin:{active:1,p:60}}),['rock_tin','Mining · Tin Rock',60],
  trackG('Mine 5 Copper and 5 Tin',[['ok','Open Mining'],['ok','Mine Copper Ore 5/5'],['ok','Mine Tin Ore 5/5']],'10 / 10',100,1),['woodcutting','mining']);
 h=sideMining(h,0,1).replace(/<\/div>$/,ptr('TALK TO HALE','left','left:236px;top:806px')+'</div>');
-G.push(h);
+G.push(noOld(h));
