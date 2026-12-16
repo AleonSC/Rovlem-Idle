@@ -106,10 +106,12 @@ and, at 99, gloves with a perk of their own.
   town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
   cards: the LV tag on the icon's top edge, HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
   its max hit), time and xp per kill, Loot and Fight.
-- **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
+- **Combat style pages** (Melee, Ranged, Magic): one window with Abilities / Skill tree tabs.
+- **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
+  icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
 - **Abilities** (every style): landing hits raises that style's proficiency (1-99). Each style unlocks 7 abilities (at
-  5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on and order them on the style's
-  page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.
+  5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on, or drag their icons onto rotation slots
+  (dropping on a full slot swaps; drag one off the strip to remove), on the style's page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.
   - Melee: Heavy Strike (200%), Shield Bash (stun: skips an enemy attack), Rend (bleed), Whirlwind (3 hits), Riposte
     (strikes back after a miss), Execute (300% under 25% HP), Battle Cry (+20% damage and accuracy for 10 s).
   - Ranged: Power Shot (200%), Pinning Shot (stun), Volley (3 arrows at 70%), Aimed Shot (can't miss, 150%), Hunter's
@@ -123,7 +125,9 @@ and, at 99, gloves with a perk of their own.
   helmet, body and legs (an empty slot counts as none). Each tier behind gives the monster +50% accuracy and +60% max
   hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%
   (lots of food); two behind over 40%, so one hit can kill you from the eat line whatever you eat. No armour dies from
-  the Bandit (combat 11) on. Leather and robes soak less than plate, so late on they can't afford to fall behind.
+  the Bandit (combat 11) on. Leather and robes soak less than plate; from the 40 tier (Troll Hide, Mystic) on they
+  get extra defence (leather ×1.2, robes ×1.6), so with a shield one tier behind is still survivable (plate still
+  blocks the most). Without a shield, robes one tier behind can be one-shot late on.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.

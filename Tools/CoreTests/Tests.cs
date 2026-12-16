@@ -41,6 +41,7 @@ static partial class Tests
         Run("Combat level: every style and Hitpoints count", CombatLevelFormula);
         Run("Gear: style armour needs its own style", StyleArmourNeedsOwnStyle);
         Run("Combat level: at its level, armour of its tier is enough and two tiers behind is Deadly", MonsterLevelMatchesPlayer);
+        Run("Combat: leather and robes with a shield survive one armour tier behind", StyleArmourOneTierBehind);
         Run("Combat: armour tiers behind a monster's raise its accuracy and max hit", ArmourTierPenalty);
         Run("Combat: a weakness helps its style and punishes no other", MonsterWeakness);
         Run("Save round trip", SaveRoundTrip);

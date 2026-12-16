@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using UnityEngine.UIElements;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// The body of a combat style's skill page (Melee, Ranged, Magic): one full-width card with Abilities / Skill tree
+    /// tabs (<see cref="AbilitiesCard"/>, <see cref="SkillTreeView"/>). A style without abilities shows only its tree.
+    /// The open tab is remembered per style for the session.
+    /// </summary>
+    public sealed class StylePage
+    {
+        public readonly VisualElement Root;
+        readonly Game game;
+        readonly SkillDef skill;
+        readonly AbilitiesCard abilities;
+        readonly SkillTreeView tree;
+        readonly Button abTab, treeTab;
+        readonly Label abNote, treeNote;
+        static readonly Dictionary<string, bool> treeOpen = new Dictionary<string, bool>();
+
+        public StylePage(Game game, SkillDef skill, System.Action cancelScroll)
+        {
+            this.game = game;
+            this.skill = skill;
+            Root = Banner.Card("card", "style-page");
+            tree = new SkillTreeView(game, skill);
+            if (game.Content.AbilitiesFor(skill.Id).Count > 0)
+            {
+                abilities = new AbilitiesCard(game, skill, cancelScroll);
+                var tabs = Ui.Div("row", "style-page-tabs");
+                abTab = Tab("Abilities", out abNote, false);
+                treeTab = Tab("Skill tree", out treeNote, true);
+                tabs.Add(abTab);
+                tabs.Add(treeTab);
+                Ui.MarkEnds(tabs);
+                Root.Add(tabs);
+                Root.Add(abilities.Root);
+            }
+            Root.Add(tree.Root);
+            bool t;
+            Show(abilities == null || (treeOpen.TryGetValue(skill.Id, out t) && t));
+        }
+
+        Button Tab(string title, out Label note, bool isTree)
+        {
+            var b = Ui.Btn("", () => Show(isTree), "tab", "style-page-tab");
+            b.Add(Ui.Text(title.ToUpperInvariant(), "style-page-tab-title"));
+            note = Ui.Text("", "style-page-tab-note");
+            b.Add(note);
+            return b;
+        }
+
+        void Show(bool isTree)
+        {
+            if (abilities != null)
+            {
+                treeOpen[skill.Id] = isTree;
+                abTab.EnableInClassList("selected", !isTree);
+                treeTab.EnableInClassList("selected", isTree);
+                Ui.Show(abilities.Root, !isTree);
+            }
+            Ui.Show(tree.Root, isTree);
+        }
+
+        /// <summary>Per frame from the skill panel: the abilities tab and the tabs' counts.</summary>
+        public void Refresh()
+        {
+            if (abilities == null) return;
+            abilities.Refresh();
+            var c = game.Content;
+            var st = game.State;
+            Ui.SetText(abNote, Abilities.Rotation(c, st, skill.Id).Count + " / " + Abilities.Slots(st, skill.Id) + " in rotation");
+            int free = Talents.PointsFree(c, st, skill.Id);
+            Ui.SetText(treeNote, free > 0 ? free + (free == 1 ? " point to spend" : " points to spend") : "all points spent");
+            treeTab.EnableInClassList("has-points", free > 0);
+        }
+
+        /// <summary>After a level-up, a weapon change or points spent elsewhere.</summary>
+        public void RedrawTree() { tree.Redraw(); }
+
+        public void Unbind() { if (abilities != null) abilities.Unbind(); }
+    }
+}
