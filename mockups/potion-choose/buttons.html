@@ -1,0 +1,78 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--p3:#312922;--border:#3e342b;--bl:#5a4b3c;--text:#efe3cc;--dim:#a8977e;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--danger:#c2483f;--dl:#e0675e;--good:#79a85a}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0908;color:var(--text);font:13px "Segoe UI",system-ui,sans-serif}
+.wrap{display:flex;gap:30px;padding:24px;width:max-content;align-items:flex-start}
+.cap{color:var(--dim);font-size:12px;margin:0 0 8px;letter-spacing:1px}
+.win{position:relative;width:430px;border:1px solid var(--gold);background:var(--panel);padding:14px}
+.win::before{content:"";position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.frame{width:34px;height:34px;border:2px solid var(--gold);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.frame img{width:24px;image-rendering:pixelated}
+.plankrow{flex:1;display:flex;align-items:center;justify-content:center;gap:12px}
+.plankrow b{width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.plank{background:url(plank_wood.png) center/cover;image-rendering:pixelated;border:1px solid var(--gd);padding:6px 26px;font-weight:700;letter-spacing:1.5px;font-size:15px;color:#fff3d8;text-shadow:0 1px 2px #000}
+.close{width:28px;height:28px;border:1px solid var(--bl);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.close img{width:16px;image-rendering:pixelated}
+.rule{height:1px;background:var(--gd);margin:6px 0 12px;position:relative}
+.rule::after{content:"";position:absolute;left:50%;top:-4px;width:7px;height:7px;background:var(--gold);transform:translateX(-50%) rotate(45deg)}
+.slot{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--gold);background:var(--p2);padding:9px;margin-bottom:10px}
+.well{width:40px;height:40px;border:1px solid var(--bl);background:var(--deep);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.well img{width:32px;image-rendering:pixelated}
+.col{flex:1;min-width:0}
+.nm{display:flex;align-items:center;gap:8px;font-weight:700}
+.tag{font-size:10px;letter-spacing:1px;border:1px solid var(--gd);padding:1px 5px;color:var(--gold)}
+.tag.c{color:var(--dl);border-color:var(--danger)}.tag.s{color:var(--good);border-color:var(--good)}
+.ln{font-size:11px;color:var(--dim);margin-top:3px}
+.bar{height:6px;border:1px solid var(--border);background:var(--deep);margin-top:5px}
+.bar i{display:block;height:100%}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.seg{display:flex;border:1px solid var(--border)}
+.seg span{padding:4px 9px;font-size:11px;font-weight:600;color:var(--dim)}
+.seg span.on{background:var(--gd);color:#fff6e2}
+.btns{display:flex;gap:6px}
+.btn{font:600 11px "Segoe UI",sans-serif;color:var(--text);background:var(--p3);border:1px solid var(--bl);border-radius:4px;padding:3px 10px}
+.btn.ghost{background:transparent;color:var(--dim);border-color:var(--border)}
+.btn.dis{opacity:.45}
+.btn.hl{border-color:var(--gb);box-shadow:0 0 0 1px var(--gold)}
+.sect{display:flex;justify-content:center;gap:8px;font-size:11px;letter-spacing:1.5px;font-weight:700;color:var(--gold);margin:8px 0}
+/* popup */
+.stage{position:relative;width:430px;height:330px}
+.stage .win{position:absolute;inset:0 auto auto 0;filter:brightness(.45)}
+.pop{position:absolute;left:40px;top:70px;width:350px;border:1px solid var(--gold);background:var(--panel);padding:12px}
+.pop::before{content:"";position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none}
+.pop .plank{font-size:13px;padding:5px 18px}
+.title{font-size:12px;color:var(--dim);margin:8px 0}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center}
+.tile{position:relative;width:64px;height:64px;margin:0 6px 6px 0;background:var(--deep);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.tile.sel{border-color:var(--gb);background:var(--p3)}
+.tile img{width:44px;image-rendering:pixelated}
+.tile .ct{position:absolute;top:1px;right:4px;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
+.none{width:26px;height:26px;border:3px solid var(--dim);transform:rotate(45deg);display:flex;align-items:center;justify-content:center}
+.none i{width:3px;height:30px;background:var(--dim)}
+.hover{position:absolute;left:150px;top:318px;background:var(--deep);border:1px solid var(--gd);padding:6px 9px;font-size:11px;width:200px}
+.rib{position:relative;width:112px;height:34px}
+.rib .tl,.rib .tr{position:absolute;top:6px;width:22px;height:28px;background:var(--gd);-webkit-mask:url(ribbon_tail.png) center/100% 100%;mask:url(ribbon_tail.png) center/100% 100%}
+.rib .tl{left:-5px}.rib .tr{right:-5px;transform:scaleX(-1)}
+.rib span{position:absolute;left:9px;right:9px;top:0;bottom:6px;display:flex;align-items:center;justify-content:center;background:var(--gold);border:1px solid var(--gb);color:#1c1408;font-weight:700;font-size:12px;letter-spacing:2px}
+.trash{width:26px;height:26px;transform:rotate(45deg);border:1px solid var(--danger);background:#3a1714;display:flex;align-items:center;justify-content:center;margin:0 4px 0 12px}
+.trash img{width:12px;transform:rotate(-45deg);image-rendering:pixelated;filter:sepia(1) saturate(6) hue-rotate(-30deg) brightness(1.1)}
+.trash.dis{opacity:.35}
+.btns2{display:flex;align-items:center}
+</style></head><body><div class="wrap" id="w"></div>
+<script>
+const head=(t,icon)=>`<div class="head">${icon?`<div class="frame"><img src="herblore.png"></div>`:''}<div class="plankrow"><b></b><div class="plank">${t}</div><b></b></div><div class="close"><img src="icon_close.png"></div></div>`;
+const slot=(o)=>`<div class="slot"><div class="well">${o.img?`<img src="${o.img}.png">`:''}</div><div class="col"><div class="nm">${o.name}<span class="tag ${o.k=='COMBAT'?'c':'s'}">${o.k}</span></div><div class="ln">${o.line}</div>${o.bar!=null?`<div class="bar"><i style="width:${o.bar}%;background:${o.k=='COMBAT'?'var(--danger)':'var(--good)'}"></i></div>`:''}</div><div class="side"><div class="seg"><span class="on">Auto</span><span>Off</span></div><div class="btns2"><div class="rib"><i class="tl"></i><i class="tr"></i><span>${o.img?'CHANGE':'CHOOSE'}</span></div><div class="trash${o.img?'':' dis'}"><img src="icon_trash.png"></div></div></div></div>`;
+const belt=(hl)=>`<div class="win">${head('POTION BELT',1)}<div class="rule"></div>
+${slot({img:'barkskin_tonic',name:'Barkskin Tonic',k:'COMBAT',line:'+6% defence · 212 / 300 attacks left',bar:70,hl})}
+${slot({name:'Empty',k:'SKILLING',line:'No potion: Choose one from your bank.'})}
+</div>`;
+const tile=(id,n,sel)=>`<div class="tile${sel?' sel':''}"><img src="${id}.png"><span class="ct">×${n}</span></div>`;
+const pop=`<div class="pop">${head('CHOOSE COMBAT POTION')}
+<div class="title">Pick a combat potion to drink, or Empty.</div>
+<div class="tiles"><div class="tile"><div class="none"><i></i></div></div>${tile('nettle_draught',14)}${tile('berry_brawn',6)}${tile('barkskin_tonic',9,1)}${tile('mint_mending',3)}${tile('mushroom_might',22)}${tile('lavender_focus',5)}${tile('glowcap_fury',2)}</div>
+</div>`;
+document.getElementById('w').innerHTML=
+`<div><div class="cap">1 · CHOOSE = SMALL GOLD RIBBON · CLEAR = RED DIAMOND</div>${belt(1)}</div>`+
+`<div><div class="cap">2 · PICKER (UNCHANGED)</div><div class="stage">${belt(0)}${pop}</div></div>`;
+</script></body></html>

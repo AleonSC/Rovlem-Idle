@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Potion belt buttons in the banner style
+- Decision: a slot's Choose/Change is a small gold ribbon (the row's main action); Clear is a small red trash diamond
+  (dim when the slot is empty), like the profile card's delete.
+- Why: "make the choose/clear buttons match the current ui design"; approved the mockup.
+
 ## 2026-12-16: Potion belt slots get a Choose picker
 - Decision: each belt slot (combat, skilling) has a Choose/Change button that opens a popup of icon tiles, like the
   combat food picker: Empty, then every potion of that kind in your bank. Picking one drinks it into the slot. The "In your bank" list under the slots is removed.

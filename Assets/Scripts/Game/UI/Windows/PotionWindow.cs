@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Potion belt (top-bar flask): under the head a gold rule, then one combat and one skilling slot, each a banner row with the open potion, its doses
-    /// left as a bar, an Auto-drink toggle, Choose (a popup of icon tiles: every potion of that kind in your bank, plus Empty) and Clear. Rules are in <see cref="Game.UsePotion"/> and <see cref="Potions"/>.
+    /// left as a bar, an Auto-drink toggle, Choose as a small ribbon (a popup of icon tiles: every potion of that kind in your bank, plus Empty) and Clear as a red trash diamond. Rules are in <see cref="Game.UsePotion"/> and <see cref="Potions"/>.
     /// </summary>
     public sealed class PotionWindow : Window
     {
@@ -88,13 +88,16 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(seg, "Auto-drink: when this runs out, drink the next one from your bank.");
             side.Add(seg);
             var btns = Ui.Div("row", "potion-btns");
+            // Choose/Change: the row's main action as a small gold ribbon. Clear: a small red trash diamond (dim when empty).
             Button choose = null;
-            choose = Ui.Btn(p != null ? "Change" : "Choose", () => OpenPicker(kind, choose), "btn-small");
+            choose = Ui.Btn(p != null ? "CHANGE" : "CHOOSE", () => OpenPicker(kind, choose), "btn-primary");
             HoverCard.Hint(choose, "Pick a " + Potions.KindName(kind).ToLowerInvariant() + " potion from your bank");
-            btns.Add(choose);
-            var clear = Ui.Btn("Clear", () => { game.ClearPotion(kind); Dirty(); Refresh(); }, "btn-ghost", "btn-small");
-            clear.SetEnabled(p != null);
-            HoverCard.Hint(clear, "Empty this slot. An untouched potion goes back to your bank; a started one is used up.");
+            btns.Add(Banner.Ribbon(choose, "small", "potion-ribbon"));
+            var clear = Ui.Div("potion-clear");
+            clear.Add(Art.Sprite(Art.Load("Ui", "icon_trash"), 0, "Clear", "potion-clear-icon"));
+            clear.EnableInClassList("off", p == null);
+            HoverCard.Hint(clear, p != null ? "Clear this slot. An untouched potion goes back to your bank; a started one is used up." : "Nothing to clear");
+            Ui.OnClick(clear, e => { if (p == null) return; game.ClearPotion(kind); Dirty(); Refresh(); });
             btns.Add(clear);
             side.Add(btns);
             row.Add(side);
