@@ -27,9 +27,10 @@ namespace Lemrov.Unity.UI
     /// leaves the screen.
     /// The same card also shows plain one-line hints (<see cref="Hint{T}(T, string)"/>): Unity's own
     /// <c>tooltip</c> only works in the editor, so nothing in the UI uses it.
-    /// Holding the pointer (mouse or finger) still on anything with a wiki page opens that page
-    /// (<see cref="WikiLinks.Opener"/>): a small bar fills while held, and the release that ends the hold is
-    /// swallowed so it doesn't also click the thing (unequip, start a node...).
+    /// Mouse: holding still on anything with a wiki page opens that page (<see cref="WikiLinks.Opener"/>): a small bar
+    /// fills while held, and the release that ends the hold is swallowed so it doesn't also click the thing (unequip,
+    /// start a node...). Touch: a long press shows the card and it stays after the finger lifts (pinned); the next tap
+    /// anywhere only closes it, and holding the card itself opens its wiki page.
     /// One card for the whole UI: <see cref="UiRoot"/> calls <see cref="Install"/> and <see cref="Tick"/>.
     /// </summary>
     public static class HoverCard
@@ -39,8 +40,8 @@ namespace Lemrov.Unity.UI
         const float LongPress = 0.45f;
         /// <summary>Until the card has been laid out (its width is in Lemrov.uss, .item-tooltip).</summary>
         const float FallbackWidth = 300f;
-        /// <summary>Hold this long to open the wiki: mouse, and touch (after the touch card shows).</summary>
-        const float WikiHoldMouse = 0.6f, WikiHoldTouch = 1.25f;
+        /// <summary>Hold this long to open the wiki (mouse on the thing, touch on a pinned card).</summary>
+        const float WikiHold = 0.6f;
         /// <summary>The hold bar shows after this (mouse), so ordinary clicks never flash it.</summary>
         const float HoldBarAfter = 0.15f;
         /// <summary>Moving further than this (px) is a drag or scroll, not a hold.</summary>
@@ -61,10 +62,12 @@ namespace Lemrov.Unity.UI
         static float showAt = -1;
         static Vector2 pointer;
         static bool shown;
-        // Touch: a long press shows the card (no hover on phones) and it stays put while the finger is down. Lifting hides
-        // it and the click it would make is dropped, so reading a hint never acts (unequips, spends a point...); lifting
-        // on the card itself opens the wiki page (OnRelease). touchInput: the last press or hover came from touch, for the footer.
-        static bool touchPress, swallowClick, touchInput;
+        // Touch: a long press shows the card (no hover on phones). Lifting pins it (it stays) and drops the click the
+        // press would make, so reading a hint never acts (unequips, spends a point...). While pinned, the next press
+        // anywhere is eaten: off the card it closes it, on the card it starts the wiki hold (cardPress).
+        // touchInput: the last press or hover came from touch, for the footer.
+        static bool touchPress, swallowClick, touchInput, pinned, cardPress;
+        static int cardPointer;
 
         // Long press to open the wiki.
         static VisualElement holdBar, holdFill, holdTarget;
@@ -105,15 +108,23 @@ namespace Lemrov.Unity.UI
             Ui.Show(card, false);
             Ui.Show(holdBar, false);
             // Trickle-down on the root runs before anything under the pointer, so the hold's release never clicks.
+            // The finger can end anywhere (on the card, which takes no pointer events), so releases are watched here.
             root.RegisterCallback<PointerUpEvent>(ev =>
             {
-                if (!swallowRelease || ev.pointerId != swallowPointer) return;
-                swallowRelease = false;
-                if (Time.unscaledTime - swallowSince > 1f) return; // stale (its release was lost): don't eat a later tap
-                swallowClickAt = Time.unscaledTime;
-                ev.StopImmediatePropagation();
-                var held = ev.target as VisualElement; // a Button holds the pointer while pressed: let go of it
-                if (held != null && held.HasPointerCapture(ev.pointerId)) held.ReleasePointer(ev.pointerId);
+                if (cardPress && ev.pointerId == cardPointer)
+                {
+                    cardPress = false;
+                    CancelHold();
+                    if (pinned) Hide(); // a tap on the card closes it too
+                    Swallow(ev);
+                    return;
+                }
+                if (swallowRelease && ev.pointerId == swallowPointer)
+                {
+                    swallowRelease = false;
+                    if (Time.unscaledTime - swallowSince <= 1f) { Swallow(ev); return; } // else stale (its release was lost): don't eat a later tap
+                }
+                OnRelease(ev);
             }, TrickleDown.TrickleDown);
             root.RegisterCallback<ClickEvent>(ev =>
             {
@@ -121,25 +132,56 @@ namespace Lemrov.Unity.UI
                 swallowClickAt = -10f;
                 ev.StopImmediatePropagation();
             }, TrickleDown.TrickleDown);
-            // A new finger cancels a hold by another one (fast multi-finger tapping is tapping, not holding).
-            root.RegisterCallback<PointerDownEvent>(ev => { if (holdTarget != null && ev.pointerId != holdPointer) CancelHold(); }, TrickleDown.TrickleDown);
-            // The finger can end anywhere (on the card, which takes no pointer events), so the release is watched on the root.
-            root.RegisterCallback<PointerUpEvent>(OnRelease, TrickleDown.TrickleDown);
-            root.RegisterCallback<PointerCancelEvent>(ev => { swallowRelease = false; if (touchPress) Hide(); }, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerDownEvent>(OnPress, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerMoveEvent>(ev =>
+            {
+                if (holdTarget != card || ev.pointerId != holdPointer) return;
+                float dx = ev.position.x - holdPos.x, dy = ev.position.y - holdPos.y;
+                if (dx * dx + dy * dy > HoldSlop * HoldSlop) CancelHold(); // sliding off: no wiki, the lift still closes the card
+            }, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerCancelEvent>(ev =>
+            {
+                swallowRelease = false;
+                if (cardPress) { cardPress = false; CancelHold(); }
+                if (touchPress) Hide();
+            }, TrickleDown.TrickleDown);
             // Placed again once its real size is known (a touch card doesn't follow the finger, so no move re-places it).
             card.RegisterCallback<GeometryChangedEvent>(ev => { if (shown) Place(); });
         }
 
-        /// <summary>Touch: lifting the finger hides the card; lifting it on a wiki card opens that wiki page.</summary>
+        /// <summary>Touch: lifting after the card showed pins it and eats the release; a short tap goes through.</summary>
         static void OnRelease(PointerUpEvent ev)
         {
             if (!touchPress) return;
-            var r = shown && hintSource == null && source != null ? source() : default(HoverRef);
+            if (!shown) { Hide(); return; }
+            touchPress = false;
+            pinned = true;
+            Swallow(ev);
+        }
+
+        /// <summary>Every press, before anything under it. While a touch card is pinned, the press is eaten: off the card it
+        /// closes it, on a wiki card it starts the hold for its page (a quick tap there closes it on release).</summary>
+        static void OnPress(PointerDownEvent ev)
+        {
+            // A new finger cancels a hold by another one (fast multi-finger tapping is tapping, not holding).
+            if (holdTarget != null && ev.pointerId != holdPointer) CancelHold();
+            if (!pinned) return;
+            ev.StopImmediatePropagation();
+            cardPress = true;
+            cardPointer = ev.pointerId;
             var b = card.worldBound;
             bool onCard = ev.position.x >= b.xMin && ev.position.x <= b.xMax && ev.position.y >= b.yMin && ev.position.y <= b.yMax;
-            bool open = onCard && r.Id != null && r.Extra == HoverExtra.None && WikiLinks.Opener != null;
-            Hide();
-            if (open) WikiLinks.Opener(r.Kind, r.Id);
+            if (onCard && hintSource == null && source != null) StartHold(card, source, ev.pointerId, ev.position, true);
+            else Hide();
+        }
+
+        /// <summary>Stop a release (and the click it makes) from reaching anything.</summary>
+        static void Swallow(PointerUpEvent ev)
+        {
+            swallowClickAt = Time.unscaledTime;
+            ev.StopImmediatePropagation();
+            var held = ev.target as VisualElement; // a Button holds the pointer while pressed: let go of it
+            if (held != null && held.HasPointerCapture(ev.pointerId)) held.ReleasePointer(ev.pointerId);
         }
 
         /// <summary>The loaded game (null on the profile picker: no cards then).</summary>
@@ -196,7 +238,7 @@ namespace Lemrov.Unity.UI
 
         static T Listen<T>(T e, Func<HoverRef> what, Func<string> hint) where T : VisualElement
         {
-            e.RegisterCallback<PointerEnterEvent>(ev => { touchInput = ev.pointerType != "mouse"; Enter(e, what, ev.position); hintSource = hint; });
+            e.RegisterCallback<PointerEnterEvent>(ev => { if (pinned) return; touchInput = ev.pointerType != "mouse"; Enter(e, what, ev.position); hintSource = hint; });
             e.RegisterCallback<PointerMoveEvent>(ev =>
             {
                 if (holdTarget == e && ev.pointerId == holdPointer)
@@ -205,14 +247,14 @@ namespace Lemrov.Unity.UI
                     if (dx * dx + dy * dy > HoldSlop * HoldSlop) CancelHold();
                 }
                 // A touch card stays where it opened, so the finger can slide onto it (OnRelease).
-                if (target == e && !(touchPress && shown)) { pointer = ev.position; if (shown) Place(); }
+                if (target == e && !(touchPress && shown) && !pinned) { pointer = ev.position; if (shown) Place(); }
             });
-            e.RegisterCallback<PointerLeaveEvent>(ev => { if (holdTarget == e) CancelHold(); if (target == e && !(touchPress && shown)) Hide(); });
+            e.RegisterCallback<PointerLeaveEvent>(ev => { if (holdTarget == e) CancelHold(); if (target == e && !(touchPress && shown) && !pinned) Hide(); });
             e.RegisterCallback<PointerDownEvent>(ev =>
             {
                 bool touch = ev.pointerType != "mouse";
                 touchInput = touch;
-                if (what != null && (touch || ev.button == 0)) StartHold(e, what, ev.pointerId, ev.position, touch);
+                if (what != null && !touch && ev.button == 0) StartHold(e, what, ev.pointerId, ev.position, touch);
                 if (touch)
                 {
                     if (target != e) Enter(e, what, ev.position);
@@ -268,8 +310,8 @@ namespace Lemrov.Unity.UI
             holdPos = pos;
             holdTouch = touch;
             holdStart = Time.unscaledTime;
-            holdLength = touch ? WikiHoldTouch : WikiHoldMouse;
-            holdBarAt = touch ? LongPress : HoldBarAfter; // on touch the card shows first, then the bar
+            holdLength = WikiHold;
+            holdBarAt = HoldBarAfter;
             Ui.Show(holdBar, false);
         }
 
@@ -284,13 +326,14 @@ namespace Lemrov.Unity.UI
         /// <summary>A touch hold or touch card with no finger on the screen lost its release: end it quietly.</summary>
         static void CheckLostRelease()
         {
-            bool touchActive = (holdTarget != null && holdTouch) || touchPress;
+            bool touchActive = (holdTarget != null && holdTouch) || touchPress || cardPress;
             if (!touchActive || Input.touchCount > 0) { noTouchSince = -1f; return; }
             if (noTouchSince < 0) { noTouchSince = Time.unscaledTime; return; }
             if (Time.unscaledTime - noTouchSince < LostReleaseGrace) return; // the real release may still be on its way
             noTouchSince = -1f;
             CancelHold();
-            if (touchPress) { touchPress = false; Hide(); } // no swallowed click: the next tap must work
+            cardPress = false;
+            if (touchPress) { touchPress = false; if (shown) pinned = true; else Hide(); } // no swallowed click: the next tap must work
         }
 
         static void TickHold()
@@ -328,6 +371,7 @@ namespace Lemrov.Unity.UI
             CancelHold();
             if (touchPress && shown) swallowClick = true; // the finger was reading the card, not pressing the thing
             touchPress = false;
+            pinned = false;
             target = null;
             source = null;
             hintSource = null;
@@ -378,7 +422,7 @@ namespace Lemrov.Unity.UI
             scrollers.Clear();
             Fill(card, tip, Banner.Well(Icon(r), "tooltip-well"), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster, scrollers);
             if (r.Extra == HoverExtra.None) // achievements and cosmetics have no wiki page
-                card.Add(Ui.Text(touchInput ? "Hold or release on card for Wiki page" : "Long press for Wiki page", "dim", "small", "tooltip-foot"));
+                card.Add(Ui.Text(touchInput ? "Hold this card for Wiki page" : "Long press for Wiki page", "dim", "small", "tooltip-foot"));
             Ui.NoPicking(card); // never take the hover from the element under it
             return true;
         }
