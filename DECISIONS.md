@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Tutorial guide opens folded groups first
+- Decision: when the guide's node sits in a folded group, it glows the group header first, then the node.
+- Why: "since headers start collapsed, ... highlight the headers for the nodes so players have to click those THEN the node".
+- Rejected: none.
+
 ## 2026-12-16: Tutorial guide covers the hen step
 - Decision: the guide also points at the hen's Buy button in the Shop (via Supplies), the hen to put in the pen, Tend
   and Play.

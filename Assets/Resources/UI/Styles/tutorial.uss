@@ -58,7 +58,7 @@
 .guide-gem { width: 6px; height: 6px; rotate: 45deg; background-color: var(--panel); margin-right: 7px; }
 .guide-label-text { font-size: 12px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--panel); margin: 0; padding: 0; white-space: nowrap; }
 /* The target itself: a bright gold edge (the glow does the rest). */
-.tutorial-guide.node-card, .tutorial-guide.monster-card, .tutorial-guide.tutorial-tracker { border-color: var(--gold-bright); }
+.tutorial-guide.node-card, .tutorial-guide.node-group-head, .tutorial-guide.monster-card, .tutorial-guide.tutorial-tracker { border-color: var(--gold-bright); }
 
 /* Hale's dialog (TutorialWindow): a wide popup. */
 .popup.tutorial-window { width: 660px; }
