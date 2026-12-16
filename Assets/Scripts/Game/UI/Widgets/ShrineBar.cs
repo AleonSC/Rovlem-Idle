@@ -77,7 +77,9 @@ namespace Lemrov.Unity.UI
             noPatron.Add(Ui.Text("No patron yet. Pick a god below and worship them: your pyres burn offerings to them for favor, and favor brings their blessing.", "devotion-none-text"));
             body.Add(noPatron);
 
-            body.Add(Banner.Section("Gods", "one patron at a time"));
+            var godsTitle = Banner.Section("Gods", "one patron at a time", "devotion-gods-title");
+            godsTitle.Insert(0, Ui.Div("banner-section-line", "line-start")); // a line each side: the title sits centred
+            body.Add(godsTitle);
             var strip = new Carousel("devotion-gods");
             strip.SetHorizontal(true);
             foreach (var g in game.Content.GodList)
