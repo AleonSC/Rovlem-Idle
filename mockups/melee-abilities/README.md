@@ -10,13 +10,13 @@ Numbers are placeholders: abilities at proficiency 5/15/25/30/45/60/80, slots 3/
 Ability icons reuse the talent sprites; real ones would come from `artgen.py`.
 
 - `melee-1-page.png`: Melee page: tree (left) beside Abilities (rotation strip + list with On/Off).
-- `melee-2-fight.png`: the Combat panel as in game (short scene), now two even cards:
-  - **Equipment** = the Gear window locked to the Combat set: Loadout 1/2/3 tabs (weapon icon each, ◆ on the worn
-    one), stat boxes, the doll, and Food as a row at the bottom (the Food card is gone).
-  - **Attack style**: Melee/Ranged/Magic tabs (equip your best sword, bow or staff), Skill tree, Stance, Rotation.
+- `melee-2-fight.png`: the Combat panel as in game (short scene), two even cards:
+  - **Equipment** = the Gear window locked to the current style's loadouts: **3 per style** (owner's call), so on the
+    Melee tab it shows Melee Loadout 1/2/3 (◆ on the worn one), stat boxes, the doll, and Food as a row at the bottom.
+  - **Attack style**: Melee/Ranged/Magic tabs (a tab puts on that style's loadout), Skill tree, Stance, Rotation.
 - `melee-3-fight-collapsed.png`: both collapsed: two even strips with one-line summaries.
-- `melee-4-loadout-picker.png`: editing Loadout 2 (not worn; Wear button): click a slot, pick from the bank (filter
-  chips, stat changes, where each item is held, Equip / Remove). Same rules as the bank and the Gear window.
+- `melee-4-loadout-picker.png`: editing Melee Loadout 2 (not worn; Wear button): click a slot, pick from the bank
+  (stat changes, where each item is held, Equip / Remove). The weapon slot only lists that style's weapons.
 - `melee-5-proficiency.png`: the Melee proficiency window: what each level unlocks.
 
 Render: `node shot.js 2` (HTML in `index.html` + `abil.js`).

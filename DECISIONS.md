@@ -6,6 +6,13 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Combat loadouts: 3 per style
+- Decision: combat gear gets 3 loadouts per style (Melee, Ranged, Magic: 9 in all) instead of one Combat set of 3.
+  The Combat panel's Equipment card shows only the current style's 3 (follows the Attack style tab); a style's
+  weapon slot only takes that style's weapons. Shown in the melee rework mockup (`mockups/melee-abilities`); not built.
+- Why: not given ("make it 3 loadouts per style").
+- Rejected: one Combat set of 3 loadouts shared by every style (today's rule).
+
 ## YYYY-MM-DD: Short title
 - Decision: what was chosen.
 - Why: the owner's reasoning (their words where possible; "not given" if they gave none).
