@@ -126,7 +126,7 @@ namespace Lemrov.Unity.UI
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             // Each waits until the tutorial reaches it (GameScreen.Tutorial.cs).
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Food, TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow))));
-            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow))));
+            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", OpenGear)));
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, TopIcon(topIconsLeft, Art.Skill("herblore"), "Potion belt", () => OpenOnly(potionWindow))));
             top.Add(topIconsLeft);
 
@@ -433,6 +433,26 @@ namespace Lemrov.Unity.UI
             foreach (var w in new Window[] { foodWindow, potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
             return false;
+        }
+
+        /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on the last set visited or
+        /// equipped into (<see cref="Game.LastGearSet"/>, saved). Any combat set opens as the current style's.</summary>
+        void OpenGear()
+        {
+            if (gearWindow == null) return;
+            OpenOnly(gearWindow);
+            if (!gearWindow.IsOpen || game == null) return;
+            string key = GearSetOf(shownKey) != null ? shownKey : game.LastGearSet;
+            if (key == CombatKey || GearSets.IsCombat(key)) key = game.CombatSet;
+            if (key != null && GearSets.Keys(game.Content).Contains(key)) gearWindow.ShowSet(key);
+        }
+
+        /// <summary>The panel's gear set key (a skill with loadouts, or CombatKey), or null.</summary>
+        string GearSetOf(string panelKey)
+        {
+            if (panelKey == null || game == null) return null;
+            if (panelKey == CombatKey) return CombatKey;
+            return GearSets.Keys(game.Content).Contains(panelKey) ? panelKey : null;
         }
 
         /// <summary>Toggle one top-bar window and close the others.</summary>

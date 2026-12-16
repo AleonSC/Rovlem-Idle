@@ -92,8 +92,10 @@ and, at 99, gloves with a perk of their own.
   second is about the same. Each monster is weak to one style (+15%).
 - **Gear**: 7 slots, plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
-  soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it; combat has 3 per
-  style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel, top to bottom:
+  soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
+  loadouts, else on the last skill you visited or put gear into); combat has 3 per
+  style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
+  Ranged, a sword or plate on Melee, a staff or robes on Magic). The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
   your equipped weapon, helmet, body, legs and shield, your outfit hidden under them; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
@@ -114,8 +116,13 @@ and, at 99, gloves with a perk of their own.
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Ranged and Magic abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark.
+- **Armour tiers**: from the Goblin on, each monster needs an armour tier (bronze 1, iron 10, steel 20, duskite 40,
+  starsteel 60, aurorite 80, astralite 90; leather and robes have the same tiers). Your tier is the average of your
+  helmet, body and legs (an empty slot counts as none). Each tier behind gives the monster +50% accuracy and +60% max
+  hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%
+  (lots of food); two behind over 40%, so one hit can kill you from the eat line whatever you eat. No armour dies from
+  the Bandit (combat 11) on. Leather and robes soak less than plate, so late on they can't afford to fall behind.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
-  The last five areas need armour of their tier or you die whatever you eat.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 

@@ -10,6 +10,13 @@ namespace Lemrov
         /// weren't in the bank (sold or used up; dropped from the loadout).</summary>
         public event Action<string, List<string>> GearSetWorn;
 
+        /// <summary>The set last looked at (its skill's panel, <see cref="NoteGearSet"/>) or put gear into (worn or held in
+        /// a loadout, not a pocket); saved. The top-bar Gear window opens on it away from a skill's panel. Null = none yet.</summary>
+        public string LastGearSet { get { return State.GearSetLast; } }
+
+        /// <summary>Remember a set as the last one used (its skill's panel was opened).</summary>
+        public void NoteGearSet(string key) { if (key != null) State.GearSetLast = key; }
+
         /// <summary>The set you wear now (a combat style's or a skill's id).</summary>
         public string WornGearSet { get { return State.GearSetWorn; } }
 
@@ -165,6 +172,7 @@ namespace Lemrov
             }
             InvalidateStats(); // Farming's plots use their set's active loadout (Outfits.InUse)
             if (EquipmentChanged != null) EquipmentChanged();
+            if (itemId != null) State.GearSetLast = key;
             return true;
         }
 

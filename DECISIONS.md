@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Bank Equip opens on the gear's own combat style set
+- Decision: selecting combat gear in the bank sets the Set dropdown to that gear's style (bow and leather Ranged, sword and plate Melee, staff and robes Magic); gear with no style keeps the worn set.
+- Why: "i want a piece of gear to automatically select its respective combat style equipment set in the bank item panel".
+- Rejected: none.
+
 ## 2026-12-16: Cartography expanded map restyled (mockup approved)
 - Decision: build `mockups/cartography-map` as shown. The map and side panel go in one banner card. The hint becomes a dark ◆ strip across the top of
   the map. Auto explore becomes an Off / On seg. A square fold box replaces "Collapse map". The side panel gets a status tag, the node in a
@@ -27,6 +32,26 @@ Entry format:
 - Why: owner request ("i want it to be worn to get the bonus ... equipable from the bank like the totems are"; "theyre worn
   on any part, depending on the items design ... i want an item for each slot at least").
 - Rejected: only the Burlap Hood worn; every stealth item in the two pockets; one extra stealth slot.
+
+## 2026-12-16: Combat gates on armour tiers
+- Decision: idle combat should only work with the proper setup. Early combat is rough but doable; soon after it is
+  impossible without gearing up. Done with an armour-tier penalty: each monster from the Goblin on needs a tier; each
+  tier your armour is behind gives it +50% accuracy and +60% max hit. Max hits retuned so your tier's set takes ~18%
+  of your HP a hit at the monster's level, one tier behind ~33%, two behind over 40% (deadly). No armour dies from the
+  Bandit on.
+- Why: an audit showed you could fight with no gear up to combat 63 just by eating more food; the owner wants gear to
+  be what makes combat idle.
+- Rejected: retuning monster stats alone (can't make "no gear dies, right gear is fine" early, since early armour soaks little).
+
+## 2026-12-16: Gear button: combat always means the current style
+- Decision: when the Gear button would open a combat set (from Combat, or gear last put into Melee/Ranged/Magic), it opens the
+  style you use now.
+- Why: not given; the owner asked for combat to always open the current style's set.
+
+## 2026-12-16: Gear button opens on the relevant skill's loadouts
+- Decision: the top-bar Gear button opens on the shown skill's (or Combat style's) loadouts. On any other screen it opens on
+  the last skill panel visited or the last set gear was put into (e.g. from the bank), whichever came later. It's saved, so it survives a restart.
+- Why: the owner wanted the button to land on the loadouts they're working on, not always the worn set, and to keep it after a restart.
 
 ## 2026-12-16: Quests always show in the sidebar
 - Decision: after the tutorial, Questing is always in the sidebar, not hidden until a quest can be started.

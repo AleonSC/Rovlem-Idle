@@ -18,6 +18,9 @@ namespace Lemrov
         /// gives <see cref="GameRules.WeaknessBonus"/> accuracy and max hit. Null: none (quest bosses may have none).</summary>
         public string Weakness { get; set; }
         public readonly List<Drop> Drops = new List<Drop>();
+        /// <summary>The armour tier it needs (<see cref="ArmourTiers"/>: 0 bronze ... 6 astralite), or
+        /// <see cref="ArmourTiers.None"/>. Each tier your armour is behind makes it more accurate and harder hitting.</summary>
+        public int ArmourTier { get; set; }
 
         /// <summary>How tough it is, on the player's combat level scale (<see cref="CombatStyle.Level"/>): the mean of
         /// its Attack and Defence. At about your own combat level you can take it on.</summary>
@@ -30,6 +33,7 @@ namespace Lemrov
             DefenceLevel = 1;
             MaxHit = 1;
             Hitpoints = 10;
+            ArmourTier = ArmourTiers.None;
         }
     }
 

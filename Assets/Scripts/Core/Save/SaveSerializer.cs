@@ -248,7 +248,7 @@ namespace Lemrov.Save
                 }
                 sets[kv.Key] = new Dictionary<string, object> { { "active", (long)kv.Value.Active }, { "presets", presets } };
             }
-            d["gearSets"] = new Dictionary<string, object> { { "worn", s.GearSetWorn }, { "sets", sets } };
+            d["gearSets"] = new Dictionary<string, object> { { "worn", s.GearSetWorn }, { "last", s.GearSetLast }, { "sets", sets } };
             // Additive too: saves without it load with every skill point unspent.
             var talents = new Dictionary<string, object>();
             foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
@@ -691,6 +691,7 @@ namespace Lemrov.Save
             if (gs != null)
             {
                 s.GearSetWorn = Json.GetString(gs, "worn");
+                s.GearSetLast = Json.GetString(gs, "last");
                 var sets = Json.GetObject(gs, "sets");
                 if (sets != null)
                     foreach (var kv in sets)

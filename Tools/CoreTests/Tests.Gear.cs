@@ -184,9 +184,19 @@ static partial class Tests
         g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
         Check(g.EquipTo("mining", 1, "bone_helmet", out why) && g.State.Bank.Count("bronze_helmet") == 1 && g.State.Bank.Count("bone_helmet") == 0,
             "a swap sends the old one back: " + why);
+        // LastGearSet: the set an item last went into (the Gear window opens there); a removal leaves it.
+        g.NoteGearSet("smithing");
         g.SetLoadoutItem("mining", 1, EquipSlot.Head, null, out why);
+        Check(g.LastGearSet == "smithing", "removing isn't equipping");
         g.State.Bank.TryRemove("bone_helmet", 1);
         Check(g.EquipTo(g.WornGearSet, g.GearSet(g.WornGearSet).Active, "bronze_helmet", out why) && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "worn loadout wears it: " + why);
+        Check(g.LastGearSet == g.WornGearSet, "wearing names the worn set: " + g.LastGearSet);
+        g.State.Bank.Add("bone_helmet", 1);
+        g.EquipTo("fishing", 0, "bone_helmet", out why);
+        Check(g.LastGearSet == "fishing", "holding names that set: " + g.LastGearSet);
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).GearSetLast == "fishing", "last set saved");
+        g.SetLoadoutItem("fishing", 0, EquipSlot.Head, null, out why);
+        g.State.Bank.TryRemove("bone_helmet", 1);
         g.SetActiveLoadout("woodcutting", 2);
         Check(g.WornGearSet == SkillIds.Melee, "picking another set's loadout doesn't put it on");
         g.StartSkill("woodcutting", "tree_normal", out why);
@@ -525,7 +535,8 @@ static partial class Tests
         foreach (var g in new[] { bare, geared }) { g.State.Bank.Add("shrimp", 5000); g.SetFood("shrimp"); g.StartCombat("skeleton", out why); g.Tick(1800); }
         double kb = bare.State.Stats.Get(Stat.Kills("skeleton")), kg = geared.State.Stats.Get(Stat.Kills("skeleton"));
         Check(kg > kb * 1.3, "gear kills more: " + kg + " vs " + kb);
-        Check(geared.State.Stats.Get(Stat.FoodEaten) < bare.State.Stats.Get(Stat.FoodEaten), "and eats less");
+        Check(kg > 0, "steel kills skeletons");
+        Check(bare.State.Stats.Get(Stat.Deaths) > 0 && geared.State.Stats.Get(Stat.Deaths) == 0, "no armour three tiers behind dies; steel lives");
     }
 
     static void GearContent()
