@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Bank Equip opens on the gear's own combat style set
+- Decision: selecting combat gear in the bank sets the Set dropdown to that gear's style (bow and leather Ranged, sword and plate Melee, staff and robes Magic); gear with no style keeps the worn set.
+- Why: "i want a piece of gear to automatically select its respective combat style equipment set in the bank item panel".
+- Rejected: none.
+
 ## 2026-12-16: Cartography expanded map restyled (mockup approved)
 - Decision: build `mockups/cartography-map` as shown. The map and side panel go in one banner card. The hint becomes a dark ◆ strip across the top of
   the map. Auto explore becomes an Off / On seg. A square fold box replaces "Collapse map". The side panel gets a status tag, the node in a
