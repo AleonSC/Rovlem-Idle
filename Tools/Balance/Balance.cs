@@ -117,6 +117,7 @@ static class Balance
                     }
                     // Ranged and Magic need ammo: plenty of every arrow and glyph (they fire the best the level allows).
                     foreach (var it in c.ItemList) if (it.Arrow != null || it.Id.StartsWith("glyph_")) g.State.Bank.Add(it.Id, 1000000);
+                    g.UseStyle(style); // wear the style's own gear set: the Melee set a new hero starts in refuses bows and staves
                     g.EquipBest();
                     g.AmmoProblem(); // picks the best spell the level allows
                     var weapon = c.Item(Gear.Worn(g.State, EquipSlot.Weapon));
