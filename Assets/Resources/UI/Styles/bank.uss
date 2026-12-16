@@ -112,6 +112,7 @@
 .bank-panel .bank-search-input:focus .unity-base-text-field__input, .bank-panel .bank-search-input:focus .unity-text-field__input { border-color: var(--gold); }
 .bank-search-icon { position: absolute; left: 10px; top: 11px; width: 16px; height: 16px; }
 .bank-panel .bank-sort-label { margin: 0 8px 0 0; font-size: 11px; }
+.bank-panel .bank-filter { margin-left: 10px; flex-shrink: 0; }
 
 /* Grid: square wells. Padding: room for the NEW tags and the selected tile's glow (the carousel clips at its edge). */
 .bank-panel .item-grid { padding: 12px 0 20px 8px; }

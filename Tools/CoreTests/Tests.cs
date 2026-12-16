@@ -156,6 +156,7 @@ static partial class Tests
         Run("Shop: new items in the Sell tab", SellNewItems);
         Run("Bank: new items", BankNewItems);
         Run("Bank: custom tabs", BankCustomTabs);
+        Run("Bank: skilling filter", BankSkillingFilter);
         Run("Bank: slot order and placeholders", BankSlotsAndPlaceholders);
         Run("Loop: every product feeds something", LoopUses);
         Run("Queue: big ticks match small ticks", QueueTickSize);

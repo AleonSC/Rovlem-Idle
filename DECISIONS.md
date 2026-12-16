@@ -6,6 +6,14 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Bank Skilling filter, not a tab
+- Decision: the bank gets a "Skilling" filter chip (next to Sort) that narrows the open tab to skilling items: outfits,
+  skill gloves, skilling jewellery, Thieving stealth items and Devotion relics. The normal grid, only those items.
+- Why: the owner wanted to see their skilling items "like the regular bank slots just with only those items", then
+  said "dont make it a tab, make it a filter".
+- Rejected: a collection view with ghosts for missing items (per-skill rows, sectioned grid, a "Finds" card per skill),
+  and a built-in Skilling tab.
+
 ## 2026-12-16: Gear slots list the bank's fitting gear
 - Decision: clicking an empty slot in the Gear window or the Combat Gear popup lists every bank item that fits it (best first) with Equip; clicking a taken slot shows only the worn item's stats and a button that sends it back to the bank. Replaces "the Gear window lists no gear to put on: that's the bank's job".
 - Why: "i want it to check the bank for all items compatible with the slot and show them in the list under when clicking on a blank slot. when clicking on a taken slot, just show the current item stats and the option to remove it to bank."
