@@ -192,7 +192,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Ranged and Magic stay level. The Combat panel's Gear popup shows the arrows (and how many) while a bow is worn. Nothing extra
     is saved: arrows are bank items.
   - **Skill trees** (`Talents.cs`): shown as a tree on the Melee, Ranged and Magic pages' Skill tree tab (`SkillTreeView`,
-    in `StylePage` with the Abilities tab; empty side-node sockets are look only), and as a popup (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
+    in `StylePage` with the Abilities tab; empty side-node sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
     columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
     lifesteal, HP regen, double loot, XP. Only the tree of the style in use applies. Reset is free
