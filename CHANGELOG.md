@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Tutorial: once you start chopping your first tree, a tip explains that clicking the node or the action bar pushes the job 15% ahead
 - Cartography: the expanded map has the new gold-edged look. Its hint sits across the top of the map, Auto explore is an Off / On switch, and a small box at the top right expands or collapses the map. The side panel shows the tile's node in a gold frame with its timer and survey count, and a PROGRESS section. "Survey here" (also "Survey faster", "Explore" and "Patrol") is now a big gold ribbon that is much easier to click
 - Combat: the area header shows just the area's name; its flavour line now sits in a centred box above the monster cards. The Training Yard's line is now "Every hero starts here."
 - Shrine: the god tiles and the "Gods" title sit centred

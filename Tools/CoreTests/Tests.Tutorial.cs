@@ -196,6 +196,7 @@ static partial class Tests
     {
         var g = NewGame(); // no tutorial (as an old save, minus the seen tips)
         Check(Tips.Due(content, g.State) == null, "nothing due at first");
+        Tips.MarkSeen(g.State, Tips.ClickSpeed);
         g.State.Stats.Add(Stat.Deaths, 1);
         var tip = Tips.Due(content, g.State);
         Check(tip != null && tip.Id == Tips.Death, "a death: its tip");
@@ -208,7 +209,14 @@ static partial class Tests
         foreach (var t in Tips.All)
             Check(!string.IsNullOrEmpty(t.Title) && !string.IsNullOrEmpty(t.Body) && (t.WikiKind == null) == (t.WikiId == null), t.Id + ": tip needs a title and text");
 
+        var chop = TutorialGame();
+        chop.TutorialContinue();
+        Check(Tips.Due(content, chop.State) == null, "tutorial, nothing started: no tip");
+        string why; Check(chop.StartSkill("woodcutting", "tree_normal", out why), "start chopping: " + why);
+        Check(Tips.Due(content, chop.State) != null && Tips.Due(content, chop.State).Id == Tips.ClickSpeed, "chopping the first tree: the click tip");
+
         var fresh = TutorialGame();
+        Tips.MarkSeen(fresh.State, Tips.ClickSpeed);
         fresh.State.Stats.Add(Stat.Deaths, 1);
         fresh.State.Pets["pet_mining"] = new PetRecord();
         Check(Tips.Due(content, fresh.State).Id == Tips.Death, "during the tutorial only the death tip shows");
