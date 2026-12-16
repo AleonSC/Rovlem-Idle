@@ -38,6 +38,13 @@ Entry format:
   on any part, depending on the items design ... i want an item for each slot at least").
 - Rejected: only the Burlap Hood worn; every stealth item in the two pockets; one extra stealth slot.
 
+## 2026-12-16: Late leather and robes get more defence
+- Decision: leather and robe tiers worn at 40+ get extra defence (leather ×1.2, robes ×1.6), so with a shield one
+  armour tier behind is survivable for every style, as with plate. Plate still blocks the most.
+- Why: owner picked evening out Ranged and Magic over keeping them stricter late (after the armour-tier change, they
+  could be one-shot one tier behind where plate couldn't).
+- Rejected: a smaller tier penalty per style; keeping it strict.
+
 ## 2026-12-16: Combat gates on armour tiers
 - Decision: idle combat should only work with the proper setup. Early combat is rough but doable; soon after it is
   impossible without gearing up. Done with an armour-tier penalty: each monster from the Goblin on needs a tier; each
