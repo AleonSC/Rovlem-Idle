@@ -1,0 +1,121 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#efe3cc;background:#000}
+img{image-rendering:pixelated}
+:root{--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--border:#3e342b;--bl:#5a4b3c;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;
+  --text:#efe3cc;--dim:#a8977e;--good:#79a85a;--goodb:#92c46e;--danger:#c2483f;--dl:#e0675e;--db:#ff7a6e;--dbg:#5a201c}
+.shot{width:1420px;padding:22px 24px 26px;background:var(--bg)}
+.title{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.plank{display:inline-flex;align-items:center;justify-content:center;border-style:solid;border-image:url(plank_wood.png) 4 4 3 4 fill/8px 8px 6px 8px;border-width:8px 8px 6px;height:28px;padding:0 10px}
+.plank span{margin:-8px 0 -6px;font-size:14px;font-weight:800;letter-spacing:1.5px;color:var(--gb);text-shadow:0 1px 0 rgba(0,0,0,.8)}
+.note{font-size:13px;color:var(--dim);line-height:1.45;margin:0 0 18px;max-width:1300px}
+.note b{color:var(--gb)}
+.you{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text);background:var(--p2);border:1px solid var(--border);padding:3px 8px;margin-left:6px}
+.you img{width:16px;height:16px}
+.cards{display:flex;align-items:flex-start;gap:14px}
+/* ---- the card, as built (combat.uss) ---- */
+.card{position:relative;width:316px;padding:10px 12px;background:var(--panel);border:1px solid var(--gd)}
+.card::before{content:'';position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none}
+.card>*{position:relative}
+.head{display:flex;align-items:flex-start}
+.well{position:relative;width:56px;height:68px;margin:9px 10px 0 0;background:var(--deep);border:1px solid var(--gd);display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;flex-shrink:0}
+.well>img.spr{width:48px;height:48px}
+.tag{position:absolute;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:var(--panel);border:1px solid var(--gd);color:var(--gold);font-size:10px;font-weight:700;letter-spacing:1.3px;padding:0 7px;height:17px}
+.tag img{width:12px;height:12px}
+.lv{top:-10px;left:50%;transform:translateX(-50%)}
+.lv.within{border-color:var(--gold);color:var(--gb)}
+.col{flex:1;min-width:0;padding-top:9px}
+.name{font-size:15px;font-weight:700}
+.stats{display:flex;flex-wrap:wrap;margin-top:6px}
+.stat{display:flex;align-items:center;height:20px;margin:0 4px 2px 0;padding:0 6px 0 4px;border:1px solid var(--border);background:var(--bg)}
+.stat img{width:14px;height:14px;margin-right:4px}
+.stat b{font-size:12px}.stat small{font-size:9px;color:var(--dim);margin-left:3px}
+.stat.hp b{color:var(--dl)}.stat.atk b{color:var(--gb)}.stat.def b{color:#b8c4cf}
+.q{flex-shrink:0;margin:9px 0 0 6px;height:22px;padding:0 8px;font-size:10px;background:var(--p2);border:1px solid var(--bl);display:flex;align-items:center}
+.fold{flex-shrink:0;margin:10px 0 0 6px;width:20px;height:20px;background:var(--p2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.fold img{width:10px;height:7px}
+.vs{margin-top:10px;padding:4px 8px;border:1px solid var(--border);background:var(--bg)}
+.side{display:flex;align-items:center;height:22px}
+.side img{width:14px;height:14px;margin-right:6px}
+.who{width:52px;font-size:11px;font-weight:700}
+.bar{flex:1;height:8px;background:var(--deep);border:1px solid var(--border)}.bar i{display:block;height:100%}
+.hit{width:48px;font-size:12px;font-weight:700;text-align:right}
+.sub{width:76px;font-size:11px;color:var(--dim);text-align:right}
+.you2 .who,.you2 .hit{color:var(--goodb)}.you2 .bar i{background:var(--good)}
+.it .who,.it .hit{color:var(--dl)}.it .bar i{background:var(--danger)}
+.it .hit.danger{color:var(--db)}
+.timer{position:relative;height:26px;margin-top:8px;border:1px solid var(--gd);background:var(--deep);display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:13px;font-weight:700}
+.timer span{display:flex;align-items:center;gap:5px}.timer img{width:14px;height:14px}
+.foot{display:flex;align-items:center;margin-top:10px}
+.loot{width:120px;height:30px;border:1px solid var(--gd);background:var(--p2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gb);font-weight:600}
+.fight{margin-left:auto;width:140px;height:30px;background:var(--gold);color:#1c1408;font-size:12px;font-weight:700;letter-spacing:2px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 var(--gb),inset 0 -2px 0 #b48a3e}
+/* ---- the armour tag: three states, the LV tag's scheme ---- */
+.ok{border-color:var(--gd);color:var(--gold)}
+.behind1{border-color:var(--gb);color:var(--gb)}
+.behind2{border-color:var(--danger);color:var(--dl);background:#2a1512}
+/* A: across the well's bottom edge */
+.wellA{height:78px;padding-bottom:12px}
+.armA{bottom:-10px;left:50%;transform:translateX(-50%);letter-spacing:.6px;padding:0 5px;gap:3px}
+/* B: a fourth stat chip */
+.stat.arm b{letter-spacing:.5px}
+.stat.arm.ok{border-color:var(--gd)}.stat.arm.ok b{color:var(--gold)}
+.stat.arm.behind1{border-color:var(--gb)}.stat.arm.behind1 b{color:var(--gb)}
+.stat.arm.behind2{border-color:var(--danger);background:#2a1512}.stat.arm.behind2 b{color:var(--dl)}
+.stat .pen{font-size:10px;font-weight:700;margin-left:4px}
+.stat.behind1 .pen{color:var(--gb)}.stat.behind2 .pen{color:var(--dl)}
+/* C: a third line in the odds box */
+.armC{display:flex;align-items:center;height:22px;border-top:1px solid var(--border);margin-top:3px;padding-top:3px}
+.armC img{width:14px;height:14px;margin-right:6px}
+.armC .who{color:var(--gold)}
+.armC .txt{flex:1;font-size:11px}
+.armC .txt b{font-weight:700}
+.armC .pen{font-size:11px;font-weight:700;text-align:right}
+.armC.ok .txt{color:var(--dim)}.armC.ok .txt b{color:var(--gold)}
+.armC.behind1 .txt b,.armC.behind1 .pen{color:var(--gb)}
+.armC.behind2 .txt b,.armC.behind2 .pen{color:var(--dl)}
+/* hover card */
+.hover{position:absolute;z-index:9;width:270px;background:var(--panel);border:1px solid var(--gold);padding:9px 11px;font-size:12px;line-height:1.45;color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.hover h4{font-size:12px;letter-spacing:1px;color:var(--gb);margin-bottom:4px}
+.hover .bad{color:var(--dl);font-weight:700}
+.hover .dimt{color:var(--dim)}
+.legend{display:flex;gap:18px;margin-top:18px;font-size:12px;color:var(--dim);align-items:center}
+.legend .tag{position:static}
+</style></head><body><div id="out"></div><script>
+// Your setup: Melee, combat 15, wearing bronze. Numbers from the live formulas at that setup (rounded).
+const M=[
+ {id:'goblin',n:'Goblin',lv:5,hp:70,atk:5,def:4,you:[82,'every 2.4s'],it:[20,'max 42 dmg'],t:'11.6s',xp:'42',need:'bronze',state:'ok',behind:0},
+ {id:'bandit',n:'Bandit',lv:11,hp:120,atk:12,def:10,you:[68,'every 2.4s'],it:[45,'max 350 dmg'],t:'26.0s',xp:'72',need:'iron',state:'behind1',behind:1},
+ {id:'skeleton',n:'Skeleton',lv:22,hp:220,atk:22,def:22,you:[54,'every 2.4s'],it:[72,'max 1,112 dmg'],t:'47.6s',xp:'132',need:'steel',state:'behind2',behind:2,danger:true},
+ {id:'chicken',n:'Chicken',lv:1,hp:20,atk:1,def:1,you:[84,'every 2.4s'],it:[14,'max 4 dmg'],t:'6.8s',xp:'12',need:null}];
+const NAME={bronze:'TIER 1',iron:'TIER 2',steel:'TIER 3'};const NUM={bronze:1,iron:2,steel:3};
+const PEN=b=>b==0?'':b==1?'−1 TIER':'−'+b+' TIERS';
+const helm=m=>`<img src="slot_head.png">`;
+function card(m,opt){
+  const tagA=opt=='A'&&m.need?`<span class="tag armA ${m.state}">${helm(m)}${NAME[m.need]}</span>`:'';
+  const chipB=opt=='B'&&m.need?`<div class="stat arm ${m.state}">${helm(m)}<b>${NAME[m.need]}</b>${m.behind?`<span class="pen">${PEN(m.behind)}</span>`:'<small>ARMOUR</small>'}</div>`:'';
+  const lineC=opt=='C'&&m.need?`<div class="armC ${m.state}">${helm(m)}<span class="who">Armour</span><span class="txt"><b>Tier ${NUM[m.need]}</b>${m.behind?` · ${m.behind} tier${m.behind>1?'s':''} behind`:' · yours is enough'}</span><span class="pen">${m.behind?'+'+(60*m.behind)+'% hit':''}</span></div>`:'';
+  return `<div class="card"><div class="head">
+   <div class="well ${opt=='A'?'wellA':''}"><span class="tag lv ${m.lv<=15?'within':''}">LV ${m.lv}</span><img class="spr" src="${m.id}.png">${tagA}</div>
+   <div class="col"><div class="name">${m.n}</div><div class="stats">
+     <div class="stat hp"><img src="hitpoints.png"><b>${m.hp}</b><small>HP</small></div>
+     <div class="stat atk"><img src="melee.png"><b>${m.atk}</b><small>ATK</small></div>
+     <div class="stat def"><img src="evasion.png"><b>${m.def}</b><small>DEF</small></div>${chipB}</div></div>
+   <div class="q">+ Queue</div><div class="fold"><img src="chevron_up.png"></div></div>
+   <div class="vs"><div class="side you2"><img src="melee.png"><span class="who">You hit</span><div class="bar"><i style="width:${m.you[0]}%"></i></div><span class="hit">${m.you[0]}%</span><span class="sub">${m.you[1]}</span></div>
+   <div class="side it"><img src="hitpoints.png"><span class="who">It hits</span><div class="bar"><i style="width:${m.it[0]}%"></i></div><span class="hit ${m.danger?'danger':''}">${m.it[0]}%</span><span class="sub">${m.it[1]}</span></div>${lineC}</div>
+   <div class="timer"><span><img src="icon_time.png">${m.t}</span><span><img src="icon_xp.png">${m.xp} xp</span></div>
+   <div class="foot"><div class="loot">Loot</div><div class="fight">FIGHT</div></div></div>`;
+}
+const hover=(x,y)=>`<div class="hover" style="left:${x}px;top:${y}px"><h4>NEEDS ARMOUR TIER 2</h4>Your helmet, body and legs tiers, averaged, must reach 2. Iron plate, Studded leather and Initiate robes are tier 2.<br><span class="bad">Yours is tier 1 (1 behind):</span> it gets +50% accuracy and +60% max hit.</div>`;
+const you=`<span class="you"><img src="bronze_helmet.png">You: Melee, combat 15, tier 1 armour (bronze)</span>`;
+const OPT={
+ A:['A · TAG ON THE PORTRAIT','The tier the monster needs sits across the bottom edge of the portrait, mirroring the LV tag on top: <b>TIER 2</b>, the same for every style. Dim gold = your armour is enough, bright gold = 1 tier behind, red = 2+ behind. Monsters that need no armour have no tag. Hover explains it.'],
+ B:['B · A FOURTH STAT CHIP','The tier joins HP / ATK / DEF as a fourth chip. When you are behind, "ARMOUR" becomes how far ("−1 TIER", "−2 TIERS"). Same colours as A. Takes the stats row\'s spare width; no change to the portrait.'],
+ C:['C · A LINE IN THE ODDS BOX','A third line under "It hits", with the reason in words: "Tier 2 · 1 tier behind" and the penalty to its hit on the right. The most explicit, but every card gets a row taller.']};
+document.getElementById('out').innerHTML=['A','B','C'].map((o,i)=>`<div class="shot" id="s${i}" style="position:relative">
+ <div class="title"><span class="plank"><span>◆ ${OPT[o][0]} ◆</span></span>${you}</div>
+ <p class="note">${OPT[o][1]}</p>
+ <div class="cards">${M.map(m=>card(m,o)).join('')}</div>${o=='A'?hover(378,252):''}
+ <div class="legend" style="margin-top:${o=='A'?70:18}px"><span class="tag ok"><img src="slot_head.png">TIER 1</span>your armour is enough<span class="tag behind1"><img src="slot_head.png">TIER 2</span>1 tier behind: lots of food<span class="tag behind2"><img src="slot_head.png">TIER 3</span>2+ behind: one hit can kill</div></div>`).join('');
+</script></body></html>

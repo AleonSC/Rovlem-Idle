@@ -590,7 +590,7 @@ namespace Lemrov
         public void GainItem(string itemId, long count)
         {
             var def = Content.Item(itemId);
-            if (def != null && def.Unique) count = Math.Min(count, 1 - State.Bank.Count(itemId)); // one at most
+            if (def != null && def.Unique) count = Math.Min(count, 1 - OwnedCount(itemId)); // one at most (worn or held counts)
             if (count <= 0) return;
             State.Bank.Add(itemId, count);
             State.Stats.Add(Stat.ItemGained(itemId), count);

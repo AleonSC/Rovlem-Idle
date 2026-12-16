@@ -36,7 +36,7 @@ namespace Lemrov
                 : it.Outfit != null ? it.Name + " is a skilling outfit from the " + c.Skill(it.Outfit.SkillId).Name + " shop: one item that fills your head, body and legs slots."
                 : it.Glove != null ? it.Name + " are skill gloves from the " + c.Skill(it.Glove.SkillId).Name + " shop, sold once you reach level " + Gloves.Level + " " + c.Skill(it.Glove.SkillId).Name + "."
                 : it.Jewel != null ? it.Name + " is skilling jewellery made in Crafting: wear it in the " + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot of any gear set."
-                : it.Stealth > 0 ? it.Name + " is a stealth item: while it's in your bank it adds " + it.Stealth + " stealth on every Thieving mark. A rare find, one at most."
+                : it.Stealth > 0 ? it.Name + " is stealth gear: worn " + (Totems.IsPocket(it.Equip.Slot) ? "in a pocket" : "in the " + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot of your Thieving gear set") + ", it adds " + it.Stealth + " stealth on every Thieving job. A rare find, one at most."
                 : it.Equip != null ? it.Name + " is gear you can wear in combat (" + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot)."
                 : it.Name + " is " + Format.Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : it.Stature > 0 ? ": a tea you drink while thieving to restore Stature." : ".");
 
@@ -83,6 +83,12 @@ namespace Lemrov
                 o.Add("Perk", Gloves.Describe(it.Glove) + "  ·  " + c.Skill(it.Glove.SkillId).Name + (on ? "  ·  you're wearing them" : ""), Find(WikiKind.Skill, it.Glove.SkillId), on ? ToneGood : 0);
                 o.Add("Price", Format.Compact(it.Glove.Cost) + "g in the shop at level " + Gloves.Level, null, st.Level(it.Glove.SkillId) >= Gloves.Level ? 0 : ToneBad);
             }
+            else if (it.Stealth > 0)
+            {
+                bool on = Stealth.Wearing(st, it.Id);
+                o.Add("Stealth", Stealth.Describe(it) + (on ? "  ·  you're wearing it" : ""), Find(WikiKind.Skill, Stealth.SkillId), on ? ToneGood : 0);
+                o.Add("Worn on", Gear.SlotName(it.Equip.Slot) + "  ·  " + Gear.Requirement(c, it.Equip), null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
+            }
             else if (it.Jewel != null)
             {
                 bool on = Gear.Worn(st, it.Equip.Slot) == it.Id;
@@ -94,6 +100,9 @@ namespace Lemrov
                 var e = it.Equip;
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
                 o.Add("Bonuses", Gear.Describe(e));
+                if (e.ArmourTier > 0)
+                    o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, must reach a monster's or it hits harder (yours: "
+                        + ArmourTiers.Of(c, st) + ")");
                 string armourStyle = Gear.ArmourStyle(e);
                 if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
                 if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
@@ -202,9 +211,9 @@ namespace Lemrov
             if (it.Outfit != null) uses.Add("Skilling outfit", Outfits.Describe(c, it.Outfit) + "  ·  wear it in your " + c.Skill(it.Outfit.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Outfit.SkillId));
             else if (it.Glove != null) uses.Add("Skill gloves", Gloves.Describe(it.Glove) + "  ·  wear them in your " + c.Skill(it.Glove.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Glove.SkillId));
             else if (it.Jewel != null) uses.Add("Skilling jewellery", Jewellery.Describe(c, it.Jewel) + "  ·  wear it in the gear set of a skill it helps (Gear window or bank)");
+            else if (it.Stealth > 0) uses.Add("Stealth gear", Stealth.Describe(it) + " (Gear window or bank; Sell all keeps it)",
+                Find(WikiKind.Skill, Stealth.SkillId), Stealth.Wearing(st, it.Id) ? ToneGood : 0);
             else if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
-            if (it.Stealth > 0) uses.Add("Stealth", "+" + it.Stealth + " stealth on every Thieving mark while it's in your bank (Sell all keeps it)",
-                Find(WikiKind.Skill, "thieving"), st.Bank.Count(it.Id) > 0 ? ToneGood : 0);
             if (it.Stature > 0) uses.Add("Thieving tea", "restores " + it.Stature + " Stature" + (st.TeaItemId == it.Id ? "  ·  your current tea" : "  ·  drunk below " + (int)(GameRules.TeaThreshold * 100) + "% Stature"),
                 Find(WikiKind.Skill, "thieving"), st.TeaItemId == it.Id ? ToneGood : 0);
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
@@ -458,9 +467,9 @@ namespace Lemrov
                 AddCurrent(t, "Current success chance", Format.Percent(g.TheftChance(n)), Format.Percent(TheftDef.Chance(n, n.LevelRequired + 1)));
                 int stealth = g.StealthOn(n), items = Stealth.FromItems(g.Content, st);
                 t.Add("Perception", Format.Whole(n.Theft.Perception) + " (fixed): success = (100 + stealth) / (100 + perception), 100% once your stealth reaches it");
-                t.Add("Your stealth", Format.Whole(stealth) + " = level " + ss.Level + " + proficiency " + m + " + items " + items);
+                t.Add("Your stealth", Format.Whole(stealth) + " = level " + ss.Level + " + proficiency " + m + " + gear " + items);
                 var own = Stealth.ItemOf(g.Content, n);
-                if (own != null) t.Add("Stealth item", own.Name + " (+" + own.Stealth + " stealth, rare; likelier with more stealth)", Find(WikiKind.Item, own.Id));
+                if (own != null) t.Add("Stealth gear", own.Name + " (" + Gear.SlotName(own.Equip.Slot).ToLowerInvariant() + ", +" + own.Stealth + " stealth, rare; likelier with more stealth)", Find(WikiKind.Item, own.Id));
                 t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with proficiency) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
@@ -527,6 +536,8 @@ namespace Lemrov
             o.Add("Hitpoints", m.Hitpoints.ToString());
             o.Add("Max hit", m.MaxHit + "  ·  " + CombatFormulas.MonsterMaxHit(c, st, m) + " on you (your armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st)) + ")", null,
                 CombatFormulas.IsDangerous(c, st, m) ? ToneBad : 0);
+            string armour = ArmourTiers.Describe(m, ArmourTiers.Of(c, st));
+            if (armour != null) o.Add("Armour tier needed", armour, null, ArmourTiers.Behind(m, ArmourTiers.Of(c, st)) > 0 ? ToneBad : ToneGood);
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());

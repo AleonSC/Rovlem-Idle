@@ -25,6 +25,8 @@ namespace Lemrov
         public SpellDef Spell;
         /// <summary>The arrow the next shot fires (Ranged, in the bank), or null.</summary>
         public ItemDef Arrow;
+        /// <summary>Your armour tier (<see cref="ArmourTiers.Of"/>).</summary>
+        public int ArmourTier;
 
         public static CombatLoadout Of(GameContent c, GameState s) { return Of(c, s, true); }
 
@@ -34,6 +36,7 @@ namespace Lemrov
             var lo = new CombatLoadout { Style = CombatStyle.Of(c, s) };
             lo.Stance = Stances.Picked(s, lo.Style);
             lo.Gear = Lemrov.Gear.Totals(c, s, lo.Style);
+            lo.ArmourTier = ArmourTiers.Of(c, s);
             if (ammo)
             {
                 lo.Spell = Spells.Casting(c, s, lo.Style);
@@ -118,21 +121,25 @@ namespace Lemrov
             return d / (d + GameRules.ArmourSoak);
         }
 
-        /// <summary>The most one of its hits does to you after your armour (<see cref="DamageReduction"/>), at least 1.</summary>
+        /// <summary>The most one of its hits does to you: its max hit, raised for each armour tier you are behind
+        /// (<see cref="ArmourTiers"/>), less what your armour soaks (<see cref="DamageReduction"/>); at least 1.</summary>
         public static int MonsterMaxHit(GameContent c, GameState s, MonsterDef m) { return MonsterMaxHit(m, CombatLoadout.Of(c, s, false)); }
 
         public static int MonsterMaxHit(MonsterDef m, CombatLoadout lo)
         {
-            return Math.Max(1, (int)Math.Floor(m.MaxHit * (1 - DamageReduction(lo)) + 1e-9));
+            double raw = m.MaxHit * ArmourTiers.DamageMultiplier(ArmourTiers.Behind(m, lo.ArmourTier));
+            return Math.Max(1, (int)Math.Floor(raw * (1 - DamageReduction(lo)) + 1e-9));
         }
 
-        /// <summary>Chance each of its swings hits you (its Attack vs your combat level and gear defence).</summary>
+        /// <summary>Chance each of its swings hits you (its Attack, raised for each armour tier you are behind, vs your
+        /// combat level and gear defence).</summary>
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m) { return MonsterHitChance(c, s, m, CombatLoadout.Of(c, s, false)); }
 
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
             double eva = Rating(CombatStyle.Level(s), lo.Gear.Defence) * (1 + Talent(c, s, lo.Style, TalentEffect.Evasion) + Stances.EvasionOf(lo.Stance)) * (1 + Potions.Bonus(c, s, PotionEffect.Defence));
-            return HitChance(Rating(m.AttackLevel), eva);
+            double acc = Rating(m.AttackLevel) * ArmourTiers.AccuracyMultiplier(ArmourTiers.Behind(m, lo.ArmourTier));
+            return HitChance(acc, eva);
         }
 
         /// <summary>Seconds between your attacks: the style's speed, cut by its skill tree and its shop training

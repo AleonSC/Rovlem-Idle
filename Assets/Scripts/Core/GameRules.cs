@@ -100,8 +100,13 @@ namespace Lemrov
         public const double ReaperMarkSeconds = 600;
         /// <summary>Armour soaks part of every hit: gear defence D cuts a monster's damage by D / (D + this).
         /// A full late set (~150 defence) halves it; no gear takes it all. Food is eaten instantly at
-        /// <see cref="AutoEatThreshold"/>, so only one big hit can kill: armour keeps the late monsters' hits under it.</summary>
+        /// <see cref="AutoEatThreshold"/>, so only one big hit can kill: armour of the monster's tier
+        /// (<see cref="ArmourTiers"/>) keeps its hits well under it.</summary>
         public const double ArmourSoak = 150;
+        /// <summary>Per armour tier you are behind a monster's: this much more accuracy for it...</summary>
+        public const double TierBehindAccuracy = 0.5;
+        /// <summary>...and this much more max hit (before your armour soaks it).</summary>
+        public const double TierBehindDamage = 0.6;
         /// <summary>Auto-eat food when HP falls below this share of max HP.</summary>
         public const double AutoEatThreshold = 0.4;
         /// <summary>Share of max HP regenerated per second while fighting.</summary>
@@ -120,9 +125,16 @@ namespace Lemrov
         // Thieving: Stealth vs Perception (Stealth.cs). Success = min(1, (StealthBase + stealth) / (StealthBase + perception)).
         /// <summary>Added to both sides of the success ratio, so a stealth point matters less the higher the numbers.</summary>
         public const double StealthBase = 100;
-        /// <summary>A mark's perception: PerceptionBase + PerceptionPerLevel × its level (about 50-60% success on a new mark).</summary>
-        public const double PerceptionBase = 100;
-        public const double PerceptionPerLevel = 1.2;
+        // A job's perception (Stealth.PerceptionFor) is what it takes to master it: your Thieving level once you're
+        // PerceptionLevelsAhead levels past it (99 at most) + proficiency 99 + the gear stealth it needs,
+        // GearNeeded = PerceptionGearBase + PerceptionGearTop × (level / PerceptionTopLevel)^PerceptionGearPower:
+        // +1 at the Farmer (so level and proficiency alone reach 100% on it), +45 at the top heist (nearly the full set).
+        // Jobs up to about level 65 reach 100% at 99/99 with no gear; the ones above need gear.
+        public const int PerceptionLevelsAhead = 10;
+        public const double PerceptionGearBase = 1;
+        public const double PerceptionGearTop = 44;
+        public const double PerceptionTopLevel = 95;
+        public const double PerceptionGearPower = 2.2;
         /// <summary>Each stealth point above a mark's perception adds this much chance to double its loot...</summary>
         public const double StealthDoublePerPoint = 0.002;
         /// <summary>...up to this.</summary>

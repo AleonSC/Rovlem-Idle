@@ -184,7 +184,8 @@ static partial class Tests
                 break;
             }
         // Fight scene clips (CombatScene.cs, anim.py build_combat): the body, each style's arm, every monster, and a
-        // fight look (art/fight_gear.py) for every weapon, helmet, body, legs and shield (not a skilling outfit's).
+        // fight look (art/fight_gear.py) for every weapon, helmet, body, legs and shield (not gear that only goes in a
+        // skill's own set, never worn in a fight: skilling outfits and stealth gear, Outfits.SkillOf).
         foreach (var cov in new[] { "", "_h", "_b", "_l", "_hb", "_hl", "_bl", "_hbl" }) // the outfit plain under gear (anim.py COVERS)
             if (!File.Exists(art + "Anim/player_fight_body" + cov + ".png")) missing.Add("Anim/player_fight_body" + cov);
         foreach (var style in CombatStyle.Skills)
@@ -192,7 +193,7 @@ static partial class Tests
         foreach (var it in content.ItemList)
         {
             var e = it.Equip;
-            if (e == null || e.Covers != null) continue;
+            if (e == null || e.Covers != null || Outfits.SkillOf(it) != null) continue;
             if (e.Slot != EquipSlot.Weapon && e.Slot != EquipSlot.Head && e.Slot != EquipSlot.Body && e.Slot != EquipSlot.Legs && e.Slot != EquipSlot.Shield) continue;
             if (!File.Exists(art + "Anim/gear_" + it.Id + ".png")) missing.Add("Anim/gear_" + it.Id);
         }

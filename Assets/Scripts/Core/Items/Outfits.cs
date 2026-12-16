@@ -49,7 +49,7 @@ namespace Lemrov
             return s.GearSets.TryGetValue(skillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
         }
 
-        /// <summary>Null if the item may go in that gear set, else why not: a skilling outfit or skill gloves only go in
+        /// <summary>Null if the item may go in that gear set, else why not: a skilling outfit, skill gloves or stealth gear only go in
         /// their own skill's set, and a combat style's set only takes that style's weapons (a bow goes in Ranged's).</summary>
         public static string WrongSet(GameContent c, string itemId, string setKey)
         {
@@ -62,12 +62,14 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>The skill whose gear set a skilling outfit or skill gloves belong to, or null for any other item.</summary>
+        /// <summary>The skill whose gear set a skilling outfit, skill gloves or stealth gear (<see cref="Stealth"/>)
+        /// belong to, or null for any other item. A stealth pocket item is null too: pockets are shared by every set.</summary>
         public static string SkillOf(ItemDef it)
         {
             if (it == null) return null;
             if (it.Outfit != null) return it.Outfit.SkillId;
-            return it.Glove != null ? it.Glove.SkillId : null;
+            if (it.Glove != null) return it.Glove.SkillId;
+            return it.Stealth > 0 && it.Equip != null && GearSets.InSet(it.Equip.Slot) ? Stealth.SkillId : null;
         }
 
         /// <summary>"+5% Woodcutting XP · fills head, body and legs".</summary>

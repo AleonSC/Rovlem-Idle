@@ -36,7 +36,7 @@ pass. Finish the content instead.
       in `Tools/ArtGen/art/foraging.py` with a `tea(...)` sprite.
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
 - [ ] Sprite: `Items/<id>`.
-- [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`
+- [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
       (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
       needs accuracy or strength. Jewellery passes `null`. Armour needs defence and passes the style it is made
       for (plate `Melee`, leather `Ranged`, robes `Magic`; `Gear.Counts`: its accuracy and max hit only count with
@@ -47,6 +47,10 @@ pass. Finish the content instead.
 - [ ] A weapon, helmet, body, legs or shield (not a skilling outfit) needs a fight-scene look: an entry in
       `FIGHT_LOOKS` in `Tools/ArtGen/art/fight_gear.py` (new tiers in the metal/leather/robe/wood tables get one
       automatically). The art test checks `Anim/gear_<id>`.
+- [ ] Armour (a helmet, body or legs piece with defence) has an armour tier: the last argument of `Wear(...)`, 1 to 7
+      (`ArmourTiers.cs`; `Validate` checks, and that nothing else has one). It's set on the item, not worked out from
+      its level, so a drop or a quest reward can give any tier. Guideline: the tier of the plate worn at about its
+      level (tier 1 at 1, 2 at 10, 3 at 20, 4 at 40, 5 at 60, 6 at 80, 7 at 90), so a tier never skips progression.
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give a monster the drop), a robe
       tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
@@ -78,6 +82,11 @@ pass. Finish the content instead.
       metal's bar and the gem. Gear with no combat bonus, worn in any gear set (`Validate` checks). A new gathering or
       processing skill must join exactly one gem's group (`SkillingJewellery` test). Sprites come from `JEWEL_GEMS` and
       `JEWEL_METALS` in `Tools/ArtGen/art/crafting.py`.
+- [ ] Stealth gear (`ItemDef.Stealth`) is a row in `ContentDb.StealthItems`: Unique `Equipment` with no combat bonus, a
+      slot that fits its design (pocket items `Pocket`), `EquipStats.SkillId` = thieving and the level of the Thieving
+      job that drops it. Keep at least one piece per gear slot and the rows in stealth order (`Validate` and the
+      `StealthItems` test check). It only goes in the Thieving gear set, so it needs no fight look. Sprite: a draw
+      function in `STEALTH_ITEMS` (`Tools/ArtGen/art/thieving.py`).
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
       checks the drops).
@@ -267,8 +276,13 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
 - [ ] `Weakness`: the style it is weak to (`SkillIds.Melee`, `Ranged` or `Magic`; `Validate` checks). Fit the flavour
       (flyers → Ranged, bones and stone → Melee, spirits and beasts that fear fire → Magic) and keep each area mixed.
-- [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`). A player at that
-      combat level with no gear must not find it Deadly (`MonsterLevelMatchesPlayer` test): tune HP / max hit if so.
+- [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`).
+- [ ] `ArmourTier`: the armour tier it needs (`ArmourTiers.cs`: 1 to 7; the tier of the armour a player at its combat
+      level wears), or leave it at 0 (none) for practice monsters. Set `MaxHit` so a full plate set of its tier
+      takes about 18% of your HP a hit at its level: `MaxHit ≈ 0.18 × 100 × CombatLevel / (1 − soak of that set)`. The
+      `MonsterLevelMatchesPlayer` test checks: its tier is Fair at most, one tier behind can't one-shot you past the
+      eat line, two behind (and no armour, from tier 1 up) is Deadly. Leather and robes of one tier behind, with a
+      shield, mustn't be one-shot either (`StyleArmourOneTierBehind`): a new leather or robe tier sets `DefMult` for it.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.

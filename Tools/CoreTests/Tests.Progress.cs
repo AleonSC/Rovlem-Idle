@@ -97,7 +97,7 @@ static partial class Tests
         var monTip = wiki.Tip(WikiKind.Monster, "goblin", g);
         string mon = TipText(monTip);
         Check(monTip.Subtitle == "Monster" && monTip.Summary != null && monTip.Summary == content.Monster("goblin").Description, "monster card subtitle/summary");
-        Check(HasChip(monTip, WikiIcons.Kills, "0") && FindStat(monTip, "hitpoints").Value == "70" && FindStat(monTip, "max hit on you").Value == "50" && HasStat(monTip, "per attack"), "monster stats");
+        Check(HasChip(monTip, WikiIcons.Kills, "0") && FindStat(monTip, "hitpoints").Value == "70" && FindStat(monTip, "max hit on you").Value == "80" /* a tier behind: +60% */ && HasStat(monTip, "per attack"), "monster stats");
         Check(!mon.Contains("Time per kill") && !mon.Contains("Attack level") && !mon.Contains("Your kills") && mon.Contains("Drops|"), "simple monster tip: " + mon);
         foreach (var sec in monTip.Sections)
             if (sec.Title == "Drops") foreach (var l in sec.Lines) Check(l.Value == "", "bare drop name: " + l.Label + " " + l.Value);
@@ -592,6 +592,9 @@ static partial class Tests
         Check(Quests.Current(g.State, q).Kind == QuestStepKind.Boss, "boss step");
         g.DevSetAllLevels(99);
         Check(g.StartQuestBoss(Lantern) == null, "fight the boss on its step");
+        // The boss's armour tier, put on once the fight wears the combat set (so the set keeps it).
+        foreach (var p in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs" }) g.State.Bank.Add(p, 1);
+        g.EquipBest();
         for (int i = 0; i < 600 && Quests.Current(g.State, q).Kind == QuestStepKind.Boss; i++)
         {
             if (g.IsIdle) g.StartQuestBoss(Lantern);

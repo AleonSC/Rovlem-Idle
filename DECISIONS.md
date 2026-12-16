@@ -14,6 +14,11 @@ Entry format:
 - Rejected: a collection view with ghosts for missing items (per-skill rows, sectioned grid, a "Finds" card per skill),
   and a built-in Skilling tab.
 
+## 2026-12-16: Gear slots list the bank's fitting gear
+- Decision: clicking an empty slot in the Gear window or the Combat Gear popup lists every bank item that fits it (best first) with Equip; clicking a taken slot shows only the worn item's stats and a button that sends it back to the bank. Replaces "the Gear window lists no gear to put on: that's the bank's job".
+- Why: "i want it to check the bank for all items compatible with the slot and show them in the list under when clicking on a blank slot. when clicking on a taken slot, just show the current item stats and the option to remove it to bank."
+- Rejected: none.
+
 ## 2026-12-16: Bank Equip opens on the gear's own combat style set
 - Decision: selecting combat gear in the bank sets the Set dropdown to that gear's style (bow and leather Ranged, sword and plate Melee, staff and robes Magic); gear with no style keeps the worn set.
 - Why: "i want a piece of gear to automatically select its respective combat style equipment set in the bank item panel".
@@ -31,6 +36,63 @@ Entry format:
 - Why: the owner's reasoning (their words where possible; "not given" if they gave none).
 - Rejected: the other options, if there were any.
 ```
+
+## 2026-12-16: Combat skill pages use one window with Abilities / Skill tree tabs
+- Decision: the Melee, Ranged and Magic pages put Abilities and the Skill tree in one full-width window with tabs
+  (mockup `mockups/skill-page-layout`, option B). Abilities are tall tiles with big icons and full descriptions, and can
+  be dragged and dropped onto rotation slots. The Skill tree is drawn as a tree (root, 3 branches, links) with sockets
+  left for side nodes.
+- Why: the side-by-side windows weren't the same size and "look off"; abilities needed "more emphasis on the icons
+  and the descriptions"; "the abilities section is perfect, except make it so players can drag and drop ability icons
+  into the rotation slot"; "make it more like a tree since i want to add side nodes one day".
+- Rejected: option A (both windows side by side at the same height).
+
+## 2026-12-16: Stealth follows a curve
+- Decision: a job's perception = the Thieving level you'll have 10 levels past it (99 max) + proficiency 99 + the gear
+  stealth it needs, 1 + 44 × (level / 95)^2.2 (+1 at the Farmer, +45 at the top heist of the 49 a full set gives).
+- Why: the owner wants "a little to help cap off the early game stuff and then by the end game ... you really need to make
+  sure you have bonuses", and "if you only do the first node until 99 and never use gear, i want it to max out at 100%".
+  Shown with a simulation in the real game code before building: Farmer-only, no gear, reaches 100% at level 55.
+- Rejected: trimming the gear back to +40 total with the old straight-line perception; keeping it as it was.
+
+## 2026-12-16: Stealth items become worn stealth gear
+- Decision: all stealth items only give stealth while worn, equipped from the bank like totems. Each goes in the slot its
+  design suggests (hood on the head, slippers on the feet, a pocket item in a pocket), with at least one item for every
+  gear slot: 14 pieces, the 4 new ones from chests and break-ins. They go in the Thieving gear set (pocket items in
+  either pocket) and need the Thieving level of the job that drops them.
+- Why: owner request ("i want it to be worn to get the bonus ... equipable from the bank like the totems are"; "theyre worn
+  on any part, depending on the items design ... i want an item for each slot at least").
+- Rejected: only the Burlap Hood worn; every stealth item in the two pockets; one extra stealth slot.
+
+## 2026-12-16: Armour tier tag on the monster card's portrait (mockup option A)
+- Decision: build `mockups/armour-tier-tag` option A: a "TIER N" tag across the bottom edge of the monster portrait,
+  mirroring the LV tag; dim gold = enough, bright gold = 1 behind, red = 2+ behind; a hover explains it.
+- Why: owner picked A (the recommended one: the most compact, the card keeps its size).
+- Rejected: B (a fourth stat chip), C (a third line in the odds box).
+
+## 2026-12-16: Armour tiers are numbers set on the items
+- Decision: every helmet, body and legs piece carries an armour tier, 1 to 7 (bronze/leather/apprentice 1 ... astralite/
+  rifthide/astral 7); monsters show "Tier N". The tier is set on the item, not worked out from its wear level.
+- Why: owner's idea: "bronze and leather are just tier 1 and the monster says need tier 1", so similar tiers and other
+  ways to get them (drops, quest rewards, new armour lines) can be added later.
+- Rejected: tier from the wear level, named by metal / leather / robe (the earlier build).
+
+## 2026-12-16: Late leather and robes get more defence
+- Decision: leather and robe tiers worn at 40+ get extra defence (leather ×1.2, robes ×1.6), so with a shield one
+  armour tier behind is survivable for every style, as with plate. Plate still blocks the most.
+- Why: owner picked evening out Ranged and Magic over keeping them stricter late (after the armour-tier change, they
+  could be one-shot one tier behind where plate couldn't).
+- Rejected: a smaller tier penalty per style; keeping it strict.
+
+## 2026-12-16: Combat gates on armour tiers
+- Decision: idle combat should only work with the proper setup. Early combat is rough but doable; soon after it is
+  impossible without gearing up. Done with an armour-tier penalty: each monster from the Goblin on needs a tier; each
+  tier your armour is behind gives it +50% accuracy and +60% max hit. Max hits retuned so your tier's set takes ~18%
+  of your HP a hit at the monster's level, one tier behind ~33%, two behind over 40% (deadly). No armour dies from the
+  Bandit on.
+- Why: an audit showed you could fight with no gear up to combat 63 just by eating more food; the owner wants gear to
+  be what makes combat idle.
+- Rejected: retuning monster stats alone (can't make "no gear dies, right gear is fine" early, since early armour soaks little).
 
 ## 2026-12-16: Gear button: combat always means the current style
 - Decision: when the Gear button would open a combat set (from Combat, or gear last put into Melee/Ranged/Magic), it opens the

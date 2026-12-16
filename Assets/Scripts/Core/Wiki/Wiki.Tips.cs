@@ -257,7 +257,7 @@ namespace Lemrov
                 if (eq.Strength != 0) top.Stats.Add(new WikiStat("+" + eq.Strength, "max hit", ToneGood));
                 if (eq.Defence != 0) top.Stats.Add(new WikiStat("+" + eq.Defence, "defence", ToneGood));
                 tip.Notice = new WikiLine("Requires " + Gear.Requirement(c, eq), "", null, Gear.CanWear(c, st, it.Id) == null ? ToneGood : ToneBad);
-                if (Gear.Worn(st, eq.Slot) == it.Id) top.Add("Wearing it", "", null, ToneGood);
+                if (it.Stealth > 0 ? Stealth.Wearing(st, it.Id) : Gear.Worn(st, eq.Slot) == it.Id) top.Add("Wearing it", "", null, ToneGood);
             }
             if (it.Jewel != null)
             {
@@ -267,7 +267,7 @@ namespace Lemrov
             }
             if (it.Heal > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Heal), "HP healed when eaten", ToneGood));
             if (it.Stature > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Stature), "Stature when drunk", ToneGood));
-            if (it.Stealth > 0) top.Stats.Add(new WikiStat("+" + it.Stealth, "stealth while held", ToneGood));
+            if (it.Stealth > 0) top.Stats.Add(new WikiStat("+" + it.Stealth, "stealth when worn", ToneGood));
             if (st.LockedItems.Contains(it.Id)) top.Add("Locked", "won't be sold", null, ToneGood);
             if (st.FoodItemId == it.Id) top.Add("Combat food", "equipped", null, ToneGood);
             if (st.TeaItemId == it.Id) top.Add("Thieving tea", "equipped", null, ToneGood);

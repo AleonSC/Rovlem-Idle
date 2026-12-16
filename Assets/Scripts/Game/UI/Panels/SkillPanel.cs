@@ -413,21 +413,9 @@ namespace Lemrov.Unity.UI
             }
             if (style)
             {
-                // Combat styles have no nodes: their page is the skill tree, beside the Abilities card when it has any.
-                var treeCard = Banner.Card("card", "skilltree-card");
-                treeCard.Add(Banner.Section("Skill tree", null));
-                tree = SkillTree.Build(game, skill);
-                treeCard.Add(tree);
-                if (game.Content.AbilitiesFor(skill.Id).Count > 0)
-                {
-                    var pair = Ui.Div("style-page-row");
-                    pair.Add(treeCard);
-                    abilities = new AbilitiesCard(game, skill);
-                    pair.Add(abilities.Root);
-                    Ui.MarkEnds(pair);
-                    scroll.Add(pair);
-                }
-                else scroll.Add(treeCard);
+                // Combat styles have no nodes: their page is one card with Abilities / Skill tree tabs.
+                stylePage = new StylePage(game, skill, () => nodeScroll.CancelPress());
+                scroll.Add(stylePage.Root);
                 game.EquipmentChanged += RedrawTree;
                 game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
             }
@@ -586,16 +574,15 @@ namespace Lemrov.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
-            if (tree != null) { game.EquipmentChanged -= RedrawTree; game.TalentsChanged -= RedrawTree; }
-            if (abilities != null) abilities.Unbind();
+            if (stylePage != null) { game.EquipmentChanged -= RedrawTree; game.TalentsChanged -= RedrawTree; }
+            if (stylePage != null) stylePage.Unbind();
             scene.Unbind();
             if (pickScene != null) pickScene.Unbind();
         }
 
-        VisualElement tree;
         int treeLevel = -1;
         /// <summary>A combat style's Abilities card and proficiency line (null / false for other skills).</summary>
-        AbilitiesCard abilities;
+        StylePage stylePage;
         bool styleProf;
         Label profNote;
         long styleProfStamp;
@@ -614,7 +601,7 @@ namespace Lemrov.Unity.UI
             Ui.SetText(profNote, "from landing " + skill.Name.ToLowerInvariant() + " hits" + (next != null ? "  ·  next ability at " + next.Proficiency + ": " + next.Name : ""));
         }
 
-        void RedrawTree() { if (tree != null) SkillTree.Redraw(tree, game, skill); }
+        void RedrawTree() { if (stylePage != null) stylePage.RedrawTree(); }
 
         void AddBlur(VisualElement host, UnityEngine.Texture2D tex)
         {
@@ -749,8 +736,8 @@ namespace Lemrov.Unity.UI
             var ss = st.Skill(skill.Id);
             int lvl = ss.Level;
             if (styleProf) RefreshStyleProficiency();
-            if (abilities != null) abilities.Refresh();
-            if (tree != null && lvl != treeLevel)
+            if (stylePage != null) stylePage.Refresh();
+            if (stylePage != null && lvl != treeLevel)
             {
                 if (treeLevel >= 0) RedrawTree(); // a level-up may bring a skill point
                 treeLevel = lvl;
@@ -1396,7 +1383,7 @@ namespace Lemrov.Unity.UI
                     if (Node.Theft != null)
                     {
                         Ui.SetText(odds, Math.Round(game.TheftChance(Node) * 100) + "% success");
-                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + items " + Stealth.FromItems(game.Content, game.State)
+                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + gear " + Stealth.FromItems(game.Content, game.State)
                             + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
                     }
                     if (Node.Forage != null)

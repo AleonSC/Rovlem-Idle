@@ -45,6 +45,24 @@ static partial class Tests
         Check(order.Count == 3 && order[0].Id == "melee_rend" && order[1].Id == "melee_heavy_strike" && order[2].Id == "melee_whirlwind", "order kept, new one last");
         Check(Abilities.DamageBonus(content, st, SkillIds.Melee, 2.4) > 0, "the rotation adds damage");
 
+        // Drag and drop: swap within the rotation, replace from outside it, append into an empty open slot.
+        Check(g.PlaceAbility("melee_whirlwind", 0, out why), "place: " + why);
+        order = Abilities.Rotation(content, st, SkillIds.Melee);
+        Check(order[0].Id == "melee_whirlwind" && order[2].Id == "melee_rend", "dropping on a full slot swaps");
+        Check(g.PlaceAbility("melee_shield_bash", 1, out why) && !Abilities.IsOn(st, content.Ability("melee_heavy_strike")), "an outside ability takes the slot");
+        Check(!g.PlaceAbility("melee_heavy_strike", 3, out why) && why.Contains("50"), "slot 4 shut below 50: " + why);
+        Check(!g.PlaceAbility("melee_battle_cry", 0, out why) && why.Contains("80"), "a locked ability can't be placed: " + why);
+        g.SetAbilityOn("melee_rend", false, out why);
+        Check(g.PlaceAbility("melee_heavy_strike", 2, out why) && Abilities.Rotation(content, st, SkillIds.Melee)[2].Id == "melee_heavy_strike", "an empty slot appends");
+        Check(g.PlaceAbility("melee_whirlwind", 2, out why) && Abilities.Rotation(content, st, SkillIds.Melee)[0].Id == "melee_heavy_strike", "a swap from first to last");
+        g.SetAbilityOn("melee_heavy_strike", false, out why);
+        g.PlaceAbility("melee_rend", 2, out why);
+        order = Abilities.Rotation(content, st, SkillIds.Melee);
+        Check(order.Count == 3 && order[0].Id == "melee_shield_bash" && order[1].Id == "melee_whirlwind" && order[2].Id == "melee_rend", "rotation after drops");
+        // Back to the order the save check below expects (rend, heavy strike, whirlwind).
+        g.SetAbilityOn("melee_shield_bash", false, out why); g.SetAbilityOn("melee_whirlwind", false, out why);
+        g.SetAbilityOn("melee_heavy_strike", true, out why); g.SetAbilityOn("melee_whirlwind", true, out why);
+
         // Saved; a stale id or a slot lost to lower proficiency (bad data) is ignored, not crashed on.
         st.Rotation[SkillIds.Melee].Add("melee_gone");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
@@ -63,6 +81,7 @@ static partial class Tests
         st.StyleProficiency[SkillIds.Melee] = XpTable.XpForLevel(99);
         st.Bank.Add("bronze_sword", 1);
         g.Equip("bronze_sword");
+        foreach (var p in new[] { "steel_helmet", "steel_platebody", "steel_platelegs" }) { st.Bank.Add(p, 1); g.Equip(p); } // the troll's armour tier
         foreach (var id in new[] { "melee_heavy_strike", "melee_shield_bash", "melee_rend", "melee_riposte" }) Check(g.SetAbilityOn(id, true, out why), id + ": " + why);
         var uses = new Dictionary<string, int>();
         int bleeds = 0, stunned = 0;

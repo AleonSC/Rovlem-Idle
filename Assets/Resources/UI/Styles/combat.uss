@@ -278,6 +278,17 @@
 .monster-level.matchup-within { border-color: var(--gold); color: var(--gold-bright); }
 .monster-level.matchup-stretch { border-color: var(--gold-bright); color: var(--gold-bright); }
 .monster-level.matchup-beyond { border-color: var(--danger); color: var(--danger-light); }
+/* Armour tier tag ("TIER 2"): across the well's bottom edge, mirroring LV. Dim gold = your armour is enough, bright
+   gold = 1 tier behind, red = 2+ behind (ArmourTiers). The well grows so the sprite clears it. */
+.monster-well.has-armour { height: 78px; padding-bottom: 12px; }
+.monster-armour { position: absolute; bottom: -10px; margin: 0; padding: 0 5px; background-color: var(--panel); border-color: var(--gold-dark); }
+.monster-armour .gold-tag-icon { width: 12px; height: 12px; margin-right: 3px; }
+.monster-armour .gold-tag-text { font-size: 10px; letter-spacing: 0.6px; color: var(--gold); }
+.monster-armour.armour-behind { border-color: var(--gold-bright); }
+.monster-armour.armour-behind .gold-tag-text { color: var(--gold-bright); }
+.monster-armour.armour-far { border-color: var(--danger); background-color: var(--danger-wash); }
+.monster-armour.armour-far .gold-tag-text { color: var(--danger-light); }
+.monster-card.folded .monster-well.has-armour { height: 58px; padding-bottom: 10px; }
 /* Stat chips: icon, bold number (HP red, ATK gold, DEF steel), dim label. */
 .monster-stats { flex-wrap: wrap; margin-top: 6px; }
 .monster-stat { height: 20px; margin: 0 4px 2px 0; padding: 0 6px 0 4px; align-items: center; border-width: 1px; border-color: var(--border); background-color: var(--bg); }

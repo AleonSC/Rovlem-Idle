@@ -68,6 +68,11 @@ and, at 99, gloves with a perk of their own.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar, refilled by tea). The coin skill.
+  Stealth needed follows a curve: level and proficiency alone master the early and mid jobs (only ever doing the
+  Farmer reaches 100% around level 55), while the top jobs need nearly a full set of stealth gear even at 99.
+  **Stealth gear**: rare finds from marks, chests and break-ins (one of each), at least one for every gear slot (Burlap
+  Hood +1 ... Shadow Key +8, 14 in all). It only counts while worn in your Thieving gear set (pocket items in a pocket),
+  equipped from the bank or the Gear window, and needs the Thieving level of the job that drops it.
 - **Cartography**: survey a 20×15 world map tile by tile. Charted land opens richer nodes in other skills; points of
   interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
 
@@ -87,7 +92,7 @@ and, at 99, gloves with a perk of their own.
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
 - **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
   second is about the same. Each monster is weak to one style (+15%).
-- **Gear**: 7 slots, plus 2 pockets for totems. Every style's gear comes in the same tiers, worn at
+- **Gear**: 7 slots, plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
@@ -99,12 +104,15 @@ and, at 99, gloves with a perk of their own.
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Ranged/
   Magic, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
   town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
-  cards: the LV tag on the icon's top edge, HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
+  cards: the LV tag on the icon's top edge, the armour tier it needs ("TIER 2") on its bottom edge (dim gold: your
+  armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
   its max hit), time and xp per kill, Loot and Fight.
-- **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
+- **Combat style pages** (Melee, Ranged, Magic): one window with Abilities / Skill tree tabs.
+- **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
+  icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
 - **Abilities** (every style): landing hits raises that style's proficiency (1-99). Each style unlocks 7 abilities (at
-  5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on and order them on the style's
-  page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.
+  5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on, or drag their icons onto rotation slots
+  (dropping on a full slot swaps; drag one off the strip to remove), on the style's page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.
   - Melee: Heavy Strike (200%), Shield Bash (stun: skips an enemy attack), Rend (bleed), Whirlwind (3 hits), Riposte
     (strikes back after a miss), Execute (300% under 25% HP), Battle Cry (+20% damage and accuracy for 10 s).
   - Ranged: Power Shot (200%), Pinning Shot (stun), Volley (3 arrows at 70%), Aimed Shot (can't miss, 150%), Hunter's
@@ -113,8 +121,17 @@ and, at 99, gloves with a perk of their own.
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Ranged and Magic abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark.
+- **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 7, shown on the item: bronze, leather
+  and apprentice robes are tier 1 (worn at 1), then iron/studded/initiate 2 (10), steel 3 (20), duskite 4 (40),
+  starsteel 5 (60), aurorite 6 (80), astralite/rifthide/astral 7 (90); rare pieces carry their own (Bone Helmet 3,
+  Golem Helm 4, Frostplate 5). From the Goblin (tier 1) on, each monster says the tier it needs. Your tier is the
+  average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0). Each tier behind gives the monster +50% accuracy and +60% max
+  hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%
+  (lots of food); two behind over 40%, so one hit can kill you from the eat line whatever you eat. No armour dies from
+  the Bandit (combat 11) on. Leather and robes soak less than plate; from the 40 tier (Troll Hide, Mystic) on they
+  get extra defence (leather ×1.2, robes ×1.6), so with a shield one tier behind is still survivable (plate still
+  blocks the most). Without a shield, robes one tier behind can be one-shot late on.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
-  The last five areas need armour of their tier or you die whatever you eat.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 
