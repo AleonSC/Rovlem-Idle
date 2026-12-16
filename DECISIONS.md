@@ -6,6 +6,13 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Potion belt slots get a Choose picker
+- Decision: each belt slot (combat, skilling) has a Choose/Change button that opens a popup of icon tiles, like the
+  combat food picker: Empty, then every potion of that kind in your bank. Picking one drinks it into the slot. The "In your bank" list under the slots is removed.
+- Why: "make it so the potion window has an option to choose the skilling or combat potion, which opens a window
+  similar to the food window in combat". Approved the mockup, and dropped the bank list: "its not useful now
+  with the extra sub window".
+
 ## 2026-12-16: No natural HP regen
 - Decision: HP doesn't regenerate on its own. Auto-eat is the passive way to heal; a regen item (Mint Mending, now
   1% of max HP a second) and lifesteal/Soul Siphon stay. The regen talents are replaced, not boosted: Second Wind,
