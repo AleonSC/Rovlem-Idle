@@ -128,7 +128,8 @@ and, at 99, gloves with a perk of their own.
 
 ## Helpers
 - **Action queue**: line up to 24 hours of actions, each with an optional early stop.
-- **Active play**: clicking advances the current action by 15%.
+- **Active play**: clicking the node or the action bar advances the current action by 15%. A one-time tip says so once
+  the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 8 steps with Foreman Hale; sidebar entries open as you go.
 
 ## Money
