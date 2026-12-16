@@ -343,6 +343,8 @@ namespace Lemrov.Unity.UI
             else if (view == ShopView.Supplies) { if (coinCheck.Due(0.2f)) RefreshSupplies(); }
             else RefreshUpgrades();
             RefreshNew();
+            // The tutorial's sale: GameScreen's guide glows the Sell tab until you're on it.
+            sellTab.EnableInClassList("tutorial-guide", !selling && Tutorial.GuidesSale(game.Content, game.State));
         }
 
         // ---------------- Upgrades ----------------

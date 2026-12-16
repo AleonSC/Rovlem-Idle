@@ -1279,6 +1279,7 @@ namespace Lemrov.Unity.UI
                 bool wanted = Tutorial.Wants(game.Content, game.State, Node.Id, null);
                 Ui.Show(questTag, wanted);
                 Root.EnableInClassList("tutorial-target", wanted);
+                Root.EnableInClassList("tutorial-guide", Tutorial.Guides(game.Content, game.State, Node.Id, null)); // GameScreen's guide glows it
                 Ui.Show(lockText, locked);
                 timer.Set(active ? sa.Progress01 : 0);
                 bool stunned = active && sa.StunLeft > 0;

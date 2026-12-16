@@ -23,12 +23,42 @@
 .tutorial-tracker-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .tutorial-tracker-kicker { font-size: 10px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); }
 .tutorial-tracker-objective { font-size: 12px; -unity-font-style: bold; color: var(--text); white-space: normal; margin-top: 1px; }
+/* The step's goals as a checklist (steps with more than one): done green, the one the guide points at gold. */
+.tutorial-tracker-goals { margin-top: 7px; }
+.tutorial-tracker-goal { align-items: center; margin: 1px 0; }
+.tutorial-tracker-gem { width: 7px; height: 7px; rotate: 45deg; margin: 0 7px 0 2px; background-color: var(--border); flex-shrink: 0; }
+.tutorial-tracker-goal-text { font-size: 11px; color: var(--text-dim); margin: 0; padding: 0; }
+.tutorial-tracker-goal.done .tutorial-tracker-gem { background-color: var(--good); }
+.tutorial-tracker-goal.done .tutorial-tracker-goal-text { color: var(--good); }
+.tutorial-tracker-goal.now .tutorial-tracker-gem { background-color: var(--gold-bright); }
+.tutorial-tracker-goal.now .tutorial-tracker-goal-text { color: var(--gold-bright); -unity-font-style: bold; }
 .tutorial-tracker-bar { height: 6px; margin-top: 8px; border-radius: 0; }
 .tutorial-tracker-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
 .tutorial-tracker-foot { justify-content: space-between; margin-top: 4px; }
 .tutorial-tracker-note { font-size: 11px; color: var(--text-dim); }
 .tutorial-tracker.waiting .tutorial-tracker-note { color: var(--gold-bright); -unity-font-style: bold; }
 .tutorial-tracker-count { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
+
+/* The guide (TutorialGuide): a soft gold glow (Art/Ui/glow_ring, 16 px out; code breathes its opacity) around what to
+   click next, and a gold "◆ OPEN MINING" plank with an arrow beside it. Its own layer: never takes clicks. */
+.guide-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.guide-glow {
+    position: absolute; background-image: resource("Art/Ui/glow_ring"); -unity-background-image-tint-color: var(--gold-bright);
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.67px;
+}
+.guide-pointer { position: absolute; align-items: center; }
+.guide-pointer.right { flex-direction: row; }
+.guide-pointer.below { flex-direction: column; }
+.guide-pointer.above { flex-direction: column-reverse; }
+.guide-arrow { width: 22px; height: 22px; -unity-background-image-tint-color: var(--gold-bright); margin: 2px; }
+.guide-label {
+    align-items: center; padding: 4px 12px; background-color: var(--gold);
+    border-top-width: 2px; border-bottom-width: 2px; border-top-color: var(--gold-bright); border-bottom-color: var(--gold-dark);
+}
+.guide-gem { width: 6px; height: 6px; rotate: 45deg; background-color: var(--panel); margin-right: 7px; }
+.guide-label-text { font-size: 12px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--panel); margin: 0; padding: 0; white-space: nowrap; }
+/* The target itself: a bright gold edge (the glow does the rest). */
+.tutorial-guide.node-card, .tutorial-guide.monster-card, .tutorial-guide.tutorial-tracker { border-color: var(--gold-bright); }
 
 /* Hale's dialog (TutorialWindow): a wide popup. */
 .popup.tutorial-window { width: 660px; }

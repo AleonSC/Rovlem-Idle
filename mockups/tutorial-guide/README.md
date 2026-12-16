@@ -1,5 +1,8 @@
 # Tutorial guide mockups
 
+Approved and built (`Widgets/TutorialGuide.cs`, `GameScreen.Tutorial.cs`; see DECISIONS.md). The tracker shows the
+goals as a checklist; the mockup's "Open Mining" row is left out (the pointer says it).
+
 The tutorial points at the one thing to click next: a soft gold glow around it (breathes slowly) (sidebar entry, node card, tracker)
 and a gold "◆ DO THIS" pointer with an arrow. The tracker lists the step's sub-goals (done green, current gold),
 and the glow moves as each one is done. Nothing is blocked or dimmed: the player can still click anywhere.

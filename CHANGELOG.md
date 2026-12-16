@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-16
+
+- Tutorial: a soft gold glow and a "◆ OPEN MINING" / "START HERE" pointer show where to go next: the skill in the sidebar, then the node to work, then the next node, then the tracker when it's time to talk to Hale. The tracker lists each goal of the step (done in green, current in gold)
+
 ## 2026-12-15
 
 - Gear window: looking at a set you don't wear, the box above the slot now just says "Currently editing Combat skill's loadouts" (the longer explanation is on the subtitle's hover)

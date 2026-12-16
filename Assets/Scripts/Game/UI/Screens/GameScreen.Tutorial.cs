@@ -1,13 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
+using UnityEngine;
 
 namespace Lemrov.Unity.UI
 {
     // The tutorial (Tutorial.cs) on screen: sidebar entries, tabs, tiles and top-bar buttons show only once reached;
-    // the tracker card; Hale's dialog opening by itself when a step begins; and one-time tips (Tips.cs).
+    // the tracker card; the guide (a glow and pointer on what to click next); Hale's dialog opening by itself when a step
+    // begins; and one-time tips (Tips.cs).
     public sealed partial class GameScreen : Panel
     {
         TutorialTracker tracker;
+        TutorialGuide guide;
+        /// <summary>The sidebar key of the panel on show (<see cref="Select"/>).</summary>
+        string shownKey;
         Label moreSoon;
         VisualElement tutorialLayer, tipLayer;
         Throttle reachCheck, tipCheck;
@@ -20,6 +25,9 @@ namespace Lemrov.Unity.UI
         {
             tracker = new TutorialTracker(OpenTutorial);
             sidebar.Insert(sidebar.IndexOf(carousel) + 1, tracker.Root);
+            // Over the sheets (portrait's Skills tiles), under the windows' dialogs and every popup opened later.
+            guide = new TutorialGuide();
+            Root.Insert(Root.IndexOf(windowHost) + 1, guide.Root);
         }
 
         /// <summary>The reach key of a sidebar key: a skill id, or "#bank" without the '#'.</summary>
@@ -58,6 +66,7 @@ namespace Lemrov.Unity.UI
         {
             tracker.Refresh(game);
             RefreshReach(false);
+            RefreshGuide();
             if (game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return;
             if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return;
             if (Tutorial.DialogDue(game.Content, game.State)) { OpenTutorial(); return; }
@@ -66,6 +75,82 @@ namespace Lemrov.Unity.UI
             if (tip == null) return;
             Tips.MarkSeen(game.State, tip.Id);
             tipLayer = TipPopup.Open(Root, game, tip, OpenWiki);
+        }
+
+        /// <summary>
+        /// Where the guide points: the next open goal's sidebar entry (or portrait tab) until its panel is on show, then
+        /// its card there (hidden once that job is running), or the Shop's Sell tab for the sale; once every goal is met
+        /// (or on a Talk step), the tracker. Nothing while a dialog or window is up, or offline catch-up runs.
+        /// </summary>
+        void RefreshGuide()
+        {
+            VisualElement target = null;
+            string text = null;
+            if (!GuideBlocked())
+            {
+                var c = game.Content;
+                var step = Tutorial.Current(c, game.State);
+                int next = Tutorial.NextGoal(c, game.State);
+                if (step != null && next < 0)
+                {
+                    var npc = c.Npc(c.Tutorial.NpcId);
+                    target = tracker.Root;
+                    text = "TALK TO " + (npc != null ? npc.Name.Substring(npc.Name.LastIndexOf(' ') + 1) : "THE FOREMAN").ToUpperInvariant();
+                }
+                else if (step != null)
+                {
+                    string place = Tutorial.GoalPlace(step, step.Goals[next]);
+                    string navKey = place == null ? null : c.Skill(place) != null ? place : "#" + place;
+                    if (navKey != null && navKey != shownKey) target = NavTarget(navKey, out text);
+                    else if (shown != null)
+                    {
+                        shown.Root.Query(className: "tutorial-guide").ForEach(e =>
+                        {
+                            Rect r;
+                            if (target == null && TutorialGuide.OnScreen(e, out r)) target = e;
+                        });
+                        if (target != null && (target.ClassListContains("active") || target.ClassListContains("fighting"))) target = null; // doing it
+                        text = Tutorial.GuidesSale(c, game.State) ? "SELL SOMETHING" : "START HERE";
+                    }
+                }
+            }
+            guide.Point(target, text, target == null ? TutorialGuide.Side.Below : GuideSide(target));
+            guide.Update();
+        }
+
+        bool GuideBlocked()
+        {
+            if (game == null || game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return true;
+            if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return true;
+            foreach (var w in new Window[] { foodWindow, potionWindow, gearWindow, dailyWindow, menuWindow })
+                if (w != null && w.IsOpen) return true;
+            return false;
+        }
+
+        /// <summary>The visible way to a panel: its sidebar entry or sheet tile, else (portrait) its bottom tab.</summary>
+        VisualElement NavTarget(string navKey, out string text)
+        {
+            text = null;
+            Rect r;
+            foreach (var n in navItems)
+                if (n.Key == navKey)
+                {
+                    text = "OPEN " + n.Label.ToUpperInvariant();
+                    if (TutorialGuide.OnScreen(n.Root, out r)) return n.Root;
+                }
+            VisualElement tab;
+            string tabKey = TabOf(navKey);
+            if (tabKey != null && tabs.TryGetValue(tabKey, out tab) && TutorialGuide.OnScreen(tab, out r)) return tab;
+            return null;
+        }
+
+        /// <summary>Pointer beside the sidebar's entries, under cards, over the portrait tab bar.</summary>
+        TutorialGuide.Side GuideSide(VisualElement target)
+        {
+            var r = target.worldBound;
+            var all = Root.worldBound;
+            if (!portrait && r.center.x < all.xMin + all.width * 0.3f && r.width < all.width * 0.3f) return TutorialGuide.Side.Right;
+            return r.yMax + 60 < all.yMax ? TutorialGuide.Side.Below : TutorialGuide.Side.Above;
         }
 
         static bool IsOpen(VisualElement layer) { return layer != null && layer.parent != null && !layer.ClassListContains("ui-closing"); }
