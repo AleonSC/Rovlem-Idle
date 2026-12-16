@@ -726,6 +726,7 @@ namespace Lemrov.Unity.UI
                 bool wanted = Tutorial.Wants(c, st, null, kv.Key.Id);
                 Ui.Show(kv.Value, wanted);
                 kv.Value.parent.EnableInClassList("tutorial-target", wanted);
+                kv.Value.parent.EnableInClassList("tutorial-guide", Tutorial.Guides(c, st, null, kv.Key.Id));
             }
             int hpl = st.Level(SkillIds.Hitpoints);
             long styleLevels = 0;
