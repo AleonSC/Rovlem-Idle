@@ -81,7 +81,7 @@ namespace Lemrov.Unity.UI
             eatTick = Ui.Div("food-eat-tick");
             hpBar.Add(eatTick);
             hp.Add(hpBar);
-            HoverCard.Hint(hp, "Your HP: " + GameRules.HpPerHitpointsLevel + " a Hitpoints level, more with Thick Hide. Food is eaten below the line.");
+            HoverCard.Hint(hp, "Your HP: " + GameRules.StartingHp + ", +" + GameRules.HpPerHitpointsLevel + " a Hitpoints level, more with Thick Hide. Food is eaten below the line.");
             row.Add(hp);
 
             regen = Add(row, Art.Talent(TalentEffect.Regen), "Regen", "HP regained every second while you fight: Steady Breath, your style's own regen talent and potions add to it");

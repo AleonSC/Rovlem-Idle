@@ -385,7 +385,7 @@ namespace Lemrov
             if (s.Id == SkillIds.Hitpoints)
             {
                 // The Survival tree: always on, whatever style you fight with.
-                o.Add("Max HP", Format.Whole(PlayerHealth.Max(c, st)) + "  ·  " + GameRules.HpPerHitpointsLevel + " a level");
+                o.Add("Max HP", Format.Whole(PlayerHealth.Max(c, st)) + "  ·  " + GameRules.StartingHp + " +" + GameRules.HpPerHitpointsLevel + " a level");
                 o.Add("Skill points", Talents.PointsFree(c, st, s.Id) + " to spend  ·  " + Talents.PointsSpent(c, st, s.Id) + " spent  ·  1 every "
                     + GameRules.LevelsPerSkillPoint + " levels", null, Talents.PointsFree(c, st, s.Id) > 0 ? ToneGood : 0);
                 var hs = p.NewSection("Survival tree (always on; the Hitpoints page)");

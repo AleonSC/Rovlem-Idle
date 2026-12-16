@@ -279,7 +279,7 @@ static partial class Tests
         Check(g.State.Level(SkillIds.Hitpoints) == 1, "hitpoints starts at 1: " + g.State.Level(SkillIds.Hitpoints));
         Check(PlayerHealth.Max(g.Content, g.State) == 100, "100 HP at level 1");
         g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(5);
-        Check(PlayerHealth.Max(g.Content, g.State) == 500, "100 HP a level: " + PlayerHealth.Max(g.Content, g.State));
+        Check(PlayerHealth.Max(g.Content, g.State) == 140, "10 HP a level after the first: " + PlayerHealth.Max(g.Content, g.State));
     }
 
     static void CombatTimersSaved()
@@ -361,7 +361,7 @@ static partial class Tests
         double taken = CombatFormulas.DamageTakenPerKill(content, g.State, m), lost = CombatFormulas.HpLostPerKill(content, g.State, m);
         double regen = PlayerHealth.Max(g.Content, g.State) * GameRules.HpRegenPerSecond * CombatFormulas.SecondsPerKill(content, g.State, m);
         Check(taken > 0 && Math.Abs(lost - Math.Max(0, taken - regen)) < 1e-6, "HP lost = damage taken - regen: " + taken + " - " + regen);
-        if (lost > 0) Check(CombatFormulas.KillsOnFood(content, g.State, m) == Math.Floor(1000 * 2400 / lost), "kills = food healing / HP lost per kill");
+        if (lost > 0) Check(CombatFormulas.KillsOnFood(content, g.State, m) == Math.Floor(1000 * content.Item("moonray").Heal / lost), "kills = food healing / HP lost per kill");
         string why;
         g.StartCombat("bandit", out why);
         g.Tick(900);

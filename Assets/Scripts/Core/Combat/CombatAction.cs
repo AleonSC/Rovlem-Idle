@@ -50,7 +50,7 @@ namespace Lemrov
     /// your gear also takes a <see cref="CombatLoadout"/> read once by the caller.</summary>
     public static class CombatFormulas
     {
-        public static int PlayerMaxHp(int hitpointsLevel) { return hitpointsLevel * GameRules.HpPerHitpointsLevel; }
+        public static int PlayerMaxHp(int hitpointsLevel) { return GameRules.StartingHp + (Math.Max(1, hitpointsLevel) - 1) * GameRules.HpPerHitpointsLevel; }
         public static int PlayerMaxHit(int meleeLevel, int gearStrength = 0) { return 10 + (int)Math.Floor(meleeLevel * 1.3) + gearStrength; }
         /// <summary>Accuracy or evasion rating: level, scaled by a gear bonus (+64 doubles it). Monsters have no bonus.</summary>
         public static double Rating(int level, int bonus = 0) { return (level + 8) * (64.0 + bonus); }
