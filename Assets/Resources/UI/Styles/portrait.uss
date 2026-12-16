@@ -162,7 +162,6 @@
 .portrait .bank-editor-delete { margin-left: 0; }
 .portrait .combat-bar { flex-wrap: wrap; }
 .portrait .combat-bar-sep { display: none; }
-.portrait .combat-you { width: 100%; margin: 0 0 8px 0; }
 .portrait .rotation-box, .portrait .combat-style-bar .stance-pick { width: 100%; flex-grow: 0; margin-top: 8px; }
 .portrait .combat-style-bar .style-tile { flex-grow: 1; width: auto; }
 /* Column direction: a 0 basis would mean 0 height, so cells take their content's height. */
@@ -229,6 +228,7 @@
 .portrait .scene-caption { max-width: 96%; font-size: 11px; }
 /* Combat: the enemy plate wide enough for "Elder Drake 2200 / 2200" on one line. */
 .portrait .combat-plate { width: 172px; }
+.portrait .combat-you-plate { width: 220px; left: 12px; top: 12px; }
 .portrait .combat-streak { top: 66px; } /* below the enemy's nameplate */
 .portrait .combat-cell { margin-bottom: 10px; }
 .portrait .node-group-head { margin-right: 0; }

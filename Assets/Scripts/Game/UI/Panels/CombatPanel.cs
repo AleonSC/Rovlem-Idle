@@ -7,8 +7,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Idle combat: a skill-page header for the style you fight with (CombatPanel.Header.cs), the fight scene (<see cref="CombatScene"/>: you and the monster trading blows in the
-    /// area's backdrop; the Gear button at its bottom left opens the style's loadouts), then two long bars (yours: HP,
-    /// food and the ability rotation; the style bar: Melee/Ranged/Magic, stance or spell, skill tree;
+    /// area's backdrop; your nameplate with HP and food at its top left, the food well opening the food popup; the Gear
+    /// button at its bottom left opens the style's loadouts), then two long bars (the ability rotation; the style bar: Melee/Ranged/Magic, stance or spell, skill tree;
     /// CombatPanel.Cards.cs), the route map of areas from town outward (Areas.cs), and the selected area's monsters.
     /// </summary>
     public sealed partial class CombatPanel : Panel
@@ -129,14 +129,15 @@ namespace Lemrov.Unity.UI
             var sceneFrame = Banner.Card("scene-card", "combat-scene-frame");
             sceneFrame.Add(scene.Root);
             sceneFrame.Add(BuildGearButton());
+            foodBox = new FoodBox(game, false, true);
+            sceneFrame.Add(BuildYouPlate()); // your HP and food, top left
             Root.Add(sceneFrame);
             Root.Add(scroll);
 
             // The Reaper's claim (he waits, his Keep, the Mark) first: it's what stops you fighting.
             reaper = new ReaperCard(game, toasts);
             scroll.Add(reaper.Root);
-            // Two long bars: you (HP, food, rotation), then the style (style, stance or spell, skill tree).
-            foodBox = new FoodBox(game, false, true);
+            // Two long bars: the ability rotation, then the style (style, stance or spell, skill tree).
             scroll.Add(BuildVitals());
             scroll.Add(BuildStyleBar());
             gearBody = BuildGear(openGear); // shown in the Gear popup
