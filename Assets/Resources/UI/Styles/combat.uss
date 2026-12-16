@@ -249,9 +249,11 @@
 .route-stop.selected .route-name { color: var(--gold-bright); }
 .route-stop.locked .route-name { color: var(--text-dim); }
 .route-sub { font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; }
-/* The picked area's fold header: its name in gold, the flavour under it; the lock reason, then the cards, centred. */
+/* The picked area's fold header: its name in gold; a centred box with its flavour, the lock reason, then the cards. */
 .area-head { margin: 2px 0 12px 0; }
 .area-head .fold-head-title { font-size: 16px; letter-spacing: 0; }
+.area-desc { align-self: center; max-width: 560px; margin: -4px 0 12px 0; padding: 6px 18px; }
+.area-desc-text { font-size: 12px; color: var(--text-dim); -unity-font-style: italic; -unity-text-align: middle-center; white-space: normal; }
 .area-lock { color: var(--danger-light); margin: -4px 0 10px 0; -unity-text-align: middle-center; }
 .monster-grid { justify-content: center; }
 
