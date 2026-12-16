@@ -15,10 +15,19 @@ namespace Lemrov
     /// </summary>
     public static class Stealth
     {
-        /// <summary>A mark's perception from its level (<see cref="GameRules.PerceptionPerLevel"/>).</summary>
+        /// <summary>A job's perception from its level: the Thieving level you'll have by then
+        /// (<see cref="GameRules.PerceptionLevelsAhead"/> past it, 99 at most) + proficiency 99 + <see cref="GearNeeded"/>.</summary>
         public static int PerceptionFor(int level)
         {
-            return (int)Math.Round(GameRules.PerceptionBase + GameRules.PerceptionPerLevel * level);
+            return Math.Min(XpTable.MaxLevel, level + GameRules.PerceptionLevelsAhead) + XpTable.MaxLevel + GearNeeded(level);
+        }
+
+        /// <summary>The gear stealth a job of this level needs on top of mastering it: a curve, a little early and nearly
+        /// the full set at the top (<see cref="GameRules.PerceptionGearPower"/>).</summary>
+        public static int GearNeeded(int level)
+        {
+            return (int)Math.Round(GameRules.PerceptionGearBase
+                + GameRules.PerceptionGearTop * Math.Pow(Math.Max(0, level) / GameRules.PerceptionTopLevel, GameRules.PerceptionGearPower));
         }
 
         /// <summary>The skill whose gear set stealth gear goes in.</summary>
