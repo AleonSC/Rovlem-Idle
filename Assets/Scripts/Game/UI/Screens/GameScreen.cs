@@ -435,19 +435,16 @@ namespace Lemrov.Unity.UI
             return false;
         }
 
-        // The set the Gear button opens on when no skill panel is shown: the last skill panel visited or the last set
-        // equipped into, whichever came later (CombatKey = the picked style's set). Null = the worn set.
-        string gearKey;
-
-        /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on <see cref="gearKey"/>.</summary>
+        /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on the last set visited or
+        /// equipped into (<see cref="Game.LastGearSet"/>, saved).</summary>
         void OpenGear()
         {
             if (gearWindow == null) return;
             OpenOnly(gearWindow);
             if (!gearWindow.IsOpen || game == null) return;
-            string key = GearSetOf(shownKey) != null ? shownKey : gearKey;
+            string key = GearSetOf(shownKey) != null ? shownKey : game.LastGearSet;
             if (key == CombatKey) key = game.CombatSet;
-            if (key != null) gearWindow.ShowSet(key);
+            if (key != null && GearSets.Keys(game.Content).Contains(key)) gearWindow.ShowSet(key);
         }
 
         /// <summary>The panel's gear set key (a skill with loadouts, or CombatKey), or null.</summary>
@@ -457,8 +454,6 @@ namespace Lemrov.Unity.UI
             if (panelKey == CombatKey) return CombatKey;
             return GearSets.Keys(game.Content).Contains(panelKey) ? panelKey : null;
         }
-
-        void OnGearEquippedTo(string key) { gearKey = key; }
 
         /// <summary>Toggle one top-bar window and close the others.</summary>
         void OpenOnly(Window w)
@@ -502,7 +497,6 @@ namespace Lemrov.Unity.UI
                 game.QuestCompleted -= OnQuestCompleted;
                 game.TutorialStepReady -= OnTutorialStepReady;
                 game.GearSetWorn -= OnGearSetWorn;
-                game.GearEquippedTo -= OnGearEquippedTo;
                 game.ReaperCame -= OnReaperCame;
                 game.ActiveClicked -= OnActiveClicked;
             }
@@ -556,8 +550,6 @@ namespace Lemrov.Unity.UI
             game.QuestCompleted += OnQuestCompleted;
             game.TutorialStepReady += OnTutorialStepReady;
             game.GearSetWorn += OnGearSetWorn;
-            game.GearEquippedTo += OnGearEquippedTo;
-            gearKey = null;
             game.ReaperCame += OnReaperCame;
             game.ActiveClicked += OnActiveClicked;
             dailyWindow = new DailyWindow(game, toasts);

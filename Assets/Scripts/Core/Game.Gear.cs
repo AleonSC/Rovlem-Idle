@@ -227,8 +227,8 @@ namespace Lemrov
                 SyncWornLoadout();
             }
             InvalidateStats();
+            if (totem == null && State.GearSetWorn != null) State.GearSetLast = State.GearSetWorn;
             if (EquipmentChanged != null) EquipmentChanged();
-            if (totem == null && State.GearSetWorn != null && GearEquippedTo != null) GearEquippedTo(State.GearSetWorn);
             return true;
         }
 
