@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
 :root{--bg-deep:#0d0b09;--panel:#1c1815;--panel-2:#26201b;--panel-3:#312922;--border:#3e342b;--border-light:#5a4b3c;--text:#efe3cc;--text-dim:#a8977e;--gold:#d9ad55;--gold-bright:#f3cd75;--gold-dark:#8a6a2c;--on-gold:#1c1408}
-body{margin:0;background:#0a0908;font-family:Arial,sans-serif;color:var(--text);padding:24px;display:flex;gap:40px}
-.col{width:470px}.cap{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:bold;margin-bottom:10px}
+body{margin:0;background:#0a0908;font-family:Arial,sans-serif;color:var(--text);padding:24px;display:flex;gap:30px}
+.col{width:440px}.cap{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:bold;margin-bottom:10px}
 .sec{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:bold;color:var(--gold);font-size:13px;letter-spacing:1.5px}
 .sec small{color:var(--text-dim);font-weight:normal;letter-spacing:0;font-size:11px}.sec:after{content:"";flex:1;height:1px;background:var(--gold-dark)}
 .row{display:flex;align-items:center;padding:10px 12px;margin-bottom:8px;background:var(--panel);border:1px solid var(--gold)}
@@ -32,8 +32,13 @@ img{image-rendering:pixelated}
 <div class="row"><div class="well"><img src="shrimp.png"></div><div class="col2"><div class="name">Shrimp <span class="tag">EATING</span></div><div class="line">Heals 60 · ×1.2K</div></div><div class="btn sec2">Selected</div></div>
 <div class="row muted"><div class="well"><img src="trout.png"></div><div class="col2"><div class="name">Trout</div><div class="line">Heals 90 · ×340</div></div><div class="btn">Choose</div></div>
 </div>
-<div class="col" id="after"><div class="cap">MOCKUP: GEAR-SLOT BOX</div><div class="sec">YOUR FOOD <small>auto-eaten in combat</small></div>
-<div class="row muted"><div class="slot empty"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><div class="in"><img class="sil" src="food.png"></div></div><div class="col2"><div class="name">No food</div><div class="line">Don't eat in combat</div></div><div class="btn">Choose</div></div>
+<div class="col" id="after"><div class="cap">MOCKUP: SHRIMP EQUIPPED</div><div class="sec">YOUR FOOD <small>auto-eaten in combat</small></div>
+<div class="row muted"><div class="well empty"><div class="mark"></div></div><div class="col2"><div class="name">No food</div><div class="line">Don't eat in combat</div></div><div class="btn">Choose</div></div>
 <div class="row"><div class="slot selected"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><div class="in"><img src="shrimp.png"></div></div><div class="col2"><div class="name">Shrimp <span class="tag">EATING</span></div><div class="line">Heals 60 · ×1.2K</div></div><div class="btn sec2">Selected</div></div>
-<div class="row muted"><div class="slot"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><div class="in"><img src="trout.png"></div></div><div class="col2"><div class="name">Trout</div><div class="line">Heals 90 · ×340</div></div><div class="btn">Choose</div></div>
+<div class="row muted"><div class="well"><img src="trout.png"></div><div class="col2"><div class="name">Trout</div><div class="line">Heals 90 · ×340</div></div><div class="btn">Choose</div></div>
+</div>
+<div class="col"><div class="cap">MOCKUP: NO FOOD CHOSEN</div><div class="sec">YOUR FOOD <small>auto-eaten in combat</small></div>
+<div class="row"><div class="slot selected"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><div class="in"><img class="sil" src="food.png"></div></div><div class="col2"><div class="name">No food <span class="tag">EATING</span></div><div class="line">Don't eat in combat</div></div><div class="btn sec2">Selected</div></div>
+<div class="row muted"><div class="well"><img src="shrimp.png"></div><div class="col2"><div class="name">Shrimp</div><div class="line">Heals 60 · ×1.2K</div></div><div class="btn">Choose</div></div>
+<div class="row muted"><div class="well"><img src="trout.png"></div><div class="col2"><div class="name">Trout</div><div class="line">Heals 90 · ×340</div></div><div class="btn">Choose</div></div>
 </div></body></html>
