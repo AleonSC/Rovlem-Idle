@@ -535,7 +535,8 @@ static partial class Tests
         foreach (var g in new[] { bare, geared }) { g.State.Bank.Add("shrimp", 5000); g.SetFood("shrimp"); g.StartCombat("skeleton", out why); g.Tick(1800); }
         double kb = bare.State.Stats.Get(Stat.Kills("skeleton")), kg = geared.State.Stats.Get(Stat.Kills("skeleton"));
         Check(kg > kb * 1.3, "gear kills more: " + kg + " vs " + kb);
-        Check(geared.State.Stats.Get(Stat.FoodEaten) < bare.State.Stats.Get(Stat.FoodEaten), "and eats less");
+        Check(kg > 0, "steel kills skeletons");
+        Check(bare.State.Stats.Get(Stat.Deaths) > 0 && geared.State.Stats.Get(Stat.Deaths) == 0, "no armour three tiers behind dies; steel lives");
     }
 
     static void GearContent()

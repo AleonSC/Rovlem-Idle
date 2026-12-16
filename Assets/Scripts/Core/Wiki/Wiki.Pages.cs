@@ -527,6 +527,8 @@ namespace Lemrov
             o.Add("Hitpoints", m.Hitpoints.ToString());
             o.Add("Max hit", m.MaxHit + "  ·  " + CombatFormulas.MonsterMaxHit(c, st, m) + " on you (your armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st)) + ")", null,
                 CombatFormulas.IsDangerous(c, st, m) ? ToneBad : 0);
+            string armour = ArmourTiers.Describe(m, ArmourTiers.Of(c, st));
+            if (armour != null) o.Add("Armour needed", armour, null, ArmourTiers.Behind(m, ArmourTiers.Of(c, st)) > 0 ? ToneBad : ToneGood);
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());

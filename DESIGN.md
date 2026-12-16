@@ -113,8 +113,13 @@ and, at 99, gloves with a perk of their own.
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Ranged and Magic abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark.
+- **Armour tiers**: from the Goblin on, each monster needs an armour tier (bronze 1, iron 10, steel 20, duskite 40,
+  starsteel 60, aurorite 80, astralite 90; leather and robes have the same tiers). Your tier is the average of your
+  helmet, body and legs (an empty slot counts as none). Each tier behind gives the monster +50% accuracy and +60% max
+  hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%
+  (lots of food); two behind over 40%, so one hit can kill you from the eat line whatever you eat. No armour dies from
+  the Bandit (combat 11) on. Leather and robes soak less than plate, so late on they can't afford to fall behind.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
-  The last five areas need armour of their tier or you die whatever you eat.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 
