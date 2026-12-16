@@ -2,10 +2,11 @@
 
 The Hitpoints tab was empty (no nodes, tree or abilities). This fills it:
 
-- **Vitals** (top): your HP bar (live in a fight, with the auto-eat mark) and what Hitpoints does for you now: max HP,
-  regen, damage taken, how much your food heals, auto-eat point, knock-out time, its share of combat level. Each shows
-  its base and, in green, what the tree adds.
-- **Survival tree** (same layout as the Melee/Ranged/Magic trees, `SkillTree.cs`: framed head, points tag, columns of talent cards joined by link gems; stretched to the page width since Hitpoints has no Abilities card): 1 point per 3 Hitpoints levels (as the style trees), 3 branches × 3 rows, 5 ranks each; a box
+- **Vitals** (top, one compact row): HP bar (live in a fight, gold mark at the auto-eat point), regen, damage taken,
+  food healing, auto-eat point, knock-out time, share of combat level. Base value dim, the tree's bonus in green.
+- **Survival tree** (the new node-graph tree layout: root icon, gold branch lines, nodes with a + badge when a
+  rank can be bought, side node sockets for later, a detail panel on the right with Now / Next rank / Opens and the
+  + RANK ribbon): 1 point per 3 Hitpoints levels (as the style trees), 3 branches × 3 rows, 5 ranks each; a box
   needs 3 ranks in the one above. Always on, whatever style you fight with.
   - Endurance: Thick Hide (+3% max HP), Hardy (−2% damage taken), Last Stand (−6% damage taken under 25% HP).
   - Recovery: Steady Breath (+15% regen), Hearty Appetite (+6% food healing), Light Eater (4% a bite isn't used).
