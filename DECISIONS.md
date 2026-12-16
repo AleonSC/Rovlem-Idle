@@ -17,6 +17,12 @@ Entry format:
 - Rejected: regen talents that only boost potion regen; Mint Mending at 0.5%/s; dropping lifesteal; harmless
   dummies or starter food; lowering every monster's max hit; leaving threat tags as they were.
 
+## 2026-12-16: HP is 100 + 10 a Hitpoints level
+- Decision: max HP is 100 at Hitpoints 1 and +10 a level (was 100 a level). Monster max hits and food heals are scaled
+  by the same ratio at their level (new HP ÷ old HP there), so fights feel as before with smaller numbers.
+- Why: "make HP 100 by default again, and the HP skill gives you 10 per level"; asked about balance, chose "Rescale to
+  match" over changing HP alone.
+
 ## 2026-12-16: Bank Skilling filter, not a tab
 - Decision: the bank gets a "Skilling" filter chip (next to Sort) that narrows the open tab to skilling items: outfits,
   skill gloves, skilling jewellery, Thieving stealth items and Devotion relics. The normal grid, only those items.

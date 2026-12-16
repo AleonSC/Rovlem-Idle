@@ -892,7 +892,7 @@ namespace Lemrov
             Item(c, "cabbage", "Cabbage", ItemCategory.Resource, 6);
             Item(c, "wheat", "Wheat", ItemCategory.Resource, 3);
             Item(c, "pumpkin", "Pumpkin", ItemCategory.Resource, 25);
-            Item(c, "moonmelon", "Moonmelon", ItemCategory.Food, 40).Heal = 1800;
+            Item(c, "moonmelon", "Moonmelon", ItemCategory.Food, 40).Heal = 200;
             Item(c, "emberpepper", "Emberpepper", ItemCategory.Resource, 30);
             Item(c, "starwheat", "Starwheat", ItemCategory.Resource, 60);
             // Herbs (Herb planters): Cooking brews them into teas (Teas).
@@ -902,11 +902,11 @@ namespace Lemrov
             Item(c, "lavender", "Lavender", ItemCategory.Resource, 45);
             Item(c, "moonleaf", "Moonleaf", ItemCategory.Resource, 70);
             // Fruit (Fruit trees): eaten raw.
-            Item(c, "apple", "Apple", ItemCategory.Food, 30).Heal = 1500;
-            Item(c, "pear", "Pear", ItemCategory.Food, 40).Heal = 1900;
-            Item(c, "plum", "Plum", ItemCategory.Food, 55).Heal = 2300;
-            Item(c, "cherry", "Cherry", ItemCategory.Food, 70).Heal = 2700;
-            Item(c, "starfruit", "Starfruit", ItemCategory.Food, 120).Heal = 3200;
+            Item(c, "apple", "Apple", ItemCategory.Food, 30).Heal = 170;
+            Item(c, "pear", "Pear", ItemCategory.Food, 40).Heal = 210;
+            Item(c, "plum", "Plum", ItemCategory.Food, 55).Heal = 250;
+            Item(c, "cherry", "Cherry", ItemCategory.Food, 70).Heal = 290;
+            Item(c, "starfruit", "Starfruit", ItemCategory.Food, 120).Heal = 350;
 
             var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
             farming.HowTo = "Three steps, each with plots of its own. As a farmhand you do chores on other people's farms for a wage and grow vegetables in beds of your own. As a farmer you add herb planters, and as a farm owner fruit trees and hired farmhands. Seeds are loot (monsters, pickpocketing, bird nests, chores); plots grow on their own while you train anything else, offline too. Cooking turns vegetables into food and herbs into teas; fruit is eaten raw.";
@@ -998,11 +998,11 @@ namespace Lemrov
 
         static void FarmDishes(GameContent c, SkillDef cooking)
         {
-            Item(c, "baked_potato", "Baked Potato", ItemCategory.Food, 5).Heal = 120;
-            Item(c, "vegetable_soup", "Vegetable Soup", ItemCategory.Food, 10).Heal = 360;
-            Item(c, "pumpkin_pie", "Pumpkin Pie", ItemCategory.Food, 22).Heal = 860;
-            Item(c, "ember_stew", "Ember Stew", ItemCategory.Food, 60).Heal = 1800;
-            Item(c, "starbread", "Starbread", ItemCategory.Food, 110).Heal = 3100;
+            Item(c, "baked_potato", "Baked Potato", ItemCategory.Food, 5).Heal = 34;
+            Item(c, "vegetable_soup", "Vegetable Soup", ItemCategory.Food, 10).Heal = 58;
+            Item(c, "pumpkin_pie", "Pumpkin Pie", ItemCategory.Food, 22).Heal = 110;
+            Item(c, "ember_stew", "Ember Stew", ItemCategory.Food, 60).Heal = 200;
+            Item(c, "starbread", "Starbread", ItemCategory.Food, 110).Heal = 340;
             Recipe(cooking, "cook_baked_potato", "Baked Potato", 5, 2.1, 15, "baked_potato", new ItemStack("potato", 1));
             Recipe(cooking, "cook_vegetable_soup", "Vegetable Soup", 15, 2.4, 24, "vegetable_soup",
                 new ItemStack("potato", 1), new ItemStack("onion", 1), new ItemStack("cabbage", 1), Dish);

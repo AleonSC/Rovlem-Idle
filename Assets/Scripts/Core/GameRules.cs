@@ -111,8 +111,10 @@ namespace Lemrov
         public const double AutoEatThreshold = 0.4;
         /// <summary>Survival tree: the after-kill eat line (Steady Breath) goes no higher than this share of max HP.</summary>
         public const double MaxRestEatThreshold = 0.9;
-        /// <summary>Max HP per Hitpoints level (Hitpoints starts at 1).</summary>
-        public const int HpPerHitpointsLevel = 100;
+        /// <summary>Max HP at Hitpoints level 1 (where Hitpoints starts).</summary>
+        public const int StartingHp = 100;
+        /// <summary>Max HP gained per Hitpoints level after the first.</summary>
+        public const int HpPerHitpointsLevel = 10;
         /// <summary>Survival tree (Hitpoints): Last Stand works below this share of max HP.</summary>
         public const double LastStandFraction = 0.25;
         /// <summary>Survival tree: damage taken is cut by at most this share (Hardy + Last Stand).</summary>

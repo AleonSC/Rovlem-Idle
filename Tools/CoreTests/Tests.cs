@@ -107,7 +107,7 @@ static partial class Tests
         Run("Pets drop offline", PetsOffline);
         Run("Save: stats and pets round trip", SaveStatsPets);
         Run("Save: v1 migrates and seeds the logs", MigrateV1);
-        Run("Hitpoints starts at 1, 100 HP a level", HitpointsStartAndMaxHp);
+        Run("Hitpoints starts at 1 with 100 HP, 10 a level", HitpointsStartAndMaxHp);
         Run("Survival tree: points, always on, every effect", SurvivalTree);
         Run("Survival tree: Undying saves one killing blow a fight", SurvivalUndying);
         Run("Survival tree: Steady Breath eats after a kill, never wasting a bite", SurvivalRestEat);

@@ -81,7 +81,7 @@ namespace Lemrov.Unity.UI
             eatTick = Ui.Div("food-eat-tick");
             hpBar.Add(eatTick);
             hp.Add(hpBar);
-            HoverCard.Hint(hp, "Your HP: " + GameRules.HpPerHitpointsLevel + " a Hitpoints level, more with Thick Hide. Food is eaten below the line.");
+            HoverCard.Hint(hp, "Your HP: " + GameRules.StartingHp + ", +" + GameRules.HpPerHitpointsLevel + " a Hitpoints level, more with Thick Hide. Food is eaten below the line.");
             row.Add(hp);
 
             restEat = Add(row, Art.Talent(TalentEffect.RestEat), "After a kill", "Steady Breath: after each kill you eat up to this share of max HP, never wasting a bite. HP doesn't regenerate on its own");
