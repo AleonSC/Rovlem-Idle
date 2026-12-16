@@ -49,6 +49,18 @@ namespace Lemrov.Unity.UI
                 toasts.Show((node != null ? node.Name : nodeId) + " proficiency " + level, "toast-proficiency", Theme.Skill(skillId));
         }
 
+        /// <summary>A combat style's proficiency: a toast for each ability it unlocks and each rotation slot it opens.</summary>
+        void OnStyleProficiencyLevelUp(string style, int level, System.Collections.Generic.List<AbilityDef> unlocked)
+        {
+            if (game.IsSimulating) return;
+            var sk = game.Content.Skill(style);
+            string name = sk != null ? sk.Name : style;
+            foreach (var a in unlocked)
+                toasts.Show("New ability: " + a.Name + ". Switch it on in your " + name + " page.", "toast-proficiency", Theme.Skill(style), Art.Ability(a.Id));
+            if (Abilities.Slots(level) > Abilities.Slots(level - 1))
+                toasts.Show(name + " proficiency " + level + ": a new rotation slot", "toast-proficiency", Theme.Skill(style));
+        }
+
         void OnActionChanged(string stopReason)
         {
             if (game.IsSimulating || stopReason == null) return;

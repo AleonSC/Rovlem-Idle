@@ -108,9 +108,33 @@ namespace Lemrov.Unity.UI
             stage.Add(popups);
 
             Label youName;
-            Root.Add(Plate("combat-plate-left", out youName, out playerHpText, out playerHp, out playerSwing));
+            var youPlate = Plate("combat-plate-left", out youName, out playerHpText, out playerHp, out playerSwing);
             youName.text = "You";
-            Root.Add(Plate("combat-plate-right", out monsterName, out monsterHpText, out monsterHp, out monsterSwing));
+            // Under your plate: the rotation's cooldowns (Core Abilities) and which one fires next.
+            cooldownRow = Ui.Div("row", "combat-plate-abilities");
+            for (int i = 0; i < cooldownCells.Length; i++)
+            {
+                var cell = Ui.Div("combat-cd");
+                cooldownIcons[i] = Art.Slot(0, "combat-cd-icon");
+                cell.Add(cooldownIcons[i]);
+                cooldownTexts[i] = Ui.Text("", "combat-cd-text");
+                cell.Add(cooldownTexts[i]);
+                cooldownCells[i] = cell;
+                cooldownRow.Add(cell);
+            }
+            nextText = Ui.Text("", "combat-cd-next");
+            cooldownRow.Add(nextText);
+            youPlate.Add(cooldownRow);
+            Root.Add(youPlate);
+            var monsterPlate = Plate("combat-plate-right", out monsterName, out monsterHpText, out monsterHp, out monsterSwing);
+            stunTag = Banner.Tag("STUNNED  ·  SKIPS 1 ATTACK", "combat-stun-tag");
+            Ui.Show(stunTag, false);
+            monsterPlate.Add(stunTag);
+            Root.Add(monsterPlate);
+            abilityPop = Banner.Tag("", "combat-ability-pop");
+            abilityPop.pickingMode = PickingMode.Ignore;
+            Ui.Show(abilityPop, false);
+            Root.Add(abilityPop);
 
             caption = Ui.Text("", "combat-caption");
             caption.pickingMode = PickingMode.Ignore;
@@ -132,6 +156,46 @@ namespace Lemrov.Unity.UI
             game.CombatHit -= OnHit;
             game.MonsterKilled -= OnKilled;
             game.ActiveClicked -= OnActiveClicked;
+        }
+
+        // Your plate's cooldown row: one cell per rotation slot; the enemy plate's stun tag; the ability's name over the foe.
+        readonly VisualElement[] cooldownCells = new VisualElement[5], cooldownIcons = new VisualElement[5];
+        readonly Label[] cooldownTexts = new Label[5];
+        VisualElement cooldownRow;
+        Label nextText, stunTag, abilityPop;
+        float abilityPopT = 99f;
+        long cooldownStamp;
+        readonly List<AbilityDef> rotation = new List<AbilityDef>();
+        const float AbilityPopSeconds = 1.1f;
+
+        /// <summary>The rotation under your plate: each ability's icon with its cooldown left ("5s", gold when ready), and
+        /// "Rend next". Hidden when the style you fight with has none switched on.</summary>
+        void RefreshCooldowns(CombatAction ca, float dt)
+        {
+            abilityPopT += dt;
+            if (abilityPopT > AbilityPopSeconds && abilityPop.ClassListContains("hidden") == false) Ui.Show(abilityPop, false);
+            Ui.Show(stunTag, ca != null && ca.MonsterAlive && ca.EnemyStunned);
+            string style = ca != null ? CombatStyle.Of(game.Content, game.State) : null;
+            if (style == null) rotation.Clear();
+            else Abilities.Rotation(game.Content, game.State, style, rotation);
+            var next = ca != null ? ca.NextAbility : null;
+            var stamp = new Stamp().Add((long)rotation.Count).Add(next);
+            for (int i = 0; i < rotation.Count; i++) stamp = stamp.Add(rotation[i]).Add((long)Math.Ceiling(ca.CooldownLeft(rotation[i].Id)));
+            if (!stamp.Changed(ref cooldownStamp)) return;
+            Ui.Show(cooldownRow, rotation.Count > 0);
+            for (int i = 0; i < cooldownCells.Length; i++)
+            {
+                bool has = i < rotation.Count;
+                Ui.Show(cooldownCells[i], has);
+                if (!has) continue;
+                var ab = rotation[i];
+                Art.Set(cooldownIcons[i], Art.Ability(ab.Id));
+                double left = ca.CooldownLeft(ab.Id);
+                Ui.SetText(cooldownTexts[i], left > 0 ? Math.Ceiling(left) + "s" : "");
+                cooldownCells[i].EnableInClassList("ready", left <= 0);
+                cooldownCells[i].EnableInClassList("next", ab == next);
+            }
+            Ui.SetText(nextText, next != null ? next.Name + " next" : "");
         }
 
         /// <summary>A nameplate: a small banner card with the name and HP numbers, a square red HP bar and a thin gold swing bar.</summary>
@@ -157,6 +221,14 @@ namespace Lemrov.Unity.UI
         void OnHit(CombatHitInfo h)
         {
             if (game.IsSimulating || Root.panel == null) return;
+            // A bleed tick or a stunned turn: only a splat, no swing.
+            if (h.Bleed) { monsterSplatPops.Splat(h.Damage.ToString(), "splat-bleed", false, 30 + (float)rand.NextDouble() * 30, 0.9f); return; }
+            if (h.Stunned) { monsterSplatPops.Splat("stunned", "splat-miss", false, 40, 0.9f); return; }
+            if (h.ByPlayer && h.AbilityId != null)
+            {
+                var ab = game.Content.Ability(h.AbilityId);
+                if (ab != null) { Ui.SetText(abilityPop, ab.Name.ToUpperInvariant()); Ui.Show(abilityPop, true); abilityPopT = 0; Ui.Pulse(abilityPop, "streak-pop", 0.15f); }
+            }
             float travel;
             if (h.ByPlayer)
             {
@@ -420,6 +492,7 @@ namespace Lemrov.Unity.UI
                 monsterStamp = 0;
             }
 
+            RefreshCooldowns(ca, dt);
             ShowStreak(ca != null ? ca.Kills : 0, false); // a new fight (or none) resets it without a pop
             if (new Stamp().Add(ca != null).Add(ca != null ? ca.Kills : 0).Add(ca != null ? ca.Monster : null).Changed(ref captionStamp))
                 Ui.SetText(caption, ca == null ? "Pick a foe on the route below"

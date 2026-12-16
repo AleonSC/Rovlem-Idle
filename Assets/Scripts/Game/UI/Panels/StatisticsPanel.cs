@@ -130,6 +130,8 @@ namespace Lemrov.Unity.UI
             Row(cb, "Damage dealt", () => s.Get(Stat.DamageDealt));
             Row(cb, "Damage taken", () => s.Get(Stat.DamageTaken));
             Row(cb, "Critical hits", () => s.Get(Stat.Crits));
+            Row(cb, "Abilities used", () => s.Get(Stat.AbilitiesUsed));
+            Row(cb, "Enemies stunned", () => s.Get(Stat.Stuns));
             Row(cb, "Counter-attacks", () => s.Get(Stat.Counters));
             Row(cb, "Spells cast", () => s.Get(Stat.SpellsCast));
             Row(cb, "Arrows fired", () => s.Get(Stat.ArrowsFired));

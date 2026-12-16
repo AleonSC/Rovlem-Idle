@@ -6,12 +6,12 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Idle combat: combat levels, the combat style picker (and its skill tree button), the style's abilities (stances,
-    /// arrows or spells), the fight scene
-    /// (<see cref="CombatScene"/>: you and the monster trading blows in the area's backdrop), food choice, the route map of areas from town outward
-    /// (Areas.cs), and the selected area's monsters.
+    /// Idle combat: combat levels, the fight scene (<see cref="CombatScene"/>: you and the monster trading blows in the
+    /// area's backdrop), two even cards (Equipment: the style's loadouts and food; Attack style: style tabs, stance or
+    /// spell, the ability rotation; CombatPanel.Cards.cs), the route map of areas from town outward (Areas.cs), and the
+    /// selected area's monsters.
     /// </summary>
-    public sealed class CombatPanel : Panel
+    public sealed partial class CombatPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
@@ -61,8 +61,7 @@ namespace Lemrov.Unity.UI
             return side;
         }
         GearDoll gearDoll;
-        Label gearMaxHit, gearSpeed, gearAccuracy, gearDefence, gearLoadoutText, treePoints, abilityTitle, abilityHint;
-        VisualElement gearLoadout;
+        Label gearMaxHit, gearSpeed, gearAccuracy, gearDefence, treePoints, abilityHint;
         Button treeBtn;
         // Abilities box: the stance chips of Melee and Ranged (one row per style), shown for the style you fight with.
         readonly List<KeyValuePair<string, VisualElement>> stanceRows = new List<KeyValuePair<string, VisualElement>>();
@@ -102,14 +101,19 @@ namespace Lemrov.Unity.UI
         }
         long levelsStamp, gearStamp, combatSetStamp;
         readonly Action<long> refreshCombatSet;
+        readonly Action<int> fillLoadout;
         int gearVersion = 1;
 
-        /// <param name="openGear">Opens the Gear window at a slot (clicking a slot on the Equipment card).</param>
-        public CombatPanel(Game game, Toasts toasts, Action<EquipSlot> openGear) : base("panel", "combat-panel")
+        /// <param name="openGear">Opens the Gear window at a slot (a pocket on the Equipment card: pockets are shared).</param>
+        /// <param name="openSkill">Opens a skill's page (Edit abilities opens the style's).</param>
+        public CombatPanel(Game game, Toasts toasts, Action<EquipSlot> openGear, Action<string> openSkill) : base("panel", "combat-panel")
         {
             this.game = game;
             this.toasts = toasts;
+            this.openSkill = openSkill;
+            game.AbilitiesChanged += OnGearChanged;
             refreshCombatSet = RefreshCombatSet;
+            fillLoadout = FillLoadout;
             game.EquipmentChanged += OnGearChanged;
             game.TalentsChanged += OnGearChanged;
             game.State.Bank.Changed += OnBankChanged;
@@ -129,40 +133,26 @@ namespace Lemrov.Unity.UI
             Root.Add(sceneFrame);
             Root.Add(scroll);
 
-            // ---- Two rows of two: food | combat style, then equipment | abilities (all stacked in portrait).
-            // Cells in a row stretch to the taller one, so the abilities box matches the equipment box. ----
-            var topRow = Ui.Div("combat-row");
-            var bottomRow = Ui.Div("combat-row");
+            // ---- One row of two even cards: Equipment | Attack style (stacked in portrait). Cells stretch to the taller
+            // one; minimized, each is a one-line strip of the same height. ----
+            var row = Ui.Div("combat-row");
             // The Reaper's claim (he waits, his Keep, the Mark) first: it's what stops you fighting.
             reaper = new ReaperCard(game, toasts);
             scroll.Add(reaper.Root);
-            scroll.Add(topRow);
-            scroll.Add(bottomRow);
-
-            // ---- Food ----
-            foodBox = new FoodBox(game);
-            topRow.Add(foodBox.Root);
-
-            // ---- Combat style: one chip per style (click to fight with it), and the style's skill tree button ----
-            topRow.Add(BuildStyles());
-
-            // ---- Equipment, then abilities ----
-            bottomRow.Add(BuildGear(openGear));
-            bottomRow.Add(BuildAbilities());
-            Ui.MarkEnds(topRow);
-            Ui.MarkEnds(bottomRow);
+            scroll.Add(row);
+            foodBox = new FoodBox(game, false, true);
+            row.Add(BuildGear(openGear));
+            row.Add(BuildAbilities());
+            Ui.MarkEnds(row);
 
             BuildRoute(scroll);
             BuildMonsterList(scroll);
         }
 
-        /// <summary>Combat style: one chip per style (click to fight with it), and the style's skill tree button.</summary>
-        VisualElement BuildStyles()
+        /// <summary>The style tabs (click to fight with it: puts on that style's loadout), then "Wearing Melee Loadout 1"
+        /// and the style's Skill tree button.</summary>
+        void BuildStyles(VisualElement styles)
         {
-            var styles = Banner.Card("style-card", "combat-cell", "dim");
-            styles.Add(Banner.Section("Combat style", null));
-            styles.Add(Ui.MinimizeButton(styles, "min.combat.style"));
-            styles.AddToClassList("min-corner");
             var chips = Ui.Div("style-tiles", "min-body");
             foreach (var id in CombatStyle.Skills)
             {
@@ -181,14 +171,17 @@ namespace Lemrov.Unity.UI
                     var why = game.UseStyle(skillId);
                     if (why != null) toasts.Show(why, "toast-danger");
                 });
-                HoverCard.Hint(chip, "Fight with " + sk.Name + ": wears your best " + (id == SkillIds.Melee ? "sword (or fists)" : id == SkillIds.Ranged ? "bow" : "staff"));
+                HoverCard.Hint(chip, "Fight with " + sk.Name + ": puts on your " + sk.Name + " loadout");
                 chips.Add(chip);
                 styleChips.Add(new KeyValuePair<string, VisualElement>(id, chip));
                 styleLabels.Add(new KeyValuePair<string, Label>(id, label));
             }
             Ui.MarkEnds(chips);
             styles.Add(chips);
-            treeBtn = Ui.Btn("", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "tree-btn", "min-body");
+            var line = Ui.Div("row", "style-line", "min-body");
+            wearingStyleText = Ui.Text("", "style-line-text");
+            line.Add(wearingStyleText);
+            treeBtn = Ui.Btn("", () => { string style = null; game.PreviewGearSet(game.CombatSet, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "btn-small", "tree-btn");
             // The name as a child label: a Button with children is sized by them, so its own text would overflow.
             var treeLabel = Ui.Text("Skill tree", "tree-btn-label");
             treeLabel.pickingMode = PickingMode.Ignore;
@@ -198,22 +191,26 @@ namespace Lemrov.Unity.UI
             treeBtn.Add(treePoints);
             HoverCard.Hint(treeBtn, "Open the skill tree of the style you fight with. One skill point every "
                 + GameRules.LevelsPerSkillPoint + " levels of a style.");
-            styles.Add(treeBtn);
-            return styles;
+            line.Add(treeBtn);
+            styles.Add(line);
         }
 
         /// <summary>Abilities: Melee and Ranged stances, Ranged arrows, Magic spells and scouting reports (only the current style's show).</summary>
         VisualElement BuildAbilities()
         {
             var abilities = Banner.Card("abilities-card", "combat-cell", "dim");
-            var abilityHead = Banner.Section("Attack style", null);
-            abilityTitle = (Label)abilityHead[0]; // the section's title label: it names the style's abilities
-            abilities.Add(abilityHead);
+            abilities.Add(Ui.Text("ATTACK STYLE", "gear-card-title"));
             abilities.Add(Ui.MinimizeButton(abilities, "min.combat.abilities"));
             abilities.AddToClassList("min-corner");
+            abilities.Add(Banner.Rule("min-body"));
+            BuildStyleSummary(abilities);
             // Everything under the title, in one box the minimize button hides (the rows inside are shown per style).
             var abilityBody = Ui.Div("min-body");
             abilities.Add(abilityBody);
+            BuildStyles(abilityBody);
+            var stanceHead = Banner.Section("Stance", null, "stance-section");
+            stanceTitle = (Label)stanceHead[0]; // "STANCE", or "SPELL" for Magic
+            abilityBody.Add(stanceHead);
             foreach (var styleId in new[] { SkillIds.Melee, SkillIds.Ranged })
             {
                 var row = Ui.Div("chip-row", "stance-pick");
@@ -300,11 +297,12 @@ namespace Lemrov.Unity.UI
             reportLine.Add(reportCount);
             reportRow.Add(reportLine);
             abilityBody.Add(reportRow);
+            BuildRotation(abilityBody);
             return abilities;
         }
 
-        /// <summary>Equipment: a centred title over a rule, four stat boxes, the loadout's name, and the gear window's body
-        /// layout (click a slot to change it there).</summary>
+        /// <summary>Equipment: a centred title over a rule, the style's loadout tabs, four stat boxes, the gear window's body
+        /// layout (click a slot to pick from the bank) and the food row.</summary>
         VisualElement BuildGear(Action<EquipSlot> openGear)
         {
             var gear = Banner.Card("gear-card", "combat-cell", "dim");
@@ -312,6 +310,8 @@ namespace Lemrov.Unity.UI
             gear.Add(Ui.MinimizeButton(gear, "min.combat.gear"));
             gear.AddToClassList("min-corner");
             gear.Add(Banner.Rule("min-body"));
+            BuildGearSummary(gear);
+            BuildLoadoutTabs(gear);
             var totals = Ui.Div("row", "gear-totals", "min-body");
             gearMaxHit = GearWindow.Stat(totals, "MAX HIT", "Your biggest hit with this gear.");
             gearSpeed = GearWindow.Stat(totals, "SPEED", "Time between your attacks.");
@@ -319,11 +319,11 @@ namespace Lemrov.Unity.UI
             gearDefence = GearWindow.Stat(totals, "DEFENCE", "Defence bonus from your gear.");
             Ui.MarkEnds(totals);
             gear.Add(totals);
-            gearLoadout = Banner.Kicker("", out gearLoadoutText, "min-body");
-            gear.Add(gearLoadout);
-            gearDoll = new GearDoll(sl => { if (openGear != null) openGear(sl); });
+            gearDoll = new GearDoll(sl => OpenSlotPicker(sl, openGear));
             gearDoll.Root.AddToClassList("min-body");
             gear.Add(gearDoll.Root);
+            gear.Add(Ui.Div("min-body", "gear-card-spacer"));
+            gear.Add(foodBox.Root);
             return gear;
         }
 
@@ -489,6 +489,7 @@ namespace Lemrov.Unity.UI
             reaper.Unbind();
             game.EquipmentChanged -= OnGearChanged;
             game.TalentsChanged -= OnGearChanged;
+            game.AbilitiesChanged -= OnGearChanged;
             game.State.Bank.Changed -= OnBankChanged;
         }
 
@@ -516,17 +517,9 @@ namespace Lemrov.Unity.UI
             var lo = CombatLoadout.Of(c, st); // gear read once for every formula below
             if (!AddPockets(new Stamp()).Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(st)).Add(lo.Spell).Add(lo.Arrow)
                 .Add((long)(CombatFormulas.AttackSeconds(c, st, lo) * 1000)).Add(lo.Stance)
-                .Add(game.WornGearSet).Add(game.GearSet(GearSets.Combat).Active).Changed(ref gearStamp)) return;
-            gearDoll.Fill(game, null, "Click to change");
-            var t = lo.Gear;
-            double swing = CombatFormulas.AttackSeconds(c, st, lo);
-            bool worn = game.WornGearSet == GearSets.Combat;
-            Ui.SetText(gearMaxHit, CombatFormulas.PlayerMaxHit(c, st, lo).ToString());
-            Ui.SetText(gearSpeed, Format.Seconds(swing));
-            Ui.SetText(gearAccuracy, "+" + t.Accuracy);
-            Ui.SetText(gearDefence, "+" + t.Defence);
-            Ui.SetText(gearLoadoutText, GearSets.PresetName(game.GearSet(GearSets.Combat).Active).ToUpperInvariant());
-            HoverCard.Hint(gearLoadout, worn ? "The combat loadout you're wearing" : "Your combat loadout: you put it on when you fight");
+                .Add(game.WornGearSet).Add(game.GearSet(game.CombatSet).Active).Add((long)ViewPreset).Changed(ref gearStamp)) return;
+            // The card shows the loadout tab picked (the monsters below, the one you fight in).
+            game.PreviewLoadout(game.CombatSet, ViewPreset, fillLoadout, 0);
             foreach (var kv in monsterTimers)
             {
                 // Time / xp per kill; a kill you can't make shows no time (the threat tag says Deadly).
@@ -551,6 +544,19 @@ namespace Lemrov.Unity.UI
                 for (int i = 0; i < MatchupClasses.Length; i++) o.Level.EnableInClassList(MatchupClasses[i], i == (int)match);
                 if (o.Weak != null) o.Weak.EnableInClassList("weak-active", CombatStyle.IsWeakTo(m, lo.Style));
             }
+        }
+
+        /// <summary>The Equipment card's doll and stat boxes for the loadout tab shown (inside its preview).</summary>
+        void FillLoadout(int _)
+        {
+            var c = game.Content;
+            var st = game.State;
+            var lo = CombatLoadout.Of(c, st);
+            gearDoll.Fill(game, null, "Click to change");
+            Ui.SetText(gearMaxHit, CombatFormulas.PlayerMaxHit(c, st, lo).ToString());
+            Ui.SetText(gearSpeed, Format.Seconds(CombatFormulas.AttackSeconds(c, st, lo)));
+            Ui.SetText(gearAccuracy, "+" + lo.Gear.Accuracy);
+            Ui.SetText(gearDefence, "+" + lo.Gear.Defence);
         }
 
         /// <summary>Spell chips: shown in the Magic style; picked one gold, locked ones dim; casts left from the bank.</summary>
@@ -678,7 +684,7 @@ namespace Lemrov.Unity.UI
         {
             var st = game.State;
             var s = AddPockets(new Stamp()).Add((long)game.StatVersion).Add((long)gearVersion).Add(styleLevels).Add((long)hpl)
-                .Add(game.WornGearSet).Add(game.GearSet(GearSets.Combat).Active);
+                .Add(game.WornGearSet).Add(game.CombatSet).Add(game.GearSet(game.CombatSet).Active).Add((long)ViewPreset);
             foreach (var kv in spellCasts) foreach (var g in kv.Key.Glyphs) s = s.Add(st.Bank.Count(g.ItemId));
             foreach (var kv in arrowCounts) s = s.Add(st.Bank.Count(kv.Key.Id));
             return s;
@@ -693,7 +699,7 @@ namespace Lemrov.Unity.UI
             RefreshArrows();
             RefreshReports();
             string style = CombatStyle.Of(c, st);
-            if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Changed(ref styleStamp))
+            if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Add(game.WornGearSet).Add((long)game.GearSet(game.CombatSet).Active).Changed(ref styleStamp))
             {
                 foreach (var kv in styleChips) kv.Value.EnableInClassList("selected", kv.Key == style);
                 foreach (var kv in styleLabels)
@@ -704,9 +710,11 @@ namespace Lemrov.Unity.UI
                 int mine = Talents.PointsFree(c, st, style);
                 Ui.SetText(treePoints, mine > 0 ? mine.ToString() : "");
                 Ui.Show(treePoints, mine > 0);
-                Ui.SetText(abilityTitle, style == SkillIds.Magic ? "SPELLS" : style == SkillIds.Ranged ? "SHOT STYLE" : "ATTACK STYLE");
+                Ui.SetText(stanceTitle, style == SkillIds.Magic ? "SPELL" : "STANCE");
                 Ui.SetText(abilityHint, style == SkillIds.Magic ? "Pick the spell every attack casts."
-                    : "Click the picked style again for plain attacks");
+                    : "Click the picked stance again for plain attacks");
+                Ui.SetText(wearingStyleText, (game.WornGearSet == game.CombatSet ? "Wearing " : "You fight in ") + GearSets.Name(c, game.CombatSet)
+                    + " " + GearSets.PresetName(game.GearSet(game.CombatSet).Active) + "  ·  a tab puts on that style's loadout");
             }
             RefreshStances(style);
         }
@@ -735,10 +743,13 @@ namespace Lemrov.Unity.UI
             // Everything below shows the combat set, even while another skill's gear is worn. Putting it on for a look is
             // not free, so only when something it shows may have changed.
             if (CombatSetInputs(styleLevels, hpl).Changed(ref combatSetStamp))
-                game.PreviewGearSet(GearSets.Combat, refreshCombatSet, styleLevels);
+                game.PreviewGearSet(game.CombatSet, refreshCombatSet, styleLevels);
 
             var ca = game.CurrentAction as CombatAction;
             foodBox.Refresh();
+            RefreshLoadouts();
+            RefreshRotation(ca);
+            RefreshSummaries();
             foreach (var kv in monsterTimers)
             {
                 bool fighting = ca != null && ca.Monster == kv.Key && ca.MonsterAlive;

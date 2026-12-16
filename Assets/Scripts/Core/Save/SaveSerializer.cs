@@ -213,6 +213,8 @@ namespace Lemrov.Save
             };
             // Additive: saves without it load with reports on, so no version bump.
             if (s.ScoutingReportsOff) ((Dictionary<string, object>)d["combat"])["reportsOff"] = true;
+            // Additive: saves without it fight with Melee's set (old saves pick it when their Combat set is split).
+            if (s.CombatStyle != null) ((Dictionary<string, object>)d["combat"])["style"] = s.CombatStyle;
             // Additive: saves without it load at full Stature with no tea, so no version bump.
             d["thieving"] = new Dictionary<string, object> { { "tea", s.TeaItemId }, { "stature", s.PlayerStature } };
             // Additive: saves without it load with an empty potion belt, so no version bump.
@@ -251,6 +253,12 @@ namespace Lemrov.Save
             var talents = new Dictionary<string, object>();
             foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
             d["talents"] = talents;
+            // Additive: saves without it load with no proficiency and empty rotations.
+            var prof = new Dictionary<string, object>();
+            foreach (var kv in s.StyleProficiency) if (kv.Value > 0) prof[kv.Key] = kv.Value;
+            var rot = new Dictionary<string, object>();
+            foreach (var kv in s.Rotation) if (kv.Value.Count > 0) rot[kv.Key] = new List<object>(kv.Value);
+            d["abilities"] = new Dictionary<string, object> { { "proficiency", prof }, { "rotation", rot } };
             // Additive: saves without it open areas from their kills when loaded (Areas.Refresh).
             var areas = new List<string>(s.Areas);
             areas.Sort(StringComparer.Ordinal);
@@ -663,6 +671,7 @@ namespace Lemrov.Save
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
                 s.SpellId = Json.GetString(c, "spell");
                 s.ScoutingReportsOff = Json.GetBool(c, "reportsOff");
+                s.CombatStyle = Json.GetString(c, "style");
                 var stances = Json.GetObject(c, "stances");
                 if (stances != null)
                     foreach (var kv in stances)
@@ -705,6 +714,22 @@ namespace Lemrov.Save
             }
             var areaIds = Json.GetArray(d, "areas");
             if (areaIds != null) foreach (var o in areaIds) if (o is string) s.Areas.Add((string)o);
+            var ab = Json.GetObject(d, "abilities");
+            if (ab != null)
+            {
+                var prof = Json.GetObject(ab, "proficiency");
+                if (prof != null) foreach (var kv in prof) { double xp = Json.GetDouble(prof, kv.Key); if (xp > 0) s.StyleProficiency[kv.Key] = xp; }
+                var rot = Json.GetObject(ab, "rotation");
+                if (rot != null)
+                    foreach (var kv in rot)
+                    {
+                        var ids = kv.Value as List<object>;
+                        if (ids == null) continue;
+                        var list = new List<string>();
+                        foreach (var o in ids) if (o is string && !list.Contains((string)o)) list.Add((string)o);
+                        s.Rotation[kv.Key] = list;
+                    }
+            }
             var tal = Json.GetObject(d, "talents");
             if (tal != null)
                 foreach (var kv in tal)

@@ -102,7 +102,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>
         /// Gear's Equip with a set and loadout picker: a Set dropdown (the chosen set's icon and name; it opens a list of
-        /// every set the item can go in: Combat and each skill; a skilling outfit or skill gloves only their own), then a
+        /// every set the item can go in: each combat style (a weapon only its own) and each skill; a skilling outfit or skill gloves only their own), then a
         /// chip per loadout. It opens on the set you wear, or the outfit's own. On the worn loadout Equip (the ribbon)
         /// wears it now; another takes it out of the bank and holds it. Rules are in <see cref="Game.EquipTo"/>.
         /// </summary>
@@ -112,12 +112,15 @@ namespace Lemrov.Unity.UI
             if (equipFor != item.Id || equipKey == null)
             {
                 equipFor = item.Id;
-                equipKey = Outfits.SkillOf(item) ?? game.WornGearSet ?? GearSets.Combat;
+                // A weapon opens on its own style's combat set (a combat set only takes its style's weapons).
+                string weaponStyle = Gear.Fits(item.Equip, EquipSlot.Weapon) && CombatStyle.IsStyle(item.Equip.SkillId) ? item.Equip.SkillId : null;
+                equipKey = Outfits.SkillOf(item) ?? weaponStyle ?? game.WornGearSet ?? game.CombatSet;
+                if (Outfits.WrongSet(c, item.Id, equipKey) != null) equipKey = game.CombatSet;
                 equipPreset = game.GearSet(equipKey).Active;
                 setListOpen = false;
             }
             bool shared = !GearSets.InSet(item.Equip.Slot);
-            if (shared) { equipKey = game.WornGearSet ?? GearSets.Combat; equipPreset = game.GearSet(equipKey).Active; }
+            if (shared) { equipKey = game.WornGearSet ?? game.CombatSet; equipPreset = game.GearSet(equipKey).Active; }
             else
             {
                 var setCol = Ui.Div("bank-set-col");

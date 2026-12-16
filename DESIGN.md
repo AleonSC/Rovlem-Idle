@@ -89,8 +89,14 @@ and, at 99, gloves with a perk of their own.
   second is about the same. Each monster is weak to one style (+15%).
 - **Gear**: 7 slots, plus 2 pockets for totems. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
-  soaks a share of each hit. Each skill (and combat) keeps its own gear in 3 loadouts, put on when you start it.
+  soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it; combat has 3 per
+  style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel's Equipment
+  card edits the current style's loadouts (pick from the bank per slot) and holds the food.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
+- **Abilities** (Melee): landing hits raises Melee proficiency (1-99). It unlocks 7 abilities (Heavy Strike at 5 to
+  Battle Cry at 80) and rotation slots (2, then at 20, 50, 90). Switch them on and order them on the Melee page; in a
+  fight the first ready one fires on your swing, else a plain attack. Cooldowns 8-40 s. Stun skips an enemy attack,
+  Rend bleeds, Whirlwind hits 3 times, Riposte strikes back after a miss, Execute hits hard under 25% HP.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
   The last five areas need armour of their tier or you die whatever you eat.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%

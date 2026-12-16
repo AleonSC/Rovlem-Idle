@@ -349,3 +349,97 @@ def talent_xp():
         _star(c, 0.50, 0.54, 0.46, 0.20, 5, hexc("#d9ad55"))
         _star(c, 0.50, 0.54, 0.28, 0.12, 5, hexc("#f3cd75"))
     return draw
+
+
+# Melee abilities (ContentDb.MeleeAbilities): one icon per ability, drawn on a dark round plate
+def _ability_plate(c, rim):
+    c.circle(0.50, 0.50, 0.47, shade(hexc(rim), 0.55))
+    c.circle(0.50, 0.50, 0.41, hexc("#2a2230"))
+
+
+def _blade(c, a, b, w=0.09):
+    steel = hexc("#c9ced6")
+    c.line([a, b], shade(steel, 0.6), w + 0.04)
+    c.line([a, b], steel, w)
+
+
+def ability_heavy_strike():
+    def draw(c):
+        _ability_plate(c, "#e8842e")
+        _blade(c, (0.24, 0.76), (0.76, 0.24), 0.11)
+        c.line([(0.16, 0.66), (0.34, 0.84)], hexc("#8a5a32"), 0.08)  # guard
+        _star(c, 0.74, 0.26, 0.20, 0.08, 6, hexc("#f3cd75"))
+    return draw
+
+
+def ability_shield_bash():
+    def draw(c):
+        _ability_plate(c, "#6489b3")
+        c.poly([(0.24, 0.22), (0.66, 0.22), (0.64, 0.54), (0.45, 0.80), (0.26, 0.54)], hexc("#6489b3"))
+        c.poly([(0.45, 0.22), (0.66, 0.22), (0.64, 0.54), (0.45, 0.80)], shade(hexc("#6489b3"), 0.78))
+        for y in (0.30, 0.48, 0.66):
+            c.line([(0.72, y), (0.86, y - 0.04)], hexc("#f3cd75"), 0.05)  # impact lines
+    return draw
+
+
+def ability_rend():
+    red = hexc("#c2483f")
+
+    def draw(c):
+        _ability_plate(c, "#c2483f")
+        for dx in (-0.14, 0.0, 0.14):
+            c.line([(0.34 + dx, 0.22), (0.62 + dx, 0.70)], hexc("#f4efe0"), 0.05)
+        c.circle(0.40, 0.78, 0.06, red)
+        c.circle(0.58, 0.82, 0.05, red)
+    return draw
+
+
+def ability_whirlwind():
+    def draw(c):
+        _ability_plate(c, "#7fe3e0")
+        for i in range(3):
+            a = math.radians(i * 120)
+            pts = []
+            for k in range(6):
+                t = a + k * 0.35
+                r = 0.12 + k * 0.05
+                pts.append((0.50 + math.cos(t) * r, 0.50 + math.sin(t) * r))
+            c.line(pts, hexc("#c9ced6"), 0.06)
+        c.circle(0.50, 0.50, 0.07, hexc("#f4efe0"))
+    return draw
+
+
+def ability_riposte():
+    def draw(c):
+        _ability_plate(c, "#79c85a")
+        _blade(c, (0.22, 0.30), (0.78, 0.72), 0.07)
+        _blade(c, (0.22, 0.72), (0.78, 0.30), 0.07)
+        c.line([(0.60, 0.20), (0.80, 0.20), (0.80, 0.40)], hexc("#79c85a"), 0.06)  # turned back
+    return draw
+
+
+def ability_execute():
+    def draw(c):
+        _ability_plate(c, "#8a2a2a")
+        c.line([(0.30, 0.82), (0.64, 0.24)], hexc("#8a5a32"), 0.07)  # haft
+        c.poly([(0.52, 0.16), (0.82, 0.24), (0.76, 0.50), (0.58, 0.38)], hexc("#c9ced6"))
+        c.poly([(0.66, 0.22), (0.82, 0.24), (0.76, 0.50)], shade(hexc("#c9ced6"), 0.75))
+        c.circle(0.30, 0.42, 0.07, hexc("#c2483f"))
+    return draw
+
+
+def ability_battle_cry():
+    def draw(c):
+        _ability_plate(c, "#e2b23f")
+        c.poly([(0.20, 0.42), (0.40, 0.42), (0.62, 0.24), (0.62, 0.76), (0.40, 0.58), (0.20, 0.58)], hexc("#d9ad55"))
+        c.poly([(0.40, 0.50), (0.62, 0.50), (0.62, 0.76), (0.40, 0.58)], shade(hexc("#d9ad55"), 0.75))
+        for y0, y1 in ((0.30, 0.24), (0.50, 0.50), (0.70, 0.76)):
+            c.line([(0.70, y0 + (0.50 - y0) * 0.3), (0.86, y1)], hexc("#fff0c4"), 0.05)
+    return draw
+
+
+ABILITY_ICONS = {
+    "melee_heavy_strike": ability_heavy_strike, "melee_shield_bash": ability_shield_bash, "melee_rend": ability_rend,
+    "melee_whirlwind": ability_whirlwind, "melee_riposte": ability_riposte, "melee_execute": ability_execute,
+    "melee_battle_cry": ability_battle_cry,
+}

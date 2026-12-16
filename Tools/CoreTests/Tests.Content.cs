@@ -125,6 +125,7 @@ static partial class Tests
         var missing = new List<string>();
         foreach (var it in content.ItemList) if (!File.Exists(art + "Items/" + it.Id + ".png")) missing.Add("Items/" + it.Id);
         foreach (var m in content.MonsterList) if (!File.Exists(art + "Monsters/" + m.Id + ".png")) missing.Add("Monsters/" + m.Id);
+        foreach (var ab in content.AbilityList) if (!File.Exists(art + "Abilities/" + ab.Id + ".png")) missing.Add("Abilities/" + ab.Id);
         foreach (var sk in content.SkillList)
         {
             if (!File.Exists(art + "Skills/" + sk.Id + ".png")) missing.Add("Skills/" + sk.Id);

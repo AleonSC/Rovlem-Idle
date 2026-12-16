@@ -178,6 +178,15 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       rule in `CombatFormulas` / `CombatAction`, its text in `Talents.Describe`, and a test.
 - Automatic: skill tree popup, wiki skill page, saves.
 
+## Ability (combat style rotation attack)
+- [ ] `ContentDb.MeleeAbilities` (or the style's own list): `Ab(id, name, kind, proficiency, cooldown, power, ...)`.
+      The id gets the style's prefix (`melee_rend`); unlock proficiency 1-99, `Cooldown > 0`, `Power > 0`; Bleed and
+      Battle Cry need a `Duration` (`Validate` checks).
+- [ ] Icon: `Abilities/<id>` (`ability_*` in `art/ranged_magic.py`, listed in `ABILITY_ICONS`; `ContentArt` checks).
+- [ ] A new `AbilityKind` needs its rule in `CombatAction.PlayerAttack`, its estimate in `Abilities.DamageBonus` /
+      `SkipShare` (so kill times stay honest) and a test in `Tests.Abilities.cs`.
+- Automatic: the Melee page Abilities card, the rotation on the Combat panel, the proficiency popup, saves.
+
 ## Node (tree, rock, recipe, pickpocket target)
 - [ ] Use the helpers: `Node(...)` (gathering), `Recipe(...)` (processing, needs inputs) or `Mark(...)`
       (thieving).

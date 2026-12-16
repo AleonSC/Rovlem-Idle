@@ -223,7 +223,8 @@ namespace Lemrov
 
         public static double SecondsPerKill(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
-            double perSwing = PlayerHitChance(c, s, m, lo) * AverageHit(c, s, lo, m);
+            double perSwing = PlayerHitChance(c, s, m, lo) * AverageHit(c, s, lo, m)
+                * (1 + Abilities.DamageBonus(c, s, lo.Style, AttackSeconds(c, s, lo))); // the rotation's extra damage
             if (perSwing <= 0) return double.PositiveInfinity;
             // Cautious: you attack once per monster attack, so its speed is yours (AttackSecondsVs).
             return Math.Ceiling(m.Hitpoints / perSwing) * AttackSecondsVs(c, s, m, lo) + GameRules.MonsterRespawnSeconds;
@@ -237,7 +238,8 @@ namespace Lemrov
             double kill = SecondsPerKill(c, s, m, lo);
             if (double.IsInfinity(kill)) return double.PositiveInfinity;
             double alive = Math.Max(0, kill - GameRules.MonsterRespawnSeconds);
-            return alive / MonsterAttackSeconds(m, lo) * MonsterHitChance(c, s, m, lo) * (1 + MonsterMaxHit(m, lo)) / 2.0;
+            double swings = alive / MonsterAttackSeconds(m, lo) * (1 - Abilities.SkipShare(c, s, lo.Style, AttackSeconds(c, s, lo), MonsterAttackSeconds(m, lo)));
+            return swings * MonsterHitChance(c, s, m, lo) * (1 + MonsterMaxHit(m, lo)) / 2.0;
         }
 
         /// <summary>Average HP food must make up per kill: <see cref="DamageTakenPerKill"/> minus what you regenerate
@@ -287,6 +289,27 @@ namespace Lemrov
         public double MonsterHp { get; private set; }
         /// <summary>Kills since this fight started (live and offline).</summary>
         public int Kills { get; private set; }
+
+        // Abilities (Abilities.cs): seconds left on each cooldown, enemy attacks to skip (stun), the bleed running on
+        // the enemy, and Battle Cry's boost. Not saved: a reloaded fight starts with every ability ready.
+        readonly Dictionary<string, double> cooldowns = new Dictionary<string, double>();
+        readonly List<AbilityDef> rotation = new List<AbilityDef>();
+        readonly List<string> cooling = new List<string>();
+        int stuns;
+        double bleedLeft, bleedPerSecond, bleedCarry, cryLeft, cryPower;
+
+        /// <summary>Seconds until an ability can fire again (0 = ready).</summary>
+        public double CooldownLeft(string abilityId)
+        {
+            double t;
+            return abilityId != null && cooldowns.TryGetValue(abilityId, out t) ? Math.Max(0, t) : 0;
+        }
+
+        /// <summary>True while the enemy will skip its next attack (Shield Bash).</summary>
+        public bool EnemyStunned { get { return stuns > 0; } }
+
+        /// <summary>The ability your next swing fires, or null for a plain attack.</summary>
+        public AbilityDef NextAbility { get { return PickAbility(CombatStyle.Of(Game.Content, Game.State)); } }
 
         public CombatAction(Game game, MonsterDef monster, double playerTimer, double monsterHp,
             double monsterTimer = -1, double respawnTimer = 0) : base(game)
@@ -367,6 +390,7 @@ namespace Lemrov
                     remaining -= s;
                     Game.ReaperMarkTick(s);
                     Regen(s);
+                    Cool(s);
                     if (respawnTimer <= 0) Spawn();
                     continue;
                 }
@@ -380,6 +404,9 @@ namespace Lemrov
                 // Before the attacks: a Mark left by a death in this step starts whole.
                 Game.ReaperMarkTick(step);
                 Regen(step);
+                Cool(step);
+                Bleed(step);
+                if (Game.CurrentAction != this || !MonsterAlive) continue;
                 if (playerTimer <= 0) { playerTimer += TickAttackSeconds; PlayerAttack(false); }
                 if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += TickMonsterSeconds; MonsterAttack(); }
             }
@@ -406,6 +433,69 @@ namespace Lemrov
             PlayerHealth.Regen(Game.State, seconds * (1 + tickRegenMore));
         }
 
+        /// <summary>Ability cooldowns and Battle Cry run down.</summary>
+        void Cool(double seconds)
+        {
+            if (cryLeft > 0) cryLeft = Math.Max(0, cryLeft - seconds);
+            if (cooldowns.Count == 0) return;
+            cooling.Clear();
+            foreach (var kv in cooldowns) cooling.Add(kv.Key);
+            foreach (var id in cooling)
+            {
+                double left = cooldowns[id] - seconds;
+                if (left <= 0) cooldowns.Remove(id); else cooldowns[id] = left;
+            }
+        }
+
+        /// <summary>The first ready ability of the style's rotation for a swing (Riposte waits for a miss), or null.</summary>
+        AbilityDef PickAbility(string style)
+        {
+            Abilities.Rotation(Game.Content, Game.State, style, rotation);
+            foreach (var a in rotation)
+            {
+                if (a.Kind == AbilityKind.Riposte || CooldownLeft(a.Id) > 0) continue;
+                if (a.Kind == AbilityKind.Execute && MonsterHp > Monster.Hitpoints * GameRules.ExecuteBelow) continue;
+                return a;
+            }
+            return null;
+        }
+
+        /// <summary>The Riposte of the style's rotation if it is ready, else null.</summary>
+        AbilityDef ReadyRiposte(string style)
+        {
+            Abilities.Rotation(Game.Content, Game.State, style, rotation);
+            foreach (var a in rotation) if (a.Kind == AbilityKind.Riposte && CooldownLeft(a.Id) <= 0) return a;
+            return null;
+        }
+
+        /// <summary>Rend's bleed deals its damage over time (whole points; the rest carries over).</summary>
+        void Bleed(double seconds)
+        {
+            if (bleedLeft <= 0 || !MonsterAlive) return;
+            double t = Math.Min(seconds, bleedLeft);
+            bleedLeft -= t;
+            bleedCarry += t * bleedPerSecond;
+            int dmg = (int)Math.Min(MonsterHp, Math.Floor(bleedCarry));
+            if (dmg <= 0) return;
+            bleedCarry -= dmg;
+            string style = CombatStyle.Of(Game.Content, Game.State);
+            MonsterHp -= dmg;
+            Dealt(style, dmg);
+            Game.RaiseHit(new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = true, Damage = dmg, Bleed = true });
+            if (MonsterHp <= 0) Killed(style);
+        }
+
+        /// <summary>XP, statistics and proficiency for damage dealt.</summary>
+        void Dealt(string style, int dmg)
+        {
+            var c = Game.Content;
+            var st = Game.State;
+            Game.AddXp(style, dmg * CombatFormulas.StyleXpPerDamage * (1 + Talents.Bonus(c, st, style, TalentEffect.Xp)));
+            Game.AddXp(SkillIds.Hitpoints, dmg * CombatFormulas.HitpointsXpPerDamage);
+            Game.AddStyleProficiency(style, dmg * GameRules.ProficiencyPerDamage);
+            st.Stats.Add(Stat.DamageDealt, dmg);
+        }
+
         void Spawn()
         {
             respawnTimer = 0;
@@ -426,7 +516,8 @@ namespace Lemrov
         }
 
         /// <param name="counter">A Cautious strike back after a monster attack: timed by the monster's swing.</param>
-        void PlayerAttack(bool fromClick, bool counter = false)
+        /// <param name="forced">An ability that fires by itself (Riposte); else the rotation picks one for the swing.</param>
+        void PlayerAttack(bool fromClick, bool counter = false, AbilityDef forced = null)
         {
             if (!MonsterAlive) return;
             var st = Game.State;
@@ -439,34 +530,56 @@ namespace Lemrov
             var lo = CombatLoadout.Of(c, st);
             string style = lo.Style;
             // Real seconds this attack took: clicks skip time, so they don't add pet or wish orb chance (as in SkillAction).
-            double swing = Math.Max(0, (counter ? CombatFormulas.MonsterAttackSeconds(Monster, lo) : CombatFormulas.AttackSeconds(c, st, lo)) - clicked);
-            clicked = 0;
-            double chance = CombatFormulas.PlayerHitChance(c, st, Monster, lo);
-            var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Counter = counter, Hit = Game.Rng.NextDouble() < chance };
+            double swing = forced != null ? 0 : Math.Max(0, (counter ? CombatFormulas.MonsterAttackSeconds(Monster, lo) : CombatFormulas.AttackSeconds(c, st, lo)) - clicked);
+            if (forced == null) clicked = 0;
+            var ab = forced ?? PickAbility(style);
+            if (ab != null)
+            {
+                cooldowns[ab.Id] = ab.Cooldown;
+                st.Stats.Add(Stat.AbilitiesUsed, 1);
+            }
+            bool multiplies = ab != null && (ab.Kind == AbilityKind.Strike || ab.Kind == AbilityKind.Flurry || ab.Kind == AbilityKind.Riposte || ab.Kind == AbilityKind.Execute);
+            double power = multiplies ? ab.Power : 1;
+            double boost = 1 + (cryLeft > 0 ? cryPower : 0); // Battle Cry: accuracy and max hit
+            int swings = ab != null && ab.Kind == AbilityKind.Flurry ? Math.Max(1, ab.Hits) : 1;
+            double chance = Math.Min(1, CombatFormulas.PlayerHitChance(c, st, Monster, lo) * boost);
             // The ammo's bonus is in chance; the max hit below still sees it, so it is used up after the damage roll.
             var spell = lo.Spell;
             var arrow = lo.Arrow;
-            if (hit.Hit)
+            for (int n = 0; n < swings && MonsterHp > 0; n++)
             {
-                // Talent rolls only happen once the talent is bought, so a fight without talents rolls as before.
-                double crit = CombatFormulas.CritChance(c, st, lo);
-                hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
-                int rolled = hit.Crit ? CombatFormulas.CritHit(c, st, lo, Monster) : Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(c, st, lo, Monster));
-                hit.Damage = (int)Math.Min(MonsterHp, rolled);
-                MonsterHp -= hit.Damage;
-                Game.AddXp(style, hit.Damage * CombatFormulas.StyleXpPerDamage * (1 + Talents.Bonus(c, st, style, TalentEffect.Xp)));
-                Game.AddXp(SkillIds.Hitpoints, hit.Damage * CombatFormulas.HitpointsXpPerDamage);
-                st.Stats.Add(Stat.DamageDealt, hit.Damage);
-                if (hit.Crit) st.Stats.Add(Stat.Crits, 1);
-                double leech = Talents.Bonus(c, st, style, TalentEffect.Lifesteal);
-                if (leech > 0)
+                var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Counter = counter, Hit = Game.Rng.NextDouble() < chance,
+                    AbilityId = ab != null ? ab.Id : null };
+                if (hit.Hit)
                 {
-                    double before = st.PlayerHp;
-                    st.PlayerHp = Math.Min(PlayerHealth.Max(st), st.PlayerHp + hit.Damage * leech);
-                    st.Stats.Add(Stat.HpLeeched, st.PlayerHp - before);
+                    // Talent rolls only happen once the talent is bought, so a fight without talents rolls as before.
+                    double crit = CombatFormulas.CritChance(c, st, lo);
+                    hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
+                    int max = CombatFormulas.PlayerMaxHit(c, st, lo, Monster);
+                    int rolled = hit.Crit ? CombatFormulas.CritHit(c, st, lo, Monster) : Game.Rng.Range(1, max);
+                    if (power * boost != 1) rolled = Math.Max(1, (int)Math.Round(rolled * power * boost));
+                    hit.Damage = (int)Math.Min(MonsterHp, rolled);
+                    MonsterHp -= hit.Damage;
+                    Dealt(style, hit.Damage);
+                    if (hit.Crit) st.Stats.Add(Stat.Crits, 1);
+                    double leech = Talents.Bonus(c, st, style, TalentEffect.Lifesteal);
+                    if (leech > 0)
+                    {
+                        double before = st.PlayerHp;
+                        st.PlayerHp = Math.Min(PlayerHealth.Max(st), st.PlayerHp + hit.Damage * leech);
+                        st.Stats.Add(Stat.HpLeeched, st.PlayerHp - before);
+                    }
+                    if (ab != null && ab.Kind == AbilityKind.Stun) stuns = 1;
+                    if (ab != null && ab.Kind == AbilityKind.Bleed && ab.Duration > 0)
+                    {
+                        bleedLeft = ab.Duration;
+                        bleedPerSecond = ab.Power * max / ab.Duration;
+                    }
                 }
+                st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
+                Game.RaiseHit(hit);
             }
-            st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
+            if (ab != null && ab.Kind == AbilityKind.BattleCry) { cryLeft = ab.Duration; cryPower = ab.Power; }
             UseAmmo(spell, arrow);
             Game.SpendPotion(PotionKind.Combat); // a dose of the combat potion, hit or miss
             if (counter) st.Stats.Add(Stat.Counters, 1);
@@ -476,27 +589,34 @@ namespace Lemrov
             st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
             st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
             Game.RollFinds(style, SkillIds.Hitpoints, swing);
-            Game.RaiseHit(hit);
-            if (MonsterHp <= 0)
+            if (MonsterHp <= 0) Killed(style);
+        }
+
+        /// <summary>The enemy died: loot (doubled by the Loot talent or a blessing), a scouting report, the kill, the respawn wait.</summary>
+        void Killed(string style)
+        {
+            var st = Game.State;
+            var c = Game.Content;
+            bleedLeft = 0;
+            bleedCarry = 0;
+            stuns = 0;
+            double twice = Talents.Bonus(c, st, style, TalentEffect.Loot) + Devotion.Bonus(c, st, BlessingKind.Loot, null); // + Morvaine's blessing
+            bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
+            if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
+            LastLoot.Clear();
+            Game.RollDrops(Monster.Drops, doubled ? 2 : 1, LastLoot);
+            // A scouting report (Cartography) rolls the drops once more, when switched on and the bank holds one:
+            // all but the cargo (other skills' materials, Drop.Cargo), which stays under the skill that makes it.
+            if (!st.ScoutingReportsOff && st.Bank.TryRemove(ItemIds.ScoutingReport, 1))
             {
-                double twice = Talents.Bonus(c, st, style, TalentEffect.Loot) + Devotion.Bonus(c, st, BlessingKind.Loot, null); // + Morvaine's blessing
-                bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
-                if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
-                LastLoot.Clear();
-                Game.RollDrops(Monster.Drops, doubled ? 2 : 1, LastLoot);
-                // A scouting report (Cartography) rolls the drops once more, when switched on and the bank holds one:
-                // all but the cargo (other skills' materials, Drop.Cargo), which stays under the skill that makes it.
-                if (!st.ScoutingReportsOff && st.Bank.TryRemove(ItemIds.ScoutingReport, 1))
-                {
-                    Game.RollDrops(Drop.WithoutCargo(Monster.Drops), 1, LastLoot);
-                    st.Stats.Add(Stat.ReportsUsed, 1);
-                }
-                st.Stats.Add(Stat.Kills(Monster.Id), 1);
-                Game.SpendTotem(TotemKind.Combat);
-                Kills++;
-                Game.RaiseKilled(Monster.Id);
-                respawnTimer = GameRules.MonsterRespawnSeconds;
+                Game.RollDrops(Drop.WithoutCargo(Monster.Drops), 1, LastLoot);
+                st.Stats.Add(Stat.ReportsUsed, 1);
             }
+            st.Stats.Add(Stat.Kills(Monster.Id), 1);
+            Game.SpendTotem(TotemKind.Combat);
+            Kills++;
+            Game.RaiseKilled(Monster.Id);
+            respawnTimer = GameRules.MonsterRespawnSeconds;
         }
 
         /// <summary>What the last kill dropped (filled before MonsterKilled fires), for the scene's loot pops.</summary>
@@ -507,6 +627,14 @@ namespace Lemrov
             var st = Game.State;
             var lo = CombatLoadout.Of(Game.Content, st, false);
             double chance = CombatFormulas.MonsterHitChance(Game.Content, st, Monster, lo);
+            if (stuns > 0)
+            {
+                // Shield Bash: this attack is skipped (no counter: nothing to answer).
+                stuns--;
+                st.Stats.Add(Stat.Stuns, 1);
+                Game.RaiseHit(new CombatHitInfo { ByPlayer = false, MonsterId = Monster.Id, Stunned = true });
+                return;
+            }
             var hit = new CombatHitInfo { ByPlayer = false, MonsterId = Monster.Id, Hit = Game.Rng.NextDouble() < chance };
             if (hit.Hit)
             {
@@ -517,8 +645,12 @@ namespace Lemrov
             Game.RaiseHit(hit);
             PlayerHealth.AutoEat(Game);
             if (st.PlayerHp <= 0) { Die(); return; }
+            if (Game.CurrentAction != this || !MonsterAlive) return;
+            // Riposte: a miss is answered at once (instead of Cautious's strike back, not as well).
+            var riposte = hit.Hit ? null : ReadyRiposte(CombatStyle.Of(Game.Content, st));
+            if (riposte != null) { PlayerAttack(false, false, riposte); return; }
             // Cautious: strike back after every attack, hit or miss.
-            if (Game.CurrentAction == this && TickCountering) PlayerAttack(false, true);
+            if (TickCountering) PlayerAttack(false, true);
         }
 
         /// <summary>HP hit 0 (or the dev tool's instant death): the Reaper comes, HP refills, the fight stops.</summary>

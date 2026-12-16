@@ -1,0 +1,161 @@
+/* Combat style proficiency and abilities (Core Abilities), and the Combat panel's Equipment and Attack style cards
+   (CombatPanel.Cards.cs). Square banner look; the proficiency colour is --steel, as the skill pages' proficiency bars. */
+
+/* ---- Melee page: the skill tree beside the Abilities card (AbilitiesCard), even widths ---- */
+.style-page-row { flex-direction: row; align-items: stretch; flex-shrink: 0; }
+.style-page-row > .card { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
+.style-page-row > .card.last { margin-right: 0; }
+.skill-panel .abilities-page-card { padding: 16px 18px; margin-bottom: 14px; }
+.skill-prof-note { font-size: 12px; color: var(--text-dim); }
+
+.ability-rotation { padding: 10px 12px; margin-bottom: 10px; }
+.ability-rotation-head { align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.ability-rotation-title { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold-bright); margin-right: 10px; }
+.ability-rotation-note { font-size: 11px; color: var(--text-dim); flex-grow: 1; flex-shrink: 1; white-space: normal; }
+.ability-rotation-slots { font-size: 11px; -unity-font-style: bold; color: var(--gold); margin-left: 8px; }
+.ability-strip { align-items: flex-start; justify-content: space-between; }
+.ability-strip-arrow { width: 12px; height: 12px; margin-top: 26px; opacity: 0.7; flex-shrink: 0; }
+.ability-slot { width: 76px; align-items: center; flex-shrink: 1; }
+.ability-slot:hover .ability-slot-well { border-color: var(--gold); }
+.ability-slot-well { width: 52px; height: 52px; margin-top: 8px; align-items: center; justify-content: center; border-color: var(--gold); }
+.ability-slot.empty .ability-slot-well, .ability-slot.locked .ability-slot-well { border-color: var(--border); background-color: var(--panel-2); }
+.ability-slot.locked { opacity: 0.55; }
+.ability-slot-icon { width: 40px; height: 40px; }
+.ability-slot-lock { width: 18px; height: 18px; }
+.ability-slot-cd {
+    position: absolute; right: 1px; bottom: 0; font-size: 10px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.ability-slot-num { position: absolute; top: 0; padding: 0 6px; font-size: 10px; }
+.ability-slot.locked .ability-slot-num { background-color: var(--panel-2); color: var(--text-dim); border-color: var(--border); }
+.ability-slot-name { margin-top: 4px; font-size: 11px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.ability-slot.empty .ability-slot-name, .ability-slot.locked .ability-slot-name, .ability-slot.plain .ability-slot-name { color: var(--text-dim); -unity-font-style: normal; }
+.ability-slot.plain .ability-slot-well { border-color: var(--border-light); }
+
+.ability-list { flex-shrink: 0; }
+.ability-row { align-items: center; padding: 6px 10px; margin-bottom: 6px; }
+.ability-row.on { border-color: var(--gold); }
+.ability-row.locked { opacity: 0.55; }
+.ability-row.next { opacity: 1; border-color: var(--steel); }
+.ability-row-well { width: 44px; height: 52px; padding-bottom: 10px; align-items: center; justify-content: center; flex-shrink: 0; }
+.ability-row-icon { width: 32px; height: 32px; }
+.ability-row-prof {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 12px; font-size: 9px; -unity-font-style: bold;
+    -unity-text-align: middle-center; color: var(--steel); background-color: var(--bg-deep);
+}
+.ability-row-col { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 10px; }
+.ability-row-name-row { align-items: center; }
+.ability-row-name { font-size: 14px; -unity-font-style: bold; color: var(--text); margin-right: 6px; }
+.ability-row-order { padding: 0 5px; font-size: 10px; }
+.ability-row-desc { font-size: 11px; color: var(--text-dim); white-space: normal; }
+.ability-row-cd { align-items: center; margin-right: 10px; flex-shrink: 0; }
+.ability-row-cd-icon { width: 12px; height: 12px; margin-right: 4px; }
+.ability-row-cd-text { font-size: 11px; color: var(--text-dim); }
+.ability-seg { flex-shrink: 0; }
+.ability-seg > .seg-btn { min-width: 40px; height: 24px; font-size: 11px; }
+.ability-row-togo { font-size: 11px; -unity-font-style: bold; color: var(--steel); flex-shrink: 0; }
+.ability-row-lock { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.7; }
+.ability-status { margin-top: 4px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+
+/* Proficiency popup (StyleProficiencyWindow): the skill popup's look, plus each unlock's icon. */
+.style-prof-unlock .skill-prof-unlock-pct { width: 46px; margin-right: 12px; }
+.style-prof-well { width: 36px; height: 36px; margin-right: 12px; align-items: center; justify-content: center; flex-shrink: 0; }
+.style-prof-icon { width: 28px; height: 28px; }
+.style-prof-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.style-prof-name { font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); }
+.style-prof-unlock .skill-prof-unlock-text { font-size: 11px; -unity-font-style: normal; color: var(--text-dim); }
+
+/* ---- Combat panel: Equipment card's loadout tabs ---- */
+.loadout-head { justify-content: center; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.loadout-head-icon { width: 16px; height: 16px; margin-right: 6px; }
+.loadout-head-title { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold-bright); margin-right: 8px; }
+.loadout-head-note { font-size: 11px; color: var(--text-dim); }
+.loadout-tabs { justify-content: center; margin-bottom: 8px; }
+.loadout-tab {
+    flex-direction: row; align-items: center; height: 30px; padding: 0 12px; margin: 0 6px 0 0; border-radius: 0;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.loadout-tab.last { margin-right: 0; }
+.loadout-tab:hover { border-color: var(--gold-dark); }
+.loadout-tab.selected { background-color: var(--panel-3); border-color: var(--gold); }
+.loadout-tab-icon { width: 18px; height: 18px; margin-right: 6px; }
+.loadout-tab-icon.empty { opacity: 0.35; }
+.loadout-tab-label { font-size: 12px; color: var(--text-dim); margin: 0; padding: 0; }
+.loadout-tab.selected .loadout-tab-label { color: var(--gold-bright); -unity-font-style: bold; }
+.loadout-line-row { justify-content: center; align-items: center; margin-bottom: 10px; min-height: 24px; }
+.loadout-wear-line { font-size: 11px; color: var(--text-dim); }
+.loadout-wear-line.editing { color: var(--gold); }
+.loadout-wear-btn { margin: 0 0 0 8px; }
+.gear-card-spacer { flex-grow: 1; }
+/* The food row at the bottom of the Equipment card (FoodBox row mode). */
+.food-box.food-row { padding: 8px 10px; margin-top: 12px; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); }
+.food-row .food-slot { width: 44px; height: 44px; }
+.food-row .food-slot .item-icon { width: 32px; height: 32px; }
+.food-row .food-name { font-size: 13px; }
+.food-row-status { font-size: 11px; color: var(--text-dim); }
+
+/* Slot picker popup (CombatPanel.OpenSlotPicker). */
+.slot-picker-popup { width: 460px; }
+.slot-picker-section { margin-bottom: 8px; }
+.slot-picker-row { align-items: center; padding: 6px 10px; margin-bottom: 6px; }
+.slot-picker-row.current { border-color: var(--gold); }
+.slot-picker-row.locked { opacity: 0.6; }
+.slot-picker-well { width: 40px; height: 40px; align-items: center; justify-content: center; flex-shrink: 0; }
+.slot-picker-col { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 10px; }
+.slot-picker-name { font-size: 14px; -unity-font-style: bold; color: var(--text); }
+.slot-picker-line { white-space: normal; }
+.slot-picker-why { color: var(--danger-light); }
+.slot-picker-empty, .slot-picker-note { margin-top: 6px; -unity-text-align: middle-center; white-space: normal; }
+
+/* ---- Attack style card ---- */
+.style-line { align-items: center; margin: 8px 0 4px 0; }
+.style-line-text { flex-grow: 1; flex-shrink: 1; font-size: 11px; color: var(--text-dim); white-space: normal; }
+.style-line .tree-btn { margin: 0 0 0 8px; align-self: center; }
+.stance-section { margin-top: 8px; margin-bottom: 6px; }
+.rotation-head { align-items: center; margin-top: 8px; margin-bottom: 6px; }
+.rotation-section { flex-grow: 1; margin: 0; }
+.rotation-edit { margin: 0 0 0 8px; }
+.rotation-strip { justify-content: space-between; }
+.rotation-cell { width: 64px; align-items: center; flex-shrink: 1; }
+.rotation-well { width: 46px; height: 46px; align-items: center; justify-content: center; border-color: var(--gold-dark); }
+.rotation-icon { width: 34px; height: 34px; }
+.rotation-lock { display: none; width: 16px; height: 16px; }
+.rotation-cell.locked .rotation-lock { display: flex; }
+.rotation-cell.locked, .rotation-cell.empty { opacity: 0.5; }
+.rotation-cell.locked .rotation-well, .rotation-cell.empty .rotation-well { border-color: var(--border); background-color: var(--panel-2); }
+.rotation-cell.cooling .rotation-icon { opacity: 0.45; }
+.rotation-cell.next .rotation-well { border-color: var(--gold-bright); border-width: 2px; }
+.rotation-time {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-text-align: middle-center;
+    font-size: 14px; -unity-font-style: bold; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.rotation-name { margin-top: 4px; font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+.rotation-cell.next .rotation-name { color: var(--gold-bright); -unity-font-style: bold; }
+.rotation-foot { justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 6px; border-top-width: 1px; border-color: var(--border); }
+.rotation-dps { font-size: 11px; color: var(--text-dim); }
+.rotation-prof { font-size: 11px; color: var(--steel); }
+
+/* ---- Minimized: one even strip per card (both the same height) ---- */
+.min-summary { display: none; align-items: center; height: 26px; margin-top: 6px; margin-right: 26px; }
+.minimized > .min-summary { display: flex; }
+.min-summary-icon { width: 20px; height: 20px; margin-right: 4px; opacity: 0.45; }
+.min-summary-icon.selected, .min-summary-rot { opacity: 1; }
+.min-summary-text { font-size: 12px; -unity-font-style: bold; color: var(--gold-bright); margin: 0 8px; }
+.min-summary-dim { font-size: 11px; color: var(--text-dim); }
+.min-summary-points { flex-grow: 1; -unity-text-align: middle-right; font-size: 11px; -unity-font-style: bold; color: var(--gold); }
+
+/* ---- The fight scene: cooldowns under your plate, the stun tag, the ability's name over the foe ---- */
+.combat-plate-abilities { margin-top: 5px; align-items: center; }
+.combat-cd { width: 24px; height: 24px; margin-right: 3px; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); }
+.combat-cd.ready { border-color: var(--gold-dark); }
+.combat-cd.next { border-color: var(--gold-bright); }
+.combat-cd-icon { position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; opacity: 0.4; }
+.combat-cd.ready .combat-cd-icon { opacity: 1; }
+.combat-cd-text {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-text-align: middle-center;
+    font-size: 10px; -unity-font-style: bold; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.combat-cd-next { margin-left: 4px; font-size: 10px; -unity-font-style: bold; color: var(--gold); }
+.combat-stun-tag { margin-top: 5px; align-self: flex-start; padding: 0 6px; font-size: 10px; }
+.combat-ability-pop { position: absolute; right: 150px; top: 46px; padding: 1px 8px; font-size: 11px; letter-spacing: 1.5px; }
+.splat-bleed { color: var(--danger-light); }

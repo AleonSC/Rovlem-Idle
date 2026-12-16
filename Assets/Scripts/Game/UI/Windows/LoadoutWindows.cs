@@ -173,7 +173,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The set shown.</summary>
-        string Key { get { return viewKey ?? game.WornGearSet ?? GearSets.Combat; } }
+        string Key { get { return viewKey ?? game.WornGearSet ?? game.CombatSet; } }
         int Preset { get { return game.GearSet(Key).Active; } }
         bool Worn { get { return Key == game.WornGearSet; } }
 
@@ -235,7 +235,7 @@ namespace Lemrov.Unity.UI
                 kv.Value.EnableInClassList("selected", kv.Key == key);
                 kv.Value.EnableInClassList("equipped", kv.Key == game.WornGearSet);
                 HoverCard.Hint(kv.Value, GearSets.Name(c, kv.Key) + " gear" + (kv.Key == game.WornGearSet ? " (wearing now)" : "")
-                    + "\nPut on when you start " + (kv.Key == GearSets.Combat ? "a fight" : GearSets.Name(c, kv.Key)) + ".");
+                    + "\nPut on when you start " + (GearSets.IsCombat(kv.Key) ? "a " + GearSets.Name(c, kv.Key) + " fight" : GearSets.Name(c, kv.Key)) + ".");
             }
             for (int i = 0; i < presetChips.Length; i++)
             {
@@ -247,7 +247,7 @@ namespace Lemrov.Unity.UI
                 : setName + " " + GearSets.PresetName(preset) + "  ·  not worn");
             string setText = worn
                 ? "You're wearing your " + setName + " gear. Changes here save to " + GearSets.PresetName(preset).ToLowerInvariant() + "."
-                : "Saved for " + setName + ": put on when you start " + (key == GearSets.Combat ? "a fight" : "it") + ". Its items are held here, out of your bank. Pockets are shared.";
+                : "Saved for " + setName + ": put on when you start " + (GearSets.IsCombat(key) ? "a " + setName + " fight" : "it") + ". Its items are held here, out of your bank. Pockets are shared.";
             HoverCard.Hint(Subtitle, setText);
 
             // A set you don't wear is shown as if worn (Game.PreviewGearSet): slots, upgrade marks, totals and the

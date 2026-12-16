@@ -15,6 +15,7 @@ namespace Lemrov
             Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").HowTo = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Crafting (the best you have). Spend its skill points in its skill tree.";
             Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").HowTo = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. Spend its skill points in its skill tree.";
             SkillTrees(c);
+            MeleeAbilities(c);
             Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP; later quests need a Questing level.";
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
@@ -282,6 +283,27 @@ namespace Lemrov
                 T("arcane_power", "Arcane Power", TalentEffect.MaxHit, 0.05), T("focus", "Focus", TalentEffect.Accuracy, 0.05), T("overload", "Overload", TalentEffect.Crit, 0.02),
                 T("mana_shield", "Mana Shield", TalentEffect.Evasion, 0.05), T("drain_life", "Drain Life", TalentEffect.Lifesteal, 0.02), T("meditation", "Meditation", TalentEffect.Regen, 0.20),
                 T("scholar", "Scholar", TalentEffect.Xp, 0.02), T("transmute", "Transmute", TalentEffect.Loot, 0.03), T("quicken", "Quicken", TalentEffect.Speed, 0.02));
+        }
+
+        /// <summary>
+        /// Melee's abilities, unlocked by Melee proficiency (Abilities.cs). Ids are saved (rotations): don't rename.
+        /// Each is balanced to add about 5-10% damage a minute in a rotation; together they reward building one.
+        /// </summary>
+        static void MeleeAbilities(GameContent c)
+        {
+            Ab(c, "heavy_strike", "Heavy Strike", AbilityKind.Strike, 5, 8, 2.0, "Hits for 200% of your max hit");
+            Ab(c, "shield_bash", "Shield Bash", AbilityKind.Stun, 15, 15, 1, "Stuns: the enemy skips its next attack");
+            Ab(c, "rend", "Rend", AbilityKind.Bleed, 25, 12, 0.4, "Bleeds for 40% of your max hit over 6s", 1, 6);
+            Ab(c, "whirlwind", "Whirlwind", AbilityKind.Flurry, 30, 20, 0.7, "3 quick hits at 70% each", 3);
+            Ab(c, "riposte", "Riposte", AbilityKind.Riposte, 45, 10, 1.5, "After you evade, strikes back at 150%");
+            Ab(c, "execute", "Execute", AbilityKind.Execute, 60, 18, 3.0, "300% max hit on an enemy under 25% HP");
+            Ab(c, "battle_cry", "Battle Cry", AbilityKind.BattleCry, 80, 40, 0.2, "+20% damage and accuracy for 10s", 1, 10);
+        }
+
+        static void Ab(GameContent c, string id, string name, AbilityKind kind, int prof, double cooldown, double power, string desc, int hits = 1, double duration = 0)
+        {
+            c.AddAbility(new AbilityDef { Id = "melee_" + id, Style = SkillIds.Melee, Name = name, Kind = kind, Proficiency = prof,
+                Cooldown = cooldown, Power = power, Hits = hits, Duration = duration, Description = desc });
         }
     }
 }

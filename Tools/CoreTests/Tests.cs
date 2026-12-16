@@ -176,6 +176,7 @@ static partial class Tests
         Run("Gear: pocket items fill either pocket", GearPockets);
         Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);
         Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
+        Run("Gear sets: three loadouts per combat style, weapons kept to their style, old Combat set split", LoadoutsPerStyle);
         Run("Skilling outfits: shop, three slots as one item, XP, gear sets", SkillingOutfits);
         Run("Skill gloves: level 99 shop, gloves slot of their set, a perk each", SkillGlovesRules);
         Run("Skilling jewellery: every trade covered, speed and XP, any gear set", SkillingJewellery);
@@ -206,6 +207,8 @@ static partial class Tests
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Combat stances: speed, damage, defence, counters, slowed enemies; picking a style", CombatStances);
+        Run("Abilities: proficiency, unlocks, slots, rotation order, save", AbilitiesRules);
+        Run("Abilities: cooldowns, stun, bleed, riposte in a fight; only the style's own", AbilitiesInCombat);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
         Run("Foraging: junk instead of the plant, fading out with proficiency; loot shows it", ForagingJunk);
         Run("Style armour: plate Melee, leather Ranged, robes Magic; bonuses only with their style", StyleArmour);

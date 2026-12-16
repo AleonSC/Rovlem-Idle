@@ -12,6 +12,22 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Melee rework built (abilities, proficiency, per-style loadouts)
+- Decision: build the melee rework mockup (`mockups/melee-abilities`) as shown: Melee proficiency from landing hits
+  unlocks 7 abilities and rotation slots, switched on and ordered on the Melee page beside the skill tree; the Combat
+  panel keeps two even cards (Equipment with the style's 3 loadouts, a slot picker from the bank and the food row;
+  Attack style with the style tabs, stance and rotation), and cooldowns show under your nameplate. Unlocked abilities
+  are announced, not switched on by themselves, so a fight (and its kill-time estimate) never changes on its own.
+- Why: "build and merge".
+- Rejected: separate Food and Combat style cards; one Combat set of loadouts for every style.
+
+## 2026-12-16: Combat loadouts: 3 per style
+- Decision: combat gear gets 3 loadouts per style (Melee, Ranged, Magic: 9 in all) instead of one Combat set of 3.
+  The Combat panel's Equipment card shows only the current style's 3 (follows the Attack style tab); a style's
+  weapon slot only takes that style's weapons.
+- Why: not given ("make it 3 loadouts per style").
+- Rejected: one Combat set of 3 loadouts shared by every style (today's rule).
+
 ## 2026-12-16: One gear ladder for every style
 - Decision: all tiered gear is worn at 1/10/20/40/60/80/90 with the metal tiers' bonus steps. Bows and staves: Ironwood
   80, Elderwood 90, Astral 95 (above every other piece). Leather and robes get a level-10 tier (Studded Leather from a

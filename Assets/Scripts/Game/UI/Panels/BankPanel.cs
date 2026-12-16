@@ -103,7 +103,7 @@ namespace Lemrov.Unity.UI
                         if (id != null && !inLoadout.ContainsKey(id))
                             inLoadout[id] = new KeyValuePair<string, string>(kv.Key, "Held in your " + GearSets.Name(c, kv.Key) + " " + GearSets.PresetName(i).ToLowerInvariant());
                 }
-            string worn = game.WornGearSet ?? GearSets.Combat;
+            string worn = game.WornGearSet ?? game.CombatSet;
             foreach (var kv in game.State.Equipment)
                 if (GearSets.InSet(kv.Key) && kv.Value != null && !inLoadout.ContainsKey(kv.Value))
                     inLoadout[kv.Value] = new KeyValuePair<string, string>(worn, "Wearing one (" + GearSets.Name(c, worn) + " gear)");
