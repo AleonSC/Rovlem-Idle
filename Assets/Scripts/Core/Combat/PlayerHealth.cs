@@ -43,6 +43,24 @@ namespace Lemrov
             if (s.PlayerHp < max) s.PlayerHp = Math.Min(max, s.PlayerHp + max * GameRules.HpRegenPerSecond * seconds);
         }
 
+        /// <summary>Eat one of the chosen food now (the Combat panel's Eat button). Null if eaten, else why not.</summary>
+        public static string EatOne(Game game)
+        {
+            var st = game.State;
+            var food = game.Content.Item(st.FoodItemId);
+            if (food == null || food.Heal <= 0) return "Choose a food first";
+            double max = Max(st);
+            if (Current(st) >= max) return "You're at full HP";
+            if (!st.Bank.TryRemove(food.Id, 1)) return "No " + food.Name + " left";
+            Ensure(st);
+            double before = st.PlayerHp;
+            st.PlayerHp = Math.Min(max, st.PlayerHp + food.Heal);
+            st.Stats.Add(Stat.FoodEaten, 1);
+            st.Stats.Add(Stat.HpHealed, st.PlayerHp - before);
+            game.RaiseFoodEaten(food);
+            return null;
+        }
+
         /// <summary>Eat the chosen food while below the auto-eat threshold.</summary>
         public static void AutoEat(Game game)
         {
