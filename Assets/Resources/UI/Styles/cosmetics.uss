@@ -569,6 +569,8 @@
 .loadout-why { color: var(--danger); }
 /* An empty slot: a plain box (no gold) with an empty well and the hint. */
 .loadout-empty { background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
+.loadout-row.locked { opacity: 0.55; }
+.loadout-bank-empty { margin: 4px 0 8px 0; -unity-text-align: middle-center; }
 .loadout-empty-text { font-size: 12px; white-space: normal; -unity-text-align: middle-center; }
 /* The gear window's empty slot: text centred on the card (the right margin balances the 50 px well). */
 .loadout-empty > .loadout-col { align-items: center; margin-right: 62px; }

@@ -86,8 +86,8 @@ namespace Lemrov.Unity.UI
     /// Gear window (top-bar breastplate): square chips per gear set (Combat and each skill, <see cref="GearSets"/>; a gold ◆
     /// on the worn one), a segmented control for its 3 loadouts, the slots laid out like a body in a deep well
     /// (<see cref="GearDoll"/>), four stat boxes, and for the picked slot what the loadout has there
-    /// (a dim banner row with WORN / IN LOADOUT / POCKETED, Take off / Remove, and "You have a better X"). Gear goes on
-    /// from the bank, not here. It opens on the shown skill's set, else the last skill visited or equipped into (GameScreen.OpenGear).
+    /// (a dim banner row with WORN / IN LOADOUT / POCKETED, Take off / Remove, and "You have a better X"); an empty slot
+    /// also lists every bank item that fits it (best first) with Equip. It opens on the shown skill's set, else the last skill visited or equipped into (GameScreen.OpenGear).
     /// Rules are in <see cref="Game.Equip"/>, <see cref="Game.SetLoadoutItem"/> and <see cref="Gear"/>.
     /// </summary>
     public sealed class GearWindow : Window
@@ -219,7 +219,7 @@ namespace Lemrov.Unity.UI
             foreach (var stack in st.Bank.Items)
             {
                 var it = game.Content.Item(stack.ItemId);
-                if (it != null && (it.Equip != null || it.Totem != null)) s = s.Add(it.Id).Add(it.Totem != null ? stack.Count : 0);
+                if (it != null && (it.Equip != null || it.Totem != null)) s = s.Add(it.Id).Add(stack.Count);
             }
             if (!s.Changed(ref stamp)) return;
             Build();
@@ -278,7 +278,54 @@ namespace Lemrov.Unity.UI
             list.Add(Banner.Kicker((Gear.SlotName(slot) + " slot").ToUpperInvariant(), out _, "loadout-section"));
             if (!worn && inSet) { BuildSaved(loadout, upgrade); return; }
             var wornItem = c.Item(Gear.Worn(st, slot));
-            list.Add(wornItem != null ? Row(wornItem, upgrade) : EmptyHint(upgrade));
+            if (wornItem != null) { list.Add(Row(wornItem, upgrade)); return; }
+            list.Add(EmptyHint(upgrade));
+            BankChoices(upgrade);
+        }
+
+        /// <summary>An empty slot: every bank item that fits it (best first), with Equip, or why it can't go on yet.</summary>
+        void BankChoices(ItemDef best)
+        {
+            var c = game.Content;
+            var st = game.State;
+            string key = Key;
+            int preset = Preset;
+            bool held = !Worn && GearSets.InSet(slot);
+            var choices = new List<ItemDef>();
+            var counts = new Dictionary<string, long>();
+            foreach (var stack in st.Bank.Items)
+            {
+                var it = c.Item(stack.ItemId);
+                if (it == null || stack.Count <= 0 || counts.ContainsKey(it.Id)) continue;
+                bool fits = it.Totem != null ? Totems.IsPocket(slot) : it.Equip != null && Gear.Fits(it.Equip, slot);
+                if (!fits || (it.Equip != null && GearSets.InSet(slot) && Outfits.WrongSet(c, it.Id, key) != null)) continue;
+                counts[it.Id] = stack.Count;
+                choices.Add(it);
+            }
+            if (best != null) { int i = choices.FindIndex(x => x.Id == best.Id); if (i > 0) { choices.RemoveAt(i); choices.Insert(0, best); } }
+            Label _;
+            list.Add(Banner.Kicker("IN YOUR BANK", out _, "loadout-section"));
+            if (choices.Count == 0) { list.Add(Ui.Text("Nothing in your bank goes here.", "dim", "small", "loadout-bank-empty")); return; }
+            foreach (var it in choices)
+            {
+                var item = it;
+                string why = item.Totem != null ? game.CanPocketTotem(item.Id, slot)
+                    : held ? game.CanSetLoadoutItem(key, item.Id, slot) : game.CanEquip(item.Id, slot);
+                string line = item.Totem != null ? Totems.Describe(item.Totem) + " each" : Gear.ItemLine(c, item);
+                VisualElement col;
+                var row = ItemRow(item, best != null && best.Id == item.Id ? "BEST" : "IN BANK", counts[item.Id], line, out col);
+                if (why != null) { col.Add(Ui.Text(why, "small", "slot-picker-why")); row.AddToClassList("locked"); }
+                var equip = Ui.Btn("Equip", () =>
+                {
+                    string reason;
+                    bool ok = item.Totem != null ? game.PocketTotem(item.Id, slot, out reason) : held ? game.SetLoadoutItem(key, preset, slot, item.Id, out reason) : game.Equip(item.Id, slot, out reason);
+                    if (!ok) toasts.Show(reason, "toast-danger");
+                    Rebuild();
+                }, "btn-small");
+                equip.SetEnabled(why == null);
+                row.Add(equip);
+                list.Add(row);
+            }
         }
 
         /// <summary>A loadout you don't wear: the item it holds (Remove sends it back to the bank).</summary>
@@ -286,7 +333,9 @@ namespace Lemrov.Unity.UI
         {
             string savedId;
             var saved = game.Content.Item(loadout.TryGetValue(slot, out savedId) ? savedId : null);
-            list.Add(saved != null ? SavedRow(saved, upgrade) : EmptyHint(upgrade));
+            if (saved != null) { list.Add(SavedRow(saved, upgrade)); return; }
+            list.Add(EmptyHint(upgrade));
+            BankChoices(upgrade);
         }
 
         /// <summary>An empty slot: an empty well and where gear comes from.</summary>
@@ -364,7 +413,9 @@ namespace Lemrov.Unity.UI
             VisualElement col;
             var row = ItemRow(item, item.Totem != null ? "POCKETED" : "WORN", have, desc, out col);
             AddUpgrade(col, upgrade);
-            row.Add(Ui.Btn("Take off", () => { game.Unequip(slot); Rebuild(); }, "btn-ghost", "btn-small"));
+            var off = Ui.Btn("Take off", () => { game.Unequip(slot); Rebuild(); }, "btn-ghost", "btn-small");
+            HoverCard.Hint(off, "Back to your bank");
+            row.Add(off);
             return row;
         }
     }

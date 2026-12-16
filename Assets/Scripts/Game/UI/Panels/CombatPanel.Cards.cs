@@ -138,8 +138,8 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Slot picker ----------------
 
-        /// <summary>A slot in the Gear popup: a popup listing what can go there in the loadout shown: what it holds
-        /// (Remove), then the bank's pieces that fit (Equip), with why one can't. Pockets are shared: the Gear window.</summary>
+        /// <summary>A slot in the Gear popup: a taken slot shows what it holds (Remove sends it to the bank); an empty
+        /// one lists the bank's pieces that fit (Equip), with why one can't. Pockets are shared: the Gear window.</summary>
         void OpenSlotPicker(EquipSlot slot, Action<EquipSlot> openGear)
         {
             if (!GearSets.InSet(slot)) { if (openGear != null) openGear(slot); return; }
@@ -168,6 +168,8 @@ namespace Lemrov.Unity.UI
                     done();
                 }, "btn-ghost", "btn-small"));
                 body.Add(row);
+                layer = Popup.Open(gearDoll.Root, Gear.SlotName(slot), body, "slot-picker-popup");
+                return;
             }
             int listed = 0;
             var seen = new HashSet<string>();
@@ -192,7 +194,7 @@ namespace Lemrov.Unity.UI
                 body.Add(row);
                 listed++;
             }
-            if (listed == 0) body.Add(Ui.Text(now != null ? "Nothing else in your bank goes here." : "Nothing in your bank goes here.", "dim", "small", "slot-picker-empty"));
+            if (listed == 0) body.Add(Ui.Text("Nothing in your bank goes here.", "dim", "small", "slot-picker-empty"));
             if (slot == EquipSlot.Weapon) body.Add(Ui.Text(OtherWeapons(key), "dim", "small", "slot-picker-note"));
             layer = Popup.Open(gearDoll.Root, Gear.SlotName(slot), body, "slot-picker-popup");
         }
