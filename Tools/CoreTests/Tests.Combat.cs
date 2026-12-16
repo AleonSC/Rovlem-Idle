@@ -155,6 +155,38 @@ static partial class Tests
         Check(CombatFormulas.MatchupOf(weak.State, top) == Matchup.Beyond, "a fresh profile sees the last monster as beyond reach");
     }
 
+    /// <summary>Leather (Ranged) and robes (Magic) of each tier, worst first, as head / body / legs ids.</summary>
+    static readonly string[][] StyleArmourTiers = {
+        new[] { "leather", "studded", "hardleather", "trollhide", "wyvernhide", "drakehide", "rifthide" },
+        new[] { "apprentice", "initiate", "adept", "mystic", "arcane", "void", "astral" } };
+
+    /// <summary>Leather and robes block less than plate, but with a shield neither can be one-shot past the eat line
+    /// one tier behind (late tiers get extra defence for it); plate still blocks the most.</summary>
+    static void StyleArmourOneTierBehind()
+    {
+        foreach (var m in content.MonsterList)
+        {
+            if (m.ArmourTier < 1) continue;
+            foreach (int t in new[] { m.ArmourTier, m.ArmourTier - 1 })
+            {
+                var plate = Fighter(m.CombatLevel, t);
+                for (int k = 0; k < StyleArmourTiers.Length; k++)
+                {
+                    string n = StyleArmourTiers[k][t];
+                    var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom" };
+                    var g = Fighter(m.CombatLevel, ArmourTiers.None);
+                    foreach (var id in pieces) g.State.Bank.Add(id, 1);
+                    g.State.Bank.Add(PlateTiers[t] + "_shield", 1);
+                    g.EquipBest();
+                    Check(ArmourTiers.Of(content, g.State) == t, n + ": tier " + t);
+                    Check(!CombatFormulas.IsDangerous(content, g.State, m), m.Id + ": " + n + " and a shield can't be one-shot past the eat line ("
+                        + CombatFormulas.MonsterMaxHit(content, g.State, m) + " of " + PlayerHealth.Max(g.State) + ")");
+                    Check(CombatFormulas.DamageReduction(content, g.State) < CombatFormulas.DamageReduction(content, plate.State), n + ": plate still blocks more");
+                }
+            }
+        }
+    }
+
     /// <summary>Your armour tier is the average of helmet, body and legs (a gap counts as none), rounded down; each tier
     /// behind a monster's raises its accuracy and max hit.</summary>
     static void ArmourTierPenalty()

@@ -688,7 +688,7 @@ namespace Lemrov
                 {
                     var p = leatherPieces[i];
                     var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * t.HideValue + thread) * 1.2)), p.Slot,
-                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult), SkillIds.Ranged, t.Wear);
+                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Ranged, t.Wear);
                     Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, 4.0, t.Xp * p.Hides, it.Id, new ItemStack(t.Hide, p.Hides), new ItemStack("thread", 1)).Group = "Leather";
                 }
         }
@@ -750,7 +750,7 @@ namespace Lemrov
                     var p = robePieces[i];
                     string glyph = "glyph_" + t.Glyph;
                     var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Cloth * (cloth + 3 * c.Item(glyph).SellValue) * 1.2)), p.Slot,
-                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult), SkillIds.Magic, t.Wear);
+                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Magic, t.Wear);
                     Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, 4.0, t.Xp * p.Cloth, it.Id, new ItemStack("cloth", p.Cloth), new ItemStack(glyph, 3 * p.Cloth)).Group = "Robes";
                 }
         }
