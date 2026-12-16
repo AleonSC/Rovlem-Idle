@@ -125,7 +125,8 @@ static partial class Tests
         string why;
         var g = NewGame(3);
         var st = g.State;
-        foreach (var id in new[] { style, SkillIds.Hitpoints }) st.Skill(id).Xp = XpTable.XpForLevel(50);
+        st.Skill(style).Xp = XpTable.XpForLevel(50);
+        st.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(99); // no armour: enough HP that the fight never stops
         st.StyleProficiency[style] = XpTable.XpForLevel(99);
         st.Bank.Add(weapon, 1);
         st.Bank.Add(ammo, 100000);
@@ -166,7 +167,9 @@ static partial class Tests
         Check(volleys > 0 && Uses(uses, "ranged_volley") <= 3 * volleys, "Volley: up to 3 hits a time: " + Uses(uses, "ranged_volley") + " / " + volleys);
         Check(Uses(uses, "ranged_barrage") > 0, "Barrage fires");
         double fired = r.State.Stats.Get(Stat.ArrowsFired), attacks = r.State.Stats.Get(Stat.SkillActions(SkillIds.Ranged));
-        Check(fired == attacks - marks + 2 * volleys, "arrows: 1 an attack, Volley 3, the mark none: " + fired + " / " + attacks);
+        // A volley fires what is left when a stack of dropped (better) arrows runs out part-way, so allow a short one.
+        double expected = attacks - marks + 2 * volleys;
+        Check(fired <= expected && fired > expected - 3, "arrows: 1 an attack, Volley 3, the mark none: " + fired + " / " + expected);
 
         // Barrage: the same time fits more attacks than without it.
         var plain = AbilityFight(SkillIds.Ranged, "bow_normal", "arrow_wooden", new string[0], "troll", 600, new Dictionary<string, int>(), new List<CombatHitInfo>());

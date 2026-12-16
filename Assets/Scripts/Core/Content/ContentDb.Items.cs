@@ -64,49 +64,49 @@ namespace Lemrov
             Item(c, "bar_aurorite", "Aurorite Bar", ItemCategory.Bar, 280);
             Item(c, "bar_astralite", "Astralite Bar", ItemCategory.Bar, 450);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
-            Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 60;
+            Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 28;
             // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
             Item(c, "raw_perch", "Raw Perch", ItemCategory.Resource, 3);
-            Item(c, "perch", "Perch", ItemCategory.Food, 6).Heal = 240;
+            Item(c, "perch", "Perch", ItemCategory.Food, 6).Heal = 46;
             Item(c, "raw_trout", "Raw Trout", ItemCategory.Resource, 6);
-            Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 480;
+            Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 70;
             Item(c, "raw_mackerel", "Raw Mackerel", ItemCategory.Resource, 9);
-            Item(c, "mackerel", "Mackerel", ItemCategory.Food, 18).Heal = 720;
+            Item(c, "mackerel", "Mackerel", ItemCategory.Food, 18).Heal = 94;
             Item(c, "raw_salmon", "Raw Salmon", ItemCategory.Resource, 12);
-            Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 1000;
+            Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 120;
             Item(c, "raw_pike", "Raw Pike", ItemCategory.Resource, 15);
-            Item(c, "pike", "Pike", ItemCategory.Food, 31).Heal = 1150;
+            Item(c, "pike", "Pike", ItemCategory.Food, 31).Heal = 140;
             Item(c, "raw_sea_bass", "Raw Sea Bass", ItemCategory.Resource, 18);
-            Item(c, "sea_bass", "Sea Bass", ItemCategory.Food, 37).Heal = 1300;
+            Item(c, "sea_bass", "Sea Bass", ItemCategory.Food, 37).Heal = 150;
             Item(c, "raw_catfish", "Raw Catfish", ItemCategory.Resource, 21);
-            Item(c, "catfish", "Catfish", ItemCategory.Food, 43).Heal = 1450;
+            Item(c, "catfish", "Catfish", ItemCategory.Food, 43).Heal = 170;
             Item(c, "raw_glimmerfin", "Raw Glimmerfin", ItemCategory.Resource, 25);
-            Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 1600;
+            Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 180;
             Item(c, "raw_sturgeon", "Raw Sturgeon", ItemCategory.Resource, 35);
-            Item(c, "sturgeon", "Sturgeon", ItemCategory.Food, 70).Heal = 2000;
+            Item(c, "sturgeon", "Sturgeon", ItemCategory.Food, 70).Heal = 220;
             Item(c, "raw_moonray", "Raw Moonray", ItemCategory.Resource, 45);
-            Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 2400;
+            Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 260;
             Item(c, "raw_anglerfish", "Raw Anglerfish", ItemCategory.Resource, 55);
-            Item(c, "anglerfish", "Anglerfish", ItemCategory.Food, 120).Heal = 3200;
+            Item(c, "anglerfish", "Anglerfish", ItemCategory.Food, 120).Heal = 350;
             // Late Cooking: dishes from a cooked fish and foraged food. Each heals more per bite than anything before it.
-            Item(c, "fish_stew", "Hearty Fish Stew", ItemCategory.Food, 100).Heal = 3000;
-            Item(c, "glazed_moonray", "Glazed Moonray", ItemCategory.Food, 140).Heal = 3500;
-            Item(c, "starfeast", "Starfeast Platter", ItemCategory.Food, 210).Heal = 4200;
+            Item(c, "fish_stew", "Hearty Fish Stew", ItemCategory.Food, 100).Heal = 330;
+            Item(c, "glazed_moonray", "Glazed Moonray", ItemCategory.Food, 140).Heal = 380;
+            Item(c, "starfeast", "Starfeast Platter", ItemCategory.Food, 210).Heal = 460;
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
             Item(c, "bones", "Bones", ItemCategory.Misc, 1);
             Item(c, "coins", "Coins", ItemCategory.Currency, 1);
-            Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 80;
+            Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 30;
             // Gems: one rock each in Mining (GemRocks), worst first. Crafting sets them in amulets and rings.
             foreach (var g in Gems) Item(c, g.Id, g.N, ItemCategory.Misc, g.Value);
             Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
             // Foraging: flax (Crafting spins it into bowstrings for every bow), wild food and feathers.
             Item(c, "flax", "Flax", ItemCategory.Resource, 2);
             Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);
-            Item(c, "wild_berries", "Wild Berries", ItemCategory.Food, 5).Heal = 150;
-            Item(c, "mushroom", "Forest Mushroom", ItemCategory.Food, 15).Heal = 750;
-            Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 1300;
-            Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 2100;
-            Item(c, "starbloom", "Starbloom", ItemCategory.Food, 120).Heal = 2800;
+            Item(c, "wild_berries", "Wild Berries", ItemCategory.Food, 5).Heal = 38;
+            Item(c, "mushroom", "Forest Mushroom", ItemCategory.Food, 15).Heal = 98;
+            Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 150;
+            Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 230;
+            Item(c, "starbloom", "Starbloom", ItemCategory.Food, 120).Heal = 310;
             // Teas (Cooking, from foraged plants): restore Stature while thieving, never HP. One per tier of marks.
             foreach (var t in Teas) Item(c, t.Id, t.Name, ItemCategory.Food, t.Value).Stature = t.Stature;
             // What a clumsy pick turns up instead of the plant (ForageDef). Sells for next to nothing.

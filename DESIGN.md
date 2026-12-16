@@ -45,7 +45,7 @@ and, at 99, gloves with a perk of their own.
 ## The chains
 - **Metal**: ores → bars (bronze 1, iron 10, steel 30, duskite 50, starsteel 70, aurorite 85, astralite 94). Bars
   make gear, lockpicks and workplaces, and buy tools.
-- **Food**: fish → cooked food (heals 60 to 2,400) for combat. Foraged and farmed food needs no cooking but heals a
+- **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
   little less.
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
 - **Ranged**: logs + feathers → arrows (Fletching); Crafting carves bows, Fletching strings them.
@@ -90,6 +90,7 @@ and, at 99, gloves with a perk of their own.
 
 ## Combat
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
+- **HP**: 100 at Hitpoints 1, +10 a level (1,080 at 99). Monster max hits (by monster level) and food heals (by size) are scaled to match the old balance.
 - **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
   second is about the same. Each monster is weak to one style (+15%).
 - **Gear**: 7 slots, plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
