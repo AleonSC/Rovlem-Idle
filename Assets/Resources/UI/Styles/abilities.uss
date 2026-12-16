@@ -132,7 +132,7 @@
 .tree-link.open { background-color: var(--gold); }
 .tree-tier { align-items: flex-start; justify-content: center; }
 .tree-socket-space { width: 58px; height: 60px; align-items: center; flex-shrink: 0; }
-.tree-socket-space.right { flex-direction: row-reverse; }
+.tree-socket-space.left { flex-direction: row-reverse; }
 .tree-socket-stub { width: 22px; height: 2px; background-color: var(--border-light); }
 .tree-socket-gem { width: 24px; height: 24px; rotate: 45deg; border-width: 2px; border-color: var(--border-light); background-color: var(--bg-deep); margin: 0 6px; }
 .tree-socket-gem.small { width: 10px; height: 10px; margin: 0 8px 0 2px; }
