@@ -1009,6 +1009,10 @@
 
 .devotion-gods { height: 166px; flex-grow: 0; flex-shrink: 0; margin-top: 6px; }
 .devotion-gods .devotion-god { flex-shrink: 0; align-self: flex-start; }
+/* Centred while the gods fit; scrolls sideways once they don't. */
+.devotion-gods.horizontal > .carousel-track { min-width: 100%; justify-content: center; }
+.devotion-gods .devotion-god:last-child { margin-right: 0; }
+.devotion-gods-title > .line-start { margin-left: 0; margin-right: 8px; background-image: resource("Art/Ui/fade_right"); }
 .devotion-god { width: 118px; align-items: center; padding: 10px 8px 8px 8px; margin-right: 8px; }
 .devotion-god-well { width: 64px; height: 64px; }
 .devotion-god-well > .banner-well-sprite { width: 56px; height: 56px; }
