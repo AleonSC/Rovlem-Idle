@@ -179,11 +179,12 @@
 .away-tile-name { font-size: 11px; color: var(--text-dim); white-space: normal; }
 
 /* Popup (UiKit Popup.Open): the Window's plank head (.window-plank-head, below), slimmer to fit. The sides take their
-   content's width (frame, close box) and share the rest, the rules give way first, then a long title ellipses. */
+   content's width (frame, close box) and share the rest with the plank (Unity measures letter-spaced text short, so a
+   plank sized to its title cut it: "FIRST D..."); the rules give way first, then a long title ellipses. */
 .popup { width: 380px; padding: 20px 22px; }
 .popup .banner-head-side { flex-basis: auto; flex-shrink: 0; }
 .popup .banner-head-rule { min-width: 0; margin: 0 8px; overflow: hidden; }
-.popup .window-plank-head .wood-plank.banner-head-plank { min-width: 0; height: 36px; padding: 0 10px; }
+.popup .window-plank-head .wood-plank.banner-head-plank { min-width: 140px; flex-grow: 1; height: 36px; padding: 0 10px; }
 .popup .window-plank-head .banner-head-plank > .wood-plank-text { font-size: 15px; letter-spacing: 1.5px; margin: 0 8px; }
 .popup .window-plank-head .banner-head-plank-diamond { width: 6px; height: 6px; }
 .banner-head-slot.left > .popup-head-spacer { width: 32px; height: 32px; margin-left: 8px; }

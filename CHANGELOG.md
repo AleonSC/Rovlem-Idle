@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-16
+
+- Pop-up headers: the title plank is wider, so titles like "FIRST DAY" no longer get cut off
+
 ## 2026-12-15
 
 - Gear window: looking at a set you don't wear, the box above the slot now just says "Currently editing Combat skill's loadouts" (the longer explanation is on the subtitle's hover)
