@@ -1,4 +1,4 @@
-# Hitpoints: Vitals + Survival tree (mockup)
+# Hitpoints: Vitals + Survival tree (mockup, approved and built)
 
 The Hitpoints tab was empty (no nodes, tree or abilities). This fills it:
 

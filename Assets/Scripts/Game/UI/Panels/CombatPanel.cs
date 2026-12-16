@@ -486,7 +486,7 @@ namespace Lemrov.Unity.UI
             var c = game.Content;
             var st = game.State;
             var lo = CombatLoadout.Of(c, st); // gear read once for every formula below
-            if (!AddPockets(new Stamp()).Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(st)).Add(lo.Spell).Add(lo.Arrow)
+            if (!AddPockets(new Stamp()).Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.Content, st)).Add(lo.Spell).Add(lo.Arrow)
                 .Add((long)(CombatFormulas.AttackSeconds(c, st, lo) * 1000)).Add(lo.Stance)
                 .Add(game.WornGearSet).Add(game.GearSet(game.CombatSet).Active).Add((long)ViewPreset).Changed(ref gearStamp)) return;
             gearBarMaxHit = CombatFormulas.PlayerMaxHit(c, st, lo);

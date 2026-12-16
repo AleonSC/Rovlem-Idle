@@ -29,6 +29,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Hitpoints page gets Vitals and a Survival tree
+- Decision: build `mockups/hitpoints-survival`: a Vitals card on top, then a 9-talent Survival tree (Endurance,
+  Recovery, Grit) drawn in the new skill tree layout (as the Melee page's Skill tree tab, detail card and + Rank).
+  1 point every 3 Hitpoints levels; always on, whatever style you fight with. Steady Breath stacks with the styles'
+  regen talents (the open question; stacking keeps every existing tree as it is).
+- Why: "the hitpoints skill tab is completely empty. what should it even do"; picked the survival tree with vitals on
+  top, then "make it look like the new layout that was made for the trees", then "Build Hitpoints tab".
+- Rejected: a plain stats sheet only; removing the tab; the column-of-cards tree look.
+
 ## 2026-12-16: Combat skill pages use one window with Abilities / Skill tree tabs
 - Decision: the Melee, Ranged and Magic pages put Abilities and the Skill tree in one full-width window with tabs
   (mockup `mockups/skill-page-layout`, option B). Abilities are tall tiles with big icons and full descriptions, and can

@@ -178,7 +178,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       row check in `Tools/Balance` (Styles table) so its damage per second stays near the others.
 
 ## Talent (skill tree box)
-- [ ] `ContentDb.SkillTrees`: `T(id, name, effect, valuePerRank)` inside a style's `Tree(...)`. Three per column, top
+- [ ] `ContentDb.SkillTrees`: `T(id, name, effect, valuePerRank)` inside a style's (or Hitpoints') `Tree(...)`. Only
+      skills in `Talents.HasTree` may have one; Hitpoints' Survival tree is always on, its rules in `PlayerHealth`. Three per column, top
       to bottom; each needs 3 ranks in the one above (`Validate` checks the layout). The id gets the skill's prefix (`melee_might`).
 - [ ] `Value > 0`, `MaxRank ≥ 1`; one talent per box; a maxed tree gives at most 50% attack speed, crits and
       double loot; a tree has at least as many ranks as a level 99 player has points.

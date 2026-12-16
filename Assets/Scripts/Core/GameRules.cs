@@ -120,6 +120,14 @@ namespace Lemrov
         public const double HpRegenPerSecond = 0.005;
         /// <summary>Max HP per Hitpoints level (Hitpoints starts at 1).</summary>
         public const int HpPerHitpointsLevel = 100;
+        /// <summary>Survival tree (Hitpoints): Last Stand works below this share of max HP.</summary>
+        public const double LastStandFraction = 0.25;
+        /// <summary>Survival tree: damage taken is cut by at most this share (Hardy + Last Stand).</summary>
+        public const double MaxDamageCut = 0.5;
+        /// <summary>Survival tree: the auto-eat line goes no higher than this share of max HP (Watchful).</summary>
+        public const double MaxAutoEatThreshold = 0.7;
+        /// <summary>Survival tree: the knock-out is never shorter than this (Shake It Off).</summary>
+        public const double MinKnockoutSeconds = 10;
         /// <summary>Hitpoints used to start at this level (10 HP each); v4 saves are shifted down by it.</summary>
         public const int OldStartingHitpointsLevel = 10;
 

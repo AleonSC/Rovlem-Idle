@@ -285,7 +285,7 @@ namespace Lemrov
             {
                 info.KnockedOut = true;
                 knockedOut = true;
-                elapsed -= GameRules.KnockoutStunSeconds - Node.Theft.StunSeconds;
+                elapsed -= PlayerHealth.KnockoutSeconds(Game.Content, st) - Node.Theft.StunSeconds;
                 PlayerStature.Refill(st);
                 st.Stats.Add(Stat.KnockedOut, 1);
             }

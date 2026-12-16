@@ -379,6 +379,20 @@ namespace Lemrov
                 }
             }
 
+            if (s.Id == SkillIds.Hitpoints)
+            {
+                // The Survival tree: always on, whatever style you fight with.
+                o.Add("Max HP", Format.Whole(PlayerHealth.Max(c, st)) + "  ·  " + GameRules.HpPerHitpointsLevel + " a level");
+                o.Add("Skill points", Talents.PointsFree(c, st, s.Id) + " to spend  ·  " + Talents.PointsSpent(c, st, s.Id) + " spent  ·  1 every "
+                    + GameRules.LevelsPerSkillPoint + " levels", null, Talents.PointsFree(c, st, s.Id) > 0 ? ToneGood : 0);
+                var hs = p.NewSection("Survival tree (always on; the Hitpoints page)");
+                foreach (var t in c.TalentsFor(s.Id))
+                {
+                    int rank = Talents.Rank(st, t.Id);
+                    var req = c.Talent(t.Requires);
+                    hs.Add(t.Name + "  " + rank + "/" + t.MaxRank, t.Describe(1) + " per rank" + (req != null ? "  ·  needs " + req.Name + " " + t.RequiresRank : ""), null, rank > 0 ? ToneGood : 0);
+                }
+            }
             if (s.Kind == SkillKind.Quest && c.QuestList.Count > 0)
             {
                 var qs = p.NewSection("Quests");

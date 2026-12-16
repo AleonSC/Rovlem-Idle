@@ -576,7 +576,7 @@ namespace Lemrov
             }
             if (Talents.PointsSpent(Content, State, skillId) > Talents.PointsEarned(level))
                 foreach (var t in Content.TalentsFor(skillId)) State.Talents.Remove(t.Id);
-            if (skillId == SkillIds.Hitpoints && State.PlayerHp > PlayerHealth.Max(State)) State.PlayerHp = PlayerHealth.Max(State);
+            if (State.PlayerHp > PlayerHealth.Max(Content, State)) State.PlayerHp = PlayerHealth.Max(Content, State); // Hitpoints level or Thick Hide
             if (skillId == "thieving" && State.PlayerStature > PlayerStature.Max(State)) State.PlayerStature = PlayerStature.Max(State);
         }
 

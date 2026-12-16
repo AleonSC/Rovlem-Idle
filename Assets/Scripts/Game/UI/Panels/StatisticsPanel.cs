@@ -142,6 +142,8 @@ namespace Lemrov.Unity.UI
             Row(cb, "Sea charts used on voyages", () => s.Get(Stat.SuppliesUsed));
             Row(cb, "Skill points spent", () => s.Get(Stat.TalentRanks));
             Row(cb, "Food eaten", () => s.Get(Stat.FoodEaten));
+            Row(cb, "Bites saved by Light Eater", () => s.Get(Stat.FoodSaved));
+            Row(cb, "Killing blows lived through", () => s.Get(Stat.Undying));
             Row(cb, "Deaths", () => s.Get(Stat.Deaths));
             Row(cb, "Totems used", () => s.Get(Stat.TotemsUsed));
             Row(cb, "Potions drunk", () => s.Get(Stat.PotionsDrunk));
