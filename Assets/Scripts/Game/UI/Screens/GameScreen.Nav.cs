@@ -221,7 +221,7 @@ namespace Lemrov.Unity.UI
         /// so Refresh keeps both up to date.</summary>
         void AddTile(VisualElement grid, Window sheet, string key, string skillId, string label)
         {
-            var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-tile"), Level = Ui.Text("", "nav-level") };
+            var item = new NavItem { Key = key, SkillId = skillId, Label = label, Root = Ui.Div("nav-tile"), Level = Ui.Text("", "nav-level") };
             navItems.Add(item);
             item.Root.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
             item.Root.Add(Ui.Text(label, "nav-label"));

@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-16
 
 - Tutorial: when the node it wants is in a folded group (e.g. BRONZE), the guide glows the group's header first ("OPEN BRONZE"), then the node once it's open
+- Fixed a crash ("UI error ... NavTarget") when the tutorial guide looked for a skill whose sidebar entry was folded or scrolled out of view
 - Welcome back report: the level-up jingle plays once, even when several skills levelled up while you were away
 - Tutorial: the guide now leads you through the hen step too: the Shop, the Supplies tab and the hen's Buy button, then putting her in the pen, Tend and Play
 - Tutorial: a soft gold glow and a "◆ OPEN MINING" / "START HERE" pointer show where to go next: the skill in the sidebar, then the node to work, then the next node, then the tracker when it's time to talk to Hale. The tracker lists each goal of the step (done in green, current in gold)
