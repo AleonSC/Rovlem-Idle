@@ -12,7 +12,8 @@ namespace Lemrov.Unity.UI
     /// (Tools/ArtGen/anim.py <c>build_combat</c>). The enemy's nameplate (a small banner card, top right) carries its HP
     /// and swing bars (yours are in the Combat panel's bar under the scene), the kill streak is a gold tag at the top centre; damage splats float over each fighter.
     ///
-    /// You are drawn in layers that share one frame (Tools/ArtGen art/fight_gear.py): "player_fight_body", the worn
+    /// You are drawn in layers that share one frame (Tools/ArtGen art/fight_gear.py): "player_fight_body[_&lt;covered&gt;]"
+    /// (the outfit drawn plain where gear hides it: "h" head, "b" body, "l" legs, in that order), the worn
     /// legs, body, head and shield ("gear_&lt;id&gt;", body layout: idle 0-1 (0 also while attacking), hurt 2-4), the
     /// worn weapon ("gear_&lt;id&gt;") and "player_fight_&lt;style&gt;_arm" on top (arm layout: attack 0-6 = ready, raise,
     /// raise, high, swing, impact, recover; idle 7-8; hurt 9-11). Per monster: "&lt;id&gt;_idle", "_attack" (the same 7
@@ -73,6 +74,9 @@ namespace Lemrov.Unity.UI
         Action fall;
         // The body and the style's arm (looked up again when the style changes); the idle bob's clock.
         string armStyle;
+        int bodyCovered = -1;
+        /// <summary>Body clip suffix by covered parts (bit 1 head, 2 body, 4 legs); anim.py COVERS.</summary>
+        static readonly string[] CoveredSuffix = { "", "_h", "_b", "_hb", "_l", "_hl", "_bl", "_hbl" };
         Clip bodyClip, armClip;
         float idleT;
 
@@ -357,7 +361,13 @@ namespace Lemrov.Unity.UI
                 Ui.Show(gearSprites[i], gearClips[i] != null);
             }
             string style = CombatStyle.Of(game.Content, game.State);
-            if (bodyClip == null) bodyClip = Clip.Load("player_fight_body");
+            // The outfit hides under a worn helmet, body or legs (only gear with a fight look covers it).
+            int covered = (gearClips[2] != null ? 1 : 0) | (gearClips[1] != null ? 2 : 0) | (gearClips[0] != null ? 4 : 0);
+            if (covered != bodyCovered || bodyClip == null)
+            {
+                bodyCovered = covered;
+                bodyClip = Clip.Load("player_fight_body" + CoveredSuffix[covered]) ?? Clip.Load("player_fight_body");
+            }
             if (style != armStyle) { armStyle = style; armClip = Clip.Load("player_fight_" + style + "_arm"); }
         }
 

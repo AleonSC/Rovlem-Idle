@@ -185,7 +185,8 @@ static partial class Tests
             }
         // Fight scene clips (CombatScene.cs, anim.py build_combat): the body, each style's arm, every monster, and a
         // fight look (art/fight_gear.py) for every weapon, helmet, body, legs and shield (not a skilling outfit's).
-        if (!File.Exists(art + "Anim/player_fight_body.png")) missing.Add("Anim/player_fight_body");
+        foreach (var cov in new[] { "", "_h", "_b", "_l", "_hb", "_hl", "_bl", "_hbl" }) // the outfit plain under gear (anim.py COVERS)
+            if (!File.Exists(art + "Anim/player_fight_body" + cov + ".png")) missing.Add("Anim/player_fight_body" + cov);
         foreach (var style in CombatStyle.Skills)
             if (!File.Exists(art + "Anim/player_fight_" + style + "_arm.png")) missing.Add("Anim/player_fight_" + style + "_arm");
         foreach (var it in content.ItemList)

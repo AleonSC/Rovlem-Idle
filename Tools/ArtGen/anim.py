@@ -1007,9 +1007,11 @@ LOOKS = {
 AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
 
 
-def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True):
+def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True, covered=""):
     """Worker facing right, holding the skill's tool. axe_deg: 0 = straight forward, 90 = straight up.
-    arm=False: the body alone (the fight scene draws the arm as its own layer, fighter_arm)."""
+    arm=False: the body alone (the fight scene draws the arm as its own layer, fighter_arm).
+    covered: the parts worn gear hides ("h" head, "b" body, "l" legs): drawn plain (the default outfit's shape, a bare
+    head) so nothing of the outfit pokes out from under the gear."""
     look = LOOKS[who]
     hat, cloth, skin = hexc(look["hat"]), hexc(look["cloth"]), hexc(look["skin"])
     steel = hexc(AXE_METALS[metal])
@@ -1017,10 +1019,17 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True)
 
     def draw(c):
         c.ellipse(0.10, 0.90, 0.52, 0.98, (0, 0, 0, 70))
-        if who == "player":  # the picked outfit's shape (art/wardrobe.py)
-            wardrobe.side_legs(c, hexc("#4a3423"), b)
-            wardrobe.side_body(c, cloth, b)
-            dressed = wardrobe.side_head(c, skin, hat, cloth, b)
+        if who == "player":  # the picked outfit's shape (art/wardrobe.py), plain where gear covers it
+            outfit = wardrobe.CURRENT[0]
+            try:
+                wardrobe.CURRENT[0] = wardrobe.IDS[0] if "l" in covered else outfit
+                wardrobe.side_legs(c, hexc("#4a3423"), b)
+                wardrobe.CURRENT[0] = wardrobe.IDS[0] if "b" in covered else outfit
+                wardrobe.side_body(c, cloth, b)
+                wardrobe.CURRENT[0] = wardrobe.IDS[0] if "h" in covered else outfit
+                dressed = wardrobe.side_head(c, skin, hat, cloth, b)
+            finally:
+                wardrobe.CURRENT[0] = outfit
         else:
             c.rect(0.22, 0.80, 0.29, 0.94, hexc("#4a3423"))  # legs
             c.rect(0.33, 0.80, 0.40, 0.94, shade(hexc("#4a3423"), 0.8))
@@ -1030,7 +1039,9 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True)
             dressed = False
         if not dressed:  # else the outfit drew the head and its headgear
             c.circle(0.31, 0.46 + b, 0.10, skin)  # head
-            if look["helmet"]:
+            if "h" in covered:
+                pass  # bare under the worn helmet
+            elif look["helmet"]:
                 c.poly([(0.20, 0.46 + b), (0.22, 0.36 + b), (0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b)], hat)  # helmet
                 c.poly([(0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b), (0.34, 0.44 + b)], shade(hat, 0.75))
             else:
@@ -1565,7 +1576,8 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
 
 
 # The fight scene's layers (art/fight_gear.py; CombatScene.cs stacks them): two frame layouts.
-#   body layout (5): idle bob 0 (also every attack frame), idle bob 1, hurt 0-2: player_fight_body, worn head/body/legs/shield
+#   body layout (5): idle bob 0 (also every attack frame), idle bob 1, hurt 0-2: player_fight_body[_<covered>], worn head/body/legs/shield
+#   (player_fight_body_<covered>: the outfit plain where gear hides it, COVERS: "h" head, "b" body, "l" legs, in that order)
 #   arm layout (12): attack 0-6, idle 7-8, hurt 9-11: player_fight_<style>_arm, the worn weapon
 HURT = ((-2, 8), (-3, 12), (-1, 4))  # knocked back: shift, then tilt about the feet
 
@@ -1614,9 +1626,15 @@ def fighter_arm(style, arm_deg, bob=0, frame=0):
     return draw
 
 
+COVERS = ("", "h", "b", "l", "hb", "hl", "bl", "hbl")
+
+
 def fighter_layers():
-    """name -> frames: the body (no arm) and each style's weapon arm."""
-    clips = {"player_fight_body": body_layout(lambda bob: player_pose(0, bob, "player", None, "steal", arm=False))}
+    """name -> frames: the body (no arm) for each set of covered parts, and each style's weapon arm."""
+    clips = {}
+    for cov in COVERS:
+        clips["player_fight_body" + ("_" + cov if cov else "")] = body_layout(
+            lambda bob, cov=cov: player_pose(0, bob, "player", None, "steal", arm=False, covered=cov))
     for style in FIGHT_STYLES:
         clips["player_fight_%s_arm" % style] = arm_layout(style, lambda a, bob, i, s=style: fighter_arm(s, a, bob, i))
     return clips
@@ -1840,7 +1858,8 @@ def fight_kit(kit):
     weapon = next((i for i in kit if FIGHT_LOOKS[i][0] == "weapon"), None)
     style = FIGHT_LOOKS[weapon][1] if weapon else "melee"
     worn = sorted((i for i in kit if i != weapon), key=lambda i: FIGHT_ORDER.index(FIGHT_LOOKS[i][0]))
-    body_frames = [layers["player_fight_body"]] + [gear_layer(i) for i in worn]
+    cov = "".join(k for k, part in (("h", "head"), ("b", "body"), ("l", "legs")) if any(FIGHT_LOOKS[i][0] == part for i in worn))
+    body_frames = [layers["player_fight_body" + ("_" + cov if cov else "")]] + [gear_layer(i) for i in worn]
     arm_frames = ([gear_layer(weapon)] if weapon else []) + [layers["player_fight_%s_arm" % style]]
     out = []
     for j in range(12):
@@ -1886,9 +1905,14 @@ def combat_preview(out_name="combat_preview.png", scale=3):
     print(path)
 
 
-def gear_preview(out_name="fight_gear_preview.png", scale=4):
-    """Only the sample kits (the owner's contact sheet for the fight scene's gear)."""
-    rows = [fight_kit(k) for k in PREVIEW_KITS]
+def gear_preview(out_name="fight_gear_preview.png", scale=4, outfit=None):
+    """Only the sample kits (the owner's contact sheet for the fight scene's gear), in an outfit (default: the first)."""
+    if outfit:
+        wardrobe.CURRENT[0] = outfit
+    try:
+        rows = [fight_kit(k) for k in PREVIEW_KITS]
+    finally:
+        wardrobe.CURRENT[0] = wardrobe.IDS[0]
     sheet = Image.new("RGBA", (12 * F * scale, len(rows) * F * scale), (40, 36, 44, 255))
     for i, fr in enumerate(rows):
         sheet.alpha_composite(strip(fr).resize((12 * F * scale, F * scale), Image.NEAREST), (0, i * F * scale))
@@ -2883,7 +2907,7 @@ if __name__ == "__main__":
     elif len(sys.argv) > 1 and sys.argv[1] == "combat":
         combat_preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "gear":
-        gear_preview()
+        gear_preview(*(("fight_gear_%s.png" % sys.argv[2], 4, sys.argv[2]) if len(sys.argv) > 2 else ()))
     elif len(sys.argv) > 1 and sys.argv[1] == "areas":
         areas_preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "scenes":

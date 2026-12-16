@@ -845,7 +845,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the blow arrives. A kill plays the death clip and pops the drops; the monster fades back in as it respawns. Click
   the scene to attack sooner.
   - You wear your real gear: the player is stacked layers in one frame (art/fight_gear.py, anim.py `fighter_layers`):
-    `player_fight_body`, then the worn legs, body, head and shield, the weapon (`gear_<item>`), and
+    `player_fight_body[_<covered>]` (the outfit drawn plain where a worn helmet, body or legs hides it: `h`, `b`, `l`,
+    in that order, anim.py `COVERS`), then the worn legs, body, head and shield, the weapon (`gear_<item>`), and
     `player_fight_<style>_arm` on top. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0) and arm
     (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11). Body and arm are player art (recoloured and
     redrawn per outfit by `PlayerLook`); gear keeps its own colours. Gear with no fight look (outfits, jewellery,
