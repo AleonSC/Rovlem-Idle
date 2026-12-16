@@ -259,7 +259,7 @@ namespace Lemrov.Unity.UI
                 this.index = index;
                 var game = field.game;
                 // A dim banner card (gold edge once ripe, USS); a click harvests or plants (Click).
-                Root = Banner.DimCard("plot-card");
+                Root = Banner.DimCard("plot-card", "farm-plot");
                 Ui.OnClick(Root, e => Click());
 
                 // The head ("◆ PLOT 1   Potato Patch") folds the card down to one line (name, crop, Harvest when ripe);
@@ -303,6 +303,10 @@ namespace Lemrov.Unity.UI
                 statusBox.Add(status);
                 art.Add(statusBox);
                 Root.Add(art);
+                // Under the art: the rest of the card. Cards in the sideways row share one height (USS), so this scrolls
+                // when a card has more than fits and leaves empty space when it has less.
+                var body = new Carousel("plot-body") { FitContent = true, Step = 60f };
+                Root.Add(body);
 
                 // Growth: a square bar filling in the skill's colour, "[time] 4m 12s left" / "Ready to harvest" on it.
                 bar = new Bar("plot-bar");
@@ -313,19 +317,19 @@ namespace Lemrov.Unity.UI
                 barText = Ui.Text("", "plot-bar-text");
                 barRow.Add(barText);
                 bar.Add(barRow);
-                Root.Add(bar);
+                body.Add(bar);
                 yieldText = Ui.Text("", "plot-yield");
-                Root.Add(yieldText);
+                body.Add(yieldText);
                 // Ripe: Harvest is the card's main action, a small gold ribbon.
                 harvest = Ui.Btn("HARVEST", null, "btn-primary", "plot-action");
                 Ui.OnClick(harvest, e => { e.StopPropagation(); string why; field.game.Harvest(index, out why); field.Show(why); });
                 harvestRibbon = Banner.Ribbon(harvest, "small", "plot-harvest-ribbon");
-                Root.Add(harvestRibbon);
+                body.Add(harvestRibbon);
                 // A tree stays after a harvest: dig it up to plant a better one.
                 uproot = Ui.Btn("UPROOT", null, "btn-small", "plot-uproot");
                 Ui.OnClick(uproot, e => { e.StopPropagation(); string why; field.game.Uproot(index, out why); field.Show(why); });
                 HoverCard.Hint(uproot, "Dig up this tree (its sapling is lost) to plant another");
-                Root.Add(uproot);
+                body.Add(uproot);
 
                 // Empty: "CHOOSE A SEED", then a square well per crop with its bank count on a tag under it (a red LV tag
                 // instead while your level is too low).
@@ -356,7 +360,7 @@ namespace Lemrov.Unity.UI
                     chipRow.Add(chip.Root);
                 }
                 picker.Add(chipRow);
-                Root.Add(picker);
+                body.Add(picker);
 
                 // Locked: what it takes, and Unlock (gold once you can, else a plain disabled button).
                 locked = Ui.Div("plot-locked");
@@ -365,7 +369,7 @@ namespace Lemrov.Unity.UI
                 unlock = Ui.Btn("UNLOCK", null, "btn-small", "plot-unlock");
                 Ui.OnClick(unlock, e => { e.StopPropagation(); string why; field.game.UnlockPlot(index, out why); field.Show(why); });
                 locked.Add(unlock);
-                Root.Add(locked);
+                body.Add(locked);
             }
 
             /// <summary>Card click: harvest a ripe plot, or plant the suggested crop in an empty one.</summary>
