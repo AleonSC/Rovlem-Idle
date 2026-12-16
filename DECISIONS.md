@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Design doc split from the README
+- Decision: `DESIGN.md` holds the player-facing design in plain words; README "How the systems fit" stays the technical
+  side, grouped into Core rules, Economy, Combat and gear, Skills, Goals and collection, Guidance and App. Paused
+  systems (Exchange, gathering yield) shrink to short notes. Stale shop numbers (tools, workers, overtime) fixed.
+- Why: after a review of the README's design section, the owner said "fix 1-5" (stale numbers, paused systems written
+  out in full, Devotion out of order, scattered topics, code details mixed into the design).
+- Rejected: none.
+
 ## 2026-12-16: Tutorial guide covers the hen step
 - Decision: the guide also points at the hen's Buy button in the Shop (via Supplies), the hen to put in the pen, Tend
   and Play.
