@@ -13,7 +13,7 @@ const timer=(t,xp,p)=>`<div class="timer">${p?`<i style="width:${p}%"></i>`:''}<
 const head=(ic,title,sub,right='')=>`<div style="display:flex;align-items:center;gap:14px;flex-shrink:0"><div class="frame" style="width:52px;height:52px">${I(ic,40)}</div><div><div style="font-size:26px;font-weight:800;line-height:1.1">${title}</div>${sub?`<div class="dim" style="font-size:12px;margin-top:2px">${sub}</div>`:''}</div><div style="margin-left:auto;display:flex;gap:8px;align-items:center">${right}</div></div>`;
 const coinBox=v=>`<div class="bc" style="display:flex;align-items:center;gap:8px;padding:8px 14px">${I('coins',22)}<span style="font-size:18px;font-weight:800;color:#f3cd75">${v}</span></div>`;
 const COL={mining:'#b9824e',woodcutting:'#79a85a',fishing:'#5a9ec2',foraging:'#9fbf4e',thieving:'#8a6fb0',sailing:'#4e8fb0',cartography:'#c2a05a',farming:'#8fb04e'};
-const gather=[['woodcutting','Woodcutting',99,4],['mining','Mining',72,30],['fishing','Fishing',99,10],['foraging','Foraging',45,20],['thieving','Thieving',38,80],['sailing','Sailing',30,40],['cartography','Cartography',22,10],['farming','Farming',40,60]];
+const gather=[['woodcutting','Woodcutting',99,4],['mining','Mining',72,30],['fishing','Fishing',99,10],['foraging','Foraging',45,20],['thieving','Thieving',58,80],['sailing','Sailing',30,40],['cartography','Cartography',22,10],['farming','Farming',40,60]];
 function chrome(sel,act,body,cap){
  act=act||['rock_copper','Mining · Copper Rock','#b9824e',62];
  const ent=(ic,n,c,s)=>`<div class="ent ${s?'sel':''}"><div class="tile">${I(ic,20)}</div><span>${n}</span><span class="chipx">${c}</span></div>`;
