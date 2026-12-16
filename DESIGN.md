@@ -1,0 +1,119 @@
+# Lemrov: game design
+
+What the game is and how it plays, in plain words. Where each rule lives in code: README "How the systems fit".
+Numbers here are a summary: the code (`GameRules`, `ContentDb`) wins, and `Tools/Balance/run.sh` prints live rates.
+
+## The pitch
+An idle game about many skills that feed each other. Pick something to do; it repeats on its own, also while
+the game is closed (up to 24 hours). Every product is used by another skill, so progress anywhere helps elsewhere.
+
+## Pillars
+- **Everything feeds something.** Gathering feeds processing, processing feeds combat and gear, combat drops feed
+  everything else, and coins buy speed.
+- **Offline is the same as online.** Time away runs the same rules as live play.
+- **Fair XP.** Hired help brings items, not XP. Pets and rare finds roll on time spent, so buying speed doesn't make
+  them come faster.
+- **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
+  own skill's rate: enough to get by, slower than training it.
+
+## Skills (21)
+| Kind | Skills |
+|---|---|
+| Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
+| Processing (7) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion |
+| Combat (4) | Melee, Ranged, Magic, Hitpoints |
+| Other (1) | Questing (quests only) |
+
+Levels go to 99. Every skill drops a pet. Each gathering and processing skill also has a skilling outfit (+5% XP)
+and, at 99, gloves with a perk of their own.
+
+## Progression in a skill
+- **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
+- **Proficiency**: each node levels up on its own (1-99). It makes that node faster (up to −20%) and gives extra
+  items on gathering nodes (up to +50%) or a chance to keep the materials on recipes (up to 20%).
+- **Ranks**: a career of three ranks.
+  - Apprentice (1-39): the basic nodes.
+  - Practitioner (40): claim it with a workplace another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
+  - Master (60 + a 25K fee): hire workers and a foreman.
+- **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
+  Thrift and Surplus for processing skills.
+- **Crew**: up to 4 extra workers (each adds 1× items, no XP), overtime shifts (+50% worker speed), and a foreman who
+  keeps gathering at 25% speed on one node while you do something else.
+- **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
+  processing at level 1, and about 2 hours at level and proficiency 99.
+
+## The chains
+- **Metal**: ores → bars (bronze 1, iron 10, steel 30, duskite 50, starsteel 70, aurorite 85, astralite 94). Bars
+  make gear, lockpicks and workplaces, and buy tools.
+- **Food**: fish → cooked food (heals 60 to 2,400) for combat. Foraged and farmed food needs no cooking but heals a
+  little less.
+- **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
+- **Ranged**: logs + feathers → arrows (Fletching); Crafting carves bows, Fletching strings them.
+- **Magic**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
+- **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Ranged), robes from cloth and glyphs
+  (Crafting, Magic).
+- **Totems** (Crafting): logs + feathers boost skilling XP; logs + bones boost combat XP. Worn in two pockets.
+- **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
+- **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
+
+## Gathering skills
+- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests.
+- **Mining**: ores, coal and gem rocks.
+- **Fishing**: 11 fish by water (coast, river, lake).
+- **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows.
+- **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
+  harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage.
+- **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
+  10 minutes. A breeding pen makes babies and, rarely, rare variants.
+- **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
+- **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
+  mark makes it never fail. Getting caught hurts Stature (thieving's own health bar, refilled by tea). The coin skill.
+- **Cartography**: survey a 20×15 world map tile by tile. Charted land opens richer nodes in other skills; points of
+  interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
+
+## Processing skills
+- **Smithing**: bars, then gear, lockpicks and workplaces.
+- **Cooking**: fish and crops into food; herbs into teas.
+- **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
+- **Fletching**: strings bows, makes 8 tiers of arrows.
+- **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
+  finishes staves.
+- **Herblore**: 14 potions; one combat and one skilling slot, a dose used per action or attack.
+- **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
+  their blessing works in part or in full. Extras: relics, incense, and an altar where Husbandry animals start a Rite
+  (full blessing for hours).
+
+## Combat
+- **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
+- **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
+  second is about the same. Each monster is weak to one style (+15%).
+- **Gear**: 7 slots, plus 2 pockets for totems. Style armour adds attack only for its style; defence always counts and
+  soaks a share of each hit. Each skill (and combat) keeps its own gear in 3 loadouts, put on when you start it.
+- **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
+- **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
+  The last five areas need armour of their tier or you die whatever you eat.
+- **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
+  combat XP for 10 minutes of fighting.
+
+## Goals and collection
+- **Pets**: one per skill, about one per 30 hours of training it; +3% XP in that skill.
+- **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
+- **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
+- **Daily tasks**: 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
+  double at 11 days.
+- **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
+  bonuses and new nodes. Three so far (start, mid, endgame).
+- **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
+
+## Helpers
+- **Action queue**: line up to 24 hours of actions, each with an optional early stop.
+- **Active play**: clicking advances the current action by 15%.
+- **Tutorial**: "First Day", 8 steps with Foreman Hale; sidebar entries open as you go.
+
+## Money
+Coins come from selling (Shop → Sell), Thieving, combat, wages, dailies and achievements. They go to tools,
+encyclopedias, workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials and cosmetics.
+
+## Paused
+- **Exchange**: a simulated market with moving prices; its panel is off while it's reworked.
+- **Gathering yield**: more than one item per gathering action; off (×1) for now.

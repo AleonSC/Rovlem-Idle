@@ -14,10 +14,13 @@ namespace Lemrov
         public string Label;
         /// <summary>The item shown beside it (null: the skill or monster).</summary>
         public string ItemId;
-        /// <summary>Where it's done: a skill's node, or a monster. Its card gets the ◆ QUEST ◆ tag while the goal is open.</summary>
+        /// <summary>Where it's done: a skill's node, or a monster. Its card glows gold while the goal is open.</summary>
         public string SkillId;
         public string NodeId;
         public string MonsterId;
+        /// <summary>The sidebar key where the guide sends you, when it isn't the skill or monster's (the hen is bought in
+        /// the Shop). Null: <see cref="Tutorial.GoalPlace"/> works it out.</summary>
+        public string Place;
     }
 
     /// <summary>One step of the tutorial: Foreman Hale's lines, then what to do. A step without goals is a Talk step
@@ -156,7 +159,7 @@ namespace Lemrov
             return c.Tutorial != null && !t.Done && t.Seen < t.Step;
         }
 
-        /// <summary>The open goal (if any) worked at this node or monster: its card gets the ◆ QUEST ◆ tag.</summary>
+        /// <summary>The open goal (if any) worked at this node or monster: its card gets the quest glow.</summary>
         public static bool Wants(GameContent c, GameState s, string nodeId, string monsterId)
         {
             var step = Current(c, s);
@@ -169,6 +172,75 @@ namespace Lemrov
                 if (monsterId != null && g.MonsterId == monsterId) return true;
             }
             return false;
+        }
+
+        /// <summary>Whether the combat list shows this monster: while the current step has a monster goal (met or not,
+        /// until it is handed in), only that step's monsters show; otherwise every monster does.</summary>
+        public static bool ShowsMonster(GameContent c, GameState s, string monsterId)
+        {
+            var step = Current(c, s);
+            if (step == null) return true;
+            bool any = false;
+            foreach (var g in step.Goals)
+            {
+                if (g.MonsterId == null) continue;
+                if (g.MonsterId == monsterId) return true;
+                any = true;
+            }
+            return !any;
+        }
+
+        /// <summary>The first open goal of the current step: the one the guide points at. -1 when there is none (a Talk
+        /// step, every goal met, or no tutorial).</summary>
+        public static int NextGoal(GameContent c, GameState s)
+        {
+            var step = Current(c, s);
+            if (step == null) return -1;
+            for (int i = 0; i < step.Goals.Count; i++) if (GoalDone(c, s, i) < step.Goals[i].Count) return i;
+            return -1;
+        }
+
+        /// <summary>The sidebar key where a goal is worked: its <see cref="TutorialGoal.Place"/>, Combat for a monster, its
+        /// skill, else what the step opens.</summary>
+        public static string GoalPlace(TutorialStep step, TutorialGoal g)
+        {
+            if (g.Place != null) return g.Place;
+            if (g.MonsterId != null) return Combat;
+            if (g.SkillId != null) return g.SkillId;
+            return step.Opens;
+        }
+
+        /// <summary>The guide's target: whether this node or monster is where the next goal (<see cref="NextGoal"/>) is
+        /// worked. Only one card glows at a time; <see cref="Wants"/> tags every open goal's card.</summary>
+        public static bool Guides(GameContent c, GameState s, string nodeId, string monsterId)
+        {
+            int i = NextGoal(c, s);
+            if (i < 0) return false;
+            var g = Current(c, s).Goals[i];
+            return (nodeId != null && g.NodeId == nodeId) || (monsterId != null && g.MonsterId == monsterId);
+        }
+
+        /// <summary>The item the next goal has you buy in the Shop (the guide points at its Buy button), or null.</summary>
+        public static string GuidedBuy(GameContent c, GameState s)
+        {
+            int i = NextGoal(c, s);
+            if (i < 0) return null;
+            var g = Current(c, s).Goals[i];
+            return g.Place == Shop && g.ItemId != null ? g.ItemId : null;
+        }
+
+        /// <summary>The next goal is tending an animal (the guide points at the pen: place it, Tend, Play).</summary>
+        public static bool GuidesCare(GameContent c, GameState s)
+        {
+            int i = NextGoal(c, s);
+            return i >= 0 && Current(c, s).Goals[i].StatKey == Stat.AnimalCare;
+        }
+
+        /// <summary>The next goal is a sale (the guide points at the Shop's Sell tab).</summary>
+        public static bool GuidesSale(GameContent c, GameState s)
+        {
+            int i = NextGoal(c, s);
+            return i >= 0 && Current(c, s).Goals[i].StatKey == Stat.CoinsFromSales;
         }
 
         /// <summary>
@@ -212,6 +284,7 @@ namespace Lemrov
                     need(g.NodeId == null || c.Node(g.SkillId, g.NodeId) != null, st.Id + ": unknown node " + g.SkillId + "/" + g.NodeId);
                     need(g.MonsterId == null || c.Monster(g.MonsterId) != null, st.Id + ": unknown monster " + g.MonsterId);
                     need(g.ItemId != null || g.MonsterId != null || g.SkillId != null, st.Id + ": a goal needs an item, monster or skill to show");
+                    if (g.Place != null) key(st.Id + " goal place", g.Place);
                 }
             }
         }

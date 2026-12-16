@@ -19,10 +19,42 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Design doc split from the README
+- Decision: `DESIGN.md` holds the player-facing design in plain words; README "How the systems fit" stays the technical
+  side, grouped into Core rules, Economy, Combat and gear, Skills, Goals and collection, Guidance and App. Paused
+  systems (Exchange, gathering yield) shrink to short notes. Stale shop numbers (tools, workers, overtime) fixed.
+- Why: after a review of the README's design section, the owner said "fix 1-5" (stale numbers, paused systems written
+  out in full, Devotion out of order, scattered topics, code details mixed into the design).
+- Rejected: none.
+
+## 2026-12-16: Tutorial combat step shows only its monster
+- Decision: while a tutorial step has a monster goal, the combat list shows only that monster (until it's handed in); monster cards drop the "◆ QUEST ◆" tag.
+- Why: "make only the straw dummy show during the tutorial quest", "remove the quest chip on the node".
+- Rejected: none.
+
+## 2026-12-16: Tutorial guide opens folded groups first
+- Decision: when the guide's node sits in a folded group, it glows the group header first, then the node.
+- Why: "since headers start collapsed, ... highlight the headers for the nodes so players have to click those THEN the node".
+- Rejected: none.
+
+## 2026-12-16: Tutorial guide covers the hen step
+- Decision: the guide also points at the hen's Buy button in the Shop (via Supplies), the hen to put in the pen, Tend
+  and Play.
+- Why: "make the guide point at the hen buy and tend buttons too".
+- Rejected: none.
+
+## 2026-12-16: Tutorial guides with a soft glow and pointer
+- Decision: build the `mockups/tutorial-guide` look: the tutorial glows the one thing to click next (sidebar entry, then
+  the node card, then the next goal's card, then the tracker for the hand-in) with a gold "◆ OPEN MINING" pointer, and
+  the tracker lists the step's goals. Nothing is dimmed or blocked. The glow is soft, not a ring.
+- Why: "make the tutorial guide the player where to go with highlighted buttons and nodes"; then "make it a soft glow
+  instead"; approved with "yes build it".
+- Rejected: a hard gold ring with a dashed outline (the first mockup).
+
 ## 2026-12-16: Potion belt window cleanup
 - Decision: from the owner's comments on the potion belt mockup: the title must fit in full; drop the subtitle ("No
   potions open" / "2 of 2 open"), the "YOUR BELT · one of each kind" heading and the hint text at the bottom; add a
-  separator under the header; the bank heading only says "In your bank" (no note), centred.
+  separator under the header; the bank heading only says "IN YOUR BANK" (no note), centred, in the usual gold caps (owner: "keep it caps").
 - Why: not given (mockup review comments).
 - Rejected: none.
 

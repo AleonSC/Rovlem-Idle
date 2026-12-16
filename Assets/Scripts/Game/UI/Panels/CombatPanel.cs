@@ -90,7 +90,6 @@ namespace Lemrov.Unity.UI
         readonly List<AreaStop> stops = new List<AreaStop>();
         readonly List<VisualElement> routeLinks = new List<VisualElement>(); // routeLinks[i] sits before stops[i + 1]
         readonly List<KeyValuePair<MonsterDef, VisualElement>> monsterCards = new List<KeyValuePair<MonsterDef, VisualElement>>();
-        readonly List<KeyValuePair<MonsterDef, VisualElement>> questTags = new List<KeyValuePair<MonsterDef, VisualElement>>();
         Label areaTitle, areaFlavour, areaLock;
         AreaDef selectedArea;
         string followedMonster;
@@ -404,10 +403,6 @@ namespace Lemrov.Unity.UI
             var glow = Ui.Div("monster-glow");
             glow.pickingMode = PickingMode.Ignore;
             card.Insert(0, glow);
-            // "◆ QUEST ◆" on the top edge while the tutorial wants this monster (Refresh).
-            var questTag = Banner.GemTag("QUEST", "tutorial-tag", "hidden");
-            card.Add(questTag);
-            questTags.Add(new KeyValuePair<MonsterDef, VisualElement>(m, questTag));
             monsterCards.Add(new KeyValuePair<MonsterDef, VisualElement>(m, card));
             // Versus layout: a header (sprite well, name with threat and LV tags, dim stats, "+ Queue", fold), your
             // odds over its odds, the kill timer (time / xp per kill, fills as the kill progresses), then Loot and Fight.
@@ -721,11 +716,11 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var c = game.Content;
             reaper.Refresh();
-            foreach (var kv in questTags)
+            // The tutorial's monster glows (no tag: during its step it's the only card shown, RefreshRoute).
+            foreach (var kv in monsterCards)
             {
-                bool wanted = Tutorial.Wants(c, st, null, kv.Key.Id);
-                Ui.Show(kv.Value, wanted);
-                kv.Value.parent.EnableInClassList("tutorial-target", wanted);
+                kv.Value.EnableInClassList("tutorial-target", Tutorial.Wants(c, st, null, kv.Key.Id));
+                kv.Value.EnableInClassList("tutorial-guide", Tutorial.Guides(c, st, null, kv.Key.Id));
             }
             int hpl = st.Level(SkillIds.Hitpoints);
             long styleLevels = 0;
@@ -811,7 +806,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(areaLock, lockedArea);
             foreach (var kv in monsterCards)
             {
-                Ui.Show(kv.Value, c.AreaOf(kv.Key.Id) == selectedArea);
+                Ui.Show(kv.Value, c.AreaOf(kv.Key.Id) == selectedArea && Tutorial.ShowsMonster(c, st, kv.Key.Id));
                 kv.Value.EnableInClassList("locked", lockedArea);
             }
         }

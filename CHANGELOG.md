@@ -4,6 +4,12 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Tutorial: during the "beat 3 Straw Dummies" step, the Training Yard shows only the Straw Dummy (the others return once you hand it in to Hale); monster cards no longer carry a "◆ QUEST ◆" tag, the glow marks the target
+- Tutorial: when the node it wants is in a folded group (e.g. BRONZE), the guide glows the group's header first ("OPEN BRONZE"), then the node once it's open
+- Fixed a crash ("UI error ... NavTarget") when the tutorial guide looked for a skill whose sidebar entry was folded or scrolled out of view
+- Welcome back report: the level-up jingle plays once, even when several skills levelled up while you were away
+- Tutorial: the guide now leads you through the hen step too: the Shop, the Supplies tab and the hen's Buy button, then putting her in the pen, Tend and Play
+- Tutorial: a soft gold glow and a "◆ OPEN MINING" / "START HERE" pointer show where to go next: the skill in the sidebar, then the node to work, then the next node, then the tracker when it's time to talk to Hale. The tracker lists each goal of the step (done in green, current in gold)
 - Potion belt window: the full "POTION BELT" title fits; no subtitle, "YOUR BELT" heading or hint text at the bottom; a gold rule under the header; the bank section is just a centred "IN YOUR BANK" title
 - Combat route: each row of stops now spans the full width, ending flush with the right edge (no stray link at a row start)
 - Pop-up headers: the title plank is wider, so titles like "FIRST DAY" no longer get cut off

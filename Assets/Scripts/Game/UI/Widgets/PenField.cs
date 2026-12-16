@@ -381,6 +381,22 @@ namespace Lemrov.Unity.UI
                 Root.Add(locked);
             }
 
+            /// <summary>The tutorial's "tend her" goal: the guide points at the animal to put in this pen, then Tend, then
+            /// Play (nothing while you're already tending here).</summary>
+            void RefreshGuide(Game game, bool open, NodeDef animal)
+            {
+                bool care = Tutorial.GuidesCare(game.Content, game.State) && game.TendingSlot != index;
+                foreach (var c in chips)
+                {
+                    bool place = care && open && animal == null && game.AnimalsInStock(c.Animal) > 0;
+                    TutorialGuide.Mark(c.Root, place, place ? "PUT YOUR " + c.Animal.Name.ToUpperInvariant() + " HERE" : null);
+                }
+                bool menu = careBtn.ClassListContains("selected");
+                bool tend = care && animal != null && !menu;
+                TutorialGuide.Mark(careBtn, tend, tend ? "TEND YOUR " + animal.Name.ToUpperInvariant() : null);
+                TutorialGuide.Mark(careBtns[(int)CareKind.Play], care && animal != null && menu, "PLAY");
+            }
+
             void ToggleMenu()
             {
                 bool open = careMenu.resolvedStyle.display == DisplayStyle.None;
@@ -396,6 +412,7 @@ namespace Lemrov.Unity.UI
                 int level = game.State.Level(field.skill.Id);
                 var s = new Stamp().Add(open).Add(animal != null ? animal.Id : "").Add(level).Add(game.Rank(field.skill.Id))
                     .Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.PenSlotCosts[index]);
+                RefreshGuide(game, open, animal);
                 if (animal != null)
                 {
                     for (int k = 0; k < 3; k++) s = s.Add((int)Math.Floor(game.AnimalNeed(index, (Need)k)));

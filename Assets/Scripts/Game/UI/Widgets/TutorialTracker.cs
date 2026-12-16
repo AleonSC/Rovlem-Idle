@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine.UIElements;
 using Lemrov.Util;
 
@@ -6,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The tutorial's tracker card (sidebar, above the Gains tray; portrait: over the tab bar): Hale's portrait,
-    /// "FIRST DAY · 2/7", the objective, a bar and the count. Click to reopen the step's dialog. Hidden once the
+    /// "FIRST DAY · 2/7", the objective, the goals as a checklist (done green, the guide's one gold), a bar and the count. Click to reopen the step's dialog. Hidden once the
     /// tutorial is over.
     /// </summary>
     public sealed class TutorialTracker
@@ -15,6 +16,9 @@ namespace Lemrov.Unity.UI
         readonly VisualElement portrait;
         readonly Label kicker, objective, note, count;
         readonly Bar bar;
+        readonly VisualElement goals;
+        readonly List<Label> goalRows = new List<Label>();
+        int goalStep = -1;
         long stamp = long.MinValue;
 
         public TutorialTracker(Action onClick)
@@ -30,6 +34,8 @@ namespace Lemrov.Unity.UI
             col.Add(objective);
             head.Add(col);
             Root.Add(head);
+            goals = Ui.Div("tutorial-tracker-goals");
+            Root.Add(goals);
             bar = new Bar("tutorial-tracker-bar");
             Root.Add(bar);
             var foot = Ui.Div("row", "tutorial-tracker-foot");
@@ -61,6 +67,7 @@ namespace Lemrov.Unity.UI
             Art.Set(portrait, Art.Load("Quests", "npc_" + def.NpcId));
             Ui.SetText(kicker, def.Name.ToUpperInvariant() + " · " + (s.Tutorial.Step + 1) + "/" + def.Steps.Count);
             Ui.SetText(objective, step.Objective);
+            RefreshGoals(c, s, step);
             bar.Set(goal > 0 ? (double)done / goal : 1);
             var npc = c.Npc(def.NpcId);
             string who = npc != null ? npc.Name.Substring(npc.Name.LastIndexOf(' ') + 1) : "the foreman";
@@ -68,6 +75,38 @@ namespace Lemrov.Unity.UI
             Ui.SetText(note, met ? "Done! Talk to " + who : talk ? "Talk to " + who : "Then talk to " + who);
             Ui.SetText(count, goal > 0 ? Format.Whole(done) + " / " + Format.Whole(goal) : "");
             Root.EnableInClassList("waiting", talk); // gold: Hale has something to say, or waits for your hand-in
+        }
+
+        /// <summary>One row per goal (only when a step has more than one): a diamond, the label and its count.</summary>
+        void RefreshGoals(GameContent c, GameState s, TutorialStep step)
+        {
+            if (goalStep != s.Tutorial.Step)
+            {
+                goalStep = s.Tutorial.Step;
+                goals.Clear();
+                goalRows.Clear();
+                if (step.Goals.Count > 1)
+                    foreach (var g in step.Goals)
+                    {
+                        var row = Ui.Div("row", "tutorial-tracker-goal");
+                        row.Add(Ui.Div("tutorial-tracker-gem"));
+                        var label = Ui.Text("", "tutorial-tracker-goal-text");
+                        row.Add(label);
+                        goals.Add(row);
+                        goalRows.Add(label);
+                    }
+                Ui.Show(goals, goalRows.Count > 0);
+            }
+            int next = Tutorial.NextGoal(c, s);
+            for (int i = 0; i < goalRows.Count; i++)
+            {
+                var g = step.Goals[i];
+                long done = Tutorial.GoalDone(c, s, i);
+                Ui.SetText(goalRows[i], g.Label + " " + Format.Whole(done) + "/" + Format.Whole(g.Count));
+                var row = goalRows[i].parent;
+                row.EnableInClassList("done", done >= g.Count);
+                row.EnableInClassList("now", i == next);
+            }
         }
     }
 }

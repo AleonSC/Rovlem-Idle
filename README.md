@@ -9,6 +9,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## Layout
 | Path | What |
 |---|---|
+| `DESIGN.md` | The game design in plain words (no code names). |
 | `Assets/Scripts/Core/` | All game rules, plain C# (no Unity), namespace `Lemrov`. Tested without Unity. |
 | `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, tea, equipment incl. totems in pockets), `Game.GearSets.cs` (per-skill gear loadouts), `Game.Shop.cs` (upgrades, cosmetics), `Game.Potions.cs` (potion belt, shop supplies). |
 | `Core/GameState.cs` | Everything saved for one profile. |
@@ -36,17 +37,31 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 
 ## How the systems fit
+Player-facing design, in plain words: `DESIGN.md`. This section is the technical side: where each rule lives.
+
+### Core rules
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
   the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
-- **Gathering yield** (`GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): **off for now**: one
-  gathering action gives one item (one log, one ore) and raw materials keep their written prices. The pass still runs in
-  `CreateDefault`, as a dial: raising `GatherYieldLow` / `GatherYieldHigh` (a curve on the node's level) or
-  `GatherYieldCoal` multiplies every guaranteed drop of a Woodcutting, Mining, Fishing or Foraging node, divides the raw
-  price to match, and scales side sources (Sailing, Thieving, monsters, Farming) so the 50-75% rules hold. Nodes written
-  at more than one (Royal Oak, feather hedges) keep their counts. Content is written at ×1. Test: `GatherYield`.
+- **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
+  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a workplace
+  another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
+  workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
+  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
+  as a track of portraits, then a checklist of what the next one needs, with have / need, and the Claim ribbon; a ladder
+  in portrait). Saved as `"ranks"` (the index,
+  so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
+  so nobody loses their crew. Ranks claimed before they moved to 40/60 stay claimed.
+- **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
+  (up to +50% at 99, see "Extra resources"); recipes: up to 20% chance to keep inputs from proficiency 50.
+  The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
+  every step from `Proficiency.Tree(node)`, reached ones lit and the next one highlighted.
+  A skill's overall proficiency is a percent (`Proficiency.SkillPercent`, cached as `Game.SkillProficiency`): how far its
+  nodes are toward 99 on average, 100% only with every node at 99. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
+  speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`). The skill header shows it under the xp bar; its button
+  opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
 - **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, proficiency);
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
   best base node open at its level needs to gather its inputs (bronze: 3 s copper + 3 s tin → 7.5 s), so an hour of
@@ -60,14 +75,93 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   plus Thrift and gloves), capped at 80%. So at base gathering pulls ahead as you level: an hour of it feeds 1.25 hours
   of processing at level 1, 2 at level and proficiency 99. A new source (skill proficiency, a perk) adds in `ExtraChance`, so the
   `ExtraResources` test sees it.
-- **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
-  (up to +50% at 99, see "Extra resources"); recipes: up to 20% chance to keep inputs from proficiency 50.
-  The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
-  every step from `Proficiency.Tree(node)`, reached ones lit and the next one highlighted.
-  A skill's overall proficiency is a percent (`Proficiency.SkillPercent`, cached as `Game.SkillProficiency`): how far its
-  nodes are toward 99 on average, 100% only with every node at 99. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
-  speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`). The skill header shows it under the xp bar; its button
-  opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
+- **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
+- **Offline**: on load or resume, the whole time since the last save runs through `Game.Tick` in 60s chunks, the
+  same code as live play, so offline and online give the same results (idle time too: the Exchange restocks,
+  foremen gather, history moves on). Dates (daily reset, achievement and pet dates) follow simulated time.
+  `OfflineProgress.Claim` counts from the latest clock any save has seen (`ClockHighUtc`). If the clock is now
+  behind that mark it went back: the mark moves back to now (a phone that booted in 2038 can't stop offline time for
+  years) and what the jump could have earned (at most the cap) is owed (`ClockDebtSeconds`, saved as `"clockDebt"`)
+  and paid from the next absences, so forward-and-back still can't be repeated. Saves stamp the time actually
+  ticked (`GameRunner`), not the clock, so time that never ran (a minimised window) is owed at the next load. A frame
+  longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is run as offline time too. Daily tasks finished
+  while away are listed in the report.
+- **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
+  has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
+  stop (N actions/kills or level N). The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's
+  left of the running step plus every waiting step. "+ Queue" shortens a step to fit, or refuses when full. A step
+  also ends if its action stops (out of materials, knocked out). Then the next step starts. If an early stop
+  won't be reached in the step's time at today's speed (`Game.QueueStopSeconds`), the step shows a warning such as
+  "Level 99 needs about 6d 2h; this step ends after 3h". The step still ends on time. Steps that can't start are skipped with a message. Stop or starting something by hand
+  pauses the queue. It runs offline and is saved.
+
+### Economy
+- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
+  top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
+  (tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
+  - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
+    worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
+    `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
+    (totem charges are spent at the same share). Each one appears in the work scene with their own target
+    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
+  - **Tools**: bronze (level 10, 500 + 50 bronze bars), iron (level 20, 2.5K + 100 iron bars), steel (level 40, 10K +
+    200 steel bars), duskite (level 60, 50K + 400 bars) and starsteel (level 80, 200K + 800 bars), bought in order,
+    +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
+    (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
+  - **Encyclopedia**: repeatable, +5% speed per level, up to 20 levels, ×1.35 cost per level (starting at 500).
+  - **Melee / Ranged / Magic Training** (combat's only shop lines, `ContentDb.Training`, the same for every style):
+    encyclopedia for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
+  - **Thrift / Surplus** (processing skills only): repeatable, 10 levels, ×1.6 cost
+    per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
+    8K) +2.5% per level to double the output. Both add to proficiency's chances (`Game.KeepChance` / `Game.DoubleChance`).
+  - **Overtime** (not in the shop: a small worker button in the bottom-left corner of the skill's work scene, shown once a
+    worker is hired, opens a popup; `OvertimeWindow.cs`, `Game.BuyOvertime`): pay for 1 h shifts (up to 8 h booked;
+    Max books as many as fit and you can pay, `Game.OvertimeMaxShifts`). While it runs the button goes gold with the time left beside it. Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
+    that skill's workers cost to hire (1.5K with only the 2nd, 15K with all four). It only runs down while that
+    skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
+    (additive). Tuning in `GameRules.Overtime*`.
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 60 (Master),
+    50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
+    keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
+    your speed on that node (`GameRules.ForemanRate`, workers/tools/encyclopedia/overtime counted), items only: no XP,
+    proficiency or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
+    time each action step ran, and `Game.Tick` stops the action at each foreman trip (`TimeToForemanEvent`) so what
+    they bring is banked at the right moment; they roll on their own `Game.ForemanRng`. So big ticks match small
+    ones, even when a foreman feeds your food or a recipe. Saved as `"foremen"` (additive): node + trip timer per skill. The node card shows "FOREMAN"; the offline
+    report counts trips. Work scene: while the foreman works and you're elsewhere, they stand in your place with a
+    clipboard (`Anim/foreman_idle`, pointing on each trip with `foreman_point`, drawn by `foreman_clips` in anim.py)
+    and the hired workers swing at the foreman's pace (`Game.ForemanProgress01`). Clicking the scene takes over.
+  - Speed = workers (overtime counted) × (1 + encyclopedia) × (1 + tools). This divides the action time, so it also applies offline.
+    Only workers' share is items-only (see Workers). Pets and wish orbs roll on real time spent, so speed doesn't change how often they come.
+- **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
+  Count, Category) over the grid; a lock toggle and a placeholder toggle per item (padlock top-left, bookmark bottom-left on its tile; ghost tiles skip the bookmark). The
+  detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
+  (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and
+  dragged to reorder; "Edit tab" renames, re-icons or deletes one (its items go back to untabbed). **Slots**: each
+  tab keeps its items in order, and the untabbed ones are `State.BankOrder` (`"bankOrder"`); All shows every tab's
+  slots, then the untabbed ones. `Game.NormalizeBank` gives new items a slot at the end of the untabbed ones. With
+  "Your order" sorting, drag a tile onto another slot (any tab), onto a tab to file it there, or onto "+" to start a
+  tab with it (touch: hold the tile first). **Placeholders** (per item, off by default; `State.BankPlaceholderItems`,
+  saved as `"bankPlaceholderItems"`): an item with its placeholder on keeps its slot as a ghost tile when it runs out
+  and refills it when it comes back; turning it off in the item's card clears the ghost. Old saves' single
+  `"bankPlaceholders"` switch becomes per-item placeholders for the ghosts they had.
+  Locked items can't be sold anywhere. "Sell all unlocked" in Shop → Sell (`Game.SellAllUnlocked()`) sells
+  everything else except coins, your equipped
+  food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
+  upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+- **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
+  gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
+  `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
+  divides the raw price to match, and scales side sources so the 50-75% rules hold. Content is written at ×1. Test:
+  `GatherYield`.
+- **Exchange** (**paused**: its panel was removed while it's reworked; `Core/Exchange/Exchange.cs`,
+  `Game.Exchange.cs`): a simulated market for the main output of every level 1 gathering node. Price = SellValue × a
+  market multiplier (0.6–1.6, a pure function of item and time, so offline and reloads agree) × your trade pressure
+  (fades over time). Buying costs 15% more and never less than the bank's sell price; 500 stock per item, refilling over
+  4h, with random shortages. The clock can't be set back for an old price (`GameState.MarketUtc`). Saved as
+  `"exchange"`/`"exchangeTaken"` (additive). Details in the code's comments.
+
+### Combat and gear
 - **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.
   - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Ranged** (2.0 s,
     ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
@@ -185,75 +279,26 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Woodcutting bird nests, Mining sapphires, Fishing catches already cooked, Foraging no junk, Thieving caught half as
     often, Sailing 15% faster, Smithing +15% keep, Cooking +15% double, Crafting double proficiency XP, Fletching clicks
     push twice as far, Inscription coins worth 25% of what it makes. Rules in `SkillAction` and `Game.Shop.cs`.
-- **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`; its panel was removed while the Exchange is reworked): a simulated market for the main
-  output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
-  SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so
-  offline and reloads agree) × your trade pressure (selling pushes it down, buying up; halves every 2h in `Tick`).
-  A trade is priced along the pressure curve (`Exchange.SellTotal`/`BuyTotal`): each unit at the price the ones
-  before it left, so one big sale moves the price like many small ones and buying then selling back always loses.
-  Prices read `Game.MarketNow()`: the clock, but never before `GameState.MarketUtc` (the latest time the market has
-  shown, saved as `"marketUtc"`), so setting the clock back can't return to an old price.
-  Buying costs 15% more and never less than the bank's sell price, so buy-then-sell-to-bank can't pay. Bought items
-  don't count as obtained. Saved as `"exchange"` (pressure only; additive).
-  **Stock**: at most `Exchange.StockCap` (500) of each item is on sale; what you buy refills over
-  `RestockSeconds` (4h) in `Tick` (saved as `"exchangeTaken"`, additive). In each 3h window an item has a 12% chance
-  of a **shortage** (none to buy, selling still works), a pure function of item and time like prices.
-- **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
-- **Offline**: on load or resume, the whole time since the last save runs through `Game.Tick` in 60s chunks, the
-  same code as live play, so offline and online give the same results (idle time too: the Exchange restocks,
-  foremen gather, history moves on). Dates (daily reset, achievement and pet dates) follow simulated time.
-  `OfflineProgress.Claim` counts from the latest clock any save has seen (`ClockHighUtc`). If the clock is now
-  behind that mark it went back: the mark moves back to now (a phone that booted in 2038 can't stop offline time for
-  years) and what the jump could have earned (at most the cap) is owed (`ClockDebtSeconds`, saved as `"clockDebt"`)
-  and paid from the next absences, so forward-and-back still can't be repeated. Saves stamp the time actually
-  ticked (`GameRunner`), not the clock, so time that never ran (a minimised window) is owed at the next load. A frame
-  longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is run as offline time too. Daily tasks finished
-  while away are listed in the report.
-- **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)` with the real time it took
-  (boosted speed, less what clicks skipped), so it averages one per 30 hours of training whatever the node or
-  speed-ups, and can only drop once. Combat attacks roll for the style skill's pet and the
-  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. In a skill's work scene the
-  owned pet sits beside the player and hops on each of their hits (see Work scene).
-- **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
-  `GameState.Stats`. New stats are just new keys, with no save change.
-- **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
-  has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
-  saved.
-- **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
-  - **Totems** (10 logs + feathers or bones, one recipe pair per log): a feather totem boosts all skilling XP, a bone
-    totem all combat XP, by +1% (normal logs) to +4% (elderwood) for 100 to 250 successful actions or kills. Tiers II-V
-    (`totem_oak_3`) are carved from the tier below plus more logs and feathers/bones (sapphires at IV and V); bonus =
-    base × tier (elderwood V: +20%), charges +25% a tier, Crafting level at least 20 / 40 / 60 / 80 (`Totems.TierLevel`).
-    The whole stack is worn in one of the two gear **pockets** (`EquipSlot.Pocket`/`Pocket2`, `Game.Equip(id, slot)`),
-    picked in the Gear window or the bank card (chips show what each pocket holds). `State.Equipment` holds the id,
-    `State.TotemStacks` the count and charges. The bank keeps a placeholder slot if that item's placeholder is on. The same
-    totem adds to its pocket; anything else there (gear or another stack) goes back to the bank, a started totem used
-    up (`Totems.Refund`). Equip best leaves pocketed totems alone. Per kind, pocket 1's totem goes before pocket 2's.
-    Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its stack.
-    Saved as `"totemStacks"` (v10; v9's `"totems"` move into free pockets). The top bar shows a chip per pocketed stack
-    (dim while waiting); clicking one opens the Gear window on that pocket.
-  - **Bows / Staves**: see Combat styles above. Crafting carves the **unstrung bows** and spins the **Bowstring**
-    (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
-  - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
-    that only sometimes gives its gem, and a ring.
-  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
-    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
-  - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
-    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
-    Stove, Wheelbarrow, Crowbar (iron).
-  - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
-    `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
-  - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
-- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
-  Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
-  same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
-  for Crafting XP.
-- **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 150), Cotton Bush (15, 1-2 Cotton: woven into cloth for Magic robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
-  food, heals 750), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 1300), Cliffside Nests (70, a bird
-  nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
-  Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
-  (Crafting) → every bow, and Flax → Thread → leather armour. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
+
+### Skills
+- **Resource chains**: every product feeds something. Mining, Fishing, Smithing and Cooking are described here.
+  - Gathering feeds processing: ores → Smithing bars; raw fish → Cooking.
+  - **Food ladder** (Fishing and Cooking at the same level): shrimp (1, heals 60), perch (10, 240), trout (20, 480),
+    mackerel (30, 720), salmon (40, 1000), pike (45, 1150),
+    sea bass (50, 1300), catfish (55, 1450), glimmerfin (60, 1600), sturgeon (70, 2000), moonray (80, 2400). Fishing
+    files its spots by water: Coast (shrimp, mackerel, sea bass, moonray), River (trout, salmon, catfish, sturgeon), Lake (perch, pike,
+    glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin and moonray.
+  - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
+    duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
+    duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
+  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 50, iron 100, steel 200, duskite 400,
+    starsteel 800 bars).
+  - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
+  - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
+    and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
+    Every monster outside the Training Yard also tops up Ranged and Magic (`ContentDb.CombatSupplies`): arrows of its
+    level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
+  - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.
 - **Cartography** (gathering, `ContentDb.CartographySkill`, `Core/Skills/Cartography.cs`, `Core/Game.Cartography.cs`):
   chart the world map (`WorldMap`: a 20x15 grid of terrain letters, town in the south). One survey node per terrain
   (`NodeDef.Survey`): Grassland (1), Farmland (5), Kingswood (10), River Valley (15), Copper Hills (20), Hollow Marsh (25),
@@ -286,6 +331,70 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     each when you have one, for a second roll of the coins and rare finds; cargo (`Drop.Cargo`) isn't rolled again
     (`NodeDef.Supply`). A kill uses a scouting report for a second drop roll (cargo again excepted: monsters' ores,
     logs, fish, feathers and gems are `Drop.AsCargo`) unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
+- **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
+  - **Totems** (10 logs + feathers or bones, one recipe pair per log): a feather totem boosts all skilling XP, a bone
+    totem all combat XP, by +1% (normal logs) to +4% (elderwood) for 100 to 250 successful actions or kills. Tiers II-V
+    (`totem_oak_3`) are carved from the tier below plus more logs and feathers/bones (sapphires at IV and V); bonus =
+    base × tier (elderwood V: +20%), charges +25% a tier, Crafting level at least 20 / 40 / 60 / 80 (`Totems.TierLevel`).
+    The whole stack is worn in one of the two gear **pockets** (`EquipSlot.Pocket`/`Pocket2`, `Game.Equip(id, slot)`),
+    picked in the Gear window or the bank card (chips show what each pocket holds). `State.Equipment` holds the id,
+    `State.TotemStacks` the count and charges. The bank keeps a placeholder slot if that item's placeholder is on. The same
+    totem adds to its pocket; anything else there (gear or another stack) goes back to the bank, a started totem used
+    up (`Totems.Refund`). Equip best leaves pocketed totems alone. Per kind, pocket 1's totem goes before pocket 2's.
+    Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its stack.
+    Saved as `"totemStacks"` (v10; v9's `"totems"` move into free pockets). The top bar shows a chip per pocketed stack
+    (dim while waiting); clicking one opens the Gear window on that pocket.
+  - **Bows / Staves**: see Combat styles above. Crafting carves the **unstrung bows** and spins the **Bowstring**
+    (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
+  - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
+    that only sometimes gives its gem, and a ring.
+  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
+    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
+  - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
+    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
+    Stove, Wheelbarrow, Crowbar (iron).
+  - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
+    `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
+  - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
+- **Devotion** (processing, `ContentDb.DevotionSkill`, `Core/Devotion/Devotion.cs`, `Core/Game.Devotion.cs`).
+  Career: Acolyte, Priest (an Altar, Crafting), High Priest. Acolyte's Gloves: 25% chance a burn spares its offering
+  (`GlovePerk.Devout`).
+  - **Patron and pyres**: pick a **patron** among seven gods (`GodDef`, `GameContent.GodList`; Solenne 1, Aurel 1,
+    Meridane 10, Varkhul 25, Pellwick 40, Korrath 55, Morvaine 70; one at a time, free to switch, `Game.Worship`).
+    **Pyres** (`NodeDef.Pyre`, one per log, Kindling 1 to Elderwood 90) burn a log plus one of the patron's
+    **offerings** (`GodDef.Offerings`: crops for Solenne, copper to gold ores and bars for Aurel, raw fish for
+    Meridane, ores and bars for Varkhul, gems for Pellwick, swords for Korrath, ash/bones/hides for Morvaine): the
+    player's pick (`Game.SetOffering`) or the best held. `Game.Inputs`/`HasInputs`/`TakeInputs` add the offering. Each
+    burn leaves Ash and wins **favor** = offering × the pyre's `Scale` (0..`Devotion.MaxFavor` 10,000 per god,
+    `State.Favor`). Favor fades 1% of a full bar an hour for every god, offline too (`Game.TickFavor` in `Tick`).
+  - **Blessings**: tiers at 25/50/100% favor give ¼, ½ and the whole of the patron's blessing (`Devotion.Bonus`, only the
+    patron's counts): Solenne +10% double Farming/Foraging output (`DoubleChance`), Aurel +8% Woodcutting/Mining output
+    and, as a **second blessing** (`GodDef.Secondary`, same tiers and relic, never per skill), +10% coins when selling
+    (`BlessingKind.Coins`, `Game.SellPrice`: every shop sale and Sell-all value), Meridane +8% Fishing/Cooking speed,
+    Varkhul +8% Mining/Smithing speed (`ComputeActionSeconds`), Pellwick 20% less chance of getting caught Thieving,
+    Korrath +6% max hit, Morvaine +10% double loot. **Relics** (one Unique item per god): a find while burning for that
+    god (once per ~20h of burning, `Devotion.RelicAverageHours`); held, that god's favor fades half as fast and their
+    blessing is 25% stronger. Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the
+    pyres (patron card, gods strip, a god's popup with Worship, tiers and the offering pick); pyre cards show the
+    offering line.
+  - **Incense** (`Core/Devotion/Incense.cs`, `Core/Game.Incense.cs`, `ContentDb.IncenseRecipes`): Devotion's "Incense"
+    recipes roll herbs and Ash into sticks (`ItemDef.Incense`: Burns plus Favor, Spare, Speed, Relic and Share
+    fractions). One stick burns in the **censer** at a time (`State.Censer`,
+    `Game.LightIncense`/`PutOutIncense`/`SetIncenseAuto`) and loses a burn per pyre action (`SpendIncense` in
+    `PyreBurned`); with Auto-light on the next one of the same incense is lit from the bank (`RefillIncense` before each
+    burn). Ash Cone 5 (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster),
+    Lavender 50 (+25% favor), Moonleaf 60 (relics twice as often), Glowcap 80 (10% of each burn's favor to every other
+    open god), Starbloom 95 (+40% favor, 20% spare). Only Devotion: skilling potions still work alongside. Saved as
+    "devotion"/"censer" (additive). UI: `Widgets/CenserBar.cs`, an icon top right of the work scene (burns bar and
+    count while lit) that opens the Censer window (lit stick, burns bar, Auto/Off, Put out, the incense to light).
+  - **Altar** (`Core/Game.Altar.cs`, `ContentDb.AltarDedications`, Devotion level `Devotion.AltarLevel` 20): dedicate a
+    Husbandry animal from the bank (`ItemDef.Dedication`: favor, Rite hours; Hen 250/15m to Golden Ram 7,500/8h; a bred
+    rare variant twice its plain kind, within a full bar and 12h) to the patron (`Game.Dedicate`): its favor at once
+    (past a full bar is lost), favor × 0.15 Devotion XP, and a **Rite** (`State.RiteGod`, `RiteSeconds`;
+    `Devotion.BlessingTier`): the god's blessing works at Tier III while it runs, only while they are patron. More
+    dedications add time up to `RiteMaxSeconds` (12h); one for another god replaces it. `TickRite` runs it down,
+    offline too. Saved as "devotion"/"rite" (additive). UI: `Widgets/AltarBar.cs` (Rite banner, animal cards, Dedicate
+    popup).
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
   `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm
@@ -321,6 +430,29 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     (`GameRules.ForageCleanProficiency`). XP and proficiency either way. The node card's Loot list and the wiki show the
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
     Counted as `skill.junk.*` (Statistics → General).
+- **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
+  (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
+  had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
+  queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
+- **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
+  Wild Berries: food, heals 150), Cotton Bush (15, 1-2 Cotton: woven into cloth for Magic robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  food, heals 750), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 1300), Cliffside Nests (70, a bird
+  nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
+  Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
+  (Crafting) → every bow, and Flax → Thread → leather armour. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
+- **Herblore** (processing, `ContentDb.Herblore.cs`, `Core/Items/Potions.cs`, `Core/Game.Potions.cs`): brew herbs,
+  fruit, bark, ash and bones with an **Empty Vial** into 14 potions (`PotionRows`, levels 1-95; recipes `brew_<id>`,
+  groups Combat Potions and Skilling Potions). Vials are a **shop supply** (`ItemDef.ShopPrice`/`ShopSkill`: 5g each,
+  bought ×10/×100 in the Herblore shop's Supplies group, `Game.BuySupply`). A potion (`ItemDef.Potion`: kind, effect,
+  value, doses) goes on the **potion belt**: one combat and one skilling slot (`State.Potions`, `Game.UsePotion`,
+  `ClearPotion`, `SetPotionAuto`). Combat potions (accuracy, max hit, defence, regen, all three) lose a dose per attack,
+  skilling potions (XP, speed, keep materials, extra output; gathering and processing skills only) one per action of
+  yours (`SpendPotion` in `CombatAction`/`SkillAction`, so offline too). An untouched potion that's replaced or cleared
+  goes back to the bank; a started one is used up. With Auto-drink on, the next one of the same potion is drunk from
+  the bank when one runs out (or as soon as one is back, `RefillPotion`); the choice is per slot and holds while the slot is empty. Sell all keeps belt potions (`Game.OnBelt`).
+  Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
+  Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
+  More tile in portrait), the effect line on brew cards, the shop's Supplies group.
 - **Husbandry** (gathering, `ContentDb.Husbandry`, `Core/Game.Pens.cs`, UI `Widgets/PenField.cs`): three **pens**
   (small / medium / large; one per rank: Stablehand, Herder at 40, Rancher at 60), each with **4 slots**
   (`GameRules.PenTier`, `PenSlotLevels`/`PenSlotCosts`; `State.Pens`, saved as "pens"). The first small slot is open; the
@@ -339,29 +471,6 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   a baby (`Game.BreedChance`: 20% times the pair's happiness, +3% per maxed need), free, to the bank as stock. A baby is
   sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 3% from a plain pair, 25% with
   one rare parent, always with two): bred only, never sold, twice the produce, in the plain kind's pen.
-- **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
-  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a workplace
-  another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
-  workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
-  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
-  as a track of portraits, then a checklist of what the next one needs, with have / need, and the Claim ribbon; a ladder
-  in portrait). Saved as `"ranks"` (the index,
-  so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
-  so nobody loses their crew. Ranks claimed before they moved to 40/60 stay claimed.
-- **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: crew other people's ships for a wage (Harbour Ferry 1,
-  Fishing Boat 10, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
-  logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
-  maple, coal, silver ore). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
-  Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, gold ore, duskite, glimmerfin, starsteel, moonray, gems), and
-  hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
-  rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
-  slower; Thieving's materials, gems included, keep to the same 50-75% (its coins carry the rest of a mark's value;
-  `SideSourceRates` test). Seeds (mint, sage, thyme,
-  lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
-- **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
-  (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
-  had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
-  queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
     Inscription Bark (2) on the card (`ContentDb.Barks`).
@@ -376,52 +485,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
-- **Devotion** (processing, `ContentDb.DevotionSkill`, `Core/Devotion/Devotion.cs`, `Core/Game.Devotion.cs`): pick a
-  **patron** among seven gods (`GodDef`, `GameContent.GodList`; Solenne 1, Aurel 1, Meridane 10, Varkhul 25, Pellwick 40, Korrath 55,
-  Morvaine 70; one at a time, free to switch, `Game.Worship`). **Pyres** (`NodeDef.Pyre`, one per log, Kindling 1 to
-  Elderwood 90) burn a log plus one of the patron's **offerings** (`GodDef.Offerings`: crops for Solenne, copper to gold ores and bars for Aurel, raw fish for
-  Meridane, ores and bars for Varkhul, gems for Pellwick, swords for Korrath, ash/bones/hides for Morvaine): the
-  player's pick (`Game.SetOffering`) or the best held. `Game.Inputs`/`HasInputs`/`TakeInputs` add the offering. Each
-  burn leaves Ash and wins **favor** = offering × the pyre's `Scale` (0..`Devotion.MaxFavor` 10,000 per god,
-  `State.Favor`). Favor fades 1% of a full bar an hour for every god, offline too (`Game.TickFavor` in `Tick`).
-  **Blessing** tiers at 25/50/100% favor give ¼, ½ and the whole of the patron's blessing (`Devotion.Bonus`, only the
-  patron's counts): Solenne +10% double Farming/Foraging output (`DoubleChance`), Aurel +8% Woodcutting/Mining output
-  and, as a **second blessing** (`GodDef.Secondary`, same tiers and relic, never per skill), +10% coins when selling
-  (`BlessingKind.Coins`, `Game.SellPrice`: every shop sale and Sell-all value), Meridane +8% Fishing/Cooking speed,
-  Varkhul +8% Mining/Smithing speed (`ComputeActionSeconds`), Pellwick 20% less chance of getting caught Thieving,
-  Korrath +6% max hit, Morvaine +10% double loot. **Relics** (one Unique item per god): a find while burning for that
-  god (once per ~20h of burning, `Devotion.RelicAverageHours`); held, that god's favor fades half as fast and their
-  blessing is 25% stronger. Acolyte's Gloves: 25% chance a burn spares its offering (`GlovePerk.Devout`). Career:
-  Acolyte, Priest (an Altar, Crafting), High Priest. **Incense** (`Core/Devotion/Incense.cs`, `Core/Game.Incense.cs`,
-  `ContentDb.IncenseRecipes`): Devotion's "Incense" recipes roll herbs and Ash into sticks (`ItemDef.Incense`: Burns plus
-  Favor, Spare, Speed, Relic and Share fractions). One stick burns in the **censer** at a time (`State.Censer`,
-  `Game.LightIncense`/`PutOutIncense`/`SetIncenseAuto`) and loses a burn per pyre action (`SpendIncense` in `PyreBurned`);
-  with Auto-light on the next one of the same incense is lit from the bank (`RefillIncense` before each burn). Ash Cone 5
-  (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster), Lavender 50 (+25% favor),
-  Moonleaf 60 (relics twice as often), Glowcap 80 (10% of each burn's favor to every other open god), Starbloom 95 (+40%
-  favor, 20% spare). Only Devotion: skilling potions still work alongside. Saved as "devotion"/"censer" (additive).
-  UI: `Widgets/CenserBar.cs`, an icon top right of the work scene (burns bar and count while lit) that opens the Censer window (lit stick, burns bar, Auto/Off, Put out, the incense to light). **Altar**
-  (`Core/Game.Altar.cs`, `ContentDb.AltarDedications`, Devotion level `Devotion.AltarLevel` 20): dedicate a Husbandry
-  animal from the bank (`ItemDef.Dedication`: favor, Rite hours; Hen 250/15m to Golden Ram 7,500/8h; a bred rare variant twice its plain kind, within a full bar and 12h) to the patron
-  (`Game.Dedicate`): its favor at once (past a full bar is lost), favor × 0.15 Devotion XP, and a **Rite** (`State.RiteGod`,
-  `RiteSeconds`; `Devotion.BlessingTier`): the god's blessing works at Tier III while it runs, only while they are
-  patron. More dedications add time up to `RiteMaxSeconds` (12h); one for another god replaces it. `TickRite` runs it
-  down, offline too. Saved as "devotion"/"rite" (additive). UI: `Widgets/AltarBar.cs` (Rite banner, animal cards, Dedicate popup).
-  Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the pyres (patron
-  card, gods strip, a god's popup with Worship, tiers and the offering pick); pyre cards show the offering line.
-- **Herblore** (processing, `ContentDb.Herblore.cs`, `Core/Items/Potions.cs`, `Core/Game.Potions.cs`): brew herbs,
-  fruit, bark, ash and bones with an **Empty Vial** into 14 potions (`PotionRows`, levels 1-95; recipes `brew_<id>`,
-  groups Combat Potions and Skilling Potions). Vials are a **shop supply** (`ItemDef.ShopPrice`/`ShopSkill`: 5g each,
-  bought ×10/×100 in the Herblore shop's Supplies group, `Game.BuySupply`). A potion (`ItemDef.Potion`: kind, effect,
-  value, doses) goes on the **potion belt**: one combat and one skilling slot (`State.Potions`, `Game.UsePotion`,
-  `ClearPotion`, `SetPotionAuto`). Combat potions (accuracy, max hit, defence, regen, all three) lose a dose per attack,
-  skilling potions (XP, speed, keep materials, extra output; gathering and processing skills only) one per action of
-  yours (`SpendPotion` in `CombatAction`/`SkillAction`, so offline too). An untouched potion that's replaced or cleared
-  goes back to the bank; a started one is used up. With Auto-drink on, the next one of the same potion is drunk from
-  the bank when one runs out (or as soon as one is back, `RefillPotion`); the choice is per slot and holds while the slot is empty. Sell all keeps belt potions (`Game.OnBelt`).
-  Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
-  Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
-  More tile in portrait), the effect line on brew cards, the shop's Supplies group.
+- **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: crew other people's ships for a wage (Harbour Ferry 1,
+  Fishing Boat 10, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
+  logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
+  maple, coal, silver ore). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
+  Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, gold ore, duskite, glimmerfin, starsteel, moonray, gems), and
+  hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
+  rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
+  slower; Thieving's materials, gems included, keep to the same 50-75% (its coins carry the rest of a mark's value;
+  `SideSourceRates` test). Seeds (mint, sage, thyme,
+  lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
   **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
@@ -453,14 +526,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Stature later. Teas (Cooking, from foraged plants): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mushroom
   Brew (30, +140), Sunfruit Tea (50, +250), Glowcap Brew (70, +400), Starbloom Tonic (85, +600). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
   pickpockets).
-- **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
-  has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
-  stop (N actions/kills or level N). The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's
-  left of the running step plus every waiting step. "+ Queue" shortens a step to fit, or refuses when full. A step
-  also ends if its action stops (out of materials, knocked out). Then the next step starts. If an early stop
-  won't be reached in the step's time at today's speed (`Game.QueueStopSeconds`), the step shows a warning such as
-  "Level 99 needs about 6d 2h; this step ends after 3h". The step still ends on time. Steps that can't start are skipped with a message. Stop or starting something by hand
-  pauses the queue. It runs offline and is saved.
+- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
+  Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
+  same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
+  for Crafting XP.
+
+### Goals and collection
+- **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)` with the real time it took
+  (boosted speed, less what clicks skipped), so it averages one per 30 hours of training whatever the node or
+  speed-ups, and can only drop once. Combat attacks roll for the style skill's pet and the
+  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. In a skill's work scene the
+  owned pet sits beside the player and hops on each of their hits (see Work scene).
 - **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
   pets get theirs automatically.
   - Skill levels 10/25/50/75/99, and 100/1K/10K actions per skill.
@@ -468,77 +544,6 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
     announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
-- **The loop**: every product feeds something.
-  - Gathering feeds processing: ores → Smithing bars; raw fish → Cooking.
-  - **Food ladder** (Fishing and Cooking at the same level): shrimp (1, heals 60), perch (10, 240), trout (20, 480),
-    mackerel (30, 720), salmon (40, 1000), pike (45, 1150),
-    sea bass (50, 1300), catfish (55, 1450), glimmerfin (60, 1600), sturgeon (70, 2000), moonray (80, 2400). Fishing
-    files its spots by water: Coast (shrimp, mackerel, sea bass, moonray), River (trout, salmon, catfish, sturgeon), Lake (perch, pike,
-    glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin and moonray.
-  - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
-    duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
-    duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
-  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 50, iron 100, steel 200, duskite 400,
-    starsteel 800 bars).
-  - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
-  - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
-    and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
-    Every monster outside the Training Yard also tops up Ranged and Magic (`ContentDb.CombatSupplies`): arrows of its
-    level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
-  - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.
-- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
-  top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
-  (tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
-  - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
-    worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
-    `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
-    (totem charges are spent at the same share). Each one appears in the work scene with their own target
-    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
-  - **Tools**: bronze (level 10, 250 + 10 bronze bars), iron (level 20, 2.5K + 30 iron bars), steel (level 40, 15K +
-    75 steel bars), duskite (level 60, 120K + 150 bars) and starsteel (level 80, 750K + 300 bars), bought in order,
-    +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
-    (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
-  - **Encyclopedia**: repeatable, +5% speed per level, up to 20 levels, ×1.35 cost per level (starting at 500).
-  - **Melee / Ranged / Magic Training** (combat's only shop lines, `ContentDb.Training`, the same for every style):
-    encyclopedia for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
-  - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
-    per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
-    8K) +2.5% per level to double the output. Both add to proficiency's chances (`Game.KeepChance` / `Game.DoubleChance`).
-  - **Overtime** (not in the shop: a small worker button in the bottom-left corner of the skill's work scene, shown once a
-    worker is hired, opens a popup; `OvertimeWindow.cs`, `Game.BuyOvertime`): pay for 1 h shifts (up to 8 h booked;
-    Max books as many as fit and you can pay, `Game.OvertimeMaxShifts`). While it runs the button goes gold with the time left beside it. Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
-    that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
-    skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
-    (additive). Tuning in `GameRules.Overtime*`.
-  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 60 (Master),
-    50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
-    keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
-    your speed on that node (`GameRules.ForemanRate`, workers/tools/encyclopedia/overtime counted), items only: no XP,
-    proficiency or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
-    time each action step ran, and `Game.Tick` stops the action at each foreman trip (`TimeToForemanEvent`) so what
-    they bring is banked at the right moment; they roll on their own `Game.ForemanRng`. So big ticks match small
-    ones, even when a foreman feeds your food or a recipe. Saved as `"foremen"` (additive): node + trip timer per skill. The node card shows "FOREMAN"; the offline
-    report counts trips. Work scene: while the foreman works and you're elsewhere, they stand in your place with a
-    clipboard (`Anim/foreman_idle`, pointing on each trip with `foreman_point`, drawn by `foreman_clips` in anim.py)
-    and the hired workers swing at the foreman's pace (`Game.ForemanProgress01`). Clicking the scene takes over.
-  - Speed = workers (overtime counted) × (1 + encyclopedia) × (1 + tools). This divides the action time, so it also applies offline.
-    Only workers' share is items-only (see Workers). Pets and wish orbs roll on real time spent, so speed doesn't change how often they come.
-- **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
-  Count, Category) over the grid; a lock toggle and a placeholder toggle per item (padlock top-left, bookmark bottom-left on its tile; ghost tiles skip the bookmark). The
-  detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
-  (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and
-  dragged to reorder; "Edit tab" renames, re-icons or deletes one (its items go back to untabbed). **Slots**: each
-  tab keeps its items in order, and the untabbed ones are `State.BankOrder` (`"bankOrder"`); All shows every tab's
-  slots, then the untabbed ones. `Game.NormalizeBank` gives new items a slot at the end of the untabbed ones. With
-  "Your order" sorting, drag a tile onto another slot (any tab), onto a tab to file it there, or onto "+" to start a
-  tab with it (touch: hold the tile first). **Placeholders** (per item, off by default; `State.BankPlaceholderItems`,
-  saved as `"bankPlaceholderItems"`): an item with its placeholder on keeps its slot as a ghost tile when it runs out
-  and refills it when it comes back; turning it off in the item's card clears the ghost. Old saves' single
-  `"bankPlaceholders"` switch becomes per-item placeholders for the ghosts they had.
-  Locked items can't be sold anywhere. "Sell all unlocked" in Shop → Sell (`Game.SellAllUnlocked()`) sells
-  everything else except coins, your equipped
-  food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
-  upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
@@ -547,22 +552,6 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
   Days only move forward: setting the clock back keeps today's tasks and streak, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
-- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
-  `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
-  8 steps (chop logs, mine copper and tin, smelt bronze, catch and cook shrimp, beat straw dummies, sell something, buy
-  a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
-  counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
-  a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
-  the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
-  itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
-  wants wears ◆ QUEST ◆. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
-  only what it opened shows (sidebar, portrait tabs and tiles, Food/Gear/Potions/Daily buttons, and in a skill only
-  the nodes you can do: locked cards are hidden); after it, all, except
-  Pets (a pet found), Achievements (one unlocked) and Quests (one you can start). Saved under `"tutorial"`; a save
-  without it is from before the tutorial and loads finished. Dev panel (F1): Restart tutorial, Tutorial: next step.
-- **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time proficiency (a node at 5), a pet, a wish orb, a
-  knockout or a startable quest turns up, with a "Read more" wiki link. Each shows once (saved with the tutorial);
-  none during the tutorial but the knockout; never during offline catch-up. Settings → Pop-ups → Tips turns them off.
 - **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
@@ -575,11 +564,41 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
   the rift, mine starstone, inscribe soul glyphs, forge the Star Anchor from 10 astralite + 10 aurorite bars, beat the
   Hollow Star; seal the rift for +5% Smithing speed or claim the Starward Aegis; opens the Rift Vein, Mining 95 astralite).
+- **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
+  `GameState.Stats`. New stats are just new keys, with no save change.
+- **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
+  has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
+  saved.
 - **Stats graphs** (`Core/Stats/History.cs`, a card in the Statistics panel → `StatsGraphs`): a sample every 10 min of game time
   (offline included), the last 7 days kept (~65 KB in a save), plus the offline stretches (`History.Offline`, shaded on
   the chart). Metric (XP per skill as stacked areas, coins, total level) and range (1h / 6h / 24h / 7d) are segmented
   controls; tiles show totals, rates and the change against the range before (`History.Previous`); hover the chart
   (`LineChart`) for values at a time. XP lists skills below (share, total, rate; click to hide).
+
+### Guidance
+- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
+  `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
+  8 steps (chop logs, mine copper and tin, smelt bronze, catch and cook shrimp, beat straw dummies, sell something, buy
+  a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
+  counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
+  a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
+  the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
+  itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
+  wants gets a gold edge; during a monster step the combat list shows only that step's monsters (`Tutorial.ShowsMonster`). The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
+  next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait
+  tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`; a folded group's header first), the Shop's Sell tab for the sale,
+  the hen's Supplies tab and Buy button (a goal's `Place` sends it to the Shop; `Tutorial.GuidedBuy`), the pen's hen
+  chip, Tend and Play (`Tutorial.GuidesCare`; panels mark targets with `TutorialGuide.Mark`, which also sets the
+  pointer's words), and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
+  only what it opened shows (sidebar, portrait tabs and tiles, Food/Gear/Potions/Daily buttons, and in a skill only
+  the nodes you can do: locked cards are hidden); after it, all, except
+  Pets (a pet found), Achievements (one unlocked) and Quests (one you can start). Saved under `"tutorial"`; a save
+  without it is from before the tutorial and loads finished. Dev panel (F1): Restart tutorial, Tutorial: next step.
+- **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time proficiency (a node at 5), a pet, a wish orb, a
+  knockout or a startable quest turns up, with a "Read more" wiki link. Each shows once (saved with the tutorial);
+  none during the tutorial but the knockout; never during offline catch-up. Settings → Pop-ups → Tips turns them off.
+
+### App
 - **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
   toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
   code" puts the profile on the clipboard as `LEMROV2:` + base64 gzipped JSON (old `ROVLEM2:`/`ROVLEM1:` codes still import); "Import" adds a pasted code as a new profile
@@ -644,7 +663,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
     list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
     `.seg` toggle (Statistics graphs). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
-    gems ("◆ QUEST ◆" on a card the tutorial wants, "◆ NEW TO YOU ◆" on tips).
+    gems ("◆ NEW TO YOU ◆" on tips).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
     greys the tails while it can't be done.

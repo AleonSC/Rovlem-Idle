@@ -72,14 +72,18 @@ static partial class Tests
         string why;
         g.StopAction();
         Check(Tutorial.Wants(content, g.State, null, "straw_dummy"), "the dummy is the one it wants");
+        Check(Tutorial.ShowsMonster(content, g.State, "straw_dummy") && !Tutorial.ShowsMonster(content, g.State, "wooden_dummy"),
+            "dummy step: only the Straw Dummy shows");
         for (int i = 0; i < 200 && !Tutorial.StepMet(content, g.State); i++)
         {
             if (g.IsIdle) Check(g.StartCombat("straw_dummy", out why), "fight: " + why);
             g.Tick(5);
         }
         Check(t.Step == 4 && !Tutorial.Wants(content, g.State, null, "straw_dummy"), "three dummies: waiting for Hale, the tag gone");
+        Check(!Tutorial.ShowsMonster(content, g.State, "wooden_dummy"), "waiting for Hale: still only the Straw Dummy");
         g.TutorialContinue();
         Check(t.Step == 5 && Tutorial.Reached(content, g.State, Tutorial.Shop), "three dummies: the Shop opens");
+        Check(Tutorial.ShowsMonster(content, g.State, "wooden_dummy"), "handed in: every monster shows");
         g.StopAction();
         g.SellItem("log_normal", 1);
         g.Tick(1.5);
@@ -208,5 +212,45 @@ static partial class Tests
         fresh.State.Stats.Add(Stat.Deaths, 1);
         fresh.State.Pets["pet_mining"] = new PetRecord();
         Check(Tips.Due(content, fresh.State).Id == Tips.Death, "during the tutorial only the death tip shows");
+    }
+}
+
+static partial class Tests
+{
+    /// <summary>The guide points at one thing: the first open goal's card, then the next, none once all are met.</summary>
+    static void TutorialGuide()
+    {
+        var g = TutorialGame();
+        g.TutorialContinue();
+        Check(Tutorial.NextGoal(content, g.State) == 0 && Tutorial.Guides(content, g.State, "tree_normal", null), "step 1: the Normal Tree");
+        Check(Tutorial.GoalPlace(Tutorial.Current(content, g.State), Tutorial.Current(content, g.State).Goals[0]) == "woodcutting", "worked in Woodcutting");
+        WorkUntilStep(g, "woodcutting", "tree_normal", 1);
+        g.TutorialContinue();
+        Check(Tutorial.Guides(content, g.State, "rock_copper", null) && !Tutorial.Guides(content, g.State, "rock_tin", null)
+            && Tutorial.Wants(content, g.State, "rock_tin", null), "step 2: copper glows, tin only tagged");
+        WorkUntilStep(g, "mining", "rock_copper", 99);
+        Check(Tutorial.NextGoal(content, g.State) == 1 && Tutorial.Guides(content, g.State, "rock_tin", null)
+            && !Tutorial.Guides(content, g.State, "rock_copper", null), "copper done: the guide moves to tin");
+        g.StopAction();
+        WorkUntilStep(g, "mining", "rock_tin", 99);
+        Check(Tutorial.StepMet(content, g.State) && Tutorial.NextGoal(content, g.State) == -1
+            && !Tutorial.Guides(content, g.State, "rock_tin", null), "all met: no card (the tracker: talk to Hale)");
+        Check(!Tutorial.GuidesSale(content, g.State), "not a sale");
+        var sell = content.Tutorial.Steps.Find(s => s.Id == "sell");
+        Check(Tutorial.GoalPlace(sell, sell.Goals[0]) == Tutorial.Shop, "the sale is in the Shop");
+        var fight = content.Tutorial.Steps.Find(s => s.Id == "fight");
+        Check(Tutorial.GoalPlace(fight, fight.Goals[0]) == Tutorial.Combat, "dummies are in Combat");
+        Check(Tutorial.GuidedBuy(content, g.State) == null && !Tutorial.GuidesCare(content, g.State), "mining: no buy, no care");
+        var pen = content.Tutorial.Steps.Find(s => s.Id == "pen");
+        Check(Tutorial.GoalPlace(pen, pen.Goals[0]) == Tutorial.Shop && Tutorial.GoalPlace(pen, pen.Goals[1]) == "husbandry",
+            "the hen: bought in the Shop, tended in Husbandry");
+        g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep();
+        Check(Tutorial.Current(content, g.State) == pen, "dev steps reach the pen: " + Tutorial.Current(content, g.State).Id);
+        g.MarkTutorialSeen();
+        Check(Tutorial.GuidedBuy(content, g.State) == "hen" && !Tutorial.GuidesCare(content, g.State), "pen step: buy a hen first");
+        g.State.Stats.Add(Stat.ItemGained("hen"), 1);
+        Check(Tutorial.GuidedBuy(content, g.State) == null && Tutorial.GuidesCare(content, g.State), "bought: now tend her");
+        g.SkipTutorial();
+        Check(Tutorial.NextGoal(content, g.State) == -1, "skipped: nothing to point at");
     }
 }

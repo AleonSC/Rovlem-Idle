@@ -1,0 +1,12 @@
+/* The guide: a soft, slowly breathing gold glow on the one thing to click next, with a pointer label. */
+.guide{position:relative;z-index:3;border-color:#d9ad55!important;background-image:linear-gradient(rgba(243,205,117,.08),rgba(243,205,117,.08));box-shadow:0 0 16px 4px rgba(243,205,117,.45),0 0 40px 14px rgba(217,173,85,.22)}
+.ptr{position:absolute;z-index:6;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ptr .lab{display:flex;align-items:center;gap:6px;padding:4px 12px;background:#d9ad55;color:#1c1408;font:800 12px Inter,sans-serif;letter-spacing:1.5px;box-shadow:inset 0 2px 0 #f3cd75,inset 0 -2px 0 #b48a3e,0 4px 14px rgba(0,0,0,.6)}
+.ptr .arr{width:22px;height:22px;image-rendering:pixelated;filter:drop-shadow(0 0 4px rgba(243,205,117,.9))}
+.ptr.down{flex-direction:column}
+.step-list{display:flex;flex-direction:column;gap:3px;margin-top:7px;font-size:11px}
+.step-list div{display:flex;align-items:center;gap:6px}
+.step-list .d{width:7px;height:7px;transform:rotate(45deg);background:#3e342b;flex-shrink:0}
+.step-list .ok{color:#79a85a}.step-list .ok .d{background:#79a85a}
+.step-list .now{color:#f3cd75;font-weight:700}.step-list .now .d{background:#f3cd75;box-shadow:0 0 6px #f3cd75}
+.step-list .todo{color:#a8977e}
