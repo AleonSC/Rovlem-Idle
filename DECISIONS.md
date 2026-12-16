@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Gear slots list the bank's fitting gear
+- Decision: clicking an empty slot in the Gear window or the Combat Gear popup lists every bank item that fits it (best first) with Equip; clicking a taken slot shows only the worn item's stats and a button that sends it back to the bank. Replaces "the Gear window lists no gear to put on: that's the bank's job".
+- Why: "i want it to check the bank for all items compatible with the slot and show them in the list under when clicking on a blank slot. when clicking on a taken slot, just show the current item stats and the option to remove it to bank."
+- Rejected: none.
+
 ## 2026-12-16: Bank Equip opens on the gear's own combat style set
 - Decision: selecting combat gear in the bank sets the Set dropdown to that gear's style (bow and leather Ranged, sword and plate Melee, staff and robes Magic); gear with no style keeps the worn set.
 - Why: "i want a piece of gear to automatically select its respective combat style equipment set in the bank item panel".

@@ -286,9 +286,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     for the first time starts empty. The pockets (totems) aren't in sets. The worn loadout always equals what you wear (synced
     in `Equip`/`Unequip`); a held piece you can't wear (gone from the game) goes back to the bank when its loadout goes on, and is toasted. The Gear
     window opens on the worn set and has a chip per set and per loadout; for the picked slot it shows only what's in it
-    (Take off, or Remove for a loadout you don't wear, `SetLoadoutItem`). It lists no gear to put on: that's the bank's job. `Game.PreviewGearSet` runs read-only code as if a set were worn
+    (Take off, or Remove for a loadout you don't wear, `SetLoadoutItem`). An empty slot also lists the bank's items that fit it (best first) with Equip; a taken one shows just its item. `Game.PreviewGearSet` runs read-only code as if a set were worn
     (`PreviewLoadout`: one loadout of it): the Combat panel always shows the combat set (odds, style, gear) while you're
-    skilling, and its Gear popup (the loadout bar's Gear button) shows the loadout tab picked, with a slot picker from the bank (`SetLoadoutItem`). The bank's Equip
+    skilling, and its Gear popup (the loadout bar's Gear button) shows the loadout tab picked, with a slot picker from the bank (`SetLoadoutItem`; a taken slot shows only its item and Remove). The bank's Equip
     has a set and loadout picker (`Game.EquipTo`): the worn loadout wears it now, another takes it out of the bank and holds it. Saved as `"gearSets"` (worn key + sets; old saves adopt what's
     worn as the set of what they're doing, or Combat; v12 made other loadouts take their noted items out of the bank,
     dropping any the bank lacked). A skilling outfit or skill gloves in another set goes back to the bank on load.
