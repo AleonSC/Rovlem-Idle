@@ -321,7 +321,7 @@ SUBJECTS = {
     **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
     **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
     **{"blank_staff_" + w: ("Items", blank_staff(col)) for w, col in TOTEM_WOOD.items()},
-    # The Astral Bow and Staff: elderwood set with astralite (worn at 90)
+    # The Astral Bow and Staff: elderwood set with astralite (worn at 95)
     "unstrung_bow_astral": ("Items", bow("#1e2240", strung=False)),
     "bow_astral": ("Items", bow("#1e2240")),
     "blank_staff_astral": ("Items", blank_staff("#1e2240")),

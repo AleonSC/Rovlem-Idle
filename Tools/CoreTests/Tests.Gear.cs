@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using Lemrov;
 using Lemrov.Save;
@@ -573,6 +574,39 @@ static partial class Tests
     /// <summary>Every smithed gear metal: the tool metals plus Aurorite, a gear-only top tier.</summary>
     static readonly string[] GearMetals = { "bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite" };
 
+    /// <summary>Every style's tiered gear is worn on one ladder (1/10/20/40/60/80/90), with the same bonus multiple at
+    /// each step: plate and swords, leather and robes, bows and staves (one per wood). Only the Astral Bow and Staff sit
+    /// above it, at 95.</summary>
+    static void GearLadder()
+    {
+        var c = content;
+        var ladder = new[] { 1, 10, 20, 40, 60, 80, 90 };
+        var woods = new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" };
+        var sets = new[] {
+            new { N = "swords", Ids = GearMetals.Select(m => m + "_sword").ToArray() },
+            new { N = "plate", Ids = GearMetals.Select(m => m + "_platebody").ToArray() },
+            new { N = "leather", Ids = new[] { "leather", "studded", "hardleather", "trollhide", "wyvernhide", "drakehide", "rifthide" }.Select(t => t + "_body").ToArray() },
+            new { N = "robes", Ids = new[] { "apprentice", "initiate", "adept", "mystic", "arcane", "void", "astral" }.Select(t => t + "_robe_top").ToArray() },
+            new { N = "bows", Ids = woods.Select(w => "bow_" + w).ToArray() },
+            new { N = "staves", Ids = woods.Select(w => "staff_" + w).ToArray() } };
+        foreach (var set in sets)
+        {
+            Check(set.Ids.Length == ladder.Length, set.N + ": one piece per step");
+            var first = c.Item(set.Ids[0]).Equip;
+            var sword0 = c.Item(sets[0].Ids[0]).Equip;
+            for (int i = 0; i < set.Ids.Length; i++)
+            {
+                var e = c.Item(set.Ids[i]).Equip;
+                Check(e.Level == ladder[i], set.Ids[i] + " is worn at " + ladder[i] + ": " + e.Level);
+                // The same multiple of the first piece as the sword of that step (within rounding).
+                double want = (double)c.Item(sets[0].Ids[i]).Equip.Accuracy / sword0.Accuracy, got = (double)e.Accuracy / first.Accuracy;
+                Check(Math.Abs(got - want) <= 0.5 / Math.Min(first.Accuracy, sword0.Accuracy) * want + 0.15, set.Ids[i] + ": bonus ×" + got.ToString("0.00") + " like the sword's ×" + want.ToString("0.00"));
+            }
+        }
+        Check(c.Item("bow_astral").Equip.Level == 95 && c.Item("staff_astral").Equip.Level == 95, "Astral Bow and Staff worn at 95");
+        Check(Completion.Sources(c, "hide_tanned").Contains("Combat: Bandit"), "Bandits drop the tanned hide for studded leather");
+    }
+
     /// <summary>The Astral Rift: the endgame area past Drake's Spire, and the gear worn at 90 in every style.</summary>
     static void AstralRift()
     {
@@ -590,11 +624,13 @@ static partial class Tests
             Check(e.Level == 90 && e.SkillId == styles[i], tier[i] + " is " + styles[i] + " armour worn at 90");
             Check(e.Accuracy == c.Item(tier[0]).Equip.Accuracy && e.Strength == c.Item(tier[0]).Equip.Strength, tier[i] + ": same accuracy and max hit as the other styles");
         }
-        // Weapons worn at 90 for every style, each better than everything below it (Drakefang included).
+        // The rift's weapons, each better than everything below it (Drakefang included): the astralite sword at 90, the
+        // Astral Bow and Staff at 95 (above every other piece: elderwood ones are worn at 90).
         foreach (var w in new[] { "astralite_sword", "bow_astral", "staff_astral" })
         {
             var e = c.Item(w).Equip;
-            Check(e.Level == 90 && e.Slot == EquipSlot.Weapon, w + " is a weapon worn at 90");
+            int lvl = w == "astralite_sword" ? 90 : 95;
+            Check(e.Level == lvl && e.Slot == EquipSlot.Weapon, w + " is a weapon worn at " + lvl);
             foreach (var it in c.ItemList)
                 if (it.Id != w && it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == e.SkillId)
                     Check(Gear.Score(it.Equip) < Gear.Score(e), w + " beats " + it.Id);

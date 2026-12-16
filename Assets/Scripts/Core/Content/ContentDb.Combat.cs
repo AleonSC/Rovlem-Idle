@@ -63,7 +63,7 @@ namespace Lemrov
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
             bandit.Drops.Add(new Drop("staff_normal", 1, 1, 0.03));
-            bandit.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
+            bandit.Drops.Add(new Drop("hide_tanned", 1, 2, 0.3));
             bandit.Drops.Add(new Drop("hide_hard", 1, 1, 0.1));
             bandit.Drops.Add(new Drop("cabbage_seed", 1, 2, 0.10));
             bandit.Drops.Add(new Drop("wheat_seed", 1, 2, 0.06));

@@ -8,6 +8,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Combat: abilities fire in fights (cooldowns show under your nameplate, the enemy's plate says when it's stunned, and the ability's name pops over it); Statistics count abilities used and enemies stunned
 - Combat gear: 3 loadouts per style (Melee, Ranged, Magic) instead of one set for all; each style's loadouts only take its own weapons. Your old combat loadouts are sorted by their weapon
 - Combat panel: two even cards. Equipment shows the current style's 3 loadouts (tabs, Wear, click a slot to pick gear from the bank) with your food at the bottom; Attack style has the Melee/Ranged/Magic tabs (each puts on that style's loadout), the stance, and your rotation. Minimized, both are one-line strips of the same height
+- Gear levels line up across styles: every tier is worn at 1/10/20/40/60/80/90. Ironwood bows and staves are now worn at 80 (and as strong as aurorite), Elderwood at 90 (as strong as astralite), and the Astral Bow and Staff at 95, a little stronger than before
+- New level-10 armour for Ranged and Magic: Studded Leather (from Tanned Hides, which Bandits now drop instead of plain leather hides) and Initiate robes (Earth glyphs)
 - Tutorial: during the "beat 3 Straw Dummies" step, the Training Yard shows only the Straw Dummy (the others return once you hand it in to Hale); monster cards no longer carry a "◆ QUEST ◆" tag, the glow marks the target
 - Tutorial: when the node it wants is in a folded group (e.g. BRONZE), the guide glows the group's header first ("OPEN BRONZE"), then the node once it's open
 - Fixed a crash ("UI error ... NavTarget") when the tutorial guide looked for a skill whose sidebar entry was folded or scrolled out of view

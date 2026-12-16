@@ -87,7 +87,8 @@ and, at 99, gloves with a perk of their own.
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
 - **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
   second is about the same. Each monster is weak to one style (+15%).
-- **Gear**: 7 slots, plus 2 pockets for totems. Style armour adds attack only for its style; defence always counts and
+- **Gear**: 7 slots, plus 2 pockets for totems. Every style's gear comes in the same tiers, worn at
+  1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it; combat has 3 per
   style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel's Equipment
   card edits the current style's loadouts (pick from the bank per slot) and holds the food.
