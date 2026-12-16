@@ -15,7 +15,7 @@ Entry format:
 ## 2026-12-16: Potion belt window cleanup
 - Decision: from the owner's comments on the potion belt mockup: the title must fit in full; drop the subtitle ("No
   potions open" / "2 of 2 open"), the "YOUR BELT · one of each kind" heading and the hint text at the bottom; add a
-  separator under the header; the bank heading only says "In your bank" (no note), centred.
+  separator under the header; the bank heading only says "IN YOUR BANK" (no note), centred, in the usual gold caps (owner: "keep it caps").
 - Why: not given (mockup review comments).
 - Rejected: none.
 
