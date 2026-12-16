@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Tutorial: during the "beat 3 Straw Dummies" step, the Training Yard shows only the Straw Dummy (the others return once you hand it in to Hale); monster cards no longer carry a "◆ QUEST ◆" tag, the glow marks the target
 - Tutorial: when the node it wants is in a folded group (e.g. BRONZE), the guide glows the group's header first ("OPEN BRONZE"), then the node once it's open
 - Fixed a crash ("UI error ... NavTarget") when the tutorial guide looked for a skill whose sidebar entry was folded or scrolled out of view
 - Welcome back report: the level-up jingle plays once, even when several skills levelled up while you were away

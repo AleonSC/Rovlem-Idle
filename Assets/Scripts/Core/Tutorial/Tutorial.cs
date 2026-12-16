@@ -159,7 +159,7 @@ namespace Lemrov
             return c.Tutorial != null && !t.Done && t.Seen < t.Step;
         }
 
-        /// <summary>The open goal (if any) worked at this node or monster: its card gets the ◆ QUEST ◆ tag.</summary>
+        /// <summary>The open goal (if any) worked at this node or monster: its card gets the ◆ QUEST ◆ tag (skill nodes) or the quest glow.</summary>
         public static bool Wants(GameContent c, GameState s, string nodeId, string monsterId)
         {
             var step = Current(c, s);
@@ -172,6 +172,22 @@ namespace Lemrov
                 if (monsterId != null && g.MonsterId == monsterId) return true;
             }
             return false;
+        }
+
+        /// <summary>Whether the combat list shows this monster: while the current step has a monster goal (met or not,
+        /// until it is handed in), only that step's monsters show; otherwise every monster does.</summary>
+        public static bool ShowsMonster(GameContent c, GameState s, string monsterId)
+        {
+            var step = Current(c, s);
+            if (step == null) return true;
+            bool any = false;
+            foreach (var g in step.Goals)
+            {
+                if (g.MonsterId == null) continue;
+                if (g.MonsterId == monsterId) return true;
+                any = true;
+            }
+            return !any;
         }
 
         /// <summary>The first open goal of the current step: the one the guide points at. -1 when there is none (a Talk

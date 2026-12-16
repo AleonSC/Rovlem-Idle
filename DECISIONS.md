@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Tutorial combat step shows only its monster
+- Decision: while a tutorial step has a monster goal, the combat list shows only that monster (until it's handed in); monster cards drop the "◆ QUEST ◆" tag.
+- Why: "make only the straw dummy show during the tutorial quest", "remove the quest chip on the node".
+- Rejected: none.
+
 ## 2026-12-16: Tutorial guide opens folded groups first
 - Decision: when the guide's node sits in a folded group, it glows the group header first, then the node.
 - Why: "since headers start collapsed, ... highlight the headers for the nodes so players have to click those THEN the node".
