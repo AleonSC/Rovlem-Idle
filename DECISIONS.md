@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Sailing dock work: Seaworthiness, shown without new boxes (mockup in progress)
+- Decision: Sailing's grunt-work chores ("Dock work", `mockups/sailing-grunt-work`) use option C, Seaworthiness: voyages wear each owned boat's hull, upkeep chores mend it, and its band sets voyage speed. The hull shows as a pill in the rank's existing group header (Skipper: skiff, Captain: ship), with one speed chip per voyage card; no separate Seaworthiness box.
+- Why: picked C ("mockup C"); on the first version with a hull box per boat: "i dont like more UI boxes".
+- Rejected: A (wage and odd finds only), B (ship supplies voyages use for cargo); a separate Seaworthiness section with a card per boat.
+
 ## 2026-12-16: Gear slots list the bank's fitting gear
 - Decision: clicking an empty slot in the Gear window or the Combat Gear popup lists every bank item that fits it (best first) with Equip; clicking a taken slot shows only the worn item's stats and a button that sends it back to the bank. Replaces "the Gear window lists no gear to put on: that's the bank's job".
 - Why: "i want it to check the bank for all items compatible with the slot and show them in the list under when clicking on a blank slot. when clicking on a taken slot, just show the current item stats and the option to remove it to bank."
