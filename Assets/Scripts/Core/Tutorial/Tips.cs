@@ -23,12 +23,15 @@ namespace Lemrov
         public const string WishOrbs = "wish_orbs";
         public const string Death = "death";
         public const string Quests = "quests";
+        public const string ClickSpeed = "click_speed";
 
         /// <summary>Proficiency level a node must reach before its tip shows (the first unlock).</summary>
         public const int ProficiencyAt = 5;
 
         public static readonly List<TipDef> All = new List<TipDef>
         {
+            new TipDef { Id = ClickSpeed, Title = "Speed it up",
+                Body = "Each click on the node or the action bar pushes the job 15% ahead. Clicking is optional: it keeps going on its own." },
             new TipDef { Id = Proficiency, Title = "Proficiency",
                 Body = "Every node you work gets better on its own, up to 99. The higher it is, the faster that node goes and the better your chance of extra output.",
                 WikiKind = Lemrov.WikiKind.Topic, WikiId = Wiki.ProficiencyTopic },
@@ -59,6 +62,7 @@ namespace Lemrov
                         foreach (var kv in sk.ProficiencyXp)
                             if (XpTable.LevelForXp(kv.Value) >= ProficiencyAt) return true;
                     return false;
+                case ClickSpeed: return s.CurrentAction != null && s.CurrentAction.Kind == ActionSave.KindSkill;
                 case Pets: return s.Pets.Count > 0;
                 case WishOrbs: return s.Stats.Get(Stat.WishOrbsFound) > 0;
                 case Death: return s.Stats.Get(Stat.Deaths) > 0;
@@ -68,13 +72,13 @@ namespace Lemrov
         }
 
         /// <summary>The first tip that is due and not yet seen, or null. None while the tutorial runs (Hale does the
-        /// talking), except Death.</summary>
+        /// talking), except Death and ClickSpeed (shown once the first tree is being chopped).</summary>
         public static TipDef Due(GameContent c, GameState s)
         {
             foreach (var t in All)
             {
                 if (s.Tutorial.TipsSeen.Contains(t.Id)) continue;
-                if (Tutorial.Active(s) && t.Id != Death) continue;
+                if (Tutorial.Active(s) && t.Id != Death && t.Id != ClickSpeed) continue;
                 if (Triggered(c, s, t.Id)) return t;
             }
             return null;

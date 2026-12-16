@@ -87,7 +87,7 @@ namespace Lemrov.Unity.UI
     /// on the worn one), a segmented control for its 3 loadouts, the slots laid out like a body in a deep well
     /// (<see cref="GearDoll"/>), four stat boxes, and for the picked slot what the loadout has there
     /// (a dim banner row with WORN / IN LOADOUT / POCKETED, Take off / Remove, and "You have a better X"). Gear goes on
-    /// from the bank, not here. It opens on the set you wear.
+    /// from the bank, not here. It opens on the shown skill's set, else the last skill visited or equipped into (GameScreen.OpenGear).
     /// Rules are in <see cref="Game.Equip"/>, <see cref="Game.SetLoadoutItem"/> and <see cref="Gear"/>.
     /// </summary>
     public sealed class GearWindow : Window
@@ -181,6 +181,9 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Select a slot (the top bar's totem chips open their pocket).</summary>
         public void Pick(EquipSlot pick) { slot = pick; Rebuild(); }
+
+        /// <summary>Show a set's loadouts (the top-bar Gear button opens the shown skill's, or the last one used).</summary>
+        public void ShowSet(string key) { viewKey = key == game.WornGearSet ? null : key; Rebuild(); }
 
         /// <summary>Show a set at a slot (the Combat panel's Gear popup opens the combat set).</summary>
         public void Show(string key, EquipSlot pick) { viewKey = key == game.WornGearSet ? null : key; slot = pick; Rebuild(); }

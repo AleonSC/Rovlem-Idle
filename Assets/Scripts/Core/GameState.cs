@@ -167,6 +167,8 @@ namespace Lemrov
         public readonly Dictionary<string, GearSet> GearSets = new Dictionary<string, GearSet>();
         /// <summary>The set worn now (a GearSets key). Its active loadout matches <see cref="Equipment"/>.</summary>
         public string GearSetWorn;
+        /// <summary>The set last opened or equipped into (<see cref="Game.LastGearSet"/>): the Gear window opens on it.</summary>
+        public string GearSetLast;
         /// <summary>The combat style picked on the Combat panel: fights wear its gear set (<see cref="GearSets.CombatKey"/>). Null = Melee.</summary>
         public string CombatStyle;
         /// <summary>Skill tree ranks bought, by talent id (Talents.cs).</summary>

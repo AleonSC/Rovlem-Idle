@@ -29,6 +29,16 @@ Entry format:
   be what makes combat idle.
 - Rejected: retuning monster stats alone (can't make "no gear dies, right gear is fine" early, since early armour soaks little).
 
+## 2026-12-16: Gear button: combat always means the current style
+- Decision: when the Gear button would open a combat set (from Combat, or gear last put into Melee/Ranged/Magic), it opens the
+  style you use now.
+- Why: not given; the owner asked for combat to always open the current style's set.
+
+## 2026-12-16: Gear button opens on the relevant skill's loadouts
+- Decision: the top-bar Gear button opens on the shown skill's (or Combat style's) loadouts. On any other screen it opens on
+  the last skill panel visited or the last set gear was put into (e.g. from the bank), whichever came later. It's saved, so it survives a restart.
+- Why: the owner wanted the button to land on the loadouts they're working on, not always the worn set, and to keep it after a restart.
+
 ## 2026-12-16: Quests always show in the sidebar
 - Decision: after the tutorial, Questing is always in the sidebar, not hidden until a quest can be started.
 - Why: "always show Questing in the sidebar" (it had gone missing from the list).
