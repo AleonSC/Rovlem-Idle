@@ -334,7 +334,8 @@ namespace UnityEngine.SceneManagement
 namespace UnityEditor
 {
     public sealed class MenuItem : System.Attribute { public MenuItem(string path) { } }
-    public static class EditorApplication { public static void Exit(int code) { } }
+    public static class EditorApplication { public static void Exit(int code) { } public static System.Action delayCall; }
+    public static class AssetDatabase { public static bool DeleteAsset(string path) { return false; } }
     public enum BuildTarget { WebGL, Android, iOS }
     [System.Flags] public enum BuildOptions { None = 0 }
     public struct BuildPlayerOptions
