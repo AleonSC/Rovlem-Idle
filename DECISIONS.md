@@ -12,6 +12,17 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Outfits hide under worn gear in the fight
+- Decision: in the fight scene, a worn helmet, body or legs hides that part of the picked outfit (drawn plain under it).
+- Why: owner request ("make the outfit hide under the helmet and armour").
+- Rejected: none offered.
+
+## 2026-12-16: The fight scene shows the equipped gear
+- Decision: the player in the combat scene wears the weapon, helmet, body, legs and shield actually equipped (drawn as
+  layers over the body, so every item gets a look), instead of a fixed sword-and-shield look.
+- Why: owner request ("make it so the combat animation bar shows the player wearing the gear and weapons they have equipped").
+- Rejected: none offered.
+
 ## 2026-12-16: An Eat button under your HP bar
 - Decision: your nameplate in the fight scene gets your food and an Eat button (eats one now) under the HP bar.
 - Why: "add an eat button and health bar ... instead add it under the players HP bar".

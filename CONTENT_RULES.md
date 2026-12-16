@@ -44,6 +44,9 @@ pass. Finish the content instead.
       same accuracy/max hit for every style (`ContentDb.ArmourAcc`/`ArmourStr`); only defence differs (plate > leather
       > robes). Any style's level wears armour. A new smithed piece or metal goes in
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
+- [ ] A weapon, helmet, body, legs or shield (not a skilling outfit) needs a fight-scene look: an entry in
+      `FIGHT_LOOKS` in `Tools/ArtGen/art/fight_gear.py` (new tiers in the metal/leather/robe/wood tables get one
+      automatically). The art test checks `Anim/gear_<id>`.
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give a monster the drop), a robe
       tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.

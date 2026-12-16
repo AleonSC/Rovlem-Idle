@@ -844,9 +844,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (Magic); the monster lunges and strikes on its own swing. The splat, the target's hit clip and knockback land when
   the blow arrives. A kill plays the death clip and pops the drops; the monster fades back in as it respawns. Click
   the scene to attack sooner.
-  - Clips (anim.py `build_combat`): `player_fight_<style>[_<metal>]` (7 frames, same meaning as the work verbs;
-    melee shows the worn sword's metal) + `_idle`, `player_hurt`, and per monster `<id>_idle/attack/hit/death`, made
-    from the monster's own sprite, so a new monster gets them on the next art build (the art test checks).
+  - You wear your real gear: the player is stacked layers in one frame (art/fight_gear.py, anim.py `fighter_layers`):
+    `player_fight_body[_<covered>]` (the outfit drawn plain where a worn helmet, body or legs hides it: `h`, `b`, `l`,
+    in that order, anim.py `COVERS`), then the worn legs, body, head and shield, the weapon (`gear_<item>`), and
+    `player_fight_<style>_arm` on top. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0) and arm
+    (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11). Body and arm are player art (recoloured and
+    redrawn per outfit by `PlayerLook`); gear keeps its own colours. Gear with no fight look (outfits, jewellery,
+    gloves) isn't drawn. `python3 Tools/ArtGen/anim.py gear` writes a sheet of sample kits.
+  - Monster clips: `<id>_idle/attack/hit/death`, made from the monster's own sprite, so a new monster gets them on
+    the next art build (the art test checks).
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
   the short wiki page (`Wiki.Tip`). One-line hints ("Coins: click to open the shop", why a Buy button is off) use
   the same card through `HoverCard.Hint`; Unity's own `tooltip` only shows in the editor, so it isn't used.
