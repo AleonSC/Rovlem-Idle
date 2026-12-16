@@ -254,6 +254,24 @@ static partial class Tests
         Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
     }
 
+    static void EatFoodNow()
+    {
+        var g = NewGame(5);
+        PlayerHealth.Ensure(g.State);
+        Check(g.EatFood() != null, "no food chosen: can't eat");
+        g.State.Bank.Add("shrimp", 2);
+        g.SetFood("shrimp");
+        Check(g.EatFood() != null && g.State.Bank.Count("shrimp") == 2, "full HP: nothing eaten");
+        double max = PlayerHealth.Max(g.State);
+        g.State.PlayerHp = 1;
+        Check(g.EatFood() == null && g.State.Bank.Count("shrimp") == 1, "eats one");
+        Check(g.State.PlayerHp == System.Math.Min(max, 1 + content.Item("shrimp").Heal), "heals by the food, capped at max");
+        Check(g.State.Stats.Get(Stat.FoodEaten) == 1, "counted as food eaten");
+        g.State.PlayerHp = 1;
+        g.EatFood();
+        Check(g.EatFood() != null && g.State.Bank.Count("shrimp") == 0, "none left: refused");
+    }
+
     static void FoodFightsEstimate()
     {
         var g = NewGame(5);

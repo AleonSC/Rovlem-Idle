@@ -30,6 +30,9 @@ namespace Lemrov
             return true;
         }
 
+        /// <summary>Eat one of the chosen food now. Null if eaten, else why not (no food, full HP, none left).</summary>
+        public string EatFood() { return PlayerHealth.EatOne(this); }
+
         /// <summary>Step through none → each owned food → none.</summary>
         public void CycleFood()
         {

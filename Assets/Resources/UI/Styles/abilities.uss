@@ -76,6 +76,8 @@
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
 .loadout-tab.last { margin-right: 0; }
+/* The Combat Gear popup: the tabs share its width, so the outer ones' edges are never cut off. */
+.combat-gear-body .loadout-tab { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; justify-content: center; }
 .loadout-tab:hover { border-color: var(--gold-dark); }
 .loadout-tab.selected { background-color: var(--panel-3); border-color: var(--gold); }
 .loadout-tab-icon { width: 18px; height: 18px; margin-right: 6px; }
@@ -134,6 +136,11 @@
 .combat-you-spacer { flex-grow: 1; }
 .combat-you-tag { margin-left: 8px; padding: 0 5px; font-size: 9px; color: var(--steel-light); border-color: var(--steel); }
 .bar.combat-you-bar { overflow: visible; }
+.combat-you-food { align-items: center; margin-top: 5px; }
+.combat-you-food-icon { width: 16px; height: 16px; margin-right: 5px; flex-shrink: 0; }
+.combat-you-food-text { flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-you-food-text.warn { color: var(--danger-light); }
+.combat-eat-btn { margin: 0 0 0 6px; height: 20px; padding: 0 10px; font-size: 11px; flex-shrink: 0; }
 .popup.food-popup { width: 420px; }
 .food-popup .food-tiles { justify-content: center; }
 .rotation-box { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: center; }
