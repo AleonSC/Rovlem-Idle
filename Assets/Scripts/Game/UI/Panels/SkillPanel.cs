@@ -966,6 +966,10 @@ namespace Lemrov.Unity.UI
                 foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
                 Root.EnableInClassList("active", active);
                 Root.EnableInClassList("tutorial-hidden", unlockedCount == 0 && Tutorial.Active(game.State)); // nothing open yet
+                // The tutorial's node is in here and the group is folded: the guide points at the header to open it.
+                bool guided = false;
+                if (!Root.ClassListContains("open")) foreach (var c in cards) if (Tutorial.Guides(game.Content, game.State, c.Node.Id, null)) guided = true;
+                TutorialGuide.Mark(Head, guided, guided ? "OPEN " + Name.ToUpperInvariant() : null);
                 if (!statsChanged && unlockedCount >= 0) return;
                 int unlocked = 0, lowest = int.MaxValue;
                 foreach (var c in cards)
@@ -1279,7 +1283,10 @@ namespace Lemrov.Unity.UI
                 bool wanted = Tutorial.Wants(game.Content, game.State, Node.Id, null);
                 Ui.Show(questTag, wanted);
                 Root.EnableInClassList("tutorial-target", wanted);
-                Root.EnableInClassList("tutorial-guide", Tutorial.Guides(game.Content, game.State, Node.Id, null)); // GameScreen's guide glows it
+                // GameScreen's guide glows it; in a folded group it glows the group's header first (NodeGroup.Refresh).
+                var group = Root.parent != null ? Root.parent.parent : null;
+                bool shut = group != null && group.ClassListContains("node-group") && !group.ClassListContains("open");
+                Root.EnableInClassList("tutorial-guide", !shut && Tutorial.Guides(game.Content, game.State, Node.Id, null));
                 Ui.Show(lockText, locked);
                 timer.Set(active ? sa.Progress01 : 0);
                 bool stunned = active && sa.StunLeft > 0;

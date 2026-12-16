@@ -557,7 +557,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
   wants wears ◆ QUEST ◆. The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
   next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait
-  tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`), the Shop's Sell tab for the sale,
+  tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`; a folded group's header first), the Shop's Sell tab for the sale,
   the hen's Supplies tab and Buy button (a goal's `Place` sends it to the Shop; `Tutorial.GuidedBuy`), the pen's hen
   chip, Tend and Play (`Tutorial.GuidesCare`; panels mark targets with `TutorialGuide.Mark`, which also sets the
   pointer's words), and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
