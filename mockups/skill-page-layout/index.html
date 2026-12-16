@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#efe3cc;background:#000}
+img{image-rendering:pixelated}
+:root{--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--p3:#312922;--border:#3e342b;--bl:#5a4b3c;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--text:#efe3cc;--dim:#a8977e;--good:#79a85a;--danger:#c2483f;--dbg:#5a201c}
+.screen{width:1440px;height:900px;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+/* ---- kit ---- */
+.bc{position:relative;background:var(--panel);border:1px solid var(--gold)}
+.bc::before{content:'';position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none}
+.bc>*{position:relative}
+.bc.dim{border-color:var(--gd)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;background:var(--panel);border:1px solid var(--gold);color:var(--gb);font-size:11px;font-weight:700;letter-spacing:1.3px;white-space:nowrap}
+.tag.d{border-color:var(--gd);color:var(--gold)}
+.tag img{width:12px;height:12px}
+.plank{display:inline-flex;align-items:center;justify-content:center;border-style:solid;border-image:url(plank_wood.png) 4 4 3 4 fill/8px 8px 6px 8px;border-width:8px 8px 6px;min-width:120px;height:26px;padding:0 6px}
+.plank span{margin:-8px 0 -6px;font-size:14px;font-weight:800;letter-spacing:1.5px;color:var(--gb);text-shadow:0 1px 0 rgba(0,0,0,.8)}
+.plank.big{border-image:url(plank_wood.png) 4 4 3 4 fill/16px 16px 12px 16px;border-width:16px 16px 12px;height:52px;min-width:260px}
+.plank.big span{margin:-16px 0 -12px;font-size:24px;letter-spacing:3px}
+.kick{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:3px;color:var(--gold)}
+.kick i{width:40px;height:1px}.kick i:first-child{background:linear-gradient(90deg,transparent,var(--gd))}.kick i:last-child{background:linear-gradient(270deg,transparent,var(--gd))}
+.rule{display:flex;align-items:center;gap:8px}.rule i{flex:1;height:2px;background:var(--gd)}.rule b{width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+.sec{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.sec small{font-weight:400;letter-spacing:0;color:var(--dim)}
+.sec i{flex:1;height:1px;background:linear-gradient(90deg,var(--bl),transparent)}
+.ribbon{position:relative;width:220px;height:46px}
+.ribbon .tl,.ribbon .tr{position:absolute;top:8px;width:32px;height:38px}
+.ribbon .tl{left:-7px}.ribbon .tr{right:-7px}
+.ribbon button{position:absolute;left:13px;right:13px;top:0;height:38px;border:0;background:var(--gold);color:#1c1408;box-shadow:inset 0 3px 0 var(--gb),inset 0 -3px 0 #b48a3e;font:700 15px Inter,sans-serif;letter-spacing:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 14px;background:var(--p2);border:1px solid var(--bl);color:var(--text);font-size:12px;font-weight:600;letter-spacing:1px}
+.btn.g{border-color:var(--gd);color:var(--gb)}
+.frame{background:var(--deep);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.frame .ft{position:absolute;top:-11px;left:50%;transform:translateX(-50%)}
+.well{background:var(--deep);border:1px solid var(--gd);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.box{background:var(--p2);border:1px solid var(--border)}
+.dia{display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
+.bar{height:8px;background:var(--deep);border:1px solid var(--border)}.bar i{display:block;height:100%}
+.timer{position:relative;height:24px;background:var(--deep);border:1px solid var(--gd);display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:12px;font-weight:700;color:var(--text)}
+.timer>i{position:absolute;left:0;top:0;bottom:0;background:rgba(217,173,85,.28)}
+.timer span{position:relative;display:flex;align-items:center;gap:5px}.timer img{width:14px;height:14px}
+/* ---- chrome ---- */
+.top{height:64px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--gold);box-shadow:inset 0 -5px 0 var(--panel),inset 0 -6px 0 var(--bl)}
+.ib{width:42px;height:42px;background:var(--p2);border:1px solid var(--gd);display:flex;align-items:center;justify-content:center;position:relative}
+.ib img{width:28px;height:28px}
+.ib .tag{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:9px;padding:0 5px}
+.action{flex:1;height:46px;display:flex;align-items:center;gap:10px;padding:0 12px 0 6px}
+.action .well{width:34px;height:34px}.action .well img{width:32px;height:32px}
+.action .nm{font-size:14px;font-weight:700}.action .sub{font-size:11px;color:var(--dim)}
+.search{width:300px;height:38px;background:var(--deep);border:1px solid var(--bl);display:flex;align-items:center;padding:0 12px;color:var(--dim);font-size:13px;gap:8px}
+.mainrow{flex:1;display:flex;min-height:0}
+.side{width:230px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--gold);display:flex;flex-direction:column;padding:14px 12px;gap:4px;overflow:hidden;position:relative}
+.side::after{content:'';position:absolute;top:0;bottom:0;right:4px;width:1px;background:var(--bl)}
+.prof{display:flex;align-items:center;gap:10px;padding:16px 8px 12px;margin-bottom:6px}
+.prof .frame{width:52px;height:52px}.prof .frame img{width:48px;height:48px}
+.nav{display:flex;align-items:center;gap:9px;height:36px;padding:0 8px;border:1px solid transparent;font-size:13px;font-weight:600}
+.nav img{width:24px;height:24px}
+.nav .tag{margin-left:auto;font-size:10px;padding:0 6px}
+.nav.sel{background:var(--p3);border-color:var(--gd);border-left:3px solid var(--gold)}
+.nav .nb{flex:1}
+.nav .xb{position:absolute}
+.content{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden;position:relative}
+.cap{position:absolute;left:254px;bottom:12px;z-index:5;background:rgba(0,0,0,.85);border:1px solid var(--gd);color:var(--gb);font-size:13px;padding:6px 12px;max-width:560px;line-height:1.4}
+</style><link rel="stylesheet" href="extra.css"></head><body>
+<link rel="stylesheet" href="extra.css"></head><body><div id="out"></div><script src="common.js"></script><script src="layout.js"></script><script>document.getElementById("out").innerHTML=S.map((s,i)=>`<div id="s${i}">${s}</div>`).join("");</script></body></html>

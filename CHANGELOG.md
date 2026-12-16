@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Melee, Ranged and Magic pages: Abilities and the Skill tree are now tabs in one window. Abilities are big tiles with the icon and description up front; drag an ability's icon onto a rotation slot to put it there (drop on a full slot to swap, drag one off to remove). The skill tree is drawn as a tree: click a talent to see what it gives and use + Rank
 - Ranged leather and Magic robes from the 40 tier on (Troll Hide, Wyvern Hide, Drakehide, Rifthide; Mystic, Arcane, Void, Astral) have more defence: leather ×1.2, robes ×1.6. With a shield, being one armour tier behind a late monster now costs food instead of getting you one-shot, as with plate. Plate still blocks the most
 - Thieving: how much stealth a job needs now follows a curve. Early and mid jobs are mastered by level and proficiency alone (just doing the Farmer reaches 100% around level 55, with no gear); from the Knight's Footlocker up you need stealth gear even at 99, and the top heist needs nearly the full set. New jobs start a little riskier (about 48-71% instead of 51-78%). Slipping past the Lightkeepers in the quest is a bit harder
 - Gear: clicking an empty slot (Gear window or the Combat Gear popup) now lists everything in your bank that fits it, best first, with Equip (or why it can't go on yet). Clicking a filled slot just shows that item's stats and a button to send it back to the bank
