@@ -20,7 +20,7 @@ const vxp={1:8/3,10:13/3.5,25:18/4,40:24/4.5,45:30/5,50:37/5.5,60:45/6,70:58/7,8
 const vAt=l=>{let b=0;for(const k in vxp)if(+k<=l)b=vxp[k];return b};
 CH.forEach(c=>c[5]=Math.round(0.88*vAt(c[2])*c[4]));
 const RK=['DECKHAND','SKIPPER','CAPTAIN'];
-const give=g=>`<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 5px;background:#0d0b09;border:1px solid #3e342b;font-size:10px;font-weight:700">${I(g[0],14)}${g[1]}</span>`;
+const give=g=>`<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 5px;background:#0d0b09;border:1px solid #3e342b;font-size:10px;font-weight:700;white-space:nowrap">${I(g[0],14)}${g[1]}</span>`;
 const lockTag=l=>`<span class="tag d" style="font-size:10px">${I('lock',10)} LV ${l}</span>`;
 const ccard=(n,act)=>{const open=LV>=n[2];return `<div class="bc ${act?'':'dim'}" style="width:184px;padding:0;display:flex;flex-direction:column;${open?'':'opacity:.55;'}${act?'box-shadow:0 0 18px rgba(243,205,117,.25)':''}">
  <div style="height:76px;background:#0d0b09;border-bottom:2px solid #4e8fb0;display:flex;align-items:center;justify-content:center;position:relative">${I(n[0],60)}<span style="position:absolute;top:5px;left:5px">${open?tag('LV '+n[2],'d'):lockTag(n[2])}</span>${act?'<span style="position:absolute;bottom:4px;right:6px;font-size:9px;font-weight:800;letter-spacing:1.5px;color:#f3cd75"><span class="dia" style="width:5px;height:5px;margin-right:4px"></span>WORKING</span>':''}</div>
