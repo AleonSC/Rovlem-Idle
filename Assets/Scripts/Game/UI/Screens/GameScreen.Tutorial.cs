@@ -136,7 +136,7 @@ namespace Lemrov.Unity.UI
             foreach (var n in navItems)
                 if (n.Key == navKey)
                 {
-                    text = "OPEN " + n.Label.ToUpperInvariant();
+                    text = "OPEN " + (n.Label ?? "").ToUpperInvariant();
                     if (TutorialGuide.OnScreen(n.Root, out r)) return n.Root;
                 }
             VisualElement tab;

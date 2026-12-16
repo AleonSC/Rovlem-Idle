@@ -584,9 +584,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
   the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
-  wants wears ◆ QUEST ◆. The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
+  wants gets a gold edge; during a monster step the combat list shows only that step's monsters (`Tutorial.ShowsMonster`). The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
   next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait
-  tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`), the Shop's Sell tab for the sale,
+  tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`; a folded group's header first), the Shop's Sell tab for the sale,
   the hen's Supplies tab and Buy button (a goal's `Place` sends it to the Shop; `Tutorial.GuidedBuy`), the pen's hen
   chip, Tend and Play (`Tutorial.GuidesCare`; panels mark targets with `TutorialGuide.Mark`, which also sets the
   pointer's words), and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
@@ -663,7 +663,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
     list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
     `.seg` toggle (Statistics graphs). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
-    gems ("◆ QUEST ◆" on a card the tutorial wants, "◆ NEW TO YOU ◆" on tips).
+    gems ("◆ NEW TO YOU ◆" on tips).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
     greys the tails while it can't be done.
