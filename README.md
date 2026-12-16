@@ -222,6 +222,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons in their own
   style, armour and jewellery in any one style).
+  - **Gear ladder** (`GearLadder` test): every style's tiered gear (swords and plate, leather and robes, bows and
+    staves) is worn at 1/10/20/40/60/80/90 with the same bonus multiple at each step. Only the Astral Bow and Staff
+    sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
+    goes back to the bank (`WearGearSet`, toasted).
   - **Style armour**: head, body and legs are made for one style (`EquipStats.SkillId`): plate for Melee, leather for
     Ranged, robes for Magic. Their accuracy and max hit only count while you fight with that style (`Gear.Counts`,
     `Gear.Totals(c, s, style)`); defence always counts. One tier gives every style the same accuracy and max hit;
@@ -239,14 +243,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     aurorite and astralite (wear at level 1/10/20/40/60/80/90; aurorite plate matches Drakehide and Void robes, Smithing
     88-96; astralite matches Rifthide and Astral robes, Smithing 95-99, from the Astral Rift's ore). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
-  - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
-    Troll Hide, Wyvern Hide, Drakehide and Rifthide (wear 1/20/40/60/80/90; Crafting 6-96). Hides drop from Goblins and Bandits,
-    Bandits and Skeletons, Trolls, Wyverns, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
-    glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma), Void (Void glyphs) and Astral (Soul glyphs),
-    worn at 1/20/40/60/80/90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
+  - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Studded Leather,
+    Hard Leather, Troll Hide, Wyvern Hide, Drakehide and Rifthide (wear 1/10/20/40/60/80/90; Crafting 6-96). Hides drop from
+    Goblins (and cows), Bandits (tanned), Bandits and Skeletons, Trolls, Wyverns, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
+    glyphs per cloth) in Apprentice (Air), Initiate (Earth), Adept (Fire), Mystic (Storm), Arcane (Magma), Void (Void glyphs) and Astral (Soul glyphs),
+    worn at 1/10/20/40/60/80/90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
-    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. The
-    Astral Bow and Staff (worn at 90) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
+    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/80/90. The
+    Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail. `Game.EquipBest` (no button

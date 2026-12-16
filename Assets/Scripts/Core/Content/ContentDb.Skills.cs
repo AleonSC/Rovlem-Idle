@@ -581,11 +581,11 @@ namespace Lemrov
             }
 
             // Ranged and Magic weapons: 8 logs + feathers (bow) or bones (staff), one of each per log. Bows are accurate,
-            // staves hit hard. Bonuses are the wooden one's times the tier's Mult, like smithed swords; the last two
-            // woods go past starsteel (wear 75 and 85).
+            // staves hit hard. Bonuses are the wooden one's times the tier's Mult, and each wood is worn at a metal's
+            // level with that metal's Mult (1/10/20/40/60/80/90, Ironwood = aurorite, Elderwood = astralite).
             var woods = new[] {
                 new { Wear = 1, Mult = 1.0 }, new { Wear = 10, Mult = 1.75 }, new { Wear = 20, Mult = 2.75 }, new { Wear = 40, Mult = 4.0 },
-                new { Wear = 60, Mult = 5.5 }, new { Wear = 75, Mult = 6.75 }, new { Wear = 85, Mult = 8.0 } };
+                new { Wear = 60, Mult = 5.5 }, new { Wear = 80, Mult = 7.0 }, new { Wear = 90, Mult = 9.5 } };
             for (int i = 0; i < logs.Length; i++)
             {
                 var t = logs[i];
@@ -612,9 +612,9 @@ namespace Lemrov
                     Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, t.Xp * 0.75, it.Id, new ItemStack(unstrung.Id, 1), bowstring).Group = k.G;
                 }
             }
-            // The Astral Bow and Staff (worn at 90): elderwood carved around astralite bars from the Astral Rift, then
+            // The Astral Bow and Staff (worn at 95, above every other piece): elderwood carved around astralite bars from the Astral Rift, then
             // strung (Fletching) or inscribed with soul glyphs (Inscription, StaffInscriptions) like the others.
-            const double astralMult = 9.5, astralXp = 150;
+            const double astralMult = 10.75, astralXp = 150;
             foreach (var k in new[] {
                 new { Id = "bow_astral", N = "Astral Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = 97, G = "Bows" },
                 new { Id = "staff_astral", N = "Astral Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = 98, G = "Staves" } })
@@ -623,7 +623,7 @@ namespace Lemrov
                 var wood = new[] { new ItemStack("log_elderwood", 8), new ItemStack("bar_astralite", 3), new ItemStack(k.Extra, 20) };
                 int value = (int)Math.Round((8 * c.Item("log_elderwood").SellValue + 3 * c.Item("bar_astralite").SellValue + 20 * c.Item(k.Extra).SellValue) * 1.2);
                 var it = Wear(Item(c, k.Id, k.N, ItemCategory.Equipment, isBow ? StrungValue(value, stringValue) : value), EquipSlot.Weapon,
-                    (int)Math.Round(k.Acc * astralMult), (int)Math.Round(k.Str * astralMult), 0, k.Skill, 90);
+                    (int)Math.Round(k.Acc * astralMult), (int)Math.Round(k.Str * astralMult), 0, k.Skill, 95);
                 var part = Item(c, (isBow ? "unstrung_" : "blank_") + k.Id, (isBow ? "Unstrung " : "Blank ") + k.N, ItemCategory.Misc, value);
                 Recipe(crafting, "craft_" + part.Id, part.Name, k.Lvl, isBow ? 3.0 : 4.0, isBow ? astralXp : astralXp * 1.5, part.Id, wood).Group = k.G;
                 if (isBow) Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, astralXp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;

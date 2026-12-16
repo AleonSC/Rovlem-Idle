@@ -87,7 +87,8 @@ and, at 99, gloves with a perk of their own.
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
 - **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
   second is about the same. Each monster is weak to one style (+15%).
-- **Gear**: 7 slots, plus 2 pockets for totems. Style armour adds attack only for its style; defence always counts and
+- **Gear**: 7 slots, plus 2 pockets for totems. Every style's gear comes in the same tiers, worn at
+  1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill (and combat) keeps its own gear in 3 loadouts, put on when you start it.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.

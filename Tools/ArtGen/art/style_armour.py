@@ -5,12 +5,12 @@ from .inscription import GLYPHS
 
 
 # Leather tiers (ContentDb.LeatherTiers): hide colour, stitching/trim colour
-LEATHER = {"leather": ("#9a6a3c", "#e6dcc4"), "hardleather": ("#5a3520", "#a8b0b8"), "trollhide": ("#6a7a52", "#3a3226"),
+LEATHER = {"leather": ("#9a6a3c", "#e6dcc4"), "studded": ("#a0522a", "#e0a838"), "hardleather": ("#5a3520", "#a8b0b8"), "trollhide": ("#6a7a52", "#3a3226"),
            "wyvernhide": ("#3f7a62", "#c9b26a"), "drakehide": ("#9a3a2a", "#f0c04a"),
            "rifthide": ("#2a1e44", "#7ff0e0")}
-HIDES = {"hide_leather": "leather", "hide_hard": "hardleather", "hide_troll": "trollhide", "hide_wyvern": "wyvernhide", "hide_drake": "drakehide", "hide_rift": "rifthide"}
+HIDES = {"hide_leather": "leather", "hide_tanned": "studded", "hide_hard": "hardleather", "hide_troll": "trollhide", "hide_wyvern": "wyvernhide", "hide_drake": "drakehide", "hide_rift": "rifthide"}
 # Robe tiers (ContentDb.RobeTiers): cloth colour, the tier's glyph for the trim
-ROBES = {"apprentice": ("#5a6aa8", "air"), "adept": ("#a83a3a", "fire"), "mystic": ("#3a4a8a", "storm"),
+ROBES = {"apprentice": ("#5a6aa8", "air"), "initiate": ("#6a5a3a", "earth"), "adept": ("#a83a3a", "fire"), "mystic": ("#3a4a8a", "storm"),
          "arcane": ("#4a2a5a", "magma"), "void": ("#22182e", "void"),
          "astral": ("#1e2a5a", "soul")}
 
