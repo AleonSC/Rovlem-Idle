@@ -734,7 +734,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
-  cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a hint never acts. Phones play in landscape; Settings → General → "Portrait mode"
+  cards open on a long press and stay after the finger lifts (that release is dropped, so reading a hint never acts); the next
+  tap anywhere only closes the card, and holding the card opens its wiki page (`HoverCard`). Phones play in landscape; Settings → General → "Portrait mode"
   lets them also turn upright with the phone (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
 - Collection screens (`PetsPanel`, `CompletionPanel`, `StatisticsPanel`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics ("Hall of records":
@@ -872,7 +873,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
   the short wiki page (`Wiki.Tip`). One-line hints ("Coins: click to open the shop", why a Buy button is off) use
   the same card through `HoverCard.Hint`; Unity's own `tooltip` only shows in the editor, so it isn't used.
-  Holding anything with a hover card still (mouse 0.6 s, touch 1.25 s) opens its wiki page; a small bar fills while
+  Holding the mouse still on anything with a hover card (0.6 s), or a finger on a pinned touch card, opens its wiki page; a small bar fills while
   held and the release is swallowed at the root so the press doesn't also act. Drags (moving 8 px, bank tile lift) cancel it.
   - Items (icons and names everywhere): sell price, healing, owned, locked/food, top 3 sources and uses.
   - Nodes (skill cards, work-scene targets, queue, top-bar action icon): skill, level needed, your action time, XP, proficiency, needs and

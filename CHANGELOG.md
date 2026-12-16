@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Phones: holding an item (or anything with an info card) opens its card and it now stays when you let go. Tap anywhere to close it (that tap does nothing else); hold the card itself to open its wiki page. Holding the item no longer jumps to the wiki
 - Potion belt: Choose/Change is now a small gold ribbon and Clear a small red trash diamond, in the banner style
 - Potion belt: each slot has a Choose (or Change) button that opens a grid of potion icons of that kind from your bank, like the combat food picker; click one to drink it into the slot, or Empty to clear it. The list of bank potions under the slots is gone (the picker replaces it)
 - Combat: HP no longer regenerates on its own. You heal by eating (auto-eat), with a Mint Mending potion (now: regain 1% of max HP a second for its 300 attacks) or lifesteal. Fighting with no food gets you knocked out, even at the training dummies. Second Wind (Melee), Field Dressing (Ranged) and Meditation (Magic) now give +5% food healing a rank instead of regen. Steady Breath (Survival) now eats after each kill, up to 8% a rank above your auto-eat line, never wasting a bite. The Vitals card shows that "after a kill" line instead of regen. Monster threat tags count the higher food cost: Easy under 8% of your HP a kill, Fair under 35%. Talent points you'd spent stay where they are

@@ -6,6 +6,12 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Touch info cards stay open
+- Decision: on touch, a long press opens the info card and it stays after the finger lifts. The next tap anywhere
+  only closes it; holding the card opens its wiki page. Holding the thing itself no longer opens the wiki.
+- Why: "holding the thing brings up the popup that goes away on a tap anywhere only. And you can hold the popup to
+  bring up the wiki".
+
 ## 2026-12-16: Potion belt buttons in the banner style
 - Decision: a slot's Choose/Change is a small gold ribbon (the row's main action); Clear is a small red trash diamond
   (dim when the slot is empty), like the profile card's delete.
