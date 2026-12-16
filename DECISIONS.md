@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: One gear ladder for every style
+- Decision: all tiered gear is worn at 1/10/20/40/60/80/90 with the metal tiers' bonus steps. Bows and staves: Ironwood
+  80, Elderwood 90, Astral 95 (above every other piece). Leather and robes get a level-10 tier (Studded Leather from a
+  Tanned Hide that Bandits drop; Initiate robes with Earth glyphs).
+- Why: the owner asked to "align the gear wear levels across bows, staves and armour", then picked these options.
+- Rejected: Ironwood 70 / Elderwood 80 / Astral 90 (keeps an extra step at 70); only moving Ironwood to 80; leaving
+  leather and robes without a level-10 tier.
+
 ## 2026-12-16: Design doc split from the README
 - Decision: `DESIGN.md` holds the player-facing design in plain words; README "How the systems fit" stays the technical
   side, grouped into Core rules, Economy, Combat and gear, Skills, Goals and collection, Guidance and App. Paused

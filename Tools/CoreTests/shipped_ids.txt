@@ -497,6 +497,7 @@ item hide_drake
 item hide_hard
 item hide_leather
 item hide_rift
+item hide_tanned
 item hide_troll
 item hide_wyvern
 item hushstone
@@ -507,6 +508,9 @@ item incense_moonleaf
 item incense_sage
 item incense_starbloom
 item incense_thyme
+item initiate_hat
+item initiate_robe_bottom
+item initiate_robe_top
 item iron_amulet
 item iron_helmet
 item iron_platebody
@@ -692,6 +696,9 @@ item steel_platebody
 item steel_platelegs
 item steel_shield
 item steel_sword
+item studded_body
+item studded_chaps
+item studded_coif
 item sturgeon
 item sun_ram
 item sunfruit
@@ -954,6 +961,9 @@ node craft_hardleather_body
 node craft_hardleather_chaps
 node craft_hardleather_coif
 node craft_hay_rack
+node craft_initiate_hat
+node craft_initiate_robe_bottom
+node craft_initiate_robe_top
 node craft_iron_amulet
 node craft_leather_body
 node craft_leather_chaps
@@ -985,6 +995,9 @@ node craft_silver_sapphire_pendant
 node craft_skiff
 node craft_starsteel_amulet
 node craft_steel_amulet
+node craft_studded_body
+node craft_studded_chaps
+node craft_studded_coif
 node craft_thread
 node craft_totem_elderwood
 node craft_totem_elderwood_2
