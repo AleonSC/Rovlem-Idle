@@ -66,8 +66,7 @@ static partial class Tests
         WorkUntilStep(g, "fishing", "spot_shrimp", 99);
         g.StopAction();
         WorkUntilStep(g, "cooking", "cook_shrimp", 4);
-        Check(t.Step == 4 && Tutorial.Reached(content, g.State, Tutorial.Combat) && Tutorial.Reached(content, g.State, SkillIds.Melee)
-            && Tutorial.Reached(content, g.State, Tutorial.Food), "shrimp: Combat, its skills and Food");
+        Check(t.Step == 4 && Tutorial.Reached(content, g.State, Tutorial.Combat) && Tutorial.Reached(content, g.State, SkillIds.Melee), "shrimp: Combat and its skills");
 
         string why;
         g.StopAction();

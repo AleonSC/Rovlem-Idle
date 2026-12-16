@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: No top-bar Food button
+- Decision: the top bar's Food button (and the portrait More sheet's Food tile) is retired; food is picked only in the
+  Combat panel (its Food button) or from a food's bank page.
+- Why: "its not useful since combat only uses food and that can be changed in the combat window".
+
 ## 2026-12-16: HP is 100 + 10 a Hitpoints level
 - Decision: max HP is 100 at Hitpoints 1 and +10 a level (was 100 a level). Monster max hits and food heals are scaled
   by the same ratio at their level (new HP ÷ old HP there), so fights feel as before with smaller numbers.
