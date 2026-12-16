@@ -1,25 +1,36 @@
 /* Combat style proficiency and abilities (Core Abilities), and the Combat panel's Equipment and Attack style cards
    (CombatPanel.Cards.cs). Square banner look; the proficiency colour is --steel, as the skill pages' proficiency bars. */
 
-/* ---- Melee page: the skill tree beside the Abilities card (AbilitiesCard), even widths ---- */
-.style-page-row { flex-direction: row; align-items: stretch; flex-shrink: 0; }
-.style-page-row > .card { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
-.style-page-row > .card.last { margin-right: 0; }
-.skill-panel .abilities-page-card { padding: 16px 18px; margin-bottom: 14px; }
+/* ---- Melee / Ranged / Magic page (StylePage): one card with Abilities / Skill tree tabs ---- */
+.skill-panel .style-page { padding: 12px; margin-bottom: 14px; }
+.style-page-tabs { flex-shrink: 0; margin-bottom: 12px; }
+.style-page-tabs > .tab.style-page-tab {
+    flex-grow: 1; flex-basis: 0; height: 40px; margin: 0 6px 0 0; padding: 0 12px; border-radius: 0;
+    flex-direction: row; align-items: center; justify-content: center; background-color: var(--panel);
+}
+.style-page-tabs > .tab.style-page-tab.last { margin-right: 0; }
+.style-page-tabs > .tab.style-page-tab.selected { background-color: var(--panel-3); border-color: var(--gold); border-bottom-width: 3px; }
+.style-page-tab-title { font-size: 13px; letter-spacing: 2px; -unity-font-style: bold; color: var(--text-dim); margin: 0 10px 0 0; padding: 0; }
+.style-page-tab-note { font-size: 11px; color: var(--text-faint); margin: 0; padding: 0; -unity-font-style: normal; }
+.style-page-tab.selected .style-page-tab-title { color: var(--gold-bright); }
+.style-page-tab.selected .style-page-tab-note { color: var(--text); }
+.style-page-tab.has-points .style-page-tab-note { color: var(--gold); }
 .skill-prof-note { font-size: 12px; color: var(--text-dim); }
 
+/* Abilities tab (AbilitiesCard): the rotation strip, then tall tiles, 4 a row. */
 .ability-rotation { padding: 10px 12px; margin-bottom: 10px; }
 .ability-rotation-head { align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .ability-rotation-title { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold-bright); margin-right: 10px; }
 .ability-rotation-note { font-size: 11px; color: var(--text-dim); flex-grow: 1; flex-shrink: 1; white-space: normal; }
 .ability-rotation-slots { font-size: 11px; -unity-font-style: bold; color: var(--gold); margin-left: 8px; }
-.ability-strip { align-items: flex-start; justify-content: space-between; }
-.ability-strip-arrow { width: 12px; height: 12px; margin-top: 26px; opacity: 0.7; flex-shrink: 0; }
-.ability-slot { width: 76px; align-items: center; flex-shrink: 1; }
+.ability-strip { align-items: flex-start; justify-content: center; }
+.ability-strip-arrow { width: 12px; height: 12px; margin: 26px 6px 0 6px; opacity: 0.7; flex-shrink: 0; }
+.ability-slot { width: 84px; align-items: center; flex-shrink: 1; }
 .ability-slot:hover .ability-slot-well { border-color: var(--gold); }
 .ability-slot-well { width: 52px; height: 52px; margin-top: 8px; align-items: center; justify-content: center; border-color: var(--gold); }
 .ability-slot.empty .ability-slot-well, .ability-slot.locked .ability-slot-well { border-color: var(--border); background-color: var(--panel-2); }
 .ability-slot.locked { opacity: 0.55; }
+.ability-slot.drop-target .ability-slot-well { border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
 .ability-slot-icon { width: 40px; height: 40px; }
 .ability-slot-lock { width: 18px; height: 18px; }
 .ability-slot-cd {
@@ -31,31 +42,119 @@
 .ability-slot-name { margin-top: 4px; font-size: 11px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
 .ability-slot.empty .ability-slot-name, .ability-slot.locked .ability-slot-name, .ability-slot.plain .ability-slot-name { color: var(--text-dim); -unity-font-style: normal; }
 .ability-slot.plain .ability-slot-well { border-color: var(--border-light); }
+.ability-drag.drag-source { opacity: 0.35; }
+.ability-ghost { position: absolute; width: 52px; height: 52px; opacity: 0.92; rotate: -6deg; }
+.ability-ghost-icon { width: 42px; height: 42px; }
 
-.ability-list { flex-shrink: 0; }
-.ability-row { align-items: center; padding: 6px 10px; margin-bottom: 6px; }
-.ability-row.on { border-color: var(--gold); }
-.ability-row.locked { opacity: 0.55; }
-.ability-row.next { opacity: 1; border-color: var(--steel); }
-.ability-row-well { width: 44px; height: 52px; padding-bottom: 10px; align-items: center; justify-content: center; flex-shrink: 0; }
-.ability-row-icon { width: 32px; height: 32px; }
-.ability-row-prof {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 12px; font-size: 9px; -unity-font-style: bold;
-    -unity-text-align: middle-center; color: var(--steel); background-color: var(--bg-deep);
+.ability-grid { flex-wrap: wrap; flex-shrink: 0; margin: 0 -4px; }
+.ability-cell { width: 25%; padding: 0 4px 8px 4px; }
+.ability-tile {
+    flex-grow: 1; min-height: 236px; padding: 14px 10px 10px 10px; border-width: 1px; border-color: var(--gold-dark);
+    background-color: var(--panel-2); align-items: center;
 }
-.ability-row-col { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 10px; }
-.ability-row-name-row { align-items: center; }
-.ability-row-name { font-size: 14px; -unity-font-style: bold; color: var(--text); margin-right: 6px; }
-.ability-row-order { padding: 0 5px; font-size: 10px; }
-.ability-row-desc { font-size: 11px; color: var(--text-dim); white-space: normal; }
-.ability-row-cd { align-items: center; margin-right: 10px; flex-shrink: 0; }
-.ability-row-cd-icon { width: 12px; height: 12px; margin-right: 4px; }
-.ability-row-cd-text { font-size: 11px; color: var(--text-dim); }
+.ability-tile.on { border-color: var(--gold); background-color: var(--panel-3); }
+.ability-tile.next { border-color: var(--steel); }
+.ability-tile.locked { border-color: var(--border); background-color: var(--panel); }
+.ability-tile-order { position: absolute; left: 6px; top: 6px; padding: 0 6px; font-size: 11px; }
+.ability-tile-prof { position: absolute; right: 6px; top: 6px; padding: 0 6px; font-size: 10px; color: var(--steel-light); border-color: var(--steel); background-color: var(--bg-deep); }
+.ability-tile-prof.off { color: var(--text-faint); border-color: var(--border); }
+.ability-tile-frame { width: 84px; height: 84px; margin-top: 8px; border-color: var(--gold-dark); }
+.ability-tile.on .ability-tile-frame { border-color: var(--gold); }
+.ability-tile.locked .ability-tile-frame, .ability-tile.next .ability-tile-frame { border-color: var(--border); }
+.ability-tile-frame > .ability-tile-icon { width: 72px; height: 72px; }
+.ability-tile.locked .ability-tile-icon, .ability-tile.next .ability-tile-icon { opacity: 0.4; }
+.ability-tile-lock { position: absolute; width: 26px; height: 26px; }
+.ability-drag:hover { border-color: var(--gold-bright); }
+.ability-tile-name { margin-top: 8px; font-size: 16px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.ability-tile.locked .ability-tile-name { color: var(--text-dim); }
+.ability-tile-kind { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-top: 1px; }
+.ability-tile-desc { margin-top: 6px; font-size: 13px; color: var(--text); -unity-text-align: upper-center; white-space: normal; flex-grow: 1; }
+.ability-tile.locked .ability-tile-desc { color: var(--text-dim); }
+.ability-tile-foot { align-self: stretch; align-items: center; margin-top: 8px; }
+.ability-tile-chips { justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
+.ability-chip { align-items: center; height: 22px; padding: 0 8px; margin: 0 3px; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); }
+.ability-chip-icon { width: 12px; height: 12px; margin-right: 5px; flex-shrink: 0; }
+.ability-chip-text { font-size: 11px; -unity-font-style: bold; color: var(--text); margin: 0; padding: 0; }
 .ability-seg { flex-shrink: 0; }
 .ability-seg > .seg-btn { min-width: 40px; height: 24px; font-size: 11px; }
-.ability-row-togo { font-size: 11px; -unity-font-style: bold; color: var(--steel); flex-shrink: 0; }
-.ability-row-lock { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.7; }
+.ability-next-line { align-self: stretch; justify-content: space-between; margin-bottom: 3px; }
+.ability-next-text { font-size: 10px; -unity-font-style: bold; color: var(--steel-light); margin: 0; padding: 0; }
+.ability-next-bar { align-self: stretch; height: 6px; }
+.ability-locked-line { align-items: center; }
+.ability-locked-text { font-size: 11px; -unity-font-style: bold; color: var(--text-faint); }
+.ability-tile-more { border-color: var(--border); background-color: var(--panel); justify-content: center; }
+.ability-more-well { width: 64px; height: 64px; align-items: center; justify-content: center; border-color: var(--border); }
+.ability-more-lock { width: 24px; height: 24px; }
+.ability-tile-more .ability-tile-name { font-size: 14px; color: var(--text-dim); }
+.ability-tile-more .ability-tile-desc { font-size: 11px; color: var(--text-dim); flex-grow: 0; }
 .ability-status { margin-top: 4px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+
+/* Skill tree tab (SkillTreeView): the style's icon, branches down from a bar, links, side-node sockets, a details card. */
+.tree-head { align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.tree-head-note { flex-grow: 1; flex-shrink: 1; margin-left: 10px; font-size: 11px; color: var(--text-dim); white-space: normal; }
+.tree-head-active { margin: 0 12px 0 0; }
+.tree-row { align-items: stretch; }
+.tree-area { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: center; padding: 8px 0; margin-right: 12px; }
+.tree-root { width: 68px; height: 68px; }
+.tree-root > .banner-frame-sprite { width: 52px; height: 52px; }
+.tree-stem { width: 3px; height: 18px; background-color: var(--gold); }
+.tree-cols { align-self: stretch; }
+.tree-col { flex-grow: 1; flex-basis: 0; min-width: 0; align-items: center; }
+.tree-branch-top { align-self: stretch; height: 28px; }
+.tree-bar { position: absolute; top: 0; height: 3px; background-color: var(--gold); }
+.tree-bar.left { left: 0; right: 50%; }
+.tree-bar.right { left: 50%; right: 0; }
+.tree-drop { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1px; background-color: var(--gold); }
+.tree-link { width: 3px; height: 34px; background-color: var(--border); }
+.tree-link.open { background-color: var(--gold); }
+.tree-tier { align-items: flex-start; justify-content: center; }
+.tree-socket-space { width: 58px; height: 60px; align-items: center; flex-shrink: 0; }
+.tree-socket-space.right { flex-direction: row-reverse; }
+.tree-socket-stub { width: 22px; height: 2px; background-color: var(--border-light); }
+.tree-socket-gem { width: 24px; height: 24px; rotate: 45deg; border-width: 2px; border-color: var(--border-light); background-color: var(--bg-deep); margin: 0 6px; }
+.tree-socket-gem.small { width: 10px; height: 10px; margin: 0 8px 0 2px; }
+.tree-node { width: 124px; align-items: center; padding-bottom: 4px; }
+.tree-node-frame { width: 60px; height: 60px; border-color: var(--gold-dark); }
+.tree-node-frame > .banner-frame-sprite { width: 48px; height: 48px; }
+.tree-node:hover .tree-node-frame { border-color: var(--gold); }
+.tree-node.learned .tree-node-frame { border-color: var(--gold); }
+.tree-node.maxed .tree-node-frame { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.tree-node.selected .tree-node-frame { border-color: var(--gold-bright); border-width: 3px; }
+.tree-node.locked { opacity: 0.5; }
+.tree-node.locked .tree-node-frame { border-color: var(--border); }
+.tree-node.locked .banner-frame-sprite { opacity: 0.4; }
+.tree-node-lock { position: absolute; width: 20px; height: 20px; }
+.tree-node-plus { position: absolute; right: -9px; top: -9px; padding: 0 4px; font-size: 12px; background-color: var(--gold); color: var(--on-gold); border-color: var(--gold-bright); }
+.tree-node-name { margin-top: 5px; font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.tree-node.selected .tree-node-name { color: var(--gold-bright); }
+.tree-pips { justify-content: center; margin-top: 3px; }
+.tree-pip { width: 6px; height: 6px; rotate: 45deg; margin: 0 3px; background-color: var(--border); }
+.tree-pip.on { background-color: var(--gold); }
+.tree-legend { align-self: flex-start; align-items: center; margin-top: 12px; }
+.tree-legend-text { font-size: 10px; color: var(--text-dim); }
+.tree-detail { width: 300px; flex-shrink: 0; padding: 16px; align-items: center; }
+.tree-detail-kicker { font-size: 10px; letter-spacing: 2px; -unity-font-style: bold; color: var(--text-dim); }
+.tree-detail-frame { width: 96px; height: 96px; margin-top: 10px; }
+.tree-detail-frame > .banner-frame-sprite { width: 80px; height: 80px; }
+.tree-detail-name { margin-top: 8px; font-size: 18px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.tree-detail-rank { align-items: center; margin-top: 4px; }
+.tree-detail-rank .tree-pip { width: 8px; height: 8px; margin: 0 4px; }
+.tree-detail-rank-text { margin-left: 6px; font-size: 12px; -unity-font-style: bold; color: var(--text-dim); }
+.tree-detail-desc { margin-top: 8px; font-size: 14px; color: var(--gold-bright); -unity-text-align: middle-center; white-space: normal; }
+.tree-detail-rule { align-self: stretch; margin: 12px 0 8px 0; }
+.tree-detail-line { align-self: stretch; justify-content: space-between; margin-top: 4px; }
+.tree-detail-label { font-size: 12px; color: var(--text-dim); margin-right: 10px; }
+.tree-detail-value { font-size: 12px; -unity-font-style: bold; color: var(--text); flex-shrink: 1; -unity-text-align: middle-right; white-space: normal; }
+.tree-detail-value.up { color: var(--good-bright); }
+.tree-detail-value.down { color: var(--danger-light); }
+.tree-detail > .spacer { flex-grow: 1; min-height: 14px; }
+.tree-rank-ribbon { width: 220px; height: 46px; }
+.tree-rank-ribbon > .ribbon-tail { width: 32px; height: 38px; }
+.tree-rank-ribbon > .ribbon-tail.left { left: -7px; }
+.tree-rank-ribbon > .ribbon-tail.right { right: -7px; }
+.tree-rank-ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
+.tree-rank-ribbon > .btn { left: 13px; right: 13px; font-size: 15px; letter-spacing: 3px; }
+.tree-detail-why { margin-top: 6px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
 
 /* Proficiency popup (StyleProficiencyWindow): the skill popup's look, plus each unlock's icon. */
 .style-prof-unlock .skill-prof-unlock-pct { width: 46px; margin-right: 12px; }
@@ -202,4 +301,3 @@
 .splat-bleed { color: var(--danger-light); }
 .splat-burn { color: rgb(240, 150, 70); }
 .combat-ward-tag { color: rgb(159, 192, 234); border-color: rgb(90, 130, 190); }
-.ability-row-ammo { width: 74px; }
