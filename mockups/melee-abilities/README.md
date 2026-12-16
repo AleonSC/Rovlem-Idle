@@ -10,10 +10,12 @@ Numbers are placeholders: abilities at proficiency 5/15/25/30/45/60/80, slots 3/
 Ability icons reuse the talent sprites; real ones would come from `artgen.py`.
 
 - `melee-1-page.png`: Melee page: tree (left) beside Abilities (rotation strip + list with On/Off).
-- `melee-2-fight.png`: the Combat panel as in game (short scene): small cooldown icons under your nameplate, and a
-  Rotation row (slots, cooldowns, Edit abilities) in the Attack style card under the stances.
-- `melee-3-fight-collapsed.png`: the same panel with all four cards collapsed: even 2 × 2 strips, same height, each
-  with a one-line summary (Attack style keeps the stance and the rotation cooldowns).
+- `melee-2-fight.png`: the Combat panel as in game (short scene). The Combat style card is gone: Food | Equipment share
+  a row, and a full-width **Attack style** card holds Melee/Ranged/Magic tabs (a tab equips your best sword, bow or
+  staff, as the old chips did), the style's skill tree button, Stance, and the Rotation. Small cooldown icons sit
+  under your nameplate.
+- `melee-3-fight-collapsed.png`: everything collapsed: Food | Equipment strips, then a full-width Attack style strip
+  (style icons, stance, rotation cooldowns, free points). Same height, one-line summaries.
 - `melee-4-proficiency.png`: the Melee proficiency window: what each level unlocks.
 
 Render: `node shot.js 2` (HTML in `index.html` + `abil.js`).
