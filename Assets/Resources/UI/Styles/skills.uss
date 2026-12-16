@@ -1006,7 +1006,6 @@
 .rank-ribbon.ready .ribbon-tail { display: flex; }
 
 /* Combat styles' skill tree: a banner card with a section title. */
-.skill-panel .skilltree-card { padding: 16px 18px; margin-bottom: 14px; }
 
 /* Portrait header (phone mockup): a smaller badge and name, the tier tag without its gems; the group counts keep their
    thin bar but drop "UNLOCKED" (locked groups still say "FROM LEVEL 40"). */

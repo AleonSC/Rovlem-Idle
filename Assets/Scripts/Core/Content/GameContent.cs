@@ -18,7 +18,7 @@ namespace Lemrov
         /// gives <see cref="GameRules.WeaknessBonus"/> accuracy and max hit. Null: none (quest bosses may have none).</summary>
         public string Weakness { get; set; }
         public readonly List<Drop> Drops = new List<Drop>();
-        /// <summary>The armour tier it needs (<see cref="ArmourTiers"/>: 0 bronze ... 6 astralite), or
+        /// <summary>The armour tier it needs (<see cref="ArmourTiers"/>: 1 to <see cref="ArmourTiers.Max"/>), or
         /// <see cref="ArmourTiers.None"/>. Each tier your armour is behind makes it more accurate and harder hitting.</summary>
         public int ArmourTier { get; set; }
 
@@ -415,6 +415,13 @@ namespace Lemrov
                     }
                     need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel);
                 }
+                if (it.Equip != null)
+                {
+                    // Armour tiers: every helmet, body and legs piece with defence has one; nothing else does.
+                    bool armour = ArmourTiers.Counts(it.Equip.Slot) && it.Equip.Defence > 0 && it.Equip.Covers == null;
+                    need(armour ? it.Equip.ArmourTier >= 1 && it.Equip.ArmourTier <= ArmourTiers.Max : it.Equip.ArmourTier == ArmourTiers.None,
+                        it.Id + (armour ? ": a helmet, body or legs piece with defence needs an ArmourTier 1.." + ArmourTiers.Max : ": only helmet, body and legs armour has an ArmourTier"));
+                }
                 if (it.Totem != null)
                     need(it.Totem.XpBonus > 0 && it.Totem.Charges > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0,
                         it.Id + ": totems need an XpBonus and Charges > 0, and are Misc items (not food or gear)");
@@ -646,6 +653,7 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(m.Name), m.Id + ": monster needs a name");
                 need(m.Hitpoints > 0 && m.MaxHit > 0 && m.AttackSeconds > 0, m.Id + ": Hitpoints, MaxHit and AttackSeconds must be > 0");
                 need(m.Drops.Count > 0, m.Id + ": monster drops nothing");
+                need(m.ArmourTier >= ArmourTiers.None && m.ArmourTier <= ArmourTiers.Max, m.Id + ": ArmourTier is 0 (none) to " + ArmourTiers.Max);
                 need(HasAchievement("kill_" + m.Id + "_100"), m.Id + ": no kill achievement");
                 foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
                 need(AreaOf(m.Id) != null, m.Id + ": monster is in no area (add it to an area in ContentDb)");

@@ -112,7 +112,7 @@ static partial class Tests
         }
     }
 
-    /// <summary>Melee plate of each armour tier (ArmourTiers): bronze ... astralite.</summary>
+    /// <summary>Melee plate of each armour tier (ArmourTiers): bronze (tier 1) ... astralite (tier 7), at [tier - 1].</summary>
     static readonly string[] PlateTiers = { "bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite" };
 
     /// <summary>A player at <paramref name="level"/> in every combat skill wearing a full plate set of
@@ -121,9 +121,9 @@ static partial class Tests
     {
         var g = NewGame(seed);
         foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, level);
-        if (tier >= 0)
+        if (tier > ArmourTiers.None)
         {
-            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(PlateTiers[tier] + "_" + piece, 1);
+            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(PlateTiers[tier - 1] + "_" + piece, 1);
             g.EquipBest();
         }
         return g;
@@ -141,14 +141,14 @@ static partial class Tests
             Check(CombatFormulas.MatchupOf(bare.State, m) == Matchup.Within, m.Id + " is within reach at its level");
             int t = m.ArmourTier;
             Check(t < ArmourTiers.None + 2 || CombatFormulas.ThreatOf(content, bare.State, m) == Threat.Deadly, m.Id + ": Deadly with no armour (needs tier " + t + ")");
-            if (t <= 0) Check(CombatFormulas.ThreatOf(content, bare.State, m) != Threat.Deadly, m.Id + ": needs no more than bronze, so fine bare");
-            if (t < 0) continue;
+            if (t <= 1) Check(CombatFormulas.ThreatOf(content, bare.State, m) != Threat.Deadly, m.Id + ": needs no more than tier 1, so fine bare");
+            if (t == ArmourTiers.None) continue;
             var on = Fighter(m.CombatLevel, t);
             Check(ArmourTiers.Of(content, on.State) == t, m.Id + ": the set is tier " + t);
             Check(!CombatFormulas.IsDangerous(content, on.State, m) && CombatFormulas.ThreatOf(content, on.State, m) <= Threat.Fair,
                 m.Id + ": its tier's set makes it Fair at most: " + CombatFormulas.ThreatOf(content, on.State, m));
-            if (t >= 1) Check(!CombatFormulas.IsDangerous(content, Fighter(m.CombatLevel, t - 1).State, m), m.Id + ": one tier behind, it can't one-shot you past the eat line");
-            if (t >= 2) Check(CombatFormulas.ThreatOf(content, Fighter(m.CombatLevel, t - 2).State, m) == Threat.Deadly, m.Id + ": two tiers behind is Deadly");
+            if (t >= 2) Check(!CombatFormulas.IsDangerous(content, Fighter(m.CombatLevel, t - 1).State, m), m.Id + ": one tier behind, it can't one-shot you past the eat line");
+            if (t >= 3) Check(CombatFormulas.ThreatOf(content, Fighter(m.CombatLevel, t - 2).State, m) == Threat.Deadly, m.Id + ": two tiers behind is Deadly");
         }
         var weak = NewGame();
         var top = content.MonsterList[content.MonsterList.Count - 1];
@@ -166,17 +166,17 @@ static partial class Tests
     {
         foreach (var m in content.MonsterList)
         {
-            if (m.ArmourTier < 1) continue;
+            if (m.ArmourTier < 2) continue;
             foreach (int t in new[] { m.ArmourTier, m.ArmourTier - 1 })
             {
                 var plate = Fighter(m.CombatLevel, t);
                 for (int k = 0; k < StyleArmourTiers.Length; k++)
                 {
-                    string n = StyleArmourTiers[k][t];
+                    string n = StyleArmourTiers[k][t - 1];
                     var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom" };
                     var g = Fighter(m.CombatLevel, ArmourTiers.None);
                     foreach (var id in pieces) g.State.Bank.Add(id, 1);
-                    g.State.Bank.Add(PlateTiers[t] + "_shield", 1);
+                    g.State.Bank.Add(PlateTiers[t - 1] + "_shield", 1);
                     g.EquipBest();
                     Check(ArmourTiers.Of(content, g.State) == t, n + ": tier " + t);
                     Check(!CombatFormulas.IsDangerous(content, g.State, m), m.Id + ": " + n + " and a shield can't be one-shot past the eat line ("
@@ -187,19 +187,30 @@ static partial class Tests
         }
     }
 
-    /// <summary>Your armour tier is the average of helmet, body and legs (a gap counts as none), rounded down; each tier
-    /// behind a monster's raises its accuracy and max hit.</summary>
+    /// <summary>Armour tiers are set on the items (bronze, leather and apprentice tier 1 ... astralite, rifthide and astral
+    /// tier 7; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (a gap counts
+    /// as none), rounded down; each tier behind a monster's raises its accuracy and max hit.</summary>
     static void ArmourTierPenalty()
     {
-        Check(ArmourTiers.OfLevel(1) == 0 && ArmourTiers.OfLevel(19) == 1 && ArmourTiers.OfLevel(20) == 2 && ArmourTiers.OfLevel(95) == 6 && ArmourTiers.OfLevel(0) == ArmourTiers.None, "tier of a wear level");
-        var g = Fighter(30, 2);
-        Check(ArmourTiers.Of(content, g.State) == 2, "full steel is tier 2");
+        for (int t = 1; t <= ArmourTiers.Max; t++)
+        {
+            foreach (var id in new[] { PlateTiers[t - 1] + "_helmet", StyleArmourTiers[0][t - 1] + "_body", StyleArmourTiers[1][t - 1] + "_robe_bottom" })
+                Check(content.Item(id).Equip.ArmourTier == t, id + " is tier " + t);
+            Check(content.Item(PlateTiers[t - 1] + "_shield").Equip.ArmourTier == ArmourTiers.None && content.Item(PlateTiers[t - 1] + "_sword").Equip.ArmourTier == ArmourTiers.None, "shields and weapons have no tier");
+        }
+        Check(content.Item("golem_helm").Equip.ArmourTier == 4 && content.Item("frostplate").Equip.ArmourTier == 5, "rare pieces carry their own tier");
+        Check(content.Item("outfit_mining").Equip.ArmourTier == ArmourTiers.None && content.Item("burlap_hood").Equip.ArmourTier == ArmourTiers.None, "skilling and thieving gear has no tier");
+        var g = Fighter(30, 3);
+        Check(ArmourTiers.Of(content, g.State) == 3, "full steel is tier 3");
         Check(g.Unequip(EquipSlot.Head), "helmet off");
-        Check(ArmourTiers.Of(content, g.State) == 1, "a missing helmet pulls steel down to tier 1");
+        Check(ArmourTiers.Of(content, g.State) == 2, "a missing helmet pulls steel down to tier 2");
         Check(ArmourTiers.Of(content, NewGame().State) == ArmourTiers.None, "nothing worn: none");
         var skel = content.Monster("skeleton");
-        Check(ArmourTiers.Behind(skel, 2) == 0 && ArmourTiers.Behind(skel, 0) == 2 && ArmourTiers.Behind(skel, 5) == 0, "tiers behind");
+        Check(skel.ArmourTier == 3 && ArmourTiers.Behind(skel, 3) == 0 && ArmourTiers.Behind(skel, 1) == 2 && ArmourTiers.Behind(skel, 6) == 0, "tiers behind");
         Check(ArmourTiers.Behind(content.Monster("chicken"), ArmourTiers.None) == 0, "a monster with no tier never punishes");
+        Check(ArmourTiers.Describe(skel, 3) == "Tier 3 (yours: tier 3)" && ArmourTiers.Describe(skel, 2).Contains("1 tier behind") && ArmourTiers.Describe(content.Monster("chicken"), 0) == null, "described: " + ArmourTiers.Describe(skel, 2));
+        Check(ArmourTiers.Hint(skel, 3).Contains("enough") && ArmourTiers.Hint(skel, 2).Contains("+60% max hit") && ArmourTiers.Hint(skel, 1).Contains("+120% max hit")
+            && ArmourTiers.Hint(skel, 1).Contains("can kill") && ArmourTiers.Hint(content.Monster("chicken"), 0) == null, "the card tag's hover: " + ArmourTiers.Hint(skel, 2));
         var bare = NewGame();
         Check(CombatFormulas.MonsterMaxHit(content, bare.State, skel) == (int)Math.Floor(skel.MaxHit * ArmourTiers.DamageMultiplier(3) + 1e-9), "three tiers behind: max hit raised");
         var even = new MonsterDef { Id = "even", MaxHit = 100, AttackLevel = 20 };
@@ -214,7 +225,7 @@ static partial class Tests
         var bare = NewGame();
         Check(CombatFormulas.DamageReduction(content, bare.State) == 0, "no armour soaks nothing");
         var drake = content.Monster("elder_drake");
-        Check(CombatFormulas.MonsterMaxHit(content, bare.State, drake) == (int)Math.Floor(drake.MaxHit * ArmourTiers.DamageMultiplier(drake.ArmourTier + 1) + 1e-9), "no armour: full hits, raised for every tier behind");
+        Check(CombatFormulas.MonsterMaxHit(content, bare.State, drake) == (int)Math.Floor(drake.MaxHit * ArmourTiers.DamageMultiplier(drake.ArmourTier) + 1e-9), "no armour: full hits, raised for every tier behind");
         Func<bool, Game> fight = armour =>
         {
             var g = new Game(content, GameState.CreateNew("p", "T", T0), new SystemRng(5));

@@ -3,40 +3,37 @@ using System;
 namespace Lemrov
 {
     /// <summary>
-    /// Armour tiers: every style's armour comes in the same tiers, worn at <see cref="GameRules.ArmourTierLevels"/>
-    /// (0 = bronze / leather / apprentice ... 6 = astralite / rifthide / astral). A monster needs a tier
-    /// (<see cref="MonsterDef.ArmourTier"/>); each tier your armour is behind it makes its swings land more often and hit
-    /// harder (<see cref="GameRules.TierBehindAccuracy"/>, <see cref="GameRules.TierBehindDamage"/>). One tier behind is
-    /// rough (more food); two is more than food can make up.
+    /// Armour tiers: every helmet, body and legs piece with defence has a tier (<see cref="EquipStats.ArmourTier"/>,
+    /// 1 to <see cref="Max"/>; bronze, leather and apprentice robes are tier 1 ... astralite, rifthide and astral tier 7).
+    /// The tier is set on the item, not worked out from its level, so any source (a drop, a quest reward, a new armour
+    /// line) can give one. A monster needs a tier (<see cref="MonsterDef.ArmourTier"/>); each tier your armour is behind
+    /// makes its swings land more often and hit harder (<see cref="GameRules.TierBehindAccuracy"/>,
+    /// <see cref="GameRules.TierBehindDamage"/>). One tier behind is rough (more food); two is more than food can make up.
     /// </summary>
     public static class ArmourTiers
     {
-        /// <summary>No armour (or no tier needed, on a monster).</summary>
-        public const int None = -1;
+        /// <summary>No tier: no armour worn, a piece that isn't armour, or a monster that needs none.</summary>
+        public const int None = 0;
+        /// <summary>The highest tier.</summary>
+        public const int Max = 7;
 
         /// <summary>The slots that make up your armour tier.</summary>
         public static readonly EquipSlot[] Slots = { EquipSlot.Head, EquipSlot.Body, EquipSlot.Legs };
 
-        /// <summary>The tier of a piece worn at this level: the highest tier whose wear level it reaches.</summary>
-        public static int OfLevel(int level)
-        {
-            int t = None;
-            var levels = GameRules.ArmourTierLevels;
-            for (int i = 0; i < levels.Length; i++) if (level >= levels[i]) t = i;
-            return t;
-        }
+        /// <summary>True for a slot that counts towards your armour tier.</summary>
+        public static bool Counts(EquipSlot slot) { return Array.IndexOf(Slots, slot) >= 0; }
 
-        /// <summary>Your armour tier: the average of your helmet, body and legs tiers (an empty slot counts as
-        /// <see cref="None"/>), rounded down. A missing piece pulls the set down.</summary>
+        /// <summary>Your armour tier: the average of your helmet, body and legs tiers (an empty slot, or a piece with
+        /// no tier, counts as <see cref="None"/>), rounded down. A missing piece pulls the set down.</summary>
         public static int Of(GameContent c, GameState s)
         {
             int sum = 0;
             foreach (var slot in Slots)
             {
                 var it = c.Item(Gear.Worn(s, slot));
-                sum += it != null && it.Equip != null ? OfLevel(it.Equip.Level) : None;
+                if (it != null && it.Equip != null) sum += it.Equip.ArmourTier;
             }
-            return (int)Math.Floor(sum / (double)Slots.Length);
+            return sum / Slots.Length;
         }
 
         /// <summary>How many tiers your armour is behind what the monster needs (0 if it is enough).</summary>
@@ -48,24 +45,32 @@ namespace Lemrov
         /// <summary>The monster's max hit, times this, at <paramref name="behind"/> tiers behind.</summary>
         public static double DamageMultiplier(int behind) { return 1 + GameRules.TierBehindDamage * behind; }
 
-        /// <summary>A tier's armour across the styles ("Iron / Studded / Initiate"), or "None".</summary>
-        public static string Name(int tier)
+        /// <summary>"Tier 2", or "None".</summary>
+        public static string Name(int tier) { return tier <= None ? "None" : "Tier " + tier; }
+
+        /// <summary>The monster card's armour tag hover: what the tier means and how yours stands, or null if it needs none.</summary>
+        public static string Hint(MonsterDef m, int yourTier)
         {
-            var n = GameRules.ArmourTierNames;
-            return tier < 0 || tier >= n.Length ? "None" : n[tier];
+            if (m.ArmourTier <= None) return null;
+            int behind = Behind(m, yourTier);
+            string head = "Needs armour tier " + m.ArmourTier + ": your helmet, body and legs tiers, averaged, must reach it.\n";
+            if (behind == 0) return head + "Yours is tier " + yourTier + ": enough.";
+            return head + "Yours is tier " + yourTier + " (" + behind + " behind): it gets +" + Math.Round(GameRules.TierBehindAccuracy * behind * 100)
+                + "% accuracy and +" + Math.Round(GameRules.TierBehindDamage * behind * 100) + "% max hit."
+                + (behind >= 2 ? " One hit can kill you." : " Bring plenty of food.");
         }
 
         /// <summary>What a monster needs and how your armour stands, for the wiki and the monster card's hover:
-        /// "Iron / Studded / Initiate (worn at 10): yours is enough", or "...: you're 2 tiers behind
-        /// (+100% accuracy, +120% max hit)". Null if it needs none.</summary>
+        /// "Tier 2 (yours: tier 2)", or "Tier 2 (yours: tier 1): you're 1 tier behind, +50% accuracy and +60% max hit
+        /// for it". Null if it needs none.</summary>
         public static string Describe(MonsterDef m, int yourTier)
         {
             if (m.ArmourTier <= None) return null;
-            string need = Name(m.ArmourTier) + " (worn at " + GameRules.ArmourTierLevels[m.ArmourTier] + ")";
+            string need = Name(m.ArmourTier) + " (yours: " + Name(yourTier).ToLowerInvariant() + ")";
             int behind = Behind(m, yourTier);
-            if (behind == 0) return need + ": yours is enough";
-            return need + ": you're " + behind + (behind == 1 ? " tier" : " tiers") + " behind (+"
-                + Math.Round(GameRules.TierBehindAccuracy * behind * 100) + "% accuracy, +" + Math.Round(GameRules.TierBehindDamage * behind * 100) + "% max hit)";
+            if (behind == 0) return need;
+            return need + ": you're " + behind + (behind == 1 ? " tier" : " tiers") + " behind, +"
+                + Math.Round(GameRules.TierBehindAccuracy * behind * 100) + "% accuracy and +" + Math.Round(GameRules.TierBehindDamage * behind * 100) + "% max hit for it";
         }
     }
 }
