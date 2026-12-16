@@ -1,6 +1,29 @@
 /* Combat style proficiency and abilities (Core Abilities), and the Combat panel's Equipment and Attack style cards
    (CombatPanel.Cards.cs). Square banner look; the proficiency colour is --steel, as the skill pages' proficiency bars. */
 
+/* ---- Hitpoints page: the Vitals card (VitalsCard.cs) above the Survival tree (a StylePage without tabs) ---- */
+.skill-panel .vitals-card { padding: 12px 14px; margin-bottom: 12px; }
+.vitals-row { align-items: stretch; flex-wrap: wrap; margin-top: 8px; }
+.vitals-box {
+    flex-grow: 1; flex-basis: 0; min-width: 150px; margin: 0 8px 8px 0; padding: 6px 8px; align-items: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
+}
+.vitals-box.last { margin-right: 0; }
+.vitals-hp { flex-grow: 1.7; min-width: 240px; flex-direction: column; align-items: stretch; justify-content: center; }
+.vitals-well { width: 34px; height: 34px; flex-shrink: 0; }
+.vitals-well .vitals-icon { width: 26px; height: 26px; }
+.vitals-col { margin-left: 8px; flex-shrink: 1; min-width: 0; }
+.vitals-label { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); }
+.vitals-hp-label { margin-right: 6px; }
+.vitals-value-row { align-items: flex-end; }
+.vitals-value { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
+.vitals-unit { font-size: 10px; margin: 0 0 2px 3px; color: var(--text-dim); }
+.vitals-sub-row { flex-wrap: wrap; }
+.vitals-base { font-size: 10px; color: var(--text-dim); }
+.vitals-bonus { font-size: 10px; margin-left: 4px; -unity-font-style: bold; color: var(--good); }
+.vitals-hp-bar { height: 10px; margin-top: 5px; }
+.vitals-hp .spacer { flex-grow: 1; }
+
 /* ---- Melee / Ranged / Magic page (StylePage): one card with Abilities / Skill tree tabs ---- */
 .skill-panel .style-page { padding: 12px; margin-bottom: 14px; }
 .style-page-tabs { flex-shrink: 0; margin-bottom: 12px; }

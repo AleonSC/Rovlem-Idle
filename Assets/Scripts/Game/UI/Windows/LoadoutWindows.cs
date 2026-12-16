@@ -43,9 +43,9 @@ namespace Lemrov.Unity.UI
             list.Add(Row(null, "No food", "Don't eat in combat", st.FoodItemId == null));
             var chosen = game.Content.Item(st.FoodItemId);
             // The chosen food stays listed after it runs out, so you can see why it isn't eating.
-            if (chosen != null && !foods.Contains(chosen)) list.Add(Row(chosen, chosen.Name, "Heals " + chosen.Heal + "  ·  none left", true));
+            if (chosen != null && !foods.Contains(chosen)) list.Add(Row(chosen, chosen.Name, "Heals " + Format.Whole(PlayerHealth.FoodHeal(game.Content, st, chosen)) + "  ·  none left", true));
             foreach (var f in foods)
-                list.Add(Row(f, f.Name, "Heals " + f.Heal + "  ·  ×" + Format.Compact(st.Bank.Count(f.Id)), f.Id == st.FoodItemId));
+                list.Add(Row(f, f.Name, "Heals " + Format.Whole(PlayerHealth.FoodHeal(game.Content, st, f)) + "  ·  ×" + Format.Compact(st.Bank.Count(f.Id)), f.Id == st.FoodItemId));
         }
 
         VisualElement Row(ItemDef item, string name, string detail, bool selected)

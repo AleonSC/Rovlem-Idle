@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Hitpoints page: no longer empty. A Vitals card shows your HP (with the auto-eat line), regen, damage taken, how much your food heals, when you auto-eat, your knock-out time and Hitpoints' share of your combat level. Below it, the Survival tree: a point every 3 Hitpoints levels, always on whatever you fight with. Thick Hide (more max HP), Hardy (less damage), Last Stand (less damage when low), Steady Breath (more regen), Hearty Appetite (food heals more), Light Eater (bites sometimes free), Shake It Off (shorter knock-outs while thieving), Watchful (eat sooner), Undying (a chance to survive a killing blow, once a fight). Food labels and the eat line follow the tree
 - Bank: a "Skilling" filter chip next to Sort shows only your skilling items (outfits, skill gloves, skilling jewellery, Thieving stealth items, Devotion relics) in whichever tab is open
 - Combat: the Style popup's Skill tree now shows the same tree as the Melee, Ranged and Magic pages (click a talent, + Rank)
 - Monster cards: the armour tier a monster needs ("TIER 2") sits on the bottom edge of its portrait, under the LV tag's mirror. Dim gold when your armour is enough, bright gold one tier behind, red two or more behind; hover it for what that means. Monsters that need no armour have no tag

@@ -735,7 +735,7 @@ namespace Lemrov
             {
                 unique("talent", t.Id);
                 need(!string.IsNullOrEmpty(t.Name), t.Id + ": talent needs a name");
-                need(CombatStyle.IsStyle(t.SkillId) && Skill(t.SkillId) != null, t.Id + ": talents belong to a combat style skill (Melee, Ranged or Magic)");
+                need(Talents.HasTree(t.SkillId) && Skill(t.SkillId) != null, t.Id + ": talents belong to a combat style skill (Melee, Ranged or Magic) or Hitpoints");
                 need(t.Value > 0 && t.MaxRank >= 1, t.Id + ": talent needs a Value > 0 and MaxRank >= 1");
                 var req = t.Requires == null ? null : Talent(t.Requires);
                 need(t.Requires == null || req != null, t.Id + ": requires unknown talent " + t.Requires);
@@ -755,6 +755,7 @@ namespace Lemrov
                 foreach (var o in TalentsFor(t.SkillId))
                     need(o == t || o.Row != t.Row || o.Col != t.Col, t.Id + ": shares its tree box (row " + t.Row + ", col " + t.Col + ") with " + o.Id);
             }
+            need(TalentsFor(SkillIds.Hitpoints).Count > 0, "hitpoints: needs its Survival tree (ContentDb.SkillTrees)");
             foreach (var id in CombatStyle.Skills)
             {
                 need(TalentsFor(id).Count > 0, id + ": combat style needs a skill tree (ContentDb.SkillTrees)");

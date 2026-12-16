@@ -110,6 +110,14 @@ and, at 99, gloves with a perk of their own.
 - **Combat style pages** (Melee, Ranged, Magic): one window with Abilities / Skill tree tabs.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
+- **Hitpoints page**: a Vitals card (HP with the auto-eat line, regen, damage taken, food healing, auto-eat line,
+  knock-out time, share of combat level; base values, the tree's bonus in green) above its **Survival tree**: same
+  look and rules as the style trees (a point every 3 Hitpoints levels), but always on, whatever style you fight with.
+  Endurance: Thick Hide (+3% max HP), Hardy (−2% damage taken), Last Stand (−6% damage taken under 25% HP). Recovery:
+  Steady Breath (+15% regen, stacks with the style's regen talent), Hearty Appetite (+6% food healing), Light Eater
+  (4% chance a bite isn't used). Grit: Shake It Off (−8 s knock-out at 0 Stature), Watchful (auto-eat 3% sooner),
+  Undying (4% chance to live through a killing blow on 1 HP, once a fight). Per rank, 5 ranks each. Caps: at most 50%
+  less damage, auto-eat line at most 70%, knock-out at least 10 s.
 - **Abilities** (every style): landing hits raises that style's proficiency (1-99). Each style unlocks 7 abilities (at
   5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on, or drag their icons onto rotation slots
   (dropping on a full slot swaps; drag one off the strip to remove), on the style's page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.

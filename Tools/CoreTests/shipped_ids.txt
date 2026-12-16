@@ -1368,6 +1368,15 @@ spell steam_blast
 spell storm_blast
 spell void_wave
 spell water_bolt
+talent hitpoints_hardy
+talent hitpoints_hearty_appetite
+talent hitpoints_last_stand
+talent hitpoints_light_eater
+talent hitpoints_shake_it_off
+talent hitpoints_steady_breath
+talent hitpoints_thick_hide
+talent hitpoints_undying
+talent hitpoints_watchful
 talent magic_arcane_power
 talent magic_drain_life
 talent magic_focus

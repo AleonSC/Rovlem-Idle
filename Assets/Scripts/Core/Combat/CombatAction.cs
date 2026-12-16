@@ -192,8 +192,8 @@ namespace Lemrov
 
         public static bool IsDangerous(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
-            double max = PlayerHealth.Max(s), hit = MonsterMaxHit(m, lo);
-            return hit >= max * GameRules.AutoEatThreshold || (MonsterHitChance(c, s, m, lo) > 0.5 && hit * 2 >= max);
+            double max = PlayerHealth.Max(c, s), hit = MonsterMaxHit(m, lo) * PlayerHealth.DamageTakenSteady(c, s);
+            return hit >= max * PlayerHealth.AutoEatAt(c, s) || (MonsterHitChance(c, s, m, lo) > 0.5 && hit * 2 >= max);
         }
 
         /// <summary>How many levels above yours a monster's combat level can be and still count as a <see cref="Matchup.Stretch"/>.</summary>
@@ -219,7 +219,7 @@ namespace Lemrov
             double lost = HpLostPerKill(c, s, m, lo);
             if (double.IsInfinity(lost)) return Threat.Deadly;
             if (lost <= 0) return Threat.Trivial;
-            double share = lost / Math.Max(1, PlayerHealth.Max(s));
+            double share = lost / Math.Max(1, PlayerHealth.Max(c, s));
             if (share < 0.05) return Threat.Easy;
             if (share < 0.25) return Threat.Fair;
             return Threat.Hard;
@@ -246,7 +246,7 @@ namespace Lemrov
             if (double.IsInfinity(kill)) return double.PositiveInfinity;
             double alive = Math.Max(0, kill - GameRules.MonsterRespawnSeconds);
             double swings = alive / MonsterAttackSeconds(m, lo) * (1 - Abilities.SkipShare(c, s, lo.Style, AttackSeconds(c, s, lo), MonsterAttackSeconds(m, lo)));
-            return swings * MonsterHitChance(c, s, m, lo) * (1 + MonsterMaxHit(m, lo)) / 2.0;
+            return swings * MonsterHitChance(c, s, m, lo) * (1 + MonsterMaxHit(m, lo)) / 2.0 * PlayerHealth.DamageTakenSteady(c, s);
         }
 
         /// <summary>Average HP food must make up per kill: <see cref="DamageTakenPerKill"/> minus what you regenerate
@@ -257,7 +257,7 @@ namespace Lemrov
         {
             double taken = DamageTakenPerKill(c, s, m, lo);
             if (double.IsInfinity(taken)) return taken;
-            double regen = PlayerHealth.Max(s) * GameRules.HpRegenPerSecond * SecondsPerKill(c, s, m, lo) * (1 + Talent(c, s, lo.Style, TalentEffect.Regen) + Potions.Bonus(c, s, PotionEffect.Regen));
+            double regen = PlayerHealth.Max(c, s) * GameRules.HpRegenPerSecond * SecondsPerKill(c, s, m, lo) * (1 + PlayerHealth.RegenBonus(c, s, lo.Style) + Potions.Bonus(c, s, PotionEffect.Regen));
             return Math.Max(0, taken - regen);
         }
 
@@ -270,7 +270,7 @@ namespace Lemrov
             if (n <= 0 || food.Heal <= 0) return 0;
             double lost = HpLostPerKill(c, s, m);
             if (lost <= 0) return double.PositiveInfinity;
-            return Math.Floor(n * (double)food.Heal / lost);
+            return Math.Floor(n * PlayerHealth.FoodValue(c, s, food) / lost);
         }
 
         /// <summary>XP per point of damage dealt (HP is on the x10 scale): to the style's skill and half that to Hitpoints.</summary>
@@ -308,6 +308,7 @@ namespace Lemrov
         double markLeft, markPower, hastePower;
         int hasteShots, wardHits;
         bool hastedSwing; // the swing now running is a quicker one (for the swing bar)
+        bool undyingUsed; // Undying saved you from this monster already
 
         /// <summary>Seconds until an ability can fire again (0 = ready).</summary>
         public double CooldownLeft(string abilityId)
@@ -339,12 +340,12 @@ namespace Lemrov
             this.monsterTimer = monsterTimer >= 0 ? Math.Min(monsterTimer, monsterSwing) : monsterSwing;
             this.respawnTimer = Math.Max(0, Math.Min(respawnTimer, GameRules.MonsterRespawnSeconds));
             MonsterHp = monsterHp > 0 ? monsterHp : monster.Hitpoints;
-            PlayerHealth.Ensure(game.State);
+            PlayerHealth.Ensure(game.Content, game.State);
         }
 
         public override string Describe { get { return "Combat: " + Monster.Name; } }
         public bool MonsterAlive { get { return respawnTimer <= 0; } }
-        public double MaxHp { get { return PlayerHealth.Max(Game.State); } }
+        public double MaxHp { get { return PlayerHealth.Max(Game.Content, Game.State); } }
         /// <summary>Seconds between your attacks right now (style and skill tree).</summary>
         public double AttackSeconds { get { return CombatFormulas.AttackSeconds(Game.Content, Game.State); } }
 
@@ -384,7 +385,7 @@ namespace Lemrov
             tickCounter = Stances.CounterOf(stance);
             tickAttackSeconds = CombatFormulas.AttackSeconds(c, s, style, stance);
             tickMonsterSeconds = Monster.AttackSeconds * Stances.MonsterSlowOf(stance);
-            tickRegenMore = Talents.Bonus(c, s, style, TalentEffect.Regen) + Potions.Bonus(c, s, PotionEffect.Regen);
+            tickRegenMore = PlayerHealth.RegenBonus(c, s, style) + Potions.Bonus(c, s, PotionEffect.Regen);
             timingVersion = Game.StatVersion;
             timingValid = true;
         }
@@ -458,7 +459,7 @@ namespace Lemrov
         void Regen(double seconds)
         {
             Timing();
-            PlayerHealth.Regen(Game.State, seconds * (1 + tickRegenMore));
+            PlayerHealth.Regen(Game.Content, Game.State, seconds * (1 + tickRegenMore));
         }
 
         /// <summary>Ability cooldowns and Battle Cry run down.</summary>
@@ -530,6 +531,7 @@ namespace Lemrov
             respawnTimer = 0;
             MonsterHp = Monster.Hitpoints;
             monsterTimer = TickMonsterSeconds;
+            undyingUsed = false;
         }
 
         /// <summary>Uses the attack's ammo (hit or miss): the spell's glyphs or an arrow, <paramref name="times"/> over
@@ -599,7 +601,7 @@ namespace Lemrov
                     if (leech > 0)
                     {
                         double before = st.PlayerHp;
-                        st.PlayerHp = Math.Min(PlayerHealth.Max(st), st.PlayerHp + hit.Damage * leech);
+                        st.PlayerHp = Math.Min(PlayerHealth.Max(c, st), st.PlayerHp + hit.Damage * leech);
                         st.Stats.Add(Stat.HpLeeched, st.PlayerHp - before);
                     }
                     if (ab != null && ab.Kind == AbilityKind.Stun) stuns = 1;
@@ -687,8 +689,10 @@ namespace Lemrov
             }
             else if (hit.Hit)
             {
-                hit.Damage = Game.Rng.Range(1, CombatFormulas.MonsterMaxHit(Monster, lo));
-                PlayerHealth.Hurt(st, hit.Damage);
+                // Survival tree: Hardy and Last Stand cut the hit (rounded up, so a hit still does at least 1).
+                hit.Damage = (int)Math.Ceiling(Game.Rng.Range(1, CombatFormulas.MonsterMaxHit(Monster, lo)) * PlayerHealth.DamageTaken(Game.Content, st));
+                PlayerHealth.Hurt(Game.Content, st, hit.Damage);
+                if (st.PlayerHp <= 0) Undying(st);
                 st.Stats.Add(Stat.DamageTaken, hit.Damage);
             }
             Game.RaiseHit(hit);
@@ -700,6 +704,16 @@ namespace Lemrov
             if (riposte != null) { PlayerAttack(false, false, riposte); return; }
             // Cautious: strike back after every attack, hit or miss.
             if (TickCountering) PlayerAttack(false, true);
+        }
+
+        /// <summary>Undying (Survival tree): once a fight (each monster), a chance to stay up on 1 HP.</summary>
+        void Undying(GameState st)
+        {
+            double chance = Talents.Survival(Game.Content, st, TalentEffect.Undying);
+            if (undyingUsed || chance <= 0 || Game.Rng.NextDouble() >= chance) return;
+            undyingUsed = true;
+            st.PlayerHp = 1;
+            st.Stats.Add(Stat.Undying, 1);
         }
 
         /// <summary>HP hit 0 (or the dev tool's instant death): the Reaper comes, HP refills, the fight stops.</summary>

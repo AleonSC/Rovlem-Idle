@@ -63,13 +63,13 @@ static partial class Tests
             && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "chicken" }) == null, "queue problem: unknown node or monster");
 
         // HP text rounds up, so it never reads 0 while alive.
-        PlayerHealth.Ensure(g.State);
+        PlayerHealth.Ensure(g.Content, g.State);
         g.State.PlayerHp = 9.4;
-        Check(PlayerHealth.Shown(g.State) == 10, "9.4 hp shows as 10");
+        Check(PlayerHealth.Shown(g.Content, g.State) == 10, "9.4 hp shows as 10");
         g.State.PlayerHp = 0.01;
-        Check(PlayerHealth.Shown(g.State) == 1, "0.01 hp shows as 1");
+        Check(PlayerHealth.Shown(g.Content, g.State) == 1, "0.01 hp shows as 1");
         g.State.PlayerHp = 0;
-        Check(PlayerHealth.Shown(g.State) == 0, "0 hp shows as 0");
+        Check(PlayerHealth.Shown(g.Content, g.State) == 0, "0 hp shows as 0");
 
         Check(Proficiency.WorthAnnouncing(10) && Proficiency.WorthAnnouncing(25) && Proficiency.WorthAnnouncing(75) && Proficiency.WorthAnnouncing(99)
             && !Proficiency.WorthAnnouncing(11) && !Proficiency.WorthAnnouncing(98), "proficiency levels worth a toast");
@@ -386,7 +386,7 @@ static partial class Tests
         string style = null;
         foreach (var s in content.SkillList) if (style == null && content.TalentsFor(s.Id).Count > 0) style = s.Id;
         g.State.Talents[content.TalentsFor(style)[0].Id] = 1;
-        g.State.PlayerHp = PlayerHealth.Max(g.State);
+        g.State.PlayerHp = PlayerHealth.Max(g.Content, g.State);
         g.DevSetAllLevels(1);
         foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == 1 && g.State.Skill(s.Id).Xp == 0, s.Id + " reset");
         foreach (var s in content.SkillList) Check(Ranks.Of(g.State, s.Id) == 0, s.Id + " rank reset");
@@ -395,7 +395,7 @@ static partial class Tests
         g.DevSetLevel(career.Id, career.Ranks[Ranks.Practitioner].Level);
         Check(Ranks.Of(g.State, career.Id) == Ranks.Practitioner, "rank follows a middle level");
         Check(Talents.PointsSpent(content, g.State, style) == 0, "spent skill points refunded");
-        Check(g.State.PlayerHp <= PlayerHealth.Max(g.State), "HP kept within the new max");
+        Check(g.State.PlayerHp <= PlayerHealth.Max(g.Content, g.State), "HP kept within the new max");
     }
 
     /// <summary>A generated .wav, or the owner's own clip (.mp3/.ogg) that soundgen.py leaves alone.</summary>
@@ -649,7 +649,7 @@ static partial class Tests
         g.State.PlayerHp = 1;
         g.DevDie();
         Check(g.IsIdle && stop != null && stop.Contains("defeated") && Reaper.Awaits(g.State), "died in the fight: " + stop);
-        Check(g.State.Stats.Get(Stat.Deaths) == 1 && g.State.PlayerHp == PlayerHealth.Max(g.State), "counted, HP refilled");
+        Check(g.State.Stats.Get(Stat.Deaths) == 1 && g.State.PlayerHp == PlayerHealth.Max(g.Content, g.State), "counted, HP refilled");
         // Out of a fight, with nothing on: the Mark.
         var idle = NewGame();
         idle.DevDie();

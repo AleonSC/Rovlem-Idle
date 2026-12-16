@@ -34,7 +34,8 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             int level = st.Level(skill.Id), free = Talents.PointsFree(c, st, skill.Id), spent = Talents.PointsSpent(c, st, skill.Id);
             int nextPoint = Talents.NextPointLevel(level);
-            bool active = CombatStyle.Of(c, st) == skill.Id;
+            bool always = !CombatStyle.IsStyle(skill.Id); // Hitpoints' Survival tree works whatever you fight with
+            bool active = always || CombatStyle.Of(c, st) == skill.Id;
             var talents = new List<TalentDef>(c.TalentsFor(skill.Id));
             talents.Sort((a, b) => a.Col != b.Col ? a.Col.CompareTo(b.Col) : a.Row.CompareTo(b.Row));
             if (talents.Count == 0) return;
@@ -52,7 +53,7 @@ namespace Lemrov.Unity.UI
                 + (nextPoint > 0 ? "  ·  next at level " + nextPoint : ""), "tree-head-note"));
             var note = Ui.Div("row", "skilltree-note", "tree-head-active");
             note.Add(Banner.Gem("skilltree-note-gem"));
-            note.Add(Ui.Text(active ? "Active: you fight with " + skill.Name : "Only while you fight with " + skill.Name, "small", "skilltree-note-text"));
+            note.Add(Ui.Text(always ? "Always on, whatever style you fight with" : active ? "Active: you fight with " + skill.Name : "Only while you fight with " + skill.Name, "small", "skilltree-note-text"));
             note.EnableInClassList("active", active);
             head.Add(note);
             var reset = Ui.Btn("Reset", () => { game.ResetTalents(skill.Id); message = "Points refunded"; Redraw(); }, "btn-ghost", "btn-small");

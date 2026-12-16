@@ -25,6 +25,23 @@ namespace Lemrov
         Loot,
         /// <summary>+% XP in the style's skill.</summary>
         Xp,
+        // Hitpoints' Survival tree (always on, whatever style you fight with; rules in PlayerHealth):
+        /// <summary>+% max HP.</summary>
+        MaxHp,
+        /// <summary>−% damage taken from every hit.</summary>
+        Toughness,
+        /// <summary>−% damage taken while under <see cref="GameRules.LastStandFraction"/> of max HP.</summary>
+        LastStand,
+        /// <summary>+% HP from every bite of food.</summary>
+        FoodHeal,
+        /// <summary>Chance a bite of food isn't used up.</summary>
+        LightEater,
+        /// <summary>Seconds off the knock-out at 0 Stature (Value is in seconds, not a share).</summary>
+        Knockout,
+        /// <summary>+ share of max HP added to the auto-eat line.</summary>
+        AutoEat,
+        /// <summary>Chance to live through a killing blow on 1 HP, once a fight (each monster).</summary>
+        Undying,
     }
 
     /// <summary>
@@ -60,6 +77,12 @@ namespace Lemrov
     /// <summary>Skill tree rules: points, ranks and the bonuses combat reads.</summary>
     public static class Talents
     {
+        /// <summary>Skills with a skill tree: the combat styles (only while you fight with them) and Hitpoints (always on).</summary>
+        public static bool HasTree(string skillId) { return CombatStyle.IsStyle(skillId) || skillId == SkillIds.Hitpoints; }
+
+        /// <summary>Hitpoints' Survival tree applies whatever style you fight with.</summary>
+        public static double Survival(GameContent c, GameState s, TalentEffect effect) { return Bonus(c, s, SkillIds.Hitpoints, effect); }
+
         /// <summary>Skill points a style has earned: one every <see cref="GameRules.LevelsPerSkillPoint"/> levels (33 at 99).</summary>
         public static int PointsEarned(int level) { return level / GameRules.LevelsPerSkillPoint; }
 
@@ -131,6 +154,14 @@ namespace Lemrov
                 case TalentEffect.Lifesteal: return "Heal " + pct + " of damage dealt";
                 case TalentEffect.Regen: return "+" + pct + " HP regeneration";
                 case TalentEffect.Loot: return pct + " chance of double loot";
+                case TalentEffect.MaxHp: return "+" + pct + " max HP";
+                case TalentEffect.Toughness: return "−" + pct + " damage taken";
+                case TalentEffect.LastStand: return "−" + pct + " damage taken under " + Format.Percent(GameRules.LastStandFraction) + " HP";
+                case TalentEffect.FoodHeal: return "+" + pct + " healing from food";
+                case TalentEffect.LightEater: return pct + " chance a bite of food isn't used";
+                case TalentEffect.Knockout: return "−" + Format.Whole(value) + "s knock-out time";
+                case TalentEffect.AutoEat: return "Auto-eat " + pct + " sooner";
+                case TalentEffect.Undying: return pct + " chance to live through a killing blow, once a fight";
                 default: return "+" + pct + " XP";
             }
         }

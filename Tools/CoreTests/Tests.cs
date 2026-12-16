@@ -108,6 +108,8 @@ static partial class Tests
         Run("Save: stats and pets round trip", SaveStatsPets);
         Run("Save: v1 migrates and seeds the logs", MigrateV1);
         Run("Hitpoints starts at 1, 100 HP a level", HitpointsStartAndMaxHp);
+        Run("Survival tree: points, always on, every effect", SurvivalTree);
+        Run("Survival tree: Undying saves one killing blow a fight", SurvivalUndying);
         Run("Shop: buy rules and costs", ShopBuy);
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
