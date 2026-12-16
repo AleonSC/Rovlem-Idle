@@ -7,14 +7,13 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Potion belt (top-bar flask): under the head a gold rule, then one combat and one skilling slot, each a banner row with the open potion, its doses
-    /// left as a bar, an Auto-drink toggle and Clear. Below, under a centred IN YOUR BANK title, every potion in the bank as a dim row with Use (drinks one
-    /// into its slot). Rules are in <see cref="Game.UsePotion"/> and <see cref="Potions"/>.
+    /// left as a bar, an Auto-drink toggle, Choose (a popup of icon tiles: every potion of that kind in your bank, plus Empty) and Clear. Rules are in <see cref="Game.UsePotion"/> and <see cref="Potions"/>.
     /// </summary>
     public sealed class PotionWindow : Window
     {
         readonly Game game;
-        readonly VisualElement slots, list;
-        readonly Carousel scroll;
+        readonly VisualElement slots;
+        VisualElement popup; // the open Choose popup
         long stamp;
         float nextCheck;
 
@@ -26,11 +25,6 @@ namespace Lemrov.Unity.UI
             Body.Add(Banner.Rule("potion-rule"));
             slots = Ui.Div("loadout-list");
             Body.Add(slots);
-            Body.Add(Banner.Section("In your bank", null, "loadout-section", "potion-bank-title"));
-            scroll = new Carousel("potion-scroll");
-            list = Ui.Div("loadout-list");
-            scroll.Add(list);
-            Body.Add(scroll);
             game.PotionsChanged += Dirty;
         }
 
@@ -49,15 +43,10 @@ namespace Lemrov.Unity.UI
                 var slot = Potions.Slot(st, k);
                 s = s.Add(slot != null ? slot.ItemId : null).Add(slot != null ? (long)slot.Doses : -1L).Add(slot == null || slot.Auto ? 1L : 0L);
             }
-            var bank = BankPotions();
-            foreach (var p in bank) s = s.Add(p.Id).Add(st.Bank.Count(p.Id));
             if (!s.Changed(ref stamp)) return;
 
             slots.Clear();
             foreach (var k in Potions.Kinds) slots.Add(SlotRow(k));
-            list.Clear();
-            if (bank.Count == 0) list.Add(Ui.Text("No potions in your bank.", "dim", "small", "loadout-hint"));
-            foreach (var p in bank) list.Add(BankRow(p));
         }
 
         List<ItemDef> BankPotions()
@@ -88,7 +77,7 @@ namespace Lemrov.Unity.UI
                 bar.Set(p.Doses > 0 ? (double)slot.Doses / p.Doses : 0);
                 col.Add(bar);
             }
-            else col.Add(Ui.Text("Use a " + Potions.KindName(kind).ToLowerInvariant() + " potion from your bank below.", "dim", "small", "loadout-line"));
+            else col.Add(Ui.Text("Use a " + Potions.KindName(kind).ToLowerInvariant() + " potion: Choose one from your bank.", "dim", "small", "loadout-line"));
             row.Add(col);
 
             var side = Ui.Div("potion-side");
@@ -98,12 +87,71 @@ namespace Lemrov.Unity.UI
             seg.Add(AutoBtn(kind, false, !auto));
             HoverCard.Hint(seg, "Auto-drink: when this runs out, drink the next one from your bank.");
             side.Add(seg);
+            var btns = Ui.Div("row", "potion-btns");
+            Button choose = null;
+            choose = Ui.Btn(p != null ? "Change" : "Choose", () => OpenPicker(kind, choose), "btn-small");
+            HoverCard.Hint(choose, "Pick a " + Potions.KindName(kind).ToLowerInvariant() + " potion from your bank");
+            btns.Add(choose);
             var clear = Ui.Btn("Clear", () => { game.ClearPotion(kind); Dirty(); Refresh(); }, "btn-ghost", "btn-small");
             clear.SetEnabled(p != null);
             HoverCard.Hint(clear, "Empty this slot. An untouched potion goes back to your bank; a started one is used up.");
-            side.Add(clear);
+            btns.Add(clear);
+            side.Add(btns);
             row.Add(side);
             return row;
+        }
+
+        /// <summary>The Choose popup: Empty, then every potion of this kind in your bank as an icon tile (like the food picker).
+        /// Picking one uses it (<see cref="Game.UsePotion"/>) and closes the popup.</summary>
+        void OpenPicker(PotionKind kind, VisualElement from)
+        {
+            var slot = Potions.Slot(game.State, kind);
+            string openId = slot != null && slot.Doses > 0 ? slot.ItemId : null;
+            var body = Ui.Div("food-popup-body");
+            body.Add(Ui.Text("Pick a " + Potions.KindName(kind).ToLowerInvariant() + " potion to drink, or Empty.", "food-picker-title"));
+            var tiles = Ui.Div("food-tiles");
+            tiles.Add(EmptyTile(kind, openId == null));
+            int n = 0;
+            foreach (var it in BankPotions())
+            {
+                if (it.Potion.Kind != kind) continue;
+                tiles.Add(PotionTile(it, it.Id == openId));
+                n++;
+            }
+            body.Add(tiles);
+            if (n == 0) body.Add(Ui.Text("No " + Potions.KindName(kind).ToLowerInvariant() + " potions in your bank. Brew them with Herblore.", "dim", "small", "potion-pick-hint"));
+            popup = Popup.Open(from, "Choose " + Potions.KindName(kind).ToLowerInvariant() + " potion", body, "food-popup");
+        }
+
+        VisualElement EmptyTile(PotionKind kind, bool selected)
+        {
+            var t = Ui.Div("food-tile", "none");
+            t.EnableInClassList("selected", selected);
+            var ring = Ui.Div("food-tile-none");
+            ring.Add(Ui.Div("food-tile-slash"));
+            t.Add(ring);
+            HoverCard.Hint(t, "Empty: no " + Potions.KindName(kind).ToLowerInvariant() + " potion. An untouched potion goes back to your bank; a started one is used up.");
+            Ui.OnClick(t, e => { game.ClearPotion(kind); ClosePicker(); });
+            return t;
+        }
+
+        VisualElement PotionTile(ItemDef item, bool selected)
+        {
+            long have = game.State.Bank.Count(item.Id);
+            var t = Ui.Div("food-tile");
+            t.EnableInClassList("selected", selected);
+            t.Add(ItemIcon.Plain(item, item.Id, "icon-large"));
+            t.Add(Ui.Text("×" + Format.Compact(have), "food-tile-count"));
+            HoverCard.Hint(t, item.Name + ": " + Potions.Describe(item.Potion) + ", " + Format.Whole(have) + " in bank" + (selected ? " (open on your belt)" : ""));
+            Ui.OnClick(t, e => { string r; game.UsePotion(item.Id, out r); ClosePicker(); });
+            return t;
+        }
+
+        void ClosePicker()
+        {
+            if (popup != null) { Popup.Dismiss(popup); popup = null; }
+            Dirty();
+            Refresh();
         }
 
         Button AutoBtn(PotionKind kind, bool on, bool selected)
@@ -112,28 +160,6 @@ namespace Lemrov.Unity.UI
             b.AddToClassList("seg-btn");
             b.EnableInClassList("selected", selected);
             return b;
-        }
-
-        VisualElement BankRow(ItemDef item)
-        {
-            var row = Banner.DimCard("loadout-row", "muted");
-            row.Add(Banner.Well(ItemIcon.Make(item, item.Id, "icon-large"), "loadout-well"));
-            var col = Ui.Div("loadout-col");
-            var head = Ui.Div("row", "loadout-name-row");
-            head.Add(Ui.Text(item.Name, "loadout-name"));
-            head.Add(Banner.Tag("×" + Format.Compact(game.State.Bank.Count(item.Id)), "dim", "loadout-tag"));
-            col.Add(head);
-            col.Add(Ui.Text(Potions.Describe(item.Potion), "dim", "small", "loadout-line"));
-            row.Add(col);
-            var open = Potions.Slot(game.State, item.Potion.Kind);
-            bool inUse = open != null && open.ItemId == item.Id && open.Doses > 0;
-            string why = inUse ? "Already open on your belt" : game.CanUsePotion(item.Id);
-            var btn = Ui.Btn(inUse ? "In use" : "Use", () => { string r; game.UsePotion(item.Id, out r); Dirty(); Refresh(); },
-                why == null ? "btn-primary" : "btn-secondary", "btn-small");
-            btn.SetEnabled(why == null);
-            if (why != null) HoverCard.Hint(btn, why);
-            row.Add(btn);
-            return row;
         }
     }
 }

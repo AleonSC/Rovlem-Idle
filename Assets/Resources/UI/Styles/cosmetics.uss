@@ -862,16 +862,16 @@
 .portrait .quest-body { flex-direction: column; }
 .portrait .quest-list-scroll { width: auto; height: 180px; margin: 0 0 10px 0; }
 
-/* Potion belt (top bar, PotionWindow.cs): the loadout rows plus a doses bar and an Auto/Off seg + Clear on the right. */
-.potion-scroll { max-height: 300px; }
+/* Potion belt (top bar, PotionWindow.cs): the loadout rows plus a doses bar and an Auto/Off seg + Choose/Clear on the right. */
 .potion-doses { height: 6px; margin-top: 5px; }
 .potion-doses-combat > .bar-fill { background-color: var(--danger); }
 .potion-doses-skilling > .bar-fill { background-color: var(--good); }
 .potion-side { align-items: flex-end; }
 .potion-auto { margin-bottom: 6px; }
-/* The head has no subtitle; a gold rule sits under it. The bank title is centred, with no line after it. */
+/* The head has no subtitle; a gold rule sits under it. Choose + Clear under the seg; Choose opens the icon picker (food-tiles). */
 .potion-rule { margin: -4px 0 12px 0; }
-.potion-bank-title { justify-content: center; margin-top: 8px; }
-.potion-bank-title > .banner-section-line { display: none; }
 /* "POTION BELT" is long for this window: keep the plank wide enough (Unity measures letter-spaced text short). */
 .potion-window .window-plank-head .wood-plank.banner-head-plank { min-width: 290px; flex-shrink: 0; }
+.potion-btns { justify-content: flex-end; }
+.potion-btns > .btn { margin-left: 6px; }
+.potion-pick-hint { margin-top: 4px; white-space: normal; -unity-text-align: middle-center; }

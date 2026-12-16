@@ -6,6 +6,13 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Potion belt slots get a Choose picker
+- Decision: each belt slot (combat, skilling) has a Choose/Change button that opens a popup of icon tiles, like the
+  combat food picker: Empty, then every potion of that kind in your bank. Picking one drinks it into the slot. The "In your bank" list under the slots is removed.
+- Why: "make it so the potion window has an option to choose the skilling or combat potion, which opens a window
+  similar to the food window in combat". Approved the mockup, and dropped the bank list: "its not useful now
+  with the extra sub window".
+
 ## 2026-12-16: HP is 100 + 10 a Hitpoints level
 - Decision: max HP is 100 at Hitpoints 1 and +10 a level (was 100 a level). Monster max hits and food heals are scaled
   by the same ratio at their level (new HP ÷ old HP there), so fights feel as before with smaller numbers.

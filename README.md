@@ -483,7 +483,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the bank when one runs out (or as soon as one is back, `RefillPotion`); the choice is per slot and holds while the slot is empty. Sell all keeps belt potions (`Game.OnBelt`).
   Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
   Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
-  More tile in portrait), the effect line on brew cards, the shop's Supplies group.
+  More tile in portrait; each slot's Choose opens an icon picker of that kind's potions), the effect line on brew cards, the shop's Supplies group.
 - **Husbandry** (gathering, `ContentDb.Husbandry`, `Core/Game.Pens.cs`, UI `Widgets/PenField.cs`): three **pens**
   (small / medium / large; one per rank: Stablehand, Herder at 40, Rancher at 60), each with **4 slots**
   (`GameRules.PenTier`, `PenSlotLevels`/`PenSlotCosts`; `State.Pens`, saved as "pens"). The first small slot is open; the
