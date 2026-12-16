@@ -11,11 +11,11 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bg_<skill> (1)                               128x48, tiles horizontally
   bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages, each rock's wall)
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
-  player_fight_<style>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
+  player_fight_body/_<style>_arm, gear_<item>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
-Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat]   (artgen.py build also runs this)
+Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat|gear]   (artgen.py build also runs this)
 """
 import math
 import os
@@ -26,6 +26,7 @@ from PIL import Image, ImageDraw
 
 import artgen
 from art import mine_walls, wardrobe
+from art.fight_gear import FIGHT_LOOKS
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
 F = 48  # frame size
@@ -1006,8 +1007,11 @@ LOOKS = {
 AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
 
 
-def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
-    """Worker facing right, holding the skill's tool. axe_deg: 0 = straight forward, 90 = straight up."""
+def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True, covered=""):
+    """Worker facing right, holding the skill's tool. axe_deg: 0 = straight forward, 90 = straight up.
+    arm=False: the body alone (the fight scene draws the arm as its own layer, fighter_arm).
+    covered: the parts worn gear hides ("h" head, "b" body, "l" legs): drawn plain (the default outfit's shape, a bare
+    head) so nothing of the outfit pokes out from under the gear."""
     look = LOOKS[who]
     hat, cloth, skin = hexc(look["hat"]), hexc(look["cloth"]), hexc(look["skin"])
     steel = hexc(AXE_METALS[metal])
@@ -1015,10 +1019,17 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
 
     def draw(c):
         c.ellipse(0.10, 0.90, 0.52, 0.98, (0, 0, 0, 70))
-        if who == "player":  # the picked outfit's shape (art/wardrobe.py)
-            wardrobe.side_legs(c, hexc("#4a3423"), b)
-            wardrobe.side_body(c, cloth, b)
-            dressed = wardrobe.side_head(c, skin, hat, cloth, b)
+        if who == "player":  # the picked outfit's shape (art/wardrobe.py), plain where gear covers it
+            outfit = wardrobe.CURRENT[0]
+            try:
+                wardrobe.CURRENT[0] = wardrobe.IDS[0] if "l" in covered else outfit
+                wardrobe.side_legs(c, hexc("#4a3423"), b)
+                wardrobe.CURRENT[0] = wardrobe.IDS[0] if "b" in covered else outfit
+                wardrobe.side_body(c, cloth, b)
+                wardrobe.CURRENT[0] = wardrobe.IDS[0] if "h" in covered else outfit
+                dressed = wardrobe.side_head(c, skin, hat, cloth, b)
+            finally:
+                wardrobe.CURRENT[0] = outfit
         else:
             c.rect(0.22, 0.80, 0.29, 0.94, hexc("#4a3423"))  # legs
             c.rect(0.33, 0.80, 0.40, 0.94, shade(hexc("#4a3423"), 0.8))
@@ -1028,13 +1039,17 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             dressed = False
         if not dressed:  # else the outfit drew the head and its headgear
             c.circle(0.31, 0.46 + b, 0.10, skin)  # head
-            if look["helmet"]:
+            if "h" in covered:
+                pass  # bare under the worn helmet
+            elif look["helmet"]:
                 c.poly([(0.20, 0.46 + b), (0.22, 0.36 + b), (0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b)], hat)  # helmet
                 c.poly([(0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b), (0.34, 0.44 + b)], shade(hat, 0.75))
             else:
                 c.poly([(0.21, 0.42 + b), (0.24, 0.34 + b), (0.31, 0.31 + b), (0.38, 0.34 + b), (0.41, 0.42 + b)], hat)  # cap
                 c.rect(0.20, 0.41 + b, 0.47, 0.44 + b, shade(hat, 0.75))  # brim
         c.circle(0.36, 0.48 + b, 0.015, (20, 14, 10, 255))
+        if not arm:
+            return
         # Arm + tool swing around the shoulder.
         sx, sy = 0.36, 0.60 + b
         a = math.radians(axe_deg)
@@ -1483,13 +1498,10 @@ def worker_clip_name(who, clip, metal):
 
 # ---------------------------------------------------------------- combat (CombatScene.cs)
 
-# Clips, all 48x48 frames:
-#   player_fight_<style>[_<metal>] (7)   ready, raise, raise, high, swing, impact, recover (same meaning as VERB_POSES)
-#   player_fight_<style>_idle[_<metal>] (2)   player_hurt (3)
-#   <monster>_idle (2)  <monster>_attack (7, same meaning)  <monster>_hit (3)  <monster>_death (6)
-# Melee shows the worn sword's metal ("<metal>_sword" items); bows and staves share one look.
+# Clips, all 48x48 frames (layers stacked by CombatScene.cs; frame layouts at fighter_layers):
+#   player_fight_body (5)  player_fight_<style>_arm (12)  gear_<item> (5 or 12, art/fight_gear.py)
+#   <monster>_idle (2)  <monster>_attack (7: ready, raise, raise, high, swing, impact, recover)  <monster>_hit (3)  <monster>_death (6)
 FIGHT_STYLES = ("melee", "ranged", "magic")
-SWORD_METALS = (None, "bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite")
 # Blade colours: the tool metals plus Aurorite (a gear-only metal, no shop tool).
 SWORD_COLOURS = {**AXE_METALS, "aurorite": "#8ff0b0", "astralite": "#5a5ab8"}
 FIGHT_ARM = {  # arm angle per attack frame (0 = forward, 90 = up)
@@ -1563,21 +1575,79 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
     return draw
 
 
-def fighter_clips(style, metal=None):
-    arms = FIGHT_ARM[style]
-    frames = []
-    for i, a in enumerate(arms):
-        frames.append(render48(fighter_pose(style, a, 0, metal,
-                                            pull=BOW_PULL[i] if style == "ranged" else 0,
-                                            glow=STAFF_GLOW[i] if style == "magic" else 0,
-                                            slash=style == "melee" and i == 5,
-                                            burst_t=2 if style == "magic" and i == 5 else 0)))
-    idle = [render48(fighter_pose(style, FIGHT_IDLE[style], bob, metal, glow=0.2 if style == "magic" else 0)) for bob in (0, 1)]
-    return {"fight_" + style: frames, "fight_" + style + "_idle": idle}
+# The fight scene's layers (art/fight_gear.py; CombatScene.cs stacks them): two frame layouts.
+#   body layout (5): idle bob 0 (also every attack frame), idle bob 1, hurt 0-2: player_fight_body[_<covered>], worn head/body/legs/shield
+#   (player_fight_body_<covered>: the outfit plain where gear hides it, COVERS: "h" head, "b" body, "l" legs, in that order)
+#   arm layout (12): attack 0-6, idle 7-8, hurt 9-11: player_fight_<style>_arm, the worn weapon
+HURT = ((-2, 8), (-3, 12), (-1, 4))  # knocked back: shift, then tilt about the feet
 
 
-def fight_clip_name(clip, metal):
-    return "player_" + clip + ("_" + metal if metal else "")
+def hurt_frames(f0):
+    out = []
+    for dx, ang in HURT:
+        f = frame()
+        f.alpha_composite(f0, (dx, 0))
+        out.append(f.rotate(ang, resample=Image.NEAREST, center=(17 + dx, 45)))
+    return out
+
+
+def body_layout(draw_at):
+    """draw_at(bob) -> draw fn: the 5 body-layout frames."""
+    still = render48(draw_at(0))
+    return [still, render48(draw_at(1))] + hurt_frames(still)
+
+
+def arm_layout(style, draw_at):
+    """draw_at(arm_deg, bob, frame) -> draw fn: the 12 arm-layout frames."""
+    frames = [render48(draw_at(a, 0, i)) for i, a in enumerate(FIGHT_ARM[style])]
+    frames += [render48(draw_at(FIGHT_IDLE[style], bob, 7 + bob)) for bob in (0, 1)]
+    return frames + hurt_frames(render48(draw_at(FIGHT_IDLE[style], 0, 9)))
+
+
+def fighter_arm(style, arm_deg, bob=0, frame=0):
+    """The weapon arm, drawn over the gear: upper arm, hand and sleeve; Ranged's drawing hand while the bow is pulled."""
+    look = LOOKS["player"]
+    skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
+    b = bob / F
+    pull = BOW_PULL[frame] if style == "ranged" and frame < 7 else 0.0
+
+    def draw(c):
+        sx, sy = 0.36, 0.60 + b
+        a = math.radians(arm_deg)
+        ca, sa = math.cos(a), math.sin(a)
+        hx, hy = sx + ca * 0.20, sy - sa * 0.20
+        c.line([(sx, sy), (hx, hy)], skin, 0.06)
+        if pull > 0:
+            nx = hx + 0.03 - pull * 0.20
+            c.line([(sx - 0.02, sy), (nx, hy)], skin, 0.05)
+            c.circle(nx, hy, 0.028, skin)
+        c.circle(hx, hy, 0.03, skin)
+        c.line([(sx, sy), (sx + ca * 0.10, sy - sa * 0.10)], cloth, 0.07)
+    return draw
+
+
+COVERS = ("", "h", "b", "l", "hb", "hl", "bl", "hbl")
+
+
+def fighter_layers():
+    """name -> frames: the body (no arm) for each set of covered parts, and each style's weapon arm."""
+    clips = {}
+    for cov in COVERS:
+        clips["player_fight_body" + ("_" + cov if cov else "")] = body_layout(
+            lambda bob, cov=cov: player_pose(0, bob, "player", None, "steal", arm=False, covered=cov))
+    for style in FIGHT_STYLES:
+        clips["player_fight_%s_arm" % style] = arm_layout(style, lambda a, bob, i, s=style: fighter_arm(s, a, bob, i))
+    return clips
+
+
+def gear_layer(item_id):
+    """Anim/gear_<id>: how a worn item looks in the fight (body layout, or arm layout for a weapon)."""
+    look = FIGHT_LOOKS[item_id]
+    if look[0] == "weapon":
+        style, fn = look[1], look[2]
+        return arm_layout(style, lambda a, bob, i: (lambda c: fn(c, a, bob / F, i)))
+    fn = look[1]
+    return body_layout(lambda bob: (lambda c: fn(c, bob / F)))
 
 
 # ---- monsters: frames made from the monster's own sprite (artgen.SUBJECTS), so every monster gets them.
@@ -1685,17 +1755,6 @@ def monster_clips(mid):
     return {"idle": idle, "attack": attack, "hit": hit, "death": death}
 
 
-def player_hurt_clip():
-    base = fighter_pose("melee", FIGHT_IDLE["melee"])
-    f0 = render48(base)
-    out = []
-    for dx, ang in ((-2, 8), (-3, 12), (-1, 4)):
-        f = frame()
-        f.alpha_composite(f0, (dx, 0))
-        out.append(f.rotate(ang, resample=Image.NEAREST, center=(17 + dx, 45)))
-    return out
-
-
 def player_strips():
     """Every clip that shows the player (name -> frames): the work verbs per tool metal, the fights and the hurt."""
     seen = set()
@@ -1707,11 +1766,8 @@ def player_strips():
                     if full not in seen:
                         seen.add(full)
                         yield full, frames
-    for style in FIGHT_STYLES:
-        for metal in (SWORD_METALS if style == "melee" else (None,)):
-            for name, frames in fighter_clips(style, metal).items():
-                yield fight_clip_name(name, metal), frames
-    yield "player_hurt", player_hurt_clip()
+    for name, frames in fighter_layers().items():
+        yield name, frames
     for name, frames in look_clips().items():
         yield name, frames
 
@@ -1780,13 +1836,12 @@ def build_outfits():
 
 def build_combat():
     n = 0
-    for style in FIGHT_STYLES:
-        for metal in (SWORD_METALS if style == "melee" else (None,)):
-            for name, frames in fighter_clips(style, metal).items():
-                strip(frames).save(os.path.join(ANIM, fight_clip_name(name, metal) + ".png"))
-                n += 1
-    strip(player_hurt_clip()).save(os.path.join(ANIM, "player_hurt.png"))
-    n += 1
+    for name, frames in fighter_layers().items():
+        strip(frames).save(os.path.join(ANIM, name + ".png"))
+        n += 1
+    for item_id in FIGHT_LOOKS:
+        strip(gear_layer(item_id)).save(os.path.join(ANIM, "gear_" + item_id + ".png"))
+        n += 1
     for mid in monster_ids():
         for name, frames in monster_clips(mid).items():
             strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (mid, name)))
@@ -1794,10 +1849,50 @@ def build_combat():
     return n
 
 
+FIGHT_ORDER = ("legs", "body", "head", "shield")  # gear layers between the body and the weapon (CombatScene.cs)
+
+
+def fight_kit(kit):
+    """The 12 arm-layout frames of the player wearing these item ids (the layers composed as CombatScene.cs does)."""
+    layers = fighter_layers()
+    weapon = next((i for i in kit if FIGHT_LOOKS[i][0] == "weapon"), None)
+    style = FIGHT_LOOKS[weapon][1] if weapon else "melee"
+    worn = sorted((i for i in kit if i != weapon), key=lambda i: FIGHT_ORDER.index(FIGHT_LOOKS[i][0]))
+    cov = "".join(k for k, part in (("h", "head"), ("b", "body"), ("l", "legs")) if any(FIGHT_LOOKS[i][0] == part for i in worn))
+    body_frames = [layers["player_fight_body" + ("_" + cov if cov else "")]] + [gear_layer(i) for i in worn]
+    arm_frames = ([gear_layer(weapon)] if weapon else []) + [layers["player_fight_%s_arm" % style]]
+    out = []
+    for j in range(12):
+        bi = 0 if j < 7 else j - 7  # attack frames show the still body; idle 7-8 and hurt 9-11 map to 0-1 and 2-4
+        f = frame()
+        for fr in body_frames:
+            f.alpha_composite(fr[bi])
+        for fr in arm_frames:
+            f.alpha_composite(fr[j])
+        out.append(f)
+    return out
+
+
+PREVIEW_KITS = [
+    (),
+    ("bronze_sword",),
+    ("iron_sword", "iron_helmet", "iron_platebody", "iron_platelegs", "iron_shield"),
+    ("astralite_sword", "astralite_helmet", "astralite_platebody", "astralite_platelegs", "starward_aegis"),
+    ("drakefang", "bone_helmet", "frostplate", "aurorite_platelegs", "wyvern_shield"),
+    ("troll_club", "golem_helm", "starsteel_platebody", "duskite_platelegs", "lamplighter_lantern"),
+    ("wraith_blade", "steel_helmet", "steel_platebody", "steel_platelegs", "steel_shield"),
+    ("crude_bow", "leather_coif", "leather_body", "leather_chaps"),
+    ("bow_yew", "wyvernhide_coif", "wyvernhide_body", "wyvernhide_chaps"),
+    ("bow_astral", "rifthide_coif", "rifthide_body", "rifthide_chaps"),
+    ("crude_staff", "apprentice_hat", "apprentice_robe_top", "apprentice_robe_bottom"),
+    ("staff_maple", "adept_hat", "adept_robe_top", "adept_robe_bottom"),
+    ("staff_astral", "astral_hat", "astral_robe_top", "astral_robe_bottom"),
+]
+
+
 def combat_preview(out_name="combat_preview.png", scale=3):
-    """Every combat clip, one row each: the player's styles, then each monster's idle/attack/hit/death."""
-    rows = [("fight_" + s, fighter_clips(s, "iron" if s == "melee" else None)["fight_" + s]) for s in FIGHT_STYLES]
-    rows.append(("hurt", player_hurt_clip()))
+    """The player in sample kits (attack, idle, hurt frames; one row each), then each monster's idle/attack/hit/death."""
+    rows = [(",".join(k) or "bare", fight_kit(k)) for k in PREVIEW_KITS]
     for mid in monster_ids():
         c = monster_clips(mid)
         rows.append((mid, c["idle"][:1] + c["attack"] + c["hit"] + c["death"]))
@@ -1808,6 +1903,23 @@ def combat_preview(out_name="combat_preview.png", scale=3):
     path = os.path.join(artgen.OUT, out_name)
     sheet.save(path)
     print(path)
+
+
+def gear_preview(out_name="fight_gear_preview.png", scale=4, outfit=None):
+    """Only the sample kits (the owner's contact sheet for the fight scene's gear), in an outfit (default: the first)."""
+    if outfit:
+        wardrobe.CURRENT[0] = outfit
+    try:
+        rows = [fight_kit(k) for k in PREVIEW_KITS]
+    finally:
+        wardrobe.CURRENT[0] = wardrobe.IDS[0]
+    sheet = Image.new("RGBA", (12 * F * scale, len(rows) * F * scale), (40, 36, 44, 255))
+    for i, fr in enumerate(rows):
+        sheet.alpha_composite(strip(fr).resize((12 * F * scale, F * scale), Image.NEAREST), (0, i * F * scale))
+    path = os.path.join(artgen.OUT, out_name)
+    sheet.save(path)
+    print(path)
+    return path
 
 
 # ---------------------------------------------------------------- background
@@ -2794,6 +2906,8 @@ if __name__ == "__main__":
         preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "combat":
         combat_preview()
+    elif len(sys.argv) > 1 and sys.argv[1] == "gear":
+        gear_preview(*(("fight_gear_%s.png" % sys.argv[2], 4, sys.argv[2]) if len(sys.argv) > 2 else ()))
     elif len(sys.argv) > 1 and sys.argv[1] == "areas":
         areas_preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "scenes":

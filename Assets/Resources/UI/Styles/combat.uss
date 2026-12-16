@@ -4,6 +4,8 @@
 /* 48px clips at 3x, feet on the backdrop's ground like the work scene. */
 .combat-fighter { position: absolute; bottom: 0; width: 144px; height: 144px; }
 .combat-sprite { -unity-background-scale-mode: stretch-to-fill; }
+/* You are drawn in stacked layers (body, worn gear, weapon arm): each fills the fighter's box. */
+.combat-layer { position: absolute; left: 0; top: 0; }
 .combat-fighter > .splats { top: 24px; }
 .combat-monster.pulse { scale: 0.95 0.95; }
 .combat-shot {
