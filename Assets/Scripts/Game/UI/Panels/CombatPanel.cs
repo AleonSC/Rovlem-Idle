@@ -510,7 +510,9 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(o.ItHit, Format.Percent(taken));
                 o.ItBar.Set(taken);
                 Ui.SetText(o.ItSub, "max " + CombatFormulas.MonsterMaxHit(m, lo) + " dmg");
-                HoverCard.Hint(o.ItSub, "It hits up to " + CombatFormulas.MonsterMaxHit(m, lo) + " every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo)));
+                string armour = ArmourTiers.Describe(m, lo.ArmourTier);
+                HoverCard.Hint(o.ItSub, "It hits up to " + CombatFormulas.MonsterMaxHit(m, lo) + " every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo))
+                    + (armour != null ? "\nArmour needed: " + armour : ""));
                 o.ItHit.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m, lo));
                 var match = CombatFormulas.MatchupOf(st, m);
                 for (int i = 0; i < MatchupClasses.Length; i++) o.Level.EnableInClassList(MatchupClasses[i], i == (int)match);

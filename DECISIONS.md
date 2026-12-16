@@ -19,6 +19,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Combat gates on armour tiers
+- Decision: idle combat should only work with the proper setup. Early combat is rough but doable; soon after it is
+  impossible without gearing up. Done with an armour-tier penalty: each monster from the Goblin on needs a tier; each
+  tier your armour is behind gives it +50% accuracy and +60% max hit. Max hits retuned so your tier's set takes ~18%
+  of your HP a hit at the monster's level, one tier behind ~33%, two behind over 40% (deadly). No armour dies from the
+  Bandit on.
+- Why: an audit showed you could fight with no gear up to combat 63 just by eating more food; the owner wants gear to
+  be what makes combat idle.
+- Rejected: retuning monster stats alone (can't make "no gear dies, right gear is fine" early, since early armour soaks little).
+
 ## 2026-12-16: Quests always show in the sidebar
 - Decision: after the tutorial, Questing is always in the sidebar, not hidden until a quest can be started.
 - Why: "always show Questing in the sidebar" (it had gone missing from the list).

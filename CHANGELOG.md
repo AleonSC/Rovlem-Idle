@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Combat: monsters now need armour. From the Goblin on, each one needs an armour tier (bronze, iron, steel ... astralite, or the leather and robe of the same level). Each tier your helmet, body and legs are behind makes it hit more often and harder: one tier behind costs a lot of food, two behind (or no armour from the Bandit on) gets you killed. Early monsters (Bandit to Wyvern) hit harder and late ones (Stone Golem on) softer, so a set of the right tier feels the same all the way. The monster wiki page and the "It hits" hover say what armour it needs and how far behind you are
 - Music: the old generated tracks no longer sometimes play instead of the owner's. A leftover generated gameplay or combat .wav is removed when the editor reimports the music
 - Cartography: the expanded map has the new gold-edged look. Its hint sits across the top of the map, Auto explore is an Off / On switch, and a small box at the top right expands or collapses the map. The side panel shows the tile's node in a gold frame with its timer and survey count, and a PROGRESS section. "Survey here" (also "Survey faster", "Explore" and "Patrol") is now a big gold ribbon that is much easier to click
 - Combat: the area header shows just the area's name; its flavour line now sits in a centred box above the monster cards. The Training Yard's line is now "Every hero starts here."
