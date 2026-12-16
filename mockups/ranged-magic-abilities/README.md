@@ -1,4 +1,4 @@
-# Ranged and Magic abilities (mockup, not yet reviewed)
+# Ranged and Magic abilities (mockup, approved and built)
 
 The Melee system, as built, for the other two styles: proficiency (1-99 from landing hits) unlocks 7 abilities at
 5/15/25/30/45/60/80 and rotation slots (2, then 20/50/90); switch them on and order them in the Abilities card beside

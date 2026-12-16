@@ -290,7 +290,7 @@ namespace Lemrov.Unity.UI
                 double left = ab != null && ca != null ? ca.CooldownLeft(ab.Id) : 0;
                 Ui.SetText(rotTimes[i], left > 0 ? Math.Ceiling(left) + "s" : "");
                 cell.EnableInClassList("cooling", left > 0);
-                Ui.SetText(rotNames[i], !open ? "Prof " + Abilities.SlotLevels[i] : ab == null ? "Empty" : ab == next ? "NEXT SWING" : ab.Name);
+                Ui.SetText(rotNames[i], !open ? "Prof " + Abilities.SlotLevels[i] : ab == null ? "Empty" : ab == next ? (style == SkillIds.Magic ? "NEXT CAST" : style == SkillIds.Ranged ? "NEXT SHOT" : "NEXT SWING") : ab.Name);
                 HoverCard.Hint(cell, !open ? "Opens at " + c.Skill(style).Name + " proficiency " + Abilities.SlotLevels[i]
                     : ab == null ? "An empty slot: switch an ability on (Edit abilities)"
                     : ab.Name + ": " + ab.Description + "\n" + Format.Seconds(ab.Cooldown) + " cooldown");

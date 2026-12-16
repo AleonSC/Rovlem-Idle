@@ -93,10 +93,17 @@ and, at 99, gloves with a perk of their own.
   style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel's Equipment
   card edits the current style's loadouts (pick from the bank per slot) and holds the food.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
-- **Abilities** (Melee): landing hits raises Melee proficiency (1-99). It unlocks 7 abilities (Heavy Strike at 5 to
-  Battle Cry at 80) and rotation slots (2, then at 20, 50, 90). Switch them on and order them on the Melee page; in a
-  fight the first ready one fires on your swing, else a plain attack. Cooldowns 8-40 s. Stun skips an enemy attack,
-  Rend bleeds, Whirlwind hits 3 times, Riposte strikes back after a miss, Execute hits hard under 25% HP.
+- **Abilities** (every style): landing hits raises that style's proficiency (1-99). Each style unlocks 7 abilities (at
+  5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on and order them on the style's
+  page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.
+  - Melee: Heavy Strike (200%), Shield Bash (stun: skips an enemy attack), Rend (bleed), Whirlwind (3 hits), Riposte
+    (strikes back after a miss), Execute (300% under 25% HP), Battle Cry (+20% damage and accuracy for 10 s).
+  - Ranged: Power Shot (200%), Pinning Shot (stun), Volley (3 arrows at 70%), Aimed Shot (can't miss, 150%), Hunter's
+    Mark (no shot; +20% damage taken for 10 s), Kill Shot (300% under 25% HP), Barrage (next 4 shots 50% faster).
+  - Magic: Arcane Bolt (200%, 2 casts), Frost Bind (stun), Ignite (burn), Chain Lightning (3 bolts at 70%), Ward
+    (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
+  - Ranged and Magic abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
+    Lightning 3, Meteor 4), none for Hunter's Mark.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
   The last five areas need armour of their tier or you die whatever you eat.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%

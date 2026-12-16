@@ -297,6 +297,10 @@ namespace Lemrov
         readonly List<string> cooling = new List<string>();
         int stuns;
         double bleedLeft, bleedPerSecond, bleedCarry, cryLeft, cryPower;
+        // Hunter's Mark (more damage taken), Barrage (quicker attacks left, how much quicker) and Ward (hits absorbed).
+        double markLeft, markPower, hastePower;
+        int hasteShots, wardHits;
+        bool hastedSwing; // the swing now running is a quicker one (for the swing bar)
 
         /// <summary>Seconds until an ability can fire again (0 = ready).</summary>
         public double CooldownLeft(string abilityId)
@@ -307,6 +311,14 @@ namespace Lemrov
 
         /// <summary>True while the enemy will skip its next attack (Shield Bash).</summary>
         public bool EnemyStunned { get { return stuns > 0; } }
+        /// <summary>True while a bleed or burn runs on the enemy (Rend, Ignite).</summary>
+        public bool EnemyBleeding { get { return bleedLeft > 0 && MonsterAlive; } }
+        /// <summary>True while the enemy is marked (Hunter's Mark).</summary>
+        public bool EnemyMarked { get { return markLeft > 0 && MonsterAlive; } }
+        /// <summary>Enemy hits your ward will still absorb (Ward).</summary>
+        public int WardHits { get { return wardHits; } }
+        /// <summary>Quicker attacks left (Barrage).</summary>
+        public int HasteShots { get { return hasteShots; } }
 
         /// <summary>The ability your next swing fires, or null for a plain attack.</summary>
         public AbilityDef NextAbility { get { return PickAbility(CombatStyle.Of(Game.Content, Game.State)); } }
@@ -345,7 +357,7 @@ namespace Lemrov
         /// <summary>0..1 to your next attack (Cautious: to the monster's attack you answer).</summary>
         public override double Progress01
         {
-            get { return Countering ? MonsterSwing01 : 1 - Math.Min(1, playerTimer / AttackSeconds); }
+            get { return Countering ? MonsterSwing01 : 1 - Math.Min(1, playerTimer / (AttackSeconds * (hastedSwing ? 1 - hastePower : 1))); }
         }
 
         // Swing times, stance and regen talent for Tick, read once and again only when Game.StatVersion moves (gear,
@@ -407,7 +419,7 @@ namespace Lemrov
                 Cool(step);
                 Bleed(step);
                 if (Game.CurrentAction != this || !MonsterAlive) continue;
-                if (playerTimer <= 0) { playerTimer += TickAttackSeconds; PlayerAttack(false); }
+                if (playerTimer <= 0) { playerTimer += TickAttackSeconds; PlayerAttack(false); Hasten(TickAttackSeconds); }
                 if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += TickMonsterSeconds; MonsterAttack(); }
             }
             double unused = Game.CurrentAction == this ? 0 : remaining;
@@ -421,7 +433,16 @@ namespace Lemrov
             double swing = AttackSeconds;
             playerTimer = Math.Min(playerTimer, swing) - swing * GameRules.ActiveClickFraction;
             clicked += swing * GameRules.ActiveClickFraction;
-            if (playerTimer <= 0) { playerTimer += swing; PlayerAttack(true); }
+            if (playerTimer <= 0) { playerTimer += swing; PlayerAttack(true); Hasten(swing); }
+        }
+
+        /// <summary>Barrage: the swing just started comes sooner while quicker attacks are left.</summary>
+        void Hasten(double swing)
+        {
+            hastedSwing = hasteShots > 0;
+            if (!hastedSwing) return;
+            hasteShots--;
+            playerTimer -= swing * hastePower;
         }
 
         /// <summary>Swing time skipped by clicks since the last attack (not real time spent).</summary>
@@ -437,6 +458,7 @@ namespace Lemrov
         void Cool(double seconds)
         {
             if (cryLeft > 0) cryLeft = Math.Max(0, cryLeft - seconds);
+            if (markLeft > 0) markLeft = Math.Max(0, markLeft - seconds);
             if (cooldowns.Count == 0) return;
             cooling.Clear();
             foreach (var kv in cooldowns) cooling.Add(kv.Key);
@@ -474,7 +496,7 @@ namespace Lemrov
             if (bleedLeft <= 0 || !MonsterAlive) return;
             double t = Math.Min(seconds, bleedLeft);
             bleedLeft -= t;
-            bleedCarry += t * bleedPerSecond;
+            bleedCarry += t * bleedPerSecond * (markLeft > 0 ? 1 + markPower : 1);
             int dmg = (int)Math.Min(MonsterHp, Math.Floor(bleedCarry));
             if (dmg <= 0) return;
             bleedCarry -= dmg;
@@ -503,16 +525,16 @@ namespace Lemrov
             monsterTimer = TickMonsterSeconds;
         }
 
-        /// <summary>Uses the attack's ammo (hit or miss): the spell's glyphs or one arrow.</summary>
-        void UseAmmo(SpellDef spell, ItemDef arrow)
+        /// <summary>Uses the attack's ammo (hit or miss): the spell's glyphs or an arrow, <paramref name="times"/> over
+        /// (an ability's <see cref="AbilityDef.Ammo"/>); short of it, as much as there is.</summary>
+        void UseAmmo(SpellDef spell, ItemDef arrow, int times)
         {
             var st = Game.State;
-            if (spell != null)
+            for (int i = 0; i < times; i++)
             {
-                st.Bank.TryRemoveAll(spell.Glyphs);
-                st.Stats.Add(Stat.SpellsCast, 1);
+                if (spell != null && st.Bank.TryRemoveAll(spell.Glyphs)) st.Stats.Add(Stat.SpellsCast, 1);
+                if (arrow != null && st.Bank.TryRemove(arrow.Id, 1)) st.Stats.Add(Stat.ArrowsFired, 1);
             }
-            if (arrow != null && st.Bank.TryRemove(arrow.Id, 1)) st.Stats.Add(Stat.ArrowsFired, 1);
         }
 
         /// <param name="counter">A Cautious strike back after a monster attack: timed by the monster's swing.</param>
@@ -538,11 +560,15 @@ namespace Lemrov
                 cooldowns[ab.Id] = ab.Cooldown;
                 st.Stats.Add(Stat.AbilitiesUsed, 1);
             }
-            bool multiplies = ab != null && (ab.Kind == AbilityKind.Strike || ab.Kind == AbilityKind.Flurry || ab.Kind == AbilityKind.Riposte || ab.Kind == AbilityKind.Execute);
+            var kind = ab != null ? ab.Kind : AbilityKind.Strike;
+            bool multiplies = ab != null && (kind == AbilityKind.Strike || kind == AbilityKind.Flurry || kind == AbilityKind.Riposte
+                || kind == AbilityKind.Execute || kind == AbilityKind.SureHit || kind == AbilityKind.Drain);
             double power = multiplies ? ab.Power : 1;
             double boost = 1 + (cryLeft > 0 ? cryPower : 0); // Battle Cry: accuracy and max hit
-            int swings = ab != null && ab.Kind == AbilityKind.Flurry ? Math.Max(1, ab.Hits) : 1;
-            double chance = Math.Min(1, CombatFormulas.PlayerHitChance(c, st, Monster, lo) * boost);
+            double marked = markLeft > 0 ? 1 + markPower : 1; // Hunter's Mark: damage only
+            // Flurry: several hits; Hunter's Mark: none (it marks instead of shooting).
+            int swings = ab == null ? 1 : kind == AbilityKind.Flurry ? Math.Max(1, ab.Hits) : kind == AbilityKind.Mark ? 0 : 1;
+            double chance = ab != null && kind == AbilityKind.SureHit ? 1 : Math.Min(1, CombatFormulas.PlayerHitChance(c, st, Monster, lo) * boost);
             // The ammo's bonus is in chance; the max hit below still sees it, so it is used up after the damage roll.
             var spell = lo.Spell;
             var arrow = lo.Arrow;
@@ -557,12 +583,12 @@ namespace Lemrov
                     hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
                     int max = CombatFormulas.PlayerMaxHit(c, st, lo, Monster);
                     int rolled = hit.Crit ? CombatFormulas.CritHit(c, st, lo, Monster) : Game.Rng.Range(1, max);
-                    if (power * boost != 1) rolled = Math.Max(1, (int)Math.Round(rolled * power * boost));
+                    if (power * boost * marked != 1) rolled = Math.Max(1, (int)Math.Round(rolled * power * boost * marked));
                     hit.Damage = (int)Math.Min(MonsterHp, rolled);
                     MonsterHp -= hit.Damage;
                     Dealt(style, hit.Damage);
                     if (hit.Crit) st.Stats.Add(Stat.Crits, 1);
-                    double leech = Talents.Bonus(c, st, style, TalentEffect.Lifesteal);
+                    double leech = Talents.Bonus(c, st, style, TalentEffect.Lifesteal) + (kind == AbilityKind.Drain && ab != null ? GameRules.DrainShare : 0);
                     if (leech > 0)
                     {
                         double before = st.PlayerHp;
@@ -579,8 +605,16 @@ namespace Lemrov
                 st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
                 Game.RaiseHit(hit);
             }
-            if (ab != null && ab.Kind == AbilityKind.BattleCry) { cryLeft = ab.Duration; cryPower = ab.Power; }
-            UseAmmo(spell, arrow);
+            if (ab != null && kind == AbilityKind.BattleCry) { cryLeft = ab.Duration; cryPower = ab.Power; }
+            if (ab != null && kind == AbilityKind.Mark)
+            {
+                markLeft = ab.Duration;
+                markPower = ab.Power;
+                Game.RaiseHit(new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = true, AbilityId = ab.Id, Marked = true });
+            }
+            if (ab != null && kind == AbilityKind.Haste) { hasteShots = Math.Max(1, ab.Hits); hastePower = Math.Min(0.9, ab.Power); }
+            if (ab != null && kind == AbilityKind.Shield) wardHits = Math.Max(1, ab.Hits);
+            UseAmmo(spell, arrow, ab != null ? ab.Ammo : 1);
             Game.SpendPotion(PotionKind.Combat); // a dose of the combat potion, hit or miss
             if (counter) st.Stats.Add(Stat.Counters, 1);
             // Each attack trains the style and hitpoints, so it rolls for both pets.
@@ -600,6 +634,7 @@ namespace Lemrov
             bleedLeft = 0;
             bleedCarry = 0;
             stuns = 0;
+            markLeft = 0;
             double twice = Talents.Bonus(c, st, style, TalentEffect.Loot) + Devotion.Bonus(c, st, BlessingKind.Loot, null); // + Morvaine's blessing
             bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
             if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
@@ -636,7 +671,14 @@ namespace Lemrov
                 return;
             }
             var hit = new CombatHitInfo { ByPlayer = false, MonsterId = Monster.Id, Hit = Game.Rng.NextDouble() < chance };
-            if (hit.Hit)
+            if (hit.Hit && wardHits > 0)
+            {
+                // Ward: the hit lands on the ward instead.
+                wardHits--;
+                hit.Warded = true;
+                st.Stats.Add(Stat.HitsWarded, 1);
+            }
+            else if (hit.Hit)
             {
                 hit.Damage = Game.Rng.Range(1, CombatFormulas.MonsterMaxHit(Monster, lo));
                 PlayerHealth.Hurt(st, hit.Damage);

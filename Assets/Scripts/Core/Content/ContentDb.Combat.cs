@@ -16,6 +16,8 @@ namespace Lemrov
             Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").HowTo = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. Spend its skill points in its skill tree.";
             SkillTrees(c);
             MeleeAbilities(c);
+            RangedAbilities(c);
+            MagicAbilities(c);
             Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP; later quests need a Questing level.";
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
@@ -300,10 +302,42 @@ namespace Lemrov
             Ab(c, "battle_cry", "Battle Cry", AbilityKind.BattleCry, 80, 40, 0.2, "+20% damage and accuracy for 10s", 1, 10);
         }
 
+        /// <summary>Ranged's abilities (precision and tempo). Ammo = arrows each fires. Ids are saved: don't rename.</summary>
+        static void RangedAbilities(GameContent c)
+        {
+            string r = SkillIds.Ranged;
+            Ab(c, r, "power_shot", "Power Shot", AbilityKind.Strike, 5, 8, 2.0, "Hits for 200% of your max hit");
+            Ab(c, r, "pinning_shot", "Pinning Shot", AbilityKind.Stun, 15, 15, 1, "Pins it: the enemy skips its next attack");
+            Ab(c, r, "volley", "Volley", AbilityKind.Flurry, 25, 20, 0.7, "3 arrows at 70% each, each rolled on its own", 3, 0, 3);
+            Ab(c, r, "aimed_shot", "Aimed Shot", AbilityKind.SureHit, 30, 12, 1.5, "Can't miss, hits for 150%");
+            Ab(c, r, "hunters_mark", "Hunter's Mark", AbilityKind.Mark, 45, 30, 0.2, "The enemy takes +20% damage from you for 10s", 1, 10, 0);
+            Ab(c, r, "kill_shot", "Kill Shot", AbilityKind.Execute, 60, 18, 3.0, "300% max hit on an enemy under 25% HP");
+            Ab(c, r, "barrage", "Barrage", AbilityKind.Haste, 80, 40, 0.5, "Your next 4 shots come 50% faster", 4);
+        }
+
+        /// <summary>Magic's abilities (burns, wards, healing). Ammo = casts of your picked spell's glyphs. Ids are saved.</summary>
+        static void MagicAbilities(GameContent c)
+        {
+            string m = SkillIds.Magic;
+            Ab(c, m, "arcane_bolt", "Arcane Bolt", AbilityKind.Strike, 5, 8, 2.0, "Casts your spell at 200%", 1, 0, 2);
+            Ab(c, m, "frost_bind", "Frost Bind", AbilityKind.Stun, 15, 15, 1, "Freezes it: the enemy skips its next attack");
+            Ab(c, m, "ignite", "Ignite", AbilityKind.Bleed, 25, 12, 0.5, "Burns for 50% of your max hit over 6s", 1, 6);
+            Ab(c, m, "chain_lightning", "Chain Lightning", AbilityKind.Flurry, 30, 20, 0.7, "3 bolts at 70% each", 3, 0, 3);
+            Ab(c, m, "ward", "Ward", AbilityKind.Shield, 45, 30, 1, "A ward absorbs the next 2 hits on you", 2);
+            Ab(c, m, "soul_siphon", "Soul Siphon", AbilityKind.Drain, 60, 18, 1.5, "Hits for 150% and heals you half the damage");
+            Ab(c, m, "meteor", "Meteor", AbilityKind.Strike, 80, 45, 4.0, "Hits for 400% of your max hit", 1, 0, 4);
+        }
+
         static void Ab(GameContent c, string id, string name, AbilityKind kind, int prof, double cooldown, double power, string desc, int hits = 1, double duration = 0)
         {
-            c.AddAbility(new AbilityDef { Id = "melee_" + id, Style = SkillIds.Melee, Name = name, Kind = kind, Proficiency = prof,
-                Cooldown = cooldown, Power = power, Hits = hits, Duration = duration, Description = desc });
+            Ab(c, SkillIds.Melee, id, name, kind, prof, cooldown, power, desc, hits, duration, 0);
+        }
+
+        static void Ab(GameContent c, string style, string id, string name, AbilityKind kind, int prof, double cooldown, double power, string desc,
+            int hits = 1, double duration = 0, int ammo = 1)
+        {
+            c.AddAbility(new AbilityDef { Id = style + "_" + id, Style = style, Name = name, Kind = kind, Proficiency = prof,
+                Cooldown = cooldown, Power = power, Hits = hits, Duration = duration, Ammo = ammo, Description = desc });
         }
     }
 }

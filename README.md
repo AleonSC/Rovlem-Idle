@@ -197,17 +197,22 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
     lifesteal, HP regen, double loot, XP. Only the tree of the style in use applies. Reset is free
     (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
-  - **Abilities** (`Combat/Abilities.cs`, `Game.Abilities.cs`, `ContentDb.MeleeAbilities`, drawn by `AbilitiesCard`):
+  - **Abilities** (`Combat/Abilities.cs`, `Game.Abilities.cs`, `ContentDb.MeleeAbilities` / `RangedAbilities` / `MagicAbilities`,
+    drawn by `AbilitiesCard`):
     landing hits gives the style **proficiency** (1-99 on the skill XP table, `GameRules.ProficiencyPerDamage` per point
-    of damage; only styles with abilities: Melee). Proficiency unlocks abilities (Heavy Strike 5, Shield Bash 15, Rend 25,
-    Whirlwind 30, Riposte 45, Execute 60, Battle Cry 80) and rotation slots (2, then 20, 50, 90). The player switches
+    of damage; only styles with abilities). Proficiency unlocks 7 abilities per style (at 5, 15, 25, 30, 45, 60, 80) and
+    rotation slots (2, then 20, 50, 90). The player switches
     them on (`SetAbilityOn`; unlocks are only announced, `StyleProficiencyLevelUp`) and orders them (`MoveAbility`).
     In a fight (`CombatAction.PickAbility`) the first ready one fires on your swing, else a plain attack; Riposte fires
     after the enemy misses, Execute only under 25% HP. Kinds: Strike, Stun (skip the next enemy attack), Bleed (damage
-    over time), Flurry (several hits), Riposte, Execute, BattleCry (accuracy and max hit for a while). Cooldowns, bleed
-    and stun aren't saved. Kill-time and food estimates add `Abilities.DamageBonus` and `SkipShare`. Saved as
-    `"abilities"` (proficiency per style, rotation per style; additive). Shown on the Melee page (Abilities card,
-    proficiency bar and popup) and the Combat panel (rotation, cooldowns under your nameplate).
+    over time), Flurry (several hits), Riposte, Execute, BattleCry (accuracy and max hit for a while), SureHit (can't miss),
+    Mark (no attack; more damage taken for a while), Haste (the next few attacks come sooner), Shield (a ward absorbs
+    the next hits), Drain (heals `GameRules.DrainShare` of the damage). `AbilityDef.Ammo`: arrows or spell casts an
+    ability uses (`CombatAction.UseAmmo`; Melee 0). Cooldowns, bleed, stun, mark, haste and ward aren't saved. Kill-time and food estimates add `Abilities.DamageBonus` and `SkipShare`. Saved as
+    `"abilities"` (proficiency per style, rotation per style; additive). Shown on each style's page (Abilities card
+    with a "uses" column for Ranged and Magic, proficiency bar and popup), the Combat panel (rotation) and the fight
+    scene (cooldowns under your nameplate; stunned/frozen, bleeding/burning and marked tags on the enemy; ward and
+    Barrage on yours).
   - **The Reaper** (`Combat/Reaper.cs`, `Game.Reaper.cs`, `ReaperUi.cs`): a combat death brings him (thieving
     knock-outs don't). Wearing gear (pockets don't count): he waits (`Reaper.Awaits`, saved offer of what you wore)
     and `StartCombat` refuses until you give him one piece (`Game.GiveToReaper`; taken off if worn, or from the bank).
