@@ -617,7 +617,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   pointer's words), and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
   only what it opened shows (sidebar, portrait tabs and tiles, Food/Gear/Potions/Daily buttons, and in a skill only
   the nodes you can do: locked cards are hidden); after it, all, except
-  Pets (a pet found), Achievements (one unlocked) and Quests (one you can start). Saved under `"tutorial"`; a save
+  Pets (a pet found) and Achievements (one unlocked); Quests always show. Saved under `"tutorial"`; a save
   without it is from before the tutorial and loads finished. Dev panel (F1): Restart tutorial, Tutorial: next step.
 - **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time proficiency (a node at 5), a pet, a wish orb, a
   knockout or a startable quest turns up, with a "Read more" wiki link. Each shows once (saved with the tutorial);

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Quests always show in the sidebar after the tutorial (before, they stayed hidden until a quest could be started)
 - Fight scene: your outfit no longer pokes out from under worn gear (a helmet hides its hat or hood, body armour its top, coat or cloak, legs its trousers or robe hem)
 - Fight scene: your character now wears the weapon, helmet, body armour, legs and shield you have equipped (every metal, leather and robe tier, each bow and staff, and the rare pieces). With no weapon you fight bare-handed
 - Combat: your nameplate shows your food under the HP bar, with an Eat button that eats one now (when you're below full HP)

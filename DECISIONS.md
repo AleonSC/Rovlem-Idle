@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Quests always show in the sidebar
+- Decision: after the tutorial, Questing is always in the sidebar, not hidden until a quest can be started.
+- Why: "always show Questing in the sidebar" (it had gone missing from the list).
+- Rejected: keeping it hidden with a hint when it's close; leaving it as is.
+
 ## 2026-12-16: Outfits hide under worn gear in the fight
 - Decision: in the fight scene, a worn helmet, body or legs hides that part of the picked outfit (drawn plain under it).
 - Why: owner request ("make the outfit hide under the helmet and armour").

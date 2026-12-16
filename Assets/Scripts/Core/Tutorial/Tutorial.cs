@@ -246,14 +246,13 @@ namespace Lemrov
         /// <summary>
         /// Whether a sidebar entry (a skill id or one of the keys above) shows. While the tutorial runs, only what it
         /// has opened. After it (or with no tutorial): everything, except a few that wait for their first use: Pets
-        /// (a pet found), Achievements (one unlocked) and Questing (a quest you can start).
+        /// (a pet found) and Achievements (one unlocked). Questing always shows, so locked quests show what to aim for.
         /// </summary>
         public static bool Reached(GameContent c, GameState s, string key)
         {
             if (Active(s)) return s.Tutorial.Revealed.Contains(key);
             if (key == Pets) return s.Pets.Count > 0;
             if (key == Achievements) return s.Achievements.Count > 0;
-            if (key == SkillIds.Questing) return Quests.DoneCount(c, s) > 0 || Quests.Open(c, s) > 0;
             return true;
         }
     
