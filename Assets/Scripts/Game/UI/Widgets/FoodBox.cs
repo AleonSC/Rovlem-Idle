@@ -10,8 +10,8 @@ namespace Lemrov.Unity.UI
     /// count, the name with a "HEALS +12" tag and when it eats, and a picker of icon tiles (the same foods as the top-bar
     /// <see cref="FoodWindow"/>, plus "No food"). Rules are in <see cref="Game.SetFood"/> / <see cref="Game.SetTea"/>.
     /// Card mode (the Thieving page's tea card): a dim banner card with your Stature bar, Change and the picker inline.
-    /// Plate mode (the Combat scene's nameplate): <see cref="Well"/> (tagged FOOD) and <see cref="Line"/> are placed by
-    /// the panel; the well opens the picker as a <see cref="Popup"/>; the line shows about how many fights of the current
+    /// Plate mode (the Combat panel): <see cref="Well"/> (tagged FOOD) and <see cref="Line"/> may be placed by the panel;
+    /// the well, or <see cref="OpenPicker"/> (the panel's Food button), opens the picker as a <see cref="Popup"/>; the line shows about how many fights of the current
     /// monster the food lasts (<see cref="CombatFormulas.KillsOnFood"/>) while fighting.
     /// </summary>
     public sealed class FoodBox
@@ -122,14 +122,17 @@ namespace Lemrov.Unity.UI
         string Chosen { get { return tea ? game.State.TeaItemId : game.State.FoodItemId; } }
 
         /// <summary>Plate mode: the picker as a popup (a snapshot of the bank; picking closes it).</summary>
-        void OpenPopup()
+        void OpenPopup() { OpenPicker(slot); }
+
+        /// <summary>Plate mode: opens the picker popup from <paramref name="from"/> (the Combat panel's Food button).</summary>
+        public void OpenPicker(VisualElement from)
         {
             var body = Ui.Div("food-popup-body");
             body.Add(Ui.Text("Eaten below " + (int)(Threshold * 100) + "% HP. Pick one, or No food.", "food-picker-title"));
             var t = Ui.Div("food-tiles");
             FillTiles(t, game.FoodChoices());
             body.Add(t);
-            popup = Popup.Open(slot, "Choose food", body, "food-popup");
+            popup = Popup.Open(from, "Choose food", body, "food-popup");
         }
 
         void Pick(string id)

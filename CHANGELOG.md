@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Combat panel layout: under the fight scene, one bar with four buttons (Rotation, Style, Food, Gear) that show what's set and open each in a popup; this replaces the rotation bar, the style bar, the food on your nameplate and the Gear button on the scene. Your nameplate shows just HP (with the gold eat line) and swing
+- Combat route: one sideways row you can scroll, under a centred "ROUTE FROM TOWN" header; the area's name (gold) and its flavour line sit centred under their own header. Both fold away with the chevron at the far right
+- Monster cards: the LV tag sits on the icon's top edge; HP / ATK / DEF are chips with icons; "You hit" and "It hits" rows (chance, your attack speed, its max hit) in their own box; Fight is a plain gold button; the threat and WEAK tags and "per kill" are gone
 - Combat panel: your HP and food moved into a nameplate at the top left of the fight scene (like the enemy's at the right). Click the food (tagged FOOD) to choose food in a popup; the line beside it shows how many fights it lasts
 - Combat panel: the header now looks like a skill page's, for the style you fight with (its badge and level, XP bar, proficiency bar and line, proficiency button); it follows the style bar. The fight scene is full width in the same frame as the skill scenes
 - Combat panel layout: under the fight scene, one long bar with your HP (and the eat line), food and ability rotation, then one long bar with Melee/Ranged/Magic, the stance (or spell) and the skill tree, then the route. Your gear is a Gear button at the bottom left of the scene, which opens the style's 3 loadouts (with arrows and scouting reports). Your nameplate is gone from the scene; the enemy's stays

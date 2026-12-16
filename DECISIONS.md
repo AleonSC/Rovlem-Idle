@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Combat panel rebuilt from the commented mockup
+- Decision: build the combat-screen mockup the owner shaped through comments: a loadout bar of four buttons
+  (Rotation, Style, Food, Gear: icon, kicker over title, value chips, chevron) that open popups; your nameplate is HP
+  with the eat line only (no food); the route is one sideways scrolling row; "◆ ROUTE FROM TOWN ◆" and the area's name
+  (gold, flavour under it) are centred fold headers with the chevron at the far right; monster cards get the LV tag on
+  the icon's top edge, HP/ATK/DEF chips, "You hit" / "It hits" rows, and a plain FIGHT button; no threat or WEAK tags,
+  no "per kill".
+- Why: the owner's comments on the mockup ("make this a single line with a carousel scroll", "remove the trivial and
+  weak chips", "make these normal non-ribbon buttons", "add a bar with icons that open the rotation window, style
+  window, food window and gear window", "just have a player hp bar with no food indicator except the auto eat line",
+  "center this and make it collapsible"), then "build and merge".
+- Rejected: the LV tag on its own line above the icon ("no i liked how it was before just raise the top of the icon").
+
 ## 2026-12-16: Combat HP and food sit on the fight scene
 - Decision: your HP and food move from the bar under the scene to a nameplate at the scene's top left; choosing food
   is a popup instead of an inline picker.

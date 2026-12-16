@@ -6,9 +6,9 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The Combat panel's parts around the fight: the Gear button on the scene and its popup (the 3 loadouts of the
-    /// style you fight with, Core <see cref="GearSets"/>: tabs, Wear, stats, the doll with a slot picker from the bank),
-    /// and your bar under the scene (HP with the eat line, swing, ward/Barrage, food, the ability rotation with its
+    /// The Combat panel's parts around the fight: the Gear popup (the 3 loadouts of the style you fight with, Core
+    /// <see cref="GearSets"/>: tabs, Wear, stats, the doll with a slot picker from the bank), your nameplate on the scene
+    /// (HP with the eat line, swing, ward/Barrage) and the Rotation popup's body (the ability rotation with its
     /// cooldowns, Core <see cref="Abilities"/>).
     /// </summary>
     public sealed partial class CombatPanel
@@ -39,9 +39,8 @@ namespace Lemrov.Unity.UI
         Label youHpText, youTag;
         long youStamp;
 
-        // ---- The Gear button on the scene and its popup ----
-        VisualElement gearBody, gearBtn, gearBtnIcon;
-        Label gearBtnName, gearBtnStats;
+        // ---- The Gear popup (opened from the loadout bar) ----
+        VisualElement gearBody;
 
         string CombatKey { get { return game.CombatSet; } }
         int ViewPreset { get { return viewPreset >= 0 ? viewPreset : game.GearSet(CombatKey).Active; } }
@@ -223,60 +222,26 @@ namespace Lemrov.Unity.UI
 
         static string Upper(string s) { return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1); }
 
-        // ---------------- Gear button ----------------
-
-        /// <summary>The scene's bottom-left button: the weapon you fight with in a gold frame tagged GEAR, "Melee ·
-        /// Loadout 1" and its stats beside it. Opens the Gear popup.</summary>
-        VisualElement BuildGearButton()
-        {
-            gearBtn = Ui.Div("row", "combat-gear-btn");
-            var frame = Ui.Div("banner-well", "combat-gear-well");
-            gearBtnIcon = Art.Slot(0, "combat-gear-icon");
-            frame.Add(gearBtnIcon);
-            frame.Add(Banner.Tag("GEAR", "combat-gear-tag"));
-            gearBtn.Add(frame);
-            var col = Ui.Div("combat-gear-col");
-            gearBtnName = Ui.Text("", "combat-gear-name");
-            col.Add(gearBtnName);
-            gearBtnStats = Ui.Text("", "combat-gear-stats");
-            col.Add(gearBtnStats);
-            gearBtn.Add(col);
-            Ui.OnClick(gearBtn, e => OpenGear());
-            HoverCard.Hint(gearBtn, "Your combat gear: the style's " + GearSets.PresetCount + " loadouts");
-            return gearBtn;
-        }
-
-        void RefreshGearButton()
-        {
-            var c = game.Content;
-            string key = CombatKey;
-            var set = game.GearSet(key);
-            var weapon = c.Item(Weapon(set, set.Active));
-            Art.Set(gearBtnIcon, weapon != null ? Art.Item(weapon.Id) : Art.Load("Ui", "slot_weapon"));
-            gearBtnIcon.EnableInClassList("empty", weapon == null);
-            Ui.SetText(gearBtnName, GearSets.Name(c, key) + "  ·  " + GearSets.PresetName(set.Active));
-        }
+        // ---------------- Gear popup ----------------
 
         /// <summary>The Gear popup: the style's loadouts (the body is built once and moved into each popup).</summary>
-        void OpenGear()
+        void OpenGear(VisualElement from)
         {
             string key = CombatKey;
             viewPreset = -1;
             loadoutStamp = 0;
             gearStamp = 0;
             combatSetStamp = 0;
-            Popup.Open(gearBtn, Art.Skill(key), GearSets.Name(game.Content, key) + " gear", null, gearBody, "combat-gear-popup");
+            Popup.Open(from, Art.Skill(key), GearSets.Name(game.Content, key) + " gear", null, gearBody, "combat-gear-popup");
         }
 
         // ---------------- Your bar ----------------
 
-        /// <summary>Your nameplate at the scene's top left (the enemy's is at the right): the food well (tagged FOOD,
-        /// opens the food popup) beside "YOU 37 / 40" with a ward or Barrage tag, the HP bar with the eat line, the swing
-        /// bar and the food line.</summary>
+        /// <summary>Your nameplate at the scene's top left (the enemy's is at the right): "YOU 37 / 40" with a ward or
+        /// Barrage tag, the HP bar with the gold line where food is eaten, and the swing bar.</summary>
         VisualElement BuildYouPlate()
         {
             var plate = Banner.Card("row", "combat-plate", "combat-you-plate");
-            plate.Add(foodBox.Well);
             var you = Ui.Div("combat-you");
             var line = Ui.Div("row", "combat-plate-row", "combat-you-line");
             line.Add(Ui.Text("YOU", "combat-plate-name"));
@@ -296,17 +261,8 @@ namespace Lemrov.Unity.UI
             you.Add(youHp);
             youSwing = new Bar("bar-thin", "combat-plate-swing", "tone-gold");
             you.Add(youSwing);
-            you.Add(foodBox.Line);
             plate.Add(you);
             return plate;
-        }
-
-        /// <summary>The bar under the scene: the ability rotation.</summary>
-        VisualElement BuildVitals()
-        {
-            var bar = Banner.Card("row", "combat-bar", "combat-vitals", "dim");
-            BuildRotation(bar);
-            return bar;
         }
 
         void RefreshVitals(CombatAction ca)
@@ -354,7 +310,7 @@ namespace Lemrov.Unity.UI
             info.Add(dpsText);
             HoverCard.Hint(info, "The first ready ability fires on your next attack, else a plain attack. The DPS is about how much your switched-on abilities add");
             rotationBox.Add(info);
-            var edit = Ui.Btn("Edit", () => { if (openSkill != null) openSkill(CombatStyle.Of(game.Content, game.State)); }, "btn-small", "rotation-edit");
+            var edit = Ui.Btn("Edit", () => { if (barPopup != null) Popup.Dismiss(barPopup); if (openSkill != null) openSkill(CombatStyle.Of(game.Content, game.State)); }, "btn-small", "rotation-edit");
             HoverCard.Hint(edit, "Switch abilities on and off, and set their order, on the style's page");
             rotationBox.Add(edit);
             bar.Add(rotationBox);
