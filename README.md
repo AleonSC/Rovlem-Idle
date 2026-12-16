@@ -532,15 +532,19 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   per metal (bronze keeps the old id `lockpicks`, which was the Thief workplace before the Crowbar). Tuned so that at 100% success each mark earns about twice the best gathering
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success is
   **Stealth vs Perception** (`Core/Skills/Stealth.cs`): `min(1, (100 + stealth) / (100 + perception))`. A mark's
-  perception is fixed (`TheftDef.Perception` = 100 + 1.2 × its level, `Stealth.PerceptionFor`); your stealth on it is
-  your Thieving level + your proficiency of that mark + your **stealth gear**. A new mark is about 50-60%; mastering it
-  takes you to **100%** (then it never fails, so it can idle safely). Level 99 + proficiency 99 beats every mark but the
-  top few, which also need stealth gear. Stealth above perception adds up to +20% double loot
+  perception is fixed (`TheftDef.Perception`, `Stealth.PerceptionFor`): what mastering it takes, i.e. the Thieving
+  level you'll have 10 levels past it (99 at most) + proficiency 99 + the gear stealth it needs (`Stealth.GearNeeded` =
+  1 + 44 × (level / 95)^2.2: +1 at the Farmer, +12 at the Noble, +31 at the Archmage, +45 at the Royal Treasury of the
+  49 the best gear gives; constants in `GameRules`). Your stealth on it is your Thieving level + your proficiency of
+  that mark + your **stealth gear**. A new mark is about 48-71%; mastering it takes you to **100%** (then it never
+  fails, so it can idle safely). Only ever doing the Farmer with no gear reaches 100% around level 55. Level 99 +
+  proficiency 99 with no gear is 100% on every job up to level ~65; the ones above need gear (the tests check all of
+  this, and that each job's gear can be found by its level). Stealth above perception adds up to +20% double loot
   (`Stealth.DoubleBonus`, in `Game.DoubleChance`). **Stealth gear** (`ContentDb.StealthItems`,
   `GameContent.StealthItemList`, `ItemDef.Stealth`): Unique `Equipment` with no combat bonus. Each pickpocket mark and
   four jobs (Farmhouse Chest, Guardhouse Chest, Townhouse, Warehouse) rarely drop their own piece, Burlap Hood (Farmer,
   head, +1) to Shadow Key (Royal Treasurer, pocket, +8), 14 pieces with at least one per gear slot (`Validate` checks);
-  the best per slot add up to 43 (`Stealth.MaxFromItems`). It counts only while worn: in the Thieving gear set
+  the best per slot add up to 49 (`Stealth.MaxFromItems`). It counts only while worn: in the Thieving gear set
   (`Outfits.SkillOf` returns `thieving`, so `WrongSet` keeps it out of other sets and the bank's Equip opens on it), or a
   pocket item in either pocket (shared by every set). `Stealth.InThievingGear` reads the Thieving set's active loadout
   while you wear another, so the odds shown are the ones you'll get. Wearing a piece needs the Thieving level of its job

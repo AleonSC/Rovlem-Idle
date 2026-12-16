@@ -68,6 +68,8 @@ and, at 99, gloves with a perk of their own.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar, refilled by tea). The coin skill.
+  Stealth needed follows a curve: level and proficiency alone master the early and mid jobs (only ever doing the
+  Farmer reaches 100% around level 55), while the top jobs need nearly a full set of stealth gear even at 99.
   **Stealth gear**: rare finds from marks, chests and break-ins (one of each), at least one for every gear slot (Burlap
   Hood +1 ... Shadow Key +8, 14 in all). It only counts while worn in your Thieving gear set (pocket items in a pocket),
   equipped from the bank or the Gear window, and needs the Thieving level of the job that drops it.

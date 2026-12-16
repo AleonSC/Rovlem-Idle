@@ -99,7 +99,32 @@ static partial class Tests
         var heist = content.Node("thieving", "heist_royal_treasury");
         foreach (var n in content.Skill("thieving").Nodes)
             Check(TheftDef.Chance(n, 99 + 99 + all) == 1.0, n.Id + " reaches 100%");
-        Check(TheftDef.Chance(heist, 99 + 99) < 1, "the top marks need stealth items for 100%");
+        Check(TheftDef.Chance(heist, 99 + 99) < 1, "the top marks need stealth gear for 100%");
+
+        // The stealth curve: a job needs a little gear early and nearly the full set at the top.
+        Check(Stealth.GearNeeded(1) <= 2 && Stealth.GearNeeded(95) >= all - 5 && Stealth.GearNeeded(95) <= all,
+            "gear needed: a little early, nearly the full set at the top: " + Stealth.GearNeeded(1) + " .. " + Stealth.GearNeeded(95) + " of " + all);
+        int prevNeed = 0;
+        for (int l = 1; l <= 95; l++) { Check(Stealth.GearNeeded(l) >= prevNeed, "gear needed rises with level"); prevNeed = Stealth.GearNeeded(l); }
+        // Only ever doing the first mark, with no gear: level + proficiency alone take it to 100% well before 99.
+        Check(TheftDef.Chance(farmer, 60 + 60) == 1.0, "the Farmer reaches 100% with no gear by level 60 + proficiency 60");
+        foreach (var n in content.Skill("thieving").Nodes)
+        {
+            if (n.LevelRequired <= 65) Check(TheftDef.Chance(n, 99 + 99) == 1.0, n.Id + ": up to level 65, 99/99 with no gear is 100%");
+            if (n.LevelRequired >= 78) Check(TheftDef.Chance(n, 99 + 99) < 1, n.Id + ": the endgame needs gear even at 99/99");
+            // The gear it needs can be found by then: the best piece per slot from jobs up to its level.
+            int have = 0, p1 = 0, p2 = 0;
+            var best = new Dictionary<EquipSlot, int>();
+            foreach (var it in content.StealthItemList)
+            {
+                if (it.Equip.Level > n.LevelRequired) continue;
+                if (it.Equip.Slot == EquipSlot.Pocket) { if (it.Stealth > p1) { p2 = p1; p1 = it.Stealth; } else if (it.Stealth > p2) p2 = it.Stealth; }
+                else if (!best.ContainsKey(it.Equip.Slot) || best[it.Equip.Slot] < it.Stealth) best[it.Equip.Slot] = it.Stealth;
+            }
+            foreach (var v in best.Values) have += v;
+            have += p1 + p2;
+            Check(have >= Stealth.GearNeeded(n.LevelRequired), n.Id + ": its gear can be found by then (" + have + " >= " + Stealth.GearNeeded(n.LevelRequired) + ")");
+        }
     }
 
     /// <summary>Stealth items: one per pickpocket mark, unique, dropped more often with more stealth; stealth over
@@ -176,7 +201,7 @@ static partial class Tests
     static void TheftPlay()
     {
         // Always succeed: coins and XP every 2.5 s.
-        var rng = new FixedRng { Value = 0.5 }; // under the 55% chance, over the double-loot and pet rolls
+        var rng = new FixedRng { Value = 0.45 }; // under the 48% chance, over the double-loot and pet rolls
         var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
         string why;
         Check(g.StartSkill("thieving", "npc_farmer", out why), "start: " + why);

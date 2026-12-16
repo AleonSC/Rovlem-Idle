@@ -29,6 +29,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Stealth follows a curve
+- Decision: a job's perception = the Thieving level you'll have 10 levels past it (99 max) + proficiency 99 + the gear
+  stealth it needs, 1 + 44 × (level / 95)^2.2 (+1 at the Farmer, +45 at the top heist of the 49 a full set gives).
+- Why: the owner wants "a little to help cap off the early game stuff and then by the end game ... you really need to make
+  sure you have bonuses", and "if you only do the first node until 99 and never use gear, i want it to max out at 100%".
+  Shown with a simulation in the real game code before building: Farmer-only, no gear, reaches 100% at level 55.
+- Rejected: trimming the gear back to +40 total with the old straight-line perception; keeping it as it was.
+
 ## 2026-12-16: Stealth items become worn stealth gear
 - Decision: all stealth items only give stealth while worn, equipped from the bank like totems. Each goes in the slot its
   design suggests (hood on the head, slippers on the feet, a pocket item in a pocket), with at least one item for every
