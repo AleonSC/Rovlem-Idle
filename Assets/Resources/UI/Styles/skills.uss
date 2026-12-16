@@ -576,9 +576,17 @@
 .btn.farm-tab.locked .farm-tab-title { color: var(--text-dim); }
 /* One row of the picked tier's plots, scrolling sideways (a Carousel: its track is absolute, so the row has a height:
    room for the tallest card, an empty plot's two rows of seeds). */
-.farm-plots { height: 310px; flex-grow: 0; flex-shrink: 0; margin-right: 14px; }
-.farm-plots .plot-card { flex-shrink: 0; margin-bottom: 0; align-self: flex-start; }
+.farm-plots { height: 310px; flex-grow: 0; flex-shrink: 0; }
+.farm-plots .plot-card { flex-shrink: 0; margin: 0 7px; align-self: flex-start; }
+/* Centred under the field's head while the cards fit; at least as wide as the row, so a longer row still scrolls. */
+.farm-plots > .carousel-track { min-width: 100%; justify-content: center; }
 /* Portrait (FarmField.SetPortrait): the plots stacked down the column instead. */
+/* Farming's plots in the row all share one height: a shorter card leaves empty space at the bottom, a taller one scrolls
+   its part under the art (.plot-body, a vertical Carousel sized to its content). Folded cards stay one line. */
+.farm-plots .plot-card.farm-plot { height: 296px; }
+.farm-plots .plot-card.farm-plot.folded { height: auto; }
+.plot-body { flex-grow: 0; flex-shrink: 1; min-height: 0; }
+.plot-body .carousel-fade { -unity-background-image-tint-color: var(--panel); }
 .farm-plots-stack { flex-direction: column; }
 .farm-plots-stack .plot-card { width: auto; margin: 0 0 10px 0; }
 /* A plot: a dim banner card (Banner.DimCard), gold once ripe. */
