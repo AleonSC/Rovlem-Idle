@@ -101,15 +101,8 @@ namespace Lemrov
         /// <summary>Armour soaks part of every hit: gear defence D cuts a monster's damage by D / (D + this).
         /// A full late set (~150 defence) halves it; no gear takes it all. Food is eaten instantly at
         /// <see cref="AutoEatThreshold"/>, so only one big hit can kill: armour of the monster's tier
-        /// (<see cref="ArmourTierLevels"/>) keeps its hits well under it.</summary>
+        /// (<see cref="ArmourTiers"/>) keeps its hits well under it.</summary>
         public const double ArmourSoak = 150;
-        /// <summary>Armour tiers (ArmourTiers.cs): the level each tier's armour is worn at, every style alike.</summary>
-        public static readonly int[] ArmourTierLevels = { 1, 10, 20, 40, 60, 80, 90 };
-        /// <summary>Each tier's name across the styles (plate / leather / robes).</summary>
-        public static readonly string[] ArmourTierNames = {
-            "Bronze / Leather / Apprentice", "Iron / Studded / Initiate", "Steel / Hard Leather / Adept",
-            "Duskite / Troll Hide / Mystic", "Starsteel / Wyvern Hide / Arcane", "Aurorite / Drakehide / Void",
-            "Astralite / Rifthide / Astral" };
         /// <summary>Per armour tier you are behind a monster's: this much more accuracy for it...</summary>
         public const double TierBehindAccuracy = 0.5;
         /// <summary>...and this much more max hit (before your armour soaks it).</summary>
