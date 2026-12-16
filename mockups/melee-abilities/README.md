@@ -10,7 +10,8 @@ Numbers are placeholders: abilities at proficiency 5/15/25/30/45/60/80, slots 3/
 Ability icons reuse the talent sprites; real ones would come from `artgen.py`.
 
 - `melee-1-page.png`: Melee page: tree (left) beside Abilities (rotation strip + list with On/Off).
-- `melee-2-fight.png`: a fight: rotation with cooldowns, the next swing's ability lit, ability hits in the log.
+- `melee-2-fight.png`: the Combat panel as in game (short scene): small cooldown icons under your nameplate, and a
+  Rotation row (slots, cooldowns, Edit abilities) in the Attack style card under the stances.
 - `melee-3-proficiency.png`: the Melee proficiency window: what each level unlocks.
 
 Render: `node shot.js 2` (HTML in `index.html` + `abil.js`).
