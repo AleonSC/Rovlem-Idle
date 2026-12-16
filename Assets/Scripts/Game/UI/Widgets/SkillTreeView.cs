@@ -128,7 +128,7 @@ namespace Lemrov.Unity.UI
         static VisualElement Socket(int row, int col, int side)
         {
             var box = Ui.Div("row", "tree-socket-space");
-            box.EnableInClassList("right", side > 0);
+            box.EnableInClassList("left", side < 0);
             bool has = false;
             for (int i = 0; i < Sockets.GetLength(0); i++)
                 if (Sockets[i, 0] == row && Sockets[i, 1] == col && Sockets[i, 2] == side) has = true;
