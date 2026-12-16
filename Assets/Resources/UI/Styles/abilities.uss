@@ -134,7 +134,7 @@
 .combat-you-spacer { flex-grow: 1; }
 .combat-you-tag { margin-left: 8px; padding: 0 5px; font-size: 9px; color: var(--steel-light); border-color: var(--steel); }
 .bar.combat-you-bar { overflow: visible; }
-.food-popup { width: 420px; }
+.popup.food-popup { width: 420px; }
 .food-popup .food-tiles { justify-content: center; }
 .rotation-box { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: center; }
 .rotation-cell { width: 40px; height: 40px; margin-right: 5px; flex-shrink: 0; align-items: center; justify-content: center; border-color: var(--gold-dark); }
@@ -155,10 +155,11 @@
 .rotation-dps { font-size: 10px; color: var(--text-dim); }
 .rotation-edit { margin: 0 0 0 8px; flex-shrink: 0; }
 /* The Rotation popup: the rotation strip (cells, what fires next, Edit). */
-.combat-rotation-popup { width: 560px; }
-.combat-rotation-body .rotation-box { padding: 4px 0; }
+.popup.combat-rotation-popup { width: 600px; } /* .popup (modal.uss, imported later) sets 380px */
+.combat-rotation-body .rotation-box { flex-grow: 0; padding: 4px 0; }
+.combat-rotation-body .rotation-info { min-width: 160px; }
 /* The Style popup: STYLE and the style tiles, STANCE (or SPELL) and its chips, then the skill tree. */
-.combat-style-popup { width: 620px; }
+.popup.combat-style-popup { width: 660px; }
 .combat-style-bar > .combat-bar-label { margin: 12px 0 6px 0; }
 .combat-style-bar > .combat-bar-label.first { margin-top: 0; }
 .combat-style-bar .style-tiles { flex-shrink: 0; }
@@ -182,7 +183,7 @@
 .combat-style-bar .tree-btn { margin: 14px 0 0 0; align-self: flex-end; flex-shrink: 0; }
 
 /* ---- The Gear popup (the bar's Gear button) ---- */
-.combat-gear-popup { width: 520px; }
+.popup.combat-gear-popup { width: 520px; }
 .combat-gear-body .gear-totals { justify-content: center; margin: 0 0 12px 0; }
 .combat-gear-body .gear-stat { flex-grow: 0; flex-basis: auto; width: 96px; }
 .combat-gear-body .gear-stat.last { margin-right: 0; }
