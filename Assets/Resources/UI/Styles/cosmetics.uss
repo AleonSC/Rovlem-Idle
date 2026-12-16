@@ -862,7 +862,7 @@
 .portrait .quest-body { flex-direction: column; }
 .portrait .quest-list-scroll { width: auto; height: 180px; margin: 0 0 10px 0; }
 
-/* Potion belt (top bar, PotionWindow.cs): the loadout rows plus a doses bar and an Auto/Off seg + Choose/Clear on the right. */
+/* Potion belt (top bar, PotionWindow.cs): the loadout rows plus a doses bar and an Auto/Off seg + Choose ribbon / Clear diamond on the right. */
 .potion-doses { height: 6px; margin-top: 5px; }
 .potion-doses-combat > .bar-fill { background-color: var(--danger); }
 .potion-doses-skilling > .bar-fill { background-color: var(--good); }
@@ -872,6 +872,16 @@
 .potion-rule { margin: -4px 0 12px 0; }
 /* "POTION BELT" is long for this window: keep the plank wide enough (Unity measures letter-spaced text short). */
 .potion-window .window-plank-head .wood-plank.banner-head-plank { min-width: 290px; flex-shrink: 0; }
-.potion-btns { justify-content: flex-end; }
-.potion-btns > .btn { margin-left: 6px; }
+.potion-btns { justify-content: flex-end; align-items: center; }
+.ribbon.small.potion-ribbon { width: 112px; }
+/* Clear: a small red diamond with the trash icon (the profile card's delete look); .off when the slot is empty. */
+.potion-clear {
+    width: 24px; height: 24px; margin: 0 4px 4px 14px; rotate: 45deg; align-items: center; justify-content: center;
+    border-width: 1px; border-color: var(--danger); background-color: var(--danger-bg);
+    transition-property: background-color, border-color; transition-duration: 0.15s;
+}
+.potion-clear:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
+.potion-clear-icon { width: 11px; height: 14px; rotate: -45deg; -unity-background-image-tint-color: var(--danger-bright); }
+.potion-clear.off { opacity: 0.35; }
+.potion-clear.off:hover { background-color: var(--danger-bg); border-color: var(--danger); }
 .potion-pick-hint { margin-top: 4px; white-space: normal; -unity-text-align: middle-center; }
