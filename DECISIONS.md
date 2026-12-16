@@ -6,16 +6,6 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
-## 2026-12-16: Combat skill pages use one window with Abilities / Skill tree tabs
-- Decision: the Melee, Ranged and Magic pages put Abilities and the Skill tree in one full-width window with tabs
-  (mockup `mockups/skill-page-layout`, option B). Abilities are tall tiles with big icons and full descriptions, and can
-  be dragged and dropped onto rotation slots. The Skill tree is drawn as a tree (root, 3 branches, links) with sockets
-  left for side nodes.
-- Why: the side-by-side windows weren't the same size and "look off"; abilities needed "more emphasis on the icons
-  and the descriptions"; "the abilities section is perfect, except make it so players can drag and drop ability icons
-  into the rotation slot"; "make it more like a tree since i want to add side nodes one day".
-- Rejected: option A (both windows side by side at the same height).
-
 ## 2026-12-16: Gear slots list the bank's fitting gear
 - Decision: clicking an empty slot in the Gear window or the Combat Gear popup lists every bank item that fits it (best first) with Equip; clicking a taken slot shows only the worn item's stats and a button that sends it back to the bank. Replaces "the Gear window lists no gear to put on: that's the bank's job".
 - Why: "i want it to check the bank for all items compatible with the slot and show them in the list under when clicking on a blank slot. when clicking on a taken slot, just show the current item stats and the option to remove it to bank."
@@ -38,6 +28,16 @@ Entry format:
 - Why: the owner's reasoning (their words where possible; "not given" if they gave none).
 - Rejected: the other options, if there were any.
 ```
+
+## 2026-12-16: Combat skill pages use one window with Abilities / Skill tree tabs
+- Decision: the Melee, Ranged and Magic pages put Abilities and the Skill tree in one full-width window with tabs
+  (mockup `mockups/skill-page-layout`, option B). Abilities are tall tiles with big icons and full descriptions, and can
+  be dragged and dropped onto rotation slots. The Skill tree is drawn as a tree (root, 3 branches, links) with sockets
+  left for side nodes.
+- Why: the side-by-side windows weren't the same size and "look off"; abilities needed "more emphasis on the icons
+  and the descriptions"; "the abilities section is perfect, except make it so players can drag and drop ability icons
+  into the rotation slot"; "make it more like a tree since i want to add side nodes one day".
+- Rejected: option A (both windows side by side at the same height).
 
 ## 2026-12-16: Stealth follows a curve
 - Decision: a job's perception = the Thieving level you'll have 10 levels past it (99 max) + proficiency 99 + the gear
