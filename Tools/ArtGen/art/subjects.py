@@ -11,7 +11,7 @@ from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody,
 from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .survival import SURVIVAL_ICONS
-from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_regen, talent_speed, talent_xp, tool_whittler, ABILITY_ICONS
+from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, tool_whittler, ABILITY_ICONS
 from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, ash, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic, tool_censer
 from .herblore import POTIONS, apothecary_table, icon_mortar, pet_toad, potion, tool_pestle, vial
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
@@ -329,7 +329,7 @@ SUBJECTS = {
     "staff_astral": ("Items", staff("#1e2240", "#fff0c4")),
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
-        ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("regen", talent_regen), ("loot", talent_loot), ("xp", talent_xp))},
+        ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("loot", talent_loot), ("xp", talent_xp))},
     **{name: ("Talents", fn()) for name, fn in SURVIVAL_ICONS.items()},  # Hitpoints' Survival tree
     **{name: ("Abilities", fn()) for name, fn in ABILITY_ICONS.items()},
     # Foraging: plants, their produce, the bowstring, skill icon, pet and sickle tools

@@ -110,6 +110,7 @@ static partial class Tests
         Run("Hitpoints starts at 1, 100 HP a level", HitpointsStartAndMaxHp);
         Run("Survival tree: points, always on, every effect", SurvivalTree);
         Run("Survival tree: Undying saves one killing blow a fight", SurvivalUndying);
+        Run("Survival tree: Steady Breath eats after a kill, never wasting a bite", SurvivalRestEat);
         Run("Shop: buy rules and costs", ShopBuy);
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);

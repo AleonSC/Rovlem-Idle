@@ -22,7 +22,7 @@ namespace Lemrov
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
             // ---- Monsters (HP is x10 scale like the player's), nearest to town first ----
-            // Training Yard: dummies to practise on. They barely hit back, so a new player needs no food.
+            // Training Yard: dummies to practise on. They barely hit back, but with no HP regen a long fight still needs food.
             var straw = c.AddMonster(new MonsterDef { Id = "straw_dummy", Weakness = SkillIds.Melee, Name = "Straw Dummy", Hitpoints = 8, MaxHit = 1, AttackLevel = 1, DefenceLevel = 1, AttackSeconds = 4.0 });
             straw.Drops.Add(new Drop("coins", 1, 1, 0.5));
             straw.Drops.Add(Drop.AsCargo("log_normal", 2, 2, 0.7));
@@ -276,20 +276,20 @@ namespace Lemrov
         {
             Tree(c, SkillIds.Melee,
                 T("might", "Might", TalentEffect.MaxHit, 0.04), T("weapon_proficiency", "Weapon Proficiency", TalentEffect.Accuracy, 0.05), T("frenzy", "Frenzy", TalentEffect.Speed, 0.02),
-                T("iron_skin", "Iron Skin", TalentEffect.Evasion, 0.06), T("bloodthirst", "Bloodthirst", TalentEffect.Lifesteal, 0.02), T("second_wind", "Second Wind", TalentEffect.Regen, 0.25),
+                T("iron_skin", "Iron Skin", TalentEffect.Evasion, 0.06), T("bloodthirst", "Bloodthirst", TalentEffect.Lifesteal, 0.02), T("second_wind", "Second Wind", TalentEffect.FoodHeal, 0.05),
                 T("veteran", "Veteran", TalentEffect.Xp, 0.02), T("plunder", "Plunder", TalentEffect.Loot, 0.03), T("brutality", "Brutality", TalentEffect.Crit, 0.02));
             Tree(c, SkillIds.Ranged,
                 T("steady_aim", "Steady Aim", TalentEffect.Accuracy, 0.06), T("rapid_fire", "Rapid Fire", TalentEffect.Speed, 0.03), T("deadeye", "Deadeye", TalentEffect.Crit, 0.02),
-                T("fleet_foot", "Fleet Foot", TalentEffect.Evasion, 0.05), T("field_dressing", "Field Dressing", TalentEffect.Regen, 0.20), T("leeching_shots", "Leeching Shots", TalentEffect.Lifesteal, 0.015),
+                T("fleet_foot", "Fleet Foot", TalentEffect.Evasion, 0.05), T("field_dressing", "Field Dressing", TalentEffect.FoodHeal, 0.05), T("leeching_shots", "Leeching Shots", TalentEffect.Lifesteal, 0.015),
                 T("marksman", "Marksman", TalentEffect.Xp, 0.02), T("scavenger", "Scavenger", TalentEffect.Loot, 0.03), T("piercing_shots", "Piercing Shots", TalentEffect.MaxHit, 0.03));
             Tree(c, SkillIds.Magic,
                 T("arcane_power", "Arcane Power", TalentEffect.MaxHit, 0.05), T("focus", "Focus", TalentEffect.Accuracy, 0.05), T("overload", "Overload", TalentEffect.Crit, 0.02),
-                T("mana_shield", "Mana Shield", TalentEffect.Evasion, 0.05), T("drain_life", "Drain Life", TalentEffect.Lifesteal, 0.02), T("meditation", "Meditation", TalentEffect.Regen, 0.20),
+                T("mana_shield", "Mana Shield", TalentEffect.Evasion, 0.05), T("drain_life", "Drain Life", TalentEffect.Lifesteal, 0.02), T("meditation", "Meditation", TalentEffect.FoodHeal, 0.05),
                 T("scholar", "Scholar", TalentEffect.Xp, 0.02), T("transmute", "Transmute", TalentEffect.Loot, 0.03), T("quicken", "Quicken", TalentEffect.Speed, 0.02));
             // Hitpoints' Survival tree: always on. Branches Endurance, Recovery and Grit (top to bottom in each).
             Tree(c, SkillIds.Hitpoints,
                 T("thick_hide", "Thick Hide", TalentEffect.MaxHp, 0.03), T("hardy", "Hardy", TalentEffect.Toughness, 0.02), T("last_stand", "Last Stand", TalentEffect.LastStand, 0.06),
-                T("steady_breath", "Steady Breath", TalentEffect.Regen, 0.15), T("hearty_appetite", "Hearty Appetite", TalentEffect.FoodHeal, 0.06), T("light_eater", "Light Eater", TalentEffect.LightEater, 0.04),
+                T("steady_breath", "Steady Breath", TalentEffect.RestEat, 0.08), T("hearty_appetite", "Hearty Appetite", TalentEffect.FoodHeal, 0.06), T("light_eater", "Light Eater", TalentEffect.LightEater, 0.04),
                 T("shake_it_off", "Shake It Off", TalentEffect.Knockout, 8), T("watchful", "Watchful", TalentEffect.AutoEat, 0.03), T("undying", "Undying", TalentEffect.Undying, 0.04));
         }
 

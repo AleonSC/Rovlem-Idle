@@ -13,6 +13,8 @@ static partial class Tests
         int kills = 0, hits = 0;
         g.MonsterKilled += m => kills++;
         g.CombatHit += h => { if (h.ByPlayer && h.Hit) hits++; };
+        g.State.Bank.Add("shrimp", 500); // no HP regen: a level 1 fighter needs food for chickens
+        g.SetFood("shrimp");
         string why;
         double xp0 = g.State.Skill(SkillIds.Melee).Xp + g.State.Skill(SkillIds.Hitpoints).Xp;
         Check(g.StartCombat("chicken", out why), "start combat");
@@ -41,7 +43,8 @@ static partial class Tests
         Check(g.StartCombat("straw_dummy", out why), "dummies are open: " + why);
         Check(content.Monster("straw_dummy").MaxHit < content.Monster("chicken").MaxHit, "dummies barely hit back");
 
-        // Beat 20 armoured dummies (no food needed) and the outskirts open, live or offline, with an event.
+        // Beat 20 armoured dummies (with the tutorial's shrimp: no HP regen) and the outskirts open, live or offline, with an event.
+        g.State.Bank.Add("shrimp", 50); g.SetFood("shrimp");
         var opened = new List<string>();
         g.AreaOpened += a => opened.Add(a.Id);
         Check(g.StartCombat("armoured_dummy", out why), "armoured dummy: " + why);
@@ -359,15 +362,14 @@ static partial class Tests
         g.State.Bank.Add("moonray", 1000);
         g.SetFood("moonray");
         double taken = CombatFormulas.DamageTakenPerKill(content, g.State, m), lost = CombatFormulas.HpLostPerKill(content, g.State, m);
-        double regen = PlayerHealth.Max(g.Content, g.State) * GameRules.HpRegenPerSecond * CombatFormulas.SecondsPerKill(content, g.State, m);
-        Check(taken > 0 && Math.Abs(lost - Math.Max(0, taken - regen)) < 1e-6, "HP lost = damage taken - regen: " + taken + " - " + regen);
+        Check(taken > 0 && Math.Abs(lost - taken) < 1e-6, "no regen: HP lost = damage taken: " + taken + " vs " + lost);
         if (lost > 0) Check(CombatFormulas.KillsOnFood(content, g.State, m) == Math.Floor(1000 * 2400 / lost), "kills = food healing / HP lost per kill");
         string why;
         g.StartCombat("bandit", out why);
         g.Tick(900);
         double kills = g.State.Stats.Get(Stat.Kills("bandit")), real = kills > 0 ? g.State.Stats.Get(Stat.DamageTaken) / kills : 0;
         Check(kills > 20 && real > taken * 0.75 && real < taken * 1.33, "damage estimate near a real fight: " + kills + " kills, " + taken + " est vs " + real + " per kill");
-        Check(CombatFormulas.KillsOnFood(content, g.State, content.Monster("straw_dummy")) == double.PositiveInfinity, "regen out-heals the straw dummy");
+        Check(CombatFormulas.KillsOnFood(content, g.State, content.Monster("straw_dummy")) < double.PositiveInfinity, "no regen: even the straw dummy costs food");
     }
 
     static void MeleeTraining()
@@ -544,6 +546,7 @@ static partial class Tests
         Check(CombatStyle.Of(content, g.State) == SkillIds.Melee, "bare hands are melee");
         foreach (var id in new[] { "bow_normal", "staff_normal", "bronze_sword" }) g.State.Bank.Add(id, 1);
         g.State.Bank.Add("arrow_wooden", 1000); g.State.Bank.Add("glyph_air", 1000); // Ranged and Magic need ammo
+        g.State.Bank.Add("shrimp", 500); g.SetFood("shrimp"); // and food: no HP regen
         Check(g.Equip("bow_normal", out why), "wear a bow at Ranged 1: " + why);
         Check(CombatStyle.Of(content, g.State) == SkillIds.Ranged, "a bow is ranged");
         Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.RangedAttackSeconds) < 1e-9, "ranged attack speed");
@@ -985,28 +988,27 @@ static partial class Tests
         Check(biggest == CombatFormulas.CritHit(content, l.State) && biggest > CombatFormulas.PlayerMaxHit(content, l.State), "a crit deals 150% of max hit: " + biggest);
         Check(l.State.Stats.Get(Stat.DoubleLoot) == kills && l.State.Stats.Get(Stat.ItemGained("bones")) == kills * 2 * 2, "plunder doubles the loot: " + l.State.Stats.Get(Stat.ItemGained("bones")));
         Check(l.State.Stats.Get(Stat.HpLeeched) > 0, "bloodthirst heals");
-        // Second Wind: more regen while fighting.
-        var r0 = NewGame(1); var r1 = NewGame(1);
-        foreach (var x in new[] { r0, r1 })
-        {
-            foreach (var id in new[] { SkillIds.Melee, SkillIds.Hitpoints }) x.State.Skill(id).Xp = XpTable.XpForLevel(60);
-            if (x == r1) foreach (var t in new[] { "melee_iron_skin", "melee_iron_skin", "melee_iron_skin", "melee_bloodthirst", "melee_bloodthirst", "melee_bloodthirst",
-                "melee_second_wind", "melee_second_wind", "melee_second_wind", "melee_second_wind" }) Check(x.LearnTalent(t, out why), t + ": " + why);
-        }
-        Check(Math.Abs(Talents.Bonus(content, r1.State, SkillIds.Melee, TalentEffect.Regen) - 1.0) < 1e-9 && Talents.Bonus(content, r0.State, SkillIds.Melee, TalentEffect.Regen) == 0, "second wind: +100% regen at rank 4");
-        // And it really heals twice as fast in a fight: same wound, half a second before anyone swings.
-        double[] healed = new double[2];
-        for (int k = 0; k < 2; k++)
-        {
-            var x = k == 0 ? r0 : r1;
-            PlayerHealth.Ensure(x.Content, x.State);
-            PlayerHealth.Hurt(x.Content, x.State, 50);
-            double hp = PlayerHealth.Current(x.Content, x.State);
-            Check(x.StartCombat("chicken", out why), "fight: " + why);
-            x.Tick(0.5);
-            healed[k] = PlayerHealth.Current(x.Content, x.State) - hp;
-        }
-        Check(healed[0] > 0 && Math.Abs(healed[1] / healed[0] - 2) < 1e-6, "second wind doubles regen in combat: " + healed[0] + " vs " + healed[1]);
+        // No natural regen: a wounded fighter stays wounded; only a regen potion (Mint Mending) heals over time.
+        var r = NewGame(1);
+        r.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(60);
+        PlayerHealth.Ensure(r.Content, r.State);
+        PlayerHealth.Hurt(r.Content, r.State, 50);
+        double hp = PlayerHealth.Current(r.Content, r.State);
+        Check(r.StartCombat("chicken", out why), "fight: " + why);
+        r.Tick(0.5);
+        Check(PlayerHealth.Current(r.Content, r.State) == hp, "no HP regen in a fight without a potion");
+        r.State.Bank.Add("mint_mending", 1);
+        Check(r.UsePotion("mint_mending", out why), "drink: " + why);
+        hp = PlayerHealth.Current(r.Content, r.State);
+        r.Tick(0.5);
+        double want = PlayerHealth.Max(r.Content, r.State) * 0.01 * 0.5;
+        Check(Math.Abs(PlayerHealth.Current(r.Content, r.State) - hp - want) < 1e-6, "Mint Mending: 1% of max HP a second: " + (PlayerHealth.Current(r.Content, r.State) - hp) + " vs " + want);
+        // Second Wind: more HP a bite while fighting with Melee.
+        var fish = content.Item("trout");
+        var w = NewGame(1);
+        double plainHeal = PlayerHealth.FoodHeal(content, w.State, fish);
+        w.State.Talents["melee_second_wind"] = 4;
+        Check(Math.Abs(PlayerHealth.FoodHeal(content, w.State, fish) - plainHeal * 1.2) < 1e-9, "second wind 4: +20% food healing with Melee");
     }
 
     static string FightRun(string monster, double step, double total, bool food)
@@ -1212,11 +1214,42 @@ static partial class Tests
         st.Talents["hitpoints_shake_it_off"] = 5;
         Check(PlayerHealth.KnockoutSeconds(content, st) == GameRules.KnockoutStunSeconds - 40, "Shake It Off 5: 40s off");
 
-        // Steady Breath stacks with the style's own regen talent.
-        st.Talents["hitpoints_steady_breath"] = 2;
+        // Hearty Appetite stacks with the style's own food talent (Second Wind for Melee).
         st.Talents["melee_second_wind"] = 1;
-        Check(Math.Abs(PlayerHealth.RegenBonus(content, st, SkillIds.Melee) - 0.55) < 1e-9, "Steady Breath 2 + Second Wind 1: +55% regen");
-        Check(Math.Abs(PlayerHealth.RegenBonus(content, st, SkillIds.Magic) - 0.30) < 1e-9, "fighting with Magic: Steady Breath only");
+        Check(Math.Abs(PlayerHealth.FoodHealBonus(content, st) - 0.35) < 1e-9, "Hearty Appetite 5 + Second Wind 1: +35% food healing");
+        st.Talents.Remove("melee_second_wind");
+
+        // Steady Breath: after a kill, eat up to 8% a rank above the auto-eat line (capped), never wasting a bite.
+        Check(PlayerHealth.RestEatAt(content, st) == 0, "no after-kill eating without Steady Breath");
+        st.Talents["hitpoints_steady_breath"] = 2;
+        Check(Math.Abs(PlayerHealth.RestEatAt(content, st) - 0.71) < 1e-9, "Steady Breath 2 with Watchful 5: eat after a kill below 71%");
+        st.Talents["hitpoints_steady_breath"] = 5;
+        Check(PlayerHealth.RestEatAt(content, st) == GameRules.MaxRestEatThreshold, "after-kill line capped at 90%");
+    }
+
+    /// <summary>Steady Breath: after a kill you eat back up towards its line (above the auto-eat line), whole bites only.</summary>
+    static void SurvivalRestEat()
+    {
+        string why;
+        foreach (bool talent in new[] { false, true })
+        {
+            var g = NewGame(3);
+            var st = g.State;
+            st.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(30);
+            st.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(60);
+            st.Bank.Add("trout", 100);
+            g.SetFood("trout");
+            if (talent) st.Talents["hitpoints_steady_breath"] = 5;
+            PlayerHealth.Ensure(content, st);
+            double max = PlayerHealth.Max(content, st), heal = PlayerHealth.FoodHeal(content, st, content.Item("trout"));
+            st.PlayerHp = max * 0.5; // above the auto-eat line: only Steady Breath eats here
+            Check(g.StartCombat("chicken", out why), "fight: " + why);
+            while (st.Stats.Get(Stat.Kills("chicken")) == 0) g.Tick(0.1);
+            double hp = PlayerHealth.Current(content, st);
+            if (!talent) { Check(st.Stats.Get(Stat.FoodEaten) == 0, "without Steady Breath nothing is eaten above the line"); continue; }
+            Check(st.Stats.Get(Stat.FoodEaten) > 0, "Steady Breath eats after the kill");
+            Check(hp <= max && (hp >= max * PlayerHealth.RestEatAt(content, st) || hp + heal > max), "ate up to the line or until a bite would be wasted: " + hp + " / " + max);
+        }
     }
 
     /// <summary>Undying: a killing blow leaves you on 1 HP instead, once a fight; the next one kills.</summary>

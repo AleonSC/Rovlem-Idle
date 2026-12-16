@@ -46,7 +46,8 @@ and, at 99, gloves with a perk of their own.
 - **Metal**: ores → bars (bronze 1, iron 10, steel 30, duskite 50, starsteel 70, aurorite 85, astralite 94). Bars
   make gear, lockpicks and workplaces, and buy tools.
 - **Food**: fish → cooked food (heals 60 to 2,400) for combat. Foraged and farmed food needs no cooking but heals a
-  little less.
+  little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line) is how you heal, plus
+  a Mint Mending potion (1% of max HP a second while it lasts) and lifesteal. No food, and you'll be knocked out sooner or later.
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
 - **Ranged**: logs + feathers → arrows (Fletching); Crafting carves bows, Fletching strings them.
 - **Magic**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
@@ -110,11 +111,11 @@ and, at 99, gloves with a perk of their own.
 - **Combat style pages** (Melee, Ranged, Magic): one window with Abilities / Skill tree tabs.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
-- **Hitpoints page**: a Vitals card (HP with the auto-eat line, regen, damage taken, food healing, auto-eat line,
+- **Hitpoints page**: a Vitals card (HP with the auto-eat line, the after-kill eat line, damage taken, food healing, auto-eat line,
   knock-out time, share of combat level; base values, the tree's bonus in green) above its **Survival tree**: same
   look and rules as the style trees (a point every 3 Hitpoints levels), but always on, whatever style you fight with.
   Endurance: Thick Hide (+3% max HP), Hardy (−2% damage taken), Last Stand (−6% damage taken under 25% HP). Recovery:
-  Steady Breath (+15% regen, stacks with the style's regen talent), Hearty Appetite (+6% food healing), Light Eater
+  Steady Breath (after each kill, eat up to 8% above the auto-eat line, whole bites only, at most 90%), Hearty Appetite (+6% food healing), Light Eater
   (4% chance a bite isn't used). Grit: Shake It Off (−8 s knock-out at 0 Stature), Watchful (auto-eat 3% sooner),
   Undying (4% chance to live through a killing blow on 1 HP, once a fight). Per rank, 5 ranks each. Caps: at most 50%
   less damage, auto-eat line at most 70%, knock-out at least 10 s.

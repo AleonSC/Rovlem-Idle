@@ -19,8 +19,6 @@ namespace Lemrov
         Crit,
         /// <summary>Heal this share of the damage you deal.</summary>
         Lifesteal,
-        /// <summary>+% HP regeneration while fighting.</summary>
-        Regen,
         /// <summary>Chance a kill drops double loot.</summary>
         Loot,
         /// <summary>+% XP in the style's skill.</summary>
@@ -42,6 +40,8 @@ namespace Lemrov
         AutoEat,
         /// <summary>Chance to live through a killing blow on 1 HP, once a fight (each monster).</summary>
         Undying,
+        /// <summary>After a kill, eat up to this share of max HP above the auto-eat line (never wasting a bite).</summary>
+        RestEat,
     }
 
     /// <summary>
@@ -152,7 +152,6 @@ namespace Lemrov
                 case TalentEffect.Speed: return "−" + pct + " attack time";
                 case TalentEffect.Crit: return pct + " critical hits (" + Format.Percent(GameRules.CritDamage) + " of max hit)";
                 case TalentEffect.Lifesteal: return "Heal " + pct + " of damage dealt";
-                case TalentEffect.Regen: return "+" + pct + " HP regeneration";
                 case TalentEffect.Loot: return pct + " chance of double loot";
                 case TalentEffect.MaxHp: return "+" + pct + " max HP";
                 case TalentEffect.Toughness: return "−" + pct + " damage taken";
@@ -161,6 +160,7 @@ namespace Lemrov
                 case TalentEffect.LightEater: return pct + " chance a bite of food isn't used";
                 case TalentEffect.Knockout: return "−" + Format.Whole(value) + "s knock-out time";
                 case TalentEffect.AutoEat: return "Auto-eat " + pct + " sooner";
+                case TalentEffect.RestEat: return "After a kill, eat up to " + pct + " above the auto-eat line";
                 case TalentEffect.Undying: return pct + " chance to live through a killing blow, once a fight";
                 default: return "+" + pct + " XP";
             }

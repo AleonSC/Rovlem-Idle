@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The Hitpoints page's Vitals card, above its Survival tree: your HP (with the auto-eat line) and what Hitpoints
-    /// does for you now: regen, damage taken, food healing, the auto-eat line, the knock-out and the share of combat
+    /// does for you now: the after-kill eat line, damage taken, food healing, the auto-eat line, the knock-out and the share of combat
     /// level. Each box shows its base, and in green what the tree adds (rules in Core <see cref="PlayerHealth"/>).
     /// </summary>
     public sealed class VitalsCard
@@ -16,7 +16,7 @@ namespace Lemrov.Unity.UI
         readonly Label hpValue, hpMax, hpSub;
         readonly Bar hpBar;
         readonly VisualElement eatTick;
-        readonly Box regen, damage, food, eat, knockout, combat;
+        readonly Box restEat, damage, food, eat, knockout, combat;
         long stamp;
 
         /// <summary>One stat box: icon well, label, value (gold), then the base (dim) and the tree's bonus (green).</summary>
@@ -84,9 +84,9 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(hp, "Your HP: " + GameRules.HpPerHitpointsLevel + " a Hitpoints level, more with Thick Hide. Food is eaten below the line.");
             row.Add(hp);
 
-            regen = Add(row, Art.Talent(TalentEffect.Regen), "Regen", "HP regained every second while you fight: Steady Breath, your style's own regen talent and potions add to it");
+            restEat = Add(row, Art.Talent(TalentEffect.RestEat), "After a kill", "Steady Breath: after each kill you eat up to this share of max HP, never wasting a bite. HP doesn't regenerate on its own");
             damage = Add(row, Art.Talent(TalentEffect.Toughness), "Damage taken", "Hardy cuts every hit you take; Last Stand cuts more while you're low");
-            food = Add(row, Art.Talent(TalentEffect.FoodHeal), "Food heals", "HP one bite of your chosen food heals (Hearty Appetite). Light Eater sometimes saves the bite");
+            food = Add(row, Art.Talent(TalentEffect.FoodHeal), "Food heals", "HP one bite of your chosen food heals (Hearty Appetite and your style's food talent). Light Eater sometimes saves the bite");
             eat = Add(row, Art.Talent(TalentEffect.AutoEat), "Auto-eat", "You eat when HP falls below this share of max HP (Watchful raises it)");
             knockout = Add(row, Art.Talent(TalentEffect.Knockout), "Knock-out", "How long you're out at 0 Stature while thieving (Shake It Off shortens it)");
             combat = Add(row, Art.Skill("combat"), "Combat level", "Hitpoints counts for " + Format.Percent(CombatStyle.HitpointsWeight) + " of your combat level");
@@ -120,14 +120,13 @@ namespace Lemrov.Unity.UI
             Ui.SetText(hpSub, thick > 0 ? "+" + Format.Percent(thick) + " max (Thick Hide)" : Format.Whole(CombatFormulas.PlayerMaxHp(level)) + " from level " + level);
             eatTick.style.left = Length.Percent((float)(eatAt * 100));
 
-            double regenMore = PlayerHealth.RegenBonus(c, st, CombatStyle.Of(c, st));
-            regen.Set((max * GameRules.HpRegenPerSecond * (1 + regenMore)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture),
-                " HP/s", Format.Percent(GameRules.HpRegenPerSecond) + " of max a second", regenMore > 0 ? "+" + Format.Percent(regenMore) : null);
+            double restAt = PlayerHealth.RestEatAt(c, st);
+            restEat.Set(restAt > 0 ? Format.Percent(restAt) : "—", "", restAt > 0 ? "of max HP" : "needs Steady Breath", null);
 
             double hardy = Talents.Survival(c, st, TalentEffect.Toughness), last = Talents.Survival(c, st, TalentEffect.LastStand);
             damage.Set(hardy > 0 ? "−" + Format.Percent(hardy) : "—", "", last > 0 ? "−" + Format.Percent(last) + " more under " + Format.Percent(GameRules.LastStandFraction) : "from Hardy", null);
 
-            double heal = Talents.Survival(c, st, TalentEffect.FoodHeal), light = Talents.Survival(c, st, TalentEffect.LightEater);
+            double heal = PlayerHealth.FoodHealBonus(c, st), light = Talents.Survival(c, st, TalentEffect.LightEater);
             if (foodItem != null && foodItem.Heal > 0)
             {
                 Art.Set(food.Icon, Art.Item(foodItem.Id));

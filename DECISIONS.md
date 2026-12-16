@@ -6,6 +6,17 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: No natural HP regen
+- Decision: HP doesn't regenerate on its own. Auto-eat is the passive way to heal; a regen item (Mint Mending, now
+  1% of max HP a second) and lifesteal/Soul Siphon stay. The regen talents are replaced, not boosted: Second Wind,
+  Field Dressing and Meditation give +food healing; Steady Breath eats after a kill (up to a line above the auto-eat
+  one, whole bites only). Threat tags are retuned (Easy < 8%, Fair < 35% of max HP a kill) instead of cutting monster
+  damage. Dummies keep hitting: no food means a knock-out.
+- Why: "auto eat should be the only way to passively regain hp unless using a specific item"; "its fine if no food
+  gets knocked out, thats the point".
+- Rejected: regen talents that only boost potion regen; Mint Mending at 0.5%/s; dropping lifesteal; harmless
+  dummies or starter food; lowering every monster's max hit; leaving threat tags as they were.
+
 ## 2026-12-16: Bank Skilling filter, not a tab
 - Decision: the bank gets a "Skilling" filter chip (next to Sort) that narrows the open tab to skilling items: outfits,
   skill gloves, skilling jewellery, Thieving stealth items and Devotion relics. The normal grid, only those items.
