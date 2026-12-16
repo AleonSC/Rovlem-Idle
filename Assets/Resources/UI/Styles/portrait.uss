@@ -160,7 +160,11 @@
 .portrait .bank-editor-hint { white-space: normal; font-size: 11px; }
 .portrait .bank-editor-buttons { flex-wrap: nowrap; flex-shrink: 0; }
 .portrait .bank-editor-delete { margin-left: 0; }
-.portrait .combat-row { flex-direction: column; max-width: none; }
+.portrait .combat-bar { flex-wrap: wrap; }
+.portrait .combat-bar-sep { display: none; }
+.portrait .combat-you { width: 100%; margin: 0 0 8px 0; }
+.portrait .rotation-box, .portrait .combat-style-bar .stance-pick { width: 100%; flex-grow: 0; margin-top: 8px; }
+.portrait .combat-style-bar .style-tile { flex-grow: 1; width: auto; }
 /* Column direction: a 0 basis would mean 0 height, so cells take their content's height. */
 .portrait .combat-cell { margin-right: 0; flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
 /* Stacked cards keep the full width when minimized, so the column stays even. */
@@ -170,7 +174,6 @@
 .portrait .style-page-row > .card { margin-right: 0; flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
 .portrait .ability-slot { width: 58px; }
 .portrait .ability-slot-well { width: 44px; height: 44px; }
-.portrait .rotation-cell { width: 52px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
@@ -224,9 +227,9 @@
 .portrait .proficiency-bar { height: 30px; }
 /* Scene caption: stays inside the scene. */
 .portrait .scene-caption { max-width: 96%; font-size: 11px; }
-/* Combat: plates wide enough for "Elder Drake 2200 / 2200" on one line; stacked cards get a gap. */
+/* Combat: the enemy plate wide enough for "Elder Drake 2200 / 2200" on one line. */
 .portrait .combat-plate { width: 172px; }
-.portrait .combat-streak { top: 66px; } /* below the nameplates, which fill the width */
+.portrait .combat-streak { top: 66px; } /* below the enemy's nameplate */
 .portrait .combat-cell { margin-bottom: 10px; }
 .portrait .node-group-head { margin-right: 0; }
 .portrait .min-corner > .fancy-header { margin-left: 36px; margin-right: 36px; }

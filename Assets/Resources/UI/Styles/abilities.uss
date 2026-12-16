@@ -86,14 +86,6 @@
 .loadout-wear-line { font-size: 11px; color: var(--text-dim); }
 .loadout-wear-line.editing { color: var(--gold); }
 .loadout-wear-btn { margin: 0 0 0 8px; }
-.gear-card-spacer { flex-grow: 1; }
-/* The food row at the bottom of the Equipment card (FoodBox row mode). */
-.food-box.food-row { padding: 8px 10px; margin-top: 12px; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); }
-.food-row .food-slot { width: 44px; height: 44px; }
-.food-row .food-slot .item-icon { width: 32px; height: 32px; }
-.food-row .food-name { font-size: 13px; }
-.food-row-status { font-size: 11px; color: var(--text-dim); }
-
 /* Slot picker popup (CombatPanel.OpenSlotPicker). */
 .slot-picker-popup { width: 460px; }
 .slot-picker-section { margin-bottom: 8px; }
@@ -107,55 +99,80 @@
 .slot-picker-why { color: var(--danger-light); }
 .slot-picker-empty, .slot-picker-note { margin-top: 6px; -unity-text-align: middle-center; white-space: normal; }
 
-/* ---- Attack style card ---- */
-.style-line { align-items: center; margin: 8px 0 4px 0; }
-.style-line-text { flex-grow: 1; flex-shrink: 1; font-size: 11px; color: var(--text-dim); white-space: normal; }
-.style-line .tree-btn { margin: 0 0 0 8px; align-self: center; }
-.stance-section { margin-top: 8px; margin-bottom: 6px; }
-.rotation-head { align-items: center; margin-top: 8px; margin-bottom: 6px; }
-.rotation-section { flex-grow: 1; margin: 0; }
-.rotation-edit { margin: 0 0 0 8px; }
-.rotation-strip { justify-content: space-between; }
-.rotation-cell { width: 64px; align-items: center; flex-shrink: 1; }
-.rotation-well { width: 46px; height: 46px; align-items: center; justify-content: center; border-color: var(--gold-dark); }
-.rotation-icon { width: 34px; height: 34px; }
-.rotation-lock { display: none; width: 16px; height: 16px; }
+/* ---- The Combat panel's two long bars (CombatPanel.BuildVitals, BuildStyleBar): dim banner cards in one row ---- */
+.combat-bar { align-items: center; flex-shrink: 0; max-width: 1254px; margin-bottom: 10px; padding: 8px 14px; }
+.combat-bar-label { font-size: 10px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); margin-right: 8px; flex-shrink: 0; }
+.combat-bar-sep { width: 1px; align-self: stretch; margin: 4px 12px; background-color: var(--border); flex-shrink: 0; }
+/* Bar 1: you (HP with the eat line, swing), the food, the rotation. */
+.combat-you { width: 330px; flex-shrink: 1; min-width: 180px; margin-right: 14px; }
+.combat-you-line { align-items: center; margin-bottom: 4px; }
+.combat-you-hp { font-size: 13px; -unity-font-style: bold; color: var(--text); }
+.combat-you-tag { margin-left: 8px; padding: 0 5px; font-size: 9px; color: var(--steel-light); border-color: var(--steel); }
+.combat-you-bar { height: 12px; border-color: var(--border); }
+.bar.combat-you-bar.low > .bar-fill { background-color: var(--danger-bright); }
+.combat-you-swing { margin-top: 3px; height: 4px; }
+.food-box.food-row { flex-shrink: 0; padding: 0; margin: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.food-row .food-slot { width: 44px; height: 44px; }
+.food-row .food-slot .item-icon { width: 32px; height: 32px; }
+.food-row .food-name { font-size: 12px; }
+.food-row-status { font-size: 10px; color: var(--text-dim); }
+.food-row .food-change { margin-left: 8px; }
+.rotation-box { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: center; }
+.rotation-cell { width: 40px; height: 40px; margin-right: 5px; flex-shrink: 0; align-items: center; justify-content: center; border-color: var(--gold-dark); }
+.rotation-icon { width: 30px; height: 30px; }
+.rotation-lock { display: none; width: 12px; height: 12px; }
 .rotation-cell.locked .rotation-lock { display: flex; }
-.rotation-cell.locked, .rotation-cell.empty { opacity: 0.5; }
-.rotation-cell.locked .rotation-well, .rotation-cell.empty .rotation-well { border-color: var(--border); background-color: var(--panel-2); }
+.rotation-name { display: none; font-size: 8px; color: var(--steel-light); }
+.rotation-cell.locked .rotation-name { display: flex; }
+.rotation-cell.locked, .rotation-cell.empty { opacity: 0.55; border-color: var(--border); background-color: var(--panel-2); }
 .rotation-cell.cooling .rotation-icon { opacity: 0.45; }
-.rotation-cell.next .rotation-well { border-color: var(--gold-bright); border-width: 2px; }
+.rotation-cell.next { border-color: var(--gold-bright); border-width: 2px; }
 .rotation-time {
     position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-text-align: middle-center;
-    font-size: 14px; -unity-font-style: bold; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+    font-size: 12px; -unity-font-style: bold; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
 }
-.rotation-name { margin-top: 4px; font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
-.rotation-cell.next .rotation-name { color: var(--gold-bright); -unity-font-style: bold; }
-.rotation-foot { justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 6px; border-top-width: 1px; border-color: var(--border); }
-.rotation-dps { font-size: 11px; color: var(--text-dim); }
-.rotation-prof { font-size: 11px; color: var(--steel); }
-
-/* ---- Minimized: one even strip per card (both the same height) ---- */
-.min-summary { display: none; align-items: center; height: 26px; margin-top: 6px; margin-right: 26px; }
-.minimized > .min-summary { display: flex; }
-.min-summary-icon { width: 20px; height: 20px; margin-right: 4px; opacity: 0.45; }
-.min-summary-icon.selected, .min-summary-rot { opacity: 1; }
-.min-summary-text { font-size: 12px; -unity-font-style: bold; color: var(--gold-bright); margin: 0 8px; }
-.min-summary-dim { font-size: 11px; color: var(--text-dim); }
-.min-summary-points { flex-grow: 1; -unity-text-align: middle-right; font-size: 11px; -unity-font-style: bold; color: var(--gold); }
-
-/* ---- The fight scene: cooldowns under your plate, the stun tag, the ability's name over the foe ---- */
-.combat-plate-abilities { margin-top: 5px; align-items: center; }
-.combat-cd { width: 24px; height: 24px; margin-right: 3px; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); }
-.combat-cd.ready { border-color: var(--gold-dark); }
-.combat-cd.next { border-color: var(--gold-bright); }
-.combat-cd-icon { position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; opacity: 0.4; }
-.combat-cd.ready .combat-cd-icon { opacity: 1; }
-.combat-cd-text {
-    position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-text-align: middle-center;
-    font-size: 10px; -unity-font-style: bold; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+.rotation-info { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 6px; }
+.rotation-next { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
+.rotation-dps { font-size: 10px; color: var(--text-dim); }
+.rotation-edit { margin: 0 0 0 8px; flex-shrink: 0; }
+/* Bar 2: style tiles, stances or spells (compact row tiles), the skill tree. */
+.combat-style-bar .style-tiles { flex-shrink: 0; }
+.combat-style-bar .style-tile { flex-grow: 0; flex-basis: auto; width: 104px; height: 44px; padding: 0 8px; margin-right: 6px; }
+.combat-style-bar .style-tile.last { margin-right: 0; }
+.combat-style-bar .style-tile-icon { width: 24px; height: 24px; }
+.combat-style-bar .stance-pick { flex-grow: 1; flex-shrink: 1; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; }
+.combat-style-bar .stance-chip {
+    flex-grow: 1; flex-basis: 0; min-width: 0; width: auto; height: 44px; margin: 0 6px 0 0; padding: 0 8px;
+    align-items: center; border-radius: 0;
 }
-.combat-cd-next { margin-left: 4px; font-size: 10px; -unity-font-style: bold; color: var(--gold); }
+.combat-style-bar .stance-chip.last { margin-right: 0; }
+.combat-style-bar .stance-icon, .combat-style-bar .spell-chip > .icon-small { width: 24px; height: 24px; margin-right: 8px; flex-shrink: 0; }
+.stance-col { flex-shrink: 1; min-width: 0; }
+.combat-style-bar .stance-name { margin: 0 0 2px 0; -unity-text-align: middle-left; }
+.combat-style-bar .stance-tags { justify-content: flex-start; flex-wrap: nowrap; }
+.combat-style-bar .stance-tag { margin: 0 3px 0 0; padding: 0 4px; font-size: 9px; }
+.combat-style-bar .spell-chip.picked { background-color: var(--panel-3); border-color: var(--gold); }
+.combat-style-bar .spell-chip.picked .stance-name { color: var(--gold-bright); }
+.combat-style-bar .spell-chip.picked .spell-chip-casts { color: var(--text-dim); }
+.combat-style-bar .tree-btn { margin: 0; align-self: center; flex-shrink: 0; }
+
+/* ---- The Gear button on the scene (bottom left) and its popup ---- */
+.combat-gear-btn { position: absolute; left: 14px; bottom: 14px; align-items: center; }
+.combat-gear-well { width: 54px; height: 54px; align-items: center; justify-content: center; border-width: 2px; border-color: var(--gold); background-color: var(--scrim-panel); transition-property: border-color, scale; transition-duration: 0.12s; }
+.combat-gear-btn:hover .combat-gear-well { border-color: var(--gold-bright); scale: 1.05 1.05; }
+.combat-gear-icon { width: 38px; height: 38px; }
+.combat-gear-icon.empty { opacity: 0.3; }
+.combat-gear-tag { position: absolute; bottom: -9px; padding: 0 5px; font-size: 9px; }
+.combat-gear-col { margin-left: 8px; padding: 3px 8px; background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border-light); }
+.combat-gear-name { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
+.combat-gear-stats { font-size: 10px; color: var(--text-dim); }
+.combat-gear-popup { width: 520px; }
+.combat-gear-body .gear-totals { justify-content: center; margin: 0 0 12px 0; }
+.combat-gear-body .gear-stat { flex-grow: 0; flex-basis: auto; width: 96px; }
+.combat-gear-body .gear-stat.last { margin-right: 0; }
+.combat-gear-body .spell-row { margin-top: 10px; }
+
+/* ---- The fight scene: the enemy's state tag, the ability's name over the foe ---- */
 .combat-stun-tag { margin-top: 5px; align-self: flex-start; padding: 0 6px; font-size: 10px; }
 .combat-ability-pop { position: absolute; right: 150px; top: 46px; padding: 1px 8px; font-size: 11px; letter-spacing: 1.5px; }
 .splat-bleed { color: var(--danger-light); }

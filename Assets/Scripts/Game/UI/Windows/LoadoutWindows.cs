@@ -160,7 +160,7 @@ namespace Lemrov.Unity.UI
             Body.Add(list);
         }
 
-        /// <summary>A stat box (value over caps label); also the Combat panel's Equipment card.</summary>
+        /// <summary>A stat box (value over caps label); also the Combat panel's Gear popup.</summary>
         internal static Label Stat(VisualElement parent, string caps, string hint)
         {
             var box = Ui.Div("gear-stat");
@@ -182,7 +182,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Select a slot (the top bar's totem chips open their pocket).</summary>
         public void Pick(EquipSlot pick) { slot = pick; Rebuild(); }
 
-        /// <summary>Show a set at a slot (the Combat panel's Equipment card opens the combat set).</summary>
+        /// <summary>Show a set at a slot (the Combat panel's Gear popup opens the combat set).</summary>
         public void Show(string key, EquipSlot pick) { viewKey = key == game.WornGearSet ? null : key; slot = pick; Rebuild(); }
 
         void PickPreset(int index)

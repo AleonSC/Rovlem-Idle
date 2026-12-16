@@ -90,8 +90,10 @@ and, at 99, gloves with a perk of their own.
 - **Gear**: 7 slots, plus 2 pockets for totems. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it; combat has 3 per
-  style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel's Equipment
-  card edits the current style's loadouts (pick from the bank per slot) and holds the food.
+  style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel, top to bottom:
+  the fight scene (a Gear button at its bottom left opens the current style's loadouts: pick from the bank per slot),
+  your bar (HP with the eat line, food, the ability rotation), the style bar (Melee/Ranged/Magic, stance or spell,
+  skill tree), then the route and its monsters.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset.
 - **Abilities** (every style): landing hits raises that style's proficiency (1-99). Each style unlocks 7 abilities (at
   5, 15, 25, 30, 45, 60, 80) and rotation slots (2, then at 20, 50, 90). Switch them on and order them on the style's

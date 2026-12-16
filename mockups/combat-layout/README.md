@@ -1,4 +1,4 @@
-# Combat panel layout (mockup, not yet reviewed)
+# Combat panel layout (mockup, approved and built)
 
 The owner's ask: rotation and HP/eating on one long bar under the scene; attack style and stance on one long bar under
 that; then the route and its monsters; gear as an icon at the bottom left of the scene.

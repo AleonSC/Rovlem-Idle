@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Combat panel: two long bars, gear behind a button on the scene
+- Decision: build `mockups/combat-layout`: under the scene, your bar (HP with the eat line, food, rotation), then the
+  style bar (style, stance or spell, skill tree), then the route. Gear moves to a button at the scene's bottom left that
+  opens the loadouts in a popup (arrows and scouting reports go there too). No nameplate for you in the scene.
+- Why: the owner asked for this layout; "no nameplate needed, build and merge".
+- Rejected: the two even Equipment and Attack style cards (with minimize strips).
+
 ## 2026-12-16: Ranged and Magic abilities built as mocked up
 - Decision: build `mockups/ranged-magic-abilities` as shown: 7 abilities each for Ranged (precision and tempo) and
   Magic (burns, wards, healing), same unlock levels, slots and page layout as Melee. New kinds: Sure hit, Mark, Haste,

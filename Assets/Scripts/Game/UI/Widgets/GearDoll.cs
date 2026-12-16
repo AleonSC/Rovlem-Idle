@@ -10,7 +10,7 @@ namespace Lemrov.Unity.UI
     /// gloves/boots/ring) as square slots joined by gold-dark lines: a slight top-to-bottom gradient, gold corner
     /// brackets, a framed well for the item (a faded silhouette of the slot's kind while empty, Art/Ui/slot_*), a green
     /// ◆ top-right when the bank has better, and a gold edge with a halo on the picked one. Used by the Gear window and
-    /// the Combat panel's Equipment card.
+    /// the Combat panel's Gear popup.
     /// </summary>
     public sealed class GearDoll
     {
