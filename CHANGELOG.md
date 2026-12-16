@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Ranged and Magic abilities: both styles now gain proficiency from landing hits and unlock 7 abilities each, switched on and ordered on their pages like Melee's. Ranged: Power Shot, Pinning Shot, Volley, Aimed Shot (can't miss), Hunter's Mark (+20% damage taken), Kill Shot, Barrage (next 4 shots 50% faster). Magic: Arcane Bolt, Frost Bind, Ignite (burn), Chain Lightning, Ward (absorbs 2 hits), Soul Siphon (heals), Meteor. They use arrows or glyphs (the Abilities card shows how many); the fight shows burning, frozen, marked, ward and Barrage tags; Statistics count hits your ward took
 - Melee abilities: landing Melee hits now raises Melee proficiency, which unlocks 7 abilities (Heavy Strike, Shield Bash, Rend, Whirlwind, Riposte, Execute, Battle Cry) and up to 5 rotation slots. Switch them on and set their order in the new Abilities card beside the Melee skill tree; the proficiency button shows what each level unlocks
 - Combat: abilities fire in fights (cooldowns show under your nameplate, the enemy's plate says when it's stunned, and the ability's name pops over it); Statistics count abilities used and enemies stunned
 - Combat gear: 3 loadouts per style (Melee, Ranged, Magic) instead of one set for all; each style's loadouts only take its own weapons. Your old combat loadouts are sorted by their weapon

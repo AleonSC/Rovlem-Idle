@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Ranged and Magic abilities built as mocked up
+- Decision: build `mockups/ranged-magic-abilities` as shown: 7 abilities each for Ranged (precision and tempo) and
+  Magic (burns, wards, healing), same unlock levels, slots and page layout as Melee. New kinds: Sure hit, Mark, Haste,
+  Shield, Drain. Abilities use ammo (Volley 3 arrows, Chain Lightning 3 casts, Arcane Bolt 2, Meteor 4, Hunter's Mark
+  none); short of ammo, an ability uses what is left. Hunter's Mark is its own action (no shot).
+- Why: "build and merge".
+
 ## 2026-12-16: Melee rework built (abilities, proficiency, per-style loadouts)
 - Decision: build the melee rework mockup (`mockups/melee-abilities`) as shown: Melee proficiency from landing hits
   unlocks 7 abilities and rotation slots, switched on and ordered on the Melee page beside the skill tree; the Combat

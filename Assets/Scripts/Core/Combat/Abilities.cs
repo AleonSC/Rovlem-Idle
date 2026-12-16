@@ -24,6 +24,18 @@ namespace Lemrov
         /// <summary>A normal hit, then +<see cref="AbilityDef.Power"/> accuracy and max hit for
         /// <see cref="AbilityDef.Duration"/> seconds.</summary>
         BattleCry,
+        /// <summary>Can't miss: a hit at <see cref="AbilityDef.Power"/>.</summary>
+        SureHit,
+        /// <summary>No attack: for <see cref="AbilityDef.Duration"/> seconds the enemy takes +<see cref="AbilityDef.Power"/>
+        /// damage from you.</summary>
+        Mark,
+        /// <summary>A normal attack, then your next <see cref="AbilityDef.Hits"/> attacks come <see cref="AbilityDef.Power"/>
+        /// sooner (0.5 = half the wait).</summary>
+        Haste,
+        /// <summary>A normal attack, then a ward absorbs the next <see cref="AbilityDef.Hits"/> enemy hits that land.</summary>
+        Shield,
+        /// <summary>A hit at <see cref="AbilityDef.Power"/>; you heal <see cref="GameRules.DrainShare"/> of the damage.</summary>
+        Drain,
     }
 
     /// <summary>
@@ -43,9 +55,11 @@ namespace Lemrov
         public double Cooldown;
         /// <summary>Damage multiplier (Strike, Flurry, Riposte, Execute), bleed share of max hit, or Battle Cry's bonus.</summary>
         public double Power = 1;
-        /// <summary>Flurry's number of hits.</summary>
+        /// <summary>Flurry's number of hits, Haste's quicker attacks, Shield's absorbed hits.</summary>
         public int Hits = 1;
-        /// <summary>Bleed and Battle Cry: seconds it lasts.</summary>
+        /// <summary>Ranged and Magic: arrows fired or spell casts' worth of glyphs it uses (0 = none; Melee uses none).</summary>
+        public int Ammo = 1;
+        /// <summary>Bleed, Battle Cry and Mark: seconds it lasts.</summary>
         public double Duration;
         /// <summary>One plain line: "Hits for 200% of your max hit".</summary>
         public string Description;
@@ -138,12 +152,14 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>Share of the enemy's attacks a stun in the rotation skips (one per cooldown, at most half).</summary>
+        /// <summary>Share of the enemy's attacks a stun or ward in the rotation skips (one per cooldown, a ward per hit it
+        /// absorbs; at most half).</summary>
         public static double SkipShare(GameContent c, GameState s, string style, double swingSeconds, double enemySeconds)
         {
             double skip = 0;
             foreach (var a in Rotation(c, s, style))
-                if (a.Kind == AbilityKind.Stun) skip += enemySeconds / Math.Max(swingSeconds, a.Cooldown);
+                if (a.Kind == AbilityKind.Stun || a.Kind == AbilityKind.Shield)
+                    skip += (a.Kind == AbilityKind.Shield ? a.Hits : 1) * enemySeconds / Math.Max(swingSeconds, a.Cooldown);
             return Math.Min(0.5, skip);
         }
 
@@ -164,6 +180,9 @@ namespace Lemrov
                     case AbilityKind.Riposte: perUse = a.Power / 2; break;
                     case AbilityKind.Execute: perUse = (a.Power - 1) / 2; break;
                     case AbilityKind.BattleCry: perUse = a.Power * 2 * Math.Min(a.Duration, a.Cooldown) / swingSeconds; break;
+                    case AbilityKind.SureHit: case AbilityKind.Drain: perUse = a.Power - 1; break;
+                    case AbilityKind.Mark: perUse = a.Power * Math.Min(a.Duration, a.Cooldown) / swingSeconds - 1; break; // no attack of its own
+                    case AbilityKind.Haste: perUse = a.Power * a.Hits; break; // swings gained
                     default: perUse = 0; break;
                 }
                 extra += perUse * swingSeconds / Math.Max(swingSeconds, a.Cooldown);

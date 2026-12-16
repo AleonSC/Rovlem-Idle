@@ -159,3 +159,6 @@
 .combat-stun-tag { margin-top: 5px; align-self: flex-start; padding: 0 6px; font-size: 10px; }
 .combat-ability-pop { position: absolute; right: 150px; top: 46px; padding: 1px 8px; font-size: 11px; letter-spacing: 1.5px; }
 .splat-bleed { color: var(--danger-light); }
+.splat-burn { color: rgb(240, 150, 70); }
+.combat-ward-tag { color: rgb(159, 192, 234); border-color: rgb(90, 130, 190); }
+.ability-row-ammo { width: 74px; }

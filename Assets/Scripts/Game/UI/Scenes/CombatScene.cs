@@ -125,6 +125,9 @@ namespace Lemrov.Unity.UI
             nextText = Ui.Text("", "combat-cd-next");
             cooldownRow.Add(nextText);
             youPlate.Add(cooldownRow);
+            wardTag = Banner.Tag("", "combat-stun-tag", "combat-ward-tag");
+            Ui.Show(wardTag, false);
+            youPlate.Add(wardTag);
             Root.Add(youPlate);
             var monsterPlate = Plate("combat-plate-right", out monsterName, out monsterHpText, out monsterHp, out monsterSwing);
             stunTag = Banner.Tag("STUNNED  ·  SKIPS 1 ATTACK", "combat-stun-tag");
@@ -162,7 +165,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement[] cooldownCells = new VisualElement[5], cooldownIcons = new VisualElement[5];
         readonly Label[] cooldownTexts = new Label[5];
         VisualElement cooldownRow;
-        Label nextText, stunTag, abilityPop;
+        Label nextText, stunTag, wardTag, abilityPop;
         float abilityPopT = 99f;
         long cooldownStamp;
         readonly List<AbilityDef> rotation = new List<AbilityDef>();
@@ -174,7 +177,21 @@ namespace Lemrov.Unity.UI
         {
             abilityPopT += dt;
             if (abilityPopT > AbilityPopSeconds && abilityPop.ClassListContains("hidden") == false) Ui.Show(abilityPop, false);
-            Ui.Show(stunTag, ca != null && ca.MonsterAlive && ca.EnemyStunned);
+            // The enemy's state (stunned, bleeding or burning, marked) and yours (ward, Barrage).
+            string enemy = null, you = null;
+            if (ca != null && ca.MonsterAlive)
+            {
+                bool magic = CombatStyle.Of(game.Content, game.State) == SkillIds.Magic;
+                if (ca.EnemyStunned) enemy = magic ? "FROZEN  ·  SKIPS 1 ATTACK" : "STUNNED  ·  SKIPS 1 ATTACK";
+                else if (ca.EnemyBleeding) enemy = magic ? "BURNING" : "BLEEDING";
+                if (ca.EnemyMarked) enemy = enemy != null ? enemy + "  ·  MARKED" : "MARKED  ·  +DAMAGE";
+                if (ca.WardHits > 0) you = "WARD  ·  " + ca.WardHits + (ca.WardHits == 1 ? " HIT" : " HITS");
+                if (ca.HasteShots > 0) you = (you != null ? you + "  ·  " : "") + "BARRAGE  ·  " + ca.HasteShots + " LEFT";
+            }
+            if (enemy != null) Ui.SetText(stunTag, enemy);
+            Ui.Show(stunTag, enemy != null);
+            if (you != null) Ui.SetText(wardTag, you);
+            Ui.Show(wardTag, you != null);
             string style = ca != null ? CombatStyle.Of(game.Content, game.State) : null;
             if (style == null) rotation.Clear();
             else Abilities.Rotation(game.Content, game.State, style, rotation);
@@ -222,8 +239,15 @@ namespace Lemrov.Unity.UI
         {
             if (game.IsSimulating || Root.panel == null) return;
             // A bleed tick or a stunned turn: only a splat, no swing.
-            if (h.Bleed) { monsterSplatPops.Splat(h.Damage.ToString(), "splat-bleed", false, 30 + (float)rand.NextDouble() * 30, 0.9f); return; }
+            if (h.Bleed) { monsterSplatPops.Splat(h.Damage.ToString(), h.StyleId == SkillIds.Magic ? "splat-burn" : "splat-bleed", false, 30 + (float)rand.NextDouble() * 30, 0.9f); return; }
             if (h.Stunned) { monsterSplatPops.Splat("stunned", "splat-miss", false, 40, 0.9f); return; }
+            if (h.Warded) { playerSplatPops.Splat("warded", "splat-miss", false, 40, 0.9f); return; }
+            if (h.Marked)
+            {
+                var mk = game.Content.Ability(h.AbilityId);
+                if (mk != null) { Ui.SetText(abilityPop, mk.Name.ToUpperInvariant()); Ui.Show(abilityPop, true); abilityPopT = 0; Ui.Pulse(abilityPop, "streak-pop", 0.15f); }
+                return;
+            }
             if (h.ByPlayer && h.AbilityId != null)
             {
                 var ab = game.Content.Ability(h.AbilityId);

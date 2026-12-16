@@ -29,7 +29,7 @@ namespace Lemrov.Unity.UI
             var rot = Banner.DimCard("ability-rotation");
             var head = Ui.Div("row", "ability-rotation-head");
             head.Add(Ui.Text("ROTATION", "ability-rotation-title"));
-            head.Add(Ui.Text("left first  ·  each fires on your next swing once ready, else a plain attack  ·  click one to move it earlier", "ability-rotation-note"));
+            head.Add(Ui.Text("left first  ·  each fires on your next attack once ready, else a plain one  ·  click one to move it earlier", "ability-rotation-note"));
             slotsText = Ui.Text("", "ability-rotation-slots");
             head.Add(slotsText);
             rot.Add(head);
@@ -97,8 +97,9 @@ namespace Lemrov.Unity.UI
             strip.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "ability-strip-arrow"));
             var plain = Ui.Div("ability-slot", "plain");
             plain.Add(Banner.Well(Art.Sprite(Art.Skill(skill.Id), 0, skill.Name, "ability-slot-icon"), "ability-slot-well"));
-            plain.Add(Ui.Text("Plain attack", "ability-slot-name"));
-            HoverCard.Hint(plain, "When nothing in the rotation is ready, you swing a plain attack");
+            string plainName = skill.Id == SkillIds.Ranged ? "Plain shot" : skill.Id == SkillIds.Magic ? "Plain cast" : "Plain attack";
+            plain.Add(Ui.Text(plainName, "ability-slot-name"));
+            HoverCard.Hint(plain, "When nothing in the rotation is ready, you make a " + plainName.ToLowerInvariant());
             strip.Add(plain);
 
             list.Clear();
@@ -133,6 +134,15 @@ namespace Lemrov.Unity.UI
                 cd.Add(Ui.Text(Format.Seconds(a.Cooldown) + " cd", "ability-row-cd-text"));
                 HoverCard.Hint(cd, "Seconds before it can fire again");
                 row.Add(cd);
+                string uses = AmmoText(skill.Id, a);
+                if (uses != null)
+                {
+                    var ammo = Ui.Div("row", "ability-row-cd", "ability-row-ammo");
+                    ammo.Add(Art.Sprite(Art.Item(skill.Id == SkillIds.Ranged ? "arrow_steel" : "glyph_air"), 0, "Uses", "ability-row-cd-icon"));
+                    ammo.Add(Ui.Text(uses, "ability-row-cd-text"));
+                    HoverCard.Hint(ammo, skill.Id == SkillIds.Ranged ? "Arrows it fires" : "Casts of your picked spell's glyphs it uses");
+                    row.Add(ammo);
+                }
                 if (unlocked)
                 {
                     var seg = Banner.Seg("ability-seg");
@@ -162,6 +172,15 @@ namespace Lemrov.Unity.UI
             string reason;
             message = game.SetAbilityOn(a.Id, on, out reason) ? null : reason;
             stamp = 0;
+        }
+
+        /// <summary>"3 arrows", "2 casts", "none", or null for Melee (no ammo).</summary>
+        static string AmmoText(string style, AbilityDef a)
+        {
+            if (style != SkillIds.Ranged && style != SkillIds.Magic) return null;
+            if (a.Ammo <= 0) return "none";
+            if (a.Kind == AbilityKind.Haste) return "1 per shot";
+            return a.Ammo + (style == SkillIds.Ranged ? (a.Ammo == 1 ? " arrow" : " arrows") : (a.Ammo == 1 ? " cast" : " casts"));
         }
     }
 }

@@ -770,7 +770,10 @@ namespace Lemrov
                 need(CombatStyle.IsStyle(ab.Style) && ab.Id.StartsWith(ab.Style + "_"), ab.Id + ": abilities belong to a combat style and take its prefix (melee_...)");
                 need(ab.Proficiency >= 1 && ab.Proficiency <= XpTable.MaxLevel, ab.Id + ": unlock proficiency must be 1-" + XpTable.MaxLevel);
                 need(ab.Cooldown > 0 && ab.Power > 0 && ab.Hits >= 1, ab.Id + ": ability needs a Cooldown > 0, Power > 0 and Hits >= 1");
-                need((ab.Kind != AbilityKind.Bleed && ab.Kind != AbilityKind.BattleCry) || ab.Duration > 0, ab.Id + ": bleed and battle cry need a Duration > 0");
+                need((ab.Kind != AbilityKind.Bleed && ab.Kind != AbilityKind.BattleCry && ab.Kind != AbilityKind.Mark) || ab.Duration > 0,
+                    ab.Id + ": bleed, battle cry and mark need a Duration > 0");
+                need(ab.Kind != AbilityKind.Haste || ab.Power < 1, ab.Id + ": haste's Power is the share of the wait cut (under 1)");
+                need(ab.Ammo >= 0 && (ab.Style != SkillIds.Melee || ab.Ammo == 0), ab.Id + ": Ammo can't be negative, and Melee uses none");
             }
 
             // ---- Achievements ----

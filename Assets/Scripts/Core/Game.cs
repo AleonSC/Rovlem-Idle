@@ -58,8 +58,10 @@ namespace Lemrov
         /// <summary>Player attacks: the ability that made it (Abilities.cs), or null; Rend's bleed damage.</summary>
         public string AbilityId;
         public bool Bleed;
-        /// <summary>Monster attacks: skipped to a stun (Shield Bash).</summary>
-        public bool Stunned;
+        /// <summary>Monster attacks: skipped to a stun (Shield Bash), or a hit your ward took (Ward).</summary>
+        public bool Stunned, Warded;
+        /// <summary>Player: Hunter's Mark put on the enemy (no attack, no damage).</summary>
+        public bool Marked;
     }
 
     /// <summary>

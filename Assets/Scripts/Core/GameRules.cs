@@ -83,6 +83,8 @@ namespace Lemrov
         public const double ProficiencyPerDamage = 0.3;
         /// <summary>Execute is only ready while the enemy is under this share of its HP.</summary>
         public const double ExecuteBelow = 0.25;
+        /// <summary>Soul Siphon (AbilityKind.Drain): share of its damage that heals you.</summary>
+        public const double DrainShare = 0.5;
         /// <summary>Skill tree attack speed can't cut the attack time by more than this.</summary>
         public const double MaxTalentSpeed = 0.5;
         public const double MonsterRespawnSeconds = 2.0;
