@@ -17,7 +17,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Items/` | Item definitions and the `Bank`. `Potions.cs`: Herblore's potion belt (effects, doses). |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), proficiency bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, regen, auto-eat (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster needs and the penalty for being behind it. |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster needs and the penalty for being behind it. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
@@ -196,7 +196,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     in `StylePage` with the Abilities tab; empty side-node sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
     columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
-    lifesteal, HP regen, double loot, XP. Only the tree of the style in use applies. Reset is free
+    lifesteal, food healing (Second Wind, Field Dressing, Meditation), double loot, XP. Only the tree of the style in use applies. Reset is free
     (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
     Hitpoints has one too, the **Survival tree** (`Talents.HasTree`, `Talents.Survival`): always on, shown on the
     Hitpoints page below its `VitalsCard` (a `StylePage` with no Abilities tab). Its effects (max HP, damage taken, Last
@@ -476,7 +476,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   groups Combat Potions and Skilling Potions). Vials are a **shop supply** (`ItemDef.ShopPrice`/`ShopSkill`: 5g each,
   bought ×10/×100 in the Herblore shop's Supplies group, `Game.BuySupply`). A potion (`ItemDef.Potion`: kind, effect,
   value, doses) goes on the **potion belt**: one combat and one skilling slot (`State.Potions`, `Game.UsePotion`,
-  `ClearPotion`, `SetPotionAuto`). Combat potions (accuracy, max hit, defence, regen, all three) lose a dose per attack,
+  `ClearPotion`, `SetPotionAuto`). Combat potions (accuracy, max hit, defence, regen (Mint Mending: the only HP regen, 1% of max HP a second), all three) lose a dose per attack,
   skilling potions (XP, speed, keep materials, extra output; gathering and processing skills only) one per action of
   yours (`SpendPotion` in `CombatAction`/`SkillAction`, so offline too). An untouched potion that's replaced or cleared
   goes back to the bank; a started one is used up. With Auto-drink on, the next one of the same potion is drunk from

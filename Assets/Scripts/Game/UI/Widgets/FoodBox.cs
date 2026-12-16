@@ -185,7 +185,7 @@ namespace Lemrov.Unity.UI
             bool food = c.Item(st.FoodItemId) != null && st.Bank.Count(st.FoodItemId) > 0;
             double kills = ca != null && food ? CombatFormulas.KillsOnFood(c, st, ca.Monster) : -1;
             if (!new Stamp().Add(kills).Add(ca != null ? ca.Monster : null).Changed(ref fightsStamp)) return;
-            fightsText = kills < 0 ? null : double.IsInfinity(kills) ? "Regen keeps up"
+            fightsText = kills < 0 ? null : double.IsInfinity(kills) ? "No food needed"
                 : "~" + Format.Compact(kills) + (kills == 1 ? " fight" : " fights") + " left";
             fightsWarn = kills >= 0 && !double.IsInfinity(kills) && kills < 10;
             if (plate) return; // RefreshFood puts it in the status line

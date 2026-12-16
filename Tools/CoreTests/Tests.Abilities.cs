@@ -130,6 +130,8 @@ static partial class Tests
         st.StyleProficiency[style] = XpTable.XpForLevel(99);
         st.Bank.Add(weapon, 1);
         st.Bank.Add(ammo, 100000);
+        // Only the test's ammo: arrows a kill drops (the troll's steel) would be fired first and could run out mid-volley.
+        g.MonsterKilled += _ => { foreach (var a in g.Content.ArrowList) if (a.Id != ammo) st.Bank.TryRemove(a.Id, st.Bank.Count(a.Id)); };
         Check(g.Equip(weapon), "wear " + weapon);
         foreach (var id in on) Check(g.SetAbilityOn(id, true, out why), id + ": " + why);
         g.CombatHit += h =>
@@ -167,9 +169,7 @@ static partial class Tests
         Check(volleys > 0 && Uses(uses, "ranged_volley") <= 3 * volleys, "Volley: up to 3 hits a time: " + Uses(uses, "ranged_volley") + " / " + volleys);
         Check(Uses(uses, "ranged_barrage") > 0, "Barrage fires");
         double fired = r.State.Stats.Get(Stat.ArrowsFired), attacks = r.State.Stats.Get(Stat.SkillActions(SkillIds.Ranged));
-        // A volley fires what is left when a stack of dropped (better) arrows runs out part-way, so allow a short one.
-        double expected = attacks - marks + 2 * volleys;
-        Check(fired <= expected && fired > expected - 3, "arrows: 1 an attack, Volley 3, the mark none: " + fired + " / " + expected);
+        Check(fired == attacks - marks + 2 * volleys, "arrows: 1 an attack, Volley 3, the mark none: " + fired + " / " + attacks);
 
         // Barrage: the same time fits more attacks than without it.
         var plain = AbilityFight(SkillIds.Ranged, "bow_normal", "arrow_wooden", new string[0], "troll", 600, new Dictionary<string, int>(), new List<CombatHitInfo>());

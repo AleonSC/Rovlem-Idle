@@ -30,7 +30,7 @@ namespace Lemrov
             Brew("berry_brawn", "Berry Brawn", 10, PotionKind.Combat, PotionEffect.MaxHit, 0.04, 300, S("wild_berries", 2), S("bones", 1)),
             Brew("barkskin_tonic", "Barkskin Tonic", 20, PotionKind.Combat, PotionEffect.Defence, 0.06, 300, S("bark_basic", 2)),
             Brew("sage_focus", "Sage Focus", 30, PotionKind.Skilling, PotionEffect.Xp, 0.05, 200, S("sage", 2)),
-            Brew("mint_mending", "Mint Mending", 35, PotionKind.Combat, PotionEffect.Regen, 1.0, 300, S("mint", 2)),
+            Brew("mint_mending", "Mint Mending", 35, PotionKind.Combat, PotionEffect.Regen, 0.01, 300, S("mint", 2)),
             Brew("mushroom_might", "Mushroom Might", 42, PotionKind.Combat, PotionEffect.MaxHit, 0.06, 300, S("mushroom", 2), S("bones", 2)),
             Brew("thyme_haste", "Thyme Haste", 48, PotionKind.Skilling, PotionEffect.Speed, 0.08, 200, S("thyme", 2)),
             Brew("lavender_focus", "Lavender Focus", 55, PotionKind.Combat, PotionEffect.Accuracy, 0.08, 300, S("lavender", 2), S("feather", 5)),

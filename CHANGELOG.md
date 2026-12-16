@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Combat: HP no longer regenerates on its own. You heal by eating (auto-eat), with a Mint Mending potion (now: regain 1% of max HP a second for its 300 attacks) or lifesteal. Fighting with no food gets you knocked out, even at the training dummies. Second Wind (Melee), Field Dressing (Ranged) and Meditation (Magic) now give +5% food healing a rank instead of regen. Steady Breath (Survival) now eats after each kill, up to 8% a rank above your auto-eat line, never wasting a bite. The Vitals card shows that "after a kill" line instead of regen. Monster threat tags count the higher food cost: Easy under 8% of your HP a kill, Fair under 35%. Talent points you'd spent stay where they are
 - Top bar: the Food button is gone (and the Food tile in the portrait More sheet). Pick your food with the Food button in the Combat panel, or "Use as combat food" in the bank
 - Skill trees: the empty side-node diamonds now hang off their talent with the short line joining the two, instead of the line pointing away from the talent
 - HP: you start with 100 HP and each Hitpoints level adds 10 (1,080 at level 99, was 100 a level). Monster hits and food healing shrink to match, so fights feel the same at the monster's level (e.g. Salmon heals 120, the Hollow Star hits up to 870)

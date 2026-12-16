@@ -318,19 +318,6 @@ def talent_lifesteal():
     return draw
 
 
-def talent_regen():
-    green = hexc("#79a85a")
-
-    def draw(c):
-        c.circle(0.34, 0.38, 0.20, green)
-        c.circle(0.66, 0.38, 0.20, green)
-        c.poly([(0.15, 0.44), (0.50, 0.88), (0.85, 0.44), (0.50, 0.40)], green)
-        c.poly([(0.50, 0.40), (0.85, 0.44), (0.50, 0.88)], shade(green, 0.78))
-        c.rect(0.44, 0.30, 0.56, 0.66, hexc("#f4efe0"))
-        c.rect(0.32, 0.42, 0.68, 0.54, hexc("#f4efe0"))
-    return draw
-
-
 def talent_loot():
     sack = hexc("#8a5a32")
 

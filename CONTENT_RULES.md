@@ -281,7 +281,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `ArmourTier`: the armour tier it needs (`ArmourTiers.cs`: 1 to 7; the tier of the armour a player at its combat
       level wears), or leave it at 0 (none) for practice monsters. Set `MaxHit` so a full plate set of its tier
       takes about 18% of your HP a hit at its level: `MaxHit ≈ 0.18 × 100 × CombatLevel / (1 − soak of that set)`. The
-      `MonsterLevelMatchesPlayer` test checks: its tier is Fair at most, one tier behind can't one-shot you past the
+      `MonsterLevelMatchesPlayer` test checks: its tier is Fair at most (under 35% of max HP lost a kill: there's no HP regen), one tier behind can't one-shot you past the
       eat line, two behind (and no armour, from tier 1 up) is Deadly. Leather and robes of one tier behind, with a
       shield, mustn't be one-shot either (`StyleArmourOneTierBehind`): a new leather or robe tier sets `DefMult` for it.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).

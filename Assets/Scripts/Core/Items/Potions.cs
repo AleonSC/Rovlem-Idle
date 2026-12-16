@@ -14,7 +14,7 @@ namespace Lemrov
         MaxHit,
         /// <summary>Combat: defence (evasion) rating ×(1 + Value).</summary>
         Defence,
-        /// <summary>Combat: HP regen ×(1 + Value).</summary>
+        /// <summary>Combat: regain Value × max HP a second (the only HP regen there is).</summary>
         Regen,
         /// <summary>Combat: accuracy, max hit and defence, each ×(1 + Value).</summary>
         AllCombat,
@@ -108,7 +108,7 @@ namespace Lemrov
                 case PotionEffect.Accuracy: return pct + " accuracy";
                 case PotionEffect.MaxHit: return pct + " max hit";
                 case PotionEffect.Defence: return pct + " defence";
-                case PotionEffect.Regen: return pct + " HP regen";
+                case PotionEffect.Regen: return "Regain " + Util.Format.Percent(p.Value) + " of max HP a second";
                 case PotionEffect.AllCombat: return pct + " accuracy, max hit and defence";
                 case PotionEffect.Xp: return pct + " skilling XP";
                 case PotionEffect.Speed: return pct + " skilling speed";
