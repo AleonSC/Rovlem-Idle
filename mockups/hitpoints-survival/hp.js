@@ -39,7 +39,7 @@ function page(o){
    <div style="min-width:0"><div class="lbl">${label}</div><div style="font-size:18px;font-weight:800;color:#f3cd75;line-height:1.15">${val}<span style="font-size:11px;color:#a8977e;font-weight:600">${unit}</span></div>
    <div style="font-size:10px;white-space:nowrap"><span class="dim">${base}</span>${bonus?` <span style="color:${GOOD};font-weight:700">${bonus}</span>`:''}</div></div></div>`;
  const pct=cur/maxHp*100;
- const vitals=`<div class="bc" style="padding:12px 14px;flex-shrink:0">${phead('VITALS')}
+ const vitals=`<div class="bc" style="padding:14px 18px;flex-shrink:0">${sec('VITALS')}
   <div style="display:flex;align-items:center;gap:10px;margin:-2px 0 10px">
    ${I('hitpoints',20)}<div style="flex:1;position:relative;height:22px;background:#0d0b09;border:1px solid #8a6a2c"><i style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:${pct<25?'#8a2a24':RED}"></i>
     ${pct<100?`<i style="position:absolute;top:0;bottom:0;left:${eat}%;width:2px;background:#f3cd75"></i>`:''}
@@ -55,22 +55,30 @@ function page(o){
    ${vital('combat','COMBAT LV','+'+(o.lv*0.3).toFixed(1),'30% of Hitpoints','')}
   </div></div>`;
 
- // ---- Tree ----
- const tBox=(t,i)=>{const rk=r(i),row=Math.floor(i/3),above=i-3,open=row==0||r(above)>=3,can=open&&rk<t[3]&&free>0;
-  return `<div class="${rk?'bc':'bc dim'}" style="padding:8px 10px;display:flex;align-items:center;gap:10px;${open?'':'opacity:.55'}">
-   <div class="well" style="width:40px;height:40px;${open?'':'filter:grayscale(1)'}">${I(t[0],32)}</div>
-   <div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><b style="font-size:13px">${t[1]}</b><span style="margin-left:auto;font-size:10px;color:${rk==t[3]?'#f3cd75':'#a8977e'};font-weight:700">${rk}/${t[3]}</span></div>
-    <div style="display:flex;gap:3px;margin:3px 0">${[0,1,2,3,4].map(k=>`<span class="dia" style="width:6px;height:6px;margin:2px;${k<rk?'':'background:#3e342b'}"></span>`).join('')}</div>
-    <div class="dim" style="font-size:11px;line-height:1.25">${t[2]} a rank</div>
-    ${open?'':`<div style="font-size:10px;color:${RED};display:flex;align-items:center;gap:4px;margin-top:2px">${I('lock',9)}Needs ${TREE[above][1]} 3</div>`}</div>
-   ${can?`<div class="ib sm" style="border-color:#d9ad55;background:#312922">${I('icon_plus',16)}</div>`:''}</div>`};
- const pts=free>0?`<span class="tag" style="font-size:12px;padding:2px 10px">${free} POINT${free>1?'S':''} TO SPEND</span>`:`<span class="tag d" style="font-size:12px;padding:2px 10px">NO POINTS TO SPEND</span>`;
- const branchHead=b=>`<div class="sec" style="margin:0;justify-content:center"><i style="background:linear-gradient(270deg,#5a4b3c,transparent)"></i>${b}<i></i></div>`;
- const tree=`<div class="bc" style="flex:1;min-height:0;padding:12px 14px;display:flex;flex-direction:column">${phead('SURVIVAL TREE')}
-  <div style="display:flex;align-items:center;gap:10px;margin:-2px 0 10px">${pts}<span class="dim" style="font-size:11px">${earned} earned · ${spent} spent · 1 point every 3 Hitpoints levels</span><span class="btn" style="margin-left:auto;height:24px;font-size:11px;padding:0 10px">Reset</span></div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px">${BR.map(branchHead).join('')}${TREE.map(tBox).join('')}</div>
-  <div class="dim" style="font-size:11px;margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:6px"><span class="dia" style="width:5px;height:5px"></span>Always on, whichever style you fight with.</div></div>`;
- return headBlock+vitals+tree;
+ // ---- Tree: the in-game SkillTree layout (SkillTree.cs + modal.uss .talent) ----
+ const VAL=[3,15,8,2,6,3,6,4,4];
+ const tot=(i,k)=>TREE[i][2].replace(/\d+/,VAL[i]*k);
+ const tile=(i)=>{const t=TREE[i],rk=r(i),need=i>=3?i-3:-1,open=need<0||r(need)>=3,can=open&&rk<t[3]&&free>0,max=rk>=t[3];
+  const edge=max?'#f3cd75':can?'#d9ad55':rk?'#8a6a2c':'#3e342b';
+  return `<div style="position:relative;box-sizing:border-box;height:104px;padding:7px 10px 8px;border:1px solid ${edge};background:${max?'#312922':'#26201b'};${open?'':'opacity:.55'}">
+   ${max?'<span class="dia" style="position:absolute;top:-4px;left:50%;margin-left:-4px;width:8px;height:8px"></span>':''}
+   <div style="display:flex;align-items:center;justify-content:space-between"><div class="well" style="width:40px;height:40px;${max?'border-color:#d9ad55':''}">${I(t[0],32)}</div>
+    <span class="tag ${rk?'':'d'}" style="font-size:10px;padding:0 6px;${rk?'':'color:#a8977e;border-color:#3e342b'}">${rk} / ${t[3]}</span></div>
+   <div style="margin-top:4px;font-size:13px;font-weight:700">${t[1]}</div>
+   <div style="margin-top:2px;font-size:11px;color:${rk?'#a9c3e0':'rgba(239,227,204,.6)'}">${rk?tot(i,rk):t[2]+' per rank'}</div>
+   ${open?'':`<div style="margin-top:4px;font-size:11px;color:#e0675e">Needs ${TREE[need][1]} 3</div>`}</div>`};
+ const link=(on)=>`<div style="height:14px;position:relative;display:flex;align-items:center;justify-content:center"><i style="position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:${on?'#8a6a2c':'#3e342b'}"></i><span style="width:6px;height:6px;transform:rotate(45deg);background:${on?'#8a6a2c':'#3e342b'};position:relative"></span></div>`;
+ const col=c=>`<div style="width:31%;display:flex;flex-direction:column"><div class="lbl" style="text-align:center;color:#d9ad55;letter-spacing:2px;margin-bottom:6px">${BR[c]}</div>${tile(c)}${link(r(c)>=3)}${tile(c+3)}${link(r(c+3)>=3)}${tile(c+6)}</div>`;
+ const nextPt=(Math.floor(o.lv/3)+1)*3;
+ const tree=`<div class="bc" style="flex:1;padding:14px 18px;display:flex;flex-direction:column">${sec('SKILL TREE')}
+  <div style="display:flex;align-items:center;margin-top:4px">
+   <div class="frame" style="width:52px;height:52px">${I('hitpoints',40)}</div>
+   <div style="flex:1;margin-left:14px"><span class="tag ${free?'':'d'}" style="${free?'':'color:#a8977e'}">${free?free:'NO'} POINT${free==1?'':'S'} TO SPEND</span>
+    <div class="dim" style="font-size:12px;margin-top:5px">Level ${o.lv}  ·  ${spent} spent  ·  next point at level ${nextPt}</div></div>
+   <span class="btn" style="height:24px;font-size:11px;padding:0 10px;background:transparent">Reset</span></div>
+  <div style="display:flex;align-items:center;margin:8px 0 8px"><span class="dia" style="width:6px;height:6px;margin:0 8px 0 1px;background:#79a85a"></span><span style="font-size:12px;color:#79a85a">Active: works whichever style you fight with.</span></div>
+  <div style="display:flex;justify-content:space-between">${[0,1,2].map(col).join('')}</div></div>`;
+ return headBlock+vitals+`<div style="display:flex;gap:12px;flex:1;min-height:0">${tree}</div>`;
 }
 
 // 1: mid-game, out of a fight, 1 point free.
