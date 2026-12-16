@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Combat HP and food sit on the fight scene
+- Decision: your HP and food move from the bar under the scene to a nameplate at the scene's top left; choosing food
+  is a popup instead of an inline picker.
+- Why: "move the hp and food display to the top left of the animation bar for combat. make choosing a food a popout
+  box". Replaces the earlier "no nameplate for you in the scene".
+
 ## 2026-12-16: Combat header matches the skill pages
 - Decision: the Combat panel's header and scene frame look like a skill page's; the header shows the style you fight
   with (its level, XP and proficiency) and changes with the style bar. The "◆ COMBAT ◆" plank and levels line go.
@@ -98,7 +104,8 @@ Entry format:
 ## 2026-12-15: Gear window's not-worn note
 - Decision: for a set you don't wear, the note says "Currently editing X skill's loadouts" instead of "Saved for X: put
   on when you start ... Pockets are shared."
-- Why: not given.
+- Why: "move the hp and food display to the top left of the animation bar for combat. make choosing a food a popout
+  box". Replaces the earlier "no nameplate for you in the scene".
 - Rejected: none.
 
 ## 2026-12-15: Gear window header and empty slot cleanup
@@ -265,7 +272,8 @@ Entry format:
 ## 2026-12-15: Eye button on skill scenes, remembered per skill
 - Decision: a small eye bottom right of a skill's node area hides the node headers and cards to show the backdrop
   scene; whether the list is hidden is saved per skill.
-- Why: not given.
+- Why: "move the hp and food display to the top left of the animation bar for combat. make choosing a food a popout
+  box". Replaces the earlier "no nameplate for you in the scene".
 - Rejected: one setting shared by every skill.
 
 ## 2026-12-15: Incense goes inside Devotion
@@ -319,7 +327,8 @@ Entry format:
 
 ## 2026-12-15: Shop group headers fold, closed by default
 - Decision: the shop's group headers (Skill upgrades, Crew, Gear, Supplies) fold with a click and start collapsed; the open state is remembered per group.
-- Why: not given.
+- Why: "move the hp and food display to the top left of the animation bar for combat. make choosing a food a popout
+  box". Replaces the earlier "no nameplate for you in the scene".
 - Rejected: none.
 
 ## 2026-12-15: Keep a decisions log

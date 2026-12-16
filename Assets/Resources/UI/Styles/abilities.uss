@@ -104,19 +104,27 @@
 .combat-bar-label { font-size: 10px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); margin-right: 8px; flex-shrink: 0; }
 .combat-bar-sep { width: 1px; align-self: stretch; margin: 4px 12px; background-color: var(--border); flex-shrink: 0; }
 /* Bar 1: you (HP with the eat line, swing), the food, the rotation. */
-.combat-you { width: 330px; flex-shrink: 1; min-width: 180px; margin-right: 14px; }
-.combat-you-line { align-items: center; margin-bottom: 4px; }
-.combat-you-hp { font-size: 13px; -unity-font-style: bold; color: var(--text); }
+/* Your nameplate (CombatPanel.BuildYouPlate): top left of the scene frame (5 px in, like the enemy's at the right),
+   the food well tagged FOOD (FoodBox plate mode, opens the food popup) beside YOU, HP, swing and the food line. */
+.combat-you-plate { left: 13px; top: 13px; width: 300px; align-items: center; padding: 7px 10px 7px 8px; }
+.combat-you { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 10px; }
+.combat-you-line { align-items: center; }
+.combat-you-spacer { flex-grow: 1; }
 .combat-you-tag { margin-left: 8px; padding: 0 5px; font-size: 9px; color: var(--steel-light); border-color: var(--steel); }
-.combat-you-bar { height: 12px; border-color: var(--border); }
-.bar.combat-you-bar.low > .bar-fill { background-color: var(--danger-bright); }
-.combat-you-swing { margin-top: 3px; height: 4px; }
-.food-box.food-row { flex-shrink: 0; padding: 0; margin: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
-.food-row .food-slot { width: 44px; height: 44px; }
-.food-row .food-slot .item-icon { width: 32px; height: 32px; }
-.food-row .food-name { font-size: 12px; }
-.food-row-status { font-size: 10px; color: var(--text-dim); }
-.food-row .food-change { margin-left: 8px; }
+.bar.combat-you-bar { overflow: visible; }
+.food-plate-slot { align-items: center; flex-shrink: 0; margin-bottom: 6px; }
+.food-plate-slot .food-slot { width: 44px; height: 44px; border-width: 2px; border-color: var(--gold); background-color: var(--scrim-panel); transition-property: border-color, scale; transition-duration: 0.12s; }
+.food-plate-slot .food-slot:hover { border-color: var(--gold-bright); scale: 1.05 1.05; }
+.food-plate-slot .food-slot .item-icon { width: 32px; height: 32px; }
+.food-plate-slot .food-slot.empty { border-color: var(--border-light); }
+.food-plate-slot .food-slot.out { border-color: var(--danger); }
+.food-plate-tag { position: absolute; bottom: -8px; padding: 0 5px; font-size: 9px; }
+.food-plate-line { margin-top: 5px; align-items: center; overflow: hidden; }
+.food-plate-line .food-name { font-size: 11px; -unity-font-style: bold; flex-shrink: 1; }
+.food-plate-line .food-heal-tag { margin-left: 6px; flex-shrink: 0; }
+.food-plate-status { margin-left: 6px; font-size: 10px; color: var(--text-dim); flex-shrink: 1; }
+.food-popup { width: 420px; }
+.food-popup .food-tiles { justify-content: center; }
 .rotation-box { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: center; }
 .rotation-cell { width: 40px; height: 40px; margin-right: 5px; flex-shrink: 0; align-items: center; justify-content: center; border-color: var(--gold-dark); }
 .rotation-icon { width: 30px; height: 30px; }

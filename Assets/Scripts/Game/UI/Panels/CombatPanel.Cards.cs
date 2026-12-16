@@ -270,31 +270,41 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Your bar ----------------
 
-        /// <summary>"YOU 37 / 40" with a ward or Barrage tag, the HP bar with the eat line and the swing bar under it; the
-        /// food; then the rotation.</summary>
-        VisualElement BuildVitals()
+        /// <summary>Your nameplate at the scene's top left (the enemy's is at the right): the food well (tagged FOOD,
+        /// opens the food popup) beside "YOU 37 / 40" with a ward or Barrage tag, the HP bar with the eat line, the swing
+        /// bar and the food line.</summary>
+        VisualElement BuildYouPlate()
         {
-            var bar = Banner.Card("row", "combat-bar", "combat-vitals", "dim");
+            var plate = Banner.Card("row", "combat-plate", "combat-you-plate");
+            plate.Add(foodBox.Well);
             var you = Ui.Div("combat-you");
-            var line = Ui.Div("row", "combat-you-line");
-            line.Add(Ui.Text("YOU", "combat-bar-label"));
-            youHpText = Ui.Text("", "combat-you-hp");
-            line.Add(youHpText);
+            var line = Ui.Div("row", "combat-plate-row", "combat-you-line");
+            line.Add(Ui.Text("YOU", "combat-plate-name"));
             youTag = Banner.Tag("", "combat-you-tag");
             Ui.Show(youTag, false);
             line.Add(youTag);
+            line.Add(Ui.Div("combat-you-spacer"));
+            youHpText = Ui.Text("", "combat-plate-hp");
+            line.Add(youHpText);
             you.Add(line);
-            youHp = new Bar("combat-you-bar", "tone-danger").Ease(true);
+            youHp = new Bar("combat-plate-bar", "tone-danger").Ease(true);
+            youHp.AddToClassList("combat-you-bar");
             var eat = Ui.Div("food-eat-tick");
             eat.style.left = Length.Percent((float)(GameRules.AutoEatThreshold * 100));
             youHp.Add(eat);
             HoverCard.Hint(youHp, "Your HP. Food is eaten below the line (" + (int)(GameRules.AutoEatThreshold * 100) + "%)");
             you.Add(youHp);
-            youSwing = new Bar("bar-thin", "combat-you-swing", "tone-gold");
+            youSwing = new Bar("bar-thin", "combat-plate-swing", "tone-gold");
             you.Add(youSwing);
-            bar.Add(you);
-            bar.Add(foodBox.Root);
-            bar.Add(Ui.Div("combat-bar-sep"));
+            you.Add(foodBox.Line);
+            plate.Add(you);
+            return plate;
+        }
+
+        /// <summary>The bar under the scene: the ability rotation.</summary>
+        VisualElement BuildVitals()
+        {
+            var bar = Banner.Card("row", "combat-bar", "combat-vitals", "dim");
             BuildRotation(bar);
             return bar;
         }
