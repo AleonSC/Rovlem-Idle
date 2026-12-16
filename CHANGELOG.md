@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Combat: the area header shows just the area's name; its flavour line now sits in a centred box above the monster cards. The Training Yard's line is now "Every hero starts here."
 - Shrine: the god tiles and the "Gods" title sit centred
 - Farming: every plot card in the row is now the same height (a short one leaves empty space at the bottom, a tall one scrolls under its picture), and the row is centred under the field header (Husbandry's pens too)
 - Quests always show in the sidebar after the tutorial (before, they stayed hidden until a quest could be started)

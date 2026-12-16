@@ -355,12 +355,17 @@ namespace Lemrov.Unity.UI
             scroll.Add(routeScroll);
         }
 
-        /// <summary>Monsters of the selected area: a centred fold header (the area's name in gold, its flavour under it),
+        /// <summary>Monsters of the selected area: a centred fold header (the area's name in gold), a box with its flavour,
         /// the lock reason, then a card per monster.</summary>
         void BuildMonsterList(Carousel scroll)
         {
             var body = Ui.Div("area-body");
-            scroll.Add(FoldHeader("", "fold.combat.area", body, out areaTitle, out areaFlavour, true, "area-head"));
+            Label _;
+            scroll.Add(FoldHeader("", "fold.combat.area", body, out areaTitle, out _, false, "area-head"));
+            var desc = Banner.DimCard("area-desc");
+            areaFlavour = Ui.Text("", "area-desc-text");
+            desc.Add(areaFlavour);
+            body.Add(desc);
             areaLock = Ui.Text("", "small", "area-lock");
             body.Add(areaLock);
             var list = Ui.Div("card-grid", "monster-grid");
