@@ -74,6 +74,9 @@ namespace Lemrov.Unity.UI
         enum SortBy { Slots, Name, Value, Count, Category }
         SortBy sort;
         readonly VisualElement sortRow;
+        /// <summary>The Skilling filter chip: on, the open tab shows only skilling items (<see cref="Game.IsSkillingItem"/>).</summary>
+        readonly Button skillingChip;
+        bool skillingOnly;
 
         sealed class Tile
         {
@@ -215,6 +218,13 @@ namespace Lemrov.Unity.UI
                 sortRow.Add(chip);
             }
             tools.Add(sortRow);
+            var filterRow = Ui.Div("chip-row", "bank-sort", "bank-filter");
+            filterRow.Add(Ui.Text("Show", "dim", "small", "bank-sort-label"));
+            skillingChip = new Button(() => { skillingOnly = !skillingOnly; skillingChip.EnableInClassList("selected", skillingOnly); dirty = true; }) { text = "Skilling" };
+            skillingChip.AddToClassList("banner-chip");
+            HoverCard.Hint(skillingChip, "Only skilling items: outfits, skill gloves, jewellery, stealth items and relics");
+            filterRow.Add(skillingChip);
+            tools.Add(filterRow);
             main.Add(tools);
             sortScroll = new Carousel("bank-sort-scroll");
             sortScroll.SetHorizontal(true);
@@ -528,6 +538,7 @@ namespace Lemrov.Unity.UI
                 var item = c.Item(id);
                 long count = bank.Count(id);
                 if (q.Length > 0 && !LowerName(item, id).Contains(q)) continue;
+                if (skillingOnly && !game.IsSkillingItem(id)) continue;
                 var tile = tiles.Get(id);
                 bool ghost = count <= 0;
                 Ui.SetText(tile.Count, ghost ? "0" : Format.Compact(count));
@@ -571,6 +582,7 @@ namespace Lemrov.Unity.UI
 
             Ui.Show(emptyText, tiles.Count == 0);
             Ui.SetText(emptyText, distinct == 0 && custom < 0 ? "Your bank is empty. Everything you gather ends up here."
+                : skillingOnly ? "No skilling items in " + TabName() + (q.Length > 0 ? " match \"" + q + "\"." : ". Outfits, skill gloves, jewellery, stealth items and relics show here.")
                 : q.Length > 0 ? "Nothing in " + TabName() + " matches \"" + q + "\"."
                 : "Nothing in " + TabName() + " yet. Drag items onto this tab to file them here.");
             Ui.SetText(statItems, Format.Whole(distinct));

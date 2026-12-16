@@ -552,6 +552,15 @@ static partial class Tests
         foreach (var w in CharacterLooks.Weapons) Check(File.Exists(art + "Anim/player_look_" + w.Id + ".png"), "preview clip for " + w.Id);
     }
 
+    static void BankSkillingFilter()
+    {
+        var g = NewGame(3);
+        foreach (var id in new[] { "outfit_mining", "gloves_fishing", "silver_ruby_band", "masquerade_mask", "relic_sun_disc" })
+            Check(g.IsSkillingItem(id), id + " is a skilling item");
+        foreach (var id in new[] { "ore_copper", "log_oak", "bronze_sword", "coins", "nope" })
+            Check(!g.IsSkillingItem(id), id + " is not");
+    }
+
     static void BankCustomTabs()
     {
         var g = NewGame();

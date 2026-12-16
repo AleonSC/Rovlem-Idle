@@ -1,10 +1,7 @@
-# Bank: Skilling tab (mockup)
+# Bank: skilling items (mockup)
 
-A built-in bank tab next to All that fills itself: the normal bank grid, filtered to the skilling items you have.
-Skilling outfits, skill gloves, skilling jewellery, Thieving stealth items and Devotion relics. Same tiles, search, sort,
-detail card (Equip for gear) and totals strip as any tab; only the items differ. Can't be renamed, deleted or dragged into.
-
-- `skilling-1-stealth.png`: a stealth item selected.
-- `skilling-2-outfit.png`: an outfit selected (Set, Loadout, Equip as usual).
+Built as a **filter**, not a tab (owner, 2026-12-16; see DECISIONS.md): a "Show: Skilling" chip next to Sort narrows
+the open tab to outfits, skill gloves, jewellery, stealth items and relics. The screenshots show the earlier tab idea;
+the grid and detail card are what the filter shows.
 
 Render: `node shot.js 2` (kit from `mockups/shop-columns`).

@@ -6,6 +6,14 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-16: Bank Skilling filter, not a tab
+- Decision: the bank gets a "Skilling" filter chip (next to Sort) that narrows the open tab to skilling items: outfits,
+  skill gloves, skilling jewellery, Thieving stealth items and Devotion relics. The normal grid, only those items.
+- Why: the owner wanted to see their skilling items "like the regular bank slots just with only those items", then
+  said "dont make it a tab, make it a filter".
+- Rejected: a collection view with ghosts for missing items (per-skill rows, sectioned grid, a "Finds" card per skill),
+  and a built-in Skilling tab.
+
 ## 2026-12-16: Bank Equip opens on the gear's own combat style set
 - Decision: selecting combat gear in the bank sets the Set dropdown to that gear's style (bow and leather Ranged, sword and plate Melee, staff and robes Magic); gear with no style keeps the worn set.
 - Why: "i want a piece of gear to automatically select its respective combat style equipment set in the bank item panel".

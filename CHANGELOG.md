@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Bank: a "Skilling" filter chip next to Sort shows only your skilling items (outfits, skill gloves, skilling jewellery, Thieving stealth items, Devotion relics) in whichever tab is open
 - Bank: picking style armour (plate, leather, robes) now opens Equip on that style's combat set, the way weapons already did (a bow or leather opens on Ranged, plate on Melee, robes on Magic). Jewellery still opens on the set you wear
 - Gear button: when the last set was a combat one, it opens on the combat style you use now
 - Gear button (top bar): opens on the loadouts of the skill you're looking at (Combat: your style's). Elsewhere it opens on the last skill you visited or put gear into, e.g. the set you just equipped into from the bank. It remembers this after a restart
