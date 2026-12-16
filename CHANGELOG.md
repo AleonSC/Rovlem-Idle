@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-16
 
 - Combat: monsters now need armour. From the Goblin on, each one needs an armour tier (bronze, iron, steel ... astralite, or the leather and robe of the same level). Each tier your helmet, body and legs are behind makes it hit more often and harder: one tier behind costs a lot of food, two behind (or no armour from the Bandit on) gets you killed. Early monsters (Bandit to Wyvern) hit harder and late ones (Stone Golem on) softer, so a set of the right tier feels the same all the way. The monster wiki page and the "It hits" hover say what armour it needs and how far behind you are
+- Bank: picking style armour (plate, leather, robes) now opens Equip on that style's combat set, the way weapons already did (a bow or leather opens on Ranged, plate on Melee, robes on Magic). Jewellery still opens on the set you wear
 - Gear button: when the last set was a combat one, it opens on the combat style you use now
 - Gear button (top bar): opens on the loadouts of the skill you're looking at (Combat: your style's). Elsewhere it opens on the last skill you visited or put gear into, e.g. the set you just equipped into from the bank. It remembers this after a restart
 - Music: the old generated tracks no longer sometimes play instead of the owner's. A leftover generated gameplay or combat .wav is removed when the editor reimports the music
