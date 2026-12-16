@@ -72,14 +72,18 @@ static partial class Tests
         string why;
         g.StopAction();
         Check(Tutorial.Wants(content, g.State, null, "straw_dummy"), "the dummy is the one it wants");
+        Check(Tutorial.ShowsMonster(content, g.State, "straw_dummy") && !Tutorial.ShowsMonster(content, g.State, "wooden_dummy"),
+            "dummy step: only the Straw Dummy shows");
         for (int i = 0; i < 200 && !Tutorial.StepMet(content, g.State); i++)
         {
             if (g.IsIdle) Check(g.StartCombat("straw_dummy", out why), "fight: " + why);
             g.Tick(5);
         }
         Check(t.Step == 4 && !Tutorial.Wants(content, g.State, null, "straw_dummy"), "three dummies: waiting for Hale, the tag gone");
+        Check(!Tutorial.ShowsMonster(content, g.State, "wooden_dummy"), "waiting for Hale: still only the Straw Dummy");
         g.TutorialContinue();
         Check(t.Step == 5 && Tutorial.Reached(content, g.State, Tutorial.Shop), "three dummies: the Shop opens");
+        Check(Tutorial.ShowsMonster(content, g.State, "wooden_dummy"), "handed in: every monster shows");
         g.StopAction();
         g.SellItem("log_normal", 1);
         g.Tick(1.5);

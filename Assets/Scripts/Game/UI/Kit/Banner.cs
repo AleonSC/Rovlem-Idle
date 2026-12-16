@@ -45,7 +45,7 @@ namespace Lemrov.Unity.UI
             return g;
         }
 
-        /// <summary>A gold tag between two ◆ gems: "◆ QUEST ◆". <paramref name="text"/> is its label.</summary>
+        /// <summary>A gold tag between two ◆ gems: "◆ NEW TO YOU ◆". <paramref name="text"/> is its label.</summary>
         public static VisualElement GemTag(string caps, out Label text, params string[] classes)
         {
             var tag = Ui.Div(classes);
