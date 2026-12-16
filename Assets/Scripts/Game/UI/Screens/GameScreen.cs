@@ -126,7 +126,7 @@ namespace Lemrov.Unity.UI
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             // Each waits until the tutorial reaches it (GameScreen.Tutorial.cs).
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Food, TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow))));
-            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow))));
+            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", OpenGear)));
             reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, TopIcon(topIconsLeft, Art.Skill("herblore"), "Potion belt", () => OpenOnly(potionWindow))));
             top.Add(topIconsLeft);
 
@@ -435,6 +435,31 @@ namespace Lemrov.Unity.UI
             return false;
         }
 
+        // The set the Gear button opens on when no skill panel is shown: the last skill panel visited or the last set
+        // equipped into, whichever came later (CombatKey = the picked style's set). Null = the worn set.
+        string gearKey;
+
+        /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on <see cref="gearKey"/>.</summary>
+        void OpenGear()
+        {
+            if (gearWindow == null) return;
+            OpenOnly(gearWindow);
+            if (!gearWindow.IsOpen || game == null) return;
+            string key = GearSetOf(shownKey) != null ? shownKey : gearKey;
+            if (key == CombatKey) key = game.CombatSet;
+            if (key != null) gearWindow.ShowSet(key);
+        }
+
+        /// <summary>The panel's gear set key (a skill with loadouts, or CombatKey), or null.</summary>
+        string GearSetOf(string panelKey)
+        {
+            if (panelKey == null || game == null) return null;
+            if (panelKey == CombatKey) return CombatKey;
+            return GearSets.Keys(game.Content).Contains(panelKey) ? panelKey : null;
+        }
+
+        void OnGearEquippedTo(string key) { gearKey = key; }
+
         /// <summary>Toggle one top-bar window and close the others.</summary>
         void OpenOnly(Window w)
         {
@@ -477,6 +502,7 @@ namespace Lemrov.Unity.UI
                 game.QuestCompleted -= OnQuestCompleted;
                 game.TutorialStepReady -= OnTutorialStepReady;
                 game.GearSetWorn -= OnGearSetWorn;
+                game.GearEquippedTo -= OnGearEquippedTo;
                 game.ReaperCame -= OnReaperCame;
                 game.ActiveClicked -= OnActiveClicked;
             }
@@ -530,6 +556,8 @@ namespace Lemrov.Unity.UI
             game.QuestCompleted += OnQuestCompleted;
             game.TutorialStepReady += OnTutorialStepReady;
             game.GearSetWorn += OnGearSetWorn;
+            game.GearEquippedTo += OnGearEquippedTo;
+            gearKey = null;
             game.ReaperCame += OnReaperCame;
             game.ActiveClicked += OnActiveClicked;
             dailyWindow = new DailyWindow(game, toasts);

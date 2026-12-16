@@ -89,7 +89,8 @@ and, at 99, gloves with a perk of their own.
   second is about the same. Each monster is weak to one style (+15%).
 - **Gear**: 7 slots, plus 2 pockets for totems. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
-  soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it; combat has 3 per
+  soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
+  loadouts, else on the last skill you visited or put gear into); combat has 3 per
   style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
   your equipped weapon, helmet, body, legs and shield, your outfit hidden under them; your

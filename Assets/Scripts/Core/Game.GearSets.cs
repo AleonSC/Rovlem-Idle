@@ -10,6 +10,10 @@ namespace Lemrov
         /// weren't in the bank (sold or used up; dropped from the loadout).</summary>
         public event Action<string, List<string>> GearSetWorn;
 
+        /// <summary>Raised when an item is put in a set (worn or held in a loadout, not a pocket): the set's key. The
+        /// top-bar Gear window opens on the last one.</summary>
+        public event Action<string> GearEquippedTo;
+
         /// <summary>The set you wear now (a combat style's or a skill's id).</summary>
         public string WornGearSet { get { return State.GearSetWorn; } }
 
@@ -165,6 +169,7 @@ namespace Lemrov
             }
             InvalidateStats(); // Farming's plots use their set's active loadout (Outfits.InUse)
             if (EquipmentChanged != null) EquipmentChanged();
+            if (itemId != null && GearEquippedTo != null) GearEquippedTo(key);
             return true;
         }
 

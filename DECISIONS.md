@@ -19,6 +19,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-16: Gear button opens on the relevant skill's loadouts
+- Decision: the top-bar Gear button opens on the shown skill's (or Combat style's) loadouts. On any other screen it opens on
+  the last skill panel visited or the last set gear was put into (e.g. from the bank), whichever came later.
+- Why: the owner wanted the button to land on the loadouts they're working on, not always the worn set.
+
 ## 2026-12-16: Quests always show in the sidebar
 - Decision: after the tutorial, Questing is always in the sidebar, not hidden until a quest can be started.
 - Why: "always show Questing in the sidebar" (it had gone missing from the list).

@@ -228,6 +228,7 @@ namespace Lemrov
             }
             InvalidateStats();
             if (EquipmentChanged != null) EquipmentChanged();
+            if (totem == null && State.GearSetWorn != null && GearEquippedTo != null) GearEquippedTo(State.GearSetWorn);
             return true;
         }
 

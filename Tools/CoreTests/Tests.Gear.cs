@@ -184,9 +184,19 @@ static partial class Tests
         g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
         Check(g.EquipTo("mining", 1, "bone_helmet", out why) && g.State.Bank.Count("bronze_helmet") == 1 && g.State.Bank.Count("bone_helmet") == 0,
             "a swap sends the old one back: " + why);
+        // GearEquippedTo names the set an item went into (the Gear window opens there); a removal says nothing.
+        string equippedTo = null;
+        g.GearEquippedTo += k => equippedTo = k;
         g.SetLoadoutItem("mining", 1, EquipSlot.Head, null, out why);
+        Check(equippedTo == null, "removing isn't equipping");
         g.State.Bank.TryRemove("bone_helmet", 1);
         Check(g.EquipTo(g.WornGearSet, g.GearSet(g.WornGearSet).Active, "bronze_helmet", out why) && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "worn loadout wears it: " + why);
+        Check(equippedTo == g.WornGearSet, "wearing names the worn set: " + equippedTo);
+        g.State.Bank.Add("bone_helmet", 1);
+        g.EquipTo("fishing", 0, "bone_helmet", out why);
+        Check(equippedTo == "fishing", "holding names that set: " + equippedTo);
+        g.SetLoadoutItem("fishing", 0, EquipSlot.Head, null, out why);
+        g.State.Bank.TryRemove("bone_helmet", 1);
         g.SetActiveLoadout("woodcutting", 2);
         Check(g.WornGearSet == SkillIds.Melee, "picking another set's loadout doesn't put it on");
         g.StartSkill("woodcutting", "tree_normal", out why);

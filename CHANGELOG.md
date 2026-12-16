@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Gear button (top bar): opens on the loadouts of the skill you're looking at (Combat: your style's). Elsewhere it opens on the last skill you visited or put gear into, e.g. the set you just equipped into from the bank
 - Music: the old generated tracks no longer sometimes play instead of the owner's. A leftover generated gameplay or combat .wav is removed when the editor reimports the music
 - Tutorial: once you start chopping your first tree, a tip explains that clicking the node or the action bar pushes the job 15% ahead
 - Cartography: the expanded map has the new gold-edged look. Its hint sits across the top of the map, Auto explore is an Off / On switch, and a small box at the top right expands or collapses the map. The side panel shows the tile's node in a gold frame with its timer and survey count, and a PROGRESS section. "Survey here" (also "Survey faster", "Explore" and "Patrol") is now a big gold ribbon that is much easier to click
