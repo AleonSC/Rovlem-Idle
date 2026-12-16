@@ -1,6 +1,8 @@
 # Lemrov
 
 Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fit, how to add things).
+`DESIGN.md` is the game design in plain words: when a change alters what the player sees or the numbers it lists,
+update it in the same commit.
 
 ## Rules
 - Game rules go in `Assets/Scripts/Core/` (plain C#, namespace `Lemrov`, **no UnityEngine**). The Unity layer
