@@ -436,14 +436,14 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on the last set visited or
-        /// equipped into (<see cref="Game.LastGearSet"/>, saved).</summary>
+        /// equipped into (<see cref="Game.LastGearSet"/>, saved). Any combat set opens as the current style's.</summary>
         void OpenGear()
         {
             if (gearWindow == null) return;
             OpenOnly(gearWindow);
             if (!gearWindow.IsOpen || game == null) return;
             string key = GearSetOf(shownKey) != null ? shownKey : game.LastGearSet;
-            if (key == CombatKey) key = game.CombatSet;
+            if (key == CombatKey || GearSets.IsCombat(key)) key = game.CombatSet;
             if (key != null && GearSets.Keys(game.Content).Contains(key)) gearWindow.ShowSet(key);
         }
 

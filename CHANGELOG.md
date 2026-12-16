@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-16
 
+- Gear button: when the last set was a combat one, it opens on the combat style you use now
 - Gear button (top bar): opens on the loadouts of the skill you're looking at (Combat: your style's). Elsewhere it opens on the last skill you visited or put gear into, e.g. the set you just equipped into from the bank. It remembers this after a restart
 - Music: the old generated tracks no longer sometimes play instead of the owner's. A leftover generated gameplay or combat .wav is removed when the editor reimports the music
 - Tutorial: once you start chopping your first tree, a tip explains that clicking the node or the action bar pushes the job 15% ahead

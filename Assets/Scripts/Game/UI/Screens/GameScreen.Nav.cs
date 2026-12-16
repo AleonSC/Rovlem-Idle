@@ -343,7 +343,7 @@ namespace Lemrov.Unity.UI
             if (shown != null) shown.Root.RemoveFromHierarchy();
             shown = p;
             shownKey = key;
-            if (GearSetOf(key) != null) game.NoteGearSet(key == CombatKey ? game.CombatSet : key);
+            if (GearSetOf(key) != null) game.NoteGearSet(key == CombatKey ? game.CombatSet : key); // any combat set opens as the current style's
             content.Add(p.Root);
             p.OnShow();
             foreach (var n in navItems) n.SetSelected(n.Key == key);
