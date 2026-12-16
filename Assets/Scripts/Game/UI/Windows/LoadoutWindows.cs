@@ -5,72 +5,7 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    /// <summary>
-    /// Food window (top-bar drumstick): every food in the bank as a dim banner row (well, name, heals and how many), click
-    /// Choose to make it the food auto-eaten in combat, or "No food". The chosen row gets the gold edge.
-    /// Rules are in <see cref="Game.SetFood"/>.
-    /// </summary>
-    public sealed class FoodWindow : Window
-    {
-        readonly Game game;
-        readonly VisualElement list;
-        long stamp;
-        float nextCheck;
-
-        public FoodWindow(Game game) : base(Art.Skill("food"), "Food", "loadout-window")
-        {
-            this.game = game;
-            Body.Add(Banner.Section("Your food", "auto-eaten in combat", "loadout-section"));
-            list = Ui.Div("loadout-list");
-            Body.Add(list);
-            Body.Add(Ui.Text("Food is auto-eaten in combat when your HP runs low (thieving uses tea instead). Cook fish to get more.", "dim", "small", "loadout-hint"));
-        }
-
-        public override void OnShow() { stamp = 0; nextCheck = 0; Refresh(); }
-
-        public override void Refresh()
-        {
-            if (!IsOpen || Time.unscaledTime < nextCheck) return;
-            nextCheck = Time.unscaledTime + 0.5f;
-            var st = game.State;
-            var foods = game.FoodChoices();
-            var s = new Stamp().Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId));
-            foreach (var f in foods) s = s.Add(f.Id).Add(st.Bank.Count(f.Id));
-            if (!s.Changed(ref stamp)) return;
-
-            Ui.SetText(Subtitle, Ui.FoodText(game) ?? "No food chosen");
-            list.Clear();
-            list.Add(Row(null, "No food", "Don't eat in combat", st.FoodItemId == null));
-            var chosen = game.Content.Item(st.FoodItemId);
-            // The chosen food stays listed after it runs out, so you can see why it isn't eating.
-            if (chosen != null && !foods.Contains(chosen)) list.Add(Row(chosen, chosen.Name, "Heals " + Format.Whole(PlayerHealth.FoodHeal(game.Content, st, chosen)) + "  ·  none left", true));
-            foreach (var f in foods)
-                list.Add(Row(f, f.Name, "Heals " + Format.Whole(PlayerHealth.FoodHeal(game.Content, st, f)) + "  ·  ×" + Format.Compact(st.Bank.Count(f.Id)), f.Id == st.FoodItemId));
-        }
-
-        VisualElement Row(ItemDef item, string name, string detail, bool selected)
-        {
-            var row = Banner.DimCard("loadout-row");
-            // The chosen one: the full gold edge (a plain banner card) instead of the dim one.
-            row.EnableInClassList("muted", !selected);
-            row.Add(item != null ? Banner.Well(ItemIcon.Make(item, item.Id, "icon-large"), "loadout-well") : Loadouts.EmptyWell());
-            var col = Ui.Div("loadout-col");
-            var head = Ui.Div("row", "loadout-name-row");
-            head.Add(Ui.Text(name, "loadout-name"));
-            if (selected) head.Add(Banner.Tag("EATING", "dim", "loadout-tag"));
-            col.Add(head);
-            col.Add(Ui.Text(detail, "dim", "small", "loadout-line"));
-            row.Add(col);
-            string id = item != null ? item.Id : null;
-            var btn = Ui.Btn(selected ? "Selected" : "Choose", () => { game.SetFood(id); stamp = 0; nextCheck = 0; Refresh(); },
-                selected ? "btn-secondary" : "btn-primary", "btn-small");
-            btn.SetEnabled(!selected);
-            row.Add(btn);
-            return row;
-        }
-    }
-
-    /// <summary>Parts the two loadout windows share.</summary>
+    /// <summary>Parts the loadout windows (Gear, Potion belt) share.</summary>
     static class Loadouts
     {
         /// <summary>An empty well with a faint mark (no food, an empty slot).</summary>

@@ -210,7 +210,7 @@ namespace Lemrov
 
         /// <summary>How risky a monster is at your current stats, for the card's tag: Deadly if <see cref="IsDangerous"/>
         /// or you can't hurt it; otherwise by the HP food must make up per kill (<see cref="HpLostPerKill"/>) as a share
-        /// of your max HP: none = Trivial, under 5% = Easy, under 25% = Fair, more = Hard.</summary>
+        /// of your max HP: none = Trivial, under 8% = Easy, under 35% = Fair, more = Hard.</summary>
         public static Threat ThreatOf(GameContent c, GameState s, MonsterDef m) { return ThreatOf(c, s, m, CombatLoadout.Of(c, s)); }
 
         public static Threat ThreatOf(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
@@ -220,8 +220,8 @@ namespace Lemrov
             if (double.IsInfinity(lost)) return Threat.Deadly;
             if (lost <= 0) return Threat.Trivial;
             double share = lost / Math.Max(1, PlayerHealth.Max(c, s));
-            if (share < 0.05) return Threat.Easy;
-            if (share < 0.25) return Threat.Fair;
+            if (share < 0.08) return Threat.Easy;
+            if (share < 0.35) return Threat.Fair; // no HP regen: a fight at your level in its tier's armour costs ~25-32%
             return Threat.Hard;
         }
 
@@ -249,15 +249,15 @@ namespace Lemrov
             return swings * MonsterHitChance(c, s, m, lo) * (1 + MonsterMaxHit(m, lo)) / 2.0 * PlayerHealth.DamageTakenSteady(c, s);
         }
 
-        /// <summary>Average HP food must make up per kill: <see cref="DamageTakenPerKill"/> minus what you regenerate
-        /// over the kill (respawn included). 0 if you out-heal it.</summary>
+        /// <summary>Average HP food must make up per kill: <see cref="DamageTakenPerKill"/> minus what a regen potion
+        /// heals over the kill (respawn included). 0 if you out-heal it.</summary>
         public static double HpLostPerKill(GameContent c, GameState s, MonsterDef m) { return HpLostPerKill(c, s, m, CombatLoadout.Of(c, s)); }
 
         public static double HpLostPerKill(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
             double taken = DamageTakenPerKill(c, s, m, lo);
             if (double.IsInfinity(taken)) return taken;
-            double regen = PlayerHealth.Max(c, s) * GameRules.HpRegenPerSecond * SecondsPerKill(c, s, m, lo) * (1 + PlayerHealth.RegenBonus(c, s, lo.Style) + Potions.Bonus(c, s, PotionEffect.Regen));
+            double regen = PlayerHealth.RegenPerSecond(c, s) * SecondsPerKill(c, s, m, lo);
             return Math.Max(0, taken - regen);
         }
 
@@ -368,11 +368,11 @@ namespace Lemrov
             get { return Countering ? MonsterSwing01 : 1 - Math.Min(1, playerTimer / (AttackSeconds * (hastedSwing ? 1 - hastePower : 1))); }
         }
 
-        // Swing times, stance and regen talent for Tick, read once and again only when Game.StatVersion moves (gear,
+        // Swing times, stance and potion regen for Tick, read once and again only when Game.StatVersion moves (gear,
         // stance, talents, upgrades): the loop below asks for them at every step.
         bool timingValid;
         int timingVersion;
-        double tickAttackSeconds, tickMonsterSeconds, tickRegenMore;
+        double tickAttackSeconds, tickMonsterSeconds, tickRegen;
         bool tickCounter;
 
         void Timing()
@@ -385,7 +385,7 @@ namespace Lemrov
             tickCounter = Stances.CounterOf(stance);
             tickAttackSeconds = CombatFormulas.AttackSeconds(c, s, style, stance);
             tickMonsterSeconds = Monster.AttackSeconds * Stances.MonsterSlowOf(stance);
-            tickRegenMore = PlayerHealth.RegenBonus(c, s, style) + Potions.Bonus(c, s, PotionEffect.Regen);
+            tickRegen = PlayerHealth.RegenPerSecond(c, s);
             timingVersion = Game.StatVersion;
             timingValid = true;
         }
@@ -459,7 +459,7 @@ namespace Lemrov
         void Regen(double seconds)
         {
             Timing();
-            PlayerHealth.Regen(Game.Content, Game.State, seconds * (1 + tickRegenMore));
+            PlayerHealth.Regen(Game.Content, Game.State, tickRegen, seconds);
         }
 
         /// <summary>Ability cooldowns and Battle Cry run down.</summary>
@@ -660,6 +660,7 @@ namespace Lemrov
             Game.SpendTotem(TotemKind.Combat);
             Kills++;
             Game.RaiseKilled(Monster.Id);
+            PlayerHealth.RestEat(Game); // Steady Breath
             respawnTimer = GameRules.MonsterRespawnSeconds;
         }
 

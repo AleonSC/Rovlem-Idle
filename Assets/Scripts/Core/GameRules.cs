@@ -109,8 +109,8 @@ namespace Lemrov
         public const double TierBehindDamage = 0.6;
         /// <summary>Auto-eat food when HP falls below this share of max HP.</summary>
         public const double AutoEatThreshold = 0.4;
-        /// <summary>Share of max HP regenerated per second while fighting.</summary>
-        public const double HpRegenPerSecond = 0.005;
+        /// <summary>Survival tree: the after-kill eat line (Steady Breath) goes no higher than this share of max HP.</summary>
+        public const double MaxRestEatThreshold = 0.9;
         /// <summary>Max HP at Hitpoints level 1 (where Hitpoints starts).</summary>
         public const int StartingHp = 100;
         /// <summary>Max HP gained per Hitpoints level after the first.</summary>

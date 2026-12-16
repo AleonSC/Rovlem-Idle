@@ -287,6 +287,7 @@ static partial class Tests
         Check(st.Get(Stat.ItemSold("log_normal")) == 2 && st.Get(Stat.CoinsFromSales) == 2, "sales");
 
         var c = NewGame(7);
+        c.State.Bank.Add("shrimp", 500); c.SetFood("shrimp"); // no HP regen
         c.StartCombat("chicken", out why);
         c.Tick(300);
         var cs = c.State.Stats;

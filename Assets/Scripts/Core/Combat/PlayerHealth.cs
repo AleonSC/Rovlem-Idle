@@ -4,7 +4,8 @@ namespace Lemrov
 {
     /// <summary>
     /// The player's HP outside one fight. Combat only: thieving uses <see cref="PlayerStature"/>. Hitpoints' Survival
-    /// tree (<see cref="Talents.Survival"/>) changes max HP, damage taken, food, the auto-eat line and regen here.
+    /// tree (<see cref="Talents.Survival"/>) changes max HP, damage taken, food and the auto-eat lines here.
+    /// There is no natural HP regen: food (auto-eat) and regen potions heal.
     /// </summary>
     public static class PlayerHealth
     {
@@ -48,10 +49,16 @@ namespace Lemrov
             return 1 - Math.Min(GameRules.MaxDamageCut, Talents.Survival(c, s, TalentEffect.Toughness));
         }
 
-        /// <summary>HP one bite of this food heals (Hearty Appetite).</summary>
+        /// <summary>HP one bite of this food heals (Hearty Appetite and the fighting style's food talent).</summary>
         public static double FoodHeal(GameContent c, GameState s, ItemDef food)
         {
-            return food == null ? 0 : food.Heal * (1 + Talents.Survival(c, s, TalentEffect.FoodHeal));
+            return food == null ? 0 : food.Heal * (1 + FoodHealBonus(c, s));
+        }
+
+        /// <summary>Extra food healing: Hearty Appetite plus the style's own (Second Wind, Field Dressing, Meditation).</summary>
+        public static double FoodHealBonus(GameContent c, GameState s)
+        {
+            return Talents.Survival(c, s, TalentEffect.FoodHeal) + Talents.Bonus(c, s, CombatStyle.Of(c, s), TalentEffect.FoodHeal);
         }
 
         /// <summary>HP a food item in the bank is worth on average, the bites Light Eater saves included.</summary>
@@ -66,10 +73,17 @@ namespace Lemrov
             return Math.Min(GameRules.MaxAutoEatThreshold, GameRules.AutoEatThreshold + Talents.Survival(c, s, TalentEffect.AutoEat));
         }
 
-        /// <summary>Regen while fighting on top of the base rate: Steady Breath plus the fighting style's own regen talent.</summary>
-        public static double RegenBonus(GameContent c, GameState s, string style)
+        /// <summary>The after-kill eat line as a share of max HP (Steady Breath), or 0 without it.</summary>
+        public static double RestEatAt(GameContent c, GameState s)
         {
-            return Talents.Survival(c, s, TalentEffect.Regen) + Talents.Bonus(c, s, style, TalentEffect.Regen);
+            double more = Talents.Survival(c, s, TalentEffect.RestEat);
+            return more > 0 ? Math.Min(GameRules.MaxRestEatThreshold, AutoEatAt(c, s) + more) : 0;
+        }
+
+        /// <summary>HP regained a second while fighting: only from a regen potion (share of max HP a second).</summary>
+        public static double RegenPerSecond(GameContent c, GameState s)
+        {
+            return Max(c, s) * Potions.Bonus(c, s, PotionEffect.Regen);
         }
 
         /// <summary>The stun at 0 Stature (Shake It Off takes seconds off).</summary>
@@ -87,12 +101,13 @@ namespace Lemrov
             game.StopAction(message);
         }
 
-        /// <summary>Regenerate over <paramref name="seconds"/> (already scaled by any regen bonus).</summary>
-        public static void Regen(GameContent c, GameState s, double seconds)
+        /// <summary>Regenerate <paramref name="perSecond"/> HP a second over <paramref name="seconds"/> (a regen potion).</summary>
+        public static void Regen(GameContent c, GameState s, double perSecond, double seconds)
         {
+            if (perSecond <= 0) return;
             Ensure(c, s);
             double max = Max(c, s);
-            if (s.PlayerHp < max) s.PlayerHp = Math.Min(max, s.PlayerHp + max * GameRules.HpRegenPerSecond * seconds);
+            if (s.PlayerHp < max) s.PlayerHp = Math.Min(max, s.PlayerHp + perSecond * seconds);
         }
 
         /// <summary>Eat one of the chosen food now (the Combat panel's Eat button). Null if eaten, else why not.</summary>
@@ -116,6 +131,20 @@ namespace Lemrov
             if (food == null || food.Heal <= 0) return;
             double line = Max(c, st) * AutoEatAt(c, st);
             while (st.PlayerHp > 0 && st.PlayerHp < line && st.Bank.Count(food.Id) > 0) Bite(game, food);
+        }
+
+        /// <summary>Steady Breath: after a kill, eat while under <see cref="RestEatAt"/>, but only whole bites (none
+        /// that would heal past max HP).</summary>
+        public static void RestEat(Game game)
+        {
+            var c = game.Content;
+            var st = game.State;
+            var food = c.Item(st.FoodItemId);
+            double at = RestEatAt(c, st);
+            if (food == null || food.Heal <= 0 || at <= 0) return;
+            Ensure(c, st);
+            double max = Max(c, st), line = max * at;
+            while (st.PlayerHp > 0 && st.PlayerHp < line && st.PlayerHp + FoodHeal(c, st, food) <= max && st.Bank.Count(food.Id) > 0) Bite(game, food);
         }
 
         /// <summary>One bite: heal (Hearty Appetite), and use up the food unless Light Eater saves it.</summary>

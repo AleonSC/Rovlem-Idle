@@ -132,7 +132,26 @@ def talent_undying():
     return draw
 
 
+def talent_resteat():
+    """Steady Breath: a steaming bowl of stew (eat between fights)."""
+    def draw(c):
+        steam = hexc(CREAM)
+        c.line([(0.34, 0.40), (0.28, 0.28), (0.36, 0.16), (0.30, 0.04)], steam, 0.05)
+        c.line([(0.54, 0.40), (0.48, 0.28), (0.56, 0.16), (0.50, 0.04)], steam, 0.05)
+        c.line([(0.72, 0.40), (0.68, 0.30), (0.74, 0.20)], steam, 0.05)
+        c.ellipse(0.10, 0.44, 0.90, 0.60, hexc("#8a4a24"))
+        c.ellipse(0.16, 0.46, 0.84, 0.58, hexc("#b0602e"))
+        c.circle(0.36, 0.51, 0.05, hexc("#e8842e"))
+        c.circle(0.60, 0.50, 0.04, hexc("#79a85a"))
+        c.poly([(0.10, 0.53), (0.90, 0.53), (0.78, 0.84), (0.22, 0.84)], hexc("#7a5a3a"))
+        c.poly([(0.50, 0.53), (0.90, 0.53), (0.78, 0.84), (0.50, 0.84)], shade(hexc("#7a5a3a"), 0.8))
+        c.rect(0.32, 0.84, 0.68, 0.92, hexc("#5a4b3c"))
+        c.line([(0.14, 0.62), (0.86, 0.62)], hexc(GOLD), 0.04)
+    return draw
+
+
 SURVIVAL_ICONS = {
     "maxhp": talent_maxhp, "toughness": talent_toughness, "laststand": talent_laststand, "foodheal": talent_foodheal,
     "lighteater": talent_lighteater, "knockout": talent_knockout, "autoeat": talent_autoeat, "undying": talent_undying,
+    "resteat": talent_resteat,
 }
