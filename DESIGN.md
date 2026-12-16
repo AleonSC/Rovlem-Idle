@@ -125,7 +125,9 @@ and, at 99, gloves with a perk of their own.
   helmet, body and legs (an empty slot counts as none). Each tier behind gives the monster +50% accuracy and +60% max
   hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%
   (lots of food); two behind over 40%, so one hit can kill you from the eat line whatever you eat. No armour dies from
-  the Bandit (combat 11) on. Leather and robes soak less than plate, so late on they can't afford to fall behind.
+  the Bandit (combat 11) on. Leather and robes soak less than plate; from the 40 tier (Troll Hide, Mystic) on they
+  get extra defence (leather ×1.2, robes ×1.6), so with a shield one tier behind is still survivable (plate still
+  blocks the most). Without a shield, robes one tier behind can be one-shot late on.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
