@@ -1,12 +1,11 @@
 /* The tutorial (TutorialWindow, TutorialTracker, GameScreen.Tutorial) and one-time tips (TipPopup), banner style. */
 
-/* Banner.GemTag: "◆ QUEST ◆", a gold tag with a gem each side. */
+/* Banner.GemTag: "◆ NEW TO YOU ◆", a gold tag with a gem each side. */
 .gem-tag { padding: 1px 8px; }
 .gem-tag-gem { width: 5px; height: 5px; margin: 0 5px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
 .gem-tag-text { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold-bright); padding: 0; margin: 0; }
 
-/* The card the tutorial wants: "◆ QUEST ◆" over its top and a gold glow. */
-.tutorial-tag { position: absolute; top: 4px; left: 50%; translate: -50% 0; }
+/* The card the tutorial wants: a gold glow. */
 .node-card.tutorial-target, .monster-card.tutorial-target { border-color: var(--gold-bright); background-color: var(--panel-3); }
 
 /* Sidebar: the dim line under the nav list while the tutorial runs. */

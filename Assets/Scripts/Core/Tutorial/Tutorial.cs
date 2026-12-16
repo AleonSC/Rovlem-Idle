@@ -14,7 +14,7 @@ namespace Lemrov
         public string Label;
         /// <summary>The item shown beside it (null: the skill or monster).</summary>
         public string ItemId;
-        /// <summary>Where it's done: a skill's node, or a monster. Its card gets the ◆ QUEST ◆ tag while the goal is open.</summary>
+        /// <summary>Where it's done: a skill's node, or a monster. Its card glows gold while the goal is open.</summary>
         public string SkillId;
         public string NodeId;
         public string MonsterId;
@@ -159,7 +159,7 @@ namespace Lemrov
             return c.Tutorial != null && !t.Done && t.Seen < t.Step;
         }
 
-        /// <summary>The open goal (if any) worked at this node or monster: its card gets the ◆ QUEST ◆ tag (skill nodes) or the quest glow.</summary>
+        /// <summary>The open goal (if any) worked at this node or monster: its card gets the quest glow.</summary>
         public static bool Wants(GameContent c, GameState s, string nodeId, string monsterId)
         {
             var step = Current(c, s);

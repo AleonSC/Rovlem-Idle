@@ -1015,7 +1015,6 @@ namespace Lemrov.Unity.UI
             readonly Button plantBtn; // crops only: shown while a plot is empty and you could plant this
             readonly Label plotHint; // crops only: where the seed drops ("No Potato Seed · drops from Chicken, Farmer"), while you have none
             readonly QuestDef quest;
-            readonly VisualElement questTag;
             long proficiencyStamp, haveStamp, statusStamp;
             readonly string foldKey;
             string lockReason; // null = unlocked (Game.NodeLockReason: level, and rank for skills with ranks)
@@ -1029,9 +1028,6 @@ namespace Lemrov.Unity.UI
                 // A banner card: gold edge while active, dim otherwise (USS).
                 Root = Banner.Card("card", "node-card");
                 Ui.OnClick(Root, e => panel.OnCardClicked(this));
-                // "◆ QUEST ◆" on the top edge while the tutorial wants this node (Refresh).
-                questTag = Banner.GemTag("QUEST", "tutorial-tag", "hidden");
-                Root.Add(questTag);
 
                 var art = Ui.Div("node-art");
                 art.style.borderBottomColor = color;
@@ -1281,7 +1277,6 @@ namespace Lemrov.Unity.UI
                 Root.EnableInClassList("active", active);
                 Root.EnableInClassList("short", !locked && !canAfford);
                 bool wanted = Tutorial.Wants(game.Content, game.State, Node.Id, null);
-                Ui.Show(questTag, wanted);
                 Root.EnableInClassList("tutorial-target", wanted);
                 // GameScreen's guide glows it; in a folded group it glows the group's header first (NodeGroup.Refresh).
                 var group = Root.parent != null ? Root.parent.parent : null;
