@@ -18,6 +18,9 @@ namespace Lemrov
         public string SkillId;
         public string NodeId;
         public string MonsterId;
+        /// <summary>The sidebar key where the guide sends you, when it isn't the skill or monster's (the hen is bought in
+        /// the Shop). Null: <see cref="Tutorial.GoalPlace"/> works it out.</summary>
+        public string Place;
     }
 
     /// <summary>One step of the tutorial: Foreman Hale's lines, then what to do. A step without goals is a Talk step
@@ -181,9 +184,11 @@ namespace Lemrov
             return -1;
         }
 
-        /// <summary>The sidebar key where a goal is worked: Combat for a monster, its skill, else what the step opens.</summary>
+        /// <summary>The sidebar key where a goal is worked: its <see cref="TutorialGoal.Place"/>, Combat for a monster, its
+        /// skill, else what the step opens.</summary>
         public static string GoalPlace(TutorialStep step, TutorialGoal g)
         {
+            if (g.Place != null) return g.Place;
             if (g.MonsterId != null) return Combat;
             if (g.SkillId != null) return g.SkillId;
             return step.Opens;
@@ -197,6 +202,22 @@ namespace Lemrov
             if (i < 0) return false;
             var g = Current(c, s).Goals[i];
             return (nodeId != null && g.NodeId == nodeId) || (monsterId != null && g.MonsterId == monsterId);
+        }
+
+        /// <summary>The item the next goal has you buy in the Shop (the guide points at its Buy button), or null.</summary>
+        public static string GuidedBuy(GameContent c, GameState s)
+        {
+            int i = NextGoal(c, s);
+            if (i < 0) return null;
+            var g = Current(c, s).Goals[i];
+            return g.Place == Shop && g.ItemId != null ? g.ItemId : null;
+        }
+
+        /// <summary>The next goal is tending an animal (the guide points at the pen: place it, Tend, Play).</summary>
+        public static bool GuidesCare(GameContent c, GameState s)
+        {
+            int i = NextGoal(c, s);
+            return i >= 0 && Current(c, s).Goals[i].StatKey == Stat.AnimalCare;
         }
 
         /// <summary>The next goal is a sale (the guide points at the Shop's Sell tab).</summary>
@@ -247,6 +268,7 @@ namespace Lemrov
                     need(g.NodeId == null || c.Node(g.SkillId, g.NodeId) != null, st.Id + ": unknown node " + g.SkillId + "/" + g.NodeId);
                     need(g.MonsterId == null || c.Monster(g.MonsterId) != null, st.Id + ": unknown monster " + g.MonsterId);
                     need(g.ItemId != null || g.MonsterId != null || g.SkillId != null, st.Id + ": a goal needs an item, monster or skill to show");
+                    if (g.Place != null) key(st.Id + " goal place", g.Place);
                 }
             }
         }

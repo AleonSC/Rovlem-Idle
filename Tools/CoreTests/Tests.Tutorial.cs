@@ -236,6 +236,16 @@ static partial class Tests
         Check(Tutorial.GoalPlace(sell, sell.Goals[0]) == Tutorial.Shop, "the sale is in the Shop");
         var fight = content.Tutorial.Steps.Find(s => s.Id == "fight");
         Check(Tutorial.GoalPlace(fight, fight.Goals[0]) == Tutorial.Combat, "dummies are in Combat");
+        Check(Tutorial.GuidedBuy(content, g.State) == null && !Tutorial.GuidesCare(content, g.State), "mining: no buy, no care");
+        var pen = content.Tutorial.Steps.Find(s => s.Id == "pen");
+        Check(Tutorial.GoalPlace(pen, pen.Goals[0]) == Tutorial.Shop && Tutorial.GoalPlace(pen, pen.Goals[1]) == "husbandry",
+            "the hen: bought in the Shop, tended in Husbandry");
+        g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep();
+        Check(Tutorial.Current(content, g.State) == pen, "dev steps reach the pen: " + Tutorial.Current(content, g.State).Id);
+        g.MarkTutorialSeen();
+        Check(Tutorial.GuidedBuy(content, g.State) == "hen" && !Tutorial.GuidesCare(content, g.State), "pen step: buy a hen first");
+        g.State.Stats.Add(Stat.ItemGained("hen"), 1);
+        Check(Tutorial.GuidedBuy(content, g.State) == null && Tutorial.GuidesCare(content, g.State), "bought: now tend her");
         g.SkipTutorial();
         Check(Tutorial.NextGoal(content, g.State) == -1, "skipped: nothing to point at");
     }

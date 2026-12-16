@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -35,6 +36,23 @@ namespace Lemrov.Unity.UI
             pointer.Add(plank);
             Root.Add(pointer);
             Hide();
+        }
+
+        static readonly Dictionary<VisualElement, string> texts = new Dictionary<VisualElement, string>();
+
+        /// <summary>Panels mark what the guide may point at (class "tutorial-guide"), with the pointer's words
+        /// ("BUY A HEN"); GameScreen glows the first marked one on show.</summary>
+        public static void Mark(VisualElement e, bool on, string text)
+        {
+            e.EnableInClassList("tutorial-guide", on);
+            if (on) texts[e] = text; else texts.Remove(e);
+        }
+
+        /// <summary>The words a panel gave with <see cref="Mark"/>, or null.</summary>
+        public static string TextOf(VisualElement e)
+        {
+            string t;
+            return texts.TryGetValue(e, out t) ? t : null;
         }
 
         static VisualElement Ignore(VisualElement e) { e.pickingMode = PickingMode.Ignore; return e; }

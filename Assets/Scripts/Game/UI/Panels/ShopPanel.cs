@@ -345,6 +345,14 @@ namespace Lemrov.Unity.UI
             RefreshNew();
             // The tutorial's sale: GameScreen's guide glows the Sell tab until you're on it.
             sellTab.EnableInClassList("tutorial-guide", !selling && Tutorial.GuidesSale(game.Content, game.State));
+            // The tutorial's hen: the Supplies tab, then its Buy button.
+            string buy = Tutorial.GuidedBuy(game.Content, game.State);
+            TutorialGuide.Mark(suppliesTab, buy != null && view != ShopView.Supplies, "OPEN SUPPLIES");
+            foreach (var sup in supplies)
+            {
+                bool on = sup.Item.Id == buy && view == ShopView.Supplies;
+                TutorialGuide.Mark(sup.Offer.Buy, on, on ? "BUY A " + sup.Item.Name.ToUpperInvariant() : null);
+            }
         }
 
         // ---------------- Upgrades ----------------
