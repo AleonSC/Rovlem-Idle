@@ -292,8 +292,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
 - [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
-      area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` of the previous area's last
-      monster (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
+      area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` kills of any monsters in the
+      previous area (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
       are saved).
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).

@@ -38,19 +38,19 @@ static partial class Tests
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new SystemRng(4));
         string why;
         Check(Areas.IsOpen(g.State, content.Area("training_yard")) && !Areas.IsOpen(g.State, content.Area("town_outskirts")), "only the yard is open");
-        Check(!g.StartCombat("chicken", out why) && why.Contains("Town Outskirts is locked") && why.Contains("Armoured Dummy (0/20)"), "chicken locked: " + why);
+        Check(!g.StartCombat("chicken", out why) && why.Contains("Town Outskirts is locked") && why.Contains("defeat 20 enemies in the Training Yard (0/20)"), "chicken locked: " + why);
         Check(g.QueueProblem(QueueEntry.DefaultFor(content.Monster("chicken"))) != null, "queue warns about a locked area");
         Check(g.StartCombat("straw_dummy", out why), "dummies are open: " + why);
         Check(content.Monster("straw_dummy").MaxHit < content.Monster("chicken").MaxHit, "dummies barely hit back");
 
-        // Beat 20 armoured dummies (with the tutorial's shrimp: no HP regen) and the outskirts open, live or offline, with an event.
+        // Beat 20 of any yard enemy (straw dummies here; with the tutorial's shrimp: no HP regen) and the outskirts open, live or offline, with an event.
         g.State.Bank.Add("shrimp", 50); g.SetFood("shrimp");
         var opened = new List<string>();
         g.AreaOpened += a => opened.Add(a.Id);
-        Check(g.StartCombat("armoured_dummy", out why), "armoured dummy: " + why);
+        Check(g.StartCombat("straw_dummy", out why), "straw dummy: " + why);
         for (int i = 0; i < 3600 && !Areas.IsOpen(g.State, content.Area("town_outskirts")); i++) g.Tick(1);
         Check(Areas.IsOpen(g.State, content.Area("town_outskirts")) && opened.Count == 1 && opened[0] == "town_outskirts", "outskirts opened: " + string.Join(",", opened.ToArray()));
-        Check(g.State.Stats.Get(Stat.Kills("armoured_dummy")) >= 20 && g.State.Stats.Get(Stat.Deaths) == 0, "no deaths at the dummies");
+        Check(Areas.KillsIn(g.State, content.Area("training_yard")) >= 20 && g.State.Stats.Get(Stat.Kills("armoured_dummy")) == 0 && g.State.Stats.Get(Stat.Deaths) == 0, "any yard kills count; no deaths at the dummies");
         Check(!Areas.IsOpen(g.State, content.Area("forest_road")), "one area at a time");
         Check(g.StartCombat("chicken", out why), "chicken now: " + why);
 
