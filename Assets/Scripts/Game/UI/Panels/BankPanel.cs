@@ -217,14 +217,13 @@ namespace Lemrov.Unity.UI
                 chip.userData = mode;
                 sortRow.Add(chip);
             }
-            tools.Add(sortRow);
-            var filterRow = Ui.Div("chip-row", "bank-sort", "bank-filter");
-            filterRow.Add(Ui.Text("Show", "dim", "small", "bank-sort-label"));
+            // The Skilling filter ends the same strip, after a thin rule (a toggle; the sort chips are pick-one).
+            sortRow.Add(Ui.Div("bank-sort-rule"));
             skillingChip = new Button(() => { skillingOnly = !skillingOnly; skillingChip.EnableInClassList("selected", skillingOnly); dirty = true; }) { text = "Skilling" };
             skillingChip.AddToClassList("banner-chip");
             HoverCard.Hint(skillingChip, "Only skilling items: outfits, skill gloves, jewellery, stealth items and relics");
-            filterRow.Add(skillingChip);
-            tools.Add(filterRow);
+            sortRow.Add(skillingChip);
+            tools.Add(sortRow);
             main.Add(tools);
             sortScroll = new Carousel("bank-sort-scroll");
             sortScroll.SetHorizontal(true);
