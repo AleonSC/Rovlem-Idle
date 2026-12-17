@@ -214,6 +214,37 @@ def crude_staff():
     return draw
 
 
+def slingshot():
+    """Tier 0 Ranged: a forked stick with a rubber band and a pebble in its pouch."""
+    def draw(c):
+        w, band = hexc("#8a6a3e"), hexc("#b0503a")
+        c.line([(0.30, 0.90), (0.46, 0.58)], shade(w, 0.65), 0.11)  # handle
+        c.line([(0.30, 0.90), (0.46, 0.58)], w, 0.07)
+        for arm in ([(0.46, 0.58), (0.36, 0.34), (0.30, 0.16)], [(0.46, 0.58), (0.62, 0.38), (0.74, 0.22)]):
+            c.line(arm, shade(w, 0.65), 0.10)
+            c.line(arm, w, 0.06)
+        c.line([(0.30, 0.18), (0.60, 0.40), (0.74, 0.24)], band, 0.035)  # band
+        c.circle(0.60, 0.40, 0.07, shade(band, 0.7))  # pouch
+        c.circle(0.60, 0.40, 0.045, hexc("#9aa0a6"))  # pebble
+        c.line([(0.38, 0.74), (0.42, 0.66)], hexc("#b8a27a"), 0.08)  # twine grip
+    return draw
+
+
+def simple_wand():
+    """Tier 0 Magic: a short pale twig with a faint glowing tip."""
+    def draw(c):
+        w, glow = hexc("#c2a070"), hexc("#a9c3e0")
+        c.line([(0.20, 0.84), (0.72, 0.30)], shade(w, 0.6), 0.09)
+        c.line([(0.20, 0.84), (0.72, 0.30)], w, 0.055)
+        c.line([(0.24, 0.80), (0.34, 0.70)], hexc("#6b4426"), 0.09)  # grip
+        c.circle(0.76, 0.26, 0.10, (glow[0], glow[1], glow[2], 90))
+        c.circle(0.76, 0.26, 0.05, glow)
+        c.circle(0.75, 0.25, 0.02, hexc("#eef6ff"))
+        c.circle(0.86, 0.14, 0.018, glow)  # sparks
+        c.circle(0.62, 0.16, 0.015, glow)
+    return draw
+
+
 def pet_falcon():
     body, wing, chest, beak = hexc("#8a6a4a"), hexc("#5a4630"), hexc("#efe2c8"), hexc("#e8b23a")
 

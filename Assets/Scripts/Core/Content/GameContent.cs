@@ -124,6 +124,7 @@ namespace Lemrov
                 foreach (var a in ArrowList) materials.Add(a.Id);
                 foreach (var o in WishOrbList) materials.Add(o.Id); // collectables: Sell all keeps them
                 foreach (var o in StealthItemList) materials.Add(o.Id); // stealth gear: rare, one of each
+                foreach (var it in ItemList) if (it.Equip != null && it.Equip.NoAmmo) materials.Add(it.Id); // tier 0 weapons: one of each
                 foreach (var g in GodList) if (g.RelicId != null) materials.Add(g.RelicId); // relics help while you hold them
                 foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Seed != null) materials.Add(n.Seed); // planted (Game.Farm.cs)
             }
@@ -853,7 +854,9 @@ namespace Lemrov
                     o.Id + ": a wish orb is a Unique Misc item (not food, gear or searchable)");
             foreach (var it in ItemList)
             {
-                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it) || GodOfRelic(it.Id) != null, it.Id + ": only wish orbs, stealth items and relics are Unique (Game.GainItem caps them at one)");
+                bool tier0 = it.Equip != null && it.Equip.NoAmmo;
+                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it) || GodOfRelic(it.Id) != null || tier0, it.Id + ": only wish orbs, stealth items, relics and tier 0 weapons are Unique (Game.GainItem caps them at one)");
+                if (tier0) need(it.Unique && it.Equip.Slot == EquipSlot.Weapon && it.Equip.Level == 1, it.Id + ": a NoAmmo weapon is a tier 0 starter: a Unique level 1 weapon (a monster drop, not crafted)");
                 need(it.Stealth == 0 || StealthItemList.Contains(it), it.Id + ": an item with Stealth goes in StealthItemList");
             }
             ValidateStealth(need);

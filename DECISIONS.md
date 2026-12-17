@@ -6,6 +6,12 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Tier 0 weapons
+- Decision: add a Slingshot (Ranged), Simple Wand (Magic) and Wooden Sword (Melee) as tier 0 weapons: infinite ammo
+  (no arrows or glyphs used) but worse damage (no ammo bonus, weaker stats than crude/bronze). Not craftable: unique
+  drops (one of each) from the Training Yard dummies.
+- Why: "theyre infinite ammo but worse damage ... i dont want them craftable, i want them as unique drops".
+
 ## 2026-12-17: Husbandry care animations (mockup approved)
 - Decision: build the mocked-up care animations: Feed (grain flung from a pail at the hip onto the ground), Play
   (a feather wand flicked over the animal, a heart pops) and Groom (a brush stroked along its side, fluff and a
