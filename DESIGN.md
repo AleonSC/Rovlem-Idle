@@ -51,7 +51,7 @@ and, at 99, gloves with a perk of their own.
 - **Metal**: ores → bars (bronze 1, iron 10, steel 30, duskite 50, starsteel 70, aurorite 85, astralite 94). Bars
   make gear, arrows, lockpicks and workplaces, and buy tools.
 - **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
-  little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line) is how you heal, plus
+  little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line, one bite every 4 seconds in a fight) is how you heal, plus
   a Mint Mending potion (1% of max HP a second while it lasts) and lifesteal. No food, and you'll be knocked out sooner or later.
 - **Meat**: Husbandry animals from the bank → raw meat (Cooking's Butchery) → meat dishes, each healing a little more
   than the fish of the same level (Roast Chicken 32 to Golden Roast 335).
@@ -131,9 +131,9 @@ and, at 99, gloves with a perk of their own.
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Ranged/
   Magic, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
   town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
-  cards: the LV tag on the icon's top edge, the armour tier it needs ("TIER 2") on its bottom edge (dim gold: your
+  cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
-  its max hit), time and xp per kill, Loot and Fight.
+  its hit range on you, e.g. "20-81 dmg"), time and xp per kill, Loot and Fight.
 - **Combat style pages** (Melee, Ranged, Magic): one window with Abilities / Skill tree tabs.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
@@ -159,13 +159,17 @@ and, at 99, gloves with a perk of their own.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 7, shown on the item: bronze, leather
   and apprentice robes are tier 1 (worn at 1), then iron/studded/initiate 2 (10), steel 3 (20), duskite 4 (40),
   starsteel 5 (60), aurorite 6 (80), astralite/rifthide/astral 7 (90); rare pieces carry their own (Bone Helmet 3,
-  Golem Helm 4, Frostplate 5). From the Goblin (tier 1) on, each monster says the tier it needs. Your tier is the
-  average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0). Each tier behind gives the monster +50% accuracy and +60% max
-  hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%
-  (lots of food); two behind over 40%, so one hit can kill you from the eat line whatever you eat. No armour dies from
-  the Bandit (combat 11) on. Leather and robes soak less than plate; from the 40 tier (Troll Hide, Mystic) on they
-  get extra defence (leather ×1.2, robes ×1.6), so with a shield one tier behind is still survivable (plate still
-  blocks the most). Without a shield, robes one tier behind can be one-shot late on.
+  Golem Helm 4, Frostplate 5). From the Goblin (tier 1) on, each monster suggests a tier: a label only. Your tier is
+  the average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
+- **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
+  level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
+  (10% of its max at level 1, rising to 40% at 99) and its max. In a fight you eat at most one bite every 4 seconds
+  (auto-eat, Steady Breath and the Eat button share it), so a monster that hurts you faster than that knocks you out
+  whatever food you carry. At its level, with level-fitting fish: its tier's set costs a little food; one tier behind
+  about 1.5x as much; two behind about 2x, and early on (Skeleton, Troll) it can kill; no armour dies within minutes
+  from the Bandit on. Leather and robes soak less than plate (from the 40 tier they get extra defence: leather ×1.2,
+  robes ×1.6); with a shield they hold at the suggested tier. Robes without a shield are risky early (Bandit to Troll).
+  The Deadly tag means an hour of it will likely knock you out.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.

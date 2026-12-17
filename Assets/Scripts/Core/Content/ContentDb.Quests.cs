@@ -103,7 +103,7 @@ namespace Lemrov
             sneak.Node.Theft = new TheftDef { MinHit = 30, MaxHit = 150, StunSeconds = 5, Perception = Stealth.PerceptionFor(50) };
             sneak.Count = 240;
 
-            var boss = c.AddQuestBoss(new MonsterDef { Id = "drowned_lamplighter", ArmourTier = 5, Name = "The Drowned Lamplighter", Hitpoints = 2400, MaxHit = 170, AttackLevel = 68, DefenceLevel = 64, AttackSeconds = 2.8 }, "hollow_marsh");
+            var boss = c.AddQuestBoss(new MonsterDef { Id = "drowned_lamplighter", ArmourTier = 5, Name = "The Drowned Lamplighter", Hitpoints = 2400, MaxHit = 141, AttackLevel = 68, DefenceLevel = 64, AttackSeconds = 2.8 }, "hollow_marsh");
             boss.Drops.Add(new Drop("coins", 600, 1200));
             boss.Drops.Add(new Drop("bar_duskite", 2, 4));
             var fight = Step(q, "lamplighter", QuestStepKind.Boss, "Defeat the Drowned Lamplighter", 3000,
@@ -207,7 +207,7 @@ namespace Lemrov
             forge.Count = 1;
             forge.KeyItem = "The Star Anchor";
 
-            var boss = c.AddQuestBoss(new MonsterDef { Id = "hollow_star", ArmourTier = 7, Name = "The Hollow Star", Hitpoints = 9000, MaxHit = 870, AttackLevel = 99, DefenceLevel = 96, AttackSeconds = 3.0 }, "astral_rift");
+            var boss = c.AddQuestBoss(new MonsterDef { Id = "hollow_star", ArmourTier = 7, Name = "The Hollow Star", Hitpoints = 9000, MaxHit = 531, AttackLevel = 99, DefenceLevel = 96, AttackSeconds = 3.0 }, "astral_rift");
             boss.Drops.Add(new Drop("coins", 3000, 6000));
             boss.Drops.Add(new Drop("bar_astralite", 3, 6));
             var fight = Step(q, "hollow_star", QuestStepKind.Boss, "Defeat the Hollow Star", 6000,

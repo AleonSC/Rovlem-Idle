@@ -160,7 +160,7 @@ namespace Lemrov
                 case TalentEffect.LightEater: return pct + " chance a bite of food isn't used";
                 case TalentEffect.Knockout: return "−" + Format.Whole(value) + "s knock-out time";
                 case TalentEffect.AutoEat: return "Auto-eat " + pct + " sooner";
-                case TalentEffect.RestEat: return "After a kill, eat up to " + pct + " above the auto-eat line";
+                case TalentEffect.RestEat: return "After a kill, take a bite while under " + pct + " above the auto-eat line";
                 case TalentEffect.Undying: return pct + " chance to live through a killing blow, once a fight";
                 default: return "+" + pct + " XP";
             }

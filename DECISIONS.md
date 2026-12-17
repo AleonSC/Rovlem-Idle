@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Combat: gear stats decide fights; armour tiers become a label; eat cap and min hit
+- Decision: drop the armour-tier penalty (+50% accuracy, +60% max hit per tier behind). Armour soaks defence /
+  (defence + 2 × the monster's combat level), so the same set blocks less against stronger monsters. In a fight food
+  is eaten one bite at most every 4 seconds (auto-eat, Steady Breath and the Eat button share it). A monster's hit
+  rolls from a minimum (10% of its max at level 1, rising to 40% at 99) to its max. Max hits retuned so its tier's
+  plate set takes the same average damage as before. The monster's tier stays as a suggestion ("TIER N" tag).
+- Why: owner felt the tier rule was "convoluted and tacked together". Simulations showed soak alone can't wall off
+  under-geared players while eating is instant and unlimited (how no-gear fighting reached combat 63); RuneScape's
+  wall comes from how fast you can eat, so the owner picked stats only plus an eat cap, and a min hit so deaths come
+  from gear, not bad luck. Being 1-2 tiers behind now costs more food instead of being a wall; no armour still dies.
+- Rejected: keep tiers but count each piece (smoother, same hard gate); stats only with no eat cap (no wall); widen
+  defence gaps between tiers ~2x (a rebalance of every armour piece).
+
 ## 2026-12-17: Quest nodes give a little loot and skill XP
 - Decision: quest-only nodes give small loot (about a third of a normal node's: the skill's own material and/or coins;
   a coin purse for one-action steps) and XP in the skill they use (kept at a normal node's rate for their level).

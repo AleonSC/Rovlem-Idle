@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Combat: armour tiers no longer punish you. A monster's "TIER N" is now a suggestion; your armour's defence decides how much of each hit it blocks, and it blocks less against stronger monsters. In a fight you can eat once every 4 seconds (auto-eat, Steady Breath and the Eat button), so fighting without armour still gets you knocked out, while being a tier or two behind just costs more food. Monster hits now have a minimum that rises with the monster's level, so strong monsters hit steadily (cards show "20-81 dmg"); max hits were retuned so fighting at the suggested tier costs about the same food as before
 - Quests: a quest's node steps now give a little loot as you work them (feathers, mint, smoke and void glyphs, starsteel ore or coins, about a third of a normal node's), on top of the skill XP they already gave
 - Farming and Husbandry: every plot and pen slot card is now the same height, with its buttons on the card's floor. An empty one has a single "Choose a seed" / "Choose an animal" box that opens a list of what you hold (locked with the level while yours is too low). The compost bin's Weeds and Burnt Food rows became one "Add junk" box: pick a junk, then Add 1 or Add all
 - "Sell all unlocked" no longer sells wish orbs, god relics or tier 0 weapons (one-of-a-kind finds, like stealth gear already)

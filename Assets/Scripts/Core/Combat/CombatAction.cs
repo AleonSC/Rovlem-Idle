@@ -112,34 +112,49 @@ namespace Lemrov
             return HitChance(acc, Rating(m.DefenceLevel));
         }
 
-        /// <summary>Share of each monster hit your armour soaks: gear defence / (defence + <see cref="GameRules.ArmourSoak"/>).</summary>
-        public static double DamageReduction(GameContent c, GameState s) { return DamageReduction(CombatLoadout.Of(c, s, false)); }
+        /// <summary>Share of each of this monster's hits your armour soaks: gear defence / (defence +
+        /// <see cref="GameRules.ArmourSoakPerLevel"/> x its combat level).</summary>
+        public static double DamageReduction(GameContent c, GameState s, MonsterDef m) { return DamageReduction(CombatLoadout.Of(c, s, false), m); }
 
-        public static double DamageReduction(CombatLoadout lo)
+        public static double DamageReduction(CombatLoadout lo, MonsterDef m)
         {
             double d = Math.Max(0, lo.Gear.Defence);
-            return d / (d + GameRules.ArmourSoak);
+            return d / (d + GameRules.ArmourSoakPerLevel * m.CombatLevel);
         }
 
-        /// <summary>The most one of its hits does to you: its max hit, raised for each armour tier you are behind
-        /// (<see cref="ArmourTiers"/>), less what your armour soaks (<see cref="DamageReduction"/>); at least 1.</summary>
+        /// <summary>The most one of its hits does to you: its max hit less what your armour soaks
+        /// (<see cref="DamageReduction"/>); at least 1.</summary>
         public static int MonsterMaxHit(GameContent c, GameState s, MonsterDef m) { return MonsterMaxHit(m, CombatLoadout.Of(c, s, false)); }
 
         public static int MonsterMaxHit(MonsterDef m, CombatLoadout lo)
         {
-            double raw = m.MaxHit * ArmourTiers.DamageMultiplier(ArmourTiers.Behind(m, lo.ArmourTier));
-            return Math.Max(1, (int)Math.Floor(raw * (1 - DamageReduction(lo)) + 1e-9));
+            return Math.Max(1, (int)Math.Floor(m.MaxHit * (1 - DamageReduction(lo, m)) + 1e-9));
         }
 
-        /// <summary>Chance each of its swings hits you (its Attack, raised for each armour tier you are behind, vs your
-        /// combat level and gear defence).</summary>
+        /// <summary>Share of its max hit a monster's hit is at least: <see cref="GameRules.MinHitShareLow"/> at combat
+        /// level 1, rising to <see cref="GameRules.MinHitShareHigh"/> at 99.</summary>
+        public static double MinHitShare(MonsterDef m)
+        {
+            double t = Math.Max(0, Math.Min(1, (m.CombatLevel - 1) / (double)(XpTable.MaxLevel - 1)));
+            return GameRules.MinHitShareLow + (GameRules.MinHitShareHigh - GameRules.MinHitShareLow) * t;
+        }
+
+        /// <summary>The least one of its hits does to you (a share of <see cref="MonsterMaxHit"/>); at least 1.</summary>
+        public static int MonsterMinHit(GameContent c, GameState s, MonsterDef m) { return MonsterMinHit(m, CombatLoadout.Of(c, s, false)); }
+
+        public static int MonsterMinHit(MonsterDef m, CombatLoadout lo)
+        {
+            int max = MonsterMaxHit(m, lo);
+            return Math.Max(1, Math.Min(max, (int)Math.Floor(max * MinHitShare(m) + 1e-9)));
+        }
+
+        /// <summary>Chance each of its swings hits you (its Attack vs your combat level and gear defence).</summary>
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m) { return MonsterHitChance(c, s, m, CombatLoadout.Of(c, s, false)); }
 
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
             double eva = Rating(CombatStyle.Level(s), lo.Gear.Defence) * (1 + Talent(c, s, lo.Style, TalentEffect.Evasion) + Stances.EvasionOf(lo.Stance)) * (1 + Potions.Bonus(c, s, PotionEffect.Defence));
-            double acc = Rating(m.AttackLevel) * ArmourTiers.AccuracyMultiplier(ArmourTiers.Behind(m, lo.ArmourTier));
-            return HitChance(acc, eva);
+            return HitChance(Rating(m.AttackLevel), eva);
         }
 
         /// <summary>Seconds between your attacks: the style's speed, cut by its skill tree and its shop training
@@ -196,6 +211,29 @@ namespace Lemrov
             return hit >= max * PlayerHealth.AutoEatAt(c, s) || (MonsterHitChance(c, s, m, lo) > 0.5 && hit * 2 >= max);
         }
 
+        /// <summary>True if food can't keep you up against it: on average it hurts you more per kill than the chosen
+        /// food heals at one bite every <see cref="GameRules.EatSeconds"/>, or its hits between two bites can take you
+        /// from the auto-eat line to 0 too often (the line is under <see cref="BurstMargin"/> standard deviations above
+        /// the damage expected in that wait). With no food chosen, only the second.</summary>
+        public static bool OutpacesFood(GameContent c, GameState s, MonsterDef m) { return OutpacesFood(c, s, m, CombatLoadout.Of(c, s)); }
+
+        public static bool OutpacesFood(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
+        {
+            double heal = PlayerHealth.FoodHeal(c, s, c.Item(s.FoodItemId));
+            if (heal > 0 && HpLostPerKill(c, s, m, lo) > heal * SecondsPerKill(c, s, m, lo) / GameRules.EatSeconds) return true;
+            double p = MonsterHitChance(c, s, m, lo), cut = PlayerHealth.DamageTakenSteady(c, s);
+            double lo1 = MonsterMinHit(m, lo) * cut, hi = MonsterMaxHit(m, lo) * cut;
+            double mean1 = (lo1 + hi) / 2, sq = ((hi - lo1) * (hi - lo1)) / 12 + mean1 * mean1; // one hit: uniform lo..hi
+            double swings = Math.Ceiling(GameRules.EatSeconds / MonsterAttackSeconds(m, lo) - 1e-9);
+            double mean = swings * p * mean1, sd = Math.Sqrt(swings * (p * sq - p * p * mean1 * mean1));
+            double line = PlayerHealth.Max(c, s) * PlayerHealth.AutoEatAt(c, s);
+            return sd > 0 && (line - mean) / sd < BurstMargin;
+        }
+
+        /// <summary>How many standard deviations of damage the auto-eat line must hold over one wait between bites
+        /// (<see cref="OutpacesFood"/>). Under it, an hour of fighting usually ends in a death.</summary>
+        public const double BurstMargin = 2.5;
+
         /// <summary>How many levels above yours a monster's combat level can be and still count as a <see cref="Matchup.Stretch"/>.</summary>
         public const int StretchLevels = 10;
 
@@ -208,8 +246,8 @@ namespace Lemrov
             return gap <= 0 ? Matchup.Within : gap <= StretchLevels ? Matchup.Stretch : Matchup.Beyond;
         }
 
-        /// <summary>How risky a monster is at your current stats, for the card's tag: Deadly if <see cref="IsDangerous"/>
-        /// or you can't hurt it; otherwise by the HP food must make up per kill (<see cref="HpLostPerKill"/>) as a share
+        /// <summary>How risky a monster is at your current stats, for the card's tag: Deadly if <see cref="IsDangerous"/>,
+        /// it <see cref="OutpacesFood"/> or you can't hurt it; otherwise by the HP food must make up per kill (<see cref="HpLostPerKill"/>) as a share
         /// of your max HP: none = Trivial, under 8% = Easy, under 35% = Fair, more = Hard.</summary>
         public static Threat ThreatOf(GameContent c, GameState s, MonsterDef m) { return ThreatOf(c, s, m, CombatLoadout.Of(c, s)); }
 
@@ -217,7 +255,7 @@ namespace Lemrov
         {
             if (IsDangerous(c, s, m, lo)) return Threat.Deadly;
             double lost = HpLostPerKill(c, s, m, lo);
-            if (double.IsInfinity(lost)) return Threat.Deadly;
+            if (double.IsInfinity(lost) || OutpacesFood(c, s, m, lo)) return Threat.Deadly;
             if (lost <= 0) return Threat.Trivial;
             double share = lost / Math.Max(1, PlayerHealth.Max(c, s));
             if (share < 0.08) return Threat.Easy;
@@ -246,7 +284,7 @@ namespace Lemrov
             if (double.IsInfinity(kill)) return double.PositiveInfinity;
             double alive = Math.Max(0, kill - GameRules.MonsterRespawnSeconds);
             double swings = alive / MonsterAttackSeconds(m, lo) * (1 - Abilities.SkipShare(c, s, lo.Style, AttackSeconds(c, s, lo), MonsterAttackSeconds(m, lo)));
-            return swings * MonsterHitChance(c, s, m, lo) * (1 + MonsterMaxHit(m, lo)) / 2.0 * PlayerHealth.DamageTakenSteady(c, s);
+            return swings * MonsterHitChance(c, s, m, lo) * (MonsterMinHit(m, lo) + MonsterMaxHit(m, lo)) / 2.0 * PlayerHealth.DamageTakenSteady(c, s);
         }
 
         /// <summary>Average HP food must make up per kill: <see cref="DamageTakenPerKill"/> minus what a regen potion
@@ -309,6 +347,20 @@ namespace Lemrov
         int hasteShots, wardHits;
         bool hastedSwing; // the swing now running is a quicker one (for the swing bar)
         bool undyingUsed; // Undying saved you from this monster already
+        double eatTimer; // seconds until you can take another bite (GameRules.EatSeconds); not saved
+
+        /// <summary>Seconds until you can eat again in this fight (0 = now).</summary>
+        public double EatCooldownLeft { get { return Math.Max(0, eatTimer); } }
+
+        /// <summary>A bite was taken: the next waits <see cref="GameRules.EatSeconds"/>.</summary>
+        internal void Ate() { eatTimer = GameRules.EatSeconds; }
+
+        /// <summary>Auto-eat (and Steady Breath's after-kill bite when <paramref name="afterKill"/>), if a bite is ready.</summary>
+        void TryEat(bool afterKill = false)
+        {
+            if (eatTimer > 0) return;
+            if (PlayerHealth.AutoEat(Game) || (afterKill && PlayerHealth.RestEat(Game))) Ate();
+        }
 
         /// <summary>Seconds until an ability can fire again (0 = ready).</summary>
         public double CooldownLeft(string abilityId)
@@ -465,6 +517,7 @@ namespace Lemrov
         /// <summary>Ability cooldowns and Battle Cry run down.</summary>
         void Cool(double seconds)
         {
+            if (eatTimer > 0) eatTimer -= seconds;
             if (cryLeft > 0) cryLeft = Math.Max(0, cryLeft - seconds);
             if (markLeft > 0) markLeft = Math.Max(0, markLeft - seconds);
             if (cooldowns.Count == 0) return;
@@ -660,7 +713,7 @@ namespace Lemrov
             Game.SpendTotem(TotemKind.Combat);
             Kills++;
             Game.RaiseKilled(Monster.Id);
-            PlayerHealth.RestEat(Game); // Steady Breath
+            TryEat(true); // auto-eat, or Steady Breath's bite
             respawnTimer = GameRules.MonsterRespawnSeconds;
         }
 
@@ -669,6 +722,7 @@ namespace Lemrov
 
         void MonsterAttack()
         {
+            TryEat(); // a bite that came ready since the last swing goes in before this one
             var st = Game.State;
             var lo = CombatLoadout.Of(Game.Content, st, false);
             double chance = CombatFormulas.MonsterHitChance(Game.Content, st, Monster, lo);
@@ -691,14 +745,14 @@ namespace Lemrov
             else if (hit.Hit)
             {
                 // Survival tree: Hardy and Last Stand cut the hit (rounded up, so a hit still does at least 1).
-                hit.Damage = (int)Math.Ceiling(Game.Rng.Range(1, CombatFormulas.MonsterMaxHit(Monster, lo)) * PlayerHealth.DamageTaken(Game.Content, st));
+                hit.Damage = (int)Math.Ceiling(Game.Rng.Range(CombatFormulas.MonsterMinHit(Monster, lo), CombatFormulas.MonsterMaxHit(Monster, lo)) * PlayerHealth.DamageTaken(Game.Content, st));
                 PlayerHealth.Hurt(Game.Content, st, hit.Damage);
                 if (st.PlayerHp <= 0) Undying(st);
                 st.Stats.Add(Stat.DamageTaken, hit.Damage);
             }
             Game.RaiseHit(hit);
-            PlayerHealth.AutoEat(Game);
             if (st.PlayerHp <= 0) { Die(); return; }
+            TryEat();
             if (Game.CurrentAction != this || !MonsterAlive) return;
             // Riposte: a miss is answered at once (instead of Cautious's strike back, not as well).
             var riposte = hit.Hit ? null : ReadyRiposte(CombatStyle.Of(Game.Content, st));

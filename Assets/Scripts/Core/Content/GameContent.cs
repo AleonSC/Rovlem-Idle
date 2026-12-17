@@ -18,8 +18,8 @@ namespace Lemrov
         /// gives <see cref="GameRules.WeaknessBonus"/> accuracy and max hit. Null: none (quest bosses may have none).</summary>
         public string Weakness { get; set; }
         public readonly List<Drop> Drops = new List<Drop>();
-        /// <summary>The armour tier it needs (<see cref="ArmourTiers"/>: 1 to <see cref="ArmourTiers.Max"/>), or
-        /// <see cref="ArmourTiers.None"/>. Each tier your armour is behind makes it more accurate and harder hitting.</summary>
+        /// <summary>The armour tier it suggests, a label only (<see cref="ArmourTiers"/>: 1 to <see cref="ArmourTiers.Max"/>), or
+        /// <see cref="ArmourTiers.None"/>. Your gear's defence decides the fight; this says which set keeps it comfortable.</summary>
         public int ArmourTier { get; set; }
 
         /// <summary>How tough it is, on the player's combat level scale (<see cref="CombatStyle.Level"/>): the mean of
