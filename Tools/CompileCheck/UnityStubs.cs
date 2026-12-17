@@ -181,6 +181,7 @@ namespace UnityEngine.UIElements
         public StyleScale scale;
         public StyleRotate rotate;
         public StyleEnum<DisplayStyle> display;
+        public StyleEnum<Position> position;
         public StyleBackground backgroundImage;
     }
     public enum Position { Relative, Absolute }

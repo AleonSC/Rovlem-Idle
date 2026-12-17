@@ -1,19 +1,20 @@
 /* ---------------- The Home (HomePanel.cs, mockups/homestead): rooms, furniture, the Ribbon Board ---------------- */
-/* The room is a strip in the room art's 272x48 shape (HomePanel sets its height from its width); pieces are placed in
-   percent so they scale with it. Edit mode shows the 17 columns, the piece under the pointer in green or red, the
+/* The room is a strip in the room art's 272x48 shape (HomePanel sets its height from its width, and places the pieces
+   in pixels from it). Edit mode shows the 17 columns, the piece under the pointer in green or red, the
    tray of furniture in the bank and the edit bar. */
 .home-panel { flex-grow: 1; }
 .home-count { margin: 0 8px; }
 .home-tabs { margin: 6px 0 8px -6px; flex-wrap: wrap; flex-shrink: 0; }
 .home-tab.locked { opacity: 0.55; }
 .home-scroll { flex-grow: 1; }
+.home-body { flex-direction: column; }
+.home-body > * { flex-shrink: 0; }
 .home-stage { padding: 10px; margin-bottom: 10px; }
 .home-room {
-    width: 100%; height: 160px; position: relative; overflow: hidden;
+    height: 160px; flex-shrink: 0; position: relative; overflow: hidden;
     -unity-background-scale-mode: stretch-to-fill; background-color: var(--panel-2);
     border-width: 2px; border-color: var(--gold-dark);
 }
-.home-pieces { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .home-piece { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 .home-piece.board:hover, .home-room.editing .home-piece:hover { -unity-background-image-tint-color: var(--home-hover); }
 .home-piece.picked { border-width: 2px; border-color: var(--gold); background-color: var(--home-picked); }
@@ -24,7 +25,7 @@
 .home-ribbon { width: 30%; height: 100%; -unity-background-scale-mode: scale-to-fit; }
 .home-peg { width: 6px; height: 6px; margin-top: 2px; background-color: var(--gold-dark); rotate: 45deg; }
 .home-peg-big { width: 12px; height: 12px; margin: 26px 0 26px 0; }
-.home-grid { position: absolute; left: 0; top: 0; right: 0; bottom: 0; flex-direction: row; }
+.home-grid { flex-direction: row; }
 .home-cell { flex-grow: 1; flex-basis: 0; border-right-width: 1px; border-color: var(--home-cell-line); }
 .home-ghost { position: absolute; -unity-background-scale-mode: stretch-to-fill; opacity: 0.75; border-width: 2px; }
 .home-ghost.fits { border-color: var(--good); background-color: var(--home-fits); }
@@ -57,3 +58,4 @@
 .home-tray-item.drag-source { opacity: 0.4; }
 .home-drag-ghost { position: absolute; width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; opacity: 0.9; }
 .home-drag-ghost.over-room { opacity: 0.25; }
+.home-effects Label, .home-status, .home-board Label { white-space: normal; }
