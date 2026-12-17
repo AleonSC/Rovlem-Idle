@@ -4,7 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
-- Dying in combat now plays a death jingle (replacing the Reaper's bell) that dips the music like the level-up jingle; it also plays in the Welcome back report when you died while away
+- Dying in combat now plays a death jingle (with the Reaper's bell) that dips the music like the level-up jingle; it also plays in the Welcome back report when you died while away
 - Temp worker: from the Practitioner rank, the worker button in a skill's work scene lets you rent a worker by the hour (+1× items, no XP; 15 coins × skill level an hour, up to 8 h). Like overtime, its time only runs down while you train that skill. Hiring your first worker for good at Master replaces it and refunds the time left
 - Shop tools now cost half the bars: bronze 25, iron 50, steel 100, duskite 200, starsteel 400 (coin prices unchanged)
 - Welcome back: the name plank now fades in gently instead of popping/spinning in (the ◆ on the rule fades too)
