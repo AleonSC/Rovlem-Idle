@@ -367,6 +367,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
+  A pet with no skill (`AllCombat`) must be a Reaper's Hall relic (an offer in `ReaperHall.Offers`).
 - [ ] Sprite: `Pets/<id>`.
 
 ## Shop upgrade

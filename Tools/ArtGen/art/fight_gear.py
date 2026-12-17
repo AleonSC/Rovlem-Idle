@@ -254,6 +254,22 @@ def fang():
     return draw
 
 
+def scythe():
+    """The Reaper's Scythe: a long dark shaft, a pale blade swept back at its head, a soul-glow at the joint."""
+    def draw(c, arm_deg, b, frame):
+        sx, sy, ca, sa, hx, hy = _hand(arm_deg, b)
+        px, py = sa, ca
+        tx, ty = hx + ca * 0.40, hy - sa * 0.40
+        c.line([(hx - ca * 0.12, hy + sa * 0.12), (tx, ty)], hexc("#4a3424"), 0.045)
+        bx, by = tx - px * 0.20 - ca * 0.10, ty - py * 0.20 + sa * 0.10  # the blade sweeps back from the head
+        mx, my = tx - px * 0.10 + ca * 0.02, ty - py * 0.10 - sa * 0.02
+        c.line([(tx, ty), (mx, my), (bx, by)], hexc("#8a929a"), 0.06)
+        c.line([(tx, ty), (mx, my), (bx, by)], hexc("#d8dee4"), 0.035)
+        c.circle(tx, ty, 0.025, hexc("#7ff0e0"))
+        _slash(c, sx, sy, frame)
+    return draw
+
+
 def club():
     """The troll club: a thick wooden head studded with spikes."""
     wood = hexc(WOOD)
@@ -403,6 +419,7 @@ def _looks():
     L["wooden_sword"] = ("weapon", "melee", sword("#c2a070", guard="#7a5130", grip="#7a5130"))
     L["wraith_blade"] = ("weapon", "melee", sword("#8fd6c2", guard="#3a3046", grip="#2a2230", wisps="#c8fff0"))
     L["drakefang"] = ("weapon", "melee", fang())
+    L["reapers_scythe"] = ("weapon", "melee", scythe())
     L["bone_helmet"] = ("head", bone_helm())
     L["golem_helm"] = ("head", plate_helm("#7d776e", plume=None, eyes=hexc("#f2a33c")))
     L["frostplate"] = ("body", plate_body("#a9d8f0", crystals=((0.24, 0.63), (0.39, 0.66), (0.28, 0.78))))

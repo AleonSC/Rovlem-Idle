@@ -36,6 +36,8 @@ namespace Lemrov
         /// <summary>Coin price in the Appearance screen. 0 = not for sale (default, or unlocked by
         /// <see cref="Game.UnlockCosmetic"/> from elsewhere: achievements, events, ...).</summary>
         public long Cost { get; set; }
+        /// <summary>Not sold for coins: the Reaper's Hall unlocks it with souls (Cost stays 0).</summary>
+        public bool HallOnly { get; set; }
     }
 
     /// <summary>Saved per profile: cosmetics unlocked and what is equipped in each slot.</summary>

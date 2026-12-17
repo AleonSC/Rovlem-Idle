@@ -111,6 +111,8 @@ namespace Lemrov
             new Outfit("pirate", "Pirate", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
             new Outfit("ranger", "Ranger", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
             new Outfit("bandit", "Bandit", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
+            // The Reaper's Hall only (ReaperHall.Hood): picked in Appearance once bought with souls.
+            new Outfit("gravecloth", "Gravecloth", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
         };
 
         /// <summary>Look weapons; the first is the default. Same ids and order as ArtGen art/wardrobe.py WEAPONS. Saved: never rename.</summary>

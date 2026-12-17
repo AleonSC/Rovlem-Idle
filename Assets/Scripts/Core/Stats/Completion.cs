@@ -210,6 +210,9 @@ namespace Lemrov
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == itemId && !list.Contains("Combat: " + m.Name)) list.Add("Combat: " + m.Name);
+            // The Reaper's Hall: relics bought with souls (ReaperHall.Offers).
+            foreach (var o in ReaperHall.Offers)
+                if (o.Gives == itemId && c.Item(itemId) != null) list.Add("The Reaper's Hall: " + Util.Format.Whole(o.Price) + " souls");
             foreach (var it in c.ItemList)
                 if (it.Contents != null)
                     foreach (var d in it.Contents)

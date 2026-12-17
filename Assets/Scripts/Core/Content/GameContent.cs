@@ -226,7 +226,7 @@ namespace Lemrov
         readonly Dictionary<string, PetDef> pets = new Dictionary<string, PetDef>();
         readonly Dictionary<string, PetDef> petBySkill = new Dictionary<string, PetDef>();
 
-        public PetDef AddPet(PetDef p) { pets[p.Id] = p; petBySkill[p.SkillId] = p; PetList.Add(p); return p; }
+        public PetDef AddPet(PetDef p) { pets[p.Id] = p; if (p.SkillId != null) petBySkill[p.SkillId] = p; PetList.Add(p); return p; }
         public PetDef Pet(string id) { PetDef v; return id != null && pets.TryGetValue(id, out v) ? v : null; }
         /// <summary>The pet a skill can drop (null if none).</summary>
         public PetDef PetForSkill(string skillId) { PetDef v; return skillId != null && petBySkill.TryGetValue(skillId, out v) ? v : null; }
@@ -706,7 +706,7 @@ namespace Lemrov
                 unique("pet", p.Id);
                 need(p.Id != null && p.Id.StartsWith("pet_", StringComparison.Ordinal), p.Id + ": pet ids start with pet_");
                 need(!string.IsNullOrEmpty(p.Name) && !string.IsNullOrEmpty(p.Flavour), p.Id + ": pet needs a name and flavour text");
-                need(Skill(p.SkillId) != null, p.Id + ": unknown skill " + p.SkillId);
+                need(p.AllCombat ? p.SkillId == null && ReaperHall.Offer(p.Id) != null : Skill(p.SkillId) != null, p.Id + (p.AllCombat ? ": an every-style pet comes from the Reaper's Hall and has no skill" : ": unknown skill " + p.SkillId));
                 need(petSkills.Add(p.SkillId), p.Id + ": skill " + p.SkillId + " already has a pet");
                 need(p.XpBonus > 0, p.Id + ": XpBonus must be > 0");
             }

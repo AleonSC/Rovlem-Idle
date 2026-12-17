@@ -25,7 +25,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
-| `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
+| `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). `Dialogue.cs`: `{combat}` and `{maxhit}` in a line become your real stats (`Dialogue.Fill`, used by the quest and tutorial windows). Rules in `Core/Game.Quests.cs`. |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet, upgrade and quest, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. Save safety, in layers: atomic write + `.bak`; a damaged main file is quarantined and the `.bak` (then the newest readable snapshot) loads; **snapshots** (`snap_<id>_<ticks>_<tag>`: newest 5 at most hourly, one a day for a week, and the save before each version migration and each restore), restorable in Settings → Data; `saveSerial` refuses a save from a stale second window (`SaveConflictException`); export as a code or a file in `persistentDataPath/backups` (`Game/SaveFiles`; import also takes a raw save JSON); `Backups.ShouldRemind` nudges on load when no export for 3 days. |
@@ -256,6 +256,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Saved as `"reaper"` (additive). Tuning in `GameRules.Reaper*`. Dev panel (F1): "Instant death" (`Game.DevDie`, the
     real death in a fight, anywhere else too) and "Instant Stature death" (`Game.DevStatureKnockOut`, a thieving
     knockout; only while pickpocketing).
+  - **The Reaper's Hall** (`Combat/ReaperHall.cs` offers and rules, `Game.ReaperHall.cs`, `SaveSerializer.Hall.cs`,
+    `Panels/ReaperHallPanel.cs`): open once the quest `beyond_the_tear` is done (`ReaperHall.Open`). `CombatAction`
+    calls `HallKill` (souls, `SoulsFor` = armour tier, min 1; counts the Mark down), `HallDrops` (the marked monster's
+    rare drops ×`HallMarkDropFactor`) and `HallBorrowTime` (after Undying); `ReaperVisits` checks `HallWard` first
+    (`ReaperVisit.Warded`). Hunger's time runs in `ReaperMarkTick`. Relics: `reapers_scythe` (item), the `gravecloth`
+    outfit (locked until bought: `ReaperHall.OutfitLocked`), `frame_grave` (`Cosmetic.HallOnly`, not sold for coins),
+    `pet_lantern_shade` (`Pet.AllCombat`: no skill, adds to every combat style). Saved as `"hall"` (additive). Tuning
+    in `GameRules.Hall*`. Dev panel (F1): "Open the Reaper's Hall" (`Game.DevOpenHall`, finishes the quest) and
+    "+10,000 souls" (`Game.DevGiveSouls`, not counted as earned).
   - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
     opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town

@@ -465,6 +465,7 @@ namespace Lemrov
             var c = Content.Cosmetic(cosmeticId);
             if (c == null) return "Unknown cosmetic";
             if (OwnsCosmetic(c.Id)) return "Owned";
+            if (c.HallOnly) return "Bought with souls in the Reaper's Hall";
             if (c.Cost <= 0) return "Not for sale";
             if (!State.Bank.Has(ItemIds.Coins, c.Cost)) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
             return null;
@@ -547,7 +548,7 @@ namespace Lemrov
         public bool SetOutfit(string id)
         {
             var o = CharacterLooks.FindOutfit(id);
-            if (o == null) return false;
+            if (o == null || ReaperHall.OutfitLocked(State, o.Id)) return false; // Gravecloth: bought in the Reaper's Hall
             State.Look.Outfit = o == CharacterLooks.Outfits[0] ? null : o.Id;
             return true;
         }

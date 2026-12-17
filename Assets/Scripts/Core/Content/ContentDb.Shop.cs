@@ -31,6 +31,8 @@ namespace Lemrov
             Pet(c, SkillIds.Magic, "Hex the Owlet", SkillIds.Magic, "Knows one spell. It's 'hoot'.");
             Pet(c, "pet_questing", "Wisp the Marsh-light", SkillIds.Questing, "Followed you home from a quest. Won't say which.");
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
+            // The Reaper's Hall only (a relic bought with souls): no skill drops it; its bonus is every combat style's.
+            c.AddPet(new PetDef { Id = ReaperHall.Shade, Name = "Lantern Shade", AllCombat = true, Flavour = "Lights the way to the Hall. Never says where it got the lantern." });
 
             // ---- Shop upgrades for every gathering/processing skill ----
             // ---- Careers: Apprentice, Practitioner (own workplace, Lv 40), Master (hires, Lv 60) in every non-combat skill ----
@@ -61,6 +63,7 @@ namespace Lemrov
             Cosmetic(c, "frame_plain", "Plain edges", CosmeticSlot.Frame, 0, "Thin stone edges.", true);
             Cosmetic(c, "frame_gilded", "Gilded edges", CosmeticSlot.Frame, 100000, "Thick gold trim on every card.");
             Cosmetic(c, "frame_iron", "Riveted iron", CosmeticSlot.Frame, 100000, "Heavy square iron plating.");
+            Cosmetic(c, ReaperHall.Frame, "Grave Edges", CosmeticSlot.Frame, 0, "Bone-pale edges with a soul's glow. From the Reaper's Hall.").HallOnly = true;
             Cosmetic(c, "frame_neon_trail", "Neon Trail", CosmeticSlot.Frame, 250000, "A comet of cyan light runs round every card.");
             Cosmetic(c, "frame_back_glow", "Back Glow", CosmeticSlot.Frame, 200000, "A magenta glow breathes along the edges.");
             Cosmetic(c, "frame_twin_comets", "Twin Comets", CosmeticSlot.Frame, 300000, "Pink and cyan trails chase each other round the rim.");

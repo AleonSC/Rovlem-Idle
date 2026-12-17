@@ -10,6 +10,8 @@ namespace Lemrov
         Awaits,
         /// <summary>You wore nothing: he left the Reaper's Mark.</summary>
         Mark,
+        /// <summary>A Soul Ward (the Reaper's Hall) spared you: he took nothing, left no Mark.</summary>
+        Warded,
     }
 
     /// <summary>The Reaper (<see cref="ReaperState"/>): who comes when you die in combat, and what he takes.</summary>
@@ -29,7 +31,8 @@ namespace Lemrov
             var worn = Reaper.WornGear(State);
             State.Stats.Add(Stat.ReaperVisits, 1);
             ReaperVisit visit;
-            if (worn.Count > 0)
+            if (HallWard()) visit = ReaperVisit.Warded;
+            else if (worn.Count > 0)
             {
                 r.Offer.Clear();
                 r.Offer.AddRange(worn);
@@ -114,6 +117,7 @@ namespace Lemrov
         /// <summary>Fighting runs the Mark down (CombatAction.Tick).</summary>
         internal void ReaperMarkTick(double combatSeconds)
         {
+            HallTick(combatSeconds); // the Hunger runs down with fighting too
             var r = State.Reaper;
             if (r.MarkSeconds <= 0 || combatSeconds <= 0) return;
             r.MarkSeconds = Math.Max(0, r.MarkSeconds - combatSeconds);
