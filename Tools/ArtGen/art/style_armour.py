@@ -5,7 +5,7 @@ from .inscription import GLYPHS
 
 
 # Leather tiers (ContentDb.LeatherTiers): hide colour, stitching/trim colour
-LEATHER = {"leather": ("#9a6a3c", "#e6dcc4"), "studded": ("#a0522a", "#e0a838"), "hardleather": ("#5a3520", "#a8b0b8"), "bogleather": ("#4a5a32", "#9aa860"), "trollhide": ("#6a7a52", "#3a3226"),
+LEATHER = {"leather": ("#9a6a3c", "#e6dcc4"), "studded": ("#a0522a", "#e0a838"), "hardleather": ("#5a3520", "#a8b0b8"), "bogleather": ("#33402a", "#7a8a48"), "trollhide": ("#6a7a52", "#3a3226"),
            "scaleleather": ("#4a6e80", "#c4d4dc"), "wyvernhide": ("#3f7a62", "#c9b26a"), "frostfur": ("#d4e2ea", "#5a8ab0"), "drakehide": ("#9a3a2a", "#f0c04a"),
            "rifthide": ("#2a1e44", "#7ff0e0")}
 HIDES = {"hide_leather": "leather", "hide_tanned": "studded", "hide_hard": "hardleather", "hide_bog": "bogleather", "hide_troll": "trollhide", "hide_scale": "scaleleather", "hide_frost": "frostfur", "hide_wyvern": "wyvernhide", "hide_drake": "drakehide", "hide_rift": "rifthide"}
