@@ -730,10 +730,15 @@
 .app .skill-panel .btn.pen-care-item.selected { background-color: var(--panel-3); }
 .btn.pen-care-item.selected .pen-care-name { color: var(--gold-bright); }
 .pen-actions { justify-content: center; margin-top: 8px; }
-.app .skill-panel .btn.pen-care-btn { flex-direction: row; align-items: center; margin: 0 6px 0 0; border-radius: 0; background-image: none; letter-spacing: 1.5px; }
+/* Tend ▾ and Back to stock share the card's width: each takes half and may shrink, so neither spills past the edge. */
+.app .skill-panel .btn.pen-care-btn, .app .skill-panel .btn.pen-remove {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; padding-left: 4px; padding-right: 4px;
+    font-size: 11px; justify-content: center; -unity-text-align: middle-center; overflow: hidden;
+}
+.app .skill-panel .btn.pen-care-btn { flex-direction: row; align-items: center; margin: 0 6px 0 0; border-radius: 0; background-image: none; letter-spacing: 1px; }
 .app .skill-panel .btn.pen-care-btn.selected { border-color: var(--gold); color: var(--gold-bright); }
 .pen-care-btn .btn-icon-img { width: 12px; height: 12px; margin-left: 4px; }
-.app .skill-panel .btn.pen-remove { margin: 0; border-radius: 0; letter-spacing: 1px; }
+.app .skill-panel .btn.pen-remove { margin: 0; border-radius: 0; letter-spacing: 0.5px; }
 .pen-care-menu { margin-top: 6px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); }
 .app .skill-panel .btn.pen-care-item {
     flex-direction: row; justify-content: space-between; align-items: center; margin: 0; border-radius: 0;
