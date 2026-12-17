@@ -451,7 +451,7 @@ namespace Lemrov
                 c.PoiList.Add(poi);
             }
             // Surveyor (40): your own raft, for the lake and everything past it.
-            Career(c, s, "raft", "Walk the open country around town on foot.",
+            Career(c, s, "raft", "Walk the open country around Lemrov on foot.",
                 "Pole your own raft out onto the lake, and range further afield.", "Hire scouts and a head scout to chart for you.",
                 null, new[] { "Wanderer", "Surveyor", "Cartographer" });
         }

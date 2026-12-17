@@ -835,7 +835,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
   `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a 4 px halo of its colour
   (falling alpha over the background, shades 0.85-0.50 of it over the outline), so the halo recolours too. Keep those
-  two colours out of other art. `CharacterLook.Shows(part)` decides which colour rows show (Glow with those outfits,
+  two colours out of other art. In game the halo breathes: `PlayerLook` notes each copy's halo pixels (see-through
+  pixels of those two colours) when it paints it, and `PlayerLook.Pulse` (called from `UiRoot.Update`, ~15 times a
+  second, unscaled time) scales their alpha 0.55-1.35x over a 1.8 s sine. `CharacterLook.Shows(part)` decides which colour rows show (Glow with those outfits,
   Blade while the Blade is held).
 - Look weapon (same card): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
   `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive). Look only: the portrait
