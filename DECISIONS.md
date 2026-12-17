@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Tutorial goals keep your items
+- Decision: Hale's goal steps only check what you gathered; he takes nothing from the bank. The log and ore buttons
+  say "Show him" instead of "Hand them over".
+- Why: the owner wants new players to keep what they gather; only the wording was wrong.
+
 ## 2026-12-17: Charcoal Patch and Smoke Ring
 - Decision: Burnt Food can be planted as a Charcoal Patch (Farming 1, 8h, 1–3 Burnt Food back, no compost). 1 harvest
   in 30 gives the Smoke Ring: skilling jewellery for Cooking's ring slot, burn chance 25% lower. It competes with the

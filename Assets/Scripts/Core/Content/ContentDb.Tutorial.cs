@@ -37,7 +37,7 @@ namespace Lemrov
                 Say(hale, "Pick a tree and swing. Once you start, you keep going on your own, even while you're away. Bring me ten logs."));
             s.Goals.Add(Goal(Stat.ItemGained("log_normal"), 10, "Chop Normal Logs", "log_normal", "woodcutting", "tree_normal"));
             s.Reveals.Add("mining");
-            HandIn(s, "Ten logs, as asked.", "Let's see... straight and dry. They'll do.", "Hand them over");
+            HandIn(s, "Ten logs, as asked.", "Let's see... straight and dry. They'll do.", "Show him");
 
             s = TStep(t, "ore", "Mine 5 Copper and 5 Tin", "To the rocks", "mining", 50,
                 Say(hale, "Not bad. Everything you gather goes to the Bank, and stays there till you use it."),
@@ -45,7 +45,7 @@ namespace Lemrov
             s.Goals.Add(Goal(Stat.ItemGained("ore_copper"), 5, "Mine Copper Ore", "ore_copper", "mining", "rock_copper"));
             s.Goals.Add(Goal(Stat.ItemGained("ore_tin"), 5, "Mine Tin Ore", "ore_tin", "mining", "rock_tin"));
             s.Reveals.Add("smithing");
-            HandIn(s, "Copper and tin, five of each.", "Good clean ore. You've the knack for it.", "Hand them over");
+            HandIn(s, "Copper and tin, five of each.", "Good clean ore. You've the knack for it.", "Show him");
 
             s = TStep(t, "bars", "Smelt 5 Bronze Bars", "To the forge", "smithing", 75,
                 Say(hale, "Ore's no use in a pile. Take it to the forge."),

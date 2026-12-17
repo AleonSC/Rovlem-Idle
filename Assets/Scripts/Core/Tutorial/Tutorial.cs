@@ -39,7 +39,7 @@ namespace Lemrov
         public string DoneLine;
         /// <summary>Goal steps: Hale's reply to the hand-in ("Let's see... good and dry."), under your line.</summary>
         public string DoneReply;
-        /// <summary>Goal steps: the hand-in button ("Hand them over").</summary>
+        /// <summary>Goal steps: the hand-in button ("Show him").</summary>
         public string DoneButton;
         /// <summary>What the button opens (a sidebar key: a skill id, <see cref="Tutorial.Combat"/>, <see cref="Tutorial.Shop"/>), or null.</summary>
         public string Opens;
