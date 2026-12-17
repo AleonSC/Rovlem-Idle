@@ -210,7 +210,11 @@
 .portrait .queue-row-text { min-width: 60%; margin-right: 0; }
 .portrait .queue-acts { margin: 8px 0 0 32px; }
 .portrait .queue-ed { margin-left: 0; }
-.portrait .queue-ed-line { flex-direction: column; }
+/* Stacked lines stretch their controls full width (flex-start let the goal seg's last button spill past its edge). */
+.portrait .queue-ed-line { flex-direction: column; align-items: stretch; }
+.portrait .queue-goal-seg { align-self: stretch; }
+.portrait .queue-goal-seg > .seg-btn { flex-grow: 1; flex-basis: 0; min-width: 0; height: 36px; padding: 0 4px; }
+.portrait .queue-ed-note { width: 100%; margin: 8px 0 0 0; }
 .portrait .queue-ed-label { margin: 0 0 6px 0; }
 .portrait .queue-quick { margin: 8px 0 0 0; }
 .app.portrait .queue-row .btn.btn-small { height: 36px; min-width: 36px; padding: 0 10px; }

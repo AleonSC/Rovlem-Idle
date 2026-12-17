@@ -23,6 +23,9 @@
 .vitals-bonus { font-size: 10px; margin-left: 4px; -unity-font-style: bold; color: var(--good); }
 .vitals-hp-bar { height: 10px; margin-top: 5px; }
 .vitals-hp .spacer { flex-grow: 1; }
+/* Portrait: wrap + basis 0 makes Yoga mis-size the rows (huge boxes, the rest spilling under the card), so stack them. */
+.portrait .vitals-row { flex-direction: column; flex-wrap: nowrap; }
+.portrait .vitals-box { flex-grow: 0; flex-basis: auto; min-width: 0; margin: 0 0 6px 0; }
 
 /* ---- Melee / Ranged / Magic page (StylePage): one card with Abilities / Skill tree tabs ---- */
 .skill-panel .style-page { padding: 12px; margin-bottom: 14px; }

@@ -79,7 +79,14 @@
 .hall-note { padding-top: 8px; border-top-width: 1px; border-color: var(--border); white-space: normal; }
 .portrait .hall-body { flex-direction: column; }
 .portrait .hall-keeper { width: auto; margin: 0 0 10px 0; }
-.portrait .hall-cols { flex-direction: column; }
+/* Stacked, the columns must stretch to full width (flex-start shrank them to their content, wrapping names per letter).
+   The keeper card drops the big portrait (the head shows him) so the store gets the room. */
+.portrait .hall-cols { flex-direction: column; align-items: stretch; }
+.portrait .hall-keeper { padding: 10px 12px; }
+.portrait .hall-portrait, .portrait .hall-keeper > .banner-rule, .portrait .hall-fill { display: none; }
+.portrait .hall-quote { margin-bottom: 6px; }
+.portrait .hall-earned { margin-bottom: 8px; }
+.portrait .hall-sells { margin-top: 6px; }
 .portrait .hall-stack { margin-right: 0; min-width: 0; flex-grow: 0; flex-basis: auto; }
 
 /* Mark for Death's picker (a Popup): monster rows, the picked one gold-edged; the price and MARK ribbon at the foot. */

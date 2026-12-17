@@ -63,7 +63,14 @@
 .menu-window .profile-head { flex-grow: 1; flex-shrink: 1; min-width: 0; } /* stays a banner card here */
 .menu-window .profile-caret { display: none; }
 .menu-window .profile-menu { display: flex; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
-.menu-window .profile-menu-btns .btn { margin: 0 0 0 6px; }
+.menu-window .profile-menu { flex-shrink: 0; }
+.menu-window .profile-menu-btns { margin: 0; }
+.menu-window .profile-menu-btns .btn { margin: 0 0 0 6px; flex-basis: auto; flex-shrink: 0; } /* basis 0 squeezed "Save"/"Profiles" together */
+/* Portrait: too narrow for card + buttons side by side, so the buttons go under the card, half width each. */
+.portrait .menu-window .profile-box { flex-direction: column; align-items: stretch; }
+.portrait .menu-window .profile-menu { margin-top: 8px; }
+.portrait .menu-window .profile-menu-btns .btn { flex-grow: 1; flex-basis: 0; height: 36px; margin: 0 0 0 6px; }
+.portrait .menu-window .profile-menu-btns .btn:first-child { margin-left: 0; }
 
 /* More: tiles the size of the ☰ menu's, centred and wrapping (BuildSidebar). */
 .more-sheet .nav-grid { justify-content: center; }
@@ -442,26 +449,39 @@
 .portrait .shop-tile-icon { width: 40px; height: 40px; }
 .portrait .shop-tile .shop-tile-buy-wrap { width: 100%; }
 .portrait .shop-offer-note { margin-left: 10px; }
-/* Portrait: the card goes under the grid (no kicker or portrait), the tools and footer wrap. */
-.portrait .sell-body { flex-direction: column; }
+/* Portrait: the card goes under the grid, compact: name and stats on one line, no slider (the quick picks cover it),
+   the lock as an icon beside SELL; the footer is one line (the Sell all button already shows the worth). */
+.portrait .sell-body { flex-direction: column; margin-bottom: 8px; }
 .portrait .sell-left { margin-right: 0; }
 .portrait .sell-tools { flex-wrap: wrap; }
 .portrait .sell-search { width: 100%; margin: 0 0 6px 0; }
 .portrait .sell-tile { width: 31%; margin-right: 2%; }
-.portrait .sell-card { width: auto; margin-top: 10px; padding: 10px 12px; }
-.portrait .sell-kicker, .portrait .sell-portrait, .portrait .sell-category { display: none; }
-.portrait .sell-name-slot { margin-top: 0; }
-.portrait .sell-card-name { font-size: 16px; }
-.portrait .sell-stats { margin-top: 6px; }
-.portrait .sell-amount-title { display: none; }
-.portrait .sell-amount-row { margin-top: 8px; }
-.app.portrait .btn.btn-icon.sell-step { width: 40px; height: 40px; }
-.portrait .sell-amount .unity-base-text-field__input { height: 40px; }
-.app.portrait .btn.btn-small.sell-quick-btn { height: 36px; }
-.portrait .sell-card-foot { padding-top: 8px; }
-.portrait .sell-bar { flex-wrap: wrap; }
-.portrait .sell-summary { margin: 0 0 8px 0; flex-grow: 1; }
-.app.portrait .btn.btn-danger.sell-all { height: 36px; flex-grow: 1; width: 100%; }
+.portrait .sell-card { width: auto; margin-top: 8px; padding: 8px 10px; }
+.portrait .sell-card-body { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.portrait .sell-kicker, .portrait .sell-portrait, .portrait .sell-category, .portrait .sell-amount-title,
+.portrait .sell-slider, .portrait .sell-card-spacer, .portrait .sell-lock .btn-icon-label { display: none; }
+.portrait .sell-name-slot { margin: 0 8px 0 0; width: 28%; flex-shrink: 1; overflow: hidden; }
+.portrait .sell-card-name { font-size: 14px; -unity-text-align: middle-left; white-space: nowrap; text-overflow: ellipsis; }
+.portrait .sell-stats { margin-top: 0; flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.portrait .sell-stat { padding: 3px 0; }
+.portrait .sell-stat-value { font-size: 13px; }
+.portrait .sell-amount-row { width: 100%; margin-top: 6px; }
+.app.portrait .btn.btn-icon.sell-step { width: 36px; height: 36px; }
+.portrait .sell-amount .unity-base-text-field__input { height: 36px; }
+.portrait .sell-quick { width: 100%; margin-top: 6px; }
+.app.portrait .btn.btn-small.sell-quick-btn { height: 32px; }
+.portrait .sell-card-foot { width: 100%; flex-direction: row; padding-top: 6px; }
+.app.portrait .btn.btn-danger.sell-go { flex-grow: 1; height: 40px; font-size: 14px; }
+.portrait .sell-locked-note { flex-grow: 1; flex-shrink: 1; margin: 0; -unity-text-align: middle-left; }
+.app.portrait .btn.sell-lock {
+    width: 40px; height: 40px; margin: 0 0 0 6px; padding: 0; justify-content: center;
+    border-width: 1px; border-color: var(--border);
+}
+.portrait .sell-lock .btn-icon-img { width: 16px; height: 16px; margin-right: 0; }
+.portrait .sell-bar { padding: 6px 8px; }
+.portrait .sell-worth-col { display: none; }
+.portrait .sell-summary { margin-right: 8px; font-size: 11px; }
+.app.portrait .btn.btn-danger.sell-all { height: 36px; padding: 0 12px; }
 .app.portrait .shop-panel .btn.chip.sell-sort-chip { height: 34px; }
 .portrait .sell-sort-scroll { flex-basis: 100%; }
 
