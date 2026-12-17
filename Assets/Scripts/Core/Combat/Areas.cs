@@ -5,7 +5,7 @@ namespace Lemrov
     /// <summary>
     /// A place to fight, further from town the later it is: the Training Yard's dummies, then the Town Outskirts, and on
     /// out. Each monster lives in exactly one area. An area opens after <see cref="UnlockKills"/> kills of
-    /// <see cref="UnlockMonsterId"/> (the toughest foe of the area before it). <see cref="Leagues"/> is flavour only.
+    /// any monster in <see cref="UnlockArea"/> (the area before it). <see cref="Leagues"/> is flavour only.
     /// </summary>
     public sealed class AreaDef
     {
@@ -14,8 +14,8 @@ namespace Lemrov
         /// <summary>Distance from town, shown on the route map. No rules depend on it.</summary>
         public int Leagues { get; set; }
         public string Flavour { get; set; }
-        /// <summary>Monster to defeat to open this area (null for the first area).</summary>
-        public string UnlockMonsterId { get; set; }
+        /// <summary>Area whose monsters (any of them) must be killed to open this one (null for the first area).</summary>
+        public AreaDef UnlockArea { get; set; }
         public int UnlockKills { get; set; }
         public readonly List<string> MonsterIds = new List<string>();
     }
@@ -28,8 +28,8 @@ namespace Lemrov
         /// <summary>Kills toward opening <paramref name="a"/>, capped at the target.</summary>
         public static long Progress(GameState s, AreaDef a)
         {
-            if (a == null || a.UnlockMonsterId == null) return 0;
-            long k = (long)s.Stats.Get(Stat.Kills(a.UnlockMonsterId));
+            if (a == null || a.UnlockArea == null) return 0;
+            long k = KillsIn(s, a.UnlockArea);
             return k < a.UnlockKills ? k : a.UnlockKills;
         }
 
@@ -38,9 +38,21 @@ namespace Lemrov
         {
             var a = c.AreaOf(m.Id);
             if (a == null || IsOpen(s, a)) return null;
-            var gate = c.Monster(a.UnlockMonsterId);
-            return a.Name + " is locked: defeat " + a.UnlockKills + " " + (gate != null ? gate.Name : a.UnlockMonsterId)
-                + " (" + Progress(s, a) + "/" + a.UnlockKills + ")";
+            return a.Name + " is locked: " + Requirement(a) + " (" + Progress(s, a) + "/" + a.UnlockKills + ")";
+        }
+
+        /// <summary>"defeat 25 enemies in the Forest Road" (empty for the first area).</summary>
+        public static string Requirement(AreaDef a)
+        {
+            return a == null || a.UnlockArea == null ? "" : "defeat " + a.UnlockKills + " enemies in the " + a.UnlockArea.Name;
+        }
+
+        /// <summary>Kills of every monster in <paramref name="a"/>, added up.</summary>
+        public static long KillsIn(GameState s, AreaDef a)
+        {
+            long k = 0;
+            for (int i = 0; i < a.MonsterIds.Count; i++) k += (long)s.Stats.Get(Stat.Kills(a.MonsterIds[i]));
+            return k;
         }
 
         /// <summary>
@@ -70,7 +82,7 @@ namespace Lemrov
                 var a = list[i];
                 if (s.Areas.Contains(a.Id)) continue;
                 bool prevOpen = i == 0 || s.Areas.Contains(list[i - 1].Id);
-                bool met = a.UnlockMonsterId == null || s.Stats.Get(Stat.Kills(a.UnlockMonsterId)) >= a.UnlockKills;
+                bool met = a.UnlockArea == null || KillsIn(s, a.UnlockArea) >= a.UnlockKills;
                 if (i <= reached || (prevOpen && met))
                 {
                     s.Areas.Add(a.Id);

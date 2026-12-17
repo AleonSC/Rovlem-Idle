@@ -665,10 +665,10 @@ namespace Lemrov
             }
         }
 
-        /// <summary>Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before.</summary>
+        /// <summary>Areas: every monster in one, in the monster list's order; each opens on kills in the one before.</summary>
         void ValidateAreas(Action<bool, string> need, Action<string, string> unique)
         {
-            // ---- Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before ----
+            // ---- Areas: every monster in one, in the monster list's order; each opens on kills in the one before ----
             int next = 0;
             var placed = new HashSet<string>();
             for (int i = 0; i < AreaList.Count; i++)
@@ -685,12 +685,12 @@ namespace Lemrov
                     need(next < MonsterList.Count && MonsterList[next].Id == id, a.Id + ": list monsters in the same order as MonsterList (" + id + ")");
                     next++;
                 }
-                if (i == 0) need(a.UnlockMonsterId == null, a.Id + ": the first area is always open");
+                if (i == 0) need(a.UnlockArea == null, a.Id + ": the first area is always open");
                 else
                 {
                     var prev = AreaList[i - 1];
-                    need(a.UnlockKills > 0 && prev.MonsterIds.Count > 0 && a.UnlockMonsterId == prev.MonsterIds[prev.MonsterIds.Count - 1],
-                        a.Id + ": opens on UnlockKills > 0 of the last monster of " + prev.Id);
+                    need(a.UnlockKills > 0 && a.UnlockArea == prev,
+                        a.Id + ": opens on UnlockKills > 0 kills in " + prev.Id);
                 }
             }
         }
