@@ -142,7 +142,12 @@ namespace Lemrov.Unity.UI
             var sceneFrame = Banner.Card("scene-card", "combat-scene-frame");
             sceneFrame.Add(scene.Root);
             foodBox = new FoodBox(game, false, true); // only its picker popup is used (the bar's Food button)
-            sceneFrame.Add(BuildYouPlate()); // your HP, top left
+            // Both nameplates in one strip: over the scene's top corners, or under the scene in portrait (USS).
+            var plates = Ui.Div("combat-plates");
+            plates.pickingMode = PickingMode.Ignore;
+            plates.Add(BuildYouPlate()); // your HP, top left
+            plates.Add(scene.MonsterPlate); // the enemy's, top right
+            sceneFrame.Add(plates);
             Root.Add(sceneFrame);
             Root.Add(scroll);
 

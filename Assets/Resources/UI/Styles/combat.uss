@@ -23,6 +23,9 @@
    thin gold swing bar. */
 .combat-plate { position: absolute; top: 8px; width: 220px; padding: 7px 10px; background-color: var(--scrim-panel); }
 .combat-plate-right { right: 8px; }
+/* The plates strip (CombatPanel): covers the frame so the plates sit in the scene's corners (5 px frame inset + 8). */
+.combat-plates { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.combat-plates > .combat-plate-right { right: 13px; top: 13px; }
 .combat-plate-row { justify-content: space-between; }
 .combat-plate-name { font-size: 13px; -unity-font-style: bold; color: var(--text); }
 .combat-plate-hp { font-size: 11px; -unity-font-style: bold; color: var(--text); }

@@ -239,9 +239,10 @@
 /* Scene caption: stays inside the scene. */
 .portrait .scene-caption { max-width: 96%; font-size: 11px; }
 /* Combat: the enemy plate wide enough for "Elder Drake 2200 / 2200" on one line. */
-.portrait .combat-plate { width: 172px; }
-.portrait .combat-you-plate { width: 220px; left: 12px; top: 12px; }
-.portrait .combat-streak { top: 66px; } /* below the enemy's nameplate */
+/* Combat: the nameplates leave the scene (they hid the fighters) and sit side by side under it, half width each. */
+.portrait .combat-plates { position: relative; flex-direction: row; align-items: stretch; margin-top: 6px; }
+.portrait .combat-plates > .combat-plate { position: relative; left: 0; top: 0; right: 0; width: auto; flex-grow: 1; flex-basis: 0; min-width: 0; }
+.portrait .combat-plates > .combat-you-plate { margin-right: 6px; }
 .portrait .combat-cell { margin-bottom: 10px; }
 .portrait .node-group-head { margin-right: 0; }
 .portrait .min-corner > .fancy-header { margin-left: 36px; margin-right: 36px; }

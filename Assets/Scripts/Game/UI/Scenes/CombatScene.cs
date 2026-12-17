@@ -80,6 +80,9 @@ namespace Lemrov.Unity.UI
         Clip bodyClip, armClip;
         float idleT;
 
+        /// <summary>The enemy's nameplate (top right). CombatPanel moves it into its plates strip beside yours.</summary>
+        public VisualElement MonsterPlate { get; private set; }
+
         public CombatScene(Game game) : base("work-scene", "combat-scene")
         {
             this.game = game;
@@ -131,6 +134,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(stunTag, false);
             monsterPlate.Add(stunTag);
             Root.Add(monsterPlate);
+            MonsterPlate = monsterPlate;
             abilityPop = Banner.Tag("", "combat-ability-pop");
             abilityPop.pickingMode = PickingMode.Ignore;
             Ui.Show(abilityPop, false);
