@@ -290,6 +290,28 @@ def slingshot():
     return draw
 
 
+def stick():
+    """The tier 0 wand: a crooked brown stick with a twig and a leaf; a faint puff on the cast."""
+    w = hexc("#7a5a36")
+
+    def draw(c, arm_deg, b, frame):
+        sx, sy, ca, sa, hx, hy = _hand(arm_deg, b)
+        px, py = sa, ca
+        mx, my = hx + ca * 0.14 + px * 0.02, hy - sa * 0.14 + py * 0.02
+        tx, ty = hx + ca * 0.28, hy - sa * 0.28
+        pts = [(hx - ca * 0.06, hy + sa * 0.06), (mx, my), (tx, ty)]
+        c.line(pts, shade(w, 0.6), 0.045)
+        c.line(pts, w, 0.028)
+        lx, ly = mx - px * 0.06, my - py * 0.06
+        c.line([(mx, my), (lx, ly)], w, 0.02)  # twig
+        c.circle(lx, ly, 0.022, hexc("#6a9a3a"))  # leaf
+        if frame == 5:  # the cast: a little puff
+            for k in range(5):
+                t = math.radians(k * 72)
+                c.circle(tx + math.cos(t) * 0.08, ty - math.sin(t) * 0.08, 0.014, hexc("#d8d0b8"))
+    return draw
+
+
 def _slash(c, sx, sy, frame):
     """The swoosh of a melee blade's path on the impact frame."""
     if frame != 5:
@@ -377,7 +399,7 @@ def _looks():
     L["crude_staff"] = ("weapon", "magic", staff("#8a6a3e", "#9aa0a6", stone=True))
     L["troll_club"] = ("weapon", "melee", club())
     L["slingshot"] = ("weapon", "ranged", slingshot())
-    L["simple_wand"] = ("weapon", "magic", staff("#c2a070", "#a9c3e0"))
+    L["simple_wand"] = ("weapon", "magic", stick())
     L["wooden_sword"] = ("weapon", "melee", sword("#c2a070", guard="#7a5130", grip="#7a5130"))
     L["wraith_blade"] = ("weapon", "melee", sword("#8fd6c2", guard="#3a3046", grip="#2a2230", wisps="#c8fff0"))
     L["drakefang"] = ("weapon", "melee", fang())

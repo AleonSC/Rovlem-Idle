@@ -231,17 +231,18 @@ def slingshot():
 
 
 def simple_wand():
-    """Tier 0 Magic: a short pale twig with a faint glowing tip."""
+    """Tier 0 Magic (The Stick You Found As A Kid): a crooked brown stick with a side twig, a leaf and a knot."""
     def draw(c):
-        w, glow = hexc("#c2a070"), hexc("#a9c3e0")
-        c.line([(0.20, 0.84), (0.72, 0.30)], shade(w, 0.6), 0.09)
-        c.line([(0.20, 0.84), (0.72, 0.30)], w, 0.055)
-        c.line([(0.24, 0.80), (0.34, 0.70)], hexc("#6b4426"), 0.09)  # grip
-        c.circle(0.76, 0.26, 0.10, (glow[0], glow[1], glow[2], 90))
-        c.circle(0.76, 0.26, 0.05, glow)
-        c.circle(0.75, 0.25, 0.02, hexc("#eef6ff"))
-        c.circle(0.86, 0.14, 0.018, glow)  # sparks
-        c.circle(0.62, 0.16, 0.015, glow)
+        w = hexc("#7a5a36")
+        stick = [(0.16, 0.88), (0.34, 0.66), (0.42, 0.52), (0.58, 0.40), (0.82, 0.14)]
+        c.line(stick, shade(w, 0.6), 0.10)
+        c.line(stick, w, 0.065)
+        c.line([(0.42, 0.52), (0.32, 0.36), (0.30, 0.24)], shade(w, 0.6), 0.06)  # side twig
+        c.line([(0.42, 0.52), (0.32, 0.36), (0.30, 0.24)], w, 0.035)
+        c.ellipse(0.22, 0.14, 0.36, 0.26, hexc("#6a9a3a"))  # leaf
+        c.line([(0.24, 0.24), (0.33, 0.16)], hexc("#4a7428"), 0.015)
+        c.circle(0.52, 0.45, 0.03, shade(w, 0.55))  # knot
+        c.line([(0.26, 0.78), (0.50, 0.48)], shade(w, 1.3), 0.015)  # bark highlight
     return draw
 
 
