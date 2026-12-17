@@ -4,6 +4,11 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Shop > Sell on phones: the sell card is much shorter, so more of the item grid shows. Name and numbers share a line, the slider is gone (the 1 / 10 / Half / All picks remain), the lock is an icon beside SELL, and the Sell all bar is one line
+- Reaper's Hall on phones: the Boons, Protection and Relics cards now use the full width (they were squeezed to a sliver with names broken letter by letter), and the Reaper's card is shorter (no big portrait)
+- Action queue on phones: a step's Goal buttons fill the editor's width (Until found no longer spills past the edge), and the Time cap's note sits on its own line
+- ☰ menu on phones: Save and Profiles go under your profile card as two full buttons (they were squeezed into "SaveProfile")
+- Hitpoints page on phones: the Vitals boxes stack neatly (they were oversized, with some spilling under the card)
 - Foraging scene: new animation. You kneel at the plant with a wicker basket on your back, reach in, cut with the sickle and toss each pick over your shoulder into the basket, which fills up as you keep foraging. Plants squash and spring back when cut, throwing leaves and bits. Hired workers and every outfit get it too
 - Husbandry: the Golden Ram is no longer sold in the shop. It is now the Sheep's rare, born only in the breeding pen (it replaces the Cloud Sheep), and gives twice a sheep's wool plus a Golden Fleece. A new Bison (level 85, large pen, 200,000g) takes its place in the shop: wool and tanned hides, butchered for Raw Bison and cooked into Bison Roast; its rare is the White Bison (the Sun Ram is gone). Old saves: bought Golden Rams become Bison, Sun Rams White Bison, Cloud Sheep Golden Rams, and Golden Mutton and Golden Roast become Raw Bison and Bison Roast
 - Foraging: day and night on the meadow scene, as on woodcutting and fishing (dawn, a sunny day, dusk, then stars and fireflies). Wildflowers in the woodcutting-style scenes now dim at night too
