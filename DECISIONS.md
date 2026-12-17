@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: The town is called Lemrov
+- Decision: the starting town is named Lemrov (the game's name), and Foreman Hale introduces it by name in his first
+  tutorial line.
+- Why: the owner said the town should be called Lemrov and Hale should introduce it as such.
+
 ## 2026-12-17: The Reaper's Hall built as mocked up
 - Decision: build the Hall from the `mockups/reaper-store` mockup ("Build the Hall"): souls per armour tier, four
   boons, his Keep in souls, four relics, souls sell for 40 coins. The mockup's "Hall portrait frame" became a card-frame
