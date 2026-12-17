@@ -112,8 +112,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
     (totem charges are spent at the same share). Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
-  - **Tools**: bronze (level 10, 500 + 50 bronze bars), iron (level 20, 2.5K + 100 iron bars), steel (level 40, 10K +
-    200 steel bars), duskite (level 60, 50K + 400 bars) and starsteel (level 80, 200K + 800 bars), bought in order,
+  - **Tools**: bronze (level 10, 500 + 25 bronze bars), iron (level 20, 2.5K + 50 iron bars), steel (level 40, 10K +
+    100 steel bars), duskite (level 60, 50K + 200 bars) and starsteel (level 80, 200K + 400 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Encyclopedia**: repeatable, +5% speed per level, up to 20 levels, ×1.35 cost per level (starting at 500).

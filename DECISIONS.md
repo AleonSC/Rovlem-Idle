@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Tool bar costs halved
+- Decision: every shop tool tier costs half the bars (25/50/100/200/400 instead of 50/100/200/400/800); coins and
+  levels unchanged.
+- Why: "halve the bar costs for each tool tier".
+
 ## 2026-12-17: Bank Skilling filter joins the sort strip
 - Decision: the "Skilling" filter chip goes at the end of the bank's sort chip strip (after a thin rule), not on a
   separate "Show" row; on phones that strip scrolls sideways under the search.

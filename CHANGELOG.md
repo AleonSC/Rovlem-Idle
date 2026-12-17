@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Shop tools now cost half the bars: bronze 25, iron 50, steel 100, duskite 200, starsteel 400 (coin prices unchanged)
 - Shop: opening it while training a skill now scrolls Supplies to that skill's section (Buy items already picked it)
 - Bank on phones: the sort chips show again (they had vanished in portrait), and the Skilling filter now sits at the end of that same strip instead of on its own "Show" row (landscape too)
 - Action queue reworked: each step now has a goal and a time cap, and ends at whichever comes first. Goals: Time only, Level, Count (actions/kills, an amount of any item you collect, or an amount of an item used up when processing) and Until found (a drop such as a Thieving stealth gear piece, or any gear piece, optionally only if it's new to you). Edit on a step opens its editor: pick the goal, the item from icon tiles (or "Any item…" for anything you've found), the amount (quick 50/100/500/1000 and "All mats"), and the cap with "Fit goal" or "For 90%". The planned bar is now a 24-hour timeline with each step's art, solid up to its expected finish; the running step shows its goal and time cap side by side; each waiting step is one line with its goal, cap and estimate (for finds: the chance per kill/attempt and within the cap). Combat steps now get time estimates too
