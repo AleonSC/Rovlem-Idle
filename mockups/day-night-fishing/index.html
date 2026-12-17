@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Day/night: fishing</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#efe3cc;background:#12100e;padding:24px}
+canvas{image-rendering:pixelated;display:block}
+h1{font-size:18px;color:#f3cd75;letter-spacing:2px;margin-bottom:12px}
+.lab{font-size:11px;font-weight:700;letter-spacing:2px;color:#d9ad55;margin:14px 0 6px}
+.panel{width:1154px;background:#1c1815;border:1px solid #3e342b;padding:0 0 14px}
+.strip{border-bottom:1px solid #3e342b;background:#232b38}.strip canvas{width:1152px;height:144px}
+.nodes{position:relative;height:400px;overflow:hidden}
+.nodes canvas{position:absolute;left:0;top:0;width:1152px;height:400px;opacity:var(--op,.2)}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#a8977e;width:1154px}
+.ctl input[type=range]{flex:1;accent-color:#d9ad55}.ctl b{color:#f3cd75;font-size:15px;min-width:120px}
+button,select{background:#26201b;border:1px solid #8a6a2c;color:#f3cd75;font:600 12px Inter,sans-serif;padding:6px 10px}
+#full{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:1154px;padding:4px 0}
+#full canvas{width:572px;height:199px}
+#phases{width:1154px;padding:2px 0}
+</style></head><body>
+<h1>◆ DAY / NIGHT · FISHING ◆</h1>
+<div class="panel"><div class="strip"><canvas id="ls" width="384" height="48"></canvas></div><div class="nodes"><canvas id="lu" width="432" height="150"></canvas></div></div>
+<div class="ctl"><button id="play">Pause</button><b id="clk"></b><input id="hour" type="range" min="0" max="24" step="0.01" value="12">
+<span>1 day =</span><select id="spd"><option value="60">1 min</option><option value="240" selected>4 min</option><option value="0">real clock</option></select>
+<label><input type="checkbox" id="full100"> backdrop at 100%</label></div>
+<div id="phases"></div>
+<div class="lab">UNDERWATER BACKDROP AT FULL STRENGTH (THE GAME SHOWS IT AT 20%)</div>
+<div id="full"></div>
+<script src="sprites.js"></script><script src="fishing.js"></script>
+<script>
+const shots=[['DAWN · 07:00',7],['DAY · 12:00',12],['DUSK · 18:30',18.5],['NIGHT · 23:30',23.5]];
+const PH=document.getElementById('phases'),F=document.getElementById('full');
+shots.forEach(([l])=>{const d=document.createElement('div');d.innerHTML=`<div class="lab">${l}</div><div class="panel"><div class="strip"><canvas width="384" height="48"></canvas></div><div class="nodes"><canvas width="432" height="150"></canvas></div></div>`;PH.appendChild(d);
+ const e=document.createElement('div');e.innerHTML=`<div class="lab">${l}</div><canvas width="432" height="150"></canvas>`;F.appendChild(e);});
+let hour=12,playing=true,last=performance.now(),t0=0;
+const ls=document.getElementById('ls'),lu=document.getElementById('lu'),slider=document.getElementById('hour'),clk=document.getElementById('clk'),spd=document.getElementById('spd');
+document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';};
+slider.oninput=()=>{hour=+slider.value;};
+document.getElementById('full100').onchange=e=>lu.style.setProperty('--op',e.target.checked?1:.2);
+window.renderAt=(h,t)=>{hour=h;playing=false;renderStrip(ls,h,t);renderUnder(lu,h,t);};
+load(()=>{
+  shots.forEach(([,h],i)=>{const c=PH.querySelectorAll('canvas');renderStrip(c[i*2],h,1.2);renderUnder(c[i*2+1],h,1.2);renderUnder(F.querySelectorAll('canvas')[i],h,1.2);});
+  (function loop(now){const dt=(now-last)/1000;last=now;t0+=dt;
+    if(playing){const s=+spd.value;if(s===0){const d=new Date();hour=d.getHours()+d.getMinutes()/60;}else hour=(hour+dt*24/s)%24;slider.value=hour;}
+    renderStrip(ls,hour,t0);renderUnder(lu,hour,t0);clk.textContent=clock(hour)+' · '+phaseName(hour);requestAnimationFrame(loop);})(last);
+});
+</script></body></html>

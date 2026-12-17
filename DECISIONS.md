@@ -22,6 +22,20 @@ Entry format:
 - Why: owner asked to "remove the wooden arch thing and make lanterns hanging from hooks in the wall slightly above the minecart track".
 - Rejected: keeping two lanterns hung from the arch's beam.
 
+## 2026-12-17: Day and night on foraging, not mining
+- Decision: the foraging scene gets day and night like woodcutting (`mockups/day-night-foraging`); mining does not.
+- Why: "add day and night to the foraging scene (mining scene wont get it since its underground)".
+- Rejected: day and night on mining.
+
+## 2026-12-17: Day and night on fishing, empty water when idle
+- Decision: build the fishing day/night mockup (`mockups/day-night-fishing`) as shown: the scene's sky, water and pier
+  follow the time of day, and the underwater backdrop is tinted and lit from the surface. While you aren't fishing,
+  that backdrop is plain empty water (no plants, no fish); the spot's water fades in when you start.
+- Why: "Build fishing day night"; "make it so the default background is just an empty water. when the player starts
+  fishing, it fills with the fish and changes colors and themes"; "i want it to be an underwater scene when idle too";
+  "just empty".
+- Rejected: brightening the underwater lighting further (offered, not picked); the lake-and-pier scene as the idle backdrop.
+
 ## 2026-12-17: Day and night on the woodcutting scene
 - Decision: build the day/night mockup (`mockups/day-night`) on the woodcutting scene. What drives it is a setting
   (Effects > Day and night): Real clock (the device's time, default), Game cycle (a day every 24 minutes), or Off.
