@@ -40,6 +40,7 @@ namespace Lemrov
             chicken.Drops.Add(new Drop("bones"));
             chicken.Drops.Add(new Drop("coins", 3, 16, 0.5));
             chicken.Drops.Add(Drop.AsCargo("raw_shrimp", 1, 3, 0.25));
+            chicken.Drops.Add(Drop.AsCargo("egg", 1, 1, 0.04));
             chicken.Drops.Add(Drop.AsCargo("log_normal", 1, 3, 0.25));
             chicken.Drops.Add(new Drop("potato_seed", 1, 2, 0.15));
 
@@ -48,6 +49,7 @@ namespace Lemrov
             goblin.Drops.Add(new Drop("coins", 4, 15, 0.8));
             goblin.Drops.Add(Drop.AsCargo("ore_copper", 4, 10, 0.7));
             goblin.Drops.Add(Drop.AsCargo("ore_tin", 2, 5, 0.3));
+            goblin.Drops.Add(Drop.AsCargo("raw_perch", 1, 2, 0.2)); // the hens weren't all they took
             goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));
             goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
             goblin.Drops.Add(new Drop("bow_normal", 1, 1, 0.04));
@@ -63,6 +65,7 @@ namespace Lemrov
             bandit.Drops.Add(new Drop("bones"));
             bandit.Drops.Add(new Drop("coins", 4, 12, 0.8));
             bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
+            bandit.Drops.Add(Drop.AsCargo("raw_trout", 1, 2, 0.2));
             bandit.Drops.Add(Drop.AsCargo("ore_iron", 4, 8, 0.67));
             bandit.Drops.Add(new Drop("bar_iron", 1, 2, 0.08));
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
@@ -88,6 +91,7 @@ namespace Lemrov
             troll.Drops.Add(new Drop("bones", 2, 3));
             troll.Drops.Add(new Drop("coins", 26, 77, 0.8));
             troll.Drops.Add(Drop.AsCargo("log_willow", 3, 8, 0.86));
+            troll.Drops.Add(Drop.AsCargo("raw_pike", 1, 3, 0.2)); // fished from under the bridge
             troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
             troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
@@ -99,6 +103,7 @@ namespace Lemrov
             var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", ArmourTier = 4, Weakness = SkillIds.Ranged, Name = "Wyvern", Hitpoints = 650, MaxHit = 175, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
             wyvern.Drops.Add(Drop.AsCargo("feather", 10, 20, 0.6));
+            wyvern.Drops.Add(Drop.AsCargo("raw_sea_bass", 1, 3, 0.2)); // carried up to the nests
             wyvern.Drops.Add(new Drop("coins", 73, 183, 0.9));
             wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
             wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.12));

@@ -337,15 +337,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     mackerel (30, 720), salmon (40, 1000), pike (45, 1150),
     sea bass (50, 1300), catfish (55, 1450), glimmerfin (60, 1600), sturgeon (70, 2000), moonray (80, 2400). Fishing
     files its spots by water: Coast (shrimp, mackerel, sea bass, moonray), River (trout, salmon, catfish, sturgeon), Lake (perch, pike,
-    glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin and moonray.
+    glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin, moonray and anglerfish.
   - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
     duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
     duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 50, iron 100, steel 200, duskite 400,
     starsteel 800 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
-  - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
-    and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
+  - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp,
+    eggs and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
+    Raw fish comes as a small extra from Goblins (perch), Bandits (trout), Trolls (pike) and Wyverns (sea bass).
     Every monster outside the Training Yard also tops up Ranged and Magic (`ContentDb.CombatSupplies`): arrows of its
     level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.
