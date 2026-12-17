@@ -111,6 +111,8 @@ namespace Lemrov.Unity.UI
             Row(eco, "Coins from selling", () => s.Get(Stat.CoinsFromSales));
             Row(eco, "Coins paid for overtime", () => s.Get(Stat.OvertimeCoins));
             Row(eco, "Overtime booked", () => s.Get(Stat.OvertimeShifts), v => Format.Whole(v) + "h");
+            Row(eco, "Coins paid for temp workers", () => s.Get(Stat.TempWorkerCoins));
+            Row(eco, "Temp workers booked", () => s.Get(Stat.TempWorkerHours), v => Format.Whole(v) + "h");
             Row(eco, "Foreman trips", () => s.Get(Stat.ForemanTripsTotal));
             var gat = Section(pair, "Gathering");
             Row(gat, "Items obtained", () => Sum("item.gained."));

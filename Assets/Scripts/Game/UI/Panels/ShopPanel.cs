@@ -370,7 +370,7 @@ namespace Lemrov.Unity.UI
             // which would eat clicks mid-press).
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId)).Add(game.Rank(skillId)); // a new rank can open hiring (Ranks.cs)
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
-            sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the Know-how speed line changes when overtime starts or ends
+            sig = sig.Add(st.OvertimeLeft(skillId) > 0).Add(st.TempWorkerLeft(skillId) > 0); // the Know-how speed line changes when overtime starts or ends
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
@@ -669,7 +669,7 @@ namespace Lemrov.Unity.UI
         static string BoostBreakdown(SkillBoosts b)
         {
             var parts = new List<string>();
-            parts.Add(b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
+            parts.Add(b.Temp ? "You + a temp worker" : b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
             parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
             parts.Add("Encyclopedia " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
             if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");

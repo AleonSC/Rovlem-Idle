@@ -5,8 +5,8 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Overtime for one skill: the worker button in the work scene's bottom-left corner (<see cref="Button"/>, hidden
-    /// until a worker is hired) and the popup it opens (<see cref="Open"/>): time left on an 8-segment bar, the crew's
+    /// Overtime for one skill: the worker button in the work scene's bottom-left corner (hidden until a worker is
+    /// hired, or a temp worker can be booked: then it opens <see cref="TempWorkerWindow"/>) and the popup it opens (<see cref="Open"/>): time left on an 8-segment bar, the crew's
     /// speed with and without it, Max (as many shifts as fit and you can pay) and +1H. Rules are in Game.Shop.cs
     /// (<see cref="Game.BuyOvertime(string, out string)"/>).
     /// </summary>
@@ -18,6 +18,7 @@ namespace Lemrov.Unity.UI
         readonly Toasts toasts;
         readonly UpgradeDef firstWorker;
         readonly Label left;
+        readonly Button btn;
         long stamp;
 
         /// <summary>False when the skill has no workers to put on overtime (combat, Farming's plots): leave Root out.</summary>
@@ -33,47 +34,52 @@ namespace Lemrov.Unity.UI
                 if (u.Kind == UpgradeKind.Worker) { firstWorker = u; break; }
             Available = firstWorker != null && !skill.HasPlots;
             if (!Available) return;
-            Button btn = null;
             btn = Ui.Btn("", () => Open(btn), "btn-ghost", "overtime-btn");
             btn.Add(Art.Sprite(Art.Upgrade(firstWorker), 0, "Overtime", "overtime-btn-icon"));
             btn.Add(Art.Sprite(Art.Load("Ui", "icon_time"), 0, "", "overtime-btn-pip"));
             // The scene behind takes clicks (work faster, take over from the foreman): this one is only the button's.
             btn.RegisterCallback<ClickEvent>(e => e.StopPropagation());
-            HoverCard.Hint(btn, "Overtime: pay your hired workers to work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster");
             Root.Add(btn);
             left = Banner.Tag("", "small", "overtime-left");
             Root.Add(left);
         }
 
-        /// <summary>Shown with a hired worker; gold with the time left beside it while overtime runs.</summary>
+        /// <summary>Shown with a hired worker or from the Practitioner rank (temp worker); gold with the time left beside it
+        /// while overtime or a temp worker runs.</summary>
         public void Refresh()
         {
             if (!Available) return;
-            double secs = game.State.OvertimeLeft(skill.Id);
             int hired = game.Boosts(skill.Id).Hired;
-            if (!new Stamp().Add(hired).Add((long)Math.Ceiling(secs / 60)).Changed(ref stamp)) return;
-            Ui.Show(Root, hired > 0);
+            double secs = hired > 0 ? game.State.OvertimeLeft(skill.Id) : game.State.TempWorkerLeft(skill.Id);
+            bool temp = hired == 0 && (secs > 0 || game.TempWorkerOpen(skill.Id));
+            if (!new Stamp().Add(hired).Add(temp).Add((long)Math.Ceiling(secs / 60)).Changed(ref stamp)) return;
+            Ui.Show(Root, hired > 0 || temp);
+            HoverCard.Hint(btn, hired > 0 ? "Overtime: pay your hired workers to work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster"
+                : "Temp worker: rent a worker by the hour for +1× " + skill.Name + " items");
             Root.EnableInClassList("active", secs > 0);
             Ui.Show(left, secs > 0);
             Ui.SetText(left, Format.Duration(secs));
         }
 
+        /// <summary>With hired workers the button books overtime; before the first hire, a temp worker (TempWorkerWindow).</summary>
         void Open(VisualElement from)
         {
-            var body = Ui.Div("overtime-popup-body");
-            body.Add(Ui.Text("Pay your hired workers to work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Shifts only run down while you train "
-                + skill.Name + ", offline too.", "overtime-intro"));
+            if (game.Boosts(skill.Id).Hired == 0) { TempWorkerWindow.Open(game, skill, toasts, from, firstWorker, () => stamp = 0); return; }
+            OpenOvertime(from);
+        }
 
-            // Time left: a caps label and the big time, the bar with a tick each hour, then 0H / 8H MAX.
+        /// <summary>Time left: a caps label and the big time, the bar with a tick each hour, then 0H / 8H MAX.</summary>
+        internal static VisualElement TimeWell(out Label caps, out Label big, out Bar bar)
+        {
             int hours = (int)(GameRules.OvertimeMaxSeconds / GameRules.OvertimeShiftSeconds);
             var well = Ui.Div("overtime-well");
             var top = Ui.Div("row", "overtime-well-top");
-            var caps = Ui.Text("", "overtime-caps");
-            var big = Ui.Text("", "overtime-big");
+            caps = Ui.Text("", "overtime-caps");
+            big = Ui.Text("", "overtime-big");
             top.Add(caps);
             top.Add(big);
             well.Add(top);
-            var bar = new Bar("overtime-bar");
+            bar = new Bar("overtime-bar");
             for (int h = 1; h < hours; h++)
             {
                 var tick = Ui.Div("overtime-tick");
@@ -85,7 +91,17 @@ namespace Lemrov.Unity.UI
             ends.Add(Ui.Text("0H", "overtime-end"));
             ends.Add(Ui.Text(hours + "H MAX", "overtime-end"));
             well.Add(ends);
-            body.Add(well);
+            return well;
+        }
+
+        void OpenOvertime(VisualElement from)
+        {
+            var body = Ui.Div("overtime-popup-body");
+            body.Add(Ui.Text("Pay your hired workers to work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Shifts only run down while you train "
+                + skill.Name + ", offline too.", "overtime-intro"));
+            Label caps, big;
+            Bar bar;
+            body.Add(TimeWell(out caps, out big, out bar));
 
             // Crew speed: you, the hired workers (now → with overtime), the crew.
             body.Add(Banner.Section("Crew speed", null, "overtime-section"));
@@ -146,7 +162,7 @@ namespace Lemrov.Unity.UI
             layer.schedule.Execute(refresh).Every(250);
         }
 
-        static VisualElement SpeedRow(Label name, Label val)
+        internal static VisualElement SpeedRow(Label name, Label val)
         {
             var r = Ui.Div("row", "overtime-row");
             r.Add(name);
@@ -154,7 +170,7 @@ namespace Lemrov.Unity.UI
             return r;
         }
 
-        static string Num(double v) { return v.ToString("0.##"); }
+        internal static string Num(double v) { return v.ToString("0.##"); }
 
         void Buy(int shifts)
         {

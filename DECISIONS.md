@@ -92,6 +92,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Temp worker mockup approved and built
+- Decision: build `mockups/temp-worker` as shown: from Practitioner until the first hire, the work scene's worker
+  button opens a Temp Worker window to rent one worker by the hour (+1× items, no XP), 15 coins × skill level an
+  hour, 8 h max, runs down only while the skill is trained. Hiring a worker for good replaces it and refunds the
+  time left.
+- Why: the balance bots showed an all-rounder reaches no Master rank (level 60) in 60 hours, so workers came too late;
+  the owner asked whether a temporary hire would work early on, then "Approve and build it".
+- Rejected: first worker at level 40; Master at 50; a weaker permanent apprentice helper.
+
 ## 2026-12-17: The rented early worker is a "Temp Worker"
 - Decision: the worker rented by the hour before the Master rank (proposal `mockups/temp-worker`) is called a Temp
   Worker, not a day labourer. The mockup itself is not approved yet.

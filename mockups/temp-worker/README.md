@@ -1,6 +1,6 @@
 # Temp worker (rented worker before Master)
 
-Proposal, not approved. Answers "workers come too late": in the balance run an all-rounder reaches no Master rank
+Approved and built (`Game.TempWorker.cs`, `TempWorkerWindow.cs`). Answers "workers come too late": in the balance run an all-rounder reaches no Master rank
 (level 60) in 60 hours, so they never see a worker. A temp worker is a worker you rent by the hour from
 Practitioner (40) until you hire your first worker for good.
 

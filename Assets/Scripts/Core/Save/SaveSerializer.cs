@@ -278,6 +278,16 @@ namespace Lemrov.Save
             var overtime = new Dictionary<string, object>();
             foreach (var kv in s.Overtime) if (kv.Value > 0) overtime[kv.Key] = kv.Value;
             d["overtime"] = overtime;
+            // Temp workers: seconds left and what that time cost (refunded on the first hire). Additive too.
+            var temp = new Dictionary<string, object>();
+            foreach (var kv in s.TempWorkers)
+            {
+                if (kv.Value <= 0) continue;
+                double paid;
+                s.TempWorkersPaid.TryGetValue(kv.Key, out paid);
+                temp[kv.Key] = new Dictionary<string, object> { { "left", kv.Value }, { "paid", paid } };
+            }
+            d["tempWorkers"] = temp;
             // Farming's field (v14; older saves are migrated by FarmField).
             var plots = new List<object>();
             foreach (var p in s.FarmPlots)
@@ -781,6 +791,18 @@ namespace Lemrov.Save
                 {
                     double left = Math.Min(GameRules.OvertimeMaxSeconds, Json.GetDouble(ot, kv.Key));
                     if (left > 0) s.Overtime[kv.Key] = left;
+                }
+            var tw = Json.GetObject(d, "tempWorkers");
+            if (tw != null)
+                foreach (var kv in tw)
+                {
+                    var o = kv.Value as Dictionary<string, object>;
+                    if (o == null) continue;
+                    double left = Math.Min(GameRules.OvertimeMaxSeconds, Json.GetDouble(o, "left"));
+                    double paid = Json.GetDouble(o, "paid");
+                    if (!(left > 0)) continue;
+                    s.TempWorkers[kv.Key] = left;
+                    s.TempWorkersPaid[kv.Key] = paid > 0 && !double.IsNaN(paid) ? paid : 0;
                 }
             var farm = Json.GetObject(d, "farm");
             if (farm != null)

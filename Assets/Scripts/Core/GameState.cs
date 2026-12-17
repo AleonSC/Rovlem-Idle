@@ -189,6 +189,10 @@ namespace Lemrov
         public double PenClock;
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
+        /// <summary>Temp worker time paid for, by skill id: seconds left (Game.BuyTempWorker).</summary>
+        public readonly Dictionary<string, double> TempWorkers = new Dictionary<string, double>();
+        /// <summary>Coins the temp worker time left is worth (what was paid for it), by skill id: refunded on the first hire.</summary>
+        public readonly Dictionary<string, double> TempWorkersPaid = new Dictionary<string, double>();
 
         /// <summary>Rank claimed in skills with a career (Ranks.cs), by skill id. Missing = 0, the first rank.</summary>
         public readonly Dictionary<string, int> Ranks = new Dictionary<string, int>();
@@ -206,6 +210,12 @@ namespace Lemrov
         {
             double s;
             return skillId != null && Overtime.TryGetValue(skillId, out s) && s > 0 ? s : 0;
+        }
+
+        public double TempWorkerLeft(string skillId)
+        {
+            double s;
+            return skillId != null && TempWorkers.TryGetValue(skillId, out s) && s > 0 ? s : 0;
         }
 
         public SkillState Skill(string skillId)

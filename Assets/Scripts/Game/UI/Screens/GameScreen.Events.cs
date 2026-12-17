@@ -88,6 +88,12 @@ namespace Lemrov.Unity.UI
             toasts.Show(game.Content.Skill(skillId).Name + " overtime is over. Book more on its panel", "toast-info", null, Art.Skill(skillId));
         }
 
+        void OnTempWorkerEnded(string skillId)
+        {
+            if (game.IsSimulating) return;
+            toasts.Show(game.Content.Skill(skillId).Name + " temp worker's time is up. Book more on its panel", "toast-info", null, Art.Skill(skillId));
+        }
+
         void OnPetFound(PetDef pet)
         {
             if (game.IsSimulating) return; // the welcome-back window announces offline pets

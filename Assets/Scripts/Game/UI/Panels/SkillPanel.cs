@@ -313,7 +313,7 @@ namespace Lemrov.Unity.UI
                 var box = sceneCard ?? scene.Root;
                 AddCorners(box);
                 Halo(box, "tier-halo-scene", 16, true);
-                // Overtime: a small worker button in the scene's corner (shown once a worker is hired).
+                // Overtime: a small worker button in the scene's corner (shown once a worker is hired, or a temp worker can be booked).
                 var ot = new OvertimeWindow(game, skill, toasts);
                 if (ot.Available) { overtime = ot; box.Add(ot.Root); }
             }
@@ -766,7 +766,7 @@ namespace Lemrov.Unity.UI
             // Levels, upgrades, ranks, overtime and anything else behind StatVersion change the speed and locks shown on
             // the cards: only then are their texts redone (not on every XP gain).
             bool statsChanged = new Stamp().Add((long)game.StatVersion).Add(lvl).Add(st.Upgrades.Count).Add(UpgradeLevels())
-                .Add(game.Rank(skill.Id)).Add(st.OvertimeLeft(skill.Id) > 0).Changed(ref statsStamp);
+                .Add(game.Rank(skill.Id)).Add(st.OvertimeLeft(skill.Id) > 0).Add(st.TempWorkerLeft(skill.Id) > 0).Changed(ref statsStamp);
             if (statsChanged)
             {
                 if (profBar != null && !styleProf) RefreshProficiency();
