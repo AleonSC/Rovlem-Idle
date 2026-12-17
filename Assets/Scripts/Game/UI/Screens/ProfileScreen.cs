@@ -64,18 +64,23 @@ namespace Lemrov.Unity.UI
             menuBg = Ui.Div("menu-bg", "bg-swatch");
             menuBg.pickingMode = PickingMode.Ignore;
             menuFx = new FxPaint(menuBg, null);
+            UiRoot.Bleed(menuBg); // backdrop layers reach the screen edges, past the safe-area insets
             Root.Add(menuBg);
             sceneBg = Ui.Div("menu-scene");
             sceneBg.pickingMode = PickingMode.Ignore;
+            UiRoot.Bleed(sceneBg);
             Root.Add(sceneBg);
             sceneOld = Ui.Div("menu-scene", "menu-scene-old"); // the previous adventurer's scene, fading out on a switch
             sceneOld.pickingMode = PickingMode.Ignore;
+            UiRoot.Bleed(sceneOld);
             Root.Add(sceneOld);
             var rays = Ui.Div("menu-rays-slot"); // MenuFx's rays go here: over the backdrop, under the adventurer
             rays.pickingMode = PickingMode.Ignore;
+            UiRoot.Bleed(rays);
             Root.Add(rays);
             var scrim = Ui.Div("menu-scrim");
             scrim.pickingMode = PickingMode.Ignore;
+            UiRoot.Bleed(scrim, true);
             Root.Add(scrim);
 
             // The adventurer: the activity's worker + node (sized to the stage in whole pixels), else the standing sprite.

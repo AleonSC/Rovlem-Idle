@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Title screen: on phones with a camera hole or rounded corners, the scene, light rays and dark fade now reach the screen edge instead of stopping at a flat dark bar beside the safe area (the buttons and text still stay inside it)
 - Combat on phones: your and the enemy's health bars now sit side by side under the fight scene instead of covering it, so you can see the fight
 - Shop > Sell on phones: the sell card is much shorter, so more of the item grid shows. Name and numbers share a line, the slider is gone (the 1 / 10 / Half / All picks remain), the lock is an icon beside SELL, and the Sell all bar is one line
 - Reaper's Hall on phones: the Boons, Protection and Relics cards now use the full width (they were squeezed to a sliver with names broken letter by letter), and the Reaper's card is shorter (no big portrait)
