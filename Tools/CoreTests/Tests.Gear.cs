@@ -662,17 +662,20 @@ static partial class Tests
         Check(c.Node("crafting", "craft_unstrung_bow_astral").Inputs.Exists(i => i.ItemId == "bar_astralite")
             && c.Node("crafting", "craft_blank_staff_astral").Inputs.Exists(i => i.ItemId == "bar_astralite"), "astral weapons take astralite");
         Check(c.Node("smithing", "smith_astralite_platebody").LevelRequired == 99 && c.Node("smithing", "smelt_astralite").LevelRequired == 90, "smithing reaches 99");
-        // Starsteel isn't enough there: one hit can get past the eat line. Aurorite holds, astralite better.
+        // A lower set costs more food there: starsteel more than aurorite, aurorite more than astralite (its suggested tier).
         foreach (var mid in rift.MonsterIds)
         {
             var m = c.Monster(mid);
+            double last = double.MaxValue;
             foreach (var metal in new[] { "starsteel", "aurorite", "astralite" })
             {
                 var g = NewGame();
                 foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, m.CombatLevel);
                 foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(metal + "_" + piece, 1);
                 g.EquipBest();
-                Check(CombatFormulas.IsDangerous(c, g.State, m) == (metal == "starsteel"), mid + " in " + metal + (metal == "starsteel" ? " is dangerous" : " is safe"));
+                double lost = CombatFormulas.HpLostPerKill(c, g.State, m);
+                Check(lost < last && CombatFormulas.ThreatOf(c, g.State, m) != Threat.Deadly, mid + " in " + metal + ": " + Math.Round(lost) + " HP a kill, not Deadly");
+                last = lost;
             }
         }
     }

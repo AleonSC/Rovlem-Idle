@@ -17,7 +17,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Items/` | Item definitions and the `Bank`. `Potions.cs`: Herblore's potion belt (effects, doses). |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), proficiency bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster needs and the penalty for being behind it. |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster suggests (a label: gear stats decide the fight). |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
@@ -270,7 +270,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
     (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster needs an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-7; your tier is the average of helmet, body and legs): each tier you're behind gives it +50% accuracy and +60% max hit (`GameRules.TierBehindAccuracy`/`TierBehindDamage`); cards show "TIER N" on the portrait.
+    Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-7; your tier is the average of helmet, body and legs): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
     The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
@@ -290,12 +290,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     drops are any style. Hovers and the wiki say which style a piece is for.
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
-  - **Armour soaks damage**: gear defence D cuts every monster hit by D / (D + 150) (`CombatFormulas.DamageReduction`,
-    `GameRules.ArmourSoak`; a full late set ~50%). `CombatFormulas.MonsterMaxHit` is a monster's max hit on you, shown
-    on cards, hover cards and the wiki. Food is eaten instantly below 40% HP, so only one big hit can kill: the last
-    four areas hit for ~60% of your HP at their level, so without armour they kill you whatever food you bring
-    (~60 deaths an hour in `Tools/Balance`), and a set of their tier keeps every hit under the eat line (Deadly tag
-    and `IsDangerous` warn when one hit could finish you from there).
+  - **Armour soaks damage**: gear defence D cuts a monster's hits by D / (D + 2 × its combat level)
+    (`CombatFormulas.DamageReduction`, `GameRules.ArmourSoakPerLevel`), so a set blocks less against stronger monsters.
+    A hit rolls from `MonsterMinHit` (a share of the max: `GameRules.MinHitShareLow` 10% at level 1 to
+    `MinHitShareHigh` 40% at 99) to `MonsterMaxHit`, shown as a range on cards and the wiki.
+  - **Eat cap**: in a fight one bite at most every `GameRules.EatSeconds` (4 s): auto-eat, Steady Breath and the Eat
+    button share the wait (`CombatAction.EatCooldownLeft`). So a monster that hurts you faster than food heals wins:
+    no armour dies to every tiered monster within minutes, and each tier behind costs more food.
+    `CombatFormulas.OutpacesFood` (Deadly tag) is true when food can't keep up on average, or when its hits between two
+    bites take you from the eat line to 0 too often (`BurstMargin` standard deviations); `IsDangerous` still warns when
+    one hit can finish you from the eat line. `AnHourAtItsTier` fights every monster for an hour to check.
   - Smithing makes a sword, helmet, shield, platelegs and platebody in copper, bronze, iron, steel, titanium,
     duskite, starsteel, starforged, aurorite and astralite (armour tiers 1-10, worn at 1, 10, 20 ... 90; Smithing from
     wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),

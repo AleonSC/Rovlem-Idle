@@ -40,9 +40,12 @@ static partial class Tests
         Run("Combat: armour soaks the late monsters' hits", ArmourSoaksLateHits);
         Run("Combat level: every style and Hitpoints count", CombatLevelFormula);
         Run("Gear: style armour needs its own style", StyleArmourNeedsOwnStyle);
-        Run("Combat level: at its level, armour of its tier is enough and two tiers behind is Deadly", MonsterLevelMatchesPlayer);
-        Run("Combat: leather and robes with a shield survive one armour tier behind", StyleArmourOneTierBehind);
-        Run("Combat: armour tiers behind a monster's raise its accuracy and max hit", ArmourTierPenalty);
+        Run("Combat level: at its level, armour of its tier is enough and each tier behind costs more food", MonsterLevelMatchesPlayer);
+        Run("Combat: an hour at its level, its tier's plate lives and no armour dies", AnHourAtItsTier);
+        Run("Combat: leather and robes with a shield hold at a monster's tier", StyleArmourAtItsTier);
+        Run("Combat: a monster's armour tier is a suggestion only", ArmourTierLabel);
+        Run("Combat: monster hits roll from a min hit that rises with level", MonsterMinHit);
+        Run("Combat: food is eaten one bite every few seconds", EatCap);
         Run("Combat: a weakness helps its style and punishes no other", MonsterWeakness);
         Run("Save round trip", SaveRoundTrip);
         Run("Newer save version is refused", NewerVersion);

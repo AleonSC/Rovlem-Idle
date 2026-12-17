@@ -1,4 +1,5 @@
 using System;
+using Lemrov.Util;
 
 namespace Lemrov
 {
@@ -118,33 +119,41 @@ namespace Lemrov
             if (food == null || food.Heal <= 0) return "Choose a food first";
             if (Current(game.Content, st) >= Max(game.Content, st)) return "You're at full HP";
             if (st.Bank.Count(food.Id) <= 0) return "No " + food.Name + " left";
+            var fight = game.CurrentAction as CombatAction;
+            if (fight != null && fight.EatCooldownLeft > 0) return "Still eating: " + Format.Seconds(fight.EatCooldownLeft);
             Bite(game, food);
+            if (fight != null) fight.Ate();
             return null;
         }
 
-        /// <summary>Eat the chosen food while below the auto-eat line.</summary>
-        public static void AutoEat(Game game)
+        /// <summary>One bite of the chosen food if below the auto-eat line. True if eaten. A fight allows one bite every
+        /// <see cref="GameRules.EatSeconds"/> (<see cref="CombatAction"/> keeps the wait).</summary>
+        public static bool AutoEat(Game game)
         {
             var c = game.Content;
             var st = game.State;
             var food = c.Item(st.FoodItemId);
-            if (food == null || food.Heal <= 0) return;
+            if (food == null || food.Heal <= 0) return false;
             double line = Max(c, st) * AutoEatAt(c, st);
-            while (st.PlayerHp > 0 && st.PlayerHp < line && st.Bank.Count(food.Id) > 0) Bite(game, food);
+            if (!(st.PlayerHp > 0 && st.PlayerHp < line && st.Bank.Count(food.Id) > 0)) return false;
+            Bite(game, food);
+            return true;
         }
 
-        /// <summary>Steady Breath: after a kill, eat while under <see cref="RestEatAt"/>, but only whole bites (none
-        /// that would heal past max HP).</summary>
-        public static void RestEat(Game game)
+        /// <summary>Steady Breath: after a kill, one bite if under <see cref="RestEatAt"/>, but only a whole bite (none
+        /// that would heal past max HP). True if eaten.</summary>
+        public static bool RestEat(Game game)
         {
             var c = game.Content;
             var st = game.State;
             var food = c.Item(st.FoodItemId);
             double at = RestEatAt(c, st);
-            if (food == null || food.Heal <= 0 || at <= 0) return;
+            if (food == null || food.Heal <= 0 || at <= 0) return false;
             Ensure(c, st);
             double max = Max(c, st), line = max * at;
-            while (st.PlayerHp > 0 && st.PlayerHp < line && st.PlayerHp + FoodHeal(c, st, food) <= max && st.Bank.Count(food.Id) > 0) Bite(game, food);
+            if (!(st.PlayerHp > 0 && st.PlayerHp < line && st.PlayerHp + FoodHeal(c, st, food) <= max && st.Bank.Count(food.Id) > 0)) return false;
+            Bite(game, food);
+            return true;
         }
 
         /// <summary>One bite: heal (Hearty Appetite), and use up the food unless Light Eater saves it.</summary>

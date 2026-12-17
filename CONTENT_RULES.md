@@ -287,12 +287,14 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `Weakness`: the style it is weak to (`SkillIds.Melee`, `Ranged` or `Magic`; `Validate` checks). Fit the flavour
       (flyers → Ranged, bones and stone → Melee, spirits and beasts that fear fire → Magic) and keep each area mixed.
 - [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`).
-- [ ] `ArmourTier`: the armour tier it needs (`ArmourTiers.cs`: 1 to 10; the tier of the armour a player at its combat
-      level wears), or leave it at 0 (none) for practice monsters. Set `MaxHit` so a full plate set of its tier
-      takes about 18% of your HP a hit at its level: `MaxHit ≈ 0.18 × 100 × CombatLevel / (1 − soak of that set)`. The
-      `MonsterLevelMatchesPlayer` test checks: its tier is Fair at most (under 35% of max HP lost a kill: there's no HP regen), one tier behind can't one-shot you past the
-      eat line, two behind (and no armour, from tier 1 up) is Deadly. Leather and robes of one tier behind, with a
-      shield, mustn't be one-shot either (`StyleArmourOneTierBehind`): a new leather or robe tier sets `DefMult` for it.
+- [ ] `ArmourTier`: the armour tier it suggests (`ArmourTiers.cs`: 1 to 10; the tier of the armour a player at its
+      combat level wears), or leave it at 0 (none) for practice monsters. It's a label: `MaxHit` does the work. Set it
+      so a full plate set of its tier, at its level, takes about 9% of your HP per hit on average (min and max hit
+      averaged; armour soaks `defence / (defence + 2 × CombatLevel)`). The tests check: its tier is Fair at most, one
+      tier behind isn't Deadly and costs more food, two behind more again, no armour is Deadly (tier 2 up)
+      (`MonsterLevelMatchesPlayer`); an hour at its level in its tier's plate has no deaths and with no armour has one
+      (`AnHourAtItsTier`); leather and robes of its tier with a shield aren't Deadly (`StyleArmourAtItsTier`): a new
+      leather or robe tier sets `DefMult` for it.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.

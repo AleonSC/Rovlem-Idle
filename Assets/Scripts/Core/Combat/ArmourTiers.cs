@@ -7,9 +7,9 @@ namespace Lemrov
     /// 1 to <see cref="Max"/>, one every 10 levels of wear: copper, leather and apprentice robes are tier 1 ... astralite,
     /// rifthide and astral tier 10; plate, leather and robes have a set at every tier).
     /// The tier is set on the item, not worked out from its level, so any source (a drop, a quest reward, a new armour
-    /// line) can give one. A monster needs a tier (<see cref="MonsterDef.ArmourTier"/>); each tier your armour is behind
-    /// makes its swings land more often and hit harder (<see cref="GameRules.TierBehindAccuracy"/>,
-    /// <see cref="GameRules.TierBehindDamage"/>). One tier behind is rough (more food); two is more than food can make up.
+    /// line) can give one. A monster suggests a tier (<see cref="MonsterDef.ArmourTier"/>): a label only. What decides a
+    /// fight is your gear's defence (<see cref="CombatFormulas.DamageReduction"/>) against how fast food can heal
+    /// (<see cref="GameRules.EatSeconds"/>); the suggested tier's set is what keeps it comfortable.
     /// </summary>
     public static class ArmourTiers
     {
@@ -37,41 +37,32 @@ namespace Lemrov
             return sum / Slots.Length;
         }
 
-        /// <summary>How many tiers your armour is behind what the monster needs (0 if it is enough).</summary>
+        /// <summary>How many tiers your armour is behind what the monster suggests (0 if it is enough).</summary>
         public static int Behind(MonsterDef m, int yourTier) { return m.ArmourTier <= None ? 0 : Math.Max(0, m.ArmourTier - yourTier); }
-
-        /// <summary>The monster's accuracy, times this, at <paramref name="behind"/> tiers behind.</summary>
-        public static double AccuracyMultiplier(int behind) { return 1 + GameRules.TierBehindAccuracy * behind; }
-
-        /// <summary>The monster's max hit, times this, at <paramref name="behind"/> tiers behind.</summary>
-        public static double DamageMultiplier(int behind) { return 1 + GameRules.TierBehindDamage * behind; }
 
         /// <summary>"Tier 2", or "None".</summary>
         public static string Name(int tier) { return tier <= None ? "None" : "Tier " + tier; }
 
-        /// <summary>The monster card's armour tag hover: what the tier means and how yours stands, or null if it needs none.</summary>
+        /// <summary>The monster card's armour tag hover: the tier it suggests and how yours stands, or null if it suggests none.</summary>
         public static string Hint(MonsterDef m, int yourTier)
         {
             if (m.ArmourTier <= None) return null;
             int behind = Behind(m, yourTier);
-            string head = "Needs armour tier " + m.ArmourTier + ": your helmet, body and legs tiers, averaged, must reach it.\n";
+            string head = "Suggested armour: tier " + m.ArmourTier + " (your helmet, body and legs tiers, averaged).\n";
             if (behind == 0) return head + "Yours is tier " + yourTier + ": enough.";
-            return head + "Yours is tier " + yourTier + " (" + behind + " behind): it gets +" + Math.Round(GameRules.TierBehindAccuracy * behind * 100)
-                + "% accuracy and +" + Math.Round(GameRules.TierBehindDamage * behind * 100) + "% max hit."
-                + (behind >= 2 ? " One hit can kill you." : " Bring plenty of food.");
+            return head + "Yours is tier " + yourTier + " (" + behind + " behind): your armour blocks less of its hits."
+                + (behind >= 2 ? " It may hurt you faster than you can eat." : " Bring plenty of food.");
         }
 
-        /// <summary>What a monster needs and how your armour stands, for the wiki and the monster card's hover:
-        /// "Tier 2 (yours: tier 2)", or "Tier 2 (yours: tier 1): you're 1 tier behind, +50% accuracy and +60% max hit
-        /// for it". Null if it needs none.</summary>
+        /// <summary>What a monster suggests and how your armour stands, for the wiki: "Tier 2 (yours: tier 2)", or
+        /// "Tier 2 (yours: tier 1): 1 tier behind". Null if it suggests none.</summary>
         public static string Describe(MonsterDef m, int yourTier)
         {
             if (m.ArmourTier <= None) return null;
             string need = Name(m.ArmourTier) + " (yours: " + Name(yourTier).ToLowerInvariant() + ")";
             int behind = Behind(m, yourTier);
             if (behind == 0) return need;
-            return need + ": you're " + behind + (behind == 1 ? " tier" : " tiers") + " behind, +"
-                + Math.Round(GameRules.TierBehindAccuracy * behind * 100) + "% accuracy and +" + Math.Round(GameRules.TierBehindDamage * behind * 100) + "% max hit for it";
+            return need + ": " + behind + (behind == 1 ? " tier" : " tiers") + " behind";
         }
     }
 }
