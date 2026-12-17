@@ -1141,6 +1141,26 @@ namespace Lemrov
                 need(it.Dedication.Favor > 0 && it.Dedication.Favor <= Devotion.MaxFavor && it.Dedication.RiteHours > 0
                     && it.Dedication.RiteHours * 3600 <= Devotion.RiteMaxSeconds, it.Id + ": dedication favor and Rite hours out of range");
             }
+            // Cooking's Butchery: every plain animal has one butcher recipe (Butchery.cs), and only Cooking butchers.
+            var butchered = new Dictionary<string, NodeDef>();
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    if (n.Butchers == null) continue;
+                    need(s.Id == "cooking" && n.Group == "Butchery", n.Id + ": butchering is a Cooking recipe in the Butchery group");
+                    need(!butchered.ContainsKey(n.Butchers), n.Id + ": a second butcher recipe for " + n.Butchers);
+                    butchered[n.Butchers] = n;
+                    var animal = Node("husbandry", n.Butchers);
+                    need(animal != null && animal.Animal && animal.RareOf == null, n.Id + ": Butchers must name a plain Husbandry animal");
+                    if (animal == null) continue;
+                    need(n.Materials.Count == (animal.Rare != null ? 2 : 1) && n.Materials[0].ItemId == animal.Stock && n.Materials[0].Yield == 1
+                        && (animal.Rare == null || (n.Materials[1].ItemId == animal.Rare && n.Materials[1].Yield == 2)),
+                        n.Id + ": its materials are the animal (x1) and its rare variant (x2)");
+                    need(!n.Burns && Item(n.Outputs[0].ItemId) != null && Item(n.Outputs[0].ItemId).Heal == 0, n.Id + ": butchering gives raw meat first and never burns");
+                }
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                    if (n.Animal && n.RareOf == null) need(butchered.ContainsKey(n.Id), n.Id + ": a Husbandry animal needs a butcher recipe (ContentDb.MeatRows)");
             foreach (var it in ItemList)
             {
                 if (it.Incense == null) continue;

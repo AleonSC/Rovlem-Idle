@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Cooking: new Butchery group. Butcher a Husbandry animal from your bank (Hen at level 1 up to Golden Ram at 85) into raw meat, with a 10% chance of double meat at the recipe's level, rising 0.5% a level to 30%; a rare variant gives double everything. Cows, yaks and Golden Rams also give a hide or the Golden Fleece. A new Meat group cooks the meat into nine dishes (Roast Chicken to Golden Roast) that heal a little more than fish of the same level
 - Husbandry: tending an animal now shows its own animation in the work scene: Feed flings grain from a pail, Play flicks a feather wand (a heart pops up), Groom brushes its side (fluff and a sparkle). Workers do the same
 - Husbandry pens: clicking the animal you're tending speeds up the tending action, like clicking a node
 - Husbandry pens: an animal card's Tend and Back to stock buttons now fit inside the card (each takes half its width)

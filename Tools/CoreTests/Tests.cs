@@ -222,6 +222,7 @@ static partial class Tests
         Run("Abilities: Ranged and Magic (sure hit, mark, haste, ward, drain, ammo use)", RangedMagicAbilities);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
         Run("Cooking: dishes burn less with level and proficiency; Burnt Food", CookingBurns);
+        Run("Cooking: Butchery turns animals into meat, sometimes double", Butchering);
         Run("Foraging: junk instead of the plant, fading out with proficiency; loot shows it", ForagingJunk);
         Run("Style armour: plate Melee, leather Ranged, robes Magic; bonuses only with their style", StyleArmour);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);

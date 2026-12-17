@@ -1,6 +1,7 @@
 # Butchery mockups (Cooking)
 
-Proposal, awaiting owner review. Butchery is a group in **Cooking**: one card per Husbandry animal. Each action uses one
+Approved and built (`Content/ContentDb.Butchery.cs`, `Skills/Butchery.cs`). Built without the bones (the side-rate
+rule caps skilling bones well below this), and with Mutton Chop 145, Pork Roast 160 and Golden Roast 335 to fit the food ladder. Butchery is a group in **Cooking**: one card per Husbandry animal. Each action uses one
 animal from the bank (animals in pens stay put) and gives raw meat, bones, and for the big animals a hide. A **Meat**
 group cooks the raw meat into food, 1 raw → 1 dish, like fish. Husbandry only supplies the animals (bred or bought).
 
