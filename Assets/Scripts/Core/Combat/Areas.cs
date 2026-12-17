@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Lemrov
 {
     /// <summary>
-    /// A place to fight, further from town the later it is: the Training Yard's dummies, then the Town Outskirts, and on
+    /// A place to fight, further from town the later it is: the Training Yard's dummies, then the Lemrov Outskirts, and on
     /// out. Each monster lives in exactly one area. An area opens after <see cref="UnlockKills"/> kills of
     /// any monster in <see cref="UnlockArea"/> (the area before it). <see cref="Leagues"/> is flavour only.
     /// </summary>

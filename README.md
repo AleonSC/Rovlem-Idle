@@ -658,7 +658,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
   bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give their skill XP
   and a little loot (`QuestNode(..., loot)`), but no proficiency, and ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
-  Quests: The Hen Thief (Town Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
+  Quests: The Hen Thief (Lemrov Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
   and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
   the rift, mine starstone, inscribe soul glyphs, forge the Star Anchor from 10 astralite + 10 aurorite bars, beat the
   Hollow Star; seal the rift for +5% Smithing speed or claim the Starward Aegis; opens the Rift Vein, Mining 95 astralite).

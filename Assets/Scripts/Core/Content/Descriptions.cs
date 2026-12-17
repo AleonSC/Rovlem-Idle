@@ -640,7 +640,7 @@ namespace Lemrov
             { "npc_archmage", "Lost in thought and arcane theory, with pockets that may be bigger inside." },
             { "npc_treasurer", "Keeper of the royal purse. Rather a lot of it seems to travel with him." },
             // Cartography: what surveying each terrain looks like
-            { "survey_grassland", "Traverse the open fields around town, pacing out every hedge and hill." },
+            { "survey_grassland", "Traverse the open fields around Lemrov, pacing out every hedge and hill." },
             { "survey_farmland", "Walk the fence lines and note whose field is whose." },
             { "survey_kingswood", "Push through the trees of the king's old hunting wood." },
             { "survey_river", "Ford the river and follow its bends from bank to bank." },
