@@ -912,7 +912,7 @@ namespace Lemrov
             Item(c, "starfruit", "Starfruit", ItemCategory.Food, 120).Heal = 350;
 
             var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
-            farming.HowTo = "Three steps, each with plots of its own. As a farmhand you do chores on other people's farms for a wage and grow vegetables in beds of your own. As a farmer you add herb planters, and as a farm owner fruit trees and hired farmhands. Seeds are loot (monsters, pickpocketing, bird nests, chores); plots grow on their own while you train anything else, offline too. Cooking turns vegetables into food and herbs into teas; fruit is eaten raw. The compost bin turns Weeds and Burnt Food into compost: a plot planted with it gives 25% more crops at harvest.";
+            farming.HowTo = "Three steps, each with plots of its own. As a farmhand you do chores on other people's farms for a wage and grow vegetables in beds of your own. As a farmer you add herb planters, and as a farm owner fruit trees and hired farmhands. Seeds are loot (monsters, pickpocketing, bird nests, chores); plots grow on their own while you train anything else, offline too. Cooking turns vegetables into food and herbs into teas; fruit is eaten raw. The compost bin turns Weeds and Burnt Food into compost: a plot planted with it gives 25% more crops at harvest. Sift Weeds shakes 5 Weeds through a sieve for a 25% chance of a seed you can plant.";
             // Seeds are loot (monsters, pickpockets, bird nests, chores): planting a plot uses one up. A sapling plants a tree.
             Item(c, "potato_seed", "Potato Seed", ItemCategory.Resource, 1);
             Item(c, "onion_seed", "Onion Seed", ItemCategory.Resource, 1);
@@ -943,6 +943,7 @@ namespace Lemrov
             // The last chore: picking a neighbour's vegetables, one of them at random each go.
             Chore(farming, "pick_vegetables", "Picking Vegetables", 35, 5.0, 33,
                 Drop.Random("Random vegetable", 1, 1, 1.0, "potato", "onion", "cabbage", "wheat", "pumpkin"));
+            SiftWeeds(farming);
             // Vegetable beds (tier 0, from Farmhand). Their level is the planting level; 40+ needs the Farmer rank too.
             Plot(farming, "potato_patch", "Potato Patch", 0, 1, 600, 160, "potato", "potato_seed", 4, 6);
             Plot(farming, "onion_patch", "Onion Patch", 0, 8, 900, 280, "onion", "onion_seed", 4, 6);
@@ -964,6 +965,8 @@ namespace Lemrov
             Plot(farming, "plum_tree", "Plum Tree", 2, 72, 10800, 11500, "plum", "plum_sapling", 4, 7).Perennial = true;
             Plot(farming, "cherry_tree", "Cherry Tree", 2, 80, 12600, 14500, "cherry", "cherry_sapling", 5, 8).Perennial = true;
             Plot(farming, "starfruit_tree", "Starfruit Tree", 2, 90, 16200, 20000, "starfruit", "starfruit_sapling", 3, 6).Perennial = true;
+            // Sift Weeds lists every seed it can ever give (the crops exist now): Sifting.Share over all of them.
+            farming.Node("sift_weeds").Outputs.AddRange(Sifting.Share(Sifting.Crops(c)));
         }
 
         /// <summary>Farming's plot tiers (GameRules.FarmPlotTier): the crops' group, by tier.</summary>
@@ -990,6 +993,18 @@ namespace Lemrov
             n.Outputs.AddRange(drops);
             n.Group = "Farm chores";
             return n;
+        }
+
+        /// <summary>
+        /// Sift Weeds (Sifting.cs): 5 Weeds a sift for a chance at a seed you can plant. Runs after every crop exists, as its
+        /// Outputs list every seed it can give (what you actually get follows your level and rank).
+        /// </summary>
+        static void SiftWeeds(SkillDef farming)
+        {
+            var n = farming.AddNode(new NodeDef { Id = "sift_weeds", Name = "Sift Weeds", LevelRequired = 3, ActionSeconds = 3.0, Xp = 10 });
+            n.Inputs.Add(new ItemStack("weeds", 5));
+            n.Group = "Farm chores";
+            n.SiftsSeeds = true;
         }
 
         /// <summary>Cooking's dishes from Farming's crops (and bread from its wheat).</summary>

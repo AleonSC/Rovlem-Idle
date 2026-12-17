@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Farming: new Farm chores card, Sift Weeds (level 3). Each sift uses 5 Weeds and has a 25% chance of a seed for a crop you can plant now; higher crops are rarer and tree saplings never turn up. The card's loot list shows each seed's chance for you and grows as you level
 - New tier 0 weapons: the Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic) and the Undeniably Legendary Heroic Item (a wooden sword, Melee). Rare drops from the Training Yard dummies (2% each: Wooden Dummy, Armoured Dummy, Straw Dummy), one of each, never crafted. The bow and stick never use arrows or glyphs, but get no ammo bonus, so they hit weaker than crude weapons
 - Butchery now gives bones too: 1 from a hen, duck or rabbit, 2 from a goat, sheep or pig, 3 from a cow, yak or Golden Ram (double from a rare variant)
 - Farming: a compost bin strip sits under Your field. Put in 5 Weeds or 3 Burnt Food for 1 compost (Add, or Compost all). With Auto-compost on, each planting (yours, a farmhand's, a tree fruiting again) uses one compost, and that harvest gives 25% more crops. Composted plots show a green COMPOSTED tag and the bigger harvest, and an empty plot says whether its planting will use compost. Statistics count compost made and used

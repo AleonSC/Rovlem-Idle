@@ -472,7 +472,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   turns junk into compost at once (5 Weeds or 3 Burnt Food = 1, `Game.MakeCompost`/`CompostAll`, no XP); with
   `State.AutoCompost` on (saved as "farm.autoCompost", default on) each planting, a farmhand's replant and a tree's
   new crop takes one (`FarmPlot.Composted`, saved per plot as "compost"), and that harvest gives
-  `GameRules.CompostBonus` (+25%) more of its crop, the fraction rolled (`Game.CompostBonus`). Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
+  `GameRules.CompostBonus` (+25%) more of its crop, the fraction rolled (`Game.CompostBonus`). **Sift Weeds**
+  (`NodeDef.SiftsSeeds`, `Skills/Sifting.cs`): a Farm chores recipe (5 Weeds, the one Farming node with inputs) whose
+  drops are `Sifting.Loot(game)`: `GameRules.SiftSeedChance` (25%) shared over the seeds of crops you can plant now
+  (`Game.CropOpen`), weight 1/(i+3) lowest first; its `Outputs` list every non-tree seed so sources and the log see it.
+  Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
   eaten raw), Emberpepper (65), Starwheat (85): they feed Cooking (`FarmDishes`). Herbs: Mint (40), Sage (44), Thyme
   (48), Lavender (52), Moonleaf (56): Cooking brews them into teas (`ContentDb.Teas`). Fruit trees: Apple (60), Pear
   (66), Plum (72), Cherry (80), Starfruit (90): fruit is eaten raw. UI: `FarmField` (folds; a tab per tier over one sideways row of its plot

@@ -1245,6 +1245,7 @@ node sail_river_trade
 node sail_trade_route
 node shear_sheep
 node sheep
+node sift_weeds
 node silver_goat
 node silverbark_thicket
 node smelt_astralite

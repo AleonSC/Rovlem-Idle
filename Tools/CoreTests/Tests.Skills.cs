@@ -760,6 +760,54 @@ static partial class Tests
         Check(!h.StartSkill("fletching", "fletch_crude_bow", out why), "no bow without a bowstring");
     }
 
+    static void SiftWeeds()
+    {
+        var sift = content.Node("farming", "sift_weeds");
+        Check(sift != null && sift.SiftsSeeds && sift.Group == "Farm chores" && sift.LevelRequired == 3 && sift.Inputs.Count == 1
+            && sift.Inputs[0].ItemId == "weeds" && sift.Inputs[0].Count == 5, "Sift Weeds: a Farm chores card, 5 Weeds a sift");
+        var crops = Sifting.Crops(content);
+        Check(crops.Count > 5 && !crops.Exists(n => n.Perennial) && crops[0].Id == "potato_patch", "every crop but trees, lowest first");
+        Check(sift.Outputs.Count == crops.Count, "its outputs list every seed (sources, completion log)");
+        Check(Completion.Sources(content, "sage_seed").Exists(s => s.Contains("Sift Weeds")) && !Completion.Sources(content, "apple_sapling").Exists(s => s.Contains("Sift Weeds")),
+            "a source of seeds, never of saplings");
+
+        // For you: only the crops you can plant now, 25% in all, higher crops rarer.
+        var g = NewGame(7);
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(20);
+        g.State.Ranks["farming"] = Ranks.Apprentice;
+        var loot = Sifting.Loot(g);
+        Check(loot.Count == 3 && loot[0].ItemId == "potato_seed" && loot[2].ItemId == "cabbage_seed", "level 20: potato, onion, cabbage");
+        double total = 0;
+        foreach (var d in loot) total += d.Chance;
+        Check(Math.Abs(total - GameRules.SiftSeedChance) < 1e-9, "25% in all: " + total);
+        Check(loot[0].Chance > loot[1].Chance && loot[1].Chance > loot[2].Chance, "higher crops are rarer");
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(44);
+        Check(!Sifting.Loot(g).Exists(d => d.ItemId == "mint_seed"), "herbs need the Farmer rank");
+        g.State.Ranks["farming"] = 1;
+        Check(Sifting.Loot(g).Exists(d => d.ItemId == "sage_seed") && !Sifting.Loot(g).Exists(d => d.ItemId == "thyme_seed"), "Farmer at 44: up to sage");
+
+        // In play: 5 weeds a sift; over many sifts about a quarter give a seed, only open ones.
+        var h = NewGame(11);
+        h.State.Skill("farming").Xp = XpTable.XpForLevel(20);
+        h.State.Ranks["farming"] = Ranks.Apprentice;
+        h.State.Bank.Add("weeds", 5 * 4000);
+        string why;
+        Check(h.StartSkill("farming", sift.Id, out why), "start sifting: " + why);
+        int sifts = 0;
+        double xp20 = XpTable.XpForLevel(20);
+        for (int i = 0; i < 4000 && h.CurrentAction != null; i++)
+        {
+            h.State.Skill("farming").Xp = xp20; // stay at 20, so the list doesn't grow while we count
+            h.Tick(h.ActionSeconds(sift));
+            sifts++;
+        }
+        long seeds = h.State.Bank.Count("potato_seed") + h.State.Bank.Count("onion_seed") + h.State.Bank.Count("cabbage_seed");
+        double perSift = seeds / (double)h.State.Stats.Get(Stat.NodeActions(sift.Id));
+        Check(Math.Abs(perSift - GameRules.SiftSeedChance) < 0.03, "about a seed per four sifts: " + perSift.ToString("0.000"));
+        Check(h.State.Bank.Count("wheat_seed") == 0 && h.State.Bank.Count("mint_seed") == 0, "no seed for a crop you can't plant yet");
+        Check(h.State.Stats.Get(Stat.SkillXp("farming")) > 0, "XP for sifting");
+    }
+
     static void FarmCompost()
     {
         var item = content.Item(Composting.ItemId);

@@ -111,7 +111,7 @@ namespace Lemrov
             {
                 var n = QueueNode(e);
                 if (n == null) return null;
-                drops = n.Outputs;
+                drops = n.SiftsSeeds ? Sifting.Loot(this) : (IList<Drop>)n.Outputs;
                 if (n.Theft != null) drops = Stealth.BoostItems(Content, drops, Stealth.ItemFactor(n, StealthOn(n)));
             }
             return Drop.Listed(drops);

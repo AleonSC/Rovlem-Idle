@@ -558,7 +558,7 @@ namespace Lemrov.Unity.UI
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
-                if (Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), lane.Popups);
+                if (!node.SiftsSeeds && Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), lane.Popups);
             if (lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
             bool deplete = lane.Logs % FellEvery == 0 && Clip.Load(node.Id + "_deplete") != null;
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);

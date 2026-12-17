@@ -773,6 +773,28 @@ def chore_pull_weeds():
     return draw
 
 
+def chore_sift_weeds():
+    """A wooden sieve over a heap of weeds, a seed bouncing out of the mesh (Sift Weeds)."""
+    def draw(c):
+        c.ellipse(0.06, 0.80, 0.94, 0.96, (0, 0, 0, 70))
+        g = hexc("#8a9a4a")
+        for x, lean in ((0.20, -0.06), (0.30, 0.04), (0.74, 0.06), (0.82, -0.04)):  # the weed heap behind
+            c.line([(x, 0.86), (x + lean, 0.62)], g, 0.04)
+        rim, mesh = hexc("#9a6a3a"), hexc("#c9b48a")
+        c.ellipse(0.14, 0.46, 0.86, 0.86, shade(rim, 0.7))
+        c.ellipse(0.20, 0.50, 0.80, 0.78, shade(mesh, 0.55))
+        for i in range(5):
+            x = 0.28 + i * 0.11
+            c.line([(x, 0.53), (x, 0.76)], mesh, 0.015)
+        for i in range(3):
+            y = 0.57 + i * 0.07
+            c.line([(0.24, y), (0.76, y)], mesh, 0.015)
+        c.line([(0.40, 0.54), (0.34, 0.34)], hexc("#7a8a4a"), 0.04)  # weeds sticking out of the sieve
+        c.line([(0.54, 0.54), (0.58, 0.30)], hexc("#a89a4a"), 0.04)
+        c.ellipse(0.66, 0.26, 0.76, 0.34, hexc("#c9a46a"))  # a seed bouncing out
+    return draw
+
+
 def chore_till_soil():
     """Half a bed broken up, a hoe stuck in it."""
     def draw(c):
@@ -868,6 +890,7 @@ def chore_pick_vegetables():
 # Chores (ContentDb.Farming): node id -> (draw fn, colours that fly off on each go).
 CHORES = {
     "pull_weeds": (chore_pull_weeds, ("#7ab04a", "#9ac85a", "#5a3c26")),
+    "sift_weeds": (chore_sift_weeds, ("#8a9a4a", "#c9b48a", "#c9a46a")),
     "till_soil": (chore_till_soil, ("#5a3c26", "#8a6a48", "#3a2616")),
     "gather_water": (chore_gather_water, ("#5a9ad0", "#8fd0f0", "#eef6ff")),
     "plant_seeds": (chore_plant_seeds, ("#e6d4a0", "#6b4426", "#5a3c26")),

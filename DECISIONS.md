@@ -23,6 +23,12 @@ Entry format:
   sparkle), shown while tending in place of the pitchfork; the worker is drawn in front of the animal.
 - Why: the owner wanted the character to do something different for each care kind, and approved the mockup as shown.
 
+## 2026-12-17: Sift Weeds (mockup approved)
+- Decision: build `mockups/sift-weeds` as shown: a Farm chores card, Sift Weeds (level 3, 3.0 s, 10 xp), 5 Weeds a
+  sift for a 25% chance of a seed you can plant now (level and rank), higher crops rarer, never a tree sapling.
+- Why: asked "what else could weeds do"; picked sifting for seeds ("mock up sift weeds"), then "Build Sift Weeds",
+  "merge after".
+
 ## 2026-12-17: Compost bin (mockup option B)
 - Decision: build `mockups/compost-bin` option B: a slim compost bin strip under the field head (like the foreman bar),
   not a bin card in the plot row. 5 Weeds or 3 Burnt Food make 1 compost at once (no XP); planting with compost gives
