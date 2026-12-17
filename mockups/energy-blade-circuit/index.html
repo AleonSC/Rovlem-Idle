@@ -1,0 +1,143 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--p3:#312922;--border:#3e342b;--bl:#5a4b3c;--text:#efe3cc;--dim:#a8977e;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--on:#1c1408}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px "Segoe UI",system-ui,sans-serif;width:1290px;padding:20px 24px}
+img{image-rendering:pixelated}
+.row{display:flex;align-items:center}
+/* header */
+.head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.head .badge{width:58px;height:58px;border:2px solid var(--gold);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.head .badge img{width:44px}
+.head h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.5px}
+.head p{margin:2px 0 0;color:var(--dim);font-size:12px}
+.body{display:flex;gap:20px;align-items:flex-start}
+/* banner card */
+.card{position:relative;border:1px solid var(--gold);background:var(--panel)}
+.card::before{content:"";position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none}
+.tag{display:inline-block;padding:2px 12px;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gb);background:var(--panel);border:1px solid var(--gold);white-space:nowrap}
+.kicker{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:3px;color:var(--gold)}
+.kicker i{width:50px;height:1px;background:linear-gradient(90deg,transparent,var(--gd))}.kicker i:last-child{transform:scaleX(-1)}
+.rule{display:flex;align-items:center;gap:8px;margin:14px 0}
+.rule i{flex:1;height:2px;background:var(--gd)}.rule b{width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+.sec{display:flex;align-items:center;margin:0 0 8px}
+.sec .t{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--gold)}
+.sec .n{font-size:11px;color:var(--dim);margin-left:8px}
+.sec i{flex:1;height:1px;margin-left:8px;background:linear-gradient(90deg,var(--bl),transparent)}
+.plank{height:26px;min-width:140px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-style:solid;border-width:8px 8px 6px;border-image:url(plank_wood.png) 4 4 3 4 fill stretch;image-rendering:pixelated}
+.plank span{font-size:15px;font-weight:700;letter-spacing:1.5px;color:var(--gb);text-shadow:0 1px 0 #000c;margin:-8px 0 -6px}
+.btn{font:600 12px "Segoe UI",sans-serif;color:var(--text);background:var(--p3);border:1px solid var(--bl);border-radius:4px;padding:4px 12px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--dim);border-color:var(--border)}
+.btn.primary{background:var(--gold);color:var(--on);border-color:var(--gb)}
+/* left: character */
+.char{width:300px;padding:30px 18px 18px;margin-top:22px}
+.hero{display:flex;flex-direction:column;align-items:center;margin-top:-52px}
+.frame{position:relative;width:132px;height:132px;border:2px solid var(--gold);background:radial-gradient(circle at 50% 60%,#2a2219,var(--deep) 70%);display:flex;align-items:center;justify-content:center}
+.frame img{width:112px}
+.frame .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%)}
+.hero .plank{margin-top:-8px;position:relative}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.sw{width:22px;height:22px;border:1px solid var(--border);position:relative}
+.sw.on{border:2px solid var(--gb);outline:1px solid var(--deep);outline-offset:-3px}
+.sw.on::after{content:"";position:absolute;width:6px;height:6px;background:var(--gb);transform:rotate(45deg);left:6px;top:-6px;box-shadow:0 0 0 1px var(--deep)}
+.outfits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.of{aspect-ratio:1;border:1px solid var(--border);background:var(--p2);display:flex;align-items:center;justify-content:center;position:relative}
+.of img{width:56px}
+.of.on{border-color:var(--gold);background:#2f271e}
+.of.on::after{content:"";position:absolute;width:7px;height:7px;background:var(--gold);transform:rotate(45deg);top:-4px;left:calc(50% - 4px)}
+.segs{display:flex;border:1px solid var(--border);margin-bottom:16px}
+.seg{flex:1;text-align:center;padding:5px 0;font-size:11px;font-weight:600;color:var(--dim);border-right:1px solid var(--border);background:var(--p2)}
+.seg:last-child{border:0}.seg.on{background:var(--gd);color:#fff6e2}
+.foot{display:flex;justify-content:space-between}
+/* right */
+.main{flex:1;padding:18px 22px 22px;min-height:690px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--gd);margin:0 -4px 18px}
+.tab{padding:8px 16px 7px;font-size:13px;font-weight:600;color:var(--dim);border:1px solid var(--border);border-bottom:0;background:var(--p2);display:flex;align-items:center;gap:8px}
+.tab .c{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--dim);border:1px solid var(--border);padding:0 5px}
+.tab.on{background:var(--gd);color:#fff6e2;border-color:var(--gold)}
+.tab.on .c{color:var(--gb);border-color:var(--gold);background:var(--panel)}
+.hint{color:var(--dim);font-size:12px;margin:-4px 0 16px}
+.wheels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.well{border:1px solid var(--border);background:var(--p2);padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center}
+.well.on{border-color:var(--gd)}
+.well .top{display:flex;width:100%;justify-content:space-between;align-items:center;margin-bottom:12px}
+.well .t{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--gold)}
+.state{font-size:10px;font-weight:700;letter-spacing:1px;padding:1px 6px;border:1px solid var(--border);color:var(--dim)}
+.state.custom{border-color:var(--gold);color:var(--gb)}
+.wheel{width:132px;height:132px;border-radius:50%;position:relative;background:radial-gradient(circle,#777 0 14%,transparent 60%),conic-gradient(red,#f80,#ff0,#8f0,#0f0,#0f8,#0ff,#08f,#00f,#80f,#f0f,#f08,red)}
+.wheel::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #0008}
+.knob{position:absolute;width:12px;height:12px;border:2px solid #fff;outline:1px solid #000;background:var(--c);transform:rotate(45deg)}
+.chip{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;color:var(--dim)}
+.chip b{width:16px;height:16px;border:1px solid var(--bl)}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.pre{border:1px solid var(--border);background:var(--p2);padding:8px}
+.pre.on{border-color:var(--gold);background:#2f271e}
+.pre .strip{display:flex;height:34px;border:1px solid var(--deep);margin-bottom:7px}
+.pre .strip i{flex:1}
+.pre .nm{font-size:12px;font-weight:600;text-align:center}
+.preview{margin-top:22px;border:1px solid var(--border);background:var(--deep);padding:16px;display:flex;gap:18px;align-items:center}
+.mini{position:relative;border:1px solid var(--gold);background:var(--panel);padding:12px 16px;width:250px}
+.mini::before{content:"";position:absolute;inset:3px;border:1px solid var(--bl)}
+.mini h4{margin:0 0 6px;font-size:14px}
+.mini .bar{height:8px;background:var(--p3);border:1px solid var(--border);margin:8px 0}
+.mini .bar i{display:block;height:100%;width:62%;background:var(--gold)}
+/* frames tab */
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tile{border:1px solid var(--border);background:var(--p2);padding:8px 8px 7px;position:relative}
+.tile.pick{border-color:var(--gold);background:#2f271e}
+.tile.eq::after{content:"";position:absolute;width:7px;height:7px;background:var(--gold);transform:rotate(45deg);top:-4px;left:calc(50% - 4px)}
+.tile .pv{height:70px;background:var(--deep);display:flex;align-items:center;justify-content:center;margin-bottom:7px;background-size:64px;}
+.tile .fr{width:62%;height:56%;background:var(--panel)}
+.tile .nm{font-size:12px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .st{font-size:10px;font-weight:700;letter-spacing:1px;text-align:center;margin-top:3px;color:var(--dim)}
+.tile .st.eq{color:var(--gb)}.tile .st.pr{color:var(--gold)}
+.tile.lock{opacity:.55}
+.detail{margin-top:20px;border:1px solid var(--gd);background:var(--p2);padding:14px 18px;display:flex;align-items:center;gap:18px}
+.detail .pv{width:90px;height:64px;background:var(--deep);display:flex;align-items:center;justify-content:center}
+.detail h3{margin:0 0 3px;font-size:16px}.detail p{margin:0;color:var(--dim);font-size:12px}
+.ribbon{position:relative;width:210px;height:44px;margin-left:auto;flex-shrink:0}
+.ribbon .tl{position:absolute;top:8px;width:34px;height:40px;background:var(--gd);-webkit-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAMCAYAAABbayygAAAAO0lEQVR4nGP8////fwYiABMjIyMjUQqJUQRXSIyppJlIjKmkm0gomEgzkZhAZ8ElUV1djcJnJGQaTAMAlOsS91ff8IkAAAAASUVORK5CYII=) 0 0/100% 100%;mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAMCAYAAABbayygAAAAO0lEQVR4nGP8////fwYiABMjIyMjUQqJUQRXSIyppJlIjKmkm0gomEgzkZhAZ8ElUV1djcJnJGQaTAMAlOsS91ff8IkAAAAASUVORK5CYII=) 0 0/100% 100%}
+.ribbon .tl.l{left:-8px}.ribbon .tl.r{right:-8px;transform:scaleX(-1)}
+.ribbon .b{position:absolute;left:14px;right:14px;top:0;bottom:8px;background:var(--gold);color:var(--on);font-size:16px;font-weight:800;letter-spacing:4px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gb)}
+.view-frames .colours,.view-colours .frames{display:none}
+
+body{width:1290px}
+.shot{padding:6px 0 26px}
+.prev{display:flex;justify-content:center;margin:10px 0 6px;background:radial-gradient(circle at 50% 70%,#1e2a38,var(--deep) 70%);border:1px solid var(--border)}
+.grid{background:linear-gradient(transparent 62%,#0b1018 62%),repeating-linear-gradient(90deg,#0000 0 21px,#2bd9ff22 21px 22px),radial-gradient(circle at 50% 40%,#1c2633,#080b10 75%) !important}
+.of.new{border-color:#2bd9ff88}.of.new.on{border-color:var(--gold)}
+.nt{position:absolute;bottom:-7px;font-size:9px;font-weight:700;letter-spacing:1px;color:#0b1018;background:#3ff0ff;padding:0 4px}
+.seg.newseg{box-shadow:inset 0 -2px 0 #3ff0ff}
+.cells{display:grid;gap:14px}
+.cell{border:1px solid var(--border);background:var(--p2);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pf{width:112px;height:112px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gd)}
+.pf.wide{width:150px;height:130px;background:radial-gradient(circle at 50% 70%,#1e2a38,var(--deep) 70%)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.note{color:var(--dim);font-size:12px;line-height:1.5;margin:0 0 14px}
+.note b{color:var(--text)}
+</style></head><body>
+<div id="s0" class="shot"><div class="head"><div><h1>◆ Energy blade ◆</h1><p>A new look weapon (Appearance → Weapon → Blade) with its own colour row. Look only, like the other look weapons: portrait + preview; combat shows your real gear.</p></div></div>
+<div class="body"><div class="card char"><div class="hero"><div class="frame grid"><img class="" src="art/p_adv_blade_azure.png" style="width:112px"><span class="tag">TOTAL LV 412</span></div><div class="plank"><span>AERIN</span></div></div>
+<div class="prev"><img class="" src="art/s_adv_blade_azure.png" style="width:144px"></div>
+<div class="sec"><span class="t">OUTFIT</span><span class="n">10</span><i></i></div><div class="outfits"><div class="of"><img class="" src="art/o_adventurer.png" style="width:56px"></div><div class="of"><img class="" src="art/o_hooded.png" style="width:56px"></div><div class="of"><img class="" src="art/o_robe.png" style="width:56px"></div><div class="of"><img class="" src="art/o_wizard.png" style="width:56px"></div><div class="of"><img class="" src="art/o_knight.png" style="width:56px"></div><div class="of"><img class="" src="art/o_pirate.png" style="width:56px"></div><div class="of"><img class="" src="art/o_ranger.png" style="width:56px"></div><div class="of"><img class="" src="art/o_bandit.png" style="width:56px"></div><div class="of new"><img class="" src="art/p_circuit_cyan_sword.png" style="width:56px"><span class="nt">NEW</span></div><div class="of new on"><img class="" src="art/p_sentinel_cyan_sword.png" style="width:56px"><span class="nt">NEW</span></div></div>
+
+<div class="sec"><span class="t">WEAPON</span><i></i></div><div class="segs"><div class="seg">Sword</div><div class="seg">Axe</div><div class="seg">Spear</div><div class="seg">Staff</div><div class="seg">Bow</div><div class="seg on newseg">Blade</div><div class="seg">None</div></div>
+<div class="sec"><span class="t">BLADE COLOUR</span><span class="n">shown when Blade is picked</span><i></i></div><div class="swatches"><div class="sw on" style="background:#4fc3ff" title="azure"></div><div class="sw" style="background:#ff3a44" title="crimson"></div><div class="sw" style="background:#4dff78" title="emerald"></div><div class="sw" style="background:#b872ff" title="violet"></div><div class="sw" style="background:#ffd447" title="sun"></div></div></div>
+<div class="card main"><div class="kicker"><i></i>BLADE COLOURS<i></i></div><div class="rule"><i></i><b></b><i></i></div>
+<p class="note">Glow: a 4 px bloom in the beam's colour, fading out; it lights the outline and spills a little onto dark pixels next to it. Portrait (front, 32 px) and the Appearance preview (side, 48 px), scaled up. <b>White-hot core, coloured beam, and the beam's outline becomes a soft halo</b> instead of the usual dark edge, so it reads as light.</p>
+<div class="cells" style="grid-template-columns:repeat(5,1fr)"><div class="cell"><div class="pf grid"><img class="" src="art/p_adv_blade_azure.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_adv_blade_azure.png" style="width:120px"></div><div class="lbl">AZURE</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_adv_blade_crimson.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_adv_blade_crimson.png" style="width:120px"></div><div class="lbl">CRIMSON</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_adv_blade_emerald.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_adv_blade_emerald.png" style="width:120px"></div><div class="lbl">EMERALD</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_adv_blade_violet.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_adv_blade_violet.png" style="width:120px"></div><div class="lbl">VIOLET</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_adv_blade_sun.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_adv_blade_sun.png" style="width:120px"></div><div class="lbl">SUN</div></div></div></div></div></div>
+<div id="s1" class="shot"><div class="head"><div><h1>◆ Circuit armour ◆</h1><p>Two new outfits: a dark suit with glowing seams. The glow colour is a new swatch row (it replaces Tunic + Helm while worn).</p></div></div>
+<div class="body"><div class="card char"><div class="hero"><div class="frame grid"><img class="" src="art/p_sentinel_cyan_azure.png" style="width:112px"><span class="tag">TOTAL LV 412</span></div><div class="plank"><span>AERIN</span></div></div>
+<div class="prev"><img class="" src="art/s_sentinel_cyan_azure.png" style="width:144px"></div>
+<div class="sec"><span class="t">OUTFIT</span><span class="n">10</span><i></i></div><div class="outfits"><div class="of"><img class="" src="art/o_adventurer.png" style="width:56px"></div><div class="of"><img class="" src="art/o_hooded.png" style="width:56px"></div><div class="of"><img class="" src="art/o_robe.png" style="width:56px"></div><div class="of"><img class="" src="art/o_wizard.png" style="width:56px"></div><div class="of"><img class="" src="art/o_knight.png" style="width:56px"></div><div class="of"><img class="" src="art/o_pirate.png" style="width:56px"></div><div class="of"><img class="" src="art/o_ranger.png" style="width:56px"></div><div class="of"><img class="" src="art/o_bandit.png" style="width:56px"></div><div class="of new"><img class="" src="art/p_circuit_cyan_sword.png" style="width:56px"><span class="nt">NEW</span></div><div class="of new on"><img class="" src="art/p_sentinel_cyan_sword.png" style="width:56px"><span class="nt">NEW</span></div></div>
+<div class="sec"><span class="t">GLOW</span><span class="n">replaces Tunic + Helm</span><i></i></div><div class="swatches"><div class="sw on" style="background:#3ff0ff" title="cyan"></div><div class="sw" style="background:#ff9a2e" title="ember"></div><div class="sw" style="background:#ff52d9" title="magenta"></div><div class="sw" style="background:#a6ff4d" title="lime"></div></div>
+<div class="sec"><span class="t">WEAPON</span><i></i></div><div class="segs"><div class="seg">Sword</div><div class="seg">Axe</div><div class="seg">Spear</div><div class="seg">Staff</div><div class="seg">Bow</div><div class="seg on newseg">Blade</div><div class="seg">None</div></div>
+<div class="sec"><span class="t">BLADE COLOUR</span><span class="n">shown when Blade is picked</span><i></i></div><div class="swatches"><div class="sw on" style="background:#4fc3ff" title="azure"></div><div class="sw" style="background:#ff3a44" title="crimson"></div><div class="sw" style="background:#4dff78" title="emerald"></div><div class="sw" style="background:#b872ff" title="violet"></div><div class="sw" style="background:#ffd447" title="sun"></div></div></div>
+<div class="card main"><div class="kicker"><i></i>CIRCUIT SUIT<i></i></div><div class="rule"><i></i><b></b><i></i></div>
+<p class="note"><b>Circuit suit</b>: sleek, a visor slit and a chest chevron. Shown with the default sword &amp; shield.</p>
+<div class="cells" style="grid-template-columns:repeat(4,1fr);margin-bottom:22px"><div class="cell"><div class="pf grid"><img class="" src="art/p_circuit_cyan_sword.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_circuit_cyan_sword.png" style="width:120px"></div><div class="lbl">CYAN</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_circuit_ember_sword.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_circuit_ember_sword.png" style="width:120px"></div><div class="lbl">EMBER</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_circuit_magenta_sword.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_circuit_magenta_sword.png" style="width:120px"></div><div class="lbl">MAGENTA</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_circuit_lime_sword.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_circuit_lime_sword.png" style="width:120px"></div><div class="lbl">LIME</div></div></div>
+<div class="kicker"><i></i>GRID SENTINEL<i></i></div><div class="rule"><i></i><b></b><i></i></div>
+<p class="note"><b>Grid sentinel</b>: heavy shoulder plates, a crested helm and a glowing ring on the back.</p>
+<div class="cells" style="grid-template-columns:repeat(4,1fr)"><div class="cell"><div class="pf grid"><img class="" src="art/p_sentinel_cyan_sword.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_sentinel_cyan_sword.png" style="width:120px"></div><div class="lbl">CYAN</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_sentinel_ember_sword.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_sentinel_ember_sword.png" style="width:120px"></div><div class="lbl">EMBER</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_sentinel_magenta_sword.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_sentinel_magenta_sword.png" style="width:120px"></div><div class="lbl">MAGENTA</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_sentinel_lime_sword.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_sentinel_lime_sword.png" style="width:120px"></div><div class="lbl">LIME</div></div></div></div></div></div>
+<div id="s2" class="shot"><div class="head"><div><h1>◆ Matched sets ◆</h1><p>Both together: armour glow + blade colour.</p></div></div>
+<div class="card main" style="min-height:0"><div class="cells" style="grid-template-columns:repeat(4,1fr)"><div class="cell"><div class="pf grid"><img class="" src="art/p_circuit_cyan_azure.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_circuit_cyan_azure.png" style="width:120px"></div><div class="lbl">CYAN + AZURE</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_sentinel_cyan_azure.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_sentinel_cyan_azure.png" style="width:120px"></div><div class="lbl">CYAN + AZURE</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_circuit_ember_crimson.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_circuit_ember_crimson.png" style="width:120px"></div><div class="lbl">EMBER + CRIMSON</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_sentinel_ember_crimson.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_sentinel_ember_crimson.png" style="width:120px"></div><div class="lbl">EMBER + CRIMSON</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_circuit_magenta_violet.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_circuit_magenta_violet.png" style="width:120px"></div><div class="lbl">MAGENTA + VIOLET</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_sentinel_magenta_violet.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_sentinel_magenta_violet.png" style="width:120px"></div><div class="lbl">MAGENTA + VIOLET</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_circuit_lime_emerald.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_circuit_lime_emerald.png" style="width:120px"></div><div class="lbl">LIME + EMERALD</div></div><div class="cell"><div class="pf grid"><img class="" src="art/p_sentinel_lime_emerald.png" style="width:96px"></div><div class="pf wide"><img class="" src="art/s_sentinel_lime_emerald.png" style="width:120px"></div><div class="lbl">LIME + EMERALD</div></div></div></div></div>
+</body></html>
