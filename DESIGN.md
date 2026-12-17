@@ -164,7 +164,7 @@ and, at 99, gloves with a perk of their own.
   item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
   24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
   cap, and estimates: time to the goal, or for a find the chance per action and within the cap.
-- **Active play**: clicking the node or the action bar advances the current action by 15%. A one-time tip says so once
+- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances the current action by 15%. A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 8 steps with Foreman Hale; sidebar entries open as you go.
 

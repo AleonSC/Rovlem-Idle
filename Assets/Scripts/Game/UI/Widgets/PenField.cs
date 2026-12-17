@@ -286,6 +286,15 @@ namespace Lemrov.Unity.UI
                 happyTag = Ui.Text("", "node-status-text");
                 status.Add(happyTag);
                 art.Add(status);
+                // Clicking the animal while tending it speeds the action up, like clicking a node card (Game.ActiveClick).
+                Ui.OnClick(art, e =>
+                {
+                    var g = field.game;
+                    if (g.TendingSlot != index) return;
+                    g.ActiveClick();
+                    Ui.Pulse(Root, "pulse");
+                    Ui.Pulse(sprite, "chop", 0.09f);
+                });
                 Root.Add(art);
 
                 // An animal: a bar per need, what it gives next harvest, Tend ▾ (a menu: Feed, Play, Groom: picking one works
