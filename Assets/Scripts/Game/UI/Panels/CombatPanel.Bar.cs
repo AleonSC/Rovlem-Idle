@@ -102,7 +102,7 @@ namespace Lemrov.Unity.UI
             var set = game.GearSet(CombatKey);
             string food = st.FoodItemId;
             var s = new Stamp().Add(style).Add((long)rotation.Count).Add((long)Abilities.Level(st, style)).Add((long)st.Stances.Count)
-                .Add(Stances.Picked(st, style)).Add(Spells.Picked(c, st)).Add(food).Add(st.Bank.Count(food))
+                .Add(Stances.Picked(st, style)).Add(Spells.Picked(c, st)).Add(Ammo.Free(c, st) ? 1L : 0L).Add(food).Add(st.Bank.Count(food))
                 .Add((long)set.Active).Add(Weapon(set, set.Active)).Add((long)gearBarMaxHit).Add((long)gearBarDefence).Add(gearBarSpeed).Add((long)gearVersion);
             foreach (var a in rotation) s = s.Add(a);
             if (!s.Changed(ref barStamp)) return;
@@ -119,7 +119,13 @@ namespace Lemrov.Unity.UI
             // Style: "Melee · Cautious" and the stance's trades (Magic: the spell and its casts left).
             Art.Set(barStyle.Icon, Art.Skill(style));
             string styleName = c.Skill(style) != null ? c.Skill(style).Name : style;
-            if (style == SkillIds.Magic)
+            bool free = style == CombatStyle.Of(c, st) && Ammo.Free(c, st);
+            if (style == SkillIds.Magic && free)
+            {
+                Ui.SetText(barStyle.Title, styleName + "  ·  No glyphs needed");
+                SetChips(barStyle, Chips());
+            }
+            else if (style == SkillIds.Magic)
             {
                 var spell = Spells.Picked(c, st);
                 Ui.SetText(barStyle.Title, styleName + "  ·  " + (spell != null ? spell.Name : "No spell"));

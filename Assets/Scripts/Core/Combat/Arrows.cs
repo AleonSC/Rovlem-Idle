@@ -22,7 +22,7 @@ namespace Lemrov
         /// <summary>The arrow your next shot fires: the bow is worn (Ranged style) and the bank holds it. Else null.</summary>
         public static ItemDef Firing(GameContent c, GameState s)
         {
-            return CombatStyle.Of(c, s) == SkillIds.Ranged ? Best(c, s) : null;
+            return CombatStyle.Of(c, s) == SkillIds.Ranged && !Ammo.Free(c, s) ? Best(c, s) : null;
         }
 
         /// <summary>The best arrow in the bank your Ranged level allows (the list is in level order), whatever you hold.</summary>
@@ -42,15 +42,24 @@ namespace Lemrov
         }
     }
 
-    /// <summary>What Ranged and Magic use up: arrows and glyphs. Melee needs nothing.</summary>
+    /// <summary>What Ranged and Magic use up: arrows and glyphs. Melee needs nothing, nor does a tier 0 weapon.</summary>
     public static class Ammo
     {
+        /// <summary>True while the worn weapon needs no ammo (<see cref="EquipStats.NoAmmo"/>): no arrows or glyphs are
+        /// used, and none add their bonus.</summary>
+        public static bool Free(GameContent c, GameState s)
+        {
+            var it = c.Item(Gear.Worn(s, EquipSlot.Weapon));
+            return it != null && it.Equip != null && it.Equip.NoAmmo;
+        }
+
         /// <summary>Null if your style can attack now, else why not ("Out of arrows: ...").</summary>
         public static string Problem(GameContent c, GameState s) { return Problem(c, s, CombatStyle.Of(c, s)); }
 
         /// <summary>As <see cref="Problem(GameContent, GameState)"/>, with the style in use already known.</summary>
         internal static string Problem(GameContent c, GameState s, string style)
         {
+            if (Free(c, s)) return null;
             if (style == SkillIds.Ranged)
                 return Arrows.Best(c, s) == null ? "Out of arrows: fletch some in Fletching" : null;
             if (style == SkillIds.Magic)

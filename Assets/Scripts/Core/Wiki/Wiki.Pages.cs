@@ -28,6 +28,54 @@ namespace Lemrov
             return Format.Qty(d) + (r == DropRarity.Always ? "  ·  always" : "  ·  " + Format.Percent(d.Chance) + " chance  ·  " + Rarity.Name(r));
         }
 
+        /// <summary>The item page's lines for anything you wear: outfits, gloves, stealth gear, jewellery and combat gear.</summary>
+        void GearLines(WikiSection o, ItemDef it, Game g)
+        {
+            var st = g.State;
+            if (it.Outfit != null)
+            {
+                bool on = Gear.Worn(st, EquipSlot.Body) == it.Id;
+                o.Add("Outfit", Outfits.Describe(c, it.Outfit) + (on ? "  ·  you're wearing it" : ""), Find(WikiKind.Skill, it.Outfit.SkillId), on ? ToneGood : 0);
+                o.Add("Price", Format.Compact(it.Outfit.Cost) + "g in the shop");
+            }
+            else if (it.Glove != null)
+            {
+                bool on = Gear.Worn(st, EquipSlot.Gloves) == it.Id;
+                o.Add("Perk", Gloves.Describe(it.Glove) + "  ·  " + c.Skill(it.Glove.SkillId).Name + (on ? "  ·  you're wearing them" : ""), Find(WikiKind.Skill, it.Glove.SkillId), on ? ToneGood : 0);
+                o.Add("Price", Format.Compact(it.Glove.Cost) + "g in the shop at level " + Gloves.Level, null, st.Level(it.Glove.SkillId) >= Gloves.Level ? 0 : ToneBad);
+            }
+            else if (it.Stealth > 0)
+            {
+                bool on = Stealth.Wearing(st, it.Id);
+                o.Add("Stealth", Stealth.Describe(it) + (on ? "  ·  you're wearing it" : ""), Find(WikiKind.Skill, Stealth.SkillId), on ? ToneGood : 0);
+                o.Add("Worn on", Gear.SlotName(it.Equip.Slot) + "  ·  " + Gear.Requirement(c, it.Equip), null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
+            }
+            else if (it.Jewel != null)
+            {
+                bool on = Gear.Worn(st, it.Equip.Slot) == it.Id;
+                o.Add("Bonus", Jewellery.Describe(c, it.Jewel) + (on ? "  ·  you're wearing it" : ""), null, on ? ToneGood : 0);
+                o.Add("Worn on", Gear.SlotName(it.Equip.Slot) + ", in any gear set");
+            }
+            else if (it.Equip != null)
+            {
+                var e = it.Equip;
+                o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
+                o.Add("Bonuses", Gear.Describe(e));
+                if (e.ArmourTier > 0)
+                    o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, must reach a monster's or it hits harder (yours: "
+                        + ArmourTiers.Of(c, st) + ")");
+                string armourStyle = Gear.ArmourStyle(e);
+                if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
+                if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
+                    o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
+                        + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
+                if (e.NoAmmo)
+                    o.Add("Tier 0", e.SkillId == SkillIds.Melee ? "a starter weapon: one of each, dropped by Training Yard dummies, never crafted"
+                        : "needs no " + (e.SkillId == SkillIds.Magic ? "glyphs" : "arrows") + ", but gets no ammo bonus, so it hits weaker. Dropped by Training Yard dummies, one of each");
+                o.Add("Requires", Gear.Requirement(c, e), e.SkillId != null ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
+            }
+        }
+
         void ItemPage(WikiPage p, ItemDef it, Game g)
         {
             var st = g.State;
@@ -71,45 +119,7 @@ namespace Lemrov
                 o.Add("Arrow", Arrows.Describe(it.Arrow) + "  ·  Ranged Lv " + it.Arrow.Level + (firing ? "  ·  your bow is firing these" : ""), null,
                     firing ? ToneGood : st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
             }
-            if (it.Outfit != null)
-            {
-                bool on = Gear.Worn(st, EquipSlot.Body) == it.Id;
-                o.Add("Outfit", Outfits.Describe(c, it.Outfit) + (on ? "  ·  you're wearing it" : ""), Find(WikiKind.Skill, it.Outfit.SkillId), on ? ToneGood : 0);
-                o.Add("Price", Format.Compact(it.Outfit.Cost) + "g in the shop");
-            }
-            else if (it.Glove != null)
-            {
-                bool on = Gear.Worn(st, EquipSlot.Gloves) == it.Id;
-                o.Add("Perk", Gloves.Describe(it.Glove) + "  ·  " + c.Skill(it.Glove.SkillId).Name + (on ? "  ·  you're wearing them" : ""), Find(WikiKind.Skill, it.Glove.SkillId), on ? ToneGood : 0);
-                o.Add("Price", Format.Compact(it.Glove.Cost) + "g in the shop at level " + Gloves.Level, null, st.Level(it.Glove.SkillId) >= Gloves.Level ? 0 : ToneBad);
-            }
-            else if (it.Stealth > 0)
-            {
-                bool on = Stealth.Wearing(st, it.Id);
-                o.Add("Stealth", Stealth.Describe(it) + (on ? "  ·  you're wearing it" : ""), Find(WikiKind.Skill, Stealth.SkillId), on ? ToneGood : 0);
-                o.Add("Worn on", Gear.SlotName(it.Equip.Slot) + "  ·  " + Gear.Requirement(c, it.Equip), null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
-            }
-            else if (it.Jewel != null)
-            {
-                bool on = Gear.Worn(st, it.Equip.Slot) == it.Id;
-                o.Add("Bonus", Jewellery.Describe(c, it.Jewel) + (on ? "  ·  you're wearing it" : ""), null, on ? ToneGood : 0);
-                o.Add("Worn on", Gear.SlotName(it.Equip.Slot) + ", in any gear set");
-            }
-            else if (it.Equip != null)
-            {
-                var e = it.Equip;
-                o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
-                o.Add("Bonuses", Gear.Describe(e));
-                if (e.ArmourTier > 0)
-                    o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, must reach a monster's or it hits harder (yours: "
-                        + ArmourTiers.Of(c, st) + ")");
-                string armourStyle = Gear.ArmourStyle(e);
-                if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
-                if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
-                    o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
-                        + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
-                o.Add("Requires", Gear.Requirement(c, e), e.SkillId != null ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
-            }
+            GearLines(o, it, g);
             long owned = st.Bank.Count(it.Id);
             o.Add("In your bank", Format.Whole(owned) + (owned > 0 && it.SellValue > 0 && it.Category != ItemCategory.Currency ? "  (worth " + Format.Compact(owned * it.SellValue) + "g)" : ""), null, owned > 0 ? ToneGood : 0);
             o.Add("Obtained in total", Format.Whole(st.Stats.Get(Stat.ItemGained(it.Id))));

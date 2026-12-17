@@ -60,6 +60,9 @@ pass. Finish the content instead.
       A staff is two recipes too: Crafting carves `blank_<staff>` (sprite: `blank_staff(col)`), and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
+- [ ] A tier 0 weapon (`EquipStats.NoAmmo`: never uses arrows or glyphs, gets no ammo bonus) is a `Unique` level 1
+      weapon, a monster drop, never crafted (`Validate()` and the `TierZeroWeapons` test check). `GameContent.IsMaterial`
+      keeps it from Sell all.
 - [ ] A totem (`ItemDef.Totem`: kind, `Tier`, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
       `ContentDb.CraftingRecipes` (a new wood is a row in `logs`: it gets tiers I-V, ids from `Totems.ItemId`), the wood in
       `TOTEM_WOOD` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`), and in `Descriptions.TotemWoods`. The `TotemTierRules` test checks.

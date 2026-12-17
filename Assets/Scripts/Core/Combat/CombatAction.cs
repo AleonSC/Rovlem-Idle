@@ -40,7 +40,7 @@ namespace Lemrov
             if (ammo)
             {
                 lo.Spell = Spells.Casting(c, s, lo.Style);
-                lo.Arrow = lo.Style == SkillIds.Ranged ? Arrows.Best(c, s) : null;
+                lo.Arrow = Arrows.Firing(c, s);
             }
             return lo;
         }

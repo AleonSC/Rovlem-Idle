@@ -140,6 +140,17 @@ namespace Lemrov
             Wear(Item(c, "starward_aegis", "Starward Aegis", ItemCategory.Equipment, 15000), EquipSlot.Shield, 22, 16, 30, null, 90);
             // Quest-only: Grubb's parting gift (The Hen Thief). A first amulet for new players.
             Wear(Item(c, "grubbs_tooth", "Grubb's Lucky Tooth", ItemCategory.Equipment, 150), EquipSlot.Amulet, 2, 2, 0, null, 1);
+            // Tier 0 starter weapons: rare drops from the Training Yard dummies, one of each (Unique), never crafted.
+            // They need no arrows or glyphs (NoAmmo) but get no ammo bonus, so they hit weaker than crafted weapons.
+            foreach (var w in new[] {
+                new { Id = "slingshot", N = "Oddly-Shaped Bow", Style = SkillIds.Ranged, Acc = 4, Str = 1 },
+                new { Id = "simple_wand", N = "The Stick You Found As A Kid", Style = SkillIds.Magic, Acc = 3, Str = 2 },
+                new { Id = "wooden_sword", N = "Undeniably Legendary Heroic Item", Style = SkillIds.Melee, Acc = 4, Str = 2 } })
+            {
+                var it = Wear(Item(c, w.Id, w.N, ItemCategory.Equipment, 5), EquipSlot.Weapon, w.Acc, w.Str, 0, w.Style, 1);
+                it.Unique = true;
+                it.Equip.NoAmmo = true;
+            }
             return gearRecipes;
         }
 
