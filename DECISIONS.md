@@ -92,6 +92,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: The rented early worker is a "Temp Worker"
+- Decision: the worker rented by the hour before the Master rank (proposal `mockups/temp-worker`) is called a Temp
+  Worker, not a day labourer. The mockup itself is not approved yet.
+- Why: "call it a temp worker".
+- Rejected: "Day Labourer".
+
 ## 2026-12-16: Hitpoints page gets Vitals and a Survival tree
 - Decision: build `mockups/hitpoints-survival`: a Vitals card on top, then a 9-talent Survival tree (Endurance,
   Recovery, Grit) drawn in the new skill tree layout (as the Melee page's Skill tree tab, detail card and + Rank).
