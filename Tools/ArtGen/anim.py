@@ -2,7 +2,7 @@
 """Animation strips for the skill work scenes, built from the same shapes as artgen.py.
 
 Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/Anim/:
-  <node>_idle  <node>_hit                      every node (tree, rock, fishing spot, plant, boat, anvil, fire, NPC)
+  <node>_idle  <node>_hit  (<spot>_rest)       every node (tree, rock, fishing spot, plant, boat, anvil, fire, NPC)
   <node>_deplete <node>_empty <node>_respawn   trees and rocks (felled / mined out every 5th action)
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
@@ -366,18 +366,21 @@ def _cage(f, cx, top, wet, catch=None):
 
 def spot_clips(spot_id, catch_item):
     """Fishing spot on the water: rings round a bobbing float, the catch's shadow circling under it and the spot's
-    detail. A catch is a splash with the fish leaping out and diving back (a cage spot hauls its cage up instead)."""
+    detail. A catch is a splash with the fish leaping out and diving back (a cage spot hauls its cage up instead).
+    "rest": the spot while nobody fishes it (WorkScene): no float, rings or cage, only the catch's shadow and detail."""
     shadow, detail, dcol = SPOTS[spot_id]
     shadow = hexc(shadow)
     bx, by = BOB
-    idle = []
-    for i in range(8):
+    idle, rest = [], []
+    for i in range(16):
+        resting = i >= 8
         f = frame()
         d = ImageDraw.Draw(f)
         ph = i / 8 * 2 * math.pi
         if detail == "cage":
-            _cage(f, bx, by + 3, True)
-            d.line([(bx, by + 1), (bx, by + 3)], fill=(184, 160, 112, 160))
+            if not resting:
+                _cage(f, bx, by + 3, True)
+                d.line([(bx, by + 1), (bx, by + 3)], fill=(184, 160, 112, 160))
         else:
             fishes = [(0, 0)] if detail != "school" else [(-4, 0), (0, 1), (4, 0)]
             r = 7 if detail == "big" else 3
@@ -386,8 +389,9 @@ def spot_clips(spot_id, catch_item):
                 d.ellipse([sx - r, by + 1 + oy, sx + r, by + 3 + oy], fill=shadow[:3] + (120,))
                 tail = r + 1 if math.cos(ph + k) > 0 else -r - 1
                 d.point((sx + tail, by + 2 + oy), fill=shadow[:3] + (120,))
-        _ring(d, bx, by + 1, 2 + (i % 4) * 2, 210 - (i % 4) * 50)
-        _ring(d, bx, by + 1, 2 + ((i + 2) % 4) * 2, 140 - ((i + 2) % 4) * 35)
+        if not resting:
+            _ring(d, bx, by + 1, 2 + (i % 4) * 2, 210 - (i % 4) * 50)
+            _ring(d, bx, by + 1, 2 + ((i + 2) % 4) * 2, 140 - ((i + 2) % 4) * 35)
         if detail == "bubbles" and i % 2 == 0:
             d.point((bx + 4 + i % 3, by - (i % 4)), fill=hexc(dcol, 200))
         elif detail == "glints":
@@ -406,6 +410,9 @@ def spot_clips(spot_id, catch_item):
         elif detail == "foam":
             for k in range(5):
                 d.point((bx - 8 + k * 4 + (i + k) % 2, by - 1 + (i + k) % 2), fill=hexc(dcol, 200))
+        if resting:
+            rest.append(f)
+            continue
         bobbing = 1 if i % 2 else 0
         (_buoy if detail == "cage" else _float)(d, bx, by + bobbing)
         idle.append(f)
@@ -428,7 +435,7 @@ def spot_clips(spot_id, catch_item):
             if i in (0, 6):
                 burst(f, bx, by, 2, splash, n=8, speed=2.0, seed=5)
             hit.append(f)
-        return {"idle": idle, "hit": hit}
+        return {"idle": idle, "rest": rest, "hit": hit}
     fish = item_small(catch_item, 12)
     arc = ((0, 0), (2, -7), (5, -13), (8, -16), (11, -14), (13, -8), (14, -2))
     for i, (ax, ay) in enumerate(arc):
@@ -445,7 +452,7 @@ def spot_clips(spot_id, catch_item):
         else:  # dives back in
             _ring(d, bx + 14, by + 1, 3, 200, (230, 245, 250))
         hit.append(f)
-    return {"idle": idle, "hit": hit}
+    return {"idle": idle, "rest": rest, "hit": hit}
 
 
 def anvil_frame(bar_item, glow=0.0):
@@ -1010,8 +1017,9 @@ LOOKS = {
 AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
 
 
-def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True, covered=""):
+def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True, covered="", idle=False):
     """Worker facing right, holding the skill's tool. axe_deg: 0 = straight forward, 90 = straight up.
+    idle: not working (a fishing rod is held up with its line reeled in).
     arm=False: the body alone (the fight scene draws the arm as its own layer, fighter_arm).
     covered: the parts worn gear hides ("h" head, "b" body, "l" legs): drawn plain (the default outfit's shape, a bare
     head) so nothing of the outfit pokes out from under the gear."""
@@ -1103,7 +1111,11 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
         elif tool == "fish":
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.03)
             c.line([(hx + ca * 0.10, hy - sa * 0.10), (hx + ca * 0.16, hy - sa * 0.16)], steel, 0.04)  # reel
-            c.line([(tx, ty), (0.985, 0.66)], (225, 225, 215, 200), 0.012)  # line out to the float (spot_clips BOB)
+            if idle:  # reeled in: the float hangs just under the tip
+                c.line([(tx, ty), (tx, ty + 0.08)], (225, 225, 215, 200), 0.012)
+                c.circle(tx, ty + 0.09, 0.018, hexc("#e04a3a"))
+            else:
+                c.line([(tx, ty), (0.985, 0.66)], (225, 225, 215, 200), 0.012)  # line out to the float (spot_clips BOB)
         elif tool == "forage":  # sickle: short grip, a hooked blade curving forward (the tool tier)
             gx, gy = hx + ca * 0.08, hy - sa * 0.08
             c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.045)
@@ -1190,7 +1202,7 @@ VERB_POSES = {
     "brew": (-50, -40, -30, -45, -60, -70, -55),
     "tend": (-35, -25, -5, 20, 40, -10, -30),          # dig the fork into the straw, then pitch it up       # stir the paddle round the pot            # swing the censer up over the pyre, then let it fall back
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25, "brew": -50, "tend": -50}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 58, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25, "brew": -50, "tend": -50}
 # Skill -> verb (WorkScene.cs has the same table).
 SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend"}
 
@@ -1456,7 +1468,7 @@ def player_clips(who="player", metal=None, verb="chop"):
     idle = VERB_IDLE[verb]
     clips = {
         verb: [render48(player_pose(a, 0, who, metal, verb)) for a in VERB_POSES[verb]],
-        verb + "_idle": [render48(player_pose(idle, bob, who, metal, verb)) for bob in (0, 1)],
+        verb + "_idle": [render48(player_pose(idle, bob, who, metal, verb, idle=True)) for bob in (0, 1)],
     }
     if verb == "steal":  # caught: dazed, arm hanging, stars circling the head (art/stun.py)
         clips[verb + "_stunned"] = stun.frames(render48(player_pose(-85, 0, who, metal, verb)))

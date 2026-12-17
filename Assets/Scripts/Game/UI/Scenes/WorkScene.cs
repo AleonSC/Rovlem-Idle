@@ -87,6 +87,7 @@ namespace Lemrov.Unity.UI
         readonly PetDef pet;
         readonly VisualElement petSprite;
         float petHop = 99f, petIdle;
+        bool working; // someone (you or the foreman) works this scene's node
         bool petShown;
         const float PetOverhang = 30f;
 
@@ -648,13 +649,19 @@ namespace Lemrov.Unity.UI
             if (l.ToIdle == null) { l.ToIdle = () => SetTree(l, TreeState.Idle); l.ToEmpty = () => SetTree(l, TreeState.Empty); }
             switch (s)
             {
-                case TreeState.Idle: l.Tree.Play(TreeClip("idle"), 4f, true); break;
+                case TreeState.Idle: l.Tree.Play(IdleClip(), 4f, true); break;
                 case TreeState.Hit: l.Tree.Play(TreeClip("hit"), 14f, false, l.ToIdle); break;
                 case TreeState.Deplete: l.Tree.Play(TreeClip("deplete"), 12f, false, l.ToEmpty); break;
                 case TreeState.Empty: l.Tree.Play(TreeClip("empty"), 0f, false); break;
                 case TreeState.Respawn: l.Tree.Play(TreeClip("respawn"), 8f, false, l.ToIdle); break;
                 case TreeState.Alert: l.Tree.Play(TreeClip("alert"), 6f, false, l.ToIdle); break;
             }
+        }
+
+        /// <summary>The target at rest: a fishing spot nobody fishes has a "rest" clip (no float out); else "idle".</summary>
+        Clip IdleClip()
+        {
+            return (!working ? Clip.Load(node.Id + "_rest") : null) ?? TreeClip("idle");
         }
 
         Clip TreeClip(string name)
@@ -689,6 +696,11 @@ namespace Lemrov.Unity.UI
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
             }
             if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
+            if (working != (active != null || fm))
+            {
+                working = !working; // the target switches between its rest and idle clips (a fishing spot's float)
+                foreach (var l in lanes) if (l.State == TreeState.Idle) SetTree(l, TreeState.Idle);
+            }
             SyncLanes(boosts); // workers, tool tier, the node (its scene verb, a ship) or the foreman pick the clips
             SyncPet();
             TickPet(dt);
