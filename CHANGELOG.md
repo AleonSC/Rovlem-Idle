@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Mining: the timber arch is gone from the mine backdrop; three lanterns now hang from iron hooks in the rock just above the cart rails, lighting the wall and the track
 - Wiki, top bar and bank: the search boxes now show a gold typing cursor when you click into them
 - Dev tools (F1): new Quests tab: every quest with its status and current step, and Next step, Finish and Reset buttons (plus Finish all and Reset all)
 - Dev tools (F1): the window opens centred over the game again instead of squashed along the bottom

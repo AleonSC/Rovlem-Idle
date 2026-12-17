@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Mining backdrop without the timber arch
+- Decision: the Mining skill backdrop drops the timber posts and beam; three lanterns hang from iron hooks in the rock, just above the cart's height over the rails (mockup approved).
+- Why: owner asked to "remove the wooden arch thing and make lanterns hanging from hooks in the wall slightly above the minecart track".
+- Rejected: keeping two lanterns hung from the arch's beam.
+
 ## 2026-12-17: Dev tools filters match the mockup
 - Decision: the Items tab's filter chips are the mockup's: All, Logs, Bark, Ores, Bars, Orbs, Food, Gear, Pets (Pets gives or takes pets).
 - Why: "make the item categories match the mockup".

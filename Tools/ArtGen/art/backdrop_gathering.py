@@ -173,7 +173,7 @@ def woodcutting(rng):
 
 
 def mining(rng):
-    """A mine tunnel: rough rock with ore veins, timber supports, two lanterns and cart rails."""
+    """A mine tunnel: rough rock with ore veins, lanterns on hooks in the wall and cart rails."""
     img = Image.new("RGBA", (W, H))
     vgrad(img, "#1a1614", "#110e0c")
     d = ImageDraw.Draw(img)
@@ -193,22 +193,24 @@ def mining(rng):
                     d.point((x, y), fill=hexc(glint))
                     if col != "#3a3a3a":  # coal doesn't sparkle
                         glints.append((x, y, glint))
-    for x in (wx(52), wx(186)):
-        d.rectangle([x, 22, x + 6, 140], fill=hexc("#3e2a18"))
-        d.line([x + 1, 22, x + 1, 140], fill=hexc("#5a3e24"))
-    d.rectangle([wx(52) - 6, 18, wx(186) + 12, 24], fill=hexc("#3e2a18"))
-    d.line([wx(52) - 6, 19, wx(186) + 12, 19], fill=hexc("#5a3e24"))
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    for cx, cy in ((wx(52) + 11, 34), (wx(186) - 5, 34)):
-        for r, a in ((40, 10), (28, 14), (16, 22), (8, 30)):
-            gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 180, 80, a))
-    img.alpha_composite(glow)
+    lamps = [(wx(x), 102) for x in (40, 120, 200)]  # hooks in the rock, just above the cart's height
+    for cx, cy in lamps:
+        glow(img, cx, cy + 7, (255, 180, 80), 1.2)
+        glow(img, cx, 142, (255, 170, 70), 0.6)  # warm pool on the rails
     d = ImageDraw.Draw(img)
-    for cx, cy in ((wx(52) + 11, 34), (wx(186) - 5, 34)):
-        d.line([cx, 24, cx, 29], fill=hexc("#2a2a2a"))
-        d.rectangle([cx - 2, 29, cx + 2, 36], fill=hexc("#4a3a28"))
-        d.rectangle([cx - 1, 31, cx + 1, 34], fill=hexc("#ffd27a"))
+    iron, iron_hi = hexc("#1e1a18"), hexc("#5a5048")
+    for cx, cy in lamps:
+        d.line([cx - 3, cy, cx, cy], fill=iron)  # hook driven into the wall
+        d.point((cx - 3, cy), fill=iron_hi)
+        d.point((cx, cy - 1), fill=iron)  # its upturned tip
+        d.point((cx, cy + 1), fill=iron)  # ring
+        d.line([cx - 2, cy + 2, cx + 2, cy + 2], fill=iron)  # cap
+        d.rectangle([cx - 2, cy + 3, cx + 2, cy + 9], fill=hexc("#e8963a"))  # glass
+        d.rectangle([cx - 1, cy + 4, cx + 1, cy + 8], fill=hexc("#ffc45a"))
+        d.line([cx, cy + 5, cx, cy + 8], fill=hexc("#fff0b0"))  # flame
+        d.line([cx - 2, cy + 3, cx - 2, cy + 9], fill=iron)  # frame bars
+        d.line([cx + 2, cy + 3, cx + 2, cy + 9], fill=iron)
+        d.line([cx - 2, cy + 10, cx + 2, cy + 10], fill=iron)  # base
     d.rectangle([0, 138, W, H], fill=hexc("#1b1613"))
     for x in range(2, W, 9):
         d.rectangle([x, 139, x + 4, H], fill=hexc("#3a2a1c"))
@@ -216,7 +218,7 @@ def mining(rng):
         d.line([0, y, W, y], fill=hexc("#8a8078"))
     d.polygon([(wx(207) - 7, 138), (wx(207) - 3, 131), (wx(207) + 2, 133), (wx(207) + 7, 138)], fill=hexc("#2f2721"))
     d.polygon([(16, 138), (19, 134), (24, 135), (26, 138)], fill=hexc("#2a231e"))
-    FX["mining"] = {"twinkles": glints, "cart_bottom": 143, "lamps": [(wx(52) + 11, 34), (wx(186) - 5, 34)]}
+    FX["mining"] = {"twinkles": glints, "cart_bottom": 143, "lamps": lamps}
     return img
 
 
