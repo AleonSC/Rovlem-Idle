@@ -382,7 +382,7 @@ static partial class Tests
         foreach (var gone in new[] { "|Skill|", "Level needed", "Action time", "XP per action", "|Proficiency|", "Selling it all", "Proficiency 25", "you have" })
             Check(!text.Contains(gone), "node page drops " + gone);
         var speed = p.Sections[0].Lines[0];
-        Check(speed.Label == "Current harvest speed" && speed.Base == Format.Seconds(oak.ActionSeconds), "speed with its base");
+        Check(speed.Label == "Current action time" && speed.Base == Format.Seconds(oak.ActionSeconds), "speed with its base");
         Check(p.Sections[0].Lines.Exists(l => l.Label == "Current extra resource chance" && l.Base == Format.Percent(Proficiency.ExtraChance(1)) && !l.Value.Contains("(")), "double output: percent only, with base");
         Check(text.Contains("Gives|" + Format.Qty(oak.Outputs[0]).Substring(1) + " × Oak Logs|100%"), "gives: amount, name and chance: " + text);
         // Recipes add the keep chance; their needs are per action only.
