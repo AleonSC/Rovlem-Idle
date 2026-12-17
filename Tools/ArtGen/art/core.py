@@ -100,6 +100,9 @@ def render(draw_fn, style):
 
     if style.ss > 1:
         out = out.resize((style.size, style.size), Image.LANCZOS)
+    if not style.painted:  # glowing pixels get their halo (art/wardrobe.py bloom: circuit armour, the energy blade)
+        from . import wardrobe
+        wardrobe.bloom(out, OUTLINE)
     return out
 
 

@@ -498,7 +498,7 @@ static partial class Tests
         // Outfits: unique ids, the first is the default, colours kept, saved, bad data falls back, Reset clears it.
         var outfitIds = new HashSet<string>();
         foreach (var o in CharacterLooks.Outfits)
-            Check(outfitIds.Add(o.Id) && o.Uses(LookPart.Skin) && o.Uses(LookPart.Tunic), "outfit " + o.Id + ": unique, shows skin and tunic");
+            Check(outfitIds.Add(o.Id) && o.Uses(LookPart.Skin) && (o.Uses(LookPart.Tunic) || o.Uses(LookPart.Glow)), "outfit " + o.Id + ": unique, shows skin and tunic (or glow)");
         Check(CharacterLooks.Outfits[0].Id == "adventurer", "the default outfit is the art as drawn");
         Check(g.OutfitOf() == CharacterLooks.Outfits[0], "starts in the default outfit");
         g.SetLook(LookPart.Skin, "umber");
@@ -528,6 +528,15 @@ static partial class Tests
         g.SetWeapon("bow");
         g.ResetLook();
         Check(g.WeaponOf() == CharacterLooks.Weapons[0], "reset puts the sword back");
+
+        // Glow and Blade: glow shows only in circuit armour, the blade colour only with the blade; both saved.
+        Check(!g.State.Look.Shows(LookPart.Glow) && !g.State.Look.Shows(LookPart.Blade), "no glow or blade colour by default");
+        Check(g.SetOutfit("circuit") && g.State.Look.Shows(LookPart.Glow) && !g.State.Look.Shows(LookPart.Tunic), "circuit armour: glow, no tunic");
+        Check(g.SetWeapon(CharacterLooks.BladeWeapon) && g.State.Look.Shows(LookPart.Blade), "the blade shows its colour");
+        Check(g.SetLook(LookPart.Glow, "ember") && g.SetLook(LookPart.Blade, "crimson"), "pick glow and blade colours");
+        var gs = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look;
+        Check((gs.Outfit == "circuit" && gs.Of(LookPart.Glow).Id == "ember" && gs.Of(LookPart.Blade).Id == "crimson"), "glow and blade round trip");
+        g.ResetLook();
 
         // Every outfit but the default has its own copy of every player sprite (ArtGen art/wardrobe.py, same ids).
         const string art = "Assets/Resources/Art/";

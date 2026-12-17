@@ -20,6 +20,14 @@ Entry format:
   Hale also says that, for some reason, the town has almost every resource known to man "and not enough man. A big
   win-lose for us." (the owner's words), then asks the player if they can help.
 
+## 2026-12-17: Energy blade and circuit armour cosmetics
+- Decision: build the energy blade (a look weapon with its own colour row) and two circuit armour outfits (Circuit Suit,
+  Grid Sentinel; glow colour row) from `mockups/energy-blade-circuit/`, both free for now, and make them really glow
+  (a halo in their colour around every glowing pixel). The owner asked for a lightsaber and Tron armour; the in-game
+  names are generic (Blade, Circuit, Grid Sentinel).
+- Why: "make them actually glow"; "free for now".
+- Rejected: selling them in the shop (maybe later: "for now").
+
 ## 2026-12-17: Darker Bogleather
 - Decision: darken Bogleather (#33402a, trim #7a8a48) so it differs from Troll Hide.
 - Why: "darken bogleather so it differs from troll hide".

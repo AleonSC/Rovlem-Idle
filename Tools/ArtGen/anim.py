@@ -1062,7 +1062,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
         if tool == "steal":  # empty hand reaching out
             hx, hy = sx + ca * 0.30, sy - sa * 0.30
             c.line([(sx, sy), (hx, hy)], skin, 0.06)
-            c.line([(sx, sy), (sx + ca * 0.16, sy - sa * 0.16)], cloth, 0.07)  # sleeve
+            c.line([(sx, sy), (sx + ca * 0.16, sy - sa * 0.16)], wardrobe.sleeve(cloth) if who == "player" else cloth, 0.07)  # sleeve
             c.circle(hx, hy, 0.04, skin)
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
@@ -1254,7 +1254,7 @@ def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0,
             line([(hx - 5, hy - 1), (hx + 7, hy - 1)], shade(hat, 0.75), 1.4)
         circle(hx + 3, hy + 1, 0.7, (20, 14, 10, 255))
         for (sx, sy), end, sleeve in (((x0 + 3, 23), (tx, ty), 0.85), ((x0 + 8, 23), hand, 0.9)):
-            line([(sx, sy), end], shade(cloth, sleeve), 3)
+            line([(sx, sy), end], shade(wardrobe.sleeve(cloth) if who == "player" else cloth, sleeve), 3)
             line([((sx + end[0]) / 2, (sy + end[1]) / 2), end], skin, 2)
         circle(hand[0], hand[1], 1.3, skin)
         # hull, bow on the right
@@ -1437,7 +1437,8 @@ EXTRA_VERBS = {"husbandry": CARE_VERBS}
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
     body = player_pose(0, bob, who, metal, "tend", arm=False)
-    return care_poses.pose(verb, i, body, LOOKS[who], hexc(AXE_METALS[metal]), bob / F, idle)
+    look = dict(LOOKS[who], cloth="#%02x%02x%02x" % wardrobe.sleeve(hexc(LOOKS[who]["cloth"]))[:3]) if who == "player" else LOOKS[who]
+    return care_poses.pose(verb, i, body, look, hexc(AXE_METALS[metal]), bob / F, idle)
 
 def scene_verbs(skill, nodes):
     """Every worker verb a skill's scene can show: its own, its nodes' (NODE_VERBS) and extras (Husbandry's care kinds)."""
@@ -1596,7 +1597,7 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
                     r = 0.06 + 0.05 * burst_t
                     c.circle(tx + math.cos(t) * r, ty - math.sin(t) * r, 0.018, hexc(MAGIC_GLOW[0]))
         c.circle(hx, hy, 0.03, skin)
-        c.line([(sx, sy), (sx + ca * 0.10, sy - sa * 0.10)], cloth, 0.07)  # sleeve over the arm
+        c.line([(sx, sy), (sx + ca * 0.10, sy - sa * 0.10)], wardrobe.sleeve(cloth), 0.07)  # sleeve over the arm
     return draw
 
 
@@ -1647,7 +1648,7 @@ def fighter_arm(style, arm_deg, bob=0, frame=0):
             c.line([(sx - 0.02, sy), (nx, hy)], skin, 0.05)
             c.circle(nx, hy, 0.028, skin)
         c.circle(hx, hy, 0.03, skin)
-        c.line([(sx, sy), (sx + ca * 0.10, sy - sa * 0.10)], cloth, 0.07)
+        c.line([(sx, sy), (sx + ca * 0.10, sy - sa * 0.10)], wardrobe.sleeve(cloth), 0.07)
     return draw
 
 
@@ -1807,6 +1808,18 @@ def look_pose(weapon, bob):
         return fighter_pose("ranged", FIGHT_IDLE["ranged"], bob)
     if weapon == "axe":
         return player_pose(VERB_IDLE["chop"], bob, "player", None, "chop")
+    if weapon == "blade":  # held low and forward like the melee idle, the beam raised
+        body = player_pose(FIGHT_IDLE["melee"], bob, "player", None, "steal")
+        b = bob / F
+
+        def blade(c):
+            body(c)
+            a = math.radians(FIGHT_IDLE["melee"])
+            hx, hy = 0.36 + math.cos(a) * 0.20, 0.60 + b - math.sin(a) * 0.20
+            t = math.radians(FIGHT_IDLE["melee"] + 90)
+            wardrobe.side_blade(c, hx, hy, math.cos(t) * 0.35, -math.sin(t) * 0.35)
+            c.circle(hx, hy, 0.03, hexc(LOOKS["player"]["skin"]))
+        return blade
     body = player_pose(-80, bob, "player", None, "steal")  # arm down at the side
     if weapon == "none":
         return body

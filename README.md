@@ -818,20 +818,26 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Portrait (`SetPortrait`) moves the customizer into the card as a first "Character" tab; wheels and presets go two
   by two (wheels big enough to drag with a thumb) and the detail bar's ribbon goes full width under the text.
 - Character customizer (`AppearancePanel.CharacterCard`): a free colour per `LookPart` (Skin,
-  Tunic, Helm, Trousers) from `CharacterLooks` (`Core/Cosmetics/CharacterLook.cs`; option 0 = the colours the art is drawn
+  Tunic, Helm, Trousers, Glow, Blade) from `CharacterLooks` (`Core/Cosmetics/CharacterLook.cs`; option 0 = the colours the art is drawn
   in). `Game.SetLook` / `LookOf` / `ResetLook`; saved as `"look"` (part → option id, additive). `PlayerLook` (`Fx/`)
   recolours every player sprite (`Anim/player_*`, `Characters/player`) at runtime: `Art.Load` hands out a copy, and each
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
 - Outfits (same card, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
-  Bandit; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
+  Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
   ArtGen `art/wardrobe.py` draws each shape; `anim.build_outfits` redraws every player clip and the portrait per
   outfit into `Art/Outfits/<id>/<Folder>/` (same names and sizes). `PlayerLook` paints its copies from the worn
   outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
   it in `wardrobe.py`, rebuild (a core test checks every player sprite has a copy).
-- Look weapon (same card): Sword & shield (default), Axe, Spear, Staff, Bow or None (`CharacterLooks.Weapons`,
+- Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
+  beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
+  `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a 4 px halo of its colour
+  (falling alpha over the background, shades 0.85-0.50 of it over the outline), so the halo recolours too. Keep those
+  two colours out of other art. `CharacterLook.Shows(part)` decides which colour rows show (Glow with those outfits,
+  Blade while the Blade is held).
+- Look weapon (same card): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
   `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive). Look only: the portrait
   (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `wardrobe.front_weapon`) and the Appearance preview clip
   (`Anim/player_look_<weapon>`); combat still shows the real gear. The character card is kept at least as tall as the
