@@ -149,6 +149,18 @@ namespace Lemrov.Unity.UI
             target = Mathf.Max(0, target); // Tick clamps the far end once it knows the list's length
         }
 
+        /// <summary>Scroll so <paramref name="child"/> (anything inside the list) sits at the start of the view.
+        /// Returns false, doing nothing, until the child has been laid out (call again next frame).</summary>
+        public bool ScrollToChild(VisualElement child)
+        {
+            var c = child.worldBound;
+            var t = track.worldBound;
+            if (float.IsNaN(c.height) || c.height <= 0 || float.IsNaN(t.height)) return false;
+            flinging = false;
+            target = Mathf.Max(0, horizontal ? c.x - t.x : c.y - t.y); // Tick clamps the far end
+            return true;
+        }
+
         // ---------------- Input ----------------
 
         void OnWheel(WheelEvent e)

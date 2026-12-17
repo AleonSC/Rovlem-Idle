@@ -22,6 +22,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement suppliesView, upgradesView, sellView;
         /// <summary>The Supplies tab's sections, one per skill (built once: the list never changes).</summary>
         readonly VisualElement supplyBody;
+        readonly Carousel supplyScroll;
         readonly VisualElement skillChips;
         /// <summary>Portrait: the skill chips go in this sideways strip (one row) instead of wrapping.</summary>
         readonly Carousel skillScroll;
@@ -138,7 +139,7 @@ namespace Lemrov.Unity.UI
 
             // ---- Supplies ----
             suppliesView = Ui.Div("shop-view");
-            var supplyScroll = new Carousel("panel-scroll", "shop-main");
+            supplyScroll = new Carousel("panel-scroll", "shop-main");
             supplyBody = Ui.Div("upgrade-body", "supply-body");
             supplyScroll.Add(supplyBody);
             suppliesView.Add(supplyScroll);
@@ -215,8 +216,9 @@ namespace Lemrov.Unity.UI
 
         public override void OnShow()
         {
-            // Open on the skill being trained, so its upgrades are one click away.
+            // Open on the skill being trained: its supplies scrolled to the top, its upgrades picked.
             var sa = game.CurrentAction as SkillAction;
+            supplyJump = sa != null ? sa.Skill.Id : null;
             if (sa != null && shopSkills.Contains(sa.Skill.Id)) SelectSkill(sa.Skill.Id);
             else if (skillId == null && shopSkills.Count > 0) SelectSkill(shopSkills[0]);
             sellDirty = true;
@@ -340,7 +342,7 @@ namespace Lemrov.Unity.UI
         {
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
             if (selling) { RefreshSell(); PollAmounts(); }
-            else if (view == ShopView.Supplies) { if (coinCheck.Due(0.2f)) RefreshSupplies(); }
+            else if (view == ShopView.Supplies) { if (coinCheck.Due(0.2f)) RefreshSupplies(); ApplySupplyJump(); }
             else RefreshUpgrades();
             RefreshNew();
             // The tutorial's sale: GameScreen's guide glows the Sell tab until you're on it.

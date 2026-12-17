@@ -183,6 +183,10 @@ namespace Lemrov.Unity.UI
         // bank. Husbandry animals go one at a time (Buy ×1, ×10 beside it).
         sealed class Supply { public ItemDef Item; public Offer Offer; public Button Hundred; public int Lot, BigLot; }
         readonly List<Supply> supplies = new List<Supply>();
+        /// <summary>Each skill's Supplies section, so the tab can open on the skill being trained.</summary>
+        readonly Dictionary<string, VisualElement> supplySections = new Dictionary<string, VisualElement>();
+        /// <summary>The skill whose Supplies section to scroll to once laid out (null = none).</summary>
+        string supplyJump;
         long suppliesStamp;
 
         /// <summary>The Supplies tab's icon: the first supply's sprite (the shop's when there are none).</summary>
@@ -215,6 +219,7 @@ namespace Lemrov.Unity.UI
                     {
                         sec = MakeSection(skill.Id, "Supplies", Art.Skill(skill.Id), skill.Name, "Bought here, sent to your bank, used up as you work", true);
                         sec.Body.AddToClassList("shop-supply-grid");
+                        supplySections[skill.Id] = sec.Root;
                     }
                     bool animal = animals.Contains(it.Id);
                     var sup = new Supply { Item = item, Lot = animal ? 1 : 10, BigLot = animal ? 10 : 100 };
@@ -228,6 +233,14 @@ namespace Lemrov.Unity.UI
             if (supplies.Count == 0) supplyBody.Add(Ui.Text("Nothing for sale yet.", "dim"));
             groupBody = null;
             columns = wasColumns;
+        }
+
+        /// <summary>Scroll the Supplies tab to <see cref="supplyJump"/>'s section, retried each frame until laid out.</summary>
+        void ApplySupplyJump()
+        {
+            VisualElement root;
+            if (supplyJump == null || view != ShopView.Supplies) return;
+            if (!supplySections.TryGetValue(supplyJump, out root) || supplyScroll.ScrollToChild(root)) supplyJump = null;
         }
 
         void RefreshSupplies()
