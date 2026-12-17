@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Cartography: the grassland survey now reads "the open fields around Lemrov"
 - The Town Outskirts combat area is now called Lemrov Outskirts
 - The town now has a name: Lemrov. Foreman Hale welcomes you to it in the first line of the tutorial, and adds that for some reason it has almost every resource known to man, and not enough man, then asks if you can help
 - Appearance: two glowing outfits, Circuit Suit and Grid Sentinel (a dark suit with neon seams; the sentinel adds shoulder plates, a crest and a ring on its back), with a new Glow colour row (8 colours). New look weapon: the Blade, an energy sword with a white-hot core and its own Blade colour row. Both free, and both actually glow: a soft halo in their colour
