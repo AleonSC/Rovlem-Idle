@@ -8,11 +8,12 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop supplies, one section per skill), a Buy items tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, closed until opened: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
-    /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
-    /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. Upgrade tiles rebuild only when owned
-    /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
-    /// update when the bank changes. What can be bought now is "new": an "N NEW" tag on the Upgrades tab, a red ◆ on its skill chip, a NEW tag on the tile.
-    /// Sell rows not looked at yet are new too ("N NEW" on the Sell tab, NEW on the row) until pointed at or the tab is left.
+    /// tab (ShopPanel.Sell.cs: a filter box, sort chips and a grid of item tiles; the picked tile's sell card at the right, or under the grid in
+    /// portrait, with an amount field, slider, quick picks and one Sell button; a footer with the bank's worth and "Sell all unlocked", which asks
+    /// first unless turned off in Settings). Upgrade tiles rebuild only when owned upgrades or the skill's level change (coins only update the Buy
+    /// buttons in place); sell tiles update when the bank changes. What can be bought now is "new": an "N NEW" tag on the Upgrades tab, a red ◆ on
+    /// its skill chip, a NEW tag on the tile. Sell tiles not looked at yet are new too ("N NEW" on the Sell tab, NEW on the tile) until pointed at
+    /// or the tab is left.
     /// </summary>
     public sealed partial class ShopPanel : Panel
     {
@@ -28,8 +29,6 @@ namespace Lemrov.Unity.UI
         readonly Carousel skillScroll;
         bool portrait;
         readonly VisualElement upgradeBody;
-        readonly VisualElement sellList;
-        readonly Label sellSummary;
         /// <summary>"New" = can be bought now (the same count as the sidebar's "N new"): on the Upgrades tab, each skill chip and each tile.</summary>
         readonly Label upgradesNew, sellNew;
         /// <summary>A small red ◆ on each skill chip while that skill has something new.</summary>
@@ -37,15 +36,7 @@ namespace Lemrov.Unity.UI
         readonly ShopNews news;
         /// <summary>Recounts the NEW pips and re-marks the tiles a few times a second; reset to do it next frame.</summary>
         Throttle newCheck;
-        readonly Button sellAllBtn;
-        readonly Label sellAllLabel;
         float confirmUntil = -1;
-        readonly KeyedRows<SellRow> sellRows;
-        enum SellSort { Found, Name, Total, Price, Count, Category }
-        SellSort sellSort;
-        readonly VisualElement sellSortRow;
-        readonly Carousel sellSortScroll;
-        readonly List<ItemStack> sellStacks = new List<ItemStack>();
         readonly List<string> shopSkills = new List<string>();
         string skillId;
         long upgradeStamp, coinsStamp;
@@ -103,9 +94,6 @@ namespace Lemrov.Unity.UI
             public VisualElement Root;
             public UpgradeDef Upgrade;
         }
-
-        /// <summary>The rows on show, so the amount fields can be read each frame.</summary>
-        readonly List<SellRow> liveRows = new List<SellRow>();
 
         public ShopPanel(Game game, Toasts toasts, ShopNews news) : base("panel", "shop-panel")
         {
@@ -176,39 +164,8 @@ namespace Lemrov.Unity.UI
             left.Add(upgradesView);
 
             // ---- Sell ----
-            sellView = Ui.Div("shop-view");
-            var sellBar = Banner.Card("sell-bar", "dim");
-            sellSummary = Ui.Text("", "sell-summary");
-            sellBar.Add(sellSummary);
-            // Red (it sells), with a small red ◆ before the label.
-            sellAllBtn = Ui.Btn("", SellAllClicked, "btn-danger", "sell-all");
-            sellAllBtn.Add(Ui.Div("sell-all-diamond"));
-            sellAllLabel = Ui.Text("Sell all unlocked", "sell-all-label");
-            sellAllBtn.Add(sellAllLabel);
-            HoverCard.Hint(sellAllBtn, "Sells every unlocked item. Locked items and your combat food are kept.");
-            sellBar.Add(sellAllBtn);
-            sellView.Add(sellBar);
-            sellSortRow = Ui.Div("chip-row", "bank-sort", "sell-sort");
-            sellSortRow.Add(Ui.Text("Sort", "dim", "bank-sort-label", "sell-sort-label"));
-            foreach (SellSort ss in Enum.GetValues(typeof(SellSort)))
-            {
-                var mode = ss;
-                var chip = Ui.Btn(ss.ToString(), () => { sellSort = mode; MarkSellSort(); sellDirty = true; }, "chip", "sell-sort-chip");
-                chip.userData = mode;
-                sellSortRow.Add(chip);
-            }
-            HoverCard.Hint(sellSortRow, "Found: the order you first got them. Total: what the whole stack sells for. Price: what one sells for.");
-            // One sideways-scrolling row in both layouts, as the skill chips.
-            sellSortScroll = new Carousel("sell-sort-scroll");
-            sellSortScroll.SetHorizontal(true);
-            sellSortScroll.Add(sellSortRow);
-            sellView.Add(sellSortScroll);
-            MarkSellSort();
-            var sellScroll = new Carousel("panel-scroll");
-            sellList = Ui.Div("sell-list");
-            sellRows = new KeyedRows<SellRow>(sellList, id => MakeRow(game.Content.Item(id)), r => r.Root);
-            sellScroll.Add(sellList);
-            sellView.Add(sellScroll);
+            sellView = Ui.Div("shop-view", "sell-view");
+            BuildSell(sellView);
             left.Add(sellView);
 
             SetTab(ShopView.Supplies);
@@ -325,23 +282,12 @@ namespace Lemrov.Unity.UI
             if (p == portrait) return;
             portrait = p;
             upgradeStamp = 0; // landscape lays the groups out as columns, portrait as folds: rebuild
-            foreach (var r in liveRows) PlaceSellButton(r);
-        }
-
-        /// <summary>Portrait: Sell sits on the top line by the price and the counter wraps to a full-width line under it.
-        /// Landscape: Sell comes after the counter.</summary>
-        void PlaceSellButton(SellRow r)
-        {
-            if (r.PortraitOrder == portrait) return;
-            r.PortraitOrder = portrait;
-            if (portrait) r.SellBtn.PlaceBehind(r.Counter);
-            else r.SellBtn.PlaceInFront(r.Counter);
         }
 
         public override void Refresh()
         {
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
-            if (selling) { RefreshSell(); PollAmounts(); }
+            if (selling) { RefreshSell(); PollSell(); }
             else if (view == ShopView.Supplies) { if (coinCheck.Due(0.2f)) RefreshSupplies(); ApplySupplyJump(); }
             else RefreshUpgrades();
             RefreshNew();

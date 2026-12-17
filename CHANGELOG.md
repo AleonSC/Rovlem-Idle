@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Shop → Sell redone: items are a grid of tiles; click one to open its sell card with the amount (type it, drag the slider or pick 1, 10, 100, Half, Keep 1 or All), one Sell button that shows the coins you get, and a Lock toggle. A filter box finds items by name, and "Sell all unlocked" sits in a footer with what your unlocked items are worth
 - Temp worker: from the Practitioner rank, the worker button in a skill's work scene lets you rent a worker by the hour (+1× items, no XP; 15 coins × skill level an hour, up to 8 h). Like overtime, its time only runs down while you train that skill. Hiring your first worker for good at Master replaces it and refunds the time left
 - Shop tools now cost half the bars: bronze 25, iron 50, steel 100, duskite 200, starsteel 400 (coin prices unchanged)
 - Welcome back: the name plank now fades in gently instead of popping/spinning in (the ◆ on the rule fades too)

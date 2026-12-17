@@ -1,6 +1,6 @@
 # Shop: Sell items layout
 
-Proposal, not approved. Today's Sell tab gives every row nine steppers, a field, Max and Sell (sells 1 by default),
+Approved 2026-12-17 (option A) and built in `ShopPanel.Sell.cs`. Today's Sell tab gives every row nine steppers, a field, Max and Sell (sells 1 by default),
 with a wide empty gap in the middle. Both options keep the header and tabs as built, add a filter box, and move
 "Sell all unlocked" into a footer with the bank's worth. Mock bank padded to 10 items to show how it scales.
 

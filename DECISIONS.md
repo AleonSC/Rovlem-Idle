@@ -6,6 +6,12 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Shop Sell tab as a grid + sell card (mockup option A)
+- Decision: build `mockups/shop-sell` option A: item tiles in a grid, the picked one's sell card at the right (amount
+  field, slider, quick picks, one Sell button, Lock), and "Sell all unlocked" in a footer with the unlocked worth.
+- Rejected: option B (slim rows grouped by category with Sell 1 / Sell… / Sell all per row).
+- Why: asked for "a better sell layout" than rows of nine steppers each; picked A ("Build A grid").
+
 ## 2026-12-17: Tool bar costs halved
 - Decision: every shop tool tier costs half the bars (25/50/100/200/400 instead of 50/100/200/400/800); coins and
   levels unchanged.
