@@ -65,7 +65,7 @@ namespace Lemrov
             for (int i = 0; i < node.Inputs.Count; i++)
             {
                 var s = Input(node, i);
-                State.Bank.TryRemove(s.ItemId, s.Count);
+                if (State.Bank.TryRemove(s.ItemId, s.Count)) QueueUsed(s.ItemId, s.Count);
             }
             // Devotion: the patron's offering burns too, unless the Devout gloves spare it.
             var o = PyreOffering(node);

@@ -151,7 +151,8 @@ static partial class Tests
         var acts = QueueEntry.Skill("woodcutting", "tree_normal", 1, QueueLimit.Actions, 1000);
         Check(g.QueueStopWarning(acts) != null && g.QueueStopWarning(acts).StartsWith("1000 actions"), "1000 actions won't fit in a minute");
         Check(g.QueueStopWarning(QueueEntry.Skill("woodcutting", "tree_normal", 60)) == null, "no early stop, no warning");
-        Check(g.QueueStopSeconds(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 5000)) < 0, "no estimate for combat");
+        double kills = g.QueueStopSeconds(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 100));
+        Check(Math.Abs(kills - 100 * CombatFormulas.SecondsPerKill(content, g.State, content.Monster("chicken"))) < 1e-6, "combat: kills × time per kill");
         var thief = QueueEntry.Skill("thieving", "npc_farmer", 60, QueueLimit.Actions, 100);
         Check(g.QueueStopSeconds(thief) > 100 * 2.5, "theft counts failed attempts' stuns");
 

@@ -156,7 +156,11 @@ and, at 99, gloves with a perk of their own.
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
 
 ## Helpers
-- **Action queue**: line up to 24 hours of actions, each with an optional early stop.
+- **Action queue**: line up to 24 hours of actions. Each step has a time cap and a goal, and ends at whichever comes
+  first: time only, a level, a count (actions or kills, N of any item collected, N of an item used up), or until an
+  item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
+  24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
+  cap, and estimates: time to the goal, or for a find the chance per action and within the cap.
 - **Active play**: clicking the node or the action bar advances the current action by 15%. A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 8 steps with Foreman Hale; sidebar entries open as you go.

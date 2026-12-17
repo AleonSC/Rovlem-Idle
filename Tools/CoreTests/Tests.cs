@@ -164,6 +164,8 @@ static partial class Tests
         Run("Queue: edit limits through Game", QueueEdit);
         Run("Queue: 24 hours in total", QueueDay);
         Run("Queue: warns when the early stop won't fit", QueueStopWarning);
+        Run("Queue: count goals (items gained, used)", QueueGoalCounts);
+        Run("Queue: until found", QueueGoalFound);
         Run("Save: v2 queue gets times", MigrateV2Queue);
         Run("Save: real v1 and v2 saves load", RealOldSaves);
         Run("Combat: kill count per fight, food and style", CombatSettings);

@@ -1,6 +1,6 @@
 # Action queue rework (mockup)
 
-Not built yet; waiting on the owner. Shows the queue panel in the banner kit with goal-based steps.
+Approved 2026-12-17 (see DECISIONS.md), built in `QueuePanel.cs` / `QueuePanel.Editor.cs` and `Game.QueueGoals.cs`. Shows the queue panel in the banner kit with goal-based steps.
 
 - **Goal + time cap**: every step has a goal and a time cap (the 24 h limit still counts caps). The step ends at
   whichever comes first. Goals: Time only, Level (skills), Count, Until found.

@@ -16,6 +16,12 @@ namespace Lemrov
         Actions,
         /// <summary>Or once the skill reaches level N (skills only).</summary>
         Level,
+        /// <summary>Or after gaining N of an item (<see cref="QueueEntry.ItemId"/>) while the step runs.</summary>
+        Gained,
+        /// <summary>Or after using up (processing) N of an item.</summary>
+        Used,
+        /// <summary>Or once N of an item (or any gear piece, <see cref="QueueEntry.AnyGear"/>) drop.</summary>
+        Found,
     }
 
     /// <summary>One step of the action queue: what to do, for how long, and an optional early stop.</summary>
@@ -34,8 +40,25 @@ namespace Lemrov
         public double Elapsed;
         public QueueLimit Limit;
         public int Amount;
-        /// <summary>Actions done while running (for the Actions limit).</summary>
+        /// <summary>Actions done, or items gained / used / found, while running (for those limits).</summary>
         public double Done;
+        /// <summary>The item the Gained, Used and Found limits count (<see cref="AnyGear"/>: any equipment piece).</summary>
+        public string ItemId;
+        /// <summary>Found: only a piece you don't own yet counts (and a step whose item you own is skipped).</summary>
+        public bool OnlyNew;
+
+        /// <summary><see cref="ItemId"/> for "any gear piece" (any equipment item).</summary>
+        public const string AnyGear = "*gear";
+
+        /// <summary>The limit counts items (gained, used or found).</summary>
+        public bool CountsItems { get { return Limit == QueueLimit.Gained || Limit == QueueLimit.Used || Limit == QueueLimit.Found; } }
+
+        /// <summary>Whether an item counts towards this step's item limit.</summary>
+        public bool Matches(GameContent c, string itemId)
+        {
+            if (ItemId == AnyGear) { var it = c.Item(itemId); return it != null && it.Equip != null; }
+            return itemId == ItemId;
+        }
 
         public bool IsCombat { get { return Kind == ActionSave.KindCombat; } }
 
@@ -74,14 +97,26 @@ namespace Lemrov
 
         public const int MaxAmount = 100000;
 
-        /// <summary>Change the early-stop amount by one step (actions: 10, or 50 from 100 up; levels: 1), clamped.</summary>
+        /// <summary>Change the early-stop amount by one step (counts: 10, or 50 from 100 up, 500 from 1000 up; levels and
+        /// finds: 1), clamped.</summary>
         public void StepAmount(int dir)
         {
             if (Limit == QueueLimit.UntilStops || dir == 0) return;
-            int step = Limit == QueueLimit.Actions ? (Amount >= 100 ? 50 : 10) : 1;
-            int min = Limit == QueueLimit.Level ? 2 : step;
-            int max = Limit == QueueLimit.Level ? XpTable.MaxLevel : MaxAmount;
-            Amount = Math.Max(min, Math.Min(max, Amount + Math.Sign(dir) * step));
+            if (Limit == QueueLimit.Found && OnlyNew) { Amount = 1; return; }
+            bool ones = Limit == QueueLimit.Level || Limit == QueueLimit.Found;
+            int up = dir > 0 ? Amount : Amount - 1;
+            int step = ones ? 1 : up >= 1000 ? 500 : up >= 100 ? 50 : 10;
+            SetAmount(Amount + Math.Sign(dir) * step);
+            if (!ones) Amount = Math.Max(10, Amount > step ? Amount / step * step : Amount); // on the grid, 10 at least
+        }
+
+        /// <summary>Set the early-stop amount, clamped to what the limit allows.</summary>
+        public void SetAmount(int amount)
+        {
+            if (Limit == QueueLimit.UntilStops) return;
+            int min = Limit == QueueLimit.Level ? 2 : 1;
+            int max = Limit == QueueLimit.Level ? XpTable.MaxLevel : Limit == QueueLimit.Found ? 1000 : MaxAmount;
+            Amount = Math.Max(min, Math.Min(max, amount));
         }
 
         /// <summary>Time steps: 15 minutes under an hour, then whole hours.</summary>
@@ -89,7 +124,7 @@ namespace Lemrov
 
         public QueueEntry Copy()
         {
-            return new QueueEntry { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, Minutes = Minutes, Elapsed = Elapsed, Limit = Limit, Amount = Amount, Done = Done };
+            return new QueueEntry { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, Minutes = Minutes, Elapsed = Elapsed, Limit = Limit, Amount = Amount, Done = Done, ItemId = ItemId, OnlyNew = OnlyNew };
         }
 
         public string What(GameContent c)
@@ -100,18 +135,39 @@ namespace Lemrov
             return (s != null ? s.Name : SkillId) + ": " + (n != null ? n.Name : NodeId);
         }
 
-        /// <summary>"1h", "1h or 50 kills", "30m or level 20".</summary>
-        public string LimitText() { return Format.Minutes(Minutes) + StopText(); }
+        /// <summary>"1h", "1h or 50 kills", "30m or level 20", "2h or 200 Iron Bar gained".</summary>
+        public string LimitText(GameContent c = null) { return Format.Minutes(Minutes) + StopText(c); }
 
         /// <summary>The early stop: "", " or 50 kills", " or level 20".</summary>
-        public string StopText()
+        public string StopText(GameContent c = null)
+        {
+            string goal = GoalText(c);
+            return goal == null ? "" : " or " + goal;
+        }
+
+        /// <summary>The goal in a few words: "50 kills", "level 20", "200 Iron Bar gained", "400 Iron Ore used",
+        /// "Iron Sword found", "a new gear piece found"; null for time only.</summary>
+        public string GoalText(GameContent c)
         {
             switch (Limit)
             {
-                case QueueLimit.Actions: return " or " + Amount + (IsCombat ? " kills" : " actions");
-                case QueueLimit.Level: return " or level " + Amount;
-                default: return "";
+                case QueueLimit.Actions: return Amount + (IsCombat ? " kills" : " actions");
+                case QueueLimit.Level: return "level " + Amount;
+                case QueueLimit.Gained: return Amount + " " + ItemName(c) + " gained";
+                case QueueLimit.Used: return Amount + " " + ItemName(c) + " used";
+                case QueueLimit.Found:
+                    string what = ItemId == AnyGear ? (OnlyNew ? "new gear piece" : "gear piece") : (OnlyNew ? "new " : "") + ItemName(c);
+                    return (Amount == 1 ? (ItemId == AnyGear || OnlyNew ? "a " : "") : Amount + " × ") + what + " found";
+                default: return null;
             }
+        }
+
+        /// <summary>The counted item's name ("any gear" for <see cref="AnyGear"/>).</summary>
+        public string ItemName(GameContent c)
+        {
+            if (ItemId == AnyGear) return "gear";
+            var it = c != null && ItemId != null ? c.Item(ItemId) : null;
+            return it != null ? it.Name : ItemId ?? "?";
         }
 
         /// <summary>0..1: time spent, or nearer the early stop if that is further along.</summary>
@@ -120,7 +176,8 @@ namespace Lemrov
             double p = Minutes <= 0 ? 1 : Math.Min(1, Elapsed / (Minutes * 60.0));
             switch (Limit)
             {
-                case QueueLimit.Actions: return Math.Max(p, Amount <= 0 ? 1 : Math.Min(1, Done / Amount));
+                case QueueLimit.Actions: case QueueLimit.Gained: case QueueLimit.Used: case QueueLimit.Found:
+                    return Math.Max(p, Amount <= 0 ? 1 : Math.Min(1, Done / Amount));
                 case QueueLimit.Level: return Math.Max(p, Math.Min(1, XpOrZero(s) / Math.Max(1, XpTable.XpForLevel(Amount))));
                 default: return p;
             }
@@ -133,7 +190,7 @@ namespace Lemrov
             if (Elapsed >= Minutes * 60.0) return true;
             switch (Limit)
             {
-                case QueueLimit.Actions: return Done >= Amount;
+                case QueueLimit.Actions: case QueueLimit.Gained: case QueueLimit.Used: case QueueLimit.Found: return Done >= Amount;
                 case QueueLimit.Level: return !IsCombat && s.Level(SkillId) >= Amount;
                 default: return false;
             }

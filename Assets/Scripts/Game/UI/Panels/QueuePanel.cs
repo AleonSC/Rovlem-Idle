@@ -7,35 +7,45 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The action queue: how much of the 24 hours is planned, the running step with its progress, then the
-    /// waiting steps. Each step has a time (−/+/Max) and an optional early stop (N actions / level N), and
-    /// can be moved or removed. Steps are added with "+ Queue" on node and monster cards. Runs offline too.
+    /// The action queue (mockups/queue-rework): a 24-hour timeline (one segment per step with its art, solid up to the
+    /// expected finish, faded for the rest of its time cap), the running step with its goal and time cap side by side, then
+    /// the waiting steps, one line each (goal chip, cap chip, estimate). Edit opens a step's editor inline
+    /// (QueuePanel.Editor.cs): its goal (time only, level, a count, until found) and time cap. Runs offline too.
     /// </summary>
-    public sealed class QueuePanel : Panel
+    public sealed partial class QueuePanel : Panel
     {
         readonly Game game;
         readonly VisualElement runningBox, runningBody;
         readonly VisualElement list;
         readonly Button startBtn, pauseBtn, clearBtn;
-        Bar runningBar;
-        Label runningText, runningWarn;
-        VisualElement runningWarnRow;
-        readonly VisualElement planBar;
-        readonly Label planTime, planFree;
-        /// <summary>The planned strip's segments: the running step's time left (if any) first, then each waiting step.</summary>
-        readonly List<VisualElement> planSegs = new List<VisualElement>();
+        readonly VisualElement track;
+        readonly Label planTime, planFree, planEnd;
+        readonly List<PlanSeg> planSegs = new List<PlanSeg>();
         long planStamp;
         bool dirty = true;
         long statusStamp;
-        Throttle rowCheck;
+        Throttle rowCheck, planCheck;
         readonly System.Action onQueueChanged;
-        /// <summary>Each waiting step's problem and early-stop warning, refreshed in place as levels and speed change.</summary>
         readonly List<RowNotes> rowNotes = new List<RowNotes>();
+        /// <summary>The waiting step whose editor is open (by reference, so it stays open when moved).</summary>
+        QueueEntry editing;
+
+        // The running step's goal and time cap boxes.
+        Bar goalBar, capBar;
+        Label goalValue, goalLeft, capValue, runningWarn;
+        VisualElement runningWarnRow;
+
+        sealed class PlanSeg
+        {
+            public QueueEntry Entry;
+            public VisualElement Root, Fill;
+            public Label Text;
+        }
 
         sealed class RowNotes
         {
             public QueueEntry Entry;
-            public Label Problem, Warn;
+            public Label Problem, Warn, Eta;
             public VisualElement WarnRow;
         }
 
@@ -45,11 +55,9 @@ namespace Lemrov.Unity.UI
             onQueueChanged = () => dirty = true;
             game.QueueChanged += onQueueChanged;
 
-            // Banner head (Banner.Head): the queue's art, "◆ ACTION QUEUE ◆" on a plank, the buttons at its right and
-            // the subtitle under it.
             VisualElement btns, col;
             var header = Banner.Head(Art.Sprite(Art.Skill("queue"), 0, "Queue"), "Action queue", out btns, out col, "queue-head");
-            col.Add(Ui.Text("Plan up to 24 hours of actions; each runs for its time, then the next starts. Works offline.", "dim", "small"));
+            col.Add(Ui.Text("Plan up to 24 hours. Each step runs until its goal or its time cap, then the next starts. Works offline.", "dim", "small"));
             btns.AddToClassList("queue-buttons");
             startBtn = Ui.Btn("Start queue", StartClicked, "btn-primary");
             pauseBtn = Ui.Btn("Pause", () => { game.PauseQueue(); dirty = true; });
@@ -59,7 +67,7 @@ namespace Lemrov.Unity.UI
             btns.Add(clearBtn);
             Root.Add(header);
 
-            // Planned strip: PLANNED 8h 42m  of 24h · 15h 18m free, over a bar with one segment per step.
+            // Timeline: PLANNED 16h 22m  at most, of 24h · 7h 38m free ... expected done in 13h 10m, the track, hour ticks.
             var plan = Banner.DimCard("queue-plan");
             var line = Ui.Div("queue-plan-line");
             line.Add(Ui.Text("PLANNED", "queue-plan-label"));
@@ -67,9 +75,26 @@ namespace Lemrov.Unity.UI
             line.Add(planTime);
             planFree = Ui.Text("", "queue-plan-free");
             line.Add(planFree);
+            planEnd = Ui.Text("", "queue-plan-end");
+            line.Add(planEnd);
             plan.Add(line);
-            planBar = Ui.Div("queue-plan-bar");
-            plan.Add(planBar);
+            track = Ui.Div("queue-track");
+            plan.Add(track);
+            var ticks = Ui.Div("queue-ticks");
+            for (int h = 0; h <= 24; h += 3)
+            {
+                var t = Ui.Text(h + "h", "queue-tick");
+                t.style.left = Length.Percent(h / 24f * 100f);
+                t.EnableInClassList("last", h == 24);
+                ticks.Add(t);
+            }
+            plan.Add(ticks);
+            var legend = Ui.Div("queue-legend");
+            legend.Add(Ui.Div("queue-legend-solid"));
+            legend.Add(Ui.Text("expected time to the goal", "queue-legend-text"));
+            legend.Add(Ui.Div("queue-legend-faded"));
+            legend.Add(Ui.Text("rest of the time cap (only if the goal runs long)", "queue-legend-text"));
+            plan.Add(legend);
             Root.Add(plan);
 
             runningBox = Banner.Card("queue-running");
@@ -90,36 +115,32 @@ namespace Lemrov.Unity.UI
             if (dirty) { dirty = false; Build(); }
             if (rowCheck.Due(0.5f)) foreach (var n in rowNotes) FillNotes(n);
             double planned = game.QueueSecondsPlanned;
-            if (new Stamp().Add(Math.Floor(planned / 60)).Add(planSegs.Count).Changed(ref planStamp))
+            bool due = planCheck.Due(2f);
+            if (new Stamp().Add(Math.Floor(planned / 60)).Add(planSegs.Count).Changed(ref planStamp) || due)
             {
                 Ui.SetText(planTime, Format.Minutes((int)Math.Ceiling(planned / 60 - 1e-9)));
-                Ui.SetText(planFree, "of 24h · " + Format.Minutes(game.QueueMinutesFree) + " free");
+                Ui.SetText(planFree, "at most, of 24h · " + Format.Minutes(game.QueueMinutesFree) + " free");
                 planFree.EnableInClassList("danger-text", game.QueueMinutesFree < 1);
                 SizePlanSegments();
             }
             var q = game.State.QueueActive;
-            if (q != null && runningBar != null)
+            if (q != null && capBar != null)
             {
-                runningBar.Set(q.Progress(game.State));
+                capBar.Set(q.Minutes <= 0 ? 1 : Math.Min(1, q.Elapsed / (q.Minutes * 60.0)));
+                if (goalBar != null) goalBar.Set(GoalProgress(q));
                 var st = game.State;
                 if (new Stamp().Add(q).Add(Math.Floor(q.Elapsed)).Add(Math.Floor(q.Done)).Add(q.Limit == QueueLimit.Level ? st.Level(q.SkillId) : 0).Changed(ref statusStamp))
                 {
-                    Ui.SetText(runningText, Status(q));
+                    Ui.SetText(capValue, Format.Duration(q.Elapsed) + " / " + Format.Minutes(q.Minutes));
+                    if (goalValue != null)
+                    {
+                        Ui.SetText(goalValue, GoalValue(q));
+                        Ui.SetText(goalLeft, GoalLeft(q));
+                    }
                     string warn = game.QueueStopWarning(q);
                     Ui.SetText(runningWarn, warn ?? "");
                     Ui.Show(runningWarnRow, warn != null);
                 }
-            }
-        }
-
-        string Status(QueueEntry q)
-        {
-            string time = Format.Duration(q.Elapsed) + " / " + Format.Minutes(q.Minutes);
-            switch (q.Limit)
-            {
-                case QueueLimit.Actions: return time + " · " + Format.Whole(q.Done) + " / " + Format.Whole(q.Amount) + (q.IsCombat ? " kills" : " actions");
-                case QueueLimit.Level: return time + " · level " + game.State.Level(q.SkillId) + " / " + q.Amount;
-                default: return time;
             }
         }
 
@@ -141,46 +162,11 @@ namespace Lemrov.Unity.UI
             Ui.SetText(startBtn, st.QueueActive != null ? "Skip to next" : "Start queue");
             Ui.Show(pauseBtn, st.QueueActive != null);
             Ui.Show(clearBtn, st.Queue.Count > 0);
+            if (editing != null && !st.Queue.Contains(editing)) editing = null;
 
             BuildPlanSegments();
             planStamp = 0;
-
-            runningBody.Clear();
-            runningBar = null;
-            var q = st.QueueActive;
-            runningBox.EnableInClassList("idle", q == null);
-            if (q == null)
-            {
-                // Nothing running: a centred card with the queue's art in a well, a title and a hint.
-                runningBody.Add(Banner.Well(Art.Sprite(Art.Skill("queue"), 0, "Queue", "queue-idle-icon"), "queue-idle-well"));
-                bool paused = st.Queue.Count > 0;
-                runningBody.Add(Ui.Text(paused ? "Paused" : "Nothing queued", "queue-idle-title"));
-                runningBody.Add(Ui.Text(paused ? "Press Start queue to run the steps below." : "Use \"+ Queue\" on any node, recipe or monster.", "dim", "small", "queue-idle-hint"));
-            }
-            else
-            {
-                var row = Ui.Div("queue-now-row");
-                row.Add(Banner.Frame(Icon(q, "queue-now-icon"), "queue-now-frame"));
-                var c = Ui.Div("queue-now-col");
-                var kick = Ui.Div("queue-now-kicker");
-                kick.Add(Banner.Gem("queue-now-gem"));
-                kick.Add(Ui.Text("NOW", "queue-now"));
-                c.Add(kick);
-                c.Add(Ui.Text(q.What(game.Content), "queue-now-name"));
-                runningText = Ui.Text("", "queue-now-status");
-                c.Add(runningText);
-                row.Add(c);
-                string stop = q.StopText();
-                if (stop.Length > 0) row.Add(Banner.Tag("STOP AT " + stop.Substring(4).ToUpperInvariant(), "dim", "queue-now-stop"));
-                runningBody.Add(row);
-                runningBar = new Bar("queue-now-bar");
-                if (q.IsCombat) runningBar.AddToClassList("tone-danger");
-                else runningBar.SetColor(Theme.Skill(q.SkillId));
-                runningBody.Add(runningBar);
-                runningWarnRow = WarnRow(out runningWarn);
-                runningBody.Add(runningWarnRow);
-                statusStamp = 0;
-            }
+            BuildRunning();
 
             list.Clear();
             rowNotes.Clear();
@@ -193,10 +179,113 @@ namespace Lemrov.Unity.UI
             list.Add(end);
         }
 
-        /// <summary>One segment per step in the planned strip, coloured by its skill (combat red).</summary>
+        // ---------------- Running step ----------------
+
+        void BuildRunning()
+        {
+            var st = game.State;
+            runningBody.Clear();
+            goalBar = capBar = null;
+            goalValue = goalLeft = null;
+            var q = st.QueueActive;
+            runningBox.EnableInClassList("idle", q == null);
+            if (q == null)
+            {
+                runningBody.Add(Banner.Well(Art.Sprite(Art.Skill("queue"), 0, "Queue", "queue-idle-icon"), "queue-idle-well"));
+                bool paused = st.Queue.Count > 0;
+                runningBody.Add(Ui.Text(paused ? "Paused" : "Nothing queued", "queue-idle-title"));
+                runningBody.Add(Ui.Text(paused ? "Press Start queue to run the steps below." : "Use \"+ Queue\" on any node, recipe or monster.", "dim", "small", "queue-idle-hint"));
+                return;
+            }
+            var row = Ui.Div("queue-now-row");
+            row.Add(Banner.Frame(Icon(q, "queue-now-icon"), "queue-now-frame"));
+            var c = Ui.Div("queue-now-col");
+            var kick = Ui.Div("queue-now-kicker");
+            kick.Add(Banner.Gem("queue-now-gem"));
+            kick.Add(Ui.Text("NOW", "queue-now"));
+            c.Add(kick);
+            c.Add(Ui.Text(q.What(game.Content), "queue-now-name"));
+            c.Add(Ui.Text(st.Queue.Count > 0 ? "Next: " + st.Queue[0].What(game.Content) : "The last step", "queue-now-status"));
+            row.Add(c);
+            string goal = q.GoalText(game.Content);
+            if (goal != null) row.Add(Banner.Tag("UNTIL " + goal.ToUpperInvariant(), "dim", "queue-now-stop"));
+            runningBody.Add(row);
+
+            var boxes = Ui.Div("queue-boxes");
+            if (q.Limit != QueueLimit.UntilStops)
+            {
+                var box = Ui.Div("queue-box", "goal");
+                var h = Ui.Div("queue-box-head");
+                h.Add(Banner.Gem("queue-box-gem"));
+                h.Add(Ui.Text("GOAL · " + goal.ToUpperInvariant(), "queue-box-title"));
+                box.Add(h);
+                var v = Ui.Div("queue-box-line");
+                goalValue = Ui.Text("", "queue-box-value");
+                v.Add(goalValue);
+                goalLeft = Ui.Text("", "queue-box-left");
+                v.Add(goalLeft);
+                box.Add(v);
+                goalBar = new Bar("queue-box-bar");
+                if (q.IsCombat) goalBar.AddToClassList("tone-danger");
+                else goalBar.SetColor(Theme.Skill(q.SkillId));
+                box.Add(goalBar);
+                boxes.Add(box);
+            }
+            var cap = Ui.Div("queue-box", "cap");
+            var ch = Ui.Div("queue-box-head");
+            ch.Add(Art.Sprite(Art.Load("Ui", "icon_time"), 0, "Time", "queue-box-icon"));
+            ch.Add(Ui.Text(q.Limit == QueueLimit.UntilStops ? "TIME" : "TIME CAP", "queue-box-title"));
+            cap.Add(ch);
+            var cv = Ui.Div("queue-box-line");
+            capValue = Ui.Text("", "queue-box-value");
+            cv.Add(capValue);
+            cv.Add(Ui.Text(q.Limit == QueueLimit.UntilStops ? "runs its full time" : "ends early at the goal", "queue-box-left", "dim"));
+            cap.Add(cv);
+            capBar = new Bar("queue-box-bar", "cap-bar");
+            cap.Add(capBar);
+            boxes.Add(cap);
+            runningBody.Add(boxes);
+            runningWarnRow = WarnRow(out runningWarn);
+            runningBody.Add(runningWarnRow);
+            statusStamp = 0;
+        }
+
+        /// <summary>0..1 towards the goal alone (the time cap has its own bar).</summary>
+        double GoalProgress(QueueEntry q)
+        {
+            if (q.Limit == QueueLimit.Level)
+                return Math.Min(1, game.State.Skill(q.SkillId).Xp / Math.Max(1, XpTable.XpForLevel(q.Amount)));
+            return q.Amount <= 0 ? 1 : Math.Min(1, q.Done / q.Amount);
+        }
+
+        /// <summary>"Level 32 / 35", "120 / 200 Iron Bar", "34 / 50 kills".</summary>
+        string GoalValue(QueueEntry q)
+        {
+            switch (q.Limit)
+            {
+                case QueueLimit.Level: return "Level " + game.State.Level(q.SkillId) + " / " + q.Amount;
+                case QueueLimit.Actions: return Format.Whole(q.Done) + " / " + Format.Whole(q.Amount) + (q.IsCombat ? " kills" : " actions");
+                default: return Format.Whole(q.Done) + " / " + Format.Whole(q.Amount) + " " + q.ItemName(game.Content);
+            }
+        }
+
+        /// <summary>"about 48m left", or for a find "62% chance in the time left".</summary>
+        string GoalLeft(QueueEntry q)
+        {
+            if (q.Limit == QueueLimit.Found)
+            {
+                double odds = game.QueueFindOdds(q, q.SecondsLeft);
+                return odds < 0 ? "" : Format.Percent(odds) + " chance in the time left";
+            }
+            double sec = game.QueueStopSeconds(q);
+            return sec < 0 ? "" : "about " + Format.Duration(sec) + " left";
+        }
+
+        // ---------------- Timeline ----------------
+
         void BuildPlanSegments()
         {
-            planBar.Clear();
+            track.Clear();
             planSegs.Clear();
             var st = game.State;
             if (st.QueueActive != null) AddPlanSegment(st.QueueActive);
@@ -205,26 +294,63 @@ namespace Lemrov.Unity.UI
 
         void AddPlanSegment(QueueEntry e)
         {
-            var seg = Ui.Div("queue-plan-seg");
-            seg.EnableInClassList("first", planSegs.Count == 0);
-            if (e.IsCombat) seg.AddToClassList("combat");
-            else seg.style.backgroundColor = Theme.Skill(e.SkillId); // content colour (as Bar.SetColor)
-            seg.userData = e;
-            planBar.Add(seg);
+            var seg = new PlanSeg { Entry = e, Root = Ui.Div("queue-seg"), Fill = Ui.Div("queue-seg-fill") };
+            seg.Root.EnableInClassList("running", e == game.State.QueueActive);
+            if (e.IsCombat) seg.Root.AddToClassList("combat");
+            else
+            {
+                var col = Theme.Skill(e.SkillId); // content colour (as Bar.SetColor)
+                seg.Root.style.backgroundColor = Theme.With(col, 0.35f);
+                seg.Fill.style.backgroundColor = col;
+            }
+            seg.Root.Add(seg.Fill);
+            seg.Root.Add(Icon(e, "queue-seg-icon"));
+            seg.Text = Ui.Text("", "queue-seg-text");
+            seg.Root.Add(seg.Text);
+            HoverCard.Hint(seg.Root, e.What(game.Content) + ": " + (e.GoalText(game.Content) ?? "time only") + ", cap " + Format.Minutes(e.Minutes));
+            track.Add(seg.Root);
             planSegs.Add(seg);
         }
 
-        /// <summary>Width = the step's minutes out of the 24 hours (the running step: its time left).</summary>
+        /// <summary>Width = the step's time cap out of 24 h (the running step: its time left); the solid part = the time
+        /// its goal is expected to take. Also "expected done in".</summary>
         void SizePlanSegments()
         {
             var active = game.State.QueueActive;
+            double expected = 0;
             foreach (var seg in planSegs)
             {
-                var e = (QueueEntry)seg.userData;
-                double sec = e == active ? e.SecondsLeft : e.Minutes * 60.0;
-                seg.style.width = Length.Percent((float)Math.Max(0, Math.Min(100, sec / (QueueEntry.MaxTotalMinutes * 60.0) * 100)));
+                var e = seg.Entry;
+                double cap = e == active ? e.SecondsLeft : e.Minutes * 60.0;
+                double exp = Expected(e, cap);
+                expected += exp;
+                seg.Root.style.width = Length.Percent((float)Math.Max(0, Math.Min(100, cap / (QueueEntry.MaxTotalMinutes * 60.0) * 100)));
+                seg.Fill.style.width = Length.Percent((float)(cap <= 0 ? 100 : Math.Min(100, exp / cap * 100)));
+                Ui.SetText(seg.Text, SegText(e, cap));
+            }
+            Ui.SetText(planEnd, planSegs.Count == 0 ? "" : "expected done in " + Format.Duration(expected));
+        }
+
+        /// <summary>Seconds the step is expected to run: its goal's estimate, at most its cap (time only: the cap).</summary>
+        double Expected(QueueEntry e, double cap)
+        {
+            if (e.Limit == QueueLimit.UntilStops) return cap;
+            double est = game.QueueStopSeconds(e);
+            return est < 0 ? cap : Math.Min(cap, est);
+        }
+
+        string SegText(QueueEntry e, double cap)
+        {
+            switch (e.Limit)
+            {
+                case QueueLimit.Level: return "Lv " + e.Amount;
+                case QueueLimit.Actions: case QueueLimit.Gained: case QueueLimit.Used: return Format.Compact(e.Amount);
+                case QueueLimit.Found: return e.ItemName(game.Content);
+                default: return Format.Minutes((int)Math.Ceiling(cap / 60 - 1e-9));
             }
         }
+
+        // ---------------- Waiting steps ----------------
 
         /// <summary>"◆ 500 actions takes about 52m: ..." in gold; hidden until there is a warning.</summary>
         static VisualElement WarnRow(out Label text)
@@ -240,7 +366,9 @@ namespace Lemrov.Unity.UI
         VisualElement Row(int index, QueueEntry e)
         {
             int i = index;
+            bool open = e == editing;
             var row = Ui.Div("queue-row");
+            row.EnableInClassList("open", open);
             var idx = Ui.Div("queue-index");
             idx.Add(Ui.Div("queue-index-gem"));
             idx.Add(Ui.Text((index + 1).ToString(), "queue-index-num"));
@@ -248,7 +376,12 @@ namespace Lemrov.Unity.UI
             row.Add(Banner.Well(Icon(e, "queue-row-icon"), "queue-row-well"));
             var c = Ui.Div("queue-row-text");
             c.Add(Ui.Text(e.What(game.Content), "queue-row-name"));
-            var notes = new RowNotes { Entry = e, Problem = Ui.Text("", "danger-text", "queue-row-problem") };
+            var chips = Ui.Div("queue-chips");
+            chips.Add(GoalChip(e));
+            if (e.Limit != QueueLimit.UntilStops) chips.Add(Chip(null, "cap " + Format.Minutes(e.Minutes), "cap"));
+            var notes = new RowNotes { Entry = e, Problem = Ui.Text("", "danger-text", "queue-row-problem"), Eta = Ui.Text("", "queue-eta") };
+            chips.Add(notes.Eta);
+            c.Add(chips);
             notes.WarnRow = WarnRow(out notes.Warn);
             c.Add(notes.Problem);
             c.Add(notes.WarnRow);
@@ -256,35 +389,39 @@ namespace Lemrov.Unity.UI
             rowNotes.Add(notes);
             row.Add(c);
 
-            // Time: −/+ in 15 min (under an hour) or 1 h steps; Max takes all the free time.
-            var time = Ui.Div("queue-stepper", "queue-time-stepper");
-            time.Add(Ui.IconBtn("icon_minus", () => game.StepQueuedMinutes(i, -1), "Less time", "queue-pm", "first"));
-            time.Add(Ui.Text(Format.Minutes(e.Minutes), "queue-time"));
-            time.Add(Ui.IconBtn("icon_plus", () => game.StepQueuedMinutes(i, +1), "More time", "queue-pm"));
-            time.Add(HoverCard.Hint(Ui.Btn("Max", () => game.StepQueuedMinutes(i, 0), "btn-ghost", "btn-small", "queue-max"), "Use all the free time"));
-            row.Add(time);
-
-            // Early stop: click to cycle the kind; −/+ change the amount.
-            var limit = Ui.Div("queue-stepper", "queue-stop");
-            string stop = e.StopText();
-            var stopBtn = Ui.Btn(stop.Length == 0 ? "No early stop" : "Stop at " + stop.Substring(4), () => game.CycleQueuedLimit(i), "btn-small", "queue-stop-btn", "first");
-            stopBtn.EnableInClassList("set", stop.Length > 0);
-            limit.Add(HoverCard.Hint(stopBtn, "Stop early: after a number of actions, at a level, or not at all"));
-            if (e.Limit != QueueLimit.UntilStops)
-            {
-                limit.Add(Ui.IconBtn("icon_minus", () => game.StepQueuedAmount(i, -1), "Stop sooner", "queue-pm"));
-                limit.Add(Ui.IconBtn("icon_plus", () => game.StepQueuedAmount(i, +1), "Stop later", "queue-pm"));
-            }
-            else limit.Add(Ui.Div("queue-stop-spacer"));
-            row.Add(limit);
-
-            var moves = Ui.Div("queue-stepper", "queue-moves");
-            moves.Add(Ui.IconBtn("chevron_up", () => { game.MoveQueued(i, -1); }, "Move up", "first"));
-            moves.Add(Ui.IconBtn("chevron_down", () => { game.MoveQueued(i, +1); }, "Move down"));
-            moves.Add(Ui.CloseBtn(() => { game.RemoveQueued(i); }, "Remove from queue"));
-            row.Add(moves);
+            var acts = Ui.Div("queue-acts");
+            acts.Add(Ui.Btn(open ? "Done" : "Edit", () => { editing = open ? null : e; dirty = true; }, open ? "btn-ghost" : "queue-edit-btn", "btn-small", "first"));
+            acts.Add(Ui.IconBtn("chevron_up", () => { game.MoveQueued(i, -1); }, "Move up"));
+            acts.Add(Ui.IconBtn("chevron_down", () => { game.MoveQueued(i, +1); }, "Move down"));
+            acts.Add(Ui.CloseBtn(() => { game.RemoveQueued(i); }, "Remove from queue"));
+            row.Add(acts);
+            if (open) row.Add(Editor(i, e));
             return row;
         }
+
+        /// <summary>The goal as a chip: the counted item's art (or a ◆) and "200 Iron Bar gained", "Until level 35".</summary>
+        VisualElement GoalChip(QueueEntry e)
+        {
+            switch (e.Limit)
+            {
+                case QueueLimit.UntilStops: return Chip(null, "Time only · " + Format.Minutes(e.Minutes), "cap");
+                case QueueLimit.Level: return Chip(Art.Load("Ui", "icon_xp"), "Until level " + e.Amount);
+                case QueueLimit.Actions: return Chip(null, e.GoalText(game.Content));
+                case QueueLimit.Found: return Chip(ItemTex(e.ItemId), "Until found: " + e.GoalText(game.Content).Replace(" found", ""));
+                default: return Chip(ItemTex(e.ItemId), e.GoalText(game.Content));
+            }
+        }
+
+        VisualElement Chip(Texture2D icon, string text, string cls = null)
+        {
+            var chip = Ui.Div("queue-chip");
+            if (cls != null) chip.AddToClassList(cls);
+            chip.Add(icon != null ? Art.Sprite(icon, 0, text, "queue-chip-icon") : Banner.Gem("queue-chip-gem"));
+            chip.Add(Ui.Text(text, "queue-chip-text"));
+            return chip;
+        }
+
+        Texture2D ItemTex(string itemId) { return itemId == QueueEntry.AnyGear ? Art.Load("Ui", "slot_body") : Art.Item(itemId); }
 
         void FillNotes(RowNotes n)
         {
@@ -293,8 +430,32 @@ namespace Lemrov.Unity.UI
             Ui.Show(n.Problem, why != null);
             string warn = game.QueueStopWarning(n.Entry);
             Ui.SetText(n.Warn, warn ?? "");
-            Ui.Show(n.WarnRow, warn != null);
+            Ui.Show(n.WarnRow, warn != null && n.Entry != editing);
+            bool late;
+            Ui.SetText(n.Eta, Eta(n.Entry, out late));
+            n.Eta.EnableInClassList("warn", late);
         }
+
+        /// <summary>"≈ 2h 10m", or for a find "1% a kill · 76% within cap"; late when the goal won't likely fit the cap.</summary>
+        string Eta(QueueEntry e, out bool late)
+        {
+            late = false;
+            if (e.Limit == QueueLimit.UntilStops) return "";
+            if (e.Limit == QueueLimit.Found)
+            {
+                double p = game.QueueFindChance(e), odds = game.QueueFindOdds(e, e.Minutes * 60.0);
+                if (p <= 0 || odds < 0) return "";
+                late = odds < 0.5;
+                return ChanceText(p) + (e.IsCombat ? " a kill" : " an attempt") + " · " + Format.Percent(odds) + " within cap";
+            }
+            double sec = game.QueueStopSeconds(e);
+            if (sec < 0) return "";
+            late = sec > e.Minutes * 60.0;
+            return "≈ " + Format.Duration(sec);
+        }
+
+        /// <summary>"3%", or "1 in 800" under 1%.</summary>
+        static string ChanceText(double p) { return p >= 0.01 ? Format.Percent(p) : "1 in " + Format.Whole(Math.Round(1 / p)); }
 
         /// <summary>Why a step would be skipped right now, or null. Missing materials aren't a problem yet:
         /// an earlier step may make them.</summary>

@@ -251,7 +251,10 @@ namespace Lemrov
                 bool atForeman = false;
                 double toForeman = TimeToForemanEvent(busy);
                 if (toForeman < step) { step = toForeman; clipped = false; atForeman = true; }
-                double used = step - action.Tick(step);
+                queueCounting = q != null;
+                double used;
+                try { used = step - action.Tick(step); }
+                finally { queueCounting = false; }
                 // Foremen work alongside, for exactly the time this step ran (resting in the skill being trained).
                 TickForemen(used, busy);
                 if (q != null) q.Elapsed = clipped && used >= step ? q.Minutes * 60.0 : q.Elapsed + used;
@@ -332,7 +335,9 @@ namespace Lemrov
             if (ActiveClicked != null) ActiveClicked();
             var sa = current as SkillAction;
             State.Stats.Add(sa != null ? Stat.SkillClicks(sa.Skill.Id) : Stat.CombatClicks, 1);
-            current.ActiveClick();
+            queueCounting = State.QueueActive != null;
+            try { current.ActiveClick(); }
+            finally { queueCounting = false; }
             ProcessQueue();
             return true;
         }
@@ -592,7 +597,10 @@ namespace Lemrov
             var def = Content.Item(itemId);
             if (def != null && def.Unique) count = Math.Min(count, 1 - OwnedCount(itemId)); // one at most (worn or held counts)
             if (count <= 0) return;
+            var q = queueCounting ? State.QueueActive : null;
+            long ownedBefore = q != null && q.Limit == QueueLimit.Found && q.OnlyNew ? OwnedCount(itemId) : 0;
             State.Bank.Add(itemId, count);
+            if (q != null) QueueGained(itemId, count, ownedBefore);
             State.Stats.Add(Stat.ItemGained(itemId), count);
             RaiseItemGained(itemId, count);
         }

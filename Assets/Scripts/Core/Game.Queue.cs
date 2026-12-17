@@ -44,37 +44,20 @@ namespace Lemrov
 
         public bool Enqueue(QueueEntry e) { string why; return Enqueue(e, out why); }
 
-        /// <summary>
-        /// About how many seconds a skill step needs to reach its early stop (N actions or level N) at
-        /// today's speed: shop boosts, proficiency, pet, and for theft the success chance and stuns. -1 when
-        /// there is no early stop or no estimate (combat, unknown node). Ignores speed-ups along the way.
-        /// </summary>
-        public double QueueStopSeconds(QueueEntry e)
-        {
-            if (e.IsCombat || e.Limit == QueueLimit.UntilStops) return -1;
-            var s = Content.Skill(e.SkillId);
-            var n = s != null ? s.Node(e.NodeId) : null;
-            if (n == null) return -1;
-            double perAttempt = ActionSeconds(n), win = 1;
-            if (n.Theft != null)
-            {
-                win = TheftChance(n);
-                perAttempt += (1 - win) * n.Theft.StunSeconds;
-            }
-            if (e.Limit == QueueLimit.Actions) return Math.Max(0, e.Amount - e.Done) * perAttempt;
-            double need = XpTable.XpForLevel(e.Amount) - State.Skill(e.SkillId).Xp;
-            if (need <= 0) return 0;
-            double xp = XpPerAction(n) * (win + (1 - win) * GameRules.TheftFailXp) * PetXpMultiplier(e.SkillId) * (1 + Outfits.Bonus(Content, State, e.SkillId)) * (1 + Jewellery.Bonus(Content, State, e.SkillId, JewelKind.Xp));
-            return xp > 0 ? need / xp * perAttempt : -1;
-        }
-
-        /// <summary>"Level 80 needs about 2d 4h; this step ends after 3h", or null when its time is enough.</summary>
+        /// <summary>"Level 80 needs about 2d 4h; this step ends after 3h" (a find: "Iron Sword: 34% chance in this step's
+        /// 1h"), or null when its time is enough (a find: at least an even chance).</summary>
         public string QueueStopWarning(QueueEntry e)
         {
+            if (e.Limit == QueueLimit.Found)
+            {
+                double odds = QueueFindOdds(e, e.SecondsLeft);
+                if (odds < 0 || odds >= 0.5) return null;
+                return Util.Format.Percent(odds) + " chance of " + e.GoalText(Content).Replace(" found", "") + " in this step's " + Util.Format.Minutes(e.Minutes);
+            }
             double need = QueueStopSeconds(e);
             if (need < 0 || need <= e.SecondsLeft) return null;
-            string goal = e.Limit == QueueLimit.Level ? "Level " + e.Amount : e.Amount + " actions";
-            return goal + " needs about " + Format.Duration(need) + "; this step ends after " + Format.Minutes(e.Minutes);
+            string goal = e.Limit == QueueLimit.Level ? "Level " + e.Amount : e.Limit == QueueLimit.Actions ? e.Amount + (e.IsCombat ? " kills" : " actions") : e.GoalText(Content);
+            return goal + " needs about " + Util.Format.Duration(need) + "; this step ends after " + Util.Format.Minutes(e.Minutes);
         }
 
         /// <summary>Why a waiting step would be skipped if it started now (unknown, level too low, no materials), or null.</summary>
@@ -101,7 +84,8 @@ namespace Lemrov
             if (QueueChanged != null) QueueChanged();
         }
 
-        /// <summary>Queued step: switch to the next kind of early stop (none → actions → level).</summary>
+        /// <summary>Queued step: switch to the next kind of early stop (none → actions → level). The panel uses
+        /// <see cref="SetQueuedGoal"/>; kept for "+ Queue" shortcuts and tests.</summary>
         public void CycleQueuedLimit(int index)
         {
             if (index < 0 || index >= State.Queue.Count) return;
@@ -173,13 +157,14 @@ namespace Lemrov
                 e.Done = 0;
                 e.Elapsed = 0;
                 if (e.Reached(State)) { Say("Skipped " + e.What(Content) + ": already done"); continue; }
+                if (QueueAlreadyOwned(e)) { Say("Skipped " + e.What(Content) + ": you already have " + e.ItemName(Content)); continue; }
                 string why;
                 fromQueue = true;
                 bool ok = e.IsCombat ? StartCombat(e.MonsterId, out why) : StartSkill(e.SkillId, e.NodeId, out why);
                 fromQueue = false;
                 if (!ok) { Say("Skipped " + e.What(Content) + ": " + why); continue; }
                 State.QueueActive = e;
-                Say("Queue: " + e.What(Content) + " (" + e.LimitText() + ")");
+                Say("Queue: " + e.What(Content) + " (" + e.LimitText(Content) + ")");
                 if (QueueChanged != null) QueueChanged();
                 return;
             }

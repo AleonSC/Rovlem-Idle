@@ -6,6 +6,16 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Action queue rework with goals (mockup approved)
+- Decision: build `mockups/queue-rework` as shown: every step has a goal and a time cap (ends at whichever comes
+  first). Goals: Time only, Level, Count (actions, an item gained, an item used up) and Until found (any drop, any
+  gear, "only if new to me"; on Thieving, its stealth gear piece). 24-hour timeline, goal + cap boxes on the running
+  step, one-line rows with an inline editor. Also: a Count goal can stop at a set amount of *any* item collected
+  (the "Any item…" picker), not only the step's own outputs.
+- Why: "build it as shown, merge. Also make it so you can set it so it stops when you collect a specified amount of
+  any resource"; asked for goals "until a certain level", "a certain amount of items processed or gained", and "until
+  a specific item type is obtained (like a thieving gear piece)".
+
 ## 2026-12-16: Touch info cards stay open
 - Decision: on touch, a long press opens the info card and it stays after the finger lifts. The next tap anywhere
   only closes it; holding the card opens its wiki page. Holding the thing itself no longer opens the wiki.
