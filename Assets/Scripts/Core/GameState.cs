@@ -183,6 +183,8 @@ namespace Lemrov
         public readonly HashSet<string> Areas = new HashSet<string>();
         /// <summary>Farming's plots (Game.Farm.cs), <see cref="GameRules.FarmPlotCount"/> of them in field order.</summary>
         public readonly FarmPlot[] FarmPlots = FarmPlot.NewField();
+        /// <summary>Farming: use one compost on each planting while you have any (Composting.cs). On by default.</summary>
+        public bool AutoCompost = true;
         /// <summary>Husbandry's pen slots (Game.Pens.cs), <see cref="GameRules.PenSlotCount"/> of them in pen order.</summary>
         public readonly PenSlot[] Pens = PenSlot.NewPens();
         /// <summary>Husbandry: seconds since the pens were last harvested (0..GameRules.PenHarvestSeconds).</summary>
@@ -265,6 +267,8 @@ namespace Lemrov
         public double Grown;
         /// <summary>Unlocked (Game.UnlockPlot). The first plot always is.</summary>
         public bool Open;
+        /// <summary>Planted with compost: the next harvest gives GameRules.CompostBonus more (then it's used up).</summary>
+        public bool Composted;
 
         public static FarmPlot[] NewField()
         {

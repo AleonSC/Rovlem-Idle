@@ -106,7 +106,7 @@ pass. Finish the content instead.
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
 - [ ] A Farming crop another skill also makes (mint: Foraging) stays under 75% of that skill's rate with all of its tier's
-      plots growing it; bones from a skilling node (Tilling Soil) at 50-75% of a fighter's. The `FarmingSideRates` test checks.
+      plots growing it. The `FarmingSideRates` test checks.
 - [ ] Something opened from the bank (`Contents`: treasure maps, bird nests): its contents count at the rate of the node
       that makes it, and another skill's material in them stays under 75% of that skill's rate (`ContainerSideRates`).
 - [ ] A gathering node's drop of another skill's material (Woodcutting's bird nests, a sapphire on a fishing spot) stays
@@ -119,6 +119,10 @@ pass. Finish the content instead.
       adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it. The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
+- [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
+      raw meat and the dish cooked from it, healing between the dishes around its level; `Validate()` checks every plain
+      animal has one). Sprites: its meat in `RAW_MEAT` and dish in `MEAT_DISHES` (`Tools/ArtGen/art/butchery.py`); the
+      butcher card shows the animal (`subjects.py`).
 - [ ] A Husbandry animal gets an Altar dedication in `ContentDb.AltarDedications` (favor and Rite hours, growing with its
       price; `Validate()` checks every animal has one and only animals do).
 

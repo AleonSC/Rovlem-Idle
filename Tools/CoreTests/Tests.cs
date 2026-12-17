@@ -88,7 +88,7 @@ static partial class Tests
         Run("Side sources: Sailing and Thieving materials stay at 50-75% of their own skill", SideSourceRates);
         Run("Side sources: combat's materials: 1-2 signature ones at 50-75%, the rest under 75%", CombatSideRates);
         Run("Side sources: other skills' materials from gathering nodes stay under 75%", GatheringSideRates);
-        Run("Side sources: Farming's plots stay under 75% of other skills; its bones at 50-75% of a fighter's", FarmingSideRates);
+        Run("Side sources: Farming's plots stay under 75% of other skills", FarmingSideRates);
         Run("Side sources: what a node makes to open from the bank stays under 75% of other skills", ContainerSideRates);
         Run("Side sources: bones, silver and gold ore have a second way in", SecondSources);
         Run("Gathering yield: off, one item per gathering action", GatherYield);
@@ -222,7 +222,9 @@ static partial class Tests
         Run("Abilities: cooldowns, stun, bleed, riposte in a fight; only the style's own", AbilitiesInCombat);
         Run("Abilities: Ranged and Magic (sure hit, mark, haste, ward, drain, ammo use)", RangedMagicAbilities);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
+        Run("Farming: the compost bin turns junk into compost; a composted plot gives 25% more", FarmCompost);
         Run("Cooking: dishes burn less with level and proficiency; Burnt Food", CookingBurns);
+        Run("Cooking: Butchery turns animals into meat, sometimes double", Butchering);
         Run("Foraging: junk instead of the plant, fading out with proficiency; loot shows it", ForagingJunk);
         Run("Style armour: plate Melee, leather Ranged, robes Magic; bonuses only with their style", StyleArmour);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);

@@ -294,9 +294,10 @@ namespace Lemrov.Save
             {
                 var e = new Dictionary<string, object> { { "open", p.Open }, { "planted", p.Planted }, { "grown", Math.Max(0, p.Grown) } };
                 if (p.CropId != null) e["crop"] = p.CropId;
+                if (p.Composted) e["compost"] = true;
                 plots.Add(e);
             }
-            d["farm"] = new Dictionary<string, object> { { "plots", plots } };
+            d["farm"] = new Dictionary<string, object> { { "plots", plots }, { "autoCompost", s.AutoCompost } };
             // Husbandry's pens. Additive: saves without them load with the first small slot open and no animals.
             var pens = new List<object>();
             foreach (var p in s.Pens)
@@ -818,7 +819,10 @@ namespace Lemrov.Save
                     p.Planted = p.CropId != null && Json.GetBool(e, "planted");
                     p.Grown = grown >= 0 && !double.IsNaN(grown) && !double.IsInfinity(grown) ? grown : 0;
                     p.Open = i == 0 || Json.GetBool(e, "open");
+                    p.Composted = p.Planted && Json.GetBool(e, "compost"); // additive: older plots had none
                 }
+                // Additive: saves from before the compost bin start with Auto-compost on.
+                s.AutoCompost = !farm.ContainsKey("autoCompost") || Json.GetBool(farm, "autoCompost");
             }
             var pensObj = Json.GetObject(d, "pens");
             if (pensObj != null)

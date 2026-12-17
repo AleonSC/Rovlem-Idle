@@ -208,8 +208,58 @@ namespace Lemrov
             p.CropId = crop.Id;
             p.Planted = true;
             p.Grown = ActionSeconds(crop) * Gloves.Value(Content, State, crop.SkillId, GlovePerk.Regrow);
+            UseCompost(p);
             return true;
         }
+
+        // ---------------- Compost bin (Composting.cs) ----------------
+
+        /// <summary>A plot just planted (or a tree starting a new crop) takes one compost when Auto-compost is on and the
+        /// bank has some.</summary>
+        void UseCompost(FarmPlot p)
+        {
+            p.Composted = State.AutoCompost && State.Bank.TryRemove(Composting.ItemId, 1);
+            if (p.Composted) State.Stats.Add(Stat.CompostUsed, 1);
+        }
+
+        /// <summary>How many compost the bin could make now from <paramref name="itemId"/> (whole batches in the bank).</summary>
+        public long CompostBatches(string itemId)
+        {
+            var r = Composting.For(itemId);
+            return r == null ? 0 : State.Bank.Count(itemId) / r.Count;
+        }
+
+        /// <summary>Put junk in the bin: <paramref name="batches"/> lots of the recipe (fewer if the bank runs short) become
+        /// that much compost. Returns the compost made.</summary>
+        public long MakeCompost(string itemId, long batches)
+        {
+            var r = Composting.For(itemId);
+            batches = Math.Min(batches, CompostBatches(itemId));
+            if (r == null || batches <= 0) return 0;
+            if (State.Bank.Take(itemId, batches * r.Count) < batches * r.Count) return 0;
+            GainItem(Composting.ItemId, batches);
+            State.Stats.Add(Stat.CompostMade, batches);
+            return batches;
+        }
+
+        /// <summary>Every whole batch of every bin recipe. Returns the compost made.</summary>
+        public long CompostAll()
+        {
+            long n = 0;
+            foreach (var r in Composting.Recipes) n += MakeCompost(r.ItemId, CompostBatches(r.ItemId));
+            return n;
+        }
+
+        /// <summary>Compost the bin could make from everything in the bank right now.</summary>
+        public long CompostAvailable()
+        {
+            long n = 0;
+            foreach (var r in Composting.Recipes) n += CompostBatches(r.ItemId);
+            return n;
+        }
+
+        /// <summary>Whether the plot is growing with compost in it.</summary>
+        public bool PlotComposted(int plot) { return PlotPlanted(plot) && State.FarmPlots[plot].Composted; }
 
         /// <summary>"a herb planter": what a plot of the tier is, for messages.</summary>
         public static string TierPlotName(int tier)
@@ -232,6 +282,7 @@ namespace Lemrov
             if (reason != null) return false;
             State.FarmPlots[plot].Planted = false;
             State.FarmPlots[plot].Grown = 0;
+            State.FarmPlots[plot].Composted = false; // dug in with the roots
             return true;
         }
 
@@ -278,7 +329,7 @@ namespace Lemrov
             if (reason != null) return false;
             var crop = PlotCrop(plot);
             double head = HarvestPlot(plot, false);
-            if (crop.Perennial) State.FarmPlots[plot].Grown = head; // a tree fruits again
+            if (crop.Perennial) { State.FarmPlots[plot].Grown = head; UseCompost(State.FarmPlots[plot]); } // a tree fruits again
             else if (FarmhandAt(plot) < 0 || !Replant(plot, head)) State.FarmPlots[plot].Planted = false;
             return true;
         }
@@ -301,16 +352,19 @@ namespace Lemrov
             if (crop != null && crop.Perennial && p.Planted)
             {
                 p.Grown = grown;
+                UseCompost(p);
                 return true;
             }
             if (CropOpen(crop) && crop.PlotTier == GameRules.FarmPlotTier(plot) && State.Bank.TryRemove(crop.Seed, 1))
             {
                 p.Planted = true;
                 p.Grown = grown;
+                UseCompost(p);
                 return true;
             }
             p.Planted = false;
             p.Grown = 0;
+            p.Composted = false;
             return false;
         }
 
@@ -323,6 +377,9 @@ namespace Lemrov
             double grow = ActionSeconds(node);
             info.Extra = RollExtra(node, Rng);
             RollDrops(node.Outputs, (1 + info.Extra) * Yield(node), info.Gained);
+            var p = State.FarmPlots[plot];
+            if (p.Composted) CompostBonus(node, info);
+            p.Composted = false; // used up by this harvest
             CountAction(node, info.Doubled, false);
             AddXp(node.SkillId, node.Xp);
             SpendTotem(TotemKind.Skilling);
@@ -331,6 +388,26 @@ namespace Lemrov
             RollFinds(node.SkillId, null, grow);
             if (ActionCompleted != null) ActionCompleted(info);
             return grow * Gloves.Value(Content, State, node.SkillId, GlovePerk.Regrow);
+        }
+
+        /// <summary>A composted harvest: GameRules.CompostBonus more of each crop it gave (the fraction rolled).</summary>
+        void CompostBonus(NodeDef node, ActionCompletedInfo info)
+        {
+            info.Composted = true;
+            int n = info.Gained.Count;
+            for (int i = 0; i < n; i++)
+            {
+                var g = info.Gained[i];
+                bool crop = false;
+                foreach (var d in node.Outputs) if (d.ItemId == g.ItemId) crop = true;
+                if (!crop) continue;
+                double more = g.Count * GameRules.CompostBonus;
+                long whole = (long)Math.Floor(more);
+                if (Rng.NextDouble() < more - whole) whole++;
+                if (whole <= 0) continue;
+                GainItem(g.ItemId, whole);
+                info.Gained.Add(new ItemStack(g.ItemId, whole));
+            }
         }
 
         /// <summary>

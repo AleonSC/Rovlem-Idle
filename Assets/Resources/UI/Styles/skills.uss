@@ -604,6 +604,8 @@
 /* Narrow landscape (4:3): the count box keeps its numbers, so the head still fits beside the buttons. */
 .narrow .farm-field-bar .node-group-count-word { display: none; }
 .narrow .farm-field-bar .node-group-count-nums { margin-right: 0; }
+.narrow .compost-bar { flex-wrap: wrap; }
+.narrow .compost-fill { display: none; }
 .farm-field-body { flex-direction: column; }
 /* Square tabs, one per tier (vegetable beds, herb planters, fruit trees): the name and a small tag; the picked one has a
    gold edge, gold text and the ◆ on its top edge. */
@@ -693,6 +695,35 @@
 .plot-seed.short .plot-seed-have, .plot-seed-level { border-color: var(--danger); color: var(--danger-bright); }
 .plot-seed.locked { opacity: 0.45; }
 .plot-seed.locked .plot-seed-well { border-color: var(--border); }
+/* Compost (Composting.cs, CompostBar): the bin strip under the field head, and a composted plot's green tag. */
+.compost-bar { align-items: center; padding: 6px 10px; margin: 2px 14px 10px 0; flex-shrink: 0; }
+.compost-well { width: 44px; height: 44px; margin-right: 10px; }
+.compost-well > * { width: 40px; height: 40px; }
+.compost-col { margin-right: 12px; }
+.compost-title { font-size: 12px; margin-bottom: 0; letter-spacing: 2px; }
+.compost-line { align-items: center; }
+.compost-count { font-size: 20px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 6px; }
+.compost-note { margin-top: 2px; }
+.compost-recipe {
+    align-items: center; padding: 4px 6px; margin-left: 10px; flex-shrink: 0;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.compost-recipe-icon { width: 24px; height: 24px; margin-right: 6px; }
+.compost-recipe-col { margin-right: 10px; }
+.compost-recipe-name { font-size: 12px; color: var(--text); }
+.compost-recipe-have { font-size: 10px; margin-top: 0; }
+.compost-all { margin-left: 10px; }
+.compost-fill { flex-grow: 1; min-width: 10px; }
+.compost-auto { align-items: center; flex-shrink: 0; }
+.compost-auto-label { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 8px; }
+.plot-compost-tag {
+    position: absolute; left: 6px; bottom: 6px; align-items: center; padding: 1px 6px 1px 2px;
+    background-color: var(--scrim); border-width: 1px; border-color: var(--good);
+}
+.plot-compost-icon { width: 16px; height: 16px; margin-right: 3px; }
+.plot-compost-text { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--good-bright); }
+.plot-compost-note { margin-top: 2px; font-size: 11px; white-space: normal; color: var(--text-dim); }
+.plot-compost-note.on { color: var(--good); }
 /* Locked: what it takes, then UNLOCK (btn-primary once you can, else btn-secondary, disabled). */
 .plot-locked { align-items: center; margin-top: 8px; }
 .plot-lock-info { font-size: 12px; white-space: normal; -unity-text-align: middle-center; margin-bottom: 8px; color: var(--text); }
@@ -1242,6 +1273,7 @@
 .node-potion.potion-combat { color: var(--danger); }
 .node-potion.potion-skilling { color: var(--good); }
 .node-potion.node-incense { color: var(--gold-bright); }
+.node-double-meat { font-size: 11px; margin-top: 2px; white-space: normal; color: var(--gold-bright); }
 
 /* Overtime (OvertimeWindow): a small worker button in the scene's bottom-left corner (shown once a worker is hired;
    gold with a clock pip and the time left while it runs), and the popup it opens. */

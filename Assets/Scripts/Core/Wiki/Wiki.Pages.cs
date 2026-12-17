@@ -483,6 +483,7 @@ namespace Lemrov
             }
             AddCurrent(o, "Current extra resource chance", Format.Percent(g.ExtraChance(n)), Format.Percent(0));
             if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Format.Percent(g.KeepChance(n)), Format.Percent(Proficiency.PreserveChance(1)));
+            if (n.Butchers != null) AddCurrent(o, "Current double meat chance", Format.Percent(Butchery.DoubleChance(st, n)), Format.Percent(Butchery.StartChance));
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
