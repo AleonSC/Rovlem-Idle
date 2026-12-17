@@ -54,7 +54,7 @@ namespace Lemrov
                 "apothecary_table", new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Workplaces";
 
             var herb = Skill(c, "herblore", "Herblore", SkillKind.Processing, "#7fbf6a", "brew", "brew ", "brew");
-            herb.HowTo = "Brew herbs, weeds and monster parts into potions, each in an Empty Vial from the Herblore shop. Put a potion on the potion belt (top bar): "
+            herb.HowTo = "Brew herbs, weeds and monster parts into potions, each in an Empty Vial (Shop → Supplies, or Crafting). Put a potion on the potion belt (top bar): "
                 + "one combat potion helps every attack and one skilling potion every gathering or processing action, for a number of doses. With Auto-drink on, "
                 + "the next one is drunk from the bank when it runs out, offline too.";
             foreach (var r in PotionRows)

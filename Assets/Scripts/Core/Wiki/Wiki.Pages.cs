@@ -91,7 +91,7 @@ namespace Lemrov
             var o = p.NewSection("Overview");
             o.Add("Category", it.Category.ToString());
             if (it.Category != ItemCategory.Currency) o.Add("Sells for", it.SellValue + "g each");
-            if (it.Heal > 0) o.Add("Heals", it.Heal + " HP when eaten in combat");
+            if (it.Heal > 0) AddCurrent(o, "Heals", Format.Whole(PlayerHealth.FoodHeal(c, st, it)) + " HP when eaten in combat", it.Heal + " HP");
             if (it.Stature > 0) o.Add("Restores", it.Stature + " Stature when drunk while thieving");
             if (it.Totem != null)
             {
@@ -145,6 +145,17 @@ namespace Lemrov
                     if (n.Seed == it.Id)
                         uses.Add(s.Name + ": " + n.Name, "planted in a plot, 1 per crop  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
                 }
+            var bin = Composting.For(it.Id);
+            if (bin != null) uses.Add("Compost bin", bin.Count + " make 1 compost  ·  the strip under Farming's field", Find(WikiKind.Item, Composting.ItemId));
+            if (it.Id == Composting.ItemId)
+                uses.Add("Farming: plots", "with Auto-compost on, each planting takes 1 and that harvest gives +" + Format.Percent(GameRules.CompostBonus) + " crops", Find(WikiKind.Skill, "farming"));
+            foreach (var god in c.GodList)
+            {
+                var off = god.Offering(it.Id);
+                if (off != null)
+                    uses.Add("Devotion: offering to " + god.Name, "+" + Format.Whole(off.Favor) + " favor a burn on a Kindling Pyre (more on bigger pyres)  ·  one per burn  ·  Devotion Lv " + god.Level,
+                        Find(WikiKind.Skill, Devotion.SkillId), st.Level(Devotion.SkillId) >= god.Level ? 0 : ToneBad);
+            }
             foreach (var u in c.UpgradeList)
                 foreach (var m in u.Materials)
                     if (m.ItemId == it.Id)
@@ -183,12 +194,12 @@ namespace Lemrov
             else if (it.Jewel != null) uses.Add("Skilling jewellery", Jewellery.Describe(c, it.Jewel) + "  ·  wear it in the gear set of a skill it helps (Gear window or bank)");
             else if (it.Stealth > 0) uses.Add("Stealth gear", Stealth.Describe(it) + " (Gear window or bank; Sell all keeps it)",
                 Find(WikiKind.Skill, Stealth.SkillId), Stealth.Wearing(st, it.Id) ? ToneGood : 0);
-            else if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
+            else if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Gear window, bank or Combat → Gear");
             if (it.Stature > 0) uses.Add("Thieving tea", "restores " + it.Stature + " Stature" + (st.TeaItemId == it.Id ? "  ·  your current tea" : "  ·  drunk below " + (int)(GameRules.TeaThreshold * 100) + "% Stature"),
                 Find(WikiKind.Skill, "thieving"), st.TeaItemId == it.Id ? ToneGood : 0);
-            if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
+            if (it.Heal > 0) uses.Add("Combat food", "heals " + Format.Whole(PlayerHealth.FoodHeal(c, st, it)) + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
-                uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and encyclopedias");
+                uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools, encyclopedias, thrift, surplus and foremen");
             if (it.Contents != null) uses.Add("Search it", "from the bank: no skill or level needed, each one is used up");
             if (uses.Lines.Count > 0) p.Sections.Add(uses);
 
@@ -208,14 +219,18 @@ namespace Lemrov
             var from = new WikiSection("Where to get it");
             if (it.Outfit != null) from.Add("Shop: " + c.Skill(it.Outfit.SkillId).Name, Format.Compact(it.Outfit.Cost) + "g", Find(WikiKind.Skill, it.Outfit.SkillId));
             if (it.Glove != null) from.Add("Shop: " + c.Skill(it.Glove.SkillId).Name, Format.Compact(it.Glove.Cost) + "g at level " + Gloves.Level, Find(WikiKind.Skill, it.Glove.SkillId));
+            bool burnt = it.Id == Burning.ItemId;
+            if (burnt) from.Add("Cooking: any dish that burns", "the burn chance shrinks with your Cooking level and the recipe's proficiency", Find(WikiKind.Skill, "cooking"));
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
-                    // Foraging chances include the junk at your proficiency (ForageDef.Loot).
                 {
                     if (n.SiftsSeeds) { SiftSource(from, s, n, it, g); continue; }
-                    foreach (var d in ForageDef.Loot(n, st.Skill(s.Id).ProficiencyLevel(n.Id)))
+                    if (burnt && n.Burns) continue; // one row above, not one per dish
+                    // Your chances: foraging with the junk at your proficiency (ForageDef.Loot), dishes after burning.
+                    var loot = n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(st, n)) : ForageDef.Loot(n, st.Skill(s.Id).ProficiencyLevel(n.Id));
+                    foreach (var d in loot)
                         if (d.ItemId == it.Id && d.Label == null) // a labelled random drop ("Random fish") isn't a source of its icon item
-                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
+                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null || n.Burns ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
                                 Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
                 }
             foreach (var m in c.MonsterList)
@@ -247,6 +262,9 @@ namespace Lemrov
                             if (qo.ItemId == it.Id) from.Add("Quest: " + q.Name, step.Node.Name + "  ·  " + DropText(qo), ql, qTone);
                 }
             }
+            if (it.Id == Composting.ItemId)
+                foreach (var cr in Composting.Recipes)
+                    from.Add("Compost bin: " + cr.Count + " × " + ItemName(cr.ItemId), "makes 1 at once, no XP  ·  the strip under Farming's field", Find(WikiKind.Item, cr.ItemId));
             if (it.Id == ItemIds.Coins) from.Add("Selling items", "Shop → Sell, or from the bank");
             if (from.Lines.Count > 0) p.Sections.Add(from);
         }
@@ -296,10 +314,11 @@ namespace Lemrov
                     how.Add("Proficiency", "faster actions, double output, and from proficiency 50 a chance to keep the inputs", Find(WikiKind.Topic, ProficiencyTopic));
                     break;
                 case SkillKind.Combat:
-                    p.Summary = "Combat is idle: you and a monster attack on your own timers until one falls. Kills train your combat style and Hitpoints and drop loot into the bank.";
-                    how.Add("Style", "your weapon picks the style: Melee, Ranged or Magic");
+                    p.Summary = "Combat is idle: you and a monster attack on your own timers until one falls. The damage you deal trains your combat style and Hitpoints; kills drop loot into the bank.";
+                    how.Add("Style", "your weapon picks the style: Melee, Ranged or Magic (no weapon: Melee)");
                     how.Add("Gear", "accuracy and defence change your hit and dodge odds; strength raises your max hit");
-                    how.Add("Food", "eaten automatically below " + (int)(GameRules.AutoEatThreshold * 100) + "% HP");
+                    how.Add("Food", "eaten automatically below " + Format.Percent(PlayerHealth.AutoEatAt(c, st)) + " HP"
+                        + (PlayerHealth.AutoEatAt(c, st) > GameRules.AutoEatThreshold ? " (" + Format.Percent(GameRules.AutoEatThreshold) + " base; Watchful raises it)" : ""));
                     how.Add("Defeat", "the fight stops and your HP refills. Then the Reaper comes");
                     how.Add("The Reaper", "dressed for battle: give him one piece you wore (no fighting until you do); buy it back for "
                         + (int)(GameRules.ReaperTollShare * 100) + "% of its value");
@@ -406,7 +425,7 @@ namespace Lemrov
                 if (s.Id == SkillIds.Ranged && c.ArrowList.Count > 0)
                 {
                     var firing = Arrows.Firing(c, st);
-                    var ars = p.NewSection("Arrows (made in Fletching; a bow fires the best you have, no arrows, no Ranged)");
+                    var ars = p.NewSection("Arrows (made in Fletching; a bow fires the best you have, no arrows, no Ranged; a starter bow needs none)");
                     foreach (var a in c.ArrowList)
                         ars.Add(a.Name + (a == firing ? "  (firing)" : ""), "Lv " + a.Arrow.Level + "  ·  " + Arrows.Describe(a.Arrow) + "  ·  " + Format.Whole(st.Bank.Count(a.Id)) + " in the bank",
                             Find(WikiKind.Item, a.Id), ss.Level >= a.Arrow.Level ? (a == firing ? ToneGood : 0) : ToneBad);
@@ -414,7 +433,7 @@ namespace Lemrov
                 if (s.Id == SkillIds.Magic && c.SpellList.Count > 0)
                 {
                     var picked = Spells.Picked(c, st);
-                    var sps = p.NewSection("Spells (Combat → Spell, uses glyphs from Inscription; no glyphs, no Magic)");
+                    var sps = p.NewSection("Spells (Combat → Spell, uses glyphs from Inscription; no glyphs, no Magic; a starter wand needs none)");
                     foreach (var sp in c.SpellList)
                     {
                         bool ok = ss.Level >= sp.Level;
@@ -492,8 +511,15 @@ namespace Lemrov
             // "Current" rows are yours (level, proficiency, shop); Base is the same with none of that, for comparison.
             if (n.Plot)
             {
-                p.Summary = "A " + s.Name + " crop. Plant a " + ItemName(n.Seed) + " (seeds are loot) in an empty plot from " + s.Name + " level " + n.LevelRequired + ": it grows on its own and waits ripe for you to harvest. Each harvest gives XP and proficiency.";
+                p.Summary = "A " + s.Name + " crop. Plant a " + ItemName(n.Seed) + " (seeds are loot, or sift them from Weeds) in an empty plot from " + s.Name + " level " + n.LevelRequired + ": it grows on its own and waits ripe for you to harvest. Each harvest gives XP and proficiency.";
                 o.Add("Growing now", g.CropsGrowing(n) + " of your plots");
+                foreach (var d in n.Outputs)
+                    if (d.ItemId != null && d.Label == null && d.Min > 0)
+                    {
+                        o.Add("With compost", Composting.Boosted(d.Min) + (d.Max != d.Min ? "–" + Composting.Boosted(d.Max) : "") + " × " + ItemName(d.ItemId) + " (+" + Format.Percent(GameRules.CompostBonus) + ")",
+                            Find(WikiKind.Item, Composting.ItemId), g.State.AutoCompost ? ToneGood : 0);
+                        break;
+                    }
                 AddCurrent(o, "Current grow time", Format.Duration(g.ActionSeconds(n)), Format.Duration(n.ActionSeconds));
             }
             else if (n.Animal)
@@ -504,7 +530,7 @@ namespace Lemrov
                 o.Add("In your pens", kept.ToString());
                 o.Add("Eats", ItemName(n.Feed), Find(WikiKind.Item, n.Feed));
             }
-            else AddCurrent(o, "Current harvest speed", Format.Seconds(g.ActionSeconds(n)), Format.Seconds(n.ActionSeconds));
+            else AddCurrent(o, "Current action time", Format.Seconds(g.ActionSeconds(n)), Format.Seconds(n.ActionSeconds));
             var needRank = Ranks.Needed(c, n);
             if (needRank != null)
             {
@@ -517,23 +543,23 @@ namespace Lemrov
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
-                p.Summary = "A " + TheftDef.Noun(n.Theft.Kind) + " for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(GameRules.KnockoutStunSeconds) + "; tea restores it."
-                    + (n.Inputs.Count > 0 ? " Each attempt uses up a " + g.Content.ItemName(n.Inputs[0].ItemId) + ", caught or not." : "");
+                p.Summary = "A " + TheftDef.Noun(n.Theft.Kind) + " for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(PlayerHealth.KnockoutSeconds(c, st)) + "; tea restores it."
+                    + (n.Inputs.Count > 0 ? " Each attempt uses up a " + g.Content.ItemName(n.Inputs[0].ItemId) + ", caught or not (unless you keep it)." : "");
                 var t = p.NewSection("Thieving");
-                AddCurrent(t, "Current success chance", Format.Percent(g.TheftChance(n)), Format.Percent(TheftDef.Chance(n, n.LevelRequired + 1)));
+                AddCurrent(t, "Current success chance", Format.Percent(g.TheftChanceWorn(n)), Format.Percent(TheftDef.Chance(n, n.LevelRequired + 1)));
                 int stealth = g.StealthOn(n), items = Stealth.FromItems(g.Content, st);
                 t.Add("Perception", Format.Whole(n.Theft.Perception) + " (fixed): success = (100 + stealth) / (100 + perception), 100% once your stealth reaches it");
                 t.Add("Your stealth", Format.Whole(stealth) + " = level " + ss.Level + " + proficiency " + m + " + gear " + items);
                 var own = Stealth.ItemOf(g.Content, n);
-                if (own != null) t.Add("Stealth gear", own.Name + " (" + Gear.SlotName(own.Equip.Slot).ToLowerInvariant() + ", +" + own.Stealth + " stealth, rare; likelier with more stealth)", Find(WikiKind.Item, own.Id));
+                if (own != null) t.Add("Stealth gear", own.Name + " (" + Gear.SlotName(own.Equip.Slot).ToLowerInvariant() + ", +" + own.Stealth + " stealth, rare; likelier once your stealth passes its perception)", Find(WikiKind.Item, own.Id));
                 t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with proficiency) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
             if (n.Forage != null)
             {
                 var f = p.NewSection("Picking");
-                AddCurrent(f, "Current success chance", Format.Percent(n.Forage.Clean(m)), Format.Percent(n.Forage.Clean(1)));
-                f.Add("Junk chance", Format.Percent(n.Forage.Junk(m)) + " for you: " + ItemName(n.Forage.JunkItemId) + " instead of the plant",
+                AddCurrent(f, "Current success chance", Format.Percent(1 - g.ForageJunk(n)), Format.Percent(n.Forage.Clean(1)));
+                f.Add("Junk chance", Format.Percent(g.ForageJunk(n)) + " for you: " + ItemName(n.Forage.JunkItemId) + " instead of the plant",
                     Find(WikiKind.Item, n.Forage.JunkItemId));
                 f.Add("Junk so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " (all " + s.Name + "); every pick gives XP and proficiency");
             }
@@ -601,11 +627,11 @@ namespace Lemrov
             o.Add("Combat level", m.CombatLevel + " (yours: " + CombatStyle.Level(st) + ")", null,
                 match == Matchup.Within ? ToneGood : match == Matchup.Beyond ? ToneBad : 0);
             o.Add("Hitpoints", m.Hitpoints.ToString());
-            o.Add("Max hit", m.MaxHit + "  ·  " + CombatFormulas.MonsterMaxHit(c, st, m) + " on you (your armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st)) + ")", null,
+            o.Add("Max hit", m.MaxHit + "  ·  " + Format.Whole(CombatFormulas.MonsterMaxHit(c, st, m) * PlayerHealth.DamageTakenSteady(c, st)) + " on you (after your armour, tier and skill tree; armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st)) + ")", null,
                 CombatFormulas.IsDangerous(c, st, m) ? ToneBad : 0);
             string armour = ArmourTiers.Describe(m, ArmourTiers.Of(c, st));
             if (armour != null) o.Add("Armour tier needed", armour, null, ArmourTiers.Behind(m, ArmourTiers.Of(c, st)) > 0 ? ToneBad : ToneGood);
-            o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
+            AddCurrent(o, "Attacks every", Format.Seconds(CombatFormulas.MonsterAttackSeconds(c, st, m)), Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());
             var lo = CombatLoadout.Of(c, st);
