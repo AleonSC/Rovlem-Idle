@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Colours of the new metals
+- Decision: keep the art colours: Copper reddish (#d06a3c), Titanium pale champagne-grey (#b8b2a6), Starforged azure
+  (#3f9fd8, between Starsteel's cyan and Astralite's indigo). Approved from the sprite sheet
+  (`mockups/mining-smithing/new-art.png`).
+- Why: not given.
+
 ## 2026-12-17: Ten armour tiers, alternating pure metals and alloys
 - Decision: armour goes to 10 tiers, one every 10 levels. Plate: copper 1, bronze 10 (copper + tin), iron 20, steel 30
   (iron + coal), titanium 40 (new ore and rock), duskite 50 (+ coal), starsteel 60 (ore only), Starforged 70 (starsteel
