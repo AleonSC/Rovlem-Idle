@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Husbandry pens: "Buy in shop" now opens the Shop on Supplies, scrolled to Husbandry's animals
 - Shop tools now cost half the bars: bronze 25, iron 50, steel 100, duskite 200, starsteel 400 (coin prices unchanged)
 - Welcome back: the name plank now fades in gently instead of popping/spinning in (the ◆ on the rule fades too)
 - Shop: opening it while training a skill now scrolls Supplies to that skill's section (Buy items already picked it)
