@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Dev tools in the banner style
+- Decision: build the dev tools mockup (`mockups/dev-tools-banner`): plank head, fast forward and infinite resources always shown, three tabs (Items with category filters, Skills with a level stepper, Shortcuts in grouped cards).
+- Why: "Build the dev tools" (after the mockup). Category chips use the game's item categories (Resources, Bars, Food, Gear, Currency, Misc) rather than the mockup's Logs/Bark/Ores.
+
 ## 2026-12-17: The glow pulses
 - Decision: the circuit armour's and the Blade's glow pulses in game (the halo breathes, about every 1.8 s).
 - Why: "make the glow pulse in game" (after the pulse in the mockup GIF).

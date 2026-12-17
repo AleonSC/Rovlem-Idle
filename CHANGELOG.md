@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Dev tools (F1) have the banner look: fast forward and infinite resources always on top, then Items (with category filters and counts that no longer cover the names), Skills (a level stepper per skill) and Shortcuts (cheats grouped in cards) tabs
 - Appearance: the glow on the Circuit Suit, Grid Sentinel and Blade now pulses gently, in every scene and portrait
 - Cartography: the Wanderer rank now reads "Walk the open country around Lemrov on foot"
 - Cartography: the grassland survey now reads "the open fields around Lemrov"

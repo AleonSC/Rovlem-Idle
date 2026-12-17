@@ -20,6 +20,7 @@
 @import url("Styles/exchange.uss");
 @import url("Styles/queue.uss");
 @import url("Styles/reaper.uss");
+@import url("Styles/dev.uss");
 @import url("Styles/magnifier.uss");
 
 /* Lemrov's styles, split by area under Styles/. ORDER MATTERS: a later rule wins over an earlier one with the same

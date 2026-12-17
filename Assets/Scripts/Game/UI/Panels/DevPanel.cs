@@ -7,37 +7,43 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// F1 dev tool. Items tab: spawn any item into your bank. Pick an amount, then click items (shift-free: the
-    /// amount stays selected). "Remove" mode takes items away instead. Spawns don't count towards the
-    /// completion log or statistics (see Game.DevGive). Also shows the sidebar carousel's live numbers.
-    /// Skills tab: max or reset skill levels and ranks (Game.DevSetLevel). The header toggles infinite resources.
-    /// The time row fast-forwards through the offline catch-up path (GameRunner.DevFastForward).
+    /// F1 dev tool, a banner card over the game (look: Styles/dev.uss). Under the plank head, always shown: fast
+    /// forward (through the offline catch-up path, GameRunner.DevFastForward) and the infinite-resources toggle.
+    /// Three tabs:
+    /// Items: spawn any item into your bank. Pick an amount and Add or Remove, filter by category or search, then click
+    /// tiles (the amount stays selected). Spawns don't count towards the completion log or statistics (Game.DevGive).
+    /// Skills: a −/+ stepper, Max and Reset per skill, and for all of them (Game.DevSetLevel).
+    /// Shortcuts: one-click cheats in cards (economy, progress, tutorial, danger) and the sidebar carousel's live numbers.
     /// </summary>
     public sealed class DevPanel : Panel
     {
         static readonly int[] FastForwardMinutes = { 1, 10, 60, 8 * 60, 24 * 60 };
         static readonly long[] Amounts = { 1, 10, 100, 1000, 10000, 100000, 1000000 };
+        static readonly string[] TabNames = { "Items", "Skills", "Shortcuts" };
 
         Game game;
         readonly Toasts toasts;
         readonly Func<string> debugLine;
-        readonly TextField search;
-        readonly VisualElement amountRow;
-        readonly VisualElement grid;
-        readonly Label debugText;
-        readonly Button removeToggle, infiniteToggle, itemsTab, skillsTab;
-        readonly VisualElement itemsView, skillsView, skillList;
-        /// <summary>Each skill's "Lv 12 · Master" label, rebuilt when its level or rank changes.</summary>
-        sealed class LevelRow { public string SkillId; public Label Label; public long Stamp; }
+        TextField search;
+        VisualElement amountRow, catRow, grid, skillList;
+        Label debugText, itemsNote;
+        Button addSeg, removeSeg, infOff, infOn;
+        readonly Button[] tabs = new Button[3];
+        readonly VisualElement[] views = new VisualElement[3];
+        /// <summary>Each skill's level tag and rank line, rebuilt when its level or rank changes.</summary>
+        sealed class LevelRow { public string SkillId; public Label Level, Rank; public long Stamp; }
         readonly List<LevelRow> levelRows = new List<LevelRow>();
-        /// <summary>The item tiles' count labels, updated in place when the bank changes.</summary>
-        readonly List<KeyValuePair<string, Label>> tileCounts = new List<KeyValuePair<string, Label>>();
+        /// <summary>The item tiles' count tags, updated in place when the bank changes.</summary>
+        sealed class TileCount { public string Id; public Label Count; public VisualElement Tile; }
+        readonly List<TileCount> tileCounts = new List<TileCount>();
         Throttle debugCheck;
-        bool showSkills;
+        int tab;
         long amount = 100;
         bool removing;
+        /// <summary>The category filter; null = all.</summary>
+        ItemCategory? category;
         string lastSearch = "", lastTyped;
-        /// <summary>The tiles need building again (search, amount or tab changed); the bank only moves their counts.</summary>
+        /// <summary>The tiles need building again (search, amount, filter or tab changed); the bank only moves their counts.</summary>
         bool tilesDirty = true, countsDirty;
 
         public bool Visible { get; private set; }
@@ -46,96 +52,212 @@ namespace Lemrov.Unity.UI
         {
             this.toasts = toasts;
             this.debugLine = debugLine;
-            var win = Ui.Div("card", "dev-window");
+            var win = Banner.Card("card", "dev-window");
 
-            var head = Ui.Div("row", "dev-head");
-            head.Add(Ui.Text("DEV TOOLS", "dev-title"));
-            head.Add(Ui.Text("F1 to close", "dim", "small"));
-            var tabs = Ui.Div("tabs", "dev-tabs");
-            itemsTab = Ui.Btn("Items", () => SetTab(false), "tab");
-            skillsTab = Ui.Btn("Skills", () => SetTab(true), "tab");
-            tabs.Add(itemsTab);
-            tabs.Add(skillsTab);
-            head.Add(tabs);
-            infiniteToggle = Ui.Btn("Infinite resources", ToggleInfinite, "btn-ghost", "btn-small", "dev-infinite");
-            HoverCard.Hint(infiniteToggle, "Skills, upgrades, food and totems need nothing and spend nothing. Not saved.");
-            head.Add(infiniteToggle);
-            head.Add(Ui.CloseBtn(() => SetVisible(false), "Close", "dev-close"));
+            VisualElement left, right, col;
+            var head = Banner.Head(Art.Sprite(Art.Skill("settings"), 0, "Dev tools"), "Dev tools", out left, out right, out col, "window-plank-head", "dev-head");
+            left.Add(Banner.Tag("DEV BUILD", "dev-build-tag"));
+            right.Add(Banner.Tag("F1", "dim"));
+            right.Add(Ui.CloseBtn(() => SetVisible(false), "Close (F1)", "window-close"));
+            col.Add(Ui.Text("Testing only. Spawned items don't count toward the completion log or statistics.", "dim", "small", "dev-sub"));
             win.Add(head);
+            win.Add(BuildBar());
 
-            var time = Ui.Div("row", "dev-time");
-            time.Add(Ui.Text("Fast forward", "dim", "small", "dev-time-label"));
+            var tabRow = Ui.Div("row", "dev-tabs");
+            for (int i = 0; i < TabNames.Length; i++)
+            {
+                int n = i;
+                tabs[i] = Ui.Btn(TabNames[i], () => SetTab(n), "tab");
+                tabRow.Add(tabs[i]);
+            }
+            win.Add(tabRow);
+
+            views[0] = BuildItems();
+            views[1] = BuildSkillsView();
+            views[2] = BuildShortcuts();
+            foreach (var v in views) win.Add(v);
+
+            Root.Add(win);
+            MarkAmounts();
+            MarkCategory();
+            SetTab(0);
+            Ui.Show(Root, false);
+        }
+
+        /// <summary>Fast forward buttons and the infinite-resources Off/On toggle.</summary>
+        VisualElement BuildBar()
+        {
+            var bar = Ui.Div("row", "dev-bar");
+            bar.Add(Art.Sprite(Art.Load("Ui", "icon_time"), 0, "Fast forward", "dev-bar-icon"));
+            bar.Add(Ui.Text("FAST FORWARD", "dev-label", "dev-label-gold"));
             foreach (var m in FastForwardMinutes)
             {
                 double secs = m * 60.0;
-                var b = Ui.Btn(Format.Duration(secs), () => FastForward(secs), "btn-secondary", "btn-small");
+                var b = Ui.Btn("+" + Short(m), () => FastForward(secs), "btn-small", "dev-ff");
                 HoverCard.Hint(b, "Simulate " + Format.Duration(secs) + " away, like offline progress (24h cap).");
-                time.Add(b);
+                bar.Add(b);
             }
-            win.Add(time);
+            bar.Add(Ui.Text("like offline time · 24h cap", "dim", "small", "dev-bar-note"));
+            var inf = Ui.Text("Infinite resources", "dev-inf-label");
+            HoverCard.Hint(inf, "Skills, upgrades, food and totems need nothing and spend nothing. Not saved.");
+            bar.Add(inf);
+            var seg = Banner.Seg("dev-inf-seg");
+            infOff = Ui.Btn("Off", () => SetInfinite(false), "seg-btn");
+            infOn = Ui.Btn("On", () => SetInfinite(true), "seg-btn");
+            seg.Add(infOff);
+            seg.Add(infOn);
+            bar.Add(seg);
+            return bar;
+        }
 
-            itemsView = Ui.Div("dev-view");
-            win.Add(itemsView);
-            itemsView.Add(Ui.Text("Spawn items", "modal-section"));
+        /// <summary>"1m", "8h", "1d".</summary>
+        static string Short(int minutes)
+        {
+            if (minutes < 60) return minutes + "m";
+            if (minutes < 24 * 60) return (minutes / 60) + "h";
+            return (minutes / (24 * 60)) + "d";
+        }
+
+        VisualElement BuildItems()
+        {
+            var view = Ui.Div("dev-view");
             var tools = Ui.Div("row", "dev-tools");
             search = new TextField { value = "" };
             search.AddToClassList("search-field");
+            search.AddToClassList("dev-search");
+            search.textEdition.placeholder = "Search items…";
+            search.textEdition.hidePlaceholderOnFocus = true;
             tools.Add(search);
+            var mode = Banner.Seg("dev-mode-seg");
+            addSeg = Ui.Btn("Add", () => { removing = false; MarkAmounts(); }, "seg-btn");
+            removeSeg = Ui.Btn("Remove", () => { removing = true; MarkAmounts(); }, "seg-btn");
+            mode.Add(addSeg);
+            mode.Add(removeSeg);
+            tools.Add(mode);
+            tools.Add(Ui.Text("AMOUNT", "dev-label"));
             amountRow = Ui.Div("row", "dev-amounts");
             foreach (var a in Amounts)
             {
                 long n = a;
-                var b = Ui.Btn("+" + Format.Compact(n), () => { amount = n; MarkAmounts(); }, "btn-secondary", "btn-small", "dev-amount");
+                var b = new Button(() => { amount = n; MarkAmounts(); }) { text = Format.Compact(n) };
+                b.AddToClassList("banner-chip");
                 b.userData = n;
                 amountRow.Add(b);
             }
             tools.Add(amountRow);
-            removeToggle = Ui.Btn("Remove mode", () => { removing = !removing; MarkAmounts(); }, "btn-ghost", "btn-small");
-            tools.Add(removeToggle);
-            itemsView.Add(tools);
+            view.Add(tools);
+
+            catRow = Ui.Div("row", "dev-cats");
+            catRow.Add(CategoryChip("All", null));
+            foreach (ItemCategory c in Enum.GetValues(typeof(ItemCategory))) catRow.Add(CategoryChip(CategoryName(c), c));
+            itemsNote = Ui.Text("", "dim", "small", "dev-items-note");
+            catRow.Add(itemsNote);
+            view.Add(catRow);
 
             var scroll = new Carousel("dev-scroll");
-            grid = Ui.Div("item-grid", "dev-grid");
+            scroll.AddToClassList("dev-grid-box");
+            grid = Ui.Div("dev-grid");
             scroll.Add(grid);
-            itemsView.Add(scroll);
+            view.Add(scroll);
+            return view;
+        }
 
-            var quick = Ui.Div("row", "dev-quick");
-            quick.Add(Ui.Btn("+1M coins", () => Give(ItemIds.Coins, 1000000), "btn-primary", "btn-small"));
-            quick.Add(Ui.Btn("+100 of everything", GiveEverything, "btn-secondary", "btn-small"));
-            quick.Add(Ui.Btn("Open all areas", () => game.DevOpenAllAreas(), "btn-secondary", "btn-small"));
-            quick.Add(Ui.Btn("Master every skill", () => game.DevMasterAll(), "btn-secondary", "btn-small"));
-            quick.Add(Ui.Btn("Restart tutorial", () => game.DevRestartTutorial(), "btn-secondary", "btn-small"));
-            quick.Add(Ui.Btn("Tutorial: next step", () => game.DevTutorialStep(), "btn-secondary", "btn-small"));
-            quick.Add(Ui.Btn("Open the Reaper's Hall", () => game.DevOpenHall(), "btn-secondary", "btn-small"));
-            quick.Add(Ui.Btn("+10,000 souls", () => game.DevGiveSouls(10000), "btn-secondary", "btn-small"));
-            quick.Add(Ui.Btn("Instant death", () => { game.DevDie(); SetVisible(false); }, "btn-danger", "btn-small"));
-            quick.Add(Ui.Btn("Instant Stature death", () =>
+        Button CategoryChip(string text, ItemCategory? c)
+        {
+            var b = new Button(() => { category = c; MarkCategory(); }) { text = text.ToUpperInvariant() };
+            b.AddToClassList("banner-chip");
+            b.AddToClassList("dev-cat");
+            b.userData = c;
+            return b;
+        }
+
+        static string CategoryName(ItemCategory c)
+        {
+            switch (c)
+            {
+                case ItemCategory.Resource: return "Resources";
+                case ItemCategory.Bar: return "Bars";
+                case ItemCategory.Equipment: return "Gear";
+                default: return c.ToString();
+            }
+        }
+
+        VisualElement BuildSkillsView()
+        {
+            var view = Ui.Div("dev-view");
+            var top = Ui.Div("row", "dev-skills-top");
+            top.Add(Banner.Section("Every skill", null, "dev-grow"));
+            top.Add(Banner.Ribbon(Ui.Btn("MAX ALL", () => SetAll(XpTable.MaxLevel), "btn-primary"), "small"));
+            top.Add(Ui.Btn("Reset all", () => SetAll(1), "btn-small", "dev-reset-all"));
+            view.Add(top);
+            var scroll = new Carousel("dev-scroll");
+            skillList = Ui.Div("dev-skills");
+            scroll.Add(skillList);
+            view.Add(scroll);
+            return view;
+        }
+
+        VisualElement BuildShortcuts()
+        {
+            var view = Ui.Div("dev-view");
+            var scroll = new Carousel("dev-scroll");
+            var cards = Ui.Div("dev-cards");
+
+            var eco = Group("Economy", "resources", false);
+            eco.Add(Shortcut(Art.Item(ItemIds.Coins), "+1,000,000 coins", "Straight into the bank.", "Give", () => Give(ItemIds.Coins, 1000000)));
+            eco.Add(Shortcut(Art.Skill("bank"), "+100 of everything", "Every item in the game.", "Give", GiveEverything));
+            eco.Add(Shortcut(Art.Load("Hall", "soul"), "+10,000 souls", "For the Reaper's Hall.", "Give", () => game.DevGiveSouls(10000)));
+            cards.Add(eco);
+
+            var prog = Group("Progress", "unlocks", false);
+            prog.Add(Shortcut(Art.Skill("cartography"), "Open all areas", "Every map region and node.", "Open", () => game.DevOpenAllAreas()));
+            prog.Add(Shortcut(Art.Skill("statistics"), "Master every skill", "Top level and rank in all.", "Master", () => game.DevMasterAll()));
+            prog.Add(Shortcut(Art.Skill("hall"), "Open the Reaper's Hall", "Skips Beyond the Tear.", "Open", () => game.DevOpenHall()));
+            cards.Add(prog);
+
+            var tut = Group("Tutorial", "guide steps", false);
+            tut.Add(Shortcut(Art.Skill("questing"), "Restart tutorial", "Back to the first step.", "Restart", () => game.DevRestartTutorial()));
+            tut.Add(Shortcut(Art.Skill("questing"), "Next step", "Completes the current step.", "Skip", () => game.DevTutorialStep()));
+            cards.Add(tut);
+
+            var danger = Group("Danger", "closes this window", true);
+            danger.Add(Shortcut(Art.Skill("hitpoints"), "Instant death", "The Reaper takes his piece.", "Die", () => { game.DevDie(); SetVisible(false); }, true));
+            danger.Add(Shortcut(Art.Skill("melee"), "Instant Stature death", "Needs Stature mode on.", "Die", () =>
             {
                 var why = game.DevStatureKnockOut();
                 if (why != null) toasts.Show(why, "toast-danger");
                 else SetVisible(false);
-            }, "btn-danger", "btn-small"));
-            itemsView.Add(quick);
+            }, true));
+            cards.Add(danger);
 
-            itemsView.Add(Ui.Text("Sidebar carousel", "modal-section"));
+            var debug = Banner.DimCard("dev-group", "dev-debug-card");
+            debug.Add(Banner.Section("Debug", "sidebar carousel"));
             debugText = Ui.Text("", "dim", "small", "dev-debug");
-            itemsView.Add(debugText);
+            debug.Add(debugText);
+            cards.Add(debug);
 
-            skillsView = Ui.Div("dev-view");
-            var allRow = Ui.Div("row", "dev-quick");
-            allRow.Add(Ui.Btn("Max all skills", () => SetAll(XpTable.MaxLevel), "btn-primary", "btn-small"));
-            allRow.Add(Ui.Btn("Reset all skills", () => SetAll(1), "btn-secondary", "btn-small"));
-            skillsView.Add(allRow);
-            var skillScroll = new Carousel("dev-scroll");
-            skillList = Ui.Div("dev-skills");
-            skillScroll.Add(skillList);
-            skillsView.Add(skillScroll);
-            win.Add(skillsView);
+            scroll.Add(cards);
+            view.Add(scroll);
+            return view;
+        }
 
-            Root.Add(win);
-            MarkAmounts();
-            SetTab(false);
-            Ui.Show(Root, false);
+        static VisualElement Group(string title, string note, bool danger)
+        {
+            var g = danger ? Banner.Card("dev-group", "dev-danger") : Banner.DimCard("dev-group");
+            g.Add(Banner.Section(title, note));
+            return g;
+        }
+
+        static VisualElement Shortcut(Texture2D icon, string title, string desc, string action, Action onClick, bool danger = false)
+        {
+            var row = Ui.Div("row", "dev-row");
+            row.Add(Banner.Well(Art.Sprite(icon, Art.Px1, title), "dev-row-well"));
+            var text = Ui.Div("dev-row-text");
+            text.Add(Ui.Text(title, "dev-row-title"));
+            text.Add(Ui.Text(desc, "dim", "small"));
+            row.Add(text);
+            row.Add(Ui.Btn(action, onClick, "btn-small", danger ? "btn-danger" : "dev-row-btn"));
+            return row;
         }
 
         public void Bind(Game g)
@@ -149,29 +271,30 @@ namespace Lemrov.Unity.UI
             MarkInfinite();
         }
 
-        void SetTab(bool skills)
+        void SetTab(int n)
         {
-            showSkills = skills;
-            itemsTab.EnableInClassList("selected", !skills);
-            skillsTab.EnableInClassList("selected", skills);
-            Ui.Show(itemsView, !skills);
-            Ui.Show(skillsView, skills);
+            tab = n;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                tabs[i].EnableInClassList("selected", i == n);
+                Ui.Show(views[i], i == n);
+            }
             tilesDirty = true;
         }
 
-        void ToggleInfinite()
+        void SetInfinite(bool on)
         {
-            if (game == null) return;
-            game.DevInfiniteResources = !game.DevInfiniteResources;
+            if (game == null || game.DevInfiniteResources == on) return;
+            game.DevInfiniteResources = on;
             MarkInfinite();
-            toasts.Show("Infinite resources " + (game.DevInfiniteResources ? "on" : "off"), "toast-dev", null, null, 1.5f);
+            toasts.Show("Infinite resources " + (on ? "on" : "off"), "toast-dev", null, null, 1.5f);
         }
 
         void MarkInfinite()
         {
             bool on = game != null && game.DevInfiniteResources;
-            infiniteToggle.EnableInClassList("selected", on);
-            Ui.SetText(infiniteToggle, "Infinite resources: " + (on ? "ON" : "OFF"));
+            infOn.EnableInClassList("selected", on);
+            infOff.EnableInClassList("selected", !on);
         }
 
         void BuildSkills()
@@ -182,16 +305,31 @@ namespace Lemrov.Unity.UI
             foreach (var sk in game.Content.SkillList)
             {
                 string id = sk.Id;
-                var row = Ui.Div("row", "dev-skill");
-                row.Add(Art.Sprite(Art.Skill(id), Art.Px1, sk.Name, "chip-icon"));
-                row.Add(Ui.Text(sk.Name, "dev-skill-name"));
-                var lvl = Ui.Text("", "dev-skill-level");
-                row.Add(lvl);
-                levelRows.Add(new LevelRow { SkillId = id, Label = lvl });
+                var row = Ui.Div("row", "dev-row", "dev-skill");
+                row.Add(Banner.Well(Art.Sprite(Art.Skill(id), Art.Px1, sk.Name), "dev-row-well"));
+                var text = Ui.Div("dev-row-text");
+                text.Add(Ui.Text(sk.Name, "dev-row-title"));
+                var rank = Ui.Text("", "dim", "small");
+                text.Add(rank);
+                row.Add(text);
+                var lr = new LevelRow { SkillId = id, Rank = rank };
+                var step = Ui.Div("row", "dev-stepper");
+                step.Add(Ui.IconBtn("icon_minus", () => Step(id, -1), "One level down"));
+                lr.Level = Banner.Tag("", "dev-level");
+                step.Add(lr.Level);
+                step.Add(Ui.IconBtn("icon_plus", () => Step(id, 1), "One level up"));
+                row.Add(step);
                 row.Add(Ui.Btn("Max", () => SetLevel(id, XpTable.MaxLevel), "btn-ghost", "btn-small"));
                 row.Add(Ui.Btn("Reset", () => SetLevel(id, 1), "btn-ghost", "btn-small"));
+                levelRows.Add(lr);
                 skillList.Add(row);
             }
+        }
+
+        void Step(string skillId, int by)
+        {
+            int to = Math.Max(1, Math.Min(XpTable.MaxLevel, game.State.Level(skillId) + by));
+            if (to != game.State.Level(skillId)) game.DevSetLevel(skillId, to);
         }
 
         void SetLevel(string skillId, int level)
@@ -200,11 +338,17 @@ namespace Lemrov.Unity.UI
             toasts.Show(game.Content.Skill(skillId).Name + " → level " + game.State.Level(skillId) + RankSuffix(skillId), "toast-dev", null, Art.Skill(skillId), 1.5f);
         }
 
-        /// <summary>" · Master" for a skill with a career, else empty.</summary>
-        string RankSuffix(string skillId)
+        /// <summary>The skill's career rank ("Master"), or null for a skill without one.</summary>
+        string RankName(string skillId)
         {
             var sk = game.Content.Skill(skillId);
-            return sk != null && sk.HasRanks ? " · " + Ranks.Current(game.Content, game.State, skillId).Name : "";
+            return sk != null && sk.HasRanks ? Ranks.Current(game.Content, game.State, skillId).Name : null;
+        }
+
+        string RankSuffix(string skillId)
+        {
+            var r = RankName(skillId);
+            return r != null ? " · " + r : "";
         }
 
         void SetAll(int level)
@@ -238,22 +382,40 @@ namespace Lemrov.Unity.UI
             {
                 var b = c as Button;
                 if (b == null) continue;
-                long n = (long)b.userData;
-                b.EnableInClassList("selected", n == amount);
-                Ui.SetText(b, (removing ? "−" : "+") + Format.Compact(n));
+                b.EnableInClassList("selected", (long)b.userData == amount);
             }
-            removeToggle.EnableInClassList("selected", removing);
+            addSeg.EnableInClassList("selected", !removing);
+            removeSeg.EnableInClassList("selected", removing);
+            tilesDirty = true;
+        }
+
+        void MarkCategory()
+        {
+            foreach (var c in catRow.Children())
+            {
+                var b = c as Button;
+                if (b == null) continue;
+                b.EnableInClassList("selected", Equals(b.userData as ItemCategory?, category));
+            }
             tilesDirty = true;
         }
 
         public override void Refresh()
         {
             if (!Visible || game == null) return;
-            if (showSkills)
+            if (tab == 1)
             {
                 foreach (var r in levelRows)
                     if (new Stamp().Add((long)game.State.Level(r.SkillId)).Add((long)Ranks.Of(game.State, r.SkillId)).Changed(ref r.Stamp))
-                        Ui.SetText(r.Label, "Lv " + game.State.Level(r.SkillId) + RankSuffix(r.SkillId));
+                    {
+                        Ui.SetText(r.Level, "LV " + game.State.Level(r.SkillId));
+                        Ui.SetText(r.Rank, RankName(r.SkillId) ?? "No career");
+                    }
+                return;
+            }
+            if (tab == 2)
+            {
+                if (debugCheck.Due(0.2f)) Ui.SetText(debugText, debugLine());
                 return;
             }
             string typed = search.value ?? "";
@@ -262,9 +424,15 @@ namespace Lemrov.Unity.UI
             else if (countsDirty)
             {
                 countsDirty = false;
-                foreach (var kv in tileCounts) Ui.SetText(kv.Value, Format.Compact(game.State.Bank.Count(kv.Key)));
+                foreach (var t in tileCounts) SetCount(t);
             }
-            if (debugCheck.Due(0.2f)) Ui.SetText(debugText, debugLine());
+        }
+
+        void SetCount(TileCount t)
+        {
+            long n = game.State.Bank.Count(t.Id);
+            Ui.SetText(t.Count, Format.Compact(n));
+            t.Tile.EnableInClassList("none", n == 0);
         }
 
         void Build(string q)
@@ -272,20 +440,28 @@ namespace Lemrov.Unity.UI
             tilesDirty = countsDirty = false;
             grid.Clear();
             tileCounts.Clear();
+            int shown = 0;
             foreach (var it in game.Content.ItemList)
             {
+                if (category.HasValue && it.Category != category.Value) continue;
                 if (q.Length > 0 && !it.Name.ToLowerInvariant().Contains(q) && !it.Id.Contains(q)) continue;
                 var item = it;
-                var tile = Ui.Div("item-tile", "dev-tile");
+                var tile = Ui.Div("dev-tile");
                 HoverCard.Hint(tile, it.Name + (removing ? ": click to remove " : ": click to add ") + Format.Whole(amount));
-                tile.Add(ItemIcon.Make(it, it.Id, "icon-large"));
-                var count = Ui.Text(Format.Compact(game.State.Bank.Count(it.Id)), "item-count");
-                tile.Add(count);
-                tileCounts.Add(new KeyValuePair<string, Label>(it.Id, count));
+                var well = Banner.Well(ItemIcon.Plain(it, it.Id, "icon-large"), "dev-tile-well");
+                var count = Banner.Tag("", "dim", "dev-tile-count");
+                count.pickingMode = PickingMode.Ignore;
+                well.Add(count);
+                tile.Add(well);
                 tile.Add(Ui.Text(it.Name, "dev-tile-name"));
+                var tc = new TileCount { Id = it.Id, Count = count, Tile = tile };
+                SetCount(tc);
+                tileCounts.Add(tc);
                 Ui.OnClick(tile, e => Give(item.Id, removing ? -amount : amount));
                 grid.Add(tile);
+                shown++;
             }
+            Ui.SetText(itemsNote, Format.Whole(shown) + " items · click a tile to " + (removing ? "remove " : "add ") + Format.Whole(amount));
         }
 
         void Give(string itemId, long n)
