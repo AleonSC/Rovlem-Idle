@@ -506,6 +506,37 @@ def bench_clips(item):
     return clips
 
 
+def sawhorse_frame(item, lift=0, k=0):
+    """Construction: a board across two sawhorses with the piece being built on it (its item sprite)."""
+    f = frame()
+    d = ImageDraw.Draw(f)
+    cx, base = PIVOT[0], PIVOT[1]
+    wood, dark, board = hexc("#9a6a3c"), hexc("#5a3b1f"), hexc("#dcb47c")
+    for sx in (cx - 9, cx + 8):  # sawhorses: splayed legs under a short beam
+        d.line([(sx - 4, base), (sx, base - 10)], fill=OUTLINE, width=3)
+        d.line([(sx + 4, base), (sx, base - 10)], fill=OUTLINE, width=3)
+        d.line([(sx - 4, base - 1), (sx, base - 10)], fill=dark)
+        d.line([(sx + 4, base - 1), (sx, base - 10)], fill=wood)
+    d.rectangle([cx - 15, base - 13, cx + 14, base - 9], fill=OUTLINE)  # the board
+    d.rectangle([cx - 14, base - 12, cx + 13, base - 10], fill=board)
+    d.line([(cx - 14, base - 12), (cx + 13, base - 12)], fill=shade(board, 1.2))
+    d.point((cx - 9 + k % 2 * 18, base - 11), fill=shade(board, 0.7))
+    piece = item_small(item, 16)
+    f.alpha_composite(piece, (cx - 8, base - 28 - lift))
+    return f
+
+
+def sawhorse_clips(item):
+    clips = {"idle": [sawhorse_frame(item, 0, 0), sawhorse_frame(item, 0, 1)]}
+    hit = []
+    for i in range(4):
+        f = sawhorse_frame(item, lift=1 if i == 0 else 0)
+        burst(f, PIVOT[0] - 3, PIVOT[1] - 14, i + 1, [hexc("#e6c88a"), hexc("#c99a5c"), hexc("#f4e2b8")], n=9, speed=2.4, grav=0.6, size=1, seed=21)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
 def desk_frame(item, glow=0.0):
     """Scribe's writing desk: a slanted top with the glyph tablet on it, glowing as it is finished."""
     f = frame()
@@ -928,6 +959,8 @@ def target_clips(skill, node_id):
         return incense_clips(node_id[len("make_"):]) if node_id.startswith("make_incense_") else pyre_clips(node_id)
     if skill == "herblore":
         return cauldron_clips(node_id[len("brew_"):])
+    if skill == "construction":
+        return sawhorse_clips(node_id[len("build_"):])
     if skill == "sailing":
         if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
@@ -953,7 +986,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_hay_rack"]
+                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_hay_rack", "craft_carpenters_bench"]
                + ["craft_cooking_dish", "craft_molten_glass", "craft_vial"])
 CRAFT_SHOW = {}
 
@@ -981,6 +1014,7 @@ SCENE_NODES = {
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS] + ["make_" + i for i in artgen.INCENSE],
     "herblore": ["brew_" + p for p in artgen.POTIONS],
+    "construction": ["build_" + i for i in artgen.BUILD_IDS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
                  "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
@@ -1067,7 +1101,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16, "brew": 0.34, "tend": 0.48}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16, "brew": 0.34, "tend": 0.48, "build": 0.34}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "survey":  # a leather spyglass with rings in the tier's metal
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (hx + ca * 0.10, hy - sa * 0.10)], hexc("#6b4426"), 0.08)
@@ -1083,6 +1117,15 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             mx, my = hx + ca * 0.08, hy - sa * 0.08
             c.line([(mx - ca * 0.02, my + sa * 0.02), (mx + ca * 0.02, my - sa * 0.02)], steel, 0.06)
             c.ellipse(tx - 0.03, ty - 0.02, tx + 0.05, ty + 0.06, shade(wood, 1.2))
+            c.circle(hx, hy, 0.03, skin)
+            return
+        if tool == "build":  # a claw hammer (the tool tier): a short handle, the head across its end, the claw behind
+            c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.04)
+            c.poly([(tx - ca * 0.02 + px * 0.08, ty + sa * 0.02 + py * 0.08), (tx + ca * 0.05 + px * 0.08, ty - sa * 0.05 + py * 0.08),
+                    (tx + ca * 0.04 - px * 0.02, ty - sa * 0.04 - py * 0.02), (tx - ca * 0.02 - px * 0.02, ty + sa * 0.02 - py * 0.02)], steel)
+            c.poly([(tx - px * 0.02, ty - py * 0.02), (tx - px * 0.09 - ca * 0.04, ty - py * 0.09 + sa * 0.04),
+                    (tx + ca * 0.02 - px * 0.02, ty - sa * 0.02 - py * 0.02)], shade(steel, 0.75))  # the claw
+            c.line([(tx + px * 0.08, ty + py * 0.08), (tx + px * 0.08 + ca * 0.04, ty + py * 0.08 - sa * 0.04)], shade(steel, 1.4), 0.02)
             c.circle(hx, hy, 0.03, skin)
             return
         if tool == "pray":  # a censer swinging on its chain (the tool tier), trailing smoke
@@ -1188,11 +1231,12 @@ VERB_POSES = {
     "survey": (-10, 5, 18, 26, 30, 4, -6),            # raise the spyglass to the eye, hold, lower it on the sighting
     "pray": (-20, -5, 10, 25, 40, 55, 10),
     "brew": (-50, -40, -30, -45, -60, -70, -55),
-    "tend": (-35, -25, -5, 20, 40, -10, -30),          # dig the fork into the straw, then pitch it up       # stir the paddle round the pot            # swing the censer up over the pyre, then let it fall back
+    "tend": (-35, -25, -5, 20, 40, -10, -30),
+    "build": (30, 52, 76, 100, 58, 14, 22),            # raise the hammer, then knock it down onto the piece          # dig the fork into the straw, then pitch it up       # stir the paddle round the pot            # swing the censer up over the pyre, then let it fall back
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25, "brew": -50, "tend": -50}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25, "brew": -50, "tend": -50, "build": -55}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -2219,6 +2263,38 @@ def background_herblore(w=128, h=48):
     return img
 
 
+def background_construction(w=128, h=48):
+    """A carpenter's yard under an open shed: a timber frame going up behind, stacked planks, a saw and tools on the
+    back wall, sawdust on packed earth."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#8ab4dc", "#9cc0e0", "#b0cce4", "#c4d8e8"])
+    d.rectangle([0, 6, w, 39], fill=hexc("#6a5038"))  # the shed's back wall: boards
+    for x in range(0, w, 6):
+        d.line([(x, 6), (x, 39)], fill=hexc("#5a4230"))
+    d.rectangle([0, 3, w, 6], fill=hexc("#4a3424"))  # roof beam and rafters
+    for x in range(4, w, 24):
+        d.line([(x, 0), (x + 6, 6)], fill=hexc("#3a281a"))
+    for x in (14, 70):  # a frame going up: posts, a sill and a brace
+        d.rectangle([x, 12, x + 1, 39], fill=hexc("#c99a5c"))
+        d.rectangle([x + 22, 12, x + 23, 39], fill=hexc("#c99a5c"))
+        d.rectangle([x, 12, x + 23, 13], fill=hexc("#dcb47c"))
+        d.line([(x + 2, 37), (x + 21, 14)], fill=hexc("#b8884a"))
+    for k, y in enumerate((36, 33, 30, 27)):  # a stack of planks
+        d.rectangle([44 - k, y, 64 + k % 2, y + 2], fill=hexc(("#dcb47c", "#c99a5c", "#d6cc8a", "#e0b070")[k]))
+        d.line([(44 - k, y + 2), (64 + k % 2, y + 2)], fill=hexc("#7a5a3a"))
+    d.polygon([(100, 16), (116, 16), (114, 20), (102, 20)], fill=hexc("#c9d6e4"))  # a saw on the wall
+    d.rectangle([116, 15, 119, 20], fill=hexc("#8a5a32"))
+    d.line([(104, 24), (110, 30)], fill=hexc("#8a5a32"))  # a hammer and a square
+    d.rectangle([109, 22, 112, 24], fill=hexc("#7a828c"))
+    d.line([(118, 24), (118, 32)], fill=hexc("#c9d6e4"))
+    d.line([(118, 32), (124, 32)], fill=hexc("#c9d6e4"))
+    d.rectangle([0, h - 8, w, h], fill=hexc("#7a6448"))  # packed earth with sawdust
+    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#9a8460"))
+    for x in range(3, w, 7):
+        d.point((x, h - 6 + (x * 7) % 5), fill=hexc("#e6c88a"))
+    return img
+
+
 def background_cooking(w=128, h=48):
     """Cosy kitchen: plank wall, a shelf of pots, a night window, floorboards."""
     img = Image.new("RGBA", (w, h))
@@ -2725,6 +2801,7 @@ BACKGROUNDS = {
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
     "sailing": background_sailing, "farming": background_farming, "cartography": background_cartography,
     "devotion": background_devotion, "herblore": background_herblore, "husbandry": background_husbandry,
+    "construction": background_construction,
 }
 
 

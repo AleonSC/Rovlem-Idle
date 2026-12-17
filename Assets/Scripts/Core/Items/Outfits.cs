@@ -38,12 +38,13 @@ namespace Lemrov
 
         /// <summary>
         /// The item a skill's work uses in a slot: what you wear. Farming's plots grow while you wear another skill's
-        /// gear, so for it, what its own gear set's active loadout holds (put there with the bank's Equip).
+        /// gear, so for it, what its own gear set's active loadout holds (put there with the bank's Equip). The same for
+        /// Husbandry's pens and Construction (its gloves help the ribbons at home while you fight).
         /// </summary>
         public static string InUse(GameContent c, GameState s, string skillId, EquipSlot slot)
         {
             var sk = c.Skill(skillId);
-            if (sk == null || (!sk.HasPlots && !sk.HasPens) || s.GearSetWorn == skillId) return Gear.Worn(s, slot);
+            if (sk == null || (!sk.HasPlots && !sk.HasPens && skillId != Home.SkillId) || s.GearSetWorn == skillId) return Gear.Worn(s, slot);
             GearSet set;
             string id;
             return s.GearSets.TryGetValue(skillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;

@@ -43,7 +43,7 @@ namespace Lemrov.Unity.UI
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
         /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk, a hammer on the bar), so the
         /// worker is drawn over it (anim.py ROCK_STRIKE, PLAYER_CHOP, VERB_POSES["smith"]).</summary>
-        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith", "feed", "play", "groom" };
+        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith", "build", "feed", "play", "groom" };
         /// <summary>Husbandry's care kinds (CareKind order): tending a pen animal shows "player_feed", "_play" or "_groom"
         /// (anim.py CARE_VERBS) instead of the skill's pitchfork. The worker stands in front so the grain, wand and brush show.</summary>
         static readonly string[] CareVerbs = { "feed", "play", "groom" };

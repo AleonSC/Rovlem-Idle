@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- New skill (work in progress): Construction. Turn logs, bars, clay and cloth into planks, nails, bricks and furniture (Wooden Stool at 1 up to the Golden Statue at 99), then place it in your Home: the new house button in the top bar. Four rooms (Hall, then a door opens the Workshop, a trapdoor the Cellar and a staircase Upstairs); Edit lets you drag pieces from the bank into a room (or tap to place), move them and take them down (they go back to the bank). Every monster now has a rare ribbon (1 in 500 kills, once): hang it on a Ribbon Board at home for +5% damage against that monster. Comes with a pet (Mortar the Badger), outfit, gloves, shop upgrades and the Carpenter's Bench workplace
+
 - Wiki, top bar and bank: the search boxes now show a gold typing cursor when you click into them
 - Dev tools (F1): new Quests tab: every quest with its status and current step, and Next step, Finish and Reset buttons (plus Finish all and Reset all)
 - Dev tools (F1): the window opens centred over the game again instead of squashed along the bottom

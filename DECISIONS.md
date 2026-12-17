@@ -21,6 +21,9 @@ Entry format:
   where to place furniture and doors that lead to other rooms"); "any time from a home button, mock it up".
 - Rejected: a homestead of always-on bonus rooms, and town contracts (the first plan); showing the house only while
   training Construction.
+- Then: the mockup was approved and built ("Approve and build it"). The Construction skill page shows a "work in
+  progress" note at the top, and the work is merged when done ("add a "work in progress" note at the top of the skill
+  window. also merge after").
 
 ## 2026-12-17: Dev tools filters match the mockup
 - Decision: the Items tab's filter chips are the mockup's: All, Logs, Bark, Ores, Bars, Orbs, Food, Gear, Pets (Pets gives or takes pets).

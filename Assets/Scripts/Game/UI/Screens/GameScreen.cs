@@ -92,6 +92,7 @@ namespace Lemrov.Unity.UI
         const string AchievementsKey = "#achievements";
         const string SettingsKey = "#settings";
         const string AppearanceKey = "#appearance";
+        const string HomeKey = "#home";
         readonly GameRunner runner;
         AchievementFx achievementFx;
         LootFlight lootFlight;
@@ -162,6 +163,7 @@ namespace Lemrov.Unity.UI
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
+            PanelIcon(topIconsRight, HomeKey, "Home");
             PanelIcon(topIconsRight, AppearanceKey, "Appearance");
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
