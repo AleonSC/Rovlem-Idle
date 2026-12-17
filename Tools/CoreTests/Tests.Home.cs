@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using Lemrov;
+using Lemrov.Save;
+using Lemrov.Util;
+
+static partial class Tests
+{
+    /// <summary>Placing, moving and taking down furniture; rows don't clash; doors open rooms and stay while the room is used.</summary>
+    static void HomePlacing()
+    {
+        var g = NewGame(3);
+        Check(Home.IsOpen(content, g.State, Home.Hall) && !Home.IsOpen(content, g.State, Home.Workshop), "only the Hall starts open");
+        Check(g.PlaceFurniture(Home.Hall, "oak_chair", 0) != null, "nothing in the bank: refused");
+        g.State.Bank.Add("oak_chair", 2);
+        g.State.Bank.Add("plain_table", 1);
+        g.State.Bank.Add("window", 1);
+        g.State.Bank.Add("red_rug", 1);
+        Check(g.PlaceFurniture(Home.Hall, "oak_chair", 0) == null && g.State.Bank.Count("oak_chair") == 1, "placed: out of the bank");
+        Check(g.State.Stats.Get(Stat.FurniturePlaced) == 1, "counted");
+        Check(g.OwnedCount("oak_chair") == 2, "a placed piece still counts as owned");
+        Check(g.PlaceFurniture(Home.Hall, "plain_table", 0) != null, "same floor cell: blocked");
+        Check(g.PlaceFurniture(Home.Hall, "plain_table", Home.Columns - 1) != null, "past the right edge: blocked");
+        Check(g.PlaceFurniture(Home.Hall, "plain_table", 1) == null, "next to it: fine");
+        Check(g.PlaceFurniture(Home.Hall, "window", 0) == null, "a wall piece above the floor ones: fine");
+        Check(g.PlaceFurniture(Home.Hall, "red_rug", 0) == null, "a rug under them: fine");
+        Check(g.PlaceFurniture(Home.Workshop, "oak_chair", 5) != null, "a closed room takes nothing");
+        Check(g.MoveFurniture(Home.Hall, 0, 1) != null && g.MoveFurniture(Home.Hall, 0, 10) == null && g.PiecesIn(Home.Hall)[0].Col == 10, "move: blocked by the table, fine further on");
+        Check(g.MoveFurniture(Home.Hall, 1, 2) == null, "a piece can move over its own old cells");
+
+        // Doors
+        g.State.Bank.Add("oak_door", 1);
+        g.State.Bank.Add("staircase", 1);
+        Check(g.PlaceFurniture(Home.Hall, "oak_door", 14) == null && Home.IsOpen(content, g.State, Home.Workshop), "the oak door opens the Workshop");
+        g.State.Bank.Add("oak_door", 1);
+        Check(g.PlaceFurniture(Home.Hall, "oak_door", 4) != null, "a second door to the same room: refused");
+        Check(g.PlaceFurniture(Home.Workshop, "staircase", 0) == null && Home.IsOpen(content, g.State, Home.Upstairs), "a staircase in the Workshop opens Upstairs");
+        Check(g.PlaceFurniture(Home.Workshop, "oak_chair", 5) == null, "the Workshop takes furniture now");
+        int doorAt = g.PiecesIn(Home.Hall).FindIndex(p => p.ItemId == "oak_door");
+        Check(g.PickUpFurniture(Home.Hall, doorAt) != null, "the door stays while the Workshop is in use");
+        Check(g.ClearRoom(Home.Workshop) == 2 && g.PiecesIn(Home.Workshop) == null && !Home.IsOpen(content, g.State, Home.Upstairs)
+            && g.State.Bank.Count("staircase") == 1, "clearing the Workshop takes the chair and the staircase (Upstairs is empty)");
+        Check(g.PickUpFurniture(Home.Hall, doorAt) == null && !Home.IsOpen(content, g.State, Home.Workshop), "the empty Workshop's door comes down");
+    }
+
+    /// <summary>Ribbons: a monster's rare drop, one each; hung on a Display it adds damage against that monster only; save round trip.</summary>
+    static void HomeRibbons()
+    {
+        foreach (var m in content.MonsterList)
+        {
+            var r = content.Item(Home.RibbonId(m.Id));
+            Check(r != null && r.Unique && r.RibbonOf == m.Id, m.Id + " has a ribbon");
+        }
+        var g = NewGame(4);
+        var goblin = content.Monster("goblin");
+        var bandit = content.Monster("bandit");
+        var lo = CombatLoadout.Of(content, g.State);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(60);
+        g.InvalidateStats();
+        int before = CombatFormulas.PlayerMaxHit(content, g.State, lo, goblin);
+        g.State.Bank.Add("ribbon_board", 1);
+        g.State.Bank.Add("ribbon_goblin", 1);
+        Check(g.PlaceFurniture(Home.Hall, "ribbon_board", 3) == null, "board placed");
+        var board = g.PiecesIn(Home.Hall)[0];
+        Check(board.Ribbons != null && board.Ribbons.Length == 3, "three pegs");
+        Check(g.HangRibbon(Home.Hall, 0, 0, "oak_chair") != null && g.HangRibbon(Home.Hall, 0, 0, "ribbon_bandit") != null, "only ribbons you hold");
+        Check(g.HangRibbon(Home.Hall, 0, 1, "ribbon_goblin") == null && g.State.Bank.Count("ribbon_goblin") == 0 && Home.IsHung(g.State, "ribbon_goblin"), "hung");
+        Check(Math.Abs(Home.RibbonBonus(content, g.State, goblin) - GameRules.RibbonDamage) < 1e-9 && Home.RibbonBonus(content, g.State, bandit) == 0, "+5% vs goblins only");
+        int after = CombatFormulas.PlayerMaxHit(content, g.State, lo, goblin);
+        Check(before >= 20 && after > before && after <= Math.Floor(before * (1 + GameRules.RibbonDamage)) + 1, "max hit vs goblins rises: " + before + " → " + after);
+        Check(CombatFormulas.PlayerMaxHit(content, g.State, lo, bandit) == CombatFormulas.PlayerMaxHit(content, g.State, lo, bandit) && Home.RibbonBonus(content, g.State, bandit) == 0, "bandits unchanged");
+        // One each: a hung ribbon still counts, so no second one drops.
+        g.GainItem("ribbon_goblin", 1);
+        Check(g.State.Bank.Count("ribbon_goblin") == 0, "a hung ribbon blocks a second");
+        // Save round trip
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        var g2 = new Game(content, s, new SystemRng(1));
+        Check(g2.PiecesIn(Home.Hall) != null && g2.PiecesIn(Home.Hall)[0].Ribbons[1] == "ribbon_goblin" && Home.IsHung(g2.State, "ribbon_goblin"), "saved and loaded");
+        // Take it down
+        Check(g.TakeDownRibbon(Home.Hall, 0, 1) && g.State.Bank.Count("ribbon_goblin") == 1 && Home.RibbonBonus(content, g.State, goblin) == 0, "taken down: back in the bank, no bonus");
+        Check(g.HangRibbon(Home.Hall, 0, 2, "ribbon_goblin") == null && g.PickUpFurniture(Home.Hall, 0) == null
+            && g.State.Bank.Count("ribbon_goblin") == 1 && g.State.Bank.Count("ribbon_board") == 1, "taking the board down returns its ribbons");
+        // Bad saves: unknown items and rooms go, extra ribbons return to the bank.
+        var bs = NewGame(6).State;
+        bs.Home.Room(Home.Hall).Add(new PlacedPiece { ItemId = "nope", Col = 0 });
+        bs.Home.Room(Home.Hall).Add(new PlacedPiece { ItemId = "oak_chair", Col = 99 });
+        bs.Home.Room(Home.Hall).Add(new PlacedPiece { ItemId = "ribbon_board", Col = 4, Ribbons = new[] { "ribbon_goblin", "log_oak", null, "ribbon_bandit" } });
+        bs.Home.Room("attic").Add(new PlacedPiece { ItemId = "crate", Col = 0 });
+        var bad = SaveSerializer.FromJson(SaveSerializer.ToJson(bs));
+        var g3 = new Game(content, bad, new SystemRng(1));
+        var hall = g3.PiecesIn(Home.Hall);
+        Check(hall != null && hall.Count == 1 && hall[0].ItemId == "ribbon_board" && hall[0].Ribbons.Length == 3 && hall[0].Ribbons[0] == "ribbon_goblin" && hall[0].Ribbons[1] == null,
+            "bad pieces dropped, pegs trimmed");
+        Check(g3.State.Bank.Count("oak_chair") == 1 && g3.State.Bank.Count("crate") == 1 && g3.State.Bank.Count("ribbon_bandit") == 1 && g3.PiecesIn("attic") == null,
+            "known items come back to the bank");
+    }
+
+    /// <summary>The Carpenter's Gloves raise every hung ribbon's bonus.</summary>
+    static void HomeGloves()
+    {
+        var gl = Gloves.For(content, Home.SkillId);
+        Check(gl != null && gl.Glove.Perk == GlovePerk.Proud, "Construction's gloves: Proud");
+        var g = NewGame(5);
+        g.State.Bank.Add("ribbon_board", 1);
+        g.State.Bank.Add("ribbon_goblin", 1);
+        g.PlaceFurniture(Home.Hall, "ribbon_board", 0);
+        g.HangRibbon(Home.Hall, 0, 0, "ribbon_goblin");
+        g.State.Skill(Home.SkillId).Xp = XpTable.XpForLevel(99);
+        g.State.Bank.Add(gl.Id, 1);
+        string why;
+        Check(g.Equip(gl.Id, out why), "worn in the Construction set: " + why);
+        Check(Math.Abs(Home.RibbonBonus(content, g.State, content.Monster("goblin")) - GameRules.RibbonDamage * (1 + gl.Glove.Value)) < 1e-9, "ribbons give more");
+    }
+}

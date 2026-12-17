@@ -335,6 +335,7 @@ namespace Lemrov.Unity.UI
                 else if (key == AchievementsKey) p = new AchievementsPanel(game);
                 else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
                 else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
+                else if (key == HomeKey) p = new HomePanel(game, toasts);
                 else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;

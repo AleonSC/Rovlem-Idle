@@ -144,6 +144,9 @@ static partial class Tests
         Run("Herblore: potion belt, doses, auto-drink, save", PotionBelt);
         Run("Herblore: skilling and combat potion effects", PotionEffects);
         Run("Herblore: vials from the shop, brewing, gloves", HerbloreBrewing);
+        Run("Home: place, move, take down, rows, doors open rooms", HomePlacing);
+        Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
+        Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);

@@ -41,7 +41,7 @@ namespace Lemrov
     /// Every static definition (items, skills with their nodes, monsters), looked up by id.
     /// Built in code by <see cref="ContentDb"/> for now; later it can be filled from ScriptableObjects.
     /// </summary>
-    public sealed class GameContent
+    public sealed partial class GameContent
     {
         readonly Dictionary<string, ItemDef> items = new Dictionary<string, ItemDef>();
         readonly Dictionary<string, SkillDef> skills = new Dictionary<string, SkillDef>();
@@ -859,12 +859,13 @@ namespace Lemrov
             foreach (var it in ItemList)
             {
                 bool tier0 = it.Equip != null && it.Equip.NoAmmo;
-                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it) || GodOfRelic(it.Id) != null || tier0, it.Id + ": only wish orbs, stealth items, relics and tier 0 weapons are Unique (Game.GainItem caps them at one)");
+                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it) || GodOfRelic(it.Id) != null || tier0 || it.RibbonOf != null, it.Id + ": only wish orbs, stealth items, relics, ribbons and tier 0 weapons are Unique (Game.GainItem caps them at one)");
                 if (tier0) need(it.Unique && it.Equip.Slot == EquipSlot.Weapon && it.Equip.Level == 1, it.Id + ": a NoAmmo weapon is a tier 0 starter: a Unique level 1 weapon (a monster drop, not crafted)");
                 need(it.Stealth == 0 || StealthItemList.Contains(it), it.Id + ": an item with Stealth goes in StealthItemList");
             }
             ValidateStealth(need);
             ValidateDevotion(need);
+            ValidateHome(need);
             need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Ranged needs a level 1 arrow");
             need(SpellList.Count > 0 && SpellList[0].Level == 1, "Magic needs a level 1 spell");
 

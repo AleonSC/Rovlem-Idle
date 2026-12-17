@@ -10,6 +10,7 @@ from .backdrops import backdrops
 from .backgrounds import backgrounds
 from .cursors import cursors
 from .buttons import buttons
+from .construction import rooms
 
 
 def sample_sheet():
@@ -56,6 +57,7 @@ def build(style_name):
     underwater()
     cursors()
     buttons()
+    rooms()  # the house's room backdrops (Art/Home)
     import anim  # work-scene animation strips use these sprites
     anim.build()
 

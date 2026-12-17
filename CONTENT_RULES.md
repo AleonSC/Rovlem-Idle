@@ -296,6 +296,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (`AnHourAtItsTier`); leather and robes of its tier with a shield aren't Deadly (`StyleArmourAtItsTier`): a new
       leather or robe tier sets `DefMult` for it.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
+- [ ] Ribbon: automatic (`Ribbons(c)` in `ContentDb.Construction.cs` gives every monster `ribbon_<id>`), but it needs a
+      sprite (`Items/ribbon_<id>`, drawn in its colours by artgen) and a description is made for it. `ValidateHome` checks.
 - [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
 - [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
@@ -388,6 +390,14 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
   - Tools: `Upgrades/<id>`.
   - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.
   - Thrift / Surplus: shared `Upgrades/thrift` and `Upgrades/surplus`.
+
+## Furniture (Construction and the Home)
+- [ ] A plain Misc item with `Furniture = new FurnitureDef { Kind, Width, Pegs, Opens }`, made by a Construction recipe
+      (`BuildRows` in `ContentDb.Construction.cs`, in level order). `Width` 1-17 cells; `Pegs` only on Wall pieces
+      (Displays that hold ribbons); a Door has `Opens` = a room whose `Door` is this item (`Home.Rooms`).
+- [ ] Sprite `Items/<id>`, drawn side-on and sized for its width (artgen); a description.
+- [ ] A new room: add it to `Home.Rooms` (after the room its door stands in), a door piece, and its backdrop
+      `Home/room_<id>` (272x48). `ValidateHome` checks all of this.
 
 ## Achievement
 - [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.
