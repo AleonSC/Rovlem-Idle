@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Fight scene: you now hold your sword and shield like a fighter. You stand on guard with the blade up and the shield held out in front (it used to hang on your back), bend your arm to raise the sword over your head and chop down, and the shield swings back as you strike and comes up to block when you're hit. The Appearance preview's sword pose matches
 - Cartography: the grassland survey now reads "the open fields around Lemrov"
 - The Town Outskirts combat area is now called Lemrov Outskirts
 - The town now has a name: Lemrov. Foreman Hale welcomes you to it in the first line of the tutorial, and adds that for some reason it has almost every resource known to man, and not enough man, then asks if you can help

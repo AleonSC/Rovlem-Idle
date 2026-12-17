@@ -2,7 +2,8 @@
 
 The fight clips are layers in one 48 px frame, side view (anim.player_pose geometry: head at (0.31, 0.46) r 0.10,
 shoulder at (0.36, 0.60), facing right): the body (player_fight_body), then the worn legs, body, head and shield
-(Anim/gear_<id>, the body's frames), the weapon (Anim/gear_<id>, the arm's frames), and the weapon arm on top
+(Anim/gear_<id>, the body's frames; the shield the arm's frames, it moves with the swing), the weapon
+(Anim/gear_<id>, the arm's frames), and the weapon arm on top
 (player_fight_<style>_arm). Every wearable weapon, helmet, body, legs or shield has a look here (FIGHT_LOOKS; a core
 test checks). The colours are the item sprites' own tables.
 """
@@ -169,36 +170,67 @@ def robe_bottom(col, glyph_col):
     return draw
 
 
-# ---------------------------------------------------------------- shield (on the back arm, over the body)
+# ---------------------------------------------------------------- shield (held out on the off arm, ahead of the chest)
 
-SHIELD_AT = (0.24, 0.66)
+SHIELD_AT = (0.24, 0.66)  # the lantern's hand (it hangs at the side)
+# Per arm-layout frame (attack 0-6, idle 7-8, hurt 9; the shield follows the swing like the weapon): the shield's
+# centre and tilt (degrees, + leans the top back). It pushes out while the sword is raised, swings back as the body
+# turns into the blow, and comes up to block when hit.
+SHIELD_GUARD = (
+    (0.50, 0.65, 0),     # 0 ready
+    (0.52, 0.63, -6),    # 1 raise: guard pushed out
+    (0.53, 0.62, -8),    # 2 raise
+    (0.53, 0.62, -8),    # 3 high
+    (0.46, 0.65, 6),     # 4 swing: pulled back as the body turns
+    (0.38, 0.67, 14),    # 5 impact
+    (0.44, 0.66, 6),     # 6 recover
+    (0.50, 0.66, 0),     # 7 idle
+    (0.50, 0.66, 0),     # 8
+    (0.52, 0.58, -14),   # 9 hurt: raised to block
+)
+
+
+def _turn(pts, cx, cy, deg):
+    a = math.radians(deg)
+    ca, sa = math.cos(a), math.sin(a)
+    return [(cx + (x - cx) * ca - (y - cy) * sa, cy + (x - cx) * sa + (y - cy) * ca) for x, y in pts]
 
 
 def kite_shield(metal, face=None, boss=None, rim=None, core=None):
-    """A kite shield seen side on: the face, a rim, a boss in the middle."""
+    """A kite shield held out in front, turned three-quarters towards us: the face, a rim (its thick edge on the far
+    side), a boss in the middle."""
     m = hexc(metal)
     f = hexc(face) if face else shade(m, 0.85)
+    r = shade(m, 0.7) if rim is None else hexc(rim)
 
-    def draw(c, b):
-        x, y = SHIELD_AT[0], SHIELD_AT[1] + b
-        pts = [(x - 0.09, y - 0.10), (x + 0.09, y - 0.10), (x + 0.09, y + 0.02), (x, y + 0.14), (x - 0.09, y + 0.02)]
-        c.poly(pts, shade(m, 0.7) if rim is None else hexc(rim))
-        c.poly([(x - 0.07, y - 0.08), (x + 0.07, y - 0.08), (x + 0.07, y + 0.01), (x, y + 0.11), (x - 0.07, y + 0.01)], f)
-        c.poly([(x, y - 0.08), (x + 0.07, y - 0.08), (x + 0.07, y + 0.01), (x, y + 0.11)], shade(f, 0.82))
+    def draw(c, b, frame):
+        x, y, tilt = SHIELD_GUARD[min(frame, 9)]
+        y += b
+
+        def kite(w0, w1, top, mid, tip):
+            return _turn([(x - w0, y - top), (x + w1, y - top), (x + w1, y + mid), (x + (w1 - w0) / 2, y + tip),
+                          (x - w0, y + mid)], x, y, tilt)
+        c.poly(kite(0.065, 0.085, 0.12, 0.03, 0.15), shade(r, 0.75))  # the edge, seen past the face
+        c.poly(kite(0.065, 0.065, 0.12, 0.03, 0.15), r)
+        c.poly(kite(0.045, 0.045, 0.10, 0.02, 0.12), f)
+        c.poly(_turn([(x, y - 0.10), (x + 0.045, y - 0.10), (x + 0.045, y + 0.02), (x, y + 0.12)], x, y, tilt), shade(f, 0.82))
+        c.line(_turn([(x - 0.04, y - 0.09), (x - 0.04, y)], x, y, tilt), shade(f, 1.3), 0.012)  # glint
+        bx, by = _turn([(x, y - 0.01)], x, y, tilt)[0]
         if core:
-            c.circle(x, y - 0.01, 0.045, hexc(core[0]))
-            c.circle(x, y - 0.01, 0.022, hexc(core[1]))
+            c.circle(bx, by, 0.04, hexc(core[0]))
+            c.circle(bx, by, 0.02, hexc(core[1]))
         else:
-            c.circle(x, y - 0.01, 0.025, hexc(boss) if boss else shade(m, 1.45))
+            c.circle(bx, by, 0.025, hexc(boss) if boss else shade(m, 1.45))
+            c.circle(bx - 0.006, by - 0.006, 0.008, shade(hexc(boss) if boss else m, 1.8))
     return draw
 
 
 def lantern():
-    """The Lamplighter's lantern hanging from the back hand, green flame glowing."""
+    """The Lamplighter's lantern hanging from the back hand, green flame glowing; it sways with the swing."""
     metal, flame = hexc("#4a4f5a"), hexc("#9fe870")
 
-    def draw(c, b):
-        x, y = SHIELD_AT[0], SHIELD_AT[1] + b
+    def draw(c, b, frame):
+        x, y = SHIELD_AT[0] + (SHIELD_GUARD[min(frame, 9)][0] - 0.45) * 0.4, SHIELD_AT[1] + b
         c.line([(x, y - 0.06), (x, y - 0.02)], shade(metal, 0.8), 0.02)
         c.circle(x, y + 0.06, 0.07, (159, 232, 112, 90))  # glow
         c.rect(x - 0.045, y - 0.02, x + 0.045, y + 0.0, metal)  # cap
@@ -206,6 +238,49 @@ def lantern():
         c.ellipse(x - 0.02, y + 0.02, x + 0.02, y + 0.08, flame)
         c.rect(x - 0.045, y + 0.09, x + 0.045, y + 0.11, metal)  # base
     return draw
+
+
+# ---------------------------------------------------------------- melee grip (the sword arm's poses)
+
+SHOULDER = (0.36, 0.60)
+# Per arm-layout frame: the hand's offset from the shoulder and the blade's angle (0 = forward, 90 = up). The elbow
+# bends (melee_elbow): a guard with the blade up and forward, raised back over the head, a chop down through the foe.
+MELEE_GRIP = (
+    (0.04, -0.03, 70),    # 0 ready
+    (0.06, -0.12, 100),   # 1 raise
+    (0.04, -0.19, 125),   # 2 raise
+    (0.01, -0.22, 148),   # 3 high: the blade back over the head
+    (0.16, -0.12, 62),    # 4 swing
+    (0.21, 0.03, -12),    # 5 impact
+    (0.17, 0.08, -28),    # 6 recover
+    (0.04, 0.00, 62),     # 7 idle: guard, the fist at the chest, the blade up towards the foe
+    (0.04, 0.00, 62),     # 8
+    (0.03, -0.02, 80),    # 9 hurt: pulled in
+)
+UPPER, FORE = 0.12, 0.12
+
+
+def melee_grip(frame, b):
+    """sx, sy, ca, sa, hx, hy: the shoulder, the blade's direction and the hand for an arm-layout frame."""
+    dx, dy, deg = MELEE_GRIP[min(frame, 9)]
+    a = math.radians(deg)
+    sx, sy = SHOULDER[0], SHOULDER[1] + b
+    return sx, sy, math.cos(a), math.sin(a), sx + dx, sy + dy
+
+
+def melee_elbow(sx, sy, hx, hy):
+    """The elbow between shoulder and hand, bent forward and down."""
+    dx, dy = hx - sx, hy - sy
+    d = max(1e-6, math.hypot(dx, dy))
+    if d >= UPPER + FORE:
+        return sx + dx * UPPER / d, sy + dy * UPPER / d
+    a = (UPPER * UPPER - FORE * FORE + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, UPPER * UPPER - a * a))
+    mx, my = sx + dx * a / d, sy + dy * a / d
+    px, py = -dy / d, dx / d
+    if px + py < 0:
+        px, py = -px, -py
+    return mx + px * h, my + py * h
 
 
 # ---------------------------------------------------------------- weapons (held in the weapon hand)
@@ -221,7 +296,7 @@ def sword(blade, guard="#c9a13a", grip="#6b4426", wisps=None):
     steel = hexc(blade)
 
     def draw(c, arm_deg, b, frame):
-        sx, sy, ca, sa, hx, hy = _hand(arm_deg, b)
+        sx, sy, ca, sa, hx, hy = melee_grip(frame, b)
         px, py = sa, ca
         tx, ty = hx + ca * 0.35, hy - sa * 0.35
         gx, gy = hx + ca * 0.06, hy - sa * 0.06
@@ -240,7 +315,7 @@ def sword(blade, guard="#c9a13a", grip="#6b4426", wisps=None):
 def fang():
     """Drakefang: a curved bone-white blade with a red groove, a gold guard."""
     def draw(c, arm_deg, b, frame):
-        sx, sy, ca, sa, hx, hy = _hand(arm_deg, b)
+        sx, sy, ca, sa, hx, hy = melee_grip(frame, b)
         px, py = sa, ca
         gx, gy = hx + ca * 0.06, hy - sa * 0.06
         tx, ty = hx + ca * 0.36 - px * 0.05, hy - sa * 0.36 - py * 0.05  # the tip curves up
@@ -257,7 +332,7 @@ def fang():
 def scythe():
     """The Reaper's Scythe: a long dark shaft, a pale blade swept back at its head, a soul-glow at the joint."""
     def draw(c, arm_deg, b, frame):
-        sx, sy, ca, sa, hx, hy = _hand(arm_deg, b)
+        sx, sy, ca, sa, hx, hy = melee_grip(frame, b)
         px, py = sa, ca
         tx, ty = hx + ca * 0.40, hy - sa * 0.40
         c.line([(hx - ca * 0.12, hy + sa * 0.12), (tx, ty)], hexc("#4a3424"), 0.045)
@@ -275,7 +350,7 @@ def club():
     wood = hexc(WOOD)
 
     def draw(c, arm_deg, b, frame):
-        sx, sy, ca, sa, hx, hy = _hand(arm_deg, b)
+        sx, sy, ca, sa, hx, hy = melee_grip(frame, b)
         px, py = sa, ca
         c.line([(hx - ca * 0.05, hy + sa * 0.05), (hx + ca * 0.14, hy - sa * 0.14)], shade(wood, 0.85), 0.05)
         c.line([(hx + ca * 0.12, hy - sa * 0.12), (hx + ca * 0.32, hy - sa * 0.32)], shade(wood, 0.75), 0.12)
@@ -329,12 +404,12 @@ def stick():
 
 
 def _slash(c, sx, sy, frame):
-    """The swoosh of a melee blade's path on the impact frame."""
+    """The swoosh of a melee blade's path on the impact frame: over the head and down through the foe."""
     if frame != 5:
         return
-    trail = [(sx + math.cos(math.radians(a)) * 0.54, sy - math.sin(math.radians(a)) * 0.54) for a in range(-12, 100, 8)]
-    c.line(trail[:6], hexc("#fff6dc"), 0.035)
-    c.line(trail[5:], hexc("#f3cd75"), 0.02)
+    trail = [(sx + 0.02 + math.cos(math.radians(a)) * 0.50, sy - 0.04 - math.sin(math.radians(a)) * 0.50) for a in range(-16, 132, 8)]
+    c.line(trail[:8], hexc("#fff6dc"), 0.035)
+    c.line(trail[7:], hexc("#f3cd75"), 0.02)
 
 
 BOW_PULL = (0.0, 0.3, 0.6, 0.85, 1.0, 0.0, 0.0)
@@ -389,8 +464,8 @@ def staff(wood, gem, stone=False):
 # ---------------------------------------------------------------- every wearable's look
 
 def _looks():
-    """Item id -> (layer, draw). layer: "head", "body", "legs" or "shield" (draw(c, b)), or "weapon"
-    (draw(c, arm_deg, b, frame), with its style)."""
+    """Item id -> (layer, draw). layer: "head", "body" or "legs" (draw(c, b)), "shield" (draw(c, b, frame): it
+    follows the swing), or "weapon" (draw(c, arm_deg, b, frame), with its style)."""
     L = {}
     for metal, col in GEAR_METALS.items():
         L[metal + "_sword"] = ("weapon", "melee", sword(col))

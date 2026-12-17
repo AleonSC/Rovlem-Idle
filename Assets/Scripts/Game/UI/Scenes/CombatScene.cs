@@ -14,8 +14,8 @@ namespace Lemrov.Unity.UI
     ///
     /// You are drawn in layers that share one frame (Tools/ArtGen art/fight_gear.py): "player_fight_body[_&lt;covered&gt;]"
     /// (the outfit drawn plain where gear hides it: "h" head, "b" body, "l" legs, in that order), the worn
-    /// legs, body, head and shield ("gear_&lt;id&gt;", body layout: idle 0-1 (0 also while attacking), hurt 2-4), the
-    /// worn weapon ("gear_&lt;id&gt;") and "player_fight_&lt;style&gt;_arm" on top (arm layout: attack 0-6 = ready, raise,
+    /// legs, body and head ("gear_&lt;id&gt;", body layout: idle 0-1 (0 also while attacking), hurt 2-4), the
+    /// worn shield and weapon ("gear_&lt;id&gt;", held: they follow the swing) and "player_fight_&lt;style&gt;_arm" on top (arm layout: attack 0-6 = ready, raise,
     /// raise, high, swing, impact, recover; idle 7-8; hurt 9-11). Per monster: "&lt;id&gt;_idle", "_attack" (the same 7
     /// attack frames), "_hit" and "_death".
     ///
@@ -378,7 +378,7 @@ namespace Lemrov.Unity.UI
             playerSprite.Show(bodyClip, body);
             armSprite.Show(armClip, arm);
             for (int i = 0; i < GearOrder.Length; i++)
-                if (gearClips[i] != null) gearSprites[i].Show(gearClips[i], GearOrder[i] == EquipSlot.Weapon ? arm : body);
+                if (gearClips[i] != null) gearSprites[i].Show(gearClips[i], GearOrder[i] == EquipSlot.Weapon || GearOrder[i] == EquipSlot.Shield ? arm : body);
         }
 
         /// <summary>Attack frames: wind up with the swing (0-4), impact when the blow lands, then recover.</summary>

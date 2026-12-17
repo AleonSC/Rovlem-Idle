@@ -27,7 +27,7 @@ from PIL import Image, ImageDraw
 
 import artgen
 from art import care_poses, mine_walls, stun, wardrobe
-from art.fight_gear import FIGHT_LOOKS
+from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
 F = 48  # frame size
@@ -1544,7 +1544,7 @@ MAGIC_GLOW = ("#a9c3e0", "#6489b3", "#eef6ff")
 
 def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=False, burst_t=0):
     """The player facing right with the style's weapon (side view, like player_pose)."""
-    body = player_pose(arm_deg, bob, "player", None, "steal")  # body + bare reaching arm, weapon drawn on top
+    body = player_pose(arm_deg, bob, "player", None, "steal", arm=style != "melee")  # + bare arm, weapon on top
     look = LOOKS["player"]
     skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
     steel = hexc(SWORD_COLOURS[metal])
@@ -1557,21 +1557,11 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
         ca, sa = math.cos(a), math.sin(a)
         px, py = sa, ca
         hx, hy = sx + ca * 0.20, sy - sa * 0.20  # hand
-        if style == "melee":
-            tx, ty = hx + ca * 0.35, hy - sa * 0.35
-            gx, gy = hx + ca * 0.06, hy - sa * 0.06
-            c.line([(hx - ca * 0.04, hy + sa * 0.04), (gx, gy)], hexc("#6b4426"), 0.045)  # grip
-            c.line([(gx - px * 0.07, gy - py * 0.07), (gx + px * 0.07, gy + py * 0.07)], hexc("#c9a13a"), 0.04)  # guard
-            c.line([(gx, gy), (tx, ty)], shade(steel, 0.8), 0.06)
-            c.line([(gx, gy), (tx, ty)], steel, 0.04)
-            c.line([(gx, gy), (tx, ty)], shade(steel, 1.45), 0.012)
-            c.circle(0.24, 0.66 + b, 0.09, hexc("#6b4426"))  # shield on the back arm
-            c.circle(0.24, 0.66 + b, 0.06, hexc("#8a5a32"))
-            c.circle(0.24, 0.66 + b, 0.02, hexc("#c9a13a"))
-            if slash:  # swoosh of the blade's path
-                trail = [(sx + math.cos(math.radians(a)) * 0.54, sy - math.sin(math.radians(a)) * 0.54) for a in range(-12, 100, 8)]
-                c.line(trail[:6], hexc("#fff6dc"), 0.035)
-                c.line(trail[5:], hexc("#f3cd75"), 0.02)
+        if style == "melee":  # the fight scene's guard (art/fight_gear.py): a wooden shield out front, blade up
+            kite_shield("#6b4426", face="#8a5a32", boss="#c9a13a")(c, b, 7)
+            held_sword("#%02x%02x%02x" % steel[:3])(c, 0, b, 5 if slash else 7)
+            melee_arm(c, 5 if slash else 7, b, skin, cloth)
+            return
         elif style == "ranged":
             # Bow upright at the front hand; the back hand draws the string (and the nocked arrow) back.
             top, bot = (hx + 0.03, hy - 0.22), (hx + 0.03, hy + 0.22)
@@ -1602,9 +1592,9 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
 
 
 # The fight scene's layers (art/fight_gear.py; CombatScene.cs stacks them): two frame layouts.
-#   body layout (5): idle bob 0 (also every attack frame), idle bob 1, hurt 0-2: player_fight_body[_<covered>], worn head/body/legs/shield
+#   body layout (5): idle bob 0 (also every attack frame), idle bob 1, hurt 0-2: player_fight_body[_<covered>], worn head/body/legs
 #   (player_fight_body_<covered>: the outfit plain where gear hides it, COVERS: "h" head, "b" body, "l" legs, in that order)
-#   arm layout (12): attack 0-6, idle 7-8, hurt 9-11: player_fight_<style>_arm, the worn weapon
+#   arm layout (12): attack 0-6, idle 7-8, hurt 9-11: player_fight_<style>_arm, the worn weapon and shield
 HURT = ((-2, 8), (-3, 12), (-1, 4))  # knocked back: shift, then tilt about the feet
 
 
@@ -1623,11 +1613,25 @@ def body_layout(draw_at):
     return [still, render48(draw_at(1))] + hurt_frames(still)
 
 
+def pose_layout(draw_at):
+    """draw_at(bob, frame) -> draw fn: the 12 arm-layout frames (frame 9 is drawn once, then knocked back)."""
+    frames = [render48(draw_at(0, i)) for i in range(7)] + [render48(draw_at(bob, 7 + bob)) for bob in (0, 1)]
+    return frames + hurt_frames(render48(draw_at(0, 9)))
+
+
 def arm_layout(style, draw_at):
     """draw_at(arm_deg, bob, frame) -> draw fn: the 12 arm-layout frames."""
-    frames = [render48(draw_at(a, 0, i)) for i, a in enumerate(FIGHT_ARM[style])]
-    frames += [render48(draw_at(FIGHT_IDLE[style], bob, 7 + bob)) for bob in (0, 1)]
-    return frames + hurt_frames(render48(draw_at(FIGHT_IDLE[style], 0, 9)))
+    return pose_layout(lambda bob, i: draw_at(FIGHT_ARM[style][i] if i < 7 else FIGHT_IDLE[style], bob, i))
+
+
+def melee_arm(c, frame, b, skin, cloth):
+    """The sword arm bent at the elbow (art/fight_gear.py MELEE_GRIP): upper arm in the sleeve, forearm, fist."""
+    sx, sy, _, _, hx, hy = melee_grip(frame, b)
+    ex, ey = melee_elbow(sx, sy, hx, hy)
+    c.line([(ex, ey), (hx, hy)], skin, 0.055)
+    c.line([(sx, sy), (ex, ey)], skin, 0.06)
+    c.line([(sx, sy), (sx + (ex - sx) * 0.85, sy + (ey - sy) * 0.85)], wardrobe.sleeve(cloth), 0.07)
+    c.circle(hx, hy, 0.032, skin)
 
 
 def fighter_arm(style, arm_deg, bob=0, frame=0):
@@ -1638,6 +1642,9 @@ def fighter_arm(style, arm_deg, bob=0, frame=0):
     pull = BOW_PULL[frame] if style == "ranged" and frame < 7 else 0.0
 
     def draw(c):
+        if style == "melee":
+            melee_arm(c, frame, b, skin, cloth)
+            return
         sx, sy = 0.36, 0.60 + b
         a = math.radians(arm_deg)
         ca, sa = math.cos(a), math.sin(a)
@@ -1673,6 +1680,8 @@ def gear_layer(item_id):
         style, fn = look[1], look[2]
         return arm_layout(style, lambda a, bob, i: (lambda c: fn(c, a, bob / F, i)))
     fn = look[1]
+    if look[0] == "shield":  # held out, it follows the swing
+        return pose_layout(lambda bob, i: (lambda c: fn(c, bob / F, i)))
     return body_layout(lambda bob: (lambda c: fn(c, bob / F)))
 
 
@@ -1895,10 +1904,11 @@ def fight_kit(kit):
     layers = fighter_layers()
     weapon = next((i for i in kit if FIGHT_LOOKS[i][0] == "weapon"), None)
     style = FIGHT_LOOKS[weapon][1] if weapon else "melee"
-    worn = sorted((i for i in kit if i != weapon), key=lambda i: FIGHT_ORDER.index(FIGHT_LOOKS[i][0]))
+    shield = next((i for i in kit if FIGHT_LOOKS[i][0] == "shield"), None)
+    worn = sorted((i for i in kit if i not in (weapon, shield)), key=lambda i: FIGHT_ORDER.index(FIGHT_LOOKS[i][0]))
     cov = "".join(k for k, part in (("h", "head"), ("b", "body"), ("l", "legs")) if any(FIGHT_LOOKS[i][0] == part for i in worn))
     body_frames = [layers["player_fight_body" + ("_" + cov if cov else "")]] + [gear_layer(i) for i in worn]
-    arm_frames = ([gear_layer(weapon)] if weapon else []) + [layers["player_fight_%s_arm" % style]]
+    arm_frames = [gear_layer(i) for i in (shield, weapon) if i] + [layers["player_fight_%s_arm" % style]]
     out = []
     for j in range(12):
         bi = 0 if j < 7 else j - 7  # attack frames show the still body; idle 7-8 and hurt 9-11 map to 0-1 and 2-4
