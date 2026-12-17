@@ -392,6 +392,7 @@ item bronze_platelegs
 item bronze_shield
 item bronze_sword
 item burlap_hood
+item burnt_food
 item cabbage
 item cabbage_seed
 item catfish

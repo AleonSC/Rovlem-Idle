@@ -27,6 +27,8 @@ namespace Lemrov
         public bool KnockedOut;
         /// <summary>Foraging: the pick turned up junk instead of the plant.</summary>
         public bool Junk;
+        /// <summary>Cooking: the dish burnt (Burnt Food instead, half XP). Also counted as junk.</summary>
+        public bool Burnt;
         /// <summary>Farming: a hired farmhand harvested this plot (not you).</summary>
         public bool Farmhand;
         /// <summary>Farming: which plot (index in field order) was harvested; -1 for other actions.</summary>
@@ -141,6 +143,12 @@ namespace Lemrov
             if (state.RiteGod != null && content.God(state.RiteGod) == null) { state.RiteGod = null; state.RiteSeconds = 0; }
             RestoreAction();
             NormalizeGearSets();
+            // Saves from before burning that can no longer burn anything get the one Burnt Food the completion log needs.
+            if (!Completion.HasItem(state, Burning.ItemId) && content.Item(Burning.ItemId) != null && Burning.AllMastered(content, state))
+            {
+                state.Bank.Add(Burning.ItemId, 1);
+                state.Stats.Add(Stat.ItemGained(Burning.ItemId), 1);
+            }
         }
 
         /// <summary>
@@ -475,6 +483,17 @@ namespace Lemrov
             if (forage == null || forage.Clean(proficiency) >= 1 || noJunk) return false;
             if (rng.NextDouble() >= forage.Junk(proficiency)) return false;
             GainDrop(forage.JunkItemId, 1, gained, rng);
+            return true;
+        }
+
+        /// <summary>
+        /// Cooking: the dish may burn (Burning.cs): Burnt Food in the bank and <paramref name="gained"/> instead. True if it did.
+        /// </summary>
+        internal bool RollBurn(NodeDef node, List<ItemStack> gained, IRng rng)
+        {
+            double chance = Burning.Chance(State, node);
+            if (chance <= 0 || rng.NextDouble() >= chance) return false;
+            GainDrop(Burning.ItemId, 1, gained, rng);
             return true;
         }
 

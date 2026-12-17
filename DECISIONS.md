@@ -6,6 +6,17 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Cooking burns food
+- Decision: every Cooking dish (not teas) can burn: 30% at the recipe's level, falling evenly to 0% 25 Cooking levels
+  later, and the recipe's proficiency wears it down too (alone it clears it at 51; the two add up). A burn uses the
+  ingredients, gives half XP (full proficiency) and one shared item, "Burnt Food" ("who cares what it used to be"),
+  which counts in the completion log and is a small offering to Morvaine. Saves that already can't burn anything get
+  one Burnt Food on load so the log can still be finished.
+- Why: asked "should cooking burn food and lessen chance with levels and prof?", then "build it with those numbers";
+  on one joke item for every burn: "who cares what it used to be, its all useless now"; on the completion log: "its
+  statistically unlikely to get from lvl 1 to 99 in a way that doesnt give you the item"; "build it, call it Burnt
+  Food, merge".
+
 ## 2026-12-17: Death jingle
 - Decision: the owner's "depressing death notification" mp3 plays on each combat death (in place of the Reaper's
   bell: the owner tried both together and dropped the bell), dips the music like the level-up jingle, and plays once in the Welcome back reveal on the Reaper alert.

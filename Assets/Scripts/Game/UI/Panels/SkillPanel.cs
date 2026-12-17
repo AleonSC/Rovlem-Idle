@@ -1221,9 +1221,10 @@ namespace Lemrov.Unity.UI
                     }
                     body.Add(needs);
                 }
-                // Foraging lists the junk too, and its chances follow proficiency (set in Refresh).
+                // Foraging lists the junk too, Cooking's dishes the Burnt Food; their chances follow level and proficiency
+                // (set in Refresh).
                 if (node.Outputs.Count > 0)
-                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, ForageDef.Loot(node, 1), node.Forage != null ? lootInfos : null));
+                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, NodeLoot(node, 1), node.Forage != null || node.Burns ? lootInfos : null));
 
                 // Proficiency bar with "Proficiency 51 [tree]" centred on it.
                 proficiencyBar = new Bar("bar-proficiency", "proficiency-bar").Ease();
@@ -1381,6 +1382,13 @@ namespace Lemrov.Unity.UI
                 }
             }
 
+            /// <summary>One action's loot at this proficiency: a plant's junk or a dish's burn chance listed with it.</summary>
+            List<Drop> NodeLoot(NodeDef node, int proficiency)
+            {
+                if (!node.Burns) return ForageDef.Loot(node, proficiency);
+                return Burning.Loot(node, node.Outputs, Burning.Chance(node, panel.game.State.Skill(node.SkillId).Level, proficiency));
+            }
+
             /// <summary>Speed/odds line and proficiency bar (redone when proficiency or the skill's stats change).</summary>
             void RefreshProficiency(SkillState ss, bool statsChanged)
             {
@@ -1395,9 +1403,9 @@ namespace Lemrov.Unity.UI
                         HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + gear " + Stealth.FromItems(game.Content, game.State)
                             + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
                     }
-                    if (Node.Forage != null)
+                    if (Node.Forage != null || Node.Burns)
                     {
-                        var loot = ForageDef.Loot(Node, m);
+                        var loot = NodeLoot(Node, m);
                         for (int i = 0; i < loot.Count && i < lootInfos.Count; i++) Ui.SetText(lootInfos[i], LootTable.Info(loot[i]));
                     }
                     Ui.SetText(proficiencyText, "Proficiency " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
