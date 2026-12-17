@@ -1000,11 +1000,11 @@ namespace Lemrov
 
         static void FarmDishes(GameContent c, SkillDef cooking)
         {
-            Item(c, "baked_potato", "Baked Potato", ItemCategory.Food, 6).Heal = 34;
-            Item(c, "vegetable_soup", "Vegetable Soup", ItemCategory.Food, 32).Heal = 58;
-            Item(c, "pumpkin_pie", "Pumpkin Pie", ItemCategory.Food, 68).Heal = 110;
-            Item(c, "ember_stew", "Ember Stew", ItemCategory.Food, 80).Heal = 200;
-            Item(c, "starbread", "Starbread", ItemCategory.Food, 245).Heal = 340;
+            Item(c, "baked_potato", "Baked Potato", ItemCategory.Food, 9).Heal = 34;
+            Item(c, "vegetable_soup", "Vegetable Soup", ItemCategory.Food, 48).Heal = 58;
+            Item(c, "pumpkin_pie", "Pumpkin Pie", ItemCategory.Food, 102).Heal = 110;
+            Item(c, "ember_stew", "Ember Stew", ItemCategory.Food, 120).Heal = 200;
+            Item(c, "starbread", "Starbread", ItemCategory.Food, 369).Heal = 340;
             Recipe(cooking, "cook_baked_potato", "Baked Potato", 5, 2.1, 15, "baked_potato", new ItemStack("potato", 1));
             Recipe(cooking, "cook_vegetable_soup", "Vegetable Soup", 15, 2.4, 24, "vegetable_soup",
                 new ItemStack("potato", 1), new ItemStack("onion", 1), new ItemStack("cabbage", 1), Dish);

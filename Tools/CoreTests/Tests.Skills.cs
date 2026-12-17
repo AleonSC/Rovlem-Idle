@@ -579,7 +579,7 @@ static partial class Tests
         }
     }
 
-    /// <summary>Cooking's meals (and fish turned into dishes) sell for at least half again what goes into them, so
+    /// <summary>Cooking's meals (and fish turned into dishes) sell for at least 2.5x what goes into them, so
     /// cooking crops and fish into a meal always earns more than selling them raw. LEMROV_MEAL_PRICES=1 prints each.</summary>
     static void CookingMealsProfit()
     {
@@ -591,7 +591,7 @@ static partial class Tests
             foreach (var i in n.Inputs) inputs += i.Count * content.Item(i.ItemId).SellValue;
             long output = n.Outputs[0].Min * content.Item(n.Outputs[0].ItemId).SellValue;
             if (print) Console.WriteLine(string.Format("  {0,-22} in {1,5}  out {2,5}  x{3:0.00}", n.Id, inputs, output, (double)output / inputs));
-            Check(output >= inputs * 1.5, n.Id + ": sells for at least 1.5x what it takes (" + output + " vs " + inputs + ")");
+            Check(output >= inputs * 2.5, n.Id + ": sells for at least 2.5x what it takes (" + output + " vs " + inputs + ")");
         }
     }
 

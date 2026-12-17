@@ -12,6 +12,11 @@ Entry format:
   sparkle), shown while tending in place of the pitchfork; the worker is drawn in front of the animal.
 - Why: the owner wanted the character to do something different for each care kind, and approved the mockup as shown.
 
+## 2026-12-17: Meals sell for about 3x their ingredients
+- Decision: raised meals from about 2x to about 3x their ingredients' sell value (at least 2.5x, tested). No meal
+  buffs for now; healing stays as it is.
+- Why: owner: "just make meals a high value sellable for now", then "yes make it 3x".
+
 ## 2026-12-17: Meals sell for about twice their ingredients
 - Decision: every Cooking meal (the Meals group) sells for about 2x what its ingredients sell for (at least 1.5x,
   tested). Before, most meals sold for less than their crops, fish and dish. Meal bonuses when eaten ("Well Fed")

@@ -89,9 +89,9 @@ namespace Lemrov
             Item(c, "raw_anglerfish", "Raw Anglerfish", ItemCategory.Resource, 55);
             Item(c, "anglerfish", "Anglerfish", ItemCategory.Food, 120).Heal = 350;
             // Late Cooking: dishes from a cooked fish and foraged food. Each heals more per bite than anything before it.
-            Item(c, "fish_stew", "Hearty Fish Stew", ItemCategory.Food, 175).Heal = 330;
-            Item(c, "glazed_moonray", "Glazed Moonray", ItemCategory.Food, 240).Heal = 380;
-            Item(c, "starfeast", "Starfeast Platter", ItemCategory.Food, 350).Heal = 460;
+            Item(c, "fish_stew", "Hearty Fish Stew", ItemCategory.Food, 264).Heal = 330;
+            Item(c, "glazed_moonray", "Glazed Moonray", ItemCategory.Food, 360).Heal = 380;
+            Item(c, "starfeast", "Starfeast Platter", ItemCategory.Food, 525).Heal = 460;
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
             Item(c, "bones", "Bones", ItemCategory.Misc, 1);
             Item(c, "coins", "Coins", ItemCategory.Currency, 1);
