@@ -106,6 +106,8 @@ namespace Lemrov.Unity.UI
             quick.Add(Ui.Btn("Master every skill", () => game.DevMasterAll(), "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Restart tutorial", () => game.DevRestartTutorial(), "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Tutorial: next step", () => game.DevTutorialStep(), "btn-secondary", "btn-small"));
+            quick.Add(Ui.Btn("Open the Reaper's Hall", () => game.DevOpenHall(), "btn-secondary", "btn-small"));
+            quick.Add(Ui.Btn("+10,000 souls", () => game.DevGiveSouls(10000), "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Instant death", () => { game.DevDie(); SetVisible(false); }, "btn-danger", "btn-small"));
             quick.Add(Ui.Btn("Instant Stature death", () =>
             {

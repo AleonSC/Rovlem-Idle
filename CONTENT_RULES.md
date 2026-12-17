@@ -49,10 +49,10 @@ pass. Finish the content instead.
 - [ ] A weapon, helmet, body, legs or shield (not a skilling outfit) needs a fight-scene look: an entry in
       `FIGHT_LOOKS` in `Tools/ArtGen/art/fight_gear.py` (new tiers in the metal/leather/robe/wood tables get one
       automatically). The art test checks `Anim/gear_<id>`.
-- [ ] Armour (a helmet, body or legs piece with defence) has an armour tier: the last argument of `Wear(...)`, 1 to 7
+- [ ] Armour (a helmet, body or legs piece with defence) has an armour tier: the last argument of `Wear(...)`, 1 to 10
       (`ArmourTiers.cs`; `Validate` checks, and that nothing else has one). It's set on the item, not worked out from
       its level, so a drop or a quest reward can give any tier. Guideline: the tier of the plate worn at about its
-      level (tier 1 at 1, 2 at 10, 3 at 20, 4 at 40, 5 at 60, 6 at 80, 7 at 90), so a tier never skips progression.
+      level (one every 10 levels: tier 1 at 1, 2 at 10, 3 at 20 ... 10 at 90), so a tier never skips progression.
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give a monster the drop), a robe
       tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
@@ -116,7 +116,7 @@ pass. Finish the content instead.
       silverbark). The `GatheringSideRates` test checks.
 - [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, feathers, gems, bird nests...) comes in
       at 50-75% of the per-hour rate of that skill's best node open at the same level (every node of the skill that
-      drops it counts: Mining's geode for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
+      drops it counts: Mining's Starsteel Rock for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
       cargo is `Drop.AsCargo` (a sea chart doesn't roll it again). Thieving pays the value a change takes away (or
       adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it. The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
@@ -287,7 +287,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `Weakness`: the style it is weak to (`SkillIds.Melee`, `Ranged` or `Magic`; `Validate` checks). Fit the flavour
       (flyers → Ranged, bones and stone → Melee, spirits and beasts that fear fire → Magic) and keep each area mixed.
 - [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`).
-- [ ] `ArmourTier`: the armour tier it suggests (`ArmourTiers.cs`: 1 to 7; the tier of the armour a player at its
+- [ ] `ArmourTier`: the armour tier it suggests (`ArmourTiers.cs`: 1 to 10; the tier of the armour a player at its
       combat level wears), or leave it at 0 (none) for practice monsters. It's a label: `MaxHit` does the work. Set it
       so a full plate set of its tier, at its level, takes about 9% of your HP per hit on average (min and max hit
       averaged; armour soaks `defence / (defence + 2 × CombatLevel)`). The tests check: its tier is Fair at most, one
@@ -369,6 +369,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
+  A pet with no skill (`AllCombat`) must be a Reaper's Hall relic (an offer in `ReaperHall.Offers`).
 - [ ] Sprite: `Pets/<id>`.
 
 ## Shop upgrade

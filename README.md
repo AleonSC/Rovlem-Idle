@@ -25,7 +25,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
-| `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
+| `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). `Dialogue.cs`: `{combat}` and `{maxhit}` in a line become your real stats (`Dialogue.Fill`, used by the quest and tutorial windows). Rules in `Core/Game.Quests.cs`. |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet, upgrade and quest, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. Save safety, in layers: atomic write + `.bak`; a damaged main file is quarantined and the `.bak` (then the newest readable snapshot) loads; **snapshots** (`snap_<id>_<ticks>_<tag>`: newest 5 at most hourly, one a day for a week, and the save before each version migration and each restore), restorable in Settings → Data; `saveSerial` refuses a save from a stale second window (`SaveConflictException`); export as a code or a file in `persistentDataPath/backups` (`Game/SaveFiles`; import also takes a raw save JSON); `Backups.ShouldRemind` nudges on load when no export for 3 days. |
@@ -256,6 +256,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Saved as `"reaper"` (additive). Tuning in `GameRules.Reaper*`. Dev panel (F1): "Instant death" (`Game.DevDie`, the
     real death in a fight, anywhere else too) and "Instant Stature death" (`Game.DevStatureKnockOut`, a thieving
     knockout; only while pickpocketing).
+  - **The Reaper's Hall** (`Combat/ReaperHall.cs` offers and rules, `Game.ReaperHall.cs`, `SaveSerializer.Hall.cs`,
+    `Panels/ReaperHallPanel.cs`): open once the quest `beyond_the_tear` is done (`ReaperHall.Open`). `CombatAction`
+    calls `HallKill` (souls, `SoulsFor` = armour tier, min 1; counts the Mark down), `HallDrops` (the marked monster's
+    rare drops ×`HallMarkDropFactor`) and `HallBorrowTime` (after Undying); `ReaperVisits` checks `HallWard` first
+    (`ReaperVisit.Warded`). Hunger's time runs in `ReaperMarkTick`. Relics: `reapers_scythe` (item), the `gravecloth`
+    outfit (locked until bought: `ReaperHall.OutfitLocked`), `frame_grave` (`Cosmetic.HallOnly`, not sold for coins),
+    `pet_lantern_shade` (`Pet.AllCombat`: no skill, adds to every combat style). Saved as `"hall"` (additive). Tuning
+    in `GameRules.Hall*`. Dev panel (F1): "Open the Reaper's Hall" (`Game.DevOpenHall`, finishes the quest) and
+    "+10,000 souls" (`Game.DevGiveSouls`, not counted as earned).
   - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
     opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
@@ -270,9 +279,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in
   their own style, shields and jewellery in your best style).
-  - **Gear ladder** (`GearLadder` test): every style's tiered gear (swords and plate, leather and robes, bows and
-    staves) is worn at 1/10/20/40/60/80/90 with the same bonus multiple at each step. Only the Astral Bow and Staff
-    sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
+  - **Gear ladder** (`GearLadder` test): swords, plate, leather and robes come every 10 levels (1 to 90); bows and
+    staves at 1/10/20/40/60/80/90, with the same bonus multiple as the plate worn at that level. Only the Astral Bow
+    and Staff sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
     goes back to the bank (`WearGearSet`, toasted).
   - **Style armour**: head, body and legs are made for one style (`EquipStats.SkillId`): plate for Melee, leather for
     Ranged, robes for Magic. Their accuracy and max hit only count while you fight with that style (`Gear.Counts`,
@@ -291,15 +300,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `CombatFormulas.OutpacesFood` (Deadly tag) is true when food can't keep up on average, or when its hits between two
     bites take you from the eat line to 0 too often (`BurstMargin` standard deviations); `IsDangerous` still warns when
     one hit can finish you from the eat line. `AnHourAtItsTier` fights every monster for an hour to check.
-  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite, starsteel,
-    aurorite and astralite (wear at level 1/10/20/40/60/80/90; aurorite plate matches Drakehide and Void robes, Smithing
-    88-96; astralite matches Rifthide and Astral robes, Smithing 95-99, from the Astral Rift's ore). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
+  - Smithing makes a sword, helmet, shield, platelegs and platebody in copper, bronze, iron, steel, titanium,
+    duskite, starsteel, starforged, aurorite and astralite (armour tiers 1-10, worn at 1, 10, 20 ... 90; Smithing from
+    wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Studded Leather,
-    Hard Leather, Troll Hide, Wyvern Hide, Drakehide and Rifthide (wear 1/10/20/40/60/80/90; Crafting 6-96). Hides drop from
-    Goblins (and cows), Bandits (tanned), Bandits and Skeletons, Trolls, Wyverns, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
-    glyphs per cloth) in Apprentice (Air), Initiate (Earth), Adept (Fire), Mystic (Storm), Arcane (Magma), Void (Void glyphs) and Astral (Soul glyphs),
-    worn at 1/10/20/40/60/80/90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
+    Hard Leather, Bogleather, Troll Hide, Scaleleather, Wyvern Hide, Frostfur, Drakehide and Rifthide (wear 1, 10 ... 90;
+    Crafting 6-96). Hides drop from Goblins (and cows), Bandits (tanned), Bandits and Skeletons, Trolls (bog and troll
+    hide), Wyverns (scales and hide), Frost Giants, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
+    glyphs per cloth) in Apprentice (Air), Initiate (Earth), Adept (Fire), Scholar (Dust), Mystic (Storm), Sage (Steam), Arcane (Magma), Archmage
+    and Void (Void glyphs) and Astral (Soul glyphs), worn at 1, 10 ... 90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
     Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/80/90. The
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before

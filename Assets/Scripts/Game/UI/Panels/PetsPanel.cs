@@ -76,12 +76,12 @@ namespace Lemrov.Unity.UI
                 if (has) HoverCard.Attach(sprite, WikiKind.Pet, pet.Id);
                 sprite.EnableInClassList("locked-sprite", !has);
                 Label skillTag;
-                card.Add(Banner.Portrait(sprite, skill.Name.ToUpperInvariant(), out skillTag, "pet-portrait"));
+                card.Add(Banner.Portrait(sprite, skill != null ? skill.Name.ToUpperInvariant() : "EVERY STYLE", out skillTag, "pet-portrait"));
                 skillTag.AddToClassList("small");
                 skillTag.EnableInClassList("off", !has);
                 card.Add(Banner.Plank(has ? pet.Name : "???", true, "pet-plank"));
                 var body = Ui.Div("pet-lines");
-                var bonus = Line(body, "Bonus", "+" + Math.Round(pet.XpBonus * 100) + "% XP");
+                var bonus = Line(body, "Bonus", "+" + Math.Round(pet.XpBonus * 100) + "% " + (pet.AllCombat ? "combat " : "") + "XP");
                 if (has) bonus.AddToClassList("good-text");
                 if (has)
                 {
@@ -92,7 +92,8 @@ namespace Lemrov.Unity.UI
                 else
                 {
                     Line(body, "Found", "Not yet").AddToClassList("danger-text");
-                    trainedLines.Add(new KeyValuePair<Label, string>(Line(body, "Trained", ""), skill.Id));
+                    if (skill != null) trainedLines.Add(new KeyValuePair<Label, string>(Line(body, "Trained", ""), skill.Id));
+                    else Line(body, "From", "The Reaper's Hall");
                 }
                 card.Add(body);
                 grid.Add(card);

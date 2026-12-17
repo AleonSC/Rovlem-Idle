@@ -25,6 +25,52 @@ Entry format:
 - Rejected: keep tiers but count each piece (smoother, same hard gate); stats only with no eat cap (no wall); widen
   defence gaps between tiers ~2x (a rebalance of every armour piece).
 
+## 2026-12-17: Leather and robes at tiers 4, 6 and 8
+- Decision: add leather and robe sets worn at 30, 50 and 70, so all three styles have a set at every armour tier.
+  Claude picked the names and sources: Bogleather (Trolls' Bog Hide), Scaleleather (Wyverns' Wyvern Scales), Frostfur
+  (Frost Giants' Frost Pelt); Scholar (Dust), Sage (Steam), Archmage (Void glyphs, shared with Void robes, as no
+  glyph sits at 70).
+- Why: "add leather and robes for tiers 30, 50 and 70" (the gap left by the ten-tier metal change).
+- Rejected: none.
+
+## 2026-12-17: The Reaper's Hall built as mocked up
+- Decision: build the Hall from the `mockups/reaper-store` mockup ("Build the Hall"): souls per armour tier, four
+  boons, his Keep in souls, four relics, souls sell for 40 coins. The mockup's "Hall portrait frame" became a card-frame
+  cosmetic (Grave Edges), the hood the Gravecloth Appearance outfit, and the keeper's "last hour" figure "Earned so
+  far". The scythe is a normal one-handed weapon (the game has no two-handed slot).
+- Why: the owner approved the mockup by asking for it to be built.
+- Rejected: none offered.
+
+## 2026-12-17: Beyond the Tear, the quest to the Reaper's store
+- Decision: a quest named at the end of the tutorial (Hale points at the tear in the sky; the player answers "Have you
+  SEEN my stats?" with their real combat level and max hit). It opens with the Astral Rift (combat 90 added, like the
+  Hollow Star): stand under the tear, beat a quest-boss Titan at the Threshold, meet the Reaper. Finishing it is meant to
+  open the Reaper's store (souls from kills); the store itself comes later, mocked up first. The Reaper's door stays
+  open whatever the Hollow Star choice was.
+- Why: the owner wanted Death's store as a reward for beating the last Rift enemy, reached through the Rift, with a
+  quest found early and a fourth-wall joke about the player's stats. The tutorial ending was picked because every player
+  sees it ("if people dont do combat they wont be enticed" by a quest from their first death).
+- Rejected: starting the quest at the first death or from a drop; counting a normal Astral Titan kill (a quest boss
+  instead); a fixed joke line instead of real stats; making the quest come before the Hollow Star.
+
+## 2026-12-17: Colours of the new metals
+- Decision: keep the art colours: Copper reddish (#d06a3c), Titanium pale champagne-grey (#b8b2a6), Starforged azure
+  (#3f9fd8, between Starsteel's cyan and Astralite's indigo). Approved from the sprite sheet
+  (`mockups/mining-smithing/new-art.png`).
+- Why: not given.
+
+## 2026-12-17: Ten armour tiers, alternating pure metals and alloys
+- Decision: armour goes to 10 tiers, one every 10 levels. Plate: copper 1, bronze 10 (copper + tin), iron 20, steel 30
+  (iron + coal), titanium 40 (new ore and rock), duskite 50 (+ coal), starsteel 60 (ore only), Starforged 70 (starsteel
+  ore + coal; name picked by Claude at the owner's request), aurorite 80, astralite 90. The Sapphire Geode is removed.
+  Leather and robes keep their 7 sets; tiers 4, 6 and 8 stay empty for them for now (the owner will design those).
+  Monsters keep needing the same gear as before (their tier numbers follow it); new monsters for the in-between tiers
+  will come later (dungeons). The Geode's coal isn't replaced ("that source of coal is fine for now").
+- Why: copper needs only one ore, so it fits tier 1 and makes bronze, an alloy, the next step; the chain then
+  alternates pure metal and alloy. This fills the empty 30/50/70 levels in Melee and frees the Geode's slot.
+- Fit: the owner's first list had Titanium at 50 and Duskite and Starsteel both at 60, leaving 40 empty; Claude moved
+  Titanium and Duskite down 10 so the ten metals fill the ten tiers, and the owner went ahead with that chart.
+
 ## 2026-12-17: Quest nodes give a little loot and skill XP
 - Decision: quest-only nodes give small loot (about a third of a normal node's: the skill's own material and/or coins;
   a coin purse for one-action steps) and XP in the skill they use (kept at a normal node's rate for their level).

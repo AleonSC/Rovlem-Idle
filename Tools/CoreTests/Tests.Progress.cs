@@ -36,7 +36,7 @@ static partial class Tests
         var bread = wiki.ItemTip("bread", g);
         Check(HasStat(bread, "HP healed when eaten") && !TipText(bread).Contains("Heals") && !TipText(bread).Contains("Combat food"), "food card: " + TipText(bread));
         // Equipment: slot in the subtitle, bonuses as boxes, the level need as the notice, no "Used for: Combat gear".
-        var helm = wiki.ItemTip("bronze_helmet", g);
+        var helm = wiki.ItemTip("copper_helmet", g);
         string ht = TipText(helm);
         Check(helm.Subtitle == "Equipment · Head", "gear subtitle: " + helm.Subtitle);
         Check(HasStat(helm, "accuracy") && HasStat(helm, "defence") && !ht.Contains("Bonuses") && !ht.Contains("Worn on"), "gear bonuses: " + ht);
@@ -90,7 +90,7 @@ static partial class Tests
         Check(recipeTip.Subtitle == "Smithing · recipe" && recipeTip.Summary != null && recipeTip.Summary == content.Item(content.Node("smithing", "smelt_bronze").Outputs[0].ItemId).Description, "recipe subtitle, summary from its output");
         Check(recipe.Contains("Needs|1 × Copper Ore|") && recipe.Contains("Needs|1 × Tin Ore|"), "recipe needs: " + recipe);
         var locked = wiki.Tip(WikiKind.Node, "smith_iron_shield", g);
-        Check(locked.Notice.Tone == Wiki.ToneBad && locked.Notice.Label.Contains("Smithing 20") && !locked.Notice.Label.Contains("you are"), "locked recipe: " + locked.Notice.Label);
+        Check(locked.Notice.Tone == Wiki.ToneBad && locked.Notice.Label.Contains("Smithing 26") && !locked.Notice.Label.Contains("you are"), "locked recipe: " + locked.Notice.Label);
         var thief = wiki.Tip(WikiKind.Node, "npc_guard", g);
         Check(thief.Subtitle.EndsWith("pickpocket") && HasStat(thief, "success") && HasStat(thief, "Stature if caught") && SectionLines(thief, "Loot") > 0, "theft tip: " + TipText(thief));
         // Monsters: kills chip, hitpoints / max hit / attack boxes, no time per kill.
@@ -540,6 +540,49 @@ static partial class Tests
             g.Tick(30);
             Check(g.State.Bank.Count("ore_astralite") > 0, "it gives astralite ore");
         }
+    }
+
+    /// <summary>Beyond the Tear: Hale names it at the end of the tutorial; it shows locked until the Astral Rift opens,
+    /// then a 90-tier fighter beats the Titan at the Threshold and meets the Reaper. Its lines quote the real stats.</summary>
+    static void BeyondTheTearQuest()
+    {
+        const string id = "beyond_the_tear";
+        var q = content.Quest(id);
+        var g = NewGame(7);
+        g.State.Areas.Remove("astral_rift");
+        Check(g.CanStartQuest(id) != null && g.CanStartQuest(id).Contains("Astral Rift"), "locked until the Astral Rift opens: " + g.CanStartQuest(id));
+        g.State.Areas.Add("astral_rift");
+        Check(g.CanStartQuest(id) != null && g.CanStartQuest(id).Contains("Combat"), "and combat 90: " + g.CanStartQuest(id));
+        var farewell = content.Tutorial.Steps[content.Tutorial.Steps.Count - 1];
+        bool named = false;
+        foreach (var l in farewell.Lines) if (l.Text.Contains("tear in the sky")) named = true;
+        Check(named, "Hale points at the tear at the end of the tutorial");
+
+        // Live stats in dialogue.
+        string filled = Dialogue.Fill(content, g.State, "Combat level {combat}. I hit for {maxhit}.");
+        Check(filled == "Combat level " + CombatStyle.Level(g.State) + ". I hit for " + CombatFormulas.PlayerMaxHit(content, g.State) + ".", "stats filled in: " + filled);
+        Check(Dialogue.Fill(content, g.State, "No numbers here.") == "No numbers here.", "plain lines unchanged");
+
+        foreach (var sk in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(sk, 99);
+        Check(g.CanStartQuest(id) == null, "opens with the Astral Rift at combat 90: " + g.CanStartQuest(id));
+        Check(g.StartQuest(id) == null && g.QuestTalk(id) == null, "start and stand under the tear");
+        Check(Quests.Current(g.State, q).Kind == QuestStepKind.Boss, "boss step");
+        foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.DevGive("astralite_" + piece, 1);
+        g.DevGive("starfeast", 1000);
+        g.SetFood("starfeast");
+        string why = g.StartQuestBoss(id);
+        Check(why == null, "fight the Titan: " + why);
+        g.EquipBest();
+        for (int i = 0; i < 720 && Quests.Current(g.State, q).Kind == QuestStepKind.Boss; i++)
+        {
+            if (g.IsIdle) g.StartQuestBoss(id);
+            g.Tick(5);
+        }
+        Check(Quests.Current(g.State, q).Kind == QuestStepKind.Talk, "beat the Titan at the Threshold within an hour");
+        Check(g.State.Stats.Get(Stat.Deaths) == 0, "without dying in astralite");
+        long coins = g.State.Coins;
+        Check(g.QuestTalk(id) == null && Quests.IsDone(g.State, id), "meet the Reaper: done");
+        Check(g.State.Coins == coins + q.Reward.Coins, "coins paid");
     }
 
     static void HenThiefNewPlayer()

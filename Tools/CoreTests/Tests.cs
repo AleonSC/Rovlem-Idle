@@ -196,9 +196,9 @@ static partial class Tests
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
-        Run("Aurorite: the gear-only top metal (plate at 80, Smithing to 96)", AuroriteTier);
+        Run("Aurorite: the gear-only metal of tier 9 (plate at 80, Smithing to 90)", AuroriteTier);
         Run("Astral Rift: the endgame area and gear worn at 90 in every style", AstralRift);
-        Run("Gear ladder: every style's gear worn at 1/10/20/40/60/80/90 with the same bonus steps", GearLadder);
+        Run("Gear ladder: plate, leather and robes every 10 levels, bows and staves at 1/10/20/40/60/80/90, the same bonus steps", GearLadder);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
@@ -214,6 +214,7 @@ static partial class Tests
         Run("XP rate and time to next level", XpRateToLevel);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Saves: v17 renames mastery to proficiency", MigrateV17Proficiency);
+        Run("Saves: v18 drops the retired Sapphire Geode", MigrateV18Geode);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
         Run("Arrows: a bow fires the best arrow you have; out of arrows, the fight stops", BowArrows);
@@ -241,6 +242,7 @@ static partial class Tests
         Run("Quests: offline node steps, save round trip, choices change rewards and lines", QuestOfflineSaveChoice);
         Run("Quests: The Hen Thief is done by a brand-new player in minutes", HenThiefNewPlayer);
         Run("Quests: The Hollow Star, the Astral Rift's endgame quest, start to finish (both choices)", HollowStarQuest);
+        Run("Quests: Beyond the Tear, named by Hale, opens with the Astral Rift; the Titan, the Reaper; live stats in lines", BeyondTheTearQuest);
         Run("Tutorial: a new profile plays First Day start to finish; steps open the sidebar and pay", TutorialPlaythrough);
         Run("Tutorial: Skip opens everything, pays nothing", TutorialSkip);
         Run("Tutorial: save round trip, offline steps, old saves load finished", TutorialSaveAndOffline);
@@ -281,6 +283,13 @@ static partial class Tests
         Run("Reaper: buying an item back from his Keep", ReaperKeepToll);
         Run("Reaper: dying with nothing on leaves his Mark", ReaperMark);
         Run("Reaper: offered items gone, he settles for the Mark", ReaperOfferGone);
+        Run("Reaper's Hall: souls by armour tier once Beyond the Tear is done (offline too); selling them", HallSouls);
+        Run("Reaper's Hall: the Hunger, Borrowed Time, too few souls", HallBoons);
+        Run("Reaper's Hall: the Soul Ward spares a death; his Keep bought back in souls", HallWardAndKeep);
+        Run("Reaper's Hall: Mark for Death doubles rare drops for 100 kills", HallMark);
+        Run("Reaper's Hall: relics (scythe, Gravecloth, Grave Edges, Lantern Shade)", HallRelics);
+        Run("Reaper's Hall: save round trip, older saves", HallSave);
+        Run("Reaper's Hall: dev tools open it and add souls", HallDev);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);

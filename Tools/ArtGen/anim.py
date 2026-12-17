@@ -6,6 +6,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_deplete <node>_empty <node>_respawn   trees and rocks (felled / mined out every 5th action)
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
+  <who>_steal_stunned[_<metal>] (4)            a caught thief, dazed (art/stun.py)
                                                steer: a node's own verb (NODE_VERBS), frames SW x SW: the whole skiff
   <node>_ship<k>[_idle]  <node>_mate<k>[_idle]  Captain voyages (SHIPS): the ship with k hired sailors (SHIP_W frames)
   bg_<skill> (1)                               128x48, tiles horizontally
@@ -25,7 +26,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, mine_walls, wardrobe
+from art import care_poses, mine_walls, stun, wardrobe
 from art.fight_gear import FIGHT_LOOKS
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -183,7 +184,7 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_silver": "#d4dae2", "rock_coal": "#3a3634", "rock_gold": "#f0c848",
-         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_geode": "#4f7fd8",
+         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
          "rock_clay": "#9a8a82", "rock_sand": "#e0c27a", "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
          **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
 
@@ -938,7 +939,7 @@ def target_clips(skill, node_id):
 MAP_TABLE = ["draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
-GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
+GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
 SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
 # Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
 SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
@@ -964,7 +965,7 @@ SCENE_NODES = {
                 "spot_catfish", "spot_mirror_deeps", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
+    "smithing": ["smelt_copper", "smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_titanium", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_starforged", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_pike", "cook_sea_bass", "cook_catfish", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread",
@@ -989,7 +990,7 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
               "spot_perch": "raw_perch", "spot_pike": "raw_pike", "spot_mirror_deeps": "raw_pike", "spot_sea_bass": "raw_sea_bass", "spot_catfish": "raw_catfish", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
-RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
+RECIPE_OUTPUT = {"smelt_copper": "bar_copper", "smelt_titanium": "bar_titanium", "smelt_starforged": "bar_starforged", "smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel",
                  "smelt_aurorite": "bar_aurorite", "smelt_astralite": "bar_astralite"}
 RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS})
@@ -1452,10 +1453,13 @@ def player_clips(who="player", metal=None, verb="chop"):
             verb + "_idle": [render48(care_pose(verb, 0, bob, who, metal, idle=True)) for bob in (0, 1)],
         }
     idle = VERB_IDLE[verb]
-    return {
+    clips = {
         verb: [render48(player_pose(a, 0, who, metal, verb)) for a in VERB_POSES[verb]],
         verb + "_idle": [render48(player_pose(idle, bob, who, metal, verb)) for bob in (0, 1)],
     }
+    if verb == "steal":  # caught: dazed, arm hanging, stars circling the head (art/stun.py)
+        clips[verb + "_stunned"] = stun.frames(render48(player_pose(-85, 0, who, metal, verb)))
+    return clips
 
 
 # The foreman (WorkScene.cs, Game.Foreman.cs): stands behind the crew with a clipboard while you're away.
@@ -1524,7 +1528,7 @@ def worker_clip_name(who, clip, metal):
 #   <monster>_idle (2)  <monster>_attack (7: ready, raise, raise, high, swing, impact, recover)  <monster>_hit (3)  <monster>_death (6)
 FIGHT_STYLES = ("melee", "ranged", "magic")
 # Blade colours: the tool metals plus Aurorite (a gear-only metal, no shop tool).
-SWORD_COLOURS = {**AXE_METALS, "aurorite": "#8ff0b0", "astralite": "#5a5ab8"}
+SWORD_COLOURS = {**AXE_METALS, "copper": "#d06a3c", "titanium": "#b8b2a6", "starforged": "#3f9fd8", "aurorite": "#8ff0b0", "astralite": "#5a5ab8"}
 FIGHT_ARM = {  # arm angle per attack frame (0 = forward, 90 = up)
     "melee": (-20, 30, 80, 120, 40, -20, -32),
     "ranged": (4, 4, 4, 4, 4, 4, 2),

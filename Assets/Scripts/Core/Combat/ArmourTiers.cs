@@ -4,7 +4,8 @@ namespace Lemrov
 {
     /// <summary>
     /// Armour tiers: every helmet, body and legs piece with defence has a tier (<see cref="EquipStats.ArmourTier"/>,
-    /// 1 to <see cref="Max"/>; bronze, leather and apprentice robes are tier 1 ... astralite, rifthide and astral tier 7).
+    /// 1 to <see cref="Max"/>, one every 10 levels of wear: copper, leather and apprentice robes are tier 1 ... astralite,
+    /// rifthide and astral tier 10; plate, leather and robes have a set at every tier).
     /// The tier is set on the item, not worked out from its level, so any source (a drop, a quest reward, a new armour
     /// line) can give one. A monster suggests a tier (<see cref="MonsterDef.ArmourTier"/>): a label only. What decides a
     /// fight is your gear's defence (<see cref="CombatFormulas.DamageReduction"/>) against how fast food can heal
@@ -15,7 +16,7 @@ namespace Lemrov
         /// <summary>No tier: no armour worn, a piece that isn't armour, or a monster that needs none.</summary>
         public const int None = 0;
         /// <summary>The highest tier.</summary>
-        public const int Max = 7;
+        public const int Max = 10;
 
         /// <summary>The slots that make up your armour tier.</summary>
         public static readonly EquipSlot[] Slots = { EquipSlot.Head, EquipSlot.Body, EquipSlot.Legs };

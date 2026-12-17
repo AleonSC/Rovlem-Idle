@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 18;
+        public const int CurrentVersion = 19;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -342,6 +342,7 @@ namespace Lemrov.Save
             foreach (var kv in s.ExchangeTaken) if (kv.Value > 0) taken[kv.Key] = kv.Value;
             d["exchangeTaken"] = taken;
             WriteTutorial(s, d);
+            WriteHall(s, d);
         }
 
         /// <summary>Throws FormatException on unreadable or newer-than-supported saves.</summary>
@@ -766,6 +767,7 @@ namespace Lemrov.Save
         static void ReadSystems(Dictionary<string, object> d, GameState s)
         {
             ReadTutorial(d, s);
+            ReadHall(d, s);
             var rp = Json.GetObject(d, "reaper");
             if (rp != null)
             {

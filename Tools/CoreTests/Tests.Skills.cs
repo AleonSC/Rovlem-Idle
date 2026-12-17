@@ -434,7 +434,7 @@ static partial class Tests
             if (n.Id.StartsWith("smelt_")) bars++;
             Check(c.Item(bar).Name == n.Group + " Bar", n.Id + " is under " + n.Group + ", but its metal is " + c.Item(bar).Name);
         }
-        Check(bars == 9, "one smelt per metal (five tool metals, aurorite, astralite, silver and gold)");
+        Check(bars == 12, "one smelt per metal (the ten armour metals, silver and gold)");
         // Every skill files every node under a header; bark trees sit apart from log trees.
         foreach (var s in c.SkillList) foreach (var n in s.Nodes) Check(!string.IsNullOrEmpty(n.Group), n.Id + " has a header (Group)");
         Check(c.Skill("woodcutting").Node("tree_birch").Group == "Bark" && c.Skill("woodcutting").Node("tree_oak").Group == "Logs", "woodcutting: Logs and Bark");
@@ -452,6 +452,8 @@ static partial class Tests
         g.Tick(9);
         long copper = g.State.Bank.Count("ore_copper"), tin = g.State.Bank.Count("ore_tin");
         Check(copper >= 5 && tin >= 3, "mined ores " + copper + "/" + tin);
+        Check(!g.StartSkill("smithing", "smelt_bronze", out why) && why.Contains("level 10"), "bronze waits for Smithing 10: " + why);
+        g.DevSetLevel("smithing", 10);
         string stopReason = null;
         g.ActionChanged += r => stopReason = r;
         Check(g.StartSkill("smithing", "smelt_bronze", out why), "start smithing: " + why);
