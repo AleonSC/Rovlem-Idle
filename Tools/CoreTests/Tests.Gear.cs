@@ -480,10 +480,12 @@ static partial class Tests
         var fr = GlovedGame("foraging", "flax_patch", new FixedRng { Value = 0 }); // junk would always hit
         fr.Tick(fr.ActionSeconds(content.Node("foraging", "flax_patch")) * 3 + 0.01);
         Check(fr.State.Stats.Get(Stat.SkillJunk("foraging")) == 0 && fr.State.Bank.Count("flax") > 0, "NoJunk: no junk");
+        Check(fr.ForageJunk(content.Node("foraging", "flax_patch")) == 0, "NoJunk: the wiki's junk chance is 0 too");
         var th = GlovedGame("thieving", "npc_farmer", new SystemRng(1));
         var farmer = content.Node("thieving", "npc_farmer");
         double plain = TheftDef.Chance(farmer, 99 + 1); // stealth: level 99, proficiency 1, no items
         Check(Math.Abs(((SkillAction)th.CurrentAction).SuccessChance - (1 - (1 - plain) * 0.5)) < 1e-9, "Slippery: caught half as often");
+        Check(Math.Abs(th.TheftChanceWorn(farmer) - ((SkillAction)th.CurrentAction).SuccessChance) < 1e-9, "Slippery: the wiki's chance is the rolled one");
         var sail = content.Skill("sailing").Nodes[0];
         var plainSail = NewGame(); plainSail.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
         var sa = GlovedGame("sailing", sail.Id, new SystemRng(1));

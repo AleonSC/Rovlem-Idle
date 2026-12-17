@@ -86,6 +86,23 @@ namespace Lemrov
         /// <summary>Thieving success chance on a mark now, before the Slippery gloves (<see cref="TheftDef.Chance"/>).</summary>
         public double TheftChance(NodeDef node) { return node.Theft == null ? 1 : TheftDef.Chance(node, StealthOn(node)); }
 
+        /// <summary>The real success chance on a mark: <see cref="TheftChance"/> with the Slippery gloves and Pellwick's
+        /// blessing cutting the chance of getting caught (what a try rolls; quest nodes get no gloves).</summary>
+        public double TheftChanceWorn(NodeDef node)
+        {
+            double c = TheftChance(node);
+            double slip = node.QuestId == null ? Gloves.Value(Content, State, node.SkillId, GlovePerk.Slippery) : 0;
+            return 1 - (1 - c) * (1 - slip) * (1 - Devotion.Bonus(Content, State, BlessingKind.Luck, null));
+        }
+
+        /// <summary>Foraging: the junk chance on a node now (none while the Foraging gloves' NoJunk perk is worn).</summary>
+        public double ForageJunk(NodeDef node)
+        {
+            if (node.Forage == null) return 0;
+            if (node.QuestId == null && Gloves.Has(Content, State, node.SkillId, GlovePerk.NoJunk)) return 0;
+            return node.Forage.Junk(State.Skill(node.SkillId).ProficiencyLevel(node.Id));
+        }
+
         /// <summary>A skill's overall proficiency in percent (<see cref="Proficiency.SkillPercent"/>), cached per
         /// StatVersion (a node's proficiency level-up bumps it).</summary>
         public int SkillProficiency(string skillId)
