@@ -351,6 +351,8 @@
 .wiki-search-field { flex-grow: 1; margin: 0 8px; font-size: 16px; }
 .wiki-search-field .unity-base-text-field__input, .wiki-search-field .unity-text-field__input {
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0;
+    /* A gold caret while typing (the default one is dark and vanishes on the dark box). */
+    --unity-cursor-color: var(--gold-bright); --unity-selection-color: var(--gold-dark);
 }
 .wiki-placeholder { position: absolute; left: 50px; top: 12px; color: var(--text-dim); font-size: 15px; -unity-font-style: italic; }
 .wiki-split { flex-grow: 1; flex-direction: row; }

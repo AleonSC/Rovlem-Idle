@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Wiki: the search box now shows a gold typing cursor when you click into it
 - Dev tools (F1) have the banner look: fast forward and infinite resources always on top, then Items (with category filters and counts that no longer cover the names), Skills (a level stepper per skill) and Shortcuts (cheats grouped in cards) tabs
 - Reaper's Hall: the Boons, Protection and Relics columns no longer collapse into each other (rows were squeezed into a sliver of vertical text); the Reaper's soul examples now use the current armour tiers
 - Fight scene: you now hold your sword and shield like a fighter. You stand on guard with the blade up and the shield held out in front (it used to hang on your back), bend your arm to raise the sword over your head and chop down, and the shield swings back as you strike and comes up to block when you're hit. The Appearance preview's sword pose matches
