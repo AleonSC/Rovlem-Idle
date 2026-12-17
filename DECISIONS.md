@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Bank Skilling filter joins the sort strip
+- Decision: the "Skilling" filter chip goes at the end of the bank's sort chip strip (after a thin rule), not on a
+  separate "Show" row; on phones that strip scrolls sideways under the search.
+- Why: "I want the "Skilling" to be a part of those filters not a separate filter like in the landscape pic".
+
 ## 2026-12-17: Action queue rework with goals (mockup approved)
 - Decision: build `mockups/queue-rework` as shown: every step has a goal and a time cap (ends at whichever comes
   first). Goals: Time only, Level, Count (actions, an item gained, an item used up) and Until found (any drop, any
