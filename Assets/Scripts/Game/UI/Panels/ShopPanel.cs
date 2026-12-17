@@ -612,13 +612,6 @@ namespace Lemrov.Unity.UI
             toasts.Show(msg, "toast-level", null, Art.Upgrade(u));
         }
 
-        /// <summary>"×2.31 speed" pill for skill headers ("" when nothing is bought yet).</summary>
-        public static string BoostSummary(SkillBoosts b)
-        {
-            double m = b.SpeedMultiplier;
-            return m <= 1.0001 ? "" : "×" + m.ToString("0.##") + " speed";
-        }
-
         static string BoostBreakdown(SkillBoosts b)
         {
             var parts = new List<string>();

@@ -107,7 +107,7 @@ namespace Lemrov
             Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 150;
             Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 230;
             Item(c, "starbloom", "Starbloom", ItemCategory.Food, 120).Heal = 310;
-            // Teas (Cooking, from foraged plants): restore Stature while thieving, never HP. One per tier of marks.
+            // Teas (Cooking, from foraged plants, farm herbs and weeds): restore Stature while thieving, never HP. One per tier of marks.
             foreach (var t in Teas) Item(c, t.Id, t.Name, ItemCategory.Food, t.Value).Stature = t.Stature;
             // What a clumsy pick turns up instead of the plant (ForageDef). Sells for next to nothing.
             Item(c, "weeds", "Weeds", ItemCategory.Misc, 1);
