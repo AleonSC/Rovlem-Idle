@@ -446,3 +446,45 @@ def herblore(rng):
     d.pieslice([tx - 12, 106, tx + 6, 124], 180, 360, fill=hexc("#7a746c"))
     d.line([tx, 102, tx - 4, 114], fill=hexc("#a8a094"), width=3)
     return img
+
+
+def construction(rng):
+    """A carpenter's workshop: board walls with a tool rack (saws, a square, hammers), a window of daylight, stacks of
+    planks against the wall, a half-built frame and a plank across two sawhorses, sawdust on the floor."""
+    img = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(img)
+    planks(d, 0, 0, W, 128, ["#4a3626", "#45321f", "#503a28", "#3e2c1e"], rng, 11)
+    d.rectangle([0, 6, W, 11], fill=hexc("#33241a"))  # beam
+    window(img, wx(108), 24, 30, 26, light="#9cc0e0")
+    d = ImageDraw.Draw(img)
+    d.rectangle([wx(12), 34, wx(84), 37], fill=hexc("#3a2818"))  # the tool rack
+    for k, x in enumerate(range(wx(16), wx(82), 24)):
+        if k % 2 == 0:  # a saw
+            d.polygon([(x, 38), (x + 18, 38), (x + 16, 46), (x + 2, 44)], fill=hexc("#aab4c0"))
+            d.rectangle([x + 17, 37, x + 21, 44], fill=hexc("#7a5130"))
+        else:  # a hammer
+            d.rectangle([x + 6, 38, x + 8, 56], fill=hexc("#7a5130"))
+            d.rectangle([x + 2, 38, x + 12, 42], fill=hexc("#6a7078"))
+    d.line([wx(190), 34, wx(190), 60], fill=hexc("#c8ccd0"), width=2)  # a square
+    d.line([wx(190), 60, wx(204), 60], fill=hexc("#c8ccd0"), width=2)
+    _floor(d, 128, ("#4a3a2a", "#33281c"), rng, 26)
+    for k in range(7):  # planks leaning against the left wall
+        x = wx(10) + k * 7
+        d.polygon([(x, 128), (x + 5, 128), (x + 24, 52), (x + 19, 52)], fill=hexc(rng.choice(["#c99a5c", "#dcb47c", "#b8884a", "#d6cc8a"])))
+    for y in range(126, 98, -5):  # a stack of boards on the right
+        d.rectangle([wx(196), y - 4, wx(236), y], fill=hexc(rng.choice(["#c99a5c", "#dcb47c", "#e0b070"])))
+        d.line([wx(196), y, wx(236), y], fill=hexc("#5a3b1f"))
+    fx = wx(150)  # a half-built frame
+    for x in (fx, fx + 40):
+        d.rectangle([x, 64, x + 4, 128], fill=hexc("#b8884a"))
+    d.rectangle([fx, 64, fx + 44, 68], fill=hexc("#c99a5c"))
+    d.line([fx + 4, 124, fx + 40, 70], fill=hexc("#a87a44"), width=3)
+    cx = W // 2 - wx(10)  # a plank across two sawhorses
+    for sx in (cx - 30, cx + 30):
+        d.line([sx - 10, 140, sx, 116], fill=hexc("#5a3b1f"), width=3)
+        d.line([sx + 10, 140, sx, 116], fill=hexc("#7a5130"), width=3)
+    d.rectangle([cx - 48, 110, cx + 48, 116], fill=hexc("#dcb47c"))
+    d.line([cx - 48, 110, cx + 48, 110], fill=hexc("#f0d8a8"))
+    for _ in range(wn(30)):  # sawdust
+        d.point((rng.randint(0, W - 1), rng.randint(130, H - 1)), fill=hexc(rng.choice(["#e6c88a", "#c99a5c", "#f4e2b8"])))
+    return img

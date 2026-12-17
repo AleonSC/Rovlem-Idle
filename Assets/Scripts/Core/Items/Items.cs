@@ -64,6 +64,11 @@ namespace Lemrov
         public int ShopPrice { get; set; }
         /// <summary>The skill whose shop page sells it (with <see cref="ShopPrice"/>).</summary>
         public string ShopSkill { get; set; }
+        /// <summary>Furniture (<see cref="Home"/>): built by Construction, placed at home. Null for everything else.</summary>
+        public FurnitureDef Furniture { get; set; }
+        /// <summary>A ribbon: the monster it drops from; hung on a Display at home it gives more damage against that
+        /// monster (<see cref="Home.RibbonBonus"/>). Null for everything else.</summary>
+        public string RibbonOf { get; set; }
     }
 
     public struct ItemStack

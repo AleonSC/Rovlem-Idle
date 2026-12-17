@@ -163,6 +163,8 @@ namespace Lemrov
         public const string OfflineSessions = "offline.sessions";
         public const string PetsFound = "pets.found";
         public const string WishOrbsFound = "wishOrbs.found";
+        /// <summary>Pieces of furniture placed at home (Game.Home.cs).</summary>
+        public const string FurniturePlaced = "home.placed";
         /// <summary>Devotion: favor won on the pyres, all gods together.</summary>
         public const string FavorGained = "devotion.favor";
         /// <summary>Devotion: relics found.</summary>

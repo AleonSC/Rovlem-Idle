@@ -28,6 +28,7 @@ from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
 from .butchery import MEAT_DISHES, RAW_MEAT
 from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, egg, golden_fleece, hay_rack, icon_husbandry, milk, pet_sheepdog, tool_pitchfork, truffle, wool
+from .construction import FURNITURE, MATERIALS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon, tool_saw
 from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, cheese, compost, custard, icon_compost_bin, emberpepper, fish_pie, icon_watering_can, moonmelon, omelette, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb, smoke_ring
 
 
@@ -514,6 +515,16 @@ SUBJECTS = {
     "raft": ("Items", raft()),
     "pet_sailing": ("Pets", pet_gull()),
     **{"sailing_tool_%s" % m: ("Upgrades", tool_compass(METALS[m])) for m in METALS},
+    # Construction (ContentDb.Construction.cs): materials, side-on furniture (also the house's room art), ribbons,
+    # the bench, icon, pet, saws; and the top-bar Home button
+    **{k: ("Items", fn) for k, fn in MATERIALS.items()},
+    **{k: ("Items", fn()) for k, fn in FURNITURE.items()},
+    **{"ribbon_" + m: ("Items", ribbon(m)) for m in RIBBONS},
+    "carpenters_bench": ("Items", carpenters_bench()),
+    "construction": ("Skills", icon_construction()),
+    "pet_construction": ("Pets", pet_badger()),
+    **{"construction_tool_%s" % m: ("Upgrades", tool_saw(METALS[m])) for m in METALS},
+    "home": ("Skills", icon_home()),
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]

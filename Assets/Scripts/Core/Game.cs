@@ -82,6 +82,8 @@ namespace Lemrov
         public readonly IRng Rng;
         /// <summary>Foremen roll on their own stream, so how a tick is sliced can't change what you or they roll.</summary>
         public readonly IRng ForemanRng;
+        /// <summary>Ribbon drops (Home.cs) roll on their own stream, so adding them moved no other roll.</summary>
+        public readonly IRng RibbonRng;
 
         GameAction current;
 
@@ -138,6 +140,7 @@ namespace Lemrov
             Rng = rng ?? new SystemRng();
             // A seeded game (tests) gets a seeded foreman stream too, without drawing from the main one.
             ForemanRng = rng == null ? new SystemRng() : new SystemRng(0x5eed);
+            RibbonRng = rng == null ? new SystemRng() : new SystemRng(0x51bb);
             Areas.Refresh(content, state);
             NormalizeUpgrades(content, state);
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
@@ -147,6 +150,7 @@ namespace Lemrov
             if (state.RiteGod != null && content.God(state.RiteGod) == null) { state.RiteGod = null; state.RiteSeconds = 0; }
             RestoreAction();
             NormalizeGearSets();
+            Home.Normalize(content, state);
             // Saves from before burning that can no longer burn anything get the one Burnt Food the completion log needs.
             if (!Completion.HasItem(state, Burning.ItemId) && content.Item(Burning.ItemId) != null && Burning.AllMastered(content, state))
             {
@@ -467,6 +471,12 @@ namespace Lemrov
         /// <summary>Roll one drop into the bank (as one entry of <see cref="RollDrops(IList{Drop}, int, List{ItemStack})"/>, same rolls).</summary>
         void RollDrop(Drop d, int multiplier, List<ItemStack> gained, IRng rng)
         {
+            if (d.OneOf == null && d.ItemId != null && d.ItemId.StartsWith(Home.RibbonPrefix))
+            {
+                // A ribbon: its own stream, and no roll once you own it.
+                if (OwnedCount(d.ItemId) > 0) return;
+                rng = RibbonRng;
+            }
             if (d.Chance < 1 && rng.NextDouble() >= d.Chance) return;
             long n = (long)rng.Range(d.Min, d.Max) * multiplier;
             if (n <= 0) return;

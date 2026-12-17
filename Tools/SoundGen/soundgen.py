@@ -377,6 +377,23 @@ def tend():
     return out
 
 
+def hammer():
+    """Construction: two hammer knocks on a wooden plank (a woody thump with a hard click on the strike), the second
+    a touch lower as the nail sinks home. Own fixed seed, like tend()."""
+    r = np.random.default_rng(48)
+    sec = 0.5
+    out = np.zeros(int(SR * sec))
+    for start, f, gain in ((0.0, 220, 0.9), (0.20, 190, 1.0)):
+        n = int(SR * 0.12)
+        tt = np.arange(n) / SR
+        body = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 38) * 0.6 + np.sin(2 * np.pi * f * 2.7 * tt) * np.exp(-tt * 60) * 0.25
+        knock = lowpass(r.uniform(-1, 1, n), 1400) * env(n, 0.001, 0.025) * 0.5
+        click = highpass(r.uniform(-1, 1, int(SR * 0.008)), 3000) * env(int(SR * 0.008), 0.0005, 0.004) * 0.35
+        out += at((body + knock) * gain, start, sec)
+        out += at(click * gain, start, sec)
+    return out
+
+
 def _grind(r, sec, start_hz, end_hz):
     """Stone sliding on stone: low rumble noise whose brightness sweeps, with a slow wobble."""
     n = int(SR * sec)
@@ -600,7 +617,7 @@ SFX = {
     # Appended last so the shared rng the sounds above draw from is untouched by them.
     "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
-    "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend,
+    "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend, "build": hammer,
 }
 
 

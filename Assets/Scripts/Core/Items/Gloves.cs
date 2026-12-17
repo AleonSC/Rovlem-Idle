@@ -37,6 +37,8 @@ namespace Lemrov
         Devout,
         /// <summary>Herblore: a brew may give back its bought vial (chance = Value).</summary>
         Spare,
+        /// <summary>Construction: ribbons hung at home give 1 + Value times their bonus.</summary>
+        Proud,
     }
 
     /// <summary>A pair of skill gloves: the skill it is for, its perk, and its shop price.</summary>
@@ -144,6 +146,7 @@ namespace Lemrov
                 case GlovePerk.Pathfinder: return p + " chance a survey counts twice towards charting";
                 case GlovePerk.Devout: return p + " chance a burn spares its offering";
                 case GlovePerk.Spare: return p + " chance a brew gives back its vial";
+                case GlovePerk.Proud: return "Ribbons hung at home give " + p + " more damage";
             }
             return g.Perk.ToString();
         }

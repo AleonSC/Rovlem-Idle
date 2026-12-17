@@ -120,6 +120,14 @@ namespace Lemrov.Unity.UI
             this.toasts = toasts;
             bool style = Talents.HasTree(skill.Id); // a combat style, or Hitpoints (Survival tree)
             foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
+            // Construction is still being built: say so at the top (owner's ask, DECISIONS 2026-12-17).
+            if (skill.Id == Home.SkillId)
+            {
+                var wip = Banner.DimCard("wip-note");
+                wip.Add(Banner.Tag("WORK IN PROGRESS", "wip-tag"));
+                wip.Add(Ui.Text("Construction and the Home are new and still changing. Pieces, rooms and numbers may move.", "dim", "small"));
+                Root.Add(wip);
+            }
             BuildHeader(style);
             BuildScene();
             BuildNodeList(style);

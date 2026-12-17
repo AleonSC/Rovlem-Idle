@@ -198,6 +198,12 @@ namespace Lemrov
         /// <summary>XP bonus in its skill while a pet is owned.</summary>
         public const double PetXpBonus = 0.03;
 
+        // Home (Home.cs)
+        /// <summary>Extra damage against a monster while its ribbon hangs on a Display at home.</summary>
+        public const double RibbonDamage = 0.05;
+        /// <summary>Chance per kill that a monster drops its ribbon (one each, at most).</summary>
+        public const double RibbonChance = 1.0 / 500;
+
         // Wish orbs (Game.RollWishOrb)
         /// <summary>Average hours of any action (skilling or combat) to find one wish orb you don't hold yet.</summary>
         public const double WishOrbAverageHours = 40;

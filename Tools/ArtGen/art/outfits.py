@@ -31,7 +31,16 @@ def outfit(col, trim, hat="cap"):
         elif hat == "tricorn":
             c.poly([(0.22, 0.26), (0.36, 0.10), (0.64, 0.10), (0.78, 0.26), (0.50, 0.20)], shade(t, 0.5))
             c.line([(0.24, 0.25), (0.50, 0.19), (0.76, 0.25)], t, 0.03)
-        else:  # a cap with a brim
+        if hat == "apron":  # the carpenter: a leather apron over the tunic (nails and a pencil in its pocket), then the cap
+            leather = hexc("#7a5030")
+            c.poly([(0.36, 0.40), (0.64, 0.40), (0.68, 0.86), (0.32, 0.86)], leather)
+            c.poly([(0.50, 0.40), (0.64, 0.40), (0.68, 0.86), (0.50, 0.86)], shade(leather, 0.82))
+            c.rect(0.38, 0.60, 0.62, 0.70, shade(leather, 1.2))  # the nail pocket
+            c.rect(0.42, 0.56, 0.44, 0.62, hexc("#9aa0a8"))  # nails in it
+            c.rect(0.52, 0.55, 0.54, 0.62, hexc("#e0b040"))  # and a pencil
+            c.line([(0.36, 0.40), (0.42, 0.34)], shade(leather, 0.6), 0.02)
+            c.line([(0.64, 0.40), (0.58, 0.34)], shade(leather, 0.6), 0.02)
+        if hat in ("cap", "apron"):  # a cap with a brim
             c.ellipse(0.34, 0.08, 0.66, 0.30, shade(t, 0.9))
             c.rect(0.34, 0.19, 0.66, 0.27, shade(t, 0.9))
             c.rect(0.30, 0.25, 0.74, 0.30, shade(t, 0.6))
@@ -49,6 +58,7 @@ OUTFITS = {
     "inscription": ("#6f86d6", "#e6dcc4", "hood"), "farming": ("#4a6a9a", "#e0c070", "cap"),
     "cartography": ("#6a5a3e", "#8a9bb0", "tricorn"), "devotion": ("#5a4a4e", "#b8475e", "hood"),
     "herblore": ("#4e7a3e", "#d8c890", "hood"), "husbandry": ("#7a5a3a", "#d8b860", "cap"),
+    "construction": ("#c2804a", "#5a4a3a", "apron"),
 }
 
 def skill_gloves(col, trim, emblem):

@@ -629,6 +629,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
   for Crafting XP.
 
+- **Construction and the Home** (`Core/Home/Home.cs`, `Game.Home.cs`, `ContentDb.Construction.cs`,
+  `SaveSerializer.Home.cs`, `HomePanel.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
+  `HomeState` keeps each room's placed pieces (item, column, ribbons on its pegs); placing takes the item out of the
+  bank and taking it down puts it back (`OwnedCount` counts placed pieces). Rooms open through door pieces
+  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
+  (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
+  against that monster. `Home.Normalize` cleans a loaded house. The panel opens from the top bar (`#home`).
+
 ### Goals and collection
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)` with the real time it took
   (boosted speed, less what clicks skipped), so it averages one per 30 hours of training whatever the node or
@@ -990,6 +998,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression.
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
+
+- Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a
+  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`) and `Skills/home`.
 
 ## Adding things
 **New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,
