@@ -279,6 +279,12 @@ static partial class Tests
         Run("Reaper: buying an item back from his Keep", ReaperKeepToll);
         Run("Reaper: dying with nothing on leaves his Mark", ReaperMark);
         Run("Reaper: offered items gone, he settles for the Mark", ReaperOfferGone);
+        Run("Reaper's Hall: souls by armour tier once Beyond the Tear is done (offline too); selling them", HallSouls);
+        Run("Reaper's Hall: the Hunger, Borrowed Time, too few souls", HallBoons);
+        Run("Reaper's Hall: the Soul Ward spares a death; his Keep bought back in souls", HallWardAndKeep);
+        Run("Reaper's Hall: Mark for Death doubles rare drops for 100 kills", HallMark);
+        Run("Reaper's Hall: relics (scythe, Gravecloth, Grave Edges, Lantern Shade)", HallRelics);
+        Run("Reaper's Hall: save round trip, older saves", HallSave);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);

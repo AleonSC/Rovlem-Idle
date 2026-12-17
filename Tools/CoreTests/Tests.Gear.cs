@@ -645,9 +645,12 @@ static partial class Tests
             int lvl = w == "astralite_sword" ? 90 : 95;
             Check(e.Level == lvl && e.Slot == EquipSlot.Weapon, w + " is a weapon worn at " + lvl);
             foreach (var it in c.ItemList)
-                if (it.Id != w && it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == e.SkillId)
+                if (it.Id != w && it.Id != ReaperHall.Scythe && it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == e.SkillId)
                     Check(Gear.Score(it.Equip) < Gear.Score(e), w + " beats " + it.Id);
         }
+        // Above them: the Reaper's Scythe, a relic bought with souls in the Reaper's Hall, worn at 95.
+        var scythe = c.Item(ReaperHall.Scythe).Equip;
+        Check(scythe.Level == 95 && scythe.SkillId == SkillIds.Melee && Gear.Score(scythe) > Gear.Score(c.Item("astralite_sword").Equip), "the Reaper's Scythe beats the astralite sword, worn at 95");
         Check(c.Item("rift_ring").Equip.Level == 90 && c.Item("titan_heart").Equip.Level == 90, "rare jewellery worn at 90");
         Check(Gear.Score(c.Item("rift_ring").Equip) > Gear.Score(c.Item("diamond_ring").Equip) && Gear.Score(c.Item("titan_heart").Equip) > Gear.Score(c.Item("aurorite_amulet").Equip), "the rift's jewellery beats the crafted best");
         // The rift feeds the tier: only its monsters give astralite ore and rift hides, and the astral weapons take astralite.

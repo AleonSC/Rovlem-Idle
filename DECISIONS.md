@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: The Reaper's Hall built as mocked up
+- Decision: build the Hall from the `mockups/reaper-store` mockup ("Build the Hall"): souls per armour tier, four
+  boons, his Keep in souls, four relics, souls sell for 40 coins. The mockup's "Hall portrait frame" became a card-frame
+  cosmetic (Grave Edges), the hood the Gravecloth Appearance outfit, and the keeper's "last hour" figure "Earned so
+  far". The scythe is a normal one-handed weapon (the game has no two-handed slot).
+- Why: the owner approved the mockup by asking for it to be built.
+- Rejected: none offered.
+
 ## 2026-12-17: Beyond the Tear, the quest to the Reaper's store
 - Decision: a quest named at the end of the tutorial (Hale points at the tear in the sky; the player answers "Have you
   SEEN my stats?" with their real combat level and max hit). It opens with the Astral Rift (combat 90 added, like the

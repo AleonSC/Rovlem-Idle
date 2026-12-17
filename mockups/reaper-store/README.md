@@ -1,6 +1,6 @@
 # The Reaper's Hall (souls store)
 
-Mockup, not approved yet. Opened by the quest Beyond the Tear (beat the Titan at the Threshold, meet the Reaper).
+Approved and built (2026-12-17). Opened by the quest Beyond the Tear (beat the Titan at the Threshold, meet the Reaper).
 A sidebar entry under Activity, "Reaper's Hall", with your soul count.
 
 **Souls:** after the quest, every kill gives one soul per armour tier of the monster (Goblin 1, Wraith 5, Rift

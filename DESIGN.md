@@ -169,6 +169,13 @@ and, at 99, gloves with a perk of their own.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
+- **The Reaper's Hall** (after the quest Beyond the Tear): every kill gives souls, one per armour tier of the monster
+  (Goblin 1, Rift monsters 7; about 280 an hour in the Rift). Spend them with the Reaper: Mark for Death 500 (one
+  monster's drops under 5% twice as likely for 100 kills), Reaper's Hunger 300 (+10% combat XP for an hour of
+  fighting), Borrowed Time 250 (a killing blow leaves you at 1 HP; hold up to 3), Soul Ward 800 (the next death takes
+  nothing), his Keep bought back for souls (the coin toll / 40). Relics, once each: Reaper's Scythe 20,000 (melee, 95),
+  Gravecloth outfit 6,000, Grave Edges card frame 3,000, Lantern Shade pet 30,000 (+3% XP to every combat style).
+  Souls sell for 40 coins each.
 
 ## Goals and collection
 - **Pets**: one per skill, about one per 30 hours of training it; +3% XP in that skill.

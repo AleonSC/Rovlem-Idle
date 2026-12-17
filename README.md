@@ -256,6 +256,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Saved as `"reaper"` (additive). Tuning in `GameRules.Reaper*`. Dev panel (F1): "Instant death" (`Game.DevDie`, the
     real death in a fight, anywhere else too) and "Instant Stature death" (`Game.DevStatureKnockOut`, a thieving
     knockout; only while pickpocketing).
+  - **The Reaper's Hall** (`Combat/ReaperHall.cs` offers and rules, `Game.ReaperHall.cs`, `SaveSerializer.Hall.cs`,
+    `Panels/ReaperHallPanel.cs`): open once the quest `beyond_the_tear` is done (`ReaperHall.Open`). `CombatAction`
+    calls `HallKill` (souls, `SoulsFor` = armour tier, min 1; counts the Mark down), `HallDrops` (the marked monster's
+    rare drops ×`HallMarkDropFactor`) and `HallBorrowTime` (after Undying); `ReaperVisits` checks `HallWard` first
+    (`ReaperVisit.Warded`). Hunger's time runs in `ReaperMarkTick`. Relics: `reapers_scythe` (item), the `gravecloth`
+    outfit (locked until bought: `ReaperHall.OutfitLocked`), `frame_grave` (`Cosmetic.HallOnly`, not sold for coins),
+    `pet_lantern_shade` (`Pet.AllCombat`: no skill, adds to every combat style). Saved as `"hall"` (additive). Tuning
+    in `GameRules.Hall*`.
   - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
     opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town

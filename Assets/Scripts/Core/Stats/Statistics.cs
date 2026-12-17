@@ -123,6 +123,14 @@ namespace Lemrov
         public const string ReaperTolls = "reaper.tolls";
         public const string ReaperCoins = "reaper.coins";
         public const string ReaperXpLost = "reaper.xpLost";
+        /// <summary>The Reaper's Hall (ReaperHall.cs): souls earned, spent and sold; killing blows Borrowed Time took;
+        /// deaths a Soul Ward spared; extra combat XP from the Hunger.</summary>
+        public const string SoulsEarned = "hall.soulsEarned";
+        public const string SoulsSpent = "hall.soulsSpent";
+        public const string SoulsSold = "hall.soulsSold";
+        public const string BorrowedSaves = "hall.borrowedSaves";
+        public const string WardSaves = "hall.wardSaves";
+        public const string HungerXp = "hall.hungerXp";
         public const string FoodEaten = "combat.foodEaten";
         public const string HpHealed = "combat.hpHealed";
         /// <summary>Survival tree: bites Light Eater saved, and killing blows Undying lived through.</summary>
