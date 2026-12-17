@@ -7,6 +7,8 @@
 .header-col { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
 /* Pixel-art sprites (Art.cs). 32x32 art shown at 32/64/96 px; sizes are set in code. */
 .sprite { flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; align-items: center; justify-content: center; }
+/* Foraging: the picks in the basket on the worker's back (WorkScene.SyncBasket), drawn over the worker's frame. */
+.scene-basket { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-to-fit; }
 .sprite-missing { border-radius: 8px; background-color: var(--panel-3); }
 .sprite-initials { font-size: 14px; -unity-font-style: bold; color: var(--text-faint); }
 .badge {

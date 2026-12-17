@@ -936,6 +936,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `Settings.DayNight` (device clock, a 24-minute game day, or off). Needs readable `Anim/bg_*` (PixelArtImporter).
     Another skill needs a `DayLight.Spec`: its sky band colours, then its land colours with four looks each, or its
     water colours (graded). Fishing's underwater backdrop is tinted and lit from the surface too (`SkillPanel.LightWater`).
+  - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
+    back, reaches in, cuts and tosses the pick over the shoulder; the plant's hit squashes and springs back. The picks
+    fill the basket: `forage_basket_<1..4>` over the worker's frame, a level every 3 picks (`WorkScene.SyncBasket`).
   - Pet and achievements (`WorkScene.SyncPet` / `Banner`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,

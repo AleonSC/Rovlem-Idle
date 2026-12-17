@@ -35,6 +35,13 @@ Entry format:
 - Why: owner asked to "remove the wooden arch thing and make lanterns hanging from hooks in the wall slightly above the minecart track".
 - Rejected: keeping two lanterns hung from the arch's beam.
 
+## 2026-12-17: Foraging animation rework
+- Decision: build the rework from `mockups/forage-rework`: kneel at the plant with a back basket, reach in, cut, toss the
+  pick over the shoulder; the basket fills (a level every 3 picks, 4 levels); the plant squashes and springs back; the
+  worker is drawn in front of the plant.
+- Why: "Build forage rework".
+- Rejected: the old standing poke; "try another take" (offered, not picked).
+
 ## 2026-12-17: Day and night on foraging, not mining
 - Decision: the foraging scene gets day and night like woodcutting (`mockups/day-night-foraging`); mining does not.
 - Why: "add day and night to the foraging scene (mining scene wont get it since its underground)".

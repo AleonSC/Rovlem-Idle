@@ -71,7 +71,7 @@ and, at 99, gloves with a perk of their own.
 - **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks. Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
 - **Fishing**: 12 fish by water (coast, river, lake). Its scene follows the time of day like Woodcutting's, the sun or moon leaving a path on the water. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day.
-- **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows. Its meadow scene follows the time of day like Woodcutting's (Mining doesn't: it's underground).
+- **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows. In its scene you kneel at the plant with a basket on your back, cut with a sickle and toss each pick over your shoulder; the basket fills as you go. Its meadow scene follows the time of day like Woodcutting's (Mining doesn't: it's underground).
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on

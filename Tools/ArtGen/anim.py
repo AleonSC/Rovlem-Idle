@@ -7,6 +7,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
   <who>_steal_stunned[_<metal>] (4)            a caught thief, dazed (art/stun.py)
+  forage_basket_<1..4> (1)                     what the forager has picked, over the basket on their back (art/forage_pose.py)
                                                steer: a node's own verb (NODE_VERBS), frames SW x SW: the whole skiff
   <node>_ship<k>[_idle]  <node>_mate<k>[_idle]  Captain voyages (SHIPS): the ship with k hired sailors (SHIP_W frames)
   bg_<skill> (1)                               128x48, tiles horizontally
@@ -26,7 +27,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, mine_walls, stun, wardrobe
+from art import care_poses, forage_pose, mine_walls, stun, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -717,14 +718,17 @@ PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c238
 
 
 def plant_clips(plant_id):
-    """Foraging: the plant sways in the breeze; picking shakes it and leaves and bits fly up."""
+    """Foraging: the plant sways in the breeze; the cut squashes it, it springs up past rest and settles, and leaves and
+    bits fly up (mockups/forage-rework)."""
     leaf, bit = (hexc(c) for c in PLANTS[plant_id])
     layer = node_layer(plant_id)
     clips = {"idle": [place(sway(layer, dx)) for dx in (0, 1, 0, -1)]}
     hit = []
-    for i, shake in enumerate((-1, 1, -1, 0)):
-        f = place(sway(layer, shake))
-        burst(f, PIVOT[0] - 4, PIVOT[1] - 12, i + 1, [shade(leaf, 1.25), bit, shade(bit, 1.3)], n=8, speed=2.4, grav=0.5, size=1, seed=11)
+    for i, (sx, sy) in enumerate(((1.12, 0.84), (0.92, 1.12), (1.04, 0.96), (1.0, 1.0))):
+        f = frame()
+        f.alpha_composite(layer.resize((round(32 * sx), round(32 * sy)), Image.NEAREST),
+                          (PIVOT[0] - round(BASE32[0] * sx), PIVOT[1] - round(BASE32[1] * sy)))
+        burst(f, PIVOT[0] - 2, PIVOT[1] - 14, i + 1, [shade(leaf, 1.25), bit, shade(leaf, 0.9), shade(bit, 1.3)], n=14, speed=3.2, grav=0.45, size=1, seed=11)
         hit.append(f)
     clips["hit"] = hit
     return clips
@@ -1504,6 +1508,12 @@ def scene_verbs(skill, nodes):
 def player_clips(who="player", metal=None, verb="chop"):
     if verb == "steer":
         return steer_clips(who, metal)
+    if verb == "forage":  # kneeling at the plant, a basket on the back (art/forage_pose.py)
+        look, steel = LOOKS[who], hexc(AXE_METALS[metal])
+        return {
+            verb: [render48(forage_pose.pose(player_pose, i, 0, who, metal, steel=steel, look=look)) for i in range(7)],
+            verb + "_idle": [render48(forage_pose.pose(player_pose, 0, bob, who, metal, idle=True, steel=steel, look=look)) for bob in (0, 1)],
+        }
     if verb in CARE_VERBS:
         return {
             verb: [render48(care_pose(verb, i, 0, who, metal)) for i in range(7)],
@@ -2845,6 +2855,10 @@ def build():
                     for name, frames in player_clips(who, metal, verb).items():
                         strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
                         n += 1
+        if "forage" in verbs:  # what's been picked, filling the forager's basket (WorkScene.SyncBasket)
+            for level in range(1, forage_pose.LEVELS + 1):
+                render48(forage_pose.basket(level)).save(os.path.join(ANIM, "forage_basket_%d.png" % level))
+                n += 1
         for node_id in nodes:
             if node_id in SHIPS:
                 for name, frames in ship_clips(node_id).items():

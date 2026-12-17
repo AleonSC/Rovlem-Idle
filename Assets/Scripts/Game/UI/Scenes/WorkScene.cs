@@ -41,9 +41,10 @@ namespace Lemrov.Unity.UI
         const int LaneUnits = 48 - 26 + 48;
         const int FellEvery = 5;
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
-        /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk, a hammer on the bar), so the
+        /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk, a hammer on the bar, the
+        /// forager's hand and sickle in among the stems), so the
         /// worker is drawn over it (anim.py ROCK_STRIKE, PLAYER_CHOP, VERB_POSES["smith"]).</summary>
-        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith", "build", "feed", "play", "groom" };
+        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith", "build", "feed", "play", "groom", "forage" };
         /// <summary>Husbandry's care kinds (CareKind order): tending a pen animal shows "player_feed", "_play" or "_groom"
         /// (anim.py CARE_VERBS) instead of the skill's pitchfork. The worker stands in front so the grain, wand and brush show.</summary>
         static readonly string[] CareVerbs = { "feed", "play", "groom" };
@@ -73,7 +74,15 @@ namespace Lemrov.Unity.UI
             public Action ToIdle, ToEmpty; // SetTree's clip-end steps, built once per lane
             /// <summary>The worker clip's frame size, and where the target stands in from the lane's left (units).</summary>
             public int Units = 48, TargetAt = 48 - 26;
+            /// <summary>Foraging: what's been picked, over the basket on the worker's back (SyncBasket); level shown, -1 none yet.
+            /// Null on the foreman's lane.</summary>
+            public VisualElement Basket;
+            public int BasketShown = -1;
         }
+
+        /// <summary>Foraging's basket fills a level every <see cref="PicksPerBasketLevel"/> picks, up to Anim/forage_basket_&lt;BasketLevels&gt;
+        /// (anim.py, art/forage_pose.py).</summary>
+        const int BasketLevels = 4, PicksPerBasketLevel = 3;
 
         readonly Game game;
         readonly SkillDef skill;
@@ -399,6 +408,10 @@ namespace Lemrov.Unity.UI
             int frame = 48 * scale;
             var l = new Lane { Who = who, Scale = scale, Root = Ui.Div("scene-lane", who == "player" ? "lane-main" : "lane-helper") };
             l.Worker = new AnimSprite(frame, "scene-player");
+            l.Basket = Ui.Div("scene-basket");
+            l.Basket.pickingMode = PickingMode.Ignore;
+            Ui.Show(l.Basket, false);
+            l.Worker.Add(l.Basket);
             l.Tree = new AnimSprite(frame, "scene-tree");
             // Hovering a target (tree, rock, spot, anvil, fire, NPC) shows the node's card.
             HoverCard.Attach(l.Tree, () => node != null ? new HoverRef(WikiKind.Node, node.Id) : new HoverRef());
@@ -710,6 +723,7 @@ namespace Lemrov.Unity.UI
                 foreach (var l in lanes) if (l.State == TreeState.Idle) SetTree(l, TreeState.Idle);
             }
             SyncLanes(boosts); // workers, tool tier, the node (its scene verb, a ship) or the foreman pick the clips
+            foreach (var l in lanes) SyncBasket(l);
             SyncPet();
             TickPet(dt);
             TickStreaks(dt);
@@ -765,6 +779,19 @@ namespace Lemrov.Unity.UI
             TintSprites(dayNight.Tint);
         }
 
+        /// <summary>Foraging: the picks so far fill the basket on the worker's back (a level every few picks; empty for a
+        /// new node). Hidden for other verbs.</summary>
+        void SyncBasket(Lane l)
+        {
+            int level = laneVerb == "forage" && !Ship ? Math.Min(BasketLevels, (l.Logs + PicksPerBasketLevel - 1) / PicksPerBasketLevel) : 0;
+            if (level == l.BasketShown) return;
+            l.BasketShown = level;
+            var tex = level > 0 ? Art.Load("Anim", "forage_basket_" + level) : null;
+            bool show = tex != null;
+            if (show) l.Basket.style.backgroundImage = new StyleBackground(tex);
+            Ui.Show(l.Basket, show);
+        }
+
         /// <summary>Tints the workers, targets, foreman and pet; restyled only when the tint or the line-up changes.</summary>
         void TintSprites(Color tint)
         {
@@ -772,7 +799,12 @@ namespace Lemrov.Unity.UI
             if (tint == tintShown && count == tintedSprites) return;
             tintShown = tint;
             tintedSprites = count;
-            foreach (var l in lanes) { l.Worker.style.unityBackgroundImageTintColor = tint; l.Tree.style.unityBackgroundImageTintColor = tint; }
+            foreach (var l in lanes)
+            {
+                l.Worker.style.unityBackgroundImageTintColor = tint;
+                l.Basket.style.unityBackgroundImageTintColor = tint;
+                l.Tree.style.unityBackgroundImageTintColor = tint;
+            }
             if (foremanLane != null) foremanLane.Worker.style.unityBackgroundImageTintColor = tint;
             if (petSprite != null) petSprite.style.unityBackgroundImageTintColor = tint;
         }
