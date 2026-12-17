@@ -142,6 +142,8 @@ namespace Lemrov
             new Outfit("pirate", "Pirate", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
             new Outfit("ranger", "Ranger", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
             new Outfit("bandit", "Bandit", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
+            // The Reaper's Hall only (ReaperHall.Hood): picked in Appearance once bought with souls.
+            new Outfit("gravecloth", "Gravecloth", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             new Outfit("circuit", "Circuit suit", LookPart.Skin, LookPart.Glow),
             new Outfit("sentinel", "Grid sentinel", LookPart.Skin, LookPart.Glow),
         };

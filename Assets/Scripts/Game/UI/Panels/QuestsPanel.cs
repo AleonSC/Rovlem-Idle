@@ -311,7 +311,7 @@ namespace Lemrov.Unity.UI
             row.Add(Banner.Well(Art.Sprite(tex, Art.Px1, you ? "You" : npc != null ? npc.Name : l.Speaker, "quest-portrait"), "quest-portrait-well"));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text((you ? "You" : npc != null ? npc.Name : l.Speaker).ToUpperInvariant(), "quest-speaker"));
-            col.Add(Ui.Text(l.Text, "quest-text"));
+            col.Add(Ui.Text(Dialogue.Fill(game.Content, game.State, l.Text), "quest-text"));
             row.Add(col);
             return row;
         }

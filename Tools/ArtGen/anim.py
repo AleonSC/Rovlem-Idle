@@ -6,6 +6,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_deplete <node>_empty <node>_respawn   trees and rocks (felled / mined out every 5th action)
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
+  <who>_steal_stunned[_<metal>] (4)            a caught thief, dazed (art/stun.py)
                                                steer: a node's own verb (NODE_VERBS), frames SW x SW: the whole skiff
   <node>_ship<k>[_idle]  <node>_mate<k>[_idle]  Captain voyages (SHIPS): the ship with k hired sailors (SHIP_W frames)
   bg_<skill> (1)                               128x48, tiles horizontally
@@ -25,7 +26,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, mine_walls, wardrobe
+from art import care_poses, mine_walls, stun, wardrobe
 from art.fight_gear import FIGHT_LOOKS
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -1453,10 +1454,13 @@ def player_clips(who="player", metal=None, verb="chop"):
             verb + "_idle": [render48(care_pose(verb, 0, bob, who, metal, idle=True)) for bob in (0, 1)],
         }
     idle = VERB_IDLE[verb]
-    return {
+    clips = {
         verb: [render48(player_pose(a, 0, who, metal, verb)) for a in VERB_POSES[verb]],
         verb + "_idle": [render48(player_pose(idle, bob, who, metal, verb)) for bob in (0, 1)],
     }
+    if verb == "steal":  # caught: dazed, arm hanging, stars circling the head (art/stun.py)
+        clips[verb + "_stunned"] = stun.frames(render48(player_pose(-85, 0, who, metal, verb)))
+    return clips
 
 
 # The foreman (WorkScene.cs, Game.Foreman.cs): stands behind the crew with a clipboard while you're away.

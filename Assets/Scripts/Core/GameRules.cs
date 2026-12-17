@@ -98,6 +98,20 @@ namespace Lemrov
         public const double ReaperMarkXpCut = 0.5;
         /// <summary>...for this many seconds of fighting (only combat time runs it down).</summary>
         public const double ReaperMarkSeconds = 600;
+
+        // The Reaper's Hall (ReaperHall.cs): his souls store, opened by the quest Beyond the Tear.
+        /// <summary>Mark for Death: how many kills a mark lasts, and how much likelier its rare drops are.</summary>
+        public const int HallMarkKills = 100;
+        public const double HallMarkDropFactor = 2;
+        /// <summary>A drop counts as rare for the mark below this chance.</summary>
+        public const double HallRareBelow = 0.05;
+        /// <summary>Reaper's Hunger: combat XP bonus and how many seconds of fighting it lasts.</summary>
+        public const double HallHungerXp = 0.10;
+        public const double HallHungerSeconds = 3600;
+        /// <summary>Borrowed Time: most charges held at once.</summary>
+        public const int HallBorrowedMax = 3;
+        /// <summary>Coins one soul sells for (a poor rate).</summary>
+        public const long HallSoulSellCoins = 40;
         /// <summary>Armour soaks part of every hit: gear defence D cuts a monster's damage by D / (D + this).
         /// A full late set (~150 defence) halves it; no gear takes it all. Food is eaten instantly at
         /// <see cref="AutoEatThreshold"/>, so only one big hit can kill: armour of the monster's tier

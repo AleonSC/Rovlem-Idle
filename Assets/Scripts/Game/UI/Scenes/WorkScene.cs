@@ -27,7 +27,7 @@ namespace Lemrov.Unity.UI
     /// stays in sync with any action time, proficiency speed-up or click. Every completion plays the target's
     /// "hit" clip and pops the loot. Targets with a "deplete" clip (trees, rocks) are used up every 5th
     /// action and come back (cosmetic). A failed theft plays the NPC's "alert" clip; while stunned the
-    /// thief stands still.
+    /// thief sways dazed with stars circling the head ("player_steal_stunned") and clicks do nothing.
     ///
     /// The skill's pet, once found, sits beside the player (its Pets/ sprite, turned to face the work) and hops when
     /// the player lands an action or clicks. Finding the pet and unlocking one of the skill's achievements show a
@@ -68,6 +68,8 @@ namespace Lemrov.Unity.UI
             public Label Streak;
             public float StreakLeft;
             public Clip Chop, Idle;
+            /// <summary>Thieving: the dazed thief with stars circling the head, while a failed theft's stun runs (null elsewhere).</summary>
+            public Clip Stunned;
             public Action ToIdle, ToEmpty; // SetTree's clip-end steps, built once per lane
             /// <summary>The worker clip's frame size, and where the target stands in from the lane's left (units).</summary>
             public int Units = 48, TargetAt = 48 - 26;
@@ -255,6 +257,7 @@ namespace Lemrov.Unity.UI
                 bool aboard = ship != null && l == lanes[0];
                 l.Chop = aboard ? Clip.Load(ship) : SceneKit.WorkerClip(l.Who, v, mat);
                 l.Idle = aboard ? Clip.Load(ship + "_idle") : SceneKit.WorkerClip(l.Who, v + "_idle", mat);
+                l.Stunned = aboard ? null : SceneKit.WorkerClip(l.Who, v + "_stunned", mat);
                 // A whole-boat clip (Sailing's "steer", "ship") has bigger frames: the worker grows to fill the lane
                 // and the target (the bow's spray) sits at its right end, on top. 48px clips: TREE_OFFSET in.
                 l.Units = l.Chop != null ? l.Chop.Size : 48;
@@ -614,6 +617,7 @@ namespace Lemrov.Unity.UI
         void OnActiveClicked()
         {
             if (game.IsSimulating || Root.panel == null || lanes.Count == 0 || ActiveNode() != node || node == null) return;
+            if (Stunned()) return; // a caught thief's clicks do nothing (SkillAction.ActiveClick): no swing, no purse
             if (petHop > HopSeconds) petHop = 0;
             // Show the hit even if it didn't finish the action.
             var main = lanes[0];
@@ -710,7 +714,8 @@ namespace Lemrov.Unity.UI
                 l.SinceImpact += dt;
                 if (active == null || stunned)
                 {
-                    if (l.Worker.Current != l.Idle) l.Worker.Play(l.Idle, 2f, true);
+                    var rest = stunned && l.Stunned != null ? l.Stunned : l.Idle;
+                    if (l.Worker.Current != rest) l.Worker.Play(rest, stunned ? 6f : 2f, true);
                     l.Worker.Tick(dt);
                     continue;
                 }

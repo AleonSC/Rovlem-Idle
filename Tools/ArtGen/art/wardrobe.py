@@ -17,7 +17,7 @@ import math
 
 from .core import hexc, shade
 
-IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit", "circuit", "sentinel")
+IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit", "gravecloth", "circuit", "sentinel")
 CURRENT = ["adventurer"]  # the outfit being drawn now (anim.build_outfits sets it)
 
 # The weapon the character shows (Appearance -> Weapon; Core CharacterLooks.Weapons, same ids and order). Look only:
@@ -40,11 +40,19 @@ def current():
 
 
 def robed():
-    return CURRENT[0] in ("robe", "wizard")
+    return CURRENT[0] in ("robe", "wizard", "gravecloth")
 
 
 def hooded():
-    return CURRENT[0] in ("hooded", "robe")
+    return CURRENT[0] in ("hooded", "robe", "gravecloth")
+
+
+def faceless():
+    """Gravecloth (bought in the Reaper's Hall): the hood's opening is shadow with two pale eyes, no face."""
+    return CURRENT[0] == "gravecloth"
+
+
+VOID, EYES = (12, 9, 14, 255), hexc("#7ff0e0")
 
 
 def circuit():
@@ -185,7 +193,9 @@ def side_head(c, skin, hat, cloth, b):
         c.poly([(0.17, 0.60 + b), (0.21, 0.56 + b), (0.42, 0.56 + b), (0.40, 0.62 + b), (0.20, 0.64 + b)], hood)  # mantle
         c.circle(0.30, 0.45 + b, 0.125, hood)
         c.poly([(0.18, 0.44 + b), (0.13, 0.55 + b), (0.22, 0.53 + b)], hood)  # the hood's point hangs behind
-        c.circle(0.34, 0.48 + b, 0.075, skin)  # face in the opening
+        c.circle(0.34, 0.48 + b, 0.075, VOID if faceless() else skin)  # face in the opening
+        if faceless():
+            c.circle(0.37, 0.47 + b, 0.015, EYES)
         c.line([(0.38, 0.37 + b), (0.43, 0.45 + b), (0.41, 0.55 + b)], shade(cloth, 0.6), 0.02)  # hood rim
         return True
     # wizard: head, then a wide brim and a tall cone whose tip flops back
@@ -237,7 +247,9 @@ def steer_head(circle, poly, line, hx, hy, skin, hat, cloth):
         hood = shade(cloth, 0.85)
         circle(hx - 0.5, hy, 6, hood)
         poly([(hx - 5, hy - 1), (hx - 8, hy + 5), (hx - 3, hy + 4)], hood)
-        circle(hx + 1.5, hy + 1, 3.6, skin)
+        circle(hx + 1.5, hy + 1, 3.6, VOID if faceless() else skin)
+        if faceless():
+            circle(hx + 3, hy + 0.5, 0.8, EYES)
         return True
     circle(hx, hy, 5, skin)
     poly([(hx - 5, hy - 2), (hx + 4, hy - 2), (hx, hy - 10), (hx - 4, hy - 14), (hx - 3, hy - 9)], hat)
@@ -362,10 +374,10 @@ def front_head(c, skin, hat, cloth):
         c.poly([(0.30, 0.54), (0.36, 0.46), (0.64, 0.46), (0.70, 0.54), (0.50, 0.58)], hood)  # mantle
         c.circle(0.50, 0.32, 0.19, hood)
         c.poly([(0.36, 0.20), (0.50, 0.06), (0.64, 0.20)], hood)
-        c.ellipse(0.38, 0.25, 0.62, 0.47, skin)
+        c.ellipse(0.38, 0.25, 0.62, 0.47, VOID if faceless() else skin)
         c.line([(0.37, 0.26), (0.50, 0.20), (0.63, 0.26)], shade(cloth, 0.6), 0.03)
-        c.circle(0.44, 0.36, 0.02, ink)
-        c.circle(0.56, 0.36, 0.02, ink)
+        c.circle(0.44, 0.36, 0.02, EYES if faceless() else ink)
+        c.circle(0.56, 0.36, 0.02, EYES if faceless() else ink)
         return True
     c.circle(0.50, 0.33, 0.15, skin)
     c.circle(0.43, 0.36, 0.02, ink)

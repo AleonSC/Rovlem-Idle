@@ -240,8 +240,12 @@ namespace Lemrov.Unity.UI
                 tile.Add(Art.Sprite(PlayerLook.Preview(o), Art.Px2, o.Name, "char-outfit-art"));
                 tile.Add(Banner.Diamond());
                 var opt = o;
-                Ui.OnClick(tile, e => { if (!side.Dragged) game.SetOutfit(opt.Id); });
-                HoverCard.Hint(tile, o.Name);
+                Ui.OnClick(tile, e =>
+                {
+                    if (side.Dragged) return;
+                    if (!game.SetOutfit(opt.Id)) toasts.Show(opt.Name + ": bought with souls in the Reaper's Hall", "toast-danger");
+                });
+                HoverCard.Hint(tile, o.Id == ReaperHall.HoodOutfit ? o.Name + " (the Gravecloth Hood, from the Reaper's Hall)" : o.Name);
                 tiles.Add(tile);
                 outfitTiles.Add(new KeyValuePair<Outfit, VisualElement>(o, tile));
             }
@@ -287,7 +291,7 @@ namespace Lemrov.Unity.UI
         void Randomize()
         {
             game.SetWeapon(CharacterLooks.Weapons[dice.Next(CharacterLooks.Weapons.Length)].Id);
-            game.SetOutfit(CharacterLooks.Outfits[dice.Next(CharacterLooks.Outfits.Length)].Id);
+            while (!game.SetOutfit(CharacterLooks.Outfits[dice.Next(CharacterLooks.Outfits.Length)].Id)) { } // skips a locked one
             foreach (var part in CharacterLooks.Parts)
             {
                 var options = CharacterLooks.Options(part);
@@ -309,7 +313,11 @@ namespace Lemrov.Unity.UI
             }
             var outfit = game.OutfitOf();
             Ui.SetText(outfitName, outfit.Name);
-            foreach (var t in outfitTiles) t.Value.EnableInClassList("picked", t.Key == outfit);
+            foreach (var t in outfitTiles)
+            {
+                t.Value.EnableInClassList("picked", t.Key == outfit);
+                t.Value.EnableInClassList("locked", ReaperHall.OutfitLocked(game.State, t.Key.Id)); // Gravecloth, until bought
+            }
             foreach (var kv in partRows) Ui.Show(kv.Value, st.Look.Shows(kv.Key)); // a hood hides the helm; Blade only with the blade
             var weapon = game.WeaponOf();
             Ui.SetText(weaponName, weapon.Name);
@@ -461,7 +469,7 @@ namespace Lemrov.Unity.UI
             if (equipped) info.Add(Ui.Text("EQUIPPED", "tile-state", "state-equipped"));
             else if (owned) info.Add(Ui.Text("OWNED", "tile-state", "state-owned"));
             else if (c.Cost > 0) info.Add(Ui.Text(Format.Compact(c.Cost) + "g", "tile-state", "state-price"));
-            else info.Add(Ui.Text("UNLOCKED ELSEWHERE", "tile-state"));
+            else info.Add(Ui.Text(c.HallOnly ? "REAPER'S HALL" : "UNLOCKED ELSEWHERE", "tile-state"));
             tile.Add(info);
             Ui.OnClick(tile, e =>
             {

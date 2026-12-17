@@ -103,6 +103,7 @@ namespace Lemrov
             troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
             troll.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
+            troll.Drops.Add(new Drop("hide_bog", 1, 2, 0.3)); // the mossy underside, for Bogleather
             troll.Drops.Add(new Drop("pumpkin_seed", 1, 2, 0.08));
             troll.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.03));
             troll.Drops.Add(new Drop("mint_seed", 1, 2, 0.06));
@@ -119,6 +120,7 @@ namespace Lemrov
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
             wyvern.Drops.Add(new Drop("hide_wyvern", 1, 2, 0.3));
+            wyvern.Drops.Add(new Drop("hide_scale", 1, 2, 0.3));
             wyvern.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.03));
             wyvern.Drops.Add(new Drop("sage_seed", 1, 2, 0.06));
@@ -160,6 +162,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
             giant.Drops.Add(new Drop("ore_aurorite", 1, 2, 0.08));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
+            giant.Drops.Add(new Drop("hide_frost", 1, 2, 0.3));
 
             var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", ArmourTier = 9, Weakness = SkillIds.Ranged, Name = "Elder Drake", Hitpoints = 2200, MaxHit = 410, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
             drake.Drops.Add(new Drop("bones", 4, 8));

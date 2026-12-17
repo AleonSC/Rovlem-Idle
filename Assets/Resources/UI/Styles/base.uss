@@ -54,6 +54,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .frame_iron .card, .frame-swatch.frame_iron {
     border-width: 3px; border-color: var(--border-light); border-bottom-color: var(--border-dark); border-radius: 2px;
 }
+/* Grave Edges (the Reaper's Hall): bone-pale top, a soul's cyan glow round the rest. */
+.frame_grave .card, .frame-swatch.frame_grave {
+    border-width: 2px; border-color: var(--neon-cyan-dim); border-top-color: var(--border-light); border-radius: 2px;
+}
 /* Neon frames: the edge here, the moving light from CosmeticFx (its colours are the .fx-<id> rules in "Cosmetics"). */
 .frame_neon_trail .card, .frame-swatch.frame_neon_trail { border-color: var(--neon-cyan-dim); border-radius: 12px; }
 .frame_back_glow .card, .frame-swatch.frame_back_glow { border-color: var(--neon-pink-soft); }

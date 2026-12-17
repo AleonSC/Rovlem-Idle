@@ -140,6 +140,7 @@ namespace Lemrov.Unity.UI
             var activity = NavGroup(list, "Activity", "nav.activity");
             AddNav(activity, QueueKey, null, "Queue");
             AddNav(activity, CombatKey, null, "Combat");
+            AddNav(activity, HallKey, null, "Reaper's Hall"); // once Beyond the Tear is done (Tutorial.Reached)
             Section(list, "Gathering", SkillKind.Gathering);
             Section(list, "Processing", SkillKind.Processing);
             Section(list, "Combat skills", SkillKind.Combat);
@@ -178,6 +179,7 @@ namespace Lemrov.Unity.UI
             reachTiles.Clear();
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, ActionTile(moreGrid, "gear", "Gear", OpenGear)));
+            reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Hall, ActionTile(moreGrid, "hall", "Reaper's Hall", () => { moreSheet.Close(); Select(HallKey); })));
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
             magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });
             UpdateNavHints();
@@ -325,6 +327,7 @@ namespace Lemrov.Unity.UI
                 else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(game.CombatSet, sl); }, Select);
                 else if (key == ShopKey) { var shop = new ShopPanel(game, toasts, shopNews); shop.CoinSlot.Add(shopCoinBox); p = shop; }
                 else if (key == PetsKey) p = new PetsPanel(game);
+                else if (key == HallKey) p = new ReaperHallPanel(game, toasts);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);
                 else if (key == WikiKey) p = new WikiPanel(game);
