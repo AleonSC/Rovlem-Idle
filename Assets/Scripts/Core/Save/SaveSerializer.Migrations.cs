@@ -232,7 +232,45 @@ namespace Lemrov.Save
                 [17] = RenameMastery,
                 // v18 -> v19: Mining's Sapphire Geode is gone (armour went to ten tiers and its level went to Starsteel).
                 [18] = RetireGeode,
+                // v19 -> v20: the Golden Ram is the Sheep's bred rare now; the Bison takes its place in the large pen.
+                [19] = d => { var moved = (Dictionary<string, object>)Remap(d, RamMoves); d.Clear(); foreach (var kv in moved) d[kv.Key] = kv.Value; },
             };
+
+        /// <summary>v19 -> v20: ids that moved when the Golden Ram became the Sheep's rare. A bought Golden Ram becomes a
+        /// Bison (the new level 85 animal, same price), a Sun Ram a White Bison, a Cloud Sheep the Golden Ram (the
+        /// Sheep's rare), and the ram's meat, dish and recipes the bison's. One pass, so the swaps don't chain.</summary>
+        static readonly Dictionary<string, string> RamMoves = new Dictionary<string, string>
+        {
+            { "golden_ram", "bison" }, { "sun_ram", "white_bison" }, { "cloud_sheep", "golden_ram" },
+            { "raw_golden_mutton", "raw_bison" }, { "golden_roast", "bison_roast" },
+            { "butcher_golden_ram", "butcher_bison" }, { "cook_golden_roast", "cook_bison_roast" },
+        };
+
+        /// <summary>A copy of a save value with every string, key, or key's last dotted part (stat keys) found in
+        /// <paramref name="moves"/> renamed. Keys that land on one already there add their numbers.</summary>
+        static object Remap(object o, Dictionary<string, string> moves)
+        {
+            string to;
+            var str = o as string;
+            if (str != null) return moves.TryGetValue(str, out to) ? to : str;
+            var list = o as List<object>;
+            if (list != null) { var l = new List<object>(list.Count); foreach (var e in list) l.Add(Remap(e, moves)); return l; }
+            var dict = o as Dictionary<string, object>;
+            if (dict == null) return o;
+            var r = new Dictionary<string, object>();
+            foreach (var kv in dict)
+            {
+                string key = kv.Key;
+                int dot = key.LastIndexOf('.');
+                if (moves.TryGetValue(key, out to)) key = to;
+                else if (dot >= 0 && moves.TryGetValue(key.Substring(dot + 1), out to)) key = key.Substring(0, dot + 1) + to;
+                object v = Remap(kv.Value, moves), prev;
+                r[key] = r.TryGetValue(key, out prev) && IsNum(prev) && IsNum(v) ? (object)(Num(prev) + Num(v)) : v;
+            }
+            return r;
+        }
+
+        static bool IsNum(object o) { return o is double || o is long || o is int; }
 
         /// <summary>v18 -> v19: the Sapphire Geode (Mining) is gone. An action, queue step, foreman or daily task on it is
         /// dropped (you go idle), and so are its proficiency and node statistics. Mining XP and the coal and sapphires

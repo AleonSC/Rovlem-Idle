@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Golden Ram is a bred rare only
+- Decision: the Golden Ram is the Sheep's rare (replacing the Cloud Sheep), never sold; a new plain Bison (level 85, large pen) takes its shop spot, with the White Bison as its rare. The Sun Ram is gone.
+- Why: owner thought it was the rare version of a ram: "i dont want it to be in the shop or a thing unless its a rare".
+- Rejected: making it the Sheep's rare and leaving the large pen to top out at the Yak (72); removing it entirely.
+
 ## 2026-12-17: Mining backdrop without the timber arch
 - Decision: the Mining skill backdrop drops the timber posts and beam; three lanterns hang from iron hooks in the rock, just above the cart's height over the rails (mockup approved).
 - Why: owner asked to "remove the wooden arch thing and make lanterns hanging from hooks in the wall slightly above the minecart track".

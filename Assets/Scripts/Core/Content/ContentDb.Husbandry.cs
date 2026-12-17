@@ -42,7 +42,7 @@ namespace Lemrov
             // Large pen (Rancher).
             Animal(c, hus, "cow", "Cow", 2, 60, 50000, "wheat", 650, new Drop("milk", 20, 20), new Drop("hide_leather", 2, 2));
             Animal(c, hus, "yak", "Yak", 2, 72, 90000, "pumpkin", 850, new Drop("wool", 30, 30));
-            Animal(c, hus, "golden_ram", "Golden Ram", 2, 85, 200000, "starwheat", 1150, new Drop("golden_fleece", 2, 2));
+            Animal(c, hus, "bison", "Bison", 2, 85, 200000, "starwheat", 1150, new Drop("wool", 24, 24), new Drop("hide_tanned", 3, 3));
 
             // Rare variants: only born in the breeding pen (a small chance from a plain pair, more with rare parents).
             // Twice the produce, half again the XP; they live in their plain kind's pen and eat the same.
@@ -50,11 +50,11 @@ namespace Lemrov
             Rare(c, hus, "duck", "jade_duck", "Jade Duck");
             Rare(c, hus, "rabbit", "moon_rabbit", "Moon Rabbit");
             Rare(c, hus, "goat", "silver_goat", "Silver Goat");
-            Rare(c, hus, "sheep", "cloud_sheep", "Cloud Sheep");
+            Rare(c, hus, "sheep", "golden_ram", "Golden Ram").Outputs.Add(new Drop("golden_fleece", 1, 1)); // and the Golden Fleece
             Rare(c, hus, "pig", "rose_pig", "Rose Pig");
             Rare(c, hus, "cow", "starry_cow", "Starry Cow");
             Rare(c, hus, "yak", "frost_yak", "Frost Yak");
-            Rare(c, hus, "golden_ram", "sun_ram", "Sun Ram");
+            Rare(c, hus, "bison", "white_bison", "White Bison");
         }
 
         /// <summary>
