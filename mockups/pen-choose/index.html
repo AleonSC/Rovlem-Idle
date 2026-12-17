@@ -75,6 +75,34 @@ img{image-rendering:pixelated}
 .hint{position:absolute;background:var(--deep);border:1px solid var(--gd);padding:6px 9px;font-size:11px;color:var(--text);width:190px;line-height:1.4}
 .hint b{color:var(--gold)}
 .note{margin-top:14px;font-size:11px;color:var(--dim);text-align:center}
+
+.farm .art{border-bottom-color:#8db84a}
+.art img.crop{position:relative;width:80px;margin-top:10px}
+.gbar{position:relative;height:22px;border:1px solid var(--gd);background:var(--deep)}
+.gbar i{position:absolute;left:0;top:0;bottom:0;background:#8db84a;opacity:.45}
+.gbar span{position:relative;display:flex;height:100%;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:700}
+.gbar img{width:12px}
+.ctag{align-self:center;margin-top:8px;font-size:10px;font-weight:700;letter-spacing:1px;padding:1px 6px;border:1px solid var(--good);color:var(--good)}
+.tile .ratio{position:absolute;bottom:1px;left:4px;font-size:10px;font-weight:700;color:var(--good);text-shadow:0 1px 2px #000}
+.tile.sel{border-color:var(--gb);background:var(--p3)}
+.tile.short img.sp{opacity:.4}
+.tile.short .n{color:var(--dl)}
+/* compost strip */
+.strip{position:relative;display:flex;align-items:center;gap:14px;padding:8px 12px;background:var(--panel);border:1px solid var(--gd)}
+.strip::before{content:"";position:absolute;inset:3px;border:1px solid var(--border);pointer-events:none}
+.bwell{width:44px;height:44px;border:1px solid var(--gd);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.bwell img{width:36px}
+.ct{font-weight:700;letter-spacing:1.5px;font-size:14px}
+.cl{font-size:11px;color:var(--dim)}.cl b{font-size:18px;color:var(--gold);margin-right:6px}
+.jbox{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border:1px dashed var(--gd);background:#0d0b0999}
+.jbox.hover{border-style:solid;border-color:var(--gold);background:var(--p2)}
+.jbox .well{width:32px;height:32px;border:1px solid var(--gd);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.jbox .well img{width:16px}
+.jbox b{display:block;font-size:11px;letter-spacing:2px;color:var(--gold)}
+.jbox small{font-size:11px;color:var(--dim)}
+.seg2{display:flex;border:1px solid var(--border)}.seg2 span{padding:4px 12px;font-size:12px;font-weight:600;color:var(--dim)}.seg2 span.on{background:var(--gd);color:#fff6e2}
+.pick{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid var(--gd);background:var(--p2)}
+.pick img{width:28px}.pick div{flex:1;font-size:12px}.pick small{display:block;color:var(--dim);font-size:11px}
 </style></head><body>
 
 <!-- 1: the pen row, every card the same height -->
@@ -148,6 +176,62 @@ img{image-rendering:pixelated}
   </div>
   <div class="foot2"><span>Locked: owned, but your Husbandry level is too low.</span><span class="btn">BUY IN SHOP</span></div>
   <div class="hint" style="left:66px;top:156px"><b>Hen</b> · 3 in bank<br>Gives Feather and Egg each harvest. Eats Potato.</div>
+</div>
+</div></div>
+
+<!-- 3: farm plots -->
+<div id="s2"><div class="screen" style="background-image:linear-gradient(#0a0908cc,#0a0908ee),url(bg_farm.png)">
+<p class="cap"><b>C</b> · VEGETABLE BEDS: the same rules. One height for every plot; an empty plot has one Choose a seed box (with the Auto-compost note).</p>
+<div class="pens"><div class="card farm"><div class="row head"><i class="gem"></i><span class="title">PLOT 1</span><span class="crop">Empty</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 1</span></div>
+    <div class="body"><div class="choose"><div class="well"><img src="icon_plus.png"></div><b>CHOOSE A SEED</b><small>3 kinds ready in your bank</small><small style="color:var(--good)">Uses 1 compost (auto)</small></div></div></div><div class="card farm"><div class="row head"><i class="gem"></i><span class="title">PLOT 2</span><span class="crop">Onion Patch</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><img class="crop" src="onion_patch.png"><span class="lv">LV 5</span><span class="status"><i class="gem"></i>GROWING</span></div>
+    <div class="body"><div class="gbar"><i style="width:38%"></i><span><img src="icon_time.png">9m 18s left</span></div><div class="yield">Gives 4-6 Onion</div><span class="ctag">COMPOSTED +25%</span><div class="foot"><span class="btn ghost">DIG UP</span></div></div></div><div class="card farm locked"><div class="row head"><i class="gem"></i><span class="title">PLOT 3</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 12</span></div>
+    <div class="body"><div class="lockinfo">Unlock the plot before first<br>Needs Farming level 12<br>Costs 1,500 coins</div><div class="foot"><span class="btn sec">UNLOCK</span></div></div></div><div class="card farm locked"><div class="row head"><i class="gem"></i><span class="title">PLOT 4</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 20</span></div>
+    <div class="body"><div class="lockinfo">Unlock the plot before first<br>Needs Farming level 20<br>Costs 5,000 coins</div><div class="foot"><span class="btn sec">UNLOCK</span></div></div></div></div>
+</div></div>
+
+<!-- 4: seed popup -->
+<div id="s3"><div class="screen" style="height:470px;background-image:linear-gradient(#0a0908cc,#0a0908ee),url(bg_farm.png)">
+<p class="cap"><b>D</b> · CLICK "CHOOSE A SEED": the seeds in your bank for this kind of plot, with how many; ones above your level are locked with their level.</p>
+<div class="pens"><div class="card farm picking"><div class="row head"><i class="gem"></i><span class="title">PLOT 1</span><span class="crop">Empty</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 1</span></div>
+    <div class="body"><div class="choose hover"><div class="well"><img src="icon_plus.png"></div><b>CHOOSE A SEED</b><small>3 kinds ready in your bank</small><small style="color:var(--good)">Uses 1 compost (auto)</small></div></div></div><div class="card farm"><div class="row head"><i class="gem"></i><span class="title">PLOT 2</span><span class="crop">Onion Patch</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><img class="crop" src="onion_patch.png"><span class="lv">LV 5</span><span class="status"><i class="gem"></i>GROWING</span></div>
+    <div class="body"><div class="gbar"><i style="width:38%"></i><span><img src="icon_time.png">9m 18s left</span></div><div class="yield">Gives 4-6 Onion</div><span class="ctag">COMPOSTED +25%</span><div class="foot"><span class="btn ghost">DIG UP</span></div></div></div><div class="card farm locked"><div class="row head"><i class="gem"></i><span class="title">PLOT 3</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 12</span></div>
+    <div class="body"><div class="lockinfo">Unlock the plot before first<br>Needs Farming level 12<br>Costs 1,500 coins</div><div class="foot"><span class="btn sec">UNLOCK</span></div></div></div><div class="card farm locked"><div class="row head"><i class="gem"></i><span class="title">PLOT 4</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 20</span></div>
+    <div class="body"><div class="lockinfo">Unlock the plot before first<br>Needs Farming level 20<br>Costs 5,000 coins</div><div class="foot"><span class="btn sec">UNLOCK</span></div></div></div></div>
+<div class="dim"></div>
+<div class="pop" style="left:330px;top:110px">
+  <div class="ph"><img class="sp" src="farming.png"><div class="plankrow"><div class="r"></div><div class="plank"><i></i>CHOOSE A SEED<i></i></div><div class="r"></div></div><div class="close"><img src="icon_close.png"></div></div>
+  <div class="sub">Plant a seed from your bank in Plot 1.</div>
+  <div class="tiles"><div class="tile hov"><img class="sp" src="potato_seed.png"><span class="n">×102</span><span class="name">Potato</span></div><div class="tile "><img class="sp" src="burnt_food.png"><span class="n">×3</span><span class="name">Charcoal</span></div><div class="tile "><img class="sp" src="onion_seed.png"><span class="n">×14</span><span class="name">Onion</span></div><div class="tile lock"><img class="sp" src="cabbage_seed.png"><img class="lk" src="lock.png"><span class="n">×6</span><span class="lvt">LV 15</span></div><div class="tile lock"><img class="sp" src="pumpkin_seed.png"><img class="lk" src="lock.png"><span class="n">×2</span><span class="lvt">LV 33</span></div></div>
+  <div class="foot2"><span>Planting uses 1 compost (+25% harvest).</span><span class="btn">BUY IN SHOP</span></div>
+  <div class="hint" style="left:-206px;top:84px"><b>Potato Seed</b> · 102 in bank<br>Potato Patch: 10m, 4-6 Potato, 160 xp.</div>
+</div>
+</div></div>
+
+<!-- 5: compost -->
+<div id="s4"><div class="screen" style="height:400px;background-image:linear-gradient(#0a0908cc,#0a0908ee),url(bg_farm.png)">
+<p class="cap"><b>E</b> · COMPOST BIN: the Weeds / Burnt Food rows become one Add junk box. It opens a picker: pick a junk, then Add 1 or Add all.</p>
+<div class="strip">
+  <div class="bwell"><img src="icon_compost_bin.png"></div>
+  <div><div class="ct">COMPOST BIN</div><div class="cl"><b>0</b>ready · +25% harvest each</div></div>
+  <div class="jbox hover"><div class="well"><img src="icon_plus.png"></div><div><b>ADD JUNK</b><small>2 kinds in your bank</small></div></div>
+  <span class="btn">COMPOST ALL (+161)</span>
+  <span style="flex:1"></span>
+  <span class="cl">Auto-compost</span><div class="seg2"><span class="on">On</span><span>Off</span></div>
+</div>
+<div class="dim" style="top:110px"></div>
+<div class="pop" style="left:250px;top:120px">
+  <div class="ph"><img class="sp" src="icon_compost_bin.png"><div class="plankrow"><div class="r"></div><div class="plank"><i></i>ADD JUNK<i></i></div><div class="r"></div></div><div class="close"><img src="icon_close.png"></div></div>
+  <div class="sub">Pick junk from your bank to put in the bin.</div>
+  <div class="tiles"><div class="tile sel"><img class="sp" src="weeds.png"><span class="n">×803</span><span class="ratio">5→1</span></div><div class="tile "><img class="sp" src="burnt_food.png"><span class="n">×3</span><span class="ratio">3→1</span></div></div>
+  <div class="pick"><img src="weeds.png"><div>5 Weeds → 1 Compost<small>803 in bank · makes up to 160</small></div><span class="btn">ADD 1</span><span class="btn pri">ADD ALL</span></div>
 </div>
 </div></div>
 </body></html>
