@@ -103,7 +103,7 @@ pass. Finish the content instead.
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
 - [ ] A Farming crop another skill also makes (mint: Foraging) stays under 75% of that skill's rate with all of its tier's
-      plots growing it; bones from a skilling node (Tilling Soil) at 50-75% of a fighter's. The `FarmingSideRates` test checks.
+      plots growing it. The `FarmingSideRates` test checks.
 - [ ] Something opened from the bank (`Contents`: treasure maps, bird nests): its contents count at the rate of the node
       that makes it, and another skill's material in them stays under 75% of that skill's rate (`ContainerSideRates`).
 - [ ] A gathering node's drop of another skill's material (Woodcutting's bird nests, a sapphire on a fishing spot) stays

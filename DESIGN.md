@@ -89,8 +89,8 @@ and, at 99, gloves with a perk of their own.
 - **Cooking**: fish and crops into food; herbs into teas. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
   add up). Teas never burn. Burnt Food is a small offering to Morvaine and goes in Farming's compost bin.
-  Butchery: one animal from the bank (never one in a pen) → raw meat at the animal's Husbandry level (Hen 2 Raw Chicken
-  ... Yak 10 Raw Yak; Cow, Yak and Golden Ram also give a hide or the Golden Fleece). The meat comes double 10% of the
+  Butchery: one animal from the bank (never one in a pen) → raw meat and bones at the animal's Husbandry level (Hen 2 Raw
+  Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Golden Ram also give a hide or the Golden Fleece). The meat comes double 10% of the
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
