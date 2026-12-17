@@ -158,7 +158,9 @@
 .banner-head-rule-diamond { width: 7px; height: 7px; margin: 0 0 0 8px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
 .banner-head-rule.right > .banner-head-rule-diamond { margin: 0 8px 0 0; }
 .wood-plank.banner-head-plank { flex-direction: row; min-width: 260px; flex-shrink: 1; }
-.banner-head-plank > .wood-plank-text { flex-grow: 1; margin: 0 14px; }
+/* Unity measures letter-spaced caps short, so a title sized to its text ellipsised ("APPEARAN..."). Draw it whole
+   instead: the overflow is centred and lands in the plank's padding. */
+.banner-head-plank > .wood-plank-text { flex-grow: 1; margin: 0 14px; text-overflow: clip; overflow: visible; }
 .banner-head-frame { width: 52px; height: 52px; flex-shrink: 0; border-width: 2px; border-color: var(--gold); }
 .banner-head-frame > .banner-frame-sprite { width: 40px; height: 40px; }
 .banner-head-col { align-items: center; }
