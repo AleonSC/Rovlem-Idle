@@ -14,4 +14,5 @@ Not built yet; waiting on the owner. Shows the queue panel in the banner kit wit
 - **Running card**: goal box (progress + time left) and time cap box side by side.
 - **Rows**: one line each (goal chip, cap chip, estimate); Edit opens the editor inline.
 
-`queue-1-overview.png`, `queue-2-count.png`, `queue-3-until-found.png`. Render: `node shot.js 2`.
+`queue-1-overview.png`, `queue-2-count.png`, `queue-3-until-found.png`, `queue-4-thieving-gear.png` (Until found on a
+Thieving job: stops at its stealth gear piece; one of a kind, so no "how many"). Render: `node shot.js 2`.

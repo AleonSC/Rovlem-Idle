@@ -54,13 +54,22 @@ const edFound=`<div class="ed">
  <div class="foot"><span class="dia"></span><div class="odds"><div class="note g">About <b>36 kills an hour</b>; 1 Iron sword in 4h: <b>76% chance</b>. Typical wait 2h 50m.</div><div class="bar"><i style="width:76%;background:var(--gold)"></i></div></div></div>
 </div>`;
 
+const edThief=`<div class="ed">
+ <div class="ln"><div class="lbl">GOAL</div>${goalSegs('Until found')}</div>
+ <div class="ln"><div class="lbl">FIND</div><div class="picks">
+   ${pick('shadowweave_vest','Shadowweave Vest','STEALTH +4',1,1)}${pick('bar_duskite','Duskite bar','3%')}${pick('cloth','Cloth','15%')}${pick('ore_iron','Iron ore','23%')}</div>
+   <div class="note" style="margin-left:8px;padding-top:4px;max-width:300px;line-height:1.5">Stealth gear is one of a kind: the step stops at the first one. You don't have it yet.</div></div>
+ ${capLine('3h','For 90% · 4h 40m')}
+ <div class="foot"><span class="dia"></span><div class="odds"><div class="note g">About <b>1 in 800 attempts</b> (≈ 2h at your 71% success); within 3h: <b>78% chance</b>. If it drops, the queue moves on right away.</div><div class="bar"><i style="width:78%;background:var(--gold)"></i></div></div></div>
+</div>`;
 const timelineSegs=[[C.wc,'tree_oak',.8,1.37,'48m',1],[C.mi,'rock_iron',2.17,3,'500'],[C.sm,'bar_iron',1.33,2,'200'],[C.co,'bandit',2.85,4,'Iron sword'],[C.wc,'tree_oak',6,6,'6h']];
 const listHead=`<div class="sec">UP NEXT<small>4 steps</small><i></i></div>`;
 function list(openN){
  return `<div class="list">${listHead}
  ${row(1,'rock_iron','Mining: Iron Rock','',chip('ore_iron','500 Iron ore gained')+chip(null,'cap 3h','capx'),'≈ 2h 10m')}
  ${row(2,'bar_iron','Smithing: Iron Bar','',chip('bar_iron','200 Iron bars gained')+chip(null,'cap 2h','capx'),'≈ 1h 20m',0,openN==2,openN==2?edCount:'')}
- ${row(3,'bandit','Fight Bandit','',chip('iron_sword','Until found: Iron sword')+chip(null,'cap 4h','capx'),'1% a kill · 76% within cap',1,openN==3,openN==3?edFound:'')}
+ ${openN==4?row(3,'breakin_warehouse','Thieving: Warehouse','',chip('shadowweave_vest','Until found: Shadowweave Vest')+chip(null,'cap 3h','capx'),'≈ 2h · 78% within cap',1,1,edThief)
+  :row(3,'bandit','Fight Bandit','',chip('iron_sword','Until found: Iron sword')+chip(null,'cap 4h','capx'),'1% a kill · 76% within cap',1,openN==3,openN==3?edFound:'')}
  ${row(4,'tree_oak','Woodcutting: Oak Tree','',chip(null,'Time only · 6h','capx'),'')}
  <div class="qend">${dia}Then: idle.</div></div>`;
 }
@@ -68,6 +77,7 @@ const shots=[
  [list(0),'Overview: the timeline shows each step, solid to its expected finish and striped to its cap. The running card shows the goal and the cap side by side. Each waiting row is one line: its goal chip, cap, and estimate.'],
  [list(2),'Edit a step (Count): count actions, an item gained, or an item used up (processed). Quick amounts, "All mats", and a time cap with "Fit goal".'],
  [list(3),'Edit a step (Until found): pick any drop or output (chance shown), or "Any gear". The note gives the odds of finding it within the cap.'],
+ [list(4),'Until found on Thieving: queue a break-in until its stealth gear piece drops (here the Shadowweave Vest, about 2h on average), then move on.'],
 ];
 document.getElementById('out').innerHTML=shots.map((s,i)=>`<div class="wrap" id="s${i}">${head(1)}${timeline(timelineSegs,'about 13h 10m')}${runCard}${s[0]}<div class="cap2">${s[1]}</div></div>`).join('');
 </script></body></html>
