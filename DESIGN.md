@@ -68,7 +68,8 @@ and, at 99, gloves with a perk of their own.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes. A breeding pen makes babies and, rarely, rare variants.
+  10 minutes. A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
+  grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar, refilled by tea). The coin skill.

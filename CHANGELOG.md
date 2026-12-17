@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Husbandry: tending an animal now shows its own animation in the work scene: Feed flings grain from a pail, Play flicks a feather wand (a heart pops up), Groom brushes its side (fluff and a sparkle). Workers do the same
 - Husbandry pens: clicking the animal you're tending speeds up the tending action, like clicking a node
 - Husbandry pens: an animal card's Tend and Back to stock buttons now fit inside the card (each takes half its width)
 - Shop → Sell redone: items are a grid of tiles; click one to open its sell card with the amount (type it, drag the slider or pick 1, 10, 100, Half, Keep 1 or All), one Sell button that shows the coins you get, and a Lock toggle. A filter box finds items by name, and "Sell all unlocked" sits in a footer with what your unlocked items are worth

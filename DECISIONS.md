@@ -6,6 +6,12 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Husbandry care animations (mockup approved)
+- Decision: build the mocked-up care animations: Feed (grain flung from a pail at the hip onto the ground), Play
+  (a feather wand flicked over the animal, a heart pops) and Groom (a brush stroked along its side, fluff and a
+  sparkle), shown while tending in place of the pitchfork; the worker is drawn in front of the animal.
+- Why: the owner wanted the character to do something different for each care kind, and approved the mockup as shown.
+
 ## 2026-12-17: Shop Sell tab as a grid + sell card (mockup option A)
 - Decision: build `mockups/shop-sell` option A: item tiles in a grid, the picked one's sell card at the right (amount
   field, slider, quick picks, one Sell button, Lock), and "Sell all unlocked" in a footer with the unlocked worth.

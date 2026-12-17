@@ -43,7 +43,10 @@ namespace Lemrov.Unity.UI
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
         /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk, a hammer on the bar), so the
         /// worker is drawn over it (anim.py ROCK_STRIKE, PLAYER_CHOP, VERB_POSES["smith"]).</summary>
-        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith" };
+        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith", "feed", "play", "groom" };
+        /// <summary>Husbandry's care kinds (CareKind order): tending a pen animal shows "player_feed", "_play" or "_groom"
+        /// (anim.py CARE_VERBS) instead of the skill's pitchfork. The worker stands in front so the grain, wand and brush show.</summary>
+        static readonly string[] CareVerbs = { "feed", "play", "groom" };
 
         enum TreeState { Idle, Hit, Deplete, Empty, Respawn, Alert }
 
@@ -218,13 +221,15 @@ namespace Lemrov.Unity.UI
         NodeDef lanesNode;
         int lanesWorkers = -1;
         bool lanesForeman;
-        string lanesMaterial;
+        string lanesMaterial, lanesCare;
 
         void SyncLanes(SkillBoosts b)
         {
             string mat = b.Tool != null ? b.Tool.Material : null;
+            string care = CareVerb();
             if (lanes.Count == b.Crew && lanesWorkers == b.Crew && lanesNode == node && lanesForeman == foremanMode
-                && lanesMaterial == mat) return;
+                && lanesMaterial == mat && lanesCare == care) return;
+            lanesCare = care;
             lanesNode = node;
             lanesWorkers = b.Crew;
             lanesForeman = foremanMode;
@@ -290,9 +295,18 @@ namespace Lemrov.Unity.UI
             for (int i = 0; i < lanes.Count; i++) Ui.Show(lanes[i].Root, Ship ? i == 0 : i > 0 || !foremanMode);
         }
 
+        /// <summary>While you tend the shown pen animal yourself: its care kind's verb (feed, play, groom); else null.</summary>
+        string CareVerb()
+        {
+            if (foremanMode || node == null || game.TendingSlot < 0 || ActiveNode() != node) return null;
+            return CareVerbs[(int)game.TendingCare];
+        }
+
         /// <summary>The shown node's own scene verb (NodeDef.SceneVerb) when its clips exist, else the skill's.</summary>
         string SceneVerb()
         {
+            string care = CareVerb();
+            if (care != null && Clip.Load("player_" + care) != null) return care;
             string v = node != null ? node.SceneVerb : null;
             return v != null && Clip.Load("player_" + v) != null ? v : verb;
         }

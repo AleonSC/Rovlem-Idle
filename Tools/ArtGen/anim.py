@@ -25,7 +25,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import mine_walls, wardrobe
+from art import care_poses, mine_walls, wardrobe
 from art.fight_gear import FIGHT_LOOKS
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -1427,9 +1427,28 @@ def ship_clips(node_id):
     return clips
 
 
+# Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
+CARE_VERBS = care_poses.VERBS
+EXTRA_VERBS = {"husbandry": CARE_VERBS}
+
+
+def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
+    body = player_pose(0, bob, who, metal, "tend", arm=False)
+    return care_poses.pose(verb, i, body, LOOKS[who], hexc(AXE_METALS[metal]), bob / F, idle)
+
+def scene_verbs(skill, nodes):
+    """Every worker verb a skill's scene can show: its own, its nodes' (NODE_VERBS) and extras (Husbandry's care kinds)."""
+    return [SKILL_VERB[skill]] + sorted(set(NODE_VERBS[x] for x in nodes if x in NODE_VERBS)) + EXTRA_VERBS.get(skill, [])
+
+
 def player_clips(who="player", metal=None, verb="chop"):
     if verb == "steer":
         return steer_clips(who, metal)
+    if verb in CARE_VERBS:
+        return {
+            verb: [render48(care_pose(verb, i, 0, who, metal)) for i in range(7)],
+            verb + "_idle": [render48(care_pose(verb, 0, bob, who, metal, idle=True)) for bob in (0, 1)],
+        }
     idle = VERB_IDLE[verb]
     return {
         verb: [render48(player_pose(a, 0, who, metal, verb)) for a in VERB_POSES[verb]],
@@ -1759,7 +1778,7 @@ def player_strips():
     """Every clip that shows the player (name -> frames): the work verbs per tool metal, the fights and the hurt."""
     seen = set()
     for skill, nodes in SCENE_NODES.items():
-        for verb in [SKILL_VERB[skill]] + sorted(set(NODE_VERBS[x] for x in nodes if x in NODE_VERBS)):
+        for verb in scene_verbs(skill, nodes):
             for metal in AXE_METALS:
                 for name, frames in player_clips("player", metal, verb).items():
                     full = worker_clip_name("player", name, metal)
@@ -2701,7 +2720,7 @@ def build():
             for name, frames in target_clips(skill, node_id).items():
                 strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (node_id, name)))
                 n += 1
-        verbs = [SKILL_VERB[skill]] + sorted(set(NODE_VERBS[x] for x in nodes if x in NODE_VERBS))
+        verbs = scene_verbs(skill, nodes)
         for verb in verbs:
             for who in LOOKS:
                 for metal in AXE_METALS:
