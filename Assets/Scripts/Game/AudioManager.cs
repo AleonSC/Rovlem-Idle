@@ -20,7 +20,7 @@ namespace Lemrov.Unity
         /// <summary>Music level while a ducking jingle plays, and how fast it dips and comes back.</summary>
         const float DuckLevel = 0.3f, DuckAttack = 0.12f, DuckRelease = 0.6f;
         /// <summary>Clips that dip the music while they play (fanfares that clash with it).</summary>
-        static readonly HashSet<string> Ducks = new HashSet<string> { "levelup" };
+        static readonly HashSet<string> Ducks = new HashSet<string> { "levelup", "death" };
 
 
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
@@ -204,7 +204,8 @@ namespace Lemrov.Unity
         void OnDailyDone(DailyTask t) { if (!Quiet) Play("notify", 0.7f); }
         void OnKill(string monsterId) { if (!Quiet) Play("kill", 0.7f, 0.08f); }
         void OnEquip() { if (!Quiet) Play("equip", 0.6f, 0.08f); }
-        void OnReaper(ReaperVisit visit) { if (!Quiet) Play("reaper", 0.8f, 0f); }
+        /// <summary>A combat death (the Reaper comes with every one): the owner's death jingle.</summary>
+        void OnReaper(ReaperVisit visit) { if (!Quiet) Play("death", 0.5f, 0f); }
 
         // ---------------- playback ----------------
 

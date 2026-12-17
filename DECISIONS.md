@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Death jingle
+- Decision: the owner's "depressing death notification" mp3 plays on each combat death (in place of the Reaper's
+  bell: the owner tried both together and dropped the bell), dips the music like the level-up jingle, and plays once in the Welcome back reveal on the Reaper alert.
+- Why: "add a sound effect when you die that works like the level up jingle and plays on return as well".
+
 ## 2026-12-17: Shop Sell tab as a grid + sell card (mockup option A)
 - Decision: build `mockups/shop-sell` option A: item tiles in a grid, the picked one's sell card at the right (amount
   field, slider, quick picks, one Sell button, Lock), and "Sell all unlocked" in a footer with the unlocked worth.

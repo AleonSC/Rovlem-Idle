@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Dying in combat now plays a death jingle (replacing the Reaper's bell) that dips the music like the level-up jingle; it also plays in the Welcome back report when you died while away
 - Husbandry pens: "Buy in shop" now opens the Shop on Supplies, scrolled to Husbandry's animals
 - Shop → Sell redone: items are a grid of tiles; click one to open its sell card with the amount (type it, drag the slider or pick 1, 10, 100, Half, Keep 1 or All), one Sell button that shows the coins you get, and a Lock toggle. A filter box finds items by name, and "Sell all unlocked" sits in a footer with what your unlocked items are worth
 - Page titles no longer cut off in their header plank ("APPEARAN..." now reads "APPEARANCE")

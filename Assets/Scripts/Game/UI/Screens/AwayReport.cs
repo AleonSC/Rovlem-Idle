@@ -56,7 +56,7 @@ namespace Lemrov.Unity.UI
 
         readonly List<Beat> beats = new List<Beat>();
         /// <summary>Long jingles that play once per reveal: later beats with one get a click (beats overlap).</summary>
-        static readonly HashSet<string> OncePerReveal = new HashSet<string> { "levelup" };
+        static readonly HashSet<string> OncePerReveal = new HashSet<string> { "levelup", "death" };
         readonly HashSet<string> jinglesPlayed = new HashSet<string>();
         float clock = -1;
         bool done = true;
@@ -144,7 +144,7 @@ namespace Lemrov.Unity.UI
             clock = 0;
             done = false;
             jinglesPlayed.Clear();
-            // Sections without beats (the Reaper alert) come in at the start.
+            // Sections without beats come in at the start.
             for (int i = 0; i < Body.childCount; i++)
             {
                 bool hasBeat = false;
@@ -295,7 +295,7 @@ namespace Lemrov.Unity.UI
         void Add(VisualElement sec) { if (sec != null) { sec.AddToClassList("away-sec"); Body.Add(sec); } }
         static void AddTo(VisualElement col, VisualElement block) { if (block != null) col.Add(block); }
 
-        static VisualElement Alerts(OfflineReport r)
+        VisualElement Alerts(OfflineReport r)
         {
             if (!r.ReaperAwaits && r.ReaperMarks <= 0) return null;
             var sec = Ui.Div("away-alerts");
@@ -306,6 +306,7 @@ namespace Lemrov.Unity.UI
             col.Add(Ui.Text(r.ReaperAwaits ? "Give him one piece of the gear you fell in to fight again." : ReaperUi.MarkText(), "away-dim"));
             row.Add(col);
             sec.Add(row);
+            AddBeat(row, "death", 0.5f, 2f); // you died while away: the death jingle, like a level-up's
             return sec;
         }
 
