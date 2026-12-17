@@ -513,6 +513,7 @@ namespace Lemrov
             { "spot_anglerfish", "A black chasm where the only light is bait — and it's not yours." },
             { "spot_leviathan_pool", "Something enormous lives down there. Best not to cast too loudly." },
             { "spot_ferry_landing", "Fish gather under the jetty for whatever the passengers drop overboard." },
+            { "sift_weeds", "Shake a heap of weeds through a sieve. Now and then a seed drops out the bottom." },
             { "pull_weeds", "Somebody else's rows, choked with weeds. Pull, shake, toss, repeat." },
             // Husbandry
             { "muck_out", "Somebody else's stalls, and a shovel. Hold your breath and dig in." },

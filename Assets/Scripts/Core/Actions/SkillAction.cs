@@ -185,7 +185,7 @@ namespace Lemrov
             if (!info.Junk)
             {
                 info.Extra = Game.RollExtra(Node, Game.Rng);
-                IList<Drop> outputs = Node.Outputs;
+                IList<Drop> outputs = Node.SiftsSeeds ? Sifting.Loot(Game) : (IList<Drop>)Node.Outputs;
                 double cooked = PerkValue(gloves, GlovePerk.Cooked);
                 if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
                 // Thieving: stealth above the mark's perception makes its stealth item likelier.

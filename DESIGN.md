@@ -70,6 +70,8 @@ and, at 99, gloves with a perk of their own.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage. The compost bin turns
   5 Weeds or 3 Burnt Food into 1 compost; with Auto-compost on, each planting uses one and its harvest gives 25% more.
+  Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
+  rarer, never a tree sapling).
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
   10 minutes. A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.

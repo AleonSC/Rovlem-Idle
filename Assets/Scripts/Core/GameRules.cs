@@ -133,6 +133,8 @@ namespace Lemrov
         public const int ForageCleanProficiency = 50;
         /// <summary>Farming (Composting.cs): a composted plot's harvest gives this much more of its crop.</summary>
         public const double CompostBonus = 0.25;
+        /// <summary>Farming (Sifting.cs): the chance a sift of weeds turns up a seed.</summary>
+        public const double SiftSeedChance = 0.25;
         // Cooking (Burning.cs): a food recipe burns this often at its own level and proficiency 1. Levels past it and the
         // recipe's proficiency both wear the chance down, adding up: gone BurnCleanLevels levels later, or at
         // BurnCleanProficiency proficiency alone.

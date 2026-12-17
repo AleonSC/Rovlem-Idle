@@ -533,7 +533,8 @@ namespace Lemrov
             }
             // Each output as "amount × name" with its chance per action (foraging: at your proficiency, junk included).
             var outs = p.NewSection(n.Theft != null ? TheftDef.LootHeading(n.Theft.Kind) : "Gives");
-            foreach (var d in n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(st, n)) : ForageDef.Loot(n, m))
+            if (n.SiftsSeeds) outs.Add("A seed", Format.Percent(GameRules.SiftSeedChance) + " a sift, from the crops you can plant now (higher crops rarer; never a sapling)");
+            foreach (var d in n.SiftsSeeds ? Sifting.Loot(g) : n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(st, n)) : ForageDef.Loot(n, m))
             {
                 string chance = d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);
                 string qty = Format.Qty(d).Substring(1) + " × ";

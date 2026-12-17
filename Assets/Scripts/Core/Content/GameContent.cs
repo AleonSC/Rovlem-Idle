@@ -519,9 +519,12 @@ namespace Lemrov
                     bool chest = n.Theft != null && n.Theft.Kind == TheftKind.Chest;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
                     else if (chest) need(n.Inputs.Count == 1 && n.Inputs[0].Count == 1, n.Id + ": a chest takes one lockpick per attempt (one input of 1)");
-                    // Cartography's Map table draws maps from parchment: the one gathering skill with recipes.
+                    // Cartography's Map table draws maps from parchment, and Farming sifts weeds for seeds: the gathering
+                    // skills' recipes.
+                    else if (n.SiftsSeeds)
+                        need(s.HasPlots && n.Inputs.Count == 1 && n.Outputs.Count > 0, n.Id + ": a sift is a Farming recipe with one input and its seeds as outputs");
                     else if (s.Id != Cartography.SkillId || n.Survey != null)
-                        need(n.Inputs.Count == 0, n.Id + ": only processing nodes, chests and Cartography's Map table take inputs");
+                        need(n.Inputs.Count == 0, n.Id + ": only processing nodes, chests, Cartography's Map table and Sift Weeds take inputs");
                     // Thieving nodes sit under their kind's header (Pickpockets, Chests, Break-ins, Heists).
                     if (n.Theft != null) need(n.Group == TheftDef.Group(n.Theft.Kind), n.Id + ": a theft node's Group is its kind's (TheftDef.Group: " + TheftDef.Group(n.Theft.Kind) + ")");
                     if (n.Forage != null)

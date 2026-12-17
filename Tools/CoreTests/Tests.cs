@@ -221,6 +221,7 @@ static partial class Tests
         Run("Abilities: cooldowns, stun, bleed, riposte in a fight; only the style's own", AbilitiesInCombat);
         Run("Abilities: Ranged and Magic (sure hit, mark, haste, ward, drain, ammo use)", RangedMagicAbilities);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
+        Run("Farming: Sift Weeds gives a seed you can plant, 25% a sift, higher crops rarer", SiftWeeds);
         Run("Farming: the compost bin turns junk into compost; a composted plot gives 25% more", FarmCompost);
         Run("Cooking: dishes burn less with level and proficiency; Burnt Food", CookingBurns);
         Run("Cooking: Butchery turns animals into meat, sometimes double", Butchering);

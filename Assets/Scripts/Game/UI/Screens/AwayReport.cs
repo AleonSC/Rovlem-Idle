@@ -562,6 +562,7 @@ namespace Lemrov.Unity.UI
             if (game == null) return false;
             IList<Drop> drops = null;
             var sa = game.CurrentAction as SkillAction;
+            if (sa != null && sa.Node.SiftsSeeds) return false; // a sifted seed is routine, not a rare find
             if (sa != null) drops = sa.Node.Forage != null ? ForageDef.Loot(sa.Node, 1) : sa.Node.Outputs;
             var ca = game.CurrentAction as CombatAction;
             if (ca != null) drops = ca.Monster.Drops;
