@@ -192,6 +192,14 @@ namespace Lemrov
                         if (o.ItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name);
                     if (n.Forage != null && n.Forage.JunkItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name + " (junk)");
                 }
+            // Cooking: every dish can burn (Burning.cs): one line, not one per recipe.
+            if (itemId == Burning.ItemId)
+                foreach (var s in c.SkillList)
+                {
+                    bool burns = false;
+                    foreach (var n in s.Nodes) if (n.Burns) burns = true;
+                    if (burns) list.Add(s.Name + ": any dish (burnt)");
+                }
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == itemId && !list.Contains("Combat: " + m.Name)) list.Add("Combat: " + m.Name);

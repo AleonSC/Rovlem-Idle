@@ -131,6 +131,14 @@ namespace Lemrov
         public const double PetAverageHours = 30;
         // Foraging (ForageDef): the junk chance shrinks to nothing at this node proficiency.
         public const int ForageCleanProficiency = 50;
+        // Cooking (Burning.cs): a food recipe burns this often at its own level and proficiency 1. Levels past it and the
+        // recipe's proficiency both wear the chance down, adding up: gone BurnCleanLevels levels later, or at
+        // BurnCleanProficiency proficiency alone.
+        public const double BurnStartChance = 0.30;
+        public const int BurnCleanLevels = 25;
+        public const int BurnCleanProficiency = 51;
+        /// <summary>A burn gives this share of the recipe's XP (proficiency XP in full).</summary>
+        public const double BurnXpShare = 0.5;
 
         // Thieving: Stealth vs Perception (Stealth.cs). Success = min(1, (StealthBase + stealth) / (StealthBase + perception)).
         /// <summary>Added to both sides of the success ratio, so a stealth point matters less the higher the numbers.</summary>

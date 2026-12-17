@@ -183,6 +183,13 @@ namespace Lemrov.Unity.UI
             upgradeStamp = 0;
         }
 
+        /// <summary>Show the Supplies tab scrolled to a skill's section (the pens' Buy in shop).</summary>
+        public void OpenSupplies(string skillId)
+        {
+            SetTab(ShopView.Supplies);
+            supplyJump = skillId;
+        }
+
         /// <summary>A large tab, a wide square box: icon, a bold label and a dim second line (returned so it can change;
         /// null = no line), then a NEW tag at the right (<see cref="TabTag"/>). The selected one is a banner card.</summary>
         static Button BigTab(Texture2D icon, string label, Action onClick)

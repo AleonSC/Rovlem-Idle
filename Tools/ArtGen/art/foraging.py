@@ -221,6 +221,25 @@ def weeds():
     return draw
 
 
+def burnt_food():
+    """Cooking junk (any dish that burnt): a black, cracked lump of char with ember glints and a curl of smoke."""
+    char, ember = hexc("#2a2420"), hexc("#e0782a")
+
+    def draw(c):
+        c.ellipse(0.16, 0.80, 0.84, 0.94, (0, 0, 0, 70))  # shadow
+        c.ellipse(0.18, 0.50, 0.82, 0.88, shade(char, 0.7))
+        c.ellipse(0.22, 0.46, 0.78, 0.82, char)
+        c.ellipse(0.28, 0.50, 0.58, 0.62, shade(char, 1.35))  # a duller crust on top
+        c.circle(0.66, 0.70, 0.04, shade(char, 1.25))
+        c.line([(0.26, 0.64), (0.34, 0.68), (0.36, 0.76), (0.44, 0.80)], ember, 0.025)  # ember cracks
+        c.line([(0.60, 0.56), (0.64, 0.62), (0.72, 0.64)], ember, 0.02)
+        c.circle(0.52, 0.72, 0.018, hexc("#ffc060"))
+        smoke = (150, 150, 150, 160)
+        c.line([(0.50, 0.44), (0.44, 0.34), (0.52, 0.24), (0.46, 0.12)], smoke, 0.05)
+        c.line([(0.62, 0.48), (0.66, 0.40), (0.62, 0.32)], (170, 170, 170, 120), 0.035)
+    return draw
+
+
 def _tuft(c, x, h, stem, flower=None, lean=0.0):
     """One stalk of a plant: a slanted line from the ground, an optional flower head."""
     top = (x + lean, 0.86 - h)

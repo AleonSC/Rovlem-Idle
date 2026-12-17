@@ -141,7 +141,14 @@ namespace Lemrov.Unity.UI
                 moreSheet.Close();
                 Select(ShopKey);
             });
-            PenField.OpenShop = () => { menuWindow.Close(); moreSheet.Close(); Select(ShopKey); };
+            PenField.OpenShop = sid =>
+            {
+                menuWindow.Close();
+                moreSheet.Close();
+                Select(ShopKey);
+                var shop = panels[ShopKey] as ShopPanel;
+                if (shop != null) shop.OpenSupplies(sid);
+            };
             top.Add(coinBox);
 
             BuildActionBox(top);

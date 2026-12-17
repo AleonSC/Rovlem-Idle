@@ -52,7 +52,7 @@ namespace Lemrov
             God(c, "korrath", "Korrath", "the Red Banner", "War", 55, BlessingKind.Damage, 0.06, "relic_red_standard", new string[0],
                 O("bronze_sword", 1), O("iron_sword", 2), O("steel_sword", 3), O("duskite_sword", 4), O("starsteel_sword", 6), O("aurorite_sword", 8));
             God(c, "morvaine", "Morvaine", "the Ash Widow", "Death", 70, BlessingKind.Loot, 0.10, "relic_widow_veil", new string[0],
-                O("ash", 1), O("bones", 2), O("hide_troll", 4), O("hide_wyvern", 6), O("hide_drake", 8));
+                O("ash", 1), O(Burning.ItemId, 1), O("bones", 2), O("hide_troll", 4), O("hide_wyvern", 6), O("hide_drake", 8));
         }
 
         /// <summary>Devotion's incense (Incense.cs): herbs and Ash rolled into sticks for the censer. Each stick helps the
