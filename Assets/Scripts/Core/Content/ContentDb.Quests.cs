@@ -285,7 +285,7 @@ namespace Lemrov
                 Say("reaper", "Not today. Today I'm open for business. The door stays open. Come through, and bring souls.")).Button = "Step through";
         }
 
-        /// <summary>The Hen Thief (Town Outskirts): the first quest, for brand-new players. Every step is level 1-5.</summary>
+        /// <summary>The Hen Thief (Lemrov Outskirts): the first quest, for brand-new players. Every step is level 1-5.</summary>
         static void HenThief(GameContent c)
         {
             const string you = DialogueLine.Player;

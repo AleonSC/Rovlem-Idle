@@ -39,7 +39,7 @@ static partial class Tests
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new SystemRng(4));
         string why;
         Check(Areas.IsOpen(g.State, content.Area("training_yard")) && !Areas.IsOpen(g.State, content.Area("town_outskirts")), "only the yard is open");
-        Check(!g.StartCombat("chicken", out why) && why.Contains("Town Outskirts is locked") && why.Contains("defeat 20 enemies in the Training Yard (0/20)"), "chicken locked: " + why);
+        Check(!g.StartCombat("chicken", out why) && why.Contains("Lemrov Outskirts is locked") && why.Contains("defeat 20 enemies in the Training Yard (0/20)"), "chicken locked: " + why);
         Check(g.QueueProblem(QueueEntry.DefaultFor(content.Monster("chicken"))) != null, "queue warns about a locked area");
         Check(g.StartCombat("straw_dummy", out why), "dummies are open: " + why);
         Check(content.Monster("straw_dummy").MaxHit < content.Monster("chicken").MaxHit, "dummies barely hit back");

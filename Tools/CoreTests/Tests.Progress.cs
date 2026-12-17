@@ -591,7 +591,7 @@ static partial class Tests
         var q = content.Quest(id);
         var g = NewGame(3);
         string why;
-        Check(g.CanStartQuest(id) != null, "locked before Town Outskirts: " + g.CanStartQuest(id));
+        Check(g.CanStartQuest(id) != null, "locked before Lemrov Outskirts: " + g.CanStartQuest(id));
         g.State.Areas.Add("town_outskirts");
         g.DevSetLevel("foraging", 5);
         Check(g.StartQuest(id) == null, "a new player can start it");

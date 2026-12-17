@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- The Town Outskirts combat area is now called Lemrov Outskirts
 - The town now has a name: Lemrov. Foreman Hale welcomes you to it in the first line of the tutorial
 - Thieving: when you're caught, your thief now sways dazed with stars circling their head until the stun ends. Clicking the scene while stunned no longer plays the stealing animation or the purse glint (clicks never helped during a stun)
 - Dev panel (F1): "Open the Reaper's Hall" finishes Beyond the Tear so kills start giving souls, and "+10,000 souls" adds souls to spend

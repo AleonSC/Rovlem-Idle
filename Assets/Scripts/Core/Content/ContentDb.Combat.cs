@@ -202,7 +202,7 @@ namespace Lemrov
 
             // ---- Areas: further from town as you go. Each opens after kills of any foe in the one before. ----
             Area(c, "training_yard", "Training Yard", 0, 0, "Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
-            Area(c, "town_outskirts", "Town Outskirts", 1, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
+            Area(c, "town_outskirts", "Lemrov Outskirts", 1, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
             Area(c, "forest_road", "Forest Road", 3, 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
             Area(c, "old_barrow", "Old Barrow", 6, 25, "A burial mound the dead don't stay in.", "skeleton");
             Area(c, "troll_hills", "Troll Hills", 10, 25, "Boulders that sometimes stand up.", "troll");
