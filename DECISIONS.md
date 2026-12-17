@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Darker Bogleather
+- Decision: darken Bogleather (#33402a, trim #7a8a48) so it differs from Troll Hide.
+- Why: "darken bogleather so it differs from troll hide".
+- Rejected: none.
+
 ## 2026-12-17: Combat: gear stats decide fights; armour tiers become a label; eat cap and min hit
 - Decision: drop the armour-tier penalty (+50% accuracy, +60% max hit per tier behind). Armour soaks defence /
   (defence + 2 × the monster's combat level), so the same set blocks less against stronger monsters. In a fight food
