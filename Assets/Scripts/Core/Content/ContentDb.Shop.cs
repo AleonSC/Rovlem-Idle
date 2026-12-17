@@ -124,11 +124,11 @@ namespace Lemrov
             var skill = c.Skill(skillId);
             string prev = null;
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 10, Cost = 500L, Bars = 50 },
-                new { M = "iron", N = "Iron", Lvl = 20, Cost = 2500L, Bars = 100 },
-                new { M = "steel", N = "Steel", Lvl = 40, Cost = 10000L, Bars = 200 },
-                new { M = "duskite", N = "Duskite", Lvl = 60, Cost = 50000L, Bars = 400 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Cost = 200000L, Bars = 800 } })
+                new { M = "bronze", N = "Bronze", Lvl = 10, Cost = 500L, Bars = 25 },
+                new { M = "iron", N = "Iron", Lvl = 20, Cost = 2500L, Bars = 50 },
+                new { M = "steel", N = "Steel", Lvl = 40, Cost = 10000L, Bars = 100 },
+                new { M = "duskite", N = "Duskite", Lvl = 60, Cost = 50000L, Bars = 200 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Cost = 200000L, Bars = 400 } })
             {
                 var id = skillId + "_tool_" + t.M;
                 var tu = c.AddUpgrade(new UpgradeDef
