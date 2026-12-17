@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Cooking: dishes can now burn into Burnt Food (teas never do). A new recipe burns 30% of the time, less with every Cooking level past it (none 25 levels later) and with its proficiency (none at 51). A burn uses the ingredients and gives half XP. The recipe card's loot list, its wiki page and its proficiency tree show the chance. Burnt Food sells for 1 coin and Morvaine takes it as an offering. If you've already mastered every dish, you get one Burnt Food for your collection log
 - Shop tools now cost half the bars: bronze 25, iron 50, steel 100, duskite 200, starsteel 400 (coin prices unchanged)
 - Welcome back: the name plank now fades in gently instead of popping/spinning in (the ◆ on the rule fades too)
 - Shop: opening it while training a skill now scrolls Supplies to that skill's section (Buy items already picked it)

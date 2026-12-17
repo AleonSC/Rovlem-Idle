@@ -177,6 +177,11 @@ namespace Lemrov
 
             var gloves = WornGloves();
             info.Junk = Game.RollJunk(Node, proficiency, gloves != null && gloves.Perk == GlovePerk.NoJunk, info.Gained, Game.Rng);
+            if (!info.Junk && Game.RollBurn(Node, info.Gained, Game.Rng))
+            {
+                info.Junk = info.Burnt = true; // the inputs went into it all the same
+                info.Xp *= GameRules.BurnXpShare;
+            }
             if (!info.Junk)
             {
                 info.Extra = Game.RollExtra(Node, Game.Rng);

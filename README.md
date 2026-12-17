@@ -62,6 +62,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   nodes are toward 99 on average, 100% only with every node at 99. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
   speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`). The skill header shows it under the xp bar; its button
   opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
+- **Burning** (`Skills/Burning.cs`, `Game.RollBurn`, `GameRules.Burn*`): Cooking dishes (`NodeDef.Burns`, every
+  Cooking node but the `brew_` teas) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
+  the recipe and with its proficiency, adding up. Counted as junk (`Stat.SkillJunk`). A save that can no longer burn
+  anything and never had one gets one on load (`Game` constructor), so the completion log stays finishable.
 - **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, proficiency);
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
   best base node open at its level needs to gather its inputs (bronze: 3 s copper + 3 s tin → 7.5 s), so an hour of

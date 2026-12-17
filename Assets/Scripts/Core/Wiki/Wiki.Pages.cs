@@ -299,6 +299,7 @@ namespace Lemrov
             how.Add("Action time", "−5% at proficiency 25, 50 and 75; −20% at 99");
             how.Add("Keep materials", "recipes and chests: from proficiency 50, up to " + Format.Percent(Proficiency.PreserveChance(99)) + " at 99 (" + Format.Percent(GameRules.PreserveCap) + " most with every bonus)");
             how.Add("Foraging", "the junk chance shrinks to nothing at proficiency " + GameRules.ForageCleanProficiency);
+            how.Add("Cooking", "a dish's burn chance shrinks with proficiency (and Cooking level): gone at proficiency " + GameRules.BurnCleanProficiency);
             how.Add("Thieving", "+1 stealth on that mark per level");
             how.Add("Proficiency tree", "the medal next to a node's proficiency shows every step");
             var ms = p.NewSection("Milestones");
@@ -496,6 +497,16 @@ namespace Lemrov
                 f.Add("Junk so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " (all " + s.Name + "); every pick gives XP and proficiency");
             }
 
+            if (n.Burns)
+            {
+                var b = p.NewSection("Burning");
+                AddCurrent(b, "Current burn chance", Format.Percent(Burning.Chance(st, n)), Format.Percent(GameRules.BurnStartChance));
+                b.Add("Burns", ItemName(Burning.ItemId) + " instead of the dish, half the XP (full proficiency); the ingredients are used",
+                    Find(WikiKind.Item, Burning.ItemId));
+                b.Add("Stops burning", "at Cooking level " + Burning.CleanLevel(n, m) + " with your proficiency here (" + m + "), or at proficiency " + GameRules.BurnCleanProficiency);
+                b.Add("Burnt so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " (all " + s.Name + ")");
+            }
+
             if (n.Inputs.Count > 0)
             {
                 var ins = p.NewSection("Needs");
@@ -521,7 +532,7 @@ namespace Lemrov
             }
             // Each output as "amount × name" with its chance per action (foraging: at your proficiency, junk included).
             var outs = p.NewSection(n.Theft != null ? TheftDef.LootHeading(n.Theft.Kind) : "Gives");
-            foreach (var d in ForageDef.Loot(n, m))
+            foreach (var d in n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(st, n)) : ForageDef.Loot(n, m))
             {
                 string chance = d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);
                 string qty = Format.Qty(d).Substring(1) + " × ";

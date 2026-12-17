@@ -211,6 +211,8 @@ namespace Lemrov
         public TheftDef Theft;
         /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with proficiency. Null for normal nodes.</summary>
         public ForageDef Forage;
+        /// <summary>Cooking: a food recipe that may burn into Burnt Food (Burning.cs). Teas don't.</summary>
+        public bool Burns;
         /// <summary>Cartography: the terrain this node charts on the world map (Cartography.cs). Null for normal nodes.</summary>
         public SurveyDef Survey;
         /// <summary>
@@ -482,12 +484,15 @@ namespace Lemrov
             if (theft) first.Add("+1 stealth on this mark per level");
             if (node.Forage != null)
                 first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until proficiency " + GameRules.ForageCleanProficiency);
+            if (node.Burns)
+                first.Add(Format.Percent(GameRules.BurnStartChance) + " burn chance at the recipe's level, shrinking every level (and every Cooking level) until proficiency " + GameRules.BurnCleanProficiency);
             steps.Add(new ProficiencyStep(1, first));
             foreach (int m in Milestones)
             {
                 var lines = new List<string> { "−" + Format.Percent(1 - ActionTimeMultiplier(m)) + " action time" };
                 if (processing && m == 50) lines.Add("Keep materials: +" + Format.Percent(PreserveChance(50)) + " per level");
                 if (node.Forage != null && m == GameRules.ForageCleanProficiency) lines.Add("No more junk: every pick succeeds");
+                if (node.Burns && m == 50) lines.Add("Never burns from proficiency " + GameRules.BurnCleanProficiency);
                 if (m == 99)
                 {
                     if (!processing) lines.Add(Format.Percent(ExtraChance(99)) + " extra resource chance");
