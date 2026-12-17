@@ -159,11 +159,11 @@ static partial class Tests
         Check(CombatFormulas.MatchupOf(weak.State, top) == Matchup.Beyond, "a fresh profile sees the last monster as beyond reach");
     }
 
-    /// <summary>Leather (Ranged) and robes (Magic) of each tier, worst first, as head / body / legs ids; null where the
-    /// style has no set of that tier yet (4, 6 and 8).</summary>
+    /// <summary>Leather (Ranged) and robes (Magic) of each tier, worst first, as head / body / legs ids (null: the style
+    /// has no set of that tier).</summary>
     static readonly string[][] StyleArmourTiers = {
-        new[] { "leather", "studded", "hardleather", null, "trollhide", null, "wyvernhide", null, "drakehide", "rifthide" },
-        new[] { "apprentice", "initiate", "adept", null, "mystic", null, "arcane", null, "void", "astral" } };
+        new[] { "leather", "studded", "hardleather", "bogleather", "trollhide", "scaleleather", "wyvernhide", "frostfur", "drakehide", "rifthide" },
+        new[] { "apprentice", "initiate", "adept", "scholar", "mystic", "sage", "arcane", "archmage", "void", "astral" } };
 
     /// <summary>Leather and robes block less than plate, but with a shield neither can be one-shot past the eat line
     /// one tier behind (late tiers get extra defence for it); plate still blocks the most.</summary>

@@ -122,8 +122,8 @@ and, at 99, gloves with a perk of their own.
   second is about the same. Each monster is weak to one style (+15%).
 - **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
   drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
-- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate and swords come in a tier every 10 levels (1 to
-  90); leather, robes, bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
+- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
+  90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
   as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
@@ -162,9 +162,9 @@ and, at 99, gloves with a perk of their own.
     Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
   item: copper, leather and apprentice robes are tier 1 (worn at 1), then bronze/studded/initiate 2 (10), iron/hard
-  leather/adept 3 (20), steel 4 (30), titanium/troll hide/mystic 5 (40), duskite 6 (50), starsteel/wyvern hide/arcane 7
-  (60), starforged 8 (70), aurorite/drakehide/void 9 (80), astralite/rifthide/astral 10 (90). Leather and robes have no
-  set at 4, 6 and 8 yet. Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
+  leather/adept 3 (20), steel/bogleather/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/scaleleather/sage 6
+  (50), starsteel/wyvern hide/arcane 7 (60), starforged/frostfur/archmage 8 (70), aurorite/drakehide/void 9 (80),
+  astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
   (tier 1) on, each monster says the tier it needs; no monster needs 4, 6 or 8 yet. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0). Each tier behind gives the monster +50% accuracy and +60% max
   hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%

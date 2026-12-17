@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Leather and robes at tiers 4, 6 and 8
+- Decision: add leather and robe sets worn at 30, 50 and 70, so all three styles have a set at every armour tier.
+  Claude picked the names and sources: Bogleather (Trolls' Bog Hide), Scaleleather (Wyverns' Wyvern Scales), Frostfur
+  (Frost Giants' Frost Pelt); Scholar (Dust), Sage (Steam), Archmage (Void glyphs, shared with Void robes, as no
+  glyph sits at 70).
+- Why: "add leather and robes for tiers 30, 50 and 70" (the gap left by the ten-tier metal change).
+- Rejected: none.
+
 ## 2026-12-17: Colours of the new metals
 - Decision: keep the art colours: Copper reddish (#d06a3c), Titanium pale champagne-grey (#b8b2a6), Starforged azure
   (#3f9fd8, between Starsteel's cyan and Astralite's indigo). Approved from the sprite sheet

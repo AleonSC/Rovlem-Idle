@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Leather and robes now have a set at every armour tier. New leather: Bogleather (30, Bog Hide from Trolls), Scaleleather (50, Wyvern Scales from Wyverns) and Frostfur (70, Frost Pelt from Frost Giants). New robes: Scholar (30, Dust glyphs), Sage (50, Steam glyphs) and Archmage (70, Void glyphs). Archers and mages no longer fall a tier behind at 30, 50 and 70
 - Armour now has 10 tiers, one every 10 levels. New metals: Copper (tier 1, level 1: copper ore alone), Titanium (tier 5, level 40: new Titanium Rock at Mining 40) and Starforged (tier 8, level 70: starsteel ore + 3 coal). Bronze moves to level 10, iron to 20, steel to 30, duskite to 50 and starsteel to 60 (now ore only, no coal); aurorite smelts at 80 and astralite at 90. Leather and robes keep their levels; monsters need the same gear as before (their tier numbers moved with it)
 - Mining: the Sapphire Geode is gone (your coal and sapphires stay; an action or queue step on it stops). The Starsteel Rock now opens at 60 and gives a sapphire 12% of the time; the Aurorite Rock opens at 80 and the Rift Vein at 90
 - Tutorial: the forge step now asks for 5 Copper Bars (bronze needs Smithing 10); keep the tin for later

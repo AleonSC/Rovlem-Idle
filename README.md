@@ -270,7 +270,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in
   their own style, shields and jewellery in your best style).
-  - **Gear ladder** (`GearLadder` test): swords and plate come every 10 levels (1 to 90); leather, robes, bows and
+  - **Gear ladder** (`GearLadder` test): swords, plate, leather and robes come every 10 levels (1 to 90); bows and
     staves at 1/10/20/40/60/80/90, with the same bonus multiple as the plate worn at that level. Only the Astral Bow
     and Staff sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
     goes back to the bank (`WearGearSet`, toasted).
@@ -292,10 +292,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Studded Leather,
-    Hard Leather, Troll Hide, Wyvern Hide, Drakehide and Rifthide (wear 1/10/20/40/60/80/90; Crafting 6-96). Hides drop from
-    Goblins (and cows), Bandits (tanned), Bandits and Skeletons, Trolls, Wyverns, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
-    glyphs per cloth) in Apprentice (Air), Initiate (Earth), Adept (Fire), Mystic (Storm), Arcane (Magma), Void (Void glyphs) and Astral (Soul glyphs),
-    worn at 1/10/20/40/60/80/90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
+    Hard Leather, Bogleather, Troll Hide, Scaleleather, Wyvern Hide, Frostfur, Drakehide and Rifthide (wear 1, 10 ... 90;
+    Crafting 6-96). Hides drop from Goblins (and cows), Bandits (tanned), Bandits and Skeletons, Trolls (bog and troll
+    hide), Wyverns (scales and hide), Frost Giants, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
+    glyphs per cloth) in Apprentice (Air), Initiate (Earth), Adept (Fire), Scholar (Dust), Mystic (Storm), Sage (Steam), Arcane (Magma), Archmage
+    and Void (Void glyphs) and Astral (Soul glyphs), worn at 1, 10 ... 90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
     Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/80/90. The
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
