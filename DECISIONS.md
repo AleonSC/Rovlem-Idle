@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Leather and robes at tiers 4, 6 and 8
+- Decision: add leather and robe sets worn at 30, 50 and 70, so all three styles have a set at every armour tier.
+  Claude picked the names and sources: Bogleather (Trolls' Bog Hide), Scaleleather (Wyverns' Wyvern Scales), Frostfur
+  (Frost Giants' Frost Pelt); Scholar (Dust), Sage (Steam), Archmage (Void glyphs, shared with Void robes, as no
+  glyph sits at 70).
+- Why: "add leather and robes for tiers 30, 50 and 70" (the gap left by the ten-tier metal change).
+- Rejected: none.
+
 ## 2026-12-17: The Reaper's Hall built as mocked up
 - Decision: build the Hall from the `mockups/reaper-store` mockup ("Build the Hall"): souls per armour tier, four
   boons, his Keep in souls, four relics, souls sell for 40 coins. The mockup's "Hall portrait frame" became a card-frame
@@ -31,6 +39,7 @@ Entry format:
   sees it ("if people dont do combat they wont be enticed" by a quest from their first death).
 - Rejected: starting the quest at the first death or from a drop; counting a normal Astral Titan kill (a quest boss
   instead); a fixed joke line instead of real stats; making the quest come before the Hollow Star.
+
 ## 2026-12-17: Colours of the new metals
 - Decision: keep the art colours: Copper reddish (#d06a3c), Titanium pale champagne-grey (#b8b2a6), Starforged azure
   (#3f9fd8, between Starsteel's cyan and Astralite's indigo). Approved from the sprite sheet

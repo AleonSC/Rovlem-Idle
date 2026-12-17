@@ -588,7 +588,7 @@ static partial class Tests
     static readonly string[] GearMetals = { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" };
 
     /// <summary>Every style's tiered gear is worn on one ladder with the same bonus multiple at each level: plate and
-    /// swords every 10 levels (1, 10 ... 90), leather, robes, bows and staves (one per wood) at 1/10/20/40/60/80/90.
+    /// swords every 10 levels (1, 10 ... 90), leather and robes too; bows and staves (one per wood) at 1/10/20/40/60/80/90.
     /// Only the Astral Bow and Staff sit above it, at 95.</summary>
     static void GearLadder()
     {
@@ -600,8 +600,8 @@ static partial class Tests
         var sets = new[] {
             new { N = "swords", Ids = swords, Levels = metalLadder },
             new { N = "plate", Ids = GearMetals.Select(m => m + "_platebody").ToArray(), Levels = metalLadder },
-            new { N = "leather", Ids = new[] { "leather", "studded", "hardleather", "trollhide", "wyvernhide", "drakehide", "rifthide" }.Select(t => t + "_body").ToArray(), Levels = ladder },
-            new { N = "robes", Ids = new[] { "apprentice", "initiate", "adept", "mystic", "arcane", "void", "astral" }.Select(t => t + "_robe_top").ToArray(), Levels = ladder },
+            new { N = "leather", Ids = new[] { "leather", "studded", "hardleather", "bogleather", "trollhide", "scaleleather", "wyvernhide", "frostfur", "drakehide", "rifthide" }.Select(t => t + "_body").ToArray(), Levels = metalLadder },
+            new { N = "robes", Ids = new[] { "apprentice", "initiate", "adept", "scholar", "mystic", "sage", "arcane", "archmage", "void", "astral" }.Select(t => t + "_robe_top").ToArray(), Levels = metalLadder },
             new { N = "bows", Ids = woods.Select(w => "bow_" + w).ToArray(), Levels = ladder },
             new { N = "staves", Ids = woods.Select(w => "staff_" + w).ToArray(), Levels = ladder } };
         var sword0 = c.Item(swords[0]).Equip;
@@ -1010,7 +1010,7 @@ static partial class Tests
         Check(Gear.CanWear(content, w.State, "trollhide_body") != null, "but the tier's level is needed");
 
         // Where it comes from: hides from monsters + thread from flax; cloth from Foraging's cotton + glyphs.
-        foreach (var hide in new[] { new { H = "hide_leather", M = "goblin" }, new { H = "hide_hard", M = "skeleton" }, new { H = "hide_troll", M = "troll" },
+        foreach (var hide in new[] { new { H = "hide_leather", M = "goblin" }, new { H = "hide_hard", M = "skeleton" }, new { H = "hide_bog", M = "troll" }, new { H = "hide_troll", M = "troll" }, new { H = "hide_scale", M = "wyvern" }, new { H = "hide_frost", M = "frost_giant" },
             new { H = "hide_wyvern", M = "wyvern" }, new { H = "hide_drake", M = "elder_drake" } })
             Check(content.Monster(hide.M).Drops.Exists(d => d.ItemId == hide.H), hide.M + " drops " + hide.H);
         var thread = content.Node("crafting", "craft_thread");
