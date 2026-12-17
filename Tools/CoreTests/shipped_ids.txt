@@ -185,6 +185,7 @@ achievement pets_5
 achievement pets_all
 achievement proficiency_50
 achievement proficiency_99
+achievement quest_beyond_the_tear
 achievement quest_hen_thief
 achievement quest_lantern_in_the_reeds
 achievement quest_the_hollow_star
@@ -832,6 +833,7 @@ monster rift_stalker
 monster skeleton
 monster stone_golem
 monster straw_dummy
+monster threshold_titan
 monster troll
 monster wooden_dummy
 monster wraith
@@ -907,8 +909,8 @@ node cook_goat_curry
 node cook_golden_roast
 node cook_mackerel
 node cook_moonray
-node cook_omelette
 node cook_mutton_chop
+node cook_omelette
 node cook_perch
 node cook_pike
 node cook_pork_roast
@@ -1384,6 +1386,7 @@ pet pet_sailing
 pet pet_smithing
 pet pet_thieving
 pet pet_woodcutting
+quest beyond_the_tear
 quest hen_thief
 quest lantern_in_the_reeds
 quest the_hollow_star

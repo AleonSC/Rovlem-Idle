@@ -40,6 +40,7 @@ namespace Lemrov
 
             HenThief(c);
             HollowStar(c);
+            BeyondTheTear(c);
 
             // ---- The Lantern in the Reeds (Hollow Marsh) ----
             var q = c.AddQuest(new QuestDef
@@ -233,6 +234,46 @@ namespace Lemrov
                 Say("seren", "The tear's smaller. Not gone. I'll keep watching it. Someone should.", "claim"),
                 Say(you, "If anything else climbs down, I'll be here.", "claim"),
                 Say("seren", "The anchor shook loose every starstone vein on the Spire. I've marked them on your chart. Dig away.")).Button = "Farewell";
+        }
+
+        /// <summary>Beyond the Tear (Astral Rift): Hale points at the tear in the sky at the end of the tutorial, so every
+        /// player sees it locked in the Quests panel from day one. It opens with the Astral Rift: stand under the tear, beat
+        /// the Titan in its doorway, and meet the Reaper, who keeps a hall on the other side. Dialogue quotes your real
+        /// combat level and max hit (<see cref="Dialogue.Fill"/>).</summary>
+        static void BeyondTheTear(GameContent c)
+        {
+            const string you = DialogueLine.Player;
+            Npc(c, "reaper", "The Reaper", "Collector of what's owed");
+            var q = c.AddQuest(new QuestDef
+            {
+                Id = "beyond_the_tear", Name = "Beyond the Tear", Giver = "hale", AreaId = "astral_rift", Xp = 8000,
+                Summary = "There's a tear in the sky above the Spire. Foreman Hale says nobody who's gone up has come back. Not yet.",
+            });
+            q.Requires.Add(Requirement.AreaOpen("astral_rift"));
+            q.Requires.Add(Requirement.Combat(90));
+            q.Reward.Coins = 30000;
+
+            Step(q, "under_the_tear", QuestStepKind.Talk, "Stand under the tear", 1000,
+                "I finally made it to the Rift. Hale was right: things climb down. One of them is coming now.",
+                Say(you, "Okay. NOW look at my stats. Combat level {combat}. I hit for {maxhit}."),
+                Say(you, "...Still a very big hole, though."),
+                Say(you, "Something on the other side is moving. Something enormous. And it's standing in the doorway.")).Button = "Hold your ground";
+
+            var titan = c.AddQuestBoss(new MonsterDef { Id = "threshold_titan", ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Titan at the Threshold", Hitpoints = 6500, MaxHit = 580, AttackLevel = 99, DefenceLevel = 98, AttackSeconds = 3.2 }, "astral_rift");
+            titan.Drops.Add(new Drop("coins", 3000, 6000));
+            titan.Drops.Add(new Drop("bar_astralite", 3, 6));
+            var fight = Step(q, "threshold_titan", QuestStepKind.Boss, "Defeat the Titan at the Threshold", 6000,
+                "The Titan fell. The tear went quiet, and someone stepped out of it.",
+                Say(you, "That's the biggest one yet."),
+                Say(you, "Whatever's behind it, I'm not finding out from down here."));
+            fight.Boss = titan;
+
+            Step(q, "the_reaper", QuestStepKind.Talk, "Meet who came through", 1000,
+                "The Reaper keeps a hall past the Rift. He trades in souls, and I've been sending him plenty.",
+                Say("reaper", "You. I know you. I've collected from you before."),
+                Say("reaper", "Every enemy you've felled came through my door. You've been very... productive."),
+                Say(you, "Are you here to take me?"),
+                Say("reaper", "Not today. Today I'm open for business. The door stays open. Come through, and bring souls.")).Button = "Step through";
         }
 
         /// <summary>The Hen Thief (Town Outskirts): the first quest, for brand-new players. Every step is level 1-5.</summary>

@@ -18,6 +18,7 @@ from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, p
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds, burnt_food
 from .quest_lantern import drowned_lamplighter, drowned_lighthouse, ferry_landing, icon_quest, lamplighter_lantern, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
 from .quest_star import chart_rift, hollow_star, mine_starstone, quest_hollow_star, star_anchor, star_binding, starward_aegis
+from .quest_tear import quest_beyond_the_tear, threshold_titan
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
@@ -408,6 +409,9 @@ SUBJECTS = {
     "quest_forge_anchor": ("Nodes", star_anchor()),
     "hollow_star": ("Monsters", hollow_star()),
     "starward_aegis": ("Items", starward_aegis()),
+    "beyond_the_tear": ("Quests", quest_beyond_the_tear()),
+    "npc_reaper": ("Quests", reaper()),
+    "threshold_titan": ("Monsters", threshold_titan()),
     "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
     "cotton": ("Items", cotton()),
     # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)

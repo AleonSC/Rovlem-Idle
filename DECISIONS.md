@@ -12,6 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Beyond the Tear, the quest to the Reaper's store
+- Decision: a quest named at the end of the tutorial (Hale points at the tear in the sky; the player answers "Have you
+  SEEN my stats?" with their real combat level and max hit). It opens with the Astral Rift (combat 90 added, like the
+  Hollow Star): stand under the tear, beat a quest-boss Titan at the Threshold, meet the Reaper. Finishing it is meant to
+  open the Reaper's store (souls from kills); the store itself comes later, mocked up first. The Reaper's door stays
+  open whatever the Hollow Star choice was.
+- Why: the owner wanted Death's store as a reward for beating the last Rift enemy, reached through the Rift, with a
+  quest found early and a fourth-wall joke about the player's stats. The tutorial ending was picked because every player
+  sees it ("if people dont do combat they wont be enticed" by a quest from their first death).
+- Rejected: starting the quest at the first death or from a drop; counting a normal Astral Titan kill (a quest boss
+  instead); a fixed joke line instead of real stats; making the quest come before the Hollow Star.
+
 ## 2026-12-17: One Choose box for plots, pens and the compost bin; equal-height cards (mockup approved)
 - Decision: build `mockups/pen-choose` as shown: every pen slot and farm plot card is one height (the buttons sit on
   the card's floor); an empty one has a single Choose an animal / Choose a seed box that opens a picker popup like the
