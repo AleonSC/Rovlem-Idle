@@ -15,7 +15,7 @@ namespace Lemrov.Unity.UI
     public sealed class PenField
     {
         /// <summary>Opens the Shop (set by GameScreen): animals are bought there.</summary>
-        public static Action OpenShop;
+        public static Action<string> OpenShop; // opens the shop's Supplies tab at this skill's section
 
         public readonly VisualElement Root;
         readonly Game game;
@@ -367,7 +367,7 @@ namespace Lemrov.Unity.UI
                 picker.Add(chipRow);
                 stockNote = Ui.Text("", "pen-stock-note");
                 picker.Add(stockNote);
-                var buy = Ui.Btn("BUY IN SHOP", () => { if (OpenShop != null) OpenShop(); }, "btn-small", "pen-buy");
+                var buy = Ui.Btn("BUY IN SHOP", () => { if (OpenShop != null) OpenShop(field.skill.Id); }, "btn-small", "pen-buy");
                 HoverCard.Hint(buy, "Animals are sold in the Shop's " + field.skill.Name + " section");
                 picker.Add(buy);
                 Root.Add(picker);

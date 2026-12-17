@@ -154,7 +154,7 @@
 /* ---------------- Shop (ShopPanel*.cs): the banner style, both layouts ----------------
    Header (framed icon, title, dim line, coins in a banner card), two big square tabs (the selected one a banner card
    on --panel-3), then Upgrades (square skill chips, a dim speed strip, section titles, dim section cards of square
-   tiles with small Buy ribbons) or Sell (a dim summary strip, sort chips, square rows with steppers and a red Sell).
+   tiles with small Buy ribbons) or Sell (filter and sort chips over item tiles, the picked tile's sell card, a footer with Sell all).
    Imported after cosmetics.uss: the button rules here beat the button cosmetics on purpose (same as the kit's). */
 .shop-view { flex-grow: 1; }
 .shop-body { flex-grow: 1; }
@@ -308,65 +308,121 @@
 .shop-tile.active .shop-offer-state { color: var(--gold); -unity-font-style: bold; }
 .shop-offer-note { flex-grow: 1; flex-shrink: 1; align-self: center; margin-left: 16px; white-space: normal; }
 
-/* Sell: a dim summary strip with the red "◆ Sell all unlocked · 48.2Kg". */
-.sell-bar { flex-direction: row; align-items: center; padding: 10px 14px; margin-bottom: 12px; flex-shrink: 0; }
-.sell-summary { flex-grow: 1; flex-shrink: 1; margin-right: 12px; font-size: 13px; color: var(--text); white-space: normal; }
+/* Sell (ShopPanel.Sell.cs, mockups/shop-sell option A): tools and a tile grid at the left, the picked tile's sell
+   card at the right, a footer with the unlocked worth and the red "◆ Sell all unlocked · 44.3Kg". */
+.sell-view { flex-direction: column; }
+.sell-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 12px; }
+.sell-left { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 16px; }
+.sell-tools { align-items: center; flex-shrink: 0; margin-bottom: 10px; }
+.sell-search { width: 220px; height: 32px; margin-right: 14px; }
+.sell-search .bank-search-icon { top: 8px; }
+.sell-grid { flex-direction: row; flex-wrap: wrap; align-content: flex-start; padding-bottom: 12px; }
+.sell-empty { margin-top: 12px; font-size: 13px; }
+
+/* Tiles: count top left, the item in a well, name and gold worth under it; padlock or NEW top right. */
+.sell-tile {
+    width: 118px; height: 118px; margin: 0 10px 10px 0; padding-top: 14px; align-items: center; flex-shrink: 0;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
+}
+.sell-tile:hover { border-color: var(--gold-dark); }
+.sell-tile.new { border-color: var(--gold-dark); }
+.sell-tile.selected { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.sell-tile-well { width: 56px; height: 56px; }
+.sell-tile-well .item-icon { width: 44px; height: 44px; }
+.sell-tile-count {
+    position: absolute; left: 7px; top: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.9);
+}
+.sell-tile-name {
+    margin-top: 6px; max-width: 108px; font-size: 12px; -unity-font-style: bold; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sell-tile-worth { font-size: 11px; -unity-font-style: bold; color: var(--gold); }
+.sell-tile.locked .sell-tile-name, .sell-tile.locked .sell-tile-worth { color: var(--text-dim); }
+.sell-tile.locked .sell-tile-well { opacity: 0.6; }
+.sell-tile-lock { position: absolute; right: 6px; top: 6px; width: 14px; height: 14px; }
+.sell-new { display: none; position: absolute; right: -4px; top: -7px; padding: 0 4px; font-size: 9px; }
+.sell-tile.new .sell-new { display: flex; }
+
+/* The sell card. */
+.sell-card { width: 340px; flex-shrink: 0; padding: 16px 18px; }
+.sell-card-empty { margin-top: 40px; -unity-text-align: middle-center; font-size: 13px; }
+.sell-card-body { flex-grow: 1; align-items: center; }
+.sell-kicker { margin-bottom: 12px; }
+.sell-portrait { width: 100px; height: 100px; }
+.sell-portrait > .banner-frame-sprite { width: 84px; height: 84px; }
+.sell-name-slot { margin-top: 10px; }
+.sell-card-name { font-size: 20px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.sell-category { margin-top: 4px; }
+.sell-stats {
+    flex-direction: row; align-self: stretch; margin-top: 14px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
+}
+.sell-stat { flex-grow: 1; flex-basis: 0; align-items: center; padding: 6px 0; border-left-width: 1px; border-color: var(--border); }
+.sell-stat:first-child { border-left-width: 0; }
+.sell-stat-label { font-size: 9px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); }
+.sell-stat-value { font-size: 14px; -unity-font-style: bold; color: var(--text); }
+.sell-amount-title { align-self: stretch; margin: 14px 0 6px 0; }
+.sell-amount-row { align-self: stretch; align-items: center; }
+.app .btn.btn-icon.sell-step { width: 30px; min-width: 30px; height: 30px; margin: 0; border-radius: 0; }
+.app .btn.btn-icon.sell-step .btn-icon-img { width: 12px; height: 12px; }
+.sell-amount { flex-grow: 1; margin: 0 6px; }
+.sell-amount .unity-base-text-field__input {
+    height: 30px; padding: 0 6px; border-radius: 0; font-size: 15px; -unity-font-style: bold;
+    background-color: var(--bg-deep); border-color: var(--gold); -unity-text-align: middle-center;
+}
+.sell-slider { align-self: stretch; height: 10px; margin: 14px 6px 4px 6px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); }
+.sell-slider-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background-color: var(--gold); }
+.sell-slider-knob {
+    position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; rotate: 45deg;
+    background-color: var(--gold-bright); border-width: 1px; border-color: var(--on-gold);
+}
+.sell-card.locked .sell-slider-fill, .sell-card.locked .sell-slider-knob { opacity: 0.35; }
+.sell-quick { align-self: stretch; margin-top: 10px; }
+.app .btn.btn-small.sell-quick-btn {
+    flex-grow: 1; flex-basis: 0; height: 28px; min-width: 0; margin: 0 0 0 5px; padding: 0; border-radius: 0; font-size: 12px;
+}
+.app .btn.btn-small.sell-quick-btn:first-child { margin-left: 0; }
+.sell-card-spacer { flex-grow: 1; }
+.sell-card-foot { align-self: stretch; padding-top: 14px; align-items: center; }
+.app .btn.btn-danger.sell-go { align-self: stretch; height: 42px; margin: 0; border-radius: 0; font-size: 15px; -unity-font-style: bold; letter-spacing: 1.5px; }
+.sell-locked-note { margin-bottom: 4px; font-size: 12px; -unity-text-align: middle-center; white-space: normal; }
+.app .btn.sell-lock { margin-top: 8px; height: 24px; padding: 0 8px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.sell-lock .btn-icon-img { width: 14px; height: 14px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: rgb(255, 255, 255); }
+.sell-lock .btn-icon-label { font-size: 12px; color: var(--text-dim); }
+.sell-lock:hover .btn-icon-label { color: var(--text); }
+.sell-lock-shut { display: none; }
+.sell-card.locked .sell-lock-open { display: none; }
+.sell-card.locked .sell-lock-shut { display: flex; }
+
+/* Footer. */
+.sell-bar { flex-direction: row; align-items: center; padding: 8px 10px 8px 16px; flex-shrink: 0; }
+.sell-worth-col { margin-right: 18px; flex-shrink: 0; }
+.sell-worth-label { font-size: 10px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); }
+.sell-worth-row { align-items: center; }
+.sell-worth-icon { width: 18px; height: 18px; margin-right: 6px; }
+.sell-worth { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); }
+.sell-summary { flex-grow: 1; flex-shrink: 1; margin-right: 12px; font-size: 12px; color: var(--text-dim); white-space: normal; }
 .app .btn.btn-danger.sell-all {
     flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0;
-    height: 30px; margin: 0; padding: 0 16px; border-radius: 0;
+    height: 34px; margin: 0; padding: 0 16px; border-radius: 0;
 }
 .sell-all-diamond { width: 6px; height: 6px; margin-right: 8px; rotate: 45deg; background-color: var(--danger-bright); }
-.sell-all-label { font-size: 12px; -unity-font-style: bold; letter-spacing: 0.5px; color: var(--danger-text); }
+.sell-all-label { font-size: 13px; -unity-font-style: bold; letter-spacing: 0.5px; color: var(--danger-text); }
 .sell-all.confirming .sell-all-diamond { background-color: var(--text); }
 .sell-all.confirming .sell-all-label { color: var(--text); }
 
 /* Sort chips: square, the picked one gold. */
-.sell-sort-scroll { height: 30px; flex-grow: 0; flex-shrink: 0; margin-bottom: 12px; }
+.sell-sort-scroll { height: 30px; flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .sell-sort-scroll .sell-sort { flex-shrink: 0; flex-wrap: nowrap; margin: 0; align-items: center; }
 .sell-sort-label { font-size: 11px; margin-right: 8px; }
 .app .shop-panel .btn.chip.sell-sort-chip {
-    flex-shrink: 0; height: 24px; margin: 0 6px 0 0; padding: 0 10px; border-radius: 0; background-image: none;
+    flex-shrink: 0; height: 26px; margin: 0 6px 0 0; padding: 0 10px; border-radius: 0; background-image: none;
     background-color: var(--panel-2); border-color: var(--border-light); color: var(--text);
     font-size: 11px; letter-spacing: 1px; white-space: nowrap;
 }
 .app .shop-panel .btn.chip.sell-sort-chip:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
 .app .shop-panel .btn.chip.sell-sort-chip.selected { border-color: var(--gold); background-color: var(--panel-3); color: var(--gold-bright); }
-
-/* Rows: square boxes. Well icon, NEW + name (a dotted-gold-look underline) over "5g each", ×count, gold total, then
-   small square steppers around a dark amount field, Max and a red "Sell · total". */
-.sell-list { flex-direction: column; padding-bottom: 20px; }
-.sell-row-item {
-    flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 8px; flex-shrink: 0;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
-}
-.sell-row-item.new { border-color: var(--gold-dark); }
-.sell-well { width: 40px; height: 40px; margin-right: 10px; }
-.sell-name-col { width: 170px; flex-shrink: 0; }
-.sell-name-line { flex-shrink: 1; min-width: 0; }
-.sell-new { display: none; margin-right: 6px; padding: 0 4px; font-size: 9px; }
-.sell-row-item.new .sell-new { display: flex; }
-.sell-name {
-    flex-shrink: 1; min-width: 0; font-size: 13px; -unity-font-style: bold; color: var(--text);
-    border-color: var(--gold-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.sell-each { font-size: 11px; color: var(--text-dim); }
-.sell-count { width: 90px; flex-shrink: 0; font-size: 16px; -unity-font-style: bold; color: var(--text); }
-.sell-total { width: 100px; flex-shrink: 0; font-size: 16px; }
-.sell-counter { flex-direction: row; align-items: center; margin-left: auto; }
-.app .sell-row-item .btn.btn-small {
-    height: 22px; min-width: 0; margin: 0 0 0 3px; padding: 0 8px; border-radius: 0; background-image: none;
-    font-size: 10px; letter-spacing: 0.5px;
-}
-.app .sell-row-item .btn.btn-ghost.btn-small { background-color: var(--panel-2); border-color: var(--border-light); color: var(--text); }
-.app .sell-row-item .btn.btn-ghost.btn-small:hover { background-color: var(--panel-3); border-color: var(--gold-dark); }
-.app .sell-row-item .btn.btn-small.sell-step.first { margin-left: 0; }
-.app .sell-row-item .btn.btn-small.sell-max { margin-left: 8px; }
-.sell-amount { width: 70px; flex-shrink: 0; margin: 0 0 0 3px; }
-.sell-amount .unity-base-text-field__input {
-    height: 22px; padding: 0 6px; border-radius: 0; font-size: 11px;
-    background-color: var(--bg-deep); border-color: var(--border-light); -unity-text-align: middle-left;
-}
-.app .sell-row-item .btn.btn-small.sell-go { width: 120px; height: 26px; margin-left: 12px; font-size: 11px; }
 
 /* Portrait: smaller header and tabs, two tiles a row, and sell rows in two lines (ShopPanel.PlaceSellButton: name,
    count, total and Sell on top; the counter fills a line of its own; ±50 is dropped so the rest fit). */
@@ -386,24 +442,28 @@
 .portrait .shop-tile-icon { width: 40px; height: 40px; }
 .portrait .shop-tile .shop-tile-buy-wrap { width: 100%; }
 .portrait .shop-offer-note { margin-left: 10px; }
+/* Portrait: the card goes under the grid (no kicker or portrait), the tools and footer wrap. */
+.portrait .sell-body { flex-direction: column; }
+.portrait .sell-left { margin-right: 0; }
+.portrait .sell-tools { flex-wrap: wrap; }
+.portrait .sell-search { width: 100%; margin: 0 0 6px 0; }
+.portrait .sell-tile { width: 31%; margin-right: 2%; }
+.portrait .sell-card { width: auto; margin-top: 10px; padding: 10px 12px; }
+.portrait .sell-kicker, .portrait .sell-portrait, .portrait .sell-category { display: none; }
+.portrait .sell-name-slot { margin-top: 0; }
+.portrait .sell-card-name { font-size: 16px; }
+.portrait .sell-stats { margin-top: 6px; }
+.portrait .sell-amount-title { display: none; }
+.portrait .sell-amount-row { margin-top: 8px; }
+.app.portrait .btn.btn-icon.sell-step { width: 40px; height: 40px; }
+.portrait .sell-amount .unity-base-text-field__input { height: 40px; }
+.app.portrait .btn.btn-small.sell-quick-btn { height: 36px; }
+.portrait .sell-card-foot { padding-top: 8px; }
 .portrait .sell-bar { flex-wrap: wrap; }
-.portrait .sell-summary { margin: 0 0 8px 0; width: 100%; }
-.app.portrait .btn.btn-danger.sell-all { height: 36px; flex-grow: 1; }
+.portrait .sell-summary { margin: 0 0 8px 0; flex-grow: 1; }
+.app.portrait .btn.btn-danger.sell-all { height: 36px; flex-grow: 1; width: 100%; }
 .app.portrait .shop-panel .btn.chip.sell-sort-chip { height: 34px; }
-.app.portrait .sell-row-item { flex-wrap: wrap; }
-.portrait .sell-name-col { width: auto; flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.portrait .sell-count { width: auto; margin-left: 6px; font-size: 14px; }
-.portrait .sell-total { width: auto; margin: 0 8px; font-size: 14px; }
-.app.portrait .sell-row-item .btn.btn-small { height: 36px; font-size: 12px; }
-.app.portrait .sell-row-item .btn.btn-small.sell-go { width: auto; min-width: 72px; margin-left: 0; }
-.app.portrait .sell-counter { width: 100%; margin: 6px 0 0 0; }
-.app.portrait .sell-row-item .btn.btn-small.sell-step, .app.portrait .sell-row-item .btn.btn-small.sell-max {
-    flex-grow: 1; flex-basis: 0; padding: 0; margin-left: 3px;
-}
-.app.portrait .sell-row-item .btn.btn-small.sell-step.first { margin-left: 0; }
-.app.portrait .sell-amount { width: 64px; }
-.app.portrait .sell-amount .unity-base-text-field__input { height: 36px; font-size: 13px; -unity-text-align: middle-center; }
-.portrait .sell-step.step-50 { display: none; }
+.portrait .sell-sort-scroll { flex-basis: 100%; }
 
 /* Supplies (ShopPanel.Cards BuildSupplies): cards wrap into a grid, ×10/×100 under the Buy ribbon. */
 .shop-section-body.shop-supply-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
