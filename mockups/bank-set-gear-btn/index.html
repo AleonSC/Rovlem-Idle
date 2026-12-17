@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--bg-deep:#0d0b09;--panel:#1c1815;--panel-3:#2f2826;--text:#e8dcc6;--text-dim:#a8977e;--gold:#d9ad55;--gold-bright:#f3cd75;--gold-dark:#8a6a2c;--border-light:#554844}
+body{margin:0;background:#141110;font-family:Verdana,sans-serif;color:var(--text)}
+.wrap{display:flex;gap:24px;padding:20px}
+.screen{width:420px;background:var(--panel);border:1px solid var(--gold);padding:14px 10px 22px}
+h3{margin:0 0 4px;font-size:13px;color:var(--gold-bright);text-align:center;letter-spacing:1px}
+.sub{font-size:11px;color:var(--text-dim);text-align:center;margin-bottom:6px}
+.row{display:flex;justify-content:center;align-items:flex-start;margin-top:10px}
+.lab{height:28px;line-height:28px;margin-right:10px;font-size:11px;color:var(--text-dim);text-align:right}
+.drop{width:200px;height:28px;box-sizing:border-box;display:flex;align-items:center;padding:0 10px;background:var(--bg-deep);border:1px solid var(--gold)}
+.drop img.i{width:16px;height:16px;image-rendering:pixelated}
+.name{margin-left:8px;font-size:12px;font-weight:bold;color:var(--gold-bright)}
+.note{margin-left:5px;font-size:11px;color:var(--text-dim)}
+.chev{width:12px;height:8px;margin-left:auto;filter:sepia(1) saturate(3) hue-rotate(5deg) brightness(.9)}
+.ib{width:28px;height:28px;box-sizing:border-box;margin-left:6px;border:1px solid var(--border-light);background:transparent;display:flex;align-items:center;justify-content:center;position:relative}
+.ib img{width:18px;height:18px;image-rendering:pixelated}
+.ib.hover{border-color:var(--gold);background:var(--panel-3)}
+.itb{height:28px;box-sizing:border-box;margin-left:6px;padding:0 9px;border:1px solid var(--border-light);display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-dim)}
+.itb img{width:16px;height:16px;image-rendering:pixelated}
+.chips{display:flex;gap:4px}.chip{width:32px;height:28px;box-sizing:border-box;border:1px solid var(--border-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:var(--text-dim);background:var(--bg-deep)}
+.chip.sel{border-color:var(--gold);color:var(--gold-bright)}
+.hint{position:absolute;top:34px;left:-90px;width:auto;white-space:nowrap;padding:6px 8px;background:rgba(24,20,18,.97);border:1px solid var(--gold-dark);font-size:11px;color:var(--text);z-index:2}
+</style></head><body><div class="wrap">
+<div class="screen" id="s0"><h3>◆ A · ICON BUTTON ◆</h3><div class="sub">Gear icon beside the dropdown (Ui.IconBtn, ghost)</div>
+<div class="row"><div class="lab">Set</div><div class="drop"><img class="i" src="thieving.png"><span class="name">Thieving</span><span class="note">· wearing</span><img class="chev" src="chevron_down.png"></div><div class="ib hover"><img src="gear.png"><div class="hint">Open the gear window on your Thieving set</div></div></div>
+<div class="row"><div class="lab">Loadout</div><div class="chips"><div class="chip sel">1</div><div class="chip">2</div><div class="chip">3</div><div style="width:34px"></div></div></div>
+<div style="height:40px"></div></div>
+<div class="screen" id="s1"><h3>◆ B · ICON + TEXT ◆</h3><div class="sub">Labelled "Gear" (Ui.IconTextBtn, ghost)</div>
+<div class="row"><div class="lab">Set</div><div class="drop"><img class="i" src="thieving.png"><span class="name">Thieving</span><span class="note">· wearing</span><img class="chev" src="chevron_down.png"></div><div class="itb"><img src="gear.png">Gear</div></div>
+<div class="row"><div class="lab">Loadout</div><div class="chips"><div class="chip sel">1</div><div class="chip">2</div><div class="chip">3</div><div style="width:64px"></div></div></div>
+<div style="height:40px"></div></div>
+</div></body></html>
