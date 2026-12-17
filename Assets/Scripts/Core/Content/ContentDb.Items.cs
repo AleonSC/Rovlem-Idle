@@ -203,25 +203,31 @@ namespace Lemrov
         sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
 
         /// <summary>Ranged leather: one hide per tier, dropped by monsters (goblins, bandits, then skeletons, trolls,
-        /// wyverns, elder drakes and rift stalkers). Worn at 1/10/20/40/60/80/90 (plate has a tier every 10 levels; 30, 50 and 70 have no leather yet); the bonuses are the first tier's times Mult.</summary>
+        /// trolls, wyverns, frost giants, elder drakes and rift stalkers). One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
         static readonly LeatherTier[] LeatherTiers = {
             new LeatherTier { Id = "leather", Tier = 1, N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
             new LeatherTier { Id = "studded", Tier = 2, N = "Studded Leather", Hide = "hide_tanned", HideName = "Tanned Hide", HideValue = 10, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16 },
             new LeatherTier { Id = "hardleather", Tier = 3, N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
+            new LeatherTier { Id = "bogleather", Tier = 4, N = "Bogleather", Hide = "hide_bog", HideName = "Bog Hide", HideValue = 25, Wear = 30, Craft = 36, Mult = 3.4, Xp = 29, DefMult = 1.1 },
             new LeatherTier { Id = "trollhide", Tier = 5, N = "Troll Hide", Hide = "hide_troll", HideName = "Troll Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.2 },
+            new LeatherTier { Id = "scaleleather", Tier = 6, N = "Scaleleather", Hide = "hide_scale", HideName = "Wyvern Scales", HideValue = 50, Wear = 50, Craft = 56, Mult = 4.75, Xp = 44, DefMult = 1.2 },
             new LeatherTier { Id = "wyvernhide", Tier = 7, N = "Wyvern Hide", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.2 },
+            new LeatherTier { Id = "frostfur", Tier = 8, N = "Frostfur", Hide = "hide_frost", HideName = "Frost Pelt", HideValue = 100, Wear = 70, Craft = 76, Mult = 6.25, Xp = 61, DefMult = 1.2 },
             new LeatherTier { Id = "drakehide", Tier = 9, N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.2 },
             new LeatherTier { Id = "rifthide", Tier = 10, N = "Rifthide", Hide = "hide_rift", HideName = "Rift Hide", HideValue = 230, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88, DefMult = 1.2 } };
 
         sealed class RobeTier { public string Id, N, Glyph; public int Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
 
-        /// <summary>Magic robes: one glyph per tier (Inscription), worn at 1/10/20/40/60/80/90 like leather (30, 50 and 70 have no robes yet).</summary>
+        /// <summary>Magic robes: a glyph per tier (Inscription; Archmage and Void share Void glyphs, as none sits at 70), one tier every 10 levels like leather.</summary>
         static readonly RobeTier[] RobeTiers = {
             new RobeTier { Id = "apprentice", Tier = 1, N = "Apprentice", Glyph = "air", Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
             new RobeTier { Id = "initiate", Tier = 2, N = "Initiate", Glyph = "earth", Wear = 10, Craft = 20, Mult = 1.75, Xp = 20 },
             new RobeTier { Id = "adept", Tier = 3, N = "Adept", Glyph = "fire", Wear = 20, Craft = 29, Mult = 2.75, Xp = 26 },
+            new RobeTier { Id = "scholar", Tier = 4, N = "Scholar", Glyph = "dust", Wear = 30, Craft = 39, Mult = 3.4, Xp = 33, DefMult = 1.3 },
             new RobeTier { Id = "mystic", Tier = 5, N = "Mystic", Glyph = "storm", Wear = 40, Craft = 49, Mult = 4.0, Xp = 40, DefMult = 1.6 },
+            new RobeTier { Id = "sage", Tier = 6, N = "Sage", Glyph = "steam", Wear = 50, Craft = 59, Mult = 4.75, Xp = 48, DefMult = 1.6 },
             new RobeTier { Id = "arcane", Tier = 7, N = "Arcane", Glyph = "magma", Wear = 60, Craft = 69, Mult = 5.5, Xp = 56, DefMult = 1.6 },
+            new RobeTier { Id = "archmage", Tier = 8, N = "Archmage", Glyph = "void", Wear = 70, Craft = 79, Mult = 6.25, Xp = 65, DefMult = 1.6 },
             new RobeTier { Id = "void", Tier = 9, N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75, DefMult = 1.6 },
             new RobeTier { Id = "astral", Tier = 10, N = "Astral", Glyph = "soul", Wear = 90, Craft = 95, Mult = 9.5, Xp = 94, DefMult = 1.6 } };
 

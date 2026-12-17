@@ -5,13 +5,13 @@ from .inscription import GLYPHS
 
 
 # Leather tiers (ContentDb.LeatherTiers): hide colour, stitching/trim colour
-LEATHER = {"leather": ("#9a6a3c", "#e6dcc4"), "studded": ("#a0522a", "#e0a838"), "hardleather": ("#5a3520", "#a8b0b8"), "trollhide": ("#6a7a52", "#3a3226"),
-           "wyvernhide": ("#3f7a62", "#c9b26a"), "drakehide": ("#9a3a2a", "#f0c04a"),
+LEATHER = {"leather": ("#9a6a3c", "#e6dcc4"), "studded": ("#a0522a", "#e0a838"), "hardleather": ("#5a3520", "#a8b0b8"), "bogleather": ("#33402a", "#7a8a48"), "trollhide": ("#6a7a52", "#3a3226"),
+           "scaleleather": ("#4a6e80", "#c4d4dc"), "wyvernhide": ("#3f7a62", "#c9b26a"), "frostfur": ("#d4e2ea", "#5a8ab0"), "drakehide": ("#9a3a2a", "#f0c04a"),
            "rifthide": ("#2a1e44", "#7ff0e0")}
-HIDES = {"hide_leather": "leather", "hide_tanned": "studded", "hide_hard": "hardleather", "hide_troll": "trollhide", "hide_wyvern": "wyvernhide", "hide_drake": "drakehide", "hide_rift": "rifthide"}
+HIDES = {"hide_leather": "leather", "hide_tanned": "studded", "hide_hard": "hardleather", "hide_bog": "bogleather", "hide_troll": "trollhide", "hide_scale": "scaleleather", "hide_frost": "frostfur", "hide_wyvern": "wyvernhide", "hide_drake": "drakehide", "hide_rift": "rifthide"}
 # Robe tiers (ContentDb.RobeTiers): cloth colour, the tier's glyph for the trim
-ROBES = {"apprentice": ("#5a6aa8", "air"), "initiate": ("#6a5a3a", "earth"), "adept": ("#a83a3a", "fire"), "mystic": ("#3a4a8a", "storm"),
-         "arcane": ("#4a2a5a", "magma"), "void": ("#22182e", "void"),
+ROBES = {"apprentice": ("#5a6aa8", "air"), "initiate": ("#6a5a3a", "earth"), "adept": ("#a83a3a", "fire"), "scholar": ("#3a6a5a", "dust"), "mystic": ("#3a4a8a", "storm"),
+         "sage": ("#6a7a3a", "steam"), "arcane": ("#4a2a5a", "magma"), "archmage": ("#6a2a3a", "void"), "void": ("#22182e", "void"),
          "astral": ("#1e2a5a", "soul")}
 
 

@@ -588,7 +588,7 @@ static partial class Tests
     static readonly string[] GearMetals = { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" };
 
     /// <summary>Every style's tiered gear is worn on one ladder with the same bonus multiple at each level: plate and
-    /// swords every 10 levels (1, 10 ... 90), leather, robes, bows and staves (one per wood) at 1/10/20/40/60/80/90.
+    /// swords every 10 levels (1, 10 ... 90), leather and robes too; bows and staves (one per wood) at 1/10/20/40/60/80/90.
     /// Only the Astral Bow and Staff sit above it, at 95.</summary>
     static void GearLadder()
     {
@@ -600,8 +600,8 @@ static partial class Tests
         var sets = new[] {
             new { N = "swords", Ids = swords, Levels = metalLadder },
             new { N = "plate", Ids = GearMetals.Select(m => m + "_platebody").ToArray(), Levels = metalLadder },
-            new { N = "leather", Ids = new[] { "leather", "studded", "hardleather", "trollhide", "wyvernhide", "drakehide", "rifthide" }.Select(t => t + "_body").ToArray(), Levels = ladder },
-            new { N = "robes", Ids = new[] { "apprentice", "initiate", "adept", "mystic", "arcane", "void", "astral" }.Select(t => t + "_robe_top").ToArray(), Levels = ladder },
+            new { N = "leather", Ids = new[] { "leather", "studded", "hardleather", "bogleather", "trollhide", "scaleleather", "wyvernhide", "frostfur", "drakehide", "rifthide" }.Select(t => t + "_body").ToArray(), Levels = metalLadder },
+            new { N = "robes", Ids = new[] { "apprentice", "initiate", "adept", "scholar", "mystic", "sage", "arcane", "archmage", "void", "astral" }.Select(t => t + "_robe_top").ToArray(), Levels = metalLadder },
             new { N = "bows", Ids = woods.Select(w => "bow_" + w).ToArray(), Levels = ladder },
             new { N = "staves", Ids = woods.Select(w => "staff_" + w).ToArray(), Levels = ladder } };
         var sword0 = c.Item(swords[0]).Equip;
@@ -662,17 +662,20 @@ static partial class Tests
         Check(c.Node("crafting", "craft_unstrung_bow_astral").Inputs.Exists(i => i.ItemId == "bar_astralite")
             && c.Node("crafting", "craft_blank_staff_astral").Inputs.Exists(i => i.ItemId == "bar_astralite"), "astral weapons take astralite");
         Check(c.Node("smithing", "smith_astralite_platebody").LevelRequired == 99 && c.Node("smithing", "smelt_astralite").LevelRequired == 90, "smithing reaches 99");
-        // Starsteel isn't enough there: one hit can get past the eat line. Aurorite holds, astralite better.
+        // A lower set costs more food there: starsteel more than aurorite, aurorite more than astralite (its suggested tier).
         foreach (var mid in rift.MonsterIds)
         {
             var m = c.Monster(mid);
+            double last = double.MaxValue;
             foreach (var metal in new[] { "starsteel", "aurorite", "astralite" })
             {
                 var g = NewGame();
                 foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, m.CombatLevel);
                 foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(metal + "_" + piece, 1);
                 g.EquipBest();
-                Check(CombatFormulas.IsDangerous(c, g.State, m) == (metal == "starsteel"), mid + " in " + metal + (metal == "starsteel" ? " is dangerous" : " is safe"));
+                double lost = CombatFormulas.HpLostPerKill(c, g.State, m);
+                Check(lost < last && CombatFormulas.ThreatOf(c, g.State, m) != Threat.Deadly, mid + " in " + metal + ": " + Math.Round(lost) + " HP a kill, not Deadly");
+                last = lost;
             }
         }
     }
@@ -1010,7 +1013,7 @@ static partial class Tests
         Check(Gear.CanWear(content, w.State, "trollhide_body") != null, "but the tier's level is needed");
 
         // Where it comes from: hides from monsters + thread from flax; cloth from Foraging's cotton + glyphs.
-        foreach (var hide in new[] { new { H = "hide_leather", M = "goblin" }, new { H = "hide_hard", M = "skeleton" }, new { H = "hide_troll", M = "troll" },
+        foreach (var hide in new[] { new { H = "hide_leather", M = "goblin" }, new { H = "hide_hard", M = "skeleton" }, new { H = "hide_bog", M = "troll" }, new { H = "hide_troll", M = "troll" }, new { H = "hide_scale", M = "wyvern" }, new { H = "hide_frost", M = "frost_giant" },
             new { H = "hide_wyvern", M = "wyvern" }, new { H = "hide_drake", M = "elder_drake" } })
             Check(content.Monster(hide.M).Drops.Exists(d => d.ItemId == hide.H), hide.M + " drops " + hide.H);
         var thread = content.Node("crafting", "craft_thread");

@@ -20,6 +20,32 @@ Entry format:
   Hale also says that, for some reason, the town has almost every resource known to man "and not enough man. A big
   win-lose for us." (the owner's words), then asks the player if they can help.
 
+## 2026-12-17: Darker Bogleather
+- Decision: darken Bogleather (#33402a, trim #7a8a48) so it differs from Troll Hide.
+- Why: "darken bogleather so it differs from troll hide".
+- Rejected: none.
+
+## 2026-12-17: Combat: gear stats decide fights; armour tiers become a label; eat cap and min hit
+- Decision: drop the armour-tier penalty (+50% accuracy, +60% max hit per tier behind). Armour soaks defence /
+  (defence + 2 × the monster's combat level), so the same set blocks less against stronger monsters. In a fight food
+  is eaten one bite at most every 4 seconds (auto-eat, Steady Breath and the Eat button share it). A monster's hit
+  rolls from a minimum (10% of its max at level 1, rising to 40% at 99) to its max. Max hits retuned so its tier's
+  plate set takes the same average damage as before. The monster's tier stays as a suggestion ("TIER N" tag).
+- Why: owner felt the tier rule was "convoluted and tacked together". Simulations showed soak alone can't wall off
+  under-geared players while eating is instant and unlimited (how no-gear fighting reached combat 63); RuneScape's
+  wall comes from how fast you can eat, so the owner picked stats only plus an eat cap, and a min hit so deaths come
+  from gear, not bad luck. Being 1-2 tiers behind now costs more food instead of being a wall; no armour still dies.
+- Rejected: keep tiers but count each piece (smoother, same hard gate); stats only with no eat cap (no wall); widen
+  defence gaps between tiers ~2x (a rebalance of every armour piece).
+
+## 2026-12-17: Leather and robes at tiers 4, 6 and 8
+- Decision: add leather and robe sets worn at 30, 50 and 70, so all three styles have a set at every armour tier.
+  Claude picked the names and sources: Bogleather (Trolls' Bog Hide), Scaleleather (Wyverns' Wyvern Scales), Frostfur
+  (Frost Giants' Frost Pelt); Scholar (Dust), Sage (Steam), Archmage (Void glyphs, shared with Void robes, as no
+  glyph sits at 70).
+- Why: "add leather and robes for tiers 30, 50 and 70" (the gap left by the ten-tier metal change).
+- Rejected: none.
+
 ## 2026-12-17: The Reaper's Hall built as mocked up
 - Decision: build the Hall from the `mockups/reaper-store` mockup ("Build the Hall"): souls per armour tier, four
   boons, his Keep in souls, four relics, souls sell for 40 coins. The mockup's "Hall portrait frame" became a card-frame
@@ -39,6 +65,7 @@ Entry format:
   sees it ("if people dont do combat they wont be enticed" by a quest from their first death).
 - Rejected: starting the quest at the first death or from a drop; counting a normal Astral Titan kill (a quest boss
   instead); a fixed joke line instead of real stats; making the quest come before the Hollow Star.
+
 ## 2026-12-17: Colours of the new metals
 - Decision: keep the art colours: Copper reddish (#d06a3c), Titanium pale champagne-grey (#b8b2a6), Starforged azure
   (#3f9fd8, between Starsteel's cyan and Astralite's indigo). Approved from the sprite sheet

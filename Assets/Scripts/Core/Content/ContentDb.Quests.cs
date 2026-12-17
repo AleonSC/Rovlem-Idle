@@ -104,7 +104,7 @@ namespace Lemrov
             sneak.Node.Theft = new TheftDef { MinHit = 30, MaxHit = 150, StunSeconds = 5, Perception = Stealth.PerceptionFor(50) };
             sneak.Count = 240;
 
-            var boss = c.AddQuestBoss(new MonsterDef { Id = "drowned_lamplighter", ArmourTier = 5, Name = "The Drowned Lamplighter", Hitpoints = 2400, MaxHit = 170, AttackLevel = 68, DefenceLevel = 64, AttackSeconds = 2.8 }, "hollow_marsh");
+            var boss = c.AddQuestBoss(new MonsterDef { Id = "drowned_lamplighter", ArmourTier = 7, Name = "The Drowned Lamplighter", Hitpoints = 2400, MaxHit = 141, AttackLevel = 68, DefenceLevel = 64, AttackSeconds = 2.8 }, "hollow_marsh");
             boss.Drops.Add(new Drop("coins", 600, 1200));
             boss.Drops.Add(new Drop("bar_duskite", 2, 4));
             var fight = Step(q, "lamplighter", QuestStepKind.Boss, "Defeat the Drowned Lamplighter", 3000,
@@ -208,7 +208,7 @@ namespace Lemrov
             forge.Count = 1;
             forge.KeyItem = "The Star Anchor";
 
-            var boss = c.AddQuestBoss(new MonsterDef { Id = "hollow_star", ArmourTier = 7, Name = "The Hollow Star", Hitpoints = 9000, MaxHit = 870, AttackLevel = 99, DefenceLevel = 96, AttackSeconds = 3.0 }, "astral_rift");
+            var boss = c.AddQuestBoss(new MonsterDef { Id = "hollow_star", ArmourTier = 10, Name = "The Hollow Star", Hitpoints = 9000, MaxHit = 531, AttackLevel = 99, DefenceLevel = 96, AttackSeconds = 3.0 }, "astral_rift");
             boss.Drops.Add(new Drop("coins", 3000, 6000));
             boss.Drops.Add(new Drop("bar_astralite", 3, 6));
             var fight = Step(q, "hollow_star", QuestStepKind.Boss, "Defeat the Hollow Star", 6000,
@@ -268,7 +268,7 @@ namespace Lemrov
                 Say(you, "...Still a very big hole, though."),
                 Say(you, "Something on the other side is moving. Something enormous. And it's standing in the doorway.")).Button = "Hold your ground";
 
-            var titan = c.AddQuestBoss(new MonsterDef { Id = "threshold_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Titan at the Threshold", Hitpoints = 6500, MaxHit = 580, AttackLevel = 99, DefenceLevel = 98, AttackSeconds = 3.2 }, "astral_rift");
+            var titan = c.AddQuestBoss(new MonsterDef { Id = "threshold_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Titan at the Threshold", Hitpoints = 6500, MaxHit = 352, AttackLevel = 99, DefenceLevel = 98, AttackSeconds = 3.2 }, "astral_rift");
             titan.Drops.Add(new Drop("coins", 3000, 6000));
             titan.Drops.Add(new Drop("bar_astralite", 3, 6));
             var fight = Step(q, "threshold_titan", QuestStepKind.Boss, "Defeat the Titan at the Threshold", 6000,

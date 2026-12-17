@@ -135,8 +135,9 @@ static partial class Tests
 
     static void MonsterLevelMatchesPlayer()
     {
-        // At its own combat level: armour of its tier keeps it far from deadly; one tier behind costs food but you
-        // live; two behind (or none, past the first tiers) is Deadly. Monsters that need no tier are fine bare.
+        // At its own combat level: armour of its suggested tier keeps it Fair at most; one tier behind costs more food
+        // but isn't Deadly; each tier further behind costs more again. No armour is Deadly from the Bandit on;
+        // monsters that suggest tier 1 or none are fine bare.
         foreach (var m in content.MonsterList)
         {
             Check(m.CombatLevel >= 1 && m.CombatLevel <= XpTable.MaxLevel, m.Id + " combat level in range: " + m.CombatLevel);
@@ -144,59 +145,86 @@ static partial class Tests
             Check(CombatStyle.Level(bare.State) == m.CombatLevel, m.Id + ": player built at its level");
             Check(CombatFormulas.MatchupOf(bare.State, m) == Matchup.Within, m.Id + " is within reach at its level");
             int t = m.ArmourTier;
-            Check(t < ArmourTiers.None + 2 || CombatFormulas.ThreatOf(content, bare.State, m) == Threat.Deadly, m.Id + ": Deadly with no armour (needs tier " + t + ")");
-            if (t <= 1) Check(CombatFormulas.ThreatOf(content, bare.State, m) != Threat.Deadly, m.Id + ": needs no more than tier 1, so fine bare");
+            Check(t < 2 || CombatFormulas.ThreatOf(content, bare.State, m) == Threat.Deadly, m.Id + ": Deadly with no armour (suggests tier " + t + ")");
+            if (t <= 1) Check(CombatFormulas.ThreatOf(content, bare.State, m) != Threat.Deadly, m.Id + ": suggests no more than tier 1, so fine bare");
             if (t == ArmourTiers.None) continue;
             var on = Fighter(m.CombatLevel, t);
             Check(ArmourTiers.Of(content, on.State) == t, m.Id + ": the set is tier " + t);
             Check(!CombatFormulas.IsDangerous(content, on.State, m) && CombatFormulas.ThreatOf(content, on.State, m) <= Threat.Fair,
                 m.Id + ": its tier's set makes it Fair at most: " + CombatFormulas.ThreatOf(content, on.State, m));
-            if (t >= 2) Check(!CombatFormulas.IsDangerous(content, Fighter(m.CombatLevel, t - 1).State, m), m.Id + ": one tier behind, it can't one-shot you past the eat line");
-            if (t >= 3) Check(CombatFormulas.ThreatOf(content, Fighter(m.CombatLevel, t - 2).State, m) == Threat.Deadly, m.Id + ": two tiers behind is Deadly");
+            if (t < 2) continue;
+            var behind = Fighter(m.CombatLevel, t - 1);
+            Check(CombatFormulas.ThreatOf(content, behind.State, m) != Threat.Deadly, m.Id + ": one tier behind isn't Deadly");
+            Check(CombatFormulas.HpLostPerKill(content, behind.State, m) > CombatFormulas.HpLostPerKill(content, on.State, m), m.Id + ": one tier behind costs more food");
+            if (t >= 3) Check(CombatFormulas.HpLostPerKill(content, Fighter(m.CombatLevel, t - 2).State, m) > CombatFormulas.HpLostPerKill(content, behind.State, m), m.Id + ": two behind costs more again");
         }
         var weak = NewGame();
         var top = content.MonsterList[content.MonsterList.Count - 1];
         Check(CombatFormulas.MatchupOf(weak.State, top) == Matchup.Beyond, "a fresh profile sees the last monster as beyond reach");
     }
 
-    /// <summary>Leather (Ranged) and robes (Magic) of each tier, worst first, as head / body / legs ids; null where the
-    /// style has no set of that tier yet (4, 6 and 8).</summary>
-    static readonly string[][] StyleArmourTiers = {
-        new[] { "leather", "studded", "hardleather", null, "trollhide", null, "wyvernhide", null, "drakehide", "rifthide" },
-        new[] { "apprentice", "initiate", "adept", null, "mystic", null, "arcane", null, "void", "astral" } };
-
-    /// <summary>Leather and robes block less than plate, but with a shield neither can be one-shot past the eat line
-    /// one tier behind (late tiers get extra defence for it); plate still blocks the most.</summary>
-    static void StyleArmourOneTierBehind()
+    /// <summary>An hour of real fighting at each monster's level with level-fitting fish: its tier's plate set lives
+    /// through it; no armour dies (from the Bandit on). Food is eaten one bite every GameRules.EatSeconds.</summary>
+    static void AnHourAtItsTier()
     {
+        string[] fish = { "shrimp", "perch", "trout", "mackerel", "salmon", "pike", "sea_bass", "catfish", "glimmerfin", "sturgeon", "moonray", "anglerfish" };
+        int[] cook = { 1, 10, 20, 30, 40, 45, 50, 55, 60, 70, 80, 90 };
         foreach (var m in content.MonsterList)
         {
             if (m.ArmourTier < 2) continue;
-            foreach (int t in new[] { m.ArmourTier, m.ArmourTier - 1 })
+            string food = fish[0];
+            for (int i = 0; i < fish.Length; i++) if (cook[i] <= m.CombatLevel) food = fish[i];
+            foreach (bool armour in new[] { true, false })
             {
-                var plate = Fighter(m.CombatLevel, t);
-                for (int k = 0; k < StyleArmourTiers.Length; k++)
-                {
-                    string n = StyleArmourTiers[k][t - 1];
-                    if (n == null) continue;
-                    var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom" };
-                    var g = Fighter(m.CombatLevel, ArmourTiers.None);
-                    foreach (var id in pieces) g.State.Bank.Add(id, 1);
-                    g.State.Bank.Add(PlateTiers[t - 1] + "_shield", 1);
-                    g.EquipBest();
-                    Check(ArmourTiers.Of(content, g.State) == t, n + ": tier " + t);
-                    Check(!CombatFormulas.IsDangerous(content, g.State, m), m.Id + ": " + n + " and a shield can't be one-shot past the eat line ("
-                        + CombatFormulas.MonsterMaxHit(content, g.State, m) + " of " + PlayerHealth.Max(g.Content, g.State) + ")");
-                    Check(CombatFormulas.DamageReduction(content, g.State) < CombatFormulas.DamageReduction(content, plate.State), n + ": plate still blocks more");
-                }
+                var g = Fighter(m.CombatLevel, armour ? m.ArmourTier : ArmourTiers.None);
+                g.State.Bank.Add(food, 100000);
+                g.SetFood(food);
+                string why;
+                Check(g.StartCombat(m.Id, out why), m.Id + ": fight: " + why);
+                for (int min = 0; min < 60 && g.State.Stats.Get(Stat.Deaths) == 0; min++) g.Tick(60);
+                double deaths = g.State.Stats.Get(Stat.Deaths);
+                if (armour) Check(deaths == 0 && g.State.Stats.Get(Stat.Kills(m.Id)) > 0, m.Id + ": an hour in its tier's plate, no deaths");
+                else Check(deaths > 0, m.Id + ": no armour dies within the hour, food or not");
+            }
+        }
+    }
+
+    /// <summary>Leather (Ranged) and robes (Magic) of each tier, worst first, as head / body / legs ids (null: the style
+    /// has no set of that tier).</summary>
+    static readonly string[][] StyleArmourTiers = {
+        new[] { "leather", "studded", "hardleather", "bogleather", "trollhide", "scaleleather", "wyvernhide", "frostfur", "drakehide", "rifthide" },
+        new[] { "apprentice", "initiate", "adept", "scholar", "mystic", "sage", "arcane", "archmage", "void", "astral" } };
+
+    /// <summary>Leather and robes block less than plate, but with a shield neither makes a monster Deadly at its
+    /// suggested tier; plate still blocks the most.</summary>
+    static void StyleArmourAtItsTier()
+    {
+        foreach (var m in content.MonsterList)
+        {
+            if (m.ArmourTier < 1) continue;
+            int t = m.ArmourTier;
+            var plate = Fighter(m.CombatLevel, t);
+            for (int k = 0; k < StyleArmourTiers.Length; k++)
+            {
+                string n = StyleArmourTiers[k][t - 1];
+                if (n == null) continue;
+                var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom" };
+                var g = Fighter(m.CombatLevel, ArmourTiers.None);
+                foreach (var id in pieces) g.State.Bank.Add(id, 1);
+                g.State.Bank.Add(PlateTiers[t - 1] + "_shield", 1);
+                g.EquipBest();
+                Check(ArmourTiers.Of(content, g.State) == t, n + ": tier " + t);
+                Check(CombatFormulas.ThreatOf(content, g.State, m) != Threat.Deadly, m.Id + ": " + n + " and a shield aren't Deadly ("
+                    + CombatFormulas.MonsterMaxHit(content, g.State, m) + " of " + PlayerHealth.Max(g.Content, g.State) + ")");
+                Check(CombatFormulas.DamageReduction(content, g.State, m) < CombatFormulas.DamageReduction(content, plate.State, m), n + ": plate still blocks more");
             }
         }
     }
 
     /// <summary>Armour tiers are set on the items (copper, leather and apprentice tier 1 ... astralite, rifthide and astral
     /// tier 10; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (a gap counts
-    /// as none), rounded down; each tier behind a monster's raises its accuracy and max hit.</summary>
-    static void ArmourTierPenalty()
+    /// as none), rounded down. A monster's tier is a suggestion only: it never changes its hits.</summary>
+    static void ArmourTierLabel()
     {
         for (int t = 1; t <= ArmourTiers.Max; t++)
         {
@@ -213,25 +241,30 @@ static partial class Tests
         Check(ArmourTiers.Of(content, NewGame().State) == ArmourTiers.None, "nothing worn: none");
         var skel = content.Monster("skeleton");
         Check(skel.ArmourTier == 3 && ArmourTiers.Behind(skel, 3) == 0 && ArmourTiers.Behind(skel, 1) == 2 && ArmourTiers.Behind(skel, 6) == 0, "tiers behind");
-        Check(ArmourTiers.Behind(content.Monster("chicken"), ArmourTiers.None) == 0, "a monster with no tier never punishes");
+        Check(ArmourTiers.Behind(content.Monster("chicken"), ArmourTiers.None) == 0, "a monster with no tier suggests none");
         Check(ArmourTiers.Describe(skel, 3) == "Tier 3 (yours: tier 3)" && ArmourTiers.Describe(skel, 2).Contains("1 tier behind") && ArmourTiers.Describe(content.Monster("chicken"), 0) == null, "described: " + ArmourTiers.Describe(skel, 2));
-        Check(ArmourTiers.Hint(skel, 3).Contains("enough") && ArmourTiers.Hint(skel, 2).Contains("+60% max hit") && ArmourTiers.Hint(skel, 1).Contains("+120% max hit")
-            && ArmourTiers.Hint(skel, 1).Contains("can kill") && ArmourTiers.Hint(content.Monster("chicken"), 0) == null, "the card tag's hover: " + ArmourTiers.Hint(skel, 2));
+        Check(ArmourTiers.Hint(skel, 3).Contains("enough") && ArmourTiers.Hint(skel, 2).Contains("blocks less") && ArmourTiers.Hint(skel, 1).Contains("faster than you can eat")
+            && ArmourTiers.Hint(content.Monster("chicken"), 0) == null, "the card tag's hover: " + ArmourTiers.Hint(skel, 2));
         var bare = NewGame();
-        Check(CombatFormulas.MonsterMaxHit(content, bare.State, skel) == (int)Math.Floor(skel.MaxHit * ArmourTiers.DamageMultiplier(3) + 1e-9), "three tiers behind: max hit raised");
-        var even = new MonsterDef { Id = "even", MaxHit = 100, AttackLevel = 20 };
-        var behind = new MonsterDef { Id = "behind", MaxHit = 100, AttackLevel = 20, ArmourTier = 2 };
-        Check(CombatFormulas.MonsterHitChance(content, bare.State, behind) > CombatFormulas.MonsterHitChance(content, bare.State, even), "and its accuracy");
+        Check(CombatFormulas.MonsterMaxHit(content, bare.State, skel) == skel.MaxHit, "no armour: its full max hit, not raised for the tiers behind");
+        // Two sets with the same defence but different tiers take the same hits.
+        var lo = CombatLoadout.Of(content, Fighter(30, 3).State, false);
+        var lower = lo;
+        lower.ArmourTier = 1;
+        Check(CombatFormulas.MonsterMaxHit(skel, lo) == CombatFormulas.MonsterMaxHit(skel, lower), "the tier alone changes nothing");
     }
 
-    /// <summary>Armour soaks defence / (defence + ArmourSoak) of every hit. At the Elder Drake, plenty of food and no
-    /// armour still dies (one hit can finish you from where you eat); a full starforged set doesn't.</summary>
+    /// <summary>Armour soaks defence / (defence + GameRules.ArmourSoakPerLevel x the monster's combat level): the same set
+    /// blocks less of a stronger monster's hits. At the Elder Drake, plenty of food and no armour still dies; a full
+    /// starforged set (a tier behind) doesn't.</summary>
     static void ArmourSoaksLateHits()
     {
         var bare = NewGame();
-        Check(CombatFormulas.DamageReduction(content, bare.State) == 0, "no armour soaks nothing");
         var drake = content.Monster("elder_drake");
-        Check(CombatFormulas.MonsterMaxHit(content, bare.State, drake) == (int)Math.Floor(drake.MaxHit * ArmourTiers.DamageMultiplier(drake.ArmourTier) + 1e-9), "no armour: full hits, raised for every tier behind");
+        Check(CombatFormulas.DamageReduction(content, bare.State, drake) == 0, "no armour soaks nothing");
+        Check(CombatFormulas.MonsterMaxHit(content, bare.State, drake) == drake.MaxHit, "no armour: full hits");
+        var steel = Fighter(30, 3);
+        Check(CombatFormulas.DamageReduction(content, steel.State, content.Monster("skeleton")) > CombatFormulas.DamageReduction(content, steel.State, drake), "the same set blocks less of a stronger monster");
         Func<bool, Game> fight = armour =>
         {
             var g = new Game(content, GameState.CreateNew("p", "T", T0), new SystemRng(5));
@@ -253,9 +286,58 @@ static partial class Tests
         var naked = fight(false);
         Check(naked.State.Stats.Get(Stat.Deaths) > 0, "no armour: the Elder Drake kills you, food or not");
         var armoured = fight(true);
-        double soak = CombatFormulas.DamageReduction(content, armoured.State);
-        Check(soak > 0.45 && soak < 0.6, "a starforged set soaks about half: " + soak);
+        double soak = CombatFormulas.DamageReduction(content, armoured.State, drake);
+        Check(soak > 0.4 && soak < 0.6, "a starforged set soaks about half of a drake's hits: " + soak);
         Check(armoured.State.Stats.Get(Stat.Deaths) == 0 && armoured.State.Stats.Get(Stat.Kills("elder_drake")) > 0, "starforged (a tier behind): an hour of drakes, no deaths");
+    }
+
+    /// <summary>A monster's hit rolls from its min hit (a share of the max, 10% at level 1 rising to 40% at 99) to its
+    /// max; the forecasts use that average.</summary>
+    static void MonsterMinHit()
+    {
+        var chicken = content.Monster("chicken");
+        var titan = content.Monster("astral_titan");
+        Check(Math.Abs(CombatFormulas.MinHitShare(chicken) - GameRules.MinHitShareLow) < 1e-9, "level 1: the low share");
+        Check(Math.Abs(CombatFormulas.MinHitShare(new MonsterDef { Id = "x", AttackLevel = 99, DefenceLevel = 99 }) - GameRules.MinHitShareHigh) < 1e-9, "level 99: the high share");
+        Check(CombatFormulas.MinHitShare(titan) > CombatFormulas.MinHitShare(content.Monster("skeleton")), "stronger monsters hit more steadily");
+        var bare = NewGame();
+        int min = CombatFormulas.MonsterMinHit(content, bare.State, titan), max = CombatFormulas.MonsterMaxHit(content, bare.State, titan);
+        Check(min == (int)Math.Floor(max * CombatFormulas.MinHitShare(titan) + 1e-9) && min > 1 && min < max, "titan hits " + min + "-" + max);
+        Check(CombatFormulas.MonsterMinHit(content, bare.State, chicken) >= 1, "a hit does at least 1");
+        // Real hits stay in range.
+        var c = ContentDb.CreateDefault();
+        c.AddMonster(new MonsterDef { Id = "brute", Name = "Brute", Hitpoints = 100000, MaxHit = 50, AttackLevel = 99, DefenceLevel = 99, AttackSeconds = 1 });
+        var g = new Game(c, GameState.CreateNew("p", "T", T0), new SystemRng(4));
+        g.DevSetLevel(SkillIds.Hitpoints, 99);
+        int lo = int.MaxValue, hi = 0;
+        g.CombatHit += h => { if (!h.ByPlayer && h.Hit && h.Damage > 0) { lo = Math.Min(lo, h.Damage); hi = Math.Max(hi, h.Damage); } };
+        string why;
+        g.StartCombat("brute", out why);
+        g.Tick(30);
+        var brute = c.Monster("brute");
+        Check(lo >= CombatFormulas.MonsterMinHit(c, g.State, brute) && hi <= 50 && lo < hi, "hits rolled " + lo + "-" + hi + ", min " + CombatFormulas.MonsterMinHit(c, g.State, brute));
+    }
+
+    /// <summary>In a fight you eat one bite at most every GameRules.EatSeconds: auto-eat, Steady Breath and the Eat
+    /// button share the wait.</summary>
+    static void EatCap()
+    {
+        var c = ContentDb.CreateDefault();
+        c.AddMonster(new MonsterDef { Id = "pest", Name = "Pest", Hitpoints = 100000, MaxHit = 1, AttackLevel = 1, DefenceLevel = 99, AttackSeconds = 1 });
+        var g = new Game(c, GameState.CreateNew("p", "T", T0), new SystemRng(4));
+        g.State.Bank.Add("shrimp", 100);
+        g.SetFood("shrimp");
+        string why;
+        g.StartCombat("pest", out why);
+        PlayerHealth.Ensure(c, g.State);
+        g.State.PlayerHp = 1; // far below the line: unlimited eating would take several bites at once
+        g.Tick(1.01);
+        Check(g.State.Stats.Get(Stat.FoodEaten) == 1, "one bite at the first swing: " + g.State.Stats.Get(Stat.FoodEaten));
+        var fight = (CombatAction)g.CurrentAction;
+        Check(fight.EatCooldownLeft > 0 && g.EatFood() != null && g.State.Stats.Get(Stat.FoodEaten) == 1, "the Eat button waits too: " + g.EatFood());
+        for (int i = 0; i < GameRules.EatSeconds * 10; i++) { g.State.PlayerHp = 10; g.Tick(1); } // kept below the line
+        double eaten = g.State.Stats.Get(Stat.FoodEaten) - 1;
+        Check(eaten >= 9 && eaten <= 11, "about one bite every " + GameRules.EatSeconds + "s: " + eaten);
     }
 
     static void CombatDeath()
@@ -332,8 +414,8 @@ static partial class Tests
         g.FoodEaten += f => { if (f.Id == "shrimp") eaten++; };
         PlayerHealth.Ensure(g.Content, g.State);
         g.State.PlayerHp = 1;
-        PlayerHealth.AutoEat(g);
-        Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
+        Check(PlayerHealth.AutoEat(g) && PlayerHealth.AutoEat(g), "two bites (outside a fight, nothing makes you wait)");
+        Check(eaten == 2 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
     }
 
     static void EatFoodNow()
@@ -1037,12 +1119,15 @@ static partial class Tests
         Check(Math.Abs(CombatFormulas.CritChance(content, l.State) - 0.04) < 1e-9, "brutality: 4% crits");
         int crits = 0, biggest = 0;
         l.CombatHit += h => { if (h.ByPlayer && h.Crit) { crits++; if (h.AbilityId == null) biggest = Math.Max(biggest, h.Damage); } };
+        // Starsteel plate: every monster swing lands here, and its hits roll their min hit, so armour keeps them small.
+        foreach (var id in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_shield" }) l.State.Bank.Add(id, 1);
+        l.EquipBest();
         PlayerHealth.Ensure(l.Content, l.State);
-        PlayerHealth.Hurt(l.Content, l.State, 3000);
+        PlayerHealth.Hurt(l.Content, l.State, PlayerHealth.Max(l.Content, l.State) / 2); // room for lifesteal to heal
         l.StartCombat("troll", out why);
         OfflineProgress.Apply(l, 600);
         double kills = l.State.Stats.Get(Stat.Kills("troll"));
-        Check(kills > 0 && crits > 0 && l.State.Stats.Get(Stat.Crits) == crits, "crits land and are counted: " + crits);
+        Check(kills > 0 && crits > 0 && l.State.Stats.Get(Stat.Crits) == crits, "crits land and are counted: " + crits + ", kills " + kills + ", deaths " + l.State.Stats.Get(Stat.Deaths) + ", hp " + l.State.PlayerHp);
         Check(biggest == CombatFormulas.CritHit(content, l.State) && biggest > CombatFormulas.PlayerMaxHit(content, l.State), "a crit deals 150% of max hit: " + biggest);
         Check(l.State.Stats.Get(Stat.DoubleLoot) == kills && l.State.Stats.Get(Stat.ItemGained("bones")) == kills * 2 * 2, "plunder doubles the loot: " + l.State.Stats.Get(Stat.ItemGained("bones")));
         Check(l.State.Stats.Get(Stat.HpLeeched) > 0, "bloodthirst heals");
@@ -1305,8 +1390,8 @@ static partial class Tests
             while (st.Stats.Get(Stat.Kills("chicken")) == 0) g.Tick(0.1);
             double hp = PlayerHealth.Current(content, st);
             if (!talent) { Check(st.Stats.Get(Stat.FoodEaten) == 0, "without Steady Breath nothing is eaten above the line"); continue; }
-            Check(st.Stats.Get(Stat.FoodEaten) > 0, "Steady Breath eats after the kill");
-            Check(hp <= max && (hp >= max * PlayerHealth.RestEatAt(content, st) || hp + heal > max), "ate up to the line or until a bite would be wasted: " + hp + " / " + max);
+            Check(st.Stats.Get(Stat.FoodEaten) == 1, "Steady Breath takes a bite after the kill (one: eating waits " + GameRules.EatSeconds + "s)");
+            Check(hp <= max && Math.Abs(hp - (max * 0.5 + heal)) < 1e-6, "one whole bite: " + hp + " / " + max);
         }
     }
 

@@ -520,8 +520,10 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(o.YouSub, "every " + Format.Seconds(CombatFormulas.AttackSecondsVs(c, st, m, lo)));
                 Ui.SetText(o.ItHit, Format.Percent(taken));
                 o.ItBar.Set(taken);
-                Ui.SetText(o.ItSub, "max " + CombatFormulas.MonsterMaxHit(m, lo) + " dmg");
-                HoverCard.Hint(o.ItSub, "It hits up to " + CombatFormulas.MonsterMaxHit(m, lo) + " every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo)));
+                int itMin = CombatFormulas.MonsterMinHit(m, lo), itMax = CombatFormulas.MonsterMaxHit(m, lo);
+                Ui.SetText(o.ItSub, itMin + "-" + itMax + " dmg");
+                HoverCard.Hint(o.ItSub, "It hits for " + itMin + " to " + itMax + " every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo))
+                    + ". You can eat once every " + Format.Seconds(GameRules.EatSeconds) + ".");
                 if (o.Armour != null)
                 {
                     int behind = ArmourTiers.Behind(m, lo.ArmourTier);

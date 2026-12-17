@@ -62,7 +62,7 @@ namespace Lemrov
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
                 o.Add("Bonuses", Gear.Describe(e));
                 if (e.ArmourTier > 0)
-                    o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, must reach a monster's or it hits harder (yours: "
+                    o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, against the tier a monster suggests (yours: "
                         + ArmourTiers.Of(c, st) + ")");
                 string armourStyle = Gear.ArmourStyle(e);
                 if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
@@ -632,10 +632,12 @@ namespace Lemrov
             o.Add("Combat level", m.CombatLevel + " (yours: " + CombatStyle.Level(st) + ")", null,
                 match == Matchup.Within ? ToneGood : match == Matchup.Beyond ? ToneBad : 0);
             o.Add("Hitpoints", m.Hitpoints.ToString());
-            o.Add("Max hit", m.MaxHit + "  ·  " + Format.Whole(CombatFormulas.MonsterMaxHit(c, st, m) * PlayerHealth.DamageTakenSteady(c, st)) + " on you (after your armour, tier and skill tree; armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st)) + ")", null,
-                CombatFormulas.IsDangerous(c, st, m) ? ToneBad : 0);
+            double taken = PlayerHealth.DamageTakenSteady(c, st);
+            o.Add("Max hit", m.MaxHit + "  ·  " + Format.Whole(CombatFormulas.MonsterMinHit(c, st, m) * taken) + " to " + Format.Whole(CombatFormulas.MonsterMaxHit(c, st, m) * taken)
+                + " on you (after your armour and skill tree; armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st, m)) + ")", null,
+                CombatFormulas.IsDangerous(c, st, m) || CombatFormulas.OutpacesFood(c, st, m) ? ToneBad : 0);
             string armour = ArmourTiers.Describe(m, ArmourTiers.Of(c, st));
-            if (armour != null) o.Add("Armour tier needed", armour, null, ArmourTiers.Behind(m, ArmourTiers.Of(c, st)) > 0 ? ToneBad : ToneGood);
+            if (armour != null) o.Add("Suggested armour", armour, null, ArmourTiers.Behind(m, ArmourTiers.Of(c, st)) > 0 ? ToneBad : ToneGood);
             AddCurrent(o, "Attacks every", Format.Seconds(CombatFormulas.MonsterAttackSeconds(c, st, m)), Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());

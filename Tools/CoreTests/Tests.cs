@@ -40,9 +40,12 @@ static partial class Tests
         Run("Combat: armour soaks the late monsters' hits", ArmourSoaksLateHits);
         Run("Combat level: every style and Hitpoints count", CombatLevelFormula);
         Run("Gear: style armour needs its own style", StyleArmourNeedsOwnStyle);
-        Run("Combat level: at its level, armour of its tier is enough and two tiers behind is Deadly", MonsterLevelMatchesPlayer);
-        Run("Combat: leather and robes with a shield survive one armour tier behind", StyleArmourOneTierBehind);
-        Run("Combat: armour tiers behind a monster's raise its accuracy and max hit", ArmourTierPenalty);
+        Run("Combat level: at its level, armour of its tier is enough and each tier behind costs more food", MonsterLevelMatchesPlayer);
+        Run("Combat: an hour at its level, its tier's plate lives and no armour dies", AnHourAtItsTier);
+        Run("Combat: leather and robes with a shield hold at a monster's tier", StyleArmourAtItsTier);
+        Run("Combat: a monster's armour tier is a suggestion only", ArmourTierLabel);
+        Run("Combat: monster hits roll from a min hit that rises with level", MonsterMinHit);
+        Run("Combat: food is eaten one bite every few seconds", EatCap);
         Run("Combat: a weakness helps its style and punishes no other", MonsterWeakness);
         Run("Save round trip", SaveRoundTrip);
         Run("Newer save version is refused", NewerVersion);
@@ -195,7 +198,7 @@ static partial class Tests
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
         Run("Aurorite: the gear-only metal of tier 9 (plate at 80, Smithing to 90)", AuroriteTier);
         Run("Astral Rift: the endgame area and gear worn at 90 in every style", AstralRift);
-        Run("Gear ladder: plate every 10 levels, other styles at 1/10/20/40/60/80/90, the same bonus steps", GearLadder);
+        Run("Gear ladder: plate, leather and robes every 10 levels, bows and staves at 1/10/20/40/60/80/90, the same bonus steps", GearLadder);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);

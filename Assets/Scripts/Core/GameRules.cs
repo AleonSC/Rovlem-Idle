@@ -112,15 +112,16 @@ namespace Lemrov
         public const int HallBorrowedMax = 3;
         /// <summary>Coins one soul sells for (a poor rate).</summary>
         public const long HallSoulSellCoins = 40;
-        /// <summary>Armour soaks part of every hit: gear defence D cuts a monster's damage by D / (D + this).
-        /// A full late set (~150 defence) halves it; no gear takes it all. Food is eaten instantly at
-        /// <see cref="AutoEatThreshold"/>, so only one big hit can kill: armour of the monster's tier
-        /// (<see cref="ArmourTiers"/>) keeps its hits well under it.</summary>
-        public const double ArmourSoak = 150;
-        /// <summary>Per armour tier you are behind a monster's: this much more accuracy for it...</summary>
-        public const double TierBehindAccuracy = 0.5;
-        /// <summary>...and this much more max hit (before your armour soaks it).</summary>
-        public const double TierBehindDamage = 0.6;
+        /// <summary>Armour soaks part of every hit: gear defence D cuts a monster's damage by D / (D + this x its combat
+        /// level), so the same armour blocks less against stronger monsters. No gear takes it all.</summary>
+        public const double ArmourSoakPerLevel = 2;
+        /// <summary>Food in a fight: one bite at most every this many seconds (auto-eat, Steady Breath and the Eat
+        /// button share it), so food can only make up so much damage a second. Under-geared, a monster outpaces it.</summary>
+        public const double EatSeconds = 4;
+        /// <summary>A monster's hit rolls from a share of its max hit up to the max: this share at combat level 1...</summary>
+        public const double MinHitShareLow = 0.1;
+        /// <summary>...rising to this at level 99, so strong monsters hit steadily.</summary>
+        public const double MinHitShareHigh = 0.4;
         /// <summary>Auto-eat food when HP falls below this share of max HP.</summary>
         public const double AutoEatThreshold = 0.4;
         /// <summary>Survival tree: the after-kill eat line (Steady Breath) goes no higher than this share of max HP.</summary>
