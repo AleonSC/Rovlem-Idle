@@ -129,7 +129,7 @@ RAW_MEAT = {
     "raw_pork": joint("#e89a98", "#fbeee6"),
     "raw_beef": joint("#9a2a30"),
     "raw_yak": joint("#7a2428", "#e8d6c0"),
-    "raw_golden_mutton": joint("#e0a040", "#fff0c0", gold=True),
+    "raw_bison": joint("#6a1e22", "#e8d6c0"),
 }
 
 # Cooked meat dishes: item id -> draw function.
@@ -142,5 +142,5 @@ MEAT_DISHES = {
     "pork_roast": plated([_roast("#c87a50"), _herb(0.50, 0.34)]),
     "beef_steak": plated([_steak("#6a3020"), _herb(0.76, 0.70)]),
     "yak_stew": bowl("#7a4a2a", ("#5a2a20", "#e8a040", "#5a2a20", "#5f8f3f")),
-    "golden_roast": plated([_roast("#e0a838"), _herb(0.50, 0.34)], sparkle="#fff4c0"),
+    "bison_roast": plated([_roast("#7a3a20"), _herb(0.50, 0.34)]),
 }

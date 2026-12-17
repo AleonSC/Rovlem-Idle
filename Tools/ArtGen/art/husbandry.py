@@ -201,6 +201,28 @@ def golden_ram():
     return draw
 
 
+def bison():
+    """A bison: a dark woolly hump and mane over a brown body, short curved horns."""
+    body, mane, horn = hexc("#6a4a32"), hexc("#3e2a1c"), hexc("#d8ccb0")
+
+    def draw(c):
+        _shadow(c, 0.08, 0.92)
+        _legs(c, (0.30, 0.42, 0.68, 0.80), 0.66, 0.90, shade(body, 0.6), 0.06)
+        c.ellipse(0.40, 0.38, 0.92, 0.74, body)  # haunch
+        c.ellipse(0.16, 0.20, 0.60, 0.76, mane)  # hump and mane
+        for x in range(4):  # shaggy beard under the chest
+            xx = 0.20 + x * 0.10
+            c.poly([(xx - 0.05, 0.68), (xx + 0.05, 0.68), (xx, 0.82)], shade(mane, 0.85))
+        c.line([(0.90, 0.48), (0.95, 0.66)], body, 0.025)
+        c.circle(0.95, 0.68, 0.025, mane)
+        c.ellipse(0.04, 0.38, 0.28, 0.68, shade(mane, 0.9))  # head
+        c.ellipse(0.04, 0.56, 0.16, 0.68, shade(mane, 0.6))  # muzzle
+        c.line([(0.10, 0.40), (0.04, 0.34), (0.08, 0.26)], horn, 0.035)
+        c.line([(0.24, 0.40), (0.30, 0.34), (0.26, 0.26)], horn, 0.035)
+        _eye(c, 0.12, 0.48, 0.03)
+    return draw
+
+
 # Animals (ContentDb.Husbandry): id -> (draw fn, colours of its produce that fly off at a harvest).
 ANIMALS = {
     "hen": (hen, ("#efe8da", "#f2e6c8", "#a8683a")),
@@ -211,7 +233,7 @@ ANIMALS = {
     "pig": (pig, ("#3a2a20", "#6a5040", "#e8a2a8")),
     "cow": (cow, ("#f4f4ee", "#a8c8e8", "#8a5a38")),
     "yak": (yak, ("#5a3e2a", "#8a6a4a", "#efeae0")),
-    "golden_ram": (golden_ram, ("#e8b84a", "#fff4c0", "#c8902a")),
+    "bison": (bison, ("#6a4a32", "#3e2a1c", "#efeae0")),
 }
 
 
@@ -224,11 +246,10 @@ RARES = {
     "jade_duck": ("duck", "#0f4a34", "#a8f0c8", "#e8fff0"),
     "moon_rabbit": ("rabbit", "#2a2e5a", "#e0e4ff", "#ffffff"),
     "silver_goat": ("goat", "#22304a", "#b8d4ff", "#ffffff"),
-    "cloud_sheep": ("sheep", "#4a6a9a", "#f4faff", "#ffffff"),
     "rose_pig": ("pig", "#7a0040", "#ff70b8", "#fff0f8"),
     "starry_cow": ("cow", "#1a1a4a", "#c8d0ff", "#fff4b0"),
     "frost_yak": ("yak", "#1a3a5a", "#d8f0ff", "#ffffff"),
-    "sun_ram": ("golden_ram", "#a01000", "#ff9a20", "#fff8d0"),
+    "white_bison": ("bison", "#9a9088", "#ffffff", "#fff4c0"),
 }
 
 
@@ -254,6 +275,8 @@ def _variant(base, dark, light, sparkle):
 
 
 RARE_ANIMALS = {rid: (_variant(ANIMALS[b][0], d, l, sp), ANIMALS[b][1]) for rid, (b, d, l, sp) in RARES.items()}
+# The Sheep's rare is drawn on its own: a ram with a golden fleece.
+RARE_ANIMALS["golden_ram"] = (golden_ram, ("#e8b84a", "#fff4c0", "#c8902a"))
 
 
 # ---------------- Produce ----------------

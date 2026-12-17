@@ -85,7 +85,7 @@ namespace Lemrov
                 new { Id = "rabbit", Favor = 800.0, Hours = 0.75 }, new { Id = "goat", Favor = 1500.0, Hours = 1.0 },
                 new { Id = "sheep", Favor = 2000.0, Hours = 1.5 }, new { Id = "pig", Favor = 2500.0, Hours = 2.0 },
                 new { Id = "cow", Favor = 3500.0, Hours = 3.0 }, new { Id = "yak", Favor = 4500.0, Hours = 4.0 },
-                new { Id = "golden_ram", Favor = 7500.0, Hours = 8.0 } };
+                new { Id = "bison", Favor = 7500.0, Hours = 8.0 } };
             foreach (var r in rows) c.Item(r.Id).Dedication = new DedicationDef { Favor = r.Favor, RiteHours = r.Hours };
             // A rare variant (bred only): twice its plain kind's favor and Rite, within a full bar and the Rite cap.
             foreach (var n in c.Skill("husbandry").Nodes)
