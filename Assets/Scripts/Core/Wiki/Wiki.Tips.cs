@@ -166,7 +166,7 @@ namespace Lemrov
                 keep.Stats.Add(new WikiStat(Format.Percent(n.Forage.Junk(m)), "junk chance", ToneBad));
             }
             else if (n.Burns)
-                keep.Stats.Add(new WikiStat(Format.Percent(Burning.Chance(st, n)), "burn chance", ToneBad));
+                keep.Stats.Add(new WikiStat(Format.Percent(Burning.Chance(game.Content, st, n)), "burn chance", ToneBad));
         }
 
         void UpgradeTip(WikiPage tip, UpgradeDef u, Game game)
@@ -264,7 +264,8 @@ namespace Lemrov
             if (it.Jewel != null)
             {
                 tip.Subtitle += " · " + Gear.SlotName(it.Equip.Slot);
-                top.Stats.Add(new WikiStat("+" + Format.Percent(it.Jewel.Value), it.Jewel.Kind == JewelKind.Speed ? "speed" : "XP", ToneGood));
+                top.Stats.Add(new WikiStat((it.Jewel.Kind == JewelKind.Burn ? "-" : "+") + Format.Percent(it.Jewel.Value),
+                    it.Jewel.Kind == JewelKind.Speed ? "speed" : it.Jewel.Kind == JewelKind.Burn ? "burn chance" : "XP", ToneGood));
                 top.Add(Jewellery.Describe(c, it.Jewel), "", null, Gear.Worn(st, it.Equip.Slot) == it.Id ? ToneGood : 0);
             }
             if (it.Heal > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Heal), "HP healed when eaten", ToneGood));

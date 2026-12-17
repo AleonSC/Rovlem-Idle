@@ -689,6 +689,7 @@ item simple_wand
 item skiff
 item slingshot
 item smoke_pellets
+item smoke_ring
 item staff_astral
 item staff_elderwood
 item staff_ironwood
@@ -875,6 +876,7 @@ node butcher_sheep
 node butcher_yak
 node cabbage_patch
 node carry_hay
+node charcoal_patch
 node cherry_tree
 node chest_farmhouse
 node chest_footlocker

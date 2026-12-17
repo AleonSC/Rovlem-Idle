@@ -342,11 +342,39 @@ def plot_crop(head, stage):
     return plot_ripe(head)
 
 
+def head_char(c, x):
+    """The Charcoal Patch's crop (Burning.PatchId): a blackened stalk topped with a charred lump, an ember and smoke."""
+    char, ember = hexc("#2a2420"), hexc("#e0782a")
+    c.line([(x, 0.76), (x + 0.02, 0.52)], hexc("#3a3430"), 0.035)
+    c.poly([(x, 0.62), (x - 0.10, 0.54), (x - 0.02, 0.66)], hexc("#4a4038"))
+    c.ellipse(x - 0.08, 0.40, x + 0.10, 0.54, char)
+    c.circle(x + 0.02, 0.47, 0.018, ember)
+    c.line([(x + 0.01, 0.40), (x - 0.03, 0.32), (x + 0.02, 0.24)], (160, 160, 160, 140), 0.03)
+
+
+def smoke_ring():
+    """The Smoke Ring (Burning.RingId): a sooty iron band set with a glowing ember, a ring of smoke rising off it."""
+    band, char, ember = hexc("#5a524c"), hexc("#2a2420"), hexc("#e0782a")
+
+    def draw(c):
+        c.ellipse(0.14, 0.82, 0.86, 0.94, (0, 0, 0, 70))
+        c.ellipse(0.20, 0.44, 0.80, 0.88, shade(band, 0.6))
+        c.ellipse(0.24, 0.48, 0.76, 0.84, band)
+        c.ellipse(0.33, 0.57, 0.67, 0.77, shade(band, 0.35))  # the hole, in shadow
+        c.line([(0.30, 0.56), (0.40, 0.50)], shade(band, 1.5), 0.02)  # a glint
+        c.ellipse(0.40, 0.36, 0.60, 0.52, char)  # the charred stone
+        c.circle(0.50, 0.44, 0.045, ember)
+        c.circle(0.49, 0.43, 0.018, hexc("#ffc060"))
+        smoke = (175, 175, 175, 170)
+        c.line([(0.38, 0.20), (0.44, 0.12), (0.56, 0.12), (0.62, 0.20), (0.56, 0.28), (0.44, 0.28), (0.38, 0.20)], smoke, 0.035)
+    return draw
+
+
 # Farming plots (ContentDb.Farming): node id -> the ripe crop's head drawn three times on the bed.
 FARM_PLOTS = {
     "potato_patch": head_potato, "onion_patch": head_onion, "cabbage_patch": head_cabbage, "wheat_field": head_wheat,
     "pumpkin_patch": head_pumpkin, "moonmelon_patch": head_moonmelon, "emberpepper_patch": head_ember,
-    "starwheat_field": head_starwheat,
+    "starwheat_field": head_starwheat, "charcoal_patch": head_char,
 }
 
 

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Farming: plant Burnt Food in a vegetable bed to grow a Charcoal Patch (level 1, 8h): it gives 1–3 Burnt Food back, and 1 harvest in 30 the Smoke Ring. Worn in your Cooking gear set's ring slot, the Smoke Ring makes dishes burn 25% less often.
 - Wiki: a seed's page now shows your current Sift Weeds chance for it, or "once you can plant" the crop, instead of the share it only has once every crop is open.
 - Farming: new Farm chores card, Sift Weeds (level 3). Each sift uses 5 Weeds and has a 25% chance of a seed for a crop you can plant now; higher crops are rarer and tree saplings never turn up. The card's loot list shows each seed's chance for you and grows as you level
 - Combat areas now open after kills of any enemies in the area before (20 in the Training Yard, 25 elsewhere), instead of kills of one specific monster. The route map and locked messages say "defeat 25 enemies in the Forest Road"

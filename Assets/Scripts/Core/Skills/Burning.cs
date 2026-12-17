@@ -15,6 +15,14 @@ namespace Lemrov
         /// <summary>The one item every burn gives, whatever the recipe was.</summary>
         public const string ItemId = "burnt_food";
 
+        /// <summary>The Smoke Ring: skilling jewellery (<see cref="JewelKind.Burn"/>) for Cooking's gear set, burns
+        /// <see cref="GameRules.SmokeRingCut"/> less often. Found growing in a <see cref="PatchId"/>.</summary>
+        public const string RingId = "smoke_ring";
+
+        /// <summary>The Charcoal Patch: a vegetable plot planted with burnt food, giving burnt food back and, rarely
+        /// (<see cref="GameRules.SmokeRingChance"/>), the Smoke Ring. Compost doesn't help it.</summary>
+        public const string PatchId = "charcoal_patch";
+
         /// <summary>Share of the burn chance left: 1 at the recipe's level and proficiency 1, 0 once mastered.</summary>
         public static double Left(NodeDef node, int level, int proficiency)
         {
@@ -31,12 +39,24 @@ namespace Lemrov
         }
 
         /// <summary>Chance one cook of <paramref name="node"/> burns for this profile, at its Cooking level and the
-        /// recipe's proficiency.</summary>
+        /// recipe's proficiency, before the Smoke Ring (<see cref="Chance(GameContent, GameState, NodeDef)"/>).</summary>
         public static double Chance(GameState s, NodeDef node)
         {
             if (node == null || !node.Burns) return 0;
             var st = s.Skill(node.SkillId);
             return Chance(node, st.Level, st.ProficiencyLevel(node.Id));
+        }
+
+        /// <summary>The burn chance after worn jewellery (the Smoke Ring in the skill's gear set).</summary>
+        public static double Chance(GameContent c, GameState s, NodeDef node)
+        {
+            return Chance(s, node) * Kept(c, s, node);
+        }
+
+        /// <summary>Share of the burn chance worn jewellery leaves for this node's skill: 1, or 0.75 with the Smoke Ring.</summary>
+        public static double Kept(GameContent c, GameState s, NodeDef node)
+        {
+            return node == null ? 1 : 1 - Jewellery.Bonus(c, s, node.SkillId, JewelKind.Burn);
         }
 
         /// <summary>The Cooking level at which <paramref name="node"/> stops burning at this proficiency (99 at most).</summary>

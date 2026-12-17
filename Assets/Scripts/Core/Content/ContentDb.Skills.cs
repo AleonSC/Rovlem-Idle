@@ -912,7 +912,7 @@ namespace Lemrov
             Item(c, "starfruit", "Starfruit", ItemCategory.Food, 120).Heal = 350;
 
             var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
-            farming.HowTo = "Three steps, each with plots of its own. As a farmhand you do chores on other people's farms for a wage and grow vegetables in beds of your own. As a farmer you add herb planters, and as a farm owner fruit trees and hired farmhands. Seeds are loot (monsters, pickpocketing, bird nests, chores); plots grow on their own while you train anything else, offline too. Cooking turns vegetables into food and herbs into teas; fruit is eaten raw. The compost bin turns Weeds and Burnt Food into compost: a plot planted with it gives 25% more crops at harvest. Sift Weeds shakes 5 Weeds through a sieve for a 25% chance of a seed you can plant.";
+            farming.HowTo = "Three steps, each with plots of its own. As a farmhand you do chores on other people's farms for a wage and grow vegetables in beds of your own. As a farmer you add herb planters, and as a farm owner fruit trees and hired farmhands. Seeds are loot (monsters, pickpocketing, bird nests, chores); plots grow on their own while you train anything else, offline too. Cooking turns vegetables into food and herbs into teas; fruit is eaten raw. The compost bin turns Weeds and Burnt Food into compost: a plot planted with it gives 25% more crops at harvest. Sift Weeds shakes 5 Weeds through a sieve for a 25% chance of a seed you can plant. Burnt Food planted in a bed grows a Charcoal Patch: more Burnt Food, and now and then a Smoke Ring that makes Cooking burn less.";
             // Seeds are loot (monsters, pickpockets, bird nests, chores): planting a plot uses one up. A sapling plants a tree.
             Item(c, "potato_seed", "Potato Seed", ItemCategory.Resource, 1);
             Item(c, "onion_seed", "Onion Seed", ItemCategory.Resource, 1);
@@ -946,6 +946,7 @@ namespace Lemrov
             SiftWeeds(farming);
             // Vegetable beds (tier 0, from Farmhand). Their level is the planting level; 40+ needs the Farmer rank too.
             Plot(farming, "potato_patch", "Potato Patch", 0, 1, 600, 160, "potato", "potato_seed", 4, 6);
+            CharcoalPatch(c, farming);
             Plot(farming, "onion_patch", "Onion Patch", 0, 8, 900, 280, "onion", "onion_seed", 4, 6);
             Plot(farming, "cabbage_patch", "Cabbage Patch", 0, 15, 1500, 540, "cabbage", "cabbage_seed", 3, 5);
             Plot(farming, "wheat_field", "Wheat Field", 0, 25, 2400, 1100, "wheat", "wheat_seed", 6, 9);
@@ -967,6 +968,18 @@ namespace Lemrov
             Plot(farming, "starfruit_tree", "Starfruit Tree", 2, 90, 16200, 20000, "starfruit", "starfruit_sapling", 3, 6).Perennial = true;
             // Sift Weeds lists every seed it can ever give (the crops exist now): Sifting.Share over all of them.
             farming.Node("sift_weeds").Outputs.AddRange(Sifting.Share(Sifting.Crops(c)));
+        }
+
+        /// <summary>
+        /// The Charcoal Patch (Burning.PatchId): plant burnt food, harvest burnt food (it's already cooked, it just grows
+        /// more of itself), and once in a while the Smoke Ring, which makes Cooking burn less (JewelKind.Burn).
+        /// </summary>
+        static void CharcoalPatch(GameContent c, SkillDef farming)
+        {
+            var ring = Wear(Item(c, Burning.RingId, "Smoke Ring", ItemCategory.Equipment, 60), EquipSlot.Ring, 0, 0, 0, null, 1);
+            ring.Jewel = new JewelDef { Skills = new[] { "cooking" }, Kind = JewelKind.Burn, Value = GameRules.SmokeRingCut };
+            var patch = Plot(farming, Burning.PatchId, "Charcoal Patch", 0, 1, GameRules.CharcoalGrowSeconds, 30, Burning.ItemId, Burning.ItemId, 1, 3);
+            patch.Outputs.Add(new Drop(Burning.RingId, 1, 1, GameRules.SmokeRingChance));
         }
 
         /// <summary>Farming's plot tiers (GameRules.FarmPlotTier): the crops' group, by tier.</summary>

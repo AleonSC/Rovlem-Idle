@@ -10,6 +10,8 @@ namespace Lemrov
         Speed,
         /// <summary>Amulet slot: Value more XP in its skills.</summary>
         Xp,
+        /// <summary>Ring slot: Value less burn chance in its skills (the Smoke Ring, <see cref="Burning.RingId"/>).</summary>
+        Burn,
     }
 
     /// <summary>A piece of skilling jewellery: the skills it helps (set by its gem), what it does, and how much (set by
@@ -30,7 +32,7 @@ namespace Lemrov
     public static class Jewellery
     {
         /// <summary>The slot each kind is worn in.</summary>
-        public static EquipSlot SlotOf(JewelKind kind) { return kind == JewelKind.Speed ? EquipSlot.Ring : EquipSlot.Amulet; }
+        public static EquipSlot SlotOf(JewelKind kind) { return kind == JewelKind.Xp ? EquipSlot.Amulet : EquipSlot.Ring; }
 
         /// <summary>The worn piece of this kind, if it helps this skill; else null.</summary>
         public static JewelDef Worn(GameContent c, GameState s, string skillId, JewelKind kind)
@@ -49,7 +51,7 @@ namespace Lemrov
 
         public static bool Helps(JewelDef j, string skillId) { return j != null && System.Array.IndexOf(j.Skills, skillId) >= 0; }
 
-        /// <summary>"+5% speed in Woodcutting and Fletching".</summary>
+        /// <summary>"+5% speed in Woodcutting and Fletching", "-25% burn chance in Cooking".</summary>
         public static string Describe(GameContent c, JewelDef j)
         {
             var names = new List<string>();
@@ -60,6 +62,7 @@ namespace Lemrov
             }
             string list = names.Count <= 1 ? string.Join("", names.ToArray())
                 : string.Join(", ", names.GetRange(0, names.Count - 1).ToArray()) + " and " + names[names.Count - 1];
+            if (j.Kind == JewelKind.Burn) return "-" + Util.Format.Percent(j.Value) + " burn chance in " + list;
             return "+" + Util.Format.Percent(j.Value) + (j.Kind == JewelKind.Speed ? " speed" : " XP") + " in " + list;
         }
     }

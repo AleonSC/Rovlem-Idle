@@ -218,7 +218,7 @@ namespace Lemrov
         /// bank has some.</summary>
         void UseCompost(FarmPlot p)
         {
-            p.Composted = State.AutoCompost && State.Bank.TryRemove(Composting.ItemId, 1);
+            p.Composted = State.AutoCompost && p.CropId != Burning.PatchId && State.Bank.TryRemove(Composting.ItemId, 1); // charcoal won't take it
             if (p.Composted) State.Stats.Add(Stat.CompostUsed, 1);
         }
 

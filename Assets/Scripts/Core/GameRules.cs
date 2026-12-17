@@ -143,6 +143,11 @@ namespace Lemrov
         public const int BurnCleanProficiency = 51;
         /// <summary>A burn gives this share of the recipe's XP (proficiency XP in full).</summary>
         public const double BurnXpShare = 0.5;
+        /// <summary>The Smoke Ring (Burning.RingId) worn in Cooking's gear set: this much less burn chance.</summary>
+        public const double SmokeRingCut = 0.25;
+        /// <summary>The Charcoal Patch (Burning.PatchId): a harvest's chance of the Smoke Ring, and its grow time.</summary>
+        public const double SmokeRingChance = 1 / 30.0;
+        public const double CharcoalGrowSeconds = 8 * 3600;
 
         // Thieving: Stealth vs Perception (Stealth.cs). Success = min(1, (StealthBase + stealth) / (StealthBase + perception)).
         /// <summary>Added to both sides of the success ratio, so a stealth point matters less the higher the numbers.</summary>

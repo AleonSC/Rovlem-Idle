@@ -71,7 +71,8 @@ and, at 99, gloves with a perk of their own.
   harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage. The compost bin turns
   5 Weeds or 3 Burnt Food into 1 compost; with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
-  rarer, never a tree sapling).
+  rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
+  1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
   10 minutes. A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
@@ -90,7 +91,9 @@ and, at 99, gloves with a perk of their own.
 - **Smithing**: bars, then gear, lockpicks and workplaces.
 - **Cooking**: fish and crops into food; herbs into teas. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
-  add up). Teas never burn. Burnt Food is a small offering to Morvaine and goes in Farming's compost bin.
+  add up). Teas never burn. Burnt Food is a small offering to Morvaine and goes in Farming's compost bin. The Smoke
+  Ring (grown in a Charcoal Patch) worn in the Cooking gear set's ring slot makes dishes burn 25% less often; it
+  takes the slot a Sapphire band (speed) would.
   Butchery: one animal from the bank (never one in a pen) → raw meat and bones at the animal's Husbandry level (Hen 2 Raw
   Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Golden Ram also give a hide or the Golden Fleece). The meat comes double 10% of the
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering

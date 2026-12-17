@@ -203,7 +203,7 @@ static partial class Tests
         var w = new Wiki(content);
         foreach (var n in content.Skill("farming").Nodes)
         {
-            if (!n.Plot) continue; // a farmhand's picking job
+            if (!n.Plot || n.Id == Burning.PatchId) continue; // a farmhand's picking job; the Charcoal Patch grows from burnt food
             Check(n.Seed != null && content.IsMaterial(n.Seed), n.Id + ": a seed that Sell all keeps");
             bool dropped = false;
             foreach (var mo in content.MonsterList) foreach (var dr in mo.Drops) if (dr.ItemId == n.Seed) dropped = true;
@@ -822,6 +822,54 @@ static partial class Tests
         Check(thyme != null && thyme.Contains("once you can plant"), "thyme seed: not yet open: " + thyme);
     }
 
+    static void SmokeRing()
+    {
+        var patch = content.Node("farming", Burning.PatchId);
+        Check(patch != null && patch.Plot && patch.PlotTier == 0 && patch.LevelRequired == 1 && patch.Seed == Burning.ItemId
+            && patch.ActionSeconds == GameRules.CharcoalGrowSeconds, "Charcoal Patch: a level 1 vegetable bed planted with burnt food");
+        Check(patch.Outputs.Count == 2 && patch.Outputs[0].ItemId == Burning.ItemId && patch.Outputs[0].Min == 1 && patch.Outputs[0].Max == 3
+            && patch.Outputs[1].ItemId == Burning.RingId && Math.Abs(patch.Outputs[1].Chance - 1 / 30.0) < 1e-12, "gives 1-3 burnt food, 1 in 30 the Smoke Ring");
+        Check(!Sifting.Crops(content).Contains(patch), "Sift Weeds never gives burnt food");
+        var ring = content.Item(Burning.RingId);
+        Check(ring != null && ring.Jewel != null && ring.Jewel.Kind == JewelKind.Burn && ring.Jewel.Value == GameRules.SmokeRingCut
+            && ring.Equip.Slot == EquipSlot.Ring && Jewellery.Describe(content, ring.Jewel) == "-25% burn chance in Cooking", "Smoke Ring: Cooking jewellery in the ring slot");
+        Check(Completion.Sources(content, Burning.RingId).Contains("Farming: Charcoal Patch"), "the log names its source");
+
+        // Compost doesn't take: the plot is planted without it and the heap is kept.
+        var g = NewGame(5);
+        string why;
+        g.DevGive(Burning.ItemId, 2);
+        g.DevGive(Composting.ItemId, 2);
+        Check(g.Plant(0, patch.Id, out why) && !g.PlotComposted(0) && g.State.Bank.Count(Composting.ItemId) == 2 && g.State.Bank.Count(Burning.ItemId) == 1,
+            "planted with one burnt food, no compost: " + why);
+        g.Tick(GameRules.CharcoalGrowSeconds + 1);
+        Check(g.Harvest(0, out why) && g.State.Bank.Count(Burning.ItemId) >= 2, "harvest: burnt food back: " + why);
+
+        // Worn in the Cooking set, every dish burns 25% less often; the burn roll uses it.
+        var dish = content.Node("cooking", "cook_shrimp");
+        g.State.Bank.Add("raw_shrimp", 50);
+        Check(g.StartSkill("cooking", dish.Id, out why), "cook: " + why);
+        double bare = Burning.Chance(content, g.State, dish);
+        Check(bare == GameRules.BurnStartChance && Burning.Kept(content, g.State, dish) == 1, "no ring: 30%");
+        g.State.Bank.Add(Burning.RingId, 1);
+        Check(g.Equip(Burning.RingId, out why) && Gear.Worn(g.State, EquipSlot.Ring) == Burning.RingId, "wear it: " + why);
+        Check(Math.Abs(Burning.Chance(content, g.State, dish) - bare * 0.75) < 1e-12, "ring: 22.5%");
+        Check(Burning.Kept(content, g.State, content.Node("farming", "potato_patch")) == 1, "no help outside Cooking");
+        // Cooking for real (first cook: level 1, proficiency 1): about 22.5% burn.
+        int burnt = 0, cooks = 0;
+        for (int i = 0; i < 3000; i++)
+        {
+            var h = NewGame(100 + i);
+            h.State.Bank.Add("raw_shrimp", 1);
+            h.State.Bank.Add(Burning.RingId, 1);
+            h.StartSkill("cooking", dish.Id, out why);
+            h.Equip(Burning.RingId, out why);
+            h.ActionCompleted += info => { cooks++; if (info.Burnt) burnt++; };
+            h.Tick(h.ActionSeconds(dish) + 0.01);
+        }
+        Check(cooks == 3000 && Math.Abs(burnt / (double)cooks - 0.225) < 0.03, "about 22.5% of first cooks burn with the ring: " + burnt + " / " + cooks);
+    }
+
     static void FarmCompost()
     {
         var item = content.Item(Composting.ItemId);
@@ -934,7 +982,9 @@ static partial class Tests
             Check(n.Burns == (content.Item(n.Outputs[0].ItemId).Stature == 0 && n.Butchers == null), n.Id + ": dishes burn, teas and butchering don't");
         var burnt = content.Item(Burning.ItemId);
         Check(burnt != null && burnt.Name == "Burnt Food" && burnt.SellValue > 0 && burnt.Heal == 0 && burnt.Category == ItemCategory.Misc, "Burnt Food: junk that sells for a little");
-        Check(Completion.Sources(content, Burning.ItemId).Count == 1, "one source line (any dish), not one per recipe");
+        var burntFrom = Completion.Sources(content, Burning.ItemId);
+        Check(burntFrom.Count == 2 && burntFrom.Exists(s => s == "Cooking: any dish (burnt)") && burntFrom.Exists(s => s == "Farming: Charcoal Patch"),
+            "one line for every dish, not one per recipe, and the Charcoal Patch: " + string.Join(" | ", burntFrom.ToArray()));
         Check(content.God("morvaine").Offerings.Exists(o => o.ItemId == Burning.ItemId), "Morvaine takes it as an offering");
 
         // Chance: 30% at the recipe's level and proficiency 1; levels and proficiency both wear it down, adding up.

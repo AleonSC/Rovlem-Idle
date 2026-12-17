@@ -1,6 +1,7 @@
 # Farming/Cooking: Charcoal Patch and Smoke Ring
 
-Proposed 2026-12-17. Plant **Burnt Food** in a plot like a seed: a **Charcoal Patch** (Farming 1, 8h) grows 1–3 Burnt
+Approved 2026-12-17 and built (`Burning.RingId`, `ContentDb.CharcoalPatch`, `JewelKind.Burn`). The patch uses the
+normal green sprouts until ripe. Plant **Burnt Food** in a plot like a seed: a **Charcoal Patch** (Farming 1, 8h) grows 1–3 Burnt
 Food. 1 harvest in 30 also gives the **Smoke Ring**: a ring for the Cooking gear set, burn chance 25% lower. It takes the
 ring slot, so it competes with the Sapphire band (10% faster). One is enough; extras just sell.
 

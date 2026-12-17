@@ -6,6 +6,13 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Charcoal Patch and Smoke Ring
+- Decision: Burnt Food can be planted as a Charcoal Patch (Farming 1, 8h, 1–3 Burnt Food back, no compost). 1 harvest
+  in 30 gives the Smoke Ring: skilling jewellery for Cooking's ring slot, burn chance 25% lower. It competes with the
+  Sapphire band for the slot. Approved from the mockup (`mockups/smoke-ring`).
+- Why: the owner liked planting the joke item for a chance at "a specific item", and wanted that item to make you burn
+  less; burning stays possible so Burnt Food is still reachable for the completion log.
+
 ## 2026-12-17: Areas open on kills of any enemy in the area before
 - Decision: an area opens after N kills (20 for the Town Outskirts, 25 after) of any monsters in the previous area,
   added up, instead of N kills of that area's last monster.
