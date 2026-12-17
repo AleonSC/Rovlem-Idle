@@ -472,6 +472,8 @@
 .set-row:hover { background-color: var(--panel-3); }
 .hint-open > .set-row { background-color: var(--panel-3); }
 .set-label { flex-grow: 1; flex-shrink: 1; font-size: 14px; color: var(--text); white-space: normal; }
+.set-seg { flex-shrink: 0; }
+.set-seg > .seg-btn { padding: 4px 9px; font-size: 12px; }
 .set-hint-text { font-size: 12px; color: var(--text-dim); white-space: normal; }
 .set-hint { display: none; padding: 6px 12px 10px 12px; }
 .hint-open .set-hint { display: flex; }

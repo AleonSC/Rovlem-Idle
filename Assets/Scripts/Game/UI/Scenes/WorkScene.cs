@@ -119,10 +119,13 @@ namespace Lemrov.Unity.UI
             bgStrip = SceneKit.BgStrip(bgTiles, glowTiles);
             SetBackground(bg);
             Root.Add(bgStrip);
+            dayNight = DayNight.For(skill.Id, bg);
+            if (dayNight != null) dayNight.AddBack(Root, bgStrip);
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
             Root.Add(stage);
+            if (dayNight != null) { dayNight.AddFront(Root); dayNight.Show(false); }
 
             foreach (var p in game.Content.PetList) if (p.SkillId == skill.Id) pet = p;
             if (pet != null)
@@ -174,6 +177,11 @@ namespace Lemrov.Unity.UI
         VisualElement bgStrip;
         float bgScroll, bgShown;
         Texture2D skillBg, shownBg;
+        // Day and night (Settings.DayNight): on the skill's own backdrop only; null for skills without it.
+        readonly DayNight dayNight;
+        bool dayNightOn;
+        Color tintShown = Color.white;
+        int tintedSprites = -1;
 
         /// <summary>The skill's backdrop, or a node's own "bg_&lt;nodeId&gt;" (Sailing's crew jobs are aboard their ship).</summary>
         void SetBackground(Texture2D bg)
@@ -698,6 +706,7 @@ namespace Lemrov.Unity.UI
             bool stunned = Stunned();
             ScrollBackground(dt, (active != null || fm) && !stunned);
             PulseGlow();
+            TickDayNight(dt);
             if (fm)
             {
                 TickForemanScene(dt);
@@ -724,6 +733,36 @@ namespace Lemrov.Unity.UI
                 l.Worker.Show(l.Chop, Frame(l, 1 - until / turns));
             }
 
+        }
+
+        /// <summary>
+        /// Day and night: while on and the skill's own backdrop shows, the tiles show its recoloured sky (the land, sun,
+        /// moon and stars are DayNight's layers) and every sprite on stage takes its tint.
+        /// </summary>
+        void TickDayNight(float dt)
+        {
+            if (dayNight == null) return;
+            bool on = shownBg == skillBg && Settings.DayNight != Settings.DayNightOff;
+            if (on != dayNightOn)
+            {
+                dayNightOn = on;
+                dayNight.Show(on);
+                SceneKit.SetTiles(bgTiles, on ? dayNight.Sky : shownBg);
+            }
+            if (on) dayNight.Tick(dt, Root.resolvedStyle.width, Settings.DayNight);
+            TintSprites(dayNight.Tint);
+        }
+
+        /// <summary>Tints the workers, targets, foreman and pet; restyled only when the tint or the line-up changes.</summary>
+        void TintSprites(Color tint)
+        {
+            int count = lanes.Count + (foremanLane != null ? 1 : 0);
+            if (tint == tintShown && count == tintedSprites) return;
+            tintShown = tint;
+            tintedSprites = count;
+            foreach (var l in lanes) { l.Worker.style.unityBackgroundImageTintColor = tint; l.Tree.style.unityBackgroundImageTintColor = tint; }
+            if (foremanLane != null) foremanLane.Worker.style.unityBackgroundImageTintColor = tint;
+            if (petSprite != null) petSprite.style.unityBackgroundImageTintColor = tint;
         }
 
         /// <summary>Scrolls the backdrop while a boat node is worked (whole art pixels); other nodes stand still.</summary>

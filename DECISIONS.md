@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Day and night on the woodcutting scene
+- Decision: build the day/night mockup (`mockups/day-night`) on the woodcutting scene. What drives it is a setting
+  (Effects > Day and night): Real clock (the device's time, default), Game cycle (a day every 24 minutes), or Off.
+- Why: "make it real clock or game cycle based on a users preference in the settings". The 24-minute day, Real clock as
+  default and the Off option are Claude's picks, not the owner's.
+- Rejected: none.
+
 ## 2026-12-17: Dev tools filters match the mockup
 - Decision: the Items tab's filter chips are the mockup's: All, Logs, Bark, Ores, Bars, Orbs, Food, Gear, Pets (Pets gives or takes pets).
 - Why: "make the item categories match the mockup".

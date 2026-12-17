@@ -31,7 +31,11 @@ namespace UnityEngine
         public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public Color(float r, float g, float b) { this.r = r; this.g = g; this.b = b; this.a = 1; }
         public static Color Lerp(Color x, Color y, float t) { return x; }
-        public static Color black;
+        public static Color black, white, clear;
+        public static bool operator ==(Color x, Color y) { return true; }
+        public static bool operator !=(Color x, Color y) { return false; }
+        public override bool Equals(object o) { return false; }
+        public override int GetHashCode() { return 0; }
     }
     public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = new Color(); return false; } }
     public struct Vector2Int { public Vector2Int(int x, int y) { } public static bool operator ==(Vector2Int a, Vector2Int b) { return true; } public static bool operator !=(Vector2Int a, Vector2Int b) { return false; } public override bool Equals(object o) { return false; } public override int GetHashCode() { return 0; } }
@@ -44,7 +48,7 @@ namespace UnityEngine
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType mesh) { return null; }
     }
     public enum TextureFormat { RGBA32, ARGB32 }
-    public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+    public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color32 Lerp(Color32 x, Color32 y, float t) { return x; } }
     public class Texture2D : Texture
     {
         public Texture2D(int w, int h, TextureFormat f, bool mip) { }
