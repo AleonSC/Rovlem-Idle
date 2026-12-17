@@ -199,4 +199,18 @@ static partial class Tests
         var old = SaveSerializer.FromJson(json).Hall;
         Check(old.Souls == 0 && !old.Ward && old.MarkKills == 0 && old.Relics.Count == 0, "an older save loads with none");
     }
+
+    static void HallDev()
+    {
+        var g = NewGame(17);
+        Check(!ReaperHall.Open(g.State), "closed in a new game");
+        g.DevOpenHall();
+        Check(ReaperHall.Open(g.State) && g.State.Quests[ReaperHall.QuestId].Done, "the dev tool finishes Beyond the Tear");
+        long kills = FightFor(g, "goblin", 60);
+        Check(kills > 0 && g.State.Hall.Souls == kills, "kills give souls after it: " + g.State.Hall.Souls);
+        g.DevGiveSouls(10000);
+        Check(g.State.Hall.Souls == kills + 10000 && g.State.Stats.Get(Stat.SoulsEarned) == kills, "dev souls added, not counted as earned");
+        g.DevOpenHall();
+        Check(ReaperHall.Open(g.State), "a second press changes nothing");
+    }
 }

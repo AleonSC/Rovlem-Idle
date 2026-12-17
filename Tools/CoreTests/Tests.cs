@@ -285,6 +285,7 @@ static partial class Tests
         Run("Reaper's Hall: Mark for Death doubles rare drops for 100 kills", HallMark);
         Run("Reaper's Hall: relics (scythe, Gravecloth, Grave Edges, Lantern Shade)", HallRelics);
         Run("Reaper's Hall: save round trip, older saves", HallSave);
+        Run("Reaper's Hall: dev tools open it and add souls", HallDev);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);

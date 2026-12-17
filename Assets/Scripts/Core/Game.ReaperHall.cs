@@ -153,5 +153,20 @@ namespace Lemrov
             State.Hall.Souls -= souls;
             State.Stats.Add(Stat.SoulsSpent, souls);
         }
+
+        /// <summary>Dev tool: finish Beyond the Tear (its steps and reward), so the Hall opens and kills give souls.</summary>
+        public void DevOpenHall()
+        {
+            var q = Content.Quest(ReaperHall.QuestId);
+            for (int i = 0; q != null && i <= q.Steps.Count + 1 && !ReaperHall.Open(State); i++) DevQuestStep(ReaperHall.QuestId);
+            RaiseHallChanged();
+        }
+
+        /// <summary>Dev tool: add souls (not counted as earned).</summary>
+        public void DevGiveSouls(long n)
+        {
+            State.Hall.Souls += n;
+            RaiseHallChanged();
+        }
     }
 }
