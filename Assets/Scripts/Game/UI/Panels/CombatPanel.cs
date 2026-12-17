@@ -554,7 +554,7 @@ namespace Lemrov.Unity.UI
         {
             var c = game.Content;
             var st = game.State;
-            bool magic = CombatStyle.Of(c, st) == SkillIds.Magic && c.SpellList.Count > 0;
+            bool magic = CombatStyle.Of(c, st) == SkillIds.Magic && c.SpellList.Count > 0 && !Ammo.Free(c, st);
             Ui.Show(spellRow, magic);
             if (!magic) return;
             int mag = st.Level(SkillIds.Magic);
@@ -580,7 +580,7 @@ namespace Lemrov.Unity.UI
         {
             var c = game.Content;
             var st = game.State;
-            bool ranged = CombatStyle.Of(c, st) == SkillIds.Ranged && c.ArrowList.Count > 0;
+            bool ranged = CombatStyle.Of(c, st) == SkillIds.Ranged && c.ArrowList.Count > 0 && !Ammo.Free(c, st);
             Ui.Show(arrowRow, ranged);
             if (!ranged) return;
             int lvl = st.Level(SkillIds.Ranged);

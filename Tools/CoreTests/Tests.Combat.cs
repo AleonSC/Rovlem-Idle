@@ -705,6 +705,61 @@ static partial class Tests
             }
     }
 
+    static void TierZeroWeapons()
+    {
+        var ids = new[] { "slingshot", "simple_wand", "wooden_sword" };
+        var styles = new[] { SkillIds.Ranged, SkillIds.Magic, SkillIds.Melee };
+        for (int i = 0; i < ids.Length; i++)
+        {
+            var it = content.Item(ids[i]);
+            Check(it != null && it.Unique && it.Equip.NoAmmo && it.Equip.Level == 1 && it.Equip.SkillId == styles[i], ids[i] + ": a Unique level 1 " + styles[i] + " weapon that needs no ammo");
+            Check(content.IsMaterial(ids[i]), ids[i] + ": Sell all keeps it");
+            bool made = false, dropped = false;
+            foreach (var s in content.SkillList) foreach (var n in s.Nodes) foreach (var o in n.Outputs) if (o.ItemId == ids[i]) made = true;
+            foreach (var m in content.MonsterList) foreach (var d in m.Drops) if (d.ItemId == ids[i]) dropped = m.Id.EndsWith("_dummy");
+            Check(!made && dropped, ids[i] + ": never crafted, dropped by a Training Yard dummy");
+        }
+
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 }); // every attack hits for max
+        g.DevOpenAllAreas();
+        var st = g.State;
+        string why;
+        g.GainItem("slingshot", 3);
+        Check(st.Bank.Count("slingshot") == 1, "one of a kind: " + st.Bank.Count("slingshot"));
+        // The slingshot fights with no arrows, and leaves any arrows in the bank alone.
+        Check(g.Equip("slingshot") && CombatStyle.Of(content, st) == SkillIds.Ranged && Ammo.Problem(content, st) == null, "a slingshot needs no arrows");
+        int sling = CombatFormulas.PlayerMaxHit(content, st);
+        st.Bank.Add("arrow_wooden", 5);
+        Check(Arrows.Firing(content, st) == null && CombatFormulas.PlayerMaxHit(content, st) == sling, "arrows add nothing to a slingshot");
+        Check(g.StartCombat("straw_dummy", out why), "fight: " + why);
+        g.Tick(20);
+        Check(!g.IsIdle && st.Bank.Count("arrow_wooden") == 5 && st.Stats.Get(Stat.ArrowsFired) == 0 && st.Stats.Get(Stat.Hits) > 0, "shoots on without using arrows");
+        g.StopAction();
+        // A crude bow with an arrow hits harder.
+        st.Bank.Add("crude_bow", 1);
+        g.Equip("crude_bow");
+        Check(CombatFormulas.PlayerMaxHit(content, st) > sling, "a crude bow with arrows out-hits the slingshot");
+
+        // The simple wand casts with no glyphs, even with a spell picked and its glyphs in the bank.
+        var sp = content.SpellList[0];
+        foreach (var gl in sp.Glyphs) st.Bank.Add(gl.ItemId, gl.Count * 10);
+        st.SpellId = sp.Id;
+        g.GainItem("simple_wand", 1);
+        Check(g.Equip("simple_wand") && Ammo.Problem(content, st) == null && Spells.Casting(content, st) == null, "a wand needs no glyphs");
+        Check(g.StartCombat("straw_dummy", out why), "wand fight: " + why);
+        g.Tick(20);
+        Check(!g.IsIdle && st.Bank.HasAll(sp.Glyphs) && st.Stats.Get(Stat.SpellsCast) == 0, "casts on without using glyphs");
+        g.StopAction();
+        st.Bank.Add("crude_staff", 1);
+        int wand = CombatFormulas.PlayerMaxHit(content, st);
+        g.Equip("crude_staff");
+        Check(CombatFormulas.PlayerMaxHit(content, st) > wand, "a crude staff with a spell out-hits the wand");
+
+        // The wooden sword is weaker than bronze.
+        Check(content.Item("wooden_sword").Equip.Accuracy < content.Item("bronze_sword").Equip.Accuracy
+            && content.Item("wooden_sword").Equip.Strength < content.Item("bronze_sword").Equip.Strength, "a wooden sword is weaker than bronze");
+    }
+
     static void BowArrows()
     {
         Check(content.ArrowList.Count == 8 && content.ArrowList[0].Id == "arrow_wooden" && content.ArrowList[0].Arrow.Level == 1, "8 arrows from Wooden");
@@ -875,7 +930,7 @@ static partial class Tests
             Check(content.PetForSkill(id) != null && content.Achievement("lvl_" + id + "_99") != null, id + " has a pet and achievements");
             var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Skill, id), g);
             bool tree = false, weapons = false;
-            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 9; } // crude + one per wood + astral
+            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 10; } // tier 0 + crude + one per wood + astral
             Check(tree && weapons, id + " wiki page lists its weapons and skill tree");
         }
         Check(Totems.KindFor(content, SkillIds.Magic) == TotemKind.Combat, "bone totems boost the new styles");

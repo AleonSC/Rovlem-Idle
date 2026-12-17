@@ -391,7 +391,7 @@ static partial class Tests
         // Every bow: Crafting carves it unstrung from logs, Fletching strings it; stringing never loses coins.
         foreach (var it in c.ItemList)
         {
-            if (it.Equip == null || it.Equip.Slot != EquipSlot.Weapon || it.Equip.SkillId != SkillIds.Ranged) continue;
+            if (it.Equip == null || it.Equip.Slot != EquipSlot.Weapon || it.Equip.SkillId != SkillIds.Ranged || it.Equip.NoAmmo) continue; // tier 0: a drop
             var carve = c.Node("crafting", "craft_unstrung_" + it.Id);
             var str = c.Node("fletching", "fletch_" + it.Id);
             Check(carve != null && str != null && carve.LevelRequired <= str.LevelRequired && carve.Group == "Bows" && str.Group == "Bows", it.Id + ": carved in Crafting, strung in Fletching");

@@ -26,14 +26,17 @@ namespace Lemrov
             var straw = c.AddMonster(new MonsterDef { Id = "straw_dummy", Weakness = SkillIds.Melee, Name = "Straw Dummy", Hitpoints = 8, MaxHit = 1, AttackLevel = 1, DefenceLevel = 1, AttackSeconds = 4.0 });
             straw.Drops.Add(new Drop("coins", 1, 1, 0.5));
             straw.Drops.Add(Drop.AsCargo("log_normal", 2, 2, 0.7));
+            straw.Drops.Add(new Drop("wooden_sword", 1, 1, 0.02)); // tier 0 weapons: one each, never crafted
             var wooden = c.AddMonster(new MonsterDef { Id = "wooden_dummy", Weakness = SkillIds.Ranged, Name = "Wooden Dummy", Hitpoints = 12, MaxHit = 2, AttackLevel = 1, DefenceLevel = 3, AttackSeconds = 3.6 });
             wooden.Drops.Add(new Drop("coins", 1, 1, 0.6));
             wooden.Drops.Add(Drop.AsCargo("log_normal", 2, 4, 0.63));
+            wooden.Drops.Add(new Drop("slingshot", 1, 1, 0.02));
             var armoured = c.AddMonster(new MonsterDef { Id = "armoured_dummy", Weakness = SkillIds.Magic, Name = "Armoured Dummy", Hitpoints = 16, MaxHit = 3, AttackLevel = 1, DefenceLevel = 6, AttackSeconds = 3.2 });
             armoured.Drops.Add(new Drop("coins", 1, 1, 0.7));
             armoured.Drops.Add(Drop.AsCargo("ore_copper", 2, 4, 0.63));
             armoured.Drops.Add(Drop.AsCargo("ore_tin", 2, 4, 0.63));
             armoured.Drops.Add(new Drop("bar_bronze", 1, 1, 0.04));
+            armoured.Drops.Add(new Drop("simple_wand", 1, 1, 0.02));
 
             var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Weakness = SkillIds.Ranged, Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
             chicken.Drops.Add(Drop.AsCargo("feather", 5, 15, 0.72));

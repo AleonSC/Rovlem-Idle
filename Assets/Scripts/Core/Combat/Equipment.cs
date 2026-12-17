@@ -29,6 +29,9 @@ namespace Lemrov
         /// <summary>Every slot the piece fills at once (a skilling outfit: head, body and legs), or null for just
         /// <see cref="Slot"/>. Taking it out of any of them takes the whole piece off (<see cref="Gear.SlotsOf"/>).</summary>
         public EquipSlot[] Covers;
+        /// <summary>Weapons: a tier 0 starter weapon (slingshot, simple wand, wooden sword) that never uses arrows or glyphs.
+        /// It gets no ammo bonus either, so it hits weaker (<see cref="Ammo.Free"/>).</summary>
+        public bool NoAmmo;
     }
 
     /// <summary>The bonuses of everything worn, added up.</summary>
@@ -121,6 +124,7 @@ namespace Lemrov
         /// <summary><see cref="Describe(EquipStats)"/> plus, for style armour, which style its accuracy and max hit need.</summary>
         public static string Describe(GameContent c, EquipStats e)
         {
+            if (e.NoAmmo && e.SkillId != SkillIds.Melee) return Describe(e) + "\nNeeds no " + (e.SkillId == SkillIds.Magic ? "glyphs" : "arrows") + " (no ammo bonus)";
             string style = ArmourStyle(e);
             if (style == null || (e.Accuracy == 0 && e.Strength == 0)) return Describe(e);
             var sk = c.Skill(style);

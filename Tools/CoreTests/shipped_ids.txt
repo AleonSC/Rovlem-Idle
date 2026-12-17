@@ -685,7 +685,9 @@ item silver_ruby_band
 item silver_ruby_pendant
 item silver_sapphire_band
 item silver_sapphire_pendant
+item simple_wand
 item skiff
+item slingshot
 item smoke_pellets
 item staff_astral
 item staff_elderwood
@@ -802,6 +804,7 @@ item wish_orb_4
 item wish_orb_5
 item wish_orb_6
 item wish_orb_7
+item wooden_sword
 item wool
 item wraith_blade
 item wyvern_shield

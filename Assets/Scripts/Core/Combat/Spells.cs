@@ -37,7 +37,7 @@ namespace Lemrov
         internal static SpellDef Casting(GameContent c, GameState s, string style)
         {
             var sp = Picked(c, s);
-            if (sp == null || style != SkillIds.Magic || !s.Bank.HasAll(sp.Glyphs)) return null;
+            if (sp == null || style != SkillIds.Magic || Ammo.Free(c, s) || !s.Bank.HasAll(sp.Glyphs)) return null;
             return sp;
         }
 
