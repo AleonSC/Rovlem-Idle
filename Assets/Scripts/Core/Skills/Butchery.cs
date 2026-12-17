@@ -4,7 +4,7 @@ namespace Lemrov
 {
     /// <summary>
     /// Cooking's Butchery (<see cref="NodeDef.Butchers"/>): each action uses one Husbandry animal from the bank and gives
-    /// raw meat (Outputs[0]) and, from the big animals, a hide or the Golden Fleece. The meat can come double: <see cref="StartChance"/> at the
+    /// raw meat (Outputs[0]), bones and, from the big animals, a hide or the Golden Fleece. The meat can come double: <see cref="StartChance"/> at the
     /// recipe's level, <see cref="PerLevel"/> more per Cooking level past it, up to <see cref="MaxChance"/>. A rare
     /// variant is the recipe's second material and gives double everything (its Yield).
     /// </summary>

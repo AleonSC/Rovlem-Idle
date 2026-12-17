@@ -43,6 +43,11 @@ Entry format:
 - Rejected: option B (slim rows grouped by category with Sell 1 / Sell… / Sell all per row).
 - Why: asked for "a better sell layout" than rows of nine steppers each; picked A ("Build A grid").
 
+## 2026-12-17: No rule on bones; Butchery gives bones
+- Decision: delete the test rule that held bones from a skilling node to 50-75% of a fighter's rate, and give
+  Butchery its bones back as in the mockup (1 / 2 / 3 by animal size).
+- Why: "i dont want a rule about bones". The rule came from an earlier session, not from the owner.
+
 ## 2026-12-17: Butchery mockup approved and built
 - Decision: build `mockups/butcher` as drawn (Butchery and Meat groups in Cooking, double-meat odds, rare variants
   give double). Two changes while building: butchering gives no bones (bones from it would far outrun a fighter's
