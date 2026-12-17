@@ -138,7 +138,7 @@ namespace UnityEngine
     public enum CursorMode { Auto, ForceSoftware }
     public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
     public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMin { get { return x; } } public float yMin { get { return y; } } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } public Vector2 position { get { return new Vector2(x, y); } } public Vector2 center { get { return new Vector2(x + width / 2, y + height / 2); } } public static bool operator ==(Rect a, Rect b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; } public static bool operator !=(Rect a, Rect b) { return !(a == b); } public override bool Equals(object o) { return o is Rect && this == (Rect)o; } public override int GetHashCode() { return 0; } }
-    public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
+    public struct Vector3 { public float x, y, z; public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; } public static Vector3 Lerp(Vector3 a, Vector3 b, float t) { return a; } public static bool operator ==(Vector3 a, Vector3 b) { return a.x == b.x && a.y == b.y && a.z == b.z; } public static bool operator !=(Vector3 a, Vector3 b) { return !(a == b); } public override bool Equals(object o) { return false; } public override int GetHashCode() { return 0; } public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
 }
 namespace UnityEngine.Events
 {

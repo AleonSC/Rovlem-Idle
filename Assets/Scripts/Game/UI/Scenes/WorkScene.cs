@@ -787,6 +787,7 @@ namespace Lemrov.Unity.UI
             if (x == bgShown) return;
             bgShown = x;
             bgStrip.style.translate = new Translate(x, 0);
+            if (dayNight != null) dayNight.Scroll(x);
         }
 
         /// <summary>Foreman mode: the hired workers (lanes 1..) take turns per trip at the foreman's pace.</summary>

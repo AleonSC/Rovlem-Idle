@@ -1,4 +1,4 @@
-# Day/night on the fishing scene + the underwater backdrop (mockup, not approved yet)
+# Day/night on the fishing scene + the underwater backdrop (approved and built: `DayNight.cs`, `DayLight.cs`, `SkillPanel.LightWater`)
 
 Real art (`bg_fishing`, `player_fish`, `spot_perch_idle`, `Underwater/lake`, `raw_perch`).
 - Strip: the 4 sky bands get the woodcutting palettes; the moon drawn into the backdrop and its path are taken out, and

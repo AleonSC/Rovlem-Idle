@@ -1,0 +1,127 @@
+using System;
+using UnityEngine;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// The time of day and how it looks (mockups/day-night, mockups/day-night-fishing): four looks (night, dawn, day,
+    /// dusk) blended between key hours, and each scene's drawn colours (<see cref="Spec"/>). The clock is
+    /// <see cref="Settings.DayNight"/>: the device's time, or a game day of 24 minutes (one hour a minute). Used by
+    /// <see cref="DayNight"/> (the work scene) and SkillPanel (Fishing's underwater backdrop). Display only.
+    /// </summary>
+    public static class DayLight
+    {
+        public const int Night = 0, Dawn = 1, Day = 2, Dusk = 3;
+        /// <summary>Hour of day and the look it has; blended between neighbours.</summary>
+        static readonly float[] KeyHours = { 0f, 4.5f, 6f, 8f, 17f, 18.75f, 20.5f, 24f };
+        static readonly int[] KeyLooks = { Night, Night, Dawn, Day, Day, Dusk, Night, Night };
+        static readonly DateTime Epoch = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        // Per look (night, dawn, day, dusk).
+        /// <summary>The sky's four bands, top to horizon.</summary>
+        public static readonly string[][] Sky =
+        {
+            new[] { "#0c1020", "#10152a", "#151b33", "#1b223c" },
+            new[] { "#3b3f78", "#7a5c92", "#d0848a", "#f2b27a" },
+            new[] { "#4f86c6", "#6a9fd6", "#8fbbe2", "#bcd8ec" },
+            new[] { "#2a2858", "#6b3a6e", "#c25a5a", "#f09050" },
+        };
+        /// <summary>Multiplied into the worker, the target and the pet.</summary>
+        public static readonly Color[] Tint = { new Color(0.5f, 0.55f, 0.72f), new Color(0.95f, 0.82f, 0.8f), new Color(1f, 1f, 1f), new Color(1f, 0.76f, 0.64f) };
+        public static readonly float[] Stars = { 1f, 0.15f, 0f, 0.1f }, Flies = { 1f, 0f, 0f, 0.3f };
+        /// <summary>Graded scenes (no colour list of their own): land and water are multiplied by these, and the water
+        /// takes <see cref="Reflect"/> of the low sky band.</summary>
+        public static readonly Vector3[] Land = { new Vector3(0.55f, 0.6f, 0.85f), new Vector3(0.95f, 0.85f, 0.9f), new Vector3(1.55f, 1.6f, 1.5f), new Vector3(1f, 0.8f, 0.75f) };
+        public static readonly Vector3[] Water = { new Vector3(0.5f, 0.6f, 0.9f), new Vector3(0.95f, 0.9f, 0.95f), new Vector3(1.4f, 1.5f, 1.55f), new Vector3(0.8f, 0.7f, 0.95f) };
+        public static readonly float[] Reflect = { 0.05f, 0.3f, 0.12f, 0.3f };
+        /// <summary>Fishing's underwater backdrop: its tint, and the light from the surface (colour and strength at the top).</summary>
+        public static readonly Color[] Under = { new Color(0.33f, 0.42f, 0.68f), new Color(0.85f, 0.76f, 0.8f), new Color(1f, 1f, 1f), new Color(0.78f, 0.6f, 0.6f) };
+        public static readonly Color[] Glow =
+        {
+            new Color(120 / 255f, 150 / 255f, 220 / 255f, 0.10f), new Color(1f, 170 / 255f, 130 / 255f, 0.16f),
+            new Color(1f, 246 / 255f, 200 / 255f, 0.16f), new Color(1f, 140 / 255f, 90 / 255f, 0.18f),
+        };
+
+        /// <summary>
+        /// A scene's backdrop as drawn (Tools/ArtGen anim.py): its 4 sky band colours, then either its land colours with
+        /// a colour per look (<see cref="LandLooks"/>) or, without them, its water colours (graded with <see cref="Water"/>;
+        /// every other colour with <see cref="Land"/>). <see cref="Hide"/>: colours drawn into the sky (a moon) that
+        /// become sky again; <see cref="PathToWater"/>: its see-through pixels (the moon's path) become water again.
+        /// </summary>
+        public sealed class Spec
+        {
+            public string[] Sky, LandColours, WaterColours, Hide;
+            public string[][] LandLooks;
+            public bool PathToWater;
+            /// <summary>Art rows: where the sun and moon set, how high they climb; stars above StarRows.</summary>
+            public int Horizon, Rise, StarRows;
+            public int FlyCount; public float FlyTop, FlyBottom, FlyBob;
+            /// <summary>The sun's or moon's path on the water, art rows (0: none).</summary>
+            public int GlintTop, GlintBottom;
+        }
+
+        public static Spec SpecFor(string skillId)
+        {
+            if (skillId == "woodcutting")
+                return new Spec
+                {
+                    Sky = new[] { "#232b38", "#28323f", "#2e3946", "#35404b" },
+                    LandColours = new[] { "#1f2e29", "#2a3a34", "#57803d", "#3b5a2c", "#e8d47a", "#33261b" }, // pines, hills, grass top, grass, flowers, dirt
+                    LandLooks = new[]
+                    {
+                        new[] { "#121c1c", "#18241f", "#2e4a33", "#213726", "#6a6a5a", "#1c1612" },
+                        new[] { "#2c3348", "#3d4450", "#6f8a55", "#4e6640", "#e8c890", "#4a3428" },
+                        new[] { "#3f6e58", "#50805e", "#6ea84a", "#4c7c36", "#f2dc78", "#6a4a2e" },
+                        new[] { "#2a2232", "#382a34", "#5e6a40", "#44482e", "#d8a868", "#3e2a20" },
+                    },
+                    Horizon = 30, Rise = 26, StarRows = 17, FlyCount = 9, FlyTop = 27, FlyBottom = 38, FlyBob = 3,
+                };
+            if (skillId == "fishing")
+                return new Spec
+                {
+                    Sky = new[] { "#2b3550", "#3a4260", "#59506a", "#8a6670" },
+                    WaterColours = new[] { "#6a8aa4", "#3a5c78", "#5a80a0", "#2f5470", "#43688a", "#294a66", "#3b6080", "#23405a", "#4a7090" },
+                    Hide = new[] { "#f2e6c4", "#d8caa4" }, PathToWater = true,
+                    Horizon = 24, Rise = 22, StarRows = 16, FlyCount = 7, FlyTop = 34, FlyBottom = 40, FlyBob = 2,
+                    GlintTop = 27, GlintBottom = 41,
+                };
+            return null;
+        }
+
+        /// <summary>The hour shown now (0..24) for a <see cref="Settings.DayNight"/> mode.</summary>
+        public static double HourNow(int mode)
+        {
+            if (mode == Settings.DayNightGameCycle) return (DateTime.UtcNow - Epoch).TotalMinutes % 24.0;
+            return DateTime.Now.TimeOfDay.TotalHours;
+        }
+
+        /// <summary>The two looks <paramref name="hour"/> falls between, and how far it is from a to b (0..1).</summary>
+        public static void Blend(float hour, out int a, out int b, out float t)
+        {
+            int k = 0;
+            while (k < KeyHours.Length - 2 && KeyHours[k + 1] <= hour) k++;
+            t = Mathf.Clamp01((hour - KeyHours[k]) / (KeyHours[k + 1] - KeyHours[k]));
+            a = KeyLooks[k];
+            b = KeyLooks[k + 1];
+        }
+
+        /// <summary>Fishing's underwater lighting now: false when day and night are off (shown as drawn).</summary>
+        public static bool Underwater(out Color tint, out Color glow)
+        {
+            tint = Color.white;
+            glow = Color.clear;
+            int mode = Settings.DayNight;
+            if (mode == Settings.DayNightOff) return false;
+            int a, b; float t;
+            Blend((float)HourNow(mode), out a, out b, out t);
+            tint = Color.Lerp(Under[a], Under[b], t);
+            glow = Color.Lerp(Glow[a], Glow[b], t);
+            return true;
+        }
+
+        public static Color32 Hex(string h)
+        {
+            return new Color32(Convert.ToByte(h.Substring(1, 2), 16), Convert.ToByte(h.Substring(3, 2), 16), Convert.ToByte(h.Substring(5, 2), 16), 255);
+        }
+    }
+}

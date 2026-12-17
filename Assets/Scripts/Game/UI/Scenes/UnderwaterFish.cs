@@ -26,7 +26,7 @@ namespace Lemrov.Unity.UI
             public VisualElement El;
             public int Px;
             public float X, Y, TargetX, TargetY, Speed, Wait, Phase;
-            public bool Right;
+            public bool Right, Far;
             public int ShownX = int.MinValue, ShownY = int.MinValue;
             public bool ShownRight;
         }
@@ -35,6 +35,9 @@ namespace Lemrov.Unity.UI
         readonly List<Fish> fish = new List<Fish>();
         readonly System.Random rand = new System.Random();
         float scale = -1, offX, offY, time;
+
+        /// <summary>The water shown while you aren't fishing: Art/Underwater/empty (and its blur), nothing in it.</summary>
+        public const string IdleWater = "empty";
 
         /// <summary>The underwater scene for a node, or null when it has none (then the skill's own backdrop shows).</summary>
         public static Texture2D Scene(NodeDef n) { return Pick("Underwater", n); }
@@ -68,6 +71,21 @@ namespace Lemrov.Unity.UI
 
         public UnderwaterFish(VisualElement backdrop) { host = backdrop; }
 
+        Color light = Color.white;
+        /// <summary>Day and night: the water's tint now (SkillPanel.LightWater); far fish are darker on top of it.</summary>
+        public void SetLight(Color tint)
+        {
+            if (tint == light) return;
+            light = tint;
+            foreach (var f in fish) Light(f);
+        }
+
+        void Light(Fish f)
+        {
+            var c = f.Far ? new Color(FarTint.r * light.r, FarTint.g * light.g, FarTint.b * light.b, 1f) : light;
+            f.El.style.unityBackgroundImageTintColor = c;
+        }
+
         /// <summary>Fills the water with a node's catch (null or no fish: empties it).</summary>
         public void SetNode(NodeDef n)
         {
@@ -84,7 +102,8 @@ namespace Lemrov.Unity.UI
                 f.El.AddToClassList("backdrop-fx");
                 f.El.pickingMode = PickingMode.Ignore;
                 f.El.style.backgroundImage = new StyleBackground(tex);
-                if (Far[i]) f.El.style.unityBackgroundImageTintColor = FarTint;
+                f.Far = Far[i];
+                Light(f);
                 f.X = Rand(0, SceneW - f.Px);
                 f.Y = Rand(TopY, FloorY - f.Px);
                 f.Speed = Far[i] ? Rand(5f, 9f) : Rand(9f, 15f);

@@ -922,10 +922,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
-  - Day and night (`DayNight.cs`, woodcutting so far): the backdrop's drawn colours are swapped per time of day and
-    split into sky and land layers, with the sun, moon and stars between them and fireflies in front; the sprites on
-    stage take its tint. Clock from `Settings.DayNight` (device clock, a 24-minute game day, or off). Needs readable
-    `Anim/bg_*` (PixelArtImporter). Another skill needs its backdrop's colours and four palettes added there.
+  - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting and fishing): the backdrop's drawn
+    colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,
+    the sun's or moon's path on water, and fireflies in front; the sprites on stage take its tint. Clock from
+    `Settings.DayNight` (device clock, a 24-minute game day, or off). Needs readable `Anim/bg_*` (PixelArtImporter).
+    Another skill needs a `DayLight.Spec`: its sky band colours, then its land colours with four looks each, or its
+    water colours (graded). Fishing's underwater backdrop is tinted and lit from the surface too (`SkillPanel.LightWater`).
   - Pet and achievements (`WorkScene.SyncPet` / `Banner`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
@@ -976,7 +978,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart): strips and `<skill id>.txt` (where they
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records
-  in `FX`. Fishing swaps its backdrop while you fish a spot: the water under it (`Art/Underwater/<node id>` or
+  in `FX`. Fishing's backdrop is empty water while you aren't fishing (`Art/Underwater/empty`), and swaps while you fish a spot: the water under it (`Art/Underwater/<node id>` or
   `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's
   raw fish swimming about in it (`Scenes/UnderwaterFish`); a change of water cross-fades (`SkillPanel.RefreshUnderwater`).
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
