@@ -204,13 +204,8 @@ namespace Lemrov.Unity
         void OnDailyDone(DailyTask t) { if (!Quiet) Play("notify", 0.7f); }
         void OnKill(string monsterId) { if (!Quiet) Play("kill", 0.7f, 0.08f); }
         void OnEquip() { if (!Quiet) Play("equip", 0.6f, 0.08f); }
-        /// <summary>A combat death (the Reaper comes with every one): the owner's death jingle and the Reaper's bell.</summary>
-        void OnReaper(ReaperVisit visit)
-        {
-            if (Quiet) return;
-            Play("death", 0.5f, 0f);
-            Play("reaper", 0.8f, 0f);
-        }
+        /// <summary>A combat death (the Reaper comes with every one): the owner's death jingle.</summary>
+        void OnReaper(ReaperVisit visit) { if (!Quiet) Play("death", 0.5f, 0f); }
 
         // ---------------- playback ----------------
 

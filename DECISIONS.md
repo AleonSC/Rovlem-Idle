@@ -7,8 +7,8 @@ Entry format:
 
 ```
 ## 2026-12-17: Death jingle
-- Decision: the owner's "depressing death notification" mp3 plays on each combat death (together with the Reaper's
-  bell, the owner's pick over replacing it), dips the music like the level-up jingle, and plays once in the Welcome back reveal on the Reaper alert.
+- Decision: the owner's "depressing death notification" mp3 plays on each combat death (in place of the Reaper's
+  bell: the owner tried both together and dropped the bell), dips the music like the level-up jingle, and plays once in the Welcome back reveal on the Reaper alert.
 - Why: "add a sound effect when you die that works like the level up jingle and plays on return as well".
 
 ## 2026-12-17: Tool bar costs halved
