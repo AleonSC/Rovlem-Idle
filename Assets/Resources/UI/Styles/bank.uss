@@ -50,7 +50,6 @@
 .bank-sort-label { margin-right: 6px; }
 .bank-sort .chip { padding: 3px 10px; margin: 0 6px 0 0; }
 .sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
-.sell-row-item.locked { opacity: 0.45; }
 .bank-picking .item-tile:hover { border-color: var(--gold); scale: 1.08 1.08; }
 
 /* ---------------- The bank (BankPanel), banner style ----------------

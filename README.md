@@ -104,7 +104,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   is saved (`item`, `onlyNew` on each step).
 
 ### Economy
-- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
+- **Money & shop**: coins come from selling items (Shop → Sell only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter sits at the
   top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
   (tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
   - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
@@ -128,6 +128,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     that skill's workers cost to hire (1.5K with only the 2nd, 15K with all four). It only runs down while that
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
+  - **Temp worker** (`Game.TempWorker.cs`, `TempWorkerWindow.cs`): the same corner button shows from the Practitioner
+    rank (level 40 in a skill without ranks) while nobody is hired, and opens the Temp Worker popup instead of
+    Overtime. Booked in 1 h steps up to 8 h like overtime; an hour costs `GameRules.TempWorkerCostPerLevel` (15) ×
+    skill level. `SkillBoosts.Temp` adds one worker to `WorkerPower` and a lane to the scene (`SkillBoosts.Crew`), but
+    `Hired` stays 0 (farmhands, the foreman and overtime ignore it). Runs down while the skill is trained, not on
+    plots or pens (`Game.CrewTimeLeft` / `SpendCrewTime`). Hiring the first worker (`Game.Buy`) ends it and refunds
+    the coins its time left cost (`GameState.TempWorkersPaid`, shrunk as the time is used). Saved as `"tempWorkers"`
+    (`left`, `paid`; additive).
   - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
@@ -830,9 +838,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and a strip checking off the owned ones. Portrait: a dim speed strip,
   group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Encyclopedia, Yield, Workers,
   Foreman, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square
-  tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Sell: a dim summary
-  strip with the red "Sell all unlocked", sort chips, and a row per item with the −100…+100 counter, Max and its own red
-  Sell. The skill header shows a "×N speed" pill once anything is bought.
+  tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Sell (`ShopPanel.Sell.cs`):
+  a filter box and sort chips over a grid of item tiles (count, name, worth, padlock if locked); the picked tile's sell
+  card at the right (under the grid in portrait): portrait, have / each / all worth, amount field with −/+, a slider,
+  quick picks (1, 10, 100, Half, Keep 1, All), one red SELL with the coins you get, and Lock/Unlock; a footer with the
+  unlocked worth and the red "Sell all unlocked". The skill header shows a "×N speed" pill once anything is bought.
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
   action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.

@@ -378,6 +378,87 @@ static partial class Tests
         Check(Math.Abs(big.State.Stats.Get(Stat.SkillSeconds("woodcutting")) - 5000) < 1e-6, "seconds trained still exact");
     }
 
+    static void TempWorkerRules()
+    {
+        Func<int, int, Game> make = (level, rank) =>
+        {
+            var x = NewGame();
+            x.State.Bank.Add(ItemIds.Coins, 10000000);
+            x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(level);
+            x.State.Ranks["woodcutting"] = rank;
+            return x;
+        };
+        string why;
+        // Opens at the Practitioner rank, not before; never for combat or farm plots.
+        var early = make(39, Ranks.Apprentice);
+        Check(!early.TempWorkerOpen("woodcutting") && early.CanBuyTempWorker("woodcutting").StartsWith("Requires"), "apprentices can't: " + early.CanBuyTempWorker("woodcutting"));
+        Check(!early.TempWorkerSkill("melee") && !early.TempWorkerSkill("farming") && early.TempWorkerSkill("smithing"), "skills that hire workers, not plots");
+        var g = make(45, Ranks.Practitioner);
+        Check(g.TempWorkerOpen("woodcutting"), "practitioners can");
+        long cost = g.TempWorkerCost("woodcutting");
+        Check(cost == 45 * GameRules.TempWorkerCostPerLevel, "an hour costs 15 per level: " + cost);
+        long coins = g.State.Coins;
+        Check(g.BuyTempWorker("woodcutting", out why), "book an hour: " + why);
+        Check(g.State.Coins == coins - cost && g.State.Stats.Get(Stat.TempWorkerCoins) == cost && g.State.Stats.Get(Stat.TempWorkerHours) == 1, "paid and counted");
+        var b = g.Boosts("woodcutting");
+        Check(b.Temp && b.Hired == 0 && b.Crew == 2 && Math.Abs(b.SpeedMultiplier - 2) < 1e-9, "a temp worker is one more worker: x2");
+        var node = content.Node("woodcutting", "tree_normal");
+        Check(Math.Abs(g.XpShare(node) - 0.5) < 1e-9, "no XP from it: half per action, same per hour");
+        Check(g.ActionSeconds(node, false) > g.ActionSeconds(node) * 1.9, "left out of day-long sizes (it runs out)");
+        // Only runs down while training the skill.
+        g.Tick(500);
+        g.StartSkill("mining", "rock_copper", out why);
+        g.Tick(500);
+        Check(g.State.TempWorkerLeft("woodcutting") == 3600, "only runs down while woodcutting");
+        // Cap and max.
+        Check(g.TempWorkerMaxHours("woodcutting") == 7 && g.BuyTempWorker("woodcutting", 9, out why), "max fits 7 more: " + why);
+        Check(g.State.TempWorkerLeft("woodcutting") == 8 * 3600 && g.CanBuyTempWorker("woodcutting").StartsWith("Up to"), "8h cap");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.TempWorkerLeft("woodcutting") == 8 * 3600 && Math.Abs(back.TempWorkersPaid["woodcutting"] - 8 * cost) < 1e-6, "saved with what it cost");
+
+        // Runs out mid-tick at the exact moment: one big tick = many small ones.
+        var big = make(45, Ranks.Practitioner);
+        var small = make(45, Ranks.Practitioner);
+        int ended = 0;
+        big.TempWorkerEnded += id => ended++;
+        foreach (var x in new[] { big, small })
+        {
+            x.BuyTempWorker("woodcutting", out why);
+            x.StartSkill("woodcutting", "tree_normal", out why);
+        }
+        big.Tick(5000);
+        for (int i = 0; i < 10000; i++) small.Tick(0.5);
+        double nb = big.State.Stats.Get(Stat.SkillActions("woodcutting")), ns = small.State.Stats.Get(Stat.SkillActions("woodcutting"));
+        var plain = make(45, Ranks.Practitioner);
+        plain.StartSkill("woodcutting", "tree_normal", out why);
+        plain.Tick(5000);
+        double np = plain.State.Stats.Get(Stat.SkillActions("woodcutting"));
+        Check(nb > np * 1.6 && nb < np * 1.8, "a temp worker for 3600 of 5000s gives ~+72% actions: " + nb + " vs " + np);
+        Check(Math.Abs(nb - ns) <= 1, "small ticks match: " + ns);
+        Check(big.State.TempWorkerLeft("woodcutting") == 0 && !big.State.TempWorkersPaid.ContainsKey("woodcutting") && ended == 1, "ran out once: " + ended);
+        double xpTemp = big.State.Skill("woodcutting").Xp, xpPlain = plain.State.Skill("woodcutting").Xp;
+        Check(Math.Abs(xpTemp - xpPlain) <= xpPlain * 0.01, "XP per hour unchanged: " + xpTemp + " vs " + xpPlain);
+
+        // A hire replaces it and refunds what the time left cost (paid price, not today's).
+        var h = make(60, Ranks.Practitioner);
+        h.BuyTempWorker("woodcutting", 4, out why);
+        long paid = 4 * h.TempWorkerCost("woodcutting");
+        h.StartSkill("woodcutting", "tree_normal", out why);
+        h.Tick(3600);
+        h.StopAction();
+        Check(Math.Abs(h.State.TempWorkersPaid["woodcutting"] - paid * 0.75) < 1, "an hour used: 3/4 of it is left to refund");
+        Check(!h.Buy("woodcutting_worker2", out why), "still no hiring below Master: " + why);
+        h.State.Ranks["woodcutting"] = Ranks.Master;
+        long before = h.State.Coins;
+        Check(h.Buy("woodcutting_worker2", out why), "hire: " + why);
+        long worker = content.Upgrade("woodcutting_worker2").CostAt(0);
+        Check(h.State.Coins == before - worker + (long)Math.Round(paid * 0.75), "refunded: " + (h.State.Coins - before + worker));
+        var hb = h.Boosts("woodcutting");
+        Check(h.State.TempWorkerLeft("woodcutting") == 0 && !hb.Temp && hb.Hired == 1 && hb.Crew == 2, "the hire took its place");
+        Check(!h.TempWorkerOpen("woodcutting") && h.CanBuyTempWorker("woodcutting") == "You have hired workers", "no more temp workers once hired");
+        Check(h.State.Stats.Get(Stat.TempWorkerCoins) == paid - (long)Math.Round(paid * 0.75), "the stat counts what it really cost");
+    }
+
     static void ForemanRules()
     {
         Func<Game> make = () =>
