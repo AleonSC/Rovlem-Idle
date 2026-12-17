@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Death jingle
+- Decision: the owner's "depressing death notification" mp3 plays on each combat death (in place of the Reaper's
+  bell), dips the music like the level-up jingle, and plays once in the Welcome back reveal on the Reaper alert.
+- Why: "add a sound effect when you die that works like the level up jingle and plays on return as well".
+
 ## 2026-12-17: Tool bar costs halved
 - Decision: every shop tool tier costs half the bars (25/50/100/200/400 instead of 50/100/200/400/800); coins and
   levels unchanged.
