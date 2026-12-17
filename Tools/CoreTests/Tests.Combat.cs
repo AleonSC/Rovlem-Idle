@@ -116,8 +116,8 @@ static partial class Tests
         }
     }
 
-    /// <summary>Melee plate of each armour tier (ArmourTiers): bronze (tier 1) ... astralite (tier 7), at [tier - 1].</summary>
-    static readonly string[] PlateTiers = { "bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite" };
+    /// <summary>Melee plate of each armour tier (ArmourTiers): copper (tier 1) ... astralite (tier 10), at [tier - 1].</summary>
+    static readonly string[] PlateTiers = { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" };
 
     /// <summary>A player at <paramref name="level"/> in every combat skill wearing a full plate set of
     /// <paramref name="tier"/> (sword, helmet, body, legs, shield), or nothing at <see cref="ArmourTiers.None"/>.</summary>
@@ -159,10 +159,11 @@ static partial class Tests
         Check(CombatFormulas.MatchupOf(weak.State, top) == Matchup.Beyond, "a fresh profile sees the last monster as beyond reach");
     }
 
-    /// <summary>Leather (Ranged) and robes (Magic) of each tier, worst first, as head / body / legs ids.</summary>
+    /// <summary>Leather (Ranged) and robes (Magic) of each tier, worst first, as head / body / legs ids; null where the
+    /// style has no set of that tier yet (4, 6 and 8).</summary>
     static readonly string[][] StyleArmourTiers = {
-        new[] { "leather", "studded", "hardleather", "trollhide", "wyvernhide", "drakehide", "rifthide" },
-        new[] { "apprentice", "initiate", "adept", "mystic", "arcane", "void", "astral" } };
+        new[] { "leather", "studded", "hardleather", null, "trollhide", null, "wyvernhide", null, "drakehide", "rifthide" },
+        new[] { "apprentice", "initiate", "adept", null, "mystic", null, "arcane", null, "void", "astral" } };
 
     /// <summary>Leather and robes block less than plate, but with a shield neither can be one-shot past the eat line
     /// one tier behind (late tiers get extra defence for it); plate still blocks the most.</summary>
@@ -177,6 +178,7 @@ static partial class Tests
                 for (int k = 0; k < StyleArmourTiers.Length; k++)
                 {
                     string n = StyleArmourTiers[k][t - 1];
+                    if (n == null) continue;
                     var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom" };
                     var g = Fighter(m.CombatLevel, ArmourTiers.None);
                     foreach (var id in pieces) g.State.Bank.Add(id, 1);
@@ -191,21 +193,21 @@ static partial class Tests
         }
     }
 
-    /// <summary>Armour tiers are set on the items (bronze, leather and apprentice tier 1 ... astralite, rifthide and astral
-    /// tier 7; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (a gap counts
+    /// <summary>Armour tiers are set on the items (copper, leather and apprentice tier 1 ... astralite, rifthide and astral
+    /// tier 10; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (a gap counts
     /// as none), rounded down; each tier behind a monster's raises its accuracy and max hit.</summary>
     static void ArmourTierPenalty()
     {
         for (int t = 1; t <= ArmourTiers.Max; t++)
         {
             foreach (var id in new[] { PlateTiers[t - 1] + "_helmet", StyleArmourTiers[0][t - 1] + "_body", StyleArmourTiers[1][t - 1] + "_robe_bottom" })
-                Check(content.Item(id).Equip.ArmourTier == t, id + " is tier " + t);
+                if (!id.StartsWith("_")) Check(content.Item(id).Equip.ArmourTier == t, id + " is tier " + t);
             Check(content.Item(PlateTiers[t - 1] + "_shield").Equip.ArmourTier == ArmourTiers.None && content.Item(PlateTiers[t - 1] + "_sword").Equip.ArmourTier == ArmourTiers.None, "shields and weapons have no tier");
         }
-        Check(content.Item("golem_helm").Equip.ArmourTier == 4 && content.Item("frostplate").Equip.ArmourTier == 5, "rare pieces carry their own tier");
+        Check(content.Item("golem_helm").Equip.ArmourTier == 5 && content.Item("frostplate").Equip.ArmourTier == 7, "rare pieces carry their own tier");
         Check(content.Item("outfit_mining").Equip.ArmourTier == ArmourTiers.None && content.Item("burlap_hood").Equip.ArmourTier == ArmourTiers.None, "skilling and thieving gear has no tier");
-        var g = Fighter(30, 3);
-        Check(ArmourTiers.Of(content, g.State) == 3, "full steel is tier 3");
+        var g = Fighter(30, 4);
+        Check(ArmourTiers.Of(content, g.State) == 4, "full steel is tier 4");
         Check(g.Unequip(EquipSlot.Head), "helmet off");
         Check(ArmourTiers.Of(content, g.State) == 2, "a missing helmet pulls steel down to tier 2");
         Check(ArmourTiers.Of(content, NewGame().State) == ArmourTiers.None, "nothing worn: none");
@@ -223,7 +225,7 @@ static partial class Tests
     }
 
     /// <summary>Armour soaks defence / (defence + ArmourSoak) of every hit. At the Elder Drake, plenty of food and no
-    /// armour still dies (one hit can finish you from where you eat); a full starsteel set doesn't.</summary>
+    /// armour still dies (one hit can finish you from where you eat); a full starforged set doesn't.</summary>
     static void ArmourSoaksLateHits()
     {
         var bare = NewGame();
@@ -235,8 +237,8 @@ static partial class Tests
             var g = new Game(content, GameState.CreateNew("p", "T", T0), new SystemRng(5));
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, 90);
             g.DevOpenAllAreas();
-            g.State.Bank.Add("starsteel_sword", 1);
-            if (armour) foreach (var id in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_shield" }) g.State.Bank.Add(id, 1);
+            g.State.Bank.Add("starforged_sword", 1);
+            if (armour) foreach (var id in new[] { "starforged_helmet", "starforged_platebody", "starforged_platelegs", "starforged_shield" }) g.State.Bank.Add(id, 1);
             g.EquipBest();
             g.State.Bank.Add("moonray", 100000);
             g.SetFood("moonray");
@@ -252,8 +254,8 @@ static partial class Tests
         Check(naked.State.Stats.Get(Stat.Deaths) > 0, "no armour: the Elder Drake kills you, food or not");
         var armoured = fight(true);
         double soak = CombatFormulas.DamageReduction(content, armoured.State);
-        Check(soak > 0.45 && soak < 0.6, "a starsteel set soaks about half: " + soak);
-        Check(armoured.State.Stats.Get(Stat.Deaths) == 0 && armoured.State.Stats.Get(Stat.Kills("elder_drake")) > 0, "starsteel (a tier behind): an hour of drakes, no deaths");
+        Check(soak > 0.45 && soak < 0.6, "a starforged set soaks about half: " + soak);
+        Check(armoured.State.Stats.Get(Stat.Deaths) == 0 && armoured.State.Stats.Get(Stat.Kills("elder_drake")) > 0, "starforged (a tier behind): an hour of drakes, no deaths");
     }
 
     static void CombatDeath()
@@ -453,7 +455,7 @@ static partial class Tests
 
     static void LateMonsters()
     {
-        // At the monster's level with starsteel and the best fish, an hour of fighting has no deaths;
+        // At the monster's level with starsteel (starforged for the drake: a tier behind it) and the best fish, an hour of fighting has no deaths;
         // with no gear and no food you lose. Every late monster has a rare gear drop only it gives.
         foreach (var m in new[] { "stone_golem", "wraith", "frost_giant", "elder_drake" })
         {
@@ -467,7 +469,7 @@ static partial class Tests
                 foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints }) g.State.Skill(sk).Xp = XpTable.XpForLevel(lvl);
                 if (geared)
                 {
-                    foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add("starsteel_" + p, 1);
+                    foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add((m == "elder_drake" ? "starforged_" : "starsteel_") + p, 1);
                     g.EquipBest();
                     g.State.Bank.Add("moonray", 100000);
                     g.SetFood("moonray");
@@ -545,7 +547,7 @@ static partial class Tests
         var g = NewGame(3);
         string why;
         Check(CombatStyle.Of(content, g.State) == SkillIds.Melee, "bare hands are melee");
-        foreach (var id in new[] { "bow_normal", "staff_normal", "bronze_sword" }) g.State.Bank.Add(id, 1);
+        foreach (var id in new[] { "bow_normal", "staff_normal", "copper_sword" }) g.State.Bank.Add(id, 1);
         g.State.Bank.Add("arrow_wooden", 1000); g.State.Bank.Add("glyph_air", 1000); // Ranged and Magic need ammo
         g.State.Bank.Add("shrimp", 500); g.SetFood("shrimp"); // and food: no HP regen
         Check(g.Equip("bow_normal", out why), "wear a bow at Ranged 1: " + why);
@@ -589,12 +591,12 @@ static partial class Tests
         // Weapons and style armour need their own style.
         var a = NewGame();
         a.State.Skill(SkillIds.Ranged).Xp = XpTable.XpForLevel(20);
-        foreach (var id in new[] { "steel_helmet", "steel_sword", "bow_willow", "staff_willow", "duskite_helmet" }) a.State.Bank.Add(id, 1);
+        foreach (var id in new[] { "iron_helmet", "iron_sword", "bow_willow", "staff_willow", "titanium_helmet" }) a.State.Bank.Add(id, 1);
         Check(CombatStyle.BestLevel(a.State) == 20 && CombatStyle.Level(a.State) == 8, "best style 20, combat level 8: " + CombatStyle.Level(a.State));
-        Check(!a.Equip("steel_helmet", out why) && why == "Requires Melee level 20", "plate needs Melee: " + why);
-        Check(!a.Equip("steel_sword", out why) && why == "Requires Melee level 20", "sword still needs Melee: " + why);
+        Check(!a.Equip("iron_helmet", out why) && why == "Requires Melee level 20", "plate needs Melee: " + why);
+        Check(!a.Equip("iron_sword", out why) && why == "Requires Melee level 20", "sword still needs Melee: " + why);
         Check(!a.Equip("staff_willow", out why) && why == "Requires Magic level 20", "staff needs Magic: " + why);
-        Check(!a.Equip("duskite_helmet", out why) && why == "Requires Melee level 40", "plate names Melee: " + why);
+        Check(!a.Equip("titanium_helmet", out why) && why == "Requires Melee level 40", "plate names Melee: " + why);
         Check(a.Equip("bow_willow", out why), "bow with Ranged 20");
         // Monsters roll against your combat level, whatever you hold.
         var m = content.Monster("skeleton");
@@ -663,8 +665,8 @@ static partial class Tests
         Check(g.StartCombat("straw_dummy", out why) && st.SpellId == "water_bolt", "picked Water Bolt by itself: " + why + " " + st.SpellId);
         g.StopAction();
         // Melee needs nothing.
-        st.Bank.Add("bronze_sword", 1);
-        Check(g.Equip("bronze_sword") && Ammo.Problem(content, st) == null, "melee needs no ammo");
+        st.Bank.Add("copper_sword", 1);
+        Check(g.Equip("copper_sword") && Ammo.Problem(content, st) == null, "melee needs no ammo");
         g.Equip("staff_normal");
         g.SetSpell("air_bolt");
 
@@ -757,8 +759,8 @@ static partial class Tests
         Check(CombatFormulas.PlayerMaxHit(content, st) > wand, "a crude staff with a spell out-hits the wand");
 
         // The wooden sword is weaker than bronze.
-        Check(content.Item("wooden_sword").Equip.Accuracy < content.Item("bronze_sword").Equip.Accuracy
-            && content.Item("wooden_sword").Equip.Strength < content.Item("bronze_sword").Equip.Strength, "a wooden sword is weaker than bronze");
+        Check(content.Item("wooden_sword").Equip.Accuracy < content.Item("copper_sword").Equip.Accuracy
+            && content.Item("wooden_sword").Equip.Strength < content.Item("copper_sword").Equip.Strength, "a wooden sword is weaker than bronze");
     }
 
     static void BowArrows()
@@ -1126,7 +1128,7 @@ static partial class Tests
     static void ReaperTakesGear()
     {
         var g = DeathGame();
-        foreach (var id in new[] { "bronze_sword", "bronze_helmet", "bronze_shield" }) { g.State.Bank.Add(id, 1); Check(g.Equip(id), "wear " + id); }
+        foreach (var id in new[] { "copper_sword", "copper_helmet", "copper_shield" }) { g.State.Bank.Add(id, 1); Check(g.Equip(id), "wear " + id); }
         ReaperVisit? came = null;
         g.ReaperCame += v => came = v;
         Die(g);
@@ -1135,43 +1137,43 @@ static partial class Tests
         string why;
         Check(!g.StartCombat("dragon", out why) && why.Contains("Reaper"), "no fighting while he waits: " + why);
         Check(g.CanStartSkill("woodcutting", "tree_normal") == null, "skilling still works");
-        Check(g.GiveToReaper("bronze_platebody") != null, "only what you wore");
-        Check(g.GiveToReaper("bronze_sword") == null, "give him the sword");
-        Check(!Reaper.Awaits(g.State) && g.State.Reaper.Keep["bronze_sword"] == 1, "the sword is in his Keep");
-        Check(Gear.Worn(g.State, EquipSlot.Weapon) == null && g.State.Bank.Count("bronze_sword") == 0, "and gone from you");
-        Check(Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "the rest stays worn");
+        Check(g.GiveToReaper("copper_platebody") != null, "only what you wore");
+        Check(g.GiveToReaper("copper_sword") == null, "give him the sword");
+        Check(!Reaper.Awaits(g.State) && g.State.Reaper.Keep["copper_sword"] == 1, "the sword is in his Keep");
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == null && g.State.Bank.Count("copper_sword") == 0, "and gone from you");
+        Check(Gear.Worn(g.State, EquipSlot.Head) == "copper_helmet", "the rest stays worn");
         Check(g.StartCombat("dragon", out why), "fighting opens again: " + why);
         Check(g.State.Stats.Get(Stat.ReaperTaken) == 1 && !Reaper.Marked(g.State), "counted, and no Mark");
 
         // An item taken off after death (into the bank) can still be given.
         var g2 = DeathGame();
-        g2.State.Bank.Add("bronze_helmet", 1);
-        g2.Equip("bronze_helmet");
+        g2.State.Bank.Add("copper_helmet", 1);
+        g2.Equip("copper_helmet");
         Die(g2);
         g2.Unequip(EquipSlot.Head);
-        Check(g2.GiveToReaper("bronze_helmet") == null && g2.State.Bank.Count("bronze_helmet") == 0, "taken from the bank");
+        Check(g2.GiveToReaper("copper_helmet") == null && g2.State.Bank.Count("copper_helmet") == 0, "taken from the bank");
     }
 
     static void ReaperKeepToll()
     {
-        var item = content.Item("bronze_platebody");
+        var item = content.Item("copper_platebody");
         Check(Reaper.Toll(item) == Math.Max(GameRules.ReaperTollMin, (long)Math.Ceiling(item.SellValue * GameRules.ReaperTollShare)), "toll is a share of the value");
         Check(Reaper.Toll(content.Item("log_normal")) == GameRules.ReaperTollMin, "never below the minimum");
         var g = DeathGame();
-        g.State.Bank.Add("bronze_platebody", 1);
-        g.Equip("bronze_platebody");
+        g.State.Bank.Add("copper_platebody", 1);
+        g.Equip("copper_platebody");
         Die(g);
-        g.GiveToReaper("bronze_platebody");
+        g.GiveToReaper("copper_platebody");
         long toll = Reaper.Toll(item);
         g.State.Bank.Take(ItemIds.Coins, g.State.Coins);
-        Check(g.ReclaimFromReaper("bronze_platebody") != null, "no coins, no toll");
+        Check(g.ReclaimFromReaper("copper_platebody") != null, "no coins, no toll");
         g.State.Bank.Add(ItemIds.Coins, toll);
-        double gained = g.State.Stats.Get(Stat.ItemGained("bronze_platebody"));
-        Check(g.ReclaimFromReaper("bronze_platebody") == null, "pay the toll");
-        Check(g.State.Coins == 0 && g.State.Bank.Count("bronze_platebody") == 1 && g.State.Reaper.Keep.Count == 0, "coins for the item");
-        Check(g.State.Stats.Get(Stat.ItemGained("bronze_platebody")) == gained, "a return, not a new find");
+        double gained = g.State.Stats.Get(Stat.ItemGained("copper_platebody"));
+        Check(g.ReclaimFromReaper("copper_platebody") == null, "pay the toll");
+        Check(g.State.Coins == 0 && g.State.Bank.Count("copper_platebody") == 1 && g.State.Reaper.Keep.Count == 0, "coins for the item");
+        Check(g.State.Stats.Get(Stat.ItemGained("copper_platebody")) == gained, "a return, not a new find");
         Check(g.State.Stats.Get(Stat.ReaperTolls) == 1 && g.State.Stats.Get(Stat.ReaperCoins) == toll, "counted");
-        Check(g.ReclaimFromReaper("bronze_platebody") != null, "nothing left to buy back");
+        Check(g.ReclaimFromReaper("copper_platebody") != null, "nothing left to buy back");
     }
 
     static void ReaperMark()
@@ -1206,12 +1208,12 @@ static partial class Tests
     static void ReaperOfferGone()
     {
         var g = DeathGame();
-        g.State.Bank.Add("bronze_sword", 1);
-        g.Equip("bronze_sword");
+        g.State.Bank.Add("copper_sword", 1);
+        g.Equip("copper_sword");
         Die(g);
         Check(g.AcceptReaperMark() != null, "no Mark while he can still take the sword");
         g.Unequip(EquipSlot.Weapon);
-        g.State.Bank.Take("bronze_sword", 1); // sold since
+        g.State.Bank.Take("copper_sword", 1); // sold since
         Check(g.ReaperChoices().Count == 0, "nothing left to give");
         Check(g.AcceptReaperMark() == null && !Reaper.Awaits(g.State) && Reaper.Marked(g.State), "he settles for the Mark");
     }

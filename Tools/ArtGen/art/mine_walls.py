@@ -436,8 +436,8 @@ from art.core import Canvas
 
 WALLS = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_silver": silver, "rock_coal": coal,
          "rock_gold": gold, "rock_deep_coal": coal, "rock_clay": clay, "rock_sand": sand}
-# Ore colour of the rocks whose wall is drawn from it (gems, the geode, the fantasy metals).
-ORE = {"rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_starsteel_vein": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_geode": "#4f7fd8",
+# Ore colour of the rocks whose wall is drawn from it (gems and the fantasy metals).
+ORE = {"rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_starsteel_vein": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
        **{"rock_" + g: c for g, c in GEMS.items()}}
 
 
@@ -456,7 +456,7 @@ def rock_wall(rock_id, pulse=1.0):
     fn = WALLS.get(rock_id)
     if fn is None:
         ore = ORE[rock_id]
-        fn = gem_clumps(ore) if rock_id[5:] in GEMS or rock_id == "rock_geode" else fantasy(ore)
+        fn = gem_clumps(ore) if rock_id[5:] in GEMS else fantasy(ore)
     fn(wl)
     return lanterns(wl.img)
 
@@ -477,4 +477,4 @@ def rock_wall_glow(rock_id):
 
 PULSE_LOW = 0.1  # the backdrop's (dim) glow; WorkScene fades bgglow_ in over it
 ROCK_WALLS = ["rock_copper", "rock_tin", "rock_clay", "rock_sand", "rock_iron", "rock_silver", "rock_coal", "rock_gold", "rock_deep_coal", "rock_duskite", "rock_starsteel", "rock_aurorite", "rock_rift_vein", "rock_copper_seam", "rock_starfall_seam",
-              "rock_starsteel_vein", "rock_geode", "rock_fallen_star"] + ["rock_" + g for g in GEMS]
+              "rock_starsteel_vein", "rock_titanium", "rock_fallen_star"] + ["rock_" + g for g in GEMS]

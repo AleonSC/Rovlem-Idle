@@ -230,7 +230,36 @@ namespace Lemrov.Save
                 [16] = FreeThemes,
                 // v17 -> v18: mastery is renamed Proficiency (save key, achievement and talent ids).
                 [17] = RenameMastery,
+                // v18 -> v19: Mining's Sapphire Geode is gone (armour went to ten tiers and its level went to Starsteel).
+                [18] = RetireGeode,
             };
+
+        /// <summary>v18 -> v19: the Sapphire Geode (Mining) is gone. An action, queue step, foreman or daily task on it is
+        /// dropped (you go idle), and so are its proficiency and node statistics. Mining XP and the coal and sapphires
+        /// it gave are kept.</summary>
+        static void RetireGeode(Dictionary<string, object> d)
+        {
+            const string node = "rock_geode";
+            Func<object, bool> on = o => Json.GetString(o as Dictionary<string, object>, "node") == node;
+            foreach (var key in new[] { "action", "queueActive" })
+                if (on(Json.GetObject(d, key))) d.Remove(key);
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null) queue.RemoveAll(o => on(o));
+            var foremen = Json.GetObject(d, "foremen");
+            if (foremen != null)
+                foreach (var k in new List<string>(foremen.Keys)) if (on(foremen[k])) foremen.Remove(k);
+            var daily = Json.GetObject(d, "daily");
+            var tasks = daily != null ? Json.GetArray(daily, "tasks") : null;
+            if (tasks != null) tasks.RemoveAll(o => Json.GetString(o as Dictionary<string, object>, "target") == node);
+            var skills = Json.GetObject(d, "skills");
+            var mining = skills != null ? Json.GetObject(skills, "mining") : null;
+            var proficiency = mining != null ? Json.GetObject(mining, "proficiency") : null;
+            if (proficiency != null) proficiency.Remove(node);
+            var stats = Json.GetObject(d, "stats");
+            if (stats != null)
+                foreach (var key in new List<string>(stats.Keys))
+                    if (key.StartsWith("node.", StringComparison.Ordinal) && key.EndsWith("." + node, StringComparison.Ordinal)) stats.Remove(key);
+        }
 
         /// <summary>v17 -> v18: "mastery" becomes "proficiency": each skill's "mastery" key, the mastery_50/mastery_99
         /// achievements and the melee_weapon_mastery talent move to their new names, keeping their values.</summary>

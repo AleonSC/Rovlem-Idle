@@ -85,7 +85,7 @@ static partial class Tests
     {
         var g = NewGame();
         g.State.Bank.Add("ore_iron", 10);
-        g.State.Skill("smithing").Xp = XpTable.XpForLevel(15);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(25);
         string why;
         Check(g.StartSkill("smithing", "smelt_iron", out why), "start: " + why);
         var r = OfflineProgress.Apply(g, 3600);
@@ -645,12 +645,12 @@ static partial class Tests
         g.State.Bank.Add("ore_tin", 20);
         MonsterDef boss = null;
         foreach (var m in content.MonsterList) if (!content.IsQuestBoss(m) && (boss == null || m.MaxHit > boss.MaxHit)) boss = m;
-        g.Enqueue(QueueEntry.Skill("smithing", "smelt_bronze", 60));
+        g.Enqueue(QueueEntry.Skill("smithing", "smelt_copper", 60));
         g.Enqueue(QueueEntry.Combat(boss.Id, 600));
         g.StartQueue();
         var r = OfflineProgress.Apply(g, 8 * 3600);
         Check(g.State.Stats.Get(Stat.Deaths) == 1, "the fight was lost too");
-        Check(r.StopReason == "Out of materials" && r.StoppedAfterSeconds <= Math.Ceiling(20 * content.Node("smithing", "smelt_bronze").ActionSeconds / OfflineProgress.ChunkSeconds) * OfflineProgress.ChunkSeconds, "the first stop's reason and time: " + r.StopReason + " @" + r.StoppedAfterSeconds);
+        Check(r.StopReason == "Out of materials" && r.StoppedAfterSeconds <= Math.Ceiling(20 * content.Node("smithing", "smelt_copper").ActionSeconds / OfflineProgress.ChunkSeconds) * OfflineProgress.ChunkSeconds, "the first stop's reason and time: " + r.StopReason + " @" + r.StoppedAfterSeconds);
     }
 
     // ---------------- The Reaper ----------------
@@ -658,20 +658,20 @@ static partial class Tests
     static void ReaperSavedAndOffline()
     {
         var g = DeathGame();
-        g.State.Bank.Add("bronze_sword", 1);
-        g.State.Bank.Add("bronze_helmet", 1);
-        g.Equip("bronze_sword");
+        g.State.Bank.Add("copper_sword", 1);
+        g.State.Bank.Add("copper_helmet", 1);
+        g.Equip("copper_sword");
         string why;
         g.StartCombat("dragon", out why);
         var r = OfflineProgress.Apply(g, 3600);
         Check(r.ReaperAwaits && r.HasAnything && Reaper.Awaits(g.State), "an offline death leaves him waiting");
         Check(g.State.Reaper.ArrivedUtc < DateTime.UtcNow.AddMinutes(-50), "arrived on the simulated clock (early in the absence)");
-        g.GiveToReaper("bronze_sword");
+        g.GiveToReaper("copper_sword");
         g.State.Reaper.MarkSeconds = 123;
-        g.State.Reaper.Offer.Add("bronze_helmet");
+        g.State.Reaper.Offer.Add("copper_helmet");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(back.Reaper.Offer.Count == 1 && back.Reaper.Offer[0] == "bronze_helmet", "offer saved");
-        Check(back.Reaper.Keep["bronze_sword"] == 1 && Math.Abs(back.Reaper.MarkSeconds - 123) < 1e-9, "keep and Mark saved");
+        Check(back.Reaper.Offer.Count == 1 && back.Reaper.Offer[0] == "copper_helmet", "offer saved");
+        Check(back.Reaper.Keep["copper_sword"] == 1 && Math.Abs(back.Reaper.MarkSeconds - 123) < 1e-9, "keep and Mark saved");
         Check(Math.Abs((back.Reaper.ArrivedUtc - g.State.Reaper.ArrivedUtc).TotalSeconds) < 1, "arrival saved");
 
         // No gear offline: the report says he left his Mark.

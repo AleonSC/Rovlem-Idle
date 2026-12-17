@@ -12,6 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Ten armour tiers, alternating pure metals and alloys
+- Decision: armour goes to 10 tiers, one every 10 levels. Plate: copper 1, bronze 10 (copper + tin), iron 20, steel 30
+  (iron + coal), titanium 40 (new ore and rock), duskite 50 (+ coal), starsteel 60 (ore only), Starforged 70 (starsteel
+  ore + coal; name picked by Claude at the owner's request), aurorite 80, astralite 90. The Sapphire Geode is removed.
+  Leather and robes keep their 7 sets; tiers 4, 6 and 8 stay empty for them for now (the owner will design those).
+  Monsters keep needing the same gear as before (their tier numbers follow it); new monsters for the in-between tiers
+  will come later (dungeons). The Geode's coal isn't replaced ("that source of coal is fine for now").
+- Why: copper needs only one ore, so it fits tier 1 and makes bronze, an alloy, the next step; the chain then
+  alternates pure metal and alloy. This fills the empty 30/50/70 levels in Melee and frees the Geode's slot.
+- Fit: the owner's first list had Titanium at 50 and Duskite and Starsteel both at 60, leaving 40 empty; Claude moved
+  Titanium and Duskite down 10 so the ten metals fill the ten tiers, and the owner went ahead with that chart.
+
 ## 2026-12-17: Tutorial goals keep your items
 - Decision: Hale's goal steps only check what you gathered; he takes nothing from the bank. The log and ore buttons
   say "Show him" instead of "Hand them over".

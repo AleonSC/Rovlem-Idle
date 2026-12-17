@@ -36,7 +36,7 @@ static partial class Tests
         var bread = wiki.ItemTip("bread", g);
         Check(HasStat(bread, "HP healed when eaten") && !TipText(bread).Contains("Heals") && !TipText(bread).Contains("Combat food"), "food card: " + TipText(bread));
         // Equipment: slot in the subtitle, bonuses as boxes, the level need as the notice, no "Used for: Combat gear".
-        var helm = wiki.ItemTip("bronze_helmet", g);
+        var helm = wiki.ItemTip("copper_helmet", g);
         string ht = TipText(helm);
         Check(helm.Subtitle == "Equipment · Head", "gear subtitle: " + helm.Subtitle);
         Check(HasStat(helm, "accuracy") && HasStat(helm, "defence") && !ht.Contains("Bonuses") && !ht.Contains("Worn on"), "gear bonuses: " + ht);
@@ -90,7 +90,7 @@ static partial class Tests
         Check(recipeTip.Subtitle == "Smithing · recipe" && recipeTip.Summary != null && recipeTip.Summary == content.Item(content.Node("smithing", "smelt_bronze").Outputs[0].ItemId).Description, "recipe subtitle, summary from its output");
         Check(recipe.Contains("Needs|1 × Copper Ore|") && recipe.Contains("Needs|1 × Tin Ore|"), "recipe needs: " + recipe);
         var locked = wiki.Tip(WikiKind.Node, "smith_iron_shield", g);
-        Check(locked.Notice.Tone == Wiki.ToneBad && locked.Notice.Label.Contains("Smithing 20") && !locked.Notice.Label.Contains("you are"), "locked recipe: " + locked.Notice.Label);
+        Check(locked.Notice.Tone == Wiki.ToneBad && locked.Notice.Label.Contains("Smithing 26") && !locked.Notice.Label.Contains("you are"), "locked recipe: " + locked.Notice.Label);
         var thief = wiki.Tip(WikiKind.Node, "npc_guard", g);
         Check(thief.Subtitle.EndsWith("pickpocket") && HasStat(thief, "success") && HasStat(thief, "Stature if caught") && SectionLines(thief, "Loot") > 0, "theft tip: " + TipText(thief));
         // Monsters: kills chip, hitpoints / max hit / attack boxes, no time per kill.

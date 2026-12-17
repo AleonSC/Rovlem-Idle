@@ -107,7 +107,7 @@ namespace Lemrov
             troll.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.03));
             troll.Drops.Add(new Drop("mint_seed", 1, 2, 0.06));
 
-            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", ArmourTier = 4, Weakness = SkillIds.Ranged, Name = "Wyvern", Hitpoints = 650, MaxHit = 175, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
+            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", ArmourTier = 5, Weakness = SkillIds.Ranged, Name = "Wyvern", Hitpoints = 650, MaxHit = 175, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
             wyvern.Drops.Add(Drop.AsCargo("feather", 10, 20, 0.6));
             wyvern.Drops.Add(Drop.AsCargo("raw_sea_bass", 1, 3, 0.2)); // carried up to the nests
@@ -125,11 +125,11 @@ namespace Lemrov
             wyvern.Drops.Add(new Drop("apple_sapling", 1, 1, 0.015));
 
             // Late monsters (combat 60-90): need starsteel/aurorite gear and good food. Each has one rare piece of gear.
-            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", ArmourTier = 5, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 260, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
+            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 260, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 308, 748, 0.8));
             golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.78));
             golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.55));
-            golem.Drops.Add(new Drop("ore_starsteel", 1, 2, 0.06));
+            golem.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 2, 0.06));
             golem.Drops.Add(Drop.AsCargo("sand", 2, 6, 0.2)); // it crumbles
             golem.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
@@ -137,7 +137,7 @@ namespace Lemrov
             golem.Drops.Add(new Drop("thyme_seed", 1, 2, 0.06));
             golem.Drops.Add(new Drop("pear_sapling", 1, 1, 0.012));
 
-            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", ArmourTier = 5, Weakness = SkillIds.Magic, Name = "Wraith", Hitpoints = 1100, MaxHit = 270, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
+            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Wraith", Hitpoints = 1100, MaxHit = 270, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
             wraith.Drops.Add(new Drop("coins", 412, 964, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
             wraith.Drops.Add(Drop.AsCargo("raw_glimmerfin", 4, 10, 0.84));
@@ -148,7 +148,7 @@ namespace Lemrov
             wraith.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
             wraith.Drops.Add(new Drop("plum_sapling", 1, 1, 0.01));
 
-            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", ArmourTier = 5, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 320, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 320, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 574, 1361, 0.85));
             giant.Drops.Add(Drop.AsCargo("ore_starsteel", 8, 16, 0.59));
@@ -161,7 +161,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("ore_aurorite", 1, 2, 0.08));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
 
-            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", ArmourTier = 6, Weakness = SkillIds.Ranged, Name = "Elder Drake", Hitpoints = 2200, MaxHit = 410, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
+            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", ArmourTier = 9, Weakness = SkillIds.Ranged, Name = "Elder Drake", Hitpoints = 2200, MaxHit = 410, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
             drake.Drops.Add(new Drop("bones", 4, 8));
             drake.Drops.Add(Drop.AsCargo("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 1141, 2729, 0.9));
@@ -176,10 +176,10 @@ namespace Lemrov
 
             // Endgame (combat 90+, the Astral Rift): astralite armour; starsteel is two tiers behind and dies. The only source of astralite ore and rift hides, the 90 tier's
             // plate, leather and astral weapons. Each has one rare piece of jewellery worn at 90.
-            var stalker = c.AddMonster(new MonsterDef { Id = "rift_stalker", ArmourTier = 7, Weakness = SkillIds.Ranged, Name = "Rift Stalker", Hitpoints = 3400, MaxHit = 500, AttackLevel = 94, DefenceLevel = 92, AttackSeconds = 2.6 });
+            var stalker = c.AddMonster(new MonsterDef { Id = "rift_stalker", ArmourTier = 10, Weakness = SkillIds.Ranged, Name = "Rift Stalker", Hitpoints = 3400, MaxHit = 500, AttackLevel = 94, DefenceLevel = 92, AttackSeconds = 2.6 });
             stalker.Drops.Add(new Drop("bones", 3, 6));
             stalker.Drops.Add(new Drop("coins", 1018, 2374, 0.9));
-            stalker.Drops.Add(new Drop("ore_astralite", 1, 2, 0.25));
+            stalker.Drops.Add(Drop.AsCargo("ore_astralite", 1, 2, 0.25));
             stalker.Drops.Add(new Drop("hide_rift", 1, 2, 0.3));
             stalker.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.1));
             stalker.Drops.Add(Drop.AsCargo("raw_anglerfish", 2, 4, 0.2));
@@ -187,7 +187,7 @@ namespace Lemrov
             stalker.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
             stalker.Drops.Add(new Drop("rift_ring", 1, 1, 0.005));
 
-            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 540, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
+            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 540, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
             titan.Drops.Add(new Drop("bones", 5, 10));
             titan.Drops.Add(new Drop("coins", 1839, 4179, 0.9));
             titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.58));

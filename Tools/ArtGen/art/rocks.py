@@ -1,6 +1,6 @@
 """Rock nodes drawn as their ore really sits in stone (matching the mine walls in mine_walls.py): copper veins gone
 brown and green, tin in crystal clumps, iron seams with rust running down, silver wires, gold in red-stained quartz, coal in flat beds, gems as rough
-clumps, a geode's crystal-lined hollow, a fallen star's impact node with cracks of metal, and veins for the
+clumps, a fallen star's impact node with cracks of metal, and veins for the
 fantasy metals. Drawn at pixel level on the 32-grid (scaled up for bigger styles) over a rough boulder."""
 import math
 import random
@@ -17,7 +17,7 @@ def mix(a, b, t):
 BASE = {"rock_copper": "#6d6762", "rock_tin": "#6d6762", "rock_iron": "#6d6762", "rock_silver": "#6d6762", "rock_gold": "#6d6762", "rock_coal": "#55504b",
         "rock_deep_coal": "#5a554f", "rock_duskite": "#4f4a55", "rock_starsteel": "#3f4650", "rock_starsteel_vein": "#3f4650", "rock_aurorite": "#3d4a48", "rock_rift_vein": "#24223a",
         "rock_copper_seam": "#6a6058", "rock_starfall_seam": "#33303e",
-        "rock_geode": "#6a6470", "rock_fallen_star": "#2a2530"}
+        "rock_titanium": "#5e5a58", "rock_fallen_star": "#2a2530"}
 
 
 class Px:
@@ -159,19 +159,6 @@ def node_gem(col):
                 px.set(x + 1, cy - r + 1, shade(col, .6))
     return draw
 
-def node_geode(c):
-    px = rough_base(BASE["rock_geode"])(c)
-    col = hexc("#4f7fd8")
-    cx, cy = 16, 18
-    for y in range(32):
-        for x in range(32):
-            d = math.hypot((x - cx) / 1.3, y - cy)
-            if d < 1.8: px.set(x, y, hexc("#141020"))                       # deep middle
-            elif d < 5.2:                                                     # crystals lining the hollow
-                lit = y > cy                                                  # light falls on the far (lower) wall
-                px.set(x, y, px.rnd.choice((shade(col, 1.45), col, col)) if lit else px.rnd.choice((shade(col, .55), shade(col, .75))))
-            elif d < 6.2: px.set(x, y, hexc("#d8d4dc"))   # pale rind
-
 def node_fantasy(rock, col):
     col = hexc(col)
     def draw(c):
@@ -207,5 +194,6 @@ ROCK_DRAW = {"rock_copper": node_copper, "rock_tin": node_tin, "rock_iron": node
              "rock_aurorite": node_fantasy("rock_aurorite", "#8ff0b0"),
              "rock_rift_vein": node_fantasy("rock_rift_vein", "#c9c4ff"),
              "rock_copper_seam": node_fantasy("rock_copper_seam", "#d0844a"), "rock_starfall_seam": node_fantasy("rock_starfall_seam", "#ffd27a"),
-             "rock_starsteel_vein": node_fantasy("rock_starsteel_vein", "#7fe3e0"), "rock_geode": node_geode,
+             "rock_starsteel_vein": node_fantasy("rock_starsteel_vein", "#7fe3e0"),
+             "rock_titanium": node_fantasy("rock_titanium", "#e4e0d8"),
              "rock_fallen_star": node_star, **{"rock_" + g: node_gem(col) for g, col in GEMS.items()}}
