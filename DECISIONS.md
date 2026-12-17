@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Dev tools filters match the mockup
+- Decision: the Items tab's filter chips are the mockup's: All, Logs, Bark, Ores, Bars, Orbs, Food, Gear, Pets (Pets gives or takes pets).
+- Why: "make the item categories match the mockup".
+- Rejected: the game's own item categories (Resources, Bars, Food, Gear, Currency, Misc).
+
 ## 2026-12-17: Dev tools in the banner style
 - Decision: build the dev tools mockup (`mockups/dev-tools-banner`): plank head, fast forward and infinite resources always shown, three tabs (Items with category filters, Skills with a level stepper, Shortcuts in grouped cards).
 - Why: "Build the dev tools" (after the mockup). Category chips use the game's item categories (Resources, Bars, Food, Gear, Currency, Misc) rather than the mockup's Logs/Bark/Ores.

@@ -582,6 +582,19 @@ namespace Lemrov
             return count;
         }
 
+        /// <summary>
+        /// Dev tool: give or take a pet, as if found (no event, not counted in the PetsFound statistic). Returns
+        /// false for an unknown pet or when it is already in the wanted state.
+        /// </summary>
+        public bool DevSetPet(string petId, bool owned)
+        {
+            if (Content.Pet(petId) == null || State.Pets.ContainsKey(petId) == owned) return false;
+            if (owned) State.Pets[petId] = new PetRecord { FoundUtc = Now() };
+            else State.Pets.Remove(petId);
+            InvalidateStats();
+            return true;
+        }
+
         /// <summary>Dev tool: checks for items and coins always pass and nothing is spent. Not saved.</summary>
         public bool DevInfiniteResources
         {

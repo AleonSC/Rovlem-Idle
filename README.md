@@ -873,7 +873,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   head. Always shown under it: Fast forward (+1m to +1d, the offline catch-up path) and **Infinite resources** Off/On
   (`Bank.Infinite`, not saved): `Has`/`TryRemove` pass without spending, so skills, upgrades, food and totems are free.
   Moves and sales use `Bank.Take`, which is real. Three tabs. **Items**: search, Add/Remove, an amount (1 to 1M) and a
-  category filter, then click tiles (a well with the bank count on its corner). Spawned items don't count in the
+  filter (Logs, Bark, Ores = what Mining's nodes give, Bars, Orbs, Food, Gear; Pets lists pets and gives or takes
+  one, `Game.DevSetPet`, not counted as found), then click tiles (a well with the bank count on its corner). Spawned items don't count in the
   completion log or statistics (`Game.DevGive`). **Skills**: a −/+ stepper, Max and Reset per skill, Max all / Reset
   all (`Game.DevSetLevel`; refunds skill points over the new level, no level-up events). **Shortcuts**: cards of
   one-click cheats (Economy, Progress, Tutorial, a red Danger card for the deaths) and the live sidebar-carousel numbers.
