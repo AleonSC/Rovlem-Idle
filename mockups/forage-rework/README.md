@@ -1,4 +1,4 @@
-# Foraging animation rework (mockup, not approved yet)
+# Foraging animation rework (approved and built: `Tools/ArtGen/art/forage_pose.py`, `WorkScene.SyncBasket`)
 
 Before: the worker stands and pokes a sickle at the plant, which shakes a pixel; the plant hides the hand.
 After:

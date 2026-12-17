@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Foraging scene: new animation. You kneel at the plant with a wicker basket on your back, reach in, cut with the sickle and toss each pick over your shoulder into the basket, which fills up as you keep foraging. Plants squash and spring back when cut, throwing leaves and bits. Hired workers and every outfit get it too
 - Foraging: day and night on the meadow scene, as on woodcutting and fishing (dawn, a sunny day, dusk, then stars and fireflies). Wildflowers in the woodcutting-style scenes now dim at night too
 - Fishing: day and night like woodcutting. The sky changes through the day, the sun or moon leaves a shimmering path on the lake, and stars and fireflies come out at night. The underwater scene behind the spot list is lit for the time of day too (green by day, warm at dawn and dusk, dark blue at night)
 - Fishing: while you aren't fishing, the scene behind the spot list is now plain empty water. When you start fishing, the spot's own water fades in with its colours, plants and fish
