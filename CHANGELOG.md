@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Cooking: meals now sell for about twice what their ingredients do (Vegetable Soup 32, Pumpkin Pie 68, Ember Stew 80, Hearty Fish Stew 175, Glazed Moonray 240, Starbread 245, Starfeast Platter 350), so cooking crops into meals earns more than selling them raw
 - Combat: more raw food for Cooking. Chickens sometimes drop an Egg, Goblins Raw Perch, Bandits Raw Trout, Trolls Raw Pike and Wyverns Raw Sea Bass (small extras: Fishing stays the main source)
 - Husbandry: tending an animal now shows its own animation in the work scene: Feed flings grain from a pail, Play flicks a feather wand (a heart pops up), Groom brushes its side (fluff and a sparkle). Workers do the same
 - Husbandry pens: clicking the animal you're tending speeds up the tending action, like clicking a node

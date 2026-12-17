@@ -12,6 +12,12 @@ Entry format:
   sparkle), shown while tending in place of the pitchfork; the worker is drawn in front of the animal.
 - Why: the owner wanted the character to do something different for each care kind, and approved the mockup as shown.
 
+## 2026-12-17: Meals sell for about twice their ingredients
+- Decision: every Cooking meal (the Meals group) sells for about 2x what its ingredients sell for (at least 1.5x,
+  tested). Before, most meals sold for less than their crops, fish and dish. Meal bonuses when eaten ("Well Fed")
+  were discussed and left for later.
+- Why: the owner wanted meals worth making: "or just sell for a shit ton"; picked repricing first, bonuses optional.
+
 ## 2026-12-17: Cooking burns food
 - Decision: every Cooking dish (not teas) can burn: 30% at the recipe's level, falling evenly to 0% 25 Cooking levels
   later, and the recipe's proficiency wears it down too (alone it clears it at 51; the two add up). A burn uses the

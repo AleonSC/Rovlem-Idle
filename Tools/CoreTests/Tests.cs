@@ -206,6 +206,7 @@ static partial class Tests
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Gems: a rock, a ring and a use each", GemRules);
         Run("Fletching: stringing bows and making arrows earns coins", FletchingProfit);
+        Run("Cooking: meals sell for well above their ingredients", CookingMealsProfit);
         Run("XP rate and time to next level", XpRateToLevel);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Saves: v17 renames mastery to proficiency", MigrateV17Proficiency);

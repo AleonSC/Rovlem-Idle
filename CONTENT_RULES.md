@@ -34,6 +34,8 @@ pass. Finish the content instead.
 - [ ] `Food` ⇔ `Heal > 0` (food, auto-eaten in combat) or `Stature > 0` (tea, auto-drunk while thieving), never
       both (`Validate()` checks). A new tea goes in `ContentDb.Teas` (Cooking brews it as `brew_<id>`) and in `TEAS`
       in `Tools/ArtGen/art/foraging.py` with a `tea(...)` sprite.
+- [ ] A Cooking meal (the "Meals" group) sells for about 2x its ingredients' sell values, at least 1.5x
+      (`CookingMealsProfit` test; `LEMROV_MEAL_PRICES=1 Tools/CoreTests/run.sh` prints each).
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
