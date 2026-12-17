@@ -193,9 +193,9 @@ static partial class Tests
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
-        Run("Aurorite: the gear-only top metal (plate at 80, Smithing to 96)", AuroriteTier);
+        Run("Aurorite: the gear-only metal of tier 9 (plate at 80, Smithing to 90)", AuroriteTier);
         Run("Astral Rift: the endgame area and gear worn at 90 in every style", AstralRift);
-        Run("Gear ladder: every style's gear worn at 1/10/20/40/60/80/90 with the same bonus steps", GearLadder);
+        Run("Gear ladder: plate every 10 levels, other styles at 1/10/20/40/60/80/90, the same bonus steps", GearLadder);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
@@ -211,6 +211,7 @@ static partial class Tests
         Run("XP rate and time to next level", XpRateToLevel);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Saves: v17 renames mastery to proficiency", MigrateV17Proficiency);
+        Run("Saves: v18 drops the retired Sapphire Geode", MigrateV18Geode);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
         Run("Arrows: a bow fires the best arrow you have; out of arrows, the fight stops", BowArrows);
@@ -265,7 +266,7 @@ static partial class Tests
         Run("Validate: talent tree layout and speed upgrade values", ValidateTreesAndSpeed);
         Run("Pets: chance follows real time per action, not the node's base time", PetRealTime);
         Run("Daily task sizes ignore overtime", DailiesIgnoreOvertime);
-        Run("Quest nodes ignore the shop's keep and double chances", QuestNodesNoShopChances);
+        Run("Quest nodes ignore the shop's keep and double chances, and give a little loot", QuestNodesNoShopChances);
         Run("Infinite dev resources can't equip (and so duplicate) an unowned item", DevEquipNoDupe);
         Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);
         Run("Shop: know-how is never flagged NEW", KnowhowNotNew);

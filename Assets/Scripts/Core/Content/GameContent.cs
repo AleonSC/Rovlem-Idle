@@ -587,6 +587,7 @@ namespace Lemrov
                     need(used, n.Id + ": a quest node needs QuestId set to the quest whose Node step uses it (SkillDef.AddQuestNode)");
                     need(s.Kind == SkillKind.Gathering || s.Kind == SkillKind.Processing, n.Id + ": quest nodes go in a gathering or processing skill");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
+                    need(n.Outputs.Count > 0, n.Id + ": a quest node gives a little loot (QuestNode's loot)");
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                 }

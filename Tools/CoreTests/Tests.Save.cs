@@ -489,6 +489,31 @@ static partial class Tests
         Check(s.Talents.ContainsKey("melee_weapon_proficiency") && s.Talents["melee_weapon_proficiency"] == 3 && !s.Talents.ContainsKey("melee_weapon_mastery"), "talent renamed");
     }
 
+    static void MigrateV18Geode()
+    {
+        // The Sapphire Geode is gone: an action, queue step, foreman, daily task, proficiency and node stats on it are
+        // dropped; Mining XP, other nodes and the coal and sapphires it gave stay.
+        var st = GameState.CreateNew("old", "Old", T0);
+        st.Skill("mining").Xp = 9000;
+        st.Bank.Add("sapphire", 3);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 18L;
+        Func<string, Dictionary<string, object>> step = node => new Dictionary<string, object> {
+            { "kind", "skill" }, { "skill", "mining" }, { "node", node }, { "limit", "UntilStops" }, { "amount", 0L }, { "done", 0.0 }, { "minutes", 60L }, { "elapsed", 0.0 } };
+        d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "mining" }, { "node", "rock_geode" }, { "timer", 0.5 } };
+        d["queueActive"] = step("rock_geode");
+        d["queue"] = new List<object> { step("rock_geode"), step("rock_coal") };
+        d["foremen"] = new Dictionary<string, object> { { "mining", new Dictionary<string, object> { { "node", "rock_geode" }, { "timer", 1.0 } } } };
+        Json.GetObject(Json.GetObject(d, "skills"), "mining")["proficiency"] = new Dictionary<string, object> { { "rock_geode", 100.0 }, { "rock_coal", 50.0 } };
+        Json.GetObject(d, "stats")["node.actions.rock_geode"] = 40.0;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.CurrentAction == null && s.QueueActive == null && s.Foremen.Count == 0, "action, running step and foreman dropped");
+        Check(s.Queue.Count == 1 && s.Queue[0].NodeId == "rock_coal", "other steps kept");
+        Check(!s.Skill("mining").ProficiencyXp.ContainsKey("rock_geode") && s.Skill("mining").ProficiencyXp.ContainsKey("rock_coal") && s.Skill("mining").Xp == 9000,
+            "its proficiency goes, Mining XP stays");
+        Check(s.Stats.Get(Stat.NodeActions("rock_geode")) == 0 && s.Bank.Count("sapphire") == 3, "its node stats go, its sapphires stay");
+    }
+
     static void PlayTime()
     {
         var g = NewGame();

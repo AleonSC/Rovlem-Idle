@@ -36,7 +36,7 @@ static partial class Tests
         var bread = wiki.ItemTip("bread", g);
         Check(HasStat(bread, "HP healed when eaten") && !TipText(bread).Contains("Heals") && !TipText(bread).Contains("Combat food"), "food card: " + TipText(bread));
         // Equipment: slot in the subtitle, bonuses as boxes, the level need as the notice, no "Used for: Combat gear".
-        var helm = wiki.ItemTip("bronze_helmet", g);
+        var helm = wiki.ItemTip("copper_helmet", g);
         string ht = TipText(helm);
         Check(helm.Subtitle == "Equipment · Head", "gear subtitle: " + helm.Subtitle);
         Check(HasStat(helm, "accuracy") && HasStat(helm, "defence") && !ht.Contains("Bonuses") && !ht.Contains("Worn on"), "gear bonuses: " + ht);
@@ -90,7 +90,7 @@ static partial class Tests
         Check(recipeTip.Subtitle == "Smithing · recipe" && recipeTip.Summary != null && recipeTip.Summary == content.Item(content.Node("smithing", "smelt_bronze").Outputs[0].ItemId).Description, "recipe subtitle, summary from its output");
         Check(recipe.Contains("Needs|1 × Copper Ore|") && recipe.Contains("Needs|1 × Tin Ore|"), "recipe needs: " + recipe);
         var locked = wiki.Tip(WikiKind.Node, "smith_iron_shield", g);
-        Check(locked.Notice.Tone == Wiki.ToneBad && locked.Notice.Label.Contains("Smithing 20") && !locked.Notice.Label.Contains("you are"), "locked recipe: " + locked.Notice.Label);
+        Check(locked.Notice.Tone == Wiki.ToneBad && locked.Notice.Label.Contains("Smithing 26") && !locked.Notice.Label.Contains("you are"), "locked recipe: " + locked.Notice.Label);
         var thief = wiki.Tip(WikiKind.Node, "npc_guard", g);
         Check(thief.Subtitle.EndsWith("pickpocket") && HasStat(thief, "success") && HasStat(thief, "Stature if caught") && SectionLines(thief, "Loot") > 0, "theft tip: " + TipText(thief));
         // Monsters: kills chip, hitpoints / max hit / attack boxes, no time per kill.
@@ -598,8 +598,12 @@ static partial class Tests
         Check(g.StartSkill("foraging", "henhouse", out why) == false && why.Contains("The Hen Thief"), "the henhouse waits for the quest: " + why);
         Check(g.QuestTalk(id) == null, "talk");
         double before = g.State.Stats.Get(Stat.SkillSeconds("foraging"));
+        double foragingXp = g.State.Skill("foraging").Xp;
+        long feathers = g.State.Bank.Count("feather");
         IdleQuestNode(g, q);
         Check(g.State.Stats.Get(Stat.SkillSeconds("foraging")) - before <= 10 * 60, "the feather trail takes minutes, not hours");
+        Check(g.State.Skill("foraging").Xp > foragingXp, "quest node work gives its skill XP");
+        Check(g.State.Bank.Count("feather") > feathers, "and a little loot (feathers)");
         Check(g.QuestHandIn(id) != null, "no shrimp, no bait");
         g.DevGive("shrimp", 40);
         Check(g.QuestHandIn(id) == null && g.State.Bank.Count("shrimp") == 30, "10 shrimp handed in");
@@ -657,8 +661,9 @@ static partial class Tests
 
         IdleQuestNode(g, q); // read glyphs: uses Silverbark
         Check(g.State.Bank.Count("bark_silver") == 300 - q.Step("read_glyphs").Count, "reading uses one Silverbark an action");
+        long smoke = g.State.Bank.Count("glyph_smoke"); // reading's loot adds a few
         IdleQuestNode(g, q); // ward the lantern: sapphires and smoke glyphs
-        Check(g.State.Bank.Count("sapphire") == 0 && g.State.Bank.Count("glyph_smoke") == 0, "warding uses its materials");
+        Check(g.State.Bank.Count("sapphire") == 0 && g.State.Bank.Count("glyph_smoke") == smoke - 20, "warding uses its materials");
         IdleQuestNode(g, q); // slip past the Lightkeepers: thieving, can fail
         Check(g.State.Stats.Get(Stat.SkillFails("thieving")) > 0, "sneaking can get you caught");
 
@@ -797,6 +802,7 @@ static partial class Tests
             {
                 checkedNodes++;
                 Check(g.KeepChance(n) == 0 && g.ExtraChance(n) == 0, n.Id + ": no shop keep/double chance");
+                Check(n.Outputs.Count > 0 && n.Xp > 0, n.Id + ": quest nodes give a little loot and their skill's XP");
             }
         }
         Check(checkedNodes > 0, "there are quest nodes");

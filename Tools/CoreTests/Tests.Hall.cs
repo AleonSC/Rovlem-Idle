@@ -34,7 +34,7 @@ static partial class Tests
         long kills = FightFor(g, "goblin", 120);
         var goblin = content.Monster("goblin");
         Check(kills > 0 && g.State.Hall.Souls == kills * ReaperHall.SoulsFor(goblin), "one soul a kill per armour tier: " + g.State.Hall.Souls + " from " + kills);
-        Check(ReaperHall.SoulsFor(content.Monster("rift_stalker")) == 7 && ReaperHall.SoulsFor(content.Monster("chicken")) == 1, "tier 7 gives 7, a tierless monster 1");
+        Check(ReaperHall.SoulsFor(content.Monster("rift_stalker")) == 10 && ReaperHall.SoulsFor(content.Monster("chicken")) == 1, "tier 10 gives 10, a tierless monster 1");
         Check(g.State.Stats.Get(Stat.SoulsEarned) == g.State.Hall.Souls, "counted");
 
         // Offline: the same rule through Tick.
@@ -100,25 +100,25 @@ static partial class Tests
         var g = DeathGame();
         OpenHall(g);
         g.State.Hall.Souls = 5000;
-        g.State.Bank.Add("bronze_sword", 1);
-        g.Equip("bronze_sword");
+        g.State.Bank.Add("copper_sword", 1);
+        g.Equip("copper_sword");
         Check(g.BuyFromHall(ReaperHall.Ward) == null && g.State.Hall.Ward, "buy the ward");
         Check(g.BuyFromHall(ReaperHall.Ward) != null, "one at a time");
         ReaperVisit? came = null;
         g.ReaperCame += v => came = v;
         Die(g);
         Check(came == ReaperVisit.Warded && !Reaper.Awaits(g.State) && !Reaper.Marked(g.State) && !g.State.Hall.Ward, "warded: he took nothing, and the ward is used");
-        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "the sword stays");
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "copper_sword", "the sword stays");
         Die(g);
         Check(came == ReaperVisit.Awaits, "the next death is as usual");
-        Check(g.GiveToReaper("bronze_sword") == null, "he takes the sword");
+        Check(g.GiveToReaper("copper_sword") == null, "he takes the sword");
 
         // His Keep, bought back with souls.
-        long toll = ReaperHall.SoulToll(content.Item("bronze_sword"));
-        Check(toll == Math.Max(1, (long)Math.Ceiling(Reaper.Toll(content.Item("bronze_sword")) / (double)GameRules.HallSoulSellCoins)), "the soul toll is the coin toll in souls");
+        long toll = ReaperHall.SoulToll(content.Item("copper_sword"));
+        Check(toll == Math.Max(1, (long)Math.Ceiling(Reaper.Toll(content.Item("copper_sword")) / (double)GameRules.HallSoulSellCoins)), "the soul toll is the coin toll in souls");
         long souls = g.State.Hall.Souls;
-        Check(g.ReclaimWithSouls("bronze_sword") == null && g.State.Bank.Count("bronze_sword") == 1 && g.State.Hall.Souls == souls - toll, "bought back with souls");
-        Check(g.ReclaimWithSouls("bronze_sword") != null, "he holds nothing more");
+        Check(g.ReclaimWithSouls("copper_sword") == null && g.State.Bank.Count("copper_sword") == 1 && g.State.Hall.Souls == souls - toll, "bought back with souls");
+        Check(g.ReclaimWithSouls("copper_sword") != null, "he holds nothing more");
     }
 
     static void HallMark()

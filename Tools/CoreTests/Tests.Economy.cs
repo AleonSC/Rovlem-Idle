@@ -186,7 +186,7 @@ static partial class Tests
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
         Check(g.State.Coins == 1000000 - 500 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
-        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && content.IsMaterial("feather") && !content.IsMaterial("bronze_sword"), "materials: bars, ores, logs and feathers (Crafting); not gear");
+        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && content.IsMaterial("feather") && !content.IsMaterial("copper_sword"), "materials: bars, ores, logs and feathers (Crafting); not gear");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 20"), "level gate: " + why);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(70);
@@ -715,8 +715,8 @@ static partial class Tests
         Check(coins > 0 && got.ContainsKey(ItemIds.Coins) && got[ItemIds.Coins] == coins, "sale coins reported");
 
         got.Clear();
-        g.State.Bank.Add("bronze_sword", 2);
-        Check(g.Equip("bronze_sword", out why) && g.Equip("bronze_sword", out why) && g.Unequip(EquipSlot.Weapon), "equip moves");
+        g.State.Bank.Add("copper_sword", 2);
+        Check(g.Equip("copper_sword", out why) && g.Equip("copper_sword", out why) && g.Unequip(EquipSlot.Weapon), "equip moves");
         Check(got.Count == 0, "equip moves aren't gains");
     }
 

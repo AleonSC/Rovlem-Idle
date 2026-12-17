@@ -52,7 +52,8 @@ namespace Lemrov
                 if (n.Outputs[0].ItemId.StartsWith("log_", StringComparison.Ordinal)) n.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
         }
 
-        /// <summary>Mining: ore, coal, the late rocks and one rock per gem.</summary>
+        /// <summary>Mining: ore, coal, the late rocks and one rock per gem. Each metal's ore opens by its Smithing bar's level
+        /// (tin and iron a tier early: the first day's tutorial mines tin, and iron waits in the bank for its bar).</summary>
         static void MiningSkill(GameContent c)
         {
             var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "mine");
@@ -65,18 +66,18 @@ namespace Lemrov
             Node(mining, "rock_sand", "Sand Pit", 10, 3.5, 10, "sand");
             Node(mining, "rock_silver", "Silver Rock", 20, 4.5, 17, "ore_silver");
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
+            Node(mining, "rock_titanium", "Titanium Rock", 40, 5.3, 24, "ore_titanium");
             Node(mining, "rock_gold", "Gold Rock", 45, 5.5, 26, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
-            Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
-            Node(mining, "rock_aurorite", "Aurorite Rock", 82, 8.0, 54, "ore_aurorite");
+            // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
+            var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 6.5, 36, "ore_starsteel");
+            starsteel.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
+            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 8.0, 54, "ore_aurorite");
             // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
-            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 95, 9.5, 70, "ore_astralite");
+            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 9.5, 70, "ore_astralite");
             riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
             riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
-            var geode = Node(mining, "rock_geode", "Sapphire Geode", 60, 6.5, 36, "coal");
-            geode.Outputs[0] = new Drop("coal", 1, 2);
-            geode.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
             var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 7.5, 52, "coal");
             seam.Outputs[0] = new Drop("coal", 3, 5);
             seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
@@ -312,15 +313,19 @@ namespace Lemrov
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             smithing.HowTo = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
-            Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
-            Recipe(smithing, "smelt_iron", "Iron Bar", 10, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            // A bar per armour tier, one every 10 levels (pure metal, then an alloy), plus silver and gold for jewellery.
+            Recipe(smithing, "smelt_copper", "Copper Bar", 1, 2.0, 5, "bar_copper", new ItemStack("ore_copper", 1)).Group = "Copper";
+            Recipe(smithing, "smelt_bronze", "Bronze Bar", 10, 2.0, 8, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
+            Recipe(smithing, "smelt_iron", "Iron Bar", 20, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
             Recipe(smithing, "smelt_silver", "Silver Bar", 20, 2.0, 15, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
+            Recipe(smithing, "smelt_titanium", "Titanium Bar", 40, 2.5, 22, "bar_titanium", new ItemStack("ore_titanium", 1)).Group = "Titanium";
             Recipe(smithing, "smelt_gold", "Gold Bar", 45, 2.5, 24, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
-            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
-            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 85, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
-            Recipe(smithing, "smelt_astralite", "Astralite Bar", 94, 4.5, 64, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
+            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 3.2, 34, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
+            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 3.5, 42, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starforged";
+            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
+            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 4.5, 64, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
@@ -593,7 +598,7 @@ namespace Lemrov
 
             // Ranged and Magic weapons: 8 logs + feathers (bow) or bones (staff), one of each per log. Bows are accurate,
             // staves hit hard. Bonuses are the wooden one's times the tier's Mult, and each wood is worn at a metal's
-            // level with that metal's Mult (1/10/20/40/60/80/90, Ironwood = aurorite, Elderwood = astralite).
+            // level with that metal's Mult (1/10/20/40/60/80/90: copper, bronze, iron, titanium, starsteel, aurorite, astralite).
             var woods = new[] {
                 new { Wear = 1, Mult = 1.0 }, new { Wear = 10, Mult = 1.75 }, new { Wear = 20, Mult = 2.75 }, new { Wear = 40, Mult = 4.0 },
                 new { Wear = 60, Mult = 5.5 }, new { Wear = 80, Mult = 7.0 }, new { Wear = 90, Mult = 9.5 } };

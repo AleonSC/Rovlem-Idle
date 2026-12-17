@@ -279,9 +279,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in
   their own style, shields and jewellery in your best style).
-  - **Gear ladder** (`GearLadder` test): every style's tiered gear (swords and plate, leather and robes, bows and
-    staves) is worn at 1/10/20/40/60/80/90 with the same bonus multiple at each step. Only the Astral Bow and Staff
-    sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
+  - **Gear ladder** (`GearLadder` test): swords and plate come every 10 levels (1 to 90); leather, robes, bows and
+    staves at 1/10/20/40/60/80/90, with the same bonus multiple as the plate worn at that level. Only the Astral Bow
+    and Staff sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
     goes back to the bank (`WearGearSet`, toasted).
   - **Style armour**: head, body and legs are made for one style (`EquipStats.SkillId`): plate for Melee, leather for
     Ranged, robes for Magic. Their accuracy and max hit only count while you fight with that style (`Gear.Counts`,
@@ -296,9 +296,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     four areas hit for ~60% of your HP at their level, so without armour they kill you whatever food you bring
     (~60 deaths an hour in `Tools/Balance`), and a set of their tier keeps every hit under the eat line (Deadly tag
     and `IsDangerous` warn when one hit could finish you from there).
-  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite, starsteel,
-    aurorite and astralite (wear at level 1/10/20/40/60/80/90; aurorite plate matches Drakehide and Void robes, Smithing
-    88-96; astralite matches Rifthide and Astral robes, Smithing 95-99, from the Astral Rift's ore). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
+  - Smithing makes a sword, helmet, shield, platelegs and platebody in copper, bronze, iron, steel, titanium,
+    duskite, starsteel, starforged, aurorite and astralite (armour tiers 1-10, worn at 1, 10, 20 ... 90; Smithing from
+    wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Studded Leather,
     Hard Leather, Troll Hide, Wyvern Hide, Drakehide and Rifthide (wear 1/10/20/40/60/80/90; Crafting 6-96). Hides drop from
@@ -651,8 +651,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
   choice. Node and boss steps count a stat's growth since the step began, so they finish offline too and stop the
   action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
-  bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give no proficiency and
-  ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
+  bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give their skill XP
+  and a little loot (`QuestNode(..., loot)`), but no proficiency, and ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
   Quests: The Hen Thief (Town Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
   and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
   the rift, mine starstone, inscribe soul glyphs, forge the Star Anchor from 10 astralite + 10 aurorite bars, beat the

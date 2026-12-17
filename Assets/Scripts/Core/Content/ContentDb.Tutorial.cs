@@ -47,13 +47,13 @@ namespace Lemrov
             s.Reveals.Add("smithing");
             HandIn(s, "Copper and tin, five of each.", "Good clean ore. You've the knack for it.", "Show him");
 
-            s = TStep(t, "bars", "Smelt 5 Bronze Bars", "To the forge", "smithing", 75,
+            s = TStep(t, "bars", "Smelt 5 Copper Bars", "To the forge", "smithing", 75,
                 Say(hale, "Ore's no use in a pile. Take it to the forge."),
-                Say(hale, "Smithing eats what Mining brings: each bronze bar takes a copper and a tin from your bank. When they run out, it stops."));
-            s.Goals.Add(Goal(Stat.ItemGained("bar_bronze"), 5, "Smelt Bronze Bars", "bar_bronze", "smithing", "smelt_bronze"));
+                Say(hale, "Smithing eats what Mining brings: each copper bar takes a copper ore from your bank. Keep the tin: at Smithing 10, copper and tin make bronze."));
+            s.Goals.Add(Goal(Stat.ItemGained("bar_copper"), 5, "Smelt Copper Bars", "bar_copper", "smithing", "smelt_copper"));
             s.Reveals.Add("fishing");
             s.Reveals.Add("cooking");
-            HandIn(s, "Five bronze bars, fresh from the forge.", "Still warm! These will make fine tools one day.", "Show him");
+            HandIn(s, "Five copper bars, fresh from the forge.", "Still warm! These will make fine tools one day.", "Show him");
 
             s = TStep(t, "food", "Catch and cook 5 Shrimp", "Gone fishing", "fishing", 75,
                 Say(hale, "Good bars. Now, nobody fights on an empty stomach."),

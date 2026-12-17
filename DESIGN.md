@@ -48,8 +48,10 @@ and, at 99, gloves with a perk of their own.
   processing at level 1, and about 2 hours at level and proficiency 99.
 
 ## The chains
-- **Metal**: ores → bars (bronze 1, iron 10, steel 30, duskite 50, starsteel 70, aurorite 85, astralite 94). Bars
-  make gear, arrows, lockpicks and workplaces, and buy tools.
+- **Metal**: ores → bars, one per armour tier, alternating a pure metal (one ore) and an alloy (two ores, or ore and
+  coal): copper 1, bronze 10 (copper + tin), iron 20, steel 30 (iron + coal), titanium 40, duskite 50 (+ coal),
+  starsteel 60, starforged 70 (starsteel ore + coal), aurorite 80 (+ coal), astralite 90 (+ coal); silver 20 and gold 45
+  for jewellery. Bars make gear, arrows, lockpicks and workplaces, and buy tools.
 - **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
   little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line) is how you heal, plus
   a Mint Mending potion (1% of max HP a second while it lasts) and lifesteal. No food, and you'll be knocked out sooner or later.
@@ -66,7 +68,8 @@ and, at 99, gloves with a perk of their own.
 
 ## Gathering skills
 - **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests.
-- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks.
+- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks. Each metal's rock opens at its bar's level
+  (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
 - **Fishing**: 12 fish by water (coast, river, lake).
 - **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
@@ -119,8 +122,9 @@ and, at 99, gloves with a perk of their own.
   second is about the same. Each monster is weak to one style (+15%).
 - **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
   drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
-- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
-  1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
+- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate and swords come in a tier every 10 levels (1 to
+  90); leather, robes, bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
+  as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
   style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
@@ -156,21 +160,23 @@ and, at 99, gloves with a perk of their own.
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Ranged and Magic abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
-- **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 7, shown on the item: bronze, leather
-  and apprentice robes are tier 1 (worn at 1), then iron/studded/initiate 2 (10), steel 3 (20), duskite 4 (40),
-  starsteel 5 (60), aurorite 6 (80), astralite/rifthide/astral 7 (90); rare pieces carry their own (Bone Helmet 3,
-  Golem Helm 4, Frostplate 5). From the Goblin (tier 1) on, each monster says the tier it needs. Your tier is the
+- **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
+  item: copper, leather and apprentice robes are tier 1 (worn at 1), then bronze/studded/initiate 2 (10), iron/hard
+  leather/adept 3 (20), steel 4 (30), titanium/troll hide/mystic 5 (40), duskite 6 (50), starsteel/wyvern hide/arcane 7
+  (60), starforged 8 (70), aurorite/drakehide/void 9 (80), astralite/rifthide/astral 10 (90). Leather and robes have no
+  set at 4, 6 and 8 yet. Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
+  (tier 1) on, each monster says the tier it needs; no monster needs 4, 6 or 8 yet. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0). Each tier behind gives the monster +50% accuracy and +60% max
   hit. At its level: your tier's set takes about 18% of your HP a hit (little or no food); one tier behind about 33%
   (lots of food); two behind over 40%, so one hit can kill you from the eat line whatever you eat. No armour dies from
-  the Bandit (combat 11) on. Leather and robes soak less than plate; from the 40 tier (Troll Hide, Mystic) on they
+  the Bandit (combat 11) on. Leather and robes soak less than plate; from tier 5 (Troll Hide, Mystic) on they
   get extra defence (leather ×1.2, robes ×1.6), so with a shield one tier behind is still survivable (plate still
   blocks the most). Without a shield, robes one tier behind can be one-shot late on.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 - **The Reaper's Hall** (after the quest Beyond the Tear): every kill gives souls, one per armour tier of the monster
-  (Goblin 1, Rift monsters 7; about 280 an hour in the Rift). Spend them with the Reaper: Mark for Death 500 (one
+  (Goblin 1, Rift monsters 10; about 400 an hour in the Rift). Spend them with the Reaper: Mark for Death 500 (one
   monster's drops under 5% twice as likely for 100 kills), Reaper's Hunger 300 (+10% combat XP for an hour of
   fighting), Borrowed Time 250 (a killing blow leaves you at 1 HP; hold up to 3), Soul Ward 800 (the next death takes
   nothing), his Keep bought back for souls (the coin toll / 40). Relics, once each: Reaper's Scythe 20,000 (melee, 95),
@@ -186,7 +192,9 @@ and, at 99, gloves with a perk of their own.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
   tutorial and waits in the log until the Astral Rift and combat 90: beat the Titan at the Threshold, meet the Reaper.
-  Dialogue can quote your real combat level and max hit.
+  Dialogue can quote your real combat level and max hit. A quest's train steps work a quest-only node: it gives
+  its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
+  material and/or coins).
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
 
 ## Helpers

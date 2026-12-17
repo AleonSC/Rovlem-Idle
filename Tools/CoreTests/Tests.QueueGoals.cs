@@ -16,6 +16,7 @@ static partial class Tests
         g.SetQueuedAmount(0, 20);
         g.State.Bank.Add("ore_copper", 10);
         g.State.Bank.Add("ore_tin", 10);
+        g.DevSetLevel("smithing", 10); // bronze smelts at 10
         g.Enqueue(QueueEntry.Skill("smithing", "smelt_bronze", 60));
         g.SetQueuedGoal(1, QueueLimit.Used);
         Check(g.State.Queue[1].ItemId == "ore_copper", "used goal starts on the first input");
