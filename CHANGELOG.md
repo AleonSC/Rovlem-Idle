@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Farming: a compost bin strip sits under Your field. Put in 5 Weeds or 3 Burnt Food for 1 compost (Add, or Compost all). With Auto-compost on, each planting (yours, a farmhand's, a tree fruiting again) uses one compost, and that harvest gives 25% more crops. Composted plots show a green COMPOSTED tag and the bigger harvest, and an empty plot says whether its planting will use compost. Statistics count compost made and used
 - Husbandry: tending an animal now shows its own animation in the work scene: Feed flings grain from a pail, Play flicks a feather wand (a heart pops up), Groom brushes its side (fluff and a sparkle). Workers do the same
 - Husbandry pens: clicking the animal you're tending speeds up the tending action, like clicking a node
 - Husbandry pens: an animal card's Tend and Back to stock buttons now fit inside the card (each takes half its width)

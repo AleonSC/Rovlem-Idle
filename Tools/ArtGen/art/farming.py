@@ -5,6 +5,38 @@ from .pets import _eye
 from .thieving import bread
 
 
+def compost():
+    """Farming's compost (from the bin): a steaming heap of dark soil flecked with green and char."""
+    def draw(c):
+        soil = hexc("#4a3424")
+        c.ellipse(0.14, 0.80, 0.86, 0.94, (0, 0, 0, 70))
+        c.poly([(0.14, 0.86), (0.30, 0.50), (0.50, 0.40), (0.70, 0.50), (0.86, 0.86)], shade(soil, 0.8))
+        c.poly([(0.20, 0.82), (0.34, 0.52), (0.50, 0.44), (0.66, 0.52), (0.80, 0.82)], soil)
+        for x, y, col in ((0.36, 0.62, "#7a9a3a"), (0.58, 0.58, "#a89a4a"), (0.48, 0.72, "#7a9a3a"), (0.66, 0.72, "#2a2420"), (0.30, 0.76, "#2a2420")):
+            c.circle(x, y, 0.04, hexc(col))
+        c.line([(0.44, 0.36), (0.40, 0.26), (0.46, 0.16)], (170, 170, 170, 130), 0.04)  # steam
+        c.line([(0.58, 0.38), (0.62, 0.28)], (170, 170, 170, 110), 0.03)
+    return draw
+
+
+def icon_compost_bin():
+    """The compost bin (the Farming field's compost strip): a slatted wooden crate heaped with steaming compost."""
+    def draw(c):
+        wood = hexc("#8a5a34")
+        c.ellipse(0.06, 0.86, 0.94, 0.98, (0, 0, 0, 70))
+        c.rect(0.10, 0.40, 0.90, 0.92, shade(wood, 0.6))
+        c.ellipse(0.16, 0.30, 0.84, 0.52, hexc("#4a3424"))
+        c.circle(0.38, 0.38, 0.05, hexc("#7a9a3a"))
+        c.circle(0.60, 0.40, 0.04, hexc("#2a2420"))
+        for y in (0.46, 0.62, 0.78):
+            c.rect(0.10, y, 0.90, y + 0.12, wood)
+            c.rect(0.10, y + 0.10, 0.90, y + 0.12, shade(wood, 0.7))
+        for x in (0.10, 0.82):
+            c.rect(x, 0.40, x + 0.08, 0.94, shade(wood, 0.8))
+        c.line([(0.44, 0.30), (0.40, 0.18), (0.46, 0.06)], (170, 170, 170, 130), 0.04)  # steam
+    return draw
+
+
 def soil_bed(c, soil="#5a3c26"):
     s = hexc(soil)
     c.ellipse(0.04, 0.70, 0.96, 0.98, (0, 0, 0, 70))

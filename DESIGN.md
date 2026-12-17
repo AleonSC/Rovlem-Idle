@@ -66,7 +66,8 @@ and, at 99, gloves with a perk of their own.
 - **Fishing**: 11 fish by water (coast, river, lake).
 - **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
-  harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage.
+  harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage. The compost bin turns
+  5 Weeds or 3 Burnt Food into 1 compost; with Auto-compost on, each planting uses one and its harvest gives 25% more.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
   10 minutes. A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
@@ -85,7 +86,7 @@ and, at 99, gloves with a perk of their own.
 - **Smithing**: bars, then gear, lockpicks and workplaces.
 - **Cooking**: fish and crops into food; herbs into teas. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
-  add up). Teas never burn. Burnt Food is a small offering to Morvaine.
+  add up). Teas never burn. Burnt Food is a small offering to Morvaine and goes in Farming's compost bin.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
 - **Fletching**: strings bows, makes 8 tiers of arrows.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;

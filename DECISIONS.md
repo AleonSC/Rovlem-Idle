@@ -12,6 +12,15 @@ Entry format:
   sparkle), shown while tending in place of the pitchfork; the worker is drawn in front of the animal.
 - Why: the owner wanted the character to do something different for each care kind, and approved the mockup as shown.
 
+## 2026-12-17: Compost bin (mockup option B)
+- Decision: build `mockups/compost-bin` option B: a slim compost bin strip under the field head (like the foreman bar),
+  not a bin card in the plot row. 5 Weeds or 3 Burnt Food make 1 compost at once (no XP); planting with compost gives
+  that harvest +25% crops. One Auto-compost setting (on the strip, on by default) decides whether plantings use it,
+  farmhands' and trees' included; an empty plot shows a line saying whether it will, instead of its own toggle.
+- Rejected: option A (bin as the first card in the plot row).
+- Why: asked "what would a compost system even do", picked +25% harvest; "mock up the +25% harvest compost bin";
+  "Build B strip", "merge after".
+
 ## 2026-12-17: Cooking burns food
 - Decision: every Cooking dish (not teas) can burn: 30% at the recipe's level, falling evenly to 0% 25 Cooking levels
   later, and the recipe's proficiency wears it down too (alone it clears it at 51; the two add up). A burn uses the

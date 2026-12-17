@@ -200,6 +200,13 @@ namespace Lemrov
                     foreach (var n in s.Nodes) if (n.Burns) burns = true;
                     if (burns) list.Add(s.Name + ": any dish (burnt)");
                 }
+            // Farming's compost bin (Composting.cs).
+            if (itemId == Composting.ItemId && c.Skill("farming") != null)
+            {
+                var parts = new List<string>();
+                foreach (var r in Composting.Recipes) if (c.Item(r.ItemId) != null) parts.Add(r.Count + " " + c.ItemName(r.ItemId));
+                list.Add("Farming: compost bin (" + string.Join(" or ", parts.ToArray()) + ")");
+            }
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == itemId && !list.Contains("Combat: " + m.Name)) list.Add("Combat: " + m.Name);

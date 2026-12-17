@@ -33,6 +33,8 @@ namespace Lemrov
         public bool Farmhand;
         /// <summary>Farming: which plot (index in field order) was harvested; -1 for other actions.</summary>
         public int Plot = -1;
+        /// <summary>Farming: the plot was composted (its crop came with the bonus).</summary>
+        public bool Composted;
         /// <summary>Husbandry: which pen slot's animal was harvested; -1 for other actions.</summary>
         public int Pen = -1;
         /// <summary>Husbandry: a baby born in the breeding pen (<see cref="RareBirth"/>: its kind's rare variant).</summary>

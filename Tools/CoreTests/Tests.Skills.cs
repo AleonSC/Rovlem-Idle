@@ -758,6 +758,67 @@ static partial class Tests
         Check(!h.StartSkill("fletching", "fletch_crude_bow", out why), "no bow without a bowstring");
     }
 
+    static void FarmCompost()
+    {
+        var item = content.Item(Composting.ItemId);
+        Check(item != null && item.Name == "Compost" && item.SellValue > 0, "Compost is an item");
+        Check(Completion.Sources(content, Composting.ItemId).Exists(s => s.Contains("compost bin") && s.Contains("5 Weeds") && s.Contains("3 Burnt Food")), "the bin is its source");
+
+        // The bin: whole batches only, instant, and counted.
+        var g = NewGame(3);
+        string why;
+        g.State.Bank.Add("weeds", 12);
+        g.State.Bank.Add(Burning.ItemId, 7);
+        Check(g.CompostBatches("weeds") == 2 && g.CompostBatches(Burning.ItemId) == 2 && g.CompostAvailable() == 4, "2 from 12 weeds, 2 from 7 burnt food");
+        Check(g.MakeCompost("weeds", 1) == 1 && g.State.Bank.Count("weeds") == 7 && g.State.Bank.Count(Composting.ItemId) == 1, "one batch: 5 weeds for 1 compost");
+        Check(g.MakeCompost("weeds", 9) == 1 && g.State.Bank.Count("weeds") == 2, "asking for more than the bank holds makes what it can");
+        Check(g.MakeCompost("potato", 1) == 0, "the bin only takes its junk");
+        Check(g.CompostAll() == 2 && g.State.Bank.Count(Burning.ItemId) == 1 && g.State.Bank.Count(Composting.ItemId) == 4, "compost all");
+        Check(g.State.Stats.Get(Stat.CompostMade) == 4 && Completion.HasItem(g.State, Composting.ItemId), "counted, and in the log");
+
+        // Planting takes one compost while Auto-compost is on; the harvest gives 25% more (the fraction rolled).
+        var potato = content.Node("farming", "potato_patch");
+        g.DevGive("potato_seed", 3);
+        Check(g.State.AutoCompost, "Auto-compost starts on");
+        Check(g.Plant(0, potato.Id, out why) && g.PlotComposted(0) && g.State.Bank.Count(Composting.ItemId) == 3, "planted with compost: " + why);
+        g.Tick(g.ActionSeconds(potato) + 1);
+        bool composted = false;
+        g.ActionCompleted += info => { if (info.Plot == 0) composted = info.Composted; };
+        Check(g.Harvest(0, out why) && composted && !g.State.FarmPlots[0].Composted, "the harvest used it up: " + why);
+        Check(g.State.Stats.Get(Stat.CompostUsed) == 1, "use counted");
+        g.State.AutoCompost = false;
+        Check(g.Plant(0, potato.Id, out why) && !g.PlotComposted(0) && g.State.Bank.Count(Composting.ItemId) == 3, "Auto-compost off: none used");
+        Check(g.Uproot(0, out why) && !g.State.FarmPlots[0].Composted, "uprooted");
+
+        // The bonus: the same rolls with and without compost, many times over.
+        long plain = 0, rich = 0;
+        for (int k = 0; k < 400; k++)
+            for (int side = 0; side < 2; side++)
+            {
+                var h = NewGame(100 + k);
+                h.DevGive("potato_seed", 1);
+                if (side == 1) h.DevGive(Composting.ItemId, 1);
+                h.Plant(0, potato.Id, out why);
+                h.Tick(h.ActionSeconds(potato) + 1);
+                long before = h.State.Bank.Count("potato");
+                h.Harvest(0, out why);
+                long got = h.State.Bank.Count("potato") - before;
+                if (side == 0) plain += got; else rich += got;
+            }
+        double ratio = rich / (double)plain;
+        Check(Math.Abs(ratio - (1 + GameRules.CompostBonus)) < 0.04, "about 25% more potatoes: x" + ratio.ToString("0.000"));
+        Check(Composting.Boosted(3) == 4 && Composting.Boosted(5) == 6 && Composting.Boosted(4) == 5, "3-5 shows as 4-6");
+
+        // Saved: the composted plot and the setting.
+        var t = NewGame(5);
+        t.DevGive("potato_seed", 1);
+        t.DevGive(Composting.ItemId, 1);
+        t.Plant(0, potato.Id, out why);
+        t.State.AutoCompost = false;
+        var back = Lemrov.Save.SaveSerializer.FromJson(Lemrov.Save.SaveSerializer.ToJson(t.State));
+        Check(back.FarmPlots[0].Composted && !back.AutoCompost, "saved: the composted plot and the setting");
+    }
+
     static void CookingBurns()
     {
         foreach (var n in content.Skill("cooking").Nodes)

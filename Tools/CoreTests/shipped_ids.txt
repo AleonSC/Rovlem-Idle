@@ -403,6 +403,7 @@ item cloth
 item cloud_sheep
 item coal
 item coins
+item compost
 item cooking_dish
 item cotton
 item cow
