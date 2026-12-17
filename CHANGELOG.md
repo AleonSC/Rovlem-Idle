@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Wiki, top bar and bank: the search boxes now show a gold typing cursor when you click into them
 - Dev tools (F1): new Quests tab: every quest with its status and current step, and Next step, Finish and Reset buttons (plus Finish all and Reset all)
 - Dev tools (F1): the window opens centred over the game again instead of squashed along the bottom
 - Dev tools (F1): the item filters are now Logs, Bark, Ores, Bars, Orbs, Food, Gear and Pets; Pets lists every pet, and a click gives it (or takes it away in Remove mode)
