@@ -641,8 +641,8 @@ static partial class Tests
     {
         // In a fight: the real death (the Reaper, HP refilled, the fight stopped with the monster's name).
         var g = NewGame();
-        g.State.Bank.Add("bronze_sword", 1);
-        g.Equip("bronze_sword");
+        g.State.Bank.Add("copper_sword", 1);
+        g.Equip("copper_sword");
         string why, stop = null;
         g.ActionChanged += r => stop = r;
         Check(g.StartCombat(content.MonsterList[0].Id, out why), "fight: " + why);

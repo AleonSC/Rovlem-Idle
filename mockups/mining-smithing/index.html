@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Mining → Smithing</title>
+<style>
+body{margin:0;background:#1b1410;color:#e8dcc4;font:14px/1.35 "Segoe UI",Arial,sans-serif;padding:24px;width:1100px}
+h1{font-size:22px;letter-spacing:2px;color:#e2b85a;margin:0 0 4px;text-align:center}
+.sub{text-align:center;color:#a8957a;font-size:13px;margin-bottom:18px}
+.head,.row{display:grid;grid-template-columns:330px 300px 1fr;gap:14px;align-items:center}
+.head{font-size:11px;letter-spacing:2px;color:#e2b85a;padding:0 12px 6px;border-bottom:2px solid #8a6a2c}
+.row{background:#2a1f17;border:1px solid #8a6a2c;padding:8px 12px;margin-top:6px}
+.row.warn{border-color:#c0503a;box-shadow:inset 3px 0 0 #c0503a}
+.bar{display:flex;align-items:center;gap:8px}
+.bar img{width:40px;height:40px;image-rendering:pixelated;background:#140e0a;border:1px solid #8a6a2c}
+.bar b{font-size:15px}
+.lv{display:inline-block;background:#3d2c1c;border:1px solid #8a6a2c;color:#e2b85a;font-size:11px;padding:1px 5px;margin-left:4px}
+.lv.m{color:#d4a074}
+.needs{font-size:12px;color:#a8957a}
+.src{display:flex;flex-wrap:wrap;gap:4px}.fuel{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;padding-top:4px;border-top:1px dashed #4a3a28}
+.node{display:flex;align-items:center;gap:4px;background:#1f1712;border:1px solid #5a4630;padding:2px 6px 2px 2px;font-size:12px}
+.node img{width:22px;height:22px;image-rendering:pixelated}
+.node.coal{border-color:#4a4a4a;color:#c8c0b0}
+.node .x{color:#8fbf6a;font-size:11px}
+.track{position:relative;height:30px}
+.track .line{position:absolute;left:0;right:0;top:14px;height:2px;background:#4a3a28}
+.track .tick{position:absolute;top:20px;font-size:9px;color:#6a5a44;transform:translateX(-50%)}
+.mk{position:absolute;top:8px;width:12px;height:12px;transform:translateX(-50%);border-radius:50%;background:#d4a074;border:1px solid #1b1410}
+.mk.coal{background:#777}
+.mk.s{width:12px;height:12px;top:7px;border-radius:0;background:transparent;border:2px solid #e2b85a;z-index:2;transform:translateX(-50%) rotate(45deg)}
+.gap{position:absolute;top:12px;height:6px;background:rgba(192,80,58,.55)}
+.note{font-size:11px;color:#e07a5f;margin-top:2px}
+.sec{margin:22px 0 6px;font-size:11px;letter-spacing:2px;color:#e2b85a;border-bottom:2px solid #8a6a2c;padding:0 12px 6px}
+.other{display:grid;grid-template-columns:330px 1fr;gap:14px;background:#2a1f17;border:1px solid #5a4630;padding:8px 12px;margin-top:6px;align-items:center}
+.legend{display:flex;gap:18px;justify-content:center;font-size:12px;color:#a8957a;margin:14px 0 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#d4a074}
+.legend i.s{background:transparent!important;border:2px solid #e2b85a;width:9px;height:9px}.legend i.c{background:#777}.legend i.s{border-radius:0;background:#e2b85a;transform:rotate(45deg)}
+.legend i.g{border-radius:0;width:22px;height:6px;background:rgba(192,80,58,.55)}
+</style></head><body>
+<h1>◆ MINING → SMITHING ◆</h1>
+<div class="sub">Each bar, the rocks that feed it, and the level you can mine each one vs the level you can smelt it</div>
+<div class="head"><div>MINED FROM</div><div>SMITHING BAR</div><div>LEVEL 1 ─────────────── 99</div></div>
+<div id="rows"></div>
+<div class="sec">NOT FOR SMITHING → CRAFTING</div>
+<div id="other"></div>
+<div class="legend"><span><i></i>ore rock unlocks</span><span><i class="c"></i>coal rock unlocks</span><span><i class="s"></i>smelt unlocks</span><span><i class="g"></i>can smelt it but can't mine it yet</span></div>
+<script>
+const N={copper:["Copper Rock",1,"ore_copper"],tin:["Tin Rock",1,"ore_tin"],iron:["Iron Rock",10,"ore_iron"],silver:["Silver Rock",20,"ore_silver"],
+gold:["Gold Rock",45,"ore_gold"],dusk:["Duskite Rock",50,"ore_duskite"],star:["Starsteel Rock",70,"ore_starsteel"],
+vein:["Rich Starsteel Vein",90,"ore_starsteel","×1-2"],fallen:["Fallen Star",99,"ore_starsteel","×2-3"],
+auro:["Aurorite Rock",82,"ore_aurorite"],rift:["Rift Vein",95,"ore_astralite","quest"],
+coal:["Coal Rock",30,"coal"],geode:["Sapphire Geode",60,"coal","×2"],seam:["Deep Coal Seam",80,"coal","×3-5"]};
+const COAL=["coal","geode","seam"];
+const T=[
+["Bronze",1,"bar_bronze","1 copper + 1 tin",["copper","tin"],0],
+["Iron",10,"bar_iron","1 iron",["iron"],0],
+["Silver",20,"bar_silver","1 silver",["silver"],0],
+["Steel",30,"bar_steel","1 iron + 2 coal",["iron"],1],
+["Gold",45,"bar_gold","1 gold",["gold"],0],
+["Duskite",50,"bar_duskite","1 duskite + 2 coal",["dusk"],1],
+["Starsteel",70,"bar_starsteel","1 starsteel + 3 coal",["star","vein","fallen"],1],
+["Aurorite",85,"bar_aurorite","1 aurorite + 4 coal",["auro"],1],
+["Astralite",94,"bar_astralite","1 astralite + 5 coal",["rift"],1,"Smelts at 94 but the Rift Vein needs Mining 95 + The Hollow Star (otherwise only from Astral Rift monsters)"]];
+const pct=l=>((l-1)/98*100)+"%";
+function track(ore,coal,s){let h='<div class="track"><div class="line"></div>';
+ [1,25,50,75,99].forEach(l=>h+=`<div class="tick" style="left:${pct(l)}">${l}</div>`);
+ const first=Math.min(...ore.map(k=>N[k][1]));
+ if(first>s)h+=`<div class="gap" style="left:${pct(s)};width:max(8px,${(first-s)/98*100}%)"></div>`;
+ coal.forEach(k=>h+=`<div class="mk coal" style="left:${pct(N[k][1])}"></div>`);
+ ore.forEach(k=>h+=`<div class="mk" style="left:${pct(N[k][1])}"></div>`);
+ return h+`<div class="mk s" style="left:${pct(s)}"></div></div>`}
+function node(k,c){const n=N[k];return `<div class="node${c?' coal':''}"><img src="img/${n[2]}.png">${n[0]}<span class="lv m">${n[1]}</span>${n[3]?`<span class="x">${n[3]}</span>`:''}</div>`}
+let h="";T.forEach(t=>{const coal=t[5]?COAL:[];
+ h+=`<div class="row${t[6]?' warn':''}"><div><div class="src">${t[4].map(k=>node(k)).join("")}</div>${coal.length?`<div class="fuel">${coal.map(k=>node(k,1)).join("")}</div>`:""}</div>
+ <div class="bar"><img src="img/${t[2]}.png"><div><b>${t[0]} Bar</b><span class="lv">Smith ${t[1]}</span><div class="needs">${t[3]}</div></div></div>
+ <div>${track(t[4],coal,t[1])}${t[6]?`<div class="note">⚠ ${t[6]}</div>`:''}</div></div>`});
+document.getElementById("rows").innerHTML=h;
+const O=[["clay","Clay Rock",1,"Cooking dishes (Pottery)"],["sand","Sand Pit",10,"Vials (Glass)"],
+["amethyst","Amethyst Rock",20,"Jewellery"],["sapphire","Sapphire Rock",40,"Jewellery (also from Geode / Seam / Fallen Star)"],
+["emerald","Emerald Rock",55,"Jewellery"],["ruby","Ruby Rock",70,"Jewellery"],["diamond","Diamond Rock",85,"Jewellery (also 2% from Rift Vein)"]];
+document.getElementById("other").innerHTML=O.map(o=>`<div class="other"><div class="node"><img src="img/${o[0]}.png">${o[1]}<span class="lv m">${o[2]}</span></div><div class="needs">→ ${o[3]}</div></div>`).join("");
+</script></body></html>

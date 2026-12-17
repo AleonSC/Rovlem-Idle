@@ -61,7 +61,7 @@ static partial class Tests
         WorkUntilStep(g, "mining", "rock_tin", 2);
         Check(t.Step == 2 && Tutorial.Reached(content, g.State, "smithing"), "both ores: Smithing opens");
 
-        WorkUntilStep(g, "smithing", "smelt_bronze", 3);
+        WorkUntilStep(g, "smithing", "smelt_copper", 3);
         Check(t.Step == 3 && Tutorial.Reached(content, g.State, "fishing") && Tutorial.Reached(content, g.State, "cooking"), "bars: Fishing and Cooking");
         WorkUntilStep(g, "fishing", "spot_shrimp", 99);
         g.StopAction();

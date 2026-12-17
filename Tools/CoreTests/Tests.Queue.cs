@@ -10,6 +10,7 @@ static partial class Tests
     static void QueueSteps()
     {
         var g = NewGame();
+        g.DevSetLevel("smithing", 10); // bronze smelts at 10
         g.State.Bank.Add("ore_copper", 3);
         g.State.Bank.Add("ore_tin", 3);
         var msgs = new List<string>();

@@ -69,37 +69,37 @@ static partial class Tests
     {
         var g = NewGame();
         string why;
-        Check(!g.Equip("bronze_sword", out why) && why == "Not in your bank", "can't wear what you don't have: " + why);
+        Check(!g.Equip("copper_sword", out why) && why == "Not in your bank", "can't wear what you don't have: " + why);
         Check(!g.Equip("log_normal", out why) && why == "Can't be worn", "logs can't be worn");
-        g.State.Bank.Add("bronze_sword", 2);
-        g.State.Bank.Add("iron_sword", 1);
+        g.State.Bank.Add("copper_sword", 2);
+        g.State.Bank.Add("bronze_sword", 1);
         int changes = 0;
         g.EquipmentChanged += () => changes++;
-        Check(g.Equip("bronze_sword", out why), "wear bronze sword: " + why);
-        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && g.State.Bank.Count("bronze_sword") == 1, "sword leaves the bank");
-        Check(!g.Equip("iron_sword", out why) && why == "Requires Melee level 10", "iron needs Melee 10: " + why);
+        Check(g.Equip("copper_sword", out why), "wear copper sword: " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "copper_sword" && g.State.Bank.Count("copper_sword") == 1, "sword leaves the bank");
+        Check(!g.Equip("bronze_sword", out why) && why == "Requires Melee level 10", "bronze needs Melee 10: " + why);
         g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(10);
-        Check(g.Equip("iron_sword", out why), "wear iron sword");
-        Check(g.State.Bank.Count("bronze_sword") == 2 && !g.State.Bank.Has("iron_sword"), "swap puts the old one back");
-        Check(g.Unequip(EquipSlot.Weapon) && g.State.Bank.Count("iron_sword") == 1 && Gear.Worn(g.State, EquipSlot.Weapon) == null, "unequip");
+        Check(g.Equip("bronze_sword", out why), "wear bronze sword");
+        Check(g.State.Bank.Count("copper_sword") == 2 && !g.State.Bank.Has("bronze_sword"), "swap puts the old one back");
+        Check(g.Unequip(EquipSlot.Weapon) && g.State.Bank.Count("bronze_sword") == 1 && Gear.Worn(g.State, EquipSlot.Weapon) == null, "unequip");
         Check(!g.Unequip(EquipSlot.Weapon), "empty slot");
         Check(changes == 3, "event per change: " + changes);
         // Worn gear can't be sold; equipping doesn't count as obtaining.
-        g.Equip("iron_sword");
-        Check(g.SellItem("iron_sword", 1) == 0, "worn gear isn't for sale");
-        Check(g.State.Stats.Get(Stat.ItemGained("iron_sword")) == 0, "no obtained stat from equipping");
+        g.Equip("bronze_sword");
+        Check(g.SellItem("bronze_sword", 1) == 0, "worn gear isn't for sale");
+        Check(g.State.Stats.Get(Stat.ItemGained("bronze_sword")) == 0, "no obtained stat from equipping");
 
         // Equip best: highest score you can wear, per slot.
         var b = NewGame();
-        foreach (var id in new[] { "bronze_helmet", "iron_helmet", "steel_helmet", "bronze_platebody", "bronze_shield", "steel_sword" }) b.State.Bank.Add(id, 1);
+        foreach (var id in new[] { "copper_helmet", "bronze_helmet", "iron_helmet", "copper_platebody", "copper_shield", "iron_sword" }) b.State.Bank.Add(id, 1);
         b.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(12);
         Check(b.EquipBest() == 3, "head, body, shield changed");
-        Check(Gear.Worn(b.State, EquipSlot.Head) == "iron_helmet", "best helmet you can wear: " + Gear.Worn(b.State, EquipSlot.Head));
-        Check(Gear.Worn(b.State, EquipSlot.Weapon) == null, "steel sword needs Melee 20");
+        Check(Gear.Worn(b.State, EquipSlot.Head) == "bronze_helmet", "best helmet you can wear: " + Gear.Worn(b.State, EquipSlot.Head));
+        Check(Gear.Worn(b.State, EquipSlot.Weapon) == null, "iron sword needs Melee 20");
         Check(b.EquipBest() == 0, "nothing better left");
         var t = Gear.Totals(content, b.State);
-        Check(t.Defence == content.Item("iron_helmet").Equip.Defence + content.Item("bronze_platebody").Equip.Defence + content.Item("bronze_shield").Equip.Defence
-            && t.Accuracy == content.Item("iron_helmet").Equip.Accuracy + content.Item("bronze_platebody").Equip.Accuracy, "totals add up (plate is Melee armour, and you punch with Melee)");
+        Check(t.Defence == content.Item("bronze_helmet").Equip.Defence + content.Item("copper_platebody").Equip.Defence + content.Item("copper_shield").Equip.Defence
+            && t.Accuracy == content.Item("bronze_helmet").Equip.Accuracy + content.Item("copper_platebody").Equip.Accuracy, "totals add up (plate is Melee armour, and you punch with Melee)");
     }
 
     static void GearSetsPerSkill()
@@ -107,45 +107,45 @@ static partial class Tests
         var g = NewGame();
         string why;
         Check(g.WornGearSet == SkillIds.Melee, "idle new game wears the combat set: " + g.WornGearSet);
-        g.State.Bank.Add("bronze_sword", 1);
-        g.State.Bank.Add("bronze_helmet", 2);
+        g.State.Bank.Add("copper_sword", 1);
+        g.State.Bank.Add("copper_helmet", 2);
         g.State.Bank.Add("totem_normal", 2);
         g.State.Bank.Add("shrimp", 100);
-        g.Equip("bronze_sword");
-        g.Equip("bronze_helmet");
+        g.Equip("copper_sword");
+        g.Equip("copper_helmet");
         g.Equip("totem_normal");
         // First time in a skill: its set starts empty (pockets stay).
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
         Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == null
-            && g.State.Bank.Count("bronze_sword") == 0, "new skill set starts empty");
-        Check(g.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "bronze_sword" && g.HeldCount("bronze_sword") == 1, "the combat loadout holds the sword, out of the bank");
+            && g.State.Bank.Count("copper_sword") == 0, "new skill set starts empty");
+        Check(g.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "copper_sword" && g.HeldCount("copper_sword") == 1, "the combat loadout holds the sword, out of the bank");
         Check(Gear.Worn(g.State, EquipSlot.Pocket) == "totem_normal", "pockets kept");
-        g.Equip("bronze_helmet");
+        g.Equip("copper_helmet");
         // Combat brings its own loadout back, sword included.
         int sw = 0; g.GearSetWorn += (k, m) => sw++;
         Check(g.StartCombat("chicken", out why), "fight: " + why);
-        Check(g.WornGearSet == SkillIds.Melee && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && g.State.Bank.Count("bronze_sword") == 0, "combat set on");
+        Check(g.WornGearSet == SkillIds.Melee && Gear.Worn(g.State, EquipSlot.Weapon) == "copper_sword" && g.State.Bank.Count("copper_sword") == 0, "combat set on");
         Check(sw == 1, "one switch event");
         Check(Gear.Worn(g.State, EquipSlot.Pocket) == "totem_normal", "pockets stay whatever the set");
         // Back to woodcutting: no sword. Same skill again: nothing moves.
         g.StartSkill("woodcutting", "tree_normal", out why);
-        Check(Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "woodcutting set on");
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == "copper_helmet", "woodcutting set on");
         g.StartSkill("woodcutting", "tree_normal", out why);
         Check(sw == 2, "no switch within a skill: " + sw);
         // Thieving gets its own (empty); combat still has the sword.
         g.StartSkill("thieving", content.Skill("thieving").Nodes[0].Id, out why);
         Check(g.WornGearSet == "thieving" && Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == null, "thieving set: " + why);
         // A held piece isn't in the bank, so it can't be sold. One no longer in the game is dropped and reported.
-        Check(g.SellItem("bronze_sword", 1) == 0 && g.HeldCount("bronze_sword") == 1, "a held sword can't be sold");
+        Check(g.SellItem("copper_sword", 1) == 0 && g.HeldCount("copper_sword") == 1, "a held sword can't be sold");
         g.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Ring] = "no_such_ring";
         List<string> missing = null;
         g.GearSetWorn += (k, m) => missing = m;
         g.StartCombat("chicken", out why);
         Check(missing != null && missing.Contains("no_such_ring") && Gear.Worn(g.State, EquipSlot.Ring) == null, "gone item reported");
-        Check(!g.GearSet(SkillIds.Melee).Presets[0].ContainsKey(EquipSlot.Ring) && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "and dropped from the loadout");
+        Check(!g.GearSet(SkillIds.Melee).Presets[0].ContainsKey(EquipSlot.Ring) && Gear.Worn(g.State, EquipSlot.Weapon) == "copper_sword", "and dropped from the loadout");
         // Offline: the queue/time path is the same code, and items are never duplicated.
-        long helmets = g.State.Bank.Count("bronze_helmet") + g.HeldCount("bronze_helmet");
-        foreach (var kv in g.State.Equipment) if (kv.Value == "bronze_helmet") helmets++;
+        long helmets = g.State.Bank.Count("copper_helmet") + g.HeldCount("copper_helmet");
+        foreach (var kv in g.State.Equipment) if (kv.Value == "copper_helmet") helmets++;
         Check(helmets == 2, "two helmets in all: " + helmets);
     }
 
@@ -153,43 +153,43 @@ static partial class Tests
     {
         var g = NewGame();
         string why;
-        g.State.Bank.Add("bronze_sword", 1);
-        g.State.Bank.Add("bronze_shield", 1);
-        g.Equip("bronze_sword");
+        g.State.Bank.Add("copper_sword", 1);
+        g.State.Bank.Add("copper_shield", 1);
+        g.Equip("copper_sword");
         // Loadout 2 of combat: empty to start; switching to it while combat is worn changes gear now.
         var missing = g.SetActiveLoadout(SkillIds.Melee, 1);
-        Check(missing.Count == 0 && Gear.Worn(g.State, EquipSlot.Weapon) == null && g.State.Bank.Count("bronze_sword") == 0, "loadout 2 empty");
-        Check(g.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "bronze_sword", "loadout 1 holds the sword");
-        g.Equip("bronze_shield");
+        Check(missing.Count == 0 && Gear.Worn(g.State, EquipSlot.Weapon) == null && g.State.Bank.Count("copper_sword") == 0, "loadout 2 empty");
+        Check(g.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "copper_sword", "loadout 1 holds the sword");
+        g.Equip("copper_shield");
         g.SetActiveLoadout(SkillIds.Melee, 0);
-        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && Gear.Worn(g.State, EquipSlot.Shield) == null, "loadout 1 back");
-        Check(g.GearSet(SkillIds.Melee).Presets[1][EquipSlot.Shield] == "bronze_shield", "loadout 2 kept the shield");
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "copper_sword" && Gear.Worn(g.State, EquipSlot.Shield) == null, "loadout 1 back");
+        Check(g.GearSet(SkillIds.Melee).Presets[1][EquipSlot.Shield] == "copper_shield", "loadout 2 kept the shield");
         // Into a loadout you don't wear: from the bank, which it leaves; worn gear doesn't move.
-        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Weapon, "bronze_sword", out why) && why == "Not in your bank", "a worn sword must come off first: " + why);
-        g.State.Bank.Add("bronze_sword", 1);
-        Check(g.SetLoadoutItem("woodcutting", 2, EquipSlot.Weapon, "bronze_sword", out why) && g.State.Bank.Count("bronze_sword") == 0, "held, out of the bank: " + why);
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Weapon, "copper_sword", out why) && why == "Not in your bank", "a worn sword must come off first: " + why);
+        g.State.Bank.Add("copper_sword", 1);
+        Check(g.SetLoadoutItem("woodcutting", 2, EquipSlot.Weapon, "copper_sword", out why) && g.State.Bank.Count("copper_sword") == 0, "held, out of the bank: " + why);
         Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Head, "iron_helmet", out why) && why != null, "can't note what you lack: " + why);
-        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Head, "bronze_sword", out why) && why.StartsWith("Doesn't go"), "slot must fit: " + why);
-        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Pocket, "bronze_sword", out why), "pockets aren't in loadouts");
-        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "the worn sword stays on");
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Head, "copper_sword", out why) && why.StartsWith("Doesn't go"), "slot must fit: " + why);
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Pocket, "copper_sword", out why), "pockets aren't in loadouts");
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "copper_sword", "the worn sword stays on");
         // The bank's Equip into a chosen set and loadout.
-        g.State.Bank.Add("bronze_helmet", 1);
-        Check(g.EquipTo("mining", 1, "bronze_helmet", out why) && g.GearSet("mining").Presets[1][EquipSlot.Head] == "bronze_helmet", "bank saves to another set: " + why);
-        Check(g.State.Bank.Count("bronze_helmet") == 0 && Gear.Worn(g.State, EquipSlot.Head) == null, "held, not worn");
-        Check(!g.EquipTo("mining", 1, "bronze_helmet", out why) && why == "Already in this loadout", "no double save: " + why);
-        Check(g.SetLoadoutItem("mining", 1, EquipSlot.Head, null, out why) && g.State.Bank.Count("bronze_helmet") == 1
+        g.State.Bank.Add("copper_helmet", 1);
+        Check(g.EquipTo("mining", 1, "copper_helmet", out why) && g.GearSet("mining").Presets[1][EquipSlot.Head] == "copper_helmet", "bank saves to another set: " + why);
+        Check(g.State.Bank.Count("copper_helmet") == 0 && Gear.Worn(g.State, EquipSlot.Head) == null, "held, not worn");
+        Check(!g.EquipTo("mining", 1, "copper_helmet", out why) && why == "Already in this loadout", "no double save: " + why);
+        Check(g.SetLoadoutItem("mining", 1, EquipSlot.Head, null, out why) && g.State.Bank.Count("copper_helmet") == 1
             && !g.GearSet("mining").Presets[1].ContainsKey(EquipSlot.Head), "remove sends it back to the bank");
-        g.EquipTo("mining", 1, "bronze_helmet", out why);
+        g.EquipTo("mining", 1, "copper_helmet", out why);
         g.State.Bank.Add("bone_helmet", 1);
         g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
-        Check(g.EquipTo("mining", 1, "bone_helmet", out why) && g.State.Bank.Count("bronze_helmet") == 1 && g.State.Bank.Count("bone_helmet") == 0,
+        Check(g.EquipTo("mining", 1, "bone_helmet", out why) && g.State.Bank.Count("copper_helmet") == 1 && g.State.Bank.Count("bone_helmet") == 0,
             "a swap sends the old one back: " + why);
         // LastGearSet: the set an item last went into (the Gear window opens there); a removal leaves it.
         g.NoteGearSet("smithing");
         g.SetLoadoutItem("mining", 1, EquipSlot.Head, null, out why);
         Check(g.LastGearSet == "smithing", "removing isn't equipping");
         g.State.Bank.TryRemove("bone_helmet", 1);
-        Check(g.EquipTo(g.WornGearSet, g.GearSet(g.WornGearSet).Active, "bronze_helmet", out why) && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "worn loadout wears it: " + why);
+        Check(g.EquipTo(g.WornGearSet, g.GearSet(g.WornGearSet).Active, "copper_helmet", out why) && Gear.Worn(g.State, EquipSlot.Head) == "copper_helmet", "worn loadout wears it: " + why);
         Check(g.LastGearSet == g.WornGearSet, "wearing names the worn set: " + g.LastGearSet);
         g.State.Bank.Add("bone_helmet", 1);
         g.EquipTo("fishing", 0, "bone_helmet", out why);
@@ -200,44 +200,44 @@ static partial class Tests
         g.SetActiveLoadout("woodcutting", 2);
         Check(g.WornGearSet == SkillIds.Melee, "picking another set's loadout doesn't put it on");
         g.StartSkill("woodcutting", "tree_normal", out why);
-        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "woodcutting wears loadout 3");
+        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == "copper_sword", "woodcutting wears loadout 3");
         // Save round trip.
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(back.GearSetWorn == "woodcutting" && back.GearSets["woodcutting"].Active == 2
-            && back.GearSets[SkillIds.Melee].Presets[1][EquipSlot.Shield] == "bronze_shield", "sets saved");
+            && back.GearSets[SkillIds.Melee].Presets[1][EquipSlot.Shield] == "copper_shield", "sets saved");
         var again = new Game(content, back, new SystemRng(1));
         again.StartCombat("chicken", out why);
-        Check(Gear.Worn(again.State, EquipSlot.Weapon) == "bronze_sword", "loaded combat set works: " + why);
+        Check(Gear.Worn(again.State, EquipSlot.Weapon) == "copper_sword", "loaded combat set works: " + why);
         // While chopping: preview the combat set (UI odds), equip best into it, switch style into it; nothing worn moves.
         var w = NewGame();
-        w.State.Bank.Add("bronze_sword", 1);
-        w.State.Bank.Add("bronze_helmet", 1);
+        w.State.Bank.Add("copper_sword", 1);
+        w.State.Bank.Add("copper_helmet", 1);
         w.State.Bank.Add("crude_bow", 1);
         w.StartSkill("woodcutting", "tree_normal", out why);
-        Check(w.EquipBest(SkillIds.Melee) == 2 && Gear.Worn(w.State, EquipSlot.Weapon) == null && w.State.Bank.Count("bronze_sword") == 0, "equip best puts into combat, wears nothing");
+        Check(w.EquipBest(SkillIds.Melee) == 2 && Gear.Worn(w.State, EquipSlot.Weapon) == null && w.State.Bank.Count("copper_sword") == 0, "equip best puts into combat, wears nothing");
         int maxHit = 0;
         w.PreviewGearSet(SkillIds.Melee, () => maxHit = CombatFormulas.PlayerMaxHit(content, w.State));
         Check(maxHit > CombatFormulas.PlayerMaxHit(content, w.State) && Gear.Worn(w.State, EquipSlot.Weapon) == null, "preview shows the sword, then puts it back");
         Check(w.UseStyle(SkillIds.Ranged) == null && w.GearSet(SkillIds.Ranged).Presets[0][EquipSlot.Weapon] == "crude_bow" && w.State.Bank.Count("crude_bow") == 0
-            && w.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "bronze_sword" && w.CombatSet == SkillIds.Ranged, "style picks into its own loadout; the sword stays in Melee's");
+            && w.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "copper_sword" && w.CombatSet == SkillIds.Ranged, "style picks into its own loadout; the sword stays in Melee's");
         // A save from before gear sets: what's worn becomes the current set.
         var old = GameState.CreateNew("p2", "Old", T0);
-        old.Equipment[EquipSlot.Weapon] = "bronze_sword";
+        old.Equipment[EquipSlot.Weapon] = "copper_sword";
         var og = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(old).Replace("\"gearSets\"", "\"gearSetsGone\"")), new SystemRng(1));
-        Check(og.WornGearSet == SkillIds.Melee && og.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "bronze_sword", "old save adopts worn gear");
+        Check(og.WornGearSet == SkillIds.Melee && og.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "copper_sword", "old save adopts worn gear");
         // v11 save: other loadouts only noted their items. They take them out of the bank; a missing one is dropped.
         var v11 = NewGame();
-        v11.State.Bank.Add("bronze_sword", 1);
-        v11.State.Bank.Add("bronze_helmet", 1);
-        v11.Equip("bronze_helmet");
-        v11.State.Bank.Add("bronze_helmet", 1);
-        v11.GearSet("mining").Presets[0][EquipSlot.Weapon] = "bronze_sword";
-        v11.GearSet("mining").Presets[0][EquipSlot.Head] = "bronze_helmet";
-        v11.GearSet("fishing").Presets[2][EquipSlot.Weapon] = "bronze_sword"; // one sword, noted twice
+        v11.State.Bank.Add("copper_sword", 1);
+        v11.State.Bank.Add("copper_helmet", 1);
+        v11.Equip("copper_helmet");
+        v11.State.Bank.Add("copper_helmet", 1);
+        v11.GearSet("mining").Presets[0][EquipSlot.Weapon] = "copper_sword";
+        v11.GearSet("mining").Presets[0][EquipSlot.Head] = "copper_helmet";
+        v11.GearSet("fishing").Presets[2][EquipSlot.Weapon] = "copper_sword"; // one sword, noted twice
         string j11 = SaveSerializer.ToJson(v11.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 11");
         var m = new Game(content, SaveSerializer.FromJson(j11), new SystemRng(1));
-        Check(m.State.Bank.Count("bronze_sword") == 0 && m.HeldCount("bronze_sword") == 1, "noted sword held once: " + m.HeldCount("bronze_sword"));
-        Check(m.State.Bank.Count("bronze_helmet") == 0 && Gear.Worn(m.State, EquipSlot.Head) == "bronze_helmet" && m.HeldCount("bronze_helmet") == 1, "worn loadout untouched, spare helmet held");
+        Check(m.State.Bank.Count("copper_sword") == 0 && m.HeldCount("copper_sword") == 1, "noted sword held once: " + m.HeldCount("copper_sword"));
+        Check(m.State.Bank.Count("copper_helmet") == 0 && Gear.Worn(m.State, EquipSlot.Head) == "copper_helmet" && m.HeldCount("copper_helmet") == 1, "worn loadout untouched, spare helmet held");
         Check(m.GearSet("mining").Presets[0].Count + m.GearSet("fishing").Presets[2].Count == 2, "the second note of the sword dropped");
     }
 
@@ -271,17 +271,17 @@ static partial class Tests
         foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == O, "goes on when training: " + sl);
         // One item in three slots
         g.Unequip(EquipSlot.Body);
-        g.State.Bank.Add("bronze_helmet", 1);
-        g.Equip("bronze_helmet");
+        g.State.Bank.Add("copper_helmet", 1);
+        g.Equip("copper_helmet");
         Check(g.Equip(O, out why), "wear: " + why);
         foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == O, "fills " + sl);
-        Check(g.State.Bank.Count(O) == 0 && g.State.Bank.Count("bronze_helmet") == 1, "helmet came off, outfit out of the bank");
+        Check(g.State.Bank.Count(O) == 0 && g.State.Bank.Count("copper_helmet") == 1, "helmet came off, outfit out of the bank");
         Check(Gear.Totals(content, g.State).Defence == 0, "no combat stats");
         Check(g.Unequip(EquipSlot.Legs) && g.State.Bank.Count(O) == 1, "taking off the legs returns the outfit");
         foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == null, "all three slots empty: " + sl);
         g.Equip(O, EquipSlot.Head, out why);
         Check(Gear.Worn(g.State, EquipSlot.Legs) == O, "equipping in the head slot fills all three");
-        g.Equip("bronze_helmet");
+        g.Equip("copper_helmet");
         Check(Gear.Worn(g.State, EquipSlot.Body) == null && g.State.Bank.Count(O) == 1, "a helmet over it sends the whole outfit back");
         g.Unequip(EquipSlot.Head);
         // A save with an outfit in another skill's set: it's moved to its own on load
@@ -524,11 +524,11 @@ static partial class Tests
             bare.State.Skill(sk).Xp = XpTable.XpForLevel(25);
             geared.State.Skill(sk).Xp = XpTable.XpForLevel(25);
         }
-        foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) { geared.State.Bank.Add("steel_" + p, 1); }
-        Check(geared.EquipBest() == 5, "full steel worn");
+        foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) { geared.State.Bank.Add("iron_" + p, 1); }
+        Check(geared.EquipBest() == 5, "full iron worn");
         var sk2 = content.Monster("skeleton");
-        Check(CombatFormulas.PlayerMaxHit(content, geared.State) == CombatFormulas.PlayerMaxHit(content, bare.State) + content.Item("steel_sword").Equip.Strength
-            + content.Item("steel_helmet").Equip.Strength + content.Item("steel_platelegs").Equip.Strength + content.Item("steel_platebody").Equip.Strength, "sword and plate add max hit");
+        Check(CombatFormulas.PlayerMaxHit(content, geared.State) == CombatFormulas.PlayerMaxHit(content, bare.State) + content.Item("iron_sword").Equip.Strength
+            + content.Item("iron_helmet").Equip.Strength + content.Item("iron_platelegs").Equip.Strength + content.Item("iron_platebody").Equip.Strength, "sword and plate add max hit");
         Check(CombatFormulas.PlayerHitChance(content, geared.State, sk2) > CombatFormulas.PlayerHitChance(content, bare.State, sk2), "accuracy helps");
         Check(CombatFormulas.MonsterHitChance(content, geared.State, sk2) < CombatFormulas.MonsterHitChance(content, bare.State, sk2) * 0.7, "armour helps a lot");
         Check(CombatFormulas.SecondsPerKill(content, geared.State, sk2) < CombatFormulas.SecondsPerKill(content, bare.State, sk2), "faster kills");
@@ -537,8 +537,8 @@ static partial class Tests
         foreach (var g in new[] { bare, geared }) { g.State.Bank.Add("shrimp", 5000); g.SetFood("shrimp"); g.StartCombat("skeleton", out why); g.Tick(1800); }
         double kb = bare.State.Stats.Get(Stat.Kills("skeleton")), kg = geared.State.Stats.Get(Stat.Kills("skeleton"));
         Check(kg > kb * 1.3, "gear kills more: " + kg + " vs " + kb);
-        Check(kg > 0, "steel kills skeletons");
-        Check(bare.State.Stats.Get(Stat.Deaths) > 0 && geared.State.Stats.Get(Stat.Deaths) == 0, "no armour three tiers behind dies; steel lives");
+        Check(kg > 0, "iron kills skeletons");
+        Check(bare.State.Stats.Get(Stat.Deaths) > 0 && geared.State.Stats.Get(Stat.Deaths) == 0, "no armour three tiers behind dies; iron lives");
     }
 
     static void GearContent()
@@ -573,46 +573,49 @@ static partial class Tests
         }
         // Worn gear survives a save; bad slots and unknown items are dropped harmlessly.
         var g = NewGame();
-        g.State.Bank.Add("bronze_shield", 1);
-        g.Equip("bronze_shield");
+        g.State.Bank.Add("copper_shield", 1);
+        g.Equip("copper_shield");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(Gear.Worn(back, EquipSlot.Shield) == "bronze_shield" && !back.Bank.Has("bronze_shield"), "worn gear saved");
+        Check(Gear.Worn(back, EquipSlot.Shield) == "copper_shield" && !back.Bank.Has("copper_shield"), "worn gear saved");
         var json = SaveSerializer.ToJson(g.State).Replace("\"Shield\"", "\"Tail\"");
         Check(SaveSerializer.FromJson(json).Equipment.Count == 0, "unknown slot ignored");
         back.Equipment[EquipSlot.Head] = "no_such_item";
-        Check(Gear.Totals(content, back).Defence == content.Item("bronze_shield").Equip.Defence, "unknown item adds nothing");
+        Check(Gear.Totals(content, back).Defence == content.Item("copper_shield").Equip.Defence, "unknown item adds nothing");
     }
 
     static readonly string[] Metals = { "bronze", "iron", "steel", "duskite", "starsteel" };
-    /// <summary>Every smithed gear metal: the tool metals plus Aurorite, a gear-only top tier.</summary>
-    static readonly string[] GearMetals = { "bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite" };
+    /// <summary>Every smithed gear metal, one per armour tier (worn at 1, 10, 20 ... 90).</summary>
+    static readonly string[] GearMetals = { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" };
 
-    /// <summary>Every style's tiered gear is worn on one ladder (1/10/20/40/60/80/90), with the same bonus multiple at
-    /// each step: plate and swords, leather and robes, bows and staves (one per wood). Only the Astral Bow and Staff sit
-    /// above it, at 95.</summary>
+    /// <summary>Every style's tiered gear is worn on one ladder with the same bonus multiple at each level: plate and
+    /// swords every 10 levels (1, 10 ... 90), leather, robes, bows and staves (one per wood) at 1/10/20/40/60/80/90.
+    /// Only the Astral Bow and Staff sit above it, at 95.</summary>
     static void GearLadder()
     {
         var c = content;
+        var metalLadder = new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90 };
         var ladder = new[] { 1, 10, 20, 40, 60, 80, 90 };
         var woods = new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" };
+        var swords = GearMetals.Select(m => m + "_sword").ToArray();
         var sets = new[] {
-            new { N = "swords", Ids = GearMetals.Select(m => m + "_sword").ToArray() },
-            new { N = "plate", Ids = GearMetals.Select(m => m + "_platebody").ToArray() },
-            new { N = "leather", Ids = new[] { "leather", "studded", "hardleather", "trollhide", "wyvernhide", "drakehide", "rifthide" }.Select(t => t + "_body").ToArray() },
-            new { N = "robes", Ids = new[] { "apprentice", "initiate", "adept", "mystic", "arcane", "void", "astral" }.Select(t => t + "_robe_top").ToArray() },
-            new { N = "bows", Ids = woods.Select(w => "bow_" + w).ToArray() },
-            new { N = "staves", Ids = woods.Select(w => "staff_" + w).ToArray() } };
+            new { N = "swords", Ids = swords, Levels = metalLadder },
+            new { N = "plate", Ids = GearMetals.Select(m => m + "_platebody").ToArray(), Levels = metalLadder },
+            new { N = "leather", Ids = new[] { "leather", "studded", "hardleather", "trollhide", "wyvernhide", "drakehide", "rifthide" }.Select(t => t + "_body").ToArray(), Levels = ladder },
+            new { N = "robes", Ids = new[] { "apprentice", "initiate", "adept", "mystic", "arcane", "void", "astral" }.Select(t => t + "_robe_top").ToArray(), Levels = ladder },
+            new { N = "bows", Ids = woods.Select(w => "bow_" + w).ToArray(), Levels = ladder },
+            new { N = "staves", Ids = woods.Select(w => "staff_" + w).ToArray(), Levels = ladder } };
+        var sword0 = c.Item(swords[0]).Equip;
         foreach (var set in sets)
         {
-            Check(set.Ids.Length == ladder.Length, set.N + ": one piece per step");
+            Check(set.Ids.Length == set.Levels.Length, set.N + ": one piece per step");
             var first = c.Item(set.Ids[0]).Equip;
-            var sword0 = c.Item(sets[0].Ids[0]).Equip;
             for (int i = 0; i < set.Ids.Length; i++)
             {
                 var e = c.Item(set.Ids[i]).Equip;
-                Check(e.Level == ladder[i], set.Ids[i] + " is worn at " + ladder[i] + ": " + e.Level);
-                // The same multiple of the first piece as the sword of that step (within rounding).
-                double want = (double)c.Item(sets[0].Ids[i]).Equip.Accuracy / sword0.Accuracy, got = (double)e.Accuracy / first.Accuracy;
+                Check(e.Level == set.Levels[i], set.Ids[i] + " is worn at " + set.Levels[i] + ": " + e.Level);
+                // The same multiple of the first piece as the sword worn at that level (within rounding).
+                var sword = c.Item(swords[Array.IndexOf(metalLadder, set.Levels[i])]).Equip;
+                double want = (double)sword.Accuracy / sword0.Accuracy, got = (double)e.Accuracy / first.Accuracy;
                 Check(Math.Abs(got - want) <= 0.5 / Math.Min(first.Accuracy, sword0.Accuracy) * want + 0.15, set.Ids[i] + ": bonus ×" + got.ToString("0.00") + " like the sword's ×" + want.ToString("0.00"));
             }
         }
@@ -655,7 +658,7 @@ static partial class Tests
             foreach (var src in Completion.Sources(c, id)) Check(src == "Combat: Rift Stalker" || src == "Combat: Astral Titan" || (id == "ore_astralite" && src == "Mining: Rift Vein"), id + " comes only from the rift (and the Rift Vein its quest opens): " + src);
         Check(c.Node("crafting", "craft_unstrung_bow_astral").Inputs.Exists(i => i.ItemId == "bar_astralite")
             && c.Node("crafting", "craft_blank_staff_astral").Inputs.Exists(i => i.ItemId == "bar_astralite"), "astral weapons take astralite");
-        Check(c.Node("smithing", "smith_astralite_platebody").LevelRequired == 99 && c.Node("smithing", "smelt_astralite").LevelRequired == 94, "smithing reaches 99");
+        Check(c.Node("smithing", "smith_astralite_platebody").LevelRequired == 99 && c.Node("smithing", "smelt_astralite").LevelRequired == 90, "smithing reaches 99");
         // Starsteel isn't enough there: one hit can get past the eat line. Aurorite holds, astralite better.
         foreach (var mid in rift.MonsterIds)
         {
@@ -682,8 +685,8 @@ static partial class Tests
             "aurorite plate matches drakehide's accuracy and max hit");
         Check(body.Equip.Defence > hide.Equip.Defence, "plate has more defence than leather");
         Check(c.Item("aurorite_sword").Equip.Level == 80 && Gear.Score(c.Item("aurorite_sword").Equip) > Gear.Score(c.Item("starsteel_sword").Equip), "aurorite sword at 80 beats starsteel");
-        // Smithing has work up to the 90s: smelt at 85, the five pieces at 88-96.
-        Check(c.Node("smithing", "smelt_aurorite").LevelRequired == 85, "aurorite smelts at 85");
+        // Smithing has work up to the 90s: smelt at 80, the five pieces at 82-90.
+        Check(c.Node("smithing", "smelt_aurorite").LevelRequired == 80, "aurorite smelts at 80");
         int top = 0;
         foreach (var n in c.Skill("smithing").Nodes) top = Math.Max(top, n.LevelRequired);
         Check(top >= 95, "smithing has a recipe at 95+: " + top);
@@ -881,7 +884,7 @@ static partial class Tests
         Check(m.PocketTotem("totem_normal", P1, out why) && Gear.Worn(m.State, P2) == "bone_totem_normal", "and back");
         m.Unequip(P2);
         Check(m.PocketTotem("totem_normal", P2, out why) && Gear.Worn(m.State, P1) == null && !m.State.TotemStacks.ContainsKey(P1), "move into an empty pocket leaves the old one empty");
-        Check(m.CanPocketTotem("totem_normal", EquipSlot.Head) != null && m.CanPocketTotem("bronze_sword", P1) != null, "pockets and totems only");
+        Check(m.CanPocketTotem("totem_normal", EquipSlot.Head) != null && m.CanPocketTotem("copper_sword", P1) != null, "pockets and totems only");
         // Combat totem: spent per kill, boosts combat XP only.
         Check(g.Equip("bone_totem_normal", P1, out why), "pocket bone totem: " + why);
         Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.01 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
@@ -931,7 +934,7 @@ static partial class Tests
         var d = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));
         d["version"] = 9L;
         d.Remove("totemStacks");
-        d["equipment"] = new Dictionary<string, object> { { "Pocket", "bronze_sword" } };
+        d["equipment"] = new Dictionary<string, object> { { "Pocket", "copper_sword" } };
         d["totems"] = new Dictionary<string, object> {
             { "Skilling", new Dictionary<string, object> { { "item", "totem_oak" }, { "charges", 7L } } },
             { "Combat", new Dictionary<string, object> { { "item", "bone_totem_oak" }, { "charges", 40L } } } };
@@ -943,26 +946,26 @@ static partial class Tests
     static void StyleArmour()
     {
         // Every piece of head/body/legs gear made by a skill is tied to one style; the three kinds match in bonuses.
-        foreach (var set in new[] { new { S = SkillIds.Melee, Ids = new[] { "steel_helmet", "steel_platebody", "steel_platelegs" } },
+        foreach (var set in new[] { new { S = SkillIds.Melee, Ids = new[] { "iron_helmet", "iron_platebody", "iron_platelegs" } },
             new { S = SkillIds.Ranged, Ids = new[] { "hardleather_coif", "hardleather_body", "hardleather_chaps" } },
             new { S = SkillIds.Magic, Ids = new[] { "adept_hat", "adept_robe_top", "adept_robe_bottom" } } })
             for (int i = 0; i < 3; i++)
             {
                 var e = content.Item(set.Ids[i]).Equip;
-                var plate = content.Item(new[] { "steel_helmet", "steel_platebody", "steel_platelegs" }[i]).Equip;
+                var plate = content.Item(new[] { "iron_helmet", "iron_platebody", "iron_platelegs" }[i]).Equip;
                 Check(e.SkillId == set.S && Gear.ArmourStyle(e) == set.S, set.Ids[i] + " is " + set.S + " armour");
                 Check(e.Accuracy == plate.Accuracy && e.Strength == plate.Strength, set.Ids[i] + " has the same bonuses as plate");
                 Check(set.S == SkillIds.Melee || e.Defence < plate.Defence, set.Ids[i] + " has less defence than plate");
             }
         Check(content.Item("hardleather_body").Equip.Defence > content.Item("adept_robe_top").Equip.Defence, "robes the least defence");
-        Check(Gear.ArmourStyle(content.Item("steel_shield").Equip) == null, "shields are any style");
+        Check(Gear.ArmourStyle(content.Item("iron_shield").Equip) == null, "shields are any style");
 
         // Bonuses only count with the armour's style; defence always.
         var g = NewGame();
         foreach (var sk in CombatStyle.Skills) g.State.Skill(sk).Xp = XpTable.XpForLevel(20);
         g.State.Bank.Add("hardleather_body", 1);
         g.State.Bank.Add("bow_oak", 1);
-        g.State.Bank.Add("bronze_sword", 1);
+        g.State.Bank.Add("copper_sword", 1);
         g.State.CombatStyle = SkillIds.Ranged; // archers' set (no bow yet: fists), so the bow joins the leather
         g.WearGearSet(SkillIds.Ranged, 0);
         Check(g.Equip("hardleather_body"), "wear leather");
@@ -981,7 +984,7 @@ static partial class Tests
         // Equip best picks armour for the style you fight with.
         var b = NewGame();
         foreach (var sk in CombatStyle.Skills) b.State.Skill(sk).Xp = XpTable.XpForLevel(20);
-        foreach (var id in new[] { "steel_platebody", "hardleather_body", "adept_robe_top" }) b.State.Bank.Add(id, 1);
+        foreach (var id in new[] { "iron_platebody", "hardleather_body", "adept_robe_top" }) b.State.Bank.Add(id, 1);
         b.State.Bank.Add("bow_oak", 1);
         b.Equip("bow_oak");
         b.EquipBest();
@@ -992,7 +995,7 @@ static partial class Tests
         b.EquipBest();
         Check(Gear.Worn(b.State, EquipSlot.Body) == "adept_robe_top", "mages get robes: " + Gear.Worn(b.State, EquipSlot.Body));
         b.Unequip(EquipSlot.Weapon); // (Equip best would now pick a weapon first; ask for the body alone)
-        Check(b.BestFor(EquipSlot.Body).Id == "steel_platebody", "fighters get plate: " + b.BestFor(EquipSlot.Body).Id);
+        Check(b.BestFor(EquipSlot.Body).Id == "iron_platebody", "fighters get plate: " + b.BestFor(EquipSlot.Body).Id);
 
         // Style armour needs its own style's level.
         var w = NewGame();
@@ -1071,7 +1074,7 @@ static partial class Tests
         Check(GearSets.Keys(content).IndexOf(SkillIds.Ranged) == 1 && !GearSets.Keys(content).Contains(GearSets.LegacyCombat), "a set per style");
         Check(g.CombatSet == SkillIds.Melee && g.WornGearSet == SkillIds.Melee, "Melee by default");
         st.Bank.Add("bow_oak", 1);
-        st.Bank.Add("bronze_sword", 1);
+        st.Bank.Add("copper_sword", 1);
         Check(g.CanSetLoadoutItem(SkillIds.Melee, "bow_oak", EquipSlot.Weapon) != null, "Melee's loadouts refuse a bow");
         Check(g.CanSetLoadoutItem(SkillIds.Ranged, "bow_oak", EquipSlot.Weapon) == null, "Ranged's take it");
         Check(g.CanSetLoadoutItem("woodcutting", "bow_oak", EquipSlot.Weapon) == null, "skill sets take any weapon");
@@ -1079,7 +1082,7 @@ static partial class Tests
         g.SetActiveLoadout(SkillIds.Ranged, 2);
         Check(g.UseStyle(SkillIds.Ranged) == null && g.WornGearSet == SkillIds.Ranged && Gear.Worn(st, EquipSlot.Weapon) == "bow_oak", "picking Ranged wears its loadout");
         Check(g.UseStyle(SkillIds.Magic) != null && g.CombatSet == SkillIds.Ranged, "no staff: Magic refused, Ranged kept");
-        Check(g.UseStyle(SkillIds.Melee) == null && Gear.Worn(st, EquipSlot.Weapon) == "bronze_sword" && g.HeldCount("bow_oak") == 1, "Melee wears its best sword; the bow stays held");
+        Check(g.UseStyle(SkillIds.Melee) == null && Gear.Worn(st, EquipSlot.Weapon) == "copper_sword" && g.HeldCount("bow_oak") == 1, "Melee wears its best sword; the bow stays held");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
         Check(back.CombatStyle == SkillIds.Melee && back.GearSets[SkillIds.Ranged].Active == 2, "style and loadouts saved");
 
@@ -1091,8 +1094,8 @@ static partial class Tests
         old.Equip("bow_oak");
         string json = SaveSerializer.ToJson(os);
         var legacy = new GearSet { Active = 1 };
-        legacy.Presets[0][EquipSlot.Weapon] = "bronze_sword";
-        legacy.Presets[0][EquipSlot.Head] = "bronze_helmet";
+        legacy.Presets[0][EquipSlot.Weapon] = "copper_sword";
+        legacy.Presets[0][EquipSlot.Head] = "copper_helmet";
         legacy.Presets[1][EquipSlot.Weapon] = "bow_oak";
         var ls = SaveSerializer.FromJson(json);
         ls.GearSets.Clear();
@@ -1101,7 +1104,7 @@ static partial class Tests
         ls.CombatStyle = null;
         var split = new Game(content, ls, new SystemRng(1));
         Check(!split.State.GearSets.ContainsKey(GearSets.LegacyCombat), "the old set is gone");
-        Check(split.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "bronze_sword" && split.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Head] == "bronze_helmet", "the sword loadout went to Melee");
+        Check(split.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "copper_sword" && split.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Head] == "copper_helmet", "the sword loadout went to Melee");
         Check(split.CombatSet == SkillIds.Ranged && split.WornGearSet == SkillIds.Ranged && split.GearSet(SkillIds.Ranged).Active == 1
             && Gear.Worn(split.State, EquipSlot.Weapon) == "bow_oak", "the worn bow loadout went to Ranged and is still worn");
     }

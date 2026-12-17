@@ -12,6 +12,24 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Colours of the new metals
+- Decision: keep the art colours: Copper reddish (#d06a3c), Titanium pale champagne-grey (#b8b2a6), Starforged azure
+  (#3f9fd8, between Starsteel's cyan and Astralite's indigo). Approved from the sprite sheet
+  (`mockups/mining-smithing/new-art.png`).
+- Why: not given.
+
+## 2026-12-17: Ten armour tiers, alternating pure metals and alloys
+- Decision: armour goes to 10 tiers, one every 10 levels. Plate: copper 1, bronze 10 (copper + tin), iron 20, steel 30
+  (iron + coal), titanium 40 (new ore and rock), duskite 50 (+ coal), starsteel 60 (ore only), Starforged 70 (starsteel
+  ore + coal; name picked by Claude at the owner's request), aurorite 80, astralite 90. The Sapphire Geode is removed.
+  Leather and robes keep their 7 sets; tiers 4, 6 and 8 stay empty for them for now (the owner will design those).
+  Monsters keep needing the same gear as before (their tier numbers follow it); new monsters for the in-between tiers
+  will come later (dungeons). The Geode's coal isn't replaced ("that source of coal is fine for now").
+- Why: copper needs only one ore, so it fits tier 1 and makes bronze, an alloy, the next step; the chain then
+  alternates pure metal and alloy. This fills the empty 30/50/70 levels in Melee and frees the Geode's slot.
+- Fit: the owner's first list had Titanium at 50 and Duskite and Starsteel both at 60, leaving 40 empty; Claude moved
+  Titanium and Duskite down 10 so the ten metals fill the ten tiers, and the owner went ahead with that chart.
+
 ## 2026-12-17: Quest nodes give a little loot and skill XP
 - Decision: quest-only nodes give small loot (about a third of a normal node's: the skill's own material and/or coins;
   a coin purse for one-action steps) and XP in the skill they use (kept at a normal node's rate for their level).

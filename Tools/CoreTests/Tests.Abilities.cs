@@ -79,8 +79,8 @@ static partial class Tests
         var st = g.State;
         foreach (var id in new[] { SkillIds.Melee, SkillIds.Hitpoints }) st.Skill(id).Xp = XpTable.XpForLevel(50);
         st.StyleProficiency[SkillIds.Melee] = XpTable.XpForLevel(99);
-        st.Bank.Add("bronze_sword", 1);
-        g.Equip("bronze_sword");
+        st.Bank.Add("copper_sword", 1);
+        g.Equip("copper_sword");
         foreach (var p in new[] { "steel_helmet", "steel_platebody", "steel_platelegs" }) { st.Bank.Add(p, 1); g.Equip(p); } // the troll's armour tier
         foreach (var id in new[] { "melee_heavy_strike", "melee_shield_bash", "melee_rend", "melee_riposte" }) Check(g.SetAbilityOn(id, true, out why), id + ": " + why);
         var uses = new Dictionary<string, int>();

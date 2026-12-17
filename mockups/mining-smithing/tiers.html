@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Armour tiers (proposed)</title>
+<style>
+body{margin:0;background:#1b1410;color:#e8dcc4;font:14px/1.35 "Segoe UI",Arial,sans-serif;padding:24px;width:1200px}
+h1{font-size:22px;letter-spacing:2px;color:#e2b85a;margin:0 0 4px;text-align:center}
+.sub{text-align:center;color:#a8957a;font-size:13px;margin-bottom:18px}
+.g{display:grid;grid-template-columns:70px 1fr 200px 200px;gap:8px}
+.head{font-size:11px;letter-spacing:2px;color:#e2b85a;padding:0 0 6px;border-bottom:2px solid #8a6a2c;margin-bottom:2px}
+.row{margin-top:6px}
+.cell{background:#2a1f17;border:1px solid #8a6a2c;padding:8px 10px;display:flex;align-items:center;gap:10px;min-height:52px}
+.cell.empty{background:transparent;border:1px dashed #5a4630;color:#5a4630;justify-content:center;font-size:12px;letter-spacing:2px}
+.cell.new{border-color:#8fbf6a;box-shadow:inset 3px 0 0 #8fbf6a}
+.cell.moved{box-shadow:inset 3px 0 0 #6aa0d4}
+.tier{flex-direction:column;justify-content:center;gap:0;text-align:center}
+.tier b{font-size:20px;color:#e2b85a}.tier span{font-size:10px;color:#a8957a;letter-spacing:1px}
+img{width:40px;height:40px;image-rendering:pixelated;background:#140e0a;border:1px solid #8a6a2c;flex:none}
+.ph{width:40px;height:40px;flex:none;border:1px dashed #8fbf6a;color:#8fbf6a;font-size:10px;display:flex;align-items:center;justify-content:center}
+.nm b{font-size:15px}.nm div{font-size:12px;color:#a8957a}
+.tag{display:inline-block;font-size:10px;padding:0 5px;margin-left:6px;letter-spacing:1px;border:1px solid}
+.tag.new{color:#8fbf6a;border-color:#8fbf6a}.tag.mv{color:#6aa0d4;border-color:#6aa0d4}.tag.al{color:#e2b85a;border-color:#8a6a2c}.tag.pu{color:#a8957a;border-color:#5a4630}
+.rocks{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:330px}
+.rk{background:#1f1712;border:1px solid #5a4630;padding:1px 6px;font-size:12px;white-space:nowrap}
+.rk i{font-style:normal;color:#d4a074;font-size:11px;margin-left:4px}
+.rk.coal{color:#c8c0b0;border-color:#4a4a4a}
+.rk s{color:#8a7a64}
+.sec{margin:22px 0 6px;font-size:11px;letter-spacing:2px;color:#e2b85a;border-bottom:2px solid #8a6a2c;padding-bottom:6px}
+ul{margin:6px 0 0;padding-left:18px;color:#c8b898;font-size:13px}li{margin:3px 0}
+.legend{display:flex;gap:18px;justify-content:center;font-size:12px;color:#a8957a;margin:14px 0 0}
+</style></head><body>
+<h1>◆ ARMOUR TIERS · PROPOSED ◆</h1>
+<div class="sub">10 tiers, one every 10 levels. Melee alternates pure metal / alloy. Ranged and Magic keep their 7 sets; the dashed slots are free for new ones.</div>
+<div class="g head"><div>WEAR LV</div><div>MELEE · SMITHING (bar recipe · rocks)</div><div>RANGED · LEATHER</div><div>MAGIC · ROBES</div></div>
+<div id="rows"></div>
+<div class="sec">MINING CHANGES</div>
+<ul>
+<li><b>Sapphire Geode removed.</b> Sapphire still comes from Sapphire Rock (40), Deep Coal Seam and Fallen Star.</li>
+<li><b>New: Titanium Rock</b> (Lv 40), titanium ore.</li>
+<li><b>Each ore rock opens at the tier it feeds:</b> Tin 1→10, Iron 10→20, Starsteel 70→60, Aurorite 82→80, Rift Vein 95→90. Copper 1, Coal 30 and Duskite 50 stay.</li>
+<li>Silver (20) and Gold (45) stay jewellery-only bars for Crafting.</li>
+<li>⚠ With the Geode gone, Coal Rock is the only coal from 30 to 79, while Duskite and the tier-70 bar both eat coal.</li>
+</ul>
+<div class="legend"><span class="tag new">NEW</span> new metal/bar &nbsp; <span class="tag mv">MOVED</span> same metal, new tier &nbsp; <span class="tag al">ALLOY</span> two inputs &nbsp; <span class="tag pu">PURE</span> one ore</div>
+<script>
+const R=(n,l,c,old)=>`<span class="rk${c?' coal':''}">${n}<i>${old?`<s>${old}</s>→`:''}${l}</i></span>`;
+const M=[
+[1,"Copper","bronze_platebody","1 copper ore","pu",1,[R("Copper Rock",1)],"Was Bronze's tier · needs copper bar & gear art"],
+[10,"Bronze","bronze_platebody","1 copper + 1 tin","al",0,[R("Copper Rock",1),R("Tin Rock",10,0,1)],"Was tier 1"],
+[20,"Iron","iron_platebody","1 iron ore","pu",0,[R("Iron Rock",20,0,10)],"Was tier 10"],
+[30,"Steel","steel_platebody","1 iron + 2 coal","al",0,[R("Iron Rock",20),R("Coal Rock",30,1)],"Was tier 20"],
+[40,"Titanium",null,"1 titanium ore","pu",1,[R("Titanium Rock",40)],"New metal"],
+[50,"Duskite","duskite_platebody","1 duskite + 2 coal","al",0,[R("Duskite Rock",50),R("Coal Rock",30,1)],"Was tier 40"],
+[60,"Starsteel","starsteel_platebody","1 starsteel ore","pu",0,[R("Starsteel Rock",60,0,70),R("Rich Vein",90),R("Fallen Star",99)],"Was 70, now ore only"],
+[70,"??? (name)",null,"1 starsteel + 3 coal","al",1,[R("Starsteel Rock",60),R("Coal Rock",30,1),R("Deep Seam",80,1)],"New bar"],
+[80,"Aurorite","aurorite_platebody","1 aurorite + 4 coal","al",0,[R("Aurorite Rock",80,0,82),R("Coal Rock",30,1),R("Deep Seam",80,1)],""],
+[90,"Astralite","astralite_platebody","1 astralite + 5 coal","al",0,[R("Rift Vein",90,0,95),R("Coal Rock",30,1),R("Deep Seam",80,1)],""]];
+const RA={1:["Leather","leather_body"],10:["Studded Leather","studded_body"],20:["Hard Leather","hardleather_body"],40:["Troll Hide","trollhide_body"],60:["Wyvern Hide","wyvernhide_body"],80:["Drakehide","drakehide_body"],90:["Rifthide","rifthide_body"]};
+const MA={1:["Apprentice","apprentice_robe_top"],10:["Initiate","initiate_robe_top"],20:["Adept","adept_robe_top"],40:["Mystic","mystic_robe_top"],60:["Arcane","arcane_robe_top"],80:["Void","void_robe_top"],90:["Astral","astral_robe_top"]};
+const side=(m,l)=>m[l]?`<div class="cell"><img src="img/${m[l][1]}.png"><div class="nm"><b>${m[l][0]}</b></div></div>`:`<div class="cell empty">◆ EMPTY ◆</div>`;
+let h="";M.forEach((t,i)=>{const isNew=t[5],moved=!isNew&&t[0]!==90&&t[0]!==80;
+ h+=`<div class="g row"><div class="cell tier"><b>${t[0]}</b><span>TIER ${i+1}</span></div>
+ <div class="cell${isNew?' new':moved?' moved':''}">${t[2]?`<img src="img/${t[2]}.png"${isNew?' style="opacity:.35"':''}>`:'<div class="ph">NEW</div>'}
+ <div class="nm"><b>${t[1]}</b><span class="tag ${t[4]}">${t[4]=="al"?"ALLOY":"PURE"}</span>${isNew?'<span class="tag new">NEW</span>':moved?'<span class="tag mv">MOVED</span>':''}<div>${t[3]}${t[7]?" · "+t[7]:""}</div></div>
+ <div class="rocks">${t[6].join("")}</div></div>${side(RA,t[0])}${side(MA,t[0])}</div>`});
+document.getElementById("rows").innerHTML=h;
+</script></body></html>
