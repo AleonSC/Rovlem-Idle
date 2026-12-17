@@ -76,7 +76,7 @@ namespace Lemrov
             double blessed = (1 + Devotion.Bonus(c, s, BlessingKind.Damage, null)) // Korrath's blessing
                 * (1 + Potions.Bonus(c, s, PotionEffect.MaxHit)); // a combat potion
             return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.DamageOf(lo.Stance) * (1 + Talent(c, s, style, TalentEffect.MaxHit))
-                * CombatStyle.WeaknessMultiplier(vs, style) * blessed + 1e-9);
+                * CombatStyle.WeaknessMultiplier(vs, style) * blessed * (1 + Home.RibbonBonus(c, s, vs)) + 1e-9);
         }
 
         /// <summary>Seconds between your attacks on this monster: your speed, or its speed in the Cautious stance

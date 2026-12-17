@@ -12,11 +12,11 @@ namespace Lemrov
             About(c, "woodcutting",
                 "Fell the trees of the realm for timber and bark. Almost everything carved or written begins here: bows and staves start life as logs, and magic glyphs are inked onto bark.",
                 "Deeper forests hold rarer woods, and now and then a bird's nest tumbles from the branches.")
-                .Feed("crafting", "logs").Feed("fletching", "logs").Feed("inscription", "bark").Feed("devotion", "logs").Feed("herblore", "bark");
+                .Feed("crafting", "logs").Feed("fletching", "logs").Feed("inscription", "bark").Feed("devotion", "logs").Feed("herblore", "bark").Feed("construction", "logs");
             About(c, "mining",
                 "Break open the rocks of the land for ore, coal and the odd gem. Every bar the smith pours, and so every piece of metal gear, begins in the mine.",
                 "The deeper seams hold stranger metals, harder to cut and worth far more.")
-                .Feed("smithing", "ore, coal").Feed("crafting", "gems, clay, sand");
+                .Feed("smithing", "ore, coal").Feed("crafting", "gems, clay, sand").Feed("construction", "clay");
             About(c, "fishing",
                 "Work the rivers, lakes and coasts for fish. Cooked into meals, your catch is what keeps you standing in a fight.",
                 "Patient anglers find stranger things in deeper water.")
@@ -39,7 +39,7 @@ namespace Lemrov
             About(c, "farming",
                 "Work the land: start on other people's farms, then tend beds, herb planters and orchards of your own. Crops grow by themselves while you do anything else.",
                 "Seeds turn up everywhere: in loot, in nests, in strangers' pockets.")
-                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones").Feed("herblore", "herbs, fruit").Feed("devotion", "herbs for incense");
+                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones").Feed("herblore", "herbs, fruit").Feed("devotion", "herbs for incense").Feed("construction", "weeds");
             About(c, "husbandry",
                 "Raise animals: start mucking out other people's barns, then keep pens of your own. Fed, played with and groomed, your animals give eggs, feathers, wool and milk all by themselves.",
                 "A happy pen gives everything it has; a neglected one, next to nothing.")
@@ -47,7 +47,7 @@ namespace Lemrov
             About(c, "smithing",
                 "Smelt ore into bars at the furnace, then work them on the anvil into weapons and armour. The smith is the backbone of any warrior's kit.",
                 "Better metals ask more of your hammer, and repay it with tougher gear.")
-                .Feed("melee", "weapons, armour").Feed("crafting", "bars").Feed("fletching", "bars").Feed("thieving", "lockpicks");
+                .Feed("melee", "weapons, armour").Feed("crafting", "bars").Feed("fletching", "bars").Feed("thieving", "lockpicks").Feed("construction", "bars");
             About(c, "cooking",
                 "Turn raw fish, crops, herbs and butchered meat into hearty meals and calming teas. Food keeps you fighting; tea steadies your nerve on a job.",
                 "Finer ingredients make richer dishes.")
@@ -55,7 +55,7 @@ namespace Lemrov
             About(c, "crafting",
                 "The workshop at the heart of it all: carve bows and staves, sew robes and leathers, set gems into jewellery and build the tools other trades depend on.",
                 "Totems carved here quietly speed the learning of other skills.")
-                .Feed("fletching", "bows, strings").Feed("inscription", "staves").Feed("magic", "robes").Feed("ranged", "leathers").Feed("sailing", "boats").Feed("cooking", "dishes").Feed("herblore", "vials");
+                .Feed("fletching", "bows, strings").Feed("inscription", "staves").Feed("magic", "robes").Feed("ranged", "leathers").Feed("sailing", "boats").Feed("cooking", "dishes").Feed("herblore", "vials").Feed("construction", "cloth, thread, glass");
             About(c, "fletching",
                 "String bows and make arrows. Every shot a ranger fires starts on the fletcher's bench.",
                 "Finer woods and metals make bows that hit harder and arrows that fly truer.")
@@ -72,6 +72,9 @@ namespace Lemrov
                 "Brew herbs, weeds and the odd monster part into potions. A combat potion sharpens every swing; a skilling potion speeds the work of every trade.",
                 "Rare herbs from the farm and the wild make the strongest brews.")
                 .Feed("melee", "combat potions").Feed("ranged", "combat potions").Feed("magic", "combat potions");
+            About(c, "construction",
+                "Saw planks, forge nails and fire bricks, then build furniture for a house of your own. Arrange it room by room, and open new rooms with doors.",
+                "Most of it is just for show, but a ribbon board full of trophies makes the monsters they came from a little easier to beat.");
             About(c, "melee",
                 "Fight up close with blade and club, clad in armour from the forge. Grows with every battle you fight in this style.",
                 "Some monsters fear cold steel more than arrows or spells.");

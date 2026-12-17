@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Construction is a mostly cosmetic house-building skill
+- Decision: Construction builds furniture that you place in your own house: a side-on room (like the work scene) with
+  a grid, doors that lead to new rooms. Most pieces are for looks; some (Displays) give effects, starting with the
+  Ribbon Board: monsters drop a ribbon that, hung at home, gives more damage against that monster. The house opens any
+  time from a Home button in the top bar. Mocked up in `mockups/homestead`.
+- Why: owner's idea ("what if its a mostly cosmetic skill like you get a blank room in the animation bar and can choose
+  where to place furniture and doors that lead to other rooms"); "any time from a home button, mock it up".
+- Rejected: a homestead of always-on bonus rooms, and town contracts (the first plan); showing the house only while
+  training Construction.
+- Then: the mockup was approved and built ("Approve and build it"). The Construction skill page shows a "work in
+  progress" note at the top, and the work is merged when done ("add a "work in progress" note at the top of the skill
+  window. also merge after").
+
 ## 2026-12-17: Golden Ram is a bred rare only
 - Decision: the Golden Ram is the Sheep's rare (replacing the Cloud Sheep), never sold; a new plain Bison (level 85, large pen) takes its shop spot, with the White Bison as its rare. The Sun Ram is gone.
 - Why: owner thought it was the rare version of a ram: "i dont want it to be in the shop or a thing unless its a rare".

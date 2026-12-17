@@ -16,11 +16,11 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
   own skill's rate: enough to get by, slower than training it.
 
-## Skills (21)
+## Skills (22)
 | Kind | Skills |
 |---|---|
 | Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
-| Processing (7) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion |
+| Processing (8) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction |
 | Combat (4) | Melee, Ranged, Magic, Hitpoints |
 | Other (1) | Questing (quests only) |
 
@@ -114,6 +114,15 @@ and, at 99, gloves with a perk of their own.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense, and an altar where Husbandry animals start a Rite
   (full blessing for hours).
+- **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), nails (from bars), bricks, glass
+  panes and then furniture (Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
+  your **Home** (top bar house icon, open any time): four side-on rooms of 17 columns with a wall row, a floor row and
+  a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
+  Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
+  piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;
+  Grand Ribbon Board 60, 6 pegs) holds monster ribbons. Every monster drops its own ribbon (1 in 500 kills, once);
+  hung at home it gives +5% damage against that monster (the Carpenter's Gloves raise it by half). Workplace:
+  Carpenter's Bench (Crafting 20).
 
 ## Combat
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.

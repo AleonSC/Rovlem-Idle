@@ -90,12 +90,13 @@ namespace Lemrov
         }
 
         /// <summary>The monster's rarest drop (the mark picker shows it), or null with none rare.</summary>
+        /// <remarks>Its ribbon (Home.cs) doesn't count: every monster has one, so it would always be the rarest.</remarks>
         public static Drop? Rarest(MonsterDef m)
         {
             Drop? best = null;
             if (m == null) return null;
             foreach (var d in Drop.Listed(m.Drops))
-                if (IsRare(d) && (best == null || d.Chance < best.Value.Chance)) best = d;
+                if (IsRare(d) && !d.ItemId.StartsWith(Home.RibbonPrefix) && (best == null || d.Chance < best.Value.Chance)) best = d;
             return best;
         }
 
