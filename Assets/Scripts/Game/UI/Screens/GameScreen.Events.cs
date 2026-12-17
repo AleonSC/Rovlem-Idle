@@ -69,7 +69,13 @@ namespace Lemrov.Unity.UI
 
         void OnReaperCame(ReaperVisit visit)
         {
-            if (game.IsSimulating || visit != ReaperVisit.Mark) return; // he waits: Refresh opens his popup
+            if (game.IsSimulating) return;
+            if (visit == ReaperVisit.Warded)
+            {
+                toasts.Show("The Reaper came, saw your Soul Ward, and took nothing.", "toast-info", null, Art.Character("reaper"), 8f);
+                return;
+            }
+            if (visit != ReaperVisit.Mark) return; // he waits: Refresh opens his popup
             toasts.Show(ReaperUi.EmptyPocketsLine + " " + ReaperUi.MarkText(), "toast-danger", null, Art.Character("reaper"), 8f);
         }
 

@@ -15,6 +15,8 @@ namespace Lemrov
         /// <summary>Extra XP share in its skill while owned (0.03 = +3%).</summary>
         public double XpBonus { get; set; }
         public string Flavour { get; set; }
+        /// <summary>No skill drops it (the Reaper's Hall sells it); its bonus goes to every combat style.</summary>
+        public bool AllCombat { get; set; }
 
         public PetDef() { XpBonus = GameRules.PetXpBonus; }
     }

@@ -185,6 +185,7 @@ achievement pets_5
 achievement pets_all
 achievement proficiency_50
 achievement proficiency_99
+achievement quest_beyond_the_tear
 achievement quest_hen_thief
 achievement quest_lantern_in_the_reeds
 achievement quest_the_hollow_star
@@ -262,6 +263,7 @@ cosmetic frame_double_tube
 cosmetic frame_flicker
 cosmetic frame_gilded
 cosmetic frame_gilded_trail
+cosmetic frame_grave
 cosmetic frame_iron
 cosmetic frame_marquee
 cosmetic frame_neon_trail
@@ -652,6 +654,7 @@ item raw_shrimp
 item raw_sturgeon
 item raw_trout
 item raw_yak
+item reapers_scythe
 item relic_anvil_heart
 item relic_drowned_crown
 item relic_gilded_coin
@@ -851,6 +854,7 @@ monster rift_stalker
 monster skeleton
 monster stone_golem
 monster straw_dummy
+monster threshold_titan
 monster troll
 monster wooden_dummy
 monster wraith
@@ -1412,6 +1416,7 @@ pet pet_herblore
 pet pet_hitpoints
 pet pet_husbandry
 pet pet_inscription
+pet pet_lantern_shade
 pet pet_magic
 pet pet_melee
 pet pet_mining
@@ -1421,6 +1426,7 @@ pet pet_sailing
 pet pet_smithing
 pet pet_thieving
 pet pet_woodcutting
+quest beyond_the_tear
 quest hen_thief
 quest lantern_in_the_reeds
 quest the_hollow_star

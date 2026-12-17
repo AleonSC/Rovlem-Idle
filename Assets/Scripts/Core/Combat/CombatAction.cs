@@ -648,15 +648,17 @@ namespace Lemrov
             bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
             if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
             LastLoot.Clear();
-            Game.RollDrops(Monster.Drops, doubled ? 2 : 1, LastLoot);
+            var drops = Game.HallDrops(Monster); // a Mark for Death doubles the rare ones
+            Game.RollDrops(drops, doubled ? 2 : 1, LastLoot);
             // A scouting report (Cartography) rolls the drops once more, when switched on and the bank holds one:
             // all but the cargo (other skills' materials, Drop.Cargo), which stays under the skill that makes it.
             if (!st.ScoutingReportsOff && st.Bank.TryRemove(ItemIds.ScoutingReport, 1))
             {
-                Game.RollDrops(Drop.WithoutCargo(Monster.Drops), 1, LastLoot);
+                Game.RollDrops(Drop.WithoutCargo(drops), 1, LastLoot);
                 st.Stats.Add(Stat.ReportsUsed, 1);
             }
             st.Stats.Add(Stat.Kills(Monster.Id), 1);
+            Game.HallKill(Monster); // souls, the mark's count
             Game.SpendTotem(TotemKind.Combat);
             Kills++;
             Game.RaiseKilled(Monster.Id);
@@ -694,6 +696,7 @@ namespace Lemrov
                 hit.Damage = (int)Math.Ceiling(Game.Rng.Range(1, CombatFormulas.MonsterMaxHit(Monster, lo)) * PlayerHealth.DamageTaken(Game.Content, st));
                 PlayerHealth.Hurt(Game.Content, st, hit.Damage);
                 if (st.PlayerHp <= 0) Undying(st);
+                if (st.PlayerHp <= 0) Game.HallBorrowTime(); // Borrowed Time (the Reaper's Hall)
                 st.Stats.Add(Stat.DamageTaken, hit.Damage);
             }
             Game.RaiseHit(hit);

@@ -18,6 +18,8 @@ from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, p
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds, burnt_food
 from .quest_lantern import drowned_lamplighter, drowned_lighthouse, ferry_landing, icon_quest, lamplighter_lantern, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
 from .quest_star import chart_rift, hollow_star, mine_starstone, quest_hollow_star, star_anchor, star_binding, starward_aegis
+from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, scythe_icon, hood_icon, pet_icon, frame_icon
+from .quest_tear import quest_beyond_the_tear, threshold_titan
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
@@ -412,6 +414,20 @@ SUBJECTS = {
     "quest_forge_anchor": ("Nodes", star_anchor()),
     "hollow_star": ("Monsters", hollow_star()),
     "starward_aegis": ("Items", starward_aegis()),
+    "beyond_the_tear": ("Quests", quest_beyond_the_tear()),
+    "npc_reaper": ("Quests", reaper()),
+    "threshold_titan": ("Monsters", threshold_titan()),
+    # The Reaper's Hall: souls and each offer's icon (Art/Hall/<offer id>); the scythe and the shade are an item and a pet too.
+    "soul": ("Hall", soul_icon()),
+    "hall": ("Skills", soul_icon()),  # the sidebar's Reaper's Hall entry
+    "mark_for_death": ("Hall", mark_icon()),
+    "reapers_hunger": ("Hall", hunger_icon()),
+    "borrowed_time": ("Hall", hourglass_icon()),
+    "soul_ward": ("Hall", ward_icon()),
+    "gravecloth_hood": ("Hall", hood_icon()),
+    "frame_grave": ("Hall", frame_icon()),
+    "reapers_scythe": (("Items", "Hall"), scythe_icon()),
+    "pet_lantern_shade": (("Pets", "Hall"), pet_icon()),
     "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
     "cotton": ("Items", cotton()),
     # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)

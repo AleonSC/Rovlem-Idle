@@ -675,6 +675,8 @@ namespace Lemrov
             { "rift_stalker", "A hunter from beyond the sky that steps through the air as if through doors." },
             { "astral_titan", "A giant made of starstone and stubbornness. It came down to see who was knocking." },
             { "hollow_star", "The Anchor star, burned out and turned inside out. It does not want to go home." },
+            { "reapers_scythe", "He had a spare. He says he has a lot of spares." },
+            { "threshold_titan", "It fills the tear like a door. Something behind it is holding the handle." },
         };
 
         /// <summary>Totems of tier II-V (feather, bone): the same line for every wood, the wood named in it.</summary>
