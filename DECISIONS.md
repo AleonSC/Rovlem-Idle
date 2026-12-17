@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: The glow pulses
+- Decision: the circuit armour's and the Blade's glow pulses in game (the halo breathes, about every 1.8 s).
+- Why: "make the glow pulse in game" (after the pulse in the mockup GIF).
+
 ## 2026-12-17: The town is called Lemrov
 - Decision: the starting town is named Lemrov (the game's name), and Foreman Hale introduces it by name in his first
   tutorial line.

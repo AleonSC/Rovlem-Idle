@@ -14,6 +14,8 @@ namespace Lemrov.Unity.UI
     /// Colours: the art is drawn in the default colours (Tools/ArtGen anim.py LOOKS["player"]) and their shades
     /// (ArtGen core.shade, f 0.50-1.00): each of those exact colours maps to the same shade of the picked colour.
     /// Needs the textures readable (PixelArtImporter); an unreadable one is shown as drawn.
+    /// Glow (circuit armour, the Blade): ArtGen draws a halo round the glowing colours (wardrobe.bloom), see-through
+    /// pixels of the Glow / Blade default colour. <see cref="Pulse"/> breathes their alpha on every copy that has them.
     /// </summary>
     public static class PlayerLook
     {
@@ -24,7 +26,17 @@ namespace Lemrov.Unity.UI
             public Outfit Pinned;        // an outfit preview always shows this outfit; null = the one worn
             public CharacterLook Own;    // a profile's portrait: its own outfit, weapon and colours (Apply leaves it alone)
             public string OwnSig;
+            public Color32[] Px;         // the copy's pixels as painted (the pulse rewrites the halo's alpha in them)
+            public int[] Halo;           // indices of the glow's halo pixels; null = none
+            public byte[] HaloA;         // their alpha as drawn
         }
+
+        /// <summary>The copies with a glow halo, for <see cref="Pulse"/>.</summary>
+        static readonly HashSet<Made> glowing = new HashSet<Made>();
+        static HashSet<int> glowKeys;
+        static float pulse = 1f, nextPulse;
+        /// <summary>One breath of the glow, seconds; its alpha goes from PulseLow to PulseHigh times as drawn.</summary>
+        const float PulsePeriod = 1.8f, PulseLow = 0.55f, PulseHigh = 1.35f, PulseStep = 1f / 15f;
 
         static readonly List<Made> made = new List<Made>();
         static readonly LookOption[] current = new LookOption[CharacterLooks.Parts.Length];
@@ -48,7 +60,7 @@ namespace Lemrov.Unity.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            made.Clear(); map.Clear(); outfitArt.Clear(); previews.Clear(); portraits.Clear(); wearing = null; holding = null; Menu = null;
+            made.Clear(); glowing.Clear(); pulse = 1f; nextPulse = 0f; map.Clear(); outfitArt.Clear(); previews.Clear(); portraits.Clear(); wearing = null; holding = null; Menu = null;
             Array.Clear(current, 0, current.Length);
         }
 
@@ -171,15 +183,68 @@ namespace Lemrov.Unity.UI
                 colours = ownMap;
             }
             var px = Source(m).GetPixels32();
+            var glow = GlowKeys();
+            List<int> halo = null;
             for (int i = 0; i < px.Length; i++)
             {
                 var p = px[i];
                 if (p.a == 0) continue;
+                int key = Pack(p.r, p.g, p.b);
+                if (p.a < 255 && glow.Contains(key)) (halo ?? (halo = new List<int>())).Add(i);
                 Color32 to;
-                if (colours.TryGetValue(Pack(p.r, p.g, p.b), out to)) { to.a = p.a; px[i] = to; }
+                if (colours.TryGetValue(key, out to)) { to.a = p.a; px[i] = to; }
+            }
+            m.Px = px;
+            if (halo == null) { m.Halo = null; m.HaloA = null; glowing.Remove(m); }
+            else
+            {
+                m.Halo = halo.ToArray();
+                m.HaloA = new byte[m.Halo.Length];
+                for (int i = 0; i < m.Halo.Length; i++) m.HaloA[i] = px[m.Halo[i]].a;
+                glowing.Add(m);
+                Breathe(m);
             }
             m.Copy.SetPixels32(px);
             m.Copy.Apply(false);
+        }
+
+        /// <summary>
+        /// The glow breathes: the halo's alpha on every glowing copy follows a slow sine (about 15 updates a second).
+        /// Look only, on unscaled time; nothing to do while no copy glows.
+        /// </summary>
+        public static void Pulse(float now)
+        {
+            if (glowing.Count == 0 || now < nextPulse) return;
+            nextPulse = now + PulseStep;
+            float s = 0.5f + 0.5f * Mathf.Sin(now * 2f * Mathf.PI / PulsePeriod);
+            pulse = Mathf.Lerp(PulseLow, PulseHigh, s);
+            foreach (var m in glowing)
+            {
+                if (m.Copy == null || m.Px == null) continue;
+                Breathe(m);
+                m.Copy.SetPixels32(m.Px);
+                m.Copy.Apply(false);
+            }
+        }
+
+        /// <summary>Set the halo's alpha in m.Px to the current breath.</summary>
+        static void Breathe(Made m)
+        {
+            for (int i = 0; i < m.Halo.Length; i++)
+                m.Px[m.Halo[i]].a = (byte)Mathf.Min(255, Mathf.RoundToInt(m.HaloA[i] * pulse));
+        }
+
+        /// <summary>The glowing colours as drawn (the Glow and Blade defaults): their see-through pixels are the halo.</summary>
+        static HashSet<int> GlowKeys()
+        {
+            if (glowKeys != null) return glowKeys;
+            glowKeys = new HashSet<int>();
+            foreach (var part in new[] { LookPart.Glow, LookPart.Blade })
+            {
+                var c = Parse(CharacterLooks.Default(part).Hex);
+                glowKeys.Add(Pack(c.r, c.g, c.b));
+            }
+            return glowKeys;
         }
 
         /// <summary>Fill into: drawn colour -> the same shade of the option worn per part (picks[i] for Parts[i]).</summary>

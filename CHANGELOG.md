@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Appearance: the glow on the Circuit Suit, Grid Sentinel and Blade now pulses gently, in every scene and portrait
 - Cartography: the Wanderer rank now reads "Walk the open country around Lemrov on foot"
 - Cartography: the grassland survey now reads "the open fields around Lemrov"
 - The Town Outskirts combat area is now called Lemrov Outskirts
