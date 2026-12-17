@@ -50,10 +50,10 @@ namespace Lemrov.Unity.UI
             var lines = new List<VisualElement>();
             if (handIn)
             {
-                lines.Add(Line(c, new DialogueLine(DialogueLine.Player, step.DoneLine)));
-                lines.Add(Line(c, new DialogueLine(def.NpcId, step.DoneReply)));
+                lines.Add(Line(game, new DialogueLine(DialogueLine.Player, step.DoneLine)));
+                lines.Add(Line(game, new DialogueLine(def.NpcId, step.DoneReply)));
             }
-            else foreach (var l in step.Lines) lines.Add(Line(c, l));
+            else foreach (var l in step.Lines) lines.Add(Line(game, l));
             foreach (var l in lines) body.Add(l);
             var rest = new List<VisualElement>(); // shown with the last line
 
@@ -130,8 +130,9 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>"[portrait] FOREMAN HALE: text"; the player's lines sit on the right.</summary>
-        static VisualElement Line(GameContent c, DialogueLine l)
+        static VisualElement Line(Game game, DialogueLine l)
         {
+            var c = game.Content;
             bool you = l.Speaker == DialogueLine.Player;
             var npc = c.Npc(l.Speaker);
             string name = you ? "You" : npc != null ? npc.Name : l.Speaker;
@@ -141,7 +142,7 @@ namespace Lemrov.Unity.UI
             row.Add(Banner.Well(Art.Sprite(tex, Art.Px1, name, "tutorial-portrait"), "tutorial-portrait-well"));
             var bubble = Ui.Div("tutorial-bubble");
             bubble.Add(Ui.Text(name.ToUpperInvariant(), "tutorial-speaker"));
-            bubble.Add(Ui.Text(l.Text, "tutorial-text"));
+            bubble.Add(Ui.Text(Dialogue.Fill(c, game.State, l.Text), "tutorial-text"));
             row.Add(bubble);
             return row;
         }

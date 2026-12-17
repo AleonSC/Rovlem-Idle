@@ -84,6 +84,7 @@ namespace Lemrov.Unity.UI
         const string CombatKey = "#combat";
         const string ShopKey = "#shop";
         const string PetsKey = "#pets";
+        const string HallKey = "#hall";
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
         const string WikiKey = "#wiki";
@@ -817,6 +818,7 @@ namespace Lemrov.Unity.UI
                     if (n.Changed(waiting)) n.SetLevel(waiting < 0 ? "running" : waiting > 0 ? waiting + " waiting" : "");
                 }
                 else if (n.Key == PetsKey) { int p = st.Pets.Count; if (n.Changed(p)) n.SetLevel(p + "/" + game.Content.PetList.Count); }
+                else if (n.Key == HallKey) { long h = st.Hall.Souls; if (n.Changed(h)) n.SetLevel(Format.Compact(h)); }
                 else if (n.Key == CompletionKey && completionCheck.Due(0.5f))
                 {
                     var f = Completion.Of(game.Content, st).Overall.Fraction;

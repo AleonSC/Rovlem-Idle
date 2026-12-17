@@ -395,7 +395,11 @@ namespace Lemrov
         public double PetXpMultiplier(string skillId)
         {
             var pet = Content.PetForSkill(skillId);
-            return pet != null && State.Pets.ContainsKey(pet.Id) ? 1 + pet.XpBonus : 1;
+            double m = pet != null && State.Pets.ContainsKey(pet.Id) ? 1 + pet.XpBonus : 1;
+            // The Lantern Shade (the Reaper's Hall): every combat style's XP too.
+            if (CombatStyle.IsStyle(skillId))
+                foreach (var p in Content.PetList) if (p.AllCombat && State.Pets.ContainsKey(p.Id)) m += p.XpBonus;
+            return m;
         }
 
         /// <summary>Recent XP per hour per skill (not saved): the skill page's time to the next level.</summary>
@@ -411,6 +415,7 @@ namespace Lemrov
             amount = XpBonus(amount, Totems.Bonus(Content, State, skillId), Stat.TotemXp);
             amount = XpBonus(amount, Proficiency.SkillBonus(SkillProficiency(skillId), SkillUnlockKind.Xp), Stat.ProficiencyXp);
             amount = XpBonus(amount, Potions.SkillBonus(Content, State, skillId, PotionEffect.Xp), Stat.PotionXp);
+            amount = XpBonus(amount, ReaperHall.HungerBonus(Content, State, skillId), Stat.HungerXp);
             double mark = Reaper.XpMultiplier(Content, State, skillId);
             if (mark < 1)
             {

@@ -12,6 +12,25 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: The Reaper's Hall built as mocked up
+- Decision: build the Hall from the `mockups/reaper-store` mockup ("Build the Hall"): souls per armour tier, four
+  boons, his Keep in souls, four relics, souls sell for 40 coins. The mockup's "Hall portrait frame" became a card-frame
+  cosmetic (Grave Edges), the hood the Gravecloth Appearance outfit, and the keeper's "last hour" figure "Earned so
+  far". The scythe is a normal one-handed weapon (the game has no two-handed slot).
+- Why: the owner approved the mockup by asking for it to be built.
+- Rejected: none offered.
+
+## 2026-12-17: Beyond the Tear, the quest to the Reaper's store
+- Decision: a quest named at the end of the tutorial (Hale points at the tear in the sky; the player answers "Have you
+  SEEN my stats?" with their real combat level and max hit). It opens with the Astral Rift (combat 90 added, like the
+  Hollow Star): stand under the tear, beat a quest-boss Titan at the Threshold, meet the Reaper. Finishing it is meant to
+  open the Reaper's store (souls from kills); the store itself comes later, mocked up first. The Reaper's door stays
+  open whatever the Hollow Star choice was.
+- Why: the owner wanted Death's store as a reward for beating the last Rift enemy, reached through the Rift, with a
+  quest found early and a fourth-wall joke about the player's stats. The tutorial ending was picked because every player
+  sees it ("if people dont do combat they wont be enticed" by a quest from their first death).
+- Rejected: starting the quest at the first death or from a drop; counting a normal Astral Titan kill (a quest boss
+  instead); a fixed joke line instead of real stats; making the quest come before the Hollow Star.
 ## 2026-12-17: Colours of the new metals
 - Decision: keep the art colours: Copper reddish (#d06a3c), Titanium pale champagne-grey (#b8b2a6), Starforged azure
   (#3f9fd8, between Starsteel's cyan and Astralite's indigo). Approved from the sprite sheet
