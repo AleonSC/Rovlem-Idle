@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Day and night on a skill's work scene (woodcutting and fishing: mockups/day-night, mockups/day-night-fishing).
+    /// Day and night on a skill's work scene (woodcutting, foraging and fishing: mockups/day-night*).
     /// The backdrop's drawn colours are swapped for the time of day (<see cref="DayLight"/>) and split into a sky layer
     /// and a land layer, so a sun and a crescent moon rise and set behind the far shore or treeline; on water they leave a
     /// shimmering path under them. Stars twinkle and fireflies drift at night; the worker, target and pet get a light
@@ -137,7 +137,7 @@ namespace Lemrov.Unity.UI
                 else if (p.a == 255 && sky.TryGetValue(k, out j)) { kind[i] = KSky; index[i] = j; }
                 else if (land.TryGetValue(k, out j) && spec.LandLooks != null) { kind[i] = KLand; index[i] = j; }
                 else if (water.ContainsKey(k)) kind[i] = KWater;
-                else kind[i] = spec.LandLooks != null ? KClear + 1 : KGraded; // a colour the looks don't list: as drawn
+                else kind[i] = KGraded; // a colour the looks don't list (wildflowers, the pier): graded
             }
         }
 

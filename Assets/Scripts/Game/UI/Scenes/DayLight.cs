@@ -44,8 +44,8 @@ namespace Lemrov.Unity.UI
 
         /// <summary>
         /// A scene's backdrop as drawn (Tools/ArtGen anim.py): its 4 sky band colours, then either its land colours with
-        /// a colour per look (<see cref="LandLooks"/>) or, without them, its water colours (graded with <see cref="Water"/>;
-        /// every other colour with <see cref="Land"/>). <see cref="Hide"/>: colours drawn into the sky (a moon) that
+        /// a colour per look (<see cref="LandLooks"/>) or its water colours (graded with <see cref="Water"/>); any other
+        /// colour (wildflowers, the pier) is graded with <see cref="Land"/>. <see cref="Hide"/>: colours drawn into the sky (a moon) that
         /// become sky again; <see cref="PathToWater"/>: its see-through pixels (the moon's path) become water again.
         /// </summary>
         public sealed class Spec
@@ -75,6 +75,20 @@ namespace Lemrov.Unity.UI
                         new[] { "#2a2232", "#382a34", "#5e6a40", "#44482e", "#d8a868", "#3e2a20" },
                     },
                     Horizon = 30, Rise = 26, StarRows = 17, FlyCount = 9, FlyTop = 27, FlyBottom = 38, FlyBob = 3,
+                };
+            if (skillId == "foraging")
+                return new Spec
+                {
+                    Sky = new[] { "#3a3a52", "#4a4458", "#6a5260", "#8a6a62" },
+                    LandColours = new[] { "#2f3f34", "#4a6a3a", "#557a3e", "#6f9a4a", "#8ab25a", "#3a2e22" }, // far trees, meadow, grass, grass light, grass bright, dirt
+                    LandLooks = new[]
+                    {
+                        new[] { "#141e1c", "#22382a", "#284030", "#304e36", "#3a5a3e", "#1c1612" },
+                        new[] { "#2e3546", "#5a6e48", "#62784c", "#74895a", "#8a9a68", "#4a3428" },
+                        new[] { "#43705a", "#5e9442", "#68a446", "#80c052", "#9cd666", "#6a4a2e" },
+                        new[] { "#2b2333", "#4e5438", "#56603c", "#687244", "#7e8650", "#3e2a20" },
+                    },
+                    Horizon = 26, Rise = 22, StarRows = 16, FlyCount = 9, FlyTop = 30, FlyBottom = 40, FlyBob = 3,
                 };
             if (skillId == "fishing")
                 return new Spec

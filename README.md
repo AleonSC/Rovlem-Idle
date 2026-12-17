@@ -922,7 +922,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
-  - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting and fishing): the backdrop's drawn
+  - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging and fishing; not mining, which is underground): the backdrop's drawn
     colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,
     the sun's or moon's path on water, and fireflies in front; the sprites on stage take its tint. Clock from
     `Settings.DayNight` (device clock, a 24-minute game day, or off). Needs readable `Anim/bg_*` (PixelArtImporter).

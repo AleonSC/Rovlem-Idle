@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Day/night: foraging scene</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#efe3cc;background:#12100e;padding:24px}
+canvas{image-rendering:pixelated;display:block;width:1152px;height:144px}
+.scene{width:1154px;border:1px solid #3e342b;border-radius:10px;overflow:hidden;background:#232b38}
+h1{font-size:18px;color:#f3cd75;letter-spacing:2px;margin-bottom:12px}
+.sec{font-size:11px;font-weight:700;letter-spacing:2px;color:#d9ad55;margin:18px 0 8px}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#a8977e;width:1154px}
+.ctl input{flex:1;accent-color:#d9ad55}
+.ctl b{color:#f3cd75;font-size:15px;min-width:120px}
+button{background:#26201b;border:1px solid #8a6a2c;color:#f3cd75;font:600 12px Inter,sans-serif;padding:6px 14px;cursor:pointer}
+#shots{display:grid;grid-template-columns:1fr;gap:10px;width:1154px;background:#12100e;padding:4px 0}
+#shots .lab{font-size:11px;font-weight:700;letter-spacing:2px;color:#d9ad55;margin-bottom:4px}
+</style></head><body>
+<h1>◆ DAY / NIGHT · FORAGING ◆</h1>
+<div class="scene"><canvas id="live" width="384" height="48"></canvas></div>
+<div class="ctl"><button id="play">Pause</button><b id="clk"></b><input id="hour" type="range" min="0" max="24" step="0.01" value="12">
+  <span>1 day =</span><select id="spd"><option value="60">1 min</option><option value="240" selected>4 min</option><option value="0">real clock</option></select></div>
+<div class="sec">PHASES</div>
+<div id="shots"></div>
+<script src="sprites.js"></script><script src="daynight.js"></script>
+<script>
+const shots=[['DAWN · 07:00',7],['DAY · 12:00',12],['DUSK · 18:30',18.5],['NIGHT · 23:30',23.5]];
+const S=document.getElementById('shots');
+shots.forEach(([l])=>{const d=document.createElement('div');d.innerHTML=`<div class="lab">${l}</div><div class="scene"><canvas width="384" height="48"></canvas></div>`;S.appendChild(d);});
+let hour=12,playing=true,last=performance.now(),t0=0;
+const live=document.getElementById('live'),slider=document.getElementById('hour'),clk=document.getElementById('clk'),spd=document.getElementById('spd');
+document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';};
+slider.oninput=()=>{hour=+slider.value;};
+window.renderAt=(h,t)=>{hour=h;playing=false;render(live,h,t);};
+load(()=>{
+  shots.forEach(([,h],i)=>render(S.querySelectorAll('canvas')[i],h,1.2));
+  (function loop(now){const dt=(now-last)/1000;last=now;t0+=dt;
+    if(playing){const s=+spd.value;if(s===0){const d=new Date();hour=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;}else hour=(hour+dt*24/s)%24;slider.value=hour;}
+    render(live,hour,t0);clk.textContent=clock(hour)+' · '+phaseName(hour);requestAnimationFrame(loop);})(last);
+});
+</script></body></html>
