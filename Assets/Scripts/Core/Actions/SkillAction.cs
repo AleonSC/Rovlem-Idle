@@ -62,9 +62,7 @@ namespace Lemrov
         /// <summary>Thieving success chance (stealth vs perception) with the Slippery gloves' cut to the chance of getting caught.</summary>
         double TheftChance()
         {
-            double c = Game.TheftChance(Node);
-            return 1 - (1 - c) * (1 - Gloves.Value(Game.Content, Game.State, Skill.Id, GlovePerk.Slippery))
-                * (1 - Devotion.Bonus(Game.Content, Game.State, BlessingKind.Luck, null)); // Pellwick's blessing
+            return Game.TheftChanceWorn(Node);
         }
 
         /// <summary>The worn skill gloves' perk for this node (quest nodes get none), or null.</summary>

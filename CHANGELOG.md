@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Wiki: item pages now list the compost bin (Weeds and Burnt Food go in, compost comes out and boosts harvests) and shrine offerings for each god; Burnt Food shows one Cooking row; dishes show their chance after burning; crop pages show the harvest with compost
+- Wiki audit: corrected skill descriptions (Questing needs no Questing level; arrows come from Fletching; starter bow and wand need no ammo; Cartography tiles need more surveys on higher land and every survey pays coins; foraged plants don't break; Crafting, Cooking, Mining, Woodcutting inputs and outputs completed; vials and animals are bought in Shop → Supplies). Wiki and hover cards now show your own numbers for food heals, thieving success (with gloves and blessing), foraging junk (with gloves), knock-out time, and a monster's max hit and attack speed; combat XP comes from damage dealt, not kills
 - Wiki: a seed's page now shows your current Sift Weeds chance for it, or "once you can plant" the crop, instead of the share it only has once every crop is open.
 - Farming: new Farm chores card, Sift Weeds (level 3). Each sift uses 5 Weeds and has a 25% chance of a seed for a crop you can plant now; higher crops are rarer and tree saplings never turn up. The card's loot list shows each seed's chance for you and grows as you level
 - Combat areas now open after kills of any enemies in the area before (20 in the Training Yard, 25 elsewhere), instead of kills of one specific monster. The route map and locked messages say "defeat 25 enemies in the Forest Road"

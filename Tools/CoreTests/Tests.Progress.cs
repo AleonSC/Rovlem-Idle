@@ -368,6 +368,36 @@ static partial class Tests
         Check(w.Search("goblin").Exists(x => x.Id == "coins"), "drops are searchable by monster");
     }
 
+    static void WikiNewSources()
+    {
+        var w = new Wiki(content);
+        var g = NewGame();
+        Func<string, string> page = id => TipText(w.Page(w.Find(WikiKind.Item, id), g));
+        // Compost: made in the bin from Weeds and Burnt Food, used on plots; both junk items list the bin.
+        string compost = page(Composting.ItemId);
+        Check(compost.Contains("Compost bin: 5 × Weeds") && compost.Contains("Farming: plots"), "compost: sources and use: " + compost);
+        Check(page("weeds").Contains("Used for|Compost bin|5 make 1"), "weeds go in the bin");
+        // Burnt Food: one Cooking row, not one per dish; it's an offering to Morvaine.
+        string burnt = page(Burning.ItemId);
+        Check(burnt.Contains("Cooking: any dish that burns") && !burnt.Contains("Cooking: Cook"), "burnt food: one cooking row: " + burnt);
+        Check(burnt.Contains("Devotion: offering to Morvaine"), "burnt food: Morvaine's offering");
+        // A dish's chance is after burning (under 100% at level 1).
+        var shrimp = content.Node("cooking", "cook_shrimp");
+        Check(page("shrimp").Contains(DropText(Burning.Loot(shrimp, shrimp.Outputs, Burning.Chance(g.State, shrimp))[0])), "dish chance after burning");
+        // Sift Weeds: a crop you can't plant yet shows locked, not a chance.
+        var crops = Sifting.Crops(content);
+        var top = crops[crops.Count - 1];
+        Check(!g.CropOpen(top) && page(top.Seed).Contains("once you can plant " + top.Name), "sift: locked seed");
+        // Plot pages show the compost harvest.
+        Check(TipText(w.Page(w.Find(WikiKind.Node, crops[0].Id), g)).Contains("With compost"), "plot: with compost");
+    }
+
+    static string DropText(Drop d)
+    {
+        var r = Rarity.Of(d);
+        return Format.Qty(d) + (r == DropRarity.Always ? "  ·  always" : "  ·  " + Format.Percent(d.Chance) + " chance  ·  " + Rarity.Name(r));
+    }
+
     static void WikiNodeLayout()
     {
         var w = new Wiki(content);
@@ -382,7 +412,7 @@ static partial class Tests
         foreach (var gone in new[] { "|Skill|", "Level needed", "Action time", "XP per action", "|Proficiency|", "Selling it all", "Proficiency 25", "you have" })
             Check(!text.Contains(gone), "node page drops " + gone);
         var speed = p.Sections[0].Lines[0];
-        Check(speed.Label == "Current harvest speed" && speed.Base == Format.Seconds(oak.ActionSeconds), "speed with its base");
+        Check(speed.Label == "Current action time" && speed.Base == Format.Seconds(oak.ActionSeconds), "speed with its base");
         Check(p.Sections[0].Lines.Exists(l => l.Label == "Current extra resource chance" && l.Base == Format.Percent(Proficiency.ExtraChance(1)) && !l.Value.Contains("(")), "double output: percent only, with base");
         Check(text.Contains("Gives|" + Format.Qty(oak.Outputs[0]).Substring(1) + " × Oak Logs|100%"), "gives: amount, name and chance: " + text);
         // Recipes add the keep chance; their needs are per action only.
