@@ -32,9 +32,10 @@ namespace Lemrov
             t.Start.Add("woodcutting");
 
             var s = TStep(t, "logs", "Chop 10 Normal Logs", "Let's go", "woodcutting", 50,
-                Say(hale, "New face, eh? Welcome to Lemrov. Good timing, too: we're short of hands, and those trees won't fell themselves."),
-                Say(hale, "For some reason, this town has almost every resource known to man. We got really lucky, I guess."),
-                Say(you, "Where do I start?"),
+                Say(hale, "New face, eh? Welcome to Lemrov."),
+                Say(hale, "For some reason, this town has almost every resource known to man, and not enough man. A big win-lose for us."),
+                Say(hale, "Think you can help? Those trees won't fell themselves."),
+                Say(you, "I can help. Where do I start?"),
                 Say(hale, "Pick a tree and swing. Once you start, you keep going on your own, even while you're away. Bring me ten logs."));
             s.Goals.Add(Goal(Stat.ItemGained("log_normal"), 10, "Chop Normal Logs", "log_normal", "woodcutting", "tree_normal"));
             s.Reveals.Add("mining");
