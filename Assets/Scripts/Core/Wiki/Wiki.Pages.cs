@@ -130,47 +130,7 @@ namespace Lemrov
             bool found = Completion.HasItem(st, it.Id);
             o.Add("Completion log", found ? "Found" : "Not found yet", null, found ? ToneGood : ToneBad);
 
-            var from = new WikiSection("Where to get it");
-            if (it.Outfit != null) from.Add("Shop: " + c.Skill(it.Outfit.SkillId).Name, Format.Compact(it.Outfit.Cost) + "g", Find(WikiKind.Skill, it.Outfit.SkillId));
-            if (it.Glove != null) from.Add("Shop: " + c.Skill(it.Glove.SkillId).Name, Format.Compact(it.Glove.Cost) + "g at level " + Gloves.Level, Find(WikiKind.Skill, it.Glove.SkillId));
-            foreach (var s in c.SkillList)
-                foreach (var n in s.Nodes)
-                    // Foraging chances include the junk at your proficiency (ForageDef.Loot).
-                    foreach (var d in ForageDef.Loot(n, st.Skill(s.Id).ProficiencyLevel(n.Id)))
-                        if (d.ItemId == it.Id && d.Label == null) // a labelled random drop ("Random fish") isn't a source of its icon item
-                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
-                                Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
-            foreach (var m in c.MonsterList)
-                foreach (var d in m.Drops)
-                    if (d.ItemId == it.Id) from.Add("Dropped by " + m.Name, DropText(d), Find(WikiKind.Monster, m.Id));
-            foreach (var box in c.ItemList)
-                if (box.Contents != null)
-                    foreach (var d in box.Contents)
-                        if (d.ItemId == it.Id) from.Add("Searching a " + box.Name, DropText(d) + "  ·  from the bank", Find(WikiKind.Item, box.Id));
-            foreach (var q in c.QuestList)
-            {
-                var ql = Find(WikiKind.Quest, q.Id);
-                int qTone = Quests.IsDone(st, q.Id) ? ToneGood : 0;
-                foreach (var i in q.Reward.Items)
-                    if (i.ItemId == it.Id) from.Add("Quest: " + q.Name, Format.Whole(i.Count) + "x  ·  reward for finishing it", ql, qTone);
-                var qp = Quests.Progress(st, q.Id);
-                foreach (var step in q.Steps)
-                {
-                    foreach (var ch in step.Choices)
-                        foreach (var i in ch.Reward.Items)
-                            if (i.ItemId == it.Id)
-                                from.Add("Quest: " + q.Name, Format.Whole(i.Count) + "x  ·  only if you choose \"" + ch.Label + "\"", ql,
-                                    qp != null && qp.Choice != null ? (qp.Choice == ch.Id ? ToneGood : ToneBad) : 0);
-                    if (step.Boss != null)
-                        foreach (var d in step.Boss.Drops)
-                            if (d.ItemId == it.Id) from.Add("Quest: " + q.Name, "dropped by " + step.Boss.Name + "  ·  " + DropText(d), ql, qTone);
-                    if (step.Node != null)
-                        foreach (var qo in step.Node.Outputs)
-                            if (qo.ItemId == it.Id) from.Add("Quest: " + q.Name, step.Node.Name + "  ·  " + DropText(qo), ql, qTone);
-                }
-            }
-            if (it.Id == ItemIds.Coins) from.Add("Selling items", "Shop → Sell, or from the bank");
-            if (from.Lines.Count > 0) p.Sections.Add(from);
+            SourcesSection(p, it, g);
 
             var uses = new WikiSection("Used for");
             foreach (var s in c.SkillList)
@@ -238,6 +198,76 @@ namespace Lemrov
                 foreach (var d in it.Contents) inside.Add(ItemName(d.ItemId), DropText(d), Find(WikiKind.Item, d.ItemId));
                 p.Sections.Add(inside);
             }
+        }
+
+        // "Where to get it" on an item page.
+        void SourcesSection(WikiPage p, ItemDef it, Game g)
+        {
+            var c = g.Content;
+            var st = g.State;
+            var from = new WikiSection("Where to get it");
+            if (it.Outfit != null) from.Add("Shop: " + c.Skill(it.Outfit.SkillId).Name, Format.Compact(it.Outfit.Cost) + "g", Find(WikiKind.Skill, it.Outfit.SkillId));
+            if (it.Glove != null) from.Add("Shop: " + c.Skill(it.Glove.SkillId).Name, Format.Compact(it.Glove.Cost) + "g at level " + Gloves.Level, Find(WikiKind.Skill, it.Glove.SkillId));
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                    // Foraging chances include the junk at your proficiency (ForageDef.Loot).
+                {
+                    if (n.SiftsSeeds) { SiftSource(from, s, n, it, g); continue; }
+                    foreach (var d in ForageDef.Loot(n, st.Skill(s.Id).ProficiencyLevel(n.Id)))
+                        if (d.ItemId == it.Id && d.Label == null) // a labelled random drop ("Random fish") isn't a source of its icon item
+                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
+                                Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
+                }
+            foreach (var m in c.MonsterList)
+                foreach (var d in m.Drops)
+                    if (d.ItemId == it.Id) from.Add("Dropped by " + m.Name, DropText(d), Find(WikiKind.Monster, m.Id));
+            foreach (var box in c.ItemList)
+                if (box.Contents != null)
+                    foreach (var d in box.Contents)
+                        if (d.ItemId == it.Id) from.Add("Searching a " + box.Name, DropText(d) + "  ·  from the bank", Find(WikiKind.Item, box.Id));
+            foreach (var q in c.QuestList)
+            {
+                var ql = Find(WikiKind.Quest, q.Id);
+                int qTone = Quests.IsDone(st, q.Id) ? ToneGood : 0;
+                foreach (var i in q.Reward.Items)
+                    if (i.ItemId == it.Id) from.Add("Quest: " + q.Name, Format.Whole(i.Count) + "x  ·  reward for finishing it", ql, qTone);
+                var qp = Quests.Progress(st, q.Id);
+                foreach (var step in q.Steps)
+                {
+                    foreach (var ch in step.Choices)
+                        foreach (var i in ch.Reward.Items)
+                            if (i.ItemId == it.Id)
+                                from.Add("Quest: " + q.Name, Format.Whole(i.Count) + "x  ·  only if you choose \"" + ch.Label + "\"", ql,
+                                    qp != null && qp.Choice != null ? (qp.Choice == ch.Id ? ToneGood : ToneBad) : 0);
+                    if (step.Boss != null)
+                        foreach (var d in step.Boss.Drops)
+                            if (d.ItemId == it.Id) from.Add("Quest: " + q.Name, "dropped by " + step.Boss.Name + "  ·  " + DropText(d), ql, qTone);
+                    if (step.Node != null)
+                        foreach (var qo in step.Node.Outputs)
+                            if (qo.ItemId == it.Id) from.Add("Quest: " + q.Name, step.Node.Name + "  ·  " + DropText(qo), ql, qTone);
+                }
+            }
+            if (it.Id == ItemIds.Coins) from.Add("Selling items", "Shop → Sell, or from the bank");
+            if (from.Lines.Count > 0) p.Sections.Add(from);
+        }
+
+        // Sift Weeds splits its seed chance over the crops you can plant, so the static share is wrong:
+        // show your chance now, or when the seed's crop isn't open yet, that it comes once it is.
+        void SiftSource(WikiSection from, SkillDef s, NodeDef n, ItemDef it, Game g)
+        {
+            NodeDef crop = null;
+            foreach (var cn in Sifting.Crops(g.Content)) if (cn.Seed == it.Id) crop = cn;
+            if (crop == null) return;
+            string head = s.Name + ": " + n.Name, tail = "  ·  " + Format.Seconds(n.ActionSeconds);
+            var link = Find(WikiKind.Node, n.Id);
+            bool canSift = g.State.Level(s.Id) >= n.LevelRequired;
+            foreach (var d in Sifting.Loot(g))
+                if (d.ItemId == it.Id)
+                {
+                    from.Add(head, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + " for you" + tail, link, canSift ? 0 : ToneBad);
+                    return;
+                }
+            from.Add(head, "Lv " + n.LevelRequired + "  ·  once you can plant " + crop.Name + tail, link, ToneBad);
         }
 
         // ---------------- Topics ----------------

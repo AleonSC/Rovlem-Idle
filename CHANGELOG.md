@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Wiki: a seed's page now shows your current Sift Weeds chance for it, or "once you can plant" the crop, instead of the share it only has once every crop is open.
 - Farming: new Farm chores card, Sift Weeds (level 3). Each sift uses 5 Weeds and has a 25% chance of a seed for a crop you can plant now; higher crops are rarer and tree saplings never turn up. The card's loot list shows each seed's chance for you and grows as you level
 - Combat areas now open after kills of any enemies in the area before (20 in the Training Yard, 25 elsewhere), instead of kills of one specific monster. The route map and locked messages say "defeat 25 enemies in the Forest Road"
 - New tier 0 weapons: the Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic) and the Undeniably Legendary Heroic Item (a wooden sword, Melee). Rare drops from the Training Yard dummies (2% each: Wooden Dummy, Armoured Dummy, Straw Dummy), one of each, never crafted. The bow and stick never use arrows or glyphs, but get no ammo bonus, so they hit weaker than crude weapons

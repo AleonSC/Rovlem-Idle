@@ -806,6 +806,20 @@ static partial class Tests
         Check(Math.Abs(perSift - GameRules.SiftSeedChance) < 0.03, "about a seed per four sifts: " + perSift.ToString("0.000"));
         Check(h.State.Bank.Count("wheat_seed") == 0 && h.State.Bank.Count("mint_seed") == 0, "no seed for a crop you can't plant yet");
         Check(h.State.Stats.Get(Stat.SkillXp("farming")) > 0, "XP for sifting");
+
+        // Wiki: a seed's page gives your chance now, not the share once every crop is open.
+        var w = new Wiki(content);
+        Func<string, string> siftLine = id =>
+        {
+            foreach (var sec in w.Page(w.Find(WikiKind.Item, id), g).Sections)
+                if (sec.Title == "Where to get it")
+                    foreach (var l in sec.Lines) if (l.Label.Contains("Sift Weeds")) return l.Value;
+            return null;
+        };
+        string potato = siftLine("potato_seed");
+        Check(potato != null && potato.Contains("for you") && potato.Contains(Format.Percent(Sifting.Loot(g).Find(d => d.ItemId == "potato_seed").Chance)), "potato seed: your chance: " + potato);
+        string thyme = siftLine("thyme_seed");
+        Check(thyme != null && thyme.Contains("once you can plant"), "thyme seed: not yet open: " + thyme);
     }
 
     static void FarmCompost()
