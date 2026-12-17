@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: The town is called Lemrov
+- Decision: the starting town is named Lemrov (the game's name), and Foreman Hale introduces it by name in his first
+  tutorial line.
+- Why: the owner said the town should be called Lemrov and Hale should introduce it as such. They then renamed the
+  Town Outskirts combat area to Lemrov Outskirts (its id `town_outskirts` stays, so saves are unchanged).
+  Hale also says that, for some reason, the town has almost every resource known to man "and not enough man. A big
+  win-lose for us." (the owner's words), then asks the player if they can help.
+
 ## 2026-12-17: Energy blade and circuit armour cosmetics
 - Decision: build the energy blade (a look weapon with its own colour row) and two circuit armour outfits (Circuit Suit,
   Grid Sentinel; glow colour row) from `mockups/energy-blade-circuit/`, both free for now, and make them really glow
