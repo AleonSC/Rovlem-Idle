@@ -7,9 +7,9 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Farming's field at the top of its skill panel (Game.Farm.cs): Harvest all / Plant all, then a section per tier
-    /// of plots (vegetable beds, herb planters, fruit trees: one per rank) with one card per plot. An empty plot lists
-    /// the seeds of its tier's crops to choose from (count in the bank; a level badge on the ones your Farming level
-    /// doesn't allow yet); a click plants it. A growing plot shows its crop, a bar and the time left, and Harvest once
+    /// of plots (vegetable beds, herb planters, fruit trees: one per rank) with one card per plot. An empty plot has one
+    /// Choose a seed box: a popup of its tier's seeds in your bank (locked with their level while yours is too low); a
+    /// click plants it. A growing plot shows its crop, a bar and the time left, and Harvest once
     /// ripe; a tree can be uprooted. A locked plot shows the rank, level and coins it needs and Unlock.
     /// </summary>
     public sealed class FarmField
@@ -243,27 +243,21 @@ namespace Lemrov.Unity.UI
             readonly FarmField field;
             readonly int index;
             public int Index { get { return index; } }
-            readonly Label cropName, status, lockInfo, barText, yieldText, compostNote;
+            readonly Label cropName, status, lockInfo, barText, yieldText;
             readonly VisualElement compostTag;
             readonly AnimSprite sprite;
             readonly Bar bar;
             readonly Button harvest, unlock, uproot;
-            readonly VisualElement harvestRibbon, statusBox, picker, locked;
-            readonly List<SeedChip> chips = new List<SeedChip>();
+            readonly VisualElement harvestRibbon, statusBox, locked;
+            readonly ChooseBox choose;
+            readonly List<NodeDef> kinds = new List<NodeDef>(); // this tier's crops
+            VisualElement popup; // the open Choose popup
             long stamp;
-
-            sealed class SeedChip
-            {
-                public NodeDef Crop;
-                public VisualElement Root;
-                public Label Have, Level;
-            }
 
             public PlotCard(FarmField field, int index)
             {
                 this.field = field;
                 this.index = index;
-                var game = field.game;
                 // A dim banner card (gold edge once ripe, USS); a click harvests or plants (Click).
                 Root = Banner.DimCard("plot-card", "farm-plot");
                 Ui.OnClick(Root, e => Click());
@@ -319,6 +313,9 @@ namespace Lemrov.Unity.UI
                 // when a card has more than fits and leaves empty space when it has less.
                 var body = new Carousel("plot-body") { FitContent = true, Step = 60f };
                 Root.Add(body);
+                // The card's buttons (Harvest, Uproot, Unlock) sit on its floor, under the scrolling part.
+                var foot = Ui.Div("plot-foot");
+                Root.Add(foot);
 
                 // Growth: a square bar filling in the skill's colour, "[time] 4m 12s left" / "Ready to harvest" on it.
                 bar = new Bar("plot-bar");
@@ -336,55 +333,72 @@ namespace Lemrov.Unity.UI
                 harvest = Ui.Btn("HARVEST", null, "btn-primary", "plot-action");
                 Ui.OnClick(harvest, e => { e.StopPropagation(); string why; field.game.Harvest(index, out why); field.Show(why); });
                 harvestRibbon = Banner.Ribbon(harvest, "small", "plot-harvest-ribbon");
-                body.Add(harvestRibbon);
+                foot.Add(harvestRibbon);
                 // A tree stays after a harvest: dig it up to plant a better one.
                 uproot = Ui.Btn("UPROOT", null, "btn-small", "plot-uproot");
                 Ui.OnClick(uproot, e => { e.StopPropagation(); string why; field.game.Uproot(index, out why); field.Show(why); });
                 HoverCard.Hint(uproot, "Dig up this tree (its sapling is lost) to plant another");
-                body.Add(uproot);
+                foot.Add(uproot);
 
-                // Empty: "CHOOSE A SEED", then a square well per crop with its bank count on a tag under it (a red LV tag
-                // instead while your level is too low).
-                picker = Ui.Div("plot-picker");
-                picker.Add(Banner.Section("Choose a seed", null, "plot-picker-title"));
-                var chipRow = Ui.Div("row", "plot-seeds");
+                // Empty: one Choose a seed box (with whether planting takes compost); the seeds are in its popup.
                 foreach (var n in field.skill.Nodes)
-                {
-                    if (!n.Plot || n.PlotTier != GameRules.FarmPlotTier(index)) continue; // this tier's crops only
-                    var crop = n;
-                    var chip = new SeedChip { Crop = crop, Root = Ui.Div("plot-seed") };
-                    var well = Ui.Div("plot-seed-well");
-                    well.Add(ItemIcon.Make(game.Content.Item(crop.Seed), crop.Seed, "icon-small"));
-                    chip.Root.Add(well);
-                    chip.Have = Banner.Tag("", "small", "plot-seed-have");
-                    chip.Root.Add(chip.Have);
-                    chip.Level = Banner.Tag("LV " + crop.LevelRequired, "small", "plot-seed-level");
-                    chip.Root.Add(chip.Level);
-                    HoverCard.Attach(chip.Root, WikiKind.Node, crop.Id);
-                    Ui.OnClick(chip.Root, e =>
-                    {
-                        e.StopPropagation();
-                        string why;
-                        field.game.Plant(index, crop.Id, out why);
-                        field.Show(why);
-                    });
-                    chips.Add(chip);
-                    chipRow.Add(chip.Root);
-                }
-                picker.Add(chipRow);
-                // Whether this planting takes compost (the bin strip's Auto-compost).
-                compostNote = Ui.Text("", "small", "plot-compost-note");
-                picker.Add(compostNote);
-                body.Add(picker);
+                    if (n.Plot && n.PlotTier == GameRules.FarmPlotTier(index)) kinds.Add(n); // this tier's crops only
+                choose = new ChooseBox("Choose a seed", OpenPicker, "plot-choose");
+                body.Add(choose.Root);
 
                 // Locked: what it takes, and Unlock (gold once you can, else a plain disabled button).
                 locked = Ui.Div("plot-locked");
                 lockInfo = Ui.Text("", "plot-lock-info");
                 locked.Add(lockInfo);
+                body.Add(locked);
                 unlock = Ui.Btn("UNLOCK", null, "btn-small", "plot-unlock");
                 Ui.OnClick(unlock, e => { e.StopPropagation(); string why; field.game.UnlockPlot(index, out why); field.Show(why); });
-                locked.Add(unlock);
-                body.Add(locked);
+                foot.Add(unlock);
+            }
+
+            /// <summary>The Choose popup: each seed of this tier's crops in your bank, locked with its level while your
+            /// Farming is too low; the last crop grown here is picked. The foot says whether planting takes compost.</summary>
+            void OpenPicker()
+            {
+                var game = field.game;
+                var last = game.PlotCrop(index);
+                var options = new List<ChoosePicker.Option>();
+                foreach (var c in kinds)
+                {
+                    long have = game.State.Bank.Count(c.Seed);
+                    if (have <= 0) continue;
+                    var crop = c;
+                    var seed = game.Content.Item(crop.Seed);
+                    bool lvl = game.CropOpen(crop);
+                    options.Add(new ChoosePicker.Option
+                    {
+                        Icon = ItemIcon.Plain(seed, crop.Seed, "icon-large"),
+                        Name = crop.Outputs.Count > 0 ? game.Content.ItemName(crop.Outputs[0].ItemId) : crop.Name,
+                        Have = have, Level = crop.LevelRequired, Locked = !lvl, Selected = crop == last,
+                        Hover = t => HoverCard.Attach(t, WikiKind.Node, crop.Id),
+                        Pick = () => { string why; bool ok = field.game.Plant(index, crop.Id, out why); field.Show(why); return ok; },
+                    });
+                }
+                var bottom = Ui.Div("row");
+                bottom.Add(Ui.Text(CompostLine(game), "choose-popup-note"));
+                ClosePicker();
+                popup = ChoosePicker.Open(Root, Art.Skill(field.skill.Id), "Choose a seed", "Plant a seed from your bank in Plot " + (index + 1) + ".",
+                    options, "No seeds for this plot in your bank. Monsters, pickpockets, bird nests and chores drop them.", bottom);
+            }
+
+            void ClosePicker()
+            {
+                if (popup != null) Popup.Dismiss(popup);
+                popup = null;
+            }
+
+            /// <summary>Whether a planting now takes compost (the bin strip's Auto-compost).</summary>
+            static string CompostLine(Game game)
+            {
+                long heap = game.State.Bank.Count(Composting.ItemId);
+                return !game.State.AutoCompost ? "No compost: Auto-compost is off"
+                    : heap > 0 ? "Uses 1 compost (" + Format.Compact(heap) + " left): +" + Format.Percent(GameRules.CompostBonus) + " crops"
+                    : "No compost left: fill the bin for +" + Format.Percent(GameRules.CompostBonus) + " crops";
             }
 
             /// <summary>Card click: harvest a ripe plot, or plant the suggested crop in an empty one.</summary>
@@ -405,7 +419,7 @@ namespace Lemrov.Unity.UI
             /// <summary>The crop's clip ("potato_patch_grow"); an empty plot shows its tier's first crop's untilled look.</summary>
             Clip CropClip(NodeDef crop, string clip)
             {
-                return Clip.Load((crop ?? (chips.Count > 0 ? chips[0].Crop : field.skill.Nodes[0])).Id + "_" + clip);
+                return Clip.Load((crop ?? (kinds.Count > 0 ? kinds[0] : field.skill.Nodes[0])).Id + "_" + clip);
             }
 
             public void Refresh()
@@ -420,7 +434,7 @@ namespace Lemrov.Unity.UI
                 var s = new Stamp().Add(open ? 1 : 0).Add(planted ? 1 : 0).Add(ripe ? 1 : 0).Add(hand ? 1 : 0).Add(crop != null ? crop.Id : "")
                     .Add(secs).Add(level).Add(game.PlotsOpen).Add(game.Rank(field.skill.Id)).Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.FarmPlotCosts[index] ? 1 : 0);
                 s = s.Add(game.PlotComposted(index)).Add(game.State.AutoCompost).Add(game.State.Bank.Count(Composting.ItemId));
-                if (open && !planted) foreach (var c in chips) s = s.Add(game.State.Bank.Count(c.Crop.Seed));
+                if (open && !planted) foreach (var c in kinds) s = s.Add(game.State.Bank.Count(c.Seed));
                 if (!s.Changed(ref stamp)) return;
 
                 bool empty = open && !planted;
@@ -432,8 +446,10 @@ namespace Lemrov.Unity.UI
                 Ui.Show(yieldText, planted && !ripe);
                 Ui.Show(harvestRibbon, ripe && !hand);
                 Ui.Show(uproot, planted && !hand && crop.Perennial);
-                Ui.Show(picker, empty);
+                Ui.Show(choose.Root, empty);
                 Ui.Show(locked, !open);
+                Ui.Show(unlock, !open);
+                if (!empty) ClosePicker();
                 Ui.SetText(cropName, planted ? crop.Name : !open ? "Locked" : hand ? "Farmhand's" : "Empty");
                 if (!open) sprite.Show(CropClip(null, "untilled"), 0);
                 else if (!planted) sprite.Show(CropClip(crop, "untilled"), 0);
@@ -458,25 +474,17 @@ namespace Lemrov.Unity.UI
                 }
                 if (empty)
                 {
-                    long heap = game.State.Bank.Count(Composting.ItemId);
-                    Ui.SetText(compostNote, !game.State.AutoCompost ? "No compost: Auto-compost is off"
-                        : heap > 0 ? "Uses 1 compost (" + Format.Compact(heap) + " left): +" + Format.Percent(GameRules.CompostBonus) + " crops"
-                        : "No compost left: fill the bin for +" + Format.Percent(GameRules.CompostBonus) + " crops");
-                    compostNote.EnableInClassList("on", game.State.AutoCompost && heap > 0);
-                }
-
-                if (empty)
-                    foreach (var c in chips)
+                    long ready = 0, held = 0;
+                    foreach (var c in kinds)
                     {
-                        long have = game.State.Bank.Count(c.Crop.Seed);
-                        bool lvl = game.CropOpen(c.Crop);
-                        Ui.SetText(c.Have, Format.Compact(have));
-                        Ui.Show(c.Have, lvl);
-                        Ui.Show(c.Level, !lvl);
-                        c.Root.EnableInClassList("locked", !lvl);
-                        c.Root.EnableInClassList("short", lvl && have == 0);
-                        c.Root.EnableInClassList("last", c.Crop == crop);
+                        long have = game.State.Bank.Count(c.Seed);
+                        held += have;
+                        if (have > 0 && game.CropOpen(c)) ready++;
                     }
+                    choose.SetNote(ready > 0 ? ready + (ready == 1 ? " kind" : " kinds") + " ready in your bank"
+                        : held > 0 ? "None you can plant yet" : "No seeds in your bank", ready == 0);
+                    choose.SetExtra(CompostLine(game), game.State.AutoCompost && game.State.Bank.Count(Composting.ItemId) > 0);
+                }
                 if (!open)
                 {
                     int need = GameRules.FarmPlotLevels[index];

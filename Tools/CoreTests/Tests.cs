@@ -265,7 +265,7 @@ static partial class Tests
         Run("Validate: talent tree layout and speed upgrade values", ValidateTreesAndSpeed);
         Run("Pets: chance follows real time per action, not the node's base time", PetRealTime);
         Run("Daily task sizes ignore overtime", DailiesIgnoreOvertime);
-        Run("Quest nodes ignore the shop's keep and double chances", QuestNodesNoShopChances);
+        Run("Quest nodes ignore the shop's keep and double chances, and give a little loot", QuestNodesNoShopChances);
         Run("Infinite dev resources can't equip (and so duplicate) an unowned item", DevEquipNoDupe);
         Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);
         Run("Shop: know-how is never flagged NEW", KnowhowNotNew);

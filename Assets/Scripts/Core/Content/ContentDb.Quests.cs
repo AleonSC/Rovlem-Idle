@@ -22,10 +22,15 @@ namespace Lemrov
             return s;
         }
 
-        /// <summary>A quest-only node for a Node step: idled like any node, but only while its quest is on that step.</summary>
-        static NodeDef QuestNode(GameContent c, QuestDef q, string skillId, string id, string name, int level, double seconds, double xp)
+        /// <summary>
+        /// A quest-only node for a Node step: idled like any node, but only while its quest is on that step. It gives
+        /// its skill XP like a normal node of its level, and a little <paramref name="loot"/> (about a third of a normal node's).
+        /// </summary>
+        static NodeDef QuestNode(GameContent c, QuestDef q, string skillId, string id, string name, int level, double seconds, double xp, params Drop[] loot)
         {
-            return c.Skill(skillId).AddQuestNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, QuestId = q.Id, Group = "Quest" });
+            var n = c.Skill(skillId).AddQuestNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, QuestId = q.Id, Group = "Quest" });
+            n.Outputs.AddRange(loot);
+            return n;
         }
 
         /// <summary>Story quests. Each one: an NPC, requirements, steps told through dialogue, and a payoff (CONTENT_RULES.md).</summary>
@@ -68,7 +73,8 @@ namespace Lemrov
             var wade = Step(q, "wade_reeds", QuestStepKind.Node, "Wade the Hollow Reeds (Foraging)", 2000,
                 "Deep in the reeds I found Tobin's lantern, cold and wet, with glyphs etched into the glass.",
                 Say("maren", "Mind the sinkholes. The reeds close behind you."));
-            wade.Node = QuestNode(c, q, "foraging", "quest_wade_reeds", "Wade the Hollow Reeds", 60, 6.0, 46);
+            wade.Node = QuestNode(c, q, "foraging", "quest_wade_reeds", "Wade the Hollow Reeds", 60, 6.0, 46,
+                new Drop("mint", 1, 1, 0.3), new Drop("coins", 2, 5));
             wade.Count = 450;
             wade.KeyItem = "Tobin's Lantern";
 
@@ -76,14 +82,15 @@ namespace Lemrov
                 "The glyphs are a binding: a lamplighter, drowned long ago, keeps lost souls in his lantern to light his way. Tobin is one of them now. The glyphs also name his lighthouse.",
                 Say(you, "These marks aren't Tobin's. They're old, and they're still warm."),
                 Say("maren", "Can you read them? Take Silverbark from my stores if you've none. Old binding glyphs only show up on it."));
-            read.Node = QuestNode(c, q, "inscription", "quest_read_glyphs", "Read the Lantern's Glyphs", 45, 7.5, 90);
+            read.Node = QuestNode(c, q, "inscription", "quest_read_glyphs", "Read the Lantern's Glyphs", 45, 7.5, 90,
+                new Drop("glyph_smoke", 1, 1, 0.25), new Drop("coins", 2, 5));
             read.Node.Inputs.Add(new ItemStack("bark_silver", 1));
             read.Count = 240;
 
             var ward = Step(q, "ward_lantern", QuestStepKind.Node, "Ward the lantern (Crafting)", 1000,
                 "I set sapphires and Smoke Glyphs into Tobin's lantern. It burns blue now, and the marsh-lights can't pull me in while I carry it.",
                 Say(you, "If he binds souls with glyphs, I can ward against him with glyphs. Smoke to hide, sapphires to hold it."));
-            ward.Node = QuestNode(c, q, "crafting", "quest_ward_lantern", "Ward the Lantern", 40, 30.0, 300);
+            ward.Node = QuestNode(c, q, "crafting", "quest_ward_lantern", "Ward the Lantern", 40, 30.0, 300, new Drop("coins", 150, 250));
             ward.Node.Inputs.Add(new ItemStack("sapphire", 2));
             ward.Node.Inputs.Add(new ItemStack("glyph_smoke", 20));
             ward.Count = 1;
@@ -92,7 +99,7 @@ namespace Lemrov
             var sneak = Step(q, "slip_past", QuestStepKind.Node, "Slip past the Lightkeepers (Thieving)", 2000,
                 "I got through the drowned lighthouse by keeping to the dark between the Lightkeepers' lamps. The lamplighter waits at the top.",
                 Say("maren", "The lighthouse is half under the water now. Things walk its stairs with lamps for heads. Don't let them see you."));
-            sneak.Node = QuestNode(c, q, "thieving", "quest_slip_past", "Slip past the Lightkeepers", 50, 5.0, 40);
+            sneak.Node = QuestNode(c, q, "thieving", "quest_slip_past", "Slip past the Lightkeepers", 50, 5.0, 40, new Drop("coins", 4, 10));
             sneak.Node.Theft = new TheftDef { MinHit = 30, MaxHit = 150, StunSeconds = 5, Perception = Stealth.PerceptionFor(50) };
             sneak.Count = 240;
 
@@ -170,14 +177,15 @@ namespace Lemrov
             var chart = Step(q, "chart_rift", QuestStepKind.Node, "Chart the rift's edge (Cartography)", 3000,
                 "I charted the edge of the rift. Its shape matches the old constellation around the Anchor, and the pieces of the star are scattered across the Spire.",
                 Say("seren", "Walk the edge and mark it on my chart. Don't step over. Nobody knows what's on the other side, and the ones who found out didn't say."));
-            chart.Node = QuestNode(c, q, "cartography", "quest_chart_rift", "Chart the Rift's Edge", 70, 7.0, 60);
+            chart.Node = QuestNode(c, q, "cartography", "quest_chart_rift", "Chart the Rift's Edge", 70, 7.0, 60, new Drop("coins", 3, 6));
             chart.Count = 300;
             chart.KeyItem = "Seren's Star Chart";
 
             var mine = Step(q, "starstone", QuestStepKind.Node, "Dig up fallen starstone (Mining)", 3000,
                 "I dug starstone out of the Spire's slopes: pieces of the Anchor that didn't fall in. They hum, and they all lean towards the rift.",
                 Say("seren", "Bits of the Anchor broke off on the way in. If we're to pin the sky shut, we pin it with the star's own stone."));
-            mine.Node = QuestNode(c, q, "mining", "quest_mine_starstone", "Dig up Fallen Starstone", 85, 8.0, 64);
+            mine.Node = QuestNode(c, q, "mining", "quest_mine_starstone", "Dig up Fallen Starstone", 85, 8.0, 64,
+                new Drop("ore_starsteel", 1, 1, 0.3), new Drop("coins", 3, 6));
             mine.Count = 200;
             mine.KeyItem = "Starstone shards";
 
@@ -185,14 +193,15 @@ namespace Lemrov
                 "I wrote soul glyphs into the starstone, one binding at a time. Seren says a star has a soul, of a kind, and the binding is a promise to it.",
                 Say(you, "Glyphs hold souls in a lantern. Maybe they can hold a star in its place."),
                 Say("seren", "Soul glyphs, then. Write carefully. You're making a promise to something very old."));
-            bind.Node = QuestNode(c, q, "inscription", "quest_star_binding", "Inscribe the Star Binding", 80, 8.0, 90);
+            bind.Node = QuestNode(c, q, "inscription", "quest_star_binding", "Inscribe the Star Binding", 80, 8.0, 90,
+                new Drop("glyph_void", 1, 1, 0.25), new Drop("coins", 4, 8));
             bind.Node.Inputs.Add(new ItemStack("glyph_soul", 2));
             bind.Count = 150;
 
             var forge = Step(q, "anchor", QuestStepKind.Node, "Forge the Star Anchor (Smithing)", 2000,
                 "I forged the bound starstone into an anchor of astralite and aurorite, taller than I am. It wants to go up.",
                 Say("seren", "Now the anchor itself. Astralite for the weight, aurorite to catch the light. It will be the heaviest thing you've ever made."));
-            forge.Node = QuestNode(c, q, "smithing", "quest_forge_anchor", "Forge the Star Anchor", 90, 60.0, 2500);
+            forge.Node = QuestNode(c, q, "smithing", "quest_forge_anchor", "Forge the Star Anchor", 90, 60.0, 2500, new Drop("coins", 400, 600));
             forge.Node.Inputs.Add(new ItemStack("bar_astralite", 10));
             forge.Node.Inputs.Add(new ItemStack("bar_aurorite", 10));
             forge.Count = 1;
@@ -260,7 +269,7 @@ namespace Lemrov
             var trail = Step(q, "follow_feathers", QuestStepKind.Node, "Follow the feathers (Foraging)", 200,
                 "The feathers led through the hedges to a burrow under the old mill. It smells of hen and of something worse.",
                 Say("odda", "They go off toward the old mill. Mind the nettles."));
-            trail.Node = QuestNode(c, q, "foraging", "quest_follow_feathers", "Follow the Feathers", 1, 3.0, 10);
+            trail.Node = QuestNode(c, q, "foraging", "quest_follow_feathers", "Follow the Feathers", 1, 3.0, 10, new Drop("feather", 1, 1, 0.5));
             trail.Count = 60;
 
             var bait = Step(q, "bait_trail", QuestStepKind.Bring, "Bait the trail with 10 cooked shrimp", 150,
@@ -273,7 +282,7 @@ namespace Lemrov
             var watch = Step(q, "stake_out", QuestStepKind.Node, "Stake out the coop (Thieving)", 200,
                 "I hid in the straw until the thief came for the shrimp: a goblin, barely knee-high, with a sack bigger than he is.",
                 Say(you, "Now I wait in the straw and keep very still."));
-            watch.Node = QuestNode(c, q, "thieving", "quest_stake_out", "Stake out the Coop", 1, 3.0, 10);
+            watch.Node = QuestNode(c, q, "thieving", "quest_stake_out", "Stake out the Coop", 1, 3.0, 10, new Drop("coins", 1, 1), new Drop("bread", 1, 1, 0.1));
             watch.Count = 60;
             watch.KeyItem = "A sack of feathers";
 

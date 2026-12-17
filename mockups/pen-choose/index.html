@@ -1,0 +1,237 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--p3:#312922;--border:#3e342b;--bl:#5a4b3c;--text:#efe3cc;--dim:#a8977e;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--danger:#c2483f;--dl:#e0675e;--good:#79a85a;--hus:#c08a5a;--pet:#c779b8;--water:#5a9ec9}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0908;color:var(--text);font:13px "Segoe UI",system-ui,sans-serif}
+img{image-rendering:pixelated}
+.screen{position:relative;width:1080px;padding:22px 24px 26px;background:linear-gradient(#0a0908cc,#0a0908ee),url(bg.png) center/cover}
+.cap{color:var(--dim);font-size:12px;letter-spacing:1px;margin:0 0 10px}
+.cap b{color:var(--gold)}
+.row{display:flex}
+/* pen cards: one fixed height, whatever the state */
+.pens{display:flex;gap:14px;justify-content:center;align-items:stretch}
+.card{position:relative;width:230px;height:318px;display:flex;flex-direction:column;padding:10px 10px 12px;background:var(--panel);border:1px solid var(--gd)}
+.card::before{content:"";position:absolute;inset:3px;border:1px solid var(--border);pointer-events:none}
+.head{align-items:center;gap:6px;margin-bottom:6px}
+.gem{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+.title{flex:1;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.crop{font-size:12px;color:var(--dim)}
+.art{position:relative;height:96px;flex-shrink:0;background:var(--deep);border-bottom:3px solid var(--hus);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.art .scene{position:absolute;inset:0;background:url(node_scene.png) center bottom/cover;opacity:.55}
+.art .soil{position:absolute;left:0;right:0;bottom:0;height:22px;background:url(node_soil.png) center/cover;opacity:.8}
+.art img.sp{position:relative;width:72px}
+.lv{position:absolute;left:6px;top:6px;padding:1px 6px;font-size:10px;letter-spacing:1.5px;font-weight:700;background:var(--panel);border:1px solid var(--gd);color:var(--gold)}
+.locked .lv{border-color:var(--danger);color:var(--dl)}
+.status{position:absolute;right:8px;bottom:5px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--gold);text-shadow:0 1px 2px #000}
+.status .gem{width:5px;height:5px}
+/* the body under the art fills the rest; the bottom action sits on the card's floor */
+.body{flex:1;display:flex;flex-direction:column;margin-top:8px;min-height:0}
+.foot{margin-top:auto;display:flex;justify-content:center;gap:6px}
+.btn{font:600 11px "Segoe UI",sans-serif;letter-spacing:1px;color:var(--text);background:var(--p3);border:1px solid var(--bl);padding:4px 10px;display:inline-flex;align-items:center;gap:5px}
+.btn.ghost{background:transparent;border-color:var(--border);color:var(--dim)}
+.btn.sec{opacity:.55}
+.btn.pri{background:linear-gradient(#e2b660,#a87b2e);border-color:var(--gb);color:#20160a}
+.btn img{width:10px}
+.need{align-items:center;margin-bottom:5px}
+.need span{width:42px;font-size:11px;font-weight:700;color:var(--dim)}
+.need .bar{flex:1;height:10px;border:1px solid var(--gd);background:var(--deep)}
+.need .bar i{display:block;height:100%}
+.need em{width:26px;text-align:right;font-style:normal;font-size:11px;color:var(--text)}
+.yield{font-size:11px;color:var(--dim);text-align:center;margin-top:4px}
+.lockinfo{text-align:center;font-size:12px;color:var(--dim);line-height:1.45;margin-top:4px}
+/* the single "choose an animal" box */
+.choose{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px dashed var(--gd);background:#0d0b0999;cursor:pointer}
+.choose.hover,.choose:hover{border-style:solid;border-color:var(--gold);background:var(--p2)}
+.choose .well{width:44px;height:44px;border:1px solid var(--gd);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.choose .well img{width:20px;opacity:.85}
+.choose b{font-size:11px;letter-spacing:2px;color:var(--gold)}
+.choose small{font-size:11px;color:var(--dim)}
+.choose.none small{color:var(--dl)}
+.card.picking{border-color:var(--gb)}
+/* popup (Popup + food-tiles look) */
+.dim{position:absolute;inset:0;background:#000a}
+.pop{position:absolute;width:420px;background:var(--panel);border:1px solid var(--gold);padding:16px 18px 18px}
+.pop::before{content:"";position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none}
+.ph{display:flex;align-items:center;gap:8px}
+.ph .sp{width:32px}
+.plankrow{flex:1;display:flex;align-items:center;gap:8px}
+.plankrow .r{flex:1;height:1px;background:var(--gd)}
+.plank{background:url(plank_wood.png) center/cover;border:1px solid var(--gd);padding:7px 18px;font-weight:700;letter-spacing:1.5px;font-size:14px;color:#fff3d8;text-shadow:0 1px 2px #000;display:flex;align-items:center;gap:8px}
+.plank i{width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+.close{width:28px;height:28px;border:1px solid var(--bl);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.close img{width:14px}
+.sub{font-size:13px;color:var(--dim);text-align:center;margin:10px 0 12px}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center}
+.tile{position:relative;width:64px;height:64px;margin:0 6px 6px 0;display:flex;align-items:center;justify-content:center;background:var(--deep);border:1px solid var(--border)}
+.tile img{width:44px}
+.tile .n{position:absolute;top:1px;right:4px;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
+.tile.hov{border-color:var(--gd);transform:scale(1.06)}
+.tile.lock img.sp{opacity:.3;filter:grayscale(1)}
+.tile.lock .lk{position:absolute;width:18px;top:4px;left:4px;opacity:.9}
+.tile .lvt{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;letter-spacing:1px;padding:0 4px;background:var(--panel);border:1px solid var(--danger);color:var(--dl);white-space:nowrap}
+.tile.rare{border-color:var(--gd)}
+.tile.rare .n{color:var(--gb)}
+.name{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--dim);white-space:nowrap}
+.foot2{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--dim)}
+.hint{position:absolute;background:var(--deep);border:1px solid var(--gd);padding:6px 9px;font-size:11px;color:var(--text);width:190px;line-height:1.4}
+.hint b{color:var(--gold)}
+.note{margin-top:14px;font-size:11px;color:var(--dim);text-align:center}
+
+.farm .art{border-bottom-color:#8db84a}
+.art img.crop{position:relative;width:80px;margin-top:10px}
+.gbar{position:relative;height:22px;border:1px solid var(--gd);background:var(--deep)}
+.gbar i{position:absolute;left:0;top:0;bottom:0;background:#8db84a;opacity:.45}
+.gbar span{position:relative;display:flex;height:100%;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:700}
+.gbar img{width:12px}
+.ctag{align-self:center;margin-top:8px;font-size:10px;font-weight:700;letter-spacing:1px;padding:1px 6px;border:1px solid var(--good);color:var(--good)}
+.tile .ratio{position:absolute;bottom:1px;left:4px;font-size:10px;font-weight:700;color:var(--good);text-shadow:0 1px 2px #000}
+.tile.sel{border-color:var(--gb);background:var(--p3)}
+.tile.short img.sp{opacity:.4}
+.tile.short .n{color:var(--dl)}
+/* compost strip */
+.strip{position:relative;display:flex;align-items:center;gap:14px;padding:8px 12px;background:var(--panel);border:1px solid var(--gd)}
+.strip::before{content:"";position:absolute;inset:3px;border:1px solid var(--border);pointer-events:none}
+.bwell{width:44px;height:44px;border:1px solid var(--gd);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.bwell img{width:36px}
+.ct{font-weight:700;letter-spacing:1.5px;font-size:14px}
+.cl{font-size:11px;color:var(--dim)}.cl b{font-size:18px;color:var(--gold);margin-right:6px}
+.jbox{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border:1px dashed var(--gd);background:#0d0b0999}
+.jbox.hover{border-style:solid;border-color:var(--gold);background:var(--p2)}
+.jbox .well{width:32px;height:32px;border:1px solid var(--gd);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.jbox .well img{width:16px}
+.jbox b{display:block;font-size:11px;letter-spacing:2px;color:var(--gold)}
+.jbox small{font-size:11px;color:var(--dim)}
+.seg2{display:flex;border:1px solid var(--border)}.seg2 span{padding:4px 12px;font-size:12px;font-weight:600;color:var(--dim)}.seg2 span.on{background:var(--gd);color:#fff6e2}
+.pick{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid var(--gd);background:var(--p2)}
+.pick img{width:28px}.pick div{flex:1;font-size:12px}.pick small{display:block;color:var(--dim);font-size:11px}
+</style></head><body>
+
+<!-- 1: the pen row, every card the same height -->
+<div id="s0"><div class="screen">
+<p class="cap"><b>A</b> · SMALL PEN: every slot card is one fixed height (318px). The body under the art fills the rest; the main button sits on the card's floor.</p>
+<div class="pens">
+  <div class="card">
+    <div class="row head"><i class="gem"></i><span class="title">SLOT 1</span><span class="crop">Hen</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><img class="sp" src="hen.png"><span class="lv">LV 1</span><span class="status"><i class="gem"></i>75% HAPPY</span></div>
+    <div class="body">
+      <div class="row need"><span>Fed</span><div class="bar"><i style="width:82%;background:var(--gold)"></i></div><em>82</em></div>
+      <div class="row need"><span>Fun</span><div class="bar"><i style="width:64%;background:var(--pet)"></i></div><em>64</em></div>
+      <div class="row need"><span>Clean</span><div class="bar"><i style="width:79%;background:var(--water)"></i></div><em>79</em></div>
+      <div class="yield">Next harvest: 15 / 20 Feather, 3 / 4 Egg</div>
+      <div class="foot"><span class="btn">TEND <img src="chevron_down.png"></span><span class="btn ghost">BACK TO STOCK</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row head"><i class="gem"></i><span class="title">SLOT 2</span><span class="crop">Empty</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 5</span></div>
+    <div class="body">
+      <div class="choose"><div class="well"><img src="icon_plus.png"></div><b>CHOOSE AN ANIMAL</b><small>4 ready in your bank</small></div>
+    </div>
+  </div>
+  <div class="card locked">
+    <div class="row head"><i class="gem"></i><span class="title">SLOT 3</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 12</span></div>
+    <div class="body">
+      <div class="lockinfo">Unlock the slot before first<br>Needs Husbandry level 12<br>Costs 2,500 coins</div>
+      <div class="foot"><span class="btn sec">UNLOCK</span></div>
+    </div>
+  </div>
+  <div class="card locked">
+    <div class="row head"><i class="gem"></i><span class="title">SLOT 4</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 20</span></div>
+    <div class="body">
+      <div class="lockinfo">Unlock the slot before first<br>Needs Husbandry level 20<br>Costs 8,000 coins</div>
+      <div class="foot"><span class="btn sec">UNLOCK</span></div>
+    </div>
+  </div>
+</div>
+<p class="note">Empty slot with nothing in the bank: the box reads "None in your bank" in red; clicking it still opens the list (with Buy in shop).</p>
+</div></div>
+
+<!-- 2: the picker open from Slot 2 -->
+<div id="s1"><div class="screen" style="height:470px">
+<p class="cap"><b>B</b> · CLICK "CHOOSE AN ANIMAL": a popup like the food / potion picker. Every animal you hold for this pen, with how many; ones you can't use yet are locked with their level.</p>
+<div class="pens">
+  <div class="card">
+    <div class="row head"><i class="gem"></i><span class="title">SLOT 1</span><span class="crop">Hen</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><img class="sp" src="hen.png"><span class="lv">LV 1</span><span class="status"><i class="gem"></i>75% HAPPY</span></div>
+    <div class="body"><div class="row need"><span>Fed</span><div class="bar"><i style="width:82%;background:var(--gold)"></i></div><em>82</em></div></div>
+  </div>
+  <div class="card picking">
+    <div class="row head"><i class="gem"></i><span class="title">SLOT 2</span><span class="crop">Empty</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 5</span></div>
+    <div class="body"><div class="choose hover"><div class="well"><img src="icon_plus.png"></div><b>CHOOSE AN ANIMAL</b><small>4 ready in your bank</small></div></div>
+  </div>
+  <div class="card locked"><div class="row head"><i class="gem"></i><span class="title">SLOT 3</span><span class="crop">Locked</span></div><div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 12</span></div></div>
+  <div class="card locked"><div class="row head"><i class="gem"></i><span class="title">SLOT 4</span><span class="crop">Locked</span></div><div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 20</span></div></div>
+</div>
+<div class="dim"></div>
+<div class="pop" style="left:330px;top:120px">
+  <div class="ph"><img class="sp" src="husbandry.png"><div class="plankrow"><div class="r"></div><div class="plank"><i></i>CHOOSE AN ANIMAL<i></i></div><div class="r"></div></div><div class="close"><img src="icon_close.png"></div></div>
+  <div class="sub">Put an animal from your bank in Slot 2.</div>
+  <div class="tiles">
+    <div class="tile hov"><img class="sp" src="hen.png"><span class="n">×3</span><span class="name">Hen</span></div>
+    <div class="tile rare"><img class="sp" src="golden_hen.png"><span class="n">×1</span><span class="name">Golden Hen</span></div>
+    <div class="tile lock"><img class="sp" src="duck.png"><img class="lk" src="lock.png"><span class="n">×2</span><span class="lvt">LV 10</span></div>
+    <div class="tile lock"><img class="sp" src="rabbit.png"><img class="lk" src="lock.png"><span class="n">×1</span><span class="lvt">LV 20</span></div>
+  </div>
+  <div class="foot2"><span>Locked: owned, but your Husbandry level is too low.</span><span class="btn">BUY IN SHOP</span></div>
+  <div class="hint" style="left:66px;top:156px"><b>Hen</b> · 3 in bank<br>Gives Feather and Egg each harvest. Eats Potato.</div>
+</div>
+</div></div>
+
+<!-- 3: farm plots -->
+<div id="s2"><div class="screen" style="background-image:linear-gradient(#0a0908cc,#0a0908ee),url(bg_farm.png)">
+<p class="cap"><b>C</b> · VEGETABLE BEDS: the same rules. One height for every plot; an empty plot has one Choose a seed box (with the Auto-compost note).</p>
+<div class="pens"><div class="card farm"><div class="row head"><i class="gem"></i><span class="title">PLOT 1</span><span class="crop">Empty</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 1</span></div>
+    <div class="body"><div class="choose"><div class="well"><img src="icon_plus.png"></div><b>CHOOSE A SEED</b><small>3 kinds ready in your bank</small><small style="color:var(--good)">Uses 1 compost (auto)</small></div></div></div><div class="card farm"><div class="row head"><i class="gem"></i><span class="title">PLOT 2</span><span class="crop">Onion Patch</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><img class="crop" src="onion_patch.png"><span class="lv">LV 5</span><span class="status"><i class="gem"></i>GROWING</span></div>
+    <div class="body"><div class="gbar"><i style="width:38%"></i><span><img src="icon_time.png">9m 18s left</span></div><div class="yield">Gives 4-6 Onion</div><span class="ctag">COMPOSTED +25%</span><div class="foot"><span class="btn ghost">DIG UP</span></div></div></div><div class="card farm locked"><div class="row head"><i class="gem"></i><span class="title">PLOT 3</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 12</span></div>
+    <div class="body"><div class="lockinfo">Unlock the plot before first<br>Needs Farming level 12<br>Costs 1,500 coins</div><div class="foot"><span class="btn sec">UNLOCK</span></div></div></div><div class="card farm locked"><div class="row head"><i class="gem"></i><span class="title">PLOT 4</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 20</span></div>
+    <div class="body"><div class="lockinfo">Unlock the plot before first<br>Needs Farming level 20<br>Costs 5,000 coins</div><div class="foot"><span class="btn sec">UNLOCK</span></div></div></div></div>
+</div></div>
+
+<!-- 4: seed popup -->
+<div id="s3"><div class="screen" style="height:470px;background-image:linear-gradient(#0a0908cc,#0a0908ee),url(bg_farm.png)">
+<p class="cap"><b>D</b> · CLICK "CHOOSE A SEED": the seeds in your bank for this kind of plot, with how many; ones above your level are locked with their level.</p>
+<div class="pens"><div class="card farm picking"><div class="row head"><i class="gem"></i><span class="title">PLOT 1</span><span class="crop">Empty</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 1</span></div>
+    <div class="body"><div class="choose hover"><div class="well"><img src="icon_plus.png"></div><b>CHOOSE A SEED</b><small>3 kinds ready in your bank</small><small style="color:var(--good)">Uses 1 compost (auto)</small></div></div></div><div class="card farm"><div class="row head"><i class="gem"></i><span class="title">PLOT 2</span><span class="crop">Onion Patch</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><img class="crop" src="onion_patch.png"><span class="lv">LV 5</span><span class="status"><i class="gem"></i>GROWING</span></div>
+    <div class="body"><div class="gbar"><i style="width:38%"></i><span><img src="icon_time.png">9m 18s left</span></div><div class="yield">Gives 4-6 Onion</div><span class="ctag">COMPOSTED +25%</span><div class="foot"><span class="btn ghost">DIG UP</span></div></div></div><div class="card farm locked"><div class="row head"><i class="gem"></i><span class="title">PLOT 3</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 12</span></div>
+    <div class="body"><div class="lockinfo">Unlock the plot before first<br>Needs Farming level 12<br>Costs 1,500 coins</div><div class="foot"><span class="btn sec">UNLOCK</span></div></div></div><div class="card farm locked"><div class="row head"><i class="gem"></i><span class="title">PLOT 4</span><span class="crop">Locked</span></div>
+    <div class="art"><div class="scene"></div><div class="soil"></div><span class="lv">LV 20</span></div>
+    <div class="body"><div class="lockinfo">Unlock the plot before first<br>Needs Farming level 20<br>Costs 5,000 coins</div><div class="foot"><span class="btn sec">UNLOCK</span></div></div></div></div>
+<div class="dim"></div>
+<div class="pop" style="left:330px;top:110px">
+  <div class="ph"><img class="sp" src="farming.png"><div class="plankrow"><div class="r"></div><div class="plank"><i></i>CHOOSE A SEED<i></i></div><div class="r"></div></div><div class="close"><img src="icon_close.png"></div></div>
+  <div class="sub">Plant a seed from your bank in Plot 1.</div>
+  <div class="tiles"><div class="tile hov"><img class="sp" src="potato_seed.png"><span class="n">×102</span><span class="name">Potato</span></div><div class="tile "><img class="sp" src="burnt_food.png"><span class="n">×3</span><span class="name">Charcoal</span></div><div class="tile "><img class="sp" src="onion_seed.png"><span class="n">×14</span><span class="name">Onion</span></div><div class="tile lock"><img class="sp" src="cabbage_seed.png"><img class="lk" src="lock.png"><span class="n">×6</span><span class="lvt">LV 15</span></div><div class="tile lock"><img class="sp" src="pumpkin_seed.png"><img class="lk" src="lock.png"><span class="n">×2</span><span class="lvt">LV 33</span></div></div>
+  <div class="foot2"><span>Planting uses 1 compost (+25% harvest).</span><span class="btn">BUY IN SHOP</span></div>
+  <div class="hint" style="left:-206px;top:84px"><b>Potato Seed</b> · 102 in bank<br>Potato Patch: 10m, 4-6 Potato, 160 xp.</div>
+</div>
+</div></div>
+
+<!-- 5: compost -->
+<div id="s4"><div class="screen" style="height:400px;background-image:linear-gradient(#0a0908cc,#0a0908ee),url(bg_farm.png)">
+<p class="cap"><b>E</b> · COMPOST BIN: the Weeds / Burnt Food rows become one Add junk box. It opens a picker: pick a junk, then Add 1 or Add all.</p>
+<div class="strip">
+  <div class="bwell"><img src="icon_compost_bin.png"></div>
+  <div><div class="ct">COMPOST BIN</div><div class="cl"><b>0</b>ready · +25% harvest each</div></div>
+  <div class="jbox hover"><div class="well"><img src="icon_plus.png"></div><div><b>ADD JUNK</b><small>2 kinds in your bank</small></div></div>
+  <span class="btn">COMPOST ALL (+161)</span>
+  <span style="flex:1"></span>
+  <span class="cl">Auto-compost</span><div class="seg2"><span class="on">On</span><span>Off</span></div>
+</div>
+<div class="dim" style="top:110px"></div>
+<div class="pop" style="left:250px;top:120px">
+  <div class="ph"><img class="sp" src="icon_compost_bin.png"><div class="plankrow"><div class="r"></div><div class="plank"><i></i>ADD JUNK<i></i></div><div class="r"></div></div><div class="close"><img src="icon_close.png"></div></div>
+  <div class="sub">Pick junk from your bank to put in the bin.</div>
+  <div class="tiles"><div class="tile sel"><img class="sp" src="weeds.png"><span class="n">×803</span><span class="ratio">5→1</span></div><div class="tile "><img class="sp" src="burnt_food.png"><span class="n">×3</span><span class="ratio">3→1</span></div></div>
+  <div class="pick"><img src="weeds.png"><div>5 Weeds → 1 Compost<small>803 in bank · makes up to 160</small></div><span class="btn">ADD 1</span><span class="btn pri">ADD ALL</span></div>
+</div>
+</div></div>
+</body></html>

@@ -331,7 +331,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `ContentDb.QuestContent`: NPCs via `Npc(...)` (sprite `Quests/npc_<id>`), quest via `c.AddQuest` with an id
       (lower_snake_case), name, giver NPC, area, summary, requirements and steps. Sprite `Quests/<questId>`.
 - [ ] Node steps use `QuestNode(...)` (`SkillDef.AddQuestNode`): id starts with `quest_`, in a gathering or processing
-      skill, `QuestId` set, sprite `Nodes/<id>`. Never in `Nodes`.
+      skill, `QuestId` set, sprite `Nodes/<id>`. Never in `Nodes`. XP like a normal node of its level, and a little loot
+      (about a third of a normal node's: its skill's own material, coins, or for a one-action step a coin purse; `Validate`).
 - [ ] Boss steps use `c.AddQuestBoss(monster, areaId)`: sprite `Monsters/<id>` plus its `Anim` clips. Not in `MonsterList`.
 - [ ] A node gated by `RequiresQuest` must be that quest's `Reward.NodeId`.
 - [ ] Every step has an objective and journal text; choices have ids, labels and a reward. Each quest gets a

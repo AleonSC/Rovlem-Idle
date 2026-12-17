@@ -9,8 +9,9 @@ namespace Lemrov.Unity.UI
     /// Husbandry's pens at the top of its skill panel (Game.Pens.cs): a tab per pen (small, medium, large: one per rank),
     /// the pen's bar (happiness, produce multiplier, a bar to the next harvest), then a card per slot. An animal's card
     /// shows its needs (Fed, Fun, Clean), its happiness, what it gives at the next harvest, a Care menu (Feed costs one
-    /// of its crop) and Back to stock. An empty slot lists the pen's animals with how many you have in stock; a locked
-    /// slot shows the rank, level and coins it needs and Unlock.
+    /// of its crop) and Back to stock. An empty slot has one Choose an animal box: a popup of the pen's animals in your bank
+    /// (locked with their level while yours is too low). A locked slot shows the rank, level and coins it needs and Unlock.
+    /// Every card in the row is one height: the part under the art scrolls, the buttons sit on the card's floor.
     /// </summary>
     public sealed class PenField
     {
@@ -233,8 +234,11 @@ namespace Lemrov.Unity.UI
             readonly PenField field;
             readonly int index;
             public int Index { get { return index; } }
-            readonly Label animalName, happyTag, produceText, lockInfo, stockNote;
-            readonly VisualElement sprite, animalBox, picker, locked, careMenu;
+            readonly Label animalName, happyTag, produceText, lockInfo;
+            readonly VisualElement sprite, animalBox, locked, careMenu, actions, foot;
+            readonly ChooseBox choose;
+            readonly List<NodeDef> kinds = new List<NodeDef>(); // the animals this slot takes
+            VisualElement popup; // the open Choose popup
             readonly Bar[] needBars = new Bar[3];
             readonly Label[] needNums = new Label[3];
             readonly Label[] maxTags = new Label[3];
@@ -243,15 +247,7 @@ namespace Lemrov.Unity.UI
             readonly Button[] careBtns = new Button[3];
             readonly Label[] careInfo = new Label[3];
             readonly Button careBtn, remove, unlock;
-            readonly List<AnimalChip> chips = new List<AnimalChip>();
             long stamp;
-
-            sealed class AnimalChip
-            {
-                public NodeDef Animal;
-                public VisualElement Root;
-                public Label Have, Level;
-            }
 
             public SlotCard(PenField field, int index)
             {
@@ -296,6 +292,11 @@ namespace Lemrov.Unity.UI
                     Ui.Pulse(sprite, "chop", 0.09f);
                 });
                 Root.Add(art);
+                // Under the art: the rest of the card, scrolling when it holds more than fits (cards share one height).
+                var body = new Carousel("plot-body") { FitContent = true, Step = 60f };
+                Root.Add(body);
+                foot = Ui.Div("plot-foot");
+                Root.Add(foot);
 
                 // An animal: a bar per need, what it gives next harvest, Tend ▾ (a menu: Feed, Play, Groom: picking one works
                 // the animal like a node, raising that need a little each action) and Back to stock.
@@ -317,7 +318,7 @@ namespace Lemrov.Unity.UI
                 }
                 produceText = Ui.Text("", "plot-yield", "pen-produce");
                 animalBox.Add(produceText);
-                var actions = Ui.Div("row", "pen-actions");
+                actions = Ui.Div("row", "pen-actions");
                 careBtn = Ui.Btn("", () => ToggleMenu(), "btn-small", "pen-care-btn");
                 careLabel = Ui.Text("TEND", "btn-icon-label");
                 careBtn.Add(careLabel);
@@ -327,7 +328,7 @@ namespace Lemrov.Unity.UI
                 Ui.OnClick(remove, e => { string why; field.game.RemoveAnimal(index, out why); field.Show(why); });
                 HoverCard.Hint(remove, "Take the animal out of the pen and put it back in your bank");
                 actions.Add(remove);
-                animalBox.Add(actions);
+                foot.Add(actions);
                 careMenu = Ui.Div("pen-care-menu");
                 for (int k = 0; k < 3; k++)
                 {
@@ -349,45 +350,65 @@ namespace Lemrov.Unity.UI
                     careMenu.Add(b);
                 }
                 Ui.Show(careMenu, false);
-                animalBox.Add(careMenu);
-                Root.Add(animalBox);
+                foot.Add(careMenu);
+                body.Add(animalBox);
 
-                // Empty: "CHOOSE AN ANIMAL", a well per animal of this pen with how many you have, and Buy in shop.
-                picker = Ui.Div("plot-picker");
-                picker.Add(Banner.Section("Choose an animal", null, "plot-picker-title"));
-                var chipRow = Ui.Div("row", "plot-seeds");
+                // Empty: one Choose an animal box; the animals are in its popup (OpenPicker).
                 foreach (var n in field.skill.Nodes)
-                {
-                    if (!n.Animal || (!GameRules.IsBreedSlot(index) && n.PenTier != GameRules.PenTier(index))) continue; // breeding: any kind
-                    var animal = n;
-                    var chip = new AnimalChip { Animal = animal, Root = Ui.Div("plot-seed") };
-                    var well = Ui.Div("plot-seed-well");
-                    well.Add(Art.Sprite(Art.Node(animal), 0, animal.Name, "icon-small"));
-                    chip.Root.Add(well);
-                    chip.Have = Banner.Tag("", "small", "plot-seed-have");
-                    chip.Root.Add(chip.Have);
-                    chip.Level = Banner.Tag("LV " + animal.LevelRequired, "small", "plot-seed-level");
-                    chip.Root.Add(chip.Level);
-                    HoverCard.Attach(chip.Root, WikiKind.Node, animal.Id);
-                    Ui.OnClick(chip.Root, e => { string why; field.game.PlaceAnimal(index, animal.Id, out why); field.Show(why); });
-                    chips.Add(chip);
-                    chipRow.Add(chip.Root);
-                }
-                picker.Add(chipRow);
-                stockNote = Ui.Text("", "pen-stock-note");
-                picker.Add(stockNote);
-                var buy = Ui.Btn("BUY IN SHOP", () => { if (OpenShop != null) OpenShop(field.skill.Id); }, "btn-small", "pen-buy");
-                HoverCard.Hint(buy, "Animals are sold in the Shop's " + field.skill.Name + " section");
-                picker.Add(buy);
-                Root.Add(picker);
+                    if (n.Animal && (GameRules.IsBreedSlot(index) || n.PenTier == GameRules.PenTier(index))) kinds.Add(n); // breeding: any kind
+                choose = new ChooseBox("Choose an animal", OpenPicker, "pen-choose");
+                body.Add(choose.Root);
 
                 locked = Ui.Div("plot-locked");
                 lockInfo = Ui.Text("", "plot-lock-info");
                 locked.Add(lockInfo);
+                body.Add(locked);
                 unlock = Ui.Btn("UNLOCK", null, "btn-small", "plot-unlock");
                 Ui.OnClick(unlock, e => { string why; field.game.UnlockPenSlot(index, out why); field.Show(why); });
-                locked.Add(unlock);
-                Root.Add(locked);
+                foot.Add(unlock);
+            }
+
+            /// <summary>Whether <paramref name="a"/> could go here now: your level allows it and you have one.</summary>
+            bool Placeable(Game game, NodeDef a) { return game.State.Level(field.skill.Id) >= a.LevelRequired && game.AnimalsInStock(a) > 0; }
+
+            /// <summary>The Choose popup: each animal of this slot's kind you have in your bank (a rare only once you have
+            /// one), locked with its level while yours is too low; Buy in shop at the foot.</summary>
+            void OpenPicker()
+            {
+                var game = field.game;
+                int level = game.State.Level(field.skill.Id);
+                bool care = Tutorial.GuidesCare(game.Content, game.State);
+                var options = new List<ChoosePicker.Option>();
+                foreach (var a in kinds)
+                {
+                    long have = game.AnimalsInStock(a);
+                    if (have <= 0) continue;
+                    var animal = a;
+                    bool lvl = level >= animal.LevelRequired;
+                    options.Add(new ChoosePicker.Option
+                    {
+                        Icon = Art.Sprite(Art.Node(animal), 0, animal.Name, "item-icon"),
+                        Name = animal.Name, Have = have, Level = animal.LevelRequired, Locked = !lvl,
+                        Hover = t => HoverCard.Attach(t, WikiKind.Node, animal.Id),
+                        Guide = care && lvl ? animal.Name : null,
+                        Pick = () => { string why; bool ok = field.game.PlaceAnimal(index, animal.Id, out why); field.Show(why); return ok; },
+                    });
+                }
+                var bottom = Ui.Div("row");
+                bottom.Add(Ui.Text("Locked: your " + field.skill.Name + " level is too low.", "choose-popup-note"));
+                var buy = Ui.Btn("BUY IN SHOP", () => { ClosePicker(); if (OpenShop != null) OpenShop(field.skill.Id); }, "btn-small", "pen-buy");
+                HoverCard.Hint(buy, "Animals are sold in the Shop's " + field.skill.Name + " section");
+                bottom.Add(buy);
+                ClosePicker();
+                popup = ChoosePicker.Open(Root, Art.Skill(field.skill.Id), "Choose an animal",
+                    "Put an animal from your bank in " + (GameRules.IsBreedSlot(index) ? "Parent " : "Slot ") + (index % GameRules.PenSlotsPerTier + 1) + ".",
+                    options, "No animals for this pen in your bank: buy one in the Shop.", bottom);
+            }
+
+            void ClosePicker()
+            {
+                if (popup != null) Popup.Dismiss(popup);
+                popup = null;
             }
 
             /// <summary>The tutorial's "tend her" goal: the guide points at the animal to put in this pen, then Tend, then
@@ -395,11 +416,9 @@ namespace Lemrov.Unity.UI
             void RefreshGuide(Game game, bool open, NodeDef animal)
             {
                 bool care = Tutorial.GuidesCare(game.Content, game.State) && game.TendingSlot != index;
-                foreach (var c in chips)
-                {
-                    bool place = care && open && animal == null && game.AnimalsInStock(c.Animal) > 0;
-                    TutorialGuide.Mark(c.Root, place, place ? "PUT YOUR " + c.Animal.Name.ToUpperInvariant() + " HERE" : null);
-                }
+                NodeDef first = null;
+                if (care && open && animal == null) foreach (var a in kinds) if (first == null && Placeable(game, a)) first = a;
+                TutorialGuide.Mark(choose.Root, first != null, first != null ? "PUT YOUR " + first.Name.ToUpperInvariant() + " HERE" : null);
                 bool menu = careBtn.ClassListContains("selected");
                 bool tend = care && animal != null && !menu;
                 TutorialGuide.Mark(careBtn, tend, tend ? "TEND YOUR " + animal.Name.ToUpperInvariant() : null);
@@ -430,7 +449,7 @@ namespace Lemrov.Unity.UI
                     for (int k = 0; k < 3; k++) s = s.Add(game.NeedMaxed(index, (Need)k));
                     s = s.Add(game.TendingSlot == index ? 1 + (int)game.TendingCare : 0);
                 }
-                else if (open) foreach (var c in chips) s = s.Add(game.AnimalsInStock(c.Animal));
+                else if (open) foreach (var a in kinds) s = s.Add(game.AnimalsInStock(a));
                 if (!s.Changed(ref stamp)) return;
 
                 bool empty = open && animal == null;
@@ -438,8 +457,12 @@ namespace Lemrov.Unity.UI
                 Root.EnableInClassList("empty", empty);
                 Root.EnableInClassList("rare", animal != null && animal.RareOf != null);
                 Ui.Show(animalBox, animal != null);
-                Ui.Show(picker, empty);
+                Ui.Show(actions, animal != null);
+                if (animal == null) Ui.Show(careMenu, false);
+                Ui.Show(choose.Root, empty);
                 Ui.Show(locked, !open);
+                Ui.Show(unlock, !open);
+                if (!empty) ClosePicker();
                 Ui.SetText(animalName, animal != null ? animal.Name : !open ? "Locked" : "Empty");
                 Art.Set(sprite, animal != null ? Art.Node(animal) : null);
 
@@ -492,20 +515,15 @@ namespace Lemrov.Unity.UI
 
                 if (empty)
                 {
-                    long total = 0;
-                    foreach (var c in chips)
+                    long ready = 0, held = 0;
+                    foreach (var a in kinds)
                     {
-                        long have = game.AnimalsInStock(c.Animal);
-                        total += have;
-                        bool lvl = level >= c.Animal.LevelRequired;
-                        Ui.SetText(c.Have, Format.Compact(have));
-                        Ui.Show(c.Have, lvl);
-                        Ui.Show(c.Root, c.Animal.RareOf == null || have > 0); // a rare shows once you have one
-                        Ui.Show(c.Level, !lvl);
-                        c.Root.EnableInClassList("locked", !lvl);
-                        c.Root.EnableInClassList("short", lvl && have == 0);
+                        long have = game.AnimalsInStock(a);
+                        held += have;
+                        if (level >= a.LevelRequired) ready += have;
                     }
-                    Ui.SetText(stockNote, total > 0 ? "Pick one from your stock" : "No animals in stock: buy one in the Shop");
+                    choose.SetNote(ready > 0 ? Format.Compact(ready) + " ready in your bank" : held > 0 ? "None you can use yet" : "None in your bank",
+                        ready == 0);
                 }
                 if (!open)
                 {

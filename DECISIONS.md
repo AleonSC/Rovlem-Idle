@@ -30,6 +30,22 @@ Entry format:
 - Fit: the owner's first list had Titanium at 50 and Duskite and Starsteel both at 60, leaving 40 empty; Claude moved
   Titanium and Duskite down 10 so the ten metals fill the ten tiers, and the owner went ahead with that chart.
 
+## 2026-12-17: Quest nodes give a little loot and skill XP
+- Decision: quest-only nodes give small loot (about a third of a normal node's: the skill's own material and/or coins;
+  a coin purse for one-action steps) and XP in the skill they use (kept at a normal node's rate for their level).
+- Why: the owner: "quests nodes should give small loot and also give small exp in the skill theyre using."
+  Asked whether "small exp" meant below a normal node's rate, the owner chose to keep XP as is.
+- Rejected: lowering quest node XP below a normal node's rate.
+
+## 2026-12-17: One Choose box for plots, pens and the compost bin; equal-height cards (mockup approved)
+- Decision: build `mockups/pen-choose` as shown: every pen slot and farm plot card is one height (the buttons sit on
+  the card's floor); an empty one has a single Choose an animal / Choose a seed box that opens a picker popup like the
+  potion and food pickers (only what you hold, owned-but-too-high ones locked with their level). The compost bin's
+  rows become one Add junk box: pick a junk in the popup, then Add 1 or Add all.
+- Why: the owner wanted the cards the same height regardless of contents, and a list "like selecting a potion or food"
+  instead of a well per animal or seed; "also do the same for the plots and the seed picking as well as the compost".
+  Approved with "Build both mockups". The seed popup has no Buy in shop (seeds aren't sold; it says where they drop).
+
 ## 2026-12-17: Tutorial goals keep your items
 - Decision: Hale's goal steps only check what you gathered; he takes nothing from the bank. The log and ore buttons
   say "Show him" instead of "Hand them over".

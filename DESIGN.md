@@ -73,14 +73,15 @@ and, at 99, gloves with a perk of their own.
 - **Fishing**: 12 fish by water (coast, river, lake).
 - **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
-  harvest when ripe. Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
+  harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
+  Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
   other farms (weeds, a wage or vegetables). The compost bin turns
   5 Weeds or 3 Burnt Food into 1 compost; with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes. A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
+  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
@@ -182,7 +183,9 @@ and, at 99, gloves with a perk of their own.
 - **Daily tasks**: 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
   double at 11 days.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
-  bonuses and new nodes. Three so far (start, mid, endgame).
+  bonuses and new nodes. Three so far (start, mid, endgame). A quest's train steps work a quest-only node: it gives
+  its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
+  material and/or coins).
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
 
 ## Helpers
