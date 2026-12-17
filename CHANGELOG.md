@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Cartography: the Wanderer rank now reads "Walk the open country around Lemrov on foot"
 - Cartography: the grassland survey now reads "the open fields around Lemrov"
 - The Town Outskirts combat area is now called Lemrov Outskirts
 - The town now has a name: Lemrov. Foreman Hale welcomes you to it in the first line of the tutorial, and adds that for some reason it has almost every resource known to man, and not enough man, then asks if you can help
