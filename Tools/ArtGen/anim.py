@@ -709,7 +709,7 @@ def survey_clips(node_id):
 
 
 # Farming plots (ContentDb.Farming): the colour of the crop that flies up on a harvest.
-FARM_CROPS = {"potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patch": "#8cc05a", "wheat_field": "#e0b24a",
+FARM_CROPS = {"charcoal_patch": "#2a2420", "potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patch": "#8cc05a", "wheat_field": "#e0b24a",
               "pumpkin_patch": "#e07a26", "moonmelon_patch": "#6a8ad0", "emberpepper_patch": "#d83a26",
               "starwheat_field": "#f6e08a"}
 

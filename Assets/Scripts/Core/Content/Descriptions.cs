@@ -134,6 +134,7 @@ namespace Lemrov
             { "weeds", "Scraggly greenery nobody planted. Some of it is nettle." },
             { "compost", "Weeds and kitchen disasters, rotted down into something a turnip would love." },
             { "burnt_food", "Trout? Pie? A feast? Who cares what it used to be. It's all charcoal now." },
+            { "smoke_ring", "Grown from failure. Smells like it. Worn while cooking, things burn less." },
             { "cotton", "Soft white fluff that clings to everything you own." },
             { "cloth", "A neat bolt of woven cotton, plain but serviceable." },
             { "thread", "A spool of strong flax thread for stitching tougher stuff." },
@@ -520,6 +521,7 @@ namespace Lemrov
             { "spot_anglerfish", "A black chasm where the only light is bait — and it's not yours." },
             { "spot_leviathan_pool", "Something enormous lives down there. Best not to cast too loudly." },
             { "spot_ferry_landing", "Fish gather under the jetty for whatever the passengers drop overboard." },
+            { "charcoal_patch", "Bury the burnt food. It's already cooked; it just grows more of itself." },
             { "sift_weeds", "Shake a heap of weeds through a sieve. Now and then a seed drops out the bottom." },
             { "pull_weeds", "Somebody else's rows, choked with weeds. Pull, shake, toss, repeat." },
             // Husbandry

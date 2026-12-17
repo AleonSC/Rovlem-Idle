@@ -14,13 +14,14 @@ namespace Lemrov
         /// <summary>Weights 1/3, 1/4, 1/5...: the first crop about three times the seventh.</summary>
         public const double WeightOffset = 3;
 
-        /// <summary>Crops whose seed a sift can give: plot crops that aren't trees, lowest level first.</summary>
+        /// <summary>Crops whose seed a sift can give: plot crops that aren't trees (nor the Charcoal Patch, planted with
+        /// burnt food), lowest level first.</summary>
         public static List<NodeDef> Crops(GameContent c)
         {
             var list = new List<NodeDef>();
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
-                    if (n.Plot && !n.Perennial && n.Seed != null && n.QuestId == null) list.Add(n);
+                    if (n.Plot && !n.Perennial && n.Seed != null && n.QuestId == null && n.Id != Burning.PatchId) list.Add(n);
             list.Sort((a, b) => a.LevelRequired != b.LevelRequired ? a.LevelRequired.CompareTo(b.LevelRequired) : string.CompareOrdinal(a.Id, b.Id));
             return list;
         }

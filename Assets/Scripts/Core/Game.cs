@@ -495,7 +495,7 @@ namespace Lemrov
         /// </summary>
         internal bool RollBurn(NodeDef node, List<ItemStack> gained, IRng rng)
         {
-            double chance = Burning.Chance(State, node);
+            double chance = Burning.Chance(Content, State, node);
             if (chance <= 0 || rng.NextDouble() >= chance) return false;
             GainDrop(Burning.ItemId, 1, gained, rng);
             return true;

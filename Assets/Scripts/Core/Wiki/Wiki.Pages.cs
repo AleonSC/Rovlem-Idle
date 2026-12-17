@@ -83,6 +83,7 @@ namespace Lemrov
                 ? "The currency. Earned by selling items and spent in the shop."
                 : it.Outfit != null ? it.Name + " is a skilling outfit from the " + c.Skill(it.Outfit.SkillId).Name + " shop: one item that fills your head, body and legs slots."
                 : it.Glove != null ? it.Name + " are skill gloves from the " + c.Skill(it.Glove.SkillId).Name + " shop, sold once you reach level " + Gloves.Level + " " + c.Skill(it.Glove.SkillId).Name + "."
+                : it.Id == Burning.RingId ? it.Name + " is a rare find in a Charcoal Patch: wear it in the ring slot of your Cooking gear set and dishes burn less often."
                 : it.Jewel != null ? it.Name + " is skilling jewellery made in Crafting: wear it in the " + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot of any gear set."
                 : it.Stealth > 0 ? it.Name + " is stealth gear: worn " + (Totems.IsPocket(it.Equip.Slot) ? "in a pocket" : "in the " + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot of your Thieving gear set") + ", it adds " + it.Stealth + " stealth on every Thieving job. A rare find, one at most."
                 : it.Equip != null ? it.Name + " is gear you can wear in combat (" + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot)."
@@ -567,7 +568,11 @@ namespace Lemrov
             if (n.Burns)
             {
                 var b = p.NewSection("Burning");
-                AddCurrent(b, "Current burn chance", Format.Percent(Burning.Chance(st, n)), Format.Percent(GameRules.BurnStartChance));
+                double kept = Burning.Kept(c, st, n);
+                AddCurrent(b, "Current burn chance", Format.Percent(Burning.Chance(c, st, n)), Format.Percent(GameRules.BurnStartChance));
+                b.Add(ItemName(Burning.RingId), kept < 1 ? "worn: burns " + Format.Percent(1 - kept) + " less often"
+                    : "not worn: a ring for the Cooking gear set, burns " + Format.Percent(GameRules.SmokeRingCut) + " less often (grows in a Charcoal Patch)",
+                    Find(WikiKind.Item, Burning.RingId), kept < 1 ? ToneGood : 0);
                 b.Add("Burns", ItemName(Burning.ItemId) + " instead of the dish, half the XP (full proficiency); the ingredients are used",
                     Find(WikiKind.Item, Burning.ItemId));
                 b.Add("Stops burning", "at Cooking level " + Burning.CleanLevel(n, m) + " with your proficiency here (" + m + "), or at proficiency " + GameRules.BurnCleanProficiency);
@@ -600,7 +605,7 @@ namespace Lemrov
             // Each output as "amount × name" with its chance per action (foraging: at your proficiency, junk included).
             var outs = p.NewSection(n.Theft != null ? TheftDef.LootHeading(n.Theft.Kind) : "Gives");
             if (n.SiftsSeeds) outs.Add("A seed", Format.Percent(GameRules.SiftSeedChance) + " a sift, from the crops you can plant now (higher crops rarer; never a sapling)");
-            foreach (var d in n.SiftsSeeds ? Sifting.Loot(g) : n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(st, n)) : ForageDef.Loot(n, m))
+            foreach (var d in n.SiftsSeeds ? Sifting.Loot(g) : n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(c, st, n)) : ForageDef.Loot(n, m))
             {
                 string chance = d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);
                 string qty = Format.Qty(d).Substring(1) + " × ";

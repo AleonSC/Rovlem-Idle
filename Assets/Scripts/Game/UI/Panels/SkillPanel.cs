@@ -1399,7 +1399,8 @@ namespace Lemrov.Unity.UI
             {
                 if (node.SiftsSeeds) return Sifting.Loot(panel.game); // the seeds you can plant now
                 if (!node.Burns) return ForageDef.Loot(node, proficiency);
-                return Burning.Loot(node, node.Outputs, Burning.Chance(node, panel.game.State.Skill(node.SkillId).Level, proficiency));
+                var g = panel.game;
+                return Burning.Loot(node, node.Outputs, Burning.Chance(node, g.State.Skill(node.SkillId).Level, proficiency) * Burning.Kept(g.Content, g.State, node));
             }
 
             /// <summary>Speed/odds line and proficiency bar (redone when proficiency or the skill's stats change).</summary>
