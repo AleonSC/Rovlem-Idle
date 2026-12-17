@@ -268,7 +268,7 @@ namespace Lemrov.Unity.UI
             return row;
         }
 
-        /// <summary>The toggle's label: the first word ("Sword & shield" → "Sword"), so six fit on one line; the
+        /// <summary>The toggle's label: the first word ("Sword & shield" → "Sword"), so seven fit on one line; the
         /// section title shows the full name.</summary>
         static string ShortWeapon(string name)
         {
@@ -310,7 +310,7 @@ namespace Lemrov.Unity.UI
             var outfit = game.OutfitOf();
             Ui.SetText(outfitName, outfit.Name);
             foreach (var t in outfitTiles) t.Value.EnableInClassList("picked", t.Key == outfit);
-            foreach (var kv in partRows) Ui.Show(kv.Value, outfit.Uses(kv.Key)); // a hood hides the helm
+            foreach (var kv in partRows) Ui.Show(kv.Value, st.Look.Shows(kv.Key)); // a hood hides the helm; Blade only with the blade
             var weapon = game.WeaponOf();
             Ui.SetText(weaponName, weapon.Name);
             foreach (var c in weaponChips) c.Value.EnableInClassList("selected", c.Key == weapon);

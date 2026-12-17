@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Energy blade and circuit armour cosmetics
+- Decision: build the energy blade (a look weapon with its own colour row) and two circuit armour outfits (Circuit Suit,
+  Grid Sentinel; glow colour row) from `mockups/energy-blade-circuit/`, both free for now, and make them really glow
+  (a halo in their colour around every glowing pixel). The owner asked for a lightsaber and Tron armour; the in-game
+  names are generic (Blade, Circuit, Grid Sentinel).
+- Why: "make them actually glow"; "free for now".
+- Rejected: selling them in the shop (maybe later: "for now").
+
 ## 2026-12-17: Colours of the new metals
 - Decision: keep the art colours: Copper reddish (#d06a3c), Titanium pale champagne-grey (#b8b2a6), Starforged azure
   (#3f9fd8, between Starsteel's cyan and Astralite's indigo). Approved from the sprite sheet

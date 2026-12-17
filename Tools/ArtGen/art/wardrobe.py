@@ -6,20 +6,33 @@ place (Game/UI/Fx/PlayerLook.cs). Every outfit colour is a shade (0.50-1.00) of 
 customizer still recolours it: hoods, robes, coats and bandanas take the tunic's colour; the wizard's, pirate's and
 ranger's hats and the knight's armour the helm's; boots and legs the trousers'. Fixed colours (feathers, trim, masks)
 are never shades of those, so they stay as drawn.
+
+Circuit armour (circuit, sentinel) is a dark suit with glowing seams in GLOW, and the energy blade's beam is BLADE: both
+are the defaults of their own look parts (Core LookPart.Glow / Blade), so the customizer recolours them too. bloom() (run
+by core.render on every pixel sprite) gives every GLOW / BLADE pixel a halo that fades over 4 px: its own colour with
+falling alpha over the background, shades of it (0.85-0.5) over the dark outline, so the halo recolours with it.
 """
+
+import math
 
 from .core import hexc, shade
 
-IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit")
+IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit", "circuit", "sentinel")
 CURRENT = ["adventurer"]  # the outfit being drawn now (anim.build_outfits sets it)
 
 # The weapon the character shows (Appearance -> Weapon; Core CharacterLooks.Weapons, same ids and order). Look only:
 # it changes the portrait (Art/Outfits/<outfit>/Characters/player_<weapon>, the default sword in the usual place) and
 # the Appearance preview clip (Anim/player_look_<weapon>); combat still shows the real gear.
-WEAPONS = ("sword", "axe", "spear", "staff", "bow", "none")
+WEAPONS = ("sword", "axe", "spear", "staff", "bow", "blade", "none")
 WEAPON = ["sword"]  # the weapon being drawn now
 
 CLOTH, HAT, TROUSERS = hexc("#7a2f2a"), hexc("#a9b0ba"), hexc("#4a3423")
+
+
+# Circuit armour and the energy blade. GLOW / BLADE must equal Core CharacterLooks' Glow / Blade defaults.
+GLOW, BLADE, CORE = hexc("#3ff0ff"), hexc("#4fc3ff"), hexc("#f4fbff")
+SUIT, SUIT2, PLATE = hexc("#1b2130"), hexc("#11151e"), hexc("#2a3246")
+HILT, HILT2 = hexc("#9aa3b0"), hexc("#3a3f48")
 
 
 def current():
@@ -34,6 +47,19 @@ def hooded():
     return CURRENT[0] in ("hooded", "robe")
 
 
+def circuit():
+    return CURRENT[0] in ("circuit", "sentinel")
+
+
+def sentinel():
+    return CURRENT[0] == "sentinel"
+
+
+def sleeve(cloth):
+    """The player's sleeve colour: the suit in circuit armour, else the tunic."""
+    return SUIT if circuit() else cloth
+
+
 INK, GOLD, SHIRT, FEATHER, MASK = (20, 14, 10, 255), hexc("#c9a13a"), hexc("#e8e0d0"), hexc("#c4472a"), hexc("#2c2f35")
 
 
@@ -42,6 +68,11 @@ INK, GOLD, SHIRT, FEATHER, MASK = (20, 14, 10, 255), hexc("#c9a13a"), hexc("#e8e
 def side_legs(c, legs, b):
     """Trousers, or under a robe just the boot toes at the hem; the knight wears greaves, the pirate tall boots."""
     o = CURRENT[0]
+    if circuit():
+        c.rect(0.22, 0.80, 0.29, 0.94, SUIT)
+        c.rect(0.33, 0.80, 0.40, 0.94, SUIT2)
+        c.line([(0.38, 0.81), (0.38, 0.93)], GLOW, 0.02)
+        return
     if o == "knight":
         c.rect(0.22, 0.80, 0.29, 0.94, shade(HAT, 0.85))
         c.rect(0.33, 0.80, 0.40, 0.94, shade(HAT, 0.7))
@@ -64,6 +95,16 @@ def side_body(c, cloth, b):
     """Tunic to the hips, or a robe flaring to the ankles; belt (a cord on a robe). Knight: tabard and pauldron.
     Pirate: a long coat over a shirt. Ranger: a cloak hanging behind."""
     o = CURRENT[0]
+    if circuit():  # dark suit, a glowing seam down the front and round the waist; the sentinel's plates and back ring
+        if sentinel():
+            c.line([(0.17, 0.52 + b), (0.13, 0.62 + b), (0.13, 0.74 + b), (0.17, 0.84 + b)], GLOW, 0.025)
+        c.poly([(0.18, 0.82 + b), (0.21, 0.56 + b), (0.41, 0.56 + b), (0.42, 0.82 + b)], SUIT)
+        c.poly([(0.32, 0.56 + b), (0.41, 0.56 + b), (0.42, 0.82 + b), (0.32, 0.82 + b)], SUIT2)
+        c.line([(0.40, 0.58 + b), (0.40, 0.70 + b), (0.21, 0.70 + b)], GLOW, 0.02)
+        if sentinel():
+            c.poly([(0.20, 0.55 + b), (0.40, 0.55 + b), (0.42, 0.64 + b), (0.18, 0.66 + b)], PLATE)
+            c.line([(0.18, 0.65 + b), (0.42, 0.63 + b)], GLOW, 0.02)
+        return
     if o == "ranger":  # cloak behind the body, drawn first
         c.poly([(0.20, 0.56 + b), (0.10, 0.86), (0.24, 0.84), (0.30, 0.58 + b)], shade(cloth, 0.6))
     if o == "pirate":
@@ -101,6 +142,16 @@ def side_head(c, skin, hat, cloth, b):
     o = CURRENT[0]
     if o == "adventurer":
         return False
+    if circuit():  # a smooth helmet, a glowing visor facing forward; the sentinel's has a fin
+        c.circle(0.31, 0.45 + b, 0.11, SUIT)
+        c.poly([(0.31, 0.34 + b), (0.42, 0.45 + b), (0.31, 0.56 + b)], SUIT2)
+        c.line([(0.34, 0.46 + b), (0.43, 0.46 + b)], GLOW, 0.035)
+        if sentinel():
+            c.poly([(0.20, 0.38 + b), (0.30, 0.30 + b), (0.27, 0.38 + b)], PLATE)
+            c.line([(0.21, 0.37 + b), (0.29, 0.31 + b)], GLOW, 0.02)
+        else:
+            c.line([(0.22, 0.40 + b), (0.30, 0.35 + b)], GLOW, 0.02)
+        return True
     if o == "knight":  # a closed great helm, visor slit forward
         c.poly([(0.19, 0.56 + b), (0.19, 0.39 + b), (0.24, 0.34 + b), (0.38, 0.34 + b), (0.43, 0.39 + b), (0.43, 0.56 + b)], hat)
         c.poly([(0.33, 0.34 + b), (0.38, 0.34 + b), (0.43, 0.39 + b), (0.43, 0.56 + b), (0.33, 0.56 + b)], shade(hat, 0.75))
@@ -154,6 +205,12 @@ def steer_head(circle, poly, line, hx, hy, skin, hat, cloth):
     o = CURRENT[0]
     if o == "adventurer":
         return False
+    if circuit():
+        circle(hx, hy, 5, SUIT)
+        line([(hx + 1, hy), (hx + 6, hy)], GLOW, 1.4)
+        if sentinel():
+            poly([(hx - 5, hy - 2), (hx - 1, hy - 8), (hx - 2, hy - 3)], PLATE)
+        return True
     if o == "knight":
         poly([(hx - 5, hy + 5), (hx - 5, hy - 3), (hx - 3, hy - 5), (hx + 4, hy - 5), (hx + 6, hy - 3), (hx + 6, hy + 5)], hat)
         line([(hx + 1, hy), (hx + 6, hy)], INK, 1.2)
@@ -194,6 +251,26 @@ def steer_head(circle, poly, line, hx, hy, skin, hat, cloth):
 def front_legs_body(c, cloth, legs):
     """Returns False for the default tunic and trousers (the caller draws them)."""
     o = CURRENT[0]
+    if circuit():
+        if sentinel():  # the ring on the back, behind everything
+            c.line([(0.50 + 0.25 * math.cos(t / 12 * math.pi), 0.56 - 0.25 * math.sin(t / 12 * math.pi)) for t in range(25)], GLOW, 0.035)
+        c.rect(0.38, 0.78, 0.46, 0.93, SUIT)
+        c.rect(0.54, 0.78, 0.62, 0.93, SUIT2)
+        c.line([(0.40, 0.80), (0.40, 0.91)], GLOW, 0.03)
+        c.line([(0.60, 0.80), (0.60, 0.91)], GLOW, 0.03)
+        c.poly([(0.32, 0.80), (0.35, 0.48), (0.65, 0.48), (0.68, 0.80)], SUIT)
+        c.poly([(0.50, 0.48), (0.65, 0.48), (0.68, 0.80), (0.50, 0.80)], SUIT2)
+        c.line([(0.38, 0.52), (0.50, 0.60), (0.62, 0.52)], GLOW, 0.03)  # chest chevron
+        c.line([(0.50, 0.60), (0.50, 0.70)], GLOW, 0.03)
+        c.line([(0.34, 0.70), (0.66, 0.70)], GLOW, 0.03)
+        if sentinel():  # shoulder plates
+            for x, d in ((0.31, 1), (0.69, -1)):
+                c.poly([(x - 0.08 * d, 0.47), (x + 0.07 * d, 0.47), (x + 0.07 * d, 0.58), (x - 0.10 * d, 0.60)], PLATE)
+                c.line([(x - 0.10 * d, 0.59), (x + 0.06 * d, 0.57)], GLOW, 0.03)
+        else:
+            c.circle(0.33, 0.52, 0.05, PLATE)
+            c.circle(0.67, 0.52, 0.05, PLATE)
+        return True
     if o == "knight":
         hat = HAT
         c.rect(0.38, 0.78, 0.46, 0.92, shade(hat, 0.85))
@@ -236,6 +313,16 @@ def front_head(c, skin, hat, cloth):
     if o == "adventurer":
         return False
     ink = INK
+    if circuit():  # a smooth helmet with a glowing visor; the sentinel's has a crest
+        c.circle(0.50, 0.32, 0.16, SUIT)
+        c.poly([(0.50, 0.16), (0.66, 0.32), (0.50, 0.48)], SUIT2)
+        c.line([(0.37, 0.34), (0.63, 0.34)], GLOW, 0.06)
+        if sentinel():
+            c.poly([(0.46, 0.18), (0.50, 0.04), (0.54, 0.18)], PLATE)
+            c.line([(0.50, 0.07), (0.50, 0.18)], GLOW, 0.03)
+        else:
+            c.line([(0.50, 0.17), (0.50, 0.27)], GLOW, 0.03)
+        return True
     if o == "knight":  # great helm with a T-slit and a plume
         c.poly([(0.33, 0.48), (0.33, 0.22), (0.38, 0.15), (0.62, 0.15), (0.67, 0.22), (0.67, 0.48)], hat)
         c.poly([(0.50, 0.15), (0.62, 0.15), (0.67, 0.22), (0.67, 0.48), (0.50, 0.48)], shade(hat, 0.75))
@@ -314,7 +401,58 @@ def front_weapon(c, sword):
         c.circle(0.80, 0.13, 0.08, (100, 137, 179, 150))
         c.circle(0.80, 0.13, 0.055, ORB)
         c.circle(0.78, 0.11, 0.02, hexc("#eef6ff"))
+    elif w == "blade":  # energy blade, point up: a grey hilt, the beam with a white-hot core
+        c.line([(0.80, 0.86), (0.805, 0.72)], HILT2, 0.07)
+        c.line([(0.80, 0.86), (0.805, 0.72)], HILT, 0.04)
+        c.rect(0.77, 0.70, 0.84, 0.73, HILT)
+        c.line([(0.805, 0.70), (0.84, 0.10)], BLADE, 0.07)
+        c.line([(0.805, 0.70), (0.84, 0.10)], CORE, 0.03)
     elif w == "bow":
         c.line([(0.78, 0.24), (0.87, 0.36), (0.90, 0.56), (0.87, 0.76), (0.78, 0.88)], WOOD, 0.045)
         c.line([(0.78, 0.24), (0.78, 0.88)], hexc("#e8e0c8"), 0.015)
     # "none": empty-handed
+
+
+def side_blade(c, hx, hy, ux, uy):
+    """The energy blade held in the hand at (hx, hy), the beam along (ux, uy) (side view: the Appearance preview)."""
+    gx, gy = hx + ux * 0.22, hy + uy * 0.22
+    c.line([(hx - ux * 0.12, hy - uy * 0.12), (gx, gy)], HILT2, 0.05)
+    c.line([(hx - ux * 0.12, hy - uy * 0.12), (gx, gy)], HILT, 0.03)
+    c.line([(gx, gy), (gx + ux * 1.45, gy + uy * 1.45)], BLADE, 0.07)
+    c.line([(gx, gy), (gx + ux * 1.45, gy + uy * 1.45)], CORE, 0.03)
+
+
+# ---- the glow: a halo round every GLOW / BLADE pixel (core.render calls bloom on every pixel sprite)
+
+RINGS = ((190, 0.85), (120, 0.7), (60, 0.6), (25, 0.5))  # per px out: alpha over the background, shade over the outline
+
+
+def bloom(img, outline):
+    """Halo round the glowing pixels, in place: their colour fading out over transparent pixels, shades of it over the
+    outline. Every halo colour is the glow colour or a shade (0.50-1.00) of it, so the customizer recolours it."""
+    colours = img.getcolors(1 << 16) or []
+    present = set(c[:3] for _, c in colours if c[3])
+    for src in (GLOW, BLADE):
+        if src[:3] not in present:
+            continue
+        w, h = img.size
+        px = img.load()
+        inside = {(x, y) for y in range(h) for x in range(w) if px[x, y][3] and px[x, y][:3] == src[:3]}
+        edge = set(inside)
+        for halo_a, f in RINGS:
+            ring = set()
+            for x, y in edge:
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        q = (x + dx, y + dy)
+                        if 0 <= q[0] < w and 0 <= q[1] < h and q not in inside:
+                            ring.add(q)
+            for q in ring:
+                p = px[q]
+                if p[3] == 0:
+                    px[q] = src[:3] + (halo_a,)
+                elif p[:3] == outline[:3]:
+                    px[q] = shade(src, f)[:3] + (p[3],)
+            inside |= ring
+            edge = ring
+    return img

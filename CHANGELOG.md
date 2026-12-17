@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Appearance: two glowing outfits, Circuit Suit and Grid Sentinel (a dark suit with neon seams; the sentinel adds shoulder plates, a crest and a ring on its back), with a new Glow colour row (8 colours). New look weapon: the Blade, an energy sword with a white-hot core and its own Blade colour row. Both free, and both actually glow: a soft halo in their colour
 - Armour now has 10 tiers, one every 10 levels. New metals: Copper (tier 1, level 1: copper ore alone), Titanium (tier 5, level 40: new Titanium Rock at Mining 40) and Starforged (tier 8, level 70: starsteel ore + 3 coal). Bronze moves to level 10, iron to 20, steel to 30, duskite to 50 and starsteel to 60 (now ore only, no coal); aurorite smelts at 80 and astralite at 90. Leather and robes keep their levels; monsters need the same gear as before (their tier numbers moved with it)
 - Mining: the Sapphire Geode is gone (your coal and sapphires stay; an action or queue step on it stops). The Starsteel Rock now opens at 60 and gives a sapphire 12% of the time; the Aurorite Rock opens at 80 and the Rift Vein at 90
 - Tutorial: the forge step now asks for 5 Copper Bars (bronze needs Smithing 10); keep the tin for later

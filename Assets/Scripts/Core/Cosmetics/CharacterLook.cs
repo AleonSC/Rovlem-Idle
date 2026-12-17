@@ -9,6 +9,10 @@ namespace Lemrov
         Tunic,
         Helm,
         Trousers,
+        /// <summary>The seams of circuit armour (only those outfits use it).</summary>
+        Glow,
+        /// <summary>The energy blade's beam (shown while the look weapon is the blade).</summary>
+        Blade,
     }
 
     /// <summary>One colour a <see cref="LookPart"/> can take. Hex is "#rrggbb".</summary>
@@ -49,7 +53,10 @@ namespace Lemrov
     /// </summary>
     public static class CharacterLooks
     {
-        public static readonly LookPart[] Parts = { LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers };
+        public static readonly LookPart[] Parts = { LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers, LookPart.Glow, LookPart.Blade };
+
+        /// <summary>The look weapon that shows the <see cref="LookPart.Blade"/> colour.</summary>
+        public const string BladeWeapon = "blade";
 
         static readonly LookOption[] skin =
         {
@@ -100,6 +107,30 @@ namespace Lemrov
             new LookOption("cream", "Cream", "#b0a488"),
         };
 
+        // Glowing colours: the defaults equal ArtGen art/wardrobe.py GLOW and BLADE (its bloom halo is shades of them).
+        static readonly LookOption[] glow =
+        {
+            new LookOption("cyan", "Cyan", "#3ff0ff"),
+            new LookOption("ember", "Ember", "#ff9a2e"),
+            new LookOption("magenta", "Magenta", "#ff52d9"),
+            new LookOption("lime", "Lime", "#a6ff4d"),
+            new LookOption("crimson", "Crimson", "#ff3a44"),
+            new LookOption("violet", "Violet", "#b872ff"),
+            new LookOption("gold", "Gold", "#ffd447"),
+            new LookOption("white", "White", "#e8f4ff"),
+        };
+        static readonly LookOption[] blade =
+        {
+            new LookOption("azure", "Azure", "#4fc3ff"),
+            new LookOption("crimson", "Crimson", "#ff3a44"),
+            new LookOption("emerald", "Emerald", "#4dff78"),
+            new LookOption("violet", "Violet", "#b872ff"),
+            new LookOption("sun", "Sun", "#ffd447"),
+            new LookOption("ember", "Ember", "#ff9a2e"),
+            new LookOption("rose", "Rose", "#ff52d9"),
+            new LookOption("white", "White", "#e8f4ff"),
+        };
+
         /// <summary>Outfit shapes; the first is the default. Same ids and order as ArtGen art/wardrobe.py IDS. Saved: never rename.</summary>
         public static readonly Outfit[] Outfits =
         {
@@ -111,6 +142,8 @@ namespace Lemrov
             new Outfit("pirate", "Pirate", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
             new Outfit("ranger", "Ranger", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
             new Outfit("bandit", "Bandit", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
+            new Outfit("circuit", "Circuit suit", LookPart.Skin, LookPart.Glow),
+            new Outfit("sentinel", "Grid sentinel", LookPart.Skin, LookPart.Glow),
         };
 
         /// <summary>Look weapons; the first is the default. Same ids and order as ArtGen art/wardrobe.py WEAPONS. Saved: never rename.</summary>
@@ -121,6 +154,7 @@ namespace Lemrov
             new LookWeapon("spear", "Spear"),
             new LookWeapon("staff", "Staff"),
             new LookWeapon("bow", "Bow"),
+            new LookWeapon(BladeWeapon, "Blade"),
             new LookWeapon("none", "None"),
         };
 
@@ -147,6 +181,8 @@ namespace Lemrov
                 case LookPart.Skin: return skin;
                 case LookPart.Tunic: return tunic;
                 case LookPart.Helm: return helm;
+                case LookPart.Glow: return glow;
+                case LookPart.Blade: return blade;
                 default: return trousers;
             }
         }
@@ -168,6 +204,8 @@ namespace Lemrov
                 case LookPart.Skin: return "Skin";
                 case LookPart.Tunic: return "Tunic";
                 case LookPart.Helm: return "Helm";
+                case LookPart.Glow: return "Glow";
+                case LookPart.Blade: return "Blade";
                 default: return "Trousers";
             }
         }
@@ -192,6 +230,13 @@ namespace Lemrov
 
         /// <summary>The weapon shown (the default when unset or unknown).</summary>
         public LookWeapon WeaponShown() { return CharacterLooks.FindWeapon(Weapon) ?? CharacterLooks.Weapons[0]; }
+
+        /// <summary>Whether the character shows this part now: the outfit's parts, and the blade's colour while it is held.</summary>
+        public bool Shows(LookPart part)
+        {
+            if (part == LookPart.Blade) return WeaponShown().Id == CharacterLooks.BladeWeapon;
+            return OutfitWorn().Uses(part);
+        }
 
         public CharacterLook Clone()
         {

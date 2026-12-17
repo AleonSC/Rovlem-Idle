@@ -1,6 +1,6 @@
-# Energy blade + circuit armour (mockup, awaiting the owner)
+# Energy blade + circuit armour (mockup, approved and built 2026-12-17)
 
-Look-only cosmetics for the character card (Appearance → Character), drawn with the real ArtGen wardrobe code
+Built: `art/wardrobe.py` (outfits `circuit`, `sentinel`, weapon `blade`, `bloom`). `gen.py` is the pre-build mockup script. Look-only cosmetics for the character card (Appearance → Character), drawn with the real ArtGen wardrobe code
 (`gen.py` patches `art/wardrobe.py` in memory; nothing is wired into the game).
 
 - **Energy blade**: a new look weapon (`Blade` in the weapon toggle) with a colour row: azure, crimson, emerald,
