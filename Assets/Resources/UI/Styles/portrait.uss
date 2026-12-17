@@ -669,3 +669,83 @@
 .portrait .rank-foot { flex-direction: column; align-items: stretch; }
 .portrait .rank-hint { margin: 0 0 10px 0; -unity-text-align: upper-center; }
 .portrait .rank-ribbon.ribbon.small { align-self: center; }
+
+/* ---- F1 dev tools (DevPanel.cs): a banner card over the game, the Window's plank head ---- */
+.dev-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: var(--scrim); }
+.card.dev-window {
+    width: 960px; max-width: 94%; height: 800px; max-height: 92%; padding: 16px 20px;
+    border-radius: 0; border-width: 1px; border-color: var(--gold); background-color: var(--panel);
+}
+.card.dev-window .carousel-fade { -unity-background-image-tint-color: var(--panel); }
+.dev-head { margin-bottom: 10px; }
+.gold-tag.dev-build-tag { border-color: var(--danger); background-color: var(--danger-bg); color: var(--danger-text); }
+.dev-sub { margin-top: 6px; -unity-text-align: middle-center; }
+
+/* Fast forward and infinite resources: one strip, always shown. */
+.dev-bar { align-items: center; padding: 6px 10px; margin-bottom: 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); flex-shrink: 0; }
+.dev-bar-icon { width: 14px; height: 14px; margin-right: 6px; }
+.dev-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 8px; }
+.dev-label.dev-label-gold { color: var(--gold); margin-right: 10px; }
+.dev-bar .btn.dev-ff { margin-right: 6px; min-width: 44px; border-radius: 0; }
+.dev-bar-note { margin-left: 4px; flex-grow: 1; }
+.dev-inf-label { font-size: 12px; -unity-font-style: bold; margin-right: 8px; }
+.dev-inf-seg > .seg-btn { min-width: 44px; }
+
+/* Tabs: square, on a gold-dark rule. */
+.dev-tabs { padding-bottom: 10px; margin-bottom: 12px; border-bottom-width: 1px; border-color: var(--gold-dark); flex-shrink: 0; }
+.dev-tabs > .tab { margin-left: 0; margin-right: 6px; border-radius: 0; min-width: 110px; }
+.dev-view { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.dev-scroll { flex-grow: 1; }
+.dev-grow { flex-grow: 1; margin-bottom: 0; }
+
+/* Items: search, Add/Remove, amount chips; category chips; a grid of wells with the bank count on a corner tag. */
+.dev-tools { align-items: center; margin-bottom: 8px; flex-shrink: 0; }
+.dev-tools .search-field.dev-search { width: 220px; margin: 0 10px 0 0; }
+.dev-mode-seg { margin-right: 12px; }
+.dev-mode-seg > .seg-btn { min-width: 70px; }
+.dev-amounts > .banner-chip { margin-right: 4px; min-width: 42px; }
+.dev-cats { align-items: center; margin-bottom: 8px; flex-shrink: 0; }
+.dev-cats > .banner-chip.dev-cat { height: 24px; margin-right: 4px; font-size: 10px; letter-spacing: 1.2px; color: var(--text-dim); }
+.dev-cats > .banner-chip.dev-cat.selected { color: var(--gold-bright); }
+.dev-items-note { margin-left: auto; }
+.dev-grid-box { background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); padding: 8px; }
+.dev-grid { flex-direction: row; flex-wrap: wrap; }
+.dev-tile { width: 104px; align-items: center; padding: 6px 2px 4px; margin: 0 2px 6px 0; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
+.dev-tile:hover { background-color: var(--panel-3); border-color: var(--gold-dark); }
+.dev-tile:hover .banner-well.dev-tile-well { border-color: var(--gold); }
+.banner-well.dev-tile-well { width: 56px; height: 56px; overflow: visible; }
+.dev-tile-well .banner-well-sprite { width: 44px; height: 44px; }
+.gold-tag.dev-tile-count { position: absolute; right: -8px; bottom: -8px; padding: 0 4px; font-size: 10px; background-color: var(--panel); }
+.dev-tile-name { margin-top: 10px; font-size: 11px; white-space: normal; -unity-text-align: upper-center; max-width: 98px; height: 28px; overflow: hidden; }
+.dev-tile.none .banner-well-sprite { opacity: 0.45; }
+.dev-tile.none .gold-tag.dev-tile-count { color: var(--text-dim); border-color: var(--border); }
+
+/* Rows (skills, shortcuts): a well, name and note, then the buttons. */
+.dev-row { align-items: center; padding: 6px 8px; margin-bottom: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
+.banner-well.dev-row-well { width: 36px; height: 36px; margin-right: 10px; }
+.dev-row-well .banner-well-sprite { width: 28px; height: 28px; }
+.dev-row-text { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.dev-row-title { font-size: 13px; -unity-font-style: bold; }
+.dev-row .btn { margin-left: 6px; min-width: 56px; }
+
+/* Skills: two columns, a −/LV/+ stepper. */
+.dev-skills-top { align-items: center; margin-bottom: 10px; flex-shrink: 0; }
+.dev-skills-top > .ribbon.small { margin-left: 12px; }
+.dev-skills-top > .btn.dev-reset-all { margin-left: 10px; }
+.dev-skills { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.dev-row.dev-skill { width: 49.5%; }
+.dev-stepper { align-items: center; margin-left: 6px; }
+.dev-stepper > .btn.btn-icon { width: 24px; min-width: 24px; height: 24px; margin: 0; border-radius: 0; }
+.dev-stepper .btn-icon-img { width: 10px; height: 10px; }
+.gold-tag.dev-level { min-width: 58px; height: 24px; margin: 0 -1px; -unity-text-align: middle-center; }
+
+/* Shortcuts: cards in two columns; the danger card has a red edge. */
+.dev-cards { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.dev-group { width: 49.3%; padding: 12px 14px 6px; margin-bottom: 12px; }
+.banner-card.dev-danger { border-color: var(--danger); }
+.dev-debug-card { width: 100%; }
+.dev-debug { white-space: normal; padding: 6px 8px 8px; }
+
+/* Dev tools' Quests tab (DevPanel.Quests.cs): full-width rows, a status tag after the name. */
+.dev-quest-title { align-items: center; }
+.gold-tag.dev-quest-status { margin-left: 8px; padding: 0 6px; font-size: 10px; }

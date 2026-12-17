@@ -355,6 +355,31 @@ static partial class Tests
         Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
     }
 
+    static void DevPets()
+    {
+        var g = NewGame();
+        var pet = content.PetList[0];
+        Check(g.DevSetPet(pet.Id, true) && g.State.Pets.ContainsKey(pet.Id), "pet given");
+        Check(g.State.Stats.Get(Stat.PetsFound) == 0, "not counted as found");
+        Check(!g.DevSetPet(pet.Id, true), "already owned");
+        Check(g.DevSetPet(pet.Id, false) && !g.State.Pets.ContainsKey(pet.Id), "pet taken");
+        Check(!g.DevSetPet("nope", true), "unknown pet ignored");
+    }
+
+    static void DevQuests()
+    {
+        var g = NewGame();
+        foreach (var q in content.QuestList)
+        {
+            Check(g.DevFinishQuest(q.Id) && Quests.IsDone(g.State, q.Id), "finished: " + q.Name);
+            g.DevResetQuest(q.Id);
+            Check(Quests.Progress(g.State, q.Id) == null, "reset: " + q.Name);
+            g.DevQuestStep(q.Id);
+            Check(Quests.Status(content, g.State, q) == QuestStatus.InProgress, "one step starts it: " + q.Name);
+        }
+        Check(!g.DevFinishQuest("nope"), "unknown quest");
+    }
+
     static void DevInfinite()
     {
         var g = NewGame();

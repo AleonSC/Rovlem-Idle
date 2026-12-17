@@ -7,19 +7,20 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// F1 dev tool, a banner card over the game (look: Styles/dev.uss). Under the plank head, always shown: fast
+    /// F1 dev tool, a banner card over the game (look: the dev tools section of Styles/portrait.uss). Under the plank head, always shown: fast
     /// forward (through the offline catch-up path, GameRunner.DevFastForward) and the infinite-resources toggle.
     /// Three tabs:
     /// Items: spawn any item into your bank. Pick an amount and Add or Remove, filter by category or search, then click
     /// tiles (the amount stays selected). Spawns don't count towards the completion log or statistics (Game.DevGive).
     /// Skills: a −/+ stepper, Max and Reset per skill, and for all of them (Game.DevSetLevel).
+    /// Quests (DevPanel.Quests.cs): each quest's status and step, Next step, Finish and Reset.
     /// Shortcuts: one-click cheats in cards (economy, progress, tutorial, danger) and the sidebar carousel's live numbers.
     /// </summary>
-    public sealed class DevPanel : Panel
+    public sealed partial class DevPanel : Panel
     {
         static readonly int[] FastForwardMinutes = { 1, 10, 60, 8 * 60, 24 * 60 };
         static readonly long[] Amounts = { 1, 10, 100, 1000, 10000, 100000, 1000000 };
-        static readonly string[] TabNames = { "Items", "Skills", "Shortcuts" };
+        static readonly string[] TabNames = { "Items", "Skills", "Quests", "Shortcuts" };
 
         Game game;
         readonly Toasts toasts;
@@ -28,20 +29,23 @@ namespace Lemrov.Unity.UI
         VisualElement amountRow, catRow, grid, skillList;
         Label debugText, itemsNote;
         Button addSeg, removeSeg, infOff, infOn;
-        readonly Button[] tabs = new Button[3];
-        readonly VisualElement[] views = new VisualElement[3];
+        readonly Button[] tabs = new Button[4];
+        readonly VisualElement[] views = new VisualElement[4];
         /// <summary>Each skill's level tag and rank line, rebuilt when its level or rank changes.</summary>
         sealed class LevelRow { public string SkillId; public Label Level, Rank; public long Stamp; }
         readonly List<LevelRow> levelRows = new List<LevelRow>();
         /// <summary>The item tiles' count tags, updated in place when the bank changes.</summary>
-        sealed class TileCount { public string Id; public Label Count; public VisualElement Tile; }
+        sealed class TileCount { public string Id; public bool Pet; public Label Count; public VisualElement Tile; }
         readonly List<TileCount> tileCounts = new List<TileCount>();
         Throttle debugCheck;
         int tab;
         long amount = 100;
         bool removing;
-        /// <summary>The category filter; null = all.</summary>
-        ItemCategory? category;
+        /// <summary>The filter chips, as in the mockup. Pets lists the pets (not items): a click gives or takes one.</summary>
+        static readonly string[] Filters = { "All", "Logs", "Bark", "Ores", "Bars", "Orbs", "Food", "Gear", "Pets" };
+        string filter = "All";
+        /// <summary>What Mining's nodes give: the Ores chip.</summary>
+        HashSet<string> mined;
         string lastSearch = "", lastTyped;
         /// <summary>The tiles need building again (search, amount, filter or tab changed); the bank only moves their counts.</summary>
         bool tilesDirty = true, countsDirty;
@@ -74,7 +78,8 @@ namespace Lemrov.Unity.UI
 
             views[0] = BuildItems();
             views[1] = BuildSkillsView();
-            views[2] = BuildShortcuts();
+            views[2] = BuildQuestsView();
+            views[3] = BuildShortcuts();
             foreach (var v in views) win.Add(v);
 
             Root.Add(win);
@@ -148,8 +153,7 @@ namespace Lemrov.Unity.UI
             view.Add(tools);
 
             catRow = Ui.Div("row", "dev-cats");
-            catRow.Add(CategoryChip("All", null));
-            foreach (ItemCategory c in Enum.GetValues(typeof(ItemCategory))) catRow.Add(CategoryChip(CategoryName(c), c));
+            foreach (var f in Filters) catRow.Add(FilterChip(f));
             itemsNote = Ui.Text("", "dim", "small", "dev-items-note");
             catRow.Add(itemsNote);
             view.Add(catRow);
@@ -162,23 +166,28 @@ namespace Lemrov.Unity.UI
             return view;
         }
 
-        Button CategoryChip(string text, ItemCategory? c)
+        Button FilterChip(string name)
         {
-            var b = new Button(() => { category = c; MarkCategory(); }) { text = text.ToUpperInvariant() };
+            var b = new Button(() => { filter = name; MarkCategory(); }) { text = name.ToUpperInvariant() };
             b.AddToClassList("banner-chip");
             b.AddToClassList("dev-cat");
-            b.userData = c;
+            b.userData = name;
             return b;
         }
 
-        static string CategoryName(ItemCategory c)
+        /// <summary>Whether <paramref name="it"/> shows under the current filter chip.</summary>
+        bool InFilter(ItemDef it)
         {
-            switch (c)
+            switch (filter)
             {
-                case ItemCategory.Resource: return "Resources";
-                case ItemCategory.Bar: return "Bars";
-                case ItemCategory.Equipment: return "Gear";
-                default: return c.ToString();
+                case "Logs": return it.Id.StartsWith("log_", StringComparison.Ordinal);
+                case "Bark": return it.Id.StartsWith("bark_", StringComparison.Ordinal);
+                case "Ores": return mined.Contains(it.Id);
+                case "Bars": return it.Category == ItemCategory.Bar;
+                case "Orbs": return it.Id.StartsWith("wish_orb_", StringComparison.Ordinal);
+                case "Food": return it.Category == ItemCategory.Food;
+                case "Gear": return it.Category == ItemCategory.Equipment;
+                default: return true;
             }
         }
 
@@ -265,9 +274,13 @@ namespace Lemrov.Unity.UI
             if (game != null) game.State.Bank.Changed -= OnBank;
             game = g;
             tilesDirty = true;
+            mined = new HashSet<string>();
+            var mining = game != null ? game.Content.Skill("mining") : null;
+            if (mining != null) foreach (var n in mining.Nodes) foreach (var d in n.Outputs) mined.Add(d.ItemId);
             if (game != null) game.State.Bank.Changed += OnBank;
             if (game == null) SetVisible(false);
             BuildSkills();
+            BuildQuests();
             MarkInfinite();
         }
 
@@ -395,7 +408,7 @@ namespace Lemrov.Unity.UI
             {
                 var b = c as Button;
                 if (b == null) continue;
-                b.EnableInClassList("selected", Equals(b.userData as ItemCategory?, category));
+                b.EnableInClassList("selected", (string)b.userData == filter);
             }
             tilesDirty = true;
         }
@@ -413,7 +426,8 @@ namespace Lemrov.Unity.UI
                     }
                 return;
             }
-            if (tab == 2)
+            if (tab == 2) { RefreshQuests(); return; }
+            if (tab == 3)
             {
                 if (debugCheck.Due(0.2f)) Ui.SetText(debugText, debugLine());
                 return;
@@ -430,7 +444,7 @@ namespace Lemrov.Unity.UI
 
         void SetCount(TileCount t)
         {
-            long n = game.State.Bank.Count(t.Id);
+            long n = t.Pet ? (game.State.Pets.ContainsKey(t.Id) ? 1 : 0) : game.State.Bank.Count(t.Id);
             Ui.SetText(t.Count, Format.Compact(n));
             t.Tile.EnableInClassList("none", n == 0);
         }
@@ -441,9 +455,10 @@ namespace Lemrov.Unity.UI
             grid.Clear();
             tileCounts.Clear();
             int shown = 0;
+            if (filter == "Pets") { BuildPets(q); return; }
             foreach (var it in game.Content.ItemList)
             {
-                if (category.HasValue && it.Category != category.Value) continue;
+                if (!InFilter(it)) continue;
                 if (q.Length > 0 && !it.Name.ToLowerInvariant().Contains(q) && !it.Id.Contains(q)) continue;
                 var item = it;
                 var tile = Ui.Div("dev-tile");
@@ -462,6 +477,37 @@ namespace Lemrov.Unity.UI
                 shown++;
             }
             Ui.SetText(itemsNote, Format.Whole(shown) + " items · click a tile to " + (removing ? "remove " : "add ") + Format.Whole(amount));
+        }
+
+        /// <summary>The Pets chip: one tile per pet, its count 1 or 0. A click gives it (Add) or takes it (Remove).</summary>
+        void BuildPets(string q)
+        {
+            int shown = 0;
+            foreach (var p in game.Content.PetList)
+            {
+                if (q.Length > 0 && !p.Name.ToLowerInvariant().Contains(q) && !p.Id.Contains(q)) continue;
+                var pet = p;
+                var tile = Ui.Div("dev-tile");
+                HoverCard.Hint(tile, p.Name + (removing ? ": click to take away" : ": click to give"));
+                var well = Banner.Well(Art.Sprite(Art.Load("Pets", p.Id), Art.Px2, p.Name), "dev-tile-well");
+                var count = Banner.Tag("", "dim", "dev-tile-count");
+                count.pickingMode = PickingMode.Ignore;
+                well.Add(count);
+                tile.Add(well);
+                tile.Add(Ui.Text(p.Name, "dev-tile-name"));
+                var tc = new TileCount { Id = p.Id, Pet = true, Count = count, Tile = tile };
+                SetCount(tc);
+                tileCounts.Add(tc);
+                Ui.OnClick(tile, e =>
+                {
+                    if (!game.DevSetPet(pet.Id, !removing)) return;
+                    SetCount(tc);
+                    toasts.Show((removing ? "Took away " : "Gave ") + pet.Name, "toast-dev", null, Art.Load("Pets", pet.Id), 1.5f);
+                });
+                grid.Add(tile);
+                shown++;
+            }
+            Ui.SetText(itemsNote, Format.Whole(shown) + " pets · click a tile to " + (removing ? "take it away" : "give it"));
         }
 
         void Give(string itemId, long n)

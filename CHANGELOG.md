@@ -5,6 +5,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-17
 
 - Wiki, top bar and bank: the search boxes now show a gold typing cursor when you click into them
+- Dev tools (F1): new Quests tab: every quest with its status and current step, and Next step, Finish and Reset buttons (plus Finish all and Reset all)
+- Dev tools (F1): the window opens centred over the game again instead of squashed along the bottom
+- Dev tools (F1): the item filters are now Logs, Bark, Ores, Bars, Orbs, Food, Gear and Pets; Pets lists every pet, and a click gives it (or takes it away in Remove mode)
 - Dev tools (F1) have the banner look: fast forward and infinite resources always on top, then Items (with category filters and counts that no longer cover the names), Skills (a level stepper per skill) and Shortcuts (cheats grouped in cards) tabs
 - Reaper's Hall: the Boons, Protection and Relics columns no longer collapse into each other (rows were squeezed into a sliver of vertical text); the Reaper's soul examples now use the current armour tiers
 - Fight scene: you now hold your sword and shield like a fighter. You stand on guard with the blade up and the shield held out in front (it used to hang on your back), bend your arm to raise the sword over your head and chop down, and the shield swings back as you strike and comes up to block when you're hit. The Appearance preview's sword pose matches

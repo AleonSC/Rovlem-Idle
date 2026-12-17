@@ -125,6 +125,8 @@ static partial class Tests
         Run("Wiki: node page chips, current and base rows", WikiNodeLayout);
         Run("Wiki: compost, offerings, burnt food and sift sources", WikiNewSources);
         Run("Dev tool: spawn items", DevSpawn);
+        Run("Dev tool: give and take pets", DevPets);
+        Run("Dev tool: finish, step and reset quests", DevQuests);
         Run("Dev tool: infinite resources", DevInfinite);
         Run("Dev tool: max and reset skill levels and ranks", DevLevels);
         Run("Cartography: map, reach, targets", CartographyMap);
