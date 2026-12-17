@@ -49,9 +49,9 @@ namespace Lemrov
                 "Better metals ask more of your hammer, and repay it with tougher gear.")
                 .Feed("melee", "weapons, armour").Feed("crafting", "bars").Feed("fletching", "bars").Feed("thieving", "lockpicks");
             About(c, "cooking",
-                "Turn raw fish, crops and herbs into hearty meals and calming teas. Food keeps you fighting; tea steadies your nerve on a job.",
+                "Turn raw fish, crops, herbs and butchered meat into hearty meals and calming teas. Food keeps you fighting; tea steadies your nerve on a job.",
                 "Finer ingredients make richer dishes.")
-                .Feed("hitpoints", "food").Feed("thieving", "teas");
+                .Feed("hitpoints", "food").Feed("thieving", "teas").Feed("crafting", "hides");
             About(c, "crafting",
                 "The workshop at the heart of it all: carve bows and staves, sew robes and leathers, set gems into jewellery and build the tools other trades depend on.",
                 "Totems carved here quietly speed the learning of other skills.")

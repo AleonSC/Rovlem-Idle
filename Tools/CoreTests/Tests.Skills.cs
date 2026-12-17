@@ -261,11 +261,13 @@ static partial class Tests
         var sk = content.Skill("cooking");
         int top = 0, lastHeal = 0;
         var nodes = new List<NodeDef>(sk.Nodes);
-        nodes.Sort((a, b) => a.LevelRequired.CompareTo(b.LevelRequired));
+        Func<NodeDef, int> healOf = n => content.Item(n.Outputs[0].ItemId).Heal;
+        nodes.Sort((a, b) => a.LevelRequired != b.LevelRequired ? a.LevelRequired.CompareTo(b.LevelRequired) : healOf(a).CompareTo(healOf(b)));
         foreach (var n in nodes)
         {
             top = Math.Max(top, n.LevelRequired);
             if (content.Item(n.Outputs[0].ItemId).Stature > 0) continue; // teas: their own ladder (StatureTeas)
+            if (n.Butchers != null) continue; // butchering makes raw meat, not food
             int heal = content.Item(n.Outputs[0].ItemId).Heal;
             Check(heal > lastHeal, n.Id + " heals more than the dish before it");
             lastHeal = heal;
@@ -758,10 +760,53 @@ static partial class Tests
         Check(!h.StartSkill("fletching", "fletch_crude_bow", out why), "no bow without a bowstring");
     }
 
+    static void Butchering()
+    {
+        // Every plain Husbandry animal has a butcher recipe in Cooking; the rare variant is its second material (x2).
+        foreach (var a in content.Skill("husbandry").Nodes)
+            if (a.Animal && a.RareOf == null) Check(content.Node("cooking", "butcher_" + a.Id) != null, a.Id + " can be butchered");
+        var hen = content.Node("cooking", "butcher_hen");
+        Check(hen.Butchers == "hen" && hen.Group == "Butchery" && !hen.Burns, "butcher_hen: Butchery group, never burns");
+        Check(hen.Inputs.Count == 1 && hen.Inputs[0].ItemId == "hen" && hen.Outputs[0].ItemId == "raw_chicken" && hen.Outputs[0].Min == 2,
+            "a hen gives two raw chicken");
+        Check(hen.Materials.Count == 2 && hen.Materials[1].ItemId == "golden_hen" && hen.Materials[1].Yield == 2, "the Golden Hen gives double");
+        Check(content.Node("cooking", "butcher_cow").Outputs.Exists(d => d.ItemId == "hide_leather"), "a cow gives a hide too");
+        var roast = content.Node("cooking", "cook_roast_chicken");
+        Check(roast != null && roast.Burns && roast.Group == "Meat" && content.Item("roast_chicken").Heal > content.Item("shrimp").Heal,
+            "roast chicken: a Meat dish that can burn and heals more than shrimp");
+
+        // Double meat: 10% at the recipe's level, +0.5% a level, up to 30%.
+        Check(Math.Abs(Butchery.DoubleChance(hen, 1) - 0.10) < 1e-9, "10% at its level");
+        Check(Math.Abs(Butchery.DoubleChance(hen, 11) - 0.15) < 1e-9, "15% ten levels on");
+        Check(Math.Abs(Butchery.DoubleChance(hen, 99) - 0.30) < 1e-9 && Butchery.MaxLevel(hen) == 41, "30% at most, from level 41");
+        Check(Butchery.DoubleChance(content.Node("cooking", "cook_shrimp"), 99) == 0, "other recipes never double their meat");
+
+        // In play: one hen used per action; a low roll doubles the meat; the Golden Hen gives double.
+        var rng = new FixedRng();
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
+        g.State.Bank.Add("hen", 3);
+        g.State.Bank.Add("golden_hen", 1);
+        var seen = new List<ActionCompletedInfo>();
+        g.ActionCompleted += seen.Add;
+        string why;
+        Check(g.StartSkill("cooking", hen.Id, out why), "start butchering: " + why);
+        rng.Value = 0.9;
+        g.Tick(g.ActionSeconds(hen) + 1e-6);
+        var bank = g.State.Bank;
+        Check(bank.Count("hen") == 2 && bank.Count("raw_chicken") == 2 && !seen[0].DoubleMeat && !seen[0].Burnt, "one hen, two raw chicken");
+        rng.Value = 0.05;
+        g.Tick(g.ActionSeconds(hen) + 1e-6);
+        Check(bank.Count("hen") == 1 && bank.Count("raw_chicken") == 6 && seen[1].DoubleMeat, "double meat: four more");
+        Check(g.SetMaterial("cooking", hen.Id, "golden_hen"), "pick the Golden Hen");
+        rng.Value = 0.9;
+        g.Tick(g.ActionSeconds(hen) + 1e-6);
+        Check(bank.Count("golden_hen") == 0 && bank.Count("hen") == 1 && bank.Count("raw_chicken") == 10, "the Golden Hen gives four");
+    }
+
     static void CookingBurns()
     {
         foreach (var n in content.Skill("cooking").Nodes)
-            Check(n.Burns == (content.Item(n.Outputs[0].ItemId).Stature == 0), n.Id + ": dishes burn, teas don't");
+            Check(n.Burns == (content.Item(n.Outputs[0].ItemId).Stature == 0 && n.Butchers == null), n.Id + ": dishes burn, teas and butchering don't");
         var burnt = content.Item(Burning.ItemId);
         Check(burnt != null && burnt.Name == "Burnt Food" && burnt.SellValue > 0 && burnt.Heal == 0 && burnt.Category == ItemCategory.Misc, "Burnt Food: junk that sells for a little");
         Check(Completion.Sources(content, Burning.ItemId).Count == 1, "one source line (any dish), not one per recipe");

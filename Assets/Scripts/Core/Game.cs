@@ -29,6 +29,8 @@ namespace Lemrov
         public bool Junk;
         /// <summary>Cooking: the dish burnt (Burnt Food instead, half XP). Also counted as junk.</summary>
         public bool Burnt;
+        /// <summary>Cooking's Butchery: the meat came double (Butchery.cs).</summary>
+        public bool DoubleMeat;
         /// <summary>Farming: a hired farmhand harvested this plot (not you).</summary>
         public bool Farmhand;
         /// <summary>Farming: which plot (index in field order) was harvested; -1 for other actions.</summary>

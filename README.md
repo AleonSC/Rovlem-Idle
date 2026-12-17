@@ -66,6 +66,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Cooking node but the `brew_` teas) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
   the recipe and with its proficiency, adding up. Counted as junk (`Stat.SkillJunk`). A save that can no longer burn
   anything and never had one gets one on load (`Game` constructor), so the completion log stays finishable.
+- **Butchery** (`Skills/Butchery.cs`, `ContentDb.Butchery.cs`, `NodeDef.Butchers`): Cooking's `butcher_<animal>`
+  recipes take a Husbandry animal from the bank (`Materials`: the animal ×1, its rare variant ×2) and give its meat
+  (`Outputs[0]`, plus a hide or fleece from the big ones); `SkillAction` rolls double meat on top
+  (`Butchery.DoubleChance`: 10% at the recipe's level, +0.5% a level, up to 30%). `cook_<dish>` cooks the meat. One row
+  per animal in `ContentDb.MeatRows`; `Validate()` checks every plain animal has one.
 - **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, proficiency);
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
   best base node open at its level needs to gather its inputs (bronze: 3 s copper + 3 s tin → 7.5 s), so an hour of

@@ -34,6 +34,20 @@ Entry format:
 - Rejected: option B (slim rows grouped by category with Sell 1 / Sell… / Sell all per row).
 - Why: asked for "a better sell layout" than rows of nine steppers each; picked A ("Build A grid").
 
+## 2026-12-17: Butchery mockup approved and built
+- Decision: build `mockups/butcher` as drawn (Butchery and Meat groups in Cooking, double-meat odds, rare variants
+  give double). Two changes while building: butchering gives no bones (bones from it would far outrun a fighter's
+  bone drops, which the side-rate rule caps), and three heals moved to fit the food ladder (Mutton Chop 145, Pork
+  Roast 160, Golden Roast 335).
+- Why: "build, merge".
+
+## 2026-12-17: Butchery goes in Cooking, with a chance of double meat (mockup asked for)
+- Decision: animals from the bank are butchered in Cooking (not Husbandry) into raw meat, then cooked like fish.
+  Butchering has a chance of extra meat so it's worth doing. Mocked up in `mockups/butcher`, not yet approved.
+- Why: "wouldn't a cook know better how to butcher than the one who raises and ships them?"; extra meat "to make it
+  worth doing".
+- Rejected: butchering in Husbandry; an instant Butcher button; cooking an animal straight into a dish (no raw meat).
+
 ## 2026-12-17: Tool bar costs halved
 - Decision: every shop tool tier costs half the bars (25/50/100/200/400 instead of 50/100/200/400/800); coins and
   levels unchanged.
