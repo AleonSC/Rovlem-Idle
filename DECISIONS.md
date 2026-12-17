@@ -16,6 +16,8 @@ Entry format:
 - Decision: quest-only nodes give small loot (about a third of a normal node's: the skill's own material and/or coins;
   a coin purse for one-action steps) and XP in the skill they use (kept at a normal node's rate for their level).
 - Why: the owner: "quests nodes should give small loot and also give small exp in the skill theyre using."
+  Asked whether "small exp" meant below a normal node's rate, the owner chose to keep XP as is.
+- Rejected: lowering quest node XP below a normal node's rate.
 
 ## 2026-12-17: One Choose box for plots, pens and the compost bin; equal-height cards (mockup approved)
 - Decision: build `mockups/pen-choose` as shown: every pen slot and farm plot card is one height (the buttons sit on
