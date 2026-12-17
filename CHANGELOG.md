@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Farming and Husbandry: every plot and pen slot card is now the same height, with its buttons on the card's floor. An empty one has a single "Choose a seed" / "Choose an animal" box that opens a list of what you hold (locked with the level while yours is too low). The compost bin's Weeds and Burnt Food rows became one "Add junk" box: pick a junk, then Add 1 or Add all
 - "Sell all unlocked" no longer sells wish orbs, god relics or tier 0 weapons (one-of-a-kind finds, like stealth gear already)
 - Tutorial: the log and ore steps' button now reads "Show him" instead of "Hand them over", since Hale never takes your items
 - Combat: monsters now drop raw meat for Cooking as a small extra: Raw Chicken from Chickens and Goblins, Raw Rabbit from Bandits, Raw Goat from Trolls, Raw Mutton from Wyverns and Raw Yak from Frost Giants

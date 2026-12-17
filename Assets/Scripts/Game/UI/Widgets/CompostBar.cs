@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using Lemrov.Util;
@@ -6,8 +7,9 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The compost bin: a dim banner strip under Farming's field head (<see cref="FarmField"/>). The bin in a well, the
-    /// compost ready, one row per junk it takes ("5 Weeds → 1 · have 143", Add makes one), Compost all, and the
-    /// Auto-compost toggle (planting uses one compost while it's on). Rules are in <see cref="Composting"/>.
+    /// compost ready, an Add junk box (<see cref="ChooseBox"/>: a popup of the junk in your bank, "5→1" on each; pick one,
+    /// then Add 1 or Add all), Compost all, and the Auto-compost toggle (planting uses one compost while it's on). Rules are
+    /// in <see cref="Composting"/>.
     /// </summary>
     public sealed class CompostBar
     {
@@ -16,15 +18,8 @@ namespace Lemrov.Unity.UI
         readonly Toasts toasts;
         readonly Label ready;
         readonly Button all, autoOn, autoOff;
-        readonly List<Row> rows = new List<Row>();
+        readonly ChooseBox choose;
         long stamp;
-
-        sealed class Row
-        {
-            public Composting.Recipe Recipe;
-            public Label Have;
-            public Button Add;
-        }
 
         public CompostBar(Game game, Toasts toasts)
         {
@@ -42,25 +37,9 @@ namespace Lemrov.Unity.UI
             Root.Add(col);
             HoverCard.Attach(col, WikiKind.Item, Composting.ItemId);
 
-            foreach (var r in Composting.Recipes)
-            {
-                var item = game.Content.Item(r.ItemId);
-                if (item == null) continue;
-                var row = new Row { Recipe = r };
-                var box = Ui.Div("row", "compost-recipe");
-                box.Add(HoverCard.Attach(Art.Sprite(Art.Item(r.ItemId), 0, item.Name, "compost-recipe-icon"), WikiKind.Item, r.ItemId));
-                var words = Ui.Div("compost-recipe-col");
-                words.Add(Ui.Text(r.Count + " " + item.Name + "  →  1", "compost-recipe-name"));
-                row.Have = Ui.Text("", "small", "compost-recipe-have");
-                words.Add(row.Have);
-                box.Add(words);
-                var id = r.ItemId;
-                row.Add = Ui.Btn("Add", () => Made(game.MakeCompost(id, 1)), "btn-small", "compost-add");
-                HoverCard.Hint(row.Add, "Put " + r.Count + " " + item.Name + " in the bin for 1 compost");
-                box.Add(row.Add);
-                rows.Add(row);
-                Root.Add(box);
-            }
+            choose = new ChooseBox("Add junk", OpenPicker, "compost-choose");
+            HoverCard.Hint(choose.Root, "Put junk from your bank in the bin for compost");
+            Root.Add(choose.Root);
             all = Ui.Btn("", () => Made(game.CompostAll()), "btn-small", "compost-all");
             HoverCard.Hint(all, "Put every whole batch of junk in the bin");
             Root.Add(all);
@@ -79,6 +58,62 @@ namespace Lemrov.Unity.UI
             Root.Add(auto);
         }
 
+        /// <summary>The Add junk popup: a tile per junk in your bank (count, "5→1"); the picked one's row under them with
+        /// Add 1 and Add all (gold while it makes any). Stays open so you can add more.</summary>
+        void OpenPicker()
+        {
+            var body = Ui.Div("choose-popup-body");
+            body.Add(Ui.Text("Pick junk from your bank to put in the bin.", "choose-popup-sub"));
+            var tiles = Ui.Div("food-tiles", "choose-tiles");
+            body.Add(tiles);
+            var pick = Ui.Div("row", "compost-pick");
+            body.Add(pick);
+            var none = Ui.Text("No junk in your bank: weeds come from farm chores, burnt food from Cooking.", "choose-popup-none");
+            body.Add(none);
+            string picked = null;
+            Action build = null;
+            build = () =>
+            {
+                tiles.Clear();
+                pick.Clear();
+                var bank = game.State.Bank;
+                if (picked != null && bank.Count(picked) <= 0) picked = null;
+                foreach (var r in Composting.Recipes)
+                {
+                    long have = bank.Count(r.ItemId);
+                    var item = game.Content.Item(r.ItemId);
+                    if (item == null || have <= 0) continue;
+                    if (picked == null) picked = r.ItemId;
+                    var id = r.ItemId;
+                    tiles.Add(ChoosePicker.Tile(new ChoosePicker.Option
+                    {
+                        Icon = ItemIcon.Plain(item, id, "icon-large"), Have = have, Selected = id == picked, Corner = r.Count + "→1",
+                        Hover = t => HoverCard.Attach(t, WikiKind.Item, id),
+                    }, () => { picked = id; build(); }));
+                }
+                Ui.Show(none, picked == null);
+                Ui.Show(pick, picked != null);
+                if (picked == null) return;
+                var rec = Composting.For(picked);
+                var it = game.Content.Item(picked);
+                long n = bank.Count(picked), batches = n / rec.Count;
+                pick.Add(ItemIcon.Plain(it, picked, "icon-small"));
+                var words = Ui.Div("compost-pick-col");
+                words.Add(Ui.Text(rec.Count + " " + it.Name + "  →  1 Compost", "compost-pick-name"));
+                words.Add(Ui.Text(Format.Compact(n) + " in bank  ·  makes up to " + Format.Compact(batches), "small", "compost-pick-have"));
+                pick.Add(words);
+                var id2 = picked;
+                var one = Ui.Btn("ADD 1", () => { Made(game.MakeCompost(id2, 1)); build(); }, "btn-small");
+                one.SetEnabled(batches > 0);
+                pick.Add(one);
+                var max = Ui.Btn("ADD ALL", () => { Made(game.MakeCompost(id2, batches)); build(); }, "btn-small", batches > 0 ? "btn-primary" : "btn-secondary");
+                max.SetEnabled(batches > 0);
+                pick.Add(max);
+            };
+            build();
+            Popup.Open(Root, Art.Load("Ui", "icon_compost_bin"), "Add junk", null, body, "food-popup", "choose-popup");
+        }
+
         void SetAuto(bool on) { game.State.AutoCompost = on; stamp = 0; Refresh(); }
 
         void Made(long n)
@@ -92,15 +127,12 @@ namespace Lemrov.Unity.UI
         {
             var bank = game.State.Bank;
             var s = new Stamp().Add(bank.Count(Composting.ItemId)).Add(game.State.AutoCompost);
-            foreach (var r in rows) s = s.Add(bank.Count(r.Recipe.ItemId));
+            foreach (var r in Composting.Recipes) s = s.Add(bank.Count(r.ItemId));
             if (!s.Changed(ref stamp)) return;
             Ui.SetText(ready, Format.Compact(bank.Count(Composting.ItemId)));
-            foreach (var r in rows)
-            {
-                long have = bank.Count(r.Recipe.ItemId);
-                Ui.SetText(r.Have, "have " + Format.Compact(have));
-                r.Add.SetEnabled(have >= r.Recipe.Count);
-            }
+            int kinds = 0;
+            foreach (var r in Composting.Recipes) if (bank.Count(r.ItemId) > 0) kinds++;
+            choose.SetNote(kinds > 0 ? kinds + (kinds == 1 ? " kind" : " kinds") + " in your bank" : "No junk in your bank", kinds == 0);
             long can = game.CompostAvailable();
             Ui.SetText(all, can > 0 ? "Compost all (+" + Format.Compact(can) + ")" : "Compost all");
             all.SetEnabled(can > 0);

@@ -1,6 +1,6 @@
 # Pen slot cards: equal height + one Choose box (Husbandry)
 
-Mockup, not yet approved. Render: `node shot.js 2`.
+Approved and built (`Widgets/ChooseBox.cs`, `PenField`, `FarmField`, `CompostBar`). Render: `node shot.js 2`.
 
 - `pen-1-equal-height.png`: every pen slot card has one fixed height whatever it holds (animal, empty, locked). The body
   under the art fills the rest and the bottom button (Tend / Unlock) sits on the card's floor.
