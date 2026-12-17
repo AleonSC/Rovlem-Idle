@@ -17,6 +17,8 @@ Entry format:
   tutorial line.
 - Why: the owner said the town should be called Lemrov and Hale should introduce it as such. They then renamed the
   Town Outskirts combat area to Lemrov Outskirts (its id `town_outskirts` stays, so saves are unchanged).
+  Hale also says that, for some reason, the town has almost every resource known to man (the owner's line: "we got
+  really lucky i guess").
 
 ## 2026-12-17: The Reaper's Hall built as mocked up
 - Decision: build the Hall from the `mockups/reaper-store` mockup ("Build the Hall"): souls per armour tier, four

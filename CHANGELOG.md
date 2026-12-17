@@ -5,7 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-17
 
 - The Town Outskirts combat area is now called Lemrov Outskirts
-- The town now has a name: Lemrov. Foreman Hale welcomes you to it in the first line of the tutorial
+- The town now has a name: Lemrov. Foreman Hale welcomes you to it in the first line of the tutorial, and adds that for some reason it has almost every resource known to man
 - Thieving: when you're caught, your thief now sways dazed with stars circling their head until the stun ends. Clicking the scene while stunned no longer plays the stealing animation or the purse glint (clicks never helped during a stun)
 - Dev panel (F1): "Open the Reaper's Hall" finishes Beyond the Tear so kills start giving souls, and "+10,000 souls" adds souls to spend
 - New: the Reaper's Hall (sidebar, under Activity), open once you finish Beyond the Tear. Every kill after that gives souls (one per armour tier of the monster, offline too), and you spend them with the Reaper. Boons: Mark for Death (500: one monster's rare drops twice as likely for 100 kills), Reaper's Hunger (300: +10% combat XP for an hour of fighting), Borrowed Time (250: survive a killing blow at 1 HP, hold up to 3), Soul Ward (800: your next death takes nothing). His Keep can be bought back in souls too. Relics, once each: the Reaper's Scythe (melee weapon above astralite, wear at 95), the Gravecloth outfit, the Grave Edges card frame and the Lantern Shade pet (+3% XP to every combat style). Spare souls sell for 40 coins each
