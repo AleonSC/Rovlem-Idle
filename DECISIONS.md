@@ -6,6 +6,11 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Tier 0 weapon names
+- Decision: the slingshot is named "Oddly-Shaped Bow", the wand "The Stick You Found As A Kid", the wooden sword
+  "Undeniably Legendary Heroic Item" (ids stay slingshot, simple_wand, wooden_sword).
+- Why: the owner picked the joke names.
+
 ## 2026-12-17: Tier 0 weapons
 - Decision: add a Slingshot (Ranged), Simple Wand (Magic) and Wooden Sword (Melee) as tier 0 weapons: infinite ammo
   (no arrows or glyphs used) but worse damage (no ammo bonus, weaker stats than crude/bronze). Not craftable: unique

@@ -141,9 +141,9 @@ namespace Lemrov
             // Tier 0 starter weapons: rare drops from the Training Yard dummies, one of each (Unique), never crafted.
             // They need no arrows or glyphs (NoAmmo) but get no ammo bonus, so they hit weaker than crafted weapons.
             foreach (var w in new[] {
-                new { Id = "slingshot", N = "Slingshot", Style = SkillIds.Ranged, Acc = 4, Str = 1 },
-                new { Id = "simple_wand", N = "Simple Wand", Style = SkillIds.Magic, Acc = 3, Str = 2 },
-                new { Id = "wooden_sword", N = "Wooden Sword", Style = SkillIds.Melee, Acc = 4, Str = 2 } })
+                new { Id = "slingshot", N = "Oddly-Shaped Bow", Style = SkillIds.Ranged, Acc = 4, Str = 1 },
+                new { Id = "simple_wand", N = "The Stick You Found As A Kid", Style = SkillIds.Magic, Acc = 3, Str = 2 },
+                new { Id = "wooden_sword", N = "Undeniably Legendary Heroic Item", Style = SkillIds.Melee, Acc = 4, Str = 2 } })
             {
                 var it = Wear(Item(c, w.Id, w.N, ItemCategory.Equipment, 5), EquipSlot.Weapon, w.Acc, w.Str, 0, w.Style, 1);
                 it.Unique = true;

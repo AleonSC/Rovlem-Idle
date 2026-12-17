@@ -100,9 +100,8 @@ and, at 99, gloves with a perk of their own.
 - **HP**: 100 at Hitpoints 1, +10 a level (1,080 at 99). Monster max hits (by monster level) and food heals (by size) are scaled to match the old balance.
 - **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
   second is about the same. Each monster is weak to one style (+15%).
-- **Tier 0 weapons**: Slingshot (Ranged), Simple Wand (Magic), Wooden Sword (Melee). Worn at 1, never crafted: rare
-  drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The slingshot and
-  wand use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
+- **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
+  drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
 - **Gear**: 7 slots, plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's

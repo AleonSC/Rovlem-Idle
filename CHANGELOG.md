@@ -4,7 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
-- New tier 0 weapons: a Slingshot (Ranged), a Simple Wand (Magic) and a Wooden Sword (Melee). Rare drops from the Training Yard dummies (2% each: Wooden Dummy, Armoured Dummy, Straw Dummy), one of each, never crafted. The slingshot and wand never use arrows or glyphs, but get no ammo bonus, so they hit weaker than crude weapons
+- New tier 0 weapons: the Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic) and the Undeniably Legendary Heroic Item (a wooden sword, Melee). Rare drops from the Training Yard dummies (2% each: Wooden Dummy, Armoured Dummy, Straw Dummy), one of each, never crafted. The bow and stick never use arrows or glyphs, but get no ammo bonus, so they hit weaker than crude weapons
 - Husbandry: tending an animal now shows its own animation in the work scene: Feed flings grain from a pail, Play flicks a feather wand (a heart pops up), Groom brushes its side (fluff and a sparkle). Workers do the same
 - Husbandry pens: clicking the animal you're tending speeds up the tending action, like clicking a node
 - Husbandry pens: an animal card's Tend and Back to stock buttons now fit inside the card (each takes half its width)
