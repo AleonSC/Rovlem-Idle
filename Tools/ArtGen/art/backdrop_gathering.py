@@ -234,7 +234,7 @@ def _moon(img, cx, cy, r, col="#e0dcc0"):
 
 
 def fishing(rng):
-    """A lake at night: moon and its reflection, far trees, a pier with a rod and bucket, a fish jumping, lily pads
+    """A lake at night: moon and its reflection, far trees, a pier with a bucket, a fish jumping, lily pads
     and cattails on the right shore."""
     img = Image.new("RGBA", (W, H))
     vgrad(img, "#16222e", "#26404e")
@@ -290,22 +290,12 @@ def fishing(rng):
     for x in range(0, px1, 6):
         d.line([x, deck - 2, x, deck + 1], fill=hexc("#3a2614"))
     d.line([0, deck + 2, px1, deck + 2], fill=hexc("#24170c"))
-    # bucket and a rod leaning out over the water, its line down to a bobber
+    # a bucket on the pier (no rod: the work scene above shows yours, cast only while you fish)
     bx = px1 - 30
     d.polygon([(bx, deck - 11), (bx + 8, deck - 11), (bx + 7, deck - 4), (bx + 1, deck - 4)], fill=hexc("#6a5a48"))
     d.line([bx, deck - 9, bx + 8, deck - 9], fill=hexc("#3a3028"))
     d.line([bx, deck - 11, bx + 8, deck - 11], fill=hexc("#8a7a68"))
     d.arc([bx - 1, deck - 17, bx + 9, deck - 7], 180, 360, fill=hexc("#3a3028"))
-    tip = (px1 + 26, deck - 34)
-    d.line([px1 - 12, deck - 4, tip[0], tip[1]], fill=hexc("#7a5430"), width=2)
-    d.line([px1 - 11, deck - 5, tip[0], tip[1] + 1], fill=hexc("#a87a48"))
-    bob = (tip[0] + 14, 122)
-    for k in range(13):
-        t = k / 12
-        d.point((int(tip[0] + (bob[0] - tip[0]) * t), int(tip[1] + (bob[1] - tip[1]) * t * t)), fill=hexc("#a8b8c0"))
-    d.rectangle([bob[0] - 1, bob[1] - 2, bob[0], bob[1] - 1], fill=hexc("#d84a3a"))
-    d.rectangle([bob[0] - 1, bob[1], bob[0], bob[1]], fill=hexc("#f0f0e8"))
-    d.ellipse([bob[0] - 5, bob[1] + 1, bob[0] + 4, bob[1] + 3], outline=hexc("#4a7888"))
     return img
 
 

@@ -4,7 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
-- Fishing scene: when you're not fishing, your character stands with the rod up and the line reeled in, and the spot shows no float (it used to look like you were still casting)
+- Fishing scene: when you're not fishing, your character stands with the rod up and the line reeled in, and the spot shows no float (it used to look like you were still casting); the rod left on the pier in the fishing backdrop is gone too
 - Dev tools (F1): new Quests tab: every quest with its status and current step, and Next step, Finish and Reset buttons (plus Finish all and Reset all)
 - Dev tools (F1): the window opens centred over the game again instead of squashed along the bottom
 - Dev tools (F1): the item filters are now Logs, Bark, Ores, Bars, Orbs, Food, Gear and Pets; Pets lists every pet, and a click gives it (or takes it away in Remove mode)
