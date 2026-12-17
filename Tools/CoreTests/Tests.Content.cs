@@ -366,6 +366,20 @@ static partial class Tests
         Check(!g.DevSetPet("nope", true), "unknown pet ignored");
     }
 
+    static void DevQuests()
+    {
+        var g = NewGame();
+        foreach (var q in content.QuestList)
+        {
+            Check(g.DevFinishQuest(q.Id) && Quests.IsDone(g.State, q.Id), "finished: " + q.Name);
+            g.DevResetQuest(q.Id);
+            Check(Quests.Progress(g.State, q.Id) == null, "reset: " + q.Name);
+            g.DevQuestStep(q.Id);
+            Check(Quests.Status(content, g.State, q) == QuestStatus.InProgress, "one step starts it: " + q.Name);
+        }
+        Check(!g.DevFinishQuest("nope"), "unknown quest");
+    }
+
     static void DevInfinite()
     {
         var g = NewGame();

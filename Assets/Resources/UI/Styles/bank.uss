@@ -107,6 +107,7 @@
 .bank-search-input { flex-grow: 1; margin: 0; }
 .bank-search-input .unity-base-text-field__input, .bank-search-input .unity-text-field__input {
     border-radius: 0; padding-left: 34px; font-size: 13px; background-color: var(--bg-deep); border-color: var(--border-light);
+    --unity-cursor-color: var(--gold-bright); --unity-selection-color: var(--gold-dark); /* gold caret, as the wiki's */
 }
 .bank-panel .bank-search-input:focus .unity-base-text-field__input, .bank-panel .bank-search-input:focus .unity-text-field__input { border-color: var(--gold); }
 .bank-search-icon { position: absolute; left: 10px; top: 11px; width: 16px; height: 16px; }

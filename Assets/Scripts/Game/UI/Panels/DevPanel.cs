@@ -7,19 +7,20 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// F1 dev tool, a banner card over the game (look: Styles/dev.uss). Under the plank head, always shown: fast
+    /// F1 dev tool, a banner card over the game (look: the dev tools section of Styles/portrait.uss). Under the plank head, always shown: fast
     /// forward (through the offline catch-up path, GameRunner.DevFastForward) and the infinite-resources toggle.
     /// Three tabs:
     /// Items: spawn any item into your bank. Pick an amount and Add or Remove, filter by category or search, then click
     /// tiles (the amount stays selected). Spawns don't count towards the completion log or statistics (Game.DevGive).
     /// Skills: a −/+ stepper, Max and Reset per skill, and for all of them (Game.DevSetLevel).
+    /// Quests (DevPanel.Quests.cs): each quest's status and step, Next step, Finish and Reset.
     /// Shortcuts: one-click cheats in cards (economy, progress, tutorial, danger) and the sidebar carousel's live numbers.
     /// </summary>
-    public sealed class DevPanel : Panel
+    public sealed partial class DevPanel : Panel
     {
         static readonly int[] FastForwardMinutes = { 1, 10, 60, 8 * 60, 24 * 60 };
         static readonly long[] Amounts = { 1, 10, 100, 1000, 10000, 100000, 1000000 };
-        static readonly string[] TabNames = { "Items", "Skills", "Shortcuts" };
+        static readonly string[] TabNames = { "Items", "Skills", "Quests", "Shortcuts" };
 
         Game game;
         readonly Toasts toasts;
@@ -28,8 +29,8 @@ namespace Lemrov.Unity.UI
         VisualElement amountRow, catRow, grid, skillList;
         Label debugText, itemsNote;
         Button addSeg, removeSeg, infOff, infOn;
-        readonly Button[] tabs = new Button[3];
-        readonly VisualElement[] views = new VisualElement[3];
+        readonly Button[] tabs = new Button[4];
+        readonly VisualElement[] views = new VisualElement[4];
         /// <summary>Each skill's level tag and rank line, rebuilt when its level or rank changes.</summary>
         sealed class LevelRow { public string SkillId; public Label Level, Rank; public long Stamp; }
         readonly List<LevelRow> levelRows = new List<LevelRow>();
@@ -77,7 +78,8 @@ namespace Lemrov.Unity.UI
 
             views[0] = BuildItems();
             views[1] = BuildSkillsView();
-            views[2] = BuildShortcuts();
+            views[2] = BuildQuestsView();
+            views[3] = BuildShortcuts();
             foreach (var v in views) win.Add(v);
 
             Root.Add(win);
@@ -278,6 +280,7 @@ namespace Lemrov.Unity.UI
             if (game != null) game.State.Bank.Changed += OnBank;
             if (game == null) SetVisible(false);
             BuildSkills();
+            BuildQuests();
             MarkInfinite();
         }
 
@@ -423,7 +426,8 @@ namespace Lemrov.Unity.UI
                     }
                 return;
             }
-            if (tab == 2)
+            if (tab == 2) { RefreshQuests(); return; }
+            if (tab == 3)
             {
                 if (debugCheck.Due(0.2f)) Ui.SetText(debugText, debugLine());
                 return;
