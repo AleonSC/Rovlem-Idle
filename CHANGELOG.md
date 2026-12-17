@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Bogleather is a darker, swampier green so it no longer looks like Troll Hide
 - Leather and robes now have a set at every armour tier. New leather: Bogleather (30, Bog Hide from Trolls), Scaleleather (50, Wyvern Scales from Wyverns) and Frostfur (70, Frost Pelt from Frost Giants). New robes: Scholar (30, Dust glyphs), Sage (50, Steam glyphs) and Archmage (70, Void glyphs). Archers and mages no longer fall a tier behind at 30, 50 and 70
 - Thieving: when you're caught, your thief now sways dazed with stars circling their head until the stun ends. Clicking the scene while stunned no longer plays the stealing animation or the purse glint (clicks never helped during a stun)
 - Dev panel (F1): "Open the Reaper's Hall" finishes Beyond the Tear so kills start giving souls, and "+10,000 souls" adds souls to spend

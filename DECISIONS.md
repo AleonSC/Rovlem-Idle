@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Darker Bogleather
+- Decision: darken Bogleather (#33402a, trim #7a8a48) so it differs from Troll Hide.
+- Why: "darken bogleather so it differs from troll hide".
+- Rejected: none.
+
 ## 2026-12-17: Leather and robes at tiers 4, 6 and 8
 - Decision: add leather and robe sets worn at 30, 50 and 70, so all three styles have a set at every armour tier.
   Claude picked the names and sources: Bogleather (Trolls' Bog Hide), Scaleleather (Wyverns' Wyvern Scales), Frostfur
