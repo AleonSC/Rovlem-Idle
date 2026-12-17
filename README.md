@@ -922,6 +922,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
+  - Day and night (`DayNight.cs`, woodcutting so far): the backdrop's drawn colours are swapped per time of day and
+    split into sky and land layers, with the sun, moon and stars between them and fireflies in front; the sprites on
+    stage take its tint. Clock from `Settings.DayNight` (device clock, a 24-minute game day, or off). Needs readable
+    `Anim/bg_*` (PixelArtImporter). Another skill needs its backdrop's colours and four palettes added there.
   - Pet and achievements (`WorkScene.SyncPet` / `Banner`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
