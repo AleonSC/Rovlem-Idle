@@ -31,7 +31,11 @@ namespace UnityEngine
         public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public Color(float r, float g, float b) { this.r = r; this.g = g; this.b = b; this.a = 1; }
         public static Color Lerp(Color x, Color y, float t) { return x; }
-        public static Color black;
+        public static Color black, white, clear;
+        public static bool operator ==(Color x, Color y) { return true; }
+        public static bool operator !=(Color x, Color y) { return false; }
+        public override bool Equals(object o) { return false; }
+        public override int GetHashCode() { return 0; }
     }
     public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = new Color(); return false; } }
     public struct Vector2Int { public Vector2Int(int x, int y) { } public static bool operator ==(Vector2Int a, Vector2Int b) { return true; } public static bool operator !=(Vector2Int a, Vector2Int b) { return false; } public override bool Equals(object o) { return false; } public override int GetHashCode() { return 0; } }
@@ -44,7 +48,7 @@ namespace UnityEngine
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType mesh) { return null; }
     }
     public enum TextureFormat { RGBA32, ARGB32 }
-    public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+    public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color32 Lerp(Color32 x, Color32 y, float t) { return x; } }
     public class Texture2D : Texture
     {
         public Texture2D(int w, int h, TextureFormat f, bool mip) { }
@@ -134,7 +138,7 @@ namespace UnityEngine
     public enum CursorMode { Auto, ForceSoftware }
     public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
     public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMin { get { return x; } } public float yMin { get { return y; } } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } public Vector2 position { get { return new Vector2(x, y); } } public Vector2 center { get { return new Vector2(x + width / 2, y + height / 2); } } public static bool operator ==(Rect a, Rect b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; } public static bool operator !=(Rect a, Rect b) { return !(a == b); } public override bool Equals(object o) { return o is Rect && this == (Rect)o; } public override int GetHashCode() { return 0; } }
-    public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
+    public struct Vector3 { public float x, y, z; public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; } public static Vector3 Lerp(Vector3 a, Vector3 b, float t) { return a; } public static bool operator ==(Vector3 a, Vector3 b) { return a.x == b.x && a.y == b.y && a.z == b.z; } public static bool operator !=(Vector3 a, Vector3 b) { return !(a == b); } public override bool Equals(object o) { return false; } public override int GetHashCode() { return 0; } public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
 }
 namespace UnityEngine.Events
 {

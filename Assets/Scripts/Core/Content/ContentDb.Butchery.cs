@@ -29,12 +29,12 @@ namespace Lemrov
                 Dish = "beef_steak", DishName = "Beef Steak", DishValue = 54, Heal = 196, CookSecs = 3.5, CookXp = 60 },
             new MeatRow { Animal = "yak", Bones = 3, Level = 72, Secs = 4.6, Xp = 180, Meat = "raw_yak", MeatName = "Raw Yak", MeatN = 10, Extra = "hide_tanned", MeatValue = 36,
                 Dish = "yak_stew", DishName = "Yak Stew", DishValue = 76, Heal = 236, CookSecs = 3.9, CookXp = 74 },
-            new MeatRow { Animal = "golden_ram", Bones = 3, Level = 85, Secs = 5.0, Xp = 260, Meat = "raw_golden_mutton", MeatName = "Golden Mutton", MeatN = 6, Extra = "golden_fleece", MeatValue = 60,
-                Dish = "golden_roast", DishName = "Golden Roast", DishValue = 130, Heal = 335, CookSecs = 4.2, CookXp = 90 } };
+            new MeatRow { Animal = "bison", Bones = 3, Level = 85, Secs = 5.0, Xp = 260, Meat = "raw_bison", MeatName = "Raw Bison", MeatN = 6, Extra = "hide_tanned", MeatValue = 60,
+                Dish = "bison_roast", DishName = "Bison Roast", DishValue = 130, Heal = 335, CookSecs = 4.2, CookXp = 90 } };
 
         /// <summary>
         /// Butchery and meat dishes in Cooking (after Husbandry: it needs the animals). "butcher_&lt;animal&gt;" takes one
-        /// animal (or its rare variant, giving double) and gives its meat, bones and by-product (a hide, the Golden Fleece); "cook_&lt;dish&gt;" cooks one
+        /// animal (or its rare variant, giving double) and gives its meat, bones and by-product (a hide); "cook_&lt;dish&gt;" cooks one
         /// meat into one dish. Butchering doesn't burn; the dishes do.
         /// </summary>
         static void ButcheryRecipes(GameContent c, SkillDef cooking)

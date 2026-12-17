@@ -56,7 +56,7 @@ and, at 99, gloves with a perk of their own.
   little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line, one bite every 4 seconds in a fight) is how you heal, plus
   a Mint Mending potion (1% of max HP a second while it lasts) and lifesteal. No food, and you'll be knocked out sooner or later.
 - **Meat**: Husbandry animals from the bank → raw meat (Cooking's Butchery) → meat dishes, each healing a little more
-  than the fish of the same level (Roast Chicken 32 to Golden Roast 335).
+  than the fish of the same level (Roast Chicken 32 to Bison Roast 335).
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
 - **Ranged**: logs + feathers (+ bars from bronze up) → arrows (Fletching); Crafting carves bows, Fletching strings them.
 - **Magic**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
@@ -67,11 +67,11 @@ and, at 99, gloves with a perk of their own.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
 
 ## Gathering skills
-- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests.
+- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off).
 - **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks. Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
-- **Fishing**: 12 fish by water (coast, river, lake).
-- **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows.
+- **Fishing**: 12 fish by water (coast, river, lake). Its scene follows the time of day like Woodcutting's, the sun or moon leaving a path on the water. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day.
+- **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows. Its meadow scene follows the time of day like Woodcutting's (Mining doesn't: it's underground).
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
@@ -81,7 +81,7 @@ and, at 99, gloves with a perk of their own.
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
+  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece), Rose Pig, Starry Cow, Frost Yak, White Bison. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
@@ -103,7 +103,7 @@ and, at 99, gloves with a perk of their own.
   Ring (grown in a Charcoal Patch) worn in the Cooking gear set's ring slot makes dishes burn 25% less often; it
   takes the slot a Sapphire band (speed) would.
   Butchery: one animal from the bank (never one in a pen) → raw meat and bones at the animal's Husbandry level (Hen 2 Raw
-  Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Golden Ram also give a hide or the Golden Fleece). The meat comes double 10% of the
+  Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Bison also give a hide). The meat comes double 10% of the
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.

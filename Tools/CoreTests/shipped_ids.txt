@@ -349,6 +349,8 @@ item bellows
 item berry_brawn
 item berry_tea
 item bird_nest
+item bison
+item bison_roast
 item blank_staff_astral
 item blank_staff_elderwood
 item blank_staff_ironwood
@@ -426,7 +428,6 @@ item cherry
 item cherry_sapling
 item clay
 item cloth
-item cloud_sheep
 item coal
 item coins
 item compost
@@ -530,7 +531,6 @@ item gold_sapphire_pendant
 item golden_fleece
 item golden_hen
 item golden_ram
-item golden_roast
 item golden_statue
 item golem_helm
 item grand_bookcase
@@ -686,12 +686,12 @@ item rabbit_stew
 item raft
 item raw_anglerfish
 item raw_beef
+item raw_bison
 item raw_catfish
 item raw_chicken
 item raw_duck
 item raw_glimmerfin
 item raw_goat
-item raw_golden_mutton
 item raw_mackerel
 item raw_moonray
 item raw_mutton
@@ -826,7 +826,6 @@ item studded_body
 item studded_chaps
 item studded_coif
 item sturgeon
-item sun_ram
 item sunfruit
 item sunfruit_tea
 item sunfruit_vigor
@@ -904,6 +903,7 @@ item weeds
 item wheat
 item wheat_seed
 item wheelbarrow
+item white_bison
 item wild_berries
 item willow_chest
 item window
@@ -946,6 +946,7 @@ monster wraith
 monster wyvern
 node apple_tree
 node berry_bush
+node bison
 node breakin_barracks
 node breakin_estate
 node breakin_jeweller
@@ -1015,10 +1016,10 @@ node build_willow_chest
 node build_window
 node build_window_pane
 node build_wooden_stool
+node butcher_bison
 node butcher_cow
 node butcher_duck
 node butcher_goat
-node butcher_golden_ram
 node butcher_hen
 node butcher_pig
 node butcher_rabbit
@@ -1036,11 +1037,11 @@ node chest_royal_strongbox
 node chest_strongbox
 node chest_tackle_box
 node cliffside_nests
-node cloud_sheep
 node collect_eggs
 node cook_anglerfish
 node cook_baked_potato
 node cook_beef_steak
+node cook_bison_roast
 node cook_catfish
 node cook_cheese
 node cook_custard
@@ -1050,7 +1051,6 @@ node cook_fish_stew
 node cook_glazed_moonray
 node cook_glimmerfin
 node cook_goat_curry
-node cook_golden_roast
 node cook_mackerel
 node cook_moonray
 node cook_mutton_chop
@@ -1515,7 +1515,6 @@ node starbloom_glade
 node starfruit_tree
 node starry_cow
 node starwheat_field
-node sun_ram
 node sunfruit_bush
 node survey_copper_hills
 node survey_crater
@@ -1545,6 +1544,7 @@ node tree_silverbark
 node tree_willow
 node tree_yew
 node wheat_field
+node white_bison
 node yak
 pet pet_cartography
 pet pet_construction

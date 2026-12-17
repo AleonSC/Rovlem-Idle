@@ -304,12 +304,12 @@ static partial class Tests
         var g = DevotionGame("solenne", 10);
         string why;
         g.State.Bank.Add("hen", 2);
-        g.State.Bank.Add("golden_ram", 1);
+        g.State.Bank.Add("bison", 1);
         Check(g.CanDedicate("wheat") == "Only animals can be dedicated", "only animals");
         Check(g.CanDedicate("hen") == "Needs Devotion level " + Devotion.AltarLevel, "altar locked below its level");
         g = DevotionGame(null, 40);
         g.State.Bank.Add("hen", 2);
-        g.State.Bank.Add("golden_ram", 1);
+        g.State.Bank.Add("bison", 1);
         Check(g.CanDedicate("hen") == "Choose a patron god first", "needs a patron");
         Check(g.Worship("solenne", out why), why);
         Check(g.CanDedicate("cow") == "None in your bank", "needs one in the bank");
@@ -342,12 +342,12 @@ static partial class Tests
         Check(Devotion.BlessingTier(g.State, "solenne") == 3 && Math.Abs(Devotion.Bonus(content, g.State, BlessingKind.Yield, "farming") - sol.Value) < 1e-9, "Tier III during the Rite");
         Check(g.State.Stats.Get(Stat.AnimalsDedicated) == 1, "counted");
 
-        // More time adds up to the cap; the ram overflows the favor bar.
-        Check(g.Dedicate("golden_ram", out why) && Math.Abs(g.State.RiteSeconds - (900 + 8 * 3600)) < 1e-6, "Rite time adds");
-        Check(Math.Abs(g.RiteAfter(content.Item("golden_ram")) - Devotion.RiteMaxSeconds) < 1e-6, "capped at 12h");
+        // More time adds up to the cap; the bison overflows the favor bar.
+        Check(g.Dedicate("bison", out why) && Math.Abs(g.State.RiteSeconds - (900 + 8 * 3600)) < 1e-6, "Rite time adds");
+        Check(Math.Abs(g.RiteAfter(content.Item("bison")) - Devotion.RiteMaxSeconds) < 1e-6, "capped at 12h");
         Check(Math.Abs(Devotion.Favor(g.State, "solenne") - 7750) < 1e-6, "favor adds");
-        g.State.Bank.Add("golden_ram", 1);
-        g.Dedicate("golden_ram", out why);
+        g.State.Bank.Add("bison", 1);
+        g.Dedicate("bison", out why);
         Check(Devotion.Favor(g.State, "solenne") == Devotion.MaxFavor && g.State.RiteSeconds == Devotion.RiteMaxSeconds, "full bar and 12h cap");
 
         // The Rite only counts while its god is your patron, and runs down (offline too).

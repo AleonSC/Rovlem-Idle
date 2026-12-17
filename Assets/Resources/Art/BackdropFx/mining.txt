@@ -7,5 +7,6 @@ twinkle 99 81 #ffcc90
 twinkle 280 13 #ffffff
 twinkle 367 19 #fff78b
 cart 143
-lamp 104 34
-lamp 329 34
+lamp 72 102
+lamp 216 102
+lamp 360 102

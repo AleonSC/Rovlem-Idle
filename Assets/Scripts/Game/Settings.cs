@@ -17,7 +17,7 @@ namespace Lemrov.Unity
         static float gainTrayX, gainTrayY;
         static float magnifierX, magnifierY, magnifierW, magnifierH, magnifierZoom;
         static float masterVolume, musicVolume, sfxVolume;
-        static int gainPopupCorner;
+        static int gainPopupCorner, dayNight;
 
         public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
         public static bool ConfirmSellAll { get { return confirmSellAll; } set { confirmSellAll = value; Set("confirmSellAll", value); } }
@@ -42,6 +42,10 @@ namespace Lemrov.Unity
         public static bool SkillBackdrops { get { return skillBackdrops; } set { skillBackdrops = value; Set("skillBackdrops", value); } }
         /// <summary>Portrait only (landscape uses the Gains tray). Corner for item pop-ups (default 4): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
         public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, GainPopupCorners.Length - 1); PlayerPrefs.SetInt(Key("gainPopupPos"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
+        /// <summary>Day and night on the work scenes (DayNight): 0 the device's clock (default), 1 a game day of 24 minutes, 2 off (always as drawn).</summary>
+        public static int DayNight { get { return dayNight; } set { dayNight = Mathf.Clamp(value, 0, DayNightModes.Length - 1); PlayerPrefs.SetInt(Key("dayNight"), dayNight); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
+        public const int DayNightRealClock = 0, DayNightGameCycle = 1, DayNightOff = 2;
+        public static readonly string[] DayNightModes = { "Real clock", "Game cycle", "Off" };
         public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right" };
         /// <summary>The default: bottom of the right-hand column (in the shop, the lane under the Buy card).</summary>
         /// <summary>Landscape: the item pop-ups' Gains tray sits at the bottom of the sidebar (on by default). Off: it floats
@@ -110,7 +114,7 @@ namespace Lemrov.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "dayNight", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -126,6 +130,7 @@ namespace Lemrov.Unity
             sceneParticles = Get("sceneParticles", true);
             levelTiers = Get("levelTiers", true);
             skillBackdrops = Get("skillBackdrops", true);
+            dayNight = Mathf.Clamp(PlayerPrefs.GetInt(Key("dayNight"), DayNightRealClock), 0, DayNightModes.Length - 1);
             lootPopups = Get("lootPopups", true);
             seeThroughPopups = Get("seeThroughPopups", false);
             PlayerPrefs.DeleteKey(Key("gainPopupCorner")); // old key

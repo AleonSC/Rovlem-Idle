@@ -444,6 +444,9 @@ namespace Lemrov.Unity.UI
             // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
             // Settings.SkillBackdrops off: a plain panel (RefreshBackdrop).
             backdropTex = Art.Load("Backdrops", skill.Id);
+            // Fishing: empty water while you aren't fishing (Art/Underwater/empty); the spot's own water fades in when you start.
+            var idleWater = skill.Id == "fishing" ? Art.Load("Underwater", UnderwaterFish.IdleWater) : null;
+            if (idleWater != null) backdropTex = idleWater;
             if (backdropTex != null)
             {
                 backdrop = Ui.Div("node-backdrop");
@@ -458,9 +461,20 @@ namespace Lemrov.Unity.UI
                     twin.style.opacity = 0f;
                     nodeArea.Add(twin);
                     waterLayers = new[] { backdrop, twin };
+                    // Day and night: light from the surface over each layer, under its fish (LightWater).
+                    waterLights = new VisualElement[2];
+                    for (int i = 0; i < 2; i++)
+                    {
+                        waterLights[i] = Ui.Div("water-light");
+                        waterLights[i].pickingMode = PickingMode.Ignore;
+                        waterLights[i].style.backgroundImage = new StyleBackground(DayNight.TopFade());
+                        waterLayers[i].Insert(0, waterLights[i]);
+                    }
                     swimmers = new[] { new UnderwaterFish(backdrop), new UnderwaterFish(twin) };
                 }
                 blurTex = Art.Load("BackdropBlur", skill.Id);
+                var idleBlur = idleWater != null ? Art.Load("UnderwaterBlur", UnderwaterFish.IdleWater) : null;
+                if (idleBlur != null) blurTex = idleBlur;
                 if (blurTex != null)
                 {
                     blurTex.filterMode = UnityEngine.FilterMode.Bilinear; // a soft blur, not pixel art
@@ -691,6 +705,42 @@ namespace Lemrov.Unity.UI
             }
             swimmers[waterOn].Tick(dt);
             if (waterFade < 1f) swimmers[1 - waterOn].Tick(dt);
+            LightWater();
+        }
+
+        VisualElement[] waterLights;
+        UnityEngine.Color waterTint = UnityEngine.Color.white, waterGlow = UnityEngine.Color.clear;
+        int waterLitBlurs = -1;
+
+        /// <summary>Day and night under the water (DayLight.Underwater): both layers, their blurs and fish take the time
+        /// of day's tint, with its light from the surface on top. Restyled only when it changes (1/64 steps).</summary>
+        void LightWater()
+        {
+            UnityEngine.Color tint, glow;
+            DayLight.Underwater(out tint, out glow);
+            tint = Step(tint);
+            glow = Step(glow);
+            if (tint == waterTint && glow == waterGlow && blurs.Count == waterLitBlurs) return;
+            waterTint = tint;
+            waterGlow = glow;
+            waterLitBlurs = blurs.Count;
+            for (int i = 0; i < waterLayers.Length; i++)
+            {
+                waterLayers[i].style.unityBackgroundImageTintColor = tint;
+                waterLights[i].style.unityBackgroundImageTintColor = glow;
+                Ui.Show(waterLights[i], glow.a > 0);
+                swimmers[i].SetLight(tint);
+            }
+            foreach (var b in blurs)
+            {
+                b.El.style.unityBackgroundImageTintColor = tint;
+                if (b.Twin != null) b.Twin.style.unityBackgroundImageTintColor = tint;
+            }
+        }
+
+        static UnityEngine.Color Step(UnityEngine.Color c)
+        {
+            return new UnityEngine.Color(UnityEngine.Mathf.Round(c.r * 64f) / 64f, UnityEngine.Mathf.Round(c.g * 64f) / 64f, UnityEngine.Mathf.Round(c.b * 64f) / 64f, UnityEngine.Mathf.Round(c.a * 64f) / 64f);
         }
 
         VisualElement Layer(Blur b, int i) { return i == 0 ? b.El : b.Twin; }

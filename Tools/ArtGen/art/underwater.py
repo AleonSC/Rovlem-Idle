@@ -3,6 +3,7 @@ scene while you fish (SkillPanel, Scenes/UnderwaterFish.cs). One scene per water
 (backdrop_kit), with the same finish and a blurred copy for the cards:
   Art/Underwater/<water>.png      coast, lake, river: a fishing node's Group, lower case
   Art/Underwater/<node id>.png    a node whose water is its own (the deep spots), tried first
+  Art/Underwater/empty.png        plain water, shown while you aren't fishing (the spot's water fades in when you start)
   Art/UnderwaterBlur/<same>.png   the blurred copy
 The fish are not drawn here: UnderwaterFish.cs swims the node's own catch (its raw fish item sprites) over the scene.
 """
@@ -175,11 +176,24 @@ def deep(rng):
     return img
 
 
+def empty(rng):
+    """Plain open water, nothing in it: shown while you aren't fishing. Neutral blue so each spot's own water (its
+    colours, plants and fish) reads as a change when you start."""
+    img = Image.new("RGBA", (W, H))
+    d = _water(img, "#3a6078", "#13283a", 8)
+    _surface(d, "#8aa4b4", "#6a8aa0")
+    _rays(img, "#a0b4c0", rng, 4)
+    _specks(img, "#5a7a8e", rng, 60, 8, 136)
+    _floor(img, "#2a2e30", "#3a4042", 140, 2, rng, (("#232628", 80),))
+    return img
+
+
 # file name -> draw(rng): one per water (a fishing node's Group, lower case), then nodes with water of their own.
 SCENES = {
     "coast": coast,
     "lake": lake,
     "river": river,
+    "empty": empty,
     "spot_anglerfish": deep,
     "spot_leviathan_pool": deep,
 }

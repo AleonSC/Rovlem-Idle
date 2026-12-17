@@ -85,6 +85,8 @@ namespace Lemrov.Unity.UI
             Switch(effects, "Level tiers", "Skill pages turn bronze at level 40 and gold at 80. Off: always plain.", () => Settings.LevelTiers, v => Settings.LevelTiers = v);
             Switch(effects, "Skill backdrops", "A themed scene behind each skill's list (a forest, a forge...). Off: a plain background.",
                 () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
+            Choice(effects, "Day and night", "The woodcutting, foraging and fishing scenes follow the time of day: dawn, a sunny day, dusk, then stars and fireflies. Real clock: your device's time. Game cycle: a day every 24 minutes. Off: always as drawn.",
+                Settings.DayNightModes, () => Settings.DayNight, v => Settings.DayNight = v);
 
             var sound = Section(scroll, "Sound");
             Switch(sound, "Mute", "Silence everything. The volumes below are kept for when you turn it back on.", () => Settings.Muted, v => Settings.Muted = v);
@@ -235,6 +237,31 @@ namespace Lemrov.Unity.UI
             item.Add(row);
             item.Add(Ui.Text(hint, "set-hint-text", "set-hint"));
             Ui.OnClick(row, e => { set(!get()); OpenHint(item); refreshAll(); }); // the whole row toggles (easy to tap)
+            card.Add(item);
+            return item;
+        }
+
+        /// <summary>One line: a label and a pick-one-of-N (<see cref="Banner.Seg"/>). Tapping the label opens its explanation.</summary>
+        VisualElement Choice(VisualElement card, string label, string hint, string[] options, Func<int> get, Action<int> set)
+        {
+            var item = Ui.Div("set-item");
+            var row = Ui.Div("set-row");
+            row.Add(Ui.Text(label, "set-label"));
+            var seg = Banner.Seg("set-seg");
+            var btns = new Button[options.Length];
+            for (int i = 0; i < options.Length; i++)
+            {
+                int n = i;
+                btns[i] = Ui.Btn(options[i], () => { set(n); OpenHint(item); refreshAll(); }, "seg-btn");
+                seg.Add(btns[i]);
+            }
+            row.Add(seg);
+            Action show = () => { for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("selected", i == get()); };
+            refreshAll += show;
+            show();
+            item.Add(row);
+            item.Add(Ui.Text(hint, "set-hint-text", "set-hint"));
+            Ui.OnClick(row, e => OpenHint(item));
             card.Add(item);
             return item;
         }

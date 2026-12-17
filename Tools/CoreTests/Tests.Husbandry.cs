@@ -171,6 +171,8 @@ static partial class Tests
         var golden = content.Node("husbandry", "golden_hen");
         Check(golden.RareOf == hen.Id && hen.Rare == golden.Id && content.Item(golden.Stock).ShopPrice == 0, "the golden hen is the hen's rare, never sold");
         Check(golden.Outputs[0].Min == 2 * hen.Outputs[0].Min, "a rare gives twice the produce");
+        var ram = content.Node("husbandry", "golden_ram");
+        Check(ram.RareOf == "sheep" && content.Item("golden_ram").ShopPrice == 0, "the Golden Ram is the Sheep's rare, never sold");
         g.RemoveAnimal(a, out why);
         g.RemoveAnimal(b, out why);
         g.DevGive(golden.Stock, 2);

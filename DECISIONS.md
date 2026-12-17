@@ -25,6 +25,42 @@ Entry format:
   progress" note at the top, and the work is merged when done ("add a "work in progress" note at the top of the skill
   window. also merge after").
 
+## 2026-12-17: Golden Ram is a bred rare only
+- Decision: the Golden Ram is the Sheep's rare (replacing the Cloud Sheep), never sold; a new plain Bison (level 85, large pen) takes its shop spot, with the White Bison as its rare. The Sun Ram is gone.
+- Why: owner thought it was the rare version of a ram: "i dont want it to be in the shop or a thing unless its a rare".
+- Rejected: making it the Sheep's rare and leaving the large pen to top out at the Yak (72); removing it entirely.
+
+## 2026-12-17: Mining backdrop without the timber arch
+- Decision: the Mining skill backdrop drops the timber posts and beam; three lanterns hang from iron hooks in the rock, just above the cart's height over the rails (mockup approved).
+- Why: owner asked to "remove the wooden arch thing and make lanterns hanging from hooks in the wall slightly above the minecart track".
+- Rejected: keeping two lanterns hung from the arch's beam.
+
+## 2026-12-17: Day and night on foraging, not mining
+- Decision: the foraging scene gets day and night like woodcutting (`mockups/day-night-foraging`); mining does not.
+- Why: "add day and night to the foraging scene (mining scene wont get it since its underground)".
+- Rejected: day and night on mining.
+
+## 2026-12-17: Day and night on fishing, empty water when idle
+- Decision: build the fishing day/night mockup (`mockups/day-night-fishing`) as shown: the scene's sky, water and pier
+  follow the time of day, and the underwater backdrop is tinted and lit from the surface. While you aren't fishing,
+  that backdrop is plain empty water (no plants, no fish); the spot's water fades in when you start.
+- Why: "Build fishing day night"; "make it so the default background is just an empty water. when the player starts
+  fishing, it fills with the fish and changes colors and themes"; "i want it to be an underwater scene when idle too";
+  "just empty".
+- Rejected: brightening the underwater lighting further (offered, not picked); the lake-and-pier scene as the idle backdrop.
+
+## 2026-12-17: Day and night on the woodcutting scene
+- Decision: build the day/night mockup (`mockups/day-night`) on the woodcutting scene. What drives it is a setting
+  (Effects > Day and night): Real clock (the device's time, default), Game cycle (a day every 24 minutes), or Off.
+- Why: "make it real clock or game cycle based on a users preference in the settings". The 24-minute day, Real clock as
+  default and the Off option are Claude's picks, not the owner's.
+- Rejected: none.
+
+## 2026-12-17: Bank Set picker gets a gear button
+- Decision: a square gear icon button beside the bank's Set dropdown opens the gear window on that set (mockup option A).
+- Why: not given.
+- Rejected: B, icon plus a "Gear" label.
+
 ## 2026-12-17: Dev tools filters match the mockup
 - Decision: the Items tab's filter chips are the mockup's: All, Logs, Bark, Ores, Bars, Orbs, Food, Gear, Pets (Pets gives or takes pets).
 - Why: "make the item categories match the mockup".
