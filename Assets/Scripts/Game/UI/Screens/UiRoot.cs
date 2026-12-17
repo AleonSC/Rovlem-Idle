@@ -35,6 +35,30 @@ namespace Lemrov.Unity.UI
         VisualElement docRoot;
         Rect safeArea;
         float safeWidth;
+        static float insetL, insetR, insetT, insetB;
+
+        /// <summary>
+        /// Makes a full-size backdrop layer (absolute, left/top/right/bottom 0) reach past the app's safe-area insets to
+        /// the screen edges, so scenes and fades aren't cut off by a bar beside a camera hole or rounded corner.
+        /// Only for decoration: nothing readable or clickable may sit in the insets. <paramref name="sidesOnly"/> leaves
+        /// top and bottom to the USS (a layer placed by top/height, like the profile fade in portrait).
+        /// </summary>
+        public static void Bleed(VisualElement e, bool sidesOnly = false)
+        {
+            e.AddToClassList("bleed");
+            e.EnableInClassList("bleed-sides", sidesOnly);
+            e.RegisterCallback<AttachToPanelEvent>(_ => ApplyBleed(e));
+            ApplyBleed(e);
+        }
+
+        static void ApplyBleed(VisualElement e)
+        {
+            e.style.left = -insetL;
+            e.style.right = -insetR; // ignored where the USS gives a width
+            if (e.ClassListContains("bleed-sides")) return;
+            e.style.top = -insetT;
+            e.style.bottom = -insetB;
+        }
 
         GameRunner Runner { get { return GameRunner.Instance; } }
 
@@ -228,10 +252,15 @@ namespace Lemrov.Unity.UI
             safeWidth = w;
             float k = w / Screen.width;
             // Screen.safeArea has its origin at the bottom-left.
-            app.style.left = Mathf.Max(0f, s.x) * k;
-            app.style.right = Mathf.Max(0f, Screen.width - s.xMax) * k;
-            app.style.top = Mathf.Max(0f, Screen.height - s.yMax) * k;
-            app.style.bottom = Mathf.Max(0f, s.y) * k;
+            insetL = Mathf.Max(0f, s.x) * k;
+            insetR = Mathf.Max(0f, Screen.width - s.xMax) * k;
+            insetT = Mathf.Max(0f, Screen.height - s.yMax) * k;
+            insetB = Mathf.Max(0f, s.y) * k;
+            app.style.left = insetL;
+            app.style.right = insetR;
+            app.style.top = insetT;
+            app.style.bottom = insetB;
+            app.Query(className: "bleed").ForEach(ApplyBleed);
         }
 
         void OnDestroy() { timers.Clear(); }

@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
 {
     // The Sell tab (mockups/shop-sell, option A): a filter box and sort chips over a grid of item tiles; the picked
     // tile's sell card (big portrait, have / each / all worth, amount field with −/+, a slider, quick picks, one red
-    // SELL button and a lock toggle) at the right, under the grid in portrait; then a footer with what the unlocked items are worth and
+    // SELL button and a lock toggle) at the right; under the grid in portrait, compacted (no slider, lock beside SELL); then a footer with what the unlocked items are worth and
     // "Sell all unlocked".
     public sealed partial class ShopPanel : Panel
     {
@@ -186,6 +186,7 @@ namespace Lemrov.Unity.UI
             sellLockBtn.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Unlock", "btn-icon-img", "sell-lock-shut"));
             sellLockLabel = Ui.Text("", "btn-icon-label");
             sellLockBtn.Add(sellLockLabel);
+            HoverCard.Hint(sellLockBtn, "Lock: Sell all keeps it, and it can't be sold."); // portrait shows the icon only
             foot.Add(sellLockBtn);
             sellCardBody.Add(foot);
             sellControls.Add(sellGo);
