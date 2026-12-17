@@ -26,6 +26,8 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly Action<string> openWiki;
+        /// <summary>Opens the gear window on a gear set (the Set picker's gear button); null hides the button.</summary>
+        readonly Action<string> openGear;
         readonly Label statItems, statValue, statLocked, allCount;
         readonly VisualElement tabRow, customRow, tools;
         // The totals strip: at the foot of the detail card in landscape, in the header in portrait (see SetPortrait).
@@ -130,9 +132,10 @@ namespace Lemrov.Unity.UI
         Label allNew;
         readonly List<Label> customNew = new List<Label>();
 
-        public BankPanel(Game game, Toasts toasts, Action<string> openWiki = null) : base("panel", "bank-panel")
+        public BankPanel(Game game, Toasts toasts, Action<string> openWiki = null, Action<string> openGear = null) : base("panel", "bank-panel")
         {
             this.openWiki = openWiki;
+            this.openGear = openGear;
             this.game = game;
             this.toasts = toasts;
             onBank = OnBankChanged;
