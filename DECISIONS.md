@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Construction is a mostly cosmetic house-building skill
+- Decision: Construction builds furniture that you place in your own house: a side-on room (like the work scene) with
+  a grid, doors that lead to new rooms. Most pieces are for looks; some (Displays) give effects, starting with the
+  Ribbon Board: monsters drop a ribbon that, hung at home, gives more damage against that monster. The house opens any
+  time from a Home button in the top bar. Mocked up in `mockups/homestead`.
+- Why: owner's idea ("what if its a mostly cosmetic skill like you get a blank room in the animation bar and can choose
+  where to place furniture and doors that lead to other rooms"); "any time from a home button, mock it up".
+- Rejected: a homestead of always-on bonus rooms, and town contracts (the first plan); showing the house only while
+  training Construction.
+
 ## 2026-12-17: Dev tools filters match the mockup
 - Decision: the Items tab's filter chips are the mockup's: All, Logs, Bark, Ores, Bars, Orbs, Food, Gear, Pets (Pets gives or takes pets).
 - Why: "make the item categories match the mockup".
