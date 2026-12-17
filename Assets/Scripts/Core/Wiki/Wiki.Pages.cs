@@ -133,13 +133,30 @@ namespace Lemrov
             var from = new WikiSection("Where to get it");
             if (it.Outfit != null) from.Add("Shop: " + c.Skill(it.Outfit.SkillId).Name, Format.Compact(it.Outfit.Cost) + "g", Find(WikiKind.Skill, it.Outfit.SkillId));
             if (it.Glove != null) from.Add("Shop: " + c.Skill(it.Glove.SkillId).Name, Format.Compact(it.Glove.Cost) + "g at level " + Gloves.Level, Find(WikiKind.Skill, it.Glove.SkillId));
+            bool burnt = it.Id == Burning.ItemId;
+            if (burnt) from.Add("Cooking: any dish that burns", "the burn chance shrinks with your Cooking level and the recipe's proficiency", Find(WikiKind.Skill, "cooking"));
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
-                    // Foraging chances include the junk at your proficiency (ForageDef.Loot).
-                    foreach (var d in ForageDef.Loot(n, st.Skill(s.Id).ProficiencyLevel(n.Id)))
+                {
+                    if (burnt && n.Burns) continue; // one row above, not one per dish
+                    // Your chances: foraging with the junk at your proficiency, dishes after burning, sifts over the crops you can plant.
+                    bool mine = n.Forage != null || n.Burns || n.SiftsSeeds, listed = false;
+                    var loot = n.SiftsSeeds ? Sifting.Loot(g) : n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(st, n)) : ForageDef.Loot(n, st.Skill(s.Id).ProficiencyLevel(n.Id));
+                    foreach (var d in loot)
                         if (d.ItemId == it.Id && d.Label == null) // a labelled random drop ("Random fish") isn't a source of its icon item
-                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
+                        {
+                            listed = true;
+                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (mine ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
                                 Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
+                        }
+                    if (n.SiftsSeeds && !listed)
+                        foreach (var d in n.Outputs)
+                            if (d.ItemId == it.Id)
+                                from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  only once you can plant its crop", Find(WikiKind.Node, n.Id), ToneBad);
+                }
+            if (it.Id == Composting.ItemId)
+                foreach (var cr in Composting.Recipes)
+                    from.Add("Compost bin: " + cr.Count + " × " + ItemName(cr.ItemId), "makes 1 at once, no XP  ·  the strip under Farming's field", Find(WikiKind.Item, cr.ItemId));
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == it.Id) from.Add("Dropped by " + m.Name, DropText(d), Find(WikiKind.Monster, m.Id));
@@ -185,6 +202,17 @@ namespace Lemrov
                     if (n.Seed == it.Id)
                         uses.Add(s.Name + ": " + n.Name, "planted in a plot, 1 per crop  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
                 }
+            var bin = Composting.For(it.Id);
+            if (bin != null) uses.Add("Compost bin", bin.Count + " make 1 compost  ·  the strip under Farming's field", Find(WikiKind.Item, Composting.ItemId));
+            if (it.Id == Composting.ItemId)
+                uses.Add("Farming: plots", "with Auto-compost on, each planting takes 1 and that harvest gives +" + Format.Percent(GameRules.CompostBonus) + " crops", Find(WikiKind.Skill, "farming"));
+            foreach (var god in c.GodList)
+            {
+                var off = god.Offering(it.Id);
+                if (off != null)
+                    uses.Add("Devotion: offering to " + god.Name, "+" + Format.Whole(off.Favor) + " favor a burn on a Kindling Pyre (more on bigger pyres)  ·  one per burn  ·  Devotion Lv " + god.Level,
+                        Find(WikiKind.Skill, Devotion.SkillId), st.Level(Devotion.SkillId) >= god.Level ? 0 : ToneBad);
+            }
             foreach (var u in c.UpgradeList)
                 foreach (var m in u.Materials)
                     if (m.ItemId == it.Id)
@@ -465,6 +493,13 @@ namespace Lemrov
             {
                 p.Summary = "A " + s.Name + " crop. Plant a " + ItemName(n.Seed) + " (seeds are loot, or sift them from Weeds) in an empty plot from " + s.Name + " level " + n.LevelRequired + ": it grows on its own and waits ripe for you to harvest. Each harvest gives XP and proficiency.";
                 o.Add("Growing now", g.CropsGrowing(n) + " of your plots");
+                foreach (var d in n.Outputs)
+                    if (d.ItemId != null && d.Label == null && d.Min > 0)
+                    {
+                        o.Add("With compost", Composting.Boosted(d.Min) + (d.Max != d.Min ? "–" + Composting.Boosted(d.Max) : "") + " × " + ItemName(d.ItemId) + " (+" + Format.Percent(GameRules.CompostBonus) + ")",
+                            Find(WikiKind.Item, Composting.ItemId), g.State.AutoCompost ? ToneGood : 0);
+                        break;
+                    }
                 AddCurrent(o, "Current grow time", Format.Duration(g.ActionSeconds(n)), Format.Duration(n.ActionSeconds));
             }
             else if (n.Animal)
