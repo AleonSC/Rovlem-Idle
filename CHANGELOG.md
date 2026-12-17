@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Butchery now gives bones too: 1 from a hen, duck or rabbit, 2 from a goat, sheep or pig, 3 from a cow, yak or Golden Ram (double from a rare variant)
 - Farming: a compost bin strip sits under Your field. Put in 5 Weeds or 3 Burnt Food for 1 compost (Add, or Compost all). With Auto-compost on, each planting (yours, a farmhand's, a tree fruiting again) uses one compost, and that harvest gives 25% more crops. Composted plots show a green COMPOSTED tag and the bigger harvest, and an empty plot says whether its planting will use compost. Statistics count compost made and used
 - Cooking: new Butchery group. Butcher a Husbandry animal from your bank (Hen at level 1 up to Golden Ram at 85) into raw meat, with a 10% chance of double meat at the recipe's level, rising 0.5% a level to 30%; a rare variant gives double everything. Cows, yaks and Golden Rams also give a hide or the Golden Fleece. A new Meat group cooks the meat into nine dishes (Roast Chicken to Golden Roast) that heal a little more than fish of the same level
 - Husbandry: tending an animal now shows its own animation in the work scene: Feed flings grain from a pail, Play flicks a feather wand (a heart pops up), Groom brushes its side (fluff and a sparkle). Workers do the same

@@ -832,6 +832,8 @@ static partial class Tests
             "a hen gives two raw chicken");
         Check(hen.Materials.Count == 2 && hen.Materials[1].ItemId == "golden_hen" && hen.Materials[1].Yield == 2, "the Golden Hen gives double");
         Check(content.Node("cooking", "butcher_cow").Outputs.Exists(d => d.ItemId == "hide_leather"), "a cow gives a hide too");
+        Check(hen.Outputs.Exists(d => d.ItemId == "bones" && d.Min == 1) && content.Node("cooking", "butcher_cow").Outputs.Exists(d => d.ItemId == "bones" && d.Min == 3),
+            "bones: one from a hen, three from a cow");
         var roast = content.Node("cooking", "cook_roast_chicken");
         Check(roast != null && roast.Burns && roast.Group == "Meat" && content.Item("roast_chicken").Heal > content.Item("shrimp").Heal,
             "roast chicken: a Meat dish that can burn and heals more than shrimp");
@@ -854,7 +856,7 @@ static partial class Tests
         rng.Value = 0.9;
         g.Tick(g.ActionSeconds(hen) + 1e-6);
         var bank = g.State.Bank;
-        Check(bank.Count("hen") == 2 && bank.Count("raw_chicken") == 2 && !seen[0].DoubleMeat && !seen[0].Burnt, "one hen, two raw chicken");
+        Check(bank.Count("hen") == 2 && bank.Count("raw_chicken") == 2 && bank.Count("bones") == 1 && !seen[0].DoubleMeat && !seen[0].Burnt, "one hen, two raw chicken");
         rng.Value = 0.05;
         g.Tick(g.ActionSeconds(hen) + 1e-6);
         Check(bank.Count("hen") == 1 && bank.Count("raw_chicken") == 6 && seen[1].DoubleMeat, "double meat: four more");
