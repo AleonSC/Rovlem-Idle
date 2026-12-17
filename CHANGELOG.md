@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Cooking: four new dishes from Husbandry's eggs and milk: Omelette (level 25: 2 eggs and an onion), Custard (42: 2 eggs, milk and a dish), Cheese (48: 3 milk) and Fish Pie (52: salmon, milk, potato and a dish). Each heals between the dishes around it and sells for about 3x its ingredients
 - Cooking: meals now sell for about three times what their ingredients do (Baked Potato 9, Vegetable Soup 48, Pumpkin Pie 102, Ember Stew 120, Hearty Fish Stew 264, Glazed Moonray 360, Starbread 369, Starfeast Platter 525), so cooking crops into meals earns far more than selling them raw
 - Combat: more raw food for Cooking. Chickens sometimes drop an Egg, Goblins Raw Perch, Bandits Raw Trout, Trolls Raw Pike and Wyverns Raw Sea Bass (small extras: Fishing stays the main source)
 - Husbandry: tending an animal now shows its own animation in the work scene: Feed flings grain from a pail, Play flicks a feather wand (a heart pops up), Groom brushes its side (fluff and a sparkle). Workers do the same

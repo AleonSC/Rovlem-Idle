@@ -967,7 +967,8 @@ SCENE_NODES = {
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_pike", "cook_sea_bass", "cook_catfish", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
-               + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread"],
+               + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread",
+                  "cook_omelette", "cook_custard", "cook_cheese", "cook_fish_pie"],
     "crafting": CRAFT_NODES,
     "inscription": ["inscribe_parchment"] + ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS + ["astral"]],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS + ["astral"]] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],

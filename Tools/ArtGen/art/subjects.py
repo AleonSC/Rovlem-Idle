@@ -25,7 +25,7 @@ from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_s
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
 from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, egg, golden_fleece, hay_rack, icon_husbandry, milk, pet_sheepdog, tool_pitchfork, truffle, wool
-from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
+from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, cheese, custard, emberpepper, fish_pie, icon_watering_can, moonmelon, omelette, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
 
 
 SUBJECTS = {
@@ -442,6 +442,10 @@ SUBJECTS = {
     "pumpkin_pie": ("Items", pumpkin_pie()),
     "ember_stew": ("Items", soup("#b8402a", ((0.32, 0.49, 0.05, "#e6d4a0"), (0.50, 0.47, 0.045, "#ff9a3a"), (0.66, 0.50, 0.05, "#d83a26")))),
     "starbread": ("Items", starbread()),
+    "omelette": ("Items", omelette()),
+    "custard": ("Items", custard()),
+    "cheese": ("Items", cheese()),
+    "fish_pie": ("Items", fish_pie()),
     "wheelbarrow": ("Items", wheelbarrow()),
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
     # a farmhand's chores

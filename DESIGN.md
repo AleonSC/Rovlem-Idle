@@ -83,7 +83,8 @@ and, at 99, gloves with a perk of their own.
 
 ## Processing skills
 - **Smithing**: bars, then gear, lockpicks and workplaces.
-- **Cooking**: fish and crops into food; herbs into teas. Dishes can burn into Burnt Food (one item for every dish;
+- **Cooking**: fish, crops, eggs and milk into food; herbs into teas. Meals (dishes of more than one thing) sell for
+  about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
   add up). Teas never burn. Burnt Food is a small offering to Morvaine.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.

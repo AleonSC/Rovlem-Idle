@@ -396,6 +396,7 @@ item burnt_food
 item cabbage
 item cabbage_seed
 item catfish
+item cheese
 item cherry
 item cherry_sapling
 item clay
@@ -409,6 +410,7 @@ item cow
 item crowbar
 item crude_bow
 item crude_staff
+item custard
 item cutpurse_knife
 item decoy_purse
 item diamond
@@ -433,6 +435,7 @@ item emerald
 item emerald_ring
 item feather
 item felt_slippers
+item fish_pie
 item fish_stew
 item flax
 item fletchers_bench
@@ -568,6 +571,7 @@ item mystic_robe_bottom
 item mystic_robe_top
 item nettle_draught
 item nettle_tea
+item omelette
 item onion
 item onion_seed
 item ore_astralite
@@ -858,12 +862,16 @@ node collect_eggs
 node cook_anglerfish
 node cook_baked_potato
 node cook_catfish
+node cook_cheese
+node cook_custard
 node cook_ember_stew
+node cook_fish_pie
 node cook_fish_stew
 node cook_glazed_moonray
 node cook_glimmerfin
 node cook_mackerel
 node cook_moonray
+node cook_omelette
 node cook_perch
 node cook_pike
 node cook_pumpkin_pie

@@ -344,6 +344,7 @@ namespace Lemrov
                 new ItemStack("moonray", 1), new ItemStack("glowcap", 1), new ItemStack("sunfruit", 1));
             foreach (var t in Teas) Recipe(cooking, "brew_" + t.Id, t.Name, t.Level, t.Seconds, t.Xp, t.Id, new ItemStack(t.Input, t.Amount));
             FarmDishes(c, cooking);
+            EggAndMilkDishes(c, cooking);
             // Every dish can burn (Burning.cs); teas can't.
             foreach (var n in cooking.Nodes) n.Burns = !n.Id.StartsWith("brew_");
 
@@ -1014,6 +1015,24 @@ namespace Lemrov
             Recipe(cooking, "cook_starbread", "Starbread", 88, 4.2, 94, "starbread", new ItemStack("starwheat", 2), new ItemStack("wheat", 1));
         }
 
+        /// <summary>
+        /// Cooking's dishes from Husbandry's eggs and milk (Hens and Ducks lay early; milk comes from Goats at 40). Each
+        /// sits between the dishes around it on Cooking's heal ladder (CookingReaches99) and sells for about 3x its
+        /// ingredients (CookingMealsProfit).
+        /// </summary>
+        static void EggAndMilkDishes(GameContent c, SkillDef cooking)
+        {
+            Item(c, "omelette", "Omelette", ItemCategory.Food, 36).Heal = 82;
+            Item(c, "custard", "Custard", ItemCategory.Food, 51).Heal = 130;
+            Item(c, "cheese", "Cheese", ItemCategory.Food, 54).Heal = 145;
+            Item(c, "fish_pie", "Fish Pie", ItemCategory.Food, 111).Heal = 160;
+            Recipe(cooking, "cook_omelette", "Omelette", 25, 2.6, 30, "omelette", new ItemStack("egg", 2), new ItemStack("onion", 1));
+            Recipe(cooking, "cook_custard", "Custard", 42, 3.0, 42, "custard", new ItemStack("egg", 2), new ItemStack("milk", 1), Dish);
+            Recipe(cooking, "cook_cheese", "Cheese", 48, 3.2, 47, "cheese", new ItemStack("milk", 3));
+            Recipe(cooking, "cook_fish_pie", "Fish Pie", 52, 3.3, 52, "fish_pie",
+                new ItemStack("salmon", 1), new ItemStack("milk", 1), new ItemStack("potato", 1), Dish);
+        }
+
         /// <summary>The skill panel's headers for the skills that don't set <see cref="NodeDef.Group"/> where their nodes
         /// are made (every node has one: <c>Validate</c>). A node missing here fails <c>Validate</c>.</summary>
         static void NodeGroups(GameContent c)
@@ -1032,7 +1051,7 @@ namespace Lemrov
                 "Far Lands", "survey_sunken_coast survey_lake_isle survey_crater survey_whitepeaks survey_tower_isle");
             SetGroups(c, "cooking",
                 "Fish", "cook_shrimp cook_perch cook_trout cook_mackerel cook_salmon cook_pike cook_sea_bass cook_catfish cook_glimmerfin cook_sturgeon cook_moonray cook_anglerfish",
-                "Meals", "cook_baked_potato cook_vegetable_soup cook_pumpkin_pie cook_ember_stew cook_fish_stew cook_starbread cook_glazed_moonray cook_starfeast",
+                "Meals", "cook_baked_potato cook_vegetable_soup cook_omelette cook_pumpkin_pie cook_custard cook_cheese cook_fish_pie cook_ember_stew cook_fish_stew cook_starbread cook_glazed_moonray cook_starfeast",
                 "Teas", "brew_nettle_tea brew_berry_tea brew_mint_tea brew_mushroom_brew brew_sage_tea brew_sunfruit_tea brew_thyme_tea brew_glowcap_brew brew_lavender_tea brew_starbloom_tonic brew_moonleaf_tonic");
             // Cooking's farm dishes are added after its fish and teas: put the list in level order (stable) so each header
             // lists its dishes by level.

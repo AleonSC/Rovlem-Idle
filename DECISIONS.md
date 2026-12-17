@@ -12,6 +12,11 @@ Entry format:
   sparkle), shown while tending in place of the pitchfork; the worker is drawn in front of the animal.
 - Why: the owner wanted the character to do something different for each care kind, and approved the mockup as shown.
 
+## 2026-12-17: Egg and milk dishes
+- Decision: add Omelette, Custard, Cheese and Fish Pie to Cooking's Meals, so Husbandry's eggs and milk have a use.
+  Picked from a longer list (Boiled Egg, Fish Cakes, Potato Gratin, Honey Cake were left out).
+- Why: owner: "add the egg and milk recipes", after eggs and milk turned out to feed nothing.
+
 ## 2026-12-17: Meals sell for about 3x their ingredients
 - Decision: raised meals from about 2x to about 3x their ingredients' sell value (at least 2.5x, tested). No meal
   buffs for now; healing stays as it is.

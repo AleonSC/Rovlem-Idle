@@ -410,6 +410,72 @@ def starbread():
     return draw
 
 
+def omelette():
+    """A folded omelette on a plate, flecks of onion."""
+    plate, egg = hexc("#e8e4da"), hexc("#f2c94a")
+
+    def draw(c):
+        c.ellipse(0.04, 0.70, 0.96, 0.92, (0, 0, 0, 70))
+        c.ellipse(0.04, 0.50, 0.96, 0.86, shade(plate, 0.8))
+        c.ellipse(0.06, 0.48, 0.94, 0.82, plate)
+        c.poly([(0.16, 0.66), (0.30, 0.44), (0.62, 0.38), (0.84, 0.52), (0.80, 0.68), (0.30, 0.74)], shade(egg, 0.8))
+        c.poly([(0.20, 0.62), (0.32, 0.44), (0.62, 0.40), (0.80, 0.52), (0.70, 0.60), (0.32, 0.66)], egg)
+        c.ellipse(0.34, 0.44, 0.56, 0.52, shade(egg, 1.2))
+        for x, y in ((0.40, 0.56), (0.56, 0.50), (0.66, 0.56)):
+            c.circle(x, y, 0.025, hexc("#8cc05a"))
+    return draw
+
+
+def custard():
+    """Pale yellow custard set in a clay dish, a browned top."""
+    clay, cream = hexc("#b0663a"), hexc("#f4dc8a")
+
+    def draw(c):
+        c.ellipse(0.08, 0.80, 0.92, 0.94, (0, 0, 0, 70))
+        c.poly([(0.10, 0.52), (0.90, 0.52), (0.82, 0.86), (0.18, 0.86)], clay)
+        c.poly([(0.16, 0.68), (0.84, 0.68), (0.80, 0.82), (0.20, 0.82)], shade(clay, 0.8))
+        c.ellipse(0.08, 0.42, 0.92, 0.62, shade(clay, 1.2))
+        c.ellipse(0.14, 0.45, 0.86, 0.59, cream)
+        c.ellipse(0.30, 0.48, 0.52, 0.54, hexc("#d8a04a"))
+        c.ellipse(0.56, 0.50, 0.70, 0.55, hexc("#d8a04a"))
+        c.ellipse(0.20, 0.47, 0.36, 0.51, shade(cream, 1.15))
+    return draw
+
+
+def cheese():
+    """A cheese wheel with a wedge cut out."""
+    rind, body = hexc("#d89a30"), hexc("#f6d667")
+
+    def draw(c):
+        c.ellipse(0.06, 0.78, 0.94, 0.94, (0, 0, 0, 70))
+        c.rect(0.08, 0.46, 0.92, 0.78, shade(rind, 0.85))
+        c.ellipse(0.08, 0.64, 0.92, 0.90, shade(rind, 0.85))
+        c.ellipse(0.08, 0.32, 0.92, 0.60, rind)
+        c.ellipse(0.12, 0.35, 0.88, 0.57, body)
+        c.poly([(0.50, 0.46), (0.88, 0.40), (0.92, 0.48), (0.92, 0.78), (0.50, 0.78)], body)  # the cut face
+        c.line([(0.50, 0.46), (0.50, 0.78)], shade(body, 0.8), 0.02)
+        for x, y, r in ((0.30, 0.44, 0.035), (0.62, 0.60, 0.04), (0.78, 0.68, 0.03), (0.44, 0.50, 0.025)):
+            c.circle(x, y, r, shade(body, 0.8))
+    return draw
+
+
+def fish_pie():
+    """A pie in a clay dish: mashed potato lid, a fish tail poking out."""
+    clay, mash = hexc("#b0663a"), hexc("#f2e2b0")
+
+    def draw(c):
+        c.ellipse(0.06, 0.80, 0.94, 0.94, (0, 0, 0, 70))
+        c.poly([(0.08, 0.54), (0.92, 0.54), (0.84, 0.86), (0.16, 0.86)], clay)
+        c.ellipse(0.06, 0.42, 0.94, 0.64, shade(clay, 1.2))
+        c.ellipse(0.12, 0.40, 0.88, 0.60, mash)
+        for x in (0.26, 0.42, 0.58, 0.74):
+            c.circle(x, 0.46, 0.06, shade(mash, 1.08))
+            c.circle(x + 0.02, 0.44, 0.025, hexc("#e0a85a"))
+        c.poly([(0.66, 0.40), (0.78, 0.22), (0.86, 0.30), (0.74, 0.42)], hexc("#e88a6a"))  # tail
+        c.poly([(0.78, 0.22), (0.72, 0.14), (0.90, 0.20), (0.86, 0.30)], hexc("#c8664a"))
+    return draw
+
+
 def wheelbarrow():
     """Farming's rank workplace: a wooden barrow heaped with crops."""
     wood, dark, iron = hexc("#a8784a"), hexc("#6b4426"), hexc("#5a5e66")

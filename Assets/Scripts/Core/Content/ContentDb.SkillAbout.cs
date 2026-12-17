@@ -43,7 +43,7 @@ namespace Lemrov
             About(c, "husbandry",
                 "Raise animals: start mucking out other people's barns, then keep pens of your own. Fed, played with and groomed, your animals give eggs, feathers, wool and milk all by themselves.",
                 "A happy pen gives everything it has; a neglected one, next to nothing.")
-                .Feed("fletching", "feathers").Feed("crafting", "hides");
+                .Feed("fletching", "feathers").Feed("crafting", "hides").Feed("cooking", "eggs, milk");
             About(c, "smithing",
                 "Smelt ore into bars at the furnace, then work them on the anvil into weapons and armour. The smith is the backbone of any warrior's kit.",
                 "Better metals ask more of your hammer, and repay it with tougher gear.")
