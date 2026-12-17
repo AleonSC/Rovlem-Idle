@@ -129,12 +129,14 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// What "Sell all unlocked" would sell: every unlocked item except coins, your combat food and your thieving tea.
+        /// What "Sell all unlocked" would sell: every unlocked item except coins, one-of-a-kind finds (wish orbs, stealth
+        /// gear, relics, tier 0 weapons: <see cref="ItemDef.Unique"/>), your combat food, your thieving tea and belt potions.
         /// </summary>
         public bool SellsWithAll(string itemId)
         {
             var item = Content.Item(itemId);
             return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && item.Stealth == 0 // stealth gear: rare, one of each
+                && !item.Unique // wish orbs, relics, tier 0 weapons: one of each, never coming back
                 && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId && itemId != State.TeaItemId
                 && !OnBelt(itemId); // the potion belt drinks from the bank
         }

@@ -172,7 +172,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and refills it when it comes back; turning it off in the item's card clears the ghost. Old saves' single
   `"bankPlaceholders"` switch becomes per-item placeholders for the ghosts they had.
   Locked items can't be sold anywhere. "Sell all unlocked" in Shop → Sell (`Game.SellAllUnlocked()`) sells
-  everything else except coins, items worth nothing, stealth gear, your combat food and tea, and potions on the belt
+  everything else except coins, items worth nothing, one-of-a-kind finds (`ItemDef.Unique`: wish orbs, stealth gear,
+  relics, tier 0 weapons), your combat food and tea, and potions on the belt
   (`Game.SellsWithAll`); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /

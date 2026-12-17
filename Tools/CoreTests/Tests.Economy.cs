@@ -657,6 +657,13 @@ static partial class Tests
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.LockedItems.Contains("bar_bronze"), "locks saved");
+        foreach (var id in new[] { "wish_orb_1", "relic_sun_disc", "slingshot" })
+        {
+            g.State.Bank.Add(id, 1);
+            Check(!g.SellsWithAll(id), "Sell all keeps " + id);
+        }
+        g.SellAllUnlocked();
+        Check(g.State.Bank.Count("wish_orb_1") == 1 && g.State.Bank.Count("relic_sun_disc") == 1 && g.State.Bank.Count("slingshot") == 1, "one-of-a-kind finds stay in the bank");
         g.SetLocked("bar_bronze", false);
         Check(g.SellItem("bar_bronze", 5) == 40, "unlocked sells again");
     }
