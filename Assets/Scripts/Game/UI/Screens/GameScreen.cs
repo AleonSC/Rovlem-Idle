@@ -453,6 +453,14 @@ namespace Lemrov.Unity.UI
             if (key != null && GearSets.Keys(game.Content).Contains(key)) gearWindow.ShowSet(key);
         }
 
+        /// <summary>Opens the gear window on one gear set (the bank's Set picker button).</summary>
+        void OpenGearSet(string key)
+        {
+            if (gearWindow == null || game == null) return;
+            if (!gearWindow.IsOpen) OpenOnly(gearWindow);
+            if (gearWindow.IsOpen && key != null && GearSets.Keys(game.Content).Contains(key)) gearWindow.ShowSet(key);
+        }
+
         /// <summary>The panel's gear set key (a skill with loadouts, or CombatKey), or null.</summary>
         string GearSetOf(string panelKey)
         {

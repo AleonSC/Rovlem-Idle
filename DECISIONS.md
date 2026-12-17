@@ -19,6 +19,11 @@ Entry format:
   default and the Off option are Claude's picks, not the owner's.
 - Rejected: none.
 
+## 2026-12-17: Bank Set picker gets a gear button
+- Decision: a square gear icon button beside the bank's Set dropdown opens the gear window on that set (mockup option A).
+- Why: not given.
+- Rejected: B, icon plus a "Gear" label.
+
 ## 2026-12-17: Dev tools filters match the mockup
 - Decision: the Items tab's filter chips are the mockup's: All, Logs, Bark, Ores, Bars, Orbs, Food, Gear, Pets (Pets gives or takes pets).
 - Why: "make the item categories match the mockup".

@@ -103,7 +103,7 @@ namespace Lemrov.Unity.UI
         /// <summary>
         /// Gear's Equip with a set and loadout picker: a Set dropdown (the chosen set's icon and name; it opens a list of
         /// every set the item can go in: each combat style (a weapon only its own) and each skill; a skilling outfit or skill gloves only their own), then a
-        /// chip per loadout. It opens on the gear's own set (a style piece its style's, an outfit its skill's), else the one you wear. On the worn loadout Equip (the ribbon)
+        /// chip per loadout. A gear button beside the dropdown opens the gear window on the chosen set. It opens on the gear's own set (a style piece its style's, an outfit its skill's), else the one you wear. On the worn loadout Equip (the ribbon)
         /// wears it now; another takes it out of the bank and holds it. Rules are in <see cref="Game.EquipTo"/>.
         /// </summary>
         void BuildEquip(ItemDef item)
@@ -151,7 +151,13 @@ namespace Lemrov.Unity.UI
                     }
                     setCol.Add(list);
                 }
-                detailBody.Add(PickRow("Set", setCol));
+                var setRow = PickRow("Set", setCol);
+                if (openGear != null)
+                {
+                    string gearKey = equipKey;
+                    setRow.Add(Ui.IconBtn(Art.Skill("gear"), () => openGear(gearKey), "Open the gear window on your " + GearSets.Name(c, gearKey) + " set", "bank-set-gear"));
+                }
+                detailBody.Add(setRow);
                 var presets = Ui.Div("bank-loadout-chips");
                 for (int i = 0; i < GearSets.PresetCount; i++)
                 {

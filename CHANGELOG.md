@@ -5,6 +5,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-17
 
 - Woodcutting scene: day and night. The sky, trees and woodcutter change from dawn to day to dusk to a starry night with fireflies, with the sun and moon crossing the sky. Settings > Effects > Day and night: Real clock (your device's time, the default), Game cycle (a day every 24 minutes) or Off
+- Fishing scene: when you're not fishing, your character stands with the rod up and the line reeled in, and the spot shows no float (it used to look like you were still casting); the rod left on the pier in the fishing backdrop is gone too
+- Bank: a gear button beside the Set dropdown (when picking where gear goes) opens the gear window on that set
 - Wiki, top bar and bank: the search boxes now show a gold typing cursor when you click into them
 - Dev tools (F1): new Quests tab: every quest with its status and current step, and Next step, Finish and Reset buttons (plus Finish all and Reset all)
 - Dev tools (F1): the window opens centred over the game again instead of squashed along the bottom
