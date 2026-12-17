@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-17
+
+- Action queue reworked: each step now has a goal and a time cap, and ends at whichever comes first. Goals: Time only, Level, Count (actions/kills, an amount of any item you collect, or an amount of an item used up when processing) and Until found (a drop such as a Thieving stealth gear piece, or any gear piece, optionally only if it's new to you). Edit on a step opens its editor: pick the goal, the item from icon tiles (or "Any item…" for anything you've found), the amount (quick 50/100/500/1000 and "All mats"), and the cap with "Fit goal" or "For 90%". The planned bar is now a 24-hour timeline with each step's art, solid up to its expected finish; the running step shows its goal and time cap side by side; each waiting step is one line with its goal, cap and estimate (for finds: the chance per kill/attempt and within the cap). Combat steps now get time estimates too
+
 ## 2026-12-16
 
 - Phones: holding an item (or anything with an info card) opens its card and it now stays when you let go. Tap anywhere to close it (that tap does nothing else); hold the card itself to open its wiki page. Holding the item no longer jumps to the wiki

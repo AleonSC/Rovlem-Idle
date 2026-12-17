@@ -86,14 +86,22 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   ticked (`GameRunner`), not the clock, so time that never ran (a minimised window) is owed at the next load. A frame
   longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is run as offline time too. Daily tasks finished
   while away are listed in the report.
-- **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
-  has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
-  stop (N actions/kills or level N). The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's
-  left of the running step plus every waiting step. "+ Queue" shortens a step to fit, or refuses when full. A step
-  also ends if its action stops (out of materials, knocked out). Then the next step starts. If an early stop
-  won't be reached in the step's time at today's speed (`Game.QueueStopSeconds`), the step shows a warning such as
-  "Level 99 needs about 6d 2h; this step ends after 3h". The step still ends on time. Steps that can't start are skipped with a message. Stop or starting something by hand
-  pauses the queue. It runs offline and is saved.
+- **Action queue** (`Core/Queue`, `Game.Queue.cs`, `Game.QueueGoals.cs`, `QueuePanel` + `QueuePanel.Editor.cs`): "+ Queue"
+  on any node, recipe or monster adds a step. Each step has a **time cap** (default 1 h; −/+ in 15 min under an hour,
+  then 1 h; Max fills the free time) and a **goal** (`QueueLimit`), and ends at whichever comes first: Time only;
+  Level N (skills); Count: N actions/kills, N of an item gained (`Gained`, any item: the editor's "Any item…" picks from
+  everything you have found) or N of an item used up (`Used`, processing); Until found: N of an item, or any gear
+  piece (`QueueEntry.AnyGear`), optionally "only if new to me" (one-of-a-kind items always are; a step whose item you
+  own is skipped). Items count only when the queue's own action gains or uses them (`Game.queueCounting`, set around
+  the action's tick and clicks; `GainItem` and `TakeInputs` report to `QueueGained`/`QueueUsed`), so sales, foremen
+  and plots don't. The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's left of the running
+  step plus every waiting step's cap. "+ Queue" shortens a step to fit, or refuses when full. A step also ends if its
+  action stops (out of materials, knocked out). Then the next step starts. `Game.QueueStopSeconds` estimates a goal
+  at today's speed (combat: `CombatFormulas.SecondsPerKill`; finds: the average wait, with `QueueFindOdds` /
+  `QueueFindSeconds` for the chance within a time, Poisson); the timeline, row estimates, "Fit goal" / "For 90%"
+  (`FitQueuedTime`) and warnings such as "Level 99 needs about 6d 2h; this step ends after 3h" use it. Steps that
+  can't start are skipped with a message. Stop or starting something by hand pauses the queue. It runs offline and
+  is saved (`item`, `onlyNew` on each step).
 
 ### Economy
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the

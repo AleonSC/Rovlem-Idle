@@ -872,12 +872,15 @@ namespace Lemrov.Save
 
         static Dictionary<string, object> QueueToJson(QueueEntry e)
         {
-            return new Dictionary<string, object>
+            var d = new Dictionary<string, object>
             {
                 { "kind", e.Kind }, { "skill", e.SkillId }, { "node", e.NodeId }, { "monster", e.MonsterId },
                 { "minutes", (long)e.Minutes }, { "elapsed", e.Elapsed },
                 { "limit", e.Limit.ToString() }, { "amount", (long)e.Amount }, { "done", e.Done },
             };
+            if (e.ItemId != null) d["item"] = e.ItemId;
+            if (e.OnlyNew) d["onlyNew"] = true;
+            return d;
         }
 
         static QueueEntry QueueFromJson(Dictionary<string, object> o)
@@ -891,6 +894,7 @@ namespace Lemrov.Save
                 NodeId = Json.GetString(o, "node"), MonsterId = Json.GetString(o, "monster"),
                 Minutes = Json.GetInt(o, "minutes"), Elapsed = Json.GetDouble(o, "elapsed"),
                 Limit = limit, Amount = Json.GetInt(o, "amount"), Done = Json.GetDouble(o, "done"),
+                ItemId = Json.GetString(o, "item"), OnlyNew = Json.GetBool(o, "onlyNew"),
             };
         }
 

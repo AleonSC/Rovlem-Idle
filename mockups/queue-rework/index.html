@@ -1,0 +1,83 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="q.css"></head><body>
+<div id="out"></div>
+<script>
+const C={wc:'#6fa34a',mi:'#8c8f9a',sm:'#d0823c',co:'#c2483f'};
+const dia='<span class="dia"></span>';
+const ib=(i,x='')=>`<div class="ibtn ${x}"><img class="px" src="${i}.png"></div>`;
+const chip=(img,t,cls='')=>`<span class="gchip ${cls}">${img?`<img class="px" src="${img}.png">`:dia}${t}</span>`;
+const head=(running)=>`<div class="head"><div class="frame"><img class="px" src="queue.png"></div>
+ <div class="col"><div class="plank"><span>◆ ACTION QUEUE ◆</span></div><div class="sub">Plan up to 24 hours. Each step runs until its goal or its time cap, then the next starts. Works offline.</div></div>
+ <div class="btns">${running?'<span class="btn">Skip to next</span><span class="btn">Pause</span>':'<span class="btn pri">Start queue</span>'}<span class="btn gh">Clear</span></div></div>`;
+// timeline: [color, icon, expectedH, capH, label, running]
+function timeline(segs,end){
+ const tot=segs.reduce((a,s)=>a+s[3],0);
+ let h='';for(const s of segs){const w=s[3]/24*100, e=s[2]/s[3]*100;
+  h+=`<div class="seg2 ${s[5]?'run':''}" style="width:${w}%;background:linear-gradient(90deg,${s[0]} ${e}%,transparent ${e}%),repeating-linear-gradient(135deg,${s[0]}88 0 5px,${s[0]}44 5px 9px)"><img class="px" src="${s[1]}.png">${s[4]}</div>`;}
+ let t='';for(let i=0;i<=24;i+=3)t+=`<span style="left:${i/24*100}%">${i}h</span>`;
+ const hh=Math.floor(tot),mm=Math.round((tot-hh)*60);
+ return `<div class="bc dim tl"><div class="line"><span class="lab">PLANNED</span><span class="big">${hh}h ${mm}m</span><span class="free">at most, of 24h · ${Math.floor(24-tot)}h ${60-mm}m free</span><span class="end">expected done in <b>${end}</b></span></div>
+ <div class="track">${h}</div><div class="ticks">${t}</div>
+ <div class="free" style="font-size:11px;color:var(--dim);display:flex;gap:14px"><span><span style="display:inline-block;width:14px;height:8px;background:var(--gold);vertical-align:middle;margin-right:5px"></span>expected time to the goal</span><span><span style="display:inline-block;width:14px;height:8px;vertical-align:middle;margin-right:5px;background:repeating-linear-gradient(135deg,#d9ad5588 0 4px,#d9ad5533 4px 7px)"></span>rest of the time cap (only if the goal runs long)</span></div></div>`;
+}
+const runCard=`<div class="bc run"><div class="row"><div class="frame"><img class="px" src="tree_oak.png"></div>
+ <div class="c"><div class="kick2">${dia}NOW</div><div class="nm">Woodcutting: Oak Tree</div><div class="st">412 Oak logs · 3 Bird nests so far</div></div>
+ ${chip('woodcutting','UNTIL LEVEL 35')}</div>
+ <div class="goal">
+  <div class="gbox"><div class="h">${dia}GOAL · LEVEL 35</div><div class="v">Level 32 <small>/ 35 · 61% of the way</small><span class="r">about 48m left</span></div><div class="bar"><i style="width:61%;background:${C.wc}"></i></div></div>
+  <div class="gbox capx"><div class="h"><img class="px" src="icon_time.png">TIME CAP</div><div class="v">38m <small>/ 2h</small><span class="r" style="color:var(--dim)">ends early at the goal</span></div><div class="bar"><i style="width:32%;background:var(--bl)"></i></div></div>
+ </div></div>`;
+function row(n,well,name,sub,chips,eta,etaWarn,open,ed){
+ return `<div class="qrow ${open?'open':''}"><div class="idx"><span>${n}</span></div><div class="well"><img class="px" src="${well}.png"></div>
+ <div class="t"><div class="nm">${name}${sub?`<small>${sub}</small>`:''}</div><div class="chips">${chips}<span class="eta ${etaWarn?'warn':''}">${eta}</span></div></div>
+ <div class="acts">${open?'<span class="btn sm gh">Done</span>':'<span class="btn sm">Edit</span>'}${ib('chevron_up')}${ib('chevron_down')}${ib('icon_close','x')}</div>${ed||''}</div>`;
+}
+const goalSegs=(sel,combat)=>`<div class="segs">${[['Time only','icon_time'],['Level','icon_xp'],['Count',''],['Until found','']].filter(g=>!(combat&&g[0]=='Level')).map(g=>`<span class="${g[0]==sel?'sel':''}">${g[1]?`<img class="px" src="${g[1]}.png">`:dia}${g[0]}</span>`).join('')}</div>`;
+const pick=(img,name,sub,sel,rare)=>`<div class="pick ${sel?'sel':''} ${rare?'rare':''}">${sel?'<i class="ck"></i>':''}<img class="px" src="${img}.png"><span>${name}</span>${sub?`<b>${sub}</b>`:''}</div>`;
+const stp=(v)=>`<div class="stp">${ib('icon_minus')}<div class="val">${v}</div>${ib('icon_plus')}</div>`;
+const capLine=(v,fit)=>`<div class="ln"><div class="lbl">TIME CAP</div>${stp(v)}<div class="quick"><span class="btn sm gh">${fit}</span><span class="btn sm gh">Max</span></div><div class="note" style="margin-left:10px">the step never runs past this, goal or not</div></div>`;
+
+const edCount=`<div class="ed">
+ <div class="ln"><div class="lbl">GOAL</div>${goalSegs('Count')}</div>
+ <div class="ln"><div class="lbl">COUNT WHAT</div><div class="picks">
+   ${pick('smithing','Smelts','actions')}${pick('bar_iron','Iron bar','gained',1)}${pick('ore_iron','Iron ore','used up')}</div>
+   <div class="note" style="margin-left:8px;padding-top:4px;max-width:330px;line-height:1.5">Pick what to count: each action, an item you <b>gain</b>, or an item you <b>process</b> (use up).</div></div>
+ <div class="ln"><div class="lbl">AMOUNT</div>${stp('200')}<div class="quick"><span class="btn sm gh">50</span><span class="btn sm gh">100</span><span class="btn sm gh">500</span><span class="btn sm gh">All mats · 212</span></div></div>
+ ${capLine('2h','Fit goal · 1h 30m')}
+ <div class="foot"><span class="dia"></span><div class="note g">200 Iron bars needs about <b>1h 20m</b> and <b>400 Iron ore</b>: you have 424, and step 1 adds about 500.</div></div>
+</div>`;
+const edFound=`<div class="ed">
+ <div class="ln"><div class="lbl">GOAL</div>${goalSegs('Until found',1)}</div>
+ <div class="ln"><div class="lbl">FIND</div><div class="picks">
+   ${pick('iron_sword','Iron sword','1%',1,1)}${pick('bronze_sword','Bronze sword','3%')}${pick('bar_iron','Iron bar','8%')}${pick('hide_hard','Hard hide','10%')}${pick('slot_body','Any gear','4%')}</div></div>
+ <div class="ln"><div class="lbl">HOW MANY</div>${stp('1')}<div class="quick"><span class="segs"><span class="sel">Any</span><span>Only if new to me</span></span></div></div>
+ ${capLine('4h','For 90% · 6h 20m')}
+ <div class="foot"><span class="dia"></span><div class="odds"><div class="note g">About <b>36 kills an hour</b>; 1 Iron sword in 4h: <b>76% chance</b>. Typical wait 2h 50m.</div><div class="bar"><i style="width:76%;background:var(--gold)"></i></div></div></div>
+</div>`;
+
+const edThief=`<div class="ed">
+ <div class="ln"><div class="lbl">GOAL</div>${goalSegs('Until found')}</div>
+ <div class="ln"><div class="lbl">FIND</div><div class="picks">
+   ${pick('shadowweave_vest','Shadowweave Vest','STEALTH +4',1,1)}${pick('bar_duskite','Duskite bar','3%')}${pick('cloth','Cloth','15%')}${pick('ore_iron','Iron ore','23%')}</div>
+   <div class="note" style="margin-left:8px;padding-top:4px;max-width:300px;line-height:1.5">Stealth gear is one of a kind: the step stops at the first one. You don't have it yet.</div></div>
+ ${capLine('3h','For 90% · 4h 40m')}
+ <div class="foot"><span class="dia"></span><div class="odds"><div class="note g">About <b>1 in 800 attempts</b> (≈ 2h at your 71% success); within 3h: <b>78% chance</b>. If it drops, the queue moves on right away.</div><div class="bar"><i style="width:78%;background:var(--gold)"></i></div></div></div>
+</div>`;
+const timelineSegs=[[C.wc,'tree_oak',.8,1.37,'48m',1],[C.mi,'rock_iron',2.17,3,'500'],[C.sm,'bar_iron',1.33,2,'200'],[C.co,'bandit',2.85,4,'Iron sword'],[C.wc,'tree_oak',6,6,'6h']];
+const listHead=`<div class="sec">UP NEXT<small>4 steps</small><i></i></div>`;
+function list(openN){
+ return `<div class="list">${listHead}
+ ${row(1,'rock_iron','Mining: Iron Rock','',chip('ore_iron','500 Iron ore gained')+chip(null,'cap 3h','capx'),'≈ 2h 10m')}
+ ${row(2,'bar_iron','Smithing: Iron Bar','',chip('bar_iron','200 Iron bars gained')+chip(null,'cap 2h','capx'),'≈ 1h 20m',0,openN==2,openN==2?edCount:'')}
+ ${openN==4?row(3,'breakin_warehouse','Thieving: Warehouse','',chip('shadowweave_vest','Until found: Shadowweave Vest')+chip(null,'cap 3h','capx'),'≈ 2h · 78% within cap',1,1,edThief)
+  :row(3,'bandit','Fight Bandit','',chip('iron_sword','Until found: Iron sword')+chip(null,'cap 4h','capx'),'1% a kill · 76% within cap',1,openN==3,openN==3?edFound:'')}
+ ${row(4,'tree_oak','Woodcutting: Oak Tree','',chip(null,'Time only · 6h','capx'),'')}
+ <div class="qend">${dia}Then: idle.</div></div>`;
+}
+const shots=[
+ [list(0),'Overview: the timeline shows each step, solid to its expected finish and striped to its cap. The running card shows the goal and the cap side by side. Each waiting row is one line: its goal chip, cap, and estimate.'],
+ [list(2),'Edit a step (Count): count actions, an item gained, or an item used up (processed). Quick amounts, "All mats", and a time cap with "Fit goal".'],
+ [list(3),'Edit a step (Until found): pick any drop or output (chance shown), or "Any gear". The note gives the odds of finding it within the cap.'],
+ [list(4),'Until found on Thieving: queue a break-in until its stealth gear piece drops (here the Shadowweave Vest, about 2h on average), then move on.'],
+];
+document.getElementById('out').innerHTML=shots.map((s,i)=>`<div class="wrap" id="s${i}">${head(1)}${timeline(timelineSegs,'about 13h 10m')}${runCard}${s[0]}<div class="cap2">${s[1]}</div></div>`).join('');
+</script></body></html>
