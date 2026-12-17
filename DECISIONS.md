@@ -37,6 +37,11 @@ Entry format:
   sparkle), shown while tending in place of the pitchfork; the worker is drawn in front of the animal.
 - Why: the owner wanted the character to do something different for each care kind, and approved the mockup as shown.
 
+## 2026-12-17: Monsters drop raw meat
+- Decision: once Butchery was in, monsters drop its raw meats as small cargo extras (15-30% a kill): Chicken and
+  Goblin raw chicken, Bandit rabbit, Troll goat, Wyvern mutton, Frost Giant yak. Undead, stone and astral foes don't.
+- Why: owner: "add meat drops to monsters now that butchery is in", after the fish and egg drops.
+
 ## 2026-12-17: Egg and milk dishes
 - Decision: add Omelette, Custard, Cheese and Fish Pie to Cooking's Meals, so Husbandry's eggs and milk have a use.
   Picked from a longer list (Boiled Egg, Fish Cakes, Potato Gratin, Honey Cake were left out).

@@ -352,6 +352,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp,
     eggs and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
     Raw fish comes as a small extra from Goblins (perch), Bandits (trout), Trolls (pike) and Wyverns (sea bass).
+    Raw meat too: Chickens and Goblins (chicken), Bandits (rabbit), Trolls (goat), Wyverns (mutton), Frost Giants (yak).
     Every monster outside the Training Yard also tops up Ranged and Magic (`ContentDb.CombatSupplies`): arrows of its
     level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.
