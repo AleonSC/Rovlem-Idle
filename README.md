@@ -642,8 +642,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
   choice. Node and boss steps count a stat's growth since the step began, so they finish offline too and stop the
   action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
-  bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give no proficiency and
-  ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
+  bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give their skill XP
+  and a little loot (`QuestNode(..., loot)`), but no proficiency, and ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
   Quests: The Hen Thief (Town Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
   and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
   the rift, mine starstone, inscribe soul glyphs, forge the Star Anchor from 10 astralite + 10 aurorite bars, beat the

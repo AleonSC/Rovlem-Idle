@@ -555,8 +555,12 @@ static partial class Tests
         Check(g.StartSkill("foraging", "henhouse", out why) == false && why.Contains("The Hen Thief"), "the henhouse waits for the quest: " + why);
         Check(g.QuestTalk(id) == null, "talk");
         double before = g.State.Stats.Get(Stat.SkillSeconds("foraging"));
+        double foragingXp = g.State.Skill("foraging").Xp;
+        long feathers = g.State.Bank.Count("feather");
         IdleQuestNode(g, q);
         Check(g.State.Stats.Get(Stat.SkillSeconds("foraging")) - before <= 10 * 60, "the feather trail takes minutes, not hours");
+        Check(g.State.Skill("foraging").Xp > foragingXp, "quest node work gives its skill XP");
+        Check(g.State.Bank.Count("feather") > feathers, "and a little loot (feathers)");
         Check(g.QuestHandIn(id) != null, "no shrimp, no bait");
         g.DevGive("shrimp", 40);
         Check(g.QuestHandIn(id) == null && g.State.Bank.Count("shrimp") == 30, "10 shrimp handed in");
@@ -614,8 +618,9 @@ static partial class Tests
 
         IdleQuestNode(g, q); // read glyphs: uses Silverbark
         Check(g.State.Bank.Count("bark_silver") == 300 - q.Step("read_glyphs").Count, "reading uses one Silverbark an action");
+        long smoke = g.State.Bank.Count("glyph_smoke"); // reading's loot adds a few
         IdleQuestNode(g, q); // ward the lantern: sapphires and smoke glyphs
-        Check(g.State.Bank.Count("sapphire") == 0 && g.State.Bank.Count("glyph_smoke") == 0, "warding uses its materials");
+        Check(g.State.Bank.Count("sapphire") == 0 && g.State.Bank.Count("glyph_smoke") == smoke - 20, "warding uses its materials");
         IdleQuestNode(g, q); // slip past the Lightkeepers: thieving, can fail
         Check(g.State.Stats.Get(Stat.SkillFails("thieving")) > 0, "sneaking can get you caught");
 
@@ -754,6 +759,7 @@ static partial class Tests
             {
                 checkedNodes++;
                 Check(g.KeepChance(n) == 0 && g.ExtraChance(n) == 0, n.Id + ": no shop keep/double chance");
+                Check(n.Outputs.Count > 0 && n.Xp > 0, n.Id + ": quest nodes give a little loot and their skill's XP");
             }
         }
         Check(checkedNodes > 0, "there are quest nodes");

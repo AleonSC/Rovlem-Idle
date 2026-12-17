@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Quests: a quest's node steps now give a little loot as you work them (feathers, mint, smoke and void glyphs, starsteel ore or coins, about a third of a normal node's), on top of the skill XP they already gave
 - Farming and Husbandry: every plot and pen slot card is now the same height, with its buttons on the card's floor. An empty one has a single "Choose a seed" / "Choose an animal" box that opens a list of what you hold (locked with the level while yours is too low). The compost bin's Weeds and Burnt Food rows became one "Add junk" box: pick a junk, then Add 1 or Add all
 - "Sell all unlocked" no longer sells wish orbs, god relics or tier 0 weapons (one-of-a-kind finds, like stealth gear already)
 - Tutorial: the log and ore steps' button now reads "Show him" instead of "Hand them over", since Hale never takes your items

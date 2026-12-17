@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Quest nodes give a little loot and skill XP
+- Decision: quest-only nodes give small loot (about a third of a normal node's: the skill's own material and/or coins;
+  a coin purse for one-action steps) and XP in the skill they use (kept at a normal node's rate for their level).
+- Why: the owner: "quests nodes should give small loot and also give small exp in the skill theyre using."
+
 ## 2026-12-17: One Choose box for plots, pens and the compost bin; equal-height cards (mockup approved)
 - Decision: build `mockups/pen-choose` as shown: every pen slot and farm plot card is one height (the buttons sit on
   the card's floor); an empty one has a single Choose an animal / Choose a seed box that opens a picker popup like the

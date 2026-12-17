@@ -177,7 +177,9 @@ and, at 99, gloves with a perk of their own.
 - **Daily tasks**: 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
   double at 11 days.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
-  bonuses and new nodes. Three so far (start, mid, endgame).
+  bonuses and new nodes. Three so far (start, mid, endgame). A quest's train steps work a quest-only node: it gives
+  its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
+  material and/or coins).
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
 
 ## Helpers
