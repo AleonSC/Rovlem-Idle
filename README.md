@@ -26,13 +26,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
-| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
+| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet, upgrade and quest, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. Save safety, in layers: atomic write + `.bak`; a damaged main file is quarantined and the `.bak` (then the newest readable snapshot) loads; **snapshots** (`snap_<id>_<ticks>_<tag>`: newest 5 at most hourly, one a day for a week, and the save before each version migration and each restore), restorable in Settings → Data; `saveSerial` refuses a save from a stale second window (`SaveConflictException`); export as a code or a file in `persistentDataPath/backups` (`Game/SaveFiles`; import also takes a raw save JSON); `Backups.ShouldRemind` nudges on load when no export for 3 days. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
 | `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Lemrov.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Banner` (the house style's parts: README "UI style"), `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Throttle` (time-based "every N seconds"), `Motion` (arc/easing for flyers), `FoldMotion` (animated folds for node groups, node cards, Needs boxes, loot tables, the rank side-tab, the foreman bar, the farm field and pens, the shrine and altar, Statistics and Settings folds, and shop groups/sections: body slides, gold line sweeps), `Clickables` (what counts as clickable for hover/cursor/click sound), `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen` (title screen; its motion: `MenuFx`: intro, wordmark glint, backdrop drift, motes, light rays, Continue shine, the switch to another adventurer (old hero steps out, old scene fades, card grows from the row, hero drops in), the step back on Continue), `Transitions` (launch splash, keep doors + offline report on entering a profile; seam dust, seal glint, the game screen settling as they open), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel` + `.Cards` (the Gear popup, your nameplate, the rotation) + `.Bar` (the loadout bar: Rotation, Style, Food, Gear buttons; the fold headers) + `.Header` (a skill-page header for the style you fight with), `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` gear picker, `DailyWindow`) and popups (`ProficiencyTree`, `SkillProficiencyWindow`, `StyleProficiencyWindow`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `StatsGraphs` (the Statistics panel's charts), `FoodBox`, `StylePage` (a combat style page: `AbilitiesCard` and `SkillTreeView` tabs; Hitpoints' tree alone), `VitalsCard` (the Hitpoints page's vitals), `LootTable`, `RankBar`, `ForemanBar`, `SkillAbout` (a skill's About window)). `Scenes/`: the animated `CombatScene`, `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`, sharing `SceneKit` (background strip, helper looks, `PopLayer` pooled pop-ups and splats). `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs), `LootFlight` (rare finds fly to the Bank or Pets entry) and `Magnifier` (a draggable box that enlarges part of the screen; taps inside it reach what it shows. Opened from the More sheet in portrait (phone or desktop), or a top-bar icon on phones in landscape. While on, the game panel renders into a texture that a second panel draws). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Lemrov.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `banner` (the house style's parts), `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `LemrovTheme.tss`: default control theme. |
-| `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
+| `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `MusicImporter`. |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
 | `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 
@@ -42,7 +42,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 ### Core rules
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Pottery & Glass, Workplaces).
   Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
@@ -63,7 +63,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`). The skill header shows it under the xp bar; its button
   opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
 - **Burning** (`Skills/Burning.cs`, `Game.RollBurn`, `GameRules.Burn*`): Cooking dishes (`NodeDef.Burns`, every
-  Cooking node but the `brew_` teas) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
+  Cooking node but the `brew_` teas and the `butcher_` recipes) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
   the recipe and with its proficiency, adding up. Counted as junk (`Stat.SkillJunk`). A save that can no longer burn
   anything and never had one gets one on load (`Game` constructor), so the completion log stays finishable.
 - **Butchery** (`Skills/Butchery.cs`, `ContentDb.Butchery.cs`, `NodeDef.Butchers`): Cooking's `butcher_<animal>`
@@ -79,13 +79,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Test: `RecipePace`.
 - **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerProficiency` / `PreserveCap`):
   one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
-  gathering nodes (no inputs, or a farm plot) skill level and node proficiency each give up to +50% at 99; the shop's
+  gathering nodes (no inputs, a farm plot or a pen animal) skill level and node proficiency each give up to +50% at 99; the shop's
   Surplus, gloves, devotion and thieving stealth add on any node. Recipes get keep-materials instead (proficiency up to 20%,
   plus Thrift and gloves), capped at 80%. So at base gathering pulls ahead as you level: an hour of it feeds 1.25 hours
   of processing at level 1, 2 at level and proficiency 99. A new source (skill proficiency, a perk) adds in `ExtraChance`, so the
   `ExtraResources` test sees it.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
-- **Offline**: on load or resume, the whole time since the last save runs through `Game.Tick` in 60s chunks, the
+- **Offline**: on load or resume, the whole time since the last save runs through `Game.Tick` in 60s chunks (600 s while idle with no foreman working), the
   same code as live play, so offline and online give the same results (idle time too: the Exchange restocks,
   foremen gather, history moves on). Dates (daily reset, achievement and pet dates) follow simulated time.
   `OfflineProgress.Claim` counts from the latest clock any save has seen (`ClockHighUtc`). If the clock is now
@@ -113,9 +113,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   is saved (`item`, `onlyNew` on each step).
 
 ### Economy
-- **Money & shop**: coins come from selling items (Shop → Sell only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter sits at the
-  top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
-  (tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
+- **Money & shop**: coins come from selling items (Shop → Sell items only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter sits at the
+  left of the shop header, beside its icon. Shop → Buy items sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
+  ("Upgrades" in landscape: tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves):
   - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
     `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
@@ -130,7 +130,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     encyclopedia for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
   - **Thrift / Surplus** (processing skills only): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
-    8K) +2.5% per level to double the output. Both add to proficiency's chances (`Game.KeepChance` / `Game.DoubleChance`).
+    8K) +2.5% per level to double the output. Both add to proficiency's chances (Thrift in `Game.KeepChance`, Surplus in `Game.ExtraChance`).
   - **Overtime** (not in the shop: a small worker button in the bottom-left corner of the skill's work scene, shown once a
     worker is hired, opens a popup; `OvertimeWindow.cs`, `Game.BuyOvertime`): pay for 1 h shifts (up to 8 h booked;
     Max books as many as fit and you can pay, `Game.OvertimeMaxShifts`). While it runs the button goes gold with the time left beside it. Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
@@ -145,7 +145,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     plots or pens (`Game.CrewTimeLeft` / `SpendCrewTime`). Hiring the first worker (`Game.Buy`) ends it and refunds
     the coins its time left cost (`GameState.TempWorkersPaid`, shrunk as the time is used). Saved as `"tempWorkers"`
     (`left`, `paid`; additive).
-  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 60 (Master),
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/encyclopedia/overtime counted), items only: no XP,
@@ -172,9 +172,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and refills it when it comes back; turning it off in the item's card clears the ghost. Old saves' single
   `"bankPlaceholders"` switch becomes per-item placeholders for the ghosts they had.
   Locked items can't be sold anywhere. "Sell all unlocked" in Shop → Sell (`Game.SellAllUnlocked()`) sells
-  everything else except coins, your equipped
-  food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
-  upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+  everything else except coins, items worth nothing, stealth gear, your combat food and tea, and potions on the belt
+  (`Game.SellsWithAll`); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
@@ -189,6 +188,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 
 ### Combat and gear
 - **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.
+  HP is 100 + 10 per Hitpoints level above 1 (`GameRules.StartingHp`/`HpPerHitpointsLevel`) and never regenerates on its
+  own: you heal by eating, Mint Mending or lifesteal.
   - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Ranged** (2.0 s,
     ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
     is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** and gear defence,
@@ -200,8 +201,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     monster has one too (`MonsterDef.CombatLevel`, mean of Attack and Defence); cards colour it by
     `CombatFormulas.MatchupOf` (at or below yours / up to 10 above / beyond). Weapons and style armour need their own
     style's level; any-style pieces (jewellery) need your best style (`CombatStyle.BestLevel`).
-  - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Ranged and Magic can't attack without it; Melee needs
-    none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
+  - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Ranged and Magic can't attack without it, except with
+    a tier 0 weapon (`EquipStats.NoAmmo`: no ammo used, no ammo bonus); Melee needs none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
     live and offline alike. Ammo is used hit or miss, after the damage roll.
   - **Stances** (`Stances.cs`): picked per style in the Combat panel's Style popup (the loadout bar's Style button). Melee: Faster (quicker, weaker),
     Stronger (slower, harder), Cautious (+25% defence, only attacks after each enemy attack, 15% less damage). Ranged:
@@ -225,7 +226,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
     Hitpoints has one too, the **Survival tree** (`Talents.HasTree`, `Talents.Survival`): always on, shown on the
     Hitpoints page below its `VitalsCard` (a `StylePage` with no Abilities tab). Its effects (max HP, damage taken, Last
-    Stand, food healing, Light Eater, knock-out, auto-eat line, Undying) are rules in `PlayerHealth`, which takes
+    Stand, food healing, Light Eater, knock-out, auto-eat line, after-kill eating (Steady Breath), Undying) are rules in `PlayerHealth`, which takes
     `GameContent` for them; `CombatAction` applies damage taken and Undying (once per monster, not saved).
   - **Abilities** (`Combat/Abilities.cs`, `Game.Abilities.cs`, `ContentDb.MeleeAbilities` / `RangedAbilities` / `MagicAbilities`,
     drawn by `AbilitiesCard` + `.Drag`):
@@ -259,15 +260,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
     (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. The last five hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes), and the Astral Rift aurorite or better (starsteel lets a hit through past the eat line).
-    The Rift is the only source of astralite ore and rift hides (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
+    Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster needs an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-7; your tier is the average of helmet, body and legs): each tier you're behind gives it +50% accuracy and +60% max hit (`GameRules.TierBehindAccuracy`/`TierBehindDamage`); cards show "TIER N" on the portrait.
+    The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
-    keep what they reached. Combat shows the route as one sideways row: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows your odds
-  ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
-- **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
-  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons in their own
-  style, armour and jewellery in any one style).
+    keep what they reached. Combat shows the route as one sideways row: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows You hit / It hits
+  rows (chance, swing time, its max hit) and the time and XP per kill, as does its wiki page.
+- **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
+  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in
+  their own style, shields and jewellery in your best style).
   - **Gear ladder** (`GearLadder` test): every style's tiered gear (swords and plate, leather and robes, bows and
     staves) is worn at 1/10/20/40/60/80/90 with the same bonus multiple at each step. Only the Astral Bow and Staff
     sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
@@ -299,6 +300,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
+    **Tier 0 weapons**: Oddly-Shaped Bow (Ranged), The Stick You Found As A Kid (Magic) and Undeniably Legendary Heroic
+    Item (Melee), each a 2% drop from the Training Yard dummies, one of each (`Unique`), never crafted, worn at 1; they
+    need no ammo and get no ammo bonus (`EquipStats.NoAmmo`).
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail. `Game.EquipBest` (no button
     since the Equipment restyle; kept for code and tests) picks the best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
     a worn weapon is only swapped for one of the same style, and empty hands only take a weapon whose arrows or glyphs
@@ -333,21 +337,23 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     only in their skill's gear set (`Outfits.WrongSet`/`SkillOf`), no combat stats. Each has its own `GlovePerk`:
     Woodcutting bird nests, Mining sapphires, Fishing catches already cooked, Foraging no junk, Thieving caught half as
     often, Sailing 15% faster, Smithing +15% keep, Cooking +15% double, Crafting double proficiency XP, Fletching clicks
-    push twice as far, Inscription coins worth 25% of what it makes. Rules in `SkillAction` and `Game.Shop.cs`.
+    push twice as far, Inscription coins worth 25% of what it makes, Farming plots restart 25% grown, Cartography surveys 25% chance to count twice (Devotion, Herblore and Husbandry: see their skills). Rules in `SkillAction` and `Game.Shop.cs`.
 
 ### Skills
 - **Resource chains**: every product feeds something. Mining, Fishing, Smithing and Cooking are described here.
   - Gathering feeds processing: ores → Smithing bars; raw fish → Cooking.
-  - **Food ladder** (Fishing and Cooking at the same level): shrimp (1, heals 60), perch (10, 240), trout (20, 480),
-    mackerel (30, 720), salmon (40, 1000), pike (45, 1150),
-    sea bass (50, 1300), catfish (55, 1450), glimmerfin (60, 1600), sturgeon (70, 2000), moonray (80, 2400). Fishing
+  - **Food ladder** (Fishing and Cooking at the same level): shrimp (1, heals 28), perch (10, 46), trout (20, 70),
+    mackerel (30, 94), salmon (40, 120), pike (45, 140),
+    sea bass (50, 150), catfish (55, 170), glimmerfin (60, 180), sturgeon (70, 220), moonray (80, 260); anglerfish
+    (Cooking 90, 350; raw only from monsters); dishes Hearty Fish Stew (85, 330), Glazed Moonray (92, 380), Starfeast
+    Platter (99, 460). Fishing
     files its spots by water: Coast (shrimp, mackerel, sea bass, moonray), River (trout, salmon, catfish, sturgeon), Lake (perch, pike,
     glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin, moonray and anglerfish.
   - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
     duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
     duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
-  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 50, iron 100, steel 200, duskite 400,
-    starsteel 800 bars).
+  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 25, iron 50, steel 100, duskite 200,
+    starsteel 400 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
   - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp,
     eggs and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
@@ -365,7 +371,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   so 20 on Grassland, 34 in the Kingswood, ~190 on Mirror Lake, ~1100 on Whitepeaks, ~2600 on the Tower Isle) chart it (`State.MapCharted`, saved as "map") and
   open the tiles around it. Charting a tile stops the survey unless auto explore is on (`State.MapAutoExplore`,
   `Game.SetAutoExplore`): then the node goes on to its next tile.
-  Some tiles turn up coins or a bird nest when charted (fixed per tile, `Cartography.Find`). A node with nothing in reach
+  Every survey pays a few coins (more on higher land). Some tiles turn up coins or a bird nest when charted (fixed per tile, `Cartography.Find`). A node with nothing in reach
   is locked (`Ranks.NodeLock`); with everything charted it still trains (patrol). Career: Wanderer, Surveyor (40, a
   Raft from Crafting: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
   head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; tools: spyglasses; Explorer's
@@ -383,7 +389,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Hills), Royal Oak (Woodcutting 25; 12 Kingswood), Marsh Herb Beds (Foraging 30, mint and sage; 10 Hollow Marsh),
     Mirror Lake Deeps (Fishing 48; 6 Mirror Lake), Old-Growth Yew (Woodcutting 65; 10 Old-Growth Pines), Starfall Seam
     (Mining 75; 2 Starfall Crater). The card's lock says how many are charted.
-  - **Map table** (Cartography's recipes, the one gathering skill with inputs): Inscription writes Parchment from any
+  - **Map table** (Cartography's recipes; with Farming's Sift Weeds, the only gathering nodes with inputs): Inscription writes Parchment from any
     bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
     (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
     each when you have one, for a second roll of the coins and rare finds; cargo (`Drop.Cargo`) isn't rolled again
@@ -409,11 +415,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
     diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
-    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
+    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Hay Rack, Altar, Apothecary Table, Raft, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
     Stove, Wheelbarrow, Crowbar (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
-  - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
+  - Feathers also drop from Wyverns, Skeletons, Elder Drakes, Frost Giants and Titans, so late totems don't send you back to Chickens.
 - **Devotion** (processing, `ContentDb.DevotionSkill`, `Core/Devotion/Devotion.cs`, `Core/Game.Devotion.cs`).
   Career: Acolyte, Priest (an Altar, Crafting), High Priest. Acolyte's Gloves: 25% chance a burn spares its offering
   (`GlovePerk.Devout`).
@@ -421,7 +427,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Meridane 10, Varkhul 25, Pellwick 40, Korrath 55, Morvaine 70; one at a time, free to switch, `Game.Worship`).
     **Pyres** (`NodeDef.Pyre`, one per log, Kindling 1 to Elderwood 90) burn a log plus one of the patron's
     **offerings** (`GodDef.Offerings`: crops for Solenne, copper to gold ores and bars for Aurel, raw fish for
-    Meridane, ores and bars for Varkhul, gems for Pellwick, swords for Korrath, ash/bones/hides for Morvaine): the
+    Meridane, ores and bars for Varkhul, gems for Pellwick, swords for Korrath, ash, Burnt Food, bones and hides for Morvaine): the
     player's pick (`Game.SetOffering`) or the best held. `Game.Inputs`/`HasInputs`/`TakeInputs` add the offering. Each
     burn leaves Ash and wins **favor** = offering × the pyre's `Scale` (0..`Devotion.MaxFavor` 10,000 per god,
     `State.Favor`). Favor fades 1% of a full bar an hour for every god, offline too (`Game.TickFavor` in `Tick`).
@@ -456,7 +462,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
   `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm
-  chores" group (Pulling Weeds 1: weeds; Tilling Soil 5, Gathering Water 12, Planting Seeds 20, Mending Fences 30: a coin
+  chores" group (Pulling Weeds 1: weeds; Sift Weeds 3: see below; Tilling Soil 5 (also bones), Gathering Water 12, Planting Seeds 20, Mending Fences 30: a coin
   wage; each with a ~5% seed; Picking Vegetables 35: one random vegetable) and **vegetable beds** (tier 0). **Farmer** (40, claims the Wheelbarrow): **herb planters**
   (tier 1). **Farm Owner** (60, guild fee): **fruit trees** (tier 2) and hired farmhands (`Game.PlotRankLock`). The first
   bed is open; the rest unlock in order within their tier for a Farming level and coins (`Game.UnlockPlot`;
@@ -464,7 +470,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   are **crops** (`NodeDef.Plot`), each growing only in its tier's plots (`NodeDef.PlotTier`; its Rank is at least the
   tier; groups Vegetables / Herbs / Fruit trees, `ContentDb.FarmTierGroups`): you choose which seed to plant in an empty
   plot (`Game.Plant(plot, crop)`), which needs the crop's Farming level (and rank) and uses one of its seed
-  (`NodeDef.Seed`). **Seeds are loot**: monster drops, pickpocket targets, bird nests and chores; tree **saplings** are
+  (`NodeDef.Seed`). **Seeds are loot**: monster drops, pickpocket targets, bird nests, chores and Sift Weeds; tree **saplings** are
   rare drops from Wyvern up. A planted plot grows on its own, whatever you're doing and offline, over the crop's grow
   time (`ActionSeconds`: proficiency, tools and encyclopedia shorten it, workers don't). A ripe plot waits until you harvest it
   (`Game.Harvest(plot)`, instant: the crop, XP and proficiency of one action, and the pet/wish-orb rolls for the whole grow
@@ -475,7 +481,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `State.AutoCompost` on (saved as "farm.autoCompost", default on) each planting, a farmhand's replant and a tree's
   new crop takes one (`FarmPlot.Composted`, saved per plot as "compost"), and that harvest gives
   `GameRules.CompostBonus` (+25%) more of its crop, the fraction rolled (`Game.CompostBonus`). **Sift Weeds**
-  (`NodeDef.SiftsSeeds`, `Skills/Sifting.cs`): a Farm chores recipe (5 Weeds, the one Farming node with inputs) whose
+  (`NodeDef.SiftsSeeds`, `Skills/Sifting.cs`): a Farm chores recipe (Farming 3; 5 Weeds, the one Farming node with inputs) whose
   drops are `Sifting.Loot(game)`: `GameRules.SiftSeedChance` (25%) shared over the seeds of crops you can plant now
   (`Game.CropOpen`), weight 1/(i+3) lowest first; its `Outputs` list every non-tree seed so sources and the log see it.
   Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
@@ -486,7 +492,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   card: they are planted from the beds) (proficiency, seeds, "+ Plant"
   into the first empty plot of its tier). The skill's workers are **farmhands**: the first works the last open plot,
   the next the one before; they replant its crop when a seed turns up and harvest it as soon as it ripens. No foreman,
-  overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when planted) count from Farming's gear set
+  overtime or dailies. Outfit and Farmer's Gloves (a plot, or a tree fruiting again, starts 25% grown) count from Farming's gear set
   even while you wear another. Pet: Clover the Rabbit; tools: hoes; career workplace: the Wheelbarrow. Saves before v14
   (one plot per crop) fill the field with what was growing; a v14 save that had worked its field starts at Farmer
   (v15); v15 saves keep their open beds, and the old picking jobs (Pick Potatoes …) move to the chores (v16).
@@ -495,16 +501,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's proficiency to 0 at proficiency 50
     (`GameRules.ForageCleanProficiency`). XP and proficiency either way. The node card's Loot list and the wiki show the
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
-    Counted as `skill.junk.*` (Statistics → General).
+    Forager's Gloves (`GlovePerk.NoJunk`) remove junk entirely. Counted as `skill.junk.*` (Statistics → General).
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
   (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
   queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 150), Cotton Bush (15, 1-2 Cotton: woven into cloth for Magic robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
-  food, heals 750), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 1300), Cliffside Nests (70, a bird
-  nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
-  Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
+  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into cloth for Magic robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  food, heals 98), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 150), Cliffside Nests (70, a bird
+  nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 230), Silverbark Thicket (90, 1-2 Silverbark for
+  Inscription), Starbloom Glade (99, Starbloom: heals 310, the best raw food, + 3% sapphire). Flax → Bowstring
   (Crafting) → every bow, and Flax → Thread → leather armour. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
 - **Herblore** (processing, `ContentDb.Herblore.cs`, `Core/Items/Potions.cs`, `Core/Game.Potions.cs`): brew herbs,
   fruit, bark, ash and bones with an **Empty Vial** into 14 potions (`PotionRows`, levels 1-95; recipes `brew_<id>`,
@@ -545,7 +551,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Top**: the same with two combinations: Void (75, smoke+dust), Soul (90, storm+magma).
   - **Staves** (`ContentDb.StaffInscriptions`): Inscription finishes the blank staves Crafting carves, with one glyph
     per wood: Wooden (5, 10 Air), Oak (15, 10 Earth), Willow (25, 10 Fire), Maple (45, 10 Storm), Yew (62, 10 Magma),
-    Ironwood (78, 8 Void), Elderwood (92, 8 Soul). Each glyph unlocks before its staff. Saves before v13 had
+    Ironwood (78, 8 Void), Elderwood (92, 8 Soul), Astral (97, 12 Soul). Each glyph unlocks before its staff. Saves before v13 had
     `craft_staff_*`; the migration renames it to `craft_blank_staff_*` (actions, queue, foremen, dailies, proficiency, stats).
   - XP is per action. Glyphs feed Magic spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
@@ -580,7 +586,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   fails, so it can idle safely). Only ever doing the Farmer with no gear reaches 100% around level 55. Level 99 +
   proficiency 99 with no gear is 100% on every job up to level ~65; the ones above need gear (the tests check all of
   this, and that each job's gear can be found by its level). Stealth above perception adds up to +20% double loot
-  (`Stealth.DoubleBonus`, in `Game.DoubleChance`). **Stealth gear** (`ContentDb.StealthItems`,
+  (`Stealth.DoubleBonus`, in `Game.ExtraChance`). **Stealth gear** (`ContentDb.StealthItems`,
   `GameContent.StealthItemList`, `ItemDef.Stealth`): Unique `Equipment` with no combat bonus. Each pickpocket mark and
   four jobs (Farmhouse Chest, Guardhouse Chest, Townhouse, Warehouse) rarely drop their own piece, Burlap Hood (Farmer,
   head, +1) to Shadow Key (Royal Treasurer, pocket, +8), 14 pieces with at least one per gear slot (`Validate` checks);
@@ -592,15 +598,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   held copies (`Game.OwnedCount`). More stealth makes it likelier (`Stealth.ItemFactor`). It's never in a fight, so it
   has no fight look. Nothing is saved: stealth is worked out from levels, proficiency and what you wear. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
-  the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`) and gold per hour. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
+  the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`), your current success chance (gloves and blessing included) and stealth vs perception. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
   lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s. The hit leans high on a new NPC and
   low once mastered (`TheftDef.RollHit`: roll^3 at proficiency 99, roll^(1/3) at proficiency 1; average ~75% → ~25% up the range).
   **Stature** (`Core/Skills/PlayerStature.cs`) is thieving's own bar, separate from HP: max 90 + 10 per Thieving
   level, regen 0.2%/s, and you auto-drink your chosen **tea** below 40% (`GameState.TeaItemId`, picked on the
   Thieving page's Tea card or in the bank). At 0 Stature you're **knocked out**: a 60 s stun
   (`GameRules.KnockoutStunSeconds`), Stature refills and thieving carries on (no items lost). Built so combat can hit
-  Stature later. Teas (Cooking, from foraged plants): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mushroom
-  Brew (30, +140), Sunfruit Tea (50, +250), Glowcap Brew (70, +400), Starbloom Tonic (85, +600). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
+  Stature later. Teas (Cooking, from foraged plants and farm herbs): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mint Tea (20,
+  +100), Mushroom Brew (30, +140), Sage Tea (40, +190), Sunfruit Tea (50, +250), Thyme Tea (60, +320), Glowcap Brew (70,
+  +400), Lavender Tea (78, +500), Starbloom Tonic (85, +600), Moonleaf Tonic (92, +800). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
   pickpockets).
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
@@ -670,9 +677,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the nodes you can do: locked cards are hidden); after it, all, except
   Pets (a pet found) and Achievements (one unlocked); Quests always show. Saved under `"tutorial"`; a save
   without it is from before the tutorial and loads finished. Dev panel (F1): Restart tutorial, Tutorial: next step.
-- **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time proficiency (a node at 5), a pet, a wish orb, a
-  knockout or a startable quest turns up, with a "Read more" wiki link. Each shows once (saved with the tutorial);
-  none during the tutorial but the knockout; never during offline catch-up. Settings → Pop-ups → Tips turns them off.
+- **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time you start a skill action (click to speed it up), or
+  proficiency (a node at 5), a pet, a wish orb, a knockout or a startable quest turns up; the proficiency and knockout
+  tips have a "Read more" wiki link. Each shows once (saved with the tutorial); none during the tutorial but the
+  knockout and click-speed tips; never during offline catch-up. Settings → Pop-ups → Tips turns them off.
 
 ### App
 - **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
@@ -707,19 +715,19 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   return a reason string. Move animated elements with `style.translate`, not `left`/`top`.
   Show/hide with `Ui.Show` (the USS `hidden` class). Panel headers use `Banner.Head`, rising popups `Ui.FloatUp`.
 - Action cards (default style): time and xp sit in an `ActionTimer` (`Kit/Bar.cs`), a bar that fills with the
-  action's progress (hourglass + time left, star + "+N xp" right, optional middle text such as theft odds). The level
+  action's progress (hourglass + the action's time, star + "+N xp" right, optional middle text such as theft odds). The level
   requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are
   `Art/Ui/icon_time` and `icon_xp` (ArtGen `ui_assets`).
-  Monster cards use it too: your attack speed (`CombatFormulas.AttackSeconds`), `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
+  Monster cards use it too: the time per kill (`CombatFormulas.SecondsPerKill`, blank when you can't win), `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
   (no level badge: monsters have no level requirement).
 - UI style (the house style, "banner"): every new or restyled screen, window and popup follows it, so the game
   converges on one look. The profile screen and the "Welcome back" report are the reference. Parts, all in
   `Kit/Banner.cs` (look in `Styles/banner.uss`; screens add sizes and placement only, never their own copy):
   - `Banner.Card`: square corners, 1 px gold edge, an inner line 4 px in. Main cards, popups, modals.
     `Banner.DimCard`: the same with a `--gold-dark` edge, for secondary boxes (the sidebar's Gains tray).
-    `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one
-    (framed icon, h1, dim subtitle, square close box top-right, then a `Banner.Rule`).
-  - `Banner.Head`: every panel's head (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
+    `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one, with the panels'
+    `Banner.Head` (framed icon, TITLE plank, close box in the right slot, dim subtitle under it).
+  - `Banner.Head`: every panel's head except skill pages and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
     coins), a gold ◆ rule to the TITLE on a wooden plank in the middle, the rule again and a right slot (a
     `Banner.Tag`, buttons); a square bar and the subtitle centred under it.
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
@@ -756,15 +764,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   only in USS (variables in `Styles/palette.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
   (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
-- Layout: PC landscape uses a sidebar and a content panel. The top bar's action box fills the space between Gear/
-  Potions (left) and Daily/Appearance/Settings (right), with the wiki search at the end (as wide as the bank's item
+- Layout: PC landscape uses a sidebar and a content panel. The top bar: wordmark, Gear/Potions, the coin counter (click = Shop), the
+  action box (fills the space), totem chips, Daily/Appearance/Settings, then the wiki search (as wide as the bank's item
   panel). The sidebar opens with the profile (name, total level; click for Save and Profiles) and a chevron that
   collapses it to a thin rail (saved). On a portrait screen the root gets the `.portrait` class
   and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu
   holds a 3x2 grid (Daily, Appearance, Settings / Achievements, Pets, Completion) and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
-  needs a tile in `BuildSidebar` too. Skill panels fold the rank and foreman bars to one line,
-  and their rank bar, foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`). The
+  needs a tile in `BuildSidebar` too. Skill panels fold the foreman bar to one line,
+  and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`); ranks are a popup from the header's Ranks icon. The
   shop's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
@@ -775,7 +783,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Collection screens (`PetsPanel`, `CompletionPanel`, `StatisticsPanel`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics ("Hall of records":
   a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
-  achievements), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
+  achievements), a Graphs fold (`StatsGraphs`), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
   Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).
 - Settings (`SettingsPanel.cs`, banner style): a tab per group (General, Pop-ups, Effects, Sound, Data) opens that
   group's banner card, one line per setting (square switch with a ◆ knob; tap a row for its explanation). One column,
@@ -783,8 +791,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows
   everything about the entry. For items: category, sell price, owned, total obtained, where to get it (node, level,
   quantity, chance, time; monster drops), what uses it (recipes, food, selling). For nodes: level, base and your
-  action time, XP and XP/h, proficiency, double/keep chances, needs and gives, gold/h. Skills, monsters, pets and
-  upgrades have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
+  action time, XP and XP/h, proficiency, double/keep chances, needs and gives, gold/h. Skills, monsters, pets,
+  upgrades, quests and topics (Gathering, Processing, Combat, Proficiency) have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
 - Appearance layout (`AppearancePanel.cs`, compact): landscape has the character customizer as a column on the left
   and the cosmetics on the right: a tab per `CosmeticSlot` (with owned/total), a grid of small tiles (preview, name,
@@ -801,8 +809,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
-- Outfits (same card, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Knight, Pirate, Ranger, Bandit,
-  Wizard; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
+- Outfits (same card, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
+  Bandit; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
   ArtGen `art/wardrobe.py` draws each shape; `anim.build_outfits` redraws every player clip and the portrait per
   outfit into `Art/Outfits/<id>/<Folder>/` (same names and sizes). `PlayerLook` paints its copies from the worn
   outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
@@ -824,10 +832,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   that `Skin` puts on `.app`. Each variable keeps the default theme's luminance whatever the hue (contrast is tested).
   Saved as `"themeColors"` (part → `h05r3`; none = the default `theme_stone` palette). The paid themes were removed
   in v17: owned ones refunded, the worn one became its preset.
-- Cosmetics (sidebar → Appearance, `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
+- Cosmetics (top bar → Appearance; ☰ menu in portrait; `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
-  USS class, so the look lives in USS (`Styles/cosmetics.uss`): a
+  USS class, so the look lives in USS (frames in `base.uss`, the rest in `Styles/cosmetics.uss`): a
   **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
   **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger buttons keep their colours). Invalid or unowned equips fall back to the default.
   Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
@@ -838,7 +846,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   a hover sprite over buttons, and a trail or click effect drawn in a top overlay; hover a cursor's Appearance card to try it. Every palette colour follows the theme
   (USS variables and tone classes; graph lines read their legend swatch). Skill colours (content), sprites and the
   work-scene art stay the same in every theme.
-, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
+- Dev tools (`DevPanel.cs`, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
   Skills tab: max or reset one skill or all (`Game.DevSetLevel`; refunds skill points over the new level, no
@@ -848,10 +856,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
   that way. Add children to the carousel as normal. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
-- Active play: click the top-bar action, the active node card or the fight scene to work faster.
+- Active play: click the top-bar action, the active node card, the tended pen animal or the fight scene to work faster.
 - Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
   and the coins in a banner card at its left), three big square tabs (Supplies, Buy items, Sell items; the selected one
-  a banner card). Buy items: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
+  a banner card). Supplies: one section per skill, each item bought by the lot (×10, ×100; animals ×1, ×10) straight
+  into the bank, opening on the skill being trained. Buy items: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
   (`ShopPanel.Boxes.cs`): three columns, Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman) and
   Gear (outfit, gloves), each a stack of full boxes; tools and workers are one tier box each that shows the next tier
   and a strip checking off the owned ones. Portrait: a dim speed strip,
@@ -861,7 +870,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   a filter box and sort chips over a grid of item tiles (count, name, worth, padlock if locked); the picked tile's sell
   card at the right (under the grid in portrait): portrait, have / each / all worth, amount field with −/+, a slider,
   quick picks (1, 10, 100, Half, Keep 1, All), one red SELL with the coins you get, and Lock/Unlock; a footer with the
-  unlocked worth and the red "Sell all unlocked". The skill header shows a "×N speed" pill once anything is bought.
+  unlocked worth and the red "Sell all unlocked".
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
   action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.
@@ -873,6 +882,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the open plots of one tier (the one you last harvested in, else your best) in a row on farmland, growing through its
     `_grow` frames and swaying ripe; an empty plot is its `_untilled` clip (dry, weedy soil) with a green "+" badge
     when a click would plant it; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
+    Husbandry: tending shows a Feed (grain from a pail), Play (feather wand) or Groom (brush) clip (`player_feed` /
+    `_play` / `_groom`, anim.py `CARE_VERBS`) instead of the pitchfork.
     Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
     open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
     are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their
@@ -892,7 +903,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
   backdrop (`Anim/bg_area_<area>`, anim.py `AREA_BACKGROUNDS`) with you on the left and the monster on the right,
   both 48px clips at 3x; the enemy's nameplate (top right) carries its HP and swing bars and state tags; yours
-  (top left) has your HP with the eat line and swing. Under the scene, the loadout bar's buttons open the rotation, style,
+  (top left, `CombatPanel.BuildYouPlate`) has your HP with the eat line, swing, then your food and an Eat button. Under the scene, the loadout bar's buttons open the rotation, style,
   food and gear popups. Each side winds up with its swing bar, and on each
   `Game.CombatHit` you lunge with a sword swing (Melee), loose an arrow (Ranged) or cast a spell orb from your staff
   (Magic); the monster lunges and strikes on its own swing. The splat, the target's hit clip and knockback land when
@@ -925,7 +936,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 
 ## Art
 - All sprites are drawn by `Tools/ArtGen/artgen.py` (draw functions in `art/`, one module per kind of subject) from shapes (no hand-made files), so they can be edited and remade.
-  `python3 Tools/ArtGen/artgen.py build` writes `Assets/Resources/Art/{Items,Nodes,Monsters,Characters,Skills}/<id>.png`
+  `python3 Tools/ArtGen/artgen.py build` writes every `SUBJECTS` sprite to `Assets/Resources/Art/<folder>/<id>.png` (Items, Nodes, Monsters, Characters, Skills, Pets, Upgrades, Gods, Talents, Abilities, Quests, Ui)
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
@@ -951,10 +962,10 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
   shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 6th worker is one more row in the worker list).
   Tool icons are `Upgrades/<upgradeId>` in `Tools/ArtGen/art/shop.py`; worker icons are `Upgrades/worker<N>`; Thrift/Surplus share
-  `Upgrades/thrift` and `Upgrades/surplus`. Scene workers are `LOOKS` in `anim.py` and `WorkScene.HelperLooks`.
+  `Upgrades/thrift` and `Upgrades/surplus`. Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in
-  `Styles/cosmetics.uss`: a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
+  USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds, buttons and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)
   See [`CONTENT_RULES.md`](CONTENT_RULES.md).
 - **Cosmetic slot** (e.g. fonts, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
   (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview` (and a preview
@@ -966,6 +977,6 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 
 ## Check changes
 ```bash
-Tools/CompileCheck/check.sh   # size check (Tools/SizeCheck), then compile Core + Game (Unity stubs), warnings = errors
+Tools/CompileCheck/check.sh   # size check (Tools/SizeCheck), then compile Core + Game + Editor (Unity stubs), warnings = errors
 Tools/CoreTests/run.sh        # core tests, one PASS/FAIL line
 ```

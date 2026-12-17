@@ -30,11 +30,13 @@ and, at 99, gloves with a perk of their own.
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
 - **Proficiency**: each node levels up on its own (1-99). It makes that node faster (up to −20%) and gives extra
-  items on gathering nodes (up to +50%) or a chance to keep the materials on recipes (up to 20%).
+  items on gathering nodes (up to +50%) or a chance to keep the materials on recipes (up to 20%). On gathering nodes
+  the skill's level adds its own extra-item chance too (up to +50% at 99). A skill's average proficiency (0-100%)
+  unlocks bonuses for the whole skill: more XP, extra items and speed.
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
   - Practitioner (40): claim it with a workplace another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
-  - Master (60 + a 25K fee): hire workers and a foreman.
+  - Master (60 + a 25K fee; Sailing: a ship instead): hire workers and a foreman (Thieving has no foreman).
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills.
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP), overtime shifts (+50% worker speed), and a foreman who
@@ -47,14 +49,14 @@ and, at 99, gloves with a perk of their own.
 
 ## The chains
 - **Metal**: ores → bars (bronze 1, iron 10, steel 30, duskite 50, starsteel 70, aurorite 85, astralite 94). Bars
-  make gear, lockpicks and workplaces, and buy tools.
+  make gear, arrows, lockpicks and workplaces, and buy tools.
 - **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
   little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line) is how you heal, plus
   a Mint Mending potion (1% of max HP a second while it lasts) and lifesteal. No food, and you'll be knocked out sooner or later.
 - **Meat**: Husbandry animals from the bank → raw meat (Cooking's Butchery) → meat dishes, each healing a little more
   than the fish of the same level (Roast Chicken 32 to Golden Roast 335).
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
-- **Ranged**: logs + feathers → arrows (Fletching); Crafting carves bows, Fletching strings them.
+- **Ranged**: logs + feathers (+ bars from bronze up) → arrows (Fletching); Crafting carves bows, Fletching strings them.
 - **Magic**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
 - **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Ranged), robes from cloth and glyphs
   (Crafting, Magic).
@@ -64,11 +66,12 @@ and, at 99, gloves with a perk of their own.
 
 ## Gathering skills
 - **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests.
-- **Mining**: ores, coal and gem rocks.
-- **Fishing**: 11 fish by water (coast, river, lake).
+- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks.
+- **Fishing**: 12 fish by water (coast, river, lake).
 - **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
-  harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage. The compost bin turns
+  harvest when ripe. Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
+  other farms (weeds, a wage or vegetables). The compost bin turns
   5 Weeds or 3 Burnt Food into 1 compost; with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
@@ -78,7 +81,7 @@ and, at 99, gloves with a perk of their own.
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
-  mark makes it never fail. Getting caught hurts Stature (thieving's own health bar, refilled by tea). The coin skill.
+  mark makes it never fail. Getting caught hurts Stature (thieving's own health bar; refills slowly while thieving, and with tea). The coin skill.
   Stealth needed follows a curve: level and proficiency alone master the early and mid jobs (only ever doing the
   Farmer reaches 100% around level 55), while the top jobs need nearly a full set of stealth gear even at 99.
   **Stealth gear**: rare finds from marks, chests and break-ins (one of each), at least one for every gear slot (Burlap
@@ -103,7 +106,7 @@ and, at 99, gloves with a perk of their own.
 - **Fletching**: strings bows, makes 8 tiers of arrows.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves.
-- **Herblore**: 14 potions; one combat and one skilling slot, a dose used per action or attack.
+- **Herblore**: 14 potions; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense, and an altar where Husbandry animals start a Rite
   (full blessing for hours).
@@ -115,7 +118,7 @@ and, at 99, gloves with a perk of their own.
   second is about the same. Each monster is weak to one style (+15%).
 - **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
   drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
-- **Gear**: 7 slots, plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
+- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
@@ -151,7 +154,7 @@ and, at 99, gloves with a perk of their own.
   - Magic: Arcane Bolt (200%, 2 casts), Frost Bind (stun), Ignite (burn), Chain Lightning (3 bolts at 70%), Ward
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Ranged and Magic abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
-    Lightning 3, Meteor 4), none for Hunter's Mark.
+    Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 7, shown on the item: bronze, leather
   and apprentice robes are tier 1 (worn at 1), then iron/studded/initiate 2 (10), steel 3 (20), duskite 4 (40),
   starsteel 5 (60), aurorite 6 (80), astralite/rifthide/astral 7 (90); rare pieces carry their own (Bone Helmet 3,
