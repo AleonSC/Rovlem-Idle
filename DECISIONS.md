@@ -6,6 +6,17 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## YYYY-MM-DD: Short title
+- Decision: what was chosen.
+- Why: the owner's reasoning (their words where possible; "not given" if they gave none).
+- Rejected: the other options, if there were any.
+```
+
+## 2026-12-17: Tutorial goals keep your items
+- Decision: Hale's goal steps only check what you gathered; he takes nothing from the bank. The log and ore buttons
+  say "Show him" instead of "Hand them over".
+- Why: the owner wants new players to keep what they gather; only the wording was wrong.
+
 ## 2026-12-17: Charcoal Patch and Smoke Ring
 - Decision: Burnt Food can be planted as a Charcoal Patch (Farming 1, 8h, 1–3 Burnt Food back, no compost). 1 harvest
   in 30 gives the Smoke Ring: skilling jewellery for Cooking's ring slot, burn chance 25% lower. It competes with the
@@ -204,11 +215,6 @@ Entry format:
   big gold ribbon across the panel.
 - Why: the owner asked for the map to match the new UI standard and for a bigger "Survey here" button for manual clicking.
 
-## YYYY-MM-DD: Short title
-- Decision: what was chosen.
-- Why: the owner's reasoning (their words where possible; "not given" if they gave none).
-- Rejected: the other options, if there were any.
-```
 
 ## 2026-12-17: Temp worker mockup approved and built
 - Decision: build `mockups/temp-worker` as shown: from Practitioner until the first hire, the work scene's worker

@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-17
 
 - "Sell all unlocked" no longer sells wish orbs, god relics or tier 0 weapons (one-of-a-kind finds, like stealth gear already)
+- Tutorial: the log and ore steps' button now reads "Show him" instead of "Hand them over", since Hale never takes your items
 - Combat: monsters now drop raw meat for Cooking as a small extra: Raw Chicken from Chickens and Goblins, Raw Rabbit from Bandits, Raw Goat from Trolls, Raw Mutton from Wyverns and Raw Yak from Frost Giants
 - Cooking: four new dishes from Husbandry's eggs and milk: Omelette (level 25: 2 eggs and an onion), Custard (42: 2 eggs, milk and a dish), Cheese (48: 3 milk) and Fish Pie (52: salmon, milk, potato and a dish). Each heals between the dishes around it and sells for about 3x its ingredients
 - Cooking: meals now sell for about three times what their ingredients do (Baked Potato 9, Vegetable Soup 48, Pumpkin Pie 102, Ember Stew 120, Hearty Fish Stew 264, Glazed Moonray 360, Starbread 369, Starfeast Platter 525), so cooking crops into meals earns far more than selling them raw
