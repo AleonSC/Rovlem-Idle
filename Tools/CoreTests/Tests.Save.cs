@@ -514,6 +514,29 @@ static partial class Tests
         Check(s.Stats.Get(Stat.NodeActions("rock_geode")) == 0 && s.Bank.Count("sapphire") == 3, "its node stats go, its sapphires stay");
     }
 
+    static void MigrateV19Rams()
+    {
+        // The Golden Ram is the Sheep's rare now: a bought ram becomes a Bison, a Sun Ram a White Bison, a Cloud Sheep
+        // the Golden Ram; the ram's meat, dish and recipes become the bison's. Pens, bank and stats follow.
+        var st = GameState.CreateNew("old", "Old", T0);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 19L;
+        d["bank"] = new List<object> {
+            new Dictionary<string, object> { { "id", "golden_ram" }, { "n", 2L } }, new Dictionary<string, object> { { "id", "cloud_sheep" }, { "n", 1L } },
+            new Dictionary<string, object> { { "id", "sun_ram" }, { "n", 1L } }, new Dictionary<string, object> { { "id", "golden_roast" }, { "n", 5L } } };
+        var slots = Json.GetArray(Json.GetObject(d, "pens"), "slots");
+        ((Dictionary<string, object>)slots[0])["animal"] = "cloud_sheep";
+        ((Dictionary<string, object>)slots[1])["animal"] = "golden_ram";
+        Json.GetObject(d, "stats")["item.gained.golden_ram"] = 3.0;
+        Json.GetObject(d, "stats")["node.actions.butcher_golden_ram"] = 4.0;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.Bank.Count("bison") == 2 && s.Bank.Count("golden_ram") == 1 && s.Bank.Count("white_bison") == 1 && s.Bank.Count("bison_roast") == 5,
+            "bank: rams become bison, the cloud sheep the golden ram");
+        Check(s.Bank.Count("cloud_sheep") == 0 && s.Bank.Count("sun_ram") == 0 && s.Bank.Count("golden_roast") == 0, "old ids gone");
+        Check(s.Pens[0].AnimalId == "golden_ram" && s.Pens[1].AnimalId == "bison", "pens follow");
+        Check(s.Stats.Get(Stat.ItemGained("bison")) == 3 && s.Stats.Get(Stat.NodeActions("butcher_bison")) == 4, "stats follow");
+    }
+
     static void PlayTime()
     {
         var g = NewGame();

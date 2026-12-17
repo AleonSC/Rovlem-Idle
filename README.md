@@ -467,7 +467,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     "devotion"/"censer" (additive). UI: `Widgets/CenserBar.cs`, an icon top right of the work scene (burns bar and
     count while lit) that opens the Censer window (lit stick, burns bar, Auto/Off, Put out, the incense to light).
   - **Altar** (`Core/Game.Altar.cs`, `ContentDb.AltarDedications`, Devotion level `Devotion.AltarLevel` 20): dedicate a
-    Husbandry animal from the bank (`ItemDef.Dedication`: favor, Rite hours; Hen 250/15m to Golden Ram 7,500/8h; a bred
+    Husbandry animal from the bank (`ItemDef.Dedication`: favor, Rite hours; Hen 250/15m to Bison 7,500/8h; a bred
     rare variant twice its plain kind, within a full bar and 12h) to the patron (`Game.Dedicate`): its favor at once
     (past a full bar is lost), favor × 0.15 Devotion XP, and a **Rite** (`State.RiteGod`, `RiteSeconds`;
     `Devotion.BlessingTier`): the god's blessing works at Tier III while it runs, only while they are patron. More
