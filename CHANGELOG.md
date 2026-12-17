@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Appearance: the glow on the Circuit Suit, Grid Sentinel and Blade now pulses gently, in every scene and portrait
 - Appearance: two glowing outfits, Circuit Suit and Grid Sentinel (a dark suit with neon seams; the sentinel adds shoulder plates, a crest and a ring on its back), with a new Glow colour row (8 colours). New look weapon: the Blade, an energy sword with a white-hot core and its own Blade colour row. Both free, and both actually glow: a soft halo in their colour
 - Combat: armour tiers no longer punish you. A monster's "TIER N" is now a suggestion; your armour's defence decides how much of each hit it blocks, and it blocks less against stronger monsters. In a fight you can eat once every 4 seconds (auto-eat, Steady Breath and the Eat button), so fighting without armour still gets you knocked out, while being a tier or two behind just costs more food. Monster hits now have a minimum that rises with the monster's level, so strong monsters hit steadily (cards show "20-81 dmg"); max hits were retuned so fighting at the suggested tier costs about the same food as before. The Drowned Lamplighter now suggests tier 7 and the Hollow Star tier 10, matching the ten armour tiers
 - Bogleather is a darker, swampier green so it no longer looks like Troll Hide

@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: The glow pulses
+- Decision: the circuit armour's and the Blade's glow pulses in game (the halo breathes, about every 1.8 s).
+- Why: "make the glow pulse in game" (after the pulse in the mockup GIF).
+
 ## 2026-12-17: Energy blade and circuit armour cosmetics
 - Decision: build the energy blade (a look weapon with its own colour row) and two circuit armour outfits (Circuit Suit,
   Grid Sentinel; glow colour row) from `mockups/energy-blade-circuit/`, both free for now, and make them really glow
