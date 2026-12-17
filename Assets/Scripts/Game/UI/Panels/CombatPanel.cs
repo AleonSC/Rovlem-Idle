@@ -790,10 +790,9 @@ namespace Lemrov.Unity.UI
             if (selectedArea == null) return;
             Ui.SetText(areaTitle, selectedArea.Name);
             Ui.SetText(areaFlavour, selectedArea.Flavour);
-            var gate = c.Monster(selectedArea.UnlockMonsterId);
             bool lockedArea = !Areas.IsOpen(st, selectedArea);
-            Ui.SetText(areaLock, lockedArea && gate != null
-                ? "Locked: defeat " + selectedArea.UnlockKills + " " + gate.Name + " to travel here (" + Areas.Progress(st, selectedArea) + "/" + selectedArea.UnlockKills + ")" : "");
+            Ui.SetText(areaLock, lockedArea && selectedArea.UnlockArea != null
+                ? "Locked: " + Areas.Requirement(selectedArea) + " to travel here (" + Areas.Progress(st, selectedArea) + "/" + selectedArea.UnlockKills + ")" : "");
             Ui.Show(areaLock, lockedArea);
             foreach (var kv in monsterCards)
             {

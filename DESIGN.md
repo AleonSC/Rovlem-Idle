@@ -156,7 +156,7 @@ and, at 99, gloves with a perk of their own.
   the Bandit (combat 11) on. Leather and robes soak less than plate; from the 40 tier (Troll Hide, Mystic) on they
   get extra defence (leather ×1.2, robes ×1.6), so with a shield one tier behind is still survivable (plate still
   blocks the most). Without a shield, robes one tier behind can be one-shot late on.
-- **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
+- **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 

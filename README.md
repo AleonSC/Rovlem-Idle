@@ -255,8 +255,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     real death in a fight, anywhere else too) and "Instant Stature death" (`Game.DevStatureKnockOut`, a thieving
     knockout; only while pickpocketing).
   - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
-    opens after N kills of the last monster of the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
-    Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town
+    opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
+    Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
     (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
     Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. The last five hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes), and the Astral Rift aurorite or better (starsteel lets a hit through past the eat line).

@@ -623,7 +623,7 @@ static partial class Tests
     {
         var c = content;
         var rift = c.Area("astral_rift");
-        Check(rift != null && c.AreaList[c.AreaList.Count - 1] == rift && rift.UnlockMonsterId == "elder_drake", "the Astral Rift is the last area, opened by Elder Drake kills");
+        Check(rift != null && c.AreaList[c.AreaList.Count - 1] == rift && rift.UnlockArea == c.Area("drakes_spire"), "the Astral Rift is the last area, opened by kills in Drake's Spire");
         Check(rift.MonsterIds.Count == 2 && rift.MonsterIds[0] == "rift_stalker" && rift.MonsterIds[1] == "astral_titan", "rift stalker, then astral titan");
         Check(c.Monster("astral_titan").CombatLevel > c.Monster("rift_stalker").CombatLevel && c.Monster("rift_stalker").CombatLevel > c.Monster("elder_drake").CombatLevel, "the rift's foes outrank the drake");
         // Gear worn at 90 for every style: plate, leather and robes of one tier, with the same accuracy and max hit.

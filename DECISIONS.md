@@ -6,6 +6,13 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Areas open on kills of any enemy in the area before
+- Decision: an area opens after N kills (20 for the Town Outskirts, 25 after) of any monsters in the previous area,
+  added up, instead of N kills of that area's last monster.
+- Why: the owner asked for "kill x enemies from the previous area" rather than a specific enemy.
+- Kept the counts (20, then 25) even though weaker foes now count, which makes areas with several monsters quicker
+  to open: the owner chose not to raise them.
+
 ## 2026-12-17: Tier 0 weapon names
 - Decision: the slingshot is named "Oddly-Shaped Bow", the wand "The Stick You Found As A Kid", the wooden sword
   "Undeniably Legendary Heroic Item" (ids stay slingshot, simple_wand, wooden_sword).
