@@ -68,7 +68,8 @@ and, at 99, gloves with a perk of their own.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes. A breeding pen makes babies and, rarely, rare variants.
+  10 minutes. A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
+  grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills.
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar, refilled by tea). The coin skill.
@@ -82,7 +83,9 @@ and, at 99, gloves with a perk of their own.
 
 ## Processing skills
 - **Smithing**: bars, then gear, lockpicks and workplaces.
-- **Cooking**: fish and crops into food; herbs into teas.
+- **Cooking**: fish and crops into food; herbs into teas. Dishes can burn into Burnt Food (one item for every dish;
+  half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
+  add up). Teas never burn. Burnt Food is a small offering to Morvaine.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
 - **Fletching**: strings bows, makes 8 tiers of arrows.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
@@ -164,7 +167,7 @@ and, at 99, gloves with a perk of their own.
   item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
   24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
   cap, and estimates: time to the goal, or for a find the chance per action and within the cap.
-- **Active play**: clicking the node or the action bar advances the current action by 15%. A one-time tip says so once
+- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances the current action by 15%. A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 8 steps with Foreman Hale; sidebar entries open as you go.
 

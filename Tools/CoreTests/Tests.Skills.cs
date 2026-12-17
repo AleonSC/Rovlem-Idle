@@ -276,6 +276,7 @@ static partial class Tests
         g.State.Bank.Add("moonray", 3);
         g.State.Bank.Add("glowcap", 3);
         g.State.Bank.Add("sunfruit", 2);
+        g.State.Skill("cooking").ProficiencyXp["cook_starfeast"] = XpTable.XpForLevel(GameRules.BurnCleanProficiency); // never burns
         string why;
         Check(g.StartSkill("cooking", "cook_starfeast", out why), "cook a starfeast: " + why);
         g.Tick(60);
@@ -755,6 +756,63 @@ static partial class Tests
         var h = NewGame(4);
         h.State.Bank.Add("unstrung_crude_bow", 1);
         Check(!h.StartSkill("fletching", "fletch_crude_bow", out why), "no bow without a bowstring");
+    }
+
+    static void CookingBurns()
+    {
+        foreach (var n in content.Skill("cooking").Nodes)
+            Check(n.Burns == (content.Item(n.Outputs[0].ItemId).Stature == 0), n.Id + ": dishes burn, teas don't");
+        var burnt = content.Item(Burning.ItemId);
+        Check(burnt != null && burnt.Name == "Burnt Food" && burnt.SellValue > 0 && burnt.Heal == 0 && burnt.Category == ItemCategory.Misc, "Burnt Food: junk that sells for a little");
+        Check(Completion.Sources(content, Burning.ItemId).Count == 1, "one source line (any dish), not one per recipe");
+        Check(content.God("morvaine").Offerings.Exists(o => o.ItemId == Burning.ItemId), "Morvaine takes it as an offering");
+
+        // Chance: 30% at the recipe's level and proficiency 1; levels and proficiency both wear it down, adding up.
+        var trout = content.Node("cooking", "cook_trout");
+        int req = trout.LevelRequired;
+        Check(Math.Abs(Burning.Chance(trout, req, 1) - GameRules.BurnStartChance) < 1e-9, "30% at its level");
+        Check(Burning.Chance(trout, req + 10, 1) < Burning.Chance(trout, req + 5, 1), "falls with level");
+        Check(Burning.Chance(trout, req + GameRules.BurnCleanLevels, 1) == 0, "gone " + GameRules.BurnCleanLevels + " levels later");
+        Check(Burning.Chance(trout, req, GameRules.BurnCleanProficiency) == 0, "gone at proficiency " + GameRules.BurnCleanProficiency + " alone");
+        Check(Math.Abs(Burning.Chance(trout, req + 10, 11) - GameRules.BurnStartChance * (1 - 10.0 / 25 - 10.0 / 50)) < 1e-9, "the two add up");
+        Check(Burning.Chance(content.Node("cooking", "brew_mint_tea"), 1, 1) == 0, "teas never burn");
+        Check(Burning.CleanLevel(trout, 1) == req + GameRules.BurnCleanLevels && Burning.CleanLevel(trout, 26) < req + GameRules.BurnCleanLevels, "clean level comes sooner with proficiency");
+        var loot = Burning.Loot(trout, trout.Outputs, 0.3);
+        Check(loot.Count == 2 && Math.Abs(loot[0].Chance - 0.7) < 1e-9 && loot[1].ItemId == Burning.ItemId && Math.Abs(loot[1].Chance - 0.3) < 1e-9, "loot shows the burn");
+
+        // A burn: Burnt Food instead of the dish, inputs used, half XP, full proficiency, counted as junk.
+        var shrimp = content.Node("cooking", "cook_shrimp");
+        var rng = new FixedRng();
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
+        g.State.Bank.Add("raw_shrimp", 5);
+        var seen = new List<ActionCompletedInfo>();
+        g.ActionCompleted += seen.Add;
+        string why;
+        Check(g.StartSkill("cooking", shrimp.Id, out why), "start: " + why);
+        rng.Value = 0.1;
+        g.Tick(g.ActionSeconds(shrimp) + 1e-6);
+        rng.Value = 0.9;
+        g.Tick(g.ActionSeconds(shrimp) + 1e-6);
+        var bank = g.State.Bank;
+        Check(seen.Count == 2 && seen[0].Burnt && seen[0].Junk && !seen[1].Burnt, "burnt, then cooked");
+        Check(bank.Count(Burning.ItemId) == 1 && bank.Count("shrimp") >= 1 && bank.Count("raw_shrimp") == 3, "one burnt, one cooked, two raw used");
+        Check(Math.Abs(g.State.Skill("cooking").Xp - shrimp.Xp * (1 + GameRules.BurnXpShare)) < 1e-9, "half XP on the burn");
+        Check(Math.Abs(g.State.Skill("cooking").GetProficiencyXp(shrimp.Id) - 2 * shrimp.ProficiencyXpPerAction) < 1e-9, "full proficiency both times");
+        Check(g.State.Stats.Get(Stat.SkillJunk("cooking")) == 1, "counted as junk");
+
+        // Old saves that can't burn anything any more get one Burnt Food on load, once; others don't.
+        var fresh = GameState.CreateNew("q", "T", T0);
+        Check(!Burning.AllMastered(content, fresh), "a new cook can burn");
+        new Game(content, fresh);
+        Check(fresh.Bank.Count(Burning.ItemId) == 0, "no gift for a new cook");
+        var old = GameState.CreateNew("r", "T", T0);
+        old.Skill("cooking").Xp = XpTable.XpForLevel(99);
+        foreach (var n in content.Skill("cooking").Nodes)
+            if (n.Burns) old.Skill("cooking").ProficiencyXp[n.Id] = XpTable.XpForLevel(GameRules.BurnCleanProficiency);
+        Check(Burning.AllMastered(content, old), "level 99 with every dish at proficiency 51: nothing burns");
+        new Game(content, old);
+        new Game(content, old);
+        Check(old.Bank.Count(Burning.ItemId) == 1 && Completion.HasItem(old, Burning.ItemId), "given one, once, and it counts");
     }
 
     static void ForagingJunk()

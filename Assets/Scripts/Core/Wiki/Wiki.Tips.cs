@@ -108,7 +108,7 @@ namespace Lemrov
             {
                 if (sec.Title == "Overview" || sec.Title == "Stats" || sec.Title.StartsWith("Ranks", StringComparison.Ordinal)) continue;
                 var keep = new WikiSection(sec.Title.StartsWith("Loot", StringComparison.Ordinal) ? "Loot" : sec.Title);
-                if (node != null && (sec.Title == "Thieving" || sec.Title == "Picking"))
+                if (node != null && (sec.Title == "Thieving" || sec.Title == "Picking" || sec.Title == "Burning"))
                 {
                     NodeOdds(keep, node, game);
                     tip.Sections.Add(keep);
@@ -147,7 +147,7 @@ namespace Lemrov
                 Ranks.NodeOpen(c, st, n) ? ToneGood : ToneBad);
         }
 
-        /// <summary>A pickpocket's or a forage node's odds as stat boxes.</summary>
+        /// <summary>A pickpocket's, a forage node's or a dish's odds as stat boxes.</summary>
         void NodeOdds(WikiSection keep, NodeDef n, Game game)
         {
             var st = game.State;
@@ -165,6 +165,8 @@ namespace Lemrov
                 keep.Stats.Add(new WikiStat(Format.Percent(n.Forage.Clean(m)), "success", ToneGood));
                 keep.Stats.Add(new WikiStat(Format.Percent(n.Forage.Junk(m)), "junk chance", ToneBad));
             }
+            else if (n.Burns)
+                keep.Stats.Add(new WikiStat(Format.Percent(Burning.Chance(st, n)), "burn chance", ToneBad));
         }
 
         void UpgradeTip(WikiPage tip, UpgradeDef u, Game game)

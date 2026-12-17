@@ -111,6 +111,8 @@ namespace Lemrov
             foreach (var t in Teas) Item(c, t.Id, t.Name, ItemCategory.Food, t.Value).Stature = t.Stature;
             // What a clumsy pick turns up instead of the plant (ForageDef). Sells for next to nothing.
             Item(c, "weeds", "Weeds", ItemCategory.Misc, 1);
+            // What a burnt dish turns into, whatever it was (Burning.cs). Morvaine takes it as an offering.
+            Item(c, Burning.ItemId, "Burnt Food", ItemCategory.Misc, 1);
             // Cotton (Foraging): Crafting weaves it into cloth for Magic robes. Thread (from flax) stitches leather.
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
             Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);

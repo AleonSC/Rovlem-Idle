@@ -132,6 +132,7 @@ namespace Lemrov
             { "lavender_tea", "So calm you could pick a pocket in the middle of a riot." },
             { "moonleaf_tonic", "Silver and faintly humming. Guards look straight through you." },
             { "weeds", "Scraggly greenery nobody planted. Some of it is nettle." },
+            { "burnt_food", "Trout? Pie? A feast? Who cares what it used to be. It's all charcoal now." },
             { "cotton", "Soft white fluff that clings to everything you own." },
             { "cloth", "A neat bolt of woven cotton, plain but serviceable." },
             { "thread", "A spool of strong flax thread for stitching tougher stuff." },
