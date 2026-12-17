@@ -74,8 +74,8 @@
 .away-intro .away-kicker .kicker-line.right { scale: 0 1; transform-origin: left; }
 .away-intro .away-kicker.intro-in .kicker-text { opacity: 1; translate: 0 0; }
 .away-intro .away-kicker.intro-in .kicker-line { scale: 1 1; }
-.away-intro .away-plank { opacity: 0; scale: 0.3 0.8; transition-property: opacity, scale; transition-duration: 0.18s, 0.4s; transition-timing-function: ease-out, ease-out-back; }
-.away-intro .away-plank.intro-in { opacity: 1; scale: 1 1; }
+.away-intro .away-plank { opacity: 0; translate: 0 -6px; transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out; }
+.away-intro .away-plank.intro-in { opacity: 1; translate: 0 0; }
 .away-intro .away-subtitle { opacity: 0; translate: 0 8px; transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out; }
 .away-intro .away-subtitle.intro-in { opacity: 1; translate: 0 0; }
 .away-intro .away-pill { opacity: 0; scale: 0.5 0.5; transition-property: opacity, scale; transition-duration: 0.15s, 0.32s; transition-timing-function: ease-out, ease-out-back; }
@@ -83,9 +83,9 @@
 .away-intro .away-rule .banner-rule-line { scale: 0 1; transition-property: scale; transition-duration: 0.45s; transition-timing-function: ease-out; transition-delay: 0.1s; }
 .away-intro .away-rule .banner-rule-line.left { transform-origin: right; }
 .away-intro .away-rule .banner-rule-line.right { transform-origin: left; }
-.away-intro .away-rule .banner-rule-diamond { scale: 0 0; rotate: -135deg; transition-property: scale, rotate; transition-duration: 0.3s; transition-timing-function: ease-out-back; }
+.away-intro .away-rule .banner-rule-diamond { opacity: 0; transition-property: opacity; transition-duration: 0.3s; transition-timing-function: ease-out; }
 .away-intro .away-rule.intro-in .banner-rule-line { scale: 1 1; }
-.away-intro .away-rule.intro-in .banner-rule-diamond { scale: 1 1; rotate: 45deg; }
+.away-intro .away-rule.intro-in .banner-rule-diamond { opacity: 1; }
 
 .away-play .away-ribbon { opacity: 0; translate: 0 18px; scale: 0.6 0.6; transition-property: opacity, translate, scale; transition-duration: 0.18s, 0.4s, 0.4s; transition-timing-function: ease-out, ease-out-back, ease-out-back; }
 .away-play .away-ribbon.collect-in { opacity: 1; translate: 0 0; scale: 1 1; }

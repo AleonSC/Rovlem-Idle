@@ -179,9 +179,9 @@ static partial class Tests
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(10);
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
-        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 50 more Bronze Bars", "tools need bars too: " + why);
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 25 more Bronze Bars", "tools need bars too: " + why);
         Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks", "plurals");
-        g.State.Bank.Add("bar_bronze", 52);
+        g.State.Bank.Add("bar_bronze", 27);
         g.State.Bank.Add("bar_iron", 100);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
