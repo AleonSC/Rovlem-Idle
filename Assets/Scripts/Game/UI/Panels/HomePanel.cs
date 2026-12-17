@@ -19,6 +19,8 @@ namespace Lemrov.Unity.UI
 
         readonly Game game;
         readonly Carousel scroll;
+        /// <summary>Everything drawn in the room with its kind and column, laid out again in pixels when the room resizes.</summary>
+        readonly List<KeyValuePair<VisualElement, KeyValuePair<FurnitureDef, int>>> laid = new List<KeyValuePair<VisualElement, KeyValuePair<FurnitureDef, int>>>();
         readonly Toasts toasts;
         readonly VisualElement tabs, stage, room, pieces, ghost, grid, effects, editBar, trayCard, tray, chips, pickedBox;
         readonly Label status, pieceCount;
@@ -53,16 +55,18 @@ namespace Lemrov.Unity.UI
             Root.Add(tabs);
 
             scroll = new Carousel("panel-scroll", "home-scroll");
+            var bodyCol = Ui.Div("home-body"); // one column in the carousel, as the Reaper's Hall: cards keep their height
             stage = Banner.Card("home-stage");
             room = Ui.Div("home-room");
             room.RegisterCallback<GeometryChangedEvent>(e => FitHeight());
-            pieces = Ui.Div("home-pieces");
+            pieces = Layer(Ui.Div("home-pieces"));
             room.Add(pieces);
-            grid = Ui.Div("home-grid");
+            grid = Layer(Ui.Div("home-grid"));
             grid.pickingMode = PickingMode.Ignore;
             for (int i = 0; i < Home.Columns; i++) { var cell = Ui.Div("home-cell"); cell.pickingMode = PickingMode.Ignore; grid.Add(cell); }
             room.Add(grid);
             ghost = Ui.Div("home-ghost");
+            ghost.style.position = Position.Absolute;
             ghost.pickingMode = PickingMode.Ignore;
             room.Add(ghost);
             room.RegisterCallback<PointerMoveEvent>(e => { if (!dragging) Hover(e.localPosition.x); });
@@ -78,7 +82,7 @@ namespace Lemrov.Unity.UI
             clearBtn = Ui.Btn("Clear room", ClearRoom, "btn-danger", "btn-small");
             editBar.Add(clearBtn);
             stage.Add(editBar);
-            scroll.Add(stage);
+            bodyCol.Add(stage);
 
             trayCard = Banner.DimCard("home-tray-card");
             trayCard.Add(Banner.Section("Your furniture", "in the bank"));
@@ -86,13 +90,14 @@ namespace Lemrov.Unity.UI
             trayCard.Add(chips);
             tray = Ui.Div("row", "home-tray");
             trayCard.Add(tray);
-            scroll.Add(trayCard);
+            bodyCol.Add(trayCard);
 
             var give = Banner.DimCard("home-effects-card");
             give.Add(Banner.Section("What your home gives", null));
             effects = Ui.Div("home-effects");
             give.Add(effects);
-            scroll.Add(give);
+            bodyCol.Add(give);
+            scroll.Add(bodyCol);
             Root.Add(scroll);
             BindDrag();
         }
@@ -121,6 +126,34 @@ namespace Lemrov.Unity.UI
             if (float.IsNaN(w) || w <= 0) return;
             float h = Mathf.Round(w * RoomH / RoomW);
             if (Math.Abs(room.resolvedStyle.height - h) > 0.5f) room.style.height = h;
+            Layout();
+        }
+
+        /// <summary>An absolute layer over the whole room, sized in pixels by <see cref="Layout"/> (percent sizes
+        /// inside the room came out as zero in Unity, hiding every piece).</summary>
+        static VisualElement Layer(VisualElement e)
+        {
+            e.style.position = Position.Absolute;
+            e.style.left = 0f;
+            e.style.top = 0f;
+            return e;
+        }
+
+        /// <summary>The room's inner width in pixels (the art's 272 px scaled), or 0 before the first layout.</summary>
+        float InnerWidth()
+        {
+            float w = room.contentRect.width;
+            return float.IsNaN(w) || w <= 0 ? 0 : w;
+        }
+
+        /// <summary>Sizes the layers to the room and puts every piece at its column, in pixels.</summary>
+        void Layout()
+        {
+            float w = InnerWidth();
+            if (w <= 0) return;
+            float h = w * RoomH / RoomW;
+            foreach (var layer in new[] { pieces, grid }) { layer.style.width = w; layer.style.height = h; }
+            foreach (var kv in laid) Place(kv.Key, kv.Value.Key, kv.Value.Value);
         }
 
         // ---------------------------------------------------------------- build
@@ -162,6 +195,7 @@ namespace Lemrov.Unity.UI
             room.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
             room.EnableInClassList("editing", editing);
             pieces.Clear();
+            laid.Clear();
             var list = game.PiecesIn(roomId);
             if (list != null)
             {
@@ -192,6 +226,8 @@ namespace Lemrov.Unity.UI
         {
             var it = game.Content.Item(p.ItemId);
             var e = Art.Sprite(Art.Item(p.ItemId), 0, it != null ? it.Name : p.ItemId, "home-piece");
+            e.style.position = Position.Absolute;
+            laid.Add(new KeyValuePair<VisualElement, KeyValuePair<FurnitureDef, int>>(e, new KeyValuePair<FurnitureDef, int>(f, p.Col)));
             Place(e, f, p.Col);
             e.EnableInClassList("picked", editing && index == moving);
             e.EnableInClassList("board", f.Pegs > 0);
@@ -226,20 +262,22 @@ namespace Lemrov.Unity.UI
             return e;
         }
 
-        /// <summary>Positions a sprite element (a piece or the ghost) for a piece of this kind at a column, in percent
-        /// of the room so it scales with it.</summary>
-        static void Place(VisualElement e, FurnitureDef f, int col)
+        /// <summary>Positions a sprite element (a piece or the ghost) for a piece of this kind at a column, in pixels
+        /// from the room's width (<see cref="Layout"/> runs it again when the room resizes).</summary>
+        void Place(VisualElement e, FurnitureDef f, int col)
         {
+            float px = InnerWidth() / RoomW; // screen pixels per art pixel
+            if (px <= 0) return; // laid out on the room's first GeometryChanged
             float size = Math.Max(2, f.Width) * 16f;
             float centre = (col + f.Width / 2f) * 16f;
             float top;
             if (f.Kind == FurnitureKind.Wall) top = 4f;
             else if (f.Kind == FurnitureKind.Rug) top = RoomH - size;
             else top = FloorLine - size;
-            e.style.left = Length.Percent((centre - size / 2f) / RoomW * 100f);
-            e.style.width = Length.Percent(size / RoomW * 100f);
-            e.style.top = Length.Percent(top / RoomH * 100f);
-            e.style.height = Length.Percent(size / RoomH * 100f);
+            e.style.left = Mathf.Round((centre - size / 2f) * px);
+            e.style.width = Mathf.Round(size * px);
+            e.style.top = Mathf.Round(top * px);
+            e.style.height = Mathf.Round(size * px);
         }
 
         // ---------------------------------------------------------------- edit mode
@@ -264,8 +302,8 @@ namespace Lemrov.Unity.UI
             }
             col = -1;
             var f = itemId != null ? Home.Def(game.Content, itemId) : null;
-            float w = room.resolvedStyle.width;
-            if (f == null || float.IsNaN(w) || w <= 0) return null;
+            float w = InnerWidth();
+            if (f == null || w <= 0) return null;
             int cell = (int)Math.Floor(x / w * Home.Columns);
             col = Math.Max(0, Math.Min(Home.Columns - f.Width, cell - (f.Width - 1) / 2));
             return f;

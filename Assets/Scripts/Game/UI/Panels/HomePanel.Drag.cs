@@ -96,6 +96,7 @@ namespace Lemrov.Unity.UI
             var it = game.Content.Item(dragItem);
             dragGhost = Art.Sprite(Art.Item(dragItem), 0, it != null ? it.Name : dragItem, "home-drag-ghost");
             dragGhost.pickingMode = PickingMode.Ignore;
+            dragGhost.style.position = Position.Absolute;
             Root.Add(dragGhost);
             MoveGhost();
         }
