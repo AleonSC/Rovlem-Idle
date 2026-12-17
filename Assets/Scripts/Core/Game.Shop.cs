@@ -14,7 +14,7 @@ namespace Lemrov
         /// <summary>Seconds per action for a node after proficiency, shop boosts, gloves, jewellery and quest rewards. Quest nodes always take their base time.</summary>
         public double ActionSeconds(NodeDef node) { return ActionSeconds(node, true); }
 
-        /// <summary>As <see cref="ActionSeconds(NodeDef)"/>; withOvertime false leaves out overtime (it runs out, so
+        /// <summary>As <see cref="ActionSeconds(NodeDef)"/>; withOvertime false leaves out overtime and a temp worker (they run out, so
         /// anything sized for a whole day, like daily tasks, uses the lasting speed).</summary>
         public double ActionSeconds(NodeDef node, bool withOvertime)
         {
@@ -23,7 +23,7 @@ namespace Lemrov
             // while StatVersion, the node's proficiency level and whether the skill has overtime left are unchanged.
             int proficiency = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
             if (previewing > 0) return ComputeActionSeconds(node, withOvertime, proficiency); // gear swapped in for a moment
-            bool overtime = State.OvertimeLeft(node.SkillId) > 0;
+            bool overtime = State.OvertimeLeft(node.SkillId) > 0 || State.TempWorkerLeft(node.SkillId) > 0;
             SpeedCache e;
             if (!speedCache.TryGetValue(node, out e)) speedCache[node] = e = new SpeedCache();
             if (e.Version != StatVersion || e.Proficiency != proficiency || e.Overtime != overtime)
@@ -55,8 +55,8 @@ namespace Lemrov
         {
             double m = Proficiency.ActionTimeMultiplier(proficiency);
             var b = Boosts(node.SkillId);
-            if (!withOvertime) b.Overtime = false;
-            if (node.Plot || node.Animal) { b.Workers = 1; b.Overtime = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
+            if (!withOvertime) { b.Overtime = false; b.Temp = false; }
+            if (node.Plot || node.Animal) { b.Workers = 1; b.Overtime = false; b.Temp = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
             double gloves = 1 + Gloves.Value(Content, State, node.SkillId, GlovePerk.Swift);
             double band = 1 + Jewellery.Bonus(Content, State, node.SkillId, JewelKind.Speed);
             double blessed = 1 + Devotion.Bonus(Content, State, BlessingKind.Speed, node.SkillId);
@@ -240,6 +240,7 @@ namespace Lemrov
             InvalidateStats();
             State.Stats.Add(Stat.CoinsSpent, cost);
             State.Stats.Add(Stat.Bought(u.Id), 1);
+            if (u.Kind == UpgradeKind.Worker) EndTempWorker(u.SkillId); // a hired worker replaces the temp worker
             if (UpgradeBought != null) UpgradeBought(u);
             return true;
         }

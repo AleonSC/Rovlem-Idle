@@ -94,14 +94,19 @@ namespace Lemrov
         public double ExtraChance;
         /// <summary>Overtime is running: each hired worker works GameRules.OvertimeWorkerBonus faster.</summary>
         public bool Overtime;
+        /// <summary>A temp worker is booked (only while nobody is hired): works like one hired worker.</summary>
+        public bool Temp;
 
-        /// <summary>Hired workers (not counting you).</summary>
+        /// <summary>Hired workers (not counting you or a temp worker).</summary>
         public int Hired { get { return Math.Max(0, Workers - 1); } }
 
-        /// <summary>Workers' combined output: you count 1, each hired worker 1 (1.5 on overtime).</summary>
+        /// <summary>Everyone working in the scene: you, the hired workers and a temp worker.</summary>
+        public int Crew { get { return Workers + (Temp ? 1 : 0); } }
+
+        /// <summary>Workers' combined output: you count 1, each hired worker 1 (1.5 on overtime), a temp worker 1.</summary>
         public double WorkerPower
         {
-            get { return 1 + Hired * (Overtime ? 1 + GameRules.OvertimeWorkerBonus : 1); }
+            get { return 1 + Hired * (Overtime ? 1 + GameRules.OvertimeWorkerBonus : 1) + (Temp ? 1 : 0); }
         }
 
         public double SpeedMultiplier
@@ -139,6 +144,7 @@ namespace Lemrov
                 }
             }
             b.Overtime = b.Hired > 0 && state.OvertimeLeft(skillId) > 0;
+            b.Temp = b.Hired == 0 && state.TempWorkerLeft(skillId) > 0;
             return b;
         }
     }

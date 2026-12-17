@@ -39,6 +39,9 @@ and, at 99, gloves with a perk of their own.
   Thrift and Surplus for processing skills.
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP), overtime shifts (+50% worker speed), and a foreman who
   keeps gathering at 25% speed on one node while you do something else.
+- **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
+  15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
+  skill. Hiring a worker for good replaces it and refunds what its time left cost.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
   processing at level 1, and about 2 hours at level and proficiency 99.
 
@@ -167,7 +170,7 @@ and, at 99, gloves with a perk of their own.
 
 ## Money
 Coins come from selling (Shop → Sell), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials and cosmetics.
+encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials and cosmetics.
 
 ## Paused
 - **Exchange**: a simulated market with moving prices; its panel is off while it's reworked.

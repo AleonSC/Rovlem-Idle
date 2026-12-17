@@ -74,13 +74,13 @@ namespace Lemrov
 
         public override double Tick(double dt)
         {
-            // Overtime changes the speed when it runs out, so run up to that moment first: one big offline tick
-            // then gives the same result as many small live ones.
-            double overtime = Game.State.OvertimeLeft(Skill.Id);
-            if (overtime <= 0 || Game.Boosts(Skill.Id).Hired == 0 || Node.QuestId != null) return TickAtSpeed(dt); // quest nodes ignore shop speed
-            double first = System.Math.Min(dt, overtime);
+            // Overtime and a temp worker change the speed when they run out, so run up to that moment first: one big
+            // offline tick then gives the same result as many small live ones.
+            double timed = Game.CrewTimeLeft(Skill.Id, Node);
+            if (timed <= 0 || Node.QuestId != null) return TickAtSpeed(dt); // quest nodes ignore shop speed
+            double first = System.Math.Min(dt, timed);
             double unused = TickAtSpeed(first);
-            Game.SpendOvertime(Skill.Id, first - unused);
+            Game.SpendCrewTime(Skill.Id, first - unused);
             if (first >= dt || Game.CurrentAction != this) return unused + (dt - first);
             return TickAtSpeed(dt - first);
         }

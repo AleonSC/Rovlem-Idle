@@ -487,6 +487,7 @@ namespace Lemrov.Unity.UI
                 game.AreaOpened -= OnAreaOpened;
                 game.RankClaimed -= OnRankClaimed;
                 game.OvertimeEnded -= OnOvertimeEnded;
+                game.TempWorkerEnded -= OnTempWorkerEnded;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
                 game.DailyRolled -= OnDailyRolled;
@@ -539,6 +540,7 @@ namespace Lemrov.Unity.UI
             game.AreaOpened += OnAreaOpened;
             game.RankClaimed += OnRankClaimed;
             game.OvertimeEnded += OnOvertimeEnded;
+            game.TempWorkerEnded += OnTempWorkerEnded;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
             game.DailyRolled += OnDailyRolled;

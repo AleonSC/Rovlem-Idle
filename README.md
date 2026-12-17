@@ -128,6 +128,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     that skill's workers cost to hire (1.5K with only the 2nd, 15K with all four). It only runs down while that
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
+  - **Temp worker** (`Game.TempWorker.cs`, `TempWorkerWindow.cs`): the same corner button shows from the Practitioner
+    rank (level 40 in a skill without ranks) while nobody is hired, and opens the Temp Worker popup instead of
+    Overtime. Booked in 1 h steps up to 8 h like overtime; an hour costs `GameRules.TempWorkerCostPerLevel` (15) ×
+    skill level. `SkillBoosts.Temp` adds one worker to `WorkerPower` and a lane to the scene (`SkillBoosts.Crew`), but
+    `Hired` stays 0 (farmhands, the foreman and overtime ignore it). Runs down while the skill is trained, not on
+    plots or pens (`Game.CrewTimeLeft` / `SpendCrewTime`). Hiring the first worker (`Game.Buy`) ends it and refunds
+    the coins its time left cost (`GameState.TempWorkersPaid`, shrunk as the time is used). Saved as `"tempWorkers"`
+    (`left`, `paid`; additive).
   - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of

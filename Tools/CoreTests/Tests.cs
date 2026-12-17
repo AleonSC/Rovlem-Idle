@@ -201,6 +201,7 @@ static partial class Tests
         Run("Totems: v9 active totems become pockets", PocketMigration);
         Run("Totems: tiers I-V, each carved from the one below", TotemTierRules);
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
+        Run("Temp worker: from Practitioner, cost, x2 items not XP, runs down while training, cap, save, ticks, hire refunds", TempWorkerRules);
         Run("Foreman: shop, assign, 25% rate, no XP, rests while you train, overtime, ticks, save, offline", ForemanRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Gems: a rock, a ring and a use each", GemRules);

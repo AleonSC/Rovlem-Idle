@@ -1279,3 +1279,9 @@
 .overtime-buttons { justify-content: center; align-items: center; }
 .overtime-max { margin-right: 16px; }
 .overtime-ribbon.ribbon.small { width: 170px; }
+/* Temp worker (TempWorkerWindow): the hire-for-good line under the note; a framed pointer to the Shop once open. */
+.temp-hire { align-items: center; margin: -4px 0 12px 0; }
+.temp-hire-icon { width: 12px; height: 12px; margin-right: 6px; flex-shrink: 0; }
+.temp-hire-text { font-size: 11px; color: var(--text-dim); white-space: normal; flex-shrink: 1; }
+.temp-hire.open { background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); padding: 8px 10px; }
+.temp-hire.open .temp-hire-text { font-size: 12px; color: var(--text); }

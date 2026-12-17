@@ -223,20 +223,20 @@ namespace Lemrov.Unity.UI
         void SyncLanes(SkillBoosts b)
         {
             string mat = b.Tool != null ? b.Tool.Material : null;
-            if (lanes.Count == b.Workers && lanesWorkers == b.Workers && lanesNode == node && lanesForeman == foremanMode
+            if (lanes.Count == b.Crew && lanesWorkers == b.Crew && lanesNode == node && lanesForeman == foremanMode
                 && lanesMaterial == mat) return;
             lanesNode = node;
-            lanesWorkers = b.Workers;
+            lanesWorkers = b.Crew;
             lanesForeman = foremanMode;
             lanesMaterial = mat;
             string v = SceneVerb();
-            string ship = ShipClip(b.Workers - 1);
-            if (lanes.Count == b.Workers && mat == material && v == laneVerb && ship == shipClip) return;
+            string ship = ShipClip(b.Crew - 1);
+            if (lanes.Count == b.Crew && mat == material && v == laneVerb && ship == shipClip) return;
             material = mat;
             laneVerb = v;
             shipClip = ship;
-            while (lanes.Count > b.Workers) { lanes[lanes.Count - 1].Root.RemoveFromHierarchy(); lanes.RemoveAt(lanes.Count - 1); }
-            while (lanes.Count < b.Workers)
+            while (lanes.Count > b.Crew) { lanes[lanes.Count - 1].Root.RemoveFromHierarchy(); lanes.RemoveAt(lanes.Count - 1); }
+            while (lanes.Count < b.Crew)
             {
                 int i = lanes.Count;
                 var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? MainScale : HelperScale);
