@@ -28,6 +28,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement harvestRibbon;
         readonly Label countNums, ripeTag;
         readonly VisualElement countFill;
+        readonly CompostBar compost;
         long summaryStamp;
         int shown = -1; // the tab picked (GameRules.FarmPlotTier); -1 until the first refresh picks your best open tier
 
@@ -73,6 +74,9 @@ namespace Lemrov.Unity.UI
             Root.Add(head);
 
             var body = Ui.Div("node-group-grid", "farm-field-body");
+            // The compost bin strip (CompostBar), under the head and above the tabs: it folds with the field.
+            compost = new CompostBar(game, toasts);
+            body.Add(compost.Root);
             var tabRow = Ui.Div("row", "farm-tabs");
             for (int tier = 0; tier < GameRules.FarmTiers; tier++)
             {
@@ -216,6 +220,7 @@ namespace Lemrov.Unity.UI
                 for (int i = 0; i < game.PlotCount; i++) if (game.PlotUnlocked(i)) best = GameRules.FarmPlotTier(i);
                 Select(best);
             }
+            compost.Refresh();
             foreach (var t in tabs) t.Refresh();
             foreach (var c in cards) if (GameRules.FarmPlotTier(c.Index) == shown) c.Refresh();
         }
@@ -238,7 +243,8 @@ namespace Lemrov.Unity.UI
             readonly FarmField field;
             readonly int index;
             public int Index { get { return index; } }
-            readonly Label cropName, status, lockInfo, barText, yieldText;
+            readonly Label cropName, status, lockInfo, barText, yieldText, compostNote;
+            readonly VisualElement compostTag;
             readonly AnimSprite sprite;
             readonly Bar bar;
             readonly Button harvest, unlock, uproot;
@@ -302,6 +308,12 @@ namespace Lemrov.Unity.UI
                 status = Ui.Text("", "node-status-text");
                 statusBox.Add(status);
                 art.Add(statusBox);
+                // Composted (Composting.cs): a green "COMPOSTED" tag bottom-left of the art.
+                compostTag = Ui.Div("row", "plot-compost-tag");
+                compostTag.Add(Art.Sprite(Art.Item(Composting.ItemId), 0, "Compost", "plot-compost-icon"));
+                compostTag.Add(Ui.Text("COMPOSTED", "plot-compost-text"));
+                HoverCard.Hint(compostTag, "Planted with compost: " + Format.Percent(GameRules.CompostBonus) + " more crops at this harvest");
+                art.Add(compostTag);
                 Root.Add(art);
                 // Under the art: the rest of the card. Cards in the sideways row share one height (USS), so this scrolls
                 // when a card has more than fits and leaves empty space when it has less.
@@ -360,6 +372,9 @@ namespace Lemrov.Unity.UI
                     chipRow.Add(chip.Root);
                 }
                 picker.Add(chipRow);
+                // Whether this planting takes compost (the bin strip's Auto-compost).
+                compostNote = Ui.Text("", "small", "plot-compost-note");
+                picker.Add(compostNote);
                 body.Add(picker);
 
                 // Locked: what it takes, and Unlock (gold once you can, else a plain disabled button).
@@ -404,6 +419,7 @@ namespace Lemrov.Unity.UI
                 long secs = planted && !ripe ? (long)Math.Ceiling(game.PlotSecondsLeft(index)) : -1;
                 var s = new Stamp().Add(open ? 1 : 0).Add(planted ? 1 : 0).Add(ripe ? 1 : 0).Add(hand ? 1 : 0).Add(crop != null ? crop.Id : "")
                     .Add(secs).Add(level).Add(game.PlotsOpen).Add(game.Rank(field.skill.Id)).Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.FarmPlotCosts[index] ? 1 : 0);
+                s = s.Add(game.PlotComposted(index)).Add(game.State.AutoCompost).Add(game.State.Bank.Count(Composting.ItemId));
                 if (open && !planted) foreach (var c in chips) s = s.Add(game.State.Bank.Count(c.Crop.Seed));
                 if (!s.Changed(ref stamp)) return;
 
@@ -431,10 +447,22 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(status, st);
                 Ui.Show(statusBox, st.Length > 0);
                 Ui.SetText(barText, ripe ? "Ready to harvest" : planted ? Format.Duration(secs) + " left" : "");
+                bool composted = game.PlotComposted(index);
+                Ui.Show(compostTag, composted);
                 if (planted && crop.Outputs.Count > 0)
                 {
                     var d = crop.Outputs[0];
-                    Ui.SetText(yieldText, "Gives " + (d.Min == d.Max ? d.Min.ToString() : d.Min + "–" + d.Max) + " " + game.Content.ItemName(d.ItemId));
+                    int lo = composted ? Composting.Boosted(d.Min) : d.Min, hi = composted ? Composting.Boosted(d.Max) : d.Max;
+                    Ui.SetText(yieldText, "Gives " + (lo == hi ? lo.ToString() : lo + "–" + hi) + " " + game.Content.ItemName(d.ItemId)
+                        + (composted ? " (+" + Format.Percent(GameRules.CompostBonus) + " compost)" : ""));
+                }
+                if (empty)
+                {
+                    long heap = game.State.Bank.Count(Composting.ItemId);
+                    Ui.SetText(compostNote, !game.State.AutoCompost ? "No compost: Auto-compost is off"
+                        : heap > 0 ? "Uses 1 compost (" + Format.Compact(heap) + " left): +" + Format.Percent(GameRules.CompostBonus) + " crops"
+                        : "No compost left: fill the bin for +" + Format.Percent(GameRules.CompostBonus) + " crops");
+                    compostNote.EnableInClassList("on", game.State.AutoCompost && heap > 0);
                 }
 
                 if (empty)

@@ -16,6 +16,19 @@ def gear_sword(metal):
     return draw
 
 
+def wooden_sword():
+    """Tier 0 Melee: a carved practice sword, pale wood, a cross-bar guard and a cloth-wrapped grip."""
+    def draw(c):
+        w = hexc("#c2a070")
+        c.line([(0.20, 0.82), (0.32, 0.70)], hexc("#7a5130"), 0.09)  # grip
+        c.line([(0.38, 0.64), (0.84, 0.16)], shade(w, 0.6), 0.13)  # blade
+        c.line([(0.38, 0.64), (0.84, 0.16)], w, 0.09)
+        c.line([(0.42, 0.58), (0.80, 0.20)], shade(w, 1.25), 0.02)  # grain
+        c.line([(0.24, 0.58), (0.44, 0.78)], shade(w, 0.55), 0.08)  # guard
+        c.circle(0.18, 0.84, 0.045, hexc("#7a5130"))  # pommel
+    return draw
+
+
 def _plate_palette(metal):
     m = hexc(metal)
     return m, shade(m, 1.45), shade(m, 0.78), shade(m, 0.58)

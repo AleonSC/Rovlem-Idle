@@ -6,6 +6,24 @@ Choices the owner made, and why. Newest first. Claude adds an entry whenever the
 Entry format:
 
 ```
+## 2026-12-17: Areas open on kills of any enemy in the area before
+- Decision: an area opens after N kills (20 for the Town Outskirts, 25 after) of any monsters in the previous area,
+  added up, instead of N kills of that area's last monster.
+- Why: the owner asked for "kill x enemies from the previous area" rather than a specific enemy.
+- Kept the counts (20, then 25) even though weaker foes now count, which makes areas with several monsters quicker
+  to open: the owner chose not to raise them.
+
+## 2026-12-17: Tier 0 weapon names
+- Decision: the slingshot is named "Oddly-Shaped Bow", the wand "The Stick You Found As A Kid", the wooden sword
+  "Undeniably Legendary Heroic Item" (ids stay slingshot, simple_wand, wooden_sword).
+- Why: the owner picked the joke names.
+
+## 2026-12-17: Tier 0 weapons
+- Decision: add a Slingshot (Ranged), Simple Wand (Magic) and Wooden Sword (Melee) as tier 0 weapons: infinite ammo
+  (no arrows or glyphs used) but worse damage (no ammo bonus, weaker stats than crude/bronze). Not craftable: unique
+  drops (one of each) from the Training Yard dummies.
+- Why: "theyre infinite ammo but worse damage ... i dont want them craftable, i want them as unique drops".
+
 ## 2026-12-17: Husbandry care animations (mockup approved)
 - Decision: build the mocked-up care animations: Feed (grain flung from a pail at the hip onto the ground), Play
   (a feather wand flicked over the animal, a heart pops) and Groom (a brush stroked along its side, fluff and a
@@ -28,6 +46,21 @@ Entry format:
   were discussed and left for later.
 - Why: the owner wanted meals worth making: "or just sell for a shit ton"; picked repricing first, bonuses optional.
 
+## 2026-12-17: Sift Weeds (mockup approved)
+- Decision: build `mockups/sift-weeds` as shown: a Farm chores card, Sift Weeds (level 3, 3.0 s, 10 xp), 5 Weeds a
+  sift for a 25% chance of a seed you can plant now (level and rank), higher crops rarer, never a tree sapling.
+- Why: asked "what else could weeds do"; picked sifting for seeds ("mock up sift weeds"), then "Build Sift Weeds",
+  "merge after".
+
+## 2026-12-17: Compost bin (mockup option B)
+- Decision: build `mockups/compost-bin` option B: a slim compost bin strip under the field head (like the foreman bar),
+  not a bin card in the plot row. 5 Weeds or 3 Burnt Food make 1 compost at once (no XP); planting with compost gives
+  that harvest +25% crops. One Auto-compost setting (on the strip, on by default) decides whether plantings use it,
+  farmhands' and trees' included; an empty plot shows a line saying whether it will, instead of its own toggle.
+- Rejected: option A (bin as the first card in the plot row).
+- Why: asked "what would a compost system even do", picked +25% harvest; "mock up the +25% harvest compost bin";
+  "Build B strip", "merge after".
+
 ## 2026-12-17: Cooking burns food
 - Decision: every Cooking dish (not teas) can burn: 30% at the recipe's level, falling evenly to 0% 25 Cooking levels
   later, and the recipe's proficiency wears it down too (alone it clears it at 51; the two add up). A burn uses the
@@ -49,6 +82,25 @@ Entry format:
   field, slider, quick picks, one Sell button, Lock), and "Sell all unlocked" in a footer with the unlocked worth.
 - Rejected: option B (slim rows grouped by category with Sell 1 / Sell… / Sell all per row).
 - Why: asked for "a better sell layout" than rows of nine steppers each; picked A ("Build A grid").
+
+## 2026-12-17: No rule on bones; Butchery gives bones
+- Decision: delete the test rule that held bones from a skilling node to 50-75% of a fighter's rate, and give
+  Butchery its bones back as in the mockup (1 / 2 / 3 by animal size).
+- Why: "i dont want a rule about bones". The rule came from an earlier session, not from the owner.
+
+## 2026-12-17: Butchery mockup approved and built
+- Decision: build `mockups/butcher` as drawn (Butchery and Meat groups in Cooking, double-meat odds, rare variants
+  give double). Two changes while building: butchering gives no bones (bones from it would far outrun a fighter's
+  bone drops, which the side-rate rule caps), and three heals moved to fit the food ladder (Mutton Chop 145, Pork
+  Roast 160, Golden Roast 335).
+- Why: "build, merge".
+
+## 2026-12-17: Butchery goes in Cooking, with a chance of double meat (mockup asked for)
+- Decision: animals from the bank are butchered in Cooking (not Husbandry) into raw meat, then cooked like fish.
+  Butchering has a chance of extra meat so it's worth doing. Mocked up in `mockups/butcher`, not yet approved.
+- Why: "wouldn't a cook know better how to butcher than the one who raises and ships them?"; extra meat "to make it
+  worth doing".
+- Rejected: butchering in Husbandry; an instant Butcher button; cooking an animal straight into a dish (no raw meat).
 
 ## 2026-12-17: Tool bar costs halved
 - Decision: every shop tool tier costs half the bars (25/50/100/200/400 instead of 50/100/200/400/800); coins and

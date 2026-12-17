@@ -124,6 +124,7 @@ namespace Lemrov
                 foreach (var a in ArrowList) materials.Add(a.Id);
                 foreach (var o in WishOrbList) materials.Add(o.Id); // collectables: Sell all keeps them
                 foreach (var o in StealthItemList) materials.Add(o.Id); // stealth gear: rare, one of each
+                foreach (var it in ItemList) if (it.Equip != null && it.Equip.NoAmmo) materials.Add(it.Id); // tier 0 weapons: one of each
                 foreach (var g in GodList) if (g.RelicId != null) materials.Add(g.RelicId); // relics help while you hold them
                 foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Seed != null) materials.Add(n.Seed); // planted (Game.Farm.cs)
             }
@@ -519,9 +520,12 @@ namespace Lemrov
                     bool chest = n.Theft != null && n.Theft.Kind == TheftKind.Chest;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
                     else if (chest) need(n.Inputs.Count == 1 && n.Inputs[0].Count == 1, n.Id + ": a chest takes one lockpick per attempt (one input of 1)");
-                    // Cartography's Map table draws maps from parchment: the one gathering skill with recipes.
+                    // Cartography's Map table draws maps from parchment, and Farming sifts weeds for seeds: the gathering
+                    // skills' recipes.
+                    else if (n.SiftsSeeds)
+                        need(s.HasPlots && n.Inputs.Count == 1 && n.Outputs.Count > 0, n.Id + ": a sift is a Farming recipe with one input and its seeds as outputs");
                     else if (s.Id != Cartography.SkillId || n.Survey != null)
-                        need(n.Inputs.Count == 0, n.Id + ": only processing nodes, chests and Cartography's Map table take inputs");
+                        need(n.Inputs.Count == 0, n.Id + ": only processing nodes, chests, Cartography's Map table and Sift Weeds take inputs");
                     // Thieving nodes sit under their kind's header (Pickpockets, Chests, Break-ins, Heists).
                     if (n.Theft != null) need(n.Group == TheftDef.Group(n.Theft.Kind), n.Id + ": a theft node's Group is its kind's (TheftDef.Group: " + TheftDef.Group(n.Theft.Kind) + ")");
                     if (n.Forage != null)
@@ -661,10 +665,10 @@ namespace Lemrov
             }
         }
 
-        /// <summary>Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before.</summary>
+        /// <summary>Areas: every monster in one, in the monster list's order; each opens on kills in the one before.</summary>
         void ValidateAreas(Action<bool, string> need, Action<string, string> unique)
         {
-            // ---- Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before ----
+            // ---- Areas: every monster in one, in the monster list's order; each opens on kills in the one before ----
             int next = 0;
             var placed = new HashSet<string>();
             for (int i = 0; i < AreaList.Count; i++)
@@ -681,12 +685,12 @@ namespace Lemrov
                     need(next < MonsterList.Count && MonsterList[next].Id == id, a.Id + ": list monsters in the same order as MonsterList (" + id + ")");
                     next++;
                 }
-                if (i == 0) need(a.UnlockMonsterId == null, a.Id + ": the first area is always open");
+                if (i == 0) need(a.UnlockArea == null, a.Id + ": the first area is always open");
                 else
                 {
                     var prev = AreaList[i - 1];
-                    need(a.UnlockKills > 0 && prev.MonsterIds.Count > 0 && a.UnlockMonsterId == prev.MonsterIds[prev.MonsterIds.Count - 1],
-                        a.Id + ": opens on UnlockKills > 0 of the last monster of " + prev.Id);
+                    need(a.UnlockKills > 0 && a.UnlockArea == prev,
+                        a.Id + ": opens on UnlockKills > 0 kills in " + prev.Id);
                 }
             }
         }
@@ -853,7 +857,9 @@ namespace Lemrov
                     o.Id + ": a wish orb is a Unique Misc item (not food, gear or searchable)");
             foreach (var it in ItemList)
             {
-                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it) || GodOfRelic(it.Id) != null, it.Id + ": only wish orbs, stealth items and relics are Unique (Game.GainItem caps them at one)");
+                bool tier0 = it.Equip != null && it.Equip.NoAmmo;
+                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it) || GodOfRelic(it.Id) != null || tier0, it.Id + ": only wish orbs, stealth items, relics and tier 0 weapons are Unique (Game.GainItem caps them at one)");
+                if (tier0) need(it.Unique && it.Equip.Slot == EquipSlot.Weapon && it.Equip.Level == 1, it.Id + ": a NoAmmo weapon is a tier 0 starter: a Unique level 1 weapon (a monster drop, not crafted)");
                 need(it.Stealth == 0 || StealthItemList.Contains(it), it.Id + ": an item with Stealth goes in StealthItemList");
             }
             ValidateStealth(need);
@@ -1141,6 +1147,26 @@ namespace Lemrov
                 need(it.Dedication.Favor > 0 && it.Dedication.Favor <= Devotion.MaxFavor && it.Dedication.RiteHours > 0
                     && it.Dedication.RiteHours * 3600 <= Devotion.RiteMaxSeconds, it.Id + ": dedication favor and Rite hours out of range");
             }
+            // Cooking's Butchery: every plain animal has one butcher recipe (Butchery.cs), and only Cooking butchers.
+            var butchered = new Dictionary<string, NodeDef>();
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    if (n.Butchers == null) continue;
+                    need(s.Id == "cooking" && n.Group == "Butchery", n.Id + ": butchering is a Cooking recipe in the Butchery group");
+                    need(!butchered.ContainsKey(n.Butchers), n.Id + ": a second butcher recipe for " + n.Butchers);
+                    butchered[n.Butchers] = n;
+                    var animal = Node("husbandry", n.Butchers);
+                    need(animal != null && animal.Animal && animal.RareOf == null, n.Id + ": Butchers must name a plain Husbandry animal");
+                    if (animal == null) continue;
+                    need(n.Materials.Count == (animal.Rare != null ? 2 : 1) && n.Materials[0].ItemId == animal.Stock && n.Materials[0].Yield == 1
+                        && (animal.Rare == null || (n.Materials[1].ItemId == animal.Rare && n.Materials[1].Yield == 2)),
+                        n.Id + ": its materials are the animal (x1) and its rare variant (x2)");
+                    need(!n.Burns && Item(n.Outputs[0].ItemId) != null && Item(n.Outputs[0].ItemId).Heal == 0, n.Id + ": butchering gives raw meat first and never burns");
+                }
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                    if (n.Animal && n.RareOf == null) need(butchered.ContainsKey(n.Id), n.Id + ": a Husbandry animal needs a butcher recipe (ContentDb.MeatRows)");
             foreach (var it in ItemList)
             {
                 if (it.Incense == null) continue;

@@ -51,6 +51,8 @@ and, at 99, gloves with a perk of their own.
 - **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
   little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line) is how you heal, plus
   a Mint Mending potion (1% of max HP a second while it lasts) and lifesteal. No food, and you'll be knocked out sooner or later.
+- **Meat**: Husbandry animals from the bank → raw meat (Cooking's Butchery) → meat dishes, each healing a little more
+  than the fish of the same level (Roast Chicken 32 to Golden Roast 335).
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
 - **Ranged**: logs + feathers → arrows (Fletching); Crafting carves bows, Fletching strings them.
 - **Magic**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
@@ -66,7 +68,10 @@ and, at 99, gloves with a perk of their own.
 - **Fishing**: 11 fish by water (coast, river, lake).
 - **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
-  harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage.
+  harvest when ripe. Seeds are loot. Before your own plots: chores on other farms for a wage. The compost bin turns
+  5 Weeds or 3 Burnt Food into 1 compost; with Auto-compost on, each planting uses one and its harvest gives 25% more.
+  Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
+  rarer, never a tree sapling).
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
   10 minutes. A breeding pen makes babies and, rarely, rare variants. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
@@ -86,7 +91,11 @@ and, at 99, gloves with a perk of their own.
 - **Cooking**: fish, crops, eggs and milk into food; herbs into teas. Meals (dishes of more than one thing) sell for
   about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
-  add up). Teas never burn. Burnt Food is a small offering to Morvaine.
+  add up). Teas never burn. Burnt Food is a small offering to Morvaine and goes in Farming's compost bin.
+  Butchery: one animal from the bank (never one in a pen) → raw meat and bones at the animal's Husbandry level (Hen 2 Raw
+  Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Golden Ram also give a hide or the Golden Fleece). The meat comes double 10% of the
+  time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
+  never burns; the meat dishes can.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
 - **Fletching**: strings bows, makes 8 tiers of arrows.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
@@ -101,6 +110,8 @@ and, at 99, gloves with a perk of their own.
 - **HP**: 100 at Hitpoints 1, +10 a level (1,080 at 99). Monster max hits (by monster level) and food heals (by size) are scaled to match the old balance.
 - **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
   second is about the same. Each monster is weak to one style (+15%).
+- **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
+  drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
 - **Gear**: 7 slots, plus 2 pockets for totems and pocket items. Every style's gear comes in the same tiers, worn at
   1/10/20/40/60/80/90 (the Astral Bow and Staff at 95). Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
@@ -148,7 +159,7 @@ and, at 99, gloves with a perk of their own.
   the Bandit (combat 11) on. Leather and robes soak less than plate; from the 40 tier (Troll Hide, Mystic) on they
   get extra defence (leather ×1.2, robes ×1.6), so with a shield one tier behind is still survivable (plate still
   blocks the most). Without a shield, robes one tier behind can be one-shot late on.
-- **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of an area's last monster (20-25) open the next.
+- **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 

@@ -175,6 +175,9 @@ namespace Lemrov.Unity.UI
             Row(tb, "Stature restored by tea", () => s.Get(Stat.StatureRestored));
             var hb = Section(right, "Husbandry");
             Row(hb, "Animals cared for", () => s.Get(Stat.AnimalCare));
+            var fb = Section(right, "Farming");
+            Row(fb, "Compost made", () => s.Get(Stat.CompostMade));
+            Row(fb, "Plantings composted", () => s.Get(Stat.CompostUsed));
 
             itemsCard = Section(body, "Items obtained");
         }

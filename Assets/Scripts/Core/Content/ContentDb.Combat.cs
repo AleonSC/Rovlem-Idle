@@ -26,14 +26,17 @@ namespace Lemrov
             var straw = c.AddMonster(new MonsterDef { Id = "straw_dummy", Weakness = SkillIds.Melee, Name = "Straw Dummy", Hitpoints = 8, MaxHit = 1, AttackLevel = 1, DefenceLevel = 1, AttackSeconds = 4.0 });
             straw.Drops.Add(new Drop("coins", 1, 1, 0.5));
             straw.Drops.Add(Drop.AsCargo("log_normal", 2, 2, 0.7));
+            straw.Drops.Add(new Drop("wooden_sword", 1, 1, 0.02)); // tier 0 weapons: one each, never crafted
             var wooden = c.AddMonster(new MonsterDef { Id = "wooden_dummy", Weakness = SkillIds.Ranged, Name = "Wooden Dummy", Hitpoints = 12, MaxHit = 2, AttackLevel = 1, DefenceLevel = 3, AttackSeconds = 3.6 });
             wooden.Drops.Add(new Drop("coins", 1, 1, 0.6));
             wooden.Drops.Add(Drop.AsCargo("log_normal", 2, 4, 0.63));
+            wooden.Drops.Add(new Drop("slingshot", 1, 1, 0.02));
             var armoured = c.AddMonster(new MonsterDef { Id = "armoured_dummy", Weakness = SkillIds.Magic, Name = "Armoured Dummy", Hitpoints = 16, MaxHit = 3, AttackLevel = 1, DefenceLevel = 6, AttackSeconds = 3.2 });
             armoured.Drops.Add(new Drop("coins", 1, 1, 0.7));
             armoured.Drops.Add(Drop.AsCargo("ore_copper", 2, 4, 0.63));
             armoured.Drops.Add(Drop.AsCargo("ore_tin", 2, 4, 0.63));
             armoured.Drops.Add(new Drop("bar_bronze", 1, 1, 0.04));
+            armoured.Drops.Add(new Drop("simple_wand", 1, 1, 0.02));
 
             var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Weakness = SkillIds.Ranged, Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
             chicken.Drops.Add(Drop.AsCargo("feather", 5, 15, 0.72));
@@ -191,18 +194,18 @@ namespace Lemrov
 
             CombatSupplies(c);
 
-            // ---- Areas: further from town as you go. Each opens after kills of the last foe of the one before. ----
-            Area(c, "training_yard", "Training Yard", 0, null, 0, "Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
-            Area(c, "town_outskirts", "Town Outskirts", 1, "armoured_dummy", 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
-            Area(c, "forest_road", "Forest Road", 3, "goblin", 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
-            Area(c, "old_barrow", "Old Barrow", 6, "bandit", 25, "A burial mound the dead don't stay in.", "skeleton");
-            Area(c, "troll_hills", "Troll Hills", 10, "skeleton", 25, "Boulders that sometimes stand up.", "troll");
-            Area(c, "wyvern_crags", "Wyvern Crags", 15, "troll", 25, "Cliffs, nests and a lot of screeching.", "wyvern");
-            Area(c, "deep_quarry", "Deep Quarry", 22, "wyvern", 25, "Abandoned when the rock started moving.", "stone_golem");
-            Area(c, "hollow_marsh", "Hollow Marsh", 30, "stone_golem", 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
-            Area(c, "frostreach", "Frostreach", 40, "wraith", 25, "Snowfields where the footprints are too big.", "frost_giant");
-            Area(c, "drakes_spire", "Drake's Spire", 55, "frost_giant", 25, "The mountain at the edge of every map.", "elder_drake");
-            Area(c, "astral_rift", "Astral Rift", 75, "elder_drake", 25, "A tear in the sky above the Spire. Things keep climbing down.", "rift_stalker", "astral_titan");
+            // ---- Areas: further from town as you go. Each opens after kills of any foe in the one before. ----
+            Area(c, "training_yard", "Training Yard", 0, 0, "Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
+            Area(c, "town_outskirts", "Town Outskirts", 1, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
+            Area(c, "forest_road", "Forest Road", 3, 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
+            Area(c, "old_barrow", "Old Barrow", 6, 25, "A burial mound the dead don't stay in.", "skeleton");
+            Area(c, "troll_hills", "Troll Hills", 10, 25, "Boulders that sometimes stand up.", "troll");
+            Area(c, "wyvern_crags", "Wyvern Crags", 15, 25, "Cliffs, nests and a lot of screeching.", "wyvern");
+            Area(c, "deep_quarry", "Deep Quarry", 22, 25, "Abandoned when the rock started moving.", "stone_golem");
+            Area(c, "hollow_marsh", "Hollow Marsh", 30, 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
+            Area(c, "frostreach", "Frostreach", 40, 25, "Snowfields where the footprints are too big.", "frost_giant");
+            Area(c, "drakes_spire", "Drake's Spire", 55, 25, "The mountain at the edge of every map.", "elder_drake");
+            Area(c, "astral_rift", "Astral Rift", 75, 25, "A tear in the sky above the Spire. Things keep climbing down.", "rift_stalker", "astral_titan");
         }
 
         /// <summary>

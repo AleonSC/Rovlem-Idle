@@ -66,6 +66,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Cooking node but the `brew_` teas) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
   the recipe and with its proficiency, adding up. Counted as junk (`Stat.SkillJunk`). A save that can no longer burn
   anything and never had one gets one on load (`Game` constructor), so the completion log stays finishable.
+- **Butchery** (`Skills/Butchery.cs`, `ContentDb.Butchery.cs`, `NodeDef.Butchers`): Cooking's `butcher_<animal>`
+  recipes take a Husbandry animal from the bank (`Materials`: the animal ×1, its rare variant ×2) and give its meat
+  (`Outputs[0]`), bones, and a hide or fleece from the big ones; `SkillAction` rolls double meat on top
+  (`Butchery.DoubleChance`: 10% at the recipe's level, +0.5% a level, up to 30%). `cook_<dish>` cooks the meat. One row
+  per animal in `ContentDb.MeatRows`; `Validate()` checks every plain animal has one.
 - **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, proficiency);
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
   best base node open at its level needs to gather its inputs (bronze: 3 s copper + 3 s tin → 7.5 s), so an hour of
@@ -250,8 +255,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     real death in a fight, anywhere else too) and "Instant Stature death" (`Game.DevStatureKnockOut`, a thieving
     knockout; only while pickpocketing).
   - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
-    opens after N kills of the last monster of the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
-    Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town
+    opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
+    Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
     (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
     Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. The last five hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes), and the Astral Rift aurorite or better (starsteel lets a hit through past the eat line).
@@ -464,7 +469,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Game.Harvest(plot)`, instant: the crop, XP and proficiency of one action, and the pet/wish-orb rolls for the whole grow
   time), then is left empty; it remembers its crop for **Plant all** (`Game.PlantAll`) and a quick click
   (`Game.SuggestedCrop`). A **tree** (`NodeDef.Perennial`) grows again after each harvest with no new sapling, until
-  uprooted (`Game.Uproot`). Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
+  uprooted (`Game.Uproot`). **Compost** (`Skills/Composting.cs`, `CompostBar` strip under the field head): the bin
+  turns junk into compost at once (5 Weeds or 3 Burnt Food = 1, `Game.MakeCompost`/`CompostAll`, no XP); with
+  `State.AutoCompost` on (saved as "farm.autoCompost", default on) each planting, a farmhand's replant and a tree's
+  new crop takes one (`FarmPlot.Composted`, saved per plot as "compost"), and that harvest gives
+  `GameRules.CompostBonus` (+25%) more of its crop, the fraction rolled (`Game.CompostBonus`). **Sift Weeds**
+  (`NodeDef.SiftsSeeds`, `Skills/Sifting.cs`): a Farm chores recipe (5 Weeds, the one Farming node with inputs) whose
+  drops are `Sifting.Loot(game)`: `GameRules.SiftSeedChance` (25%) shared over the seeds of crops you can plant now
+  (`Game.CropOpen`), weight 1/(i+3) lowest first; its `Outputs` list every non-tree seed so sources and the log see it.
+  Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
   eaten raw), Emberpepper (65), Starwheat (85): they feed Cooking (`FarmDishes`). Herbs: Mint (40), Sage (44), Thyme
   (48), Lavender (52), Moonleaf (56): Cooking brews them into teas (`ContentDb.Teas`). Fruit trees: Apple (60), Pear
   (66), Plum (72), Cherry (80), Starfruit (90): fruit is eaten raw. UI: `FarmField` (folds; a tab per tier over one sideways row of its plot

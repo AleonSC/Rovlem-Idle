@@ -271,6 +271,47 @@ def club():
     return draw
 
 
+def slingshot():
+    """The tier 0 slingshot: a fork held out at the front hand, its band and pebble drawn back with the swing."""
+    w, band = hexc("#8a6a3e"), hexc("#b0503a")
+
+    def draw(c, arm_deg, b, frame):
+        sx, sy, ca, sa, hx, hy = _hand(arm_deg, b)
+        pull = BOW_PULL[frame] if 0 <= frame < 7 else 0.0
+        fx, fy = hx + 0.05, hy - 0.06
+        c.line([(hx, hy + 0.06), (fx, fy)], shade(w, 0.7), 0.04)
+        for tip in ((hx + 0.02, hy - 0.16), (hx + 0.10, hy - 0.14)):
+            c.line([(fx, fy), tip], shade(w, 0.7), 0.035)
+            c.line([(fx, fy), tip], w, 0.022)
+        px = hx + 0.06 - pull * 0.14
+        c.line([(hx + 0.02, hy - 0.16), (px, hy - 0.12), (hx + 0.10, hy - 0.14)], band, 0.012)
+        if pull > 0:
+            c.circle(px, hy - 0.12, 0.018, hexc("#9aa0a6"))
+    return draw
+
+
+def stick():
+    """The tier 0 wand: a crooked brown stick with a twig and a leaf; a faint puff on the cast."""
+    w = hexc("#7a5a36")
+
+    def draw(c, arm_deg, b, frame):
+        sx, sy, ca, sa, hx, hy = _hand(arm_deg, b)
+        px, py = sa, ca
+        mx, my = hx + ca * 0.14 + px * 0.02, hy - sa * 0.14 + py * 0.02
+        tx, ty = hx + ca * 0.28, hy - sa * 0.28
+        pts = [(hx - ca * 0.06, hy + sa * 0.06), (mx, my), (tx, ty)]
+        c.line(pts, shade(w, 0.6), 0.045)
+        c.line(pts, w, 0.028)
+        lx, ly = mx - px * 0.06, my - py * 0.06
+        c.line([(mx, my), (lx, ly)], w, 0.02)  # twig
+        c.circle(lx, ly, 0.022, hexc("#6a9a3a"))  # leaf
+        if frame == 5:  # the cast: a little puff
+            for k in range(5):
+                t = math.radians(k * 72)
+                c.circle(tx + math.cos(t) * 0.08, ty - math.sin(t) * 0.08, 0.014, hexc("#d8d0b8"))
+    return draw
+
+
 def _slash(c, sx, sy, frame):
     """The swoosh of a melee blade's path on the impact frame."""
     if frame != 5:
@@ -357,6 +398,9 @@ def _looks():
     L["crude_bow"] = ("weapon", "ranged", bow("#9a7a4a", string="#b8a27a", knots=True))
     L["crude_staff"] = ("weapon", "magic", staff("#8a6a3e", "#9aa0a6", stone=True))
     L["troll_club"] = ("weapon", "melee", club())
+    L["slingshot"] = ("weapon", "ranged", slingshot())
+    L["simple_wand"] = ("weapon", "magic", stick())
+    L["wooden_sword"] = ("weapon", "melee", sword("#c2a070", guard="#7a5130", grip="#7a5130"))
     L["wraith_blade"] = ("weapon", "melee", sword("#8fd6c2", guard="#3a3046", grip="#2a2230", wisps="#c8fff0"))
     L["drakefang"] = ("weapon", "melee", fang())
     L["bone_helmet"] = ("head", bone_helm())

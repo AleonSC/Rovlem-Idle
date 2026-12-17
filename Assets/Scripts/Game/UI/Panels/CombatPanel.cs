@@ -554,7 +554,7 @@ namespace Lemrov.Unity.UI
         {
             var c = game.Content;
             var st = game.State;
-            bool magic = CombatStyle.Of(c, st) == SkillIds.Magic && c.SpellList.Count > 0;
+            bool magic = CombatStyle.Of(c, st) == SkillIds.Magic && c.SpellList.Count > 0 && !Ammo.Free(c, st);
             Ui.Show(spellRow, magic);
             if (!magic) return;
             int mag = st.Level(SkillIds.Magic);
@@ -580,7 +580,7 @@ namespace Lemrov.Unity.UI
         {
             var c = game.Content;
             var st = game.State;
-            bool ranged = CombatStyle.Of(c, st) == SkillIds.Ranged && c.ArrowList.Count > 0;
+            bool ranged = CombatStyle.Of(c, st) == SkillIds.Ranged && c.ArrowList.Count > 0 && !Ammo.Free(c, st);
             Ui.Show(arrowRow, ranged);
             if (!ranged) return;
             int lvl = st.Level(SkillIds.Ranged);
@@ -790,10 +790,9 @@ namespace Lemrov.Unity.UI
             if (selectedArea == null) return;
             Ui.SetText(areaTitle, selectedArea.Name);
             Ui.SetText(areaFlavour, selectedArea.Flavour);
-            var gate = c.Monster(selectedArea.UnlockMonsterId);
             bool lockedArea = !Areas.IsOpen(st, selectedArea);
-            Ui.SetText(areaLock, lockedArea && gate != null
-                ? "Locked: defeat " + selectedArea.UnlockKills + " " + gate.Name + " to travel here (" + Areas.Progress(st, selectedArea) + "/" + selectedArea.UnlockKills + ")" : "");
+            Ui.SetText(areaLock, lockedArea && selectedArea.UnlockArea != null
+                ? "Locked: " + Areas.Requirement(selectedArea) + " to travel here (" + Areas.Progress(st, selectedArea) + "/" + selectedArea.UnlockKills + ")" : "");
             Ui.Show(areaLock, lockedArea);
             foreach (var kv in monsterCards)
             {

@@ -261,11 +261,13 @@ static partial class Tests
         var sk = content.Skill("cooking");
         int top = 0, lastHeal = 0;
         var nodes = new List<NodeDef>(sk.Nodes);
-        nodes.Sort((a, b) => a.LevelRequired.CompareTo(b.LevelRequired));
+        Func<NodeDef, int> healOf = n => content.Item(n.Outputs[0].ItemId).Heal;
+        nodes.Sort((a, b) => a.LevelRequired != b.LevelRequired ? a.LevelRequired.CompareTo(b.LevelRequired) : healOf(a).CompareTo(healOf(b)));
         foreach (var n in nodes)
         {
             top = Math.Max(top, n.LevelRequired);
             if (content.Item(n.Outputs[0].ItemId).Stature > 0) continue; // teas: their own ladder (StatureTeas)
+            if (n.Butchers != null) continue; // butchering makes raw meat, not food
             int heal = content.Item(n.Outputs[0].ItemId).Heal;
             Check(heal > lastHeal, n.Id + " heals more than the dish before it");
             lastHeal = heal;
@@ -389,7 +391,7 @@ static partial class Tests
         // Every bow: Crafting carves it unstrung from logs, Fletching strings it; stringing never loses coins.
         foreach (var it in c.ItemList)
         {
-            if (it.Equip == null || it.Equip.Slot != EquipSlot.Weapon || it.Equip.SkillId != SkillIds.Ranged) continue;
+            if (it.Equip == null || it.Equip.Slot != EquipSlot.Weapon || it.Equip.SkillId != SkillIds.Ranged || it.Equip.NoAmmo) continue; // tier 0: a drop
             var carve = c.Node("crafting", "craft_unstrung_" + it.Id);
             var str = c.Node("fletching", "fletch_" + it.Id);
             Check(carve != null && str != null && carve.LevelRequired <= str.LevelRequired && carve.Group == "Bows" && str.Group == "Bows", it.Id + ": carved in Crafting, strung in Fletching");
@@ -774,10 +776,178 @@ static partial class Tests
         Check(!h.StartSkill("fletching", "fletch_crude_bow", out why), "no bow without a bowstring");
     }
 
+    static void SiftWeeds()
+    {
+        var sift = content.Node("farming", "sift_weeds");
+        Check(sift != null && sift.SiftsSeeds && sift.Group == "Farm chores" && sift.LevelRequired == 3 && sift.Inputs.Count == 1
+            && sift.Inputs[0].ItemId == "weeds" && sift.Inputs[0].Count == 5, "Sift Weeds: a Farm chores card, 5 Weeds a sift");
+        var crops = Sifting.Crops(content);
+        Check(crops.Count > 5 && !crops.Exists(n => n.Perennial) && crops[0].Id == "potato_patch", "every crop but trees, lowest first");
+        Check(sift.Outputs.Count == crops.Count, "its outputs list every seed (sources, completion log)");
+        Check(Completion.Sources(content, "sage_seed").Exists(s => s.Contains("Sift Weeds")) && !Completion.Sources(content, "apple_sapling").Exists(s => s.Contains("Sift Weeds")),
+            "a source of seeds, never of saplings");
+
+        // For you: only the crops you can plant now, 25% in all, higher crops rarer.
+        var g = NewGame(7);
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(20);
+        g.State.Ranks["farming"] = Ranks.Apprentice;
+        var loot = Sifting.Loot(g);
+        Check(loot.Count == 3 && loot[0].ItemId == "potato_seed" && loot[2].ItemId == "cabbage_seed", "level 20: potato, onion, cabbage");
+        double total = 0;
+        foreach (var d in loot) total += d.Chance;
+        Check(Math.Abs(total - GameRules.SiftSeedChance) < 1e-9, "25% in all: " + total);
+        Check(loot[0].Chance > loot[1].Chance && loot[1].Chance > loot[2].Chance, "higher crops are rarer");
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(44);
+        Check(!Sifting.Loot(g).Exists(d => d.ItemId == "mint_seed"), "herbs need the Farmer rank");
+        g.State.Ranks["farming"] = 1;
+        Check(Sifting.Loot(g).Exists(d => d.ItemId == "sage_seed") && !Sifting.Loot(g).Exists(d => d.ItemId == "thyme_seed"), "Farmer at 44: up to sage");
+
+        // In play: 5 weeds a sift; over many sifts about a quarter give a seed, only open ones.
+        var h = NewGame(11);
+        h.State.Skill("farming").Xp = XpTable.XpForLevel(20);
+        h.State.Ranks["farming"] = Ranks.Apprentice;
+        h.State.Bank.Add("weeds", 5 * 4000);
+        string why;
+        Check(h.StartSkill("farming", sift.Id, out why), "start sifting: " + why);
+        int sifts = 0;
+        double xp20 = XpTable.XpForLevel(20);
+        for (int i = 0; i < 4000 && h.CurrentAction != null; i++)
+        {
+            h.State.Skill("farming").Xp = xp20; // stay at 20, so the list doesn't grow while we count
+            h.Tick(h.ActionSeconds(sift));
+            sifts++;
+        }
+        long seeds = h.State.Bank.Count("potato_seed") + h.State.Bank.Count("onion_seed") + h.State.Bank.Count("cabbage_seed");
+        double perSift = seeds / (double)h.State.Stats.Get(Stat.NodeActions(sift.Id));
+        Check(Math.Abs(perSift - GameRules.SiftSeedChance) < 0.03, "about a seed per four sifts: " + perSift.ToString("0.000"));
+        Check(h.State.Bank.Count("wheat_seed") == 0 && h.State.Bank.Count("mint_seed") == 0, "no seed for a crop you can't plant yet");
+        Check(h.State.Stats.Get(Stat.SkillXp("farming")) > 0, "XP for sifting");
+
+        // Wiki: a seed's page gives your chance now, not the share once every crop is open.
+        var w = new Wiki(content);
+        Func<string, string> siftLine = id =>
+        {
+            foreach (var sec in w.Page(w.Find(WikiKind.Item, id), g).Sections)
+                if (sec.Title == "Where to get it")
+                    foreach (var l in sec.Lines) if (l.Label.Contains("Sift Weeds")) return l.Value;
+            return null;
+        };
+        string potato = siftLine("potato_seed");
+        Check(potato != null && potato.Contains("for you") && potato.Contains(Format.Percent(Sifting.Loot(g).Find(d => d.ItemId == "potato_seed").Chance)), "potato seed: your chance: " + potato);
+        string thyme = siftLine("thyme_seed");
+        Check(thyme != null && thyme.Contains("once you can plant"), "thyme seed: not yet open: " + thyme);
+    }
+
+    static void FarmCompost()
+    {
+        var item = content.Item(Composting.ItemId);
+        Check(item != null && item.Name == "Compost" && item.SellValue > 0, "Compost is an item");
+        Check(Completion.Sources(content, Composting.ItemId).Exists(s => s.Contains("compost bin") && s.Contains("5 Weeds") && s.Contains("3 Burnt Food")), "the bin is its source");
+
+        // The bin: whole batches only, instant, and counted.
+        var g = NewGame(3);
+        string why;
+        g.State.Bank.Add("weeds", 12);
+        g.State.Bank.Add(Burning.ItemId, 7);
+        Check(g.CompostBatches("weeds") == 2 && g.CompostBatches(Burning.ItemId) == 2 && g.CompostAvailable() == 4, "2 from 12 weeds, 2 from 7 burnt food");
+        Check(g.MakeCompost("weeds", 1) == 1 && g.State.Bank.Count("weeds") == 7 && g.State.Bank.Count(Composting.ItemId) == 1, "one batch: 5 weeds for 1 compost");
+        Check(g.MakeCompost("weeds", 9) == 1 && g.State.Bank.Count("weeds") == 2, "asking for more than the bank holds makes what it can");
+        Check(g.MakeCompost("potato", 1) == 0, "the bin only takes its junk");
+        Check(g.CompostAll() == 2 && g.State.Bank.Count(Burning.ItemId) == 1 && g.State.Bank.Count(Composting.ItemId) == 4, "compost all");
+        Check(g.State.Stats.Get(Stat.CompostMade) == 4 && Completion.HasItem(g.State, Composting.ItemId), "counted, and in the log");
+
+        // Planting takes one compost while Auto-compost is on; the harvest gives 25% more (the fraction rolled).
+        var potato = content.Node("farming", "potato_patch");
+        g.DevGive("potato_seed", 3);
+        Check(g.State.AutoCompost, "Auto-compost starts on");
+        Check(g.Plant(0, potato.Id, out why) && g.PlotComposted(0) && g.State.Bank.Count(Composting.ItemId) == 3, "planted with compost: " + why);
+        g.Tick(g.ActionSeconds(potato) + 1);
+        bool composted = false;
+        g.ActionCompleted += info => { if (info.Plot == 0) composted = info.Composted; };
+        Check(g.Harvest(0, out why) && composted && !g.State.FarmPlots[0].Composted, "the harvest used it up: " + why);
+        Check(g.State.Stats.Get(Stat.CompostUsed) == 1, "use counted");
+        g.State.AutoCompost = false;
+        Check(g.Plant(0, potato.Id, out why) && !g.PlotComposted(0) && g.State.Bank.Count(Composting.ItemId) == 3, "Auto-compost off: none used");
+        Check(g.Uproot(0, out why) && !g.State.FarmPlots[0].Composted, "uprooted");
+
+        // The bonus: the same rolls with and without compost, many times over.
+        long plain = 0, rich = 0;
+        for (int k = 0; k < 400; k++)
+            for (int side = 0; side < 2; side++)
+            {
+                var h = NewGame(100 + k);
+                h.DevGive("potato_seed", 1);
+                if (side == 1) h.DevGive(Composting.ItemId, 1);
+                h.Plant(0, potato.Id, out why);
+                h.Tick(h.ActionSeconds(potato) + 1);
+                long before = h.State.Bank.Count("potato");
+                h.Harvest(0, out why);
+                long got = h.State.Bank.Count("potato") - before;
+                if (side == 0) plain += got; else rich += got;
+            }
+        double ratio = rich / (double)plain;
+        Check(Math.Abs(ratio - (1 + GameRules.CompostBonus)) < 0.04, "about 25% more potatoes: x" + ratio.ToString("0.000"));
+        Check(Composting.Boosted(3) == 4 && Composting.Boosted(5) == 6 && Composting.Boosted(4) == 5, "3-5 shows as 4-6");
+
+        // Saved: the composted plot and the setting.
+        var t = NewGame(5);
+        t.DevGive("potato_seed", 1);
+        t.DevGive(Composting.ItemId, 1);
+        t.Plant(0, potato.Id, out why);
+        t.State.AutoCompost = false;
+        var back = Lemrov.Save.SaveSerializer.FromJson(Lemrov.Save.SaveSerializer.ToJson(t.State));
+        Check(back.FarmPlots[0].Composted && !back.AutoCompost, "saved: the composted plot and the setting");
+    }
+
+    static void Butchering()
+    {
+        // Every plain Husbandry animal has a butcher recipe in Cooking; the rare variant is its second material (x2).
+        foreach (var a in content.Skill("husbandry").Nodes)
+            if (a.Animal && a.RareOf == null) Check(content.Node("cooking", "butcher_" + a.Id) != null, a.Id + " can be butchered");
+        var hen = content.Node("cooking", "butcher_hen");
+        Check(hen.Butchers == "hen" && hen.Group == "Butchery" && !hen.Burns, "butcher_hen: Butchery group, never burns");
+        Check(hen.Inputs.Count == 1 && hen.Inputs[0].ItemId == "hen" && hen.Outputs[0].ItemId == "raw_chicken" && hen.Outputs[0].Min == 2,
+            "a hen gives two raw chicken");
+        Check(hen.Materials.Count == 2 && hen.Materials[1].ItemId == "golden_hen" && hen.Materials[1].Yield == 2, "the Golden Hen gives double");
+        Check(content.Node("cooking", "butcher_cow").Outputs.Exists(d => d.ItemId == "hide_leather"), "a cow gives a hide too");
+        Check(hen.Outputs.Exists(d => d.ItemId == "bones" && d.Min == 1) && content.Node("cooking", "butcher_cow").Outputs.Exists(d => d.ItemId == "bones" && d.Min == 3),
+            "bones: one from a hen, three from a cow");
+        var roast = content.Node("cooking", "cook_roast_chicken");
+        Check(roast != null && roast.Burns && roast.Group == "Meat" && content.Item("roast_chicken").Heal > content.Item("shrimp").Heal,
+            "roast chicken: a Meat dish that can burn and heals more than shrimp");
+
+        // Double meat: 10% at the recipe's level, +0.5% a level, up to 30%.
+        Check(Math.Abs(Butchery.DoubleChance(hen, 1) - 0.10) < 1e-9, "10% at its level");
+        Check(Math.Abs(Butchery.DoubleChance(hen, 11) - 0.15) < 1e-9, "15% ten levels on");
+        Check(Math.Abs(Butchery.DoubleChance(hen, 99) - 0.30) < 1e-9 && Butchery.MaxLevel(hen) == 41, "30% at most, from level 41");
+        Check(Butchery.DoubleChance(content.Node("cooking", "cook_shrimp"), 99) == 0, "other recipes never double their meat");
+
+        // In play: one hen used per action; a low roll doubles the meat; the Golden Hen gives double.
+        var rng = new FixedRng();
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
+        g.State.Bank.Add("hen", 3);
+        g.State.Bank.Add("golden_hen", 1);
+        var seen = new List<ActionCompletedInfo>();
+        g.ActionCompleted += seen.Add;
+        string why;
+        Check(g.StartSkill("cooking", hen.Id, out why), "start butchering: " + why);
+        rng.Value = 0.9;
+        g.Tick(g.ActionSeconds(hen) + 1e-6);
+        var bank = g.State.Bank;
+        Check(bank.Count("hen") == 2 && bank.Count("raw_chicken") == 2 && bank.Count("bones") == 1 && !seen[0].DoubleMeat && !seen[0].Burnt, "one hen, two raw chicken");
+        rng.Value = 0.05;
+        g.Tick(g.ActionSeconds(hen) + 1e-6);
+        Check(bank.Count("hen") == 1 && bank.Count("raw_chicken") == 6 && seen[1].DoubleMeat, "double meat: four more");
+        Check(g.SetMaterial("cooking", hen.Id, "golden_hen"), "pick the Golden Hen");
+        rng.Value = 0.9;
+        g.Tick(g.ActionSeconds(hen) + 1e-6);
+        Check(bank.Count("golden_hen") == 0 && bank.Count("hen") == 1 && bank.Count("raw_chicken") == 10, "the Golden Hen gives four");
+    }
+
     static void CookingBurns()
     {
         foreach (var n in content.Skill("cooking").Nodes)
-            Check(n.Burns == (content.Item(n.Outputs[0].ItemId).Stature == 0), n.Id + ": dishes burn, teas don't");
+            Check(n.Burns == (content.Item(n.Outputs[0].ItemId).Stature == 0 && n.Butchers == null), n.Id + ": dishes burn, teas and butchering don't");
         var burnt = content.Item(Burning.ItemId);
         Check(burnt != null && burnt.Name == "Burnt Food" && burnt.SellValue > 0 && burnt.Heal == 0 && burnt.Category == ItemCategory.Misc, "Burnt Food: junk that sells for a little");
         Check(Completion.Sources(content, Burning.ItemId).Count == 1, "one source line (any dish), not one per recipe");

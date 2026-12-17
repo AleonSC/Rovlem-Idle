@@ -1058,7 +1058,9 @@ namespace Lemrov.Unity.UI
             readonly Label status;
             readonly VisualElement statusBox;
             readonly Label odds; // thieving only
+            readonly Label doubleMeat; // Cooking's Butchery only
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
+            VisualElement lootBox; // Sift Weeds: rebuilt when the seeds you can plant change
             readonly Label lockText;
             readonly VisualElement sprite;
             readonly Button plantBtn; // crops only: shown while a plot is empty and you could plant this
@@ -1160,6 +1162,13 @@ namespace Lemrov.Unity.UI
                     body.Add(theft);
                 }
 
+                if (node.Butchers != null)
+                {
+                    // Butchery: "25% chance of double meat", rising with Cooking level (Butchery.cs).
+                    doubleMeat = Ui.Text("", "node-double-meat");
+                    body.Add(doubleMeat);
+                }
+
                 if (node.Inputs.Count > 0 || node.Seed != null)
                 {
                     // Needs box: a "Needs ▾" header (click to fold; closed by default, the choice is saved) over one line per input,
@@ -1224,7 +1233,10 @@ namespace Lemrov.Unity.UI
                 // Foraging lists the junk too, Cooking's dishes the Burnt Food; their chances follow level and proficiency
                 // (set in Refresh).
                 if (node.Outputs.Count > 0)
-                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, NodeLoot(node, 1), node.Forage != null || node.Burns ? lootInfos : null));
+                {
+                    lootBox = LootTable.Make(panel.game.Content, "node:" + node.Id, NodeLoot(node, 1), node.Forage != null || node.Burns || node.SiftsSeeds ? lootInfos : null);
+                    body.Add(lootBox);
+                }
 
                 // Proficiency bar with "Proficiency 51 [tree]" centred on it.
                 proficiencyBar = new Bar("bar-proficiency", "proficiency-bar").Ease();
@@ -1385,6 +1397,7 @@ namespace Lemrov.Unity.UI
             /// <summary>One action's loot at this proficiency: a plant's junk or a dish's burn chance listed with it.</summary>
             List<Drop> NodeLoot(NodeDef node, int proficiency)
             {
+                if (node.SiftsSeeds) return Sifting.Loot(panel.game); // the seeds you can plant now
                 if (!node.Burns) return ForageDef.Loot(node, proficiency);
                 return Burning.Loot(node, node.Outputs, Burning.Chance(node, panel.game.State.Skill(node.SkillId).Level, proficiency));
             }
@@ -1403,9 +1416,25 @@ namespace Lemrov.Unity.UI
                         HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + gear " + Stealth.FromItems(game.Content, game.State)
                             + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
                     }
-                    if (Node.Forage != null || Node.Burns)
+                    if (doubleMeat != null)
+                    {
+                        Ui.SetText(doubleMeat, Format.Percent(Butchery.DoubleChance(game.State, Node)) + " chance of double meat");
+                        HoverCard.Hint(doubleMeat, Format.Percent(Butchery.StartChance) + " at the recipe's level, +" + Format.Percent(Butchery.PerLevel)
+                            + " per Cooking level past it, up to " + Format.Percent(Butchery.MaxChance) + " (level " + Butchery.MaxLevel(Node) + ")."
+                            + (Node.Materials.Count > 1 ? " A rare " + game.Content.ItemName(Node.Butchers) + " gives double everything." : ""));
+                    }
+                    if (Node.Forage != null || Node.Burns || Node.SiftsSeeds)
                     {
                         var loot = NodeLoot(Node, m);
+                        if (loot.Count != lootInfos.Count && lootBox != null)
+                        {
+                            // Sift Weeds: a crop opened (or closed), so the rows change: build the table again in place.
+                            lootInfos.Clear();
+                            var fresh = LootTable.Make(game.Content, "node:" + Node.Id, loot, lootInfos);
+                            lootBox.parent.Insert(lootBox.parent.IndexOf(lootBox), fresh);
+                            lootBox.RemoveFromHierarchy();
+                            lootBox = fresh;
+                        }
                         for (int i = 0; i < loot.Count && i < lootInfos.Count; i++) Ui.SetText(lootInfos[i], LootTable.Info(loot[i]));
                     }
                     Ui.SetText(proficiencyText, "Proficiency " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));

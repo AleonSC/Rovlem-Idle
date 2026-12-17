@@ -322,7 +322,7 @@ namespace Lemrov
                 if (style != null && it.Equip.SkillId != style) continue;
                 if (Outfits.WrongSet(Content, it.Id, State.GearSetWorn) != null) continue; // a combat set takes its own style's weapons
 
-                if (slot == EquipSlot.Weapon && style == null && !HasAmmoFor(it.Equip.SkillId)) continue;
+                if (slot == EquipSlot.Weapon && style == null && !it.Equip.NoAmmo && !HasAmmoFor(it.Equip.SkillId)) continue;
                 if (best == null || Gear.Score(it.Equip, fight) > Gear.Score(best.Equip, fight)) best = it;
             }
             return best;

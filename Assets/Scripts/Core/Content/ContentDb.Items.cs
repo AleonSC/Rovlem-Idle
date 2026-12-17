@@ -113,6 +113,8 @@ namespace Lemrov
             Item(c, "weeds", "Weeds", ItemCategory.Misc, 1);
             // What a burnt dish turns into, whatever it was (Burning.cs). Morvaine takes it as an offering.
             Item(c, Burning.ItemId, "Burnt Food", ItemCategory.Misc, 1);
+            // Farming's compost bin turns that junk into compost: a bigger harvest from the plot it's planted with (Composting.cs).
+            Item(c, Composting.ItemId, "Compost", ItemCategory.Misc, 3);
             // Cotton (Foraging): Crafting weaves it into cloth for Magic robes. Thread (from flax) stitches leather.
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
             Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
@@ -138,6 +140,17 @@ namespace Lemrov
             Wear(Item(c, "starward_aegis", "Starward Aegis", ItemCategory.Equipment, 15000), EquipSlot.Shield, 22, 16, 30, null, 90);
             // Quest-only: Grubb's parting gift (The Hen Thief). A first amulet for new players.
             Wear(Item(c, "grubbs_tooth", "Grubb's Lucky Tooth", ItemCategory.Equipment, 150), EquipSlot.Amulet, 2, 2, 0, null, 1);
+            // Tier 0 starter weapons: rare drops from the Training Yard dummies, one of each (Unique), never crafted.
+            // They need no arrows or glyphs (NoAmmo) but get no ammo bonus, so they hit weaker than crafted weapons.
+            foreach (var w in new[] {
+                new { Id = "slingshot", N = "Oddly-Shaped Bow", Style = SkillIds.Ranged, Acc = 4, Str = 1 },
+                new { Id = "simple_wand", N = "The Stick You Found As A Kid", Style = SkillIds.Magic, Acc = 3, Str = 2 },
+                new { Id = "wooden_sword", N = "Undeniably Legendary Heroic Item", Style = SkillIds.Melee, Acc = 4, Str = 2 } })
+            {
+                var it = Wear(Item(c, w.Id, w.N, ItemCategory.Equipment, 5), EquipSlot.Weapon, w.Acc, w.Str, 0, w.Style, 1);
+                it.Unique = true;
+                it.Equip.NoAmmo = true;
+            }
             return gearRecipes;
         }
 

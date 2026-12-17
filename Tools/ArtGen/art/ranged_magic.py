@@ -214,6 +214,38 @@ def crude_staff():
     return draw
 
 
+def slingshot():
+    """Tier 0 Ranged: a forked stick with a rubber band and a pebble in its pouch."""
+    def draw(c):
+        w, band = hexc("#8a6a3e"), hexc("#b0503a")
+        c.line([(0.30, 0.90), (0.46, 0.58)], shade(w, 0.65), 0.11)  # handle
+        c.line([(0.30, 0.90), (0.46, 0.58)], w, 0.07)
+        for arm in ([(0.46, 0.58), (0.36, 0.34), (0.30, 0.16)], [(0.46, 0.58), (0.62, 0.38), (0.74, 0.22)]):
+            c.line(arm, shade(w, 0.65), 0.10)
+            c.line(arm, w, 0.06)
+        c.line([(0.30, 0.18), (0.60, 0.40), (0.74, 0.24)], band, 0.035)  # band
+        c.circle(0.60, 0.40, 0.07, shade(band, 0.7))  # pouch
+        c.circle(0.60, 0.40, 0.045, hexc("#9aa0a6"))  # pebble
+        c.line([(0.38, 0.74), (0.42, 0.66)], hexc("#b8a27a"), 0.08)  # twine grip
+    return draw
+
+
+def simple_wand():
+    """Tier 0 Magic (The Stick You Found As A Kid): a crooked brown stick with a side twig, a leaf and a knot."""
+    def draw(c):
+        w = hexc("#7a5a36")
+        stick = [(0.16, 0.88), (0.34, 0.66), (0.42, 0.52), (0.58, 0.40), (0.82, 0.14)]
+        c.line(stick, shade(w, 0.6), 0.10)
+        c.line(stick, w, 0.065)
+        c.line([(0.42, 0.52), (0.32, 0.36), (0.30, 0.24)], shade(w, 0.6), 0.06)  # side twig
+        c.line([(0.42, 0.52), (0.32, 0.36), (0.30, 0.24)], w, 0.035)
+        c.ellipse(0.22, 0.14, 0.36, 0.26, hexc("#6a9a3a"))  # leaf
+        c.line([(0.24, 0.24), (0.33, 0.16)], hexc("#4a7428"), 0.015)
+        c.circle(0.52, 0.45, 0.03, shade(w, 0.55))  # knot
+        c.line([(0.26, 0.78), (0.50, 0.48)], shade(w, 1.3), 0.015)  # bark highlight
+    return draw
+
+
 def pet_falcon():
     body, wing, chest, beak = hexc("#8a6a4a"), hexc("#5a4630"), hexc("#efe2c8"), hexc("#e8b23a")
 
