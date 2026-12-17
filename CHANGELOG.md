@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Dev tools (F1): new Quests tab: every quest with its status and current step, and Next step, Finish and Reset buttons (plus Finish all and Reset all)
+- Dev tools (F1): the window opens centred over the game again instead of squashed along the bottom
 - Dev tools (F1): the item filters are now Logs, Bark, Ores, Bars, Orbs, Food, Gear and Pets; Pets lists every pet, and a click gives it (or takes it away in Remove mode)
 - Dev tools (F1) have the banner look: fast forward and infinite resources always on top, then Items (with category filters and counts that no longer cover the names), Skills (a level stepper per skill) and Shortcuts (cheats grouped in cards) tabs
 - Reaper's Hall: the Boons, Protection and Relics columns no longer collapse into each other (rows were squeezed into a sliver of vertical text); the Reaper's soul examples now use the current armour tiers

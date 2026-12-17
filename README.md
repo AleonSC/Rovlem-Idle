@@ -869,14 +869,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   a hover sprite over buttons, and a trail or click effect drawn in a top overlay; hover a cursor's Appearance card to try it. Every palette colour follows the theme
   (USS variables and tone classes; graph lines read their legend swatch). Skill colours (content), sprites and the
   work-scene art stay the same in every theme.
-- Dev tools (`DevPanel.cs`, press **F1** in game; look in `Styles/dev.uss`): a banner card with the Window's plank
+- Dev tools (`DevPanel.cs`, press **F1** in game; look at the end of `Styles/portrait.uss`): a banner card with the Window's plank
   head. Always shown under it: Fast forward (+1m to +1d, the offline catch-up path) and **Infinite resources** Off/On
   (`Bank.Infinite`, not saved): `Has`/`TryRemove` pass without spending, so skills, upgrades, food and totems are free.
   Moves and sales use `Bank.Take`, which is real. Three tabs. **Items**: search, Add/Remove, an amount (1 to 1M) and a
   filter (Logs, Bark, Ores = what Mining's nodes give, Bars, Orbs, Food, Gear; Pets lists pets and gives or takes
   one, `Game.DevSetPet`, not counted as found), then click tiles (a well with the bank count on its corner). Spawned items don't count in the
   completion log or statistics (`Game.DevGive`). **Skills**: a −/+ stepper, Max and Reset per skill, Max all / Reset
-  all (`Game.DevSetLevel`; refunds skill points over the new level, no level-up events). **Shortcuts**: cards of
+  all (`Game.DevSetLevel`; refunds skill points over the new level, no level-up events). **Quests**: each quest's status and step, Next step
+  (`Game.DevQuestStep`, skips its cost), Finish (`Game.DevFinishQuest`, rewards paid) and Reset (`Game.DevResetQuest`),
+  Finish all / Reset all. **Shortcuts**: cards of
   one-click cheats (Economy, Progress, Tutorial, a red Danger card for the deaths) and the live sidebar-carousel numbers.
 - Scrolling lists (sidebar and every panel) use `Carousel.cs`, never `ScrollView`: no scrollbar, stops at both
   ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more

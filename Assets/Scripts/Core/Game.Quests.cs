@@ -195,6 +195,15 @@ namespace Lemrov
             FinishStep(q, p);
         }
 
+        /// <summary>Dev tool: <see cref="DevQuestStep"/> until the quest is done (rewards paid as in play). False if unknown.</summary>
+        public bool DevFinishQuest(string questId)
+        {
+            var q = Content.Quest(questId);
+            if (q == null) return false;
+            for (int i = 0; i <= q.Steps.Count + 1 && !Quests.IsDone(State, questId); i++) DevQuestStep(questId);
+            return Quests.IsDone(State, questId);
+        }
+
         /// <summary>Dev tool: forget a quest (back to not started). Rewards already paid stay.</summary>
         public void DevResetQuest(string questId) { State.Quests.Remove(questId); InvalidateStats(); }
     }
