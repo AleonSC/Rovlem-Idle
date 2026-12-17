@@ -10,6 +10,8 @@ Entry format:
 - Decision: an area opens after N kills (20 for the Town Outskirts, 25 after) of any monsters in the previous area,
   added up, instead of N kills of that area's last monster.
 - Why: the owner asked for "kill x enemies from the previous area" rather than a specific enemy.
+- Kept the counts (20, then 25) even though weaker foes now count, which makes areas with several monsters quicker
+  to open: the owner chose not to raise them.
 
 ## 2026-12-17: Husbandry care animations (mockup approved)
 - Decision: build the mocked-up care animations: Feed (grain flung from a pail at the hip onto the ground), Play
