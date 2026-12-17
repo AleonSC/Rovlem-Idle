@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Bank: a gear button beside the Set dropdown (when picking where gear goes) opens the gear window on that set
 - Dev tools (F1): the item filters are now Logs, Bark, Ores, Bars, Orbs, Food, Gear and Pets; Pets lists every pet, and a click gives it (or takes it away in Remove mode)
 - Dev tools (F1) have the banner look: fast forward and infinite resources always on top, then Items (with category filters and counts that no longer cover the names), Skills (a level stepper per skill) and Shortcuts (cheats grouped in cards) tabs
 - Reaper's Hall: the Boons, Protection and Relics columns no longer collapse into each other (rows were squeezed into a sliver of vertical text); the Reaper's soul examples now use the current armour tiers

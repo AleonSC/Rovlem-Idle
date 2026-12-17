@@ -207,6 +207,11 @@
 .bank-set-option.selected { background-color: var(--panel-3); }
 .bank-set-option .bank-set-name { color: var(--text); -unity-font-style: normal; }
 .bank-set-option.selected .bank-set-name { color: var(--gold-bright); -unity-font-style: bold; }
+/* The gear button beside the Set dropdown: opens the gear window on that set. The gear art keeps its colours. */
+.bank-pick-row > .bank-set-gear { width: 28px; height: 28px; min-width: 28px; margin: 0 0 0 6px; border-radius: 0; }
+.bank-set-gear .btn-icon-img, .bank-set-gear:hover .btn-icon-img { width: 18px; height: 18px; -unity-background-image-tint-color: rgb(255, 255, 255); }
+.bank-set-gear:hover { border-color: var(--gold); }
+.portrait .bank-pick-row > .bank-set-gear { width: 34px; height: 34px; min-width: 34px; }
 .bank-loadout-chips { flex-direction: row; }
 .bank-loadout-chips > .banner-chip { width: 32px; height: 28px; padding: 0; }
 .bank-loadout-chips > .banner-chip.worn { border-color: var(--gold-dark); }

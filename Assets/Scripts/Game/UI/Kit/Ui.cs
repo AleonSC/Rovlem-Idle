@@ -74,9 +74,15 @@ namespace Lemrov.Unity.UI
         /// </summary>
         public static Button IconBtn(string icon, Action onClick, string hint, params string[] classes)
         {
+            return IconBtn(Art.Load("Ui", icon), onClick, hint, classes);
+        }
+
+        /// <summary>An icon-only button drawn with any art (a skill's icon, say), as <see cref="IconBtn(string, Action, string, string[])"/>.</summary>
+        public static Button IconBtn(Texture2D art, Action onClick, string hint, params string[] classes)
+        {
             var b = Btn("", onClick, "btn-ghost", "btn-small", "btn-icon");
             foreach (var c in classes) b.AddToClassList(c);
-            b.Add(Art.Sprite(Art.Load("Ui", icon), 0, hint, "btn-icon-img"));
+            b.Add(Art.Sprite(art, 0, hint, "btn-icon-img"));
             HoverCard.Hint(b, hint);
             return b;
         }
