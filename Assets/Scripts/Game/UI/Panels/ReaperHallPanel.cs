@@ -47,7 +47,8 @@ namespace Lemrov.Unity.UI
             keeper.Add(Ui.Text("\"Souls, please. Coins are for the living.\"", "hall-quote"));
             keeper.Add(Banner.Rule());
             keeper.Add(Banner.Section("Souls", "where they come from"));
-            keeper.Add(Ui.Text("Every kill sends one soul per armour tier of the monster: a Goblin 1, a Wraith 5, a Rift Stalker 7.", "hall-text"));
+            keeper.Add(Ui.Text("Every kill sends one soul per armour tier of the monster: " + Example(game, "goblin", "a ") + ", "
+                + Example(game, "wraith", "a ") + ", " + Example(game, "rift_stalker", "a ") + ".", "hall-text"));
             earned = Ui.Text("", "hall-earned");
             keeper.Add(earned);
             keeper.Add(Ui.Div("hall-fill"));
@@ -76,6 +77,13 @@ namespace Lemrov.Unity.UI
 
             game.HallChanged += OnChanged;
             game.ReaperChanged += OnChanged;
+        }
+
+        /// <summary>"a Goblin 1": a monster's name and the souls it sends, from the content (tiers change).</summary>
+        static string Example(Game game, string monsterId, string article)
+        {
+            var m = game.Content.Monster(monsterId);
+            return m == null ? "" : article + m.Name + " " + ReaperHall.SoulsFor(m);
         }
 
         public override void Unbind() { game.HallChanged -= OnChanged; game.ReaperChanged -= OnChanged; }
