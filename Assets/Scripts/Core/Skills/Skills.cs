@@ -213,6 +213,9 @@ namespace Lemrov
         public ForageDef Forage;
         /// <summary>Cooking: a food recipe that may burn into Burnt Food (Burning.cs). Teas don't.</summary>
         public bool Burns;
+        /// <summary>Cooking's Butchery: the Husbandry animal this recipe butchers (its plain kind; its rare variant is the
+        /// second material, giving double). Outputs[0] is the meat, which can come double (Butchery.cs). Null for most nodes.</summary>
+        public string Butchers;
         /// <summary>Cartography: the terrain this node charts on the world map (Cartography.cs). Null for normal nodes.</summary>
         public SurveyDef Survey;
         /// <summary>

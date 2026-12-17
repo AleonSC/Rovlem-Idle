@@ -24,6 +24,7 @@ from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
+from .butchery import MEAT_DISHES, RAW_MEAT
 from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, egg, golden_fleece, hay_rack, icon_husbandry, milk, pet_sheepdog, tool_pitchfork, truffle, wool
 from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, compost, icon_compost_bin, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
 
@@ -472,6 +473,10 @@ SUBJECTS = {
     "husbandry": ("Skills", icon_husbandry()),
     "pet_husbandry": ("Pets", pet_sheepdog()),
     **{"husbandry_tool_%s" % m: ("Upgrades", tool_pitchfork(METALS[m])) for m in METALS},
+    # Butchery (Cooking): butcher_<animal> shows the animal; the raw meat and the dishes cooked from it
+    **{"butcher_" + a: ("Nodes", fn()) for a, (fn, _) in ANIMALS.items()},
+    **{m: ("Items", fn) for m, fn in RAW_MEAT.items()},
+    **{d: ("Items", fn) for d, fn in MEAT_DISHES.items()},
     # Cartography: a survey node per terrain, icon, pet, spyglasses and the raft (Surveyor's workplace)
     **{n: ("Nodes", terrain(n)) for n in TERRAINS},
     "cartography": ("Skills", icon_map()),

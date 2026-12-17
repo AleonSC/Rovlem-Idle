@@ -1273,6 +1273,7 @@
 .node-potion.potion-combat { color: var(--danger); }
 .node-potion.potion-skilling { color: var(--good); }
 .node-potion.node-incense { color: var(--gold-bright); }
+.node-double-meat { font-size: 11px; margin-top: 2px; white-space: normal; color: var(--gold-bright); }
 
 /* Overtime (OvertimeWindow): a small worker button in the scene's bottom-left corner (shown once a worker is hired;
    gold with a clock pip and the time left while it runs), and the popup it opens. */

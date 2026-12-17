@@ -1058,6 +1058,7 @@ namespace Lemrov.Unity.UI
             readonly Label status;
             readonly VisualElement statusBox;
             readonly Label odds; // thieving only
+            readonly Label doubleMeat; // Cooking's Butchery only
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
             readonly Label lockText;
             readonly VisualElement sprite;
@@ -1158,6 +1159,13 @@ namespace Lemrov.Unity.UI
                     HoverCard.Hint(hit, "Stature lost when caught (less once mastered). At 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s");
                     theft.Add(hit);
                     body.Add(theft);
+                }
+
+                if (node.Butchers != null)
+                {
+                    // Butchery: "25% chance of double meat", rising with Cooking level (Butchery.cs).
+                    doubleMeat = Ui.Text("", "node-double-meat");
+                    body.Add(doubleMeat);
                 }
 
                 if (node.Inputs.Count > 0 || node.Seed != null)
@@ -1402,6 +1410,13 @@ namespace Lemrov.Unity.UI
                         Ui.SetText(odds, Math.Round(game.TheftChance(Node) * 100) + "% success");
                         HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + gear " + Stealth.FromItems(game.Content, game.State)
                             + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
+                    }
+                    if (doubleMeat != null)
+                    {
+                        Ui.SetText(doubleMeat, Format.Percent(Butchery.DoubleChance(game.State, Node)) + " chance of double meat");
+                        HoverCard.Hint(doubleMeat, Format.Percent(Butchery.StartChance) + " at the recipe's level, +" + Format.Percent(Butchery.PerLevel)
+                            + " per Cooking level past it, up to " + Format.Percent(Butchery.MaxChance) + " (level " + Butchery.MaxLevel(Node) + ")."
+                            + (Node.Materials.Count > 1 ? " A rare " + game.Content.ItemName(Node.Butchers) + " gives double everything." : ""));
                     }
                     if (Node.Forage != null || Node.Burns)
                     {

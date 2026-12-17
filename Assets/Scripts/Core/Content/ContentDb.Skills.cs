@@ -325,7 +325,7 @@ namespace Lemrov
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
-            cooking.HowTo = "Cook raw fish into food that heals you in Combat, and brew foraged plants into teas that restore your Stature while Thieving. A new dish often burns into Burnt Food; that fades as your level and the recipe's proficiency grow. Teas never burn.";
+            cooking.HowTo = "Cook raw fish into food that heals you in Combat, and brew foraged plants into teas that restore your Stature while Thieving. Butcher Husbandry animals from your bank into raw meat (and, from the big animals, a hide or the Golden Fleece): the meat comes double " + Util.Format.Percent(Lemrov.Butchery.StartChance) + " of the time at the recipe's level, " + Util.Format.Percent(Lemrov.Butchery.PerLevel) + " more per level past it, up to " + Util.Format.Percent(Lemrov.Butchery.MaxChance) + ", and a rare variant gives double everything. Meat cooks into dishes like fish. A new dish often burns into Burnt Food; that fades as your level and the recipe's proficiency grow. Teas never burn.";
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
             Recipe(cooking, "cook_perch", "Perch", 10, 2.2, 18, "perch", new ItemStack("raw_perch", 1));
             Recipe(cooking, "cook_trout", "Trout", 20, 2.5, 26, "trout", new ItemStack("raw_trout", 1));
@@ -344,8 +344,9 @@ namespace Lemrov
                 new ItemStack("moonray", 1), new ItemStack("glowcap", 1), new ItemStack("sunfruit", 1));
             foreach (var t in Teas) Recipe(cooking, "brew_" + t.Id, t.Name, t.Level, t.Seconds, t.Xp, t.Id, new ItemStack(t.Input, t.Amount));
             FarmDishes(c, cooking);
-            // Every dish can burn (Burning.cs); teas can't.
-            foreach (var n in cooking.Nodes) n.Burns = !n.Id.StartsWith("brew_");
+            ButcheryRecipes(c, cooking); // Husbandry's animals into meat, and meat dishes
+            // Every dish can burn (Burning.cs); teas and butchering can't.
+            foreach (var n in cooking.Nodes) n.Burns = !n.Id.StartsWith("brew_") && n.Butchers == null;
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");

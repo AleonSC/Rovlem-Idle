@@ -223,6 +223,7 @@ static partial class Tests
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
         Run("Farming: the compost bin turns junk into compost; a composted plot gives 25% more", FarmCompost);
         Run("Cooking: dishes burn less with level and proficiency; Burnt Food", CookingBurns);
+        Run("Cooking: Butchery turns animals into meat, sometimes double", Butchering);
         Run("Foraging: junk instead of the plant, fading out with proficiency; loot shows it", ForagingJunk);
         Run("Style armour: plate Melee, leather Ranged, robes Magic; bonuses only with their style", StyleArmour);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);

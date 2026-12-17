@@ -116,6 +116,10 @@ pass. Finish the content instead.
       adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it. The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
+- [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
+      raw meat and the dish cooked from it, healing between the dishes around its level; `Validate()` checks every plain
+      animal has one). Sprites: its meat in `RAW_MEAT` and dish in `MEAT_DISHES` (`Tools/ArtGen/art/butchery.py`); the
+      butcher card shows the animal (`subjects.py`).
 - [ ] A Husbandry animal gets an Altar dedication in `ContentDb.AltarDedications` (favor and Rite hours, growing with its
       price; `Validate()` checks every animal has one and only animals do).
 
