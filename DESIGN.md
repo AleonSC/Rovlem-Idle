@@ -130,7 +130,8 @@ and, at 99, gloves with a perk of their own.
   style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
   Ranged, a sword or plate on Melee, a staff or robes on Magic). The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
-  your equipped weapon, helmet, body, legs and shield, your outfit hidden under them; your
+  your equipped weapon, helmet, body, legs and shield, your outfit hidden under them; with a sword you stand on guard,
+  blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Ranged/
   Magic, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from

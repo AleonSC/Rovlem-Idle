@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-17
 
+- Fight scene: you now hold your sword and shield like a fighter. You stand on guard with the blade up and the shield held out in front (it used to hang on your back), bend your arm to raise the sword over your head and chop down, and the shield swings back as you strike and comes up to block when you're hit. The Appearance preview's sword pose matches
 - Appearance: the glow on the Circuit Suit, Grid Sentinel and Blade now pulses gently, in every scene and portrait
 - Cartography: the Wanderer rank now reads "Walk the open country around Lemrov on foot"
 - Cartography: the grassland survey now reads "the open fields around Lemrov"

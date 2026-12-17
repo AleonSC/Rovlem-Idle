@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-17: Sword and shield fight pose
+- Decision: keep the reworked melee pose in the fight scene: on guard with the blade up and the shield held out in
+  front, an overhead chop with a bent arm, the shield swinging back on the blow and up to block when hit.
+- Why: not given (approved after seeing the before/after GIFs).
+- Rejected: the old pose (straight arm, sword hanging down, shield flat on the back).
+
 ## 2026-12-17: The glow pulses
 - Decision: the circuit armour's and the Blade's glow pulses in game (the halo breathes, about every 1.8 s).
 - Why: "make the glow pulse in game" (after the pulse in the mockup GIF).
