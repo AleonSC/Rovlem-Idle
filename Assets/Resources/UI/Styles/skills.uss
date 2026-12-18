@@ -1001,6 +1001,8 @@
 .pt-dirt-dark { background-color: var(--pt-dirt-dark); }
 .pt-paper { background-color: var(--text); }
 .pt-paper-dark { background-color: var(--pt-paper-dark); }
+.pt-arcane { background-color: var(--pt-arcane); }
+.pt-arcane-light { background-color: var(--pt-arcane-light); }
 .pt-dust { background-color: var(--pt-dust); opacity: 0.8; }
 .pt-dust-dark { background-color: var(--pt-dust-dark); opacity: 0.8; }
 

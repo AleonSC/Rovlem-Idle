@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Inscription: making a glyph is magical now (turning rune rings, rising light and sparks in the glyph's colour, a flash when done); the backdrop is a mystical library with flying books; the windows in both follow the time of day and cast light rays
 - Smithing: the forge behind you no longer scrolls past while you smelt bars, as if you were sailing
 - Devotion: when nothing is burning in the censer but you have incense, its icon (top right of the scene) glows gold, pulses and shows a "!" so you notice it
 - Top bar: when idle it reads "Idle: Click to resume last activity"; clicking it starts your last skill, fight or tending again (remembered across saves)

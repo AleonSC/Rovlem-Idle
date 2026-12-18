@@ -949,6 +949,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Another skill needs a `DayLight.Spec`: its sky band colours, then its land colours with four looks each, or its
     water colours (graded). A node's own backdrop can have one too (each tree: `DayLight.Trees`, sky bands and moon, the
     land graded, `DayLift` brightening a dark-drawn one by day); `WorkScene` keeps one `DayNight` per backdrop shown.
+  - Window light (`WindowLight.cs`; Inscription): an indoor scene where only the windows follow the time of day (their
+    sky, sun or moon, and the light rays they cast; `Tools/ArtGen/art/library.py`). Each look is drawn whole:
+    `Anim/bglight_<skill>_<night|dawn|day|dusk>` (`WorkScene.TickWindowLight` puts the hour's look on the tiles and fades
+    the next in on the glow tiles) and `Art/BackdropLight/<skill>_<look>` (the skill backdrop's looks cut down to the
+    pixels that change, two layers over it: `SkillPanel.LightWindows`; the card blurs keep the day look). Off: day.
     The node list's scene for Fishing (underwater) and Woodcutting (the tree's forest) is tinted and lit from above
     too (`SkillPanel.LightWater`).
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
@@ -1002,7 +1007,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
   `backdrop_workshops.py`, `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
-  ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart): strips and `<skill id>.txt` (where they
+  ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books): strips and `<skill id>.txt` (where they
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records
   in `FX`. Fishing's backdrop is empty water while you aren't fishing (`Art/Underwater/empty`), and swaps while you fish a spot: the water under it (`Art/Underwater/<node id>` or
   `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's

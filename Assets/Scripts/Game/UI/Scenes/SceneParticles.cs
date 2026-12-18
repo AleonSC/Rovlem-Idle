@@ -38,6 +38,7 @@ namespace Lemrov.Unity.UI
         static readonly string[] Ember = { "pt-ember", "pt-spark" };
         static readonly string[] Dirt = { "pt-dirt", "pt-dirt-dark" };
         static readonly string[] Paper = { "pt-paper", "pt-paper-dark" };
+        static readonly string[] Arcane = { "pt-arcane", "pt-arcane-light" };
         static readonly string[] DustColors = { "pt-dust", "pt-dust-dark" };
 
         static Kind Chips(string[] c, int min = 5, int extra = 3) { return new Kind { Min = min, Extra = extra, Speed = 140, Up = 260, Spread = 120, Gravity = 1200, Life = 0.8f, Size = 8, Away = true, Colors = c }; }
@@ -61,7 +62,7 @@ namespace Lemrov.Unity.UI
             { "husbandry", new[] { Chips(Dirt, 2, 2), Puff(DustColors) } },
             { "crafting", new[] { Puff(Wood) } },
             { "fletching", new[] { Chips(Wood, 3, 2) } },
-            { "inscription", new[] { Puff(Paper) } },
+            { "inscription", new[] { Rising(Arcane), Sparks(Arcane) } }, // magic motes drifting up off the finished glyph
             { "cartography", new[] { Puff(Paper) } },
             { "devotion", new[] { Rising(Ember), Sparks(Spark) } },
             { "herblore", new[] { Rising(Leaf), Puff(Water) } },
