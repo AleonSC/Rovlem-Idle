@@ -65,7 +65,7 @@ namespace Lemrov
                 "Rarer barks hold greater power.")
                 .Feed("magic", "glyphs, staves").Feed("crafting", "glyphs").Feed("cartography", "parchment");
             About(c, "devotion",
-                "Serve the gods of the realm. Choose one as your patron (more open up as you level), each with their own domain: harvest, trade, the sea, the forge, luck, war or death. Burn logs on the pyres with the offerings they favour to win their favour; the more favour, the stronger their blessing on your skills or in battle. Light incense in the censer to make each burn count for more, and later dedicate animals on the Altar for a Rite: their full blessing for hours.",
+                "Serve the gods of the realm. Choose one as your patron (more open up as you level), each with their own domain: harvest, trade, the sea, the forge, luck, war or death. Burn logs on the pyres with the offerings they favour to win their favour; the more favour, the stronger their blessing on your skills or in battle.\n\nIncense: roll the pyres' Ash, mixed with a herb for the better kinds, into incense sticks and light one in the censer. A lit stick helps every burn until it runs out, and each kind helps differently: more favour, spared offerings, faster burns, more relics, or favour shared with the other gods. Turn on Auto-light and the next stick is lit from your bank when one burns out.\n\nLater, dedicate Husbandry animals on the Altar for a Rite: your patron's full blessing for hours, whatever your favour.",
                 "Favour fades with time, so keep the fires burning.")
                 .Feed("herblore", "ash");
             About(c, "herblore",
