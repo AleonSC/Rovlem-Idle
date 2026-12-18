@@ -20,7 +20,9 @@ Entry format:
 - Why: "i want the skill background to show a zoomed out version of the ship youre working, sailing through the ocean.
   have it fade between scenes and do an animation where it leaves the dock, then ends up in an open sea animation";
   "i want the animation bar and the new background to both follow a day/night cycle"; then "Build it", "merge after".
-- Rejected: not given. (Not asked: the gulls of the mockup aren't in the game; the portrait scene is unchanged.)
+- Rejected: not given. (Not asked: the portrait scene is unchanged.)
+- Then: "add the gulls and a sweeping lighthouse beam": gulls drift over by day (not at night or in the storm),
+  and the lighthouse's beam sweeps to and fro after dark.
 
 ## 2026-12-18: Cooking's pantry is a close-up of the wall
 - Decision: the backdrop behind the recipe list shows the pantry close up, without the floor: two shelf bays with

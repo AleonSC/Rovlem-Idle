@@ -11,10 +11,13 @@ sailing. SailingBackdrop.cs builds the scene from the layers drawn here (Art/Voy
   lights_<kind>                     its lanterns and windows lit (faded in after dark)
   wake_<kind>_<0..2>                the wake and bow wave under way (cycled)
   vignette                          the darkened edges (backdrop_kit.finish's shade)
+  beam                              the lighthouse's beam, pointing left from the middle (swept round the lamp after dark)
+  gull_<0..1>                       a gull, wings up and down (they drift over by day)
 Plus Art/Backdrops/sailing (the harbour by day, as a still), Art/BackdropBlur/sailing (its blur) and
 Art/BackdropBlur/sailing_<scenery> (each open sea by day) for the frosted cards. Keep the sizes in step with
 SailingBackdrop.cs."""
 
+import math
 import os
 import random
 
@@ -495,6 +498,45 @@ def wake(kind, frame):
     return img
 
 
+# ------------------------------------------------------------------ the lighthouse beam and the gulls
+
+BEAM = 140  # the beam's reach; its sprite is 2*BEAM square with the lamp in the middle (SailingBackdrop.BeamR)
+LIGHTHOUSE = (372, HZ - 51)  # the lamp, in scene px (SailingBackdrop.LampX/Y)
+
+
+def beam():
+    """A soft wedge of light from the middle to the left, fading with distance and toward its edges."""
+    n = BEAM * 2
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    px = img.load()
+    spread = math.radians(9)
+    for y in range(n):
+        for x in range(BEAM):
+            dx, dy = BEAM - x, y - BEAM
+            dist = math.hypot(dx, dy)
+            if dist < 3 or dist > BEAM:
+                continue
+            ang = abs(math.atan2(dy, dx))
+            if ang > spread:
+                continue
+            a = (1 - dist / BEAM) * (1 - ang / spread)
+            px[x, y] = (255, 232, 170, int(110 * a))
+    return img
+
+
+def gull(frame):
+    """A gull seen from afar: wings up (0) or level (1)."""
+    img = Image.new("RGBA", (7, 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    white, tip = (240, 240, 236, 255), (70, 70, 76, 255)
+    wing = 0 if frame == 0 else 1
+    for x, y in ((0, 1 + wing), (1, wing), (2, 1), (3, 2), (4, 1), (5, wing), (6, 1 + wing)):
+        d.point((x, y), fill=white)
+    d.point((0, 1 + wing), fill=tip)
+    d.point((6, 1 + wing), fill=tip)
+    return img
+
+
 # ------------------------------------------------------------------ build
 
 def still(look, kind="ship"):
@@ -536,6 +578,9 @@ def build(blur_px):
             save(sea(s, look), "sea_%s_%s" % (s, look))
     save(crests(), "crests")
     save(vignette(), "vignette")
+    save(beam(), "beam")
+    for f in range(2):
+        save(gull(f), "gull_%d" % f)
     for kind in KINDS:
         for k in range(SAILS):
             save(vessel(kind, k / (SAILS - 1))[0], "vessel_%s_%d" % (kind, k))

@@ -21,6 +21,11 @@ namespace Lemrov.Unity.UI
         const float MooredX = 130f, MooredWl = 118f, OutX = 300f, SeaX = 216f, SeaWl = 114f;
         const float DepartSeconds = 4.5f, FadeSeconds = 1.2f, SwapSeconds = 0.9f, CrestPxPerSec = 16f, WakeFps = 6f;
         const float SunUp = 5.5f, SunDown = 19.5f; // as DayNight
+        // The lighthouse's beam (voyage.py BEAM, LIGHTHOUSE): swept to and fro round its lamp after dark.
+        const int BeamR = 140, LampX = 372, LampY = Horizon - 51;
+        const float BeamSweep = 40f, BeamPeriod = 14f;
+        // Gulls (voyage.py gull_0/1, 7x4) drifting over by day, flapping now and then.
+        const int GullW = 7, GullH = 4, GullCount = 4;
         static readonly string[] Looks = { "night", "dawn", "day", "dusk" }; // DayLight.Night .. Dusk
         /// <summary>How lit the lanterns are at each look (as the lamps drawn into the scene: voyage.py LAMPS).</summary>
         static readonly float[] Lamps = { 1f, 0.35f, 0f, 0.6f };
@@ -55,6 +60,8 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>One scene (the harbour or an open sea) at two looks, the second over the first at the hour's blend.</summary>
+        sealed class Gull { public VisualElement El; public float X, Y, Speed, Phase; public int Frame = -1; }
+
         sealed class Slot
         {
             public string Scene;
@@ -66,12 +73,15 @@ namespace Lemrov.Unity.UI
 
         readonly VisualElement host;
         readonly Slot[] slots = { new Slot(), new Slot() };
-        readonly VisualElement sun, sunHalo, moon, moonHalo, wake, vessel, lights, vignette;
+        readonly VisualElement sun, sunHalo, moon, moonHalo, wake, vessel, lights, vignette, beam;
+        readonly List<Gull> gulls = new List<Gull>();
+        readonly Texture2D[] gullTex = new Texture2D[2];
+        float beamShown = float.NaN;
         int on; // the slot shown (or fading in)
         float fade = 1f; // 0..1 into the slot on
         Phase phase;
         bool started, swapped;
-        float time, phaseTime, crest, wakeTime;
+        float time, phaseTime, crest, wakeTime, dtShown;
         string kind = "ship", wantKind, wantScene;
         bool wantSea;
         int lookA = -1, lookB = -1;
@@ -104,6 +114,8 @@ namespace Lemrov.Unity.UI
             moonHalo.style.unityBackgroundImageTintColor = new Color(0.78f, 0.84f, 1f, 0.3f);
             sun.style.unityBackgroundImageTintColor = new Color(1f, 0.96f, 0.82f, 1f);
             moon.style.unityBackgroundImageTintColor = new Color(0.9f, 0.91f, 0.95f, 1f);
+            beam = Layer(); // in the sky, behind the shore
+            beam.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "beam"));
             foreach (var s in slots) { s.Ground[0] = Layer(); s.Ground[1] = Layer(); }
             foreach (var s in slots) { s.Crests[0] = Layer(); s.Crests[1] = Layer(); }
             var crestTex = Art.Load("Voyage", "crests");
@@ -114,6 +126,18 @@ namespace Lemrov.Unity.UI
             lights.pickingMode = PickingMode.Ignore;
             lights.style.left = 0f; lights.style.top = 0f; lights.style.right = 0f; lights.style.bottom = 0f;
             vessel.Add(lights);
+            gullTex[0] = Art.Load("Voyage", "gull_0");
+            gullTex[1] = Art.Load("Voyage", "gull_1");
+            var rand = new System.Random(5);
+            for (int i = 0; i < GullCount; i++)
+            {
+                var g = new Gull
+                {
+                    El = Layer(), X = (float)rand.NextDouble() * SceneW, Y = 18f + (float)rand.NextDouble() * 40f,
+                    Speed = 5f + (float)rand.NextDouble() * 6f, Phase = (float)rand.NextDouble() * 6f,
+                };
+                gulls.Add(g);
+            }
             foreach (var s in slots) { s.Pier[0] = Layer(); s.Pier[1] = Layer(); }
             vignette = Layer();
             vignette.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "vignette"));
@@ -132,6 +156,7 @@ namespace Lemrov.Unity.UI
         public void Tick(float dt, NodeDef voyage, string idle)
         {
             dt = Mathf.Min(dt, 0.1f);
+            dtShown = dt;
             time += dt;
             phaseTime += dt;
             wantSea = voyage != null;
@@ -268,6 +293,7 @@ namespace Lemrov.Unity.UI
                     Place(sl.Crests[i], 0, 0, SceneW, SceneH);
                 }
             Place(vignette, 0, 0, SceneW, SceneH);
+            Place(beam, LampX - BeamR, LampY - BeamR, BeamR * 2, BeamR * 2);
             return true;
         }
 
@@ -335,12 +361,13 @@ namespace Lemrov.Unity.UI
 
         void Draw()
         {
-            float k = Ease(fade);
+            float k = Ease(fade), harbourW = 0f;
             for (int i = 0; i < 2; i++)
             {
                 var s = slots[i];
                 float weight = s.Scene == null ? 0f : i == on ? k : 1f - k;
                 bool harbour = s.Scene == Harbour;
+                if (harbour) harbourW += weight;
                 // The sky drawn first stays opaque; the second fades by its weight.
                 float skyW = i == 0 ? (s.Scene == null ? 0f : 1f) : weight;
                 Pair(s.Sky, skyW);
@@ -364,6 +391,8 @@ namespace Lemrov.Unity.UI
                 wake.style.unityBackgroundImageTintColor = tint;
             }
             Orbs();
+            Beam(harbourW);
+            Gulls(slots[on].Scene == "edge" ? 0f : 1f - lamps);
             // The vessel and its wake.
             string tex = kind + "_" + sail;
             if (tex != vesselShown)
@@ -386,6 +415,34 @@ namespace Lemrov.Unity.UI
             string wt = kind + "_" + wf;
             if (wt != wakeShown) { wakeShown = wt; Tex(wake, Art.Load("Voyage", "wake_" + wt)); }
             Opacity(wake, vwake * valpha);
+        }
+
+        /// <summary>The lighthouse's beam sweeping to and fro over the harbour after dark (change-only, 1/2 degree steps).</summary>
+        void Beam(float harbourW)
+        {
+            float a = lamps * harbourW;
+            Opacity(beam, a);
+            if (a <= 0f) return;
+            float deg = Mathf.Round(Mathf.Sin(time * 2f * Mathf.PI / BeamPeriod) * BeamSweep * 2f) / 2f;
+            if (deg == beamShown) return;
+            beamShown = deg;
+            beam.style.rotate = new Rotate(Angle.Degrees(deg));
+        }
+
+        /// <summary>Gulls drifting right across the sky by day (gone at night and in the storm), flapping now and then.</summary>
+        void Gulls(float day)
+        {
+            foreach (var g in gulls)
+            {
+                Opacity(g.El, day);
+                if (day <= 0f) continue;
+                g.X += g.Speed * dtShown;
+                if (g.X > SceneW + 10f) { g.X = -10f; g.Y = 18f + (g.Y * 7.3f) % 40f; }
+                float y = g.Y + Mathf.Sin(time * 0.8f + g.Phase) * 3f;
+                int frame = Mathf.Sin(time * 5f + g.Phase) > 0.2f ? 0 : 1; // flaps, then glides
+                if (frame != g.Frame) { g.Frame = frame; g.El.style.backgroundImage = new StyleBackground(gullTex[frame]); }
+                Place(g.El, Mathf.Round(g.X), Mathf.Round(y), GullW, GullH);
+            }
         }
 
         /// <summary>A layer at two looks: the first at the weight, the second over it at the weight times the blend.</summary>

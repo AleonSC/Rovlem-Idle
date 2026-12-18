@@ -1032,7 +1032,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `art/voyage.py`): each voyage's vessel (`vessel_<kind>_<0..3>` furled to full sail, `lights_<kind>`, `wake_<kind>_<n>`)
   moored at the harbour (`harbour_`, `pier_`) or on that voyage's open sea (`sea_<scenery>_`, the scrolled `crests`),
   each scene drawn at the four looks (`_night/_dawn/_day/_dusk`) and blended for the hour, with DayNight's sun and moon
-  behind the land. Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
+  behind the land, the lighthouse's `beam` swept round its lamp after dark and `gull_<n>` drifting over by day.
+  Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
   the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
   `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
