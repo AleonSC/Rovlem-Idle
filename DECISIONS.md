@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Devotion's backdrop follows the patron
+- Decision: the skill backdrop behind the node list changes with your patron, not the work-scene strip. A simple
+  temple with a blank statue is the default; choosing a god changes the same temple's colours, lighting, statue and
+  props (`mockups/devotion-patron-backdrop`).
+- Why: owner: "i wanted the skill backgrounds to change, not the animation bar" and "a simple temple as the default
+  background with a blank statue. choosing a god changes the background, lighting, statue, etc".
+- Rejected: a separate scene per god in the work-scene strip (`mockups/devotion-patron-scene`, removed).
+
 ## 2026-12-18: Each crew member works on their own
 - Decision: clicking speeds up only the player's own swing, not the workers'; in Thieving, each worker is stunned on
   their own when caught instead of the whole squad. Built as a timer per crew member (output per hour unchanged).
