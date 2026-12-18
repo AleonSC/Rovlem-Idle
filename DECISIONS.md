@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: A progress bar at each worker's feet
+- Decision: layout A from `mockups/worker-progress-bar`: a thin pixel bar under each worker (gold = swing, red = stun,
+  purple = knockout), the figures raised slightly to fit it.
+- Why: not given (picked "Build A at the feet").
+- Rejected: B, a wooden strip under the scene holding the bars.
+
 ## 2026-12-18: Thieving workers have their own hidden Stature
 - Decision: each worker has their own Stature that isn't shown; when a worker is caught they lose it (not yours), and
   at 0 they're knocked out alone. Same max and regen as yours; workers drink no tea.

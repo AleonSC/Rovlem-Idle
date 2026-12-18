@@ -911,8 +911,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   unlocked worth and the red "Sell all unlocked".
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane, each following their own swing (`SkillAction`'s crew timers: you, then each hired worker and a temp
-  worker, each at their own speed; together one action per `Duration`, the same output as before). A lane's tool
-  winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
+  worker, each at their own speed; together one action per `Duration`, the same output as before). Each worker stands over a thin bar
+  of their own swing (`WorkScene.SyncBar`: gold; red while a stun runs out, purple for a knockout; none aboard ship or
+  for the foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
   the loot pops up. Click the scene to push your own swing (the workers keep their pace), or to start. A caught
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
   - Woodcutting: axe, chips fly; every 5th log the tree falls and regrows. Mining: pickaxe in a lantern-lit tunnel;

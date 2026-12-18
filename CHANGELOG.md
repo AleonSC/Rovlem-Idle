@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Work scene: each worker now stands over a thin bar of their own swing: gold while working, red while stunned, purple while knocked out
 - Thieving workers now have their own hidden Stature: a caught worker loses theirs instead of yours, and is knocked out alone when it runs out
 - Bank: the item info box no longer shows a second divider line under the description
 - Smithing: the Titanium to Astralite headers show their bar again instead of the bellows
