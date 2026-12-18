@@ -1,0 +1,430 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// Sailing's scene behind the node list (mockups/sailing-voyage): a zoomed-out view of the vessel you're working.
+    /// Idle, it is moored at the harbour pier (the last vessel you sailed, else the best you can). Start a voyage and it
+    /// casts off, unfurls its sails and pulls away; the harbour fades into that voyage's open sea while it settles in the
+    /// middle, then it keeps sailing: bobbing and pitching, its wake flickering, the swell scrolling under it. Another
+    /// voyage or stopping fades the vessel out and back in at its new place. Everything follows the time of day
+    /// (<see cref="DayLight"/>): each layer is drawn at the four looks and the two the hour falls between are blended;
+    /// the sun or moon crosses the sky; lanterns light up after dark. Layers: Art/Voyage (Tools/ArtGen art/voyage.py).
+    /// Built inside SkillPanel's backdrop element, so its opacity and cropping apply. Display only, on UI time.
+    /// </summary>
+    public sealed class SailingBackdrop
+    {
+        // Sizes in scene px (Tools/ArtGen art/voyage.py: W, H, HZ, LW, LH, CX, WL).
+        const int SceneW = 432, SceneH = 150, Horizon = 82, VesselW = 180, VesselH = 120, VesselCx = 90, VesselWl = 100;
+        const float MooredX = 130f, MooredWl = 118f, OutX = 300f, SeaX = 216f, SeaWl = 114f;
+        const float DepartSeconds = 4.5f, FadeSeconds = 1.2f, SwapSeconds = 0.9f, CrestPxPerSec = 16f, WakeFps = 6f;
+        const float SunUp = 5.5f, SunDown = 19.5f; // as DayNight
+        static readonly string[] Looks = { "night", "dawn", "day", "dusk" }; // DayLight.Night .. Dusk
+        /// <summary>How lit the lanterns are at each look (as the lamps drawn into the scene: voyage.py LAMPS).</summary>
+        static readonly float[] Lamps = { 1f, 0.35f, 0f, 0.6f };
+        public const string Harbour = "harbour";
+
+        /// <summary>Each node's vessel and the far horizon of its voyage (voyage.py KINDS, SCENERY). A node not listed
+        /// sails by its scene verb: your skiff ("steer") or your ship ("ship") on a busy sea lane.</summary>
+        static readonly Dictionary<string, string[]> Voyages = new Dictionary<string, string[]>
+        {
+            { "crew_ferry", new[] { "ferry", "harbour" } },
+            { "crew_fishing_boat", new[] { "fishing", "fishing" } },
+            { "crew_merchant_ship", new[] { "merchant", "lane" } },
+            { "sail_coastal_run", new[] { "skiff", "coastal" } },
+            { "sail_island_hop", new[] { "skiff", "island" } },
+            { "sail_river_trade", new[] { "skiff", "river" } },
+            { "sail_trade_route", new[] { "ship", "lane" } },
+            { "sail_far_isles", new[] { "ship", "isles" } },
+            { "sail_edge_of_map", new[] { "ship", "edge" } },
+        };
+
+        public static string VesselOf(NodeDef n)
+        {
+            string[] v;
+            if (n != null && Voyages.TryGetValue(n.Id, out v)) return v[0];
+            return n != null && n.SceneVerb == "steer" ? "skiff" : n != null && n.SceneVerb == "ship" ? "ship" : "merchant";
+        }
+
+        public static string SceneryOf(NodeDef n)
+        {
+            string[] v;
+            return n != null && Voyages.TryGetValue(n.Id, out v) ? v[1] : "lane";
+        }
+
+        /// <summary>One scene (the harbour or an open sea) at two looks, the second over the first at the hour's blend.</summary>
+        sealed class Slot
+        {
+            public string Scene;
+            public readonly VisualElement[] Sky = new VisualElement[2], Ground = new VisualElement[2], Pier = new VisualElement[2];
+            public readonly VisualElement[] Crests = new VisualElement[2]; // two tiles side by side, scrolled
+        }
+
+        enum Phase { Harbour, Departing, Settling, AtSea, Swapping }
+
+        readonly VisualElement host;
+        readonly Slot[] slots = { new Slot(), new Slot() };
+        readonly VisualElement sun, sunHalo, moon, moonHalo, wake, vessel, lights, vignette;
+        int on; // the slot shown (or fading in)
+        float fade = 1f; // 0..1 into the slot on
+        Phase phase;
+        bool started, swapped;
+        float time, phaseTime, crest, wakeTime;
+        string kind = "ship", wantKind, wantScene;
+        bool wantSea;
+        int lookA = -1, lookB = -1;
+        float lookT = -1f, lamps;
+        Color tint = Color.white;
+        float scale = -1f, offX, offY;
+        // What the vessel shows (change-only restyles).
+        float vx, vwl, vpitch, valpha = 1f, vwake;
+        float shownX = float.NaN, shownWl, shownPitch, vesselPlaced, crestShown = float.NaN, crestScale;
+        Color tintShown = new Color(0f, 0f, 0f, 0f);
+        int sail;
+        string vesselShown, wakeShown, slotShown0, slotShown1;
+
+        /// <summary>The blurred scene the cards should show behind them (Art/BackdropBlur): the harbour's or the sea's.</summary>
+        public string BlurId { get; private set; }
+        /// <summary>The time of day's tint (DayLight.Tint) for the cards' blurs.</summary>
+        public Color Tint { get { return tint; } }
+
+        public SailingBackdrop(VisualElement backdrop)
+        {
+            host = backdrop;
+            host.style.backgroundImage = new StyleBackground(StyleKeyword.None); // the layers draw the scene
+            foreach (var s in slots) { s.Sky[0] = Layer(); s.Sky[1] = Layer(); }
+            sunHalo = Layer(); sun = Layer(); moonHalo = Layer(); moon = Layer();
+            sunHalo.style.backgroundImage = new StyleBackground(DayNight.Halo());
+            moonHalo.style.backgroundImage = new StyleBackground(DayNight.Halo());
+            sun.style.backgroundImage = new StyleBackground(DayNight.Disc());
+            moon.style.backgroundImage = new StyleBackground(DayNight.Crescent());
+            sunHalo.style.unityBackgroundImageTintColor = new Color(1f, 0.92f, 0.7f, 0.5f);
+            moonHalo.style.unityBackgroundImageTintColor = new Color(0.78f, 0.84f, 1f, 0.3f);
+            sun.style.unityBackgroundImageTintColor = new Color(1f, 0.96f, 0.82f, 1f);
+            moon.style.unityBackgroundImageTintColor = new Color(0.9f, 0.91f, 0.95f, 1f);
+            foreach (var s in slots) { s.Ground[0] = Layer(); s.Ground[1] = Layer(); }
+            foreach (var s in slots) { s.Crests[0] = Layer(); s.Crests[1] = Layer(); }
+            var crestTex = Art.Load("Voyage", "crests");
+            foreach (var s in slots) foreach (var c in s.Crests) c.style.backgroundImage = new StyleBackground(crestTex);
+            wake = Layer();
+            vessel = Layer();
+            lights = Ui.Div("backdrop-fx");
+            lights.pickingMode = PickingMode.Ignore;
+            lights.style.left = 0f; lights.style.top = 0f; lights.style.right = 0f; lights.style.bottom = 0f;
+            vessel.Add(lights);
+            foreach (var s in slots) { s.Pier[0] = Layer(); s.Pier[1] = Layer(); }
+            vignette = Layer();
+            vignette.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "vignette"));
+        }
+
+        VisualElement Layer()
+        {
+            var e = Ui.Div("backdrop-fx");
+            e.pickingMode = PickingMode.Ignore;
+            host.Add(e);
+            return e;
+        }
+
+        /// <summary>Moves the scene on. <paramref name="voyage"/>: the Sailing node being worked (null: none);
+        /// <paramref name="idle"/>: the vessel to moor while there's none.</summary>
+        public void Tick(float dt, NodeDef voyage, string idle)
+        {
+            dt = Mathf.Min(dt, 0.1f);
+            time += dt;
+            phaseTime += dt;
+            wantSea = voyage != null;
+            wantKind = wantSea ? VesselOf(voyage) : idle ?? kind;
+            wantScene = wantSea ? SceneryOf(voyage) : Harbour;
+            if (!started) // opened mid-voyage or idle: straight to where it is
+            {
+                started = true;
+                kind = wantKind;
+                Show(wantScene, true);
+                phase = wantSea ? Phase.AtSea : Phase.Harbour;
+            }
+            Step();
+            StepFade(dt);
+            crest = (crest + CrestPxPerSec * dt) % SceneW;
+            wakeTime += dt;
+            Hour();
+            if (!Layout()) return;
+            Pose();
+            Draw();
+        }
+
+        /// <summary>The phase machine: where the vessel is and which scene shows.</summary>
+        void Step()
+        {
+            switch (phase)
+            {
+                case Phase.Harbour:
+                    if (wantKind != kind) Swap();
+                    else if (wantSea) Go(Phase.Departing);
+                    break;
+                case Phase.Departing:
+                    if (!wantSea || wantKind != kind) Swap();
+                    else if (phaseTime >= DepartSeconds) { Show(wantScene, false); Go(Phase.Settling); }
+                    break;
+                case Phase.Settling:
+                    if (phaseTime >= FadeSeconds) Go(Phase.AtSea);
+                    break;
+                case Phase.AtSea:
+                    if (!wantSea || wantKind != kind || wantScene != slots[on].Scene) Swap();
+                    break;
+                case Phase.Swapping:
+                    if (!swapped && phaseTime >= SwapSeconds / 2f)
+                    {
+                        swapped = true; // the vessel is out of sight: change it, its place and the scene
+                        kind = wantKind;
+                        Show(wantScene, false);
+                    }
+                    if (phaseTime >= SwapSeconds) Go(slots[on].Scene == Harbour ? Phase.Harbour : Phase.AtSea);
+                    break;
+            }
+        }
+
+        void Go(Phase p) { phase = p; phaseTime = 0f; }
+
+        void Swap()
+        {
+            if (phase == Phase.Swapping) return;
+            Go(Phase.Swapping);
+            swapped = false;
+        }
+
+        /// <summary>Puts a scene in the hidden slot and fades to it (or shows it at once).</summary>
+        void Show(string scene, bool now)
+        {
+            if (slots[on].Scene == scene) return;
+            on = 1 - on;
+            slots[on].Scene = scene;
+            fade = now ? 1f : 0f;
+            lookA = -1; // reload the slot's textures
+            BlurId = scene == Harbour ? "sailing" : "sailing_" + scene;
+        }
+
+        void StepFade(float dt)
+        {
+            if (fade < 1f) fade = Mathf.Min(1f, fade + dt / FadeSeconds);
+        }
+
+        /// <summary>The two looks the hour falls between (Day only while day and night are off), the tint and the lamps.</summary>
+        void Hour()
+        {
+            int mode = Settings.DayNight, a = DayLight.Day, b = DayLight.Day;
+            float t = 0f;
+            if (mode != Settings.DayNightOff) DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
+            t = Mathf.Round(t * 32f) / 32f;
+            tint = Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], t);
+            lamps = Mathf.Round(Mathf.Lerp(Lamps[a], Lamps[b], t) * 16f) / 16f;
+            if (a == lookA && b == lookB && t == lookT) return;
+            bool looks = a != lookA || b != lookB;
+            lookA = a; lookB = b; lookT = t;
+            if (looks || slotShown0 != slots[0].Scene || slotShown1 != slots[1].Scene)
+            {
+                slotShown0 = slots[0].Scene;
+                slotShown1 = slots[1].Scene;
+                foreach (var s in slots) Dress(s);
+            }
+        }
+
+        /// <summary>Loads a slot's textures for the two looks.</summary>
+        void Dress(Slot s)
+        {
+            if (s.Scene == null) return;
+            bool harbour = s.Scene == Harbour;
+            string sky = s.Scene == "edge" ? "sky_storm_" : "sky_";
+            for (int i = 0; i < 2; i++)
+            {
+                string look = Looks[i == 0 ? lookA : lookB];
+                Tex(s.Sky[i], Art.Load("Voyage", sky + look));
+                Tex(s.Ground[i], Art.Load("Voyage", harbour ? "harbour_" + look : "sea_" + s.Scene + "_" + look));
+                Tex(s.Pier[i], harbour ? Art.Load("Voyage", "pier_" + look) : null);
+            }
+        }
+
+        static void Tex(VisualElement e, Texture2D t)
+        {
+            e.style.backgroundImage = t != null ? new StyleBackground(t) : new StyleBackground(StyleKeyword.None);
+        }
+
+        /// <summary>The scene's scale and offset as the backdrop draws it (USS cover, centred, bottom-aligned); false
+        /// until it has a size. Sizes the full-scene layers when it changes.</summary>
+        bool Layout()
+        {
+            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
+            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
+            float s = Mathf.Max(w / SceneW, h / SceneH), ox = (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            if (s == scale && ox == offX && oy == offY) return true;
+            scale = s; offX = ox; offY = oy;
+            foreach (var sl in slots)
+                for (int i = 0; i < 2; i++)
+                {
+                    Place(sl.Sky[i], 0, 0, SceneW, SceneH);
+                    Place(sl.Ground[i], 0, 0, SceneW, SceneH);
+                    Place(sl.Pier[i], 0, 0, SceneW, SceneH);
+                    Place(sl.Crests[i], 0, 0, SceneW, SceneH);
+                }
+            Place(vignette, 0, 0, SceneW, SceneH);
+            return true;
+        }
+
+        void Place(VisualElement e, float x, float y, float w, float h)
+        {
+            e.style.left = offX + x * scale;
+            e.style.top = offY + y * scale;
+            e.style.width = w * scale;
+            e.style.height = h * scale;
+        }
+
+        static float Ease(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
+
+        /// <summary>Where the vessel is, how full its sails, how it rides, and its wake, for the phase.</summary>
+        void Pose()
+        {
+            float bobSea = Mathf.Sin(time * 2.2f) * 2f, pitchSea = Mathf.Sin(time * 2.2f + 1.2f) * 2f;
+            float bobPort = Mathf.Sin(time * 1.5f) * 0.6f;
+            valpha = 1f;
+            switch (phase)
+            {
+                case Phase.Harbour:
+                    vx = MooredX; vwl = MooredWl + bobPort; vpitch = 0f; sail = 0; vwake = 0f;
+                    break;
+                case Phase.Departing:
+                {
+                    float t = phaseTime / DepartSeconds;
+                    sail = Mathf.Clamp(Mathf.FloorToInt((t - 0.15f) / 0.4f * 3f + 0.5f), 0, 3);
+                    float go = Ease((t - 0.3f) / 0.7f);
+                    vx = Mathf.Lerp(MooredX, OutX, go);
+                    vwl = MooredWl + Mathf.Lerp(bobPort, bobSea * 0.5f, go);
+                    vpitch = pitchSea * 0.3f * go;
+                    vwake = go;
+                    break;
+                }
+                case Phase.Settling:
+                {
+                    float k = Ease(phaseTime / FadeSeconds);
+                    sail = 3;
+                    vx = Mathf.Lerp(OutX, SeaX, k);
+                    vwl = Mathf.Lerp(MooredWl, SeaWl, k) + bobSea * Mathf.Lerp(0.5f, 1f, k);
+                    vpitch = pitchSea * Mathf.Lerp(0.3f, 1f, k);
+                    vwake = 1f;
+                    break;
+                }
+                case Phase.AtSea:
+                    sail = 3; vx = SeaX; vwl = SeaWl + bobSea; vpitch = pitchSea; vwake = 1f;
+                    break;
+                case Phase.Swapping:
+                {
+                    float half = SwapSeconds / 2f;
+                    valpha = phaseTime < half ? 1f - phaseTime / half : (phaseTime - half) / half;
+                    if (!swapped) break; // fading out where it was
+                    bool sea = slots[on].Scene != Harbour;
+                    sail = sea ? 3 : 0;
+                    vx = sea ? SeaX : MooredX;
+                    vwl = sea ? SeaWl + bobSea : MooredWl + bobPort;
+                    vpitch = sea ? pitchSea : 0f;
+                    vwake = sea ? 1f : 0f;
+                    break;
+                }
+            }
+            if (kind == "ferry") sail = 3; // no sails to furl: the same sprite throughout
+        }
+
+        void Draw()
+        {
+            float k = Ease(fade);
+            for (int i = 0; i < 2; i++)
+            {
+                var s = slots[i];
+                float weight = s.Scene == null ? 0f : i == on ? k : 1f - k;
+                bool harbour = s.Scene == Harbour;
+                // The sky drawn first stays opaque; the second fades by its weight.
+                float skyW = i == 0 ? (s.Scene == null ? 0f : 1f) : weight;
+                Pair(s.Sky, skyW);
+                Pair(s.Ground, weight);
+                Pair(s.Pier, harbour ? weight : 0f);
+                float cw = harbour ? 0f : weight;
+                for (int c = 0; c < 2; c++) Opacity(s.Crests[c], cw);
+            }
+            float shift = -Mathf.Floor(crest);
+            if (shift != crestShown || scale != crestScale)
+            {
+                crestShown = shift; crestScale = scale;
+                foreach (var sl in slots)
+                    for (int c = 0; c < 2; c++) sl.Crests[c].style.left = offX + (shift + c * SceneW) * scale;
+            }
+            if (tint != tintShown) // the swell, the vessel and its wake take the hour's light
+            {
+                tintShown = tint;
+                foreach (var sl in slots) foreach (var c in sl.Crests) c.style.unityBackgroundImageTintColor = tint;
+                vessel.style.unityBackgroundImageTintColor = tint;
+                wake.style.unityBackgroundImageTintColor = tint;
+            }
+            Orbs();
+            // The vessel and its wake.
+            string tex = kind + "_" + sail;
+            if (tex != vesselShown)
+            {
+                vesselShown = tex;
+                Tex(vessel, Art.Load("Voyage", "vessel_" + tex));
+                Tex(lights, Art.Load("Voyage", "lights_" + kind));
+            }
+            float px = Mathf.Round(vx), pw = Mathf.Round(vwl), pr = Mathf.Round(vpitch * 2f) / 2f;
+            if (px != shownX || pw != shownWl || pr != shownPitch || vesselPlaced != scale)
+            {
+                shownX = px; shownWl = pw; shownPitch = pr; vesselPlaced = scale;
+                Place(vessel, px - VesselCx, pw - VesselWl, VesselW, VesselH);
+                Place(wake, px - VesselCx, pw - VesselWl, VesselW, VesselH); // on the water: not pitched
+                vessel.style.rotate = new Rotate(Angle.Degrees(pr));
+            }
+            Opacity(vessel, valpha);
+            Opacity(lights, lamps);
+            int wf = Mathf.FloorToInt(wakeTime * WakeFps) % 3;
+            string wt = kind + "_" + wf;
+            if (wt != wakeShown) { wakeShown = wt; Tex(wake, Art.Load("Voyage", "wake_" + wt)); }
+            Opacity(wake, vwake * valpha);
+        }
+
+        /// <summary>A layer at two looks: the first at the weight, the second over it at the weight times the blend.</summary>
+        void Pair(VisualElement[] e, float weight)
+        {
+            Opacity(e[0], weight);
+            Opacity(e[1], lookA == lookB ? 0f : weight * lookT);
+        }
+
+        static void Opacity(VisualElement e, float a)
+        {
+            a = Mathf.Round(Mathf.Clamp01(a) * 64f) / 64f;
+            if (e.userData is float && (float)e.userData == a) return;
+            e.userData = a;
+            e.style.opacity = a;
+            Ui.Show(e, a > 0f);
+        }
+
+        /// <summary>The sun and moon on their arcs, behind the far shore and the sea (Day only while off: noon).</summary>
+        void Orbs()
+        {
+            int mode = Settings.DayNight;
+            float hour = mode == Settings.DayNightOff ? 12f : (float)DayLight.HourNow(mode);
+            Arc(sun, sunHalo, hour, SunUp, SunDown, 11, 44);
+            Arc(moon, moonHalo, hour, SunDown, SunUp + 24f, 9, 30);
+        }
+
+        void Arc(VisualElement disc, VisualElement halo, float hour, float up, float down, int size, int haloSize)
+        {
+            float h = hour < up ? hour + 24f : hour;
+            float t = (h - up) / (down - up);
+            bool visible = t >= 0f && t <= 1f;
+            Ui.Show(disc, visible);
+            Ui.Show(halo, visible);
+            if (!visible) return;
+            float x = Mathf.Round(Mathf.Lerp(SceneW - 40f, 40f, t)); // rises on the right, sets on the left
+            float y = Mathf.Round(Horizon + 4 - Mathf.Sin(Mathf.PI * t) * (Horizon - 14));
+            Place(disc, x - size / 2f, y - size / 2f, size, size);
+            Place(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
+        }
+    }
+}

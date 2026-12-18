@@ -947,13 +947,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
     Woodcutting: each tree stands in its own forest `bg_<treeId>` (`Tools/ArtGen/art/tree_scenes.py`), and has its own
     forest behind the node list too (`TreeBackdrops/<treeId>`, cross-faded in while you chop it like Fishing's water).
-  - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging and fishing; not mining, which is underground): the backdrop's drawn
+  - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging, fishing and sailing; not mining, which is underground): the backdrop's drawn
     colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,
     the sun's or moon's path on water, and fireflies in front; the sprites on stage take its tint. Clock from
     `Settings.DayNight` (device clock, a 24-minute game day, or off). Needs readable `Anim/bg_*` (PixelArtImporter).
     Another skill needs a `DayLight.Spec`: its sky band colours, then its land colours with four looks each, or its
     water colours (graded). A node's own backdrop can have one too (each tree: `DayLight.Trees`, sky bands and moon, the
     land graded, `DayLift` brightening a dark-drawn one by day); `WorkScene` keeps one `DayNight` per backdrop shown.
+    Sailing's bars (`DayLight.Seas`: the harbour and each voyage's `bg_<node>`) are drawn in daylight colours, so they
+    grade by `LandGrade`/`WaterGrade` (as drawn by day) instead; `anim.py` `check_sea_daylight` fails the build if a
+    bar's sky drifts from its spec.
   - Window light (`WindowLight.cs`; Inscription, Cooking): an indoor scene where only the windows follow the time of day (their
     sky, the sun or moon arcing across them, and the light rays they cast, swinging with it; `Tools/ArtGen/art/library.py`; Cooking's pantry has one round window and one ray, `art/pantry.py`).
     A new one: add its scene to `WINDOW_LIGHT` (`art/backdrops.py`) and its bar to `BAR_LIGHT` (anim.py).
@@ -1025,6 +1028,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   in `FX`. Fishing's backdrop is empty water while you aren't fishing (`Art/Underwater/empty`), and swaps while you fish a spot: the water under it (`Art/Underwater/<node id>` or
   `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's
   raw fish swimming about in it (`Scenes/UnderwaterFish`); a change of water cross-fades (`SkillPanel.RefreshUnderwater`).
+  Sailing's backdrop is built from layers (`Scenes/SailingBackdrop`, inside the backdrop element; `Art/Voyage` from
+  `art/voyage.py`): each voyage's vessel (`vessel_<kind>_<0..3>` furled to full sail, `lights_<kind>`, `wake_<kind>_<n>`)
+  moored at the harbour (`harbour_`, `pier_`) or on that voyage's open sea (`sea_<scenery>_`, the scrolled `crests`),
+  each scene drawn at the four looks (`_night/_dawn/_day/_dusk`) and blended for the hour, with DayNight's sun and moon
+  behind the land. Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
+  the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
+  `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
   `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes

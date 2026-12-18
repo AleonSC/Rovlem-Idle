@@ -97,6 +97,11 @@ namespace Lemrov.Unity.UI
         int backdropShown = -1;
         /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
         BackdropFx backdropFx;
+        /// <summary>Sailing: the vessel you're working, moored or at sea, as layers over the backdrop (null otherwise).</summary>
+        SailingBackdrop sailing;
+        string sailedVessel, sailBlurShown;
+        UnityEngine.Color sailBlurTint = UnityEngine.Color.white;
+        int sailBlurCount = -1;
         /// <summary>Scenes that change cross-fade (null for other skills): two layers, the backdrop and a twin over it, each
         /// with its own blur behind every card; a change fills the hidden one and fades to it (FadeTo, StepFade).
         /// Fishing: the water under the spot you fish, its catch swimming in it (each layer has its own fish); Woodcutting:
@@ -478,6 +483,7 @@ namespace Lemrov.Unity.UI
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
+                if (skill.Id == "sailing") sailing = new SailingBackdrop(backdrop);
                 windowLight = WindowLight.Load("BackdropLight", skill.Id);
                 if (windowLight != null)
                 {
@@ -931,6 +937,41 @@ namespace Lemrov.Unity.UI
             Ui.Show(windowLayers[1], fade);
         }
 
+        /// <summary>Sailing's scene: the voyage being worked (or, idle, the last vessel sailed, else the best one open),
+        /// and the cards' blurs follow its scene and the hour's light (change-only).</summary>
+        void RefreshSailing()
+        {
+            var doing = game.CurrentAction as SkillAction;
+            var n = doing != null && doing.Skill == skill ? doing.Node : null;
+            if (n != null) sailedVessel = SailingBackdrop.VesselOf(n);
+            sailing.Tick(UnityEngine.Time.unscaledDeltaTime, n, sailedVessel ?? BestVessel());
+            if (sailing.BlurId != sailBlurShown)
+            {
+                sailBlurShown = sailing.BlurId;
+                var tex = Art.Load("BackdropBlur", sailBlurShown);
+                if (tex != null)
+                {
+                    tex.filterMode = UnityEngine.FilterMode.Bilinear; // a soft blur, not pixel art
+                    blurTex = tex; // cards added later take it too
+                    foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(tex);
+                }
+            }
+            var tint = Step(sailing.Tint);
+            if (tint == sailBlurTint && blurs.Count == sailBlurCount) return;
+            sailBlurTint = tint;
+            sailBlurCount = blurs.Count;
+            foreach (var b in blurs) b.El.style.unityBackgroundImageTintColor = tint;
+        }
+
+        /// <summary>The vessel of the highest Sailing node you can work (moored while you haven't sailed yet).</summary>
+        string BestVessel()
+        {
+            NodeDef best = null;
+            foreach (var n in skill.Nodes)
+                if (!game.NodeLocked(n) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
+            return best != null ? SailingBackdrop.VesselOf(best) : "ferry";
+        }
+
         /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
         void RefreshBackdrop()
         {
@@ -986,6 +1027,10 @@ namespace Lemrov.Unity.UI
             if (backdropFx != null && backdropShown == 1)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
+            }
+            if (sailing != null && backdropShown == 1)
+            {
+                try { RefreshSailing(); } catch (Exception e) { UiRoot.Report(e); }
             }
             if (sceneLayers != null && backdropShown == 1)
             {

@@ -747,7 +747,8 @@ def main():
     save_gif(frames, os.path.join(out, "1-voyage.gif"), 110)
 
     # 2. dock and open sea by time of day, with the current backdrop for comparison
-    old = finish(backdrops.BACKDROPS["sailing"](random.Random("sailing")))
+    # (the old scene is gone from backdrops.py since this was built: the committed sheet keeps it)
+    old = finish(backdrops.BACKDROPS["sailing"](random.Random("sailing"))) if "sailing" in backdrops.BACKDROPS else Image.new("RGBA", (W, H))
     cw, ch = W * 2, H * 2
     sheet = Image.new("RGBA", (60 + 2 * cw, 90 + 5 * (ch + 40)), BG)
     dr = ImageDraw.Draw(sheet)

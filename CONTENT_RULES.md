@@ -160,6 +160,9 @@ pass. Finish the content instead.
   - A node whose scene differs from its skill's can set `NodeDef.SceneVerb` (Sailing's Skipper voyages: "steer");
     add it to `NODE_VERBS` in `anim.py`, which builds its worker clips too (the `ContentArt` test checks).
     A Captain voyage ("ship") needs a row in `SHIPS` and `NODE_BACKGROUNDS` in `anim.py` instead.
+  - A Sailing node: its vessel and far horizon in `SailingBackdrop.Voyages` (a new horizon: `SCENERY` in
+    `art/voyage.py`), and a node with its own bar (`NODE_BACKGROUNDS`) a `Sea` spec in `DayLight.Seas` listing its sky
+    bands and water colours (the build checks the sky).
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
 - [ ] Scene particles: what flies off on each hit, a row in `Kits` in `Game/UI/Scenes/SceneParticles.cs`
   (chips, sparks, splashes...; colours are `pt-*` classes in `skills.uss`). Without one the skill gets a small dust puff.

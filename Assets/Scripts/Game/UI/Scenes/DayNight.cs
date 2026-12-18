@@ -6,7 +6,8 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Day and night on a skill's work scene (woodcutting, foraging and fishing: mockups/day-night*).
+    /// Day and night on a skill's work scene (woodcutting, foraging, fishing and sailing: mockups/day-night*,
+    /// mockups/sailing-voyage).
     /// The backdrop's drawn colours are swapped for the time of day (<see cref="DayLight"/>) and split into a sky layer
     /// and a land layer, so a sun and a crescent moon rise and set behind the far shore or treeline; on water they leave a
     /// shimmering path under them. Stars twinkle and fireflies drift at night; the worker, target and pet get a light
@@ -207,8 +208,10 @@ namespace Lemrov.Unity.UI
             bool changed = false;
             changed |= LerpInto(skyC, DayLight.Sky[a], DayLight.Sky[b], t);
             if (landC != null) changed |= LerpInto(landC, spec.LandLooks[a], spec.LandLooks[b], t);
-            var lk = Vector3.Lerp(DayLight.Land[a] * Lift(a), DayLight.Land[b] * Lift(b), t);
-            var wk = Vector3.Lerp(DayLight.Water[a], DayLight.Water[b], t);
+            var lk = spec.LandGrade != null ? Vector3.Lerp(spec.LandGrade[a], spec.LandGrade[b], t)
+                : Vector3.Lerp(DayLight.Land[a] * Lift(a), DayLight.Land[b] * Lift(b), t);
+            var wk = spec.WaterGrade != null ? Vector3.Lerp(spec.WaterGrade[a], spec.WaterGrade[b], t)
+                : Vector3.Lerp(DayLight.Water[a], DayLight.Water[b], t);
             float rf = Mathf.Lerp(DayLight.Reflect[a], DayLight.Reflect[b], t);
             if (lk != landK || wk != waterK || rf != reflect) { landK = lk; waterK = wk; reflect = rf; changed = true; }
             if (!changed) return tintChanged;
@@ -360,14 +363,14 @@ namespace Lemrov.Unity.UI
         // ---------------- Small textures, drawn once ----------------
 
         static Texture2D disc, crescent, halo, plus, firefly;
-        static Texture2D Disc() { return disc ?? (disc = Draw(9, (x, y) => In(x, y, 4, 4, 4) ? 1f : 0f)); }
-        static Texture2D Crescent() { return crescent ?? (crescent = Draw(7, (x, y) => In(x, y, 3, 3, 3) && !In(x, y, 5, 2, 3) ? 1f : 0f)); }
+        internal static Texture2D Disc() { return disc ?? (disc = Draw(9, (x, y) => In(x, y, 4, 4, 4) ? 1f : 0f)); }
+        internal static Texture2D Crescent() { return crescent ?? (crescent = Draw(7, (x, y) => In(x, y, 3, 3, 3) && !In(x, y, 5, 2, 3) ? 1f : 0f)); }
         static Texture2D Plus() { return plus ?? (plus = Draw(3, (x, y) => x == 1 && y == 1 ? 1f : x == 1 || y == 1 ? 0.4f : 0f)); }
         static Texture2D Firefly()
         {
             return firefly ?? (firefly = Draw(3, (x, y) => x == 1 && y == 1 ? 1f : x == 1 || y == 1 ? 0.35f : 0f, new Color32(250, 255, 190, 255), new Color32(220, 240, 120, 255)));
         }
-        static Texture2D Halo()
+        internal static Texture2D Halo()
         {
             if (halo != null) return halo;
             const int n = 32;
