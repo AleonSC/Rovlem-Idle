@@ -1,7 +1,7 @@
 """Mockup: a more detailed Smithing work-scene backdrop (Anim/bg_smithing, 128x48, tiled every 384 px at 3x).
 A forge built over the lava works: timber ceiling with chains, stone walls, a weapon
-wall, a shelf of bars, a lantern (no hearth: the furnace in the lane is the fire), an iron floor vent glowing with the lava below, coal, a quench barrel.
-The middle (where a lane's smith and furnace stand) is kept calm. Run: python3 forge_strip.py"""
+wall, a shelf of bars, lanterns, a tool rack, all above the hired workers' heads (no hearth: the furnace in
+the lane is the fire), and a floor kept flat (lanes stand anywhere) with an iron vent glowing with the lava below. Run: python3 forge_strip.py"""
 import math
 import os
 import random
@@ -43,7 +43,7 @@ def wall(img, rng):
     for x in range(6, W, 32):  # joist ends and a hanging chain with a hook
         d.rectangle([x, 0, x + 3, 4], fill=hexc("#4a3220"))
         d.point((x + 1, 1), fill=hexc("#6a4a2e"))
-    for x, ln in ((40, 9), (88, 6)):
+    for x, ln in ((120, 9),):
         for y in range(4, 4 + ln, 2):
             d.point((x, y), fill=hexc("#5c616b"))
             d.point((x, y + 1), fill=hexc("#3e424a"))
@@ -51,36 +51,40 @@ def wall(img, rng):
         d.point((x - 1, 4 + ln), fill=hexc("#8c929c"))
 
 
+# Everything on the wall sits in the band above the hired workers' heads (their lanes are drawn at 2x, so they stand
+# 32 art px tall: y 16 and down); your own lane (3x) stands in front of all of it.
+TOP, BAND = 5, 16
+
+
 def weapon_wall(d):
-    """Finished work on display: a round shield, two crossed swords and an axe."""
-    for a, b in (((3, 10), (25, 30)), ((25, 10), (3, 30))):  # crossed swords behind it
+    """Finished work on display: a round shield over two crossed swords, and an axe."""
+    for a, b in (((4, TOP), (24, BAND)), ((24, TOP), (4, BAND))):  # crossed swords behind the shield
         d.line([a, b], fill=hexc("#aab3c0"))
         d.point(a, fill=hexc("#ffffff"))
-    cx, cy = 14, 17  # shield
-    d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=OUTLINE)
-    d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=hexc("#7a3a2a"))
-    d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], outline=hexc("#b87a44"))
-    d.ellipse([cx - 1, cy - 1, cx + 1, cy + 1], fill=hexc("#d0d4dc"))
-    d.line([(cx - 4, cy - 4), (cx - 2, cy - 4)], fill=hexc("#e0a870"))
-    d.line([(4, 29), (6, 27)], fill=hexc("#6a4426"), width=2)  # hilts
-    d.line([(24, 29), (22, 27)], fill=hexc("#6a4426"), width=2)
-    d.line([(30, 11), (30, 30)], fill=hexc("#6a4426"))  # axe on a peg
-    d.polygon([(31, 12), (35, 10), (35, 17), (31, 15)], fill=hexc("#8c8f96"))
-    d.line([(35, 10), (35, 17)], fill=hexc("#d0d4dc"))
-    d.point((30, 10), fill=hexc("#3e424a"))
+    d.line([(4, BAND), (6, BAND - 2)], fill=hexc("#6a4426"), width=2)  # hilts
+    d.line([(24, BAND), (22, BAND - 2)], fill=hexc("#6a4426"), width=2)
+    cx, cy = 14, 10  # shield
+    d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=OUTLINE)
+    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=hexc("#7a3a2a"))
+    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], outline=hexc("#b87a44"))
+    d.point((cx, cy), fill=hexc("#d0d4dc"))
+    d.line([(cx - 3, cy - 3), (cx - 1, cy - 3)], fill=hexc("#e0a870"))
+    d.line([(30, TOP), (30, BAND)], fill=hexc("#6a4426"))  # axe on a peg
+    d.polygon([(31, TOP + 1), (35, TOP - 1), (35, TOP + 6), (31, TOP + 4)], fill=hexc("#8c8f96"))
+    d.line([(35, TOP - 1), (35, TOP + 6)], fill=hexc("#d0d4dc"))
 
 
 def shelf(d):
-    """A shelf of finished bars and a jar of rivets, under a lantern."""
-    x0, x1, y = 40, 60, 22
+    """A shelf of finished bars and a jar of rivets."""
+    x0, x1, y = 48, 68, 13
     d.rectangle([x0, y, x1, y + 1], fill=hexc("#6a4a2a"))
     d.line([(x0, y), (x1, y)], fill=hexc("#8a6440"))
     for bx in (x0 + 2, x1 - 2):
-        d.line([(bx, y + 2), (bx - 1, y + 4)], fill=hexc("#4a3018"))
+        d.line([(bx, y + 2), (bx - 1, y + 3)], fill=hexc("#4a3018"))
     for k, (m, n) in enumerate((("bronze", 3), ("iron", 2), ("gold", 1))):
         for j in range(n):
             bx = x0 + 1 + k * 6 + j % 2 * 2
-            by = y - 2 - j // 2 * 2 - (j == 1) * 2
+            by = y - 2 - (j == 1) * 2 - (j == 2) * 0
             col = hexc(METALS[m])
             d.rectangle([bx, by, bx + 4, by + 1], fill=col)
             d.line([(bx, by), (bx + 4, by)], fill=shade(col, 1.3))
@@ -89,7 +93,6 @@ def shelf(d):
 
 
 def lantern(img, x, y):
-    d = ImageDraw.Draw(img)
     glow(img, x, y + 4, 9, (255, 180, 80), 70)
     d = ImageDraw.Draw(img)
     d.line([(x - 2, y - 1), (x, y - 1)], fill=hexc("#1e1a18"))
@@ -100,19 +103,21 @@ def lantern(img, x, y):
 
 
 def tool_rack(d):
-    """Tongs, hammers, a file and a punch on a rack (quieter than the old one: the lane stands in front)."""
-    d.line([(66, 9), (90, 9)], fill=hexc("#5a3b25"), width=2)
-    for tx, kind in ((69, "tongs"), (74, "hammer"), (79, "tongs"), (84, "file"), (88, "hammer")):
-        d.point((tx, 11), fill=hexc("#2a2420"))
+    """Tongs, hammers and a file on a rack."""
+    x0 = 86
+    d.line([(x0, TOP), (x0 + 26, TOP)], fill=hexc("#5a3b25"), width=2)
+    for k, kind in enumerate(("tongs", "hammer", "tongs", "file", "hammer", "tongs")):
+        tx = x0 + 3 + k * 4
+        d.point((tx, TOP + 2), fill=hexc("#2a2420"))
         if kind == "tongs":
-            d.line([(tx - 1, 11), (tx - 2, 22)], fill=hexc("#2c2f35"))
-            d.line([(tx + 1, 11), (tx + 2, 22)], fill=hexc("#3e424a"))
+            d.line([(tx - 1, TOP + 2), (tx - 1, BAND - 1)], fill=hexc("#2c2f35"))
+            d.line([(tx + 1, TOP + 2), (tx + 1, BAND - 1)], fill=hexc("#3e424a"))
         elif kind == "hammer":
-            d.line([(tx, 11), (tx, 21)], fill=hexc("#6a4a30"))
-            d.rectangle([tx - 2, 19, tx + 2, 22], fill=hexc("#6a6e76"))
-            d.line([(tx - 2, 19), (tx + 2, 19)], fill=hexc("#9aa0aa"))
+            d.line([(tx, TOP + 2), (tx, BAND - 2)], fill=hexc("#6a4a30"))
+            d.rectangle([tx - 2, BAND - 4, tx + 2, BAND - 2], fill=hexc("#6a6e76"))
+            d.line([(tx - 2, BAND - 4), (tx + 2, BAND - 4)], fill=hexc("#9aa0aa"))
         else:
-            d.line([(tx, 11), (tx, 21)], fill=hexc("#8c8a86"))
+            d.line([(tx, TOP + 2), (tx, BAND - 2)], fill=hexc("#8c8a86"))
 
 
 def hearth(img, rng):
@@ -144,7 +149,7 @@ def hearth(img, rng):
 
 
 def floor(img, rng):
-    """Flagstones with soot, an iron vent glowing with the lava works below, a coal bucket and a quench barrel."""
+    """Flagstones with soot and coal, and an iron vent glowing with the lava works below."""
     d = ImageDraw.Draw(img)
     d.rectangle([0, FLOOR, W, H], fill=hexc("#3a3532"))
     d.line([(0, FLOOR), (W, FLOOR)], fill=hexc("#5a524a"))
@@ -162,21 +167,8 @@ def floor(img, rng):
     d.rectangle([vx - 6, FLOOR + 2, vx + 6, FLOOR + 5], outline=hexc("#3e424a"))
     glow(img, vx, FLOOR + 2, 10, (245, 110, 40), 55)
     d = ImageDraw.Draw(img)
-    cx = 58  # coal bucket and a scatter of coal
-    d.polygon([(cx - 4, FLOOR - 6), (cx + 4, FLOOR - 6), (cx + 3, FLOOR), (cx - 3, FLOOR)], fill=hexc("#3e424a"))
-    d.line([(cx - 4, FLOOR - 6), (cx + 4, FLOOR - 6)], fill=hexc("#6a707a"))
-    d.arc([cx - 4, FLOOR - 10, cx + 4, FLOOR - 4], 180, 360, fill=hexc("#5c616b"))
-    for k in range(5):
-        d.point((cx - 3 + k * 2, FLOOR - 7 - k % 2), fill=hexc("#1a1816"))
-    for k in range(4):
-        d.point((cx + 5 + k * 2, FLOOR - 1), fill=hexc("#1a1816"))
-    qx = 124  # quench barrel, half behind the tile edge (tiles meet seamlessly at x=0/128)
-    for ox in (qx - W, qx):
-        d.rounded_rectangle([ox - 5, FLOOR - 11, ox + 5, FLOOR], radius=2, fill=hexc("#5a3a20"))
-        for y in (FLOOR - 9, FLOOR - 3):
-            d.line([(ox - 5, y), (ox + 5, y)], fill=hexc("#3a3a3e"))
-        d.ellipse([ox - 4, FLOOR - 13, ox + 4, FLOOR - 10], fill=hexc("#2a4a5a"))
-        d.line([(ox - 2, FLOOR - 12), (ox + 1, FLOOR - 12)], fill=hexc("#6a9aaa"))
+    for k in range(6):  # a flat scatter of coal (nothing stands on the floor: the lanes stand everywhere)
+        d.point((70 + k * 3 + k % 2, FLOOR + 1 + k % 3), fill=hexc("#1a1816"))
 
 
 def backdrop():
@@ -187,30 +179,51 @@ def backdrop():
     weapon_wall(d)
     shelf(d)
     tool_rack(d)
-    lantern(img, 50, 8)
+    lantern(img, 42, 6)
+    lantern(img, 78, 6)
     floor(img, rng)
     return img
 
 
-def lane(skill_clip="smelt_bronze_idle"):
-    fur = Image.open(os.path.join(A, "Anim", skill_clip + ".png")).convert("RGBA").crop((0, 0, 48, 48))
-    pl = Image.open(os.path.join(A, "Outfits", "knight", "Anim", "player_smith_idle.png")).convert("RGBA").crop((0, 0, 48, 48))
+def lane(who="player", scale=3, clip="smelt_bronze_idle"):
+    """One lane as WorkScene builds it: the worker's frame, the target 22 units right (70 units wide), at its scale
+    (yours 3, hired workers 2), standing on the strip's bottom."""
+    fur = Image.open(os.path.join(A, "Anim", clip + ".png")).convert("RGBA").crop((0, 0, 48, 48))
+    path = os.path.join(A, "Outfits", "knight", "Anim", "player_smith_idle.png") if who == "player" else \
+        os.path.join(A, "Anim", who + "_smith_idle.png")
+    pl = Image.open(path).convert("RGBA").crop((0, 0, 48, 48))
     l = Image.new("RGBA", (70, 48))
     l.alpha_composite(fur, (22, 0))
     l.alpha_composite(pl, (0, 0))
-    return l.resize((210, 144), Image.NEAREST)
+    return l.resize((70 * scale, 48 * scale), Image.NEAREST)
 
 
-def strip(bg, width, n=1, clip="smelt_bronze_idle"):
+def strip(bg, width, hired=0, clip="smelt_bronze_idle"):
+    """The bar at this width with you and `hired` workers, spread like WorkScene.PlaceLanes (equal gaps; when they
+    don't fit, pinned to the edges and overlapping)."""
     big = bg.resize((384, 144), Image.NEAREST)
     out = Image.new("RGBA", (width, 144))
     for x in range(0, width, 384):
         out.alpha_composite(big, (x, 0))
+    looks = ["worker2", "worker3", "worker4", "worker5"]
+    lanes = [lane("player", 3, clip)] + [lane(looks[i % 4], 2, clip) for i in range(hired)]
     w = width - 24
-    gap = (w - n * 210) / (n + 1)
-    for i in range(n):
-        out.alpha_composite(lane(clip), (int(12 + gap + i * (210 + gap)), 0))
+    n = len(lanes)
+    spare = w - sum(l.width for l in lanes)
+    fits = spare >= 0 or n == 1
+    gap = spare / (n + 1) if fits else spare / (n - 1)
+    x = gap if fits else 0
+    for l in lanes:
+        out.alpha_composite(l, (int(12 + x), 144 - l.height))
+        x += l.width + gap
     return out
+
+
+def label(img, text):
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 8 + 7 * len(text), 16], fill=(18, 16, 14, 220))
+    d.text((4, 2), text, fill=hexc("#d9ad55"))
+    return img
 
 
 if __name__ == "__main__":
@@ -222,10 +235,19 @@ if __name__ == "__main__":
     tiles.alpha_composite(old.resize((384, 144), Image.NEAREST), (0, 0))
     tiles.alpha_composite(new.resize((384, 144), Image.NEAREST), (0, 144 + pad))
     tiles.resize((768, (144 * 2 + pad) * 2), Image.NEAREST).save(os.path.join(HERE, "tile_before_after.png"))
-    rows = [strip(old, 1000), strip(new, 1000), strip(new, 1000, 3), strip(new, 1000, 1, "smith_bronze_sword_idle")]
+    rows = [label(strip(old, 1000), "current, alone"), label(strip(new, 1000), "new, alone"),
+            label(strip(new, 1000, 2), "new, 2 hired"), label(strip(new, 1000, 1, "smith_bronze_sword_idle"), "new, at the anvil")]
     sheet = Image.new("RGBA", (1000, sum(r.height for r in rows) + pad * 3), hexc("#12100e"))
     y = 0
     for r in rows:
         sheet.alpha_composite(r, (0, y))
         y += r.height + pad
     sheet.save(os.path.join(HERE, "strips.png"))
+    five = [label(strip(new, 1000, 5), "1000 px: you + 5 hired"), label(strip(new, 1000, 4), "1000 px: 5 smiths (you + 4)"),
+            label(strip(new, 800, 5), "800 px: you + 5 hired (squeezed)"), label(strip(new, 1600, 5), "1600 px: you + 5 hired")]
+    sheet = Image.new("RGBA", (1600, sum(r.height for r in five) + pad * 3), hexc("#12100e"))
+    y = 0
+    for r in five:
+        sheet.alpha_composite(r, (0, y))
+        y += r.height + pad
+    sheet.save(os.path.join(HERE, "five_workers.png"))
