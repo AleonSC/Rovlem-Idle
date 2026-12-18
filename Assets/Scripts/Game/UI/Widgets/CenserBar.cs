@@ -8,6 +8,8 @@ namespace Lemrov.Unity.UI
     /// Devotion's censer (Game.Incense.cs): a small icon top right of the work scene (<see cref="Root"/>; gold edge, a
     /// actions-left bar and count while a stick is lit, grey when not) that opens the Censer window: the incense slot (a
     /// click picks incense from your bank), its effect and Devotion actions left, Auto-light and Put out. Rules are in <see cref="Incense"/>.
+    /// While nothing burns but the bank holds incense (<see cref="Incense.Ready"/>) the icon is "ready": it pulses gold
+    /// with a "!" corner tag, so the player sees there is something to light.
     /// </summary>
     public sealed class CenserBar
     {
@@ -15,9 +17,12 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly Bar iconBar;
-        readonly Label iconCount;
+        readonly Label iconCount, iconReady;
         IncensePopup popup;
         long stamp;
+        bool ready, pulseOn;
+        /// <summary>Half a breath of the ready glow, seconds (USS eases between the two looks).</summary>
+        const float PulseSeconds = 0.9f;
 
         public CenserBar(Game game, Toasts toasts)
         {
@@ -31,6 +36,9 @@ namespace Lemrov.Unity.UI
             iconCount = Ui.Text("", "censer-btn-count");
             iconCount.pickingMode = PickingMode.Ignore;
             Root.Add(iconCount);
+            iconReady = Ui.Text("!", "censer-btn-ready");
+            iconReady.pickingMode = PickingMode.Ignore;
+            Root.Add(iconReady);
         }
 
         static UnityEngine.Texture2D Icon { get { return Art.Load("Ui", "icon_censer"); } }
@@ -43,7 +51,10 @@ namespace Lemrov.Unity.UI
             {
                 var item = c.ItemId != null ? game.Content.Item(c.ItemId) : null;
                 var lit = Incense.Lit(game.Content, st);
+                ready = Incense.Ready(game.Content, st);
                 Root.EnableInClassList("lit", lit != null);
+                Root.EnableInClassList("ready", ready);
+                Ui.Show(iconReady, ready);
                 Ui.Show(iconBar, lit != null);
                 Ui.Show(iconCount, lit != null);
                 if (lit != null)
@@ -52,9 +63,16 @@ namespace Lemrov.Unity.UI
                     Ui.SetText(iconCount, Format.Compact(c.Actions));
                 }
                 HoverCard.Hint(Root, item == null || lit == null
-                    ? "Censer: nothing burning. Click to light incense."
+                    ? (ready ? "Censer: nothing burning, and you have incense. Click to light it."
+                             : "Censer: nothing burning. Click to light incense.")
                     : "Censer: " + item.Name + "\n" + Incense.Effect(item.Incense) + "\n" + Format.Whole(c.Actions) + " / "
                       + Format.Whole(item.Incense.Actions) + " actions left  ·  Auto-light " + (c.Auto ? "on" : "off") + "\nClick to open");
+            }
+            bool on = ready && !game.IsSimulating && ((int)(UnityEngine.Time.unscaledTime / PulseSeconds)) % 2 == 0;
+            if (on != pulseOn)
+            {
+                pulseOn = on;
+                Root.EnableInClassList("pulse", on);
             }
             if (popup != null)
             {

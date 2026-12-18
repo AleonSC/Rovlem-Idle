@@ -83,6 +83,14 @@ namespace Lemrov.Save
                 }
             }
 
+            if (s.LastAction != null)
+            {
+                var l = s.LastAction;
+                var last = new Dictionary<string, object> { { "kind", l.Kind }, { "skill", l.SkillId }, { "node", l.NodeId }, { "monster", l.MonsterId } };
+                if (l.PenSlot >= 0) { last["pen"] = (long)l.PenSlot; last["care"] = (long)l.Care; }
+                d["lastAction"] = last;
+            }
+
             var stats = new Dictionary<string, object>();
             foreach (var kv in s.Stats.All) stats[kv.Key] = kv.Value;
             d["stats"] = stats;
@@ -428,6 +436,19 @@ namespace Lemrov.Save
                             st.ProficiencyXp[m.Key] = m.Value is long ? (long)m.Value : m.Value is double ? (double)m.Value : 0;
                 }
 
+            // Additive: older saves have no last action, so the idle bar has nothing to resume.
+            var la = Json.GetObject(d, "lastAction");
+            if (la != null)
+                s.LastAction = new ActionSave
+                {
+                    Kind = Json.GetString(la, "kind"),
+                    SkillId = Json.GetString(la, "skill"),
+                    NodeId = Json.GetString(la, "node"),
+                    MonsterId = Json.GetString(la, "monster"),
+                    PenSlot = (int)Json.GetDouble(la, "pen", -1),
+                    Care = (int)Json.GetDouble(la, "care", 0),
+                };
+
             var a = Json.GetObject(d, "action");
             if (a != null)
                 s.CurrentAction = new ActionSave
@@ -447,6 +468,11 @@ namespace Lemrov.Save
                     // Additive: each worker's own swing; older saves start the workers' swings afresh.
                     CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
                 };
+            if (s.LastAction == null && s.CurrentAction != null)
+            {
+                var c = s.CurrentAction; // older saves: what was running is the last action
+                s.LastAction = new ActionSave { Kind = c.Kind, SkillId = c.SkillId, NodeId = c.NodeId, MonsterId = c.MonsterId, PenSlot = c.PenSlot, Care = c.Care };
+            }
 
             var stats = Json.GetObject(d, "stats");
             if (stats != null)

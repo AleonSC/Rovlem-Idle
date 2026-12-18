@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Skill slots like the censer must be noticed
+- Decision: the censer-style icon top right of the work scene is the pattern to reuse for other skills. While it is
+  empty and you hold something for it, it glows gold, pulses and shows a "!".
+- Why: "i like how the incense button is on the top right of the animation bar. i want other skills to do that but im
+  worried players wont notice it"; then picked "do 1 and mockup 3" of: a ready glow, a first-time toast, a card link.
+- Rejected: a one-time toast pointing at the slot; a "Light" / "Open" censer line on each incense card
+  (`mockups/censer-card-link`, removed: "dont do 3").
+
 ## 2026-12-18: Incense lasts Devotion actions; picked from a slot
 - Decision: a lit stick loses a charge on every Devotion action except making incense, not only pyre burns.
   The Censer window drops its incense list: the incense slot opens a picker of the incense in your bank, like the

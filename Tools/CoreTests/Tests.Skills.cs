@@ -1154,3 +1154,22 @@ static partial class Tests
         Check(Math.Abs(g.ExtraChance(recipe) - k.ExtraTotal) < 1e-9, "recipe extra: " + g.ExtraChance(recipe) + " vs " + k.ExtraTotal);
     }
 }
+
+static partial class Tests
+{
+    static void ResumeLastAction()
+    {
+        var g = NewGame();
+        string why;
+        Check(!g.CanResume && !g.ResumeLast(out why), "nothing to resume at the start");
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        g.StopAction();
+        Check(g.IsIdle && g.CanResume, "stopped: can resume");
+        Check(g.StartCombat("chicken", out why), "fight: " + why);
+        g.StopAction();
+        var loaded = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(loaded.LastAction != null && loaded.LastAction.MonsterId == "chicken", "the last action is saved");
+        Check(g.ResumeLast(out why) && g.CurrentAction is CombatAction && ((CombatAction)g.CurrentAction).Monster.Id == "chicken", "resumes the last one: " + why);
+        Check(!g.CanResume && !g.ResumeLast(out why), "not while busy");
+    }
+}
