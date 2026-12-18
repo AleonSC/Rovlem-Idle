@@ -4,7 +4,7 @@ Idle game with skills, proficiency, a shared bank, idle combat and offline progr
 
 ## Open it
 Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns the runner and the UI
-(profile picker → skills, combat, bank, welcome-back report). Saves are in `Application.persistentDataPath/saves`.
+(profile picker → skills, combat, bank, welcome-back report). Saves are in `Application.persistentDataPath/saves` (saves from before the rename to Lemrov are copied in once by `Game/OldNameImport`).
 
 ## Layout
 | Path | What |
@@ -687,7 +687,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 ### Guidance
 - **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
   `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
-  8 steps (chop logs, mine copper and tin, smelt bronze, catch and cook shrimp, beat straw dummies, sell something, buy
+  8 steps (chop logs, mine copper, smelt copper bars, catch and cook shrimp, beat straw dummies, sell something, buy
   a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
   counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
@@ -1014,7 +1014,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   under the first lane's furnace from `WorkScene.TargetWorldX`), `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books;
-  Smithing's flowing river, pouring lava falls, turning wheel and climbing buckets: `loop` grids (`Clip.LoadGrid`, kept
+  Smithing's rising embers (`embers`: sparks BackdropFx moves itself), flowing river, pouring lava falls, turning wheel
+  and climbing buckets: `loop` grids (`Clip.LoadGrid`, kept
   within Unity's 2048 px import size) cut from the scene drawn frame by frame, all on one clock,
   placed with the shaft's slide): strips and `<skill id>.txt` (where they
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records

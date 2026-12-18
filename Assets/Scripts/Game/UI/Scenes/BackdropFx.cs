@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Ambient animations on a skill backdrop (SkillPanel's ".node-backdrop"): ore specks that twinkle now and then and
     /// an ore cart that rolls along the rails, books that flap across a library (Inscription), moving parts cut from the
-    /// scene that loop in place (Smithing's lava falls, wheel and bucket lift). Where they play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with
+    /// scene that loop in place (Smithing's river, lava falls, wheel and bucket lift) and embers rising off the lava. Where they play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with
     /// the strips by Tools/ArtGen (art/backdrop_fx.py). Display only: it reads no game state and runs on UI time.
     /// </summary>
     public sealed class BackdropFx
@@ -26,6 +26,9 @@ namespace Lemrov.Unity.UI
         sealed class Twinkle { public AnimSprite El; public int X, Y; public float Wait; public bool On; }
         /// <summary>A moving part of the scene: its strip loops with the frames' top-left at (X, Y).</summary>
         sealed class Loop { public AnimSprite El; public int X, Y, W, H; }
+        /// <summary>A spark rising off the lava: drifts up and side to side, brightens, fades, then starts again.</summary>
+        sealed class Ember { public VisualElement El; public float X, Y, Speed, Age, Life, Sway, Period; public int ShownX = int.MinValue, ShownY, ShownA = -1; }
+        const float EmberSpeedMin = 5f, EmberSpeedMax = 11f, EmberSway = 2f; // scene px/s, px
         /// <summary>A flying book: flaps along its lane at height Y now and then, bobbing as it goes.</summary>
         sealed class Book { public AnimSprite El; public Clip Clip; public int Y; public float X, Wait, Time; public bool On; public int ShownX = int.MinValue, ShownY; }
 
@@ -34,6 +37,8 @@ namespace Lemrov.Unity.UI
         readonly List<int> lamps = new List<int>();
         readonly List<Book> books = new List<Book>();
         readonly List<Loop> loops = new List<Loop>();
+        readonly List<Ember> embers = new List<Ember>();
+        int emberX0, emberX1, emberFrom, emberTo;
         /// <summary>Set by <see cref="Place"/>: the scene drawn at this scale and left edge instead of USS cover.</summary>
         float placedScale = -1, placedX;
         readonly Clip twinkleClip, cartClip;
@@ -51,7 +56,7 @@ namespace Lemrov.Unity.UI
             var spec = Resources.Load<TextAsset>("Art/BackdropFx/" + skillId);
             if (spec == null) return null;
             var fx = new BackdropFx(backdrop, spec.text);
-            return fx.twinkles.Count > 0 || fx.cart != null || fx.books.Count > 0 || fx.loops.Count > 0 ? fx : null;
+            return fx.twinkles.Count > 0 || fx.cart != null || fx.books.Count > 0 || fx.loops.Count > 0 || fx.embers.Count > 0 ? fx : null;
         }
 
         BackdropFx(VisualElement backdrop, string spec)
@@ -83,6 +88,23 @@ namespace Lemrov.Unity.UI
                 }
                 else if (p[0] == "lamp") lamps.Add(int.Parse(p[1]));
                 else if (p[0] == "scene") SceneW = int.Parse(p[1]);
+                else if (p[0] == "embers" && p.Length >= 7)
+                {
+                    emberX0 = int.Parse(p[2]); emberX1 = int.Parse(p[3]); emberFrom = int.Parse(p[4]); emberTo = int.Parse(p[5]);
+                    int n = int.Parse(p[1]);
+                    for (int i = 0; i < n; i++)
+                    {
+                        Color c;
+                        if (!ColorUtility.TryParseHtmlString(p[6 + i % (p.Length - 6)], out c)) c = Color.white;
+                        var e = new Ember { El = Ui.Div("backdrop-fx") };
+                        e.El.pickingMode = PickingMode.Ignore;
+                        e.El.style.backgroundColor = c;
+                        host.Add(e.El);
+                        SpawnEmber(e);
+                        e.Age = Rand(0f, e.Life); // already on their way when the panel opens
+                        embers.Add(e);
+                    }
+                }
                 else if (p[0] == "loop" && p.Length >= 7)
                 {
                     var clip = Clip.LoadGrid("BackdropFx", p[1], int.Parse(p[5]), int.Parse(p[6]));
@@ -132,6 +154,35 @@ namespace Lemrov.Unity.UI
             if (cart != null) TickCart(dt);
             foreach (var b in books) TickBook(b, dt);
             foreach (var l in loops) l.El.Tick(dt);
+            foreach (var e in embers) TickEmber(e, dt);
+        }
+
+        void SpawnEmber(Ember e)
+        {
+            e.X = Rand(emberX0, emberX1);
+            e.Y = emberFrom - Rand(0f, 6f);
+            e.Speed = Rand(EmberSpeedMin, EmberSpeedMax);
+            e.Life = (e.Y - emberTo) / e.Speed * Rand(0.5f, 1f); // most fade before the top
+            e.Age = 0f;
+            e.Sway = Rand(0f, 6.28f);
+            e.Period = Rand(1.5f, 3f);
+        }
+
+        void TickEmber(Ember e, float dt)
+        {
+            e.Age += dt;
+            if (e.Age >= e.Life) SpawnEmber(e);
+            float y = e.Y - e.Speed * e.Age;
+            float x = e.X + Mathf.Sin(e.Sway + e.Age / e.Period * 2f * Mathf.PI) * EmberSway;
+            // Brightens as it leaves the lava, fades as it cools (in 8 steps, written only when it changes).
+            int a = Mathf.RoundToInt(Mathf.Sin(Mathf.PI * e.Age / e.Life) * 8f);
+            if (a != e.ShownA) { e.ShownA = a; e.El.style.opacity = a / 8f; }
+            int px = Mathf.FloorToInt(x), py = Mathf.FloorToInt(y);
+            if (px == e.ShownX && py == e.ShownY) return;
+            e.ShownX = px;
+            e.ShownY = py;
+            e.El.style.left = offX + px * scale;
+            e.El.style.top = offY + py * scale;
         }
 
         /// <summary>The backdrop draws its scene at <paramref name="scale"/> with its left edge at <paramref name="left"/>
@@ -239,6 +290,12 @@ namespace Lemrov.Unity.UI
                 b.El.style.width = BookPx * s;
                 b.El.style.height = BookPx * s;
                 b.ShownX = int.MinValue;
+            }
+            foreach (var e in embers)
+            {
+                e.El.style.width = scale;
+                e.El.style.height = scale;
+                e.ShownX = int.MinValue; // re-place at the new scale
             }
             foreach (var l in loops)
             {

@@ -7,6 +7,8 @@ Spec lines (coordinates are backdrop pixels, 432x150 unless a scene line says ot
   cart <bottom y>           an ore cart ("minecart" strip) that rolls along the rails now and then
   lamp <x> <y>              a light that warms the cart as it passes
   book <y> <n>              a book ("flybook_<n>" strip) that flaps across the scene at height y now and then
+  embers <n> <x0> <x1> <y from> <y to> <#tint>...  n sparks in the air at once, each rising from a random x in
+                            x0..x1 at about "y from", drifting side to side and fading out by "y to" (Smithing's lava)
   loop <clip> <x> <y> <fps> <n> <cols>  n frames (any width and height) in rows of cols, played over and over with
                             their top-left at (x, y), drawn in the order listed: a moving part of the scene cut from
                             it frame by frame (Smithing's river, lava falls, wheel and bucket lift; all on one clock)
@@ -130,5 +132,9 @@ def build(fx):
             cols = min(len(frames), MAX_TEX // frames[0].width)
             _grid(frames, cols).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
             lines.append("loop %s %d %d %d %d %d" % (name, x, y, fps, len(frames), cols))
+        if "embers" in f:  # after the loops, so the sparks rise in front of them
+            e = f["embers"]
+            lines.append("embers %d %d %d %d %d %s" % (e["count"], e["x0"], e["x1"], e["y_from"], e["y_to"],
+                                                       " ".join(_tint(c) for c in e["colours"])))
         with open(os.path.join(FXDIR, sid + ".txt"), "w") as out:
             out.write("\n".join(lines) + "\n")
