@@ -29,6 +29,8 @@ namespace Lemrov.Unity.UI
         readonly Label countNums, ripeTag;
         readonly VisualElement countFill;
         readonly CompostBar compost;
+        /// <summary>The compost bin's icon; SkillPanel moves it to the top right of the farm scene.</summary>
+        public CompostBar Compost { get { return compost; } }
         long summaryStamp;
         int shown = -1; // the tab picked (GameRules.FarmPlotTier); -1 until the first refresh picks your best open tier
 
@@ -74,7 +76,7 @@ namespace Lemrov.Unity.UI
             Root.Add(head);
 
             var body = Ui.Div("node-group-grid", "farm-field-body");
-            // The compost bin strip (CompostBar), under the head and above the tabs: it folds with the field.
+            // The compost bin icon (CompostBar): SkillPanel moves it onto the scene; it stays here if there's no scene.
             compost = new CompostBar(game, toasts);
             body.Add(compost.Root);
             var tabRow = Ui.Div("row", "farm-tabs");

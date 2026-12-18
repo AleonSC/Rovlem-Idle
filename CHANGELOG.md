@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Farming: the compost bin strip is now an icon top right of the farm scene, like the censer: it shows your compost count, pulses with a "!" when your junk could make compost, and opens the bin's window (Add junk, Compost all, Auto-compost)
 - Inscription: the sun and moon now move across the library's windows through the day, and the light rays swing with them
 - Smithing: behind the recipe list is now an underground lava works: a lava fall feeds a river, a paddle wheel drives a chain of iron buckets up a shaft, and they carry the lava up to your furnace in the scene above. The forge scene itself is unchanged
 - Inscription: making a glyph is magical now (turning rune rings, rising light and sparks in the glyph's colour, a flash when done); the backdrop is a mystical library with flying books; the windows in both follow the time of day and cast light rays
