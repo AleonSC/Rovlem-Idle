@@ -14,7 +14,7 @@ namespace Lemrov.Unity
     {
         public static AudioManager Instance { get; private set; }
 
-        const int Voices = 6;
+        const int Voices = 16;
         const float MinGap = 0.06f;
         const float FadeSeconds = 1.5f;
         /// <summary>Music level while a ducking jingle plays, and how fast it dips and comes back.</summary>
@@ -260,7 +260,15 @@ namespace Lemrov.Unity
             var clip = Clip("Sfx/" + ClipName(name));
             if (clip == null) return;
             lastPlayed[name] = now;
+            // Pitch belongs to the AudioSource, so a voice still playing a long clip (a jingle, a pickaxe crack) must
+            // not be reused: the new pitch would bend that clip's tail out of tune. Take a free one; only if all are
+            // busy, the next in turn.
             var v = voices[nextVoice];
+            for (int i = 0; i < Voices; i++)
+            {
+                int k = (nextVoice + i) % Voices;
+                if (!voices[k].isPlaying) { v = voices[k]; nextVoice = k; break; }
+            }
             nextVoice = (nextVoice + 1) % Voices;
             if (pitch <= 0 && !Pitch.TryGetValue(name, out pitch)) pitch = 1f;
             v.pitch = pitch + Random.Range(-pitchJitter, pitchJitter);
