@@ -19,6 +19,14 @@ Entry format:
 - Why: owner: "i dont want clicking to speed up worker output, only the players" and "make it so individual workers
   get stunned on their own rather the entire squad".
 
+## 2026-12-18: Gathering times follow item worth
+- Decision: gathering node times vary with what their item is worth for its level (cheap = quicker, valuable =
+  slower, up to about ±40%), keeping XP per hour. Rich nodes (several items per action) keep their times. Not a
+  fixed items-per-hour rule.
+- Why: "I don't want it to be an explicit rule but I want gathering times to be more nuanced"; picked item worth,
+  XP/h kept, approved the drafted table ("keep rich nodes as they are and build it").
+- Rejected: varying by the material's nature; a fixed fast/slow pattern; keeping coins/h fixed too.
+
 ## 2026-12-17: Construction is a mostly cosmetic house-building skill
 - Decision: Construction builds furniture that you place in your own house: a side-on room (like the work scene) with
   a grid, doors that lead to new rooms. Most pieces are for looks; some (Displays) give effects, starting with the

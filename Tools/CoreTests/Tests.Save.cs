@@ -68,7 +68,7 @@ static partial class Tests
         var g = NewGame();
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
-        g.Tick(31);
+        g.Tick(23.5);
         g.State.FoodItemId = "shrimp";
         g.State.PlayTimeSeconds = 123.5;
         g.SyncState();
@@ -76,7 +76,7 @@ static partial class Tests
         var s = SaveSerializer.FromJson(json);
         Check(s.ProfileId == "p1" && s.ProfileName == "Test" && s.CreatedUtc == T0, "header");
         Check(s.Bank.Count("log_normal") == g.State.Bank.Count("log_normal"), "bank");
-        Check(s.Skill("woodcutting").Xp == 100 && s.Skill("woodcutting").GetProficiencyXp("tree_normal") == g.State.Skill("woodcutting").GetProficiencyXp("tree_normal"), "skills + proficiency");
+        Check(s.Skill("woodcutting").Xp == 80 && s.Skill("woodcutting").GetProficiencyXp("tree_normal") == g.State.Skill("woodcutting").GetProficiencyXp("tree_normal"), "skills + proficiency");
         Check(s.Level(SkillIds.Hitpoints) == 1, "hitpoints level kept");
         Check(s.CurrentAction != null && s.CurrentAction.NodeId == "tree_normal" && Math.Abs(s.CurrentAction.Timer - 1) < 1e-9, "action + timer");
         Check(s.FoodItemId == "shrimp" && s.PlayTimeSeconds == 123.5, "settings");
@@ -409,7 +409,7 @@ static partial class Tests
         g.Now = () => T0;
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
-        g.Tick(9);
+        g.Tick(6.75);
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.Stats.Get(Stat.SkillActions("woodcutting")) == 3 && s.Stats.Count == g.State.Stats.Count, "stats");
         var rec = s.Pets["pet_woodcutting"];

@@ -73,7 +73,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   per animal in `ContentDb.MeatRows`; `Validate()` checks every plain animal has one.
 - **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, proficiency);
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
-  best base node open at its level needs to gather its inputs (bronze: 3 s copper + 3 s tin → 7.5 s), so an hour of
+  best base node open at its level needs to gather its inputs (bronze: 2.75 s copper + 2.75 s tin → 6.9 s), so an hour of
   gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
   Inputs that aren't gathered (bars, totems) don't count; quest nodes keep their times. Big crafts are long on purpose.
   Test: `RecipePace`.

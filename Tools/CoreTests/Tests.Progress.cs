@@ -274,14 +274,14 @@ static partial class Tests
         var g = NewGame();
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
-        g.Tick(30);
+        g.Tick(22.5);
         g.ActiveClick();
         var st = g.State.Stats;
         Check(st.Get(Stat.SkillActions("woodcutting")) == 10, "10 actions: " + st.Get(Stat.SkillActions("woodcutting")));
         Check(st.Get(Stat.NodeActions("tree_normal")) == 10, "node actions");
-        Check(Math.Abs(st.Get(Stat.SkillSeconds("woodcutting")) - 30) < 1e-9, "30s trained");
+        Check(Math.Abs(st.Get(Stat.SkillSeconds("woodcutting")) - 22.5) < 1e-9, "22.5s trained");
         Check(st.Get(Stat.ItemGained("log_normal")) == g.State.Bank.Count("log_normal"), "logs gained = bank");
-        Check(st.Get(Stat.SkillXp("woodcutting")) == 100, "xp stat");
+        Check(st.Get(Stat.SkillXp("woodcutting")) == 80, "xp stat");
         Check(st.Get(Stat.SkillClicks("woodcutting")) == 1, "click counted");
         g.SellItem("log_normal", 2);
         Check(st.Get(Stat.ItemSold("log_normal")) == 2 && st.Get(Stat.CoinsFromSales) == 2, "sales");
@@ -332,7 +332,7 @@ static partial class Tests
         found = null;
         g.Tick(3);
         Check(found == null, "never drops twice");
-        Check(Math.Abs(g.State.Skill("woodcutting").Xp - xp - 10 * 1.03) < 1e-9, "+3% woodcutting xp after");
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - xp - 8 * 1.03) < 1e-9, "+3% woodcutting xp after");
         Check(g.State.Pets.Count == 1, "only its own skill's pet");
     }
 
