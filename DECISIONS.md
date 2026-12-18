@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Cooking's pantry is a close-up of the wall
+- Decision: the backdrop behind the recipe list shows the pantry close up, without the floor: two shelf bays with
+  bigger goods, the round window and its ray over a marble counter between them. It is drawn as dark and calm as
+  Woodcutting's forest and Mining's tunnel.
+- Why: "make it so it looks like its just a close up of the pantry wall instead of showing the floor"; "give it the
+  treatment that woodcutting and mining get with the overlay and transparency" ("i thought those scenes had a solid
+  color that is overlayed over at a slight transparency"). Every backdrop already gets that same 80% panel-colour
+  filter; the pantry stood out because it was drawn brighter and busier, so it was toned down to match.
+- Rejected: not given.
+
 ## 2026-12-18: Smithing's work scene: shelves and candles, no hearth
 - Decision: the forge behind the Smithing work scene (and every smelting node) becomes the detailed stone wall from
   mockups/forge-strip: two shelves of bars and candles on sconces, all above the hired workers' heads; a flat floor
