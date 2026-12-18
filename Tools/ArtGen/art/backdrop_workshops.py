@@ -299,7 +299,7 @@ def fletching(rng):
 def inscription(rng):
     """A mystical library by day: bookshelves floor to ceiling round three tall windows casting light rays, a ladder,
     a rune rug, floating motes (art/library.py; its other looks and flying books are built by backdrops.py)."""
-    return library.backdrop("day", W, H)
+    return library.backdrop(library.frame_hour(library.NOON), W, H)
 
 
 def herblore(rng):

@@ -1,48 +1,57 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Day and night by windows alone (Inscription's library and scriptorium: mockups/inscription-magic): a scene drawn
-    /// once per look (night, dawn, day, dusk; Tools/ArtGen art/library.py) whose windows' sky and light rays change. The
-    /// caller shows <see cref="Under"/> and, over it, <see cref="Over"/> at <see cref="OverOpacity"/>: the two looks the
-    /// hour falls between (<see cref="DayLight.Blend"/>). Day and night off: the day look alone. Display only, UI time.
+    /// every half hour of the day (&lt;prefix&gt;_00 .. _47; Tools/ArtGen art/library.py) whose windows' sky, sun or moon
+    /// crossing them and the light rays they cast change. The caller shows <see cref="Under"/> and, over it,
+    /// <see cref="Over"/> at <see cref="OverOpacity"/>: the two frames the hour falls between, so the sun moves smoothly.
+    /// Clock from <see cref="Settings.DayNight"/> (<see cref="DayLight.HourNow"/>); off: the noon frame. Display only, UI time.
     /// </summary>
     public sealed class WindowLight
     {
-        /// <summary>File suffixes in the order of DayLight.Night, Dawn, Day, Dusk.</summary>
-        static readonly string[] Looks = { "night", "dawn", "day", "dusk" };
-        const float Steps = 32f; // the blend moves in 1/32 steps, so it isn't restyled every frame
+        const float Steps = 32f; // the fade between frames moves in 1/32 steps, so it isn't restyled every frame
 
-        readonly Texture2D[] tex = new Texture2D[4];
+        readonly List<Texture2D> frames = new List<Texture2D>();
         int shownA = -1, shownB = -1;
         float shownT = -1f;
 
-        public Texture2D Under { get { return tex[shownA]; } }
-        public Texture2D Over { get { return tex[shownB]; } }
+        public Texture2D Under { get { return frames[shownA]; } }
+        public Texture2D Over { get { return frames[shownB]; } }
         public float OverOpacity { get { return shownT; } }
 
-        /// <summary>The looks <paramref name="folder"/>/&lt;prefix&gt;_&lt;look&gt;, or null when any is missing.</summary>
+        /// <summary>The frames <paramref name="folder"/>/&lt;prefix&gt;_00, _01, ... (as many as there are), or null when there are none.</summary>
         public static WindowLight Load(string folder, string prefix)
         {
             var w = new WindowLight();
-            for (int i = 0; i < Looks.Length; i++)
-                if ((w.tex[i] = Art.Load(folder, prefix + "_" + Looks[i])) == null) return null;
-            return w;
+            for (int i = 0; i < 100; i++)
+            {
+                var t = Art.Load(folder, prefix + "_" + i.ToString("00"));
+                if (t == null) break;
+                w.frames.Add(t);
+            }
+            return w.frames.Count > 1 ? w : null;
         }
 
         /// <summary>Forget what was shown: the next <see cref="Tick"/> reports a change (the caller's layers were reset).</summary>
         public void Reset() { shownA = shownB = -1; shownT = -1f; }
 
-        /// <summary>Moves to the hour now; true when the looks or the blend changed (show them again).</summary>
+        /// <summary>Moves to the hour now; true when the frames or the fade changed (show them again).</summary>
         public bool Tick()
         {
-            int a = DayLight.Day, b = DayLight.Day;
+            int n = frames.Count, a = n / 2, b = a;
             float t = 0f;
             int mode = Settings.DayNight;
-            if (mode != Settings.DayNightOff) DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
-            t = Mathf.Round(t * Steps) / Steps;
-            if (t >= 1f) { a = b; t = 0f; }
+            if (mode != Settings.DayNightOff)
+            {
+                float pos = (float)(DayLight.HourNow(mode) / 24.0 * n);
+                a = Mathf.FloorToInt(pos) % n;
+                b = (a + 1) % n;
+                t = Mathf.Round((pos - Mathf.Floor(pos)) * Steps) / Steps;
+                if (t >= 1f) { a = b; b = (a + 1) % n; t = 0f; }
+            }
             if (a == shownA && b == shownB && t == shownT) return false;
             shownA = a;
             shownB = b;
