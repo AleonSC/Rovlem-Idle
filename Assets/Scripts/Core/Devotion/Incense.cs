@@ -51,6 +51,15 @@ namespace Lemrov
             return it != null ? it.Incense : null;
         }
 
+        /// <summary>True when nothing burns but the bank holds incense: the censer icon glows to say "light one".</summary>
+        public static bool Ready(GameContent c, GameState s)
+        {
+            if (Lit(c, s) != null) return false;
+            foreach (var it in c.ItemList)
+                if (it.Incense != null && s.Bank.Has(it.Id, 1)) return true;
+            return false;
+        }
+
         /// <summary>"+10% favor · 20% chance to spare the offering".</summary>
         public static string Effect(IncenseDef d)
         {

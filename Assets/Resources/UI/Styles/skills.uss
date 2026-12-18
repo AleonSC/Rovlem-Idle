@@ -1197,6 +1197,18 @@
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold);
 }
 .app.portrait .btn.censer-btn { top: 8px; right: 8px; width: 40px; height: 40px; }
+/* Ready (nothing lit, incense in the bank): full-colour icon, a "!" tag, and CenserBar flips .pulse to breathe the edge. */
+.app .btn.censer-btn.ready {
+    border-color: var(--gold); transition-property: border-color, background-color; transition-duration: 0.9s;
+    transition-timing-function: ease-in-out;
+}
+.app .btn.censer-btn.ready.pulse { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.censer-btn.ready > .censer-btn-icon { opacity: 1; }
+.censer-btn-ready {
+    position: absolute; right: -6px; top: -6px; width: 14px; height: 14px; padding: 0; margin: 0; font-size: 11px;
+    -unity-font-style: bold; -unity-text-align: middle-center; color: var(--on-gold); background-color: var(--gold-bright);
+    border-width: 1px; border-color: var(--gold-dark);
+}
 /* The window's lit stick: laid out like a pyre's node card on its side (.node-card's look): dim gold edge, gold while lit. */
 .censer-bar { align-items: stretch; padding: 0; margin-bottom: 10px; border-color: var(--gold-dark); background-color: var(--panel); }
 .censer-bar.lit { border-color: var(--gold); background-color: var(--panel-active); }
