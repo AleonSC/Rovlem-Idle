@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Animated scene at the top of a skill panel: the player works the active node in front of a
     /// tiled background. Every non-combat skill has one (its <see cref="SkillDef.Verb"/>): chop a tree, mine a rock, fish a
-    /// spot, pour a crucible or hammer on the anvil, cook over a fire, pickpocket an NPC. A skill shows its scene when
+    /// spot, pour a crucible or hammer on the anvil, cook at a range, pickpocket an NPC. A skill shows its scene when
     /// "bg_&lt;skillId&gt;", "player_&lt;verb&gt;" and its nodes' "&lt;nodeId&gt;_idle" strips exist (Tools/ArtGen/anim.py).
     ///
     /// Workers bought in the shop (up to 4) each get a lane (worker + own target), drawn a little smaller and

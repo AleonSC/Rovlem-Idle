@@ -925,7 +925,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
     Smithing (`art/forge.py`): smelting holds a crucible in a furnace on tongs and pours the bar into a mould (verb
     "smelt", its own backdrop without the hearth); gear is hammered white-hot on the anvil, flashes, throws streak
-    sparks and cools to its colours. Cooking: pan over a campfire, flare and steam.
+    sparks and cools to its colours. Cooking (`art/pantry.py`): pan over a cast-iron range, the plate flares and steams.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the open plots of one tier (the one you last harvested in, else your best) in a row on farmland, growing through its
@@ -952,8 +952,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Another skill needs a `DayLight.Spec`: its sky band colours, then its land colours with four looks each, or its
     water colours (graded). A node's own backdrop can have one too (each tree: `DayLight.Trees`, sky bands and moon, the
     land graded, `DayLift` brightening a dark-drawn one by day); `WorkScene` keeps one `DayNight` per backdrop shown.
-  - Window light (`WindowLight.cs`; Inscription): an indoor scene where only the windows follow the time of day (their
-    sky, the sun or moon arcing across them, and the light rays they cast, swinging with it; `Tools/ArtGen/art/library.py`).
+  - Window light (`WindowLight.cs`; Inscription, Cooking): an indoor scene where only the windows follow the time of day (their
+    sky, the sun or moon arcing across them, and the light rays they cast, swinging with it; `Tools/ArtGen/art/library.py`; Cooking's pantry has one round window and one ray, `art/pantry.py`).
+    A new one: add its scene to `WINDOW_LIGHT` (`art/backdrops.py`) and its bar to `BAR_LIGHT` (anim.py).
     Drawn whole every half hour: `Anim/bglight_<skill>_<00..47>` (`WorkScene.TickWindowLight` puts the hour's frame on
     the tiles and fades the next in on the glow tiles) and `Art/BackdropLight/<skill>_<00..47>` (the skill backdrop's
     frames cut down to the pixels that change, two layers over it: `SkillPanel.LightWindows`; the card blurs keep the

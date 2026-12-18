@@ -15,6 +15,7 @@ from . import backdrop_portrait as portrait
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import library
+from . import pantry
 from . import tree_scenes
 
 BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
@@ -42,6 +43,8 @@ BACKDROPS = {
     "ranged": combat.ranged,
     "magic": combat.magic,
 }
+# Indoor scenes whose windows alone follow the time of day: skill id -> draw(hour, W, H) before finish.
+WINDOW_LIGHT = {"inscription": library.backdrop, "cooking": pantry.backdrop}
 # Devotion's temple dressed for each patron god (backdrop_devotion.py): Backdrops/devotion_<god id>.
 BACKDROPS.update({"devotion_" + g: fn for g, fn in devotion.PATRONS.items()})
 
@@ -49,7 +52,7 @@ BACKDROPS.update({"devotion_" + g: fn for g, fn in devotion.PATRONS.items()})
 def backdrops():
     """Art/Backdrops/<skill id>, its blurred copy Art/BackdropBlur/<skill id> (what node cards show of the scene behind
     them: SkillPanel lines it up with the scene), the scenes' ambient animations (Art/BackdropFx, backdrop_fx.py), plus
-    Inscription's window light at each time of day (Art/BackdropLight, library.py), the tall portrait scenes
+    Inscription's and Cooking's window light at each time of day (Art/BackdropLight, library.py, pantry.py), the tall portrait scenes
     (Art/BackdropsPortrait + Art/BackdropPortraitBlur, backdrop_portrait.py), plus out/backdrops_sheet.png (each at 2x)."""
     d = os.path.join(ART, "Backdrops")
     db = os.path.join(ART, "BackdropBlur")
@@ -78,14 +81,16 @@ def backdrops():
         img.save(os.path.join(td, tid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, tid + ".png"))
         imgs.append((tid, img))
-    # Inscription's windows every half hour, cut down to what changes, laid over the scene (SkillPanel, WindowLight.cs).
+    # Inscription's and Cooking's windows every half hour, cut down to what changes, laid over the scene (SkillPanel,
+    # WindowLight.cs).
     dl = os.path.join(ART, "BackdropLight")
     os.makedirs(dl, exist_ok=True)
     for old in os.listdir(dl):  # all generated: clear renamed ones
         os.remove(os.path.join(dl, old))
-    frames = [finish(library.backdrop(library.frame_hour(i), W, H)) for i in range(library.FRAMES)]
-    for i, img in enumerate(library.light_overlays(frames)):
-        img.save(os.path.join(dl, "inscription_%02d.png" % i))
+    for sid, scene in WINDOW_LIGHT.items():
+        frames = [finish(scene(library.frame_hour(i), W, H)) for i in range(library.FRAMES)]
+        for i, img in enumerate(library.light_overlays(frames)):
+            img.save(os.path.join(dl, "%s_%02d.png" % (sid, i)))
     fx = dict(gathering.FX)
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
     fx["smithing"] = {"scene_w": lava.W, "loops": lava.fx(), "embers": lava.EMBERS}  # the lava works moves

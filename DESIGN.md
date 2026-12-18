@@ -110,6 +110,11 @@ and, at 99, gloves with a perk of their own.
   Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Bison also give a hide). The meat comes double 10% of the
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
+  Its scene: the cook works a cast-iron range (glowing firebox, a stew pot steaming at the back); each action flares
+  the plate under the pan and puffs steam. Behind the list is a fancy pantry: walnut dressers of preserves, cheese and
+  bread, spice drawers, hams and copper pans, a marble counter. In both, one small round window high up follows the
+  time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
+  room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
 - **Fletching**: strings bows, makes 8 tiers of arrows.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
