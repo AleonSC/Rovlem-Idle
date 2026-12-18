@@ -614,7 +614,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   has no fight look. Nothing is saved: stealth is worked out from levels, proficiency and what you wear. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
   the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`), your current success chance (gloves and blessing included) and stealth vs perception. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
-  lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s (only whoever was caught: you or one worker; Stature is shared). The hit leans high on a new NPC and
+  lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s (only whoever was caught: you or one worker). Each worker has their own hidden Stature (`GameState.WorkerStature`,
+  `PlayerStature.HurtWorker`): same max and regen as yours, no tea; a caught worker loses theirs, not yours, and at 0 is
+  knocked out alone (their bar refills; no toast, and their loss isn't shown). The hit leans high on a new NPC and
   low once mastered (`TheftDef.RollHit`: roll^3 at proficiency 99, roll^(1/3) at proficiency 1; average ~75% → ~25% up the range).
   **Stature** (`Core/Skills/PlayerStature.cs`) is thieving's own bar, separate from HP: max 90 + 10 per Thieving
   level, regen 0.2%/s, and you auto-drink your chosen **tea** below 40% (`GameState.TeaItemId`, picked on the

@@ -437,7 +437,7 @@ namespace Lemrov.Unity.UI
             var lane = Ship ? lanes[0] : lanes[Math.Min(info.Member, lanes.Count - 1)];
             if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
-            if (info.Failed) { Caught(lane, info.Damage); return; }
+            if (info.Failed) { Caught(lane, info.Member == 0 ? info.Damage : 0); return; } // a worker's Stature is hidden
             sessionLogs++;
             Land(lane, info);
         }

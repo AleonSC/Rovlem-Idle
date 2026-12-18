@@ -40,7 +40,7 @@ and, at 99, gloves with a perk of their own.
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills.
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP; each swings on their own, so a thieving worker who
-  gets caught is stunned alone), overtime shifts (+50% worker speed), and a foreman who
+  gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
   keeps gathering at 25% speed on one node while you do something else.
 - **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that

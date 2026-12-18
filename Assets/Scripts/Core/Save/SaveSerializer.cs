@@ -223,6 +223,12 @@ namespace Lemrov.Save
             if (s.CombatStyle != null) ((Dictionary<string, object>)d["combat"])["style"] = s.CombatStyle;
             // Additive: saves without it load at full Stature with no tea, so no version bump.
             d["thieving"] = new Dictionary<string, object> { { "tea", s.TeaItemId }, { "stature", s.PlayerStature } };
+            if (s.WorkerStature.Exists(v => v >= 0))
+            {
+                var workers = new List<object>();
+                foreach (var v in s.WorkerStature) workers.Add(v);
+                ((Dictionary<string, object>)d["thieving"])["workers"] = workers;
+            }
             // Additive: saves without it load with an empty potion belt, so no version bump.
             var potions = new Dictionary<string, object>();
             foreach (var kv in s.Potions)
@@ -684,6 +690,8 @@ namespace Lemrov.Save
             {
                 s.TeaItemId = Json.GetString(th, "tea");
                 s.PlayerStature = Json.GetDouble(th, "stature", -1);
+                // Additive: each worker's hidden Stature; older saves have them all full.
+                s.WorkerStature = ReadDoubles(Json.GetArray(th, "workers")) ?? new List<double>();
             }
             var potions = Json.GetObject(d, "potions"); // checked against the content by Potions.Normalize when the Game is made
             if (potions != null)

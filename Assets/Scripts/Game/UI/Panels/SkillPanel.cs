@@ -136,8 +136,10 @@ namespace Lemrov.Unity.UI
             onCompleted = info =>
             {
                 if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
-                foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(info.Damage); else c.Hit(); }
-                if (info.KnockedOut) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
+                // A worker's Stature is hidden: their loss isn't shown, and only your own knockout gets a toast.
+                int lost = info.Member == 0 ? info.Damage : 0;
+                foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(lost); else c.Hit(); }
+                if (info.KnockedOut && info.Member == 0) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
             };
             game.ActionCompleted += onCompleted;
         }
@@ -1358,7 +1360,7 @@ namespace Lemrov.Unity.UI
             public void Caught(int damage)
             {
                 Ui.Pulse(Root, "caught", 0.35f);
-                Ui.FloatUp(Root, Ui.Text("Caught! −" + damage, "caught-pop"), "caught-pop-rise", 1.1f);
+                Ui.FloatUp(Root, Ui.Text(damage > 0 ? "Caught! −" + damage : "Caught!", "caught-pop"), "caught-pop-rise", 1.1f);
             }
 
             /// <param name="statsChanged">Level, upgrades or other stats changed: rebuild the lock and speed/odds line.</param>
