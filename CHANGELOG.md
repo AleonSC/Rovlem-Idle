@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Appearance: each colour wheel now has a saturation bar under it: press or drag along it to go from grey to the strongest shade of the same hue (going to grey and back keeps the hue)
 - Sound: long sounds (the level-up jingle, the pickaxe cracks) no longer go out of tune at the end when another sound plays over them
 - Sailing: the clouds drift across the voyage scene (faster in the storm); the cards no longer show a still, blurred copy of the moored ship over the live scene
 - Sailing: gulls now drift over the voyage scene by day, and after dark the lighthouse's beam sweeps to and fro over the harbour
