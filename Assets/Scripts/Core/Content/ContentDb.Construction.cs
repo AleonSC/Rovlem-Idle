@@ -2,7 +2,7 @@ using System;
 
 namespace Lemrov
 {
-    // Construction: planks, nails, bricks and panes, then furniture for the house (Home.cs). Mostly for looks: only the
+    // Construction: planks, bricks and panes, then furniture (nails come from Smithing) for the house (Home.cs). Mostly for looks: only the
     // Displays (ribbon boards) do something, holding the ribbons monsters drop.
     public static partial class ContentDb
     {
@@ -38,13 +38,12 @@ namespace Lemrov
             return r;
         }
 
-        /// <summary>Construction's recipes in level order: materials (planks, nails, bricks, panes) and furniture.</summary>
+        /// <summary>Construction's recipes in level order: materials (planks, bricks, panes) and furniture.</summary>
         static readonly BuildRow[] BuildRows =
         {
             Part("plank", "Plank", 1, 1, S("log_normal", 1)),
             Piece("wooden_stool", "Wooden Stool", 1, FurnitureKind.Floor, 1, S("plank", 3)),
             Piece("crate", "Crate", 3, FurnitureKind.Floor, 1, S("plank", 4)),
-            Part("nails_bronze", "Bronze Nails", 5, 5, S("bar_bronze", 1)),
             Piece("wall_shelf", "Wall Shelf", 6, FurnitureKind.Wall, 1, S("plank", 3), S("nails_bronze", 2)),
             Piece("plain_table", "Plain Table", 8, FurnitureKind.Floor, 2, S("plank", 6), S("nails_bronze", 4)),
             Part("plank_oak", "Oak Plank", 10, 1, S("log_oak", 1)),
@@ -52,7 +51,6 @@ namespace Lemrov
             Piece("oak_chair", "Oak Chair", 13, FurnitureKind.Floor, 1, S("plank_oak", 4), S("nails_bronze", 3)),
             Piece("oak_bookshelf", "Oak Bookshelf", 14, FurnitureKind.Floor, 2, S("plank_oak", 8), S("nails_bronze", 4)),
             Door("oak_door", "Oak Door", 16, Home.Workshop, S("plank_oak", 8), S("nails_bronze", 6)),
-            Part("nails_iron", "Iron Nails", 20, 5, S("bar_iron", 1)),
             Piece("stone_hearth", "Stone Hearth", 20, FurnitureKind.Floor, 2, S("brick", 12), S("nails_iron", 2)),
             Part("window_pane", "Window Pane", 22, 1, S("molten_glass", 1)),
             Piece("red_rug", "Red Rug", 23, FurnitureKind.Rug, 3, S("cloth", 6), S("thread", 4)),
@@ -62,7 +60,6 @@ namespace Lemrov
             Part("plank_willow", "Willow Plank", 30, 1, S("log_willow", 1)),
             Door("trapdoor", "Trapdoor", 30, Home.Cellar, S("plank_willow", 10), S("nails_iron", 6)),
             Piece("hill_painting", "Hill Painting", 33, FurnitureKind.Wall, 2, S("plank_willow", 3), S("cloth", 2)),
-            Part("nails_steel", "Steel Nails", 35, 5, S("bar_steel", 1)),
             Piece("willow_chest", "Willow Chest", 36, FurnitureKind.Floor, 1, S("plank_willow", 8), S("nails_iron", 4)),
             Piece("armchair", "Armchair", 40, FurnitureKind.Floor, 1, S("plank_willow", 6), S("cloth", 4), S("nails_steel", 2)),
             Part("plank_maple", "Maple Plank", 45, 1, S("log_maple", 1)),
@@ -93,7 +90,7 @@ namespace Lemrov
                 ConstructionWorkplace, new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
 
             var con = Skill(c, Home.SkillId, "Construction", SkillKind.Processing, "#c2804a", "build", "build ", "build");
-            con.HowTo = "Saw logs into planks, and turn bars into nails, clay into bricks and glass into panes. Then build furniture with them. "
+            con.HowTo = "Saw logs into planks, and turn clay into bricks and glass into panes. Then build furniture with them, and with nails from Smithing. "
                 + "Open your house from the Home button in the top bar: drag furniture onto the wall and floor of a room, and place a door to open the next room "
                 + "(Oak Door: the Workshop; Trapdoor: the Cellar; Staircase: Upstairs). Placing is free, and pieces go back to the bank when you take them down. "
                 + "Most furniture is for looks. A Ribbon Board (3 pegs) or Grand Ribbon Board (6 pegs) holds ribbons: every monster drops its own ribbon now and then "

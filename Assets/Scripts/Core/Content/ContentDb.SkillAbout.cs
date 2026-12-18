@@ -47,7 +47,7 @@ namespace Lemrov
             About(c, "smithing",
                 "Smelt ore into bars at the furnace, then work them on the anvil into weapons and armour. The smith is the backbone of any warrior's kit.",
                 "Better metals ask more of your hammer, and repay it with tougher gear.")
-                .Feed("melee", "weapons, armour").Feed("crafting", "bars").Feed("fletching", "bars").Feed("thieving", "lockpicks").Feed("construction", "bars");
+                .Feed("melee", "weapons, armour").Feed("crafting", "bars").Feed("fletching", "bars").Feed("thieving", "lockpicks").Feed("construction", "nails, bars");
             About(c, "cooking",
                 "Turn raw fish, crops, herbs and butchered meat into hearty meals and calming teas. Food keeps you fighting; tea steadies your nerve on a job.",
                 "Finer ingredients make richer dishes.")
@@ -73,7 +73,7 @@ namespace Lemrov
                 "Rare herbs from the farm and the wild make the strongest brews.")
                 .Feed("melee", "combat potions").Feed("ranged", "combat potions").Feed("magic", "combat potions");
             About(c, "construction",
-                "Saw planks, forge nails and fire bricks, then build furniture for a house of your own. Arrange it room by room, and open new rooms with doors.",
+                "Saw planks and fire bricks, then build furniture for a house of your own. Arrange it room by room, and open new rooms with doors.",
                 "Most of it is just for show, but a ribbon board full of trophies makes the monsters they came from a little easier to beat.");
             About(c, "melee",
                 "Fight up close with blade and club, clad in armour from the forge. Grows with every battle you fight in this style.",

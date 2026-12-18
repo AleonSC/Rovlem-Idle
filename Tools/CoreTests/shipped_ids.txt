@@ -991,9 +991,6 @@ node build_grand_ribbon_board
 node build_great_hearth
 node build_hill_painting
 node build_ironwood_throne
-node build_nails_bronze
-node build_nails_iron
-node build_nails_steel
 node build_oak_bookshelf
 node build_oak_chair
 node build_oak_door
@@ -1473,6 +1470,9 @@ node smith_lockpick_starsteel
 node smith_lockpick_steel
 node smith_lockpicks
 node smith_mine_cart
+node smith_nails_bronze
+node smith_nails_iron
+node smith_nails_steel
 node smith_starforged_helmet
 node smith_starforged_platebody
 node smith_starforged_platelegs
