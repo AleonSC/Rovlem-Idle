@@ -1,6 +1,6 @@
 """Mockup: a more detailed Smithing work-scene backdrop (Anim/bg_smithing, 128x48, tiled every 384 px at 3x).
-A forge built over the lava works: timber ceiling with chains, stone walls, a weapon
-wall, a shelf of bars, lanterns, all above the hired workers' heads (no hearth: the furnace in
+A forge built over the lava works: timber ceiling, stone walls, shelves of bars and
+candles on sconces, all above the hired workers' heads (no hearth: the furnace in
 the lane is the fire), and a floor kept flat (lanes stand anywhere) with an iron vent glowing with the lava below. Run: python3 forge_strip.py"""
 import math
 import os
@@ -43,7 +43,7 @@ def wall(img, rng):
     for x in range(6, W, 32):  # joist ends and a hanging chain with a hook
         d.rectangle([x, 0, x + 3, 4], fill=hexc("#4a3220"))
         d.point((x + 1, 1), fill=hexc("#6a4a2e"))
-    for x, ln in ((120, 9),):
+    for x, ln in ():
         for y in range(4, 4 + ln, 2):
             d.point((x, y), fill=hexc("#5c616b"))
             d.point((x, y + 1), fill=hexc("#3e424a"))
@@ -56,32 +56,14 @@ def wall(img, rng):
 TOP, BAND = 5, 16
 
 
-def weapon_wall(d):
-    """Finished work on display: a round shield over two crossed swords, and an axe."""
-    for a, b in (((4, TOP), (24, BAND)), ((24, TOP), (4, BAND))):  # crossed swords behind the shield
-        d.line([a, b], fill=hexc("#aab3c0"))
-        d.point(a, fill=hexc("#ffffff"))
-    d.line([(4, BAND), (6, BAND - 2)], fill=hexc("#6a4426"), width=2)  # hilts
-    d.line([(24, BAND), (22, BAND - 2)], fill=hexc("#6a4426"), width=2)
-    cx, cy = 14, 10  # shield
-    d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=OUTLINE)
-    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=hexc("#7a3a2a"))
-    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], outline=hexc("#b87a44"))
-    d.point((cx, cy), fill=hexc("#d0d4dc"))
-    d.line([(cx - 3, cy - 3), (cx - 1, cy - 3)], fill=hexc("#e0a870"))
-    d.line([(30, TOP), (30, BAND)], fill=hexc("#6a4426"))  # axe on a peg
-    d.polygon([(31, TOP + 1), (35, TOP - 1), (35, TOP + 6), (31, TOP + 4)], fill=hexc("#8c8f96"))
-    d.line([(35, TOP - 1), (35, TOP + 6)], fill=hexc("#d0d4dc"))
-
-
-def shelf(d):
+def shelf(d, x0, stock=(("bronze", 3), ("iron", 2), ("gold", 1))):
     """A shelf of finished bars and a jar of rivets."""
-    x0, x1, y = 48, 68, 13
+    x1, y = x0 + 20, 13
     d.rectangle([x0, y, x1, y + 1], fill=hexc("#6a4a2a"))
     d.line([(x0, y), (x1, y)], fill=hexc("#8a6440"))
     for bx in (x0 + 2, x1 - 2):
         d.line([(bx, y + 2), (bx - 1, y + 3)], fill=hexc("#4a3018"))
-    for k, (m, n) in enumerate((("bronze", 3), ("iron", 2), ("gold", 1))):
+    for k, (m, n) in enumerate(stock):
         for j in range(n):
             bx = x0 + 1 + k * 6 + j % 2 * 2
             by = y - 2 - (j == 1) * 2 - (j == 2) * 0
@@ -92,14 +74,19 @@ def shelf(d):
     d.point((x1 - 3, y - 3), fill=hexc("#8c929c"))
 
 
-def lantern(img, x, y):
-    glow(img, x, y + 4, 9, (255, 180, 80), 70)
+def candle(img, x, y):
+    """A candle on an iron wall sconce: drip plate at y, the flame above it."""
+    glow(img, x, y - 5, 8, (255, 190, 90), 65)
     d = ImageDraw.Draw(img)
-    d.line([(x - 2, y - 1), (x, y - 1)], fill=hexc("#1e1a18"))
-    d.rectangle([x - 1, y, x + 1, y + 4], fill=hexc("#e8963a"))
-    d.point((x, y + 2), fill=hexc("#fff0b0"))
-    d.line([(x - 1, y), (x + 1, y)], fill=hexc("#2a2420"))
-    d.line([(x - 1, y + 5), (x + 1, y + 5)], fill=hexc("#2a2420"))
+    d.line([(x - 2, y + 1), (x + 2, y + 1)], fill=hexc("#3e424a"))  # drip plate
+    d.line([(x, y + 2), (x, y + 4)], fill=hexc("#2c2f35"))  # bracket into the wall
+    d.point((x - 1, y + 4), fill=hexc("#2c2f35"))
+    d.rectangle([x - 1, y - 3, x, y], fill=hexc("#efe8da"))  # the candle
+    d.point((x - 1, y - 3), fill=hexc("#ffffff"))
+    d.point((x + 1, y), fill=hexc("#d8cfbe"))  # a drip of wax
+    d.point((x, y - 5), fill=hexc("#ffd36a"))  # flame
+    d.point((x, y - 4), fill=hexc("#ff8a2a"))
+    d.point((x, y - 6), fill=hexc("#fff2b0"))
 
 
 def tool_rack(d):
@@ -176,10 +163,10 @@ def backdrop():
     img = Image.new("RGBA", (W, H))
     wall(img, rng)
     d = ImageDraw.Draw(img)
-    weapon_wall(d)
-    shelf(d)
-    lantern(img, 42, 6)
-    lantern(img, 78, 6)
+    shelf(d, 32)
+    shelf(d, 96, (("steel", 2), ("silver", 3), ("bronze", 1)))
+    candle(img, 16, 13)
+    candle(img, 80, 13)
     floor(img, rng)
     return img
 
