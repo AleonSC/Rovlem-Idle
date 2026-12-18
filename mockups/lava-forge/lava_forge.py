@@ -97,9 +97,10 @@ def falls(img, d, t):
         if (k + t) % 3:
             d.point((sx, sy), fill=hx(LAVA[4]))
     # basin: rough stone lip
-    d.rectangle([100, 19, 124, 30], fill=hx("#3a3532"))
-    d.line([(100, 19), (124, 19)], fill=hx("#6a625a"))
-    d.rectangle([102, 21, 122, 27], fill=hx(LAVA[2]))
+    d.rectangle([100, 16, 124, 30], fill=hx("#3a3532"))
+    d.line([(100, 16), (124, 16)], fill=hx("#6a625a"))
+    d.rectangle([102, 18, 122, 27], fill=hx(LAVA[2]))
+    d.rectangle([96, CH_TOP, 126, CH_BOT], fill=hx(LAVA[2]))  # opens into the channel both ways
     for k in range(4):
         bx = 104 + ((k * 5 + t * 3) % 17)
         d.point((bx, 22 + k % 3), fill=hx(LAVA[4]))
@@ -111,25 +112,25 @@ def falls(img, d, t):
 
 def channel(img, d, t):
     """Stone-lined channel running left from the basin, lava sliding along it."""
-    d.rectangle([0, CH_TOP - 2, 100, CH_BOT + 3], fill=hx("#3a3532"))  # stonework
-    d.line([(0, CH_TOP - 2), (100, CH_TOP - 2)], fill=hx("#6a625a"))
-    for x in range(0, 100, 8):
+    d.rectangle([0, CH_TOP - 2, W, CH_BOT + 3], fill=hx("#3a3532"))  # stonework
+    d.line([(0, CH_TOP - 2), (W, CH_TOP - 2)], fill=hx("#6a625a"))
+    for x in range(0, W, 8):
         d.line([(x, CH_BOT + 1), (x, CH_BOT + 3)], fill=hx("#2a2624"))
-    d.line([(0, CH_BOT + 3), (100, CH_BOT + 3)], fill=hx("#24201e"))
+    d.line([(0, CH_BOT + 3), (W, CH_BOT + 3)], fill=hx("#24201e"))
     for y in range(CH_TOP, CH_BOT + 1):  # lava, banded deep at the walls, bright mid-stream
         mid = abs(y - (CH_TOP + CH_BOT) / 2) / ((CH_BOT - CH_TOP) / 2)
         base = LAVA[3] if mid < .4 else LAVA[2] if mid < .8 else LAVA[1]
-        d.line([(0, y), (100, y)], fill=hx(base))
+        d.line([(0, y), (W, y)], fill=hx(base))
     rnd = random.Random(11)
     for _ in range(14):  # flow streaks moving left
         x0, y0, ln = rnd.randrange(0, 160), rnd.randint(CH_TOP + 1, CH_BOT - 1), rnd.randint(3, 7)
-        x = (x0 - t * 4) % 160 - 20
-        d.line([(x, y0), (x + ln, y0)], fill=hx(LAVA[4]))
-        d.point((x, y0), fill=hx(LAVA[5]))
+        for x in ((x0 - t * 4) % W, (x0 - t * 4) % W - W):  # wraps, so the tiles meet
+            d.line([(x, y0), (x + ln, y0)], fill=hx(LAVA[4]))
+            d.point((x, y0), fill=hx(LAVA[5]))
     for _ in range(6):  # cooled crust plates drifting on top
         x0, y0 = rnd.randrange(0, 160), rnd.choice((CH_TOP, CH_BOT))
-        x = (x0 - t * 4) % 160 - 20
-        d.line([(x, y0), (x + 2, y0)], fill=hx("#4a1a10"))
+        for x in ((x0 - t * 4) % W, (x0 - t * 4) % W - W):
+            d.line([(x, y0), (x + 2, y0)], fill=hx("#4a1a10"))
 
 
 def sluice(d):
@@ -190,7 +191,6 @@ def bellows(d, t):
 
 def spout(img, d, t):
     """The channel ends in an iron spout pouring into a firebox grate set in the floor (feeds the furnace)."""
-    d.rectangle([0, CH_TOP - 3, 3, CH_BOT + 4], fill=hx("#24262b"))  # end plate
     # iron feed pipes from the channel's underside down into the floor
     for x in (24, 40):
         d.rectangle([x, CH_BOT + 4, x + 3, FLOOR], fill=hx("#3e424a"))
@@ -224,8 +224,8 @@ def backdrop(t=0):
     rock(img)
     d = ImageDraw.Draw(img)
     cracks(d)
-    falls(img, d, t)
     channel(img, d, t)
+    falls(img, d, t)
     sluice(d)
     bellows(d, t)
     wheel(d, t)
@@ -265,3 +265,28 @@ if __name__ == "__main__":
     pair.alpha_composite(old.resize((W * 4, H * 4), Image.NEAREST), (0, 0))
     pair.alpha_composite(bg.resize((W * 4, H * 4), Image.NEAREST), (0, H * 4 + 12))
     pair.save(os.path.join(HERE, "before_after.png"))
+
+
+def fullscreen(bg, width=1600, s=3):
+    """The scene as a wide (fullscreen) skill panel shows it: the 128x48 backdrop repeats every 384px."""
+    big = bg.resize((W * s, H * s), Image.NEAREST)
+    out = Image.new("RGBA", (width, H * s))
+    for x in range(0, width, W * s):
+        out.alpha_composite(big, (x, 0))
+    fg = Image.new("RGBA", (W, H))
+    try:
+        fur = Image.open(os.path.join(ANIM, "smelt_bronze_idle.png")).convert("RGBA").crop((0, 0, 48, 48))
+        pl = Image.open(os.path.join(ANIM, "..", "Outfits", "knight", "Anim", "player_smith_idle.png")).convert(
+            "RGBA").crop((0, 0, 48, 48))
+        fg.alpha_composite(fur, (40, 0))
+        fg.alpha_composite(pl, (30, 0))
+    except OSError:
+        pass
+    out.alpha_composite(fg.resize((W * s, H * s), Image.NEAREST), (12, 0))
+    return out
+
+
+if __name__ == "__main__":
+    fullscreen(backdrop(0)).save(os.path.join(HERE, "fullscreen.png"))
+    if len(sys.argv) > 1:  # an older backdrop PNG, for comparison
+        fullscreen(Image.open(sys.argv[1]).convert("RGBA")).save(os.path.join(HERE, "fullscreen_v1.png"))
