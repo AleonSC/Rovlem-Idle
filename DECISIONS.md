@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Smithing's skill backdrop is the lava works under the furnace
+- Decision: the scene behind Smithing's node list becomes an underground lava river whose paddle wheel drives a
+  bucket lift up a shaft, off the top edge, toward the furnace in the work scene. The work-scene strip stays as it was.
+  No furnace underground. The shaft lines up with the furnace when the smith works alone (lane centred); not
+  repositioned for hired workers' lanes.
+- Why: "its supposed to be a machine that puts lava into your furnace uptop"; "i want it to look like its feeding
+  into the furnace in the animation bar"; "Put it in the game".
+- Rejected: a lava-forge work-scene strip ("i wanted the background of the animation bar to be the same"); an
+  underground furnace; a cutaway with its own forge drawn above the cavern.
+
 ## 2026-12-18: Incense lasts Devotion actions; picked from a slot
 - Decision: a lit stick loses a charge on every Devotion action except making incense, not only pyre burns.
   The Censer window drops its incense list: the incense slot opens a picker of the incense in your bank, like the

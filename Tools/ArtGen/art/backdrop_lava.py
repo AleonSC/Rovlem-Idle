@@ -1,0 +1,166 @@
+"""Smithing's skill backdrop: the lava works under the forge. A lava fall feeds a river along the cavern floor, a
+paddle wheel in it drives a chain of iron buckets that rides up a timber-lined shaft and off the top edge, toward the
+furnace in the work scene above (a lone smith's lane is centred, so the shaft sits under its furnace). backdrops.py."""
+
+import math
+
+from PIL import ImageDraw, Image
+
+from .core import hexc
+from .backdrop_kit import H, W, glow, wn, wx
+
+LAVA = ["#6a160a", "#b0301a", "#e0582a", "#f59a2f", "#ffd36a", "#fff2b0"]
+GROUND = -12                # the forge's floor sits above the top edge: this scene is what lies under it
+RIV_TOP, RIV_BOT = 124, 134  # the lava river
+FALL_X = wx(52)
+LIFT_X = W // 2 + 16        # under the work scene's furnace (its lane centred, the furnace right of the smith)
+WHEEL_X = wx(88)
+
+
+def lava_band(d, x0, x1, top, bot):
+    for y in range(top, bot + 1):
+        m = abs(y - (top + bot) / 2) / ((bot - top) / 2)
+        d.line([x0, y, x1, y], fill=hexc(LAVA[3] if m < 0.35 else LAVA[2] if m < 0.75 else LAVA[1]))
+
+
+def ground(d, rng):
+    """The forge's flagstone floor, cut through: earth and stone strata down to the cavern roof."""
+    d.rectangle([0, GROUND, W, GROUND + 3], fill=hexc("#4a403a"))
+    d.line([0, GROUND, W, GROUND], fill=hexc("#6a5e54"))
+    for x in range(0, W, 16):
+        d.line([x, GROUND + 1, x, GROUND + 3], fill=hexc("#2a2422"))
+    for y, col in ((GROUND + 4, "#3a2a1e"), (GROUND + 8, "#30241a"), (GROUND + 12, "#282018")):
+        d.rectangle([0, y, W, y + 3], fill=hexc(col))
+    for _ in range(wn(40)):  # pebbles in the strata
+        x, y = rng.randint(0, W), rng.randint(GROUND + 5, GROUND + 15)
+        d.point((x, y), fill=hexc(rng.choice(["#5a4a3a", "#4a3e32", "#1e1712"])))
+    for x in range(0, W, 6):  # the cavern roof: rough teeth hanging down
+        ln = rng.randint(2, 9)
+        d.polygon([(x, GROUND + 16), (x + rng.randint(4, 7), GROUND + 16), (x + 3, GROUND + 16 + ln)],
+                  fill=hexc("#1c1512"))
+
+
+def cavern(img, rng):
+    """The cave below: basalt chunks, lava light in the cracks."""
+    d = ImageDraw.Draw(img)
+    top = GROUND + 16
+    for y in range(top, H):
+        t = (y - top) / (H - top)
+        d.line([0, y, W, y], fill=(int(18 + 14 * t), int(13 + 8 * t), int(11 + 6 * t), 255))
+    for _ in range(wn(180)):
+        x, y, r = rng.randint(-6, W), rng.randint(top, H), rng.randint(3, 9)
+        c = hexc(rng.choice(["#2a201c", "#30251f", "#261d19", "#352820"]))
+        d.polygon([(x, y), (x + r, y - rng.randint(0, 3)), (x + r + 2, y + r), (x + 1, y + r + 1)], fill=c)
+    for _ in range(wn(4)):
+        x, y = rng.randint(0, W), rng.randint(top + 6, RIV_TOP - 10)
+        for _ in range(rng.randint(5, 10)):
+            d.point((x, y), fill=hexc(rng.choice(["#b0301a", "#e0582a"])))
+            x += rng.choice((-1, 0, 1))
+            y += 1
+
+
+def river(img, rng):
+    """A lava fall from the cave wall into the river that runs along the cavern floor."""
+    d = ImageDraw.Draw(img)
+    x = FALL_X
+    d.polygon([(x - 8, GROUND + 18), (x + 8, GROUND + 17), (x + 4, GROUND + 25), (x - 5, GROUND + 25)],
+              fill=hexc("#0c0807"))
+    for y in range(GROUND + 21, RIV_TOP + 2):
+        half = 2 if y < 100 else 3
+        for k in range(-half, half + 1):
+            edge = abs(k) == half
+            r = rng.random()
+            col = LAVA[1] if edge else LAVA[4] if r < 0.08 else LAVA[3] if k == 0 else LAVA[2]
+            d.point((x + k + (int(round(math.sin(y * 0.4))) if edge else 0), y), fill=hexc(col))
+    d.rectangle([0, RIV_TOP - 3, W, RIV_TOP - 1], fill=hexc("#3a302a"))  # far bank
+    d.line([0, RIV_TOP - 3, W, RIV_TOP - 3], fill=hexc("#5a4c40"))
+    lava_band(d, 0, W, RIV_TOP, RIV_BOT)
+    for _ in range(wn(16)):
+        sx, sy, ln = rng.randint(0, W - 8), rng.randint(RIV_TOP + 1, RIV_BOT - 1), rng.randint(3, 9)
+        d.line([sx, sy, sx + ln, sy], fill=hexc(LAVA[4]))
+        d.point((sx + ln, sy), fill=hexc(LAVA[5]))
+    for _ in range(12):
+        d.point((x + rng.randint(-10, 10), rng.randint(RIV_TOP - 6, RIV_TOP)), fill=hexc(rng.choice(LAVA[3:])))
+    d.rectangle([0, RIV_BOT + 1, W, H], fill=hexc("#241c18"))  # near bank
+    d.line([0, RIV_BOT + 1, W, RIV_BOT + 1], fill=hexc("#4a3e34"))
+    for _ in range(wn(20)):
+        d.point((rng.randint(0, W), rng.randint(RIV_BOT + 3, H - 1)), fill=hexc(rng.choice(["#3a2e26", "#8a2a14"])))
+
+
+def wheel(img, cx):
+    """Iron paddle wheel turned by the river; its axle's chain drives the lift's bottom sprocket."""
+    d = ImageDraw.Draw(img)
+    cy, r = RIV_TOP - 6, 13
+    d.line([cx, cy, LIFT_X, RIV_TOP - 10], fill=hexc("#3e424a"), width=2)  # drive chain to the lift
+    d.line([cx, cy - 2, LIFT_X, RIV_TOP - 12], fill=hexc("#5c616b"))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=hexc("#3e424a"), width=2)
+    for k in range(10):
+        a = k * math.pi / 5 + 0.2
+        ex, ey = cx + r * math.cos(a), cy + r * math.sin(a)
+        d.line([cx, cy, ex, ey], fill=hexc("#4a4e56"))
+        qx, qy = cx + (r + 3) * math.cos(a), cy + (r + 3) * math.sin(a)
+        d.line([ex, ey, qx, qy], fill=hexc("#6a707a"), width=3)
+    d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=hexc("#8c929c"))
+    lava_band(d, cx - r - 4, cx + r + 4, RIV_TOP + 2, RIV_BOT)  # the river over the lower paddles
+    for k in range(9):
+        d.point((cx - r + k * 3, RIV_TOP + 1 - k % 2), fill=hexc(LAVA[4]))
+
+
+def lift(img, rng):
+    """The machine: a chain of iron buckets dipping into the river, carried up a shaft through the rock and tipped
+    into the furnace's bed above. Full buckets glow going up, empty ones come back down."""
+    d = ImageDraw.Draw(img)
+    cx, top, bot = LIFT_X, GROUND + 2, RIV_TOP + 4
+    d.rectangle([cx - 14, GROUND, cx + 14, bot - 10], fill=hexc("#120d0b"))  # the shaft cut through the rock
+    for x in (cx - 15, cx + 14):  # iron-banded timber lining
+        d.rectangle([x, GROUND, x + 1, bot - 10], fill=hexc("#3e2a19"))
+        for y in range(GROUND + 4, bot - 10, 8):
+            d.line([x - 1, y, x + 2, y], fill=hexc("#4a4e56"))
+    for x in (cx - 5, cx + 5):  # the two runs of chain
+        for y in range(top, bot, 2):
+            d.point((x, y), fill=hexc("#6a707a"))
+    for y, (px, py) in ((top, (cx, top)), (bot, (cx, bot))):  # sprockets
+        d.ellipse([cx - 7, y - 7, cx + 7, y + 7], outline=hexc("#5c616b"), width=2)
+        d.ellipse([cx - 2, y - 2, cx + 2, y + 2], fill=hexc("#8c929c"))
+        for k in range(8):
+            a = k * math.pi / 4
+            d.point((cx + 8 * math.cos(a), y + 8 * math.sin(a)), fill=hexc("#6a707a"))
+    for y in range(top + 8, bot - 6, 9):  # full buckets going up (left run)
+        d.rectangle([cx - 10, y, cx - 5, y + 4], fill=hexc("#3e424a"))
+        d.line([cx - 9, y, cx - 6, y], fill=hexc(LAVA[4]))
+        d.point((cx - 8, y + 1), fill=hexc(LAVA[3]))
+    for y in range(top + 12, bot - 6, 9):  # empty ones coming back down (right run)
+        d.rectangle([cx + 5, y, cx + 10, y + 4], fill=hexc("#3e424a"))
+        d.line([cx + 6, y + 4, cx + 9, y + 4], fill=hexc("#24262b"))
+    for _ in range(8):  # drips
+        d.point((cx - 7 + rng.randint(-1, 1), rng.randint(top + 10, bot - 10)), fill=hexc(LAVA[2]))
+    # the tipping chute through the floor into the furnace bed
+    d.rectangle([cx - 4, GROUND - 4, cx + 4, GROUND + 3], fill=hexc("#3e424a"))
+    d.rectangle([cx - 2, GROUND - 5, cx + 2, GROUND + 2], fill=hexc(LAVA[3]))
+    d.point((cx, GROUND - 5), fill=hexc(LAVA[5]))
+    glow(img, cx, (top + bot) // 2, (240, 100, 35), 1.0)
+    d = ImageDraw.Draw(img)
+    lava_band(d, cx - 12, cx + 12, RIV_TOP + 6, RIV_BOT)
+
+
+def embers(img, rng):
+    d = ImageDraw.Draw(img)
+    for _ in range(wn(18)):
+        d.point((rng.randint(0, W), rng.randint(GROUND + 20, RIV_TOP - 4)),
+                fill=hexc(rng.choice(LAVA[3:]) if rng.random() < 0.7 else LAVA[2]))
+
+
+def smithing(rng):
+    """The cavern, the river and the bucket lift (see the module's note)."""
+    img = Image.new("RGBA", (W, H))
+    cavern(img, rng)
+    ground(ImageDraw.Draw(img), rng)
+    river(img, rng)
+    wheel(img, WHEEL_X)
+    lift(img, rng)
+    embers(img, rng)
+    glow(img, FALL_X, 100, (245, 110, 40), 1.4)
+    glow(img, W // 2, RIV_TOP + 4, (235, 95, 30), 1.6)
+    glow(img, wx(200), RIV_TOP + 4, (235, 95, 30), 1.2)
+    glow(img, LIFT_X, 20, (240, 100, 35), 1.0)
+    return img

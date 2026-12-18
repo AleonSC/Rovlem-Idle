@@ -1,5 +1,5 @@
 """Skill backdrops: a pixel scene behind a skill's node list (SkillPanel, .node-backdrop). The scenes live in
-backdrop_gathering.py, backdrop_workshops.py and backdrop_combat.py; shared pieces in backdrop_kit.py."""
+backdrop_gathering.py, backdrop_workshops.py, backdrop_lava.py (Smithing) and backdrop_combat.py; shared pieces in backdrop_kit.py."""
 
 import os
 import random
@@ -10,6 +10,7 @@ from .backdrop_kit import H, W, finish
 from . import backdrop_combat as combat
 from . import backdrop_devotion as devotion
 from . import backdrop_gathering as gathering
+from . import backdrop_lava as lava
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import tree_scenes
@@ -27,7 +28,7 @@ BACKDROPS = {
     "cartography": gathering.cartography,
     "farming": gathering.farming,
     "husbandry": gathering.husbandry,
-    "smithing": workshops.smithing,
+    "smithing": lava.smithing,
     "cooking": workshops.cooking,
     "crafting": workshops.crafting,
     "fletching": workshops.fletching,
