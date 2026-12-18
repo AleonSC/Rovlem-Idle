@@ -19,6 +19,10 @@ Entry format:
 - Why: the owner renamed the game and asked for older saves to be imported automatically.
 - Rejected: copying the folder by hand.
 
+## 2026-12-18: Tutorial mines copper only
+- Decision: the tutorial's mining step asks for 5 copper ore, no tin.
+- Why: "you're only making copper bars", so the tin had no use in the tutorial.
+
 ## 2026-12-18: Smithing's lava works moves
 - Decision: the lava falls and the bucket lift on Smithing's backdrop are animated; the paddle wheel that drives the
   lift turns with it. Then the river flows too (rightward, the way the wheel's lower paddles push).
