@@ -222,6 +222,7 @@ static partial class Tests
         Run("Saves: v17 renames mastery to proficiency", MigrateV17Proficiency);
         Run("Saves: v18 drops the retired Sapphire Geode", MigrateV18Geode);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
+        Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
         Run("Arrows: a bow fires the best arrow you have; out of arrows, the fight stops", BowArrows);

@@ -104,6 +104,8 @@ namespace Lemrov.Unity.UI
         const float WaterFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef underwaterNode;
+        /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
+        string backdropPatron;
         /// <summary>The blurred scene behind each card and group header (".node-blur"), kept lined up with the backdrop
         /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).
         /// Twin: Fishing's second water layer's blur (null for other skills).</summary>
@@ -443,7 +445,8 @@ namespace Lemrov.Unity.UI
             // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind the whole
             // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
             // Settings.SkillBackdrops off: a plain panel (RefreshBackdrop).
-            backdropTex = Art.Load("Backdrops", skill.Id);
+            backdropPatron = game.State.Patron;
+            backdropTex = Art.Load("Backdrops", BackdropId()) ?? Art.Load("Backdrops", skill.Id);
             // Fishing: empty water while you aren't fishing (Art/Underwater/empty); the spot's own water fades in when you start.
             var idleWater = skill.Id == "fishing" ? Art.Load("Underwater", UnderwaterFish.IdleWater) : null;
             if (idleWater != null) backdropTex = idleWater;
@@ -472,7 +475,7 @@ namespace Lemrov.Unity.UI
                     }
                     swimmers = new[] { new UnderwaterFish(backdrop), new UnderwaterFish(twin) };
                 }
-                blurTex = Art.Load("BackdropBlur", skill.Id);
+                blurTex = Art.Load("BackdropBlur", BackdropId()) ?? Art.Load("BackdropBlur", skill.Id);
                 var idleBlur = idleWater != null ? Art.Load("UnderwaterBlur", UnderwaterFish.IdleWater) : null;
                 if (idleBlur != null) blurTex = idleBlur;
                 if (blurTex != null)
@@ -774,6 +777,28 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(eyeBtn, hidden ? "Show the list" : "Hide the list to see the scene");
         }
 
+        /// <summary>The art behind the node list: Devotion's temple dressed for your patron, else the skill's own.</summary>
+        string BackdropId()
+        {
+            return skill.Id == Devotion.SkillId ? Devotion.BackdropId(Devotion.Patron(game.Content, game.State)) : skill.Id;
+        }
+
+        /// <summary>Devotion: choosing another patron re-dresses the temple: the scene and every card's blur swap (change-only).</summary>
+        void RefreshPatronBackdrop()
+        {
+            if (backdrop == null || skill.Id != Devotion.SkillId || game.State.Patron == backdropPatron) return;
+            backdropPatron = game.State.Patron;
+            var tex = Art.Load("Backdrops", BackdropId());
+            if (tex == null) return;
+            backdropTex = tex;
+            backdrop.style.backgroundImage = new StyleBackground(tex);
+            var blur = Art.Load("BackdropBlur", BackdropId());
+            if (blur == null) return;
+            blur.filterMode = UnityEngine.FilterMode.Bilinear;
+            blurTex = blur;
+            foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blur);
+        }
+
         /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
         void RefreshBackdrop()
         {
@@ -789,6 +814,7 @@ namespace Lemrov.Unity.UI
         public override void Refresh()
         {
             RefreshBackdrop();
+            RefreshPatronBackdrop();
             PlaceBlurs();
             if (backdropFx != null && backdropShown == 1)
             {
