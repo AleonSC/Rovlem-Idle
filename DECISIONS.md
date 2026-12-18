@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Fishing, Sailing, Cooking and Devotion animation rework
+- Decision: build the mocked-up work animations for the stiff swings (`mockups/stiff-anims/`): a sagging line, a nibble,
+  a bending rod and a yank (Fishing); hand over hand up the halyard onto a coil (Sailing's crew jobs); the pan slid,
+  tossed and caught on the range's front plate (Cooking); the censer swung in widening arcs with smoke, the worker in
+  front of the pyre (Devotion). Smelting stays as approved earlier today.
+- Why: "mock up the stiff ones next", then "Build and merge".
+
 ## 2026-12-18: Rank-item recipes get their own card (mockups/rank-item-node)
 - Decision: a recipe that makes a workplace (the item a rank is claimed with) gets design B (a diamond seal with the
   claiming skill's icon, a wooden plank naming the rank: "CRAFTING PRACTITIONER · LV 40", "CLAIM: ...", dim once
