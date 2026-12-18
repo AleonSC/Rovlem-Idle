@@ -5,8 +5,8 @@
 - smith_* nodes (verb "smith"): the anvil with the piece being made on it, white-hot in the item's shape and held with
   tongs (player_pose draws them), a quench tub at the side. The strike flashes white with streak sparks; the piece
   cools to its real colours and gleams.
-- The forge backdrop: a hooded hearth at the side and a tool rack; the smelting scene leaves the hearth out (the
-  furnace is the node).
+- The forge backdrop: shelves of bars and wall candles above the workers' heads, a lava vent in the floor; no
+  hearth (each lane's furnace or anvil is the work).
 All coordinates are in the 48x48 target frame (TREE_OFFSET right of the worker's frame) unless named otherwise.
 """
 import math
@@ -70,41 +70,90 @@ def gleam(d, x, y):
 
 # ------------------------------------------------------------------ backdrop
 
-def background(sky, hearth=True, w=128, h=48):
-    """Forge: brick wall, a tool rack, a hooded hearth with a chimney (left out behind the smelting furnace).
-    sky: anim._sky."""
+# Everything on the wall sits in a band above the hired workers' heads (their lanes are drawn at 2x, so they stand 32
+# px tall: y 16 and down); your own lane (3x) stands in front of all of it. Nothing stands on the floor (lanes stand
+# anywhere). No hearth: each lane's furnace is the fire. Approved from mockups/forge-strip.
+WALL_TOP, WALL_BAND = 5, 16
+SHELF_METALS = {"bronze": "#b87a44", "iron": "#8c8f96", "steel": "#aab3c0", "gold": "#e0b640", "silver": "#d0d4dc"}
+
+
+def background(w=128, h=48):
+    """The forge over the lava works: stone walls under a timber beam, shelves of finished bars and candles on
+    sconces, flagstones with an iron vent glowing with the lava below. Tiles seamlessly (every period divides 128)."""
+    rng = random.Random("forge_strip")
     img = Image.new("RGBA", (w, h))
-    d = sky(img, ["#241915", "#2a1d18", "#2f211b", "#33241d"])
-    for row in range(7):
-        y = row * 6
-        for x in range(-((row % 2) * 6), w, 12):
-            d.rectangle([x + 1, y + 1, x + 10, y + 4], fill=hexc("#452b22" if (x // 12 + row) % 3 else "#4e3127"))
-    fx = 110
-    if hearth:
-        d.polygon([(fx - 16, 14), (fx + 16, 14), (fx + 8, 4), (fx - 8, 4)], fill=hexc("#3a3532"))
-        d.rectangle([fx - 6, 0, fx + 6, 4], fill=hexc("#332e2b"))
-        d.line([(fx - 16, 14), (fx + 16, 14)], fill=hexc("#57504a"))
-        d.rectangle([fx - 14, 30, fx + 14, h - 8], fill=hexc("#2e2a28"))
-        d.rectangle([fx - 12, 26, fx + 12, 30], fill=hexc("#1a1210"))
-        for i, c in enumerate(("#e2512b", "#f59a2f", "#ffe27a")):
-            d.ellipse([fx - 10 + i * 3, 25 + i, fx + 10 - i * 3, 31], fill=hexc(c))
-    d.line([(70, 10), (92, 10)], fill=hexc("#5a3b25"), width=2)  # tool rack: tongs, a hammer, a file
-    for tx, kind in ((73, "tongs"), (79, "hammer"), (85, "tongs"), (90, "file")):
-        if kind == "tongs":
-            d.line([(tx - 1, 11), (tx - 2, 24)], fill=hexc("#2c2f35"))
-            d.line([(tx + 1, 11), (tx + 2, 24)], fill=hexc("#2c2f35"))
-        elif kind == "hammer":
-            d.line([(tx, 11), (tx, 22)], fill=hexc("#6a4a30"))
-            d.rectangle([tx - 2, 21, tx + 2, 24], fill=hexc("#8c8a86"))
-        else:
-            d.line([(tx, 11), (tx, 23)], fill=hexc("#8c8a86"))
-    d.rectangle([0, h - 8, w, h], fill=hexc("#3a3532"))
-    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#57504a"))
-    for x in range(0, w, 16):
-        d.line([(x, h - 7), (x, h)], fill=hexc("#2c2826"))
-    if hearth:
-        glow(img, fx, 30, 34, (245, 130, 50), 60)
+    floor_y = h - 8
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, w, floor_y], fill=hexc("#221815"))
+    for row in range(8):  # stone blocks, sooty towards the ceiling
+        y = 4 + row * 5
+        for x in range(-(row % 2) * 8, w, 16):
+            c = shade(hexc(rng.choice(["#3e2c24", "#44302a", "#3a2a22", "#48342c"])), max(0.55, min(1.0, 0.55 + y / 60)))
+            d.rectangle([x + 1, y, x + 14, y + 3], fill=c)
+            d.line([(x + 1, y), (x + 14, y)], fill=shade(c, 1.15))  # lit top edge
+            if rng.random() < 0.25:  # chips
+                d.point(((x + rng.randint(3, 12)) % w, y + rng.randint(1, 3)), fill=shade(c, 0.7))
+    d.rectangle([0, 0, w, 3], fill=hexc("#3a2616"))  # ceiling beam and joist ends
+    d.line([(0, 3), (w, 3)], fill=hexc("#1c120a"))
+    d.line([(0, 0), (w, 0)], fill=hexc("#5a3e24"))
+    for x in range(6, w, 32):
+        d.rectangle([x, 0, x + 3, 4], fill=hexc("#4a3220"))
+        d.point((x + 1, 1), fill=hexc("#6a4a2e"))
+    _shelf(d, 32, (("bronze", 3), ("iron", 2), ("gold", 1)))
+    _shelf(d, 96, (("steel", 2), ("silver", 3), ("bronze", 1)))
+    for x in (16, 80):
+        _candle(img, x, 13)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, floor_y, w, h], fill=hexc("#3a3532"))  # flagstones, soot and coal
+    d.line([(0, floor_y), (w, floor_y)], fill=hexc("#5a524a"))
+    for y, off in ((floor_y + 1, 0), (floor_y + 4, 8)):
+        d.line([(0, y + 2), (w, y + 2)], fill=hexc("#2c2826"))
+        for x in range(off, w, 16):
+            d.line([(x, y), (x, y + 2)], fill=hexc("#2c2826"))
+    for _ in range(22):
+        d.point((rng.randrange(w), rng.randint(floor_y + 1, h - 1)), fill=hexc(rng.choice(["#2a2624", "#4a443e"])))
+    for k in range(6):
+        d.point((70 + k * 3 + k % 2, floor_y + 1 + k % 3), fill=hexc("#1a1816"))
+    vx = 44  # iron vent over the lava works (the Smithing skill backdrop)
+    d.rectangle([vx - 6, floor_y + 2, vx + 6, floor_y + 5], fill=hexc("#1a0c06"))
+    for x in range(vx - 5, vx + 6, 2):
+        d.line([(x, floor_y + 3), (x, floor_y + 4)], fill=hexc("#e2512b"))
+        d.point((x, floor_y + 3), fill=hexc("#ffb050"))
+    d.rectangle([vx - 6, floor_y + 2, vx + 6, floor_y + 5], outline=hexc("#3e424a"))
+    glow(img, vx, floor_y + 2, 10, (245, 110, 40), 55)
     return img
+
+
+def _shelf(d, x0, stock):
+    """A shelf of finished bars and a jar of rivets, in the wall band."""
+    x1, y = x0 + 20, WALL_BAND - 3
+    d.rectangle([x0, y, x1, y + 1], fill=hexc("#6a4a2a"))
+    d.line([(x0, y), (x1, y)], fill=hexc("#8a6440"))
+    for bx in (x0 + 2, x1 - 2):
+        d.line([(bx, y + 2), (bx - 1, y + 3)], fill=hexc("#4a3018"))
+    for k, (m, n) in enumerate(stock):
+        for j in range(n):
+            bx, by = x0 + 1 + k * 6 + j % 2 * 2, y - 2 - (j == 1) * 2
+            col = hexc(SHELF_METALS[m])
+            d.rectangle([bx, by, bx + 4, by + 1], fill=col)
+            d.line([(bx, by), (bx + 4, by)], fill=shade(col, 1.3))
+    d.rectangle([x1 - 4, y - 4, x1 - 1, y - 1], fill=hexc("#3a3e44"))
+    d.point((x1 - 3, y - 3), fill=hexc("#8c929c"))
+
+
+def _candle(img, x, y):
+    """A candle on an iron wall sconce: drip plate at y, the flame above it."""
+    glow(img, x, y - 5, 8, (255, 190, 90), 65)
+    d = ImageDraw.Draw(img)
+    d.line([(x - 2, y + 1), (x + 2, y + 1)], fill=hexc("#3e424a"))
+    d.line([(x, y + 2), (x, y + 4)], fill=hexc("#2c2f35"))
+    d.point((x - 1, y + 4), fill=hexc("#2c2f35"))
+    d.rectangle([x - 1, y - 3, x, y], fill=hexc("#efe8da"))
+    d.point((x - 1, y - 3), fill=hexc("#ffffff"))
+    d.point((x + 1, y), fill=hexc("#d8cfbe"))
+    d.point((x, y - 5), fill=hexc("#ffd36a"))
+    d.point((x, y - 4), fill=hexc("#ff8a2a"))
+    d.point((x, y - 6), fill=hexc("#fff2b0"))
 
 
 # ------------------------------------------------------------------ smelting

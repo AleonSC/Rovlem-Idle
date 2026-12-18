@@ -2091,8 +2091,8 @@ def background_fishing(w=128, h=48):
 
 
 def background_smithing(w=128, h=48):
-    """Forge: brick wall, a hooded hearth at the side, a tool rack (art/forge.py)."""
-    return forge.background(_sky, True, w, h)
+    """The forge over the lava works: shelves and candles on the wall, a lava vent in the floor (art/forge.py)."""
+    return forge.background(w, h)
 
 
 def background_crafting(w=128, h=48):
@@ -2725,7 +2725,7 @@ def background_open_sea(kind):
 # Nodes whose scene isn't the skill's (WorkScene loads bg_<node> first): the crew jobs are aboard their ship, the
 # Skipper voyages out on open water.
 NODE_BACKGROUNDS = {
-    **{n: (lambda: forge.background(_sky, False)) for n in SMELT_ORE},  # the furnace is the node: no hearth behind it
+    **{n: (lambda: forge.background()) for n in SMELT_ORE},  # the same forge (it has no hearth to leave out)
     "crew_ferry": background_deck(["#5a8ac8", "#6a9ad0", "#8ab4dc", "#a8c8e4"], ["#2f6f9a", "#d8ecf4", "#4a8ab4"],
                                   "#e8e4dc", "#c2384a", "#c8a878", "ring"),
     "crew_fishing_boat": background_deck(["#5a6470", "#6a7480", "#7e8892", "#949ca4"], ["#3a5a6a", "#b8c4cc", "#5a7a8a"],

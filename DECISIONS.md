@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Smithing's work scene: shelves and candles, no hearth
+- Decision: the forge behind the Smithing work scene (and every smelting node) becomes the detailed stone wall from
+  mockups/forge-strip: two shelves of bars and candles on sconces, all above the hired workers' heads; a flat floor
+  with an iron vent glowing with the lava below. No hearth, no tool rack, no shield or axe, nothing on the floor.
+- Why: asked for "a more detailed version of the animation bar", then "remove the forge from the background", "make
+  sure this looks good with 5 workers", "you can remove the tools", "remove the shield and axe, just keep the
+  shelves, put candles on the walls"; "Put it in the game".
+- Rejected: the hooded hearth with bellows, a tool rack, a weapon wall (shield, swords, axe), lanterns, a coal bucket
+  and quench barrel on the floor.
+
 ## 2026-12-18: Cooking gets a fancy pantry and a range (mockups/cooking-pantry)
 - Decision: build the mockup as shown. The skill backdrop becomes a fancy pantry with one small round window at the
   top casting a ray of light; the animation bar is reworked (tiled kitchen, preserves, copper pans, the same window)

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Smithing: the forge behind the smiths is new: stone walls with shelves of bars and candles above the workers' heads, and a vent in the floor glowing with the lava below. The hearth and tool rack are gone, so the bar stays clear even with five hired smiths
 - Appearance: the Circuit Suit and Grid Sentinel are now gunmetal instead of near-black, and their glow is a soft edge instead of a cyan smear, so the character reads clearly. The energy Blade's glow is tidier too
 - Appearance: the Weapon picker now shows an icon for each weapon (sword & shield, axe, spear, staff, bow, blade, an open hand for none) instead of names; hover one for its name
 - Cooking: the cook now works at a cast-iron range in a tiled kitchen instead of over a campfire, and the scene behind the recipe list is a fancy pantry. One small round window in each follows the time of day: its sky, the sun or moon crossing it, and the ray of light it casts
