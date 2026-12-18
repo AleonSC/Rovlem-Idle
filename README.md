@@ -1022,7 +1022,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books;
   Smithing's rising embers (`embers`: sparks BackdropFx moves itself), flowing river, pouring lava falls, turning wheel
   and climbing buckets: `loop` grids (`Clip.LoadGrid`, kept
-  within Unity's 2048 px import size) cut from the scene drawn frame by frame, all on one clock,
+  within Unity's 2048 px import size) cut from the scene drawn frame by frame, all on one clock. Each loop holds only
+  the pixels that move (where boxes overlap, the one drawn last) and the still has those pixels cut out: the backdrop's
+  opacity applies to every layer, so a pixel drawn twice would show a ghost,
   placed with the shaft's slide): strips and `<skill id>.txt` (where they
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records
   in `FX`. Fishing's backdrop is empty water while you aren't fishing (`Art/Underwater/empty`), and swaps while you fish a spot: the water under it (`Art/Underwater/<node id>` or

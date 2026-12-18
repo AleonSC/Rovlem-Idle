@@ -49,6 +49,7 @@ namespace Lemrov.Unity.UI
 
         // Colour scheme: a wheel and a "Default / Custom" label per part (unset Borders says "Background": it follows it).
         readonly Dictionary<ThemePart, ColorWheel> wheels = new Dictionary<ThemePart, ColorWheel>();
+        readonly Dictionary<ThemePart, SaturationBar> satBars = new Dictionary<ThemePart, SaturationBar>();
         readonly Dictionary<ThemePart, Label> wheelStates = new Dictionary<ThemePart, Label>();
         readonly Dictionary<ThemePart, VisualElement> wheelBoxes = new Dictionary<ThemePart, VisualElement>();
         readonly List<KeyValuePair<ThemePreset, VisualElement>> presetTiles = new List<KeyValuePair<ThemePreset, VisualElement>>();
@@ -320,7 +321,8 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Colours ----------------
 
-        /// <summary>A box per part (its name, a Default / Custom tag, the wheel: press or drag to pick), then the
+        /// <summary>A box per part (its name, a Default / Custom tag, the wheel and its saturation bar: press or drag
+        /// to pick), then the
         /// presets as tiles showing their four colours, with Default to undo every pick.</summary>
         VisualElement ColorsCard()
         {
@@ -341,6 +343,11 @@ namespace Lemrov.Unity.UI
                 wheel.Picked = pick => game.SetThemeColor(p, pick);
                 wheels[part] = wheel;
                 box.Add(wheel);
+                var bar = new SaturationBar();
+                bar.Picked = pick => game.SetThemeColor(p, pick);
+                HoverCard.Hint(bar, "Saturation: grey on the left, strongest on the right");
+                satBars[part] = bar;
+                box.Add(bar);
                 wheelBoxes[part] = box;
                 row.Add(box);
             }
@@ -381,6 +388,7 @@ namespace Lemrov.Unity.UI
                 ThemePick pick;
                 bool has = game.ThemeColor(part, out pick);
                 wheels[part].Show(has, pick);
+                satBars[part].Show(has, pick);
                 ThemePick bg;
                 string unset = part == ThemePart.Borders && game.ThemeColor(ThemePart.Background, out bg) ? "Background" : "Default";
                 Ui.SetText(wheelStates[part], (!has ? unset : pick.Ring == 0 ? "Grey" : "Custom").ToUpperInvariant());

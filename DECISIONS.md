@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Saturation bars with finer steps
+- Decision: each colour wheel in Appearance → Colours gets a saturation bar under it, with finer steps than the
+  wheel (12 steps, three per ring) rather than the wheel's 5 levels.
+- Why: "add saturation bars too", then "yes add finer steps".
+- Rejected: a bar with only the wheel's 5 rings.
+
 ## 2026-12-18: Only the window in the middle of the pantry
 - Decision: the middle of Cooking's backdrop is bare wallpaper with just the round window and its ray, which now runs
   off the bottom edge; the hanging ham, copper pan, sausages and the marble counter with the cake, eggs and cheese

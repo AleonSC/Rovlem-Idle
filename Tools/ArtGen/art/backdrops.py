@@ -61,7 +61,7 @@ def backdrops():
     imgs = []
     for sid, fn in BACKDROPS.items():
         img = finish(fn(random.Random(sid)))
-        img.save(os.path.join(d, sid + ".png"))
+        (lava.still(img) if sid == "smithing" else img).save(os.path.join(d, sid + ".png"))  # loops fill the gaps
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.

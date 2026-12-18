@@ -5,6 +5,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-18
 
 - Sailing: the Harbour Ferry voyage now leaves the dock and sails out like the others (it stayed moored at the pier)
+- Smithing: the moving lava parts on the skill background no longer show a ghost of the still picture or a brighter box around them
+- Appearance: each colour wheel now has a saturation bar under it, with 12 steps from grey to the strongest shade of the same hue (three between each of the wheel's rings). Press or drag along it to pick; going to grey and back keeps the hue. Colours you picked before keep their look
+- Sound: long sounds (the level-up jingle, the pickaxe cracks) no longer go out of tune at the end when another sound plays over them
 - Sailing: the clouds drift across the voyage scene (faster in the storm); the cards no longer show a still, blurred copy of the moored ship over the live scene
 - Sailing: gulls now drift over the voyage scene by day, and after dark the lighthouse's beam sweeps to and fro over the harbour
 - Sound: mining now plays a deep pickaxe crack on the rock, taking turns between two takes, instead of the old clink

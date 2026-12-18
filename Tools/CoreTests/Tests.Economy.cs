@@ -376,11 +376,13 @@ static partial class Tests
         var g = NewGame();
         ThemePick pick;
         foreach (var part in ThemeColors.Parts) Check(!g.ThemeColor(part, out pick), part + ": default colours at first");
-        Check(g.SetThemeColor(ThemePart.Accent, new ThemePick(5, 3)) && g.ThemeColor(ThemePart.Accent, out pick) && pick.Hue == 5 && pick.Ring == 3, "pick a colour, free");
+        Check(g.SetThemeColor(ThemePart.Accent, new ThemePick(5, 3)) && g.ThemeColor(ThemePart.Accent, out pick) && pick.Hue == 5 && pick.Sat == 3, "pick a colour, free");
         Check(g.State.Coins == 0, "costs nothing");
-        Check(!g.SetThemeColor(ThemePart.Text, new ThemePick(ThemeColors.Hues, 1)) && !g.SetThemeColor(ThemePart.Text, new ThemePick(0, ThemeColors.Rings + 1))
+        Check(!g.SetThemeColor(ThemePart.Text, new ThemePick(ThemeColors.Hues, 1)) && !g.SetThemeColor(ThemePart.Text, new ThemePick(0, ThemeColors.Sats + 1))
               && !g.ThemeColor(ThemePart.Text, out pick), "off the wheel is refused");
         Check(new ThemePick(7, 0).Hue == 0, "the grey centre has no hue");
+        Check(ThemeColors.OnRing(2, 1).Ring == 1 && new ThemePick(2, 1).Ring == 1 && new ThemePick(2, ThemeColors.Sats).Ring == ThemeColors.Rings,
+              "bar steps sit on the nearest ring, never the grey centre");
         Check(g.SetThemeColor(ThemePart.Background, new ThemePick(0, 0)), "grey centre");
 
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
@@ -390,6 +392,9 @@ static partial class Tests
         var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
         d["themeColors"] = new Dictionary<string, object> { { "Accent", "h99r1" }, { "Text", "nope" }, { "Glow", "h01r1" }, { "Background", 4L } };
         Check(SaveSerializer.FromJson(Json.Write(d)).Cosmetics.Colors.Count == 0, "bad picks are dropped");
+        d["themeColors"] = new Dictionary<string, object> { { "Accent", "h05r3" }, { "Text", "h02r9" } };
+        var old = SaveSerializer.FromJson(Json.Write(d)).Cosmetics.Colors;
+        Check(old.Count == 1 && old[ThemePart.Accent].Equals(ThemeColors.OnRing(5, 3)), "old ring picks load as their step");
 
         // Borders: its classes come after Background's, so they win; unset, Background's borders apply.
         var uss = ThemeColors.Uss();
@@ -410,13 +415,13 @@ static partial class Tests
         // Every cell has its own class and keeps contrast: text on panels, dark text on the accent.
         var seen = new HashSet<string>();
         foreach (var part in ThemeColors.Parts)
-            for (int ring = 0; ring <= ThemeColors.Rings; ring++)
+            for (int sat = 0; sat <= ThemeColors.Sats; sat++)
                 for (int hue = 0; hue < ThemeColors.Hues; hue++)
-                    seen.Add(ThemeColors.ClassFor(part, new ThemePick(hue, ring)));
-        Check(seen.Count == ThemeColors.Parts.Length * (ThemeColors.Hues * ThemeColors.Rings + 1), "one class per cell: " + seen.Count);
+                    seen.Add(ThemeColors.ClassFor(part, new ThemePick(hue, sat)));
+        Check(seen.Count == ThemeColors.Parts.Length * (ThemeColors.Hues * ThemeColors.Sats + 1), "one class per step: " + seen.Count);
         for (int hue = 0; hue < ThemeColors.Hues; hue++)
         {
-            var p = new ThemePick(hue, ThemeColors.Rings);
+            var p = new ThemePick(hue, ThemeColors.Sats);
             float r, gg, b, r2, g2, b2;
             ThemeColors.MainColor(ThemePart.Text, p, out r, out gg, out b);
             ThemeColors.MainColor(ThemePart.Background, p, out r2, out g2, out b2);
