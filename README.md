@@ -4,7 +4,7 @@ Idle game with skills, proficiency, a shared bank, idle combat and offline progr
 
 ## Open it
 Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns the runner and the UI
-(profile picker → skills, combat, bank, welcome-back report). Saves are in `Application.persistentDataPath/saves`.
+(profile picker → skills, combat, bank, welcome-back report). Saves are in `Application.persistentDataPath/saves` (saves from before the rename to Lemrov are copied in once by `Game/OldNameImport`).
 
 ## Layout
 | Path | What |

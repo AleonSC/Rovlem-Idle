@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- The game is now called Lemrov (by Lemrov). On desktop, saves from when it was called Rovlem are copied over on first start, so your profiles carry across; settings (volume and the like) start at their defaults
 - Smithing: the lava lift behind the recipe list now always rises under your furnace, also when hired smiths share the forge; the cavern is wider, with a second lava fall
 - Farming: the compost bin strip is now an icon top right of the farm scene, like the censer: it shows your compost count, pulses with a "!" when your junk could make compost, and opens the bin's window (Add junk, Compost all, Auto-compost)
 - Inscription: the sun and moon now move across the library's windows through the day, and the light rays swing with them

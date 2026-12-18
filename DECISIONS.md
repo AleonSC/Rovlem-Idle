@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: The game is renamed Lemrov, and old saves come along
+- Decision: Product Name "Rovlem" -> "Lemrov" and Company Name "DefaultCompany" -> "Lemrov". On desktop, the first
+  start copies `saves` and `backups` from the old `DefaultCompany/Rovlem` data folder if the new one has no saves.
+  Copies, never moves; settings (PlayerPrefs) aren't carried over.
+- Why: the owner renamed the game and asked for older saves to be imported automatically.
+- Rejected: copying the folder by hand.
+
 ## 2026-12-18: The lava shaft follows your furnace
 - Decision: Smithing's backdrop shaft lines up with your furnace with hired workers too (it slides with the first
   lane; the scene is drawn twice as wide so no side runs bare). Replaces "not repositioned for hired workers' lanes"
