@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Worker progress bars</title>
+<style>
+:root{--bg:#12100e;--bg-deep:#0d0b09;--border:#3e342b;--text:#efe3cc;--text-dim:#a8977e;--gold:#d9ad55;--gold-bright:#f3cd75;--gold-dark:#8a6a2c;
+--danger:#c2483f;--danger-bright:#ff7a6e;--stature:#8a72d0;--scene-sky:#232b38}
+body{background:var(--bg);color:var(--text);font:13px/1.35 sans-serif;margin:20px;width:760px}
+h2{color:var(--gold-bright);font-size:15px;margin:18px 0 4px;letter-spacing:.06em}
+p{color:var(--text-dim);margin:2px 0 8px}
+.shot{padding:10px;background:var(--bg)}
+.scene{position:relative;width:720px;height:144px;overflow:hidden;background:var(--scene-sky);border:1px solid var(--border)}
+.bgt{position:absolute;top:0;width:384px;height:144px;background:url(bg_thieving.png);background-size:384px 144px;image-rendering:pixelated}
+.lane{position:absolute;bottom:0}
+.spr{position:absolute;bottom:0;background-repeat:no-repeat;image-rendering:pixelated}
+/* Variant A: pixel bar at the feet (lane lifted 2 art px) */
+.bar{position:absolute;background:#1b1510;box-shadow:0 0 0 1px #000}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
+.bar i::after{content:"";position:absolute;left:0;right:0;top:0;height:34%;background:var(--gold-bright)}
+.bar.stun i{background:var(--danger);right:auto}
+.bar.stun i::after{background:var(--danger-bright)}
+.bar.ko i{background:var(--stature)}
+.bar.ko i::after{background:#b8a6f0}
+.tag{position:absolute;font:bold 10px sans-serif;color:#ffd9d4;text-shadow:0 1px 2px #000;letter-spacing:.05em}
+/* Variant B: plank footer */
+.footer{position:relative;width:720px;height:18px;background:#3a2a1c;border:1px solid var(--border);border-top:2px solid var(--gold-dark)}
+.footer .bar{top:5px;height:6px;box-shadow:0 0 0 1px var(--gold-dark)}
+.row{display:flex;gap:14px}
+.cap{color:var(--text-dim);font-size:11px;margin-top:4px}
+</style></head><body>
+<h2>◆ A: A BAR AT EACH WORKER'S FEET ◆</h2>
+<p>A thin pixel bar under each worker: gold while they work, red as a stun runs out, purple during a knockout. The figures stand a little higher so the bar fits under them.</p>
+<div class="shot" id="a"></div>
+<h2>◆ B: A STRIP UNDER THE SCENE ◆</h2>
+<p>The scene stays as it is. A thin wooden strip under it holds one bar per worker, lined up beneath them.</p>
+<div class="shot" id="b"></div>
+<script>
+// Lanes as the game places them (WorkScene.PlaceLanes): you at 3x, hired workers at 2x, equal gaps.
+const FR={player_steal:7,player_steal_stunned:4,worker2_steal:7,worker2_steal_stunned:4,worker3_steal:7,worker3_steal_stunned:4,npc_farmer_idle:2,npc_farmer_alert:4};
+function sprite(name,frame,scale,x,lift){const d=document.createElement('div');d.className='spr';const s=48*scale;
+ d.style.cssText+=`width:${s}px;height:${s}px;left:${x}px;bottom:${lift}px;background-image:url(${name}.png);background-size:${FR[name]*s}px ${s}px;background-position:${-frame*s}px 0`;return d}
+function bar(state,p,x,w,h,top,bottom){const b=document.createElement('div');b.className='bar '+state;b.style.cssText+=`left:${x}px;width:${w}px;height:${h}px;`+(top!=null?`top:${top}px;`:`bottom:${bottom}px;`);
+ const i=document.createElement('i');i.style.width=(p*100)+'%';b.appendChild(i);return b}
+const crew=[ // who, scale, progress, state ('', 'stun' = stun left / stun length, 'ko'), label
+ {who:'player',s:3,p:.72,st:'',f:3},
+ {who:'worker2',s:2,p:.6,st:'stun',f:1,label:'STUNNED'},
+ {who:'worker3',s:2,p:.25,st:'',f:1},
+ {who:'worker2',s:2,p:.85,st:'ko',f:2,label:'KNOCKED OUT'}];
+function build(root,variant){
+ const sc=document.createElement('div');sc.className='scene';
+ for(let i=0;i<2;i++){const t=document.createElement('div');t.className='bgt';t.style.left=(i*384)+'px';sc.appendChild(t)}
+ const widths=crew.map(c=>70*c.s);const total=widths.reduce((a,b)=>a+b,0);const gap=(720-24-total)/(crew.length+1);let x=12+gap;
+ const footer=document.createElement('div');footer.className='footer';
+ crew.forEach((c,k)=>{const lift=variant=='a'?3*c.s+2:0;
+  const stunned=c.st!='';const wname=c.who+'_steal'+(stunned?'_stunned':'');
+  sc.appendChild(sprite(stunned?'npc_farmer_idle':'npc_farmer_idle',0,c.s,x+22*c.s,lift));
+  sc.appendChild(sprite(wname,stunned?c.f:(c.p>.88?4:c.p>.6?3:c.p>.4?2:c.p>.2?1:0),c.s,x,lift));
+  const bx=x+3*c.s,bw=22*c.s;
+  if(variant=='a'){sc.appendChild(bar(c.st,c.p,bx,bw,2*c.s,null,2));}
+  else footer.appendChild(bar(c.st,c.p,bx,bw,6,5,null));
+  if(c.label){const t=document.createElement('div');t.className='tag';t.textContent=c.label;t.style.left=(bx)+'px';t.style.top=(144-48*c.s+2)+'px';sc.appendChild(t)}
+  x+=widths[k]+gap});
+ root.appendChild(sc);if(variant=='b')root.appendChild(footer);
+ const cap=document.createElement('div');cap.className='cap';cap.textContent='You (72%, a click ahead) · worker stunned, 60% of the stun left · worker at 25% · worker knocked out';root.appendChild(cap)}
+build(document.getElementById('a'),'a');build(document.getElementById('b'),'b');
+</script></body></html>

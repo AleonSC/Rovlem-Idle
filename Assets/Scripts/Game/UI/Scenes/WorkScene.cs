@@ -78,6 +78,10 @@ namespace Lemrov.Unity.UI
             /// Null on the foreman's lane.</summary>
             public VisualElement Basket;
             public int BasketShown = -1;
+            /// <summary>The bar at the worker's feet (their own swing; red while stunned, purple while knocked out) and
+            /// what it shows now (SyncBar; -1 hidden). Null on the foreman's lane.</summary>
+            public VisualElement Bar, BarFill;
+            public int BarShown = -1;
         }
 
         /// <summary>Foraging's basket fills a level every <see cref="PicksPerBasketLevel"/> picks, up to Anim/forage_basket_&lt;BasketLevels&gt;
@@ -293,6 +297,7 @@ namespace Lemrov.Unity.UI
             {
                 // On a ship the main lane shows the whole ship and crew; the other lanes are hidden (ApplyVisibility).
                 bool aboard = ship != null && l == lanes[0];
+                l.Root.EnableInClassList("lane-barred", !aboard); // aboard ship: no bar, the boat sits on the water
                 l.Chop = aboard ? Clip.Load(ship) : SceneKit.WorkerClip(l.Who, v, mat);
                 l.Idle = aboard ? Clip.Load(ship + "_idle") : SceneKit.WorkerClip(l.Who, v + "_idle", mat);
                 l.Stunned = aboard ? null : SceneKit.WorkerClip(l.Who, v + "_stunned", mat);
@@ -444,6 +449,14 @@ namespace Lemrov.Unity.UI
             l.Popups.Add(l.Streak);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Tree);
+            l.Bar = Ui.Div("lane-bar");
+            l.Bar.pickingMode = PickingMode.Ignore;
+            l.BarFill = Ui.Div("lane-bar-fill");
+            l.BarFill.pickingMode = PickingMode.Ignore;
+            l.Bar.Add(l.BarFill);
+            Ui.Show(l.Bar, false);
+            l.Root.Add(l.Bar);
+            l.Root.AddToClassList("lane-barred"); // stands a little higher, over its bar
             l.Root.Add(l.Popups);
             return l;
         }
@@ -457,7 +470,7 @@ namespace Lemrov.Unity.UI
             var lane = Ship ? lanes[0] : lanes[Math.Min(info.Member, lanes.Count - 1)];
             if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
-            if (info.Failed) { Caught(lane, info.Damage); return; }
+            if (info.Failed) { Caught(lane, info.Member == 0 ? info.Damage : 0); return; } // a worker's Stature is hidden
             sessionLogs++;
             Land(lane, info);
         }
@@ -755,6 +768,8 @@ namespace Lemrov.Unity.UI
             ScrollBackground(dt, (active != null || fm) && !stunned);
             PulseGlow();
             TickDayNight(dt);
+            if (fm || active == null || Ship)
+                foreach (var l in lanes) SyncBar(l, false, 0, 0); // bars only for a crew at work on land
             if (fm)
             {
                 TickForemanScene(dt);
@@ -771,6 +786,7 @@ namespace Lemrov.Unity.UI
                 l.SinceImpact += dt;
                 // Each member swings on their own: a click pushes only yours, a caught thief is stunned alone.
                 bool down = Ship ? stunned : sa != null && sa.MemberStunLeft(i) > 0;
+                if (!Ship && sa != null) SyncLaneBar(l, sa, i);
                 if (active == null || down)
                 {
                     var rest = down && l.Stunned != null ? l.Stunned : l.Idle;
@@ -876,6 +892,32 @@ namespace Lemrov.Unity.UI
                 double until = ((j - hits) % m + m) % m + (1 - (total - hits));
                 l.Worker.Show(l.Chop, Frame(l, 1 - until / m));
             }
+        }
+
+        /// <summary>The bar at a crew member's feet: their swing in gold; while stunned, red draining as the stun runs out
+        /// (purple for a knockout).</summary>
+        void SyncLaneBar(Lane l, SkillAction sa, int i)
+        {
+            double stun = sa.MemberStunLeft(i);
+            if (stun <= 0) { SyncBar(l, true, sa.MemberProgress01(i), 0); return; }
+            bool ko = sa.MemberKnockedOut(i);
+            double total = ko ? PlayerHealth.KnockoutSeconds(game.Content, game.State) : sa.Node.Theft != null ? sa.Node.Theft.StunSeconds : stun;
+            SyncBar(l, true, total > 0 ? stun / total : 0, ko ? 2 : 1);
+        }
+
+        /// <summary>Shows a lane's bar (state 0 swing, 1 stunned, 2 knocked out), restyled only when it changes.</summary>
+        static void SyncBar(Lane l, bool show, double fill, int state)
+        {
+            if (l.Bar == null) return;
+            int key = show ? state * 1000 + (int)Math.Round(Math.Max(0, Math.Min(1, fill)) * 200) : -1;
+            if (key == l.BarShown) return;
+            bool was = l.BarShown >= 0;
+            l.BarShown = key;
+            if (was != show) Ui.Show(l.Bar, show);
+            if (!show) return;
+            l.Bar.EnableInClassList("lane-bar-stun", state == 1);
+            l.Bar.EnableInClassList("lane-bar-ko", state == 2);
+            l.BarFill.style.width = Length.Percent((key % 1000) / 2f);
         }
 
         /// <summary>A lane's wind-up: its member's own swing (aboard ship, whoever lands next).</summary>

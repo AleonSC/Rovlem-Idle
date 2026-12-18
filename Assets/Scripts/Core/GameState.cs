@@ -163,6 +163,9 @@ namespace Lemrov
         public readonly HomeState Home = new HomeState();
         /// <summary>Current Stature (thieving's composure bar, <see cref="PlayerStature"/>); negative = full.</summary>
         public double PlayerStature = -1;
+        /// <summary>Each hired or temp thieving worker's own hidden Stature, by crew slot (0 = the first worker); a
+        /// missing or negative entry = full. See <see cref="Lemrov.PlayerStature.HurtWorker"/>.</summary>
+        public List<double> WorkerStature = new List<double>();
         /// <summary>Tea auto-drunk while thieving; null = none.</summary>
         public string TeaItemId;
         /// <summary>The potion belt (Potions.cs): one combat and one skilling slot. Missing = empty.</summary>

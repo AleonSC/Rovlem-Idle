@@ -40,7 +40,7 @@ and, at 99, gloves with a perk of their own.
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills.
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP; each swings on their own, so a thieving worker who
-  gets caught is stunned alone), overtime shifts (+50% worker speed), and a foreman who
+  gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
   keeps gathering at 25% speed on one node while you do something else.
 - **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
@@ -224,7 +224,8 @@ and, at 99, gloves with a perk of their own.
   item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
   24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
   cap, and estimates: time to the goal, or for a find the chance per action and within the cap.
-- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15%; hired and temp workers keep their own pace. A one-time tip says so once
+- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15%; hired and temp workers keep their own pace. In the work scene each worker
+  stands over a thin bar of their own swing (red while stunned, purple while knocked out). A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 8 steps with Foreman Hale, who welcomes you to Lemrov, the starting town; sidebar entries open as you go.
 

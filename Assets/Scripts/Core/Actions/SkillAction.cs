@@ -153,7 +153,7 @@ namespace Lemrov
                     if (w < wait) { wait = w; next = i; }
                 }
                 double step = System.Math.Min(rest, wait);
-                if (Node.Theft != null) PlayerStature.Regen(Game.State, step);
+                if (Node.Theft != null) { PlayerStature.Regen(Game.State, step); PlayerStature.RegenWorkers(Game.State, step); }
                 for (int i = 0; i < timers.Count; i++) timers[i] += step;
                 rest -= step;
                 if (step < wait) break;
@@ -319,9 +319,9 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), lose Stature, and the one caught
-        /// (you or a worker) is stunned while the rest carry on. At 0 Stature the one caught is knocked out: a long stun
-        /// (<see cref="GameRules.KnockoutStunSeconds"/>), then Stature refills and the action carries on.
+        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), and the one caught (you or a worker)
+        /// loses their own Stature (a worker's is hidden) and is stunned while the rest carry on. At 0 they're knocked
+        /// out: a long stun (<see cref="GameRules.KnockoutStunSeconds"/>), then their Stature refills.
         /// </summary>
         void Caught(ActionCompletedInfo info, int member)
         {
@@ -331,20 +331,35 @@ namespace Lemrov
             info.Xp = Game.XpPerAction(Node) * GameRules.TheftFailXp;
             Game.AddXp(Skill.Id, info.Xp);
             info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id));
-            PlayerStature.Hurt(st, info.Damage);
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);
             st.Stats.Add(Stat.SkillFails(Skill.Id), 1);
-            st.Stats.Add(Stat.TheftDamage, info.Damage);
             timers[member] -= Node.Theft.StunSeconds;
             knocked[member] = false;
-            PlayerStature.AutoDrink(Game);
-            if (st.PlayerStature <= 0)
+            bool down;
+            if (member == 0)
+            {
+                PlayerStature.Hurt(st, info.Damage);
+                st.Stats.Add(Stat.TheftDamage, info.Damage);
+                PlayerStature.AutoDrink(Game);
+                down = st.PlayerStature <= 0;
+            }
+            else
+            {
+                // A worker loses their own hidden Stature (no tea), and is knocked out alone at 0.
+                PlayerStature.HurtWorker(st, member - 1, info.Damage);
+                down = PlayerStature.WorkerCurrent(st, member - 1) <= 0;
+            }
+            if (down)
             {
                 info.KnockedOut = true;
                 knocked[member] = true;
                 timers[member] -= PlayerHealth.KnockoutSeconds(Game.Content, st) - Node.Theft.StunSeconds;
-                PlayerStature.Refill(st);
-                st.Stats.Add(Stat.KnockedOut, 1);
+                if (member == 0)
+                {
+                    PlayerStature.Refill(st);
+                    st.Stats.Add(Stat.KnockedOut, 1);
+                }
+                else PlayerStature.RefillWorker(st, member - 1);
             }
             RollFinds(PetSeconds()); // every attempt counts towards the pet
             UseInputs(info); // the lockpick snaps even when you're caught

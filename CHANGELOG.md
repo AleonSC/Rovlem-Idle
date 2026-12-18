@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Work scene: each worker now stands over a thin bar of their own swing: gold while working, red while stunned, purple while knocked out
+- Thieving workers now have their own hidden Stature: a caught worker loses theirs instead of yours, and is knocked out alone when it runs out
 - Woodcutting: the forest behind the tree list no longer has the close trunks, the stump with the axe or the log pile. Every tree now has its own forest, behind the tree list (fading in while you chop it) and behind the chopping scene, and both follow the day/night cycle
 - Skill cards: the "Requires level X" text on a locked card now sits low on the art instead of over the level badge and "+ Queue" button
 - Devotion: choosing another patron now fades the temple behind the pyres from the old god's look to the new one's, instead of switching at once
