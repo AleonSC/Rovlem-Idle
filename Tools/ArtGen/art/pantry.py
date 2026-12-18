@@ -1,8 +1,9 @@
 """Cooking's fancy pantry (mockups/cooking-pantry):
 
-- the skill backdrop (Backdrops/cooking): walnut dressers floor to ceiling (preserves with cloth lids, oils, wine,
-  cheese wheels, bread, crocks), spice drawers, hanging hams and copper pans, a marble counter with a cake under a
-  glass dome, a chequered floor; one small round window high in the middle;
+- the skill backdrop (Backdrops/cooking): a close-up of the pantry wall, no floor: two walnut dresser bays of
+  preserves, oils, wine, cheese and bread, a ham and a copper pan hung either side of one small round window high in
+  the middle, a marble counter under it with a cake under a glass dome, eggs and a cheese wheel; drawn as dark and
+  calm as the forest and the mine (DARKEN) so the cards read over it;
 - the animation bar (Anim/bg_cooking): cream tiles over a walnut wainscot, a shelf of preserves, copper pans, the same
   round window;
 - day and night: only the round window changes (its sky, the sun or moon crossing it) and the one ray of light it
@@ -15,7 +16,7 @@
 import math
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance
 
 from .core import OUTLINE, font, hexc, shade
 from .library import Light, NOON, frame_hour
@@ -72,7 +73,7 @@ def oculus(img, cx, cy, r, light, frame_w=3):
 
 
 def ray(img, cx, cy, r, light, floor_y, lean=0.8, motes=14, strength=1.0):
-    """One soft shaft of light from the round window to the floor, leaning away from the sun or moon (right in the
+    """One soft shaft of light from the round window down to floor_y (the floor, or the pantry's counter), leaning away from the sun or moon (right in the
     morning, straight down at its height, left in the evening), a pool where it lands and dust drifting in it."""
     rgb, k = light.ray, light.k * strength
     lean *= (0.5 - light.p) * 2
@@ -111,13 +112,15 @@ def jar(d, x, base, h, w, col, lid, rng):
     d.line([(x, base - h), (x + w - 1, base - h)], fill=hexc("#7a6040"))  # string
 
 
-def bottle(d, x, base, h, col):
+def bottle(d, x, base, h, col, w=3):
     c = hexc(col)
-    d.rectangle([x, base - h + 4, x + 2, base - 1], fill=c)
-    d.rectangle([x + 1, base - h, x + 1, base - h + 3], fill=c)
-    d.point((x + 1, base - h), fill=hexc("#c8a060"))  # cork
-    d.point((x, base - h + 6), fill=shade(c, 1.6))
-    d.rectangle([x, base - h // 2 - 1, x + 2, base - h // 2], fill=hexc("#e8dcc0"))  # label
+    n = max(1, w // 3)  # neck width
+    nx = x + (w - n) // 2
+    d.rectangle([x, base - h + 3 + n, x + w - 1, base - 1], fill=c)
+    d.rectangle([nx, base - h, nx + n - 1, base - h + 2 + n], fill=c)
+    d.rectangle([nx, base - h, nx + n - 1, base - h + n - 1], fill=hexc("#c8a060"))  # cork
+    d.line([(x, base - h + 5 + n), (x, base - h + 3 + 3 * n)], fill=shade(c, 1.6))
+    d.rectangle([x, base - h // 2 - 1, x + w - 1, base - h // 2 + n - 1], fill=hexc("#e8dcc0"))  # label
 
 
 def cheese(d, x, base, r):
@@ -128,11 +131,11 @@ def cheese(d, x, base, r):
     d.polygon([(x + r, base - r), (x + 2 * r, base - r - 1), (x + 2 * r, base - r + 2)], fill=hexc("#fff0b0"))  # cut wedge
 
 
-def loaf(d, x, base, w):
-    d.ellipse([x, base - 6, x + w, base], fill=hexc("#c8843a"))
-    d.rectangle([x, base - 3, x + w, base - 1], fill=hexc("#c8843a"))
+def loaf(d, x, base, w, h=6):
+    d.ellipse([x, base - h, x + w, base], fill=hexc("#c8843a"))
+    d.rectangle([x, base - h // 2, x + w, base - 1], fill=hexc("#c8843a"))
     for k in range(2, w - 1, 4):
-        d.line([(x + k, base - 5), (x + k + 2, base - 3)], fill=hexc("#f0c070"))
+        d.line([(x + k, base - h + 1), (x + k + 2, base - h + 3)], fill=hexc("#f0c070"))
 
 
 def crock(d, x, base, w, h, col):
@@ -151,83 +154,34 @@ def shelf_board(d, x0, x1, y):
         d.point((x + 1, y + 4), fill=hexc("#e8dcc4"))
 
 
-def fill_shelf(d, x0, x1, base, rng, kinds):
+def fill_shelf(d, x0, x1, base, rng, kinds, k=1.0):
+    """Stocks a shelf from x0 to x1 standing on `base`; k scales every size (the close-up backdrop uses about 1.7)."""
+    z = lambda v: max(1, int(round(v * k)))  # noqa: E731
     x = x0 + 2
-    while x < x1 - 8:
-        k = rng.choice(kinds)
-        if k == "jar":
-            w, h = rng.randint(4, 6), rng.randint(6, 10)
+    while x < x1 - z(8):
+        kind = rng.choice(kinds)
+        if kind == "jar":
+            w, h = rng.randint(z(4), z(6)), rng.randint(z(6), z(10))
             jar(d, x, base, h, w, rng.choice(JARS), rng.choice(LIDS), rng)
-            x += w + 2
-        elif k == "bottle":
-            bottle(d, x, base, rng.randint(11, 14), rng.choice(["#2a5a3a", "#5a1a2a", "#7a6a20", "#3a4a2a"]))
-            x += 4
-        elif k == "cheese" and x < x1 - 16:
-            r = rng.randint(4, 6)
+            x += w + z(2)
+        elif kind == "bottle":
+            w = z(3)
+            bottle(d, x, base, rng.randint(z(11), z(14)), rng.choice(["#2a5a3a", "#5a1a2a", "#7a6a20", "#3a4a2a"]), w)
+            x += w + z(1)
+        elif kind == "cheese" and x < x1 - z(16):
+            r = rng.randint(z(4), z(6))
             cheese(d, x, base, r)
-            x += 2 * r + 3
-        elif k == "loaf" and x < x1 - 16:
-            w = rng.randint(10, 13)
-            loaf(d, x, base, w)
-            x += w + 2
-        elif k == "crock" and x < x1 - 12:
-            w = rng.randint(7, 9)
-            crock(d, x, base, w, rng.randint(8, 11), "#d8cbb0")
-            x += w + 2
+            x += 2 * r + z(3)
+        elif kind == "loaf" and x < x1 - z(16):
+            w = rng.randint(z(10), z(13))
+            loaf(d, x, base, w, z(6))
+            x += w + z(2)
+        elif kind == "crock" and x < x1 - z(12):
+            w = rng.randint(z(7), z(9))
+            crock(d, x, base, w, rng.randint(z(8), z(11)), "#d8cbb0")
+            x += w + z(2)
         else:
             x += 2
-
-
-def cabinet(img, x0, x1, top, floor, rng, rows):
-    """A walnut pantry dresser: crown moulding with a gold bead, open shelves above, panel doors with brass knobs."""
-    d = ImageDraw.Draw(img)
-    d.rectangle([x0, top, x1, floor], fill=hexc("#3a2214"))
-    d.rectangle([x0 + 3, top + 8, x1 - 3, floor - 26], fill=hexc("#1c100a"))  # shelf back, in shadow
-    for x in range(x0 + 6, x1 - 3, 7):  # beadboard back
-        d.line([(x, top + 9), (x, floor - 27)], fill=hexc("#22140c"))
-    d.rectangle([x0 - 3, top, x1 + 3, top + 6], fill=hexc("#4a2c18"))  # crown
-    d.line([(x0 - 3, top), (x1 + 3, top)], fill=hexc("#8a5a32"))
-    d.line([(x0 - 3, top + 4), (x1 + 3, top + 4)], fill=hexc("#d8a840"))  # gold bead
-    for x in range(x0, x1, 6):
-        d.point((x, top + 6), fill=hexc("#2a180c"))
-    d.rectangle([x0, top + 7, x0 + 2, floor], fill=hexc("#4e301c"))
-    d.rectangle([x1 - 2, top + 7, x1, floor], fill=hexc("#4e301c"))
-    span = (floor - 26) - (top + 8)
-    for i, kinds in enumerate(rows):
-        y = top + 8 + (i + 1) * span // len(rows)
-        fill_shelf(d, x0 + 3, x1 - 3, y, rng, kinds)
-        shelf_board(d, x0 + 3, x1 - 3, y)
-    # cupboard doors below
-    cy0 = floor - 24
-    d.rectangle([x0, cy0, x1, floor], fill=hexc("#4a2c18"))
-    d.line([(x0, cy0), (x1, cy0)], fill=hexc("#8a5a32"))
-    n = max(2, (x1 - x0) // 34)
-    for k in range(n):
-        a = x0 + 3 + k * (x1 - x0 - 6) // n
-        b = x0 + 3 + (k + 1) * (x1 - x0 - 6) // n - 2
-        d.rectangle([a, cy0 + 3, b, floor - 3], outline=hexc("#2a180c"))
-        d.rectangle([a + 2, cy0 + 5, b - 2, floor - 5], fill=hexc("#54341e"), outline=hexc("#6e4628"))
-        kx = b - 3 if k % 2 == 0 else a + 3
-        d.point((kx, cy0 + 12), fill=hexc("#f0c860"))
-        d.point((kx, cy0 + 13), fill=hexc("#a8802a"))
-
-
-def spice_drawers(d, x0, x1, y0, y1):
-    """Apothecary-style rows of small drawers with brass pulls and paper labels."""
-    d.rectangle([x0 - 2, y0 - 4, x1 + 2, y1], fill=hexc("#3a2214"))
-    d.line([(x0 - 2, y0 - 4), (x1 + 2, y0 - 4)], fill=hexc("#8a5a32"))
-    d.line([(x0 - 2, y0 - 2), (x1 + 2, y0 - 2)], fill=hexc("#d8a840"))
-    cols, rows = max(2, (x1 - x0) // 11), max(2, (y1 - y0) // 9)
-    for r in range(rows):
-        for c in range(cols):
-            a = x0 + c * (x1 - x0) // cols
-            b = x0 + (c + 1) * (x1 - x0) // cols - 1
-            t = y0 + r * (y1 - y0) // rows
-            u = y0 + (r + 1) * (y1 - y0) // rows - 1
-            d.rectangle([a, t, b, u], fill=hexc("#5a361e"), outline=hexc("#24140a"))
-            m = (a + b) // 2
-            d.rectangle([m - 2, t + 2, m + 2, t + 3], fill=hexc("#e8dcc0"))
-            d.point((m, u - 2), fill=hexc("#e0b850"))
 
 
 def ham(d, x, y, big=True):
@@ -270,79 +224,122 @@ def checker_floor(d, top, w, h, c1="#d8ccb4", c2="#2a2420", tile=10):
 
 # ------------------------------------------------------------------ the skill backdrop (432x150)
 
-FLOOR = 132
-WINDOW = (26, 10)  # the round window's centre height and radius; centred across the width
+WINDOW = (34, 14)  # the round window's centre height and radius; centred across the width
+COUNTER = 118  # the marble counter top in the middle, where the ray lands
+SHELVES = (40, 78, 116)  # shelf boards in the two bays
+BAY = 150  # each bay's width from its side
+SCALE = 1.7  # close up: everything on the shelves this much bigger than on the bar
+DARKEN = (0.62, 0.8)  # brightness, colour: kept as dark and calm as the forest and the mine behind the cards
+
+
+def _bay(img, x0, x1, rng, rows):
+    """A close-up of a walnut dresser bay: side posts, a beadboard back in shadow, three stocked shelves, the tops of
+    the cupboard doors cut off by the bottom edge."""
+    d = ImageDraw.Draw(img)
+    H = img.height
+    d.rectangle([x0, 0, x1, H], fill=hexc("#3a2214"))
+    d.rectangle([x0 + 5, 0, x1 - 5, SHELVES[-1]], fill=hexc("#1c100a"))
+    for x in range(x0 + 10, x1 - 5, 10):  # beadboard
+        d.line([(x, 0), (x, SHELVES[-1])], fill=hexc("#22140c"))
+    for i, y in enumerate(SHELVES):
+        fill_shelf(d, x0 + 5, x1 - 5, y, rng, rows[i], SCALE)
+        d.rectangle([x0 + 5, y, x1 - 5, y + 4], fill=hexc("#6a3e22"))
+        d.line([(x0 + 5, y), (x1 - 5, y)], fill=hexc("#9a6a3a"))
+        d.line([(x0 + 5, y + 5), (x1 - 5, y + 5)], fill=hexc("#140a05"))
+        for x in range(x0 + 7, x1 - 6, 6):  # scalloped paper edging
+            d.rectangle([x, y + 5, x + 1, y + 6], fill=hexc("#e8dcc4"))
+            d.point((x + 2, y + 7), fill=hexc("#e8dcc4"))
+    cy0 = SHELVES[-1] + 8  # cupboard doors below, cut off by the edge
+    d.rectangle([x0, cy0, x1, H], fill=hexc("#4a2c18"))
+    d.line([(x0, cy0), (x1, cy0)], fill=hexc("#8a5a32"))
+    d.line([(x0, cy0 + 2), (x1, cy0 + 2)], fill=hexc("#d8a840"))  # gold bead
+    half = (x0 + x1) // 2
+    for a, b in ((x0 + 6, half - 3), (half + 3, x1 - 6)):
+        d.rectangle([a, cy0 + 6, b, H + 2], outline=hexc("#2a180c"))
+        d.rectangle([a + 3, cy0 + 9, b - 3, H + 2], fill=hexc("#54341e"), outline=hexc("#6e4628"))
+    for kx in (half - 7, half + 6):  # brass knobs
+        d.rectangle([kx, cy0 + 14, kx + 1, cy0 + 15], fill=hexc("#f0c860"))
+    for px in (x0, x1 - 4):  # side posts, gold-lined
+        d.rectangle([px, 0, px + 4, H], fill=hexc("#4e301c"))
+        d.line([(px + 2, 0), (px + 2, H)], fill=hexc("#8a5a32"))
+
+
+def _big_ham(d, x, y):
+    d.line([(x, 0), (x, y)], fill=hexc("#8a7a5a"))
+    d.ellipse([x - 8, y, x + 8, y + 20], fill=hexc("#8a3a24"))
+    d.ellipse([x - 6, y + 2, x + 5, y + 15], fill=hexc("#a8503a"))
+    d.line([(x - 6, y + 14), (x + 6, y + 4)], fill=hexc("#e8d0b0"))  # the twine
+    d.line([(x - 5, y + 8), (x + 6, y + 12)], fill=hexc("#e8d0b0"))
+    d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=hexc("#e8d0b0"))
+
+
+def _big_pan(d, x, y, r):
+    d.line([(x, 0), (x, y)], fill=hexc("#3a3030"))
+    d.rectangle([x - 1, y, x + 1, y + 9], fill=hexc("#6a3a1a"))  # handle
+    d.ellipse([x - r, y + 9, x + r, y + 9 + 2 * r], fill=hexc("#c8703a"))
+    d.ellipse([x - r + 3, y + 12, x + r - 3, y + 6 + 2 * r], fill=hexc("#a85a2a"))
+    d.arc([x - r + 1, y + 10, x + r - 1, y + 8 + 2 * r], 200, 260, fill=hexc("#f0b080"), width=2)
 
 
 def backdrop(hour, W, H):
-    """The pantry at an hour, before backdrop_kit.finish (the base is noon; the others differ only in the window, its
-    ray and the room's dimming at night)."""
+    """A close-up of the pantry wall at an hour, before backdrop_kit.finish (no floor: two dresser bays of preserves
+    fill the sides, the round window sits high between them over a marble counter). The base is noon; the others
+    differ only in the window, its ray and the room's dimming at night."""
     light = Light(hour)
     rng = random.Random(11)
     img = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(img)
-    floor = FLOOR
-    # damask wallpaper: deep green with a small motif, under a carved cornice
-    d.rectangle([0, 0, W, floor], fill=hexc("#1e2a22"))
-    for y in range(14, floor, 12):
-        for x in range((y // 12 % 2) * 8, W, 16):
+    d.rectangle([0, 0, W, H], fill=hexc("#1e2a22"))  # damask wallpaper
+    for y in range(6, H, 16):
+        for x in range((y // 16 % 2) * 11, W, 22):
             d.point((x, y), fill=hexc("#3a4a32"))
-            d.point((x - 1, y + 1), fill=hexc("#2e3c2a"))
-            d.point((x + 1, y + 1), fill=hexc("#2e3c2a"))
-            d.point((x, y + 2), fill=hexc("#3a4a32"))
-    d.rectangle([0, 0, W, 5], fill=hexc("#2a180c"))
-    d.line([(0, 5), (W, 5)], fill=hexc("#d8a840"))
-    for x in range(2, W, 5):
-        d.point((x, 6), fill=hexc("#6a4a2a"))
-    d.rectangle([0, floor - 24, W, floor], fill=hexc("#3a2214"))  # wainscot
-    d.line([(0, floor - 24), (W, floor - 24)], fill=hexc("#8a5a32"))
-    for x in range(4, W, 22):
-        d.rectangle([x, floor - 20, x + 17, floor - 4], outline=hexc("#24140a"))
-    rows = [["jar", "jar", "jar", "crock"], ["bottle", "bottle", "jar", "bottle"], ["cheese", "loaf", "crock", "jar"],
-            ["jar", "jar", "crock"]]
-    cabinet(img, 8, 132, 10, floor, rng, rows)  # the two dressers
-    cabinet(img, W - 132, W - 8, 10, floor, rng, [rows[1], rows[0], rows[3], rows[2]])
+            d.line([(x - 2, y + 2), (x + 2, y + 2)], fill=hexc("#2e3c2a"))
+            d.point((x, y + 4), fill=hexc("#3a4a32"))
+    rows = [["jar", "jar", "crock", "bottle"], ["cheese", "loaf", "jar", "crock"], ["bottle", "bottle", "jar"]]
+    _bay(img, 0, BAY, rng, rows)
+    _bay(img, W - BAY, W, rng, [rows[2], rows[0], rows[1]])
     d = ImageDraw.Draw(img)
-    spice_drawers(d, 142, 182, 50, 106)
-    spice_drawers(d, W - 182, W - 142, 50, 106)
-    for x in (146, 162, 178):
-        ham(d, x - 4 + (x % 3), 18, big=(x == 162))
-    sausages(d, 140, 38)
-    for x in (W - 178, W - 162, W - 146):
-        copper_pan(d, x, 18, 5 if x == W - 162 else 4)
-    # centre: a marble counter with a cake under a glass dome and a basket of eggs
     cx = W // 2
-    d.rectangle([cx - 30, 104, cx + 30, floor], fill=hexc("#3a2214"))
-    d.rectangle([cx - 28, 110, cx + 28, floor - 3], fill=hexc("#4a2c18"), outline=hexc("#24140a"))
-    d.rectangle([cx - 33, 100, cx + 33, 104], fill=hexc("#e4e0d8"))
-    d.line([(cx - 33, 100), (cx + 33, 100)], fill=hexc("#ffffff"))
-    d.line([(cx - 20, 102), (cx - 8, 101)], fill=hexc("#b8b0a8"))  # marble veins
-    d.line([(cx + 6, 103), (cx + 22, 101)], fill=hexc("#b8b0a8"))
-    d.rectangle([cx - 24, 96, cx - 8, 99], fill=hexc("#f0e4d0"))  # cake on a stand
-    d.rectangle([cx - 22, 88, cx - 10, 95], fill=hexc("#f4d8e0"))
-    d.line([(cx - 22, 91), (cx - 10, 91)], fill=hexc("#c84a5a"))
-    d.point((cx - 16, 87), fill=hexc("#d82a3a"))
-    d.arc([cx - 27, 78, cx - 5, 112], 180, 360, fill=hexc("#d0e8f0"))  # the glass dome
-    d.point((cx - 20, 82), fill=hexc("#ffffff"))
-    d.ellipse([cx + 6, 92, cx + 26, 100], fill=hexc("#a8783a"))  # egg basket
-    for ex in (cx + 10, cx + 15, cx + 20):
-        d.ellipse([ex - 2, 89, ex + 2, 94], fill=hexc("#f0e8d8"))
-    d.arc([cx + 6, 80, cx + 26, 104], 180, 360, fill=hexc("#7a5428"))
-    for sx in (150, W - 170):  # flour sacks and a barrel
-        d.polygon([(sx, floor), (sx + 2, floor - 16), (sx + 10, floor - 18), (sx + 16, floor - 14), (sx + 18, floor)], fill=hexc("#c8b088"))
-        d.line([(sx + 5, floor - 16), (sx + 13, floor - 16)], fill=hexc("#7a6040"))
-        d.text((sx + 6, floor - 11), "F", fill=hexc("#7a6040"), font=font(8))
-    bx = W - 150
-    d.rectangle([bx, floor - 20, bx + 14, floor], fill=hexc("#6a4426"))
-    for yy in (floor - 17, floor - 4):
-        d.line([(bx, yy), (bx + 14, yy)], fill=hexc("#2a2a2a"))
-    wy, wr = WINDOW
-    d.ellipse([cx - 19, wy - 19, cx + 19, wy + 19], fill=hexc("#34302a"))  # plaster roundel round the window
-    checker_floor(ImageDraw.Draw(img), floor, W, H)
+    _big_ham(d, BAY + 18, 30)
+    _big_pan(d, W - BAY - 18, 24, 9)
+    sausages(d, BAY + 34, 4, 5)
+    # the counter: a marble top with a cake under a glass dome, a basket of eggs and a cheese wheel; drawers below
+    d.rectangle([BAY, COUNTER, W - BAY, H], fill=hexc("#3a2214"))
+    for a in range(BAY + 6, W - BAY - 20, 44):
+        d.rectangle([a, COUNTER + 12, a + 38, COUNTER + 26], fill=hexc("#4a2c18"), outline=hexc("#24140a"))
+        d.rectangle([a + 17, COUNTER + 18, a + 21, COUNTER + 19], fill=hexc("#e0b850"))
+    d.rectangle([BAY - 2, COUNTER - 2, W - BAY + 2, COUNTER + 5], fill=hexc("#e4e0d8"))
+    d.line([(BAY - 2, COUNTER - 2), (W - BAY + 2, COUNTER - 2)], fill=hexc("#ffffff"))
+    d.line([(BAY + 20, COUNTER + 1), (BAY + 46, COUNTER - 1)], fill=hexc("#b8b0a8"))  # marble veins
+    d.line([(W - BAY - 50, COUNTER + 3), (W - BAY - 22, COUNTER)], fill=hexc("#b8b0a8"))
+    k = cx - 44  # cake on a stand under its dome
+    d.rectangle([k, COUNTER - 6, k + 24, COUNTER - 3], fill=hexc("#f0e4d0"))
+    d.rectangle([k + 10, COUNTER - 8, k + 14, COUNTER - 6], fill=hexc("#f0e4d0"))
+    d.rectangle([k + 3, COUNTER - 20, k + 21, COUNTER - 9], fill=hexc("#f4d8e0"))
+    d.line([(k + 3, COUNTER - 15), (k + 21, COUNTER - 15)], fill=hexc("#c84a5a"))
+    d.rectangle([k + 11, COUNTER - 23, k + 13, COUNTER - 21], fill=hexc("#d82a3a"))
+    d.arc([k - 4, COUNTER - 36, k + 28, COUNTER + 4], 180, 360, fill=hexc("#d0e8f0"))
+    d.line([(k - 4, COUNTER - 16), (k - 4, COUNTER - 3)], fill=hexc("#d0e8f0"))
+    d.line([(k + 28, COUNTER - 16), (k + 28, COUNTER - 3)], fill=hexc("#d0e8f0"))
+    d.point((k + 4, COUNTER - 30), fill=hexc("#ffffff"))
+    b = cx + 14  # egg basket
+    for ex in (b + 5, b + 11, b + 17, b + 8, b + 14):
+        ey = COUNTER - 16 if ex in (b + 8, b + 14) else COUNTER - 12
+        d.ellipse([ex - 3, ey, ex + 3, ey + 7], fill=hexc("#f0e8d8"))
+    d.rounded_rectangle([b, COUNTER - 9, b + 22, COUNTER - 2], 3, fill=hexc("#a8783a"))
+    for x in range(b + 2, b + 21, 3):
+        d.line([(x, COUNTER - 8), (x, COUNTER - 3)], fill=hexc("#7a5428"))
+    d.arc([b, COUNTER - 26, b + 22, COUNTER - 2], 180, 360, fill=hexc("#7a5428"), width=2)
+    cheese(d, cx + 44, COUNTER - 2, 9)
+    # dark and calm like the other scenes behind the cards; the window and its light keep their own brightness
+    img = ImageEnhance.Color(ImageEnhance.Brightness(img).enhance(DARKEN[0])).enhance(DARKEN[1])
     if light.dim:  # the room dims with the light outside
         img.alpha_composite(Image.new("RGBA", (W, H), (8, 10, 30, light.dim)))
-    oculus(img, cx, wy, wr, light)
-    ray(img, cx, wy, wr, light, floor + 6)
+    wy, wr = WINDOW
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - wr - 9, wy - wr - 9, cx + wr + 9, wy + wr + 9], fill=hexc("#2a2620"))  # plaster roundel
+    oculus(img, cx, wy, wr, light, frame_w=4)
+    ray(img, cx, wy, wr, light, COUNTER, lean=0.5, motes=18)
     return img
 
 

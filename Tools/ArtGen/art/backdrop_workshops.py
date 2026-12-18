@@ -34,8 +34,8 @@ def _fire(img, cx, base, w, rng):
 
 
 def cooking(rng):
-    """A fancy pantry by day: walnut dressers of preserves, cheese and bread, spice drawers, hams and copper pans, a
-    marble counter, and a round window casting one ray of light (art/pantry.py; its other hours are built by
+    """A close-up of a fancy pantry wall by day: walnut dresser bays of preserves, cheese and bread, a ham and a copper
+    pan, a marble counter, and a round window casting one ray of light (art/pantry.py; its other hours are built by
     backdrops.py)."""
     return pantry.backdrop(pantry.frame_hour(pantry.NOON), W, H)
 
