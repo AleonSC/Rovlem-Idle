@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Portrait mode: each skill's list now has a simple scene drawn for a tall screen behind it (a pine forest, mine rails, a forge glow...), instead of a narrow zoomed-in slice of the wide one. Landscape is unchanged
 - Dialogue: quest and tutorial lines now write themselves out letter by letter with a soft talking blip (lower for NPCs, higher for you) and a small jiggle of the bubble; click the line, or Next in the tutorial, to finish it at once
 - Smithing: embers now drift up off the lava behind the recipe list, swaying and fading as they cool
 - The game is now called Lemrov (by Lemrov). On desktop, saves from when it was called Rovlem are copied over on first start, so your profiles carry across; settings (volume and the like) start at their defaults

@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Simple portrait skill backdrops
+- Decision: in portrait, each skill's node list shows a simple tall scene (144x256: gradient, a few silhouettes, one
+  motif) instead of the wide backdrop; landscape keeps the detailed scenes. Tree, fishing-spot and patron scenes, the
+  ambient animations and the window light don't show in portrait. Mockup: `mockups/portrait-backdrops/`.
+- Why: not given (owner asked for simple backgrounds that replace the current ones only in portrait, then approved
+  the mockup).
+
 ## 2026-12-18: Dialogue typing animation
 - Decision: dialogue lines write themselves out with a talk blip; the wobble is style B (the bubble jiggles on each
   blip, letters just appear). Mockup: `mockups/dialogue-typing/`.

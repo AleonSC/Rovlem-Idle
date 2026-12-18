@@ -11,6 +11,7 @@ from . import backdrop_combat as combat
 from . import backdrop_devotion as devotion
 from . import backdrop_gathering as gathering
 from . import backdrop_lava as lava
+from . import backdrop_portrait as portrait
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import library
@@ -48,7 +49,8 @@ BACKDROPS.update({"devotion_" + g: fn for g, fn in devotion.PATRONS.items()})
 def backdrops():
     """Art/Backdrops/<skill id>, its blurred copy Art/BackdropBlur/<skill id> (what node cards show of the scene behind
     them: SkillPanel lines it up with the scene), the scenes' ambient animations (Art/BackdropFx, backdrop_fx.py), plus
-    Inscription's window light at each time of day (Art/BackdropLight, library.py), plus out/backdrops_sheet.png (each at 2x)."""
+    Inscription's window light at each time of day (Art/BackdropLight, library.py), the tall portrait scenes
+    (Art/BackdropsPortrait + Art/BackdropPortraitBlur, backdrop_portrait.py), plus out/backdrops_sheet.png (each at 2x)."""
     d = os.path.join(ART, "Backdrops")
     db = os.path.join(ART, "BackdropBlur")
     os.makedirs(d, exist_ok=True)
@@ -59,6 +61,14 @@ def backdrops():
         img.save(os.path.join(d, sid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
+    # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
+    pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
+    os.makedirs(pd, exist_ok=True)
+    os.makedirs(pdb, exist_ok=True)
+    for sid, fn in portrait.SCENES.items():
+        img = finish(fn(random.Random(sid)))
+        img.save(os.path.join(pd, sid + ".png"))
+        img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
     # Each tree's own forest (shown behind the node list while you chop it, SkillPanel): Art/TreeBackdrops + blur.
     td, tdb = os.path.join(ART, "TreeBackdrops"), os.path.join(ART, "TreeBackdropBlur")
     os.makedirs(td, exist_ok=True)

@@ -1,4 +1,4 @@
-# Portrait skill backdrops: mockup
+# Portrait skill backdrops: mockup (approved, in the game)
 
 In portrait the node area is tall and narrow, so the wide 432x150 backdrops (`cover`) crop to a ~90 px middle
 sliver zoomed ~4x. Proposal: a second, simple **144x256** scene per skill (Art/BackdropsPortrait/<skill id>), used
