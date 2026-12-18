@@ -24,6 +24,8 @@ namespace Lemrov
         /// <summary>Husbandry tending (a skill action on an animal): the pen slot (-1 = not tending) and the care (CareKind).</summary>
         public int PenSlot = -1;
         public int Care;
+        /// <summary>Skill only: seconds into each worker's own swing (hired, then temp), below zero while stunned. Null = none.</summary>
+        public List<double> CrewTimers;
     }
 
     /// <summary>A skill's foreman: the node they work and how far into the current trip (Game.Foreman.cs).</summary>

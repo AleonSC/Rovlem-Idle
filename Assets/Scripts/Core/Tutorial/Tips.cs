@@ -31,7 +31,7 @@ namespace Lemrov
         public static readonly List<TipDef> All = new List<TipDef>
         {
             new TipDef { Id = ClickSpeed, Title = "Speed it up",
-                Body = "Each click on the node or the action bar pushes the job 15% ahead. Clicking is optional: it keeps going on its own." },
+                Body = "Each click on the node or the action bar pushes your own swing 15% ahead (workers keep their pace). Clicking is optional: it keeps going on its own." },
             new TipDef { Id = Proficiency, Title = "Proficiency",
                 Body = "Every node you work gets better on its own, up to 99. The higher it is, the faster that node goes and the better your chance of extra output.",
                 WikiKind = Lemrov.WikiKind.Topic, WikiId = Wiki.ProficiencyTopic },

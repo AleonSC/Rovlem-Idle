@@ -614,7 +614,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   has no fight look. Nothing is saved: stealth is worked out from levels, proficiency and what you wear. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
   the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`), your current success chance (gloves and blessing included) and stealth vs perception. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
-  lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s. The hit leans high on a new NPC and
+  lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s (only whoever was caught: you or one worker; Stature is shared). The hit leans high on a new NPC and
   low once mastered (`TheftDef.RollHit`: roll^3 at proficiency 99, roll^(1/3) at proficiency 1; average ~75% → ~25% up the range).
   **Stature** (`Core/Skills/PlayerStature.cs`) is thieving's own bar, separate from HP: max 90 + 10 per Thieving
   level, regen 0.2%/s, and you auto-drink your chosen **tea** below 40% (`GameState.TeaItemId`, picked on the
@@ -908,8 +908,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   quick picks (1, 10, 100, Half, Keep 1, All), one red SELL with the coins you get, and Lock/Unlock; a footer with the
   unlocked worth and the red "Sell all unlocked".
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
-  smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
-  action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.
+  smaller lane, each following their own swing (`SkillAction`'s crew timers: you, then each hired worker and a temp
+  worker, each at their own speed; together one action per `Duration`, the same output as before). A lane's tool
+  winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
+  the loot pops up. Click the scene to push your own swing (the workers keep their pace), or to start. A caught
+  worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
   - Woodcutting: axe, chips fly; every 5th log the tree falls and regrows. Mining: pickaxe in a lantern-lit tunnel;
     every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
     Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
