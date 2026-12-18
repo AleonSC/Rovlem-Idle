@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Stature doesn't regenerate
+- Decision: Stature no longer refills over time while thieving, yours or your workers'. Tea and the knock-out refill
+  are the only ways back.
+- Why: "Stature shouldn't regen".
+
 ## 2026-12-18: Fishing, Sailing, Cooking and Devotion animation rework
 - Decision: build the mocked-up work animations for the stiff swings (`mockups/stiff-anims/`): a sagging line, a nibble,
   a bending rod and a yank (Fishing); hand over hand up the halyard onto a coil (Sailing's crew jobs); the pan slid,

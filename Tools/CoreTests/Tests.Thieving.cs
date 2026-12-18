@@ -302,10 +302,9 @@ static partial class Tests
         g.Tick(swing * 0.2);
         Check(sa.MemberStunLeft(1) > 0 && Math.Abs(sa.StunLeft - (mineLeft - swing * 0.2)) < 1e-9, "the worker is caught on their own swing");
 
-        // Each worker has their own hidden Stature: the worker's hit came off theirs, not yours (yours only regenerated).
+        // Each worker has their own hidden Stature: the worker's hit came off theirs, not yours (and yours didn't regenerate).
         double max = PlayerStature.Max(g.State), theirs = PlayerStature.WorkerCurrent(g.State, 0);
-        double regen = max * GameRules.StatureRegenPerSecond * swing * 0.2;
-        Check(theirs < max && Math.Abs(PlayerStature.Current(g.State) - Math.Min(max, yoursBefore + regen)) < 1e-6,
+        Check(theirs < max && Math.Abs(PlayerStature.Current(g.State) - yoursBefore) < 1e-9,
             "the worker lost their own Stature, not yours: worker " + theirs);
         g.SyncState();
         var g2 = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
