@@ -949,6 +949,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     forest behind the node list too (`TreeBackdrops/<treeId>`, cross-faded in while you chop it like Fishing's water).
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
+    It forages in that place in the work scene too (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`).
   - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging, fishing and sailing; not mining, which is underground): the backdrop's drawn
     colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,
     the sun's or moon's path on water, and fireflies in front; the sprites on stage take its tint. Clock from

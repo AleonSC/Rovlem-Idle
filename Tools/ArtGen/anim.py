@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, forage_pose, forge, library, mine_walls, pantry, stun, tree_scenes, wardrobe
+from art import care_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -2741,6 +2741,8 @@ NODE_BACKGROUNDS = {
     "sail_edge_of_map": background_open_sea("edge"),
     # Each tree stands in its own forest (tree_scenes.py; day and night: DayLight.SpecFor).
     **{tree: (lambda t=tree: tree_scenes.bar(t)) for tree in tree_scenes.TREE_IDS},
+    # Each Foraging plant in its own place (forage_bars.py; day and night: DayLight.Plants).
+    **{plant: (lambda p=plant: forage_bars.bar(p)) for plant in forage_bars.BARS},
     # Each rock's wall shows its ore in the stone around you (mine_walls.py).
     **{rock: (lambda r=rock: mine_walls.rock_wall(r, mine_walls.PULSE_LOW)) for rock in mine_walls.ROCK_WALLS},
 }
@@ -2823,6 +2825,7 @@ def build():
                 BAR_LIGHT[skill][0](base, library.frame_hour(i)).save(os.path.join(ANIM, "bglight_%s_%02d.png" % (skill, i)))
     tree_scenes.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     check_sea_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
+    forage_bars.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))
         glow = mine_walls.rock_wall_glow(node_id)  # a pulsing wall's bright state (WorkScene fades it in and out)
