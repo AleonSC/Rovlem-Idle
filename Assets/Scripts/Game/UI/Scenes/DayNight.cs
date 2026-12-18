@@ -22,7 +22,8 @@ namespace Lemrov.Unity.UI
         // Pixel kinds: a sky band, a land colour with its own looks, graded land, graded water, see-through.
         const int KSky = 0, KLand = 1, KGraded = 2, KWater = 3, KClear = 4;
 
-        /// <summary>The scene's day/night layers, or null when the skill has none or its backdrop can't be read.</summary>
+        /// <summary>The scene's day/night layers (by skill id, or by node id for a node's own backdrop: a tree), or null
+        /// when it has none or its backdrop can't be read.</summary>
         public static DayNight For(string skillId, Texture2D bg)
         {
             var spec = DayLight.SpecFor(skillId);
@@ -151,8 +152,8 @@ namespace Lemrov.Unity.UI
             root.Insert(at + 2, glints);
         }
 
-        /// <summary>Puts the fireflies over <paramref name="root"/>'s current children.</summary>
-        public void AddFront(VisualElement root) { root.Add(front); }
+        /// <summary>Puts the fireflies just over <paramref name="stage"/> (the workers and targets).</summary>
+        public void AddFront(VisualElement root, VisualElement stage) { root.Insert(root.IndexOf(stage) + 1, front); }
 
         public void Show(bool on)
         {
@@ -206,7 +207,7 @@ namespace Lemrov.Unity.UI
             bool changed = false;
             changed |= LerpInto(skyC, DayLight.Sky[a], DayLight.Sky[b], t);
             if (landC != null) changed |= LerpInto(landC, spec.LandLooks[a], spec.LandLooks[b], t);
-            var lk = Vector3.Lerp(DayLight.Land[a], DayLight.Land[b], t);
+            var lk = Vector3.Lerp(DayLight.Land[a] * Lift(a), DayLight.Land[b] * Lift(b), t);
             var wk = Vector3.Lerp(DayLight.Water[a], DayLight.Water[b], t);
             float rf = Mathf.Lerp(DayLight.Reflect[a], DayLight.Reflect[b], t);
             if (lk != landK || wk != waterK || rf != reflect) { landK = lk; waterK = wk; reflect = rf; changed = true; }
@@ -234,6 +235,8 @@ namespace Lemrov.Unity.UI
             Land.SetPixels32(landPx); Land.Apply(false);
             return tintChanged;
         }
+
+        float Lift(int look) { return look == DayLight.Night ? 1f : spec.DayLift; }
 
         static Color32 Grade(Color32 p, Vector3 k, Color32 mirror, float reflect)
         {

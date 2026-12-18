@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Lemrov.Unity.UI
@@ -53,6 +54,9 @@ namespace Lemrov.Unity.UI
             public string[] Sky, LandColours, WaterColours, Hide;
             public string[][] LandLooks;
             public bool PathToWater;
+            /// <summary>Graded land is multiplied by this much more at dawn, by day and at dusk (not at night): for a
+            /// backdrop drawn dark (a moonlit tree) so it still reads as day.</summary>
+            public float DayLift = 1f;
             /// <summary>Art rows: where the sun and moon set, how high they climb; stars above StarRows.</summary>
             public int Horizon, Rise, StarRows;
             public int FlyCount; public float FlyTop, FlyBottom, FlyBob;
@@ -60,8 +64,37 @@ namespace Lemrov.Unity.UI
             public int GlintTop, GlintBottom;
         }
 
+        /// <summary>Each tree's own work scene (Anim/bg_&lt;tree&gt;, Tools/ArtGen tree_scenes.py): its drawn sky bands, the
+        /// moon drawn into it, and its daytime lift. Keep in step with tree_scenes.THEMES (anim.py build checks).</summary>
+        static readonly Dictionary<string, Spec> Trees = new Dictionary<string, Spec>
+        {
+            { "tree_normal", Forest(new[] { "#4a6a8a", "#5a7a94", "#7a96a8", "#9ab0b4" }, "#fff4c8", 1f) },
+            { "tree_birch", Forest(new[] { "#6a8eb0", "#7a9eba", "#9ab8c8", "#bcd0d0" }, "#fff8d8", 1f) },
+            { "tree_oak", Forest(new[] { "#3a5a7a", "#4a6a84", "#6a8494", "#8aa09c" }, "#ffeec0", 1f) },
+            { "tree_royal_oak", Forest(new[] { "#5a4a6a", "#8a6070", "#c08060", "#e0a860" }, "#ffe080", 1f) },
+            { "tree_willow", Forest(new[] { "#4a5a6a", "#56686e", "#687a76", "#7a8a7a" }, null, 1f) },
+            { "tree_silverbark", Forest(new[] { "#141c2c", "#1a2436", "#202c40", "#28364a" }, "#e8f0ff", 1.7f) },
+            { "tree_maple", Forest(new[] { "#4a3a5a", "#7a5060", "#b0705a", "#d89a5a" }, null, 1f) },
+            { "tree_yew", Forest(new[] { "#1c2430", "#202a34", "#24303a", "#28363e" }, null, 1.6f) },
+            { "tree_old_growth_yew", Forest(new[] { "#141c22", "#18222a", "#1c2830", "#202e34" }, null, 1.6f) },
+            { "tree_ironwood", Forest(new[] { "#3a4250", "#464e5a", "#565e68", "#6a7078" }, null, 1.3f) },
+            { "tree_elderwood", Forest(new[] { "#1a1428", "#221a34", "#2a2040", "#34284c" }, "#e8d8ff", 1.8f) },
+        };
+
+        static Spec Forest(string[] sky, string moon, float dayLift)
+        {
+            return new Spec
+            {
+                Sky = sky, Hide = moon != null ? new[] { moon } : null, DayLift = dayLift, // the land is graded (DayLight.Land)
+                Horizon = 30, Rise = 26, StarRows = 17, FlyCount = 9, FlyTop = 27, FlyBottom = 38, FlyBob = 3,
+            };
+        }
+
+        /// <summary>A scene's spec by skill id, or by node id for a node with its own work scene (a tree); null: none.</summary>
         public static Spec SpecFor(string skillId)
         {
+            Spec tree;
+            if (skillId != null && Trees.TryGetValue(skillId, out tree)) return tree;
             if (skillId == "woodcutting")
                 return new Spec
                 {

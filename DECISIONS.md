@@ -24,6 +24,16 @@ Entry format:
 - Why: owner: "i want each worker in thieving to have their own hidden stature bar that they lose when stunned".
   Max, regen and no tea were Claude's defaults, not specified.
 
+## 2026-12-18: Woodcutting forests per tree
+- Decision: build `mockups/tree-backdrops`: the Woodcutting backdrop loses its near trunks, stump with axe and log pile;
+  every tree gets its own themed forest behind the node list and behind the work scene (the animation bar). Both keep
+  the day/night cycle: the bar's sky, sun, moon, stars and fireflies as before, the node-list forest tinted for the time
+  of day like Fishing's water. Night-themed trees (Silverbark, Yew, Elderwood) are lifted by day so they still read as
+  day.
+- Why: owner: "can you remove the close trees and the woodcutting piles? and then can you make a background similar to
+  that for every type of tree, and do one for the animation bar as well"; then "build them all but make sure day night
+  cycle still works", "make it work for the animation bar and the backgrounds".
+
 ## 2026-12-18: Devotion's backdrop follows the patron
 - Decision: the skill backdrop behind the node list changes with your patron, not the work-scene strip. A simple
   temple with a blank statue is the default; choosing a god changes the same temple's colours, lighting, statue and

@@ -12,6 +12,7 @@ from . import backdrop_devotion as devotion
 from . import backdrop_gathering as gathering
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
+from . import tree_scenes
 
 BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
 
@@ -56,6 +57,15 @@ def backdrops():
         img.save(os.path.join(d, sid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
+    # Each tree's own forest (shown behind the node list while you chop it, SkillPanel): Art/TreeBackdrops + blur.
+    td, tdb = os.path.join(ART, "TreeBackdrops"), os.path.join(ART, "TreeBackdropBlur")
+    os.makedirs(td, exist_ok=True)
+    os.makedirs(tdb, exist_ok=True)
+    for tid in tree_scenes.TREE_IDS:
+        img = finish(tree_scenes.backdrop(tid))
+        img.save(os.path.join(td, tid + ".png"))
+        img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, tid + ".png"))
+        imgs.append((tid, img))
     backdrop_fx.build(gathering.FX)  # the twinkles and cart on the mine (Art/BackdropFx)
     pad, cols = 18, 4
     rows = (len(imgs) + cols - 1) // cols
