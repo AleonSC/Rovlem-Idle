@@ -29,6 +29,9 @@ namespace Lemrov.Unity.UI
         // Clouds (voyage.py cloud_*, clouds.txt), each a sprite centred on its place, drifting left and wrapping
         // round off the scene's edges; they fade in and out there as the sky's feathered sides do.
         const int CloudW = 96, CloudH = 40;
+        // The pier's two lamps (voyage.py PIER_LAMPS, pier_lamp LAMP_SPRITE): their light over the pier, flickering.
+        static readonly int[] PierLampX = { 91, 197 };
+        const int PierLampY = 96, LampSize = 32;
         const float CloudMargin = 50f;
         static readonly string[] Looks = { "night", "dawn", "day", "dusk" }; // DayLight.Night .. Dusk
         /// <summary>How lit the lanterns are at each look (as the lamps drawn into the scene: voyage.py LAMPS).</summary>
@@ -85,6 +88,7 @@ namespace Lemrov.Unity.UI
         readonly List<Gull> gulls = new List<Gull>();
         readonly Texture2D[] gullTex = new Texture2D[2];
         readonly List<Cloud> clouds = new List<Cloud>();
+        readonly VisualElement[] pierLamps = new VisualElement[2];
         /// <summary>Each look's cloud colours (clouds.txt): body, lit underside, storm cloud.</summary>
         readonly Color[,] cloudColours = new Color[4, 3];
         readonly Color[] cloudShown = new Color[3];
@@ -153,6 +157,12 @@ namespace Lemrov.Unity.UI
                 gulls.Add(g);
             }
             foreach (var s in slots) { s.Pier[0] = Layer(); s.Pier[1] = Layer(); }
+            var lampTex = Art.Load("Voyage", "pier_lamp");
+            for (int i = 0; i < pierLamps.Length; i++)
+            {
+                pierLamps[i] = Layer();
+                pierLamps[i].style.backgroundImage = new StyleBackground(lampTex);
+            }
             vignette = Layer();
             vignette.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "vignette"));
         }
@@ -351,6 +361,8 @@ namespace Lemrov.Unity.UI
                 }
             Place(vignette, 0, 0, SceneW, SceneH);
             Place(beam, LampX - BeamR, LampY - BeamR, BeamR * 2, BeamR * 2);
+            for (int i = 0; i < pierLamps.Length; i++)
+                Place(pierLamps[i], PierLampX[i] - LampSize / 2, PierLampY - LampSize / 2, LampSize, LampSize);
             return true;
         }
 
@@ -469,17 +481,20 @@ namespace Lemrov.Unity.UI
                 vessel.style.rotate = new Rotate(Angle.Degrees(pr));
             }
             Opacity(vessel, valpha);
-            Opacity(lights, lamps * Flicker());
+            Opacity(lights, lamps * Flicker(0f));
+            for (int i = 0; i < pierLamps.Length; i++) Opacity(pierLamps[i], lamps * harbourW * Flicker(3.1f + i * 4.7f)); // each its own flame
             int wf = Mathf.FloorToInt(wakeTime * WakeFps) % 3;
             string wt = kind + "_" + wf;
             if (wt != wakeShown) { wakeShown = wt; Tex(wake, Art.Load("Voyage", "wake_" + wt)); }
             Opacity(wake, vwake * valpha);
         }
 
-        /// <summary>The vessel's lanterns flickering like flames: a few uneven waves, mostly bright, now and then dipping.</summary>
-        float Flicker()
+        /// <summary>A lantern flickering like a flame: a few uneven waves, mostly bright, now and then dipping. Lamps
+        /// with different <paramref name="phase"/>s flicker out of step.</summary>
+        float Flicker(float phase)
         {
-            float f = 0.84f + 0.08f * Mathf.Sin(time * 7.3f) + 0.05f * Mathf.Sin(time * 13.1f + 1f) + 0.04f * Mathf.Sin(time * 23.7f + 2f);
+            float t = time + phase;
+            float f = 0.84f + 0.08f * Mathf.Sin(t * 7.3f) + 0.05f * Mathf.Sin(t * 13.1f + 1f) + 0.04f * Mathf.Sin(t * 23.7f + 2f);
             return Mathf.Clamp01(f);
         }
 

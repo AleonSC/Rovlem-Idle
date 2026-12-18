@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-18
 
 - Foraging: each plant now has its own scene behind the plant list, fading in while you forage it: a flax meadow, a lane of berry, cotton or sunfruit bushes, a blossoming hedge with nests, the henhouse yard, a mushroom ring in old woods, a field of blue flax, a sea cliff of nests, a reedy marsh of herbs, a glowing hollow at night, a misty silver thicket and a starlit glade. The scenes behind the plant list now follow the time of day
+- Sailing: the pier lamps at the harbour flicker after dark too
 - Sailing: the ship's lanterns flicker after dark
 - Sailing: the Harbour Ferry voyage now leaves the dock and sails out like the others (it stayed moored at the pier)
 - Smithing: the moving lava parts on the skill background no longer show a ghost of the still picture or a brighter box around them

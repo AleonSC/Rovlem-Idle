@@ -340,12 +340,32 @@ def pier(look):
         p.rectangle([lx - 2, PIER_TOP - 31, lx + 3, PIER_TOP - 26], fill=hexc("#3a3430"))
         lamps.append((lx + 1, PIER_TOP - 28))
     img = tinted(img, TINT[look])
-    a = LAMPS[look]
-    for lx, ly in lamps:
-        if a > 0:
-            glow(img, lx, ly, LAMP, 12, a)
-        ImageDraw.Draw(img).rectangle([lx - 1, ly - 1, lx + 1, ly + 1], fill=lerpc((120, 110, 90), (255, 220, 140), a) + (255,))
+    for lx, ly in lamps:  # unlit: their light is its own sprite, flickering (pier_lamp)
+        ImageDraw.Draw(img).rectangle([lx - 1, ly - 1, lx + 1, ly + 1], fill=(120, 110, 90, 255))
     return feather(grade(img))
+
+
+PIER_LAMPS = [(91, PIER_TOP - 28), (197, PIER_TOP - 28)]  # the lamps' flames (SailingBackdrop.PierLamps)
+LAMP_SPRITE = 32  # pier_lamp: centred on a flame (SailingBackdrop.LampSize)
+
+
+def pier_lamp():
+    """A pier lamp lit: its glow and bright head, faded in by the hour and flickered (SailingBackdrop)."""
+    c = LAMP_SPRITE // 2
+    img = Image.new("RGBA", (LAMP_SPRITE, LAMP_SPRITE), (0, 0, 0, 0))
+    glow(img, c, c, LAMP, 12)
+    ImageDraw.Draw(img).rectangle([c - 1, c - 1, c + 1, c + 1], fill=(255, 220, 140, 255))
+    return grade(img)
+
+
+def lit_pier(look):
+    """The pier with its lamps lit as the look lights them (the still pictures)."""
+    img = pier(look)
+    r, g, b, al = pier_lamp().split()
+    lamp = Image.merge("RGBA", (r, g, b, al.point(lambda v: int(v * LAMPS[look]))))
+    for lx, ly in PIER_LAMPS:
+        img.alpha_composite(lamp, (lx - LAMP_SPRITE // 2, ly - LAMP_SPRITE // 2))
+    return img
 
 
 # ------------------------------------------------------------------ the open sea
@@ -611,7 +631,7 @@ def still(look, kind="ship"):
     if kind is not None:
         v, _ = vessel(kind, 0.0)
         img.alpha_composite(tinted(v, TINT[look]), (130 - CX, 118 - WL))
-    img.alpha_composite(pier(look))
+    img.alpha_composite(lit_pier(look))
     img.alpha_composite(vignette())
     return img
 
@@ -646,6 +666,7 @@ def build(blur_px):
     save(crests(), "crests")
     save(vignette(), "vignette")
     save(beam(), "beam")
+    save(pier_lamp(), "pier_lamp")
     for f in range(2):
         save(gull(f), "gull_%d" % f)
     for storm in (False, True):
