@@ -265,6 +265,12 @@ static partial class Tests
             if (!File.Exists(art + "TreeBackdropBlur/" + n.Id + ".png")) missing.Add("TreeBackdropBlur/" + n.Id);
             if (!File.Exists(art + "Anim/bg_" + n.Id + ".png")) missing.Add("Anim/bg_" + n.Id);
         }
+        // Foraging's plant scenes (ArtGen forage_scenes.py): every plant has its own place behind the node list, with its blur.
+        foreach (var n in content.Skill("foraging").Nodes)
+        {
+            if (!File.Exists(art + "ForageBackdrops/" + n.Id + ".png")) missing.Add("ForageBackdrops/" + n.Id);
+            if (!File.Exists(art + "ForageBackdropBlur/" + n.Id + ".png")) missing.Add("ForageBackdropBlur/" + n.Id);
+        }
         // Fishing's underwater backdrops (ArtGen underwater.py, UnderwaterFish.cs): every spot has its water (its own scene or
         // its Group's) with a blurred copy, and catches at least one raw fish to swim in it.
         foreach (var n in content.Skill("fishing").Nodes)

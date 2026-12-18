@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: A Foraging scene for every plant (mockups/forage-backdrops)
+- Decision: Foraging's backdrop behind the node list changes to a scene for the plant you forage, like Woodcutting's
+  forests: daylit fields, lanes and a farmyard for the early plants, deeper and stranger places (old woods, a sea
+  cliff, a glowing hollow, a misty thicket, a starlit glade) for the late ones. Built as mocked up.
+- Why: the owner was unsure what to do with the old backdrop and picked this from three ideas ("Mock up per-node
+  scenes", then "Build them in game").
+- Rejected: one golden-hour meadow; one scene that grows wilder from left to right.
+
 ## 2026-12-18: Saturation bars with finer steps
 - Decision: each colour wheel in Appearance → Colours gets a saturation bar under it, with finer steps than the
   wheel (12 steps, three per ring) rather than the wheel's 5 levels.
