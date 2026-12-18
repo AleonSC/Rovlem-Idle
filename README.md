@@ -614,7 +614,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   has no fight look. Nothing is saved: stealth is worked out from levels, proficiency and what you wear. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
   the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`), your current success chance (gloves and blessing included) and stealth vs perception. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
-  lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s (only whoever was caught: you or one worker; Stature is shared). The hit leans high on a new NPC and
+  lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s (only whoever was caught: you or one worker). Each worker has their own hidden Stature (`GameState.WorkerStature`,
+  `PlayerStature.HurtWorker`): same max and regen as yours, no tea; a caught worker loses theirs, not yours, and at 0 is
+  knocked out alone (their bar refills; no toast, and their loss isn't shown). The hit leans high on a new NPC and
   low once mastered (`TheftDef.RollHit`: roll^3 at proficiency 99, roll^(1/3) at proficiency 1; average ~75% → ~25% up the range).
   **Stature** (`Core/Skills/PlayerStature.cs`) is thieving's own bar, separate from HP: max 90 + 10 per Thieving
   level, regen 0.2%/s, and you auto-drink your chosen **tea** below 40% (`GameState.TeaItemId`, picked on the
@@ -909,8 +911,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   unlocked worth and the red "Sell all unlocked".
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane, each following their own swing (`SkillAction`'s crew timers: you, then each hired worker and a temp
-  worker, each at their own speed; together one action per `Duration`, the same output as before). A lane's tool
-  winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
+  worker, each at their own speed; together one action per `Duration`, the same output as before). Each worker stands over a thin bar
+  of their own swing (`WorkScene.SyncBar`: gold; red while a stun runs out, purple for a knockout; none aboard ship or
+  for the foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
   the loot pops up. Click the scene to push your own swing (the workers keep their pace), or to start. A caught
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
   - Woodcutting: axe, chips fly; every 5th log the tree falls and regrows. Mining: pickaxe in a lantern-lit tunnel;
@@ -935,12 +938,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
+    Woodcutting: each tree stands in its own forest `bg_<treeId>` (`Tools/ArtGen/art/tree_scenes.py`), and has its own
+    forest behind the node list too (`TreeBackdrops/<treeId>`, cross-faded in while you chop it like Fishing's water).
   - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging and fishing; not mining, which is underground): the backdrop's drawn
     colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,
     the sun's or moon's path on water, and fireflies in front; the sprites on stage take its tint. Clock from
     `Settings.DayNight` (device clock, a 24-minute game day, or off). Needs readable `Anim/bg_*` (PixelArtImporter).
     Another skill needs a `DayLight.Spec`: its sky band colours, then its land colours with four looks each, or its
-    water colours (graded). Fishing's underwater backdrop is tinted and lit from the surface too (`SkillPanel.LightWater`).
+    water colours (graded). A node's own backdrop can have one too (each tree: `DayLight.Trees`, sky bands and moon, the
+    land graded, `DayLift` brightening a dark-drawn one by day); `WorkScene` keeps one `DayNight` per backdrop shown.
+    The node list's scene for Fishing (underwater) and Woodcutting (the tree's forest) is tinted and lit from above
+    too (`SkillPanel.LightWater`).
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses the pick over the shoulder; the plant's hit squashes and springs back. The picks
     fill the basket: `forage_basket_<1..4>` over the worker's frame, a level every 3 picks (`WorkScene.SyncBasket`).

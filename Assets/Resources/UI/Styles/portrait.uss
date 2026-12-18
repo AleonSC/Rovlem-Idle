@@ -321,6 +321,17 @@
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
 .scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; transform-origin: left bottom; }
 .lane-helper { bottom: 14px; }
+/* The bar at each worker's feet (WorkScene.SyncBar): 2 art px tall, the worker's width (art x 3-24); the lane stands
+   over it. Gold = the swing, red = a stun running out, purple = a knockout. */
+.lane-main.lane-barred { padding-bottom: 8px; }
+.lane-helper.lane-barred { padding-bottom: 6px; }
+.lane-bar { position: absolute; bottom: 1px; background-color: rgb(27, 21, 16); border-width: 1px; border-color: rgb(0, 0, 0); }
+.lane-main > .lane-bar { left: 8px; width: 68px; height: 8px; }
+.lane-helper > .lane-bar { left: 5px; width: 46px; height: 6px; }
+.lane-bar-fill { height: 100%; background-color: var(--gold); border-top-width: 2px; border-color: var(--gold-bright); }
+.lane-helper .lane-bar-fill { border-top-width: 1px; }
+.lane-bar-stun > .lane-bar-fill { background-color: var(--danger); border-color: var(--danger-bright); }
+.lane-bar-ko > .lane-bar-fill { background-color: var(--stature); border-color: rgb(184, 166, 240); }
 /* Farming (FarmScene.cs): plots in a row, farmhands at theirs, you walking between them. */
 .farm-plot:hover { opacity: 0.85; }
 .farm-player { position: absolute; bottom: 0; }

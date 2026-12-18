@@ -78,6 +78,10 @@ namespace Lemrov.Unity.UI
             /// Null on the foreman's lane.</summary>
             public VisualElement Basket;
             public int BasketShown = -1;
+            /// <summary>The bar at the worker's feet (their own swing; red while stunned, purple while knocked out) and
+            /// what it shows now (SyncBar; -1 hidden). Null on the foreman's lane.</summary>
+            public VisualElement Bar, BarFill;
+            public int BarShown = -1;
         }
 
         /// <summary>Foraging's basket fills a level every <see cref="PicksPerBasketLevel"/> picks, up to Anim/forage_basket_&lt;BasketLevels&gt;
@@ -127,15 +131,12 @@ namespace Lemrov.Unity.UI
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
             bgStrip = SceneKit.BgStrip(bgTiles, glowTiles);
-            SetBackground(bg);
+            SetBackground(bg, skill.Id);
             Root.Add(bgStrip);
-            dayNight = DayNight.For(skill.Id, bg);
-            if (dayNight != null) dayNight.AddBack(Root, bgStrip);
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
             Root.Add(stage);
-            if (dayNight != null) { dayNight.AddFront(Root); dayNight.Show(false); }
 
             foreach (var p in game.Content.PetList) if (p.SkillId == skill.Id) pet = p;
             if (pet != null)
@@ -187,18 +188,41 @@ namespace Lemrov.Unity.UI
         VisualElement bgStrip;
         float bgScroll, bgShown;
         Texture2D skillBg, shownBg;
-        // Day and night (Settings.DayNight): on the skill's own backdrop only; null for skills without it.
-        readonly DayNight dayNight;
+        // Day and night (Settings.DayNight): each backdrop with a DayLight spec (the skill's, a tree's own) has its own
+        // layers, made the first time it shows; null in the map when it has none (a mine wall, a ship's deck).
+        readonly Dictionary<Texture2D, DayNight> dayNights = new Dictionary<Texture2D, DayNight>();
+        DayNight dayNight;
+        string bgId;
         bool dayNightOn;
         Color tintShown = Color.white;
         int tintedSprites = -1;
 
-        /// <summary>The skill's backdrop, or a node's own "bg_&lt;nodeId&gt;" (Sailing's crew jobs are aboard their ship).</summary>
-        void SetBackground(Texture2D bg)
+        /// <summary>The skill's backdrop, or a node's own "bg_&lt;nodeId&gt;" (Sailing's crew jobs are aboard their ship, each
+        /// tree stands in its own forest). <paramref name="id"/>: the skill or node it belongs to (its DayLight spec).</summary>
+        void SetBackground(Texture2D bg, string id)
         {
             if (bg == shownBg) return;
             shownBg = bg;
+            bgId = id;
             SceneKit.SetTiles(bgTiles, bg);
+            dayNightOn = false; // TickDayNight picks this backdrop's layers and puts its sky back on the tiles
+        }
+
+        /// <summary>The shown backdrop's day/night layers (made on first use), or null when it has none.</summary>
+        DayNight DayNightFor()
+        {
+            if (shownBg == null) return null;
+            DayNight dn;
+            if (dayNights.TryGetValue(shownBg, out dn)) return dn;
+            dn = DayNight.For(bgId, shownBg);
+            if (dn != null)
+            {
+                dn.AddBack(Root, bgStrip);
+                dn.AddFront(Root, stage);
+                dn.Show(false);
+            }
+            dayNights[shownBg] = dn;
+            return dn;
         }
 
         void SetGlow(Texture2D glow)
@@ -273,6 +297,7 @@ namespace Lemrov.Unity.UI
             {
                 // On a ship the main lane shows the whole ship and crew; the other lanes are hidden (ApplyVisibility).
                 bool aboard = ship != null && l == lanes[0];
+                l.Root.EnableInClassList("lane-barred", !aboard); // aboard ship: no bar, the boat sits on the water
                 l.Chop = aboard ? Clip.Load(ship) : SceneKit.WorkerClip(l.Who, v, mat);
                 l.Idle = aboard ? Clip.Load(ship + "_idle") : SceneKit.WorkerClip(l.Who, v + "_idle", mat);
                 l.Stunned = aboard ? null : SceneKit.WorkerClip(l.Who, v + "_stunned", mat);
@@ -424,6 +449,14 @@ namespace Lemrov.Unity.UI
             l.Popups.Add(l.Streak);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Tree);
+            l.Bar = Ui.Div("lane-bar");
+            l.Bar.pickingMode = PickingMode.Ignore;
+            l.BarFill = Ui.Div("lane-bar-fill");
+            l.BarFill.pickingMode = PickingMode.Ignore;
+            l.Bar.Add(l.BarFill);
+            Ui.Show(l.Bar, false);
+            l.Root.Add(l.Bar);
+            l.Root.AddToClassList("lane-barred"); // stands a little higher, over its bar
             l.Root.Add(l.Popups);
             return l;
         }
@@ -437,7 +470,7 @@ namespace Lemrov.Unity.UI
             var lane = Ship ? lanes[0] : lanes[Math.Min(info.Member, lanes.Count - 1)];
             if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
-            if (info.Failed) { Caught(lane, info.Damage); return; }
+            if (info.Failed) { Caught(lane, info.Member == 0 ? info.Damage : 0); return; } // a worker's Stature is hidden
             sessionLogs++;
             Land(lane, info);
         }
@@ -713,7 +746,7 @@ namespace Lemrov.Unity.UI
             {
                 node = want;
                 var nodeBg = node != null ? Art.Load("Anim", "bg_" + node.Id) : null;
-                SetBackground(nodeBg != null ? nodeBg : skillBg); // not ??: Unity's null check
+                if (nodeBg != null) SetBackground(nodeBg, node.Id); else SetBackground(skillBg, skill.Id); // not ??: Unity's null check
                 SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
                 hits = sessionLogs = 0;
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
@@ -735,6 +768,8 @@ namespace Lemrov.Unity.UI
             ScrollBackground(dt, (active != null || fm) && !stunned);
             PulseGlow();
             TickDayNight(dt);
+            if (fm || active == null || Ship)
+                foreach (var l in lanes) SyncBar(l, false, 0, 0); // bars only for a crew at work on land
             if (fm)
             {
                 TickForemanScene(dt);
@@ -751,6 +786,7 @@ namespace Lemrov.Unity.UI
                 l.SinceImpact += dt;
                 // Each member swings on their own: a click pushes only yours, a caught thief is stunned alone.
                 bool down = Ship ? stunned : sa != null && sa.MemberStunLeft(i) > 0;
+                if (!Ship && sa != null) SyncLaneBar(l, sa, i);
                 if (active == null || down)
                 {
                     var rest = down && l.Stunned != null ? l.Stunned : l.Idle;
@@ -764,21 +800,28 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// Day and night: while on and the skill's own backdrop shows, the tiles show its recoloured sky (the land, sun,
-        /// moon and stars are DayNight's layers) and every sprite on stage takes its tint.
+        /// Day and night: while on and the shown backdrop has layers (the skill's own, a tree's), the tiles show its
+        /// recoloured sky (the land, sun, moon and stars are DayNight's layers) and every sprite on stage takes its tint.
+        /// A new backdrop (another tree) hides the old one's layers and shows its own.
         /// </summary>
         void TickDayNight(float dt)
         {
-            if (dayNight == null) return;
-            bool on = shownBg == skillBg && Settings.DayNight != Settings.DayNightOff;
-            if (on != dayNightOn)
+            var dn = DayNightFor();
+            if (dn != dayNight)
+            {
+                if (dayNight != null) dayNight.Show(false);
+                dayNight = dn;
+                if (dn != null) dn.Scroll(bgShown);
+            }
+            bool on = dn != null && Settings.DayNight != Settings.DayNightOff;
+            if (on != dayNightOn) // SetBackground resets it: a new backdrop shows as drawn until here
             {
                 dayNightOn = on;
-                dayNight.Show(on);
-                SceneKit.SetTiles(bgTiles, on ? dayNight.Sky : shownBg);
+                dn.Show(on); // on differs from false only when dn has layers
+                SceneKit.SetTiles(bgTiles, on ? dn.Sky : shownBg);
             }
-            if (on) dayNight.Tick(dt, Root.resolvedStyle.width, Settings.DayNight);
-            TintSprites(dayNight.Tint);
+            if (on) dn.Tick(dt, Root.resolvedStyle.width, Settings.DayNight);
+            TintSprites(on ? dn.Tint : Color.white);
         }
 
         /// <summary>Foraging: the picks so far fill the basket on the worker's back (a level every few picks; empty for a
@@ -849,6 +892,32 @@ namespace Lemrov.Unity.UI
                 double until = ((j - hits) % m + m) % m + (1 - (total - hits));
                 l.Worker.Show(l.Chop, Frame(l, 1 - until / m));
             }
+        }
+
+        /// <summary>The bar at a crew member's feet: their swing in gold; while stunned, red draining as the stun runs out
+        /// (purple for a knockout).</summary>
+        void SyncLaneBar(Lane l, SkillAction sa, int i)
+        {
+            double stun = sa.MemberStunLeft(i);
+            if (stun <= 0) { SyncBar(l, true, sa.MemberProgress01(i), 0); return; }
+            bool ko = sa.MemberKnockedOut(i);
+            double total = ko ? PlayerHealth.KnockoutSeconds(game.Content, game.State) : sa.Node.Theft != null ? sa.Node.Theft.StunSeconds : stun;
+            SyncBar(l, true, total > 0 ? stun / total : 0, ko ? 2 : 1);
+        }
+
+        /// <summary>Shows a lane's bar (state 0 swing, 1 stunned, 2 knocked out), restyled only when it changes.</summary>
+        static void SyncBar(Lane l, bool show, double fill, int state)
+        {
+            if (l.Bar == null) return;
+            int key = show ? state * 1000 + (int)Math.Round(Math.Max(0, Math.Min(1, fill)) * 200) : -1;
+            if (key == l.BarShown) return;
+            bool was = l.BarShown >= 0;
+            l.BarShown = key;
+            if (was != show) Ui.Show(l.Bar, show);
+            if (!show) return;
+            l.Bar.EnableInClassList("lane-bar-stun", state == 1);
+            l.Bar.EnableInClassList("lane-bar-ko", state == 2);
+            l.BarFill.style.width = Length.Percent((key % 1000) / 2f);
         }
 
         /// <summary>A lane's wind-up: its member's own swing (aboard ship, whoever lands next).</summary>

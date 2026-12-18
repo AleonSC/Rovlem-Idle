@@ -37,6 +37,35 @@ namespace Lemrov
             if (s.PlayerStature < max) s.PlayerStature = Math.Min(max, s.PlayerStature + max * GameRules.StatureRegenPerSecond * seconds);
         }
 
+        // ---- Workers: each has their own hidden Stature (same max and regen as yours; they drink no tea). ----
+
+        /// <summary>Worker w's Stature now (w = 0 for the first worker).</summary>
+        public static double WorkerCurrent(GameState s, int w)
+        {
+            return w < s.WorkerStature.Count && s.WorkerStature[w] >= 0 ? s.WorkerStature[w] : Max(s);
+        }
+
+        /// <summary>Worker w was caught: they lose their own Stature, not yours. Stops at 0.</summary>
+        public static void HurtWorker(GameState s, int w, double damage)
+        {
+            while (s.WorkerStature.Count <= w) s.WorkerStature.Add(-1);
+            s.WorkerStature[w] = Math.Max(0, WorkerCurrent(s, w) - damage);
+        }
+
+        public static void RefillWorker(GameState s, int w) { if (w < s.WorkerStature.Count) s.WorkerStature[w] = -1; }
+
+        /// <summary>Workers' Stature regenerates at your rate while thieving; a full one goes back to "full" (-1).</summary>
+        public static void RegenWorkers(GameState s, double seconds)
+        {
+            double max = Max(s);
+            for (int w = 0; w < s.WorkerStature.Count; w++)
+            {
+                if (s.WorkerStature[w] < 0) continue;
+                double v = s.WorkerStature[w] + max * GameRules.StatureRegenPerSecond * seconds;
+                s.WorkerStature[w] = v >= max ? -1 : v;
+            }
+        }
+
         /// <summary>Drink the chosen tea while below <see cref="GameRules.TeaThreshold"/>.</summary>
         public static void AutoDrink(Game game)
         {

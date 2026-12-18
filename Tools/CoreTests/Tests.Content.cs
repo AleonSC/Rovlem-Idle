@@ -249,6 +249,14 @@ static partial class Tests
             if (!File.Exists(art + "Backdrops/" + Devotion.BackdropId(g) + ".png")) missing.Add("Backdrops/" + Devotion.BackdropId(g));
             if (!File.Exists(art + "BackdropGlow/" + Devotion.BackdropId(g) + ".png")) missing.Add("BackdropGlow/" + Devotion.BackdropId(g));
         }
+        // Woodcutting's tree scenes (ArtGen tree_scenes.py): every tree has its own forest behind the node list (with its
+        // blur) and behind the work scene (Anim/bg_<tree>, with a DayLight spec for day and night).
+        foreach (var n in content.Skill("woodcutting").Nodes)
+        {
+            if (!File.Exists(art + "TreeBackdrops/" + n.Id + ".png")) missing.Add("TreeBackdrops/" + n.Id);
+            if (!File.Exists(art + "TreeBackdropBlur/" + n.Id + ".png")) missing.Add("TreeBackdropBlur/" + n.Id);
+            if (!File.Exists(art + "Anim/bg_" + n.Id + ".png")) missing.Add("Anim/bg_" + n.Id);
+        }
         // Fishing's underwater backdrops (ArtGen underwater.py, UnderwaterFish.cs): every spot has its water (its own scene or
         // its Group's) with a blurred copy, and catches at least one raw fish to swim in it.
         foreach (var n in content.Skill("fishing").Nodes)

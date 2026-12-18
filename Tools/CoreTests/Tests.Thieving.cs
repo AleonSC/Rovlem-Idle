@@ -298,9 +298,25 @@ static partial class Tests
         g.ActiveClick();
         g.Tick(swing * 0.85);
         Check(sa.MemberStunLeft(0) > 0 && sa.MemberStunLeft(1) == 0 && sa.MemberProgress01(1) > 0.8, "you're caught, the worker keeps going");
-        double mineLeft = sa.StunLeft;
+        double mineLeft = sa.StunLeft, yoursBefore = PlayerStature.Current(g.State);
         g.Tick(swing * 0.2);
         Check(sa.MemberStunLeft(1) > 0 && Math.Abs(sa.StunLeft - (mineLeft - swing * 0.2)) < 1e-9, "the worker is caught on their own swing");
+
+        // Each worker has their own hidden Stature: the worker's hit came off theirs, not yours (yours only regenerated).
+        double max = PlayerStature.Max(g.State), theirs = PlayerStature.WorkerCurrent(g.State, 0);
+        double regen = max * GameRules.StatureRegenPerSecond * swing * 0.2;
+        Check(theirs < max && Math.Abs(PlayerStature.Current(g.State) - Math.Min(max, yoursBefore + regen)) < 1e-6,
+            "the worker lost their own Stature, not yours: worker " + theirs);
+        g.SyncState();
+        var g2 = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(Math.Abs(PlayerStature.WorkerCurrent(g2.State, 0) - theirs) < 1e-9, "the worker's Stature is saved");
+        g.State.WorkerStature[0] = 1; // one more catch knocks the worker out
+        // Knocked out alone: the worker drops to 0 and gets the long stun; you don't.
+        int kos = 0;
+        g.ActionCompleted += i => { if (i.KnockedOut && i.Member == 1) kos++; };
+        for (int k = 0; k < 400 && kos == 0; k++) { g.State.PlayerStature = max; g.Tick(0.5); }
+        Check(kos == 1 && sa.MemberKnockedOut(1) && PlayerStature.WorkerCurrent(g.State, 0) == max && g.State.Stats.Get(Stat.KnockedOut) == 0,
+            "the worker is knocked out alone, their Stature refilled");
     }
 
     static void StatureTeas()
