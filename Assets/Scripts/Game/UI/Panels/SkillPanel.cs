@@ -1019,12 +1019,14 @@ namespace Lemrov.Unity.UI
                 // The header is a dim banner strip: chevron, framed icon, TITLE, the count box, a fading rule, the fold pair.
                 var head = Head = Banner.DimCard("row", "node-group-head");
                 head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
-                // The icon is what the group's first node makes: for a metal, its bar. A rank's group (Sailing) shows
-                // its workplace: the skiff, the ship.
+                // The icon is what the group's first node makes: for a metal, its bar. A group named after a rank
+                // (Sailing) shows its workplace: the skiff, the ship. (Other groups that merely start at a rank's level,
+                // like Smithing's Titanium, keep their bar.)
                 var rank = Ranks.Needed(panel.game.Content, first);
                 if (first.Outputs.Count > 0)
                 {
-                    string id = rank != null && rank.WorkplaceId != null ? rank.WorkplaceId : first.Outputs[0].ItemId;
+                    bool rankGroup = rank != null && rank.WorkplaceId != null && rank.Name == Name;
+                    string id = rankGroup ? rank.WorkplaceId : first.Outputs[0].ItemId;
                     head.Add(Banner.Frame(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"), "node-group-frame"));
                 }
                 // CORE ORES: the title in big gold caps.
