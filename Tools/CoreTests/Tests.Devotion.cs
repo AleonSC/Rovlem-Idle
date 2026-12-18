@@ -265,10 +265,11 @@ static partial class Tests
         g.SetIncenseAuto(true);
         OneAction(g, pyre);
         Check(g.State.Censer.Actions == 24 && g.State.Bank.Count("incense_ash") == 0, "auto-light relights before a burn");
-        // Any Devotion action uses a charge, not just pyre burns: making incense too.
+        // Making incense doesn't use a charge (other Devotion actions do).
         Check(g.StartSkill(Devotion.SkillId, "make_incense_sage", out why), "make again: " + why);
         OneAction(g, make);
-        Check(g.State.Censer.Actions == 23 && g.State.Stats.Get(Stat.IncenseActions) == 5, "making incense uses a charge: " + g.State.Censer.Actions);
+        Check(g.State.Censer.Actions == 24 && g.State.Stats.Get(Stat.IncenseActions) == 4, "making incense uses no charge: " + g.State.Censer.Actions);
+        Check(Incense.UsesCharge(Devotion.SkillId, pyre) && !Incense.UsesCharge(Devotion.SkillId, make) && !Incense.UsesCharge("cooking", pyre), "which actions use a charge");
 
         // Sage spares offerings.
         var s = DevotionGame("solenne", 99, 3);
@@ -297,7 +298,7 @@ static partial class Tests
         // Saved, and checked against the content on load.
         g.SyncState();
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(back.Censer.ItemId == "incense_ash" && back.Censer.Actions == 23 && back.Censer.Auto, "censer saved");
+        Check(back.Censer.ItemId == "incense_ash" && back.Censer.Actions == 24 && back.Censer.Auto, "censer saved");
         back.Censer.ItemId = "no_such_item";
         Incense.Normalize(content, back);
         Check(back.Censer.ItemId == null && back.Censer.Actions == 0, "unknown incense dropped");

@@ -103,7 +103,7 @@ namespace Lemrov.Unity.UI
                 HoverCard.Hint(putOut, "Put the censer out. An untouched stick goes back to your bank; a started one is used up.");
                 ctl.Add(putOut);
                 body.Add(ctl);
-                Layer = Popup.Open(from, Icon, "Censer", Ui.Text("One stick burns at a time and loses a charge on every Devotion action, offline too. Incense only helps Devotion."), body, "censer-popup");
+                Layer = Popup.Open(from, Icon, "Censer", Ui.Text("One stick burns at a time and loses a charge on every Devotion action (not making incense), offline too. Incense only helps Devotion."), body, "censer-popup");
                 Refresh();
             }
 

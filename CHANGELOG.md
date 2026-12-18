@@ -4,7 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
-- Devotion: a stick of incense now lasts a number of Devotion actions (any pyre burn or incense made), not just pyre burns. The Censer window's incense list is gone: click the empty incense slot to pick one from your bank, like the food and potion pickers
+- Devotion: a stick of incense now lasts a number of Devotion actions (making incense doesn't count), not just pyre burns. The Censer window's incense list is gone: click the empty incense slot to pick one from your bank, like the food and potion pickers
 - Devotion: your patron's statue in the temple now glows softly, brightening and dimming in their light
 - Work scene: each worker now stands over a thin bar of their own swing: gold while working, red while stunned, purple while knocked out
 - Thieving workers now have their own hidden Stature: a caught worker loses theirs instead of yours, and is knocked out alone when it runs out

@@ -81,7 +81,7 @@ namespace Lemrov
             RaiseCenser();
         }
 
-        /// <summary>After a Devotion action (a pyre burn or incense made): the lit stick loses a charge; when it burns out the next is lit if Auto-light is on.</summary>
+        /// <summary>After a Devotion action (any but making incense): the lit stick loses a charge; when it burns out the next is lit if Auto-light is on.</summary>
         internal void SpendIncense()
         {
             var p = State.Censer;

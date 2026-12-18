@@ -459,9 +459,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Incense** (`Core/Devotion/Incense.cs`, `Core/Game.Incense.cs`, `ContentDb.IncenseRecipes`): Devotion's "Incense"
     recipes roll herbs and Ash into sticks (`ItemDef.Incense`: Actions plus Favor, Spare, Speed, Relic and Share
     fractions). One stick burns in the **censer** at a time (`State.Censer`,
-    `Game.LightIncense`/`PutOutIncense`/`SetIncenseAuto`) and loses a charge per Devotion action, pyre burns and incense making alike (`SpendIncense` at the end of
+    `Game.LightIncense`/`PutOutIncense`/`SetIncenseAuto`) and loses a charge per Devotion action, all but incense making (`Incense.UsesCharge`; `SpendIncense` at the end of
     `SkillAction.Complete`); with Auto-light on the next one of the same incense is lit from the bank (`RefillIncense`
-    before each Devotion action). Ash Cone 5 (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster),
+    before each such action). Ash Cone 5 (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster),
     Lavender 50 (+25% favor), Moonleaf 60 (relics twice as often), Glowcap 80 (10% of each burn's favor to every other
     open god), Starbloom 95 (+40% favor, 20% spare). Only Devotion: skilling potions still work alongside. Saved as
     "devotion"/"censer" (additive). UI: `Widgets/CenserBar.cs`, an icon top right of the work scene (actions bar and

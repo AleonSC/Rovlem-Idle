@@ -4,7 +4,7 @@ namespace Lemrov
 {
     /// <summary>
     /// A stick of Devotion incense (<see cref="ItemDef.Incense"/>): lit in the censer, it helps every pyre burn and lasts
-    /// <see cref="Actions"/> Devotion actions (any pyre burn or incense made). Each effect is a fraction; 0 = none.
+    /// <see cref="Actions"/> Devotion actions (any but making incense: <see cref="Incense.UsesCharge"/>). Each effect is a fraction; 0 = none.
     /// </summary>
     public sealed class IncenseDef
     {
@@ -34,6 +34,14 @@ namespace Lemrov
     /// <summary>Devotion's censer: one stick of incense burns at a time, one charge per Devotion action (Game.Incense.cs).</summary>
     public static class Incense
     {
+        /// <summary>Does this action use a charge of the lit stick? Every Devotion action but making incense.</summary>
+        public static bool UsesCharge(string skillId, NodeDef node)
+        {
+            if (skillId != Devotion.SkillId || node == null) return false;
+            foreach (var o in node.Outputs) if (o.ItemId != null && o.ItemId.StartsWith("incense_")) return false;
+            return true;
+        }
+
         /// <summary>The lit stick's incense, or null.</summary>
         public static IncenseDef Lit(GameContent c, GameState s)
         {

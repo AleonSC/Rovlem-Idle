@@ -116,7 +116,7 @@ and, at 99, gloves with a perk of their own.
   finishes staves.
 - **Herblore**: 14 potions; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
-  their blessing works in part or in full. Extras: relics, incense (one stick in the censer, lasting 25-30 Devotion actions of any kind), and an altar where Husbandry animals start a Rite
+  their blessing works in part or in full. Extras: relics, incense (one stick in the censer, lasting 25-30 Devotion actions; making incense doesn't count), and an altar where Husbandry animals start a Rite
   (full blessing for hours). The temple behind the pyres is bare grey stone with a blank statue until you choose a
   patron; then it takes their colours and light, the window shows their sky, the statue becomes them (glowing softly
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
