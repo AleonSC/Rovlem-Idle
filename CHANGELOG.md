@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Fishing, Sailing, Cooking, Devotion: new work animations. The line sags to the float, a nibble dips the rod and the bite bends it before the yank; crew jobs haul the rope hand over hand onto a growing coil; the pan slides on the range and tosses the food; the censer swings in wide arcs with a trail of smoke, in front of the pyre. The body dips with each stroke
 - Recipes that make a rank item (Tool Chest, Mine Cart, Rowboat...) stand out: a gold edge, a "RANK ITEM" ribbon, a seal with the skill it's for and a plank naming the rank (it reads "CLAIM: ..." once you can claim it)
 - Wiki: a recipe that makes a workplace (Tool Chest, Mine Cart, Rowboat...) now says which rank it claims, under "Used for"
 - Foraging: the work scene now shows each plant's own place too (the flax meadow, the hedgerow lane, the henhouse yard, the sea cliff, the glowing hollow...), with day and night, in place of the same meadow for every plant

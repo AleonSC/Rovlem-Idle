@@ -1,5 +1,5 @@
 """Fishing, Sailing (crew jobs), Cooking and Devotion: work-scene animation rework mockup (current vs proposed).
-Poses in stiff_poses.py (same shape as Tools/ArtGen/art/craft_poses.py).
+Poses in Tools/ArtGen/art/stiff_poses.py (same shape as Tools/ArtGen/art/craft_poses.py).
 Run: python3 mockups/stiff-anims/proposed.py   (writes PNGs/GIFs next to this file)
 """
 import os
@@ -7,11 +7,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../../Tools/ArtGen"))
-sys.path.insert(0, HERE)
 from PIL import Image  # noqa: E402
 
 import anim  # noqa: E402
-import stiff_poses  # noqa: E402
+from art import stiff_poses  # noqa: E402
 from artgen import hexc  # noqa: E402
 
 A = os.path.join(HERE, "../../Assets/Resources/Art/Anim")

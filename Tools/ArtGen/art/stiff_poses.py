@@ -1,10 +1,13 @@
-"""Mockup poses for Fishing ("fish"), Sailing's crew jobs ("sail"), Cooking ("cook") and Devotion ("pray"): the stiff
-swings get real motion (mockups/stiff-anims). Same 7-frame contract as every worker verb: 0-4 run with the action's
+"""Work-scene poses for Fishing ("fish"), Sailing's crew jobs ("sail"), Cooking ("cook") and Devotion ("pray"): the stiff
+swings get real motion (anim.py player_clips; mockups/stiff-anims). Same 7-frame contract as every worker verb: 0-4 run with the action's
 progress, 5 lands on completion, 6 recovers. Positions are lane px (the 48x48 worker frame sits at X0).
 - fish: wait with the rod low and the line sagging, a nibble dips the tip, the bite bends the rod, a yank up, slack.
 - sail: hand over hand up the halyard (the rope runs block - hands - the coil at the feet), a heave, tie off low.
 - cook: the pan slides on the hob, sizzling, is lifted, tossed (the food flips up out of it) and caught.
-- pray: the censer swings on its chain in widening arcs with a trail of smoke, a big swing at the pyre, a bow."""
+- pray: the censer swings on its chain in widening arcs with a trail of smoke, a big swing at the pyre, a bow (the
+  worker is drawn in front of the pyre, WorkScene.WorkerInFront).
+Idle: frame 0 with nothing flying; the fishing rod is held up with its float reeled in under the tip (the spot's
+"rest" clip has no float). The reel, the censer and the line's float are the tool tier where they have metal."""
 import math
 
 from PIL import ImageDraw
@@ -23,7 +26,8 @@ FLOAT = (55, 31)
 FISH = [(40, 0, "sag", 0), (44, 0, "sag", 0), (42, 0, "sag", 0), (34, 1, "taut", 1), (28, 3, "taut", 1),
         (80, 4, "up", 0), (58, 0, "sag", 0)]
 ROD = 22  # rod length px
-CATCH = (53, 22)  # where the leaping catch hangs on the line (the spot's hit clip)
+CATCH = (53, 22)
+IDLE_ROD = 6  # the idle rod: the recover frame's angle  # where the leaping catch hangs on the line (the spot's hit clip)
 
 # sail: (near hand, far hand, bob, coil size)
 BLOCK, COIL = (53, 8), (18, 44)
@@ -67,7 +71,7 @@ def _censer(i):
 def pose(verb, i, body, look, steel, bob=0, idle=False):
     skin, cloth = hexc(look["skin"]), wardrobe.sleeve(hexc(look["cloth"]))
     if idle:
-        i = 0
+        i = IDLE_ROD if verb == "fish" else 0
 
     def arm(c, h, far=False):
         sx, sy = _n((SHOULDER[0], SHOULDER[1] + bob))
@@ -97,6 +101,9 @@ def pose(verb, i, body, look, steel, bob=0, idle=False):
             near, far, _, _ = SAIL[i]
             arm(c, far, True)
             body(c)
+            cx, cy = _n((X0 + 0.24 * 48, 0.75 * 48 + bob))  # the tier's compass at the belt
+            c.circle(cx, cy, 0.035, shade(steel, 0.7))
+            c.circle(cx, cy, 0.022, steel)
             arm(c, near)
             hand(c, far, True)
             hand(c, near)
@@ -134,6 +141,11 @@ def fx(img, verb, i, idle=False, steel=(140, 138, 134, 255)):
     def P(p):
         return (p[0] - X0, p[1])
 
+    if verb == "fish" and idle:  # reeled in: the float hangs just under the tip
+        _, t, _ = _rod_tip(IDLE_ROD)
+        d.line([P(t), P((t[0], t[1] + 4))], fill=LINE)
+        d.ellipse([P((t[0] - 1, t[1] + 4)), P((t[0] + 1, t[1] + 6))], fill=hexc("#e04a3a"))
+        return img
     if idle:
         i = 0
     if verb == "fish":

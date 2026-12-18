@@ -1,6 +1,6 @@
 # Fishing, Sailing, Cooking, Devotion: animation rework (mockup)
 
-Not approved yet. Before: the arm and tool move a little while the rest stays fixed (a rigid fishing line, a rope that
+Approved 2026-12-18 and built (`Tools/ArtGen/art/stiff_poses.py`). Before: the arm and tool move a little while the rest stays fixed (a rigid fishing line, a rope that
 never moves through the hands, a pan that barely shifts, a tiny censer swing). In each GIF: current on the left,
 proposed on the right.
 
@@ -15,5 +15,5 @@ proposed on the right.
 - All four: the body dips with each stroke. Same 7 frames as every other verb.
 
 Not included: Smelting (its tongs and crucible were approved today) and the Skipper/Captain voyages (their own boat clips).
-`storyboard.png`: the current row above the proposed row. Poses: `stiff_poses.py`.
+`storyboard.png`: the current row above the proposed row. Poses: `Tools/ArtGen/art/stiff_poses.py`.
 Render: `python3 mockups/stiff-anims/proposed.py` (uses Tools/ArtGen).

@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stun, tree_scenes, wardrobe
+from art import care_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -320,8 +320,8 @@ SPOTS = {
     "spot_anglerfish": ("#10141c", "lure", "#d8ff9a"),
     "spot_leviathan_pool": ("#1a1030", "lure", "#e0c0ff"),
 }
-# Where the line meets the water in the spot's frame: the fishing rod's line ends at the player frame's right edge
-# (player_draw, tool "fish"), TREE_OFFSET left of the spot frame.
+# Where the line meets the water in the spot's frame: the fishing line ends here (art/stiff_poses.py FLOAT, in lane px),
+# TREE_OFFSET left of the spot frame.
 BOB = (47 - TREE_OFFSET, 32)
 RIPPLE = (190, 225, 240)
 
@@ -1077,7 +1077,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             c.circle(0.44, 0.72 + b, 0.03, skin)
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16, "tend": 0.48, "build": 0.34}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "forage": 0.30, "harvest": 0.46, "survey": 0.34, "tend": 0.48, "build": 0.34}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "survey":  # a leather spyglass with rings in the tier's metal
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (hx + ca * 0.10, hy - sa * 0.10)], hexc("#6b4426"), 0.08)
@@ -1097,30 +1097,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             c.line([(tx + px * 0.08, ty + py * 0.08), (tx + px * 0.08 + ca * 0.04, ty + py * 0.08 - sa * 0.04)], shade(steel, 1.4), 0.02)
             c.circle(hx, hy, 0.03, skin)
             return
-        if tool == "pray":  # a censer swinging on its chain (the tool tier), trailing smoke
-            c.line([(hx, hy), (tx, ty + 0.10)], shade(steel, 0.8), 0.015)
-            c.ellipse(tx - 0.05, ty + 0.10, tx + 0.05, ty + 0.18, shade(steel, 0.7))
-            c.ellipse(tx - 0.05, ty + 0.09, tx + 0.05, ty + 0.16, steel)
-            c.circle(tx + 0.07, ty + 0.06, 0.025, (200, 196, 190, 170))
-            c.circle(tx + 0.10, ty + 0.01, 0.02, (200, 196, 190, 110))
-            c.circle(hx, hy, 0.03, skin)
-            return
-        if tool == "sail":  # hauling a line up to the rigging; the tier's compass hangs at the belt
-            c.line([(tx, ty), (0.98, 0.04)], hexc("#d9c79a"), 0.025)
-            c.line([(tx, ty), (tx - 0.05, 0.90)], shade(hexc("#d9c79a"), 0.8), 0.02)  # the slack end
-            c.line([(hx, hy), (tx, ty)], skin, 0.055)
-            c.circle(0.24, 0.75 + b, 0.035, shade(steel, 0.7))
-            c.circle(0.24, 0.75 + b, 0.022, steel)
-            c.circle(tx, ty, 0.035, skin)
-        elif tool == "fish":
-            c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.03)
-            c.line([(hx + ca * 0.10, hy - sa * 0.10), (hx + ca * 0.16, hy - sa * 0.16)], steel, 0.04)  # reel
-            if idle:  # reeled in: the float hangs just under the tip
-                c.line([(tx, ty), (tx, ty + 0.08)], (225, 225, 215, 200), 0.012)
-                c.circle(tx, ty + 0.09, 0.018, hexc("#e04a3a"))
-            else:
-                c.line([(tx, ty), (0.985, 0.66)], (225, 225, 215, 200), 0.012)  # line out to the float (spot_clips BOB)
-        elif tool == "forage":  # sickle: short grip, a hooked blade curving forward (the tool tier)
+        if tool == "forage":  # sickle: short grip, a hooked blade curving forward (the tool tier)
             gx, gy = hx + ca * 0.08, hy - sa * 0.08
             c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.045)
             mx, my = gx + ca * 0.12 - px * 0.04, gy - sa * 0.12 - py * 0.04
@@ -1136,11 +1113,6 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             for k in (-0.04, 0.0, 0.04):
                 bx, by = tx + px * k, ty + py * k
                 c.line([(bx, by), (bx + ca * 0.12, by - sa * 0.12)], steel, 0.022)
-        elif tool == "cook":
-            c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], hexc("#2c2f35"), 0.04)
-            c.ellipse(tx - 0.02, ty - 0.035, tx + 0.20, ty + 0.035, OUTLINE)  # pan, always level
-            c.ellipse(tx - 0.01, ty - 0.025, tx + 0.19, ty + 0.02, hexc("#3f434b"))
-            c.ellipse(tx + 0.04, ty - 0.035, tx + 0.13, ty, hexc("#e8946a"))  # food in the pan
         else:
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.045)
             if tool == "chop":
@@ -1176,18 +1148,14 @@ VERB_POSES = {
     "chop": PLAYER_CHOP,
     "mine": (44, 70, 96, 118, 78, 38, 47),     # the point lands on the rock's crown (ROCK_STRIKE), never through it
     "smith": (30, 52, 76, 100, 58, 19, 27),   # drawn over the anvil: the face lands on the bar (anvil_clips spark), never below it
-    "fish": (40, 44, 48, 52, 58, 80, 66),     # tension builds, then a yank up on the catch
-    "cook": (2, 6, 10, 6, 2, 28, 12),         # gentle shuffling, then a flip
     "steal": (-70, -60, -48, -36, -20, -4, -45),  # creep the hand towards the pocket
     "forage": (-40, -30, -18, -6, -24, -58, -44),  # reach in among the stems, then a low cut
-    "sail": (20, 40, 60, 75, 45, 5, 15),             # reach up the line, then haul it down hand over hand
     "harvest": (-20, 10, 40, 70, 30, -25, -30),      # lift the hoe, then chop it into the bed
     "survey": (-10, 5, 18, 26, 30, 4, -6),            # raise the spyglass to the eye, hold, lower it on the sighting
-    "pray": (-20, -5, 10, 25, 40, 55, 10),             # swing the censer up over the pyre, then let it fall back
     "tend": (-35, -25, -5, 20, 40, -10, -30),          # dig the fork into the straw, then pitch it up
     "build": (30, 52, 76, 100, 58, 14, 22),            # raise the hammer, then knock it down onto the piece
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 58, "cook": 2, "steal": -75, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25, "tend": -50, "build": -55}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "steal": -75, "forage": -55, "harvest": -55, "survey": -20, "tend": -50, "build": -55}
 # Skill -> verb (WorkScene.cs has the same table).
 SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build"}
 
@@ -1463,6 +1431,13 @@ def player_clips(who="player", metal=None, verb="chop"):
             f = render48(craft_poses.pose(verb, i, body, look, steel, b, idle))
             return f if idle else craft_poses.fx(f, verb, i)
         return {verb: [craft(i, craft_poses.bob(verb, i)) for i in range(7)], verb + "_idle": [craft(0, b, True) for b in (0, 1)]}
+    if verb in stiff_poses.VERBS:  # the line, rope, pan and censer move with the body (art/stiff_poses.py)
+        look, steel = LOOKS[who], hexc(AXE_METALS[metal])
+
+        def stiff(i, b, idle=False):
+            body = player_pose(0, b, who, metal, "chop", arm=False)
+            return stiff_poses.fx(render48(stiff_poses.pose(verb, i, body, look, steel, b, idle)), verb, i, idle, steel)
+        return {verb: [stiff(i, stiff_poses.bob(verb, i)) for i in range(7)], verb + "_idle": [stiff(0, b, True) for b in (0, 1)]}
     if verb in CARE_VERBS:
         return {
             verb: [render48(care_pose(verb, i, 0, who, metal)) for i in range(7)],
