@@ -20,6 +20,17 @@ Entry format:
   works like the food and potion windows where you click the empty incense slot and it opens a window with all the
   available ones in your bank". Asked whether making incense should use a charge: "Skip incense making".
 
+## 2026-12-18: The top action box links to the current skill
+- Decision: clicking the top action box can open the skill being trained, but clicking the box must still work faster.
+  Built as: the icon square opens the skill (Combat for a fight); the rest of the box stays the fast-work click.
+- Why: "i want a way to click the bar at the top to visit the skill youre currently training but i like the click to
+  work faster".
+
+## 2026-12-18: Devotion's Altar under the Pyres
+- Decision: on the Devotion page the Altar section goes below the Pyres (Your Gods stays on top).
+- Why: "altar unlocks later".
+- Rejected: not given.
+
 ## 2026-12-18: A progress bar at each worker's feet
 - Decision: layout A from `mockups/worker-progress-bar`: a thin pixel bar under each worker (gold = swing, red = stun,
   purple = knockout), the figures raised slightly to fit it.

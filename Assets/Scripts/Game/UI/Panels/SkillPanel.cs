@@ -365,7 +365,7 @@ namespace Lemrov.Unity.UI
                 penField = new PenField(game, skill, toasts);
                 scroll.Add(penField.Root);
             }
-            // Devotion: your patron and the gods above the pyres.
+            // Devotion: your patron and the gods above the pyres (the Altar goes under them, below).
             if (skill.Id == Devotion.SkillId)
             {
                 shrine = new ShrineBar(game, toasts);
@@ -374,8 +374,6 @@ namespace Lemrov.Unity.UI
                 censer = new CenserBar(game, toasts);
                 if (sceneCard != null) sceneCard.Add(censer.Root);
                 else scroll.Add(censer.Root);
-                altar = new AltarBar(game, toasts);
-                scroll.Add(altar.Root);
             }
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -429,6 +427,12 @@ namespace Lemrov.Unity.UI
                 foreach (var x in groups) if (x.Name == n.Group) g = x;
                 if (g == null) { g = new NodeGroup(this, n); groups.Add(g); scroll.Add(g.Root); }
                 g.Add(card);
+            }
+            // Devotion: the Altar under the pyres (it opens later, at Devotion level 20).
+            if (skill.Id == Devotion.SkillId)
+            {
+                altar = new AltarBar(game, toasts);
+                scroll.Add(altar.Root);
             }
             if (style)
             {
