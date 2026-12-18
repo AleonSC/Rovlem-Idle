@@ -1,0 +1,149 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#e6e9ef;background:#0e1520}
+img{image-rendering:pixelated}
+:root{--bg:#0e1520;--panel:#142031;--p2:#1a2840;--well:#101a29;--border:#2a3a55;--bl:#3a4d6b;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--dim:#9aa7bb;--good:#79a85a;--prof:#3b5b9a;--wax:#7a2a24}
+.screen{width:1500px;padding:28px 40px 36px}
+h1{font-size:22px;letter-spacing:3px;color:var(--gb);text-align:center}
+.sub{color:var(--dim);font-size:13px;text-align:center;margin:6px 0 22px}
+.rowhead{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.rowhead i{flex:1;height:1px;background:linear-gradient(90deg,var(--bl),transparent)}
+.rowhead small{font-weight:400;letter-spacing:0;color:var(--dim);font-size:12px}
+.row{display:flex;gap:18px;align-items:flex-start}
+.lbl{font-size:11px;color:var(--dim);text-align:center;margin-top:6px;letter-spacing:1px}
+/* ---- the normal card (as in game) ---- */
+.card{width:270px;background:var(--panel);border:1px solid var(--gd);position:relative}
+.card::before{content:'';position:absolute;inset:3px;border:1px solid var(--border);pointer-events:none}
+.art{height:130px;position:relative;background:var(--well) url(blur_smithing.png) center/cover;border-bottom:2px solid var(--gd);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.art::after{content:'';position:absolute;inset:0;background:rgba(16,26,41,.55)}
+.art>*{position:relative;z-index:1}
+.art .item{width:84px;height:84px}
+.lv{position:absolute;left:10px;top:10px;border:1px solid var(--gold);background:var(--panel);color:var(--gb);font:700 12px Inter;letter-spacing:2px;padding:1px 8px;z-index:2}
+.q{position:absolute;left:10px;top:36px;border:1px solid var(--bl);background:var(--p2);font:700 11px Inter;padding:2px 8px;z-index:2}
+.body{padding:10px 10px 10px;position:relative}
+.name{text-align:center;font-size:19px;font-weight:700;margin:2px 0 8px}
+.timer{display:flex;justify-content:space-between;border:1px solid var(--bl);background:var(--well);padding:4px 10px;font-weight:700;font-size:14px}
+.timer span{display:flex;align-items:center;gap:6px}.timer img{width:16px;height:16px}
+.needs{display:flex;align-items:center;gap:8px;margin-top:7px;padding:4px 8px;border:1px solid var(--border);background:var(--well);font-size:13px}
+.needs img{width:22px;height:22px}.needs b{margin-left:auto;color:var(--good)}
+.prof{margin-top:7px;height:20px;border:1px solid var(--border);background:#0b111b;position:relative;font:700 12px Inter;text-align:center;line-height:18px}
+.prof i{position:absolute;left:0;top:0;bottom:0;background:var(--prof)}.prof span{position:relative}
+/* ---- A: Deed ---- */
+.A{border:2px solid var(--gold);box-shadow:0 0 0 1px #000,0 0 18px rgba(217,173,85,.25)}
+.A::before{border-color:var(--gd)}
+.A .art{border-bottom-color:var(--gold)}
+.A .art::before{content:'';position:absolute;inset:-40%;z-index:1;background:repeating-conic-gradient(from 0deg,rgba(243,205,117,.16) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 55%)}
+.A .art .glow{position:absolute;width:150px;height:150px;background:radial-gradient(circle,rgba(243,205,117,.35),transparent 65%)}
+.ribbon{position:absolute;top:112px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:flex-start}
+.ribbon .t{width:16px;height:19px}
+.ribbon b{display:block;background:var(--gold);color:#1c1408;font:800 11px Inter;letter-spacing:2px;padding:3px 12px;box-shadow:inset 0 2px 0 var(--gb),inset 0 -2px 0 #b48a3e;white-space:nowrap}
+.A .name{color:var(--gb)}
+.claims{display:flex;align-items:center;gap:8px;margin-top:7px;padding:5px 8px;border:1px solid var(--gold);background:linear-gradient(90deg,rgba(217,173,85,.16),rgba(217,173,85,.03))}
+.claims img{width:26px;height:26px;border:1px solid var(--gd);background:var(--well)}
+.claims div{font-size:12px;line-height:15px}.claims div b{color:var(--gb);font-size:13px}.claims div small{color:var(--dim)}
+.claims .st{margin-left:auto;font:700 10px Inter;letter-spacing:1.5px;padding:2px 6px;border:1px solid var(--gd);color:var(--gold)}
+.claims .st.ok{border-color:var(--good);color:var(--good)}
+/* ---- B: Seal ---- */
+.B .seal{position:absolute;right:16px;top:14px;width:44px;height:44px;z-index:3;transform:rotate(45deg);background:var(--wax);border:2px solid var(--gold);box-shadow:0 0 0 2px #000,0 0 10px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.B .seal img{width:26px;height:26px;transform:rotate(-45deg)}
+.B .art{background-color:#1b1a1d}
+.plankrow{margin-top:7px;display:flex;justify-content:center}
+.plank{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-style:solid;border-image:url(plank_wood.png) 4 4 3 4 fill/8px 8px 6px 8px;border-width:8px 8px 6px;height:28px;padding:0 8px;width:100%}
+.plank span{margin:-8px 0 -6px;font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--gb);text-shadow:0 1px 0 rgba(0,0,0,.8);white-space:nowrap}
+.plank small{margin:-8px 0 -6px;font-size:11px;color:#f0dcb0;text-shadow:0 1px 0 #000}
+.B .name small{display:block;font-size:11px;font-weight:600;color:var(--gold);letter-spacing:2px;margin-top:-1px}
+/* ---- C: Hand-off ---- */
+.C .art{justify-content:flex-end;gap:14px;padding:0 26px 0 0}
+.C .arrow{width:34px;height:14px;position:relative;z-index:1}
+.C .arrow::before{content:'';position:absolute;left:0;right:8px;top:5px;height:4px;background:var(--gold)}
+.C .arrow::after{content:'';position:absolute;right:0;top:0;border:7px solid transparent;border-left:9px solid var(--gold);border-right:0}
+.C .skill{width:62px;height:62px;border:2px solid var(--gold);background:var(--panel);display:flex;align-items:center;justify-content:center;outline:1px solid #000}
+.C .skill img{width:42px;height:42px}
+.C .rk{position:absolute;bottom:6px;right:16px;z-index:2;font:800 10px Inter;letter-spacing:1.5px;color:var(--gb);background:var(--panel);border:1px solid var(--gold);padding:1px 6px}
+.goal{margin-top:7px;height:22px;border:1px solid var(--gold);background:#0b111b;position:relative;font:700 12px Inter;text-align:center;line-height:20px}
+.goal i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8a6a2c,#b48a3e)}.goal span{position:relative;text-shadow:0 1px 0 #000}
+/* claimed */
+.done .art .item{filter:saturate(.5) brightness(.8)}
+.stamp{position:absolute;z-index:4;left:50%;top:62px;transform:translate(-50%,-50%) rotate(-8deg);border:2px solid var(--good);color:var(--good);font:800 15px Inter;letter-spacing:3px;padding:2px 12px;background:rgba(14,21,32,.85)}
+.note{max-width:1420px;margin:22px auto 0;color:var(--dim);font-size:13px;line-height:20px}
+.note b{color:var(--gb)}
+</style></head><body><div class="screen">
+<h1>◆ RANK-ITEM NODES ◆</h1>
+<div class="sub">Smithing → Tool Chest (claims Crafting Practitioner). A normal recipe card on the left for comparison; then not claimed yet, ready to claim, claimed.</div>
+
+<!-- ======== A ======== -->
+<div class="rowhead">A · DEED <small>— brighter gold frame, light rays behind the item, a "RANK ITEM" ribbon, and a "Claims" strip naming the skill and rank</small><i></i></div>
+<div class="row">
+ <div><div class="card"><div class="art"><img class="item" src="bronze_sword.png"></div><div class="lv">LV 7</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Bronze Sword</div><div class="timer"><span><img src="icon_time.png">4.0s</span><span><img src="icon_xp.png">+25 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>2</b></div><div class="prof"><i style="width:40%"></i><span>Proficiency 31</span></div></div></div><div class="lbl">NORMAL RECIPE</div></div>
+
+ <div><div class="card A"><div class="art"><div class="glow"></div><img class="item" src="tool_chest.png"></div>
+  <div class="ribbon"><img class="t" src="tail_l.png"><b>◆ RANK ITEM ◆</b><img class="t" src="tail_r.png"></div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest</div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="claims"><img src="crafting.png"><div><b>Crafting Practitioner</b><br><small>at Crafting Lv 40 · you're 3</small></div><span class="st">LV 40</span></div>
+  <div class="prof"><i style="width:0%"></i><span>Proficiency 0</span></div></div></div><div class="lbl">NOT CLAIMED YET</div></div>
+
+ <div><div class="card A"><div class="art"><div class="glow"></div><img class="item" src="tool_chest.png"></div>
+  <div class="ribbon"><img class="t" src="tail_l.png"><b>◆ RANK ITEM ◆</b><img class="t" src="tail_r.png"></div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest</div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="claims"><img src="crafting.png"><div><b>Crafting Practitioner</b><br><small>1 in your bank · claim it now</small></div><span class="st ok">READY</span></div>
+  <div class="prof"><i style="width:4%"></i><span>Proficiency 2</span></div></div></div><div class="lbl">READY TO CLAIM</div></div>
+
+ <div><div class="card A done"><div class="art"><img class="item" src="tool_chest.png"></div><div class="stamp">CLAIMED</div>
+  <div class="ribbon"><img class="t" src="tail_l.png"><b>◆ RANK ITEM ◆</b><img class="t" src="tail_r.png"></div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest</div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="claims"><img src="crafting.png"><div><b>Crafting Practitioner</b><br><small>you hold this rank</small></div><span class="st ok">DONE</span></div>
+  <div class="prof"><i style="width:4%"></i><span>Proficiency 2</span></div></div></div><div class="lbl">CLAIMED (rays off)</div></div>
+</div>
+
+<!-- ======== B ======== -->
+<div class="rowhead">B · SEAL <small>— the card stays plain; a gold-edged diamond seal with the skill's icon, and a wooden plank naming the rank</small><i></i></div>
+<div class="row">
+ <div style="width:270px"></div>
+ <div><div class="card B"><div class="art"><img class="item" src="tool_chest.png"></div><div class="seal"><img src="crafting.png"></div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest<small>RANK ITEM</small></div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="plankrow"><div class="plank"><span>CRAFTING PRACTITIONER · LV 40</span></div></div>
+  <div class="prof"><i style="width:0%"></i><span>Proficiency 0</span></div></div></div><div class="lbl">NOT CLAIMED YET</div></div>
+
+ <div><div class="card B"><div class="art"><img class="item" src="tool_chest.png"></div><div class="seal"><img src="crafting.png"></div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest<small>RANK ITEM</small></div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="plankrow"><div class="plank"><span>CLAIM: CRAFTING PRACTITIONER</span></div></div>
+  <div class="prof"><i style="width:4%"></i><span>Proficiency 2</span></div></div></div><div class="lbl">READY TO CLAIM (plank opens Crafting)</div></div>
+
+ <div><div class="card B done"><div class="art"><img class="item" src="tool_chest.png"></div><div class="stamp">CLAIMED</div><div class="seal" style="filter:grayscale(.7)"><img src="crafting.png"></div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest<small>RANK ITEM</small></div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="plankrow"><div class="plank" style="filter:brightness(.6)"><span>CRAFTING PRACTITIONER</span></div></div>
+  <div class="prof"><i style="width:4%"></i><span>Proficiency 2</span></div></div></div><div class="lbl">CLAIMED</div></div>
+</div>
+
+<!-- ======== C ======== -->
+<div class="rowhead">C · HAND-OFF <small>— the art shows the item going to the skill it's for, and a gold bar tracks that skill's level toward the rank</small><i></i></div>
+<div class="row">
+ <div style="width:270px"></div>
+ <div><div class="card C"><div class="art"><img class="item" src="tool_chest.png" style="width:72px;height:72px"><div class="arrow"></div><div class="skill"><img src="crafting.png"></div><div class="rk">PRACTITIONER</div></div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest</div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="goal"><i style="width:7.5%"></i><span>Crafting 3 / 40 for the rank</span></div>
+  <div class="prof"><i style="width:0%"></i><span>Proficiency 0</span></div></div></div><div class="lbl">NOT CLAIMED YET</div></div>
+
+ <div><div class="card C"><div class="art"><img class="item" src="tool_chest.png" style="width:72px;height:72px"><div class="arrow"></div><div class="skill"><img src="crafting.png"></div><div class="rk">PRACTITIONER</div></div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest</div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="goal"><i style="width:100%"></i><span>Ready: claim on the Crafting page</span></div>
+  <div class="prof"><i style="width:4%"></i><span>Proficiency 2</span></div></div></div><div class="lbl">READY TO CLAIM</div></div>
+
+ <div><div class="card C done"><div class="art"><img class="item" src="tool_chest.png" style="width:72px;height:72px"><div class="arrow" style="opacity:.4"></div><div class="skill"><img src="crafting.png"></div><div class="rk">PRACTITIONER</div></div><div class="stamp">CLAIMED</div><div class="lv">LV 10</div><div class="q">+ Queue</div>
+  <div class="body"><div class="name">Tool Chest</div><div class="timer"><span><img src="icon_time.png">6.0s</span><span><img src="icon_xp.png">+50 xp</span></div>
+  <div class="needs"><img src="bar_bronze.png">Bronze Bar <b>8</b></div>
+  <div class="goal" style="border-color:var(--good)"><i style="width:100%;background:#3f5a30"></i><span>You hold this rank</span></div>
+  <div class="prof"><i style="width:4%"></i><span>Proficiency 2</span></div></div></div><div class="lbl">CLAIMED</div></div>
+</div>
+<div class="note">All three: clicking the claim strip / seal / skill opens that skill's page at its Ranks. The same look goes on every workplace recipe (Mine Cart, Rowboat, Bellows, Skiff, Ship...), in whichever skill makes it.</div>
+</div></body></html>
