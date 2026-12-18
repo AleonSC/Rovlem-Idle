@@ -5,8 +5,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-18
 
 - Sailing: gulls now drift over the voyage scene by day, and after dark the lighthouse's beam sweeps to and fro over the harbour
+- Sound: mining now plays a deep pickaxe crack on the rock, taking turns between two takes, instead of the old clink
+- Cooking: the middle of the pantry behind the recipe list is now bare wall with just the round window and its ray (the hanging ham and pan and the counter with the cake and eggs are gone)
 - Sailing: behind the voyage list is now the vessel you're working, seen from afar. Idle it waits moored at the harbour pier; start a voyage and it casts off, unfurls its sails and heads out, then the harbour fades into that voyage's open sea and it keeps sailing on the swell (each voyage has its own vessel and horizon, with a storm at the Edge of the Map). It and the sailing scene above now follow the time of day: dawn, day, dusk and a starry night with the sun or moon, lanterns and the lighthouse lit after dark
-- Sound: new level-up jingle (a medieval fanfare) replaces the old one
+- Sound: new level-up jingle (a medieval fanfare) replaces the old one, played a little quieter
 - Cooking: the pantry behind the recipe list is now a close-up of its shelves (no floor), with bigger jars, bottles, cheese and bread, and darker and calmer like the forest and the mine so the cards stand out
 - Top bar: Stop works again (clicking it no longer resumes the action straight away)
 - Smithing: the forge behind the smiths is new: stone walls with shelves of bars and candles above the workers' heads, and a vent in the floor glowing with the lava below. The hearth and tool rack are gone, so the bar stays clear even with five hired smiths
