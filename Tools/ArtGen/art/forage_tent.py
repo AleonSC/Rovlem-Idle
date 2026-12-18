@@ -195,6 +195,15 @@ def tent(w, h, rng, floor, rows=1):
             d.line([x, y + 3, x + k, y + 3 + L - abs(k)], fill=hexc(leaf))
             if tip and k % 2 == 0:
                 d.point((x + k, y + 4 + L - abs(k)), fill=hexc(tip))
+    # the roof fades into shadow towards the top (under the lantern, which stays lit)
+    fade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fade)
+    reach = int(h * 0.55)
+    for y in range(reach):
+        t = 1 - y / reach
+        fd.line([0, y, w, y], fill=(14, 10, 8, int(215 * t * t)))
+    img.alpha_composite(fade)
+    d = ImageDraw.Draw(img)
     # the lantern
     ly = rope + 3
     glow(img, cx, ly + 10, (255, 190, 100), 0.8 * w / 432 + 0.5)
