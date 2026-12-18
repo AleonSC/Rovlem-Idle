@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Cooking: the middle of the pantry behind the recipe list is now bare wall with just the round window and its ray (the hanging ham and pan and the counter with the cake and eggs are gone)
 - Sound: new level-up jingle (a medieval fanfare) replaces the old one
 - Cooking: the pantry behind the recipe list is now a close-up of its shelves (no floor), with bigger jars, bottles, cheese and bread, and darker and calmer like the forest and the mine so the cards stand out
 - Top bar: Stop works again (clicking it no longer resumes the action straight away)

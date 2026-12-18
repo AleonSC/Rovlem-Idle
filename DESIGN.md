@@ -112,8 +112,8 @@ and, at 99, gloves with a perk of their own.
   never burns; the meat dishes can.
   Its scene: the cook works a cast-iron range (glowing firebox, a stew pot steaming at the back); each action flares
   the plate under the pan and puffs steam. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
-  shelves of preserves, wine, cheese and bread, a ham and a copper pan, a marble counter with a cake under a glass
-  dome, kept as dark and calm as the forest and the mine so the cards read over it. In both, one small round window high up follows the
+  shelves of preserves, wine, cheese and bread either side of bare wallpaper, with only the window between them, kept
+  as dark and calm as the forest and the mine so the cards read over it. In both, one small round window high up follows the
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
