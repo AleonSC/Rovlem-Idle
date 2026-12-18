@@ -66,18 +66,23 @@ namespace Lemrov.Unity.UI
             menuFx = new FxPaint(menuBg, null);
             UiRoot.Bleed(menuBg); // backdrop layers reach the screen edges, past the safe-area insets
             Root.Add(menuBg);
+            // The scene box sets where the scene ends (the whole screen; the top 46% in portrait). Its layers fill it
+            // and bleed past the insets, so the box (not the layers) carries the USS height.
+            var sceneBox = Ui.Div("menu-scene-box");
+            sceneBox.pickingMode = PickingMode.Ignore;
+            Root.Add(sceneBox);
             sceneBg = Ui.Div("menu-scene");
             sceneBg.pickingMode = PickingMode.Ignore;
-            UiRoot.Bleed(sceneBg);
-            Root.Add(sceneBg);
+            UiRoot.Bleed(sceneBg, false, true);
+            sceneBox.Add(sceneBg);
             sceneOld = Ui.Div("menu-scene", "menu-scene-old"); // the previous adventurer's scene, fading out on a switch
             sceneOld.pickingMode = PickingMode.Ignore;
-            UiRoot.Bleed(sceneOld);
-            Root.Add(sceneOld);
+            UiRoot.Bleed(sceneOld, false, true);
+            sceneBox.Add(sceneOld);
             var rays = Ui.Div("menu-rays-slot"); // MenuFx's rays go here: over the backdrop, under the adventurer
             rays.pickingMode = PickingMode.Ignore;
-            UiRoot.Bleed(rays);
-            Root.Add(rays);
+            UiRoot.Bleed(rays, false, true);
+            sceneBox.Add(rays);
             var scrim = Ui.Div("menu-scrim");
             scrim.pickingMode = PickingMode.Ignore;
             UiRoot.Bleed(scrim, true);

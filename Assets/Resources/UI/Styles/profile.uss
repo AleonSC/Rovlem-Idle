@@ -10,7 +10,9 @@
     border-width: 0; border-radius: 0; background-color: var(--bg-deep);
 }
 .menu-bg.bg-swatch.bg_keep_wall { background-size: 128px 64px; -unity-background-image-tint-color: var(--hero-wall-tint); }
-/* Activity scene: the skill's 128x48 work-scene strip, scaled to cover. */
+/* Activity scene: the skill's 128x48 work-scene strip, scaled to cover. The box sets its extent (portrait: the top
+   part); the layers inside fill it and bleed past the safe-area insets, so give heights to the box, not the layers. */
+.menu-scene-box { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .menu-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; display: none; }
 .scene-mode .menu-scene { display: flex; }
 /* The previous adventurer's scene over the new one while MenuFx fades it out on a switch (opacity 0 otherwise). */

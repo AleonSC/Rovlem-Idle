@@ -36,17 +36,22 @@ namespace Lemrov.Unity.UI
         Rect safeArea;
         float safeWidth;
         static float insetL, insetR, insetT, insetB;
+        static bool portraitNow;
 
         /// <summary>
         /// Makes a full-size backdrop layer (absolute, left/top/right/bottom 0) reach past the app's safe-area insets to
         /// the screen edges, so scenes and fades aren't cut off by a bar beside a camera hole or rounded corner.
         /// Only for decoration: nothing readable or clickable may sit in the insets. <paramref name="sidesOnly"/> leaves
         /// top and bottom to the USS (a layer placed by top/height, like the profile fade in portrait).
+        /// <paramref name="landscapeBottom"/> bleeds the bottom only in landscape: for a layer filling a box that, in
+        /// portrait, ends partway down the screen (the profile scene), where its bottom must stay on the box's edge.
+        /// Never put a bled layer's height in the USS: inline top/bottom override it. Size its parent instead.
         /// </summary>
-        public static void Bleed(VisualElement e, bool sidesOnly = false)
+        public static void Bleed(VisualElement e, bool sidesOnly = false, bool landscapeBottom = false)
         {
             e.AddToClassList("bleed");
             e.EnableInClassList("bleed-sides", sidesOnly);
+            e.EnableInClassList("bleed-landscape-bottom", landscapeBottom);
             e.RegisterCallback<AttachToPanelEvent>(_ => ApplyBleed(e));
             ApplyBleed(e);
         }
@@ -57,7 +62,7 @@ namespace Lemrov.Unity.UI
             e.style.right = -insetR; // ignored where the USS gives a width
             if (e.ClassListContains("bleed-sides")) return;
             e.style.top = -insetT;
-            e.style.bottom = -insetB;
+            e.style.bottom = portraitNow && e.ClassListContains("bleed-landscape-bottom") ? 0f : -insetB;
         }
 
         GameRunner Runner { get { return GameRunner.Instance; } }
@@ -235,6 +240,8 @@ namespace Lemrov.Unity.UI
             panelSettings.referenceResolution = p ? new Vector2Int(480, 960) : new Vector2Int(1600, 900);
             panelSettings.match = p ? 0f : 1f;
             app.EnableInClassList("portrait", p);
+            portraitNow = p;
+            app.Query(className: "bleed").ForEach(ApplyBleed);
             if (gameScreen != null) gameScreen.SetPortrait(p);
         }
 

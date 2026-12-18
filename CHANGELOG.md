@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-18
+
+- Title screen on phones: the adventurer's scene shows again (the safe-area fix had stretched it out of place, leaving a smeared strip at the top and the bare wall below)
+
 ## 2026-12-17
 
 - Home: placed furniture now shows in the room (it was taken from the bank but drawn at zero size), and the cards under the room no longer squash their text together

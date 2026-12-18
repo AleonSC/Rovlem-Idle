@@ -3,7 +3,7 @@
 .portrait { font-size: 14px; }
 /* Portrait: the column takes the full width; the adventurer stands in the scene (top 46%) and the slots start just
    below it, so they never cover the scene. */
-.portrait .menu-scene { bottom: auto; height: 46%; }
+.portrait .menu-scene-box { bottom: auto; height: 46%; }
 .portrait .menu-scrim { width: auto; right: 0; top: 26%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
 .portrait .profile-left { width: auto; right: 0; padding: 52px 16px 16px 16px; }
 .portrait .brand { align-items: center; margin-bottom: 0; }
@@ -17,7 +17,6 @@
 .portrait .brand-glyph.title-g5 { width: 39px; }
 .portrait .brand-glyph.title-g6 { width: 27px; }
 /* MenuFx in portrait: rays and motes stay in the scene at the top; the push-in centres on the adventurer. */
-.portrait .menu-rays-slot { bottom: auto; height: 46%; }
 .portrait .menu-rays { right: -120px; top: -160px; width: 700px; height: 560px; }
 .portrait .menu-motes { left: 0; right: 0; top: 6%; bottom: auto; height: 38%; }
 .portrait .menu-bg.bg-swatch, .portrait .menu-scene { transform-origin: 50% 70%; }
@@ -79,11 +78,10 @@
 .portrait.short-screen .brand-glyph.title-g4 { width: 26px; }
 .portrait.short-screen .brand-glyph.title-g5 { width: 26px; }
 .portrait.short-screen .brand-glyph.title-g6 { width: 18px; }
-.portrait.short-screen .menu-rays-slot { height: 36%; }
 .portrait.short-screen .menu-motes { height: 30%; }
 .portrait.short-screen .hero-spacer { height: 22%; }
 .portrait.short-screen .hero-stage { top: 72px; height: 20%; }
-.portrait.short-screen .menu-scene { height: 36%; }
+.portrait.short-screen .menu-scene-box { height: 36%; }
 .portrait.short-screen .menu-scrim { top: 18%; height: 19%; }
 .portrait.short-screen .hero-plank .wood-plank-text { font-size: 18px; }
 .portrait.short-screen .btn.hero-continue { font-size: 14px; }
