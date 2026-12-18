@@ -18,11 +18,11 @@ from art.backdrop_kit import H, W, finish, glow, bricks, wx, wn  # noqa: E402
 from art.backdrop_workshops import _floor, _fire  # noqa: E402
 
 LAVA = ["#6a160a", "#b0301a", "#e0582a", "#f59a2f", "#ffd36a", "#fff2b0"]
-GROUND = 62                 # the forge's floor: the surface above, the cavern below
+GROUND = -12                # the forge's floor sits above the top edge: this scene is only what lies under it
 RIV_TOP, RIV_BOT = 124, 134  # the underground lava river
-FALL_X = wx(22)
-LIFT_X = wx(150)            # the bucket lift's centre: up from the river into the furnace
-WHEEL_X = wx(96)
+FALL_X = wx(52)
+LIFT_X = W // 2 + 16        # the bucket lift: under the furnace in the work scene above (solo, its lane is centred)
+WHEEL_X = wx(88)
 
 
 def lava_band(d, x0, x1, top, bot):
@@ -209,8 +209,6 @@ def embers(img, rng):
 
 def smithing(rng):
     img = Image.new("RGBA", (W, H))
-    forge_above(img, rng)
-    d = ImageDraw.Draw(img)
     cavern(img, rng)
     ground(ImageDraw.Draw(img), rng)
     river(img, rng)
@@ -220,6 +218,7 @@ def smithing(rng):
     glow(img, FALL_X, 100, (245, 110, 40), 1.4)
     glow(img, W // 2, RIV_TOP + 4, (235, 95, 30), 1.6)
     glow(img, wx(200), RIV_TOP + 4, (235, 95, 30), 1.2)
+    glow(img, LIFT_X, 20, (240, 100, 35), 1.0)
     return img
 
 
@@ -237,6 +236,24 @@ def panel(bg, w=900, h=330, opacity=0.2):
     return out
 
 
+def with_strip(bg, width=1000, area_h=420, opacity=0.2):
+    """The Smithing panel's top: the work-scene strip as it is (furnace and smith, one centred lane), then the node
+    area with this scene behind it, so the lift's shaft runs up toward the furnace."""
+    a = os.path.join(ROOT, "Assets", "Resources", "Art")
+    strip_bg = Image.open(os.path.join(a, "Anim", "bg_smithing.png")).convert("RGBA").resize((384, 144), Image.NEAREST)
+    out = Image.new("RGBA", (width, 144 + 12 + area_h), hexc("#1c1815"))
+    strip = Image.new("RGBA", (width, 144))
+    for x in range(0, width, 384):
+        strip.alpha_composite(strip_bg, (x, 0))
+    lane = Image.new("RGBA", (70, 48))
+    lane.alpha_composite(Image.open(os.path.join(a, "Anim", "smelt_bronze_idle.png")).convert("RGBA").crop((0, 0, 48, 48)), (22, 0))
+    lane.alpha_composite(Image.open(os.path.join(a, "Outfits", "knight", "Anim", "player_smith_idle.png")).convert("RGBA").crop((0, 0, 48, 48)), (0, 0))
+    strip.alpha_composite(lane.resize((210, 144), Image.NEAREST), ((width - 210) // 2, 0))
+    out.alpha_composite(strip, (0, 0))
+    out.alpha_composite(panel(bg, width, area_h - 14, opacity), (0, 156))
+    return out
+
+
 if __name__ == "__main__":
     new = finish(smithing(random.Random("smithing")))
     new.save(os.path.join(HERE, "skill_bg_smithing.png"))
@@ -250,3 +267,6 @@ if __name__ == "__main__":
     pair.alpha_composite(old.resize((W * 2, H * 2), Image.NEAREST), (0, 0))
     pair.alpha_composite(new.resize((W * 2, H * 2), Image.NEAREST), (0, H * 2 + 16))
     pair.save(os.path.join(HERE, "skill_bg_before_after.png"))
+    raw = finish(smithing(random.Random("smithing")))
+    with_strip(raw, opacity=1.0).save(os.path.join(HERE, "panel_full.png"))
+    with_strip(raw).save(os.path.join(HERE, "panel_ingame.png"))
