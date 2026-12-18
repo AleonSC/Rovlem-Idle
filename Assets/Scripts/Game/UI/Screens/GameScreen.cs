@@ -244,6 +244,8 @@ namespace Lemrov.Unity.UI
             actionCol.Add(actionRow);
             actionCol.Add(actionBar);
             stopButton = Ui.Btn("Stop", () => { if (game != null) game.StopAction(); }, "btn-ghost", "btn-small", "action-stop");
+            // Keep Stop's click off the box: idle, the box's click resumes the action Stop just ended.
+            stopButton.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             actionBox.Add(actionWell);
             actionBox.Add(actionCol);
             actionBox.Add(stopButton);
