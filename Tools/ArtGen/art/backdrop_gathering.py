@@ -3,7 +3,7 @@
 from PIL import Image, ImageDraw
 
 from .core import hexc
-from . import tree_scenes
+from . import forage_tent, tree_scenes
 from .backdrop_kit import H, W, bricks, glow, hills, lantern, pine, planks, round_tree, vgrad, window, wn, wx
 
 # skill id -> the moving bits on its scene (backdrop_fx.py), filled in as each scene is drawn.
@@ -144,80 +144,10 @@ def fishing(rng):
     return img
 
 
-def _bush(d, cx, base, r, rng, berries):
-    for _ in range(7):
-        bx, by = cx + rng.randint(-r, r), base - rng.randint(r // 2, r + 2)
-        rr = rng.randint(r // 2, r - 1)
-        d.ellipse([bx - rr, by - rr, bx + rr, by + rr], fill=hexc("#2a4424"))
-    for _ in range(5):
-        bx, by = cx + rng.randint(-r, r), base - rng.randint(r, r + 4)
-        rr = rng.randint(2, r // 2)
-        d.ellipse([bx - rr, by - rr, bx + rr, by + rr], fill=hexc("#3a5a2e"))
-    for _ in range(r):
-        bx, by = cx + rng.randint(-r, r), base - rng.randint(2, r + 3)
-        d.point((bx, by), fill=hexc(berries))
-        d.point((bx + 1, by), fill=hexc(berries))
-
-
 def foraging(rng):
-    """A forest edge at dusk: berry bushes, a basket of finds, mushrooms by a trunk, flowers and butterflies."""
-    img = Image.new("RGBA", (W, H))
-    vgrad(img, "#36283a", "#243020")
-    d = ImageDraw.Draw(img)
-    glow(img, wx(170), 70, (240, 160, 180), 1.6)
-    d = ImageDraw.Draw(img)
-    for col, base, h, cnt in (("#2c3a2c", 104, 50, 12), ("#223222", 120, 64, 8)):
-        for _ in range(wn(cnt)):
-            round_tree(d, rng.randint(-10, W + 10), base + rng.randint(-4, 4), h + rng.randint(-10, 10), hexc(col), rng)
-        d.rectangle([0, base, W, H], fill=hexc(col))
-    # a near trunk with a cluster of mushrooms at its foot
-    tx = wx(40)
-    d.rectangle([tx, 0, tx + 9, 130], fill=hexc("#2e2318"))
-    d.line([tx, 0, tx, 130], fill=hexc("#3c2e20"))
-    for _ in range(12):
-        by = rng.randint(0, 120)
-        d.line([tx + rng.randint(2, 7), by, tx + rng.randint(2, 7), by + 5], fill=hexc("#1a140d"))
-    d.rectangle([0, 129, W, H], fill=hexc("#1e2c18"))
-    d.line([0, 129, W, 129], fill=hexc("#2e4224"))
-    for mx_, cap in ((tx + 12, "#b07a50"), (tx + 16, "#c88a5a"), (tx + 20, "#a06a44"), (tx - 4, "#b07a50")):
-        d.line([mx_, 130, mx_, 127], fill=hexc("#e0d0b0"))
-        d.ellipse([mx_ - 3, 124, mx_ + 3, 128], fill=hexc(cap))
-        d.point((mx_ - 1, 125), fill=hexc("#e8c8a0"))
-    _bush(d, wx(78), 131, 12, rng, "#c0304a")
-    _bush(d, wx(190), 131, 14, rng, "#5a5ac8")
-    _bush(d, wx(222), 131, 9, rng, "#c0304a")
-    # grass, flowers
-    for x in range(0, W, 2):
-        if rng.random() < 0.55:
-            d.line([x, 131, x + rng.choice((-1, 0, 1)), 131 - rng.randint(1, 4)], fill=hexc(rng.choice(["#2c4226", "#3a5a2e"])))
-    for _ in range(wn(28)):
-        x, y = rng.randint(0, W), rng.randint(126, 142)
-        d.line([x, y, x, y + 3], fill=hexc("#3a5a2e"))
-        c = hexc(rng.choice(["#e08ab8", "#f0d8e8", "#e8c860", "#c070a8"]))
-        d.point((x, y - 1), fill=c)
-        d.point((x - 1, y), fill=c)
-        d.point((x + 1, y), fill=c)
-    # the basket: woven sides, a handle, finds heaped in it
-    bx, by = wx(130), 138
-    d.arc([bx - 11, by - 26, bx + 11, by - 4], 180, 360, fill=hexc("#5a3e20"), width=2)
-    d.ellipse([bx - 9, by - 17, bx + 9, by - 11], fill=hexc("#3a2614"))
-    for (ox, oy, c) in ((-5, -16, "#c0304a"), (-2, -17, "#c0304a"), (2, -16, "#5a5ac8"), (5, -15, "#c88a5a"), (0, -14, "#3a5a2e"), (-4, -14, "#e08ab8")):
-        d.ellipse([bx + ox - 2, by + oy - 2, bx + ox + 2, by + oy + 2], fill=hexc(c))
-    d.polygon([(bx - 12, by - 13), (bx + 12, by - 13), (bx + 9, by), (bx - 9, by)], fill=hexc("#8a6a3c"))
-    for y in range(by - 12, by, 3):
-        for x in range(bx - 11, bx + 11, 4):
-            d.line([x + (2 if (y // 3) % 2 else 0), y, x + 1 + (2 if (y // 3) % 2 else 0), y], fill=hexc("#6a4e28"))
-    d.line([bx - 12, by - 13, bx + 12, by - 13], fill=hexc("#b08a50"))
-    # butterflies and motes
-    for _ in range(wn(4)):
-        x, y = rng.randint(wx(60), wx(220)), rng.randint(80, 120)
-        c = hexc(rng.choice(["#e8a0c8", "#f0e0a0", "#a8c8f0"]))
-        d.point((x - 1, y), fill=c)
-        d.point((x + 1, y), fill=c)
-        d.point((x, y + 1), fill=hexc("#2a2018"))
-    for _ in range(wn(14)):
-        d.point((rng.randint(0, W), rng.randint(10, 110)), fill=hexc(rng.choice(["#e8c0d8", "#c9a24a"])))
-    return img
+    """Inside the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk,
+    and baskets heaped with the skill's finds (forage_tent.py). Each plant has its own scene too (forage_scenes.py)."""
+    return forage_tent.wide(rng)
 
 
 def _barrel(d, x, base, w=12, h=15):

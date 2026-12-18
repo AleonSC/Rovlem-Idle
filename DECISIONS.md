@@ -27,6 +27,14 @@ Entry format:
   drop a herb in (Herblore). The worker is drawn in front of the station; the body dips on each stroke.
 - Why: owner asked which animations needed polish, picked "Mock up weakest four", then "Build all four" and "merge when done".
 
+## 2026-12-18: Foraging's base backdrop is the inside of a tent
+- Decision: behind the plant list while you aren't foraging is the inside of the forager's tent, with baskets along
+  the floor and the skill's materials heaped over their rims.
+- Why: shown three options (golden-hour meadow, forager's camp, redrawn dusk forest edge,
+  mockups/forage-base-backdrop), the owner asked instead to "build the interior of a tent with baskets that have
+  various materials peeking over the top".
+- Rejected: the three mocked-up options.
+
 ## 2026-12-18: A Foraging scene for every plant (mockups/forage-backdrops)
 - Decision: Foraging's backdrop behind the node list changes to a scene for the plant you forage, like Woodcutting's
   forests: daylit fields, lanes and a farmyard for the early plants, deeper and stranger places (old woods, a sea

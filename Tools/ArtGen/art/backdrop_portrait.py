@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .backdrop_kit import mix, pine
 from .core import hexc
+from . import forage_tent
 
 W, H = 144, 256  # tall: one art px is about 2.7 screen px on a 390-wide phone, like the landscape scenes
 
@@ -115,21 +116,8 @@ def fishing(rng):
 
 
 def foraging(rng):
-    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
-    grad(d, 0, 150, "#4a7a8a", "#a8b880")
-    hills(d, 150, 14, "#4a6a3a", rng)
-    hills(d, 190, 10, "#3a5a2c", rng)
-    grad(d, 210, H, "#304a24", "#22361a")
-    for _ in range(5):  # bushes with berries
-        x, y = rng.randint(0, W - 20), rng.randint(196, 232)
-        d.ellipse([x, y, x + 22, y + 14], fill=hexc("#284420"))
-        for _ in range(4):
-            d.point((x + rng.randint(4, 18), y + rng.randint(3, 10)), fill=hexc("#b8384a"))
-    for _ in range(3):  # mushrooms
-        x, y = rng.randint(6, W - 10), rng.randint(238, 250)
-        d.rectangle([x + 2, y, x + 3, y + 4], fill=hexc("#e0d8c0"))
-        d.ellipse([x, y - 3, x + 5, y + 1], fill=hexc("#c04a30"))
-    return img
+    """Inside the forager's tent, two rows of baskets (forage_tent.py)."""
+    return forage_tent.tall(rng)
 
 
 def thieving(rng):

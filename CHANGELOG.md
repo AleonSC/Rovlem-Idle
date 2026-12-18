@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Foraging: the scene behind the plant list when you aren't foraging is now the inside of the forager's tent: lantern-lit canvas, herbs drying on the ridge rope, the back flap open on the dusk, and baskets along the floor with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms heaped over their rims
 - Recipes that make a rank item (Tool Chest, Mine Cart, Rowboat...) stand out: a gold edge, a "RANK ITEM" ribbon, a seal with the skill it's for and a plank naming the rank (it reads "CLAIM: ..." once you can claim it)
 - Wiki: a recipe that makes a workplace (Tool Chest, Mine Cart, Rowboat...) now says which rank it claims, under "Used for"
 - Foraging: the work scene now shows each plant's own place too (the flax meadow, the hedgerow lane, the henhouse yard, the sea cliff, the glowing hollow...), with day and night, in place of the same meadow for every plant
