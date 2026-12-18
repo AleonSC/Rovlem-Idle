@@ -701,7 +701,14 @@ namespace Lemrov.Unity.UI
 
         void ClickAction()
         {
-            if (game == null || game.IsIdle) return;
+            if (game == null) return;
+            if (game.IsIdle)
+            {
+                // Idle: the bar resumes the last activity.
+                string why;
+                if (game.CanResume && !game.ResumeLast(out why)) toasts.Show("Can't resume: " + why, "toast-danger");
+                return;
+            }
             game.ActiveClick(); // pulses in OnActiveClicked
         }
 
@@ -783,7 +790,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(actionHint, action != null);
             if (action == null)
             {
-                Ui.SetText(actionText, "Idle: pick something to do");
+                Ui.SetText(actionText, game.CanResume ? "Idle: Click to resume last activity" : "Idle: pick something to do");
                 actionBar.Set(0);
                 Art.Set(actionIcon, null);
             }

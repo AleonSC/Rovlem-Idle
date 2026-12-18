@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Top bar: when idle it reads "Idle: Click to resume last activity"; clicking it starts your last skill, fight or tending again (remembered across saves)
 - Devotion: a stick of incense now lasts a number of Devotion actions (making incense doesn't count), not just pyre burns. The Censer window's incense list is gone: click the empty incense slot to pick one from your bank, like the food and potion pickers
 - Devotion: the About window now also explains incense (how it's made, what each kind does, Auto-light)
 - Devotion: the Altar section now sits under the Pyres, and the About window explains the gods (patron, domains, favour, blessings, incense and the Altar's Rites) instead of only the pyres
