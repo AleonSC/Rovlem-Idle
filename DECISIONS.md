@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Devotion's Altar under the Pyres
+- Decision: on the Devotion page the Altar section goes below the Pyres (Your Gods stays on top).
+- Why: "altar unlocks later".
+- Rejected: not given.
+
 ## 2026-12-18: A progress bar at each worker's feet
 - Decision: layout A from `mockups/worker-progress-bar`: a thin pixel bar under each worker (gold = swing, red = stun,
   purple = knockout), the figures raised slightly to fit it.

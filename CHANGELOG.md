@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Devotion: the Altar section now sits under the Pyres, and the About window explains the gods (patron, domains, favour, blessings, incense and the Altar's Rites) instead of only the pyres
 - Devotion: your patron's statue in the temple now glows softly, brightening and dimming in their light
 - Work scene: each worker now stands over a thin bar of their own swing: gold while working, red while stunned, purple while knocked out
 - Thieving workers now have their own hidden Stature: a caught worker loses theirs instead of yours, and is knocked out alone when it runs out

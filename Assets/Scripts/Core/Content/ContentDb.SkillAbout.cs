@@ -65,7 +65,7 @@ namespace Lemrov
                 "Rarer barks hold greater power.")
                 .Feed("magic", "glyphs, staves").Feed("crafting", "glyphs").Feed("cartography", "parchment");
             About(c, "devotion",
-                "Burn offerings on a pyre to win the favour of your patron god. Their blessing carries over into your other skills and into battle.",
+                "Serve the gods of the realm. Choose one as your patron (more open up as you level), each with their own domain: harvest, trade, the sea, the forge, luck, war or death. Burn logs on the pyres with the offerings they favour to win their favour; the more favour, the stronger their blessing on your skills or in battle. Light incense in the censer to make each burn count for more, and later dedicate animals on the Altar for a Rite: their full blessing for hours.",
                 "Favour fades with time, so keep the fires burning.")
                 .Feed("herblore", "ash");
             About(c, "herblore",
