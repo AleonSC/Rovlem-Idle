@@ -234,6 +234,9 @@ static partial class Tests
         OneAction(g, make);
         Check(g.State.Bank.Count("incense_sage") > sage, "a stick made");
 
+        // Ready (the icon's glow): nothing lit and a stick in the bank.
+        Check(Incense.Ready(content, g.State), "ready: a stick in the bank, nothing lit");
+
         // Lighting: one from the bank; can't relight the same; an untouched stick comes back when replaced.
         g.State.Bank.Add("incense_ash", 3);
         g.State.Bank.Add("incense_thyme", 1);
@@ -242,6 +245,7 @@ static partial class Tests
         Check(g.CanLightIncense("incense_ash") == "Already burning", "already lit");
         Check(g.LightIncense("incense_thyme", out why) && g.State.Bank.Count("incense_ash") == 3, "an untouched stick goes back");
         var plainGame = DevotionGame("solenne");
+        Check(!Incense.Ready(content, plainGame.State), "no incense in the bank: not ready");
         Check(Math.Abs(plainGame.ActionSeconds(pyre) / g.ActionSeconds(pyre) - 1.10) < 1e-6, "thyme: pyres burn 10% faster");
         g.PutOutIncense();
         Check(g.State.Censer.ItemId == null && g.State.Bank.Count("incense_thyme") == 1, "put out: untouched thyme back");
@@ -261,6 +265,9 @@ static partial class Tests
         OneAction(g, pyre);
         Check(g.State.Censer.Burns == 0 && Incense.Lit(content, g.State) == null && g.State.Bank.Count("incense_ash") == 1, "auto off: burns out");
         Check(Math.Abs(g.FavorPerBurn(pyre) - plain) < 1e-9, "the bonus ends");
+        Check(Incense.Ready(content, g.State), "burnt out with sticks in the bank: ready");
+        g.LightIncense("incense_ash", out why);
+        Check(!Incense.Ready(content, g.State), "lit: not ready");
         // Auto back on: a stick in the bank is lit before the next burn.
         g.SetIncenseAuto(true);
         OneAction(g, pyre);

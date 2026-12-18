@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Devotion: when nothing is burning in the censer but you have incense, its icon (top right of the scene) glows gold, pulses and shows a "!" so you notice it
 - Devotion: the About window now also explains incense (how it's made, what each kind does, Auto-light)
 - Devotion: the Altar section now sits under the Pyres, and the About window explains the gods (patron, domains, favour, blessings, incense and the Altar's Rites) instead of only the pyres
 - Top bar: clicking the icon square on the left of the action box opens the skill you are training (or Combat in a fight); clicking anywhere else on the box still works faster

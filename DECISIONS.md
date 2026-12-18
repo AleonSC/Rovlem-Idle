@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Skill slots like the censer must be noticed
+- Decision: the censer-style icon top right of the work scene is the pattern to reuse for other skills. While it is
+  empty and you hold something for it, it glows gold, pulses and shows a "!" (built). A link from each item's card to
+  the slot ("Light" / "Open") is mocked up in `mockups/censer-card-link`, not built yet.
+- Why: "i like how the incense button is on the top right of the animation bar. i want other skills to do that but im
+  worried players wont notice it"; then picked "do 1 and mockup 3" of: a ready glow, a first-time toast, a card link.
+- Rejected for now: a one-time toast pointing at the slot.
+
 ## 2026-12-18: The top action box links to the current skill
 - Decision: clicking the top action box can open the skill being trained, but clicking the box must still work faster.
   Built as: the icon square opens the skill (Combat for a fight); the rest of the box stays the fast-work click.
