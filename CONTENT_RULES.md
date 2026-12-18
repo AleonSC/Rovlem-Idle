@@ -149,7 +149,9 @@ pass. Finish the content instead.
 - [ ] Skill icon: `Skills/<id>`.
 - [ ] Skill backdrop: a scene in `BACKDROPS` (`Tools/ArtGen/art/backdrops.py`; draw it in `backdrop_gathering.py` or
       `backdrop_workshops.py`) that makes `Backdrops/<id>`, shown behind the skill's node list. Keep it dark (it is
-      brightened) and its props in the middle and bottom (the sides crop on narrow screens).
+      brightened) and its props in the middle and bottom (the sides crop on narrow screens). Plus a simple tall
+      portrait scene in `SCENES` (`art/backdrop_portrait.py`, 144x256: gradient, two or three silhouettes, one motif low
+      in the frame) that makes `BackdropsPortrait/<id>`, shown instead while the game is upright (a core test checks).
 - [ ] Work scene (`anim.py`):
   - `BACKGROUNDS[skill]` gives `Anim/bg_<skill>`.
   - `SCENE_NODES[skill]` lists its nodes.

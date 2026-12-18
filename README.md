@@ -1028,6 +1028,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (the same two-layer fade as Fishing's water: `FadeTo`, `StepFade`). Over each layer the patron's statue, lit up on its
   own (`Art/BackdropGlow/devotion_<god id>`, `statue_glow` in `backdrop_devotion.py`), breathes in and out
   (`SkillPanel.PulseStatue`); the bare temple's blank statue doesn't glow.
+  Portrait: the wide scenes would crop to a narrow zoomed sliver, so each skill also has a simple tall scene
+  (`Art/BackdropsPortrait/<skill id>` + `Art/BackdropPortraitBlur`, 144x256, `art/backdrop_portrait.py`). `SkillPanel`
+  adds it as `.node-backdrop-tall` (and a `.node-blur-tall` per card); in portrait the USS hides the wide layers
+  (kept laid out, so blurs keep their rectangle) with their fx, fish, glows and node scenes, and shows the tall ones.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;

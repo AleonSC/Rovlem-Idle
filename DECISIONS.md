@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Simple portrait skill backdrops
+- Decision: in portrait, each skill's node list shows a simple tall scene (144x256: gradient, a few silhouettes, one
+  motif) instead of the wide backdrop; landscape keeps the detailed scenes. Tree, fishing-spot and patron scenes, the
+  ambient animations and the window light don't show in portrait. Mockup: `mockups/portrait-backdrops/`.
+- Why: not given (owner asked for simple backgrounds that replace the current ones only in portrait, then approved
+  the mockup).
+
 ## 2026-12-18: The tutorial starts with Hale's offer (accept or decline)
 - Decision: a new profile can't click anything until Hale's "First Day" offer comes up, at once, with an animated
   entrance. The player accepts the quest or declines the tutorial; declining warns about the coins and items they'd

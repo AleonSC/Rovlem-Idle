@@ -573,6 +573,25 @@
     opacity: 0.2; /* the scene through an 80% "filter" of the background colour */
     overflow: hidden; /* BackdropFx sprites past the scene's cropped sides */
 }
+/* Portrait (SkillPanel, Art/BackdropsPortrait): a simple tall scene in place of the wide one, which would crop to a
+   narrow zoomed sliver; the cards' blurs swap the same way. The wide layers (and their fx, fish, glows) stay laid out,
+   so the blurs keep their rectangle, but are hidden. */
+.node-backdrop-tall {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 14px; display: none;
+    background-size: cover; background-repeat: no-repeat;
+    background-position-x: center; background-position-y: bottom;
+    opacity: 0.2; /* as .node-backdrop's */
+}
+.node-blur-tall {
+    position: absolute; display: none;
+    background-size: cover; background-repeat: no-repeat;
+    background-position-x: center; background-position-y: bottom;
+    opacity: 0.2;
+}
+.portrait .themed.has-tall-backdrop > .node-backdrop-tall { display: flex; }
+.portrait .themed.has-tall-backdrop > .node-backdrop { visibility: hidden; }
+.portrait .themed.has-tall-backdrop .node-blur { visibility: hidden; }
+.portrait .themed.has-tall-backdrop .node-blur-tall { display: flex; }
 /* Devotion: the patron's statue lit up, over its scene layer (same size and crop), pulsed in C# (SkillPanel.PulseStatue). */
 .node-backdrop-glow {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
