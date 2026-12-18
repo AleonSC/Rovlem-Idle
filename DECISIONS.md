@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Cooking gets a fancy pantry and a range (mockups/cooking-pantry)
+- Decision: build the mockup as shown. The skill backdrop becomes a fancy pantry with one small round window at the
+  top casting a ray of light; the animation bar is reworked (tiled kitchen, preserves, copper pans, the same window)
+  and the cook works on a range instead of a campfire. Both follow the day/night cycle through the window only (like
+  Inscription). (Not asked: the simple portrait backdrop was redrawn as a pantry too, so it still matches.)
+- Why: "mockup a cooking skill background ... to look like a fancy pantry? have one small round window at the top
+  casting a ray of light in and make it follow the day night cycle. rework the animation bar background to look nicer
+  and follow the day/light cycle too"; "have the animation bar cook on a range"; then "Build it".
+- Rejected: not given.
+
 ## 2026-12-18: Simple portrait skill backdrops
 - Decision: in portrait, each skill's node list shows a simple tall scene (144x256: gradient, a few silhouettes, one
   motif) instead of the wide backdrop; landscape keeps the detailed scenes. Tree, fishing-spot and patron scenes, the

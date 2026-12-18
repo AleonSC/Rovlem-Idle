@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Cooking: the cook now works at a cast-iron range in a tiled kitchen instead of over a campfire, and the scene behind the recipe list is a fancy pantry. One small round window in each follows the time of day: its sky, the sun or moon crossing it, and the ray of light it casts
 - Portrait mode: each skill's list now has a simple scene drawn for a tall screen behind it (a pine forest, mine rails, a forge glow...), instead of a narrow zoomed-in slice of the wide one. Landscape is unchanged
 - Tutorial: a new profile now opens on Foreman Hale's quest offer, which animates in and blocks the screen until you accept "First Day" or decline it. Declining warns what you'd miss. First Day now also gives 10 Shrimp (after the cooking step) and a Hen (at the farewell) on top of its 850 coins
 - Dialogue: quest and tutorial lines now write themselves out letter by letter with a soft talking blip (lower for NPCs, higher for you) and a small jiggle of the bubble; click the line, or Next in the tutorial, to finish it at once
