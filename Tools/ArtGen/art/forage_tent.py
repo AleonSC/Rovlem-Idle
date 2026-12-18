@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from .backdrop_kit import glow, mix
 from .core import hexc
 
-CANVAS, CANVAS_D, CANVAS_L, SEAM = "#5e4c36", "#3e3224", "#7a6548", "#504030"
+CANVAS, CANVAS_D, CANVAS_L, SEAM = "#30261a", "#241c13", "#40331f", "#281f15"
 WICKER, WICKER_D, WICKER_L = "#8a6a3c", "#5e4626", "#b08a50"
 
 
@@ -159,7 +159,7 @@ def tent(w, h, rng, floor, rows=1):
     d.line([w, eave, cx + 4, ridge], fill=hexc(CANVAS_L))
     for _ in range(w * h // 120):  # the canvas's weave and wear
         x, y = rng.randint(0, w - 1), rng.randint(0, floor)
-        d.point((x, y), fill=hexc(rng.choice(["#54442e", "#6e5c42", "#5a4a32"])))
+        d.point((x, y), fill=hexc(rng.choice(["#2a2117", "#3a2e20", "#2e2519"])))
     # the back flap tied open on the dusk outside: sky, far trees, grass
     fw, ft = max(16, w // 9), int(h * 0.48)
     fx0, fx1 = cx - fw, cx + fw
@@ -195,15 +195,6 @@ def tent(w, h, rng, floor, rows=1):
             d.line([x, y + 3, x + k, y + 3 + L - abs(k)], fill=hexc(leaf))
             if tip and k % 2 == 0:
                 d.point((x + k, y + 4 + L - abs(k)), fill=hexc(tip))
-    # the roof fades into shadow towards the top (under the lantern, which stays lit)
-    fade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    fd = ImageDraw.Draw(fade)
-    reach = int(h * 0.55)
-    for y in range(reach):
-        t = 1 - y / reach
-        fd.line([0, y, w, y], fill=(14, 10, 8, int(215 * t * t)))
-    img.alpha_composite(fade)
-    d = ImageDraw.Draw(img)
     # the lantern
     ly = rope + 3
     glow(img, cx, ly + 10, (255, 190, 100), 0.8 * w / 432 + 0.5)
