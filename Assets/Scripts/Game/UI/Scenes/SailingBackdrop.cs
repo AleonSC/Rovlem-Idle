@@ -11,7 +11,7 @@ namespace Lemrov.Unity.UI
     /// middle, then it keeps sailing: bobbing and pitching, its wake flickering, the swell scrolling under it. Another
     /// voyage or stopping fades the vessel out and back in at its new place. Everything follows the time of day
     /// (<see cref="DayLight"/>): each layer is drawn at the four looks and the two the hour falls between are blended;
-    /// the sun or moon crosses the sky; lanterns light up after dark. Layers: Art/Voyage (Tools/ArtGen art/voyage.py).
+    /// the sun or moon crosses the sky behind drifting clouds; lanterns light up after dark. Layers: Art/Voyage (Tools/ArtGen art/voyage.py).
     /// Built inside SkillPanel's backdrop element, so its opacity and cropping apply. Display only, on UI time.
     /// </summary>
     public sealed class SailingBackdrop
@@ -26,6 +26,10 @@ namespace Lemrov.Unity.UI
         const float BeamSweep = 40f, BeamPeriod = 14f;
         // Gulls (voyage.py gull_0/1, 7x4) drifting over by day, flapping now and then.
         const int GullW = 7, GullH = 4, GullCount = 4;
+        // Clouds (voyage.py cloud_*, clouds.txt), each a sprite centred on its place, drifting left and wrapping
+        // round off the scene's edges; they fade in and out there as the sky's feathered sides do.
+        const int CloudW = 96, CloudH = 40;
+        const float CloudMargin = 50f;
         static readonly string[] Looks = { "night", "dawn", "day", "dusk" }; // DayLight.Night .. Dusk
         /// <summary>How lit the lanterns are at each look (as the lamps drawn into the scene: voyage.py LAMPS).</summary>
         static readonly float[] Lamps = { 1f, 0.35f, 0f, 0.6f };
@@ -62,6 +66,8 @@ namespace Lemrov.Unity.UI
         /// <summary>One scene (the harbour or an open sea) at two looks, the second over the first at the hour's blend.</summary>
         sealed class Gull { public VisualElement El; public float X, Y, Speed, Phase; public int Frame = -1; }
 
+        sealed class Cloud { public VisualElement Body, Rim; public float X0, Y, Speed; public bool Storm; public float Shown = float.NaN; }
+
         sealed class Slot
         {
             public string Scene;
@@ -76,6 +82,11 @@ namespace Lemrov.Unity.UI
         readonly VisualElement sun, sunHalo, moon, moonHalo, wake, vessel, lights, vignette, beam;
         readonly List<Gull> gulls = new List<Gull>();
         readonly Texture2D[] gullTex = new Texture2D[2];
+        readonly List<Cloud> clouds = new List<Cloud>();
+        /// <summary>Each look's cloud colours (clouds.txt): body, lit underside, storm cloud.</summary>
+        readonly Color[,] cloudColours = new Color[4, 3];
+        readonly Color[] cloudShown = new Color[3];
+        float cloudScale = -1f;
         float beamShown = float.NaN;
         int on; // the slot shown (or fading in)
         float fade = 1f; // 0..1 into the slot on
@@ -114,6 +125,7 @@ namespace Lemrov.Unity.UI
             moonHalo.style.unityBackgroundImageTintColor = new Color(0.78f, 0.84f, 1f, 0.3f);
             sun.style.unityBackgroundImageTintColor = new Color(1f, 0.96f, 0.82f, 1f);
             moon.style.unityBackgroundImageTintColor = new Color(0.9f, 0.91f, 0.95f, 1f);
+            LoadClouds(); // over the sun and moon
             beam = Layer(); // in the sky, behind the shore
             beam.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "beam"));
             foreach (var s in slots) { s.Ground[0] = Layer(); s.Ground[1] = Layer(); }
@@ -141,6 +153,49 @@ namespace Lemrov.Unity.UI
             foreach (var s in slots) { s.Pier[0] = Layer(); s.Pier[1] = Layer(); }
             vignette = Layer();
             vignette.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "vignette"));
+        }
+
+        void LoadClouds()
+        {
+            var spec = Resources.Load<TextAsset>("Art/Voyage/clouds");
+            if (spec == null) return;
+            foreach (var raw in spec.text.Split('\n'))
+            {
+                var f = raw.Trim().Split(' ');
+                if (f.Length == 5 && f[0] == "colour")
+                {
+                    int look = System.Array.IndexOf(Looks, f[1]);
+                    if (look < 0) continue;
+                    for (int k = 0; k < 3; k++) cloudColours[look, k] = Hex(f[2 + k]);
+                }
+                else if (f.Length == 5 && (f[0] == "cloud" || f[0] == "storm"))
+                {
+                    var c = new Cloud
+                    {
+                        Storm = f[0] == "storm", X0 = Num(f[2]), Y = Num(f[3]), Speed = Num(f[4]),
+                        Body = Layer(),
+                    };
+                    c.Body.style.backgroundImage = new StyleBackground(Art.Load("Voyage", (c.Storm ? "cloud_storm_" : "cloud_") + f[1]));
+                    if (!c.Storm)
+                    {
+                        c.Rim = Layer();
+                        c.Rim.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "cloud_rim_" + f[1]));
+                    }
+                    clouds.Add(c);
+                }
+            }
+        }
+
+        static float Num(string s)
+        {
+            float v;
+            return float.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0f;
+        }
+
+        static Color Hex(string s)
+        {
+            int v = System.Convert.ToInt32(s, 16);
+            return new Color(((v >> 16) & 255) / 255f, ((v >> 8) & 255) / 255f, (v & 255) / 255f, 1f);
         }
 
         VisualElement Layer()
@@ -361,13 +416,14 @@ namespace Lemrov.Unity.UI
 
         void Draw()
         {
-            float k = Ease(fade), harbourW = 0f;
+            float k = Ease(fade), harbourW = 0f, stormW = 0f;
             for (int i = 0; i < 2; i++)
             {
                 var s = slots[i];
                 float weight = s.Scene == null ? 0f : i == on ? k : 1f - k;
                 bool harbour = s.Scene == Harbour;
                 if (harbour) harbourW += weight;
+                if (s.Scene == "edge") stormW += weight;
                 // The sky drawn first stays opaque; the second fades by its weight.
                 float skyW = i == 0 ? (s.Scene == null ? 0f : 1f) : weight;
                 Pair(s.Sky, skyW);
@@ -391,6 +447,7 @@ namespace Lemrov.Unity.UI
                 wake.style.unityBackgroundImageTintColor = tint;
             }
             Orbs();
+            Clouds(stormW);
             Beam(harbourW);
             Gulls(slots[on].Scene == "edge" ? 0f : 1f - lamps);
             // The vessel and its wake.
@@ -442,6 +499,41 @@ namespace Lemrov.Unity.UI
                 int frame = Mathf.Sin(time * 5f + g.Phase) > 0.2f ? 0 : 1; // flaps, then glides
                 if (frame != g.Frame) { g.Frame = frame; g.El.style.backgroundImage = new StyleBackground(gullTex[frame]); }
                 Place(g.El, Mathf.Round(g.X), Mathf.Round(y), GullW, GullH);
+            }
+        }
+
+        /// <summary>The clouds drifting left (the storm's faster), in the hour's colours; the storm's show by the
+        /// storm sky's weight, the others by the rest (change-only, whole scene px).</summary>
+        void Clouds(float stormW)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                var c = Color.Lerp(cloudColours[lookA, k], cloudColours[lookB, k], lookT);
+                if (c == cloudShown[k]) continue;
+                cloudShown[k] = c;
+                foreach (var cl in clouds)
+                {
+                    if (k == 0 && !cl.Storm) cl.Body.style.unityBackgroundImageTintColor = c;
+                    else if (k == 1 && cl.Rim != null) cl.Rim.style.unityBackgroundImageTintColor = c;
+                    else if (k == 2 && cl.Storm) cl.Body.style.unityBackgroundImageTintColor = c;
+                }
+            }
+            bool rescaled = scale != cloudScale;
+            cloudScale = scale;
+            float span = SceneW + 2f * CloudMargin;
+            foreach (var cl in clouds)
+            {
+                float x = ((cl.X0 + CloudMargin - cl.Speed * time) % span + span) % span - CloudMargin;
+                float edge = Ease((Mathf.Min(x, SceneW - x) + 30f) / 70f);
+                float a = (cl.Storm ? stormW : 1f - stormW) * edge;
+                Opacity(cl.Body, a);
+                if (cl.Rim != null) Opacity(cl.Rim, a);
+                if (a <= 0f) continue;
+                x = Mathf.Round(x);
+                if (x == cl.Shown && !rescaled) continue;
+                cl.Shown = x;
+                Place(cl.Body, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
+                if (cl.Rim != null) Place(cl.Rim, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
             }
         }
 

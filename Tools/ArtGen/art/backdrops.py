@@ -67,7 +67,7 @@ def backdrops():
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))
-    img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, "sailing.png"))
+    voyage.still("day", None).filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, "sailing.png"))  # no vessel
     imgs.append(("sailing", img))
     voyage.build(BLUR)
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
