@@ -144,6 +144,8 @@ namespace Lemrov
 
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;
+        /// <summary>The last action started (what, not how far in), so the idle bar can resume it. Null = none yet.</summary>
+        public ActionSave LastAction;
 
         /// <summary>Food auto-eaten in combat; null = none.</summary>
         public string FoodItemId;
