@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-18
 
 - Sound: long sounds (the level-up jingle, the pickaxe cracks) no longer go out of tune at the end when another sound plays over them
+- Sailing: the clouds drift across the voyage scene (faster in the storm); the cards no longer show a still, blurred copy of the moored ship over the live scene
 - Sailing: gulls now drift over the voyage scene by day, and after dark the lighthouse's beam sweeps to and fro over the harbour
 - Sound: mining now plays a deep pickaxe crack on the rock, taking turns between two takes, instead of the old clink
 - Cooking: the middle of the pantry behind the recipe list is now bare wall with just the round window and its ray (the hanging ham and pan and the counter with the cake and eggs are gone)

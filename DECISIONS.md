@@ -30,6 +30,8 @@ Entry format:
 - Rejected: not given. (Not asked: the portrait scene is unchanged.)
 - Then: "add the gulls and a sweeping lighthouse beam": gulls drift over by day (not at night or in the storm),
   and the lighthouse's beam sweeps to and fro after dark.
+- Then: "make the clouds drift too": the clouds drift slowly left and wrap round (the storm's faster). "the dock scene
+  constantly overlays": the cards' frosted blur was a still of the moored ship, so it now shows the scenery only.
 
 ## 2026-12-18: Cooking's pantry is a close-up of the wall
 - Decision: the backdrop behind the recipe list shows the pantry close up, without the floor: two shelf bays with

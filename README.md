@@ -1033,6 +1033,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   moored at the harbour (`harbour_`, `pier_`) or on that voyage's open sea (`sea_<scenery>_`, the scrolled `crests`),
   each scene drawn at the four looks (`_night/_dawn/_day/_dusk`) and blended for the hour, with DayNight's sun and moon
   behind the land, the lighthouse's `beam` swept round its lamp after dark and `gull_<n>` drifting over by day.
+  The clouds are sprites over the sun and moon (`cloud_<n>` with `cloud_rim_<n>`, the storm's `cloud_storm_<n>`), drifting
+  left and wrapping round; `clouds.txt` gives each look's colours and each cloud's place and speed. The cards' blurs
+  (`BackdropBlur/sailing`, `sailing_<scenery>`) are the scenery only, without the vessel, which moves.
   Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
   the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
   `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
