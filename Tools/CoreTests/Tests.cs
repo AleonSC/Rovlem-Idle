@@ -48,6 +48,7 @@ static partial class Tests
         Run("Combat: food is eaten one bite every few seconds", EatCap);
         Run("Combat: a weakness helps its style and punishes no other", MonsterWeakness);
         Run("Save round trip", SaveRoundTrip);
+        Run("Idle bar resumes the last action", ResumeLastAction);
         Run("Newer save version is refused", NewerVersion);
         Run("Profiles: create/list/load/delete", Profiles);
         Run("Profiles: slot limit", ProfileLimit);

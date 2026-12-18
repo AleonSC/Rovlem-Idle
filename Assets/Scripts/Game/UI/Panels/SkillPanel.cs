@@ -112,6 +112,10 @@ namespace Lemrov.Unity.UI
         /// out (PulseStatue); hidden for the bare temple. Null for other skills.</summary>
         VisualElement[] statueGlows;
         float statueGlowShown = -1;
+        /// <summary>Inscription: its windows at the time of day (Art/BackdropLight, only the changing pixels): two
+        /// layers over the backdrop, the look the hour is in and the next fading in (<see cref="LightWindows"/>). Null otherwise.</summary>
+        WindowLight windowLight;
+        VisualElement[] windowLayers;
         const float StatueGlowPeriod = 3.2f;
         /// <summary>The blurred scene behind each card and group header (".node-blur"), kept lined up with the backdrop
         /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).
@@ -469,6 +473,17 @@ namespace Lemrov.Unity.UI
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
+                windowLight = WindowLight.Load("BackdropLight", skill.Id);
+                if (windowLight != null)
+                {
+                    windowLayers = new VisualElement[2];
+                    for (int i = 0; i < 2; i++)
+                    {
+                        windowLayers[i] = Ui.Div("node-backdrop-glow");
+                        windowLayers[i].pickingMode = PickingMode.Ignore;
+                        backdrop.Insert(i, windowLayers[i]); // under BackdropFx's flying books
+                    }
+                }
                 nodeArea.Add(backdrop);
                 if (NodeScenes(skill.Id) || skill.Id == Devotion.SkillId)
                 {
@@ -876,6 +891,17 @@ namespace Lemrov.Unity.UI
             foreach (var g in statueGlows) g.style.opacity = k;
         }
 
+        /// <summary>The windows at the hour now (change-only; the blurs behind the cards keep the day look).</summary>
+        void LightWindows()
+        {
+            if (!windowLight.Tick()) return;
+            windowLayers[0].style.backgroundImage = new StyleBackground(windowLight.Under);
+            bool fade = windowLight.OverOpacity > 0f;
+            windowLayers[1].style.backgroundImage = fade ? new StyleBackground(windowLight.Over) : new StyleBackground(StyleKeyword.None);
+            windowLayers[1].style.opacity = windowLight.OverOpacity;
+            Ui.Show(windowLayers[1], fade);
+        }
+
         /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
         void RefreshBackdrop()
         {
@@ -893,6 +919,7 @@ namespace Lemrov.Unity.UI
             RefreshBackdrop();
             RefreshPatronBackdrop();
             PlaceBlurs();
+            if (windowLight != null && backdropShown == 1) LightWindows();
             if (backdropFx != null && backdropShown == 1)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }

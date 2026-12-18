@@ -1,0 +1,5 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/inscription.
+book 30 0
+book 52 1
+book 74 2
+book 40 3

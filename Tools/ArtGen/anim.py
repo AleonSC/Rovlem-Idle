@@ -2,7 +2,7 @@
 """Animation strips for the skill work scenes, built from the same shapes as artgen.py.
 
 Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/Anim/:
-  <node>_idle  <node>_hit  (<spot>_rest)       every node (tree, rock, fishing spot, plant, boat, anvil, fire, NPC)
+  <node>_idle  <node>_hit  (<node>_rest)       every node (tree, rock, fishing spot, plant, boat, anvil, fire, NPC)
   <node>_deplete <node>_empty <node>_respawn   trees and rocks (felled / mined out every 5th action)
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
@@ -13,6 +13,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bg_<skill> (1)                               128x48, tiles horizontally
   bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages, each rock's wall)
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
+  bglight_<skill>_<look> (1)                   a scene at each time of day (night/dawn/day/dusk: Inscription's window), WindowLight.cs
   player_fight_body/_<style>_arm, gear_<item>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
@@ -27,7 +28,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, forage_pose, forge, mine_walls, stun, tree_scenes, wardrobe
+from art import care_poses, forage_pose, forge, library, mine_walls, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -536,15 +537,23 @@ def desk_frame(item, glow=0.0):
     return f
 
 
-def desk_clips(item):
-    clips = {"idle": [desk_frame(item), desk_frame(item, 0.3)]}
-    hit = []
-    for i in range(4):
-        f = desk_frame(item, 1.0 - i * 0.25)
-        burst(f, PIVOT[0] - 2, PIVOT[1] - 19, i + 1, [hexc("#b8c8ff"), hexc("#6f86d6"), (255, 255, 255, 255)], n=8, speed=2.2, grav=-0.2, size=1, seed=7)
-        hit.append(f)
-    clips["hit"] = hit
-    return clips
+def desk_clips(item, magic=True):
+    """Inscription (magic): rest, the desk while nobody works it; idle, the working loop: rune rings turning, light
+    rising, sparks spiralling up (art/library.py); hit, the finish: a flash and a ring of light spreading out. In the
+    glyph's colour. Cartography's map table (not magic): the piece glows a little and a few sparks fly when done."""
+    if not magic:
+        hit = []
+        for i in range(4):
+            f = desk_frame(item, 1.0 - i * 0.25)
+            burst(f, PIVOT[0] - 2, PIVOT[1] - 19, i + 1, [hexc("#b8c8ff"), hexc("#6f86d6"), (255, 255, 255, 255)], n=8, speed=2.2, grav=-0.2, size=1, seed=7)
+            hit.append(f)
+        return {"idle": [desk_frame(item), desk_frame(item, 0.3)], "hit": hit}
+    col = artgen.GLYPHS.get(item[len("glyph_"):], library.ARCANE) if item.startswith("glyph_") else library.ARCANE
+    return {
+        "rest": [desk_frame(item), desk_frame(item, 0.3)],
+        "idle": [library.magic_desk(desk_frame, burst, PIVOT, item, col, t) for t in range(8)],
+        "hit": [library.magic_desk(desk_frame, burst, PIVOT, item, col, 8, k) for k in range(4)],
+    }
 
 
 def fire_frame(flick, flare=0.0, steam_t=-1):
@@ -941,7 +950,7 @@ def target_clips(skill, node_id):
     if skill == "husbandry":
         return chore_clips(node_id)
     if skill == "cartography":
-        return desk_clips(node_id[len("draw_"):]) if node_id in MAP_TABLE else survey_clips(node_id)
+        return desk_clips(node_id[len("draw_"):], magic=False) if node_id in MAP_TABLE else survey_clips(node_id)
     if skill == "devotion":
         return incense_clips(node_id[len("make_"):]) if node_id.startswith("make_incense_") else pyre_clips(node_id)
     if skill == "herblore":
@@ -2167,7 +2176,12 @@ def background_fletching(w=128, h=48):
 
 
 def background_inscription(w=128, h=48):
-    """Scriptorium at night: stone wall, bookshelves, candles and a starry arched window."""
+    """The scriptorium with its window by day (as drawn when day and night are off): art/library.py bar."""
+    return library.bar(background_inscription_base(w, h), "day")
+
+
+def background_inscription_base(w=128, h=48):
+    """Scriptorium: stone wall, bookshelves, candles and an arched window (library.bar paints its sky and light)."""
     img = Image.new("RGBA", (w, h))
     d = _sky(img, ["#25243a", "#2a2940", "#2e2d45", "#323049"])
     for y in range(4, h - 8, 7):  # stone courses
@@ -2830,6 +2844,9 @@ def build():
                     strip(frames).save(os.path.join(ANIM, name + ".png"))
                     n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
+        if skill == "inscription":  # its window at each time of day (WindowLight.cs cross-fades them)
+            for look in library.LOOKS:
+                library.bar(background_inscription_base(), look).save(os.path.join(ANIM, "bglight_%s_%s.png" % (skill, look)))
     tree_scenes.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))

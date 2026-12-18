@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Ambient animations on a skill backdrop (SkillPanel's ".node-backdrop"): ore specks that twinkle now and then and
-    /// an ore cart that rolls along the rails. Where they play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with
+    /// an ore cart that rolls along the rails, books that flap across a library (Inscription). Where they play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with
     /// the strips by Tools/ArtGen (art/backdrop_fx.py). Display only: it reads no game state and runs on UI time.
     /// </summary>
     public sealed class BackdropFx
@@ -17,13 +17,18 @@ namespace Lemrov.Unity.UI
         const float TwinkleFps = 12f, TwinkleWaitMin = 3f, TwinkleWaitMax = 12f;
         const float CartPxPerSec = 14f, CartWaitMin = 25f, CartWaitMax = 60f, CartFirstMin = 4f, CartFirstMax = 15f;
         const float LampReach = 60f; // scene px: how far a lamp's light warms the cart
+        const int BookPx = 24; // frame size of the flybook_<n> strips
+        const float BookPxPerSec = 20f, BookFps = 8f, BookBob = 3f, BookBobPeriod = 1.6f, BookWaitMin = 6f, BookWaitMax = 22f;
         static readonly Color CartDark = new Color(0.70f, 0.68f, 0.66f, 1f), CartLit = new Color(1f, 0.93f, 0.80f, 1f);
 
         sealed class Twinkle { public AnimSprite El; public int X, Y; public float Wait; public bool On; }
+        /// <summary>A flying book: flaps along its lane at height Y now and then, bobbing as it goes.</summary>
+        sealed class Book { public AnimSprite El; public Clip Clip; public int Y; public float X, Wait, Time; public bool On; public int ShownX = int.MinValue, ShownY; }
 
         readonly VisualElement host;
         readonly List<Twinkle> twinkles = new List<Twinkle>();
         readonly List<int> lamps = new List<int>();
+        readonly List<Book> books = new List<Book>();
         readonly Clip twinkleClip, cartClip;
         readonly AnimSprite cart;
         readonly System.Random rand = new System.Random();
@@ -39,7 +44,7 @@ namespace Lemrov.Unity.UI
             var spec = Resources.Load<TextAsset>("Art/BackdropFx/" + skillId);
             if (spec == null) return null;
             var fx = new BackdropFx(backdrop, spec.text);
-            return fx.twinkles.Count > 0 || fx.cart != null ? fx : null;
+            return fx.twinkles.Count > 0 || fx.cart != null || fx.books.Count > 0 ? fx : null;
         }
 
         BackdropFx(VisualElement backdrop, string spec)
@@ -70,6 +75,16 @@ namespace Lemrov.Unity.UI
                     cartWait = Rand(CartFirstMin, CartFirstMax);
                 }
                 else if (p[0] == "lamp") lamps.Add(int.Parse(p[1]));
+                else if (p[0] == "book" && p.Length >= 3)
+                {
+                    var clip = Clip.Load("BackdropFx", "flybook_" + p[2]);
+                    if (clip == null) continue;
+                    var b = new Book { Clip = clip, Y = int.Parse(p[1]), Wait = Rand(0f, BookWaitMax) };
+                    b.El = new AnimSprite(BookPx, "backdrop-fx");
+                    Ui.Show(b.El, false);
+                    host.Add(b.El);
+                    books.Add(b);
+                }
             }
         }
 
@@ -96,6 +111,39 @@ namespace Lemrov.Unity.UI
                 });
             }
             if (cart != null) TickCart(dt);
+            foreach (var b in books) TickBook(b, dt);
+        }
+
+        void TickBook(Book b, float dt)
+        {
+            if (!b.On)
+            {
+                b.Wait -= dt;
+                if (b.Wait > 0) return;
+                b.On = true;
+                b.X = -BookPx;
+                b.Time = Rand(0f, BookBobPeriod);
+                b.ShownX = int.MinValue;
+                Ui.Show(b.El, true);
+                b.El.Play(b.Clip, BookFps, true);
+            }
+            b.El.Tick(dt);
+            b.X += BookPxPerSec * dt;
+            b.Time += dt;
+            int x = Mathf.FloorToInt(b.X);
+            if (x > SceneW)
+            {
+                b.On = false;
+                b.Wait = Rand(BookWaitMin, BookWaitMax);
+                Ui.Show(b.El, false);
+                return;
+            }
+            int y = b.Y + Mathf.RoundToInt(Mathf.Sin(b.Time / BookBobPeriod * 2f * Mathf.PI) * BookBob);
+            if (x == b.ShownX && y == b.ShownY) return;
+            b.ShownX = x;
+            b.ShownY = y;
+            b.El.style.left = offX + x * scale;
+            b.El.style.top = offY + (y - BookPx / 2) * scale;
         }
 
         void TickCart(float dt)
@@ -156,6 +204,12 @@ namespace Lemrov.Unity.UI
                 cart.style.height = CartPx * s;
                 cart.style.top = oy + (cartBottom - CartPx + 1) * s;
                 cartShown = int.MinValue; // re-place it at the new scale
+            }
+            foreach (var b in books)
+            {
+                b.El.style.width = BookPx * s;
+                b.El.style.height = BookPx * s;
+                b.ShownX = int.MinValue;
             }
             return true;
         }

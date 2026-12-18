@@ -3,6 +3,7 @@
 from PIL import Image, ImageDraw
 
 from .core import hexc
+from . import library
 from .backdrop_kit import H, W, bricks, glow, lantern, planks, vgrad, window, wn, wx
 
 
@@ -227,75 +228,9 @@ def fletching(rng):
 
 
 def inscription(rng):
-    """A scriptorium at night: blue-grey stone, an arched window with the moon, a tall bookshelf, a desk with an open
-    book, ink and quill, candles, stacked scrolls, and glyphs glowing in the air."""
-    img = Image.new("RGBA", (W, H))
-    d = ImageDraw.Draw(img)
-    bricks(d, 0, 0, W, 128, ["#2e3244", "#34384a", "#2a2e3e", "#30344a"], "#181a24", rng, 14, 6)
-    wx0 = wx(150)  # arched window
-    d.rectangle([wx0 - 1, 30, wx0 + 23, 80], fill=hexc("#3a3e52"))
-    d.pieslice([wx0 - 1, 18, wx0 + 23, 42], 180, 360, fill=hexc("#3a3e52"))
-    d.rectangle([wx0 + 2, 30, wx0 + 20, 78], fill=hexc("#16203a"))
-    d.pieslice([wx0 + 2, 21, wx0 + 20, 39], 180, 360, fill=hexc("#16203a"))
-    for _ in range(6):
-        d.point((wx0 + rng.randint(4, 18), rng.randint(26, 74)), fill=hexc("#a8b0d0"))
-    d.ellipse([wx0 + 12, 34, wx0 + 18, 40], fill=hexc("#e0e0f0"))
-    d.line([wx0 + 11, 22, wx0 + 11, 78], fill=hexc("#3a3e52"))
-    d.line([wx0 + 2, 52, wx0 + 20, 52], fill=hexc("#3a3e52"))
-    d.line([wx0 - 3, 81, wx0 + 25, 81], fill=hexc("#4a4e62"))
-    # tall bookshelf
-    b0, b1 = wx(30), wx(70)
-    d.rectangle([b0, 10, b1, 128], fill=hexc("#3a2414"))
-    for sy in range(16, 126, 22):
-        d.rectangle([b0 + 3, sy, b1 - 3, sy + 18], fill=hexc("#1e140c"))
-        x = b0 + 4
-        while x < b1 - 5:
-            w, h = rng.randint(2, 4), rng.randint(12, 18)
-            c = hexc(rng.choice(["#7a2a2a", "#2a4a6a", "#3a5a2a", "#6a5a2a", "#4a2a5a", "#8a6a3a"]))
-            d.rectangle([x, sy + 18 - h, x + w - 1, sy + 17], fill=c)
-            d.point((x, sy + 18 - h + 2), fill=hexc("#c8a050"))
-            x += w + (1 if rng.random() < 0.3 else 0)
-        d.line([b0 + 3, sy + 18, b1 - 3, sy + 18], fill=hexc("#5a3a20"))
-    _floor(d, 128, ("#24263a", "#1a1c2a"), rng, 18)
-    # the desk
-    dx0, dx1, dy = wx(92), wx(140), 108
-    d.rectangle([dx0, dy, dx1, dy + 4], fill=hexc("#5a3a20"))
-    d.line([dx0, dy, dx1, dy], fill=hexc("#7a5430"))
-    d.rectangle([dx0 + 2, dy + 5, dx0 + 22, 136], fill=hexc("#4a2e18"))
-    for k in range(3):
-        d.line([dx0 + 4, dy + 10 + k * 8, dx0 + 20, dy + 10 + k * 8], fill=hexc("#2a1a0e"))
-        d.point((dx0 + 12, dy + 13 + k * 8), fill=hexc("#c8a050"))
-    d.rectangle([dx1 - 4, dy + 5, dx1 - 2, 136], fill=hexc("#4a2e18"))
-    ox = (dx0 + dx1) // 2  # the open book
-    d.polygon([(ox - 16, dy - 1), (ox, dy - 3), (ox, dy - 11), (ox - 15, dy - 9)], fill=hexc("#e8e0c8"))
-    d.polygon([(ox + 16, dy - 1), (ox, dy - 3), (ox, dy - 11), (ox + 15, dy - 9)], fill=hexc("#d8d0b8"))
-    for k in range(3):
-        d.line([ox - 13, dy - 8 + k * 2, ox - 3, dy - 9 + k * 2], fill=hexc("#6a6a8a"))
-        d.line([ox + 3, dy - 9 + k * 2, ox + 13, dy - 8 + k * 2], fill=hexc("#6a6a8a"))
-    d.point((ox - 8, dy - 4), fill=hexc("#6f86d6"))
-    d.point((ox + 8, dy - 4), fill=hexc("#6f86d6"))
-    ix = dx1 - 10  # ink and quill
-    d.rectangle([ix, dy - 5, ix + 4, dy - 1], fill=hexc("#1a1a2a"))
-    d.line([ix + 2, dy - 4, ix + 8, dy - 16], fill=hexc("#e8e0d0"))
-    d.line([ix + 4, dy - 8, ix + 8, dy - 16], fill=hexc("#c8c0b0"))
-    for cx in (dx0 + 4, dx0 + 9):  # candles
-        glow(img, cx, dy - 12, (255, 200, 120), 0.6)
-        d = ImageDraw.Draw(img)
-        d.rectangle([cx - 1, dy - 8, cx + 1, dy - 1], fill=hexc("#e8e0c8"))
-        d.point((cx, dy - 10), fill=hexc("#ffd060"))
-        d.point((cx, dy - 9), fill=hexc("#ff9a40"))
-    for k in range(3):  # scrolls stacked on the floor
-        sy = 134 - k * 4
-        d.rectangle([wx(178) + k * 2, sy - 3, wx(178) + 16 + k * 2, sy], fill=hexc("#d8c8a0"))
-        d.ellipse([wx(178) + 14 + k * 2, sy - 3, wx(178) + 18 + k * 2, sy], fill=hexc("#b8a880"))
-    # glyphs glowing in the air
-    for _ in range(wn(7)):
-        gx, gy = rng.randint(wx(80), wx(220)), rng.randint(30, 96)
-        glow(img, gx, gy, (111, 134, 214), 0.35)
-        d = ImageDraw.Draw(img)
-        shape = rng.choice((((-2, 0), (2, 0), (0, -3), (0, 2)), ((-2, -2), (2, 2), (-2, 2), (2, -2)), ((-2, 1), (0, -3), (2, 1), (-2, 1))))
-        d.line([(gx + a, gy + b) for a, b in shape], fill=hexc("#a8b8f0"))
-    return img
+    """A mystical library by day: bookshelves floor to ceiling round three tall windows casting light rays, a ladder,
+    a rune rug, floating motes (art/library.py; its other looks and flying books are built by backdrops.py)."""
+    return library.backdrop("day", W, H)
 
 
 def herblore(rng):

@@ -5,6 +5,7 @@ Spec lines (coordinates are backdrop pixels, 432x150):
   twinkle <x> <y> <#tint>   an ore speck that sparkles now and then (the white "twinkle" strip, tinted)
   cart <bottom y>           an ore cart ("minecart" strip) that rolls along the rails now and then
   lamp <x> <y>              a light that warms the cart as it passes
+  book <y> <n>              a book ("flybook_<n>" strip) that flaps across the scene at height y now and then
 """
 
 import os
@@ -13,6 +14,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 from .core import ART, hexc
 from .backdrop_kit import W
+from . import library
 
 FXDIR = os.path.join(ART, "BackdropFx")
 TWINKLES = 8  # sparkle sites per scene, at least MIN_GAP px apart
@@ -98,11 +100,14 @@ def build(fx):
         os.remove(os.path.join(FXDIR, old))
     _strip(twinkle_strip()).save(os.path.join(FXDIR, "twinkle.png"))
     _strip([cart_frame(0), cart_frame(1)]).save(os.path.join(FXDIR, "minecart.png"))
+    for n, frames in enumerate(library.book_strips()):
+        _strip([_enhance(f) for f in frames]).save(os.path.join(FXDIR, "flybook_%d.png" % n))
     for sid, f in sorted(fx.items()):
         lines = ["# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/%s." % sid]
         lines += ["twinkle %d %d %s" % (x, y, _tint(c)) for x, y, c in _sites(sid, f.get("twinkles", []))]
         if "cart_bottom" in f:
             lines.append("cart %d" % f["cart_bottom"])
         lines += ["lamp %d %d" % l for l in f.get("lamps", [])]
+        lines += ["book %d %d" % b for b in f.get("books", [])]
         with open(os.path.join(FXDIR, sid + ".txt"), "w") as out:
             out.write("\n".join(lines) + "\n")

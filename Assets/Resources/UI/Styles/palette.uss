@@ -92,6 +92,8 @@
     --pt-water: #7fb8e0; --pt-water-light: #a9d4f0; --pt-water-pale: #e6f4ff;
     --pt-dirt: #8a6a44; --pt-dirt-dark: #6b5236;
     --pt-paper-dark: #c9b896;
+    --pt-arcane: #8aa0f0;
+    --pt-arcane-light: #c8d4ff;
     --pt-dust: #b8ad9a; --pt-dust-dark: #8f8572;
     /* The veil behind a rare find (RareFindFx). */
     --rare-veil: rgba(5, 4, 3, 0.85);

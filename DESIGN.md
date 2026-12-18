@@ -113,7 +113,10 @@ and, at 99, gloves with a perk of their own.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
 - **Fletching**: strings bows, makes 8 tiers of arrows.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
-  finishes staves.
+  finishes staves. Its scene is a scriptorium where magic happens at the desk: rune rings turn round the tablet, light
+  rises off it and sparks spiral up in the glyph's colour, with a flash when it's done. Behind the list is a mystical
+  library: bookshelves floor to ceiling, tall windows, books flying across. In both, only the windows follow the time of
+  day (their sky and the light rays they cast).
 - **Herblore**: 14 potions; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense (one stick in the censer, lasting 25-30 Devotion actions; making incense doesn't count), and an altar where Husbandry animals start a Rite
@@ -224,7 +227,7 @@ and, at 99, gloves with a perk of their own.
   item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
   24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
   cap, and estimates: time to the goal, or for a find the chance per action and within the cap.
-- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15% (the icon square at the bar's left instead opens the skill being trained, or Combat); hired and temp workers keep their own pace. In the work scene each worker
+- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15% (the icon square at the bar's left instead opens the skill being trained, or Combat); hired and temp workers keep their own pace. When idle, the bar reads "Idle: Click to resume last activity" and clicking it starts the last action again. In the work scene each worker
   stands over a thin bar of their own swing (red while stunned, purple while knocked out). A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 8 steps with Foreman Hale, who welcomes you to Lemrov, the starting town; sidebar entries open as you go.

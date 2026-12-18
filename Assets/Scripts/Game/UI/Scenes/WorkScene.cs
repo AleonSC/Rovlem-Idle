@@ -130,6 +130,7 @@ namespace Lemrov.Unity.UI
 
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
+            windowLight = WindowLight.Load("Anim", "bglight_" + skill.Id);
             bgStrip = SceneKit.BgStrip(bgTiles, glowTiles);
             SetBackground(bg, skill.Id);
             Root.Add(bgStrip);
@@ -196,6 +197,10 @@ namespace Lemrov.Unity.UI
         bool dayNightOn;
         Color tintShown = Color.white;
         int tintedSprites = -1;
+        /// <summary>A scene whose windows alone change with the time of day (Inscription: Anim/bglight_&lt;skill&gt;_&lt;look&gt;),
+        /// shown on the tiles with the next look fading in on the glow tiles (<see cref="TickWindowLight"/>); else null.</summary>
+        WindowLight windowLight;
+        bool windowLit;
 
         /// <summary>The skill's backdrop, or a node's own "bg_&lt;nodeId&gt;" (Sailing's crew jobs are aboard their ship, each
         /// tree stands in its own forest). <paramref name="id"/>: the skill or node it belongs to (its DayLight spec).</summary>
@@ -206,6 +211,13 @@ namespace Lemrov.Unity.UI
             bgId = id;
             SceneKit.SetTiles(bgTiles, bg);
             dayNightOn = false; // TickDayNight picks this backdrop's layers and puts its sky back on the tiles
+            if (windowLit) // the window light's fade leaves the glow tiles as SetGlow keeps them: empty
+            {
+                windowLit = false;
+                foreach (var g in glowTiles) { g.style.backgroundImage = new StyleBackground(StyleKeyword.None); g.EnableInClassList("hidden", true); }
+                SetGlowOpacity(1f);
+            }
+            if (windowLight != null) windowLight.Reset();
         }
 
         /// <summary>The shown backdrop's day/night layers (made on first use), or null when it has none.</summary>
@@ -822,6 +834,29 @@ namespace Lemrov.Unity.UI
             }
             if (on) dn.Tick(dt, Root.resolvedStyle.width, Settings.DayNight);
             TintSprites(on ? dn.Tint : Color.white);
+            TickWindowLight();
+        }
+
+        /// <summary>The skill's own scene with window light (not a node's backdrop, not a pulsing one): the tiles show the
+        /// look the hour is in, the glow tiles the next one at the blend's opacity. Restyled only when it changes.</summary>
+        void TickWindowLight()
+        {
+            if (windowLight == null || shownBg != skillBg || shownGlow != null || !windowLight.Tick()) return;
+            windowLit = true;
+            SceneKit.SetTiles(bgTiles, windowLight.Under);
+            bool fade = windowLight.OverOpacity > 0f;
+            foreach (var g in glowTiles)
+            {
+                g.style.backgroundImage = fade ? new StyleBackground(windowLight.Over) : new StyleBackground(StyleKeyword.None);
+                g.EnableInClassList("hidden", !fade);
+            }
+            SetGlowOpacity(windowLight.OverOpacity);
+        }
+
+        void SetGlowOpacity(float k)
+        {
+            glowShown = -1; // PulseGlow sets its own again
+            foreach (var g in glowTiles) g.style.opacity = k;
         }
 
         /// <summary>Foraging: the picks so far fill the basket on the worker's back (a level every few picks; empty for a
@@ -857,7 +892,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Scrolls the backdrop while a boat node is worked (whole art pixels); other nodes stand still.</summary>
         void ScrollBackground(float dt, bool working)
         {
-            if (node == null || node.SceneVerb == null) bgScroll = 0;
+            if (node == null || (node.SceneVerb != "steer" && node.SceneVerb != "ship")) bgScroll = 0; // smelting has a verb too, and stands still
             else if (working && lanes.Count > 0)
                 bgScroll = (bgScroll + (lanes[0].SinceImpact < GustSeconds ? GustPx : CruisePx) * dt) % TilePx;
             float x = -Mathf.Floor(bgScroll / MainScale) * MainScale;
