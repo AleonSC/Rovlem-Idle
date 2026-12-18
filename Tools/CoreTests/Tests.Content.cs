@@ -236,9 +236,16 @@ static partial class Tests
         if (Directory.Exists(art + "Backdrops"))  // each backdrop has its blurred copy (behind the node cards)
             foreach (var f in Directory.GetFiles(art + "Backdrops", "*.png"))
                 if (!File.Exists(art + "BackdropBlur/" + Path.GetFileName(f))) missing.Add("BackdropBlur/" + Path.GetFileNameWithoutExtension(f));
-        if (Directory.Exists(art + "Backdrops"))
+        if (Directory.Exists(art + "Backdrops"))  // a skill's, or Devotion's temple dressed for a god ("devotion_<god id>")
             foreach (var f in Directory.GetFiles(art + "Backdrops", "*.png"))
-                Check(content.Skill(Path.GetFileNameWithoutExtension(f)) != null, "backdrop for unknown skill " + Path.GetFileName(f));
+            {
+                string id = Path.GetFileNameWithoutExtension(f);
+                bool patron = id.StartsWith(Devotion.SkillId + "_") && content.God(id.Substring(Devotion.SkillId.Length + 1)) != null;
+                Check(patron || content.Skill(id) != null, "backdrop for unknown skill or god " + Path.GetFileName(f));
+            }
+        // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
+        foreach (var g in content.GodList)
+            if (!File.Exists(art + "Backdrops/" + Devotion.BackdropId(g) + ".png")) missing.Add("Backdrops/" + Devotion.BackdropId(g));
         // Woodcutting's tree scenes (ArtGen tree_scenes.py): every tree has its own forest behind the node list (with its
         // blur) and behind the work scene (Anim/bg_<tree>, with a DayLight spec for day and night).
         foreach (var n in content.Skill("woodcutting").Nodes)

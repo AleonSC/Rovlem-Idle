@@ -359,6 +359,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `Devotion.Describe` and a test in `Tests.Devotion.cs`.
 - [ ] Art: the portrait `Gods/god_<id>` (`god()` in `Tools/ArtGen/art/devotion.py`, `GODS`) and the relic
       (`relic()`, `RELICS`). A relic needs a description.
+- [ ] Backdrop: the temple dressed for the god, a theme in `THEMES` (`Tools/ArtGen/art/backdrop_devotion.py`: walls,
+      light, flames, window sky, statue, hangings, floor props) that makes `Backdrops/devotion_<id>`. It shows behind
+      the node list while the god is your patron (`ContentWiredIn` checks it exists).
 - [ ] A new pyre: a row in `pyres` (log, `Scale`), a wood in `PYRE_WOODS` (sprite and scene clips).
 
 ## Tutorial

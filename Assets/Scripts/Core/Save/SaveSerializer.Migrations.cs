@@ -234,7 +234,41 @@ namespace Lemrov.Save
                 [18] = RetireGeode,
                 // v19 -> v20: the Golden Ram is the Sheep's bred rare now; the Bison takes its place in the large pen.
                 [19] = d => { var moved = (Dictionary<string, object>)Remap(d, RamMoves); d.Clear(); foreach (var kv in moved) d[kv.Key] = kv.Value; },
+                // v20 -> v21: nails are smithed now (Construction's build_nails_X becomes Smithing's smith_nails_X).
+                [20] = NailsToSmithing,
             };
+
+        /// <summary>v20 -> v21: the nail recipes moved from Construction to Smithing. An action, queue step or daily task on
+        /// one follows it to Smithing, and so do its proficiency and node statistics.</summary>
+        static void NailsToSmithing(Dictionary<string, object> d)
+        {
+            var moves = new Dictionary<string, string>();
+            foreach (var m in new[] { "bronze", "iron", "steel" }) moves["build_nails_" + m] = "smith_nails_" + m;
+            var moved = (Dictionary<string, object>)Remap(d, moves);
+            d.Clear();
+            foreach (var kv in moved) d[kv.Key] = kv.Value;
+            Func<string, bool> nails = id => id != null && (id.StartsWith("smith_nails_", StringComparison.Ordinal) || id.StartsWith("nails_", StringComparison.Ordinal));
+            Action<Dictionary<string, object>, string> follow = (e, key) =>
+            {
+                if (e != null && Json.GetString(e, "skill") == "construction" && nails(Json.GetString(e, key))) e["skill"] = "smithing";
+            };
+            foreach (var key in new[] { "action", "queueActive" }) follow(Json.GetObject(d, key), "node");
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null) foreach (var o in queue) follow(o as Dictionary<string, object>, "node");
+            var daily = Json.GetObject(d, "daily");
+            var tasks = daily != null ? Json.GetArray(daily, "tasks") : null;
+            if (tasks != null) foreach (var o in tasks) follow(o as Dictionary<string, object>, "target");
+            var skills = Json.GetObject(d, "skills");
+            var con = skills != null ? Json.GetObject(skills, "construction") : null;
+            var from = con != null ? Json.GetObject(con, "proficiency") : null;
+            if (from == null) return;
+            var smith = Json.GetObject(skills, "smithing");
+            if (smith == null) skills["smithing"] = smith = new Dictionary<string, object> { { "xp", 0.0 } };
+            var to = Json.GetObject(smith, "proficiency");
+            if (to == null) smith["proficiency"] = to = new Dictionary<string, object>();
+            foreach (var node in new List<string>(from.Keys))
+                if (nails(node)) { to[node] = from[node]; from.Remove(node); }
+        }
 
         /// <summary>v19 -> v20: ids that moved when the Golden Ram became the Sheep's rare. A bought Golden Ram becomes a
         /// Bison (the new level 85 animal, same price), a Sun Ram a White Bison, a Cloud Sheep the Golden Ram (the

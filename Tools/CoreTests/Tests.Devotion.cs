@@ -20,12 +20,14 @@ static partial class Tests
     {
         var g = DevotionGame(null, 1);
         string why;
+        Check(Devotion.BackdropId(Devotion.Patron(content, g.State)) == "devotion", "no patron: the bare temple");
         Check(g.CanStartSkill(Devotion.SkillId, "pyre_normal") == "Choose a patron god first", "no patron, no pyre");
         Check(g.CanWorship("meridane") == "Needs Devotion level 10", "Meridane needs level 10: " + g.CanWorship("meridane"));
         Check(!g.Worship("nobody", out why) && why == "Unknown god", "unknown god");
         Check(g.Worship("solenne", out why) && g.State.Patron == "solenne", "Solenne at level 1");
         Check(g.CanWorship("solenne") != null, "already the patron");
         Check(Devotion.Patron(content, g.State).Id == "solenne", "patron looked up");
+        Check(Devotion.BackdropId(Devotion.Patron(content, g.State)) == "devotion_solenne", "the temple dressed for the patron");
         // Gods unlock in level order; every one has a relic and offerings.
         int prev = 0;
         foreach (var god in content.GodList)

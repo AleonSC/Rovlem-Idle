@@ -162,6 +162,10 @@ namespace Lemrov
 
         public static GodDef Patron(GameContent c, GameState s) { return s.Patron == null ? null : c.God(s.Patron); }
 
+        /// <summary>The art behind Devotion's node list (Art/Backdrops): the bare temple with no patron, else the temple
+        /// dressed for that god ("devotion_&lt;god id&gt;", Tools/ArtGen backdrop_devotion.py).</summary>
+        public static string BackdropId(GodDef patron) { return patron == null ? SkillId : SkillId + "_" + patron.Id; }
+
         /// <summary>
         /// The patron's blessing of this kind, for this skill (null for kinds that aren't per skill): 0 when the patron
         /// gives another kind or helps other skills.
