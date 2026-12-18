@@ -2,9 +2,9 @@
 
 - the skill backdrop (Backdrops/inscription): bookshelves floor to ceiling around three tall arched windows, a gallery
   rail, a ladder, a rune rug and floating motes; books fly across it (BackdropFx "book" lanes, strips flybook_<n>);
-- day and night: only the windows change (their sky, the sun or moon) and the light rays they cast. Each look (night,
-  dawn, day, dusk) is drawn whole; the backdrop's looks are cut down to what differs from the base (BackdropLight/
-  inscription_<look>, laid over it by SkillPanel), the animation bar's are whole tiles (Anim/bglight_inscription_<look>,
+- day and night: only the windows change (their sky, the sun or moon crossing them) and the light rays they cast,
+  which swing with it. Drawn every half hour (FRAMES); the backdrop's frames are cut down to what differs (BackdropLight/
+  inscription_<nn>, laid over it by SkillPanel), the animation bar's are whole tiles (Anim/bglight_inscription_<nn>,
   swapped and cross-faded by WorkScene). Both blend by WindowLight.cs from DayLight's hour;
 - making something at the scribe's desk (anim.py desk_clips): while working, rune rings turn round the tablet, a column
   of light rises off it, sparks spiral up and a point of light traces it, all in the glyph's colour; done: a flash,
@@ -18,16 +18,53 @@ from PIL import Image, ImageDraw
 
 from .core import hexc
 
-LOOKS = ["night", "dawn", "day", "dusk"]  # WindowLight.Looks: the order of DayLight.Night/Dawn/Day/Dusk
-# Per look: window sky (top, bottom), ray colour, ray strength, sun/moon colour.
+# The windows are drawn every half hour of the day (FRAMES, files <prefix>_00 .. _47; WindowLight.cs cross-fades the two
+# the hour falls between). The sky's looks blend at DayLight.cs's key hours; the sun is up from SUN_UP to SUN_DOWN and
+# arcs across each window from its sill on the left to its sill on the right, the moon likewise through the night.
+FRAMES = 48
+NOON = FRAMES // 2  # the frame drawn as the base (and shown when day and night are off)
+KEY_HOURS = [0, 4.5, 6, 8, 17, 18.75, 20.5, 24]  # DayLight.KeyHours / KeyLooks
+KEY_LOOKS = ["night", "night", "dawn", "day", "day", "dusk", "night", "night"]
+SUN_UP, SUN_DOWN = 5.5, 19.5  # DayNight.SunUp / SunDown
+# Per look: window sky (top, bottom), ray colour, ray strength, sun/moon colour, room dimming (alpha).
 SKY = {
-    "night": (("#0c1020", "#1b223c"), (150, 175, 255), 0.45, "#e0e4f4"),
-    "dawn": (("#7a5c92", "#f2b27a"), (255, 190, 160), 0.8, "#ffe0a0"),
-    "day": (("#6a9fd6", "#bcd8ec"), (255, 244, 210), 1.0, "#fff6d0"),
-    "dusk": (("#6b3a6e", "#f09050"), (255, 160, 90), 0.85, "#ffb070"),
+    "night": (("#0c1020", "#1b223c"), (150, 175, 255), 0.45, "#e0e4f4", 70),
+    "dawn": (("#7a5c92", "#f2b27a"), (255, 190, 160), 0.8, "#ffc060", 0),
+    "day": (("#6a9fd6", "#bcd8ec"), (255, 244, 210), 1.0, "#ffd84a", 0),
+    "dusk": (("#6b3a6e", "#f09050"), (255, 160, 90), 0.85, "#ff9040", 0),
 }
 BOOKS = ["#7a2a2a", "#2a4a6a", "#3a5a2a", "#6a5a2a", "#4a2a5a", "#8a6a3a", "#2a5a5a", "#5a2a3a"]
 ARCANE = "#6f86d6"  # Inscription's colour: the magic for things that aren't glyphs (parchment, staffs)
+
+
+def frame_hour(i):
+    return i * 24.0 / FRAMES
+
+
+class Light:
+    """The windows at an hour: the sky's colours, the light's colour and strength, the room's dimming, and where the
+    sun or moon is on its arc (p 0..1, left sill to right sill)."""
+
+    def __init__(self, hour):
+        k = 0
+        while k < len(KEY_HOURS) - 2 and KEY_HOURS[k + 1] <= hour:
+            k += 1
+        t = min(1.0, max(0.0, (hour - KEY_HOURS[k]) / (KEY_HOURS[k + 1] - KEY_HOURS[k])))
+        a, b = SKY[KEY_LOOKS[k]], SKY[KEY_LOOKS[k + 1]]
+        lerp = lambda x, y: x + (y - x) * t  # noqa: E731
+        col = lambda x, y: _mix(hexc(x) if isinstance(x, str) else x + (255,), hexc(y) if isinstance(y, str) else y + (255,), t)  # noqa: E731
+        self.top, self.bot = col(a[0][0], b[0][0]), col(a[0][1], b[0][1])
+        self.ray = col(a[1], b[1])[:3]
+        self.k = lerp(a[2], b[2])
+        self.orb = col(a[3], b[3])
+        self.dim = int(lerp(a[4], b[4]))
+        self.sun = SUN_UP <= hour < SUN_DOWN
+        if self.sun:
+            self.p = (hour - SUN_UP) / (SUN_DOWN - SUN_UP)
+        else:
+            self.p = ((hour - SUN_DOWN) % 24) / (24 - SUN_DOWN + SUN_UP)
+        # Low light lights the room least: the rays fade in as the sun or moon climbs off the sill.
+        self.k *= 0.35 + 0.65 * math.sin(math.pi * self.p)
 
 
 def _mix(a, b, t):
@@ -45,29 +82,31 @@ def _arch(size, box):
     return m
 
 
-def window(img, box, look, rng, frame=2, big=True):
-    """Fills `box` with the look's sky (sun or crescent moon and stars), then the leads and a stone frame."""
-    (top, bot), _, _, orb = SKY[look]
+def window(img, box, light, rng, frame=2, big=True):
+    """Fills `box` with the sky at `light` (a Light) and the sun or crescent moon on its arc, then the leads and a stone
+    frame. The orb is clipped by the window, so it rises from behind the sill and sets behind the other side."""
     x0, y0, x1, y1 = box
     sky = Image.new("RGBA", img.size, (0, 0, 0, 0))
     sd = ImageDraw.Draw(sky)
     for y in range(y0, y1 + 1):
-        sd.line([(x0, y), (x1, y)], fill=_mix(hexc(top), hexc(bot), (y - y0) / max(1, y1 - y0)))
-    cx = (x0 + x1) // 2
-    if look == "night":
+        sd.line([(x0, y), (x1, y)], fill=_mix(light.top, light.bot, (y - y0) / max(1, y1 - y0)))
+    if not light.sun:
         for _ in range(7 if big else 3):
             sd.point((rng.randint(x0 + 1, x1 - 1), rng.randint(y0 + 2, y1 - 2)), fill=hexc("#c8d0f0"))
-        r = 3 if big else 1
-        sd.ellipse([cx - r - 5, y0 + 10, cx + r - 5, y0 + 10 + 2 * r], fill=hexc(orb))
-        sd.ellipse([cx - r - 3, y0 + 9, cx + r - 3, y0 + 9 + 2 * r], fill=hexc(top))  # the crescent's bite
+    r = (3 if big else 1) if not light.sun else (4 if big else 2)
+    w, h = x1 - x0, y1 - y0
+    ox = int(round(x0 + light.p * w))
+    oy = int(round(y1 + r - math.sin(math.pi * light.p) * (h - 3 * r)))  # below the sill at either end
+    if light.sun:
+        sd.ellipse([ox - r - 2, oy - r - 2, ox + r + 2, oy + r + 2], fill=light.orb[:3] + (90,))
+        sd.ellipse([ox - r, oy - r, ox + r, oy + r], fill=light.orb)
     else:
-        r = 4 if big else 2
-        oy = {"dawn": y1 - 2 * r - 3, "day": y0 + 6, "dusk": y1 - 2 * r - 5}[look]
-        ox = cx + (x1 - x0) // 4  # off the centre lead
-        sd.ellipse([ox - r - 2, oy - 2, ox + r + 2, oy + 2 * r + 2], fill=hexc(orb)[:3] + (90,))
-        sd.ellipse([ox - r, oy, ox + r, oy + 2 * r], fill=hexc(orb))
+        sd.ellipse([ox - r, oy - r, ox + r, oy + r], fill=light.orb)
+        by = min(y1, max(y0, oy))
+        sd.ellipse([ox - r + 2, oy - r - 1, ox + r + 2, oy + r - 1], fill=_mix(light.top, light.bot, (by - y0) / max(1, h)))  # the bite
     img.paste(sky, (0, 0), _arch(img.size, box))
     d = ImageDraw.Draw(img)
+    cx = (x0 + x1) // 2
     r = (x1 - x0) // 2
     d.arc([x0 - frame, y0 - frame, x1 + frame, y0 + 2 * r + frame], 180, 360, fill=hexc("#5a5068"), width=frame)
     d.rectangle([x0 - frame, y0 + r, x0 - 1, y1], fill=hexc("#5a5068"))
@@ -78,10 +117,11 @@ def window(img, box, look, rng, frame=2, big=True):
         d.line([(x0, yy), (x1, yy)], fill=hexc("#3a3040"))
 
 
-def rays(img, box, look, floor_y, lean=0.55, fan=1.0):
-    """Light shafts from the window down to the floor, leaning away from the light, a pool of it on the floor and
-    dust drifting in it."""
-    rgb, k = SKY[look][1], SKY[look][2]
+def rays(img, box, light, floor_y, lean=0.9, fan=1.0):
+    """Light shafts from the window down to the floor, leaning away from the sun or moon (to the right in the morning,
+    straight down at its height, to the left in the evening), a pool of it on the floor and dust drifting in it."""
+    rgb, k = light.ray, light.k
+    lean *= (0.5 - light.p) * 2
     x0, y0, x1, y1 = box
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -139,8 +179,10 @@ FLOOR = 132
 BOOK_LANES = [(30, 0), (52, 1), (74, 2), (40, 3)]
 
 
-def backdrop(look, W, H):
-    """The library at one look, before backdrop_kit.finish (the base is "day"; the others differ only in the windows)."""
+def backdrop(hour, W, H):
+    """The library at an hour, before backdrop_kit.finish (the base is noon; the others differ only in the windows'
+    light and the room's dimming at night)."""
+    light = Light(hour)
     rng = random.Random(7)
     img = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(img)
@@ -152,7 +194,7 @@ def backdrop(look, W, H):
         d.rectangle([w[0] - 6, 0, w[2] + 6, FLOOR], fill=hexc("#2e2838"))
         for yy in range(2, FLOOR, 8):
             d.line([(w[0] - 6, yy), (w[2] + 6, yy)], fill=hexc("#262030"))
-        window(img, w, look, random.Random(w[0]))
+        window(img, w, light, random.Random(w[0]))
         d = ImageDraw.Draw(img)
     d.rectangle([0, 4, W, 6], fill=hexc("#6a4426"))  # gallery rail
     for lx in (150, 160):  # the ladder
@@ -168,20 +210,19 @@ def backdrop(look, W, H):
     d.ellipse([W // 2 - 60, FLOOR + 4, W // 2 + 60, FLOOR + 16], fill=hexc("#2e2448"))
     d.ellipse([W // 2 - 50, FLOOR + 6, W // 2 + 50, FLOOR + 14], outline=hexc(ARCANE))
     for w in WINDOWS:
-        rays(img, w, look, FLOOR + 4)
+        rays(img, w, light, FLOOR + 4)
     for _ in range(18):  # motes of magic floating in the air
         x, y = rng.randint(10, W - 10), rng.randint(14, FLOOR - 8)
         _glow(img, x, y, (140, 160, 240), 4)
         ImageDraw.Draw(img).point((x, y), fill=hexc("#c8d4ff"))
-    if look == "night":  # the room dims with the light outside
-        img.alpha_composite(Image.new("RGBA", (W, H), (8, 10, 30, 70)))
+    if light.dim:  # the room dims with the light outside
+        img.alpha_composite(Image.new("RGBA", (W, H), (8, 10, 30, light.dim)))
     return img
 
 
-def light_overlays(finished):
-    """finished: look -> the finished backdrop. Each look cut down to the pixels where any look differs from another
-    (the windows and their light), see-through elsewhere."""
-    looks = [finished[k] for k in LOOKS]
+def light_overlays(looks):
+    """looks: the finished backdrop at each frame. Each cut down to the pixels where any frame differs from another
+    (the windows and their light, the room where night dims it), see-through elsewhere."""
     w, h = looks[0].size
     pix = [im.load() for im in looks]
     mask = Image.new("L", (w, h), 0)
@@ -191,11 +232,11 @@ def light_overlays(finished):
             p0 = pix[0][x, y]
             if any(p[x, y] != p0 for p in pix[1:]):
                 mp[x, y] = 255
-    out = {}
-    for k, im in zip(LOOKS, looks):
+    out = []
+    for im in looks:
         o = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         o.paste(im, (0, 0), mask)
-        out[k] = o
+        out.append(o)
     return out
 
 
@@ -229,13 +270,14 @@ def book_strips():
 BAR_WINDOW = (58, 7, 72, 30)
 
 
-def bar(base, look):
-    """The bar's scriptorium (anim.py background_inscription, `base`) with its arched window at this look."""
+def bar(base, hour):
+    """The bar's scriptorium (anim.py background_inscription, `base`) with its arched window at an hour."""
+    light = Light(hour)
     img = base.copy()
     d = ImageDraw.Draw(img)
     d.rectangle([56, 4, 74, 30], fill=hexc("#25243a"))  # the wall behind the window
-    window(img, BAR_WINDOW, look, random.Random(3), frame=1, big=False)
-    rays(img, BAR_WINDOW, look, img.height - 6, lean=0.9, fan=0.7)
+    window(img, BAR_WINDOW, light, random.Random(3), frame=1, big=False)
+    rays(img, BAR_WINDOW, light, img.height - 6, lean=1.1, fan=0.7)
     return img
 
 

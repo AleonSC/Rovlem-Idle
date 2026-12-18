@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-18
 
 - Smithing: the lava lift behind the recipe list now always rises under your furnace, also when hired smiths share the forge; the cavern is wider, with a second lava fall
+- Inscription: the sun and moon now move across the library's windows through the day, and the light rays swing with them
 - Smithing: behind the recipe list is now an underground lava works: a lava fall feeds a river, a paddle wheel drives a chain of iron buckets up a shaft, and they carry the lava up to your furnace in the scene above. The forge scene itself is unchanged
 - Inscription: making a glyph is magical now (turning rune rings, rising light and sparks in the glyph's colour, a flash when done); the backdrop is a mystical library with flying books; the windows in both follow the time of day and cast light rays
 - Smithing: the forge behind you no longer scrolls past while you smelt bars, as if you were sailing

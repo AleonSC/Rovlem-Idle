@@ -950,10 +950,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     water colours (graded). A node's own backdrop can have one too (each tree: `DayLight.Trees`, sky bands and moon, the
     land graded, `DayLift` brightening a dark-drawn one by day); `WorkScene` keeps one `DayNight` per backdrop shown.
   - Window light (`WindowLight.cs`; Inscription): an indoor scene where only the windows follow the time of day (their
-    sky, sun or moon, and the light rays they cast; `Tools/ArtGen/art/library.py`). Each look is drawn whole:
-    `Anim/bglight_<skill>_<night|dawn|day|dusk>` (`WorkScene.TickWindowLight` puts the hour's look on the tiles and fades
-    the next in on the glow tiles) and `Art/BackdropLight/<skill>_<look>` (the skill backdrop's looks cut down to the
-    pixels that change, two layers over it: `SkillPanel.LightWindows`; the card blurs keep the day look). Off: day.
+    sky, the sun or moon arcing across them, and the light rays they cast, swinging with it; `Tools/ArtGen/art/library.py`).
+    Drawn whole every half hour: `Anim/bglight_<skill>_<00..47>` (`WorkScene.TickWindowLight` puts the hour's frame on
+    the tiles and fades the next in on the glow tiles) and `Art/BackdropLight/<skill>_<00..47>` (the skill backdrop's
+    frames cut down to the pixels that change, two layers over it: `SkillPanel.LightWindows`; the card blurs keep the
+    noon look). Off: noon.
     The node list's scene for Fishing (underwater) and Woodcutting (the tree's forest) is tinted and lit from above
     too (`SkillPanel.LightWater`).
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
