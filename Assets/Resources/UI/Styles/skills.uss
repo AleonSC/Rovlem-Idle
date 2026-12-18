@@ -1199,6 +1199,18 @@
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold);
 }
 .app.portrait .btn.censer-btn { top: 8px; right: 8px; width: 40px; height: 40px; }
+/* Ready (nothing lit, incense in the bank): full-colour icon, a "!" tag, and CenserBar flips .pulse to breathe the edge. */
+.app .btn.censer-btn.ready {
+    border-color: var(--gold); transition-property: border-color, background-color; transition-duration: 0.9s;
+    transition-timing-function: ease-in-out;
+}
+.app .btn.censer-btn.ready.pulse { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.censer-btn.ready > .censer-btn-icon { opacity: 1; }
+.censer-btn-ready {
+    position: absolute; right: -6px; top: -6px; width: 14px; height: 14px; padding: 0; margin: 0; font-size: 11px;
+    -unity-font-style: bold; -unity-text-align: middle-center; color: var(--on-gold); background-color: var(--gold-bright);
+    border-width: 1px; border-color: var(--gold-dark);
+}
 /* The window's lit stick: laid out like a pyre's node card on its side (.node-card's look): dim gold edge, gold while lit. */
 .censer-bar { align-items: stretch; padding: 0; margin-bottom: 10px; border-color: var(--gold-dark); background-color: var(--panel); }
 .censer-bar.lit { border-color: var(--gold); background-color: var(--panel-active); }
@@ -1206,6 +1218,9 @@
 .censer-art { width: 150px; height: auto; min-height: 84px; margin: 5px 0 5px 5px; background-color: var(--bg-deep); flex-shrink: 0; }
 .censer-well { width: 64px; height: 64px; align-items: center; justify-content: center; }
 .censer-well.off > .node-sprite { opacity: 0.4; }
+.censer-plus { width: 32px; height: 32px; opacity: 0.7; }
+.censer-slot:hover { border-color: var(--gold-bright); }
+.censer-slot:hover .censer-plus { opacity: 1; }
 .censer-badge { width: 64px; height: 22px; font-size: 11px; -unity-text-align: middle-center; letter-spacing: 1.5px; }
 .censer-col { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 10px 12px; justify-content: center; }
 .censer-effect { color: var(--gold-bright); font-size: 13px; white-space: normal; margin: 2px 0 6px 0; }
@@ -1225,18 +1240,7 @@
 .btn.censer-put-out { margin-left: auto; }
 .portrait .popup.censer-popup { width: 96%; padding: 14px; }
 .portrait .censer-art { width: 96px; min-height: 76px; }
-.portrait .censer-row { flex-wrap: wrap; }
-.portrait .censer-row > .censer-col { flex-basis: 60%; }
-.portrait .censer-row-count { margin: 0 8px 0 0; }
 .censer-popup-body { flex-direction: column; }
-.censer-row { align-items: center; padding: 6px 10px; margin-bottom: 6px; }
-.censer-row.picked { border-color: var(--gold-bright); }
-.censer-row.empty > .banner-well { opacity: 0.4; }
-.censer-row-well { width: 44px; height: 44px; margin-right: 12px; }
-.censer-row-well > .banner-well-sprite { width: 36px; height: 36px; }
-.censer-row-name { font-size: 13px; -unity-font-style: bold; }
-.censer-row-effect { color: var(--gold-bright); font-size: 12px; white-space: normal; }
-.censer-row-count { color: var(--text-dim); font-size: 11px; margin: 0 10px; flex-shrink: 0; }
 /* The Altar (AltarBar.cs): the Rite banner, the animal cards and the Dedicate popup */
 .altar { flex-direction: column; }
 .altar-rite { align-items: center; padding: 10px 14px; margin-bottom: 10px; border-color: var(--gold-bright); }

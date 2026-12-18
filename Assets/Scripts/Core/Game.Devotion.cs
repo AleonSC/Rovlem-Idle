@@ -109,7 +109,6 @@ namespace Lemrov
                     if (o != g && lvl >= o.Level) { ChangeFavor(o, favor * incense.Share); State.Stats.Add(Stat.FavorGained, favor * incense.Share); }
             }
             RollRelic(g, seconds * (1 + incense.Relic));
-            SpendIncense();
         }
 
         /// <summary>The god's relic, once per <see cref="Devotion.RelicAverageHours"/> of burning for them on average,

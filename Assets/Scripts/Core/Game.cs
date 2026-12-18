@@ -238,7 +238,28 @@ namespace Lemrov
             WearSetFor(GearSets.For(State, action));
             current = action;
             State.CurrentAction = action.Capture();
+            var c = State.CurrentAction;
+            State.LastAction = new ActionSave { Kind = c.Kind, SkillId = c.SkillId, NodeId = c.NodeId, MonsterId = c.MonsterId, PenSlot = c.PenSlot, Care = c.Care };
             if (ActionChanged != null) ActionChanged(null);
+        }
+
+        /// <summary>True when idle and there is a last action to go back to.</summary>
+        public bool CanResume { get { return current == null && State.LastAction != null; } }
+
+        /// <summary>Start the last action again (the idle bar's click). Pauses the queue like any start by hand.</summary>
+        public bool ResumeLast(out string reason)
+        {
+            var a = State.LastAction;
+            if (current != null) { reason = "Already busy"; return false; }
+            if (a == null) { reason = "Nothing to resume yet"; return false; }
+            if (a.Kind == ActionSave.KindCombat) return StartCombat(a.MonsterId, out reason);
+            if (a.PenSlot >= 0)
+            {
+                var animal = PenAnimal(a.PenSlot);
+                if (animal == null || animal.Id != a.NodeId) { reason = "That animal is no longer in its pen"; return false; }
+                return StartTending(a.PenSlot, (CareKind)Math.Max(0, Math.Min(2, a.Care)), out reason);
+            }
+            return StartSkill(a.SkillId, a.NodeId, out reason);
         }
 
         /// <summary>Advance the game by dt seconds. Safe with large dt (exact event ordering).</summary>

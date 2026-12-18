@@ -60,17 +60,17 @@ namespace Lemrov
         static void IncenseRecipes(GameContent c, SkillDef dev)
         {
             var rows = new[] {
-                new { Id = "incense_ash", N = "Ash Cone", Lvl = 5, Herb = (string)null, Ash = 4, Xp = 9.0, Sell = 8, Burns = 25, Favor = 0.10, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.0 },
-                new { Id = "incense_sage", N = "Sage Incense", Lvl = 25, Herb = "sage", Ash = 2, Xp = 21.0, Sell = 30, Burns = 25, Favor = 0.0, Spare = 0.20, Speed = 0.0, Relic = 0.0, Share = 0.0 },
-                new { Id = "incense_thyme", N = "Thyme Incense", Lvl = 40, Herb = "thyme", Ash = 2, Xp = 30.0, Sell = 42, Burns = 25, Favor = 0.0, Spare = 0.0, Speed = 0.10, Relic = 0.0, Share = 0.0 },
-                new { Id = "incense_lavender", N = "Lavender Incense", Lvl = 50, Herb = "lavender", Ash = 3, Xp = 36.0, Sell = 60, Burns = 25, Favor = 0.25, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.0 },
-                new { Id = "incense_moonleaf", N = "Moonleaf Incense", Lvl = 60, Herb = "moonleaf", Ash = 3, Xp = 42.0, Sell = 90, Burns = 25, Favor = 0.0, Spare = 0.0, Speed = 0.0, Relic = 1.0, Share = 0.0 },
-                new { Id = "incense_glowcap", N = "Glowcap Incense", Lvl = 80, Herb = "glowcap", Ash = 4, Xp = 54.0, Sell = 75, Burns = 25, Favor = 0.0, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.10 },
-                new { Id = "incense_starbloom", N = "Starbloom Incense", Lvl = 95, Herb = "starbloom", Ash = 5, Xp = 63.0, Sell = 150, Burns = 30, Favor = 0.40, Spare = 0.20, Speed = 0.0, Relic = 0.0, Share = 0.0 } };
+                new { Id = "incense_ash", N = "Ash Cone", Lvl = 5, Herb = (string)null, Ash = 4, Xp = 9.0, Sell = 8, Acts = 25, Favor = 0.10, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.0 },
+                new { Id = "incense_sage", N = "Sage Incense", Lvl = 25, Herb = "sage", Ash = 2, Xp = 21.0, Sell = 30, Acts = 25, Favor = 0.0, Spare = 0.20, Speed = 0.0, Relic = 0.0, Share = 0.0 },
+                new { Id = "incense_thyme", N = "Thyme Incense", Lvl = 40, Herb = "thyme", Ash = 2, Xp = 30.0, Sell = 42, Acts = 25, Favor = 0.0, Spare = 0.0, Speed = 0.10, Relic = 0.0, Share = 0.0 },
+                new { Id = "incense_lavender", N = "Lavender Incense", Lvl = 50, Herb = "lavender", Ash = 3, Xp = 36.0, Sell = 60, Acts = 25, Favor = 0.25, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.0 },
+                new { Id = "incense_moonleaf", N = "Moonleaf Incense", Lvl = 60, Herb = "moonleaf", Ash = 3, Xp = 42.0, Sell = 90, Acts = 25, Favor = 0.0, Spare = 0.0, Speed = 0.0, Relic = 1.0, Share = 0.0 },
+                new { Id = "incense_glowcap", N = "Glowcap Incense", Lvl = 80, Herb = "glowcap", Ash = 4, Xp = 54.0, Sell = 75, Acts = 25, Favor = 0.0, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.10 },
+                new { Id = "incense_starbloom", N = "Starbloom Incense", Lvl = 95, Herb = "starbloom", Ash = 5, Xp = 63.0, Sell = 150, Acts = 30, Favor = 0.40, Spare = 0.20, Speed = 0.0, Relic = 0.0, Share = 0.0 } };
             foreach (var r in rows)
             {
                 var it = Item(c, r.Id, r.N, ItemCategory.Misc, r.Sell);
-                it.Incense = new IncenseDef { Burns = r.Burns, Favor = r.Favor, Spare = r.Spare, Speed = r.Speed, Relic = r.Relic, Share = r.Share };
+                it.Incense = new IncenseDef { Actions = r.Acts, Favor = r.Favor, Spare = r.Spare, Speed = r.Speed, Relic = r.Relic, Share = r.Share };
                 var inputs = r.Herb == null ? new[] { new ItemStack("ash", r.Ash) } : new[] { new ItemStack(r.Herb, 1), new ItemStack("ash", r.Ash) };
                 Recipe(dev, "make_" + r.Id, r.N, r.Lvl, 3.0, r.Xp, r.Id, inputs).Group = "Incense";
             }

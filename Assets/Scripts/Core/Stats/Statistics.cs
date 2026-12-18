@@ -175,8 +175,8 @@ namespace Lemrov
         public const string AnimalsDedicated = "devotion.dedicated";
         /// <summary>Devotion: seconds a Rite ran.</summary>
         public const string RiteSeconds = "devotion.riteSeconds";
-        /// <summary>Devotion: pyre burns the censer helped.</summary>
-        public const string IncenseBurns = "devotion.incenseBurns";
+        /// <summary>Devotion: Devotion actions done with incense lit (key kept from when it counted pyre burns).</summary>
+        public const string IncenseActions = "devotion.incenseBurns";
         public const string TotemsUsed = "totems.used";
         /// <summary>Herblore potions drunk from the bank onto the belt (Game.Potions.cs).</summary>
         public const string PotionsDrunk = "potions.drunk";

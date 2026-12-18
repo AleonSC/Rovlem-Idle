@@ -5,6 +5,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-18
 
 - Inscription: making a glyph is magical now (turning rune rings, rising light and sparks in the glyph's colour, a flash when done); the backdrop is a mystical library with flying books; the windows in both follow the time of day and cast light rays
+- Smithing: the forge behind you no longer scrolls past while you smelt bars, as if you were sailing
+- Devotion: when nothing is burning in the censer but you have incense, its icon (top right of the scene) glows gold, pulses and shows a "!" so you notice it
+- Top bar: when idle it reads "Idle: Click to resume last activity"; clicking it starts your last skill, fight or tending again (remembered across saves)
+- Devotion: a stick of incense now lasts a number of Devotion actions (making incense doesn't count), not just pyre burns. The Censer window's incense list is gone: click the empty incense slot to pick one from your bank, like the food and potion pickers
 - Devotion: the About window now also explains incense (how it's made, what each kind does, Auto-light)
 - Devotion: the Altar section now sits under the Pyres, and the About window explains the gods (patron, domains, favour, blessings, incense and the Altar's Rites) instead of only the pyres
 - Top bar: clicking the icon square on the left of the action box opens the skill you are training (or Combat in a fight); clicking anywhere else on the box still works faster

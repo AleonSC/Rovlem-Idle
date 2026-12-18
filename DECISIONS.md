@@ -20,6 +20,22 @@ Entry format:
   change with light rays and such".
 - Rejected: not given.
 
+## 2026-12-18: Skill slots like the censer must be noticed
+- Decision: the censer-style icon top right of the work scene is the pattern to reuse for other skills. While it is
+  empty and you hold something for it, it glows gold, pulses and shows a "!".
+- Why: "i like how the incense button is on the top right of the animation bar. i want other skills to do that but im
+  worried players wont notice it"; then picked "do 1 and mockup 3" of: a ready glow, a first-time toast, a card link.
+- Rejected: a one-time toast pointing at the slot; a "Light" / "Open" censer line on each incense card
+  (`mockups/censer-card-link`, removed: "dont do 3").
+
+## 2026-12-18: Incense lasts Devotion actions; picked from a slot
+- Decision: a lit stick loses a charge on every Devotion action except making incense, not only pyre burns.
+  The Censer window drops its incense list: the incense slot opens a picker of the incense in your bank, like the
+  food and potion pickers.
+- Why: "rework the censor mechanic so it lasts for x amount of devotion actions and not just burns"; "make it so it
+  works like the food and potion windows where you click the empty incense slot and it opens a window with all the
+  available ones in your bank". Asked whether making incense should use a charge: "Skip incense making".
+
 ## 2026-12-18: The top action box links to the current skill
 - Decision: clicking the top action box can open the skill being trained, but clicking the box must still work faster.
   Built as: the icon square opens the skill (Combat for a fight); the rest of the box stays the fast-work click.

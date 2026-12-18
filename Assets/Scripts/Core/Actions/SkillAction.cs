@@ -216,7 +216,8 @@ namespace Lemrov
                 return;
             }
 
-            if (Node.Pyre != null) Game.RefillIncense(); // a stick made since the last burnt out
+            bool devotion = Incense.UsesCharge(Skill.Id, Node); // Devotion actions, but not making incense
+            if (devotion) Game.RefillIncense(); // a stick made since the last burnt out
             double favor = Node.Pyre != null ? Game.FavorPerBurn(Node) : 0; // Devotion: what this burn's offering is worth, before it burns
             if (Node.QuestId == null) Game.RefillPotion(PotionKind.Skilling); // a potion brewed since the last one ran out
             UseInputs(info);
@@ -261,6 +262,7 @@ namespace Lemrov
             if (Node.QuestId == null) Game.AddProficiencyXp(Skill.Id, Node.Id, Node.ProficiencyXpPerAction * share * (1 + PerkValue(gloves, GlovePerk.Proficiency)));
             double seconds = PetSeconds();
             if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, seconds); // Devotion: favor and the relic roll
+            if (devotion) Game.SpendIncense(); // a Devotion action uses a charge of the lit stick
             RollFinds(seconds); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
 

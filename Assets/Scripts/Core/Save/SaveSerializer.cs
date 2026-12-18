@@ -83,6 +83,14 @@ namespace Lemrov.Save
                 }
             }
 
+            if (s.LastAction != null)
+            {
+                var l = s.LastAction;
+                var last = new Dictionary<string, object> { { "kind", l.Kind }, { "skill", l.SkillId }, { "node", l.NodeId }, { "monster", l.MonsterId } };
+                if (l.PenSlot >= 0) { last["pen"] = (long)l.PenSlot; last["care"] = (long)l.Care; }
+                d["lastAction"] = last;
+            }
+
             var stats = new Dictionary<string, object>();
             foreach (var kv in s.Stats.All) stats[kv.Key] = kv.Value;
             d["stats"] = stats;
@@ -125,7 +133,7 @@ namespace Lemrov.Save
             foreach (var kv in s.Offerings) offerings[kv.Key] = kv.Value;
             var devotion = new Dictionary<string, object> { { "favor", favor }, { "offerings", offerings } };
             if (s.Patron != null) devotion["patron"] = s.Patron;
-            var censer = new Dictionary<string, object> { { "burns", (long)s.Censer.Burns }, { "auto", s.Censer.Auto } };
+            var censer = new Dictionary<string, object> { { "burns", (long)s.Censer.Actions } /* key kept: it counted pyre burns before */, { "auto", s.Censer.Auto } };
             if (s.Censer.ItemId != null) censer["item"] = s.Censer.ItemId;
             devotion["censer"] = censer;
             if (s.RiteGod != null && s.RiteSeconds > 0) devotion["rite"] = new Dictionary<string, object> { { "god", s.RiteGod }, { "seconds", s.RiteSeconds } };
@@ -428,6 +436,19 @@ namespace Lemrov.Save
                             st.ProficiencyXp[m.Key] = m.Value is long ? (long)m.Value : m.Value is double ? (double)m.Value : 0;
                 }
 
+            // Additive: older saves have no last action, so the idle bar has nothing to resume.
+            var la = Json.GetObject(d, "lastAction");
+            if (la != null)
+                s.LastAction = new ActionSave
+                {
+                    Kind = Json.GetString(la, "kind"),
+                    SkillId = Json.GetString(la, "skill"),
+                    NodeId = Json.GetString(la, "node"),
+                    MonsterId = Json.GetString(la, "monster"),
+                    PenSlot = (int)Json.GetDouble(la, "pen", -1),
+                    Care = (int)Json.GetDouble(la, "care", 0),
+                };
+
             var a = Json.GetObject(d, "action");
             if (a != null)
                 s.CurrentAction = new ActionSave
@@ -447,6 +468,11 @@ namespace Lemrov.Save
                     // Additive: each worker's own swing; older saves start the workers' swings afresh.
                     CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
                 };
+            if (s.LastAction == null && s.CurrentAction != null)
+            {
+                var c = s.CurrentAction; // older saves: what was running is the last action
+                s.LastAction = new ActionSave { Kind = c.Kind, SkillId = c.SkillId, NodeId = c.NodeId, MonsterId = c.MonsterId, PenSlot = c.PenSlot, Care = c.Care };
+            }
 
             var stats = Json.GetObject(d, "stats");
             if (stats != null)
@@ -577,7 +603,7 @@ namespace Lemrov.Save
                 if (censer != null)
                 {
                     s.Censer.ItemId = Json.GetString(censer, "item", null);
-                    s.Censer.Burns = Json.GetInt(censer, "burns");
+                    s.Censer.Actions = Json.GetInt(censer, "burns");
                     s.Censer.Auto = Json.GetBool(censer, "auto", true);
                 }
                 var rite = Json.GetObject(devotion, "rite"); // an unknown god is dropped by Game.NormalizeRite
