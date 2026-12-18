@@ -967,8 +967,9 @@
 .node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
 .node-card.folded .proficiency-bar, .node-card.folded .plot-hint { display: none; }
 
+/* Low on the art (it spans 5-117 px), under the level badge and "+ Queue" stack (8-56 px, 8-72 in portrait). */
 .node-card .lock-text {
-    position: absolute; left: 0; right: 0; top: 36px;
+    position: absolute; left: 0; right: 0; top: 92px;
     -unity-text-align: middle-center;
     font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
 }

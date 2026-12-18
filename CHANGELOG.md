@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-18
 
 - Woodcutting: the forest behind the tree list no longer has the close trunks, the stump with the axe or the log pile. Every tree now has its own forest, behind the tree list (fading in while you chop it) and behind the chopping scene, and both follow the day/night cycle
+- Skill cards: the "Requires level X" text on a locked card now sits low on the art instead of over the level badge and "+ Queue" button
 - Devotion: choosing another patron now fades the temple behind the pyres from the old god's look to the new one's, instead of switching at once
 - Devotion: the temple behind the pyres now follows your patron. With no patron it is bare stone with a blank statue; choose a god and the temple takes their colours and light, the window shows their sky, the statue becomes them, and their things fill the hall
 - Smithing looks new: smelting now happens at a furnace, where you hold a crucible of ore in the fire and pour it into a mould, and the bar cools from glowing to its own colour. Gear is hammered white-hot on the anvil with a bright strike and long sparks, then cools and gleams. The forge has a hearth, a tool rack and a steaming quench tub
