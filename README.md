@@ -894,6 +894,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
   that way. Add children to the carousel as normal. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
+- The top-bar action box's icon square opens the current skill (or Combat); the rest of the box is an active click.
 - Active play: click the top-bar action, the active node card, the tended pen animal or the fight scene to work faster.
 - Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
   and the coins in a banner card at its left), three big square tabs (Supplies, Buy items, Sell items; the selected one
