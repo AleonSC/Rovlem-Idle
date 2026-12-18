@@ -33,7 +33,9 @@ namespace Lemrov.Unity.UI
         static readonly string[] Looks = { "night", "dawn", "day", "dusk" }; // DayLight.Night .. Dusk
         /// <summary>How lit the lanterns are at each look (as the lamps drawn into the scene: voyage.py LAMPS).</summary>
         static readonly float[] Lamps = { 1f, 0.35f, 0f, 0.6f };
-        public const string Harbour = "harbour";
+        /// <summary>The moored scene's id. Not a voyage.py SCENERY id: the ferry sails a sea named "harbour" (the
+        /// harbour's far side), which this once was, so the ferry's voyage kept you moored at the pier.</summary>
+        public const string Harbour = "@moored";
 
         /// <summary>Each node's vessel and the far horizon of its voyage (voyage.py KINDS, SCENERY). A node not listed
         /// sails by its scene verb: your skiff ("steer") or your ship ("ship") on a busy sea lane.</summary>

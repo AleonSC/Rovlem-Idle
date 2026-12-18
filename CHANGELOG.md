@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Sailing: the Harbour Ferry voyage now leaves the dock and sails out like the others (it stayed moored at the pier)
 - Sailing: the clouds drift across the voyage scene (faster in the storm); the cards no longer show a still, blurred copy of the moored ship over the live scene
 - Sailing: gulls now drift over the voyage scene by day, and after dark the lighthouse's beam sweeps to and fro over the harbour
 - Sound: mining now plays a deep pickaxe crack on the rock, taking turns between two takes, instead of the old clink
