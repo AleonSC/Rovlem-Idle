@@ -40,6 +40,7 @@ Entry format:
   constantly overlays": the cards' frosted blur was a still of the moored ship, so it now shows the scenery only.
   "dock scene still stays" "While sailing a voyage": the ferry's sea shared the moored scene's name, so the ferry
   never left the pier; the names no longer clash.
+- Then: "make the ship's lanterns flicker at night": the vessel's lanterns flicker like flames whenever they're lit.
 
 ## 2026-12-18: Cooking's pantry is a close-up of the wall
 - Decision: the backdrop behind the recipe list shows the pantry close up, without the floor: two shelf bays with

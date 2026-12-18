@@ -469,11 +469,18 @@ namespace Lemrov.Unity.UI
                 vessel.style.rotate = new Rotate(Angle.Degrees(pr));
             }
             Opacity(vessel, valpha);
-            Opacity(lights, lamps);
+            Opacity(lights, lamps * Flicker());
             int wf = Mathf.FloorToInt(wakeTime * WakeFps) % 3;
             string wt = kind + "_" + wf;
             if (wt != wakeShown) { wakeShown = wt; Tex(wake, Art.Load("Voyage", "wake_" + wt)); }
             Opacity(wake, vwake * valpha);
+        }
+
+        /// <summary>The vessel's lanterns flickering like flames: a few uneven waves, mostly bright, now and then dipping.</summary>
+        float Flicker()
+        {
+            float f = 0.84f + 0.08f * Mathf.Sin(time * 7.3f) + 0.05f * Mathf.Sin(time * 13.1f + 1f) + 0.04f * Mathf.Sin(time * 23.7f + 2f);
+            return Mathf.Clamp01(f);
         }
 
         /// <summary>The lighthouse's beam sweeping to and fro over the harbour after dark (change-only, 1/2 degree steps).</summary>
