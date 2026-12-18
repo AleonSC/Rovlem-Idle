@@ -945,7 +945,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     water colours (graded). A node's own backdrop can have one too (each tree: `DayLight.Trees`, sky bands and moon, the
     land graded, `DayLift` brightening a dark-drawn one by day); `WorkScene` keeps one `DayNight` per backdrop shown.
     The node list's scene for Fishing (underwater) and Woodcutting (the tree's forest) is tinted and lit from above
-    too (`SkillPanel.LightScene`).
+    too (`SkillPanel.LightWater`).
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses the pick over the shoulder; the plant's hit squashes and springs back. The picks
     fill the basket: `forage_basket_<1..4>` over the worker's frame, a level every 3 picks (`WorkScene.SyncBasket`).
@@ -1004,7 +1004,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   raw fish swimming about in it (`Scenes/UnderwaterFish`); a change of water cross-fades (`SkillPanel.RefreshUnderwater`).
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
-  `SkillPanel.RefreshPatronBackdrop` swaps the scene and the card blurs when the patron changes.
+  `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes
+  (the same two-layer fade as Fishing's water: `FadeTo`, `StepFade`).
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
