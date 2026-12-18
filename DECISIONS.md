@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: A magical Inscription (mockups/inscription-magic)
+- Decision: approved the mockup as shown. Glyph-making gets rune rings, rising light, sparks and a finishing flash in
+  the glyph's colour; the skill backdrop becomes bookshelves in a mystical library with windows and flying books; the
+  backdrop and the animation bar get day and night through the windows only (their sky and light rays).
+- Why: wanted the inscription visuals "more magical" when making glyphs, and day/night that "just make[s] the windows
+  change with light rays and such".
+- Rejected: not given.
+
 ## 2026-12-18: The top action box links to the current skill
 - Decision: clicking the top action box can open the skill being trained, but clicking the box must still work faster.
   Built as: the icon square opens the skill (Combat for a fight); the rest of the box stays the fast-work click.

@@ -12,6 +12,7 @@ from . import backdrop_devotion as devotion
 from . import backdrop_gathering as gathering
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
+from . import library
 from . import tree_scenes
 
 BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
@@ -46,7 +47,7 @@ BACKDROPS.update({"devotion_" + g: fn for g, fn in devotion.PATRONS.items()})
 def backdrops():
     """Art/Backdrops/<skill id>, its blurred copy Art/BackdropBlur/<skill id> (what node cards show of the scene behind
     them: SkillPanel lines it up with the scene), the scenes' ambient animations (Art/BackdropFx, backdrop_fx.py), plus
-    out/backdrops_sheet.png (each at 2x)."""
+    Inscription's window light at each time of day (Art/BackdropLight, library.py), plus out/backdrops_sheet.png (each at 2x)."""
     d = os.path.join(ART, "Backdrops")
     db = os.path.join(ART, "BackdropBlur")
     os.makedirs(d, exist_ok=True)
@@ -66,7 +67,15 @@ def backdrops():
         img.save(os.path.join(td, tid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, tid + ".png"))
         imgs.append((tid, img))
-    backdrop_fx.build(gathering.FX)  # the twinkles and cart on the mine (Art/BackdropFx)
+    # Inscription's windows at each time of day, cut down to what changes, laid over the scene (SkillPanel, WindowLight.cs).
+    dl = os.path.join(ART, "BackdropLight")
+    os.makedirs(dl, exist_ok=True)
+    looks = {k: finish(library.backdrop(k, W, H)) for k in library.LOOKS}
+    for k, img in library.light_overlays(looks).items():
+        img.save(os.path.join(dl, "inscription_%s.png" % k))
+    fx = dict(gathering.FX)
+    fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
+    backdrop_fx.build(fx)  # the twinkles and cart on the mine (Art/BackdropFx)
     dg = os.path.join(ART, "BackdropGlow")  # Devotion: the patron's statue, lit, pulsed over the temple (SkillPanel)
     os.makedirs(dg, exist_ok=True)
     for g, fn in devotion.GLOWS.items():

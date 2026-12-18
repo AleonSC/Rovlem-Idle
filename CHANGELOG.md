@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Inscription: making a glyph is magical now (turning rune rings, rising light and sparks in the glyph's colour, a flash when done); the backdrop is a mystical library with flying books; the windows in both follow the time of day and cast light rays
 - Devotion: the About window now also explains incense (how it's made, what each kind does, Auto-light)
 - Devotion: the Altar section now sits under the Pyres, and the About window explains the gods (patron, domains, favour, blessings, incense and the Altar's Rites) instead of only the pyres
 - Top bar: clicking the icon square on the left of the action box opens the skill you are training (or Combat in a fight); clicking anywhere else on the box still works faster
