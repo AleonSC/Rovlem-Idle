@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Devotion: your patron's statue in the temple now glows softly, brightening and dimming in their light
 - Devotion: choosing another patron now fades the temple behind the pyres from the old god's look to the new one's, instead of switching at once
 - Devotion: the temple behind the pyres now follows your patron. With no patron it is bare stone with a blank statue; choose a god and the temple takes their colours and light, the window shows their sky, the statue becomes them, and their things fill the hall
 - Smithing looks new: smelting now happens at a furnace, where you hold a crucible of ore in the fire and pour it into a mould, and the bar cools from glowing to its own colour. Gear is hammered white-hot on the anvil with a bright strike and long sparks, then cools and gleams. The forge has a hearth, a tool rack and a steaming quench tub

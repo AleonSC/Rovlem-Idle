@@ -107,6 +107,11 @@ namespace Lemrov.Unity.UI
         NodeDef underwaterNode;
         /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
         string backdropPatron;
+        /// <summary>Devotion: the patron's statue lit up (Art/BackdropGlow), one over each scene layer, breathing in and
+        /// out (PulseStatue); hidden for the bare temple. Null for other skills.</summary>
+        VisualElement[] statueGlows;
+        float statueGlowShown = -1;
+        const float StatueGlowPeriod = 3.2f;
         /// <summary>The blurred scene behind each card and group header (".node-blur"), kept lined up with the backdrop
         /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).
         /// Twin: Fishing's second water layer's blur (null for other skills).</summary>
@@ -466,6 +471,17 @@ namespace Lemrov.Unity.UI
                     nodeArea.Add(twin);
                     sceneLayers = new[] { backdrop, twin };
                 }
+                if (skill.Id == Devotion.SkillId)
+                {
+                    statueGlows = new VisualElement[2];
+                    for (int i = 0; i < 2; i++)
+                    {
+                        statueGlows[i] = Ui.Div("node-backdrop-glow");
+                        statueGlows[i].pickingMode = PickingMode.Ignore;
+                        sceneLayers[i].Add(statueGlows[i]);
+                    }
+                    SetStatueGlow(sceneOn, BackdropId());
+                }
                 if (skill.Id == "fishing")
                 {
                     // Day and night: light from the surface over each layer, under its fish (LightWater).
@@ -808,6 +824,25 @@ namespace Lemrov.Unity.UI
             backdropTex = tex;
             blurTex = blur;
             FadeTo(tex, blur);
+            SetStatueGlow(sceneOn, BackdropId());
+        }
+
+        /// <summary>Puts the patron's lit statue (or none: the bare temple) on a scene layer.</summary>
+        void SetStatueGlow(int layer, string id)
+        {
+            var tex = Art.Load("BackdropGlow", id);
+            statueGlows[layer].style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
+            Ui.Show(statueGlows[layer], tex != null);
+        }
+
+        /// <summary>Breathes the statue's glow in and out (0..1 opacity, in 1/16 steps so it isn't restyled every frame).</summary>
+        void PulseStatue()
+        {
+            float k = 0.5f - 0.5f * UnityEngine.Mathf.Cos(UnityEngine.Time.unscaledTime / StatueGlowPeriod * 2f * UnityEngine.Mathf.PI);
+            k = UnityEngine.Mathf.Round(k * 16f) / 16f;
+            if (k == statueGlowShown) return;
+            statueGlowShown = k;
+            foreach (var g in statueGlows) g.style.opacity = k;
         }
 
         /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
@@ -837,6 +872,7 @@ namespace Lemrov.Unity.UI
                 {
                     if (swimmers != null) RefreshUnderwater();
                     else StepFade(UnityEngine.Time.unscaledDeltaTime);
+                    if (statueGlows != null) PulseStatue();
                 }
                 catch (Exception e) { UiRoot.Report(e); }
             }

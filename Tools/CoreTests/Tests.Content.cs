@@ -245,7 +245,10 @@ static partial class Tests
             }
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
+        {
             if (!File.Exists(art + "Backdrops/" + Devotion.BackdropId(g) + ".png")) missing.Add("Backdrops/" + Devotion.BackdropId(g));
+            if (!File.Exists(art + "BackdropGlow/" + Devotion.BackdropId(g) + ".png")) missing.Add("BackdropGlow/" + Devotion.BackdropId(g));
+        }
         // Fishing's underwater backdrops (ArtGen underwater.py, UnderwaterFish.cs): every spot has its water (its own scene or
         // its Group's) with a blurred copy, and catches at least one raw fish to swim in it.
         foreach (var n in content.Skill("fishing").Nodes)

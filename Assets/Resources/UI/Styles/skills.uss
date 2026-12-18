@@ -573,6 +573,12 @@
     opacity: 0.2; /* the scene through an 80% "filter" of the background colour */
     overflow: hidden; /* BackdropFx sprites past the scene's cropped sides */
 }
+/* Devotion: the patron's statue lit up, over its scene layer (same size and crop), pulsed in C# (SkillPanel.PulseStatue). */
+.node-backdrop-glow {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-size: cover; background-repeat: no-repeat;
+    background-position-x: center; background-position-y: bottom;
+}
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
 .backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */

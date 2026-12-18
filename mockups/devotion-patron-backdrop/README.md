@@ -22,6 +22,7 @@ a statue on a plinth over an altar, two braziers, flagstones.
 - `patron-backdrops.png`: all eight at full strength (2x).
 - `patron-backdrops-in-panel.png`: as the game shows it, at 20% behind the pyre cards.
 - `patron-cycle.gif`: picking each patron in turn.
+- `statue-glow.gif`: the statue's glow pulse (built art, full strength).
 - `devotion_<god>.png`: the 432x150 art.
 
 To build: each god's dressing goes into `Tools/ArtGen/art/backdrop_workshops.py` as `Art/Backdrops/devotion_<god>`

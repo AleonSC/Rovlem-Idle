@@ -118,8 +118,8 @@ and, at 99, gloves with a perk of their own.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense, and an altar where Husbandry animals start a Rite
   (full blessing for hours). The temple behind the pyres is bare grey stone with a blank statue until you choose a
-  patron; then it takes their colours and light, the window shows their sky, the statue becomes them and their things
-  fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
+  patron; then it takes their colours and light, the window shows their sky, the statue becomes them (glowing softly
+  in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
 - **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
   panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in

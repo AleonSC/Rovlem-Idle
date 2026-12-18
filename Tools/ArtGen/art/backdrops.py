@@ -57,6 +57,10 @@ def backdrops():
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
     backdrop_fx.build(gathering.FX)  # the twinkles and cart on the mine (Art/BackdropFx)
+    dg = os.path.join(ART, "BackdropGlow")  # Devotion: the patron's statue, lit, pulsed over the temple (SkillPanel)
+    os.makedirs(dg, exist_ok=True)
+    for g, fn in devotion.GLOWS.items():
+        fn().save(os.path.join(dg, "devotion_" + g + ".png"))
     pad, cols = 18, 4
     rows = (len(imgs) + cols - 1) // cols
     sheet = Image.new("RGBA", (pad + cols * (W * 2 + pad), 60 + rows * (H * 2 + 30)), hexc("#12100e"))

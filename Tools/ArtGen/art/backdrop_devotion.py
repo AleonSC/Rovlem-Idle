@@ -8,7 +8,7 @@ and the floor."""
 import math
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance
 
 from .core import hexc
 from .backdrop_kit import H, W, bricks, glow
@@ -469,3 +469,19 @@ def _same_temple(theme):
 bare = _same_temple(NONE)
 # god id -> draw(rng): Backdrops/devotion_<god id>. Every god in GODS (devotion.py) needs one (ContentWiredIn checks).
 PATRONS = {g: _same_temple(t) for g, t in THEMES.items()}
+
+
+def statue_glow(theme):
+    """The patron's statue lit up, on its own (BackdropGlow/devotion_<god id>): the statue brightened with a wide halo of
+    the god's light, over clear pixels. SkillPanel lays it over the temple and breathes it in and out, so the statue
+    glows and dims. Same size and place as the backdrop; the altar in front stays clear so it isn't lit."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    glow(img, CX, 56, theme["light"], 2.0)  # a wide halo first, under the statue
+    theme["statue"](img, ImageDraw.Draw(img))
+    img = ImageEnhance.Color(ImageEnhance.Brightness(img).enhance(2.0)).enhance(1.3)  # brighter than finish() makes it
+    ImageDraw.Draw(img).rectangle([CX - 26, 118, CX + 26, H], fill=(0, 0, 0, 0))  # the altar stays in front, unlit
+    return img
+
+
+# god id -> the statue's glow layer (BackdropGlow/devotion_<god id>); the bare temple's blank statue has none.
+GLOWS = {g: (lambda t: lambda: statue_glow(t))(t) for g, t in THEMES.items()}

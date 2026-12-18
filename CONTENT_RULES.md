@@ -357,7 +357,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (`relic()`, `RELICS`). A relic needs a description.
 - [ ] Backdrop: the temple dressed for the god, a theme in `THEMES` (`Tools/ArtGen/art/backdrop_devotion.py`: walls,
       light, flames, window sky, statue, hangings, floor props) that makes `Backdrops/devotion_<id>`. It shows behind
-      the node list while the god is your patron (`ContentWiredIn` checks it exists).
+      the node list while the god is your patron. The same theme makes the statue's pulsing glow
+      (`BackdropGlow/devotion_<id>`). `ContentWiredIn` checks both exist.
 - [ ] A new pyre: a row in `pyres` (log, `Scale`), a wood in `PYRE_WOODS` (sprite and scene clips).
 
 ## Tutorial
