@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Woodcutting forests per tree
+- Decision: build `mockups/tree-backdrops`: the Woodcutting backdrop loses its near trunks, stump with axe and log pile;
+  every tree gets its own themed forest behind the node list and behind the work scene (the animation bar). Both keep
+  the day/night cycle: the bar's sky, sun, moon, stars and fireflies as before, the node-list forest tinted for the time
+  of day like Fishing's water. Night-themed trees (Silverbark, Yew, Elderwood) are lifted by day so they still read as
+  day.
+- Why: owner: "can you remove the close trees and the woodcutting piles? and then can you make a background similar to
+  that for every type of tree, and do one for the animation bar as well"; then "build them all but make sure day night
+  cycle still works", "make it work for the animation bar and the backgrounds".
+
 ## 2026-12-18: Each crew member works on their own
 - Decision: clicking speeds up only the player's own swing, not the workers'; in Thieving, each worker is stunned on
   their own when caught instead of the whole squad. Built as a timer per crew member (output per hour unchanged).

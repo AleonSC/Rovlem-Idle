@@ -127,15 +127,12 @@ namespace Lemrov.Unity.UI
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
             bgStrip = SceneKit.BgStrip(bgTiles, glowTiles);
-            SetBackground(bg);
+            SetBackground(bg, skill.Id);
             Root.Add(bgStrip);
-            dayNight = DayNight.For(skill.Id, bg);
-            if (dayNight != null) dayNight.AddBack(Root, bgStrip);
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
             Root.Add(stage);
-            if (dayNight != null) { dayNight.AddFront(Root); dayNight.Show(false); }
 
             foreach (var p in game.Content.PetList) if (p.SkillId == skill.Id) pet = p;
             if (pet != null)
@@ -187,18 +184,41 @@ namespace Lemrov.Unity.UI
         VisualElement bgStrip;
         float bgScroll, bgShown;
         Texture2D skillBg, shownBg;
-        // Day and night (Settings.DayNight): on the skill's own backdrop only; null for skills without it.
-        readonly DayNight dayNight;
+        // Day and night (Settings.DayNight): each backdrop with a DayLight spec (the skill's, a tree's own) has its own
+        // layers, made the first time it shows; null in the map when it has none (a mine wall, a ship's deck).
+        readonly Dictionary<Texture2D, DayNight> dayNights = new Dictionary<Texture2D, DayNight>();
+        DayNight dayNight;
+        string bgId;
         bool dayNightOn;
         Color tintShown = Color.white;
         int tintedSprites = -1;
 
-        /// <summary>The skill's backdrop, or a node's own "bg_&lt;nodeId&gt;" (Sailing's crew jobs are aboard their ship).</summary>
-        void SetBackground(Texture2D bg)
+        /// <summary>The skill's backdrop, or a node's own "bg_&lt;nodeId&gt;" (Sailing's crew jobs are aboard their ship, each
+        /// tree stands in its own forest). <paramref name="id"/>: the skill or node it belongs to (its DayLight spec).</summary>
+        void SetBackground(Texture2D bg, string id)
         {
             if (bg == shownBg) return;
             shownBg = bg;
+            bgId = id;
             SceneKit.SetTiles(bgTiles, bg);
+            dayNightOn = false; // TickDayNight picks this backdrop's layers and puts its sky back on the tiles
+        }
+
+        /// <summary>The shown backdrop's day/night layers (made on first use), or null when it has none.</summary>
+        DayNight DayNightFor()
+        {
+            if (shownBg == null) return null;
+            DayNight dn;
+            if (dayNights.TryGetValue(shownBg, out dn)) return dn;
+            dn = DayNight.For(bgId, shownBg);
+            if (dn != null)
+            {
+                dn.AddBack(Root, bgStrip);
+                dn.AddFront(Root, stage);
+                dn.Show(false);
+            }
+            dayNights[shownBg] = dn;
+            return dn;
         }
 
         void SetGlow(Texture2D glow)
@@ -712,7 +732,7 @@ namespace Lemrov.Unity.UI
             {
                 node = want;
                 var nodeBg = node != null ? Art.Load("Anim", "bg_" + node.Id) : null;
-                SetBackground(nodeBg != null ? nodeBg : skillBg); // not ??: Unity's null check
+                if (nodeBg != null) SetBackground(nodeBg, node.Id); else SetBackground(skillBg, skill.Id); // not ??: Unity's null check
                 SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
                 hits = sessionLogs = 0;
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
@@ -763,21 +783,28 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// Day and night: while on and the skill's own backdrop shows, the tiles show its recoloured sky (the land, sun,
-        /// moon and stars are DayNight's layers) and every sprite on stage takes its tint.
+        /// Day and night: while on and the shown backdrop has layers (the skill's own, a tree's), the tiles show its
+        /// recoloured sky (the land, sun, moon and stars are DayNight's layers) and every sprite on stage takes its tint.
+        /// A new backdrop (another tree) hides the old one's layers and shows its own.
         /// </summary>
         void TickDayNight(float dt)
         {
-            if (dayNight == null) return;
-            bool on = shownBg == skillBg && Settings.DayNight != Settings.DayNightOff;
-            if (on != dayNightOn)
+            var dn = DayNightFor();
+            if (dn != dayNight)
+            {
+                if (dayNight != null) dayNight.Show(false);
+                dayNight = dn;
+                if (dn != null) dn.Scroll(bgShown);
+            }
+            bool on = dn != null && Settings.DayNight != Settings.DayNightOff;
+            if (on != dayNightOn) // SetBackground resets it: a new backdrop shows as drawn until here
             {
                 dayNightOn = on;
-                dayNight.Show(on);
-                SceneKit.SetTiles(bgTiles, on ? dayNight.Sky : shownBg);
+                dn.Show(on); // on differs from false only when dn has layers
+                SceneKit.SetTiles(bgTiles, on ? dn.Sky : shownBg);
             }
-            if (on) dayNight.Tick(dt, Root.resolvedStyle.width, Settings.DayNight);
-            TintSprites(dayNight.Tint);
+            if (on) dn.Tick(dt, Root.resolvedStyle.width, Settings.DayNight);
+            TintSprites(on ? dn.Tint : Color.white);
         }
 
         /// <summary>Foraging: the picks so far fill the basket on the worker's back (a level every few picks; empty for a

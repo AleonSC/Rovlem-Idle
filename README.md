@@ -933,12 +933,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
+    Woodcutting: each tree stands in its own forest `bg_<treeId>` (`Tools/ArtGen/art/tree_scenes.py`), and has its own
+    forest behind the node list too (`TreeBackdrops/<treeId>`, cross-faded in while you chop it like Fishing's water).
   - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging and fishing; not mining, which is underground): the backdrop's drawn
     colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,
     the sun's or moon's path on water, and fireflies in front; the sprites on stage take its tint. Clock from
     `Settings.DayNight` (device clock, a 24-minute game day, or off). Needs readable `Anim/bg_*` (PixelArtImporter).
     Another skill needs a `DayLight.Spec`: its sky band colours, then its land colours with four looks each, or its
-    water colours (graded). Fishing's underwater backdrop is tinted and lit from the surface too (`SkillPanel.LightWater`).
+    water colours (graded). A node's own backdrop can have one too (each tree: `DayLight.Trees`, sky bands and moon, the
+    land graded, `DayLift` brightening a dark-drawn one by day); `WorkScene` keeps one `DayNight` per backdrop shown.
+    The node list's scene for Fishing (underwater) and Woodcutting (the tree's forest) is tinted and lit from above
+    too (`SkillPanel.LightScene`).
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses the pick over the shoulder; the plant's hit squashes and springs back. The picks
     fill the basket: `forage_basket_<1..4>` over the worker's frame, a level every 3 picks (`WorkScene.SyncBasket`).
