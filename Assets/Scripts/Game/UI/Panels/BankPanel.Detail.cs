@@ -71,6 +71,8 @@ namespace Lemrov.Unity.UI
             var rest = Ui.Div("bank-detail-rest");
             HoverCard.Fill(rest, tip, Ui.Div());
             if (rest.childCount > 0) rest[0].RemoveFromHierarchy();
+            // The card's own rule would sit right under the head's: keep only one.
+            if (rest.childCount > 0 && rest[0].ClassListContains("tooltip-rule")) rest[0].RemoveFromHierarchy();
             if (rest.childCount > 0) detailCard.Add(rest);
         }
 
