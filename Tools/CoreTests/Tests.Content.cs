@@ -236,6 +236,14 @@ static partial class Tests
         if (Directory.Exists(art + "Backdrops"))  // each backdrop has its blurred copy (behind the node cards)
             foreach (var f in Directory.GetFiles(art + "Backdrops", "*.png"))
                 if (!File.Exists(art + "BackdropBlur/" + Path.GetFileName(f))) missing.Add("BackdropBlur/" + Path.GetFileNameWithoutExtension(f));
+        // Portrait shows a simple tall scene instead (ArtGen backdrop_portrait.py, SkillPanel): every skill with a
+        // backdrop has one, with its blur.
+        foreach (var sk in content.SkillList)
+            if (File.Exists(art + "Backdrops/" + sk.Id + ".png"))
+            {
+                if (!File.Exists(art + "BackdropsPortrait/" + sk.Id + ".png")) missing.Add("BackdropsPortrait/" + sk.Id);
+                if (!File.Exists(art + "BackdropPortraitBlur/" + sk.Id + ".png")) missing.Add("BackdropPortraitBlur/" + sk.Id);
+            }
         if (Directory.Exists(art + "Backdrops"))  // a skill's, or Devotion's temple dressed for a god ("devotion_<god id>")
             foreach (var f in Directory.GetFiles(art + "Backdrops", "*.png"))
             {

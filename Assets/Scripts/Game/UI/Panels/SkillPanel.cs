@@ -91,6 +91,9 @@ namespace Lemrov.Unity.UI
         int shownTier = -1;
         /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
         VisualElement backdrop;
+        /// <summary>Portrait's simple tall scene (Art/BackdropsPortrait), in place of the wide one (USS swaps them).</summary>
+        VisualElement tallBackdrop;
+        UnityEngine.Texture2D tallBlurTex;
         int backdropShown = -1;
         /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
         BackdropFx backdropFx;
@@ -120,7 +123,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The blurred scene behind each card and group header (".node-blur"), kept lined up with the backdrop
         /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).
         /// Twin: Fishing's second water layer's blur (null for other skills).</summary>
-        sealed class Blur { public VisualElement El, Twin, Host; public float L = float.NaN, T, W, H; }
+        sealed class Blur { public VisualElement El, Twin, Tall, Host; public float L = float.NaN, T, W, H; }
         readonly List<Blur> blurs = new List<Blur>();
         VisualElement questHead;
         static readonly string[] TierClasses = { null, "tier-iron", "tier-bronze", "tier-gold" };
@@ -519,6 +522,19 @@ namespace Lemrov.Unity.UI
                     }
                     if (skill.Id == "fishing") swimmers = new[] { new UnderwaterFish(sceneLayers[0]), new UnderwaterFish(sceneLayers[1]) };
                 }
+                // Portrait: the wide scene would crop to a narrow zoomed sliver, so a simple tall one shows instead
+                // (".portrait" in skills.uss hides the wide layers and shows these). No tall art: the wide one stays.
+                var tallTex = Art.Load("BackdropsPortrait", skill.Id);
+                tallBlurTex = tallTex != null ? Art.Load("BackdropPortraitBlur", skill.Id) : null;
+                if (tallTex != null && tallBlurTex != null)
+                {
+                    tallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear; // a soft blur, not pixel art
+                    tallBackdrop = Ui.Div("node-backdrop-tall");
+                    tallBackdrop.pickingMode = PickingMode.Ignore;
+                    tallBackdrop.style.backgroundImage = new StyleBackground(tallTex);
+                    nodeArea.Add(tallBackdrop);
+                    nodeArea.AddToClassList("has-tall-backdrop");
+                }
                 blurTex = Art.Load("BackdropBlur", BackdropId()) ?? Art.Load("BackdropBlur", skill.Id);
                 var idleBlur = idleWater != null ? Art.Load("UnderwaterBlur", UnderwaterFish.IdleWater) : null;
                 if (idleBlur != null) blurTex = idleBlur;
@@ -694,7 +710,15 @@ namespace Lemrov.Unity.UI
                 twin.style.opacity = 0f;
                 host.Insert(1, twin);
             }
-            blurs.Add(new Blur { El = el, Twin = twin, Host = host });
+            VisualElement tall = null;
+            if (tallBlurTex != null)
+            {
+                tall = Ui.Div("node-blur-tall");
+                tall.pickingMode = PickingMode.Ignore;
+                tall.style.backgroundImage = new StyleBackground(tallBlurTex);
+                host.Insert(twin != null ? 2 : 1, tall);
+            }
+            blurs.Add(new Blur { El = el, Twin = twin, Tall = tall, Host = host });
             SizeLava(el); // Smithing: the scene as AlignLavaShaft last placed it (nothing until then)
             if (twin != null) SizeLava(twin);
         }
@@ -719,6 +743,7 @@ namespace Lemrov.Unity.UI
                 b.L = l; b.T = t; b.W = w; b.H = h;
                 b.El.style.left = l; b.El.style.top = t; b.El.style.width = w; b.El.style.height = h;
                 if (b.Twin != null) { b.Twin.style.left = l; b.Twin.style.top = t; b.Twin.style.width = w; b.Twin.style.height = h; }
+                if (b.Tall != null) { b.Tall.style.left = l; b.Tall.style.top = t; b.Tall.style.width = w; b.Tall.style.height = h; } // same rectangle
             }
         }
 
