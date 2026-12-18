@@ -173,8 +173,8 @@ namespace Lemrov.Unity.UI
             }
             var moreGrid = Ui.Div("nav-grid");
             moreSheet.Content.Add(moreGrid);
-            // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; Statistics and the wiki are
-            // top-bar buttons.
+            // Appearance, Settings, Achievements, Pets, Completion and Statistics are in the ☰ menu; the wiki is a
+            // top-bar button.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
             reachTiles.Clear();
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
@@ -360,7 +360,6 @@ namespace Lemrov.Unity.UI
         string TabOf(string key)
         {
             if (key == CombatKey || key == BankKey || key == ShopKey) return key;
-            if (key == StatsKey) return null; // its own top-bar button (portrait), lit instead of a tab
             return game != null && game.Content.Skill(key) != null ? SkillsTab : MoreTab;
         }
     }

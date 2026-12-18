@@ -92,7 +92,7 @@
    (.menu-window); Food and Gear are More tiles. */
 .portrait .topbar { height: 60px; padding: 0 8px; }
 .portrait .topbar-brand, .portrait .action-hint, .portrait .totem-text { display: none; }
-/* The action card (well, name over a thin bar, Stop), then 38 px boxes: Statistics, search, ☰ (with its badge). */
+/* The action card (well, name over a thin bar, Stop), then 38 px boxes: search, ☰ (with its badge). */
 .portrait .action-box { flex-grow: 1; width: auto; flex-shrink: 1; min-width: 0; height: 44px; margin: 0 6px 0 0; padding: 0 8px 0 4px; }
 .portrait .action-well { width: 32px; height: 32px; margin-right: 6px; }
 .portrait .action-icon { width: 30px; height: 30px; }

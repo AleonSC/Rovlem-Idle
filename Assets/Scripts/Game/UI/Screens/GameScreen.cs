@@ -72,6 +72,8 @@ namespace Lemrov.Unity.UI
         VisualElement sidebarHead, sidebarExpand;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
         Label menuBadge;
+        /// <summary>The tiles built in <see cref="menuCollection"/> (the right-hand icons join them in portrait).</summary>
+        HashSet<VisualElement> collectionIcons;
         MenuWindow menuWindow;
         NavSheet skillsSheet, moreSheet;
         readonly Dictionary<string, VisualElement> tabs = new Dictionary<string, VisualElement>();
@@ -172,16 +174,17 @@ namespace Lemrov.Unity.UI
             top.Add(topIconsRight);
             rightSpacer = Ui.Div("topbar-spacer");
             top.Add(rightSpacer);
-            menuIcons = Ui.Div("row", "menu-icons"); // portrait: the right-hand icons, in the ☰ menu
-            // Portrait only: the collection panels, in the ☰ menu (landscape has them in the sidebar).
+            menuIcons = Ui.Div("row", "menu-icons"); // portrait: the ☰ menu's grid of tiles
+            // Portrait only: the collection panels, in the ☰ menu (landscape has them in the sidebar). SetPortrait puts
+            // the right-hand icons in front of them, so all the tiles wrap in one 3-column grid.
             menuCollection = Ui.Div("row", "top-icons", "menu-collection");
             PanelIcon(menuCollection, AchievementsKey, "Achievements");
             PanelIcon(menuCollection, PetsKey, "Pets");
             PanelIcon(menuCollection, CompletionKey, "Completion");
+            PanelIcon(menuCollection, StatsKey, "Statistics");
+            collectionIcons = new HashSet<VisualElement>(menuCollection.Children());
 
-            // Portrait only (USS): Statistics, then the wiki search (a button that opens the wiki's own search box).
-            PanelIcon(top, StatsKey, "Statistics");
-            panelIcons[StatsKey].AddToClassList("stats-btn");
+            // Portrait only (USS): the wiki search (a button that opens the wiki's own search box).
             var searchButton = Ui.Div("top-icon", "search-btn");
             searchButton.Add(Art.Sprite(Art.Skill("wiki"), 0, "Search the wiki", "top-icon-sprite"));
             Ui.OnClick(searchButton, e =>
@@ -603,13 +606,19 @@ namespace Lemrov.Unity.UI
             if (on)
             {
                 var menu = menuWindow.Content;
-                menuIcons.Add(topIconsRight);
+                // One grid: the right-hand icons (Daily, Home, Appearance, Settings), then the collection tiles.
+                var right = new List<VisualElement>(topIconsRight.Children());
+                for (int i = 0; i < right.Count; i++) menuCollection.Insert(i, right[i]);
+                topIconsRight.RemoveFromHierarchy();
                 menuIcons.Add(menuCollection);
                 menu.Add(menuIcons);
                 menu.Add(profileBox);
             }
             else
             {
+                // The right-hand icons come back from the menu grid (they're the ones not built in it).
+                foreach (var b in new List<VisualElement>(menuCollection.Children()))
+                    if (!collectionIcons.Contains(b)) topIconsRight.Add(b);
                 // Detach first: an index taken while they're still in the top bar is off by one.
                 topIconsRight.RemoveFromHierarchy();
                 topbar.Insert(topbar.IndexOf(rightSpacer), topIconsRight);

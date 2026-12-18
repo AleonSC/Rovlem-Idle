@@ -797,8 +797,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   action box (fills the space), totem chips, Daily/Appearance/Settings, then the wiki search (as wide as the bank's item
   panel). The sidebar opens with the profile (name, total level; click for Save and Profiles) and a chevron that
   collapses it to a thin rail (saved). On a portrait screen the root gets the `.portrait` class
-  and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu
-  holds a 3x2 grid (Daily, Appearance, Settings / Achievements, Pets, Completion) and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
+  and cards go full width. The top bar is one row (action, totem icons, wiki search, ☰); the ☰ menu
+  holds one 3-column grid (Daily, Home, Appearance, Settings, Achievements, Pets, Completion, Statistics) and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
   needs a tile in `BuildSidebar` too. Skill panels fold the foreman bar to one line,
   and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`); ranks are a popup from the header's Ranks icon. The

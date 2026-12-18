@@ -28,8 +28,8 @@
 .menu-btn-line { width: 16px; height: 2px; margin: 2px 0; background-color: var(--gold); }
 .top-icon-label { display: none; }
 
-.search-btn, .stats-btn { display: none; }
-.portrait .search-btn, .portrait .stats-btn { display: flex; }
+.search-btn { display: none; }
+.portrait .search-btn { display: flex; }
 .portrait .top-icons-left, .portrait .top-search { display: none; } /* Food, Gear: More tiles; search: .search-btn */
 
 /* Dropdowns (GameScreen.Dropdown): the ☰ menu hangs from the top bar, More rises from its tab. Neither covers
@@ -49,15 +49,15 @@
 .drop-down .dropdown-pointer { top: -7px; right: 13px; border-left-width: 1px; border-top-width: 1px; } /* under ☰ */
 .drop-up .dropdown-pointer { bottom: -7px; right: 10%; margin-right: -7px; border-right-width: 1px; border-bottom-width: 1px; } /* over More */
 
-/* ☰ menu: a 3-column grid (Daily, Appearance, Settings / Achievements, Pets, Completion), then the profile with
-   Save and Profiles. Tiles have a fixed size: the rows shrink to fit, so percentages would squeeze them. */
+/* ☰ menu: one wrapping 3-column grid (Daily, Home, Appearance / Settings, Achievements, Pets / Completion,
+   Statistics), then the profile with Save and Profiles. The grid is 3 tiles wide (3 x 104 px) so it never spills. Tiles have a fixed size: the rows shrink to fit, so percentages would squeeze them. */
 .menu-window .menu-icons { flex-direction: column; align-items: center; margin: 0 0 10px 0; }
 .menu-window .top-icons { margin: 0; justify-content: center; }
 .menu-window .top-icon { width: 96px; height: 76px; margin: 0 4px 8px 4px; padding: 0 2px; background-color: var(--panel-2); border-color: var(--border); border-radius: 0; }
 .menu-window .top-icon:hover, .menu-window .top-icon.selected { border-color: var(--gold); }
 .menu-window .top-icon-sprite { width: 32px; height: 32px; }
 .menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text); white-space: nowrap; -unity-text-align: middle-center; }
-.menu-window .menu-collection { justify-content: center; }
+.menu-window .menu-collection { flex-wrap: wrap; justify-content: flex-start; width: 312px; max-width: 100%; }
 .menu-window .top-icon-badge { right: 4px; top: 4px; } /* inside the card: the scroll view clips past its edge */
 .menu-window .profile-box { flex-grow: 0; flex-direction: row; align-items: center; padding-top: 10px; border-top-width: 1px; border-color: var(--border); }
 .menu-window .profile-head { flex-grow: 1; flex-shrink: 1; min-width: 0; } /* stays a banner card here */
