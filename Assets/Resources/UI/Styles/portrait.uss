@@ -111,10 +111,7 @@
 .portrait .farm-plots-stack .plot-card { width: auto; margin-right: 0; }
 .portrait .farm-plots { height: 340px; margin-right: 0; }
 .portrait .farm-tabs { margin-right: 0; }
-.portrait .compost-bar { flex-wrap: wrap; margin-right: 0; }
-.portrait .compost-recipe { margin: 6px 8px 0 0; }
-.portrait .compost-all { margin: 6px 0 0 0; }
-.portrait .compost-auto { margin-top: 6px; }
+.portrait .popup.compost-popup { width: 96%; padding: 14px; }
 /* The head wraps: PLANT ALL and the HARVEST ALL ribbon go to a second line; tabs stack the name over its tag. */
 .portrait .farm-field-bar { flex-wrap: wrap; }
 .portrait .farm-field-bar > .farm-ripe-tag { margin-left: 8px; }

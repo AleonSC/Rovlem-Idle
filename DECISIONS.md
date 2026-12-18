@@ -37,6 +37,11 @@ Entry format:
   change with light rays and such".
 - Rejected: not given.
 
+## 2026-12-18: The compost bin is a scene icon like the censer
+- Decision: Farming's compost bin strip becomes an icon top right of the farm scene that opens the bin's window. Both
+  use one kit part (`SlotButton`): count badge while you have compost, a gold pulse and "!" while your junk makes some.
+- Why: "make the compost bin a button similar to the censor".
+
 ## 2026-12-18: Skill slots like the censer must be noticed
 - Decision: the censer-style icon top right of the work scene is the pattern to reuse for other skills. While it is
   empty and you hold something for it, it glows gold, pulses and shows a "!".

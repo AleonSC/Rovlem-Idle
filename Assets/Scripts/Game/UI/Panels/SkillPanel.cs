@@ -362,6 +362,8 @@ namespace Lemrov.Unity.UI
             {
                 farmField = new FarmField(game, skill, toasts);
                 scroll.Add(farmField.Root);
+                // The compost bin: an icon top right of the farm scene, like the censer (in the field if there's no scene).
+                if (sceneCard != null && sceneCard.parent != null) sceneCard.Add(farmField.Compost.Root);
             }
             // Husbandry: the pens above the barn chores (place animals, care for them; harvested every 10 minutes).
             if (skill.HasPens)

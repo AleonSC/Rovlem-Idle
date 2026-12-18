@@ -619,8 +619,6 @@
 /* Narrow landscape (4:3): the count box keeps its numbers, so the head still fits beside the buttons. */
 .narrow .farm-field-bar .node-group-count-word { display: none; }
 .narrow .farm-field-bar .node-group-count-nums { margin-right: 0; }
-.narrow .compost-bar { flex-wrap: wrap; }
-.narrow .compost-fill { display: none; }
 .farm-field-body { flex-direction: column; }
 /* Square tabs, one per tier (vegetable beds, herb planters, fruit trees): the name and a small tag; the picked one has a
    gold edge, gold text and the ◆ on its top edge. */
@@ -731,8 +729,11 @@
     border-top-width: 1px; border-color: var(--border);
 }
 .choose-popup-note { flex-shrink: 1; font-size: 11px; color: var(--text-dim); white-space: normal; margin-right: 10px; }
-/* Compost (Composting.cs, CompostBar): the bin strip under the field head, and a composted plot's green tag. */
-.compost-bar { align-items: center; padding: 6px 10px; margin: 2px 14px 10px 0; flex-shrink: 0; }
+/* Compost (Composting.cs, CompostBar): the bin's window (its icon is a .slot-btn), and a composted plot's green tag. */
+.popup.compost-popup { width: 460px; max-width: 96%; }
+.compost-popup-body { flex-direction: column; }
+.compost-bar { align-items: center; padding: 6px 10px; margin-bottom: 10px; flex-shrink: 0; }
+.compost-make { align-items: center; margin-bottom: 10px; }
 .compost-well { width: 44px; height: 44px; margin-right: 10px; }
 .compost-well > * { width: 40px; height: 40px; }
 .compost-col { margin-right: 12px; }
@@ -741,7 +742,7 @@
 .compost-count { font-size: 20px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 6px; }
 .compost-note { margin-top: 2px; }
 /* Add junk: the ChooseBox laid out sideways (well, then title and note). */
-.choose-box.compost-choose { flex-direction: row; flex-shrink: 0; padding: 4px 12px 4px 5px; margin-left: 10px; }
+.choose-box.compost-choose { flex-direction: row; flex-grow: 1; padding: 4px 12px 4px 5px; }
 .compost-choose .choose-box-well { width: 32px; height: 32px; margin: 0 9px 0 0; }
 .compost-choose .choose-box-plus { width: 16px; height: 16px; }
 .compost-choose .choose-box-col { align-items: flex-start; }
@@ -757,7 +758,6 @@
 .compost-pick-have { font-size: 11px; margin-top: 1px; }
 .compost-pick > .btn { margin-left: 6px; }
 .compost-all { margin-left: 10px; }
-.compost-fill { flex-grow: 1; min-width: 10px; }
 .compost-auto { align-items: center; flex-shrink: 0; }
 .compost-auto-label { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 8px; }
 .plot-compost-tag {
@@ -1181,32 +1181,32 @@
 .devotion-relic-box { align-items: center; padding: 10px 12px; }
 .devotion-relic-well { width: 56px; height: 56px; margin-right: 12px; }
 .devotion-relic-well > .banner-well-sprite { width: 48px; height: 48px; }
-/* The censer (CenserBar.cs): an icon top right of the work scene, and its window */
-.app .btn.censer-btn {
+/* A skill's slot icon top right of its scene (Kit/SlotButton.cs: the censer, the compost bin), opening its window.
+   Grey while empty; .on (something in it): full colour, gold edge; .ready (empty, you hold something for it): a "!"
+   tag, and SlotButton flips .pulse to breathe the edge. */
+.app .btn.slot-btn {
     position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; min-width: 0; padding: 0; margin: 0;
     border-radius: 0; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep);
     align-items: center; justify-content: center;
 }
-.app .btn.censer-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
-.app .btn.censer-btn.lit { border-color: var(--gold); }
-.censer-btn-icon { width: 28px; height: 28px; opacity: 0.45; }
-.censer-btn.lit > .censer-btn-icon { opacity: 1; }
-.censer-btn-bar { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 3px; border-width: 0; border-radius: 0; background-color: var(--bg-deep); }
-.censer-btn-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
-.censer-btn-count {
+.app .btn.slot-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.app .btn.slot-btn.on { border-color: var(--gold); }
+.slot-btn-icon { width: 28px; height: 28px; opacity: 0.45; }
+.slot-btn.on > .slot-btn-icon, .slot-btn.ready > .slot-btn-icon { opacity: 1; }
+.slot-btn-bar { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 3px; border-width: 0; border-radius: 0; background-color: var(--bg-deep); }
+.slot-btn-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
+.slot-btn-count {
     position: absolute; right: -7px; bottom: -8px; padding: 0 3px; min-width: 14px; height: 14px; font-size: 10px;
     -unity-font-style: bold; -unity-text-align: middle-center; color: var(--gold-bright);
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold);
 }
-.app.portrait .btn.censer-btn { top: 8px; right: 8px; width: 40px; height: 40px; }
-/* Ready (nothing lit, incense in the bank): full-colour icon, a "!" tag, and CenserBar flips .pulse to breathe the edge. */
-.app .btn.censer-btn.ready {
+.app.portrait .btn.slot-btn { top: 8px; right: 8px; width: 40px; height: 40px; }
+.app .btn.slot-btn.ready {
     border-color: var(--gold); transition-property: border-color, background-color; transition-duration: 0.9s;
     transition-timing-function: ease-in-out;
 }
-.app .btn.censer-btn.ready.pulse { border-color: var(--gold-bright); background-color: var(--panel-3); }
-.censer-btn.ready > .censer-btn-icon { opacity: 1; }
-.censer-btn-ready {
+.app .btn.slot-btn.ready.pulse { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.slot-btn-ready {
     position: absolute; right: -6px; top: -6px; width: 14px; height: 14px; padding: 0; margin: 0; font-size: 11px;
     -unity-font-style: bold; -unity-text-align: middle-center; color: var(--on-gold); background-color: var(--gold-bright);
     border-width: 1px; border-color: var(--gold-dark);
