@@ -1,6 +1,6 @@
 """Mockup: a more detailed Smithing work-scene backdrop (Anim/bg_smithing, 128x48, tiled every 384 px at 3x).
-A forge built over the lava works: timber ceiling with chains, stone walls, a hooded hearth with bellows, a weapon
-wall, a shelf of bars, a lantern, an iron floor vent glowing with the lava below, coal, a quench barrel.
+A forge built over the lava works: timber ceiling with chains, stone walls, a weapon
+wall, a shelf of bars, a lantern (no hearth: the furnace in the lane is the fire), an iron floor vent glowing with the lava below, coal, a quench barrel.
 The middle (where a lane's smith and furnace stand) is kept calm. Run: python3 forge_strip.py"""
 import math
 import os
@@ -188,9 +188,7 @@ def backdrop():
     shelf(d)
     tool_rack(d)
     lantern(img, 50, 8)
-    hearth(img, rng)
     floor(img, rng)
-    glow(img, HEARTH, 26, 30, (245, 130, 50), 70)
     return img
 
 
