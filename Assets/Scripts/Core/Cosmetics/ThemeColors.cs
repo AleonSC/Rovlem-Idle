@@ -19,14 +19,17 @@ namespace Lemrov
     }
 
     /// <summary>
-    /// One cell of a colour wheel: <see cref="Hue"/> (0..<see cref="ThemeColors.Hues"/>-1, the angle) and
-    /// <see cref="Ring"/> (0 = the grey centre .. <see cref="ThemeColors.Rings"/>, the saturation).
+    /// One colour of the scheme: <see cref="Hue"/> (0..<see cref="ThemeColors.Hues"/>-1, the wheel's angle) and
+    /// <see cref="Sat"/> (0 = grey .. <see cref="ThemeColors.Sats"/>, the saturation bar's step). The wheel shows every
+    /// <see cref="ThemeColors.Steps"/>th step as a ring; <see cref="Ring"/> is the ring a pick sits on.
     /// </summary>
     public struct ThemePick
     {
-        public readonly int Hue, Ring;
-        public ThemePick(int hue, int ring) { Ring = ring; Hue = ring == 0 ? 0 : hue; }
-        public bool Equals(ThemePick o) { return Hue == o.Hue && Ring == o.Ring; }
+        public readonly int Hue, Sat;
+        public ThemePick(int hue, int sat) { Sat = sat; Hue = sat == 0 ? 0 : hue; }
+        /// <summary>The wheel ring nearest this pick (never the grey centre unless it is grey).</summary>
+        public int Ring { get { return Sat == 0 ? 0 : Math.Max(1, (Sat + ThemeColors.Steps / 2) / ThemeColors.Steps); } }
+        public bool Equals(ThemePick o) { return Hue == o.Hue && Sat == o.Sat; }
     }
 
     /// <summary>A named starting point: a pick per part (the old paid themes, now free).</summary>
@@ -51,7 +54,7 @@ namespace Lemrov
     /// <summary>
     /// The player's own colour scheme: free, picked on a wheel per <see cref="ThemePart"/>. UI Toolkit can't set USS
     /// variables at runtime, so the wheel is a grid (<see cref="Hues"/> × <see cref="Rings"/> + grey) and every cell
-    /// is a generated USS class (Styles/theme-colors.uss, written by <c>Tools/CoreTests/run.sh --update-theme</c>; a core
+    /// is a generated USS class (each of <see cref="Sats"/> saturation steps, not just the rings) (Styles/theme-colors.uss, written by <c>Tools/CoreTests/run.sh --update-theme</c>; a core
     /// test checks it is current). Unpicked parts keep the default theme's colours (palette.uss). Each variable keeps
     /// the default theme's brightness: its lightness is solved so the luminance matches, whatever the hue.
     /// Background also sets the border variables, and Borders' classes come after it in the file, so an unset Borders
@@ -59,7 +62,11 @@ namespace Lemrov
     /// </summary>
     public static class ThemeColors
     {
-        public const int Hues = 24, Rings = 4;
+        /// <summary>Wheel slices and rings; the saturation bar has <see cref="Steps"/> steps per ring.</summary>
+        public const int Hues = 24, Rings = 4, Steps = 3, Sats = Rings * Steps;
+
+        /// <summary>The pick at a wheel cell (ring 0 = grey).</summary>
+        public static ThemePick OnRing(int hue, int ring) { return new ThemePick(hue, ring * Steps); }
         public const string UssFile = "Assets/Resources/UI/Styles/theme-colors.uss";
 
         /// <summary>In wheel and USS order (Borders after Background, so it overrides the borders Background sets).</summary>
@@ -67,10 +74,10 @@ namespace Lemrov
 
         public static readonly ThemePreset[] Presets =
         {
-            new ThemePreset("ember", "Emberforge", new ThemePick(1, 2), new ThemePick(1, 3), new ThemePick(2, 2), new ThemePick(1, 4)),
-            new ThemePreset("frost", "Frostvale", new ThemePick(14, 2), new ThemePick(14, 2), new ThemePick(14, 1), new ThemePick(13, 3)),
-            new ThemePreset("grove", "Elder Grove", new ThemePick(6, 2), new ThemePick(6, 2), new ThemePick(4, 2), new ThemePick(5, 3)),
-            new ThemePreset("dusk", "Duskveil", new ThemePick(18, 2), new ThemePick(19, 3), new ThemePick(18, 1), new ThemePick(20, 3)),
+            new ThemePreset("ember", "Emberforge", OnRing(1, 2), OnRing(1, 3), OnRing(2, 2), OnRing(1, 4)),
+            new ThemePreset("frost", "Frostvale", OnRing(14, 2), OnRing(14, 2), OnRing(14, 1), OnRing(13, 3)),
+            new ThemePreset("grove", "Elder Grove", OnRing(6, 2), OnRing(6, 2), OnRing(4, 2), OnRing(5, 3)),
+            new ThemePreset("dusk", "Duskveil", OnRing(18, 2), OnRing(19, 3), OnRing(18, 1), OnRing(20, 3)),
         };
 
         public static ThemePreset Preset(string id)
@@ -90,35 +97,36 @@ namespace Lemrov
             }
         }
 
-        public static bool Valid(ThemePick p) { return p.Ring >= 0 && p.Ring <= Rings && p.Hue >= 0 && p.Hue < Hues; }
+        public static bool Valid(ThemePick p) { return p.Sat >= 0 && p.Sat <= Sats && p.Hue >= 0 && p.Hue < Hues; }
 
-        /// <summary>"h05r3": how a pick is saved.</summary>
-        public static string Encode(ThemePick p) { return "h" + p.Hue.ToString("00", CultureInfo.InvariantCulture) + "r" + p.Ring.ToString(CultureInfo.InvariantCulture); }
+        /// <summary>"h05s09": how a pick is saved. Older saves wrote the ring ("h05r3"); <see cref="TryDecode"/> reads both.</summary>
+        public static string Encode(ThemePick p) { return "h" + p.Hue.ToString("00", CultureInfo.InvariantCulture) + "s" + p.Sat.ToString("00", CultureInfo.InvariantCulture); }
 
         public static bool TryDecode(string s, out ThemePick p)
         {
             p = new ThemePick(0, 0);
             if (s == null || s.Length < 4 || s[0] != 'h') return false;
-            int r = s.IndexOf('r');
-            int hue, ring;
-            if (r < 2 || !int.TryParse(s.Substring(1, r - 1), NumberStyles.None, CultureInfo.InvariantCulture, out hue)
-                || !int.TryParse(s.Substring(r + 1), NumberStyles.None, CultureInfo.InvariantCulture, out ring)) return false;
-            p = new ThemePick(hue, ring);
+            int r = s.IndexOf('r'), at = r >= 0 ? r : s.IndexOf('s');
+            int hue, n;
+            if (at < 2 || !int.TryParse(s.Substring(1, at - 1), NumberStyles.None, CultureInfo.InvariantCulture, out hue)
+                || !int.TryParse(s.Substring(at + 1), NumberStyles.None, CultureInfo.InvariantCulture, out n)) return false;
+            if (r >= 0 && n > Rings) return false; // an old ring past the outer one
+            p = new ThemePick(hue, r >= 0 ? n * Steps : n);
             return Valid(p);
         }
 
-        /// <summary>The USS class that applies a pick ("tc-accent-h05r3").</summary>
+        /// <summary>The USS class that applies a pick ("tc-accent-h05s09").</summary>
         public static string ClassFor(ThemePart part, ThemePick p) { return "tc-" + part.ToString().ToLowerInvariant() + "-" + Encode(p); }
 
         /// <summary>Hue in degrees and saturation (0..1) of a wheel cell.</summary>
         public static double HueDegrees(ThemePick p) { return p.Hue * 360.0 / Hues; }
-        public static double RingFraction(ThemePick p) { return (double)p.Ring / Rings; }
+        public static double SatFraction(ThemePick p) { return (double)p.Sat / Sats; }
 
         /// <summary>A cell's colour as drawn on the wheel (mid lightness, so every cell reads), 0..1 each.</summary>
         public static void WheelColor(ThemePick p, out float r, out float g, out float b)
         {
             double R, G, B;
-            Hsl(HueDegrees(p), 0.85 * RingFraction(p), 0.55, out R, out G, out B);
+            Hsl(HueDegrees(p), 0.85 * SatFraction(p), 0.55, out R, out G, out B);
             r = (float)R; g = (float)G; b = (float)B;
         }
 
@@ -160,7 +168,7 @@ namespace Lemrov
             new Var("--hero-glow", .59, .85, .18), new Var("--chart-cross", .71, 1, .55), new Var("--shine", .88, 1, .18),
         };
 
-        /// <summary>The most saturation a part reaches on the outer ring.</summary>
+        /// <summary>The most saturation a part reaches at the bar's last step (the outer ring).</summary>
         static double MaxSat(ThemePart part)
         {
             switch (part)
@@ -190,7 +198,7 @@ namespace Lemrov
             foreach (var v in VarsOf(part))
             {
                 double r, g, b;
-                Solve(HueDegrees(p), Math.Min(1, MaxSat(part) * RingFraction(p) * v.Sat), v.L, out r, out g, out b);
+                Solve(HueDegrees(p), Math.Min(1, MaxSat(part) * SatFraction(p) * v.Sat), v.L, out r, out g, out b);
                 list.Add(new KeyValuePair<string, string>(v.Name, Css(r, g, b, v.Alpha)));
             }
             return list;
@@ -201,7 +209,7 @@ namespace Lemrov
         {
             var v = VarsOf(part)[part == ThemePart.Background ? 3 : part == ThemePart.Borders ? 2 : 0];
             double R, G, B;
-            Solve(HueDegrees(p), Math.Min(1, MaxSat(part) * RingFraction(p) * v.Sat), v.L, out R, out G, out B);
+            Solve(HueDegrees(p), Math.Min(1, MaxSat(part) * SatFraction(p) * v.Sat), v.L, out R, out G, out B);
             r = (float)R; g = (float)G; b = (float)B;
         }
 
@@ -212,10 +220,10 @@ namespace Lemrov
             sb.Append("/* GENERATED by Tools/CoreTests/run.sh --update-theme from Core/Cosmetics/ThemeColors.cs: don't edit.\n");
             sb.Append("   The player's own colours (Appearance → Colours): one class per wheel cell, put on .app by Skin.cs. */\n");
             foreach (var part in Parts)
-                for (int ring = 0; ring <= Rings; ring++)
-                    for (int hue = 0; hue < (ring == 0 ? 1 : Hues); hue++)
+                for (int sat = 0; sat <= Sats; sat++)
+                    for (int hue = 0; hue < (sat == 0 ? 1 : Hues); hue++)
                     {
-                        var p = new ThemePick(hue, ring);
+                        var p = new ThemePick(hue, sat);
                         sb.Append('.').Append(ClassFor(part, p)).Append(" {");
                         foreach (var kv in Variables(part, p)) sb.Append(' ').Append(kv.Key).Append(": ").Append(kv.Value).Append(';');
                         sb.Append(" }\n");

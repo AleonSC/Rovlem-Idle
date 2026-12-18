@@ -6,7 +6,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// A colour wheel for one <see cref="ThemePart"/>: <see cref="ThemeColors.Hues"/> slices round, a grey centre and
-    /// <see cref="ThemeColors.Rings"/> rings out (more saturated). Press or drag to pick; <see cref="Picked"/> fires per
+    /// <see cref="ThemeColors.Rings"/> rings out (more saturated; the <see cref="SaturationBar"/> has the steps between).
+    /// Press or drag to pick; <see cref="Picked"/> fires per
     /// new cell. Cell colours are data (ThemeColors.WheelColor); the marker takes the element's USS `color`.
     /// The marker is its own child element, moved with translate, so a new pick never repaints the wheel's cells.
     /// </summary>
@@ -98,7 +99,7 @@ namespace Lemrov.Unity.UI
             float deg = Mathf.Atan2(d.x, -d.y) * Mathf.Rad2Deg;
             if (deg < 0) deg += 360f;
             int hue = Mathf.RoundToInt(deg / (360f / ThemeColors.Hues)) % ThemeColors.Hues;
-            var p = new ThemePick(hue, ring);
+            var p = ThemeColors.OnRing(hue, ring);
             if (hasPick && p.Equals(pick)) return;
             Show(true, p);
             if (Picked != null) Picked(p);
@@ -138,7 +139,7 @@ namespace Lemrov.Unity.UI
                 for (int hue = 0; hue < ThemeColors.Hues; hue++)
                 {
                     float a0 = (hue - 0.5f) * step, a1 = (hue + 0.5f) * step, r0 = ring * rw, r1 = (ring + 1) * rw;
-                    p.fillColor = Cell(new ThemePick(hue, ring));
+                    p.fillColor = Cell(ThemeColors.OnRing(hue, ring));
                     p.BeginPath();
                     p.MoveTo(At(r0, a0));
                     for (int i = 0; i <= Seg; i++) p.LineTo(At(r1, a0 + (a1 - a0) * i / Seg));

@@ -5,17 +5,17 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The saturation bar under a <see cref="ColorWheel"/>: one cell per ring (grey .. <see cref="ThemeColors.Rings"/>)
-    /// in the current hue. Press or drag along it to pick; <see cref="Picked"/> fires per new cell. It remembers the
-    /// last hue, so going to grey and back keeps it. Cell colours are data (ThemeColors.WheelColor); the look is USS.
+    /// The saturation bar under a <see cref="ColorWheel"/>: one cell per step (grey .. <see cref="ThemeColors.Sats"/>,
+    /// finer than the wheel's rings) in the current hue. Press or drag along it to pick; <see cref="Picked"/> fires per
+    /// new cell. It remembers the last hue, so going to grey and back keeps it. Cell colours are data (ThemeColors.WheelColor); the look is USS.
     /// </summary>
     public sealed class SaturationBar : VisualElement
     {
         /// <summary>Called with each new cell the pointer picks.</summary>
         public Action<ThemePick> Picked;
-        readonly VisualElement[] cells = new VisualElement[ThemeColors.Rings + 1];
+        readonly VisualElement[] cells = new VisualElement[ThemeColors.Sats + 1];
         bool hasPick;
-        int ring = -1, hue = -1, pointer = -1;
+        int step = -1, hue = -1, pointer = -1;
 
         public SaturationBar(params string[] classes)
         {
@@ -49,12 +49,12 @@ namespace Lemrov.Unity.UI
         /// <summary>Show a pick (or none). Grey keeps the last hue. Changes only what differs.</summary>
         public void Show(bool has, ThemePick p)
         {
-            if (has && p.Ring > 0) SetHue(p.Hue);
-            int r = has ? p.Ring : -1;
-            if (has == hasPick && r == ring) return;
+            if (has && p.Sat > 0) SetHue(p.Hue);
+            int r = has ? p.Sat : -1;
+            if (has == hasPick && r == step) return;
             hasPick = has;
-            ring = r;
-            for (int i = 0; i < cells.Length; i++) cells[i].EnableInClassList("selected", i == ring);
+            step = r;
+            for (int i = 0; i < cells.Length; i++) cells[i].EnableInClassList("selected", i == step);
         }
 
         void SetHue(int h)
@@ -73,8 +73,8 @@ namespace Lemrov.Unity.UI
         {
             float w = contentRect.width;
             if (w < 4) return;
-            int r = Mathf.Clamp((int)(x / w * cells.Length), 0, ThemeColors.Rings);
-            if (hasPick && r == ring) return;
+            int r = Mathf.Clamp((int)(x / w * cells.Length), 0, ThemeColors.Sats);
+            if (hasPick && r == step) return;
             var p = new ThemePick(hue, r);
             Show(true, p);
             if (Picked != null) Picked(p);
