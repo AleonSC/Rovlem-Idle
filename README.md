@@ -687,7 +687,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 ### Guidance
 - **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
   `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
-  8 steps (chop logs, mine copper and tin, smelt bronze, catch and cook shrimp, beat straw dummies, sell something, buy
+  8 steps (chop logs, mine copper, smelt copper bars, catch and cook shrimp, beat straw dummies, sell something, buy
   a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
   counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
