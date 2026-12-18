@@ -6,7 +6,7 @@ under your furnace wherever hired workers' lanes put it, and there is scene to s
 import math
 import random
 
-from PIL import ImageDraw, Image
+from PIL import ImageChops, ImageDraw, Image
 
 from .core import hexc
 from .backdrop_kit import H, W as KIT_W, finish, glow
@@ -195,10 +195,8 @@ def smithing(rng, t=0):
     return img
 
 
-def fx():
-    """The moving parts for BackdropFx: name -> (x, y, fps, frames), each frame cut from the finished scene with its
-    top-left at (x, y). Uses the same seed as backdrops.py, so frame 0 is the still."""
-    shots = [finish(smithing(random.Random("smithing"), t)) for t in range(FRAMES)]
+def loop_boxes():
+    """Where each moving part sits in the scene, in drawing order: name -> (x0, y0, x1, y1)."""
     boxes = {}
     cut = W // RIVER_CUTS
     for i in range(RIVER_CUTS):  # first, so the parts standing in the river draw over it
@@ -207,5 +205,57 @@ def fx():
         boxes["lava_fall_%d" % i] = (x - 8, 0, x + 9, RIV_TOP + 1)
     boxes["lava_wheel"] = (WHEEL_X - 21, RIV_TOP - 27, WHEEL_X + 22, RIV_BOT + 1)
     boxes["lava_lift"] = (LIFT_X - 18, 0, LIFT_X + 19, RIV_BOT + 1)
-    return [(name, x0, y0, FPS, [shot.crop((x0, y0, x1, y1)) for shot in shots])
-            for name, (x0, y0, x1, y1) in boxes.items()]
+    return boxes
+
+
+_SHOTS = []
+
+
+def _shots():
+    """Every frame of the finished scene (same seed as backdrops.py, so frame 0 is the still)."""
+    if not _SHOTS:
+        _SHOTS.extend(finish(smithing(random.Random("smithing"), t)) for t in range(FRAMES))
+    return _SHOTS
+
+
+def moving():
+    """A mask (L, 255 = moves) of the pixels that change in any frame. The backdrop draws at low opacity and BackdropFx
+    draws the loops on top of it, so a pixel shown by both reads as a ghost of the still: the still leaves these out
+    (still()) and the loops show only these (fx())."""
+    shots = [s.convert("RGBA") for s in _shots()]
+    mask = Image.new("L", (W, H), 0)
+    for shot in shots[1:]:
+        for band in ImageChops.difference(shot, shots[0]).split():
+            mask = ImageChops.lighter(mask, band.point(lambda v: 255 if v else 0))
+    inside = Image.new("L", (W, H), 0)  # only where a loop can fill the gap
+    for box in loop_boxes().values():
+        inside.paste(255, box)
+    mask = ImageChops.multiply(mask, inside)
+    return mask
+
+
+def still(img):
+    """The saved backdrop: the scene with the moving pixels cut out (the loops fill them)."""
+    out = img.convert("RGBA")
+    a = out.getchannel("A")
+    a.paste(0, mask=moving())
+    out.putalpha(a)
+    return out
+
+
+def fx():
+    """The moving parts for BackdropFx: name -> (x, y, fps, frames), each frame cut from the finished scene with its
+    top-left at (x, y). Each shows only the moving pixels it owns: where boxes overlap, the one drawn last (so no
+    pixel draws twice, which would read brighter)."""
+    clear = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shots = [s.convert("RGBA") for s in _shots()]
+    boxes = list(loop_boxes().items())
+    out = []
+    for i, (name, (x0, y0, x1, y1)) in enumerate(boxes):
+        own = Image.new("L", (W, H), 0)
+        own.paste(255, (x0, y0, x1, y1))
+        for _, later in boxes[i + 1:]:
+            own.paste(0, later)
+        mask = ImageChops.multiply(moving(), own)
+        out.append((name, x0, y0, FPS, [Image.composite(s, clear, mask).crop((x0, y0, x1, y1)) for s in shots]))
+    return out
