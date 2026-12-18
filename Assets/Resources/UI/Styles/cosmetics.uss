@@ -445,9 +445,9 @@
 }
 .char-outfit:hover { border-color: var(--border-light); }
 .char-outfit.picked { border-color: var(--gold); background-color: var(--panel-active); }
-/* Look weapon: a .seg toggle on one line (wraps only if a name is long). */
+/* Look weapon: a .seg toggle of icons (Art/Ui/look_weapon_*) on one line. */
 .char-weapons { flex-wrap: wrap; }
-.char-weapon { flex-grow: 1; padding: 4px 2px; font-size: 12px; -unity-text-align: middle-center; }
+.char-weapon { flex-grow: 1; padding: 2px; align-items: center; justify-content: center; }
 .char-buttons { flex-direction: row; justify-content: space-between; margin-top: 4px; }
 .char-buttons .btn { margin: 0; }
 
@@ -495,7 +495,7 @@
 .portrait .char-row > .banner-section { margin-bottom: 8px; }
 .portrait .char-outfits { justify-content: flex-start; }
 .portrait .char-outfit { margin: 0 2% 8px 0; width: 23%; align-items: center; }
-.portrait .char-weapon { padding: 8px 4px; font-size: 13px; }
+.portrait .char-weapon { padding: 6px 2px; }
 .portrait .char-buttons .btn { padding: 8px 18px; font-size: 14px; }
 .portrait .cosmetic-tile { width: 31%; margin-right: 2%; }
 .portrait .cosmetic-tile .bg-swatch { width: 90%; }

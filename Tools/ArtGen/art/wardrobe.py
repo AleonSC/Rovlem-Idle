@@ -9,8 +9,8 @@ are never shades of those, so they stay as drawn.
 
 Circuit armour (circuit, sentinel) is a dark suit with glowing seams in GLOW, and the energy blade's beam is BLADE: both
 are the defaults of their own look parts (Core LookPart.Glow / Blade), so the customizer recolours them too. bloom() (run
-by core.render on every pixel sprite) gives every GLOW / BLADE pixel a halo that fades over 4 px: its own colour with
-falling alpha over the background, shades of it (0.85-0.5) over the dark outline, so the halo recolours with it.
+by core.render on every pixel sprite) gives every GLOW / BLADE pixel a soft halo, 2 px of its own colour with falling
+alpha over the background only: the outline stays dark so the silhouette stays crisp, and the halo recolours with it.
 """
 
 import math
@@ -31,7 +31,8 @@ CLOTH, HAT, TROUSERS = hexc("#7a2f2a"), hexc("#a9b0ba"), hexc("#4a3423")
 
 # Circuit armour and the energy blade. GLOW / BLADE must equal Core CharacterLooks' Glow / Blade defaults.
 GLOW, BLADE, CORE = hexc("#3ff0ff"), hexc("#4fc3ff"), hexc("#f4fbff")
-SUIT, SUIT2, PLATE = hexc("#1b2130"), hexc("#11151e"), hexc("#2a3246")
+# Gunmetal, not near-black: the suit must stand apart from the 1 px outline or the silhouette turns to mush.
+SUIT, SUIT2, PLATE = hexc("#3a4660"), hexc("#28314a"), hexc("#5b6a88")
 HILT, HILT2 = hexc("#9aa3b0"), hexc("#3a3f48")
 
 
@@ -436,12 +437,12 @@ def side_blade(c, hx, hy, ux, uy):
 
 # ---- the glow: a halo round every GLOW / BLADE pixel (core.render calls bloom on every pixel sprite)
 
-RINGS = ((190, 0.85), (120, 0.7), (60, 0.6), (25, 0.5))  # per px out: alpha over the background, shade over the outline
+RINGS = (110, 40)  # alpha of the halo per px out, over see-through pixels only
 
 
 def bloom(img, outline):
-    """Halo round the glowing pixels, in place: their colour fading out over transparent pixels, shades of it over the
-    outline. Every halo colour is the glow colour or a shade (0.50-1.00) of it, so the customizer recolours it."""
+    """Soft halo round the glowing pixels, in place: their colour at falling alpha over see-through pixels. The outline
+    and the rest of the sprite are left alone, so the glow lights the air round the figure without smearing it."""
     colours = img.getcolors(1 << 16) or []
     present = set(c[:3] for _, c in colours if c[3])
     for src in (GLOW, BLADE):
@@ -451,7 +452,7 @@ def bloom(img, outline):
         px = img.load()
         inside = {(x, y) for y in range(h) for x in range(w) if px[x, y][3] and px[x, y][:3] == src[:3]}
         edge = set(inside)
-        for halo_a, f in RINGS:
+        for halo_a in RINGS:
             ring = set()
             for x, y in edge:
                 for dx in (-1, 0, 1):
@@ -460,11 +461,65 @@ def bloom(img, outline):
                         if 0 <= q[0] < w and 0 <= q[1] < h and q not in inside:
                             ring.add(q)
             for q in ring:
-                p = px[q]
-                if p[3] == 0:
+                if px[q][3] == 0:
                     px[q] = src[:3] + (halo_a,)
-                elif p[:3] == outline[:3]:
-                    px[q] = shade(src, f)[:3] + (p[3],)
             inside |= ring
             edge = ring
     return img
+
+
+# ---- the Weapon picker's icons (Appearance; Ui/look_weapon_<id>): each look weapon on its own, diagonal, filling the tile
+
+ICON_BEAM = hexc("#5ac8ff")  # the Blade icon's beam: close to BLADE but not it, so the icon gets no halo
+HAND = hexc("#e0b48e")
+
+
+def weapon_icon(w):
+    def draw(c):
+        if w == "sword":  # a round shield behind, the sword across it
+            c.circle(0.40, 0.40, 0.26, hexc("#6b4426"))
+            c.circle(0.40, 0.40, 0.20, hexc("#8a5a32"))
+            c.circle(0.40, 0.40, 0.07, GOLD)
+            c.line([(0.32, 0.68), (0.88, 0.12)], shade(STEEL, 0.75), 0.11)
+            c.line([(0.32, 0.68), (0.88, 0.12)], STEEL, 0.06)
+            c.line([(0.14, 0.86), (0.32, 0.68)], hexc("#6b4426"), 0.07)
+            c.line([(0.22, 0.60), (0.40, 0.78)], GOLD, 0.07)
+            c.circle(0.13, 0.87, 0.05, GOLD)
+        elif w == "axe":
+            c.line([(0.20, 0.90), (0.66, 0.24)], WOOD, 0.08)
+            c.poly([(0.56, 0.12), (0.88, 0.16), (0.92, 0.50), (0.70, 0.40), (0.62, 0.28)], STEEL)
+            c.poly([(0.72, 0.18), (0.88, 0.16), (0.92, 0.50), (0.80, 0.42)], shade(STEEL, 0.8))
+            c.line([(0.88, 0.17), (0.92, 0.49)], shade(STEEL, 1.3), 0.03)
+        elif w == "spear":
+            c.line([(0.12, 0.92), (0.70, 0.30)], WOOD, 0.06)
+            c.poly([(0.92, 0.08), (0.80, 0.34), (0.70, 0.30), (0.66, 0.20)], STEEL)
+            c.line([(0.64, 0.28), (0.74, 0.38)], GOLD, 0.05)
+        elif w == "staff":
+            c.line([(0.16, 0.92), (0.66, 0.30)], WOOD, 0.08)
+            c.circle(0.72, 0.24, 0.16, (100, 137, 179, 150))
+            c.circle(0.72, 0.24, 0.11, ORB)
+            c.circle(0.68, 0.20, 0.035, hexc("#eef6ff"))
+        elif w == "bow":  # a curved limb bulging up-right, the string straight across
+            ax, ay, bx, by, px, py = 0.14, 0.18, 0.82, 0.86, 0.92, 0.08
+            pts = [((1 - t) ** 2 * ax + 2 * (1 - t) * t * px + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * py + t * t * by)
+                   for t in (i / 12 for i in range(13))]
+            c.line([(ax, ay), (bx, by)], hexc("#e8e0c8"), 0.025)
+            c.line(pts, WOOD, 0.08)
+            c.line(pts[5:8], hexc("#4a3020"), 0.09)  # the grip
+        elif w == "blade":  # energy blade: grey hilt, glowing beam with a white core
+            c.line([(0.14, 0.90), (0.34, 0.68)], HILT2, 0.10)
+            c.line([(0.14, 0.90), (0.34, 0.68)], HILT, 0.06)
+            c.line([(0.28, 0.64), (0.40, 0.76)], HILT, 0.06)
+            c.line([(0.36, 0.66), (0.90, 0.10)], (90, 200, 255, 90), 0.18)
+            c.line([(0.36, 0.66), (0.90, 0.10)], ICON_BEAM, 0.10)
+            c.line([(0.36, 0.66), (0.90, 0.10)], CORE, 0.04)
+        else:  # none: an open hand
+            c.rect(0.30, 0.46, 0.70, 0.86, HAND)
+            for x, top in ((0.30, 0.22), (0.41, 0.14), (0.52, 0.16), (0.63, 0.24)):
+                c.rect(x, top, x + 0.08, 0.50, HAND)
+            c.poly([(0.70, 0.62), (0.84, 0.46), (0.90, 0.50), (0.74, 0.74)], HAND)  # thumb
+            c.rect(0.30, 0.80, 0.70, 0.86, shade(HAND, 0.8))
+    return draw
+
+
+WEAPON_ICONS = {"look_weapon_" + w: weapon_icon(w) for w in WEAPONS}

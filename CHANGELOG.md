@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Appearance: the Circuit Suit and Grid Sentinel are now gunmetal instead of near-black, and their glow is a soft edge instead of a cyan smear, so the character reads clearly. The energy Blade's glow is tidier too
+- Appearance: the Weapon picker now shows an icon for each weapon (sword & shield, axe, spear, staff, bow, blade, an open hand for none) instead of names; hover one for its name
 - Tutorial: First Day now pays 1,000 coins (150 more at the end) and no longer gives Shrimp and a Hen; the offer's rewards header is centred and folds away, and lists what you end up with (logs, copper bars, a sword, shrimp, burnt food, a hen). You only collect what each step needs (the job stops there), cook 10 shrimp where the first always burns and the rest never do, and smith one Copper Sword for the fight (a new step). Tin, Clay and the Copper Sword stay hidden during the tutorial except when Hale asks for the sword
 - Portrait mode: each skill's list now has a simple scene drawn for a tall screen behind it (a pine forest, mine rails, a forge glow...), instead of a narrow zoomed-in slice of the wide one. Landscape is unchanged
 - Tutorial: a new profile now opens on Foreman Hale's quest offer, which animates in and blocks the screen until you accept "First Day" or decline it. Declining warns what you'd miss. First Day now also gives 10 Shrimp (after the cooking step) and a Hen (at the farewell) on top of its 850 coins

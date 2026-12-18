@@ -253,8 +253,8 @@ namespace Lemrov.Unity.UI
             return row;
         }
 
-        /// <summary>A .seg toggle, one button per look weapon (None = empty-handed). Look only: combat still shows the
-        /// real gear.</summary>
+        /// <summary>A .seg toggle, one icon button per look weapon (Art/Ui/look_weapon_&lt;id&gt;; None = an open hand),
+        /// its name on hover and in the section title. Look only: combat still shows the real gear.</summary>
         VisualElement WeaponRow()
         {
             var row = Ui.Div("char-row");
@@ -263,21 +263,14 @@ namespace Lemrov.Unity.UI
             foreach (var w in CharacterLooks.Weapons)
             {
                 var opt = w;
-                var chip = Ui.Btn(ShortWeapon(w.Name), () => { if (!side.Dragged) game.SetWeapon(opt.Id); }, "seg-btn", "char-weapon");
+                var chip = Ui.Btn("", () => { if (!side.Dragged) game.SetWeapon(opt.Id); }, "seg-btn", "char-weapon");
+                chip.Add(Art.Sprite(Art.Load("Ui", "look_weapon_" + w.Id), Art.Px1, w.Name, "char-weapon-art"));
+                HoverCard.Hint(chip, w.Name + ". Only changes how your character looks: combat shows the gear you wear.");
                 chips.Add(chip);
                 weaponChips.Add(new KeyValuePair<LookWeapon, VisualElement>(w, chip));
             }
             row.Add(chips);
-            HoverCard.Hint(chips, "Only changes how your character looks here. Combat shows the gear you wear.");
             return row;
-        }
-
-        /// <summary>The toggle's label: the first word ("Sword & shield" → "Sword"), so seven fit on one line; the
-        /// section title shows the full name.</summary>
-        static string ShortWeapon(string name)
-        {
-            int space = name.IndexOf(' ');
-            return space > 0 ? name.Substring(0, space) : name;
         }
 
         /// <summary>The side preview holds the look weapon (Anim/player_look_&lt;weapon&gt;).</summary>
