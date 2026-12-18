@@ -1363,7 +1363,8 @@ namespace Lemrov.Unity.UI
             readonly ActionTimer timer;
             readonly Label status;
             readonly VisualElement statusBox;
-            readonly Label odds; // thieving only
+            Label odds; // thieving only
+            readonly RankItemMark rankMark; // a recipe that makes a rank item (a workplace), else null
             readonly Label doubleMeat; // Cooking's Butchery only
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
             VisualElement lootBox; // Sift Weeds: rebuilt when the seeds you can plant change
@@ -1411,6 +1412,7 @@ namespace Lemrov.Unity.UI
                 status = Ui.Text("", "node-status-text");
                 statusBox.Add(status);
                 art.Add(statusBox);
+                rankMark = RankItemMark.For(panel.game, node, Root, art);
                 Root.Add(art);
 
                 var body = Ui.Div("node-body");
@@ -1444,30 +1446,14 @@ namespace Lemrov.Unity.UI
                 timer = new ActionTimer("action-timer-inline");
                 titleRow.Add(timer);
                 body.Add(titleRow);
+                if (rankMark != null) body.Add(rankMark.Plank);
                 if (plotHint != null) body.Add(plotHint);
                 // A brew: what the potion does on your belt ("+4% accuracy for 300 attacks").
                 var brewed = node.Outputs.Count > 0 ? panel.game.Content.Item(node.Outputs[0].ItemId) : null;
                 if (brewed != null && brewed.Potion != null)
                     body.Add(Ui.Text(Potions.Describe(brewed.Potion), "node-potion", brewed.Potion.Kind == PotionKind.Combat ? "potion-combat" : "potion-skilling"));
                 if (brewed != null && brewed.Incense != null) body.Add(Ui.Text(Incense.Describe(brewed.Incense), "node-potion", "node-incense")); // Devotion: what the stick does
-                if (node.Theft != null)
-                {
-                    // Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.
-                    var theft = Ui.Div("row", "theft-stats");
-                    var ok = Ui.Div("theft-stat");
-                    ok.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Success", "theft-icon"));
-                    odds = Ui.Text("", "theft-success");
-                    ok.Add(odds);
-                    theft.Add(ok);
-                    theft.Add(Ui.Text("/", "theft-sep"));
-                    var hit = Ui.Div("theft-stat");
-                    hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Stature", "theft-icon"));
-                    hit.Add(Ui.Text("−" + node.Theft.MinHit + "–" + node.Theft.MaxHit + " Stature", "theft-hit"));
-                    HoverCard.Hint(hit, "Stature lost when caught (less once mastered). At 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s");
-                    theft.Add(hit);
-                    body.Add(theft);
-                }
-
+                if (node.Theft != null) body.Add(BuildTheft(node));
                 if (node.Butchers != null)
                 {
                     // Butchery: "25% chance of double meat", rising with Cooking level (Butchery.cs).
@@ -1475,67 +1461,7 @@ namespace Lemrov.Unity.UI
                     body.Add(doubleMeat);
                 }
 
-                if (node.Inputs.Count > 0 || node.Seed != null)
-                {
-                    // Needs box: a "Needs ▾" header (click to fold; closed by default, the choice is saved) over one line per input,
-                    // "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the bank count goes green or red live.
-                    var needs = Ui.Div("node-needs");
-                    var head = Ui.Div("row", "loot-head", "node-needs-head");
-                    head.Add(Ui.Text("Needs", "loot-title"));
-                    head.Add(Ui.Text("▸", "loot-caret"));
-                    needs.Add(head);
-                    var needList = Ui.Div("node-needs-list");
-                    needs.Add(needList);
-                    FoldMotion.Bind(needs, head, needList, "fold.needs/" + node.Id);
-                    head.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // a header click shouldn't start/stop the card's action
-                    needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
-                    var content = panel.game.Content;
-                    if (node.Materials.Count > 0)
-                    {
-                        // A chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
-                        // Clicking a chip picks it (Game.SetMaterial); the count goes red when there isn't enough.
-                        var pick = Ui.Div("row", "material-pick");
-                        foreach (var opt in node.Materials)
-                        {
-                            var o = opt;
-                            var chip = Ui.Div("row", "material-chip");
-                            HoverCard.Hint(chip, content.ItemName(o.ItemId) + ": makes " + o.Yield + " per action");
-                            chip.Add(ItemIcon.Make(content.Item(o.ItemId), o.ItemId, "icon-small"));
-                            chip.Add(Ui.Text("×" + o.Yield, "material-chip-yield"));
-                            var have = Ui.Text("", "node-need-have");
-                            haveLabels.Add(have); haveItems.Add(o.ItemId); haveNeed.Add(node.Inputs[0].Count);
-                            chip.Add(have);
-                            Ui.OnClick(chip, e =>
-                            {
-                                e.StopPropagation();
-                                panel.game.SetMaterial(node.SkillId, node.Id, o.ItemId);
-                            });
-                            materialChips.Add(chip);
-                            pick.Add(chip);
-                        }
-                        needList.Add(pick);
-                    }
-                    var needs1 = new List<ItemStack>();
-                    for (int k = node.Materials.Count > 0 ? 1 : 0; k < node.Inputs.Count; k++) needs1.Add(node.Inputs[k]);
-                    if (node.Seed != null) needs1.Add(new ItemStack(node.Seed, 1)); // a plot's seed: one per crop (Game.Farm.cs)
-                    foreach (var input in needs1)
-                    {
-                        var line = Ui.Div("row", "node-need");
-                        line.Add(ItemIcon.Make(content.Item(input.ItemId), input.ItemId, "icon-small"));
-                        line.Add(Ui.Text(input.Count + " ×", "node-need-count"));
-                        line.Add(WikiLinks.Item(content, input.ItemId, "node-need-name"));
-                        var have = Ui.Text("", "node-need-have");
-                        haveLabels.Add(have); haveItems.Add(input.ItemId); haveNeed.Add(input.Count);
-                        line.Add(have);
-                        needList.Add(line);
-                    }
-                    if (node.Pyre != null)
-                    {
-                        offeringText = Ui.Text("", "node-need", "pyre-offering");
-                        needList.Add(offeringText);
-                    }
-                    body.Add(needs);
-                }
+                if (node.Inputs.Count > 0 || node.Seed != null) body.Add(BuildNeeds(node));
                 // Foraging lists the junk too, Cooking's dishes the Burnt Food; their chances follow level and proficiency
                 // (set in Refresh).
                 if (node.Outputs.Count > 0)
@@ -1578,6 +1504,88 @@ namespace Lemrov.Unity.UI
                 Root.Add(fold);
                 foldKey = "fold.node/" + node.Id;
                 ApplyFolded(!Settings.IsOpen(foldKey, true));
+            }
+
+            /// <summary>Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.</summary>
+            VisualElement BuildTheft(NodeDef node)
+            {
+                // Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.
+                var theft = Ui.Div("row", "theft-stats");
+                var ok = Ui.Div("theft-stat");
+                ok.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Success", "theft-icon"));
+                odds = Ui.Text("", "theft-success");
+                ok.Add(odds);
+                theft.Add(ok);
+                theft.Add(Ui.Text("/", "theft-sep"));
+                var hit = Ui.Div("theft-stat");
+                hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Stature", "theft-icon"));
+                hit.Add(Ui.Text("−" + node.Theft.MinHit + "–" + node.Theft.MaxHit + " Stature", "theft-hit"));
+                HoverCard.Hint(hit, "Stature lost when caught (less once mastered). At 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s");
+                theft.Add(hit);
+                return theft;
+            }
+
+            /// <summary>The recipe's Needs box (inputs, material picker, a pyre's offering).</summary>
+            VisualElement BuildNeeds(NodeDef node)
+            {
+                // Needs box: a "Needs ▾" header (click to fold; closed by default, the choice is saved) over one line per input,
+                // "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the bank count goes green or red live.
+                var needs = Ui.Div("node-needs");
+                var head = Ui.Div("row", "loot-head", "node-needs-head");
+                head.Add(Ui.Text("Needs", "loot-title"));
+                head.Add(Ui.Text("▸", "loot-caret"));
+                needs.Add(head);
+                var needList = Ui.Div("node-needs-list");
+                needs.Add(needList);
+                FoldMotion.Bind(needs, head, needList, "fold.needs/" + node.Id);
+                head.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // a header click shouldn't start/stop the card's action
+                needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+                var content = panel.game.Content;
+                if (node.Materials.Count > 0)
+                {
+                    // A chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
+                    // Clicking a chip picks it (Game.SetMaterial); the count goes red when there isn't enough.
+                    var pick = Ui.Div("row", "material-pick");
+                    foreach (var opt in node.Materials)
+                    {
+                        var o = opt;
+                        var chip = Ui.Div("row", "material-chip");
+                        HoverCard.Hint(chip, content.ItemName(o.ItemId) + ": makes " + o.Yield + " per action");
+                        chip.Add(ItemIcon.Make(content.Item(o.ItemId), o.ItemId, "icon-small"));
+                        chip.Add(Ui.Text("×" + o.Yield, "material-chip-yield"));
+                        var have = Ui.Text("", "node-need-have");
+                        haveLabels.Add(have); haveItems.Add(o.ItemId); haveNeed.Add(node.Inputs[0].Count);
+                        chip.Add(have);
+                        Ui.OnClick(chip, e =>
+                        {
+                            e.StopPropagation();
+                            panel.game.SetMaterial(node.SkillId, node.Id, o.ItemId);
+                        });
+                        materialChips.Add(chip);
+                        pick.Add(chip);
+                    }
+                    needList.Add(pick);
+                }
+                var needs1 = new List<ItemStack>();
+                for (int k = node.Materials.Count > 0 ? 1 : 0; k < node.Inputs.Count; k++) needs1.Add(node.Inputs[k]);
+                if (node.Seed != null) needs1.Add(new ItemStack(node.Seed, 1)); // a plot's seed: one per crop (Game.Farm.cs)
+                foreach (var input in needs1)
+                {
+                    var line = Ui.Div("row", "node-need");
+                    line.Add(ItemIcon.Make(content.Item(input.ItemId), input.ItemId, "icon-small"));
+                    line.Add(Ui.Text(input.Count + " ×", "node-need-count"));
+                    line.Add(WikiLinks.Item(content, input.ItemId, "node-need-name"));
+                    var have = Ui.Text("", "node-need-have");
+                    haveLabels.Add(have); haveItems.Add(input.ItemId); haveNeed.Add(input.Count);
+                    line.Add(have);
+                    needList.Add(line);
+                }
+                if (node.Pyre != null)
+                {
+                    offeringText = Ui.Text("", "node-need", "pyre-offering");
+                    needList.Add(offeringText);
+                }
+                return needs;
             }
 
             /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
@@ -1630,6 +1638,7 @@ namespace Lemrov.Unity.UI
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;
+                if (rankMark != null) rankMark.Refresh();
                 // During the tutorial a locked node isn't shown at all (it appears when it opens), nor are the rocks
                 // First Day doesn't use (Mining shows only copper).
                 Root.EnableInClassList("tutorial-hidden", (locked && Tutorial.Active(game.State)) || Tutorial.HidesNode(game.Content, game.State, Node.Id));

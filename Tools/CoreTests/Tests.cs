@@ -264,6 +264,7 @@ static partial class Tests
         Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
         Run("Ranks: every trade has a career; workplace, guild fee, old saves seeded", Careers);
         Run("Ranks: Validate catches a broken career", RanksValidate);
+        Run("Ranks: a workplace recipe knows its rank and claim state", RankItemRecipes);
         Run("Exchange: buying then selling back never makes coins; big trades move their own price", ExchangeNoArbitrage);
         Run("Exchange: turning the clock back can't bring back an old price", ExchangeClockBack);
         Run("Offline: idle time still restocks the Exchange and fades pressure", OfflineIdleExchange);

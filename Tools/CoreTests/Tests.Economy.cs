@@ -839,6 +839,26 @@ static partial class Tests
         Check(PageHas(w.Page(w.Find(WikiKind.Item, "skiff"), NewGame()), "Skipper"), "the skiff's page says what it's for");
     }
 
+    static void RankItemRecipes()
+    {
+        // A recipe that makes a workplace knows the rank it claims; the card's state follows level, bank and rank.
+        SkillDef sk;
+        var chest = content.Node("smithing", "smith_tool_chest");
+        var r = Ranks.ClaimedBy(content, chest, out sk);
+        Check(r != null && sk.Id == "crafting" && r.Index == Ranks.Practitioner, "tool chest claims Crafting's practitioner");
+        Check(Ranks.ClaimedBy(content, content.Node("smithing", "smelt_bronze"), out sk) == null, "a bar claims nothing");
+        var g = NewGame(1, false);
+        sk = content.Skill("crafting");
+        Check(Ranks.ClaimState(g, sk, r) == 0, "level 1: not yet");
+        g.DevSetLevel("crafting", Ranks.PractitionerLevel);
+        g.State.Ranks["crafting"] = Ranks.Apprentice; // the dev setter hands out the ranks a level allows
+        Check(Ranks.ClaimState(g, sk, r) == 0, "level 40, no chest: not yet");
+        g.DevGive("tool_chest", 1);
+        Check(Ranks.ClaimState(g, sk, r) == 1, "level 40 with a chest: claimable");
+        string why;
+        Check(g.ClaimRank("crafting", out why) && Ranks.ClaimState(g, sk, r) == 2, "claimed: " + why);
+    }
+
     static void Careers()
     {
         // Every trade: Apprentice (learn) from level 1, Practitioner at 40 with a workplace another skill makes,

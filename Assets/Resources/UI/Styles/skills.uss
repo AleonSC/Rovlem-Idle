@@ -1391,3 +1391,28 @@
 .temp-hire-text { font-size: 11px; color: var(--text-dim); white-space: normal; flex-shrink: 1; }
 .temp-hire.open { background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); padding: 8px 10px; }
 .temp-hire.open .temp-hire-text { font-size: 12px; color: var(--text); }
+
+/* A recipe that makes a rank item (RankItemMark): a 2 px gold edge, a small "RANK ITEM" ribbon on the art's bottom
+   edge, a diamond seal with the claiming skill's icon at the art's right (under the fold), and a wooden plank under
+   the name. Claimed: seal and plank dim. Folded: only the gold edge stays. */
+.node-card.rank-item, .node-card.rank-item:hover, .node-card.rank-item.active { border-width: 2px; border-color: var(--gold); }
+.node-card.rank-item > .banner-card-frame { border-color: var(--gold-dark); }
+.ribbon.small.rank-item-ribbon { position: absolute; bottom: 2px; left: 45px; width: 110px; height: 24px; }
+.ribbon.small.rank-item-ribbon > .ribbon-tail { top: 5px; width: 16px; height: 18px; }
+.ribbon.small.rank-item-ribbon > .ribbon-tail.left { left: -4px; }
+.ribbon.small.rank-item-ribbon > .ribbon-tail.right { right: -4px; }
+.app .ribbon.small.rank-item-ribbon > .btn { left: 8px; right: 8px; bottom: 5px; font-size: 10px; letter-spacing: 2px; }
+.node-card.rank-item .node-status { bottom: 28px; }
+.rank-item-seal {
+    position: absolute; right: 9px; top: 40px; width: 28px; height: 28px; rotate: 45deg;
+    align-items: center; justify-content: center;
+    background-color: var(--danger-bg); border-width: 2px; border-color: var(--gold);
+}
+.rank-item-seal:hover { border-color: var(--gold-bright); background-color: var(--danger-bg-hover); }
+.rank-item-seal-icon { width: 18px; height: 18px; rotate: -45deg; }
+.wood-plank.small.rank-item-plank { align-self: stretch; min-width: 0; height: 24px; margin: 6px 0 0 0; padding: 0 6px; }
+.wood-plank.small.rank-item-plank .wood-plank-text { font-size: 11px; letter-spacing: 1.2px; }
+.node-card.rank-claimable .rank-item-plank .wood-plank-text { color: var(--gold-pale); }
+.node-card.rank-claimed .rank-item-plank, .node-card.rank-claimed .rank-item-seal { opacity: 0.55; }
+.node-card.rank-claimed .rank-item-seal { background-color: var(--panel-3); }
+.node-card.folded .rank-item-ribbon, .node-card.folded .rank-item-seal, .node-card.folded .rank-item-plank { display: none; }

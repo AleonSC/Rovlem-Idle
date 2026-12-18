@@ -36,6 +36,8 @@ and, at 99, gloves with a perk of their own.
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
   - Practitioner (40): claim it with a workplace another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
+    The recipe that makes a workplace is marked on its card (gold edge, RANK ITEM ribbon, the skill's seal, a plank
+    naming the rank) and on its wiki page.
   - Master (60 + a 25K fee; Sailing: a ship instead): hire workers and a foreman (Thieving has no foreman).
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills.

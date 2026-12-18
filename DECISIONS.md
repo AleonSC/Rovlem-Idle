@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Rank-item recipes get their own card (mockups/rank-item-node)
+- Decision: a recipe that makes a workplace (the item a rank is claimed with) gets design B (a diamond seal with the
+  claiming skill's icon, a wooden plank naming the rank: "CRAFTING PRACTITIONER · LV 40", "CLAIM: ...", dim once
+  held) plus design A's "RANK ITEM" ribbon and gold outline. The wiki's recipe page also says which rank it claims.
+- Why: "keep the 'rank item' banner, the gold outline, and then do B"; asked after finding nothing on the Tool Chest
+  said what it was for.
+- Rejected: A on its own (light rays, a "Claims" strip), C (item → skill art with a level bar).
+
 ## 2026-12-18: Saturation bars with finer steps
 - Decision: each colour wheel in Appearance → Colours gets a saturation bar under it, with finer steps than the
   wheel (12 steps, three per ring) rather than the wheel's 5 levels.

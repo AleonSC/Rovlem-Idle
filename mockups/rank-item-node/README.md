@@ -1,4 +1,4 @@
-# Rank-item nodes (mockup, awaiting a pick)
+# Rank-item nodes (built: B with A's ribbon and gold outline, `RankItemMark`)
 
 A recipe that makes a workplace (Tool Chest, Mine Cart, Rowboat, Bellows, Skiff, Ship...) gets its own card look,
 so it reads as "this claims a rank in another skill", not as one more item. Three designs, each in three states

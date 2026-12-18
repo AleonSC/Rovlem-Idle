@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Recipes that make a rank item (Tool Chest, Mine Cart, Rowboat...) stand out: a gold edge, a "RANK ITEM" ribbon, a seal with the skill it's for and a plank naming the rank (it reads "CLAIM: ..." once you can claim it)
 - Wiki: a recipe that makes a workplace (Tool Chest, Mine Cart, Rowboat...) now says which rank it claims, under "Used for"
 - Sailing: the pier lamps at the harbour flicker after dark too
 - Sailing: the ship's lanterns flicker after dark

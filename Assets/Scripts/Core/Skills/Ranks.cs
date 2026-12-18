@@ -151,5 +151,25 @@ namespace Lemrov
             foreach (var n in skill.Nodes) if (n.Rank == rank) list.Add(n);
             return list;
         }
+
+        /// <summary>The rank a recipe's item is used up to claim (a Tool Chest: Crafting's Practitioner), or null;
+        /// <paramref name="skill"/> is that rank's skill. Node cards and the wiki mark these recipes.</summary>
+        public static RankDef ClaimedBy(GameContent c, NodeDef node, out SkillDef skill)
+        {
+            skill = null;
+            foreach (var d in node.Outputs)
+                if (d.ItemId != null)
+                    foreach (var s in c.SkillList)
+                        foreach (var r in s.Ranks)
+                            if (r.WorkplaceId == d.ItemId) { skill = s; return r; }
+            return null;
+        }
+
+        /// <summary>Where you stand with a rank: 0 not claimable yet, 1 claimable now, 2 held.</summary>
+        public static int ClaimState(Game g, SkillDef skill, RankDef rank)
+        {
+            if (Of(g.State, skill.Id) >= rank.Index) return 2;
+            return Next(g.Content, g.State, skill.Id) == rank && g.CanClaimRank(skill.Id) == null ? 1 : 0;
+        }
     }
 }
