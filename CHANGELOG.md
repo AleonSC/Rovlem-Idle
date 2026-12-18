@@ -6,6 +6,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 - Gathering: node times now follow what the item is worth. Cheap things are quicker (Clay Rock 2 s, Shrimp Spot 2.75 s, Normal Tree 2.25 s), valuable ones slower (Gold Rock 7.75 s, Mushroom Ring 7 s, Rift Vein 12.5 s). XP per hour is the same; recipe times follow their inputs. Nodes that give several items per action keep their times, and Silverbark Thicket is slower (10.5 s) so it doesn't outpace Woodcutting's silverbark
 - Side drops retuned to stay at about 62% of the home skill: more logs and shrimp from the Farmer, Fisherman, fishing boat and training dummies; fewer ore and sapphires from River Trade, Trade Route, Edge of the Map, the Warehouse, Knight, Archmage's Tower, Archmage, Royal Treasurer, Bandit, Stone Golem, Elder Drake and Astral Titan (those Thieving targets pay a little more coin to make up for it)
+- Action Queue on phones: the running step's Goal and Time cap boxes no longer collapse into overlapping text, and the step's name stays on one line with the "Until ..." tag below it
 - Title screen on phones: the adventurer's scene shows again (the safe-area fix had stretched it out of place, leaving a smeared strip at the top and the bare wall below)
 
 ## 2026-12-17
