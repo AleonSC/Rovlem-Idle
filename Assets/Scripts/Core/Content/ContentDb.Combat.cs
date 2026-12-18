@@ -25,11 +25,11 @@ namespace Lemrov
             // Training Yard: dummies to practise on. They barely hit back, but with no HP regen a long fight still needs food.
             var straw = c.AddMonster(new MonsterDef { Id = "straw_dummy", Weakness = SkillIds.Melee, Name = "Straw Dummy", Hitpoints = 8, MaxHit = 1, AttackLevel = 1, DefenceLevel = 1, AttackSeconds = 4.0 });
             straw.Drops.Add(new Drop("coins", 1, 1, 0.5));
-            straw.Drops.Add(Drop.AsCargo("log_normal", 2, 2, 0.7));
+            straw.Drops.Add(Drop.AsCargo("log_normal", 2, 2, 0.94));
             straw.Drops.Add(new Drop("wooden_sword", 1, 1, 0.02)); // tier 0 weapons: one each, never crafted
             var wooden = c.AddMonster(new MonsterDef { Id = "wooden_dummy", Weakness = SkillIds.Ranged, Name = "Wooden Dummy", Hitpoints = 12, MaxHit = 2, AttackLevel = 1, DefenceLevel = 3, AttackSeconds = 3.6 });
             wooden.Drops.Add(new Drop("coins", 1, 1, 0.6));
-            wooden.Drops.Add(Drop.AsCargo("log_normal", 2, 4, 0.63));
+            wooden.Drops.Add(Drop.AsCargo("log_normal", 2, 4, 0.85));
             wooden.Drops.Add(new Drop("slingshot", 1, 1, 0.02));
             var armoured = c.AddMonster(new MonsterDef { Id = "armoured_dummy", Weakness = SkillIds.Magic, Name = "Armoured Dummy", Hitpoints = 16, MaxHit = 3, AttackLevel = 1, DefenceLevel = 6, AttackSeconds = 3.2 });
             armoured.Drops.Add(new Drop("coins", 1, 1, 0.7));
@@ -72,7 +72,7 @@ namespace Lemrov
             bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
             bandit.Drops.Add(Drop.AsCargo("raw_trout", 1, 2, 0.2));
             bandit.Drops.Add(Drop.AsCargo("raw_rabbit", 1, 2, 0.15)); // poached on the road
-            bandit.Drops.Add(Drop.AsCargo("ore_iron", 4, 8, 0.67));
+            bandit.Drops.Add(Drop.AsCargo("ore_iron", 4, 8, 0.51));
             bandit.Drops.Add(new Drop("bar_iron", 1, 2, 0.08));
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
@@ -129,7 +129,7 @@ namespace Lemrov
             // Late monsters (combat 60-90): need starsteel/aurorite gear and good food. Each has one rare piece of gear.
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 223, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 308, 748, 0.8));
-            golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.78));
+            golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.61));
             golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.55));
             golem.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 2, 0.06));
             golem.Drops.Add(Drop.AsCargo("sand", 2, 6, 0.2)); // it crumbles
@@ -170,7 +170,7 @@ namespace Lemrov
             drake.Drops.Add(new Drop("coins", 1141, 2729, 0.9));
             drake.Drops.Add(new Drop("bar_starsteel", 2, 4, 0.15));
             drake.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.05));
-            drake.Drops.Add(Drop.AsCargo("sapphire", 1, 3, 0.4));
+            drake.Drops.Add(Drop.AsCargo("sapphire", 1, 3, 0.31));
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
             drake.Drops.Add(new Drop("hide_drake", 1, 2, 0.3));
@@ -193,7 +193,7 @@ namespace Lemrov
             var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 330, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
             titan.Drops.Add(new Drop("bones", 5, 10));
             titan.Drops.Add(new Drop("coins", 1839, 4179, 0.9));
-            titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.58));
+            titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.40));
             titan.Drops.Add(new Drop("bar_astralite", 1, 2, 0.06));
             titan.Drops.Add(Drop.AsCargo("ore_aurorite", 2, 5, 0.2));
             titan.Drops.Add(Drop.AsCargo("feather", 20, 40, 0.4));

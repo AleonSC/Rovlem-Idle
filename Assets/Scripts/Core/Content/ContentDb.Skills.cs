@@ -36,16 +36,16 @@ namespace Lemrov
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
             wc.HowTo = "Chop trees for logs and bark. Logs feed Crafting (bows, staves, totems, boats), Fletching (arrows) and Devotion's pyres; bark feeds Inscription. Trees sometimes drop bird nests.";
             wc.Depletes = true;
-            Node(wc, "tree_normal", "Normal Tree", 1, 3.0, 10, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
-            Node(wc, "tree_birch", "Birch Tree", 5, 3.5, 12, "bark_birch"); // only birch bark: the low tier for Inscription
-            Node(wc, "tree_oak", "Oak Tree", 15, 4.0, 15, "log_oak");
-            Node(wc, "tree_willow", "Willow Tree", 30, 5.0, 22, "log_willow");
-            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 5.0, 25, "bark_silver"); // only silverbark: for combination glyphs
-            Node(wc, "tree_maple", "Maple Tree", 45, 5.5, 30, "log_maple");
-            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.5, 45, "log_yew");
+            Node(wc, "tree_normal", "Normal Tree", 1, 2.25, 8, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
+            Node(wc, "tree_birch", "Birch Tree", 5, 3.75, 13, "bark_birch"); // only birch bark: the low tier for Inscription
+            Node(wc, "tree_oak", "Oak Tree", 15, 4.25, 16, "log_oak");
+            Node(wc, "tree_willow", "Willow Tree", 30, 5.25, 23, "log_willow");
+            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 6.5, 32, "bark_silver"); // only silverbark: for combination glyphs
+            Node(wc, "tree_maple", "Maple Tree", 45, 5.75, 31, "log_maple");
+            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.75, 47, "log_yew");
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
-            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.5, 62, "log_ironwood");
-            var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 8.5, 85, "log_elderwood");
+            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.25, 60, "log_ironwood");
+            var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 7.75, 78, "log_elderwood");
             elder.Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
             // Every log tree, whatever its level, sometimes drops Basic Bark.
             foreach (var n in wc.Nodes)
@@ -59,22 +59,22 @@ namespace Lemrov
             var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "mine");
             mining.HowTo = "Mine rocks for ore, coal, clay, sand and gems. Smithing smelts them into bars, the base of all metal gear.";
             mining.Depletes = true;
-            Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
-            Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
-            Node(mining, "rock_clay", "Clay Rock", 1, 3.0, 6, "clay");
-            Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 14, "ore_iron");
-            Node(mining, "rock_sand", "Sand Pit", 10, 3.5, 10, "sand");
-            Node(mining, "rock_silver", "Silver Rock", 20, 4.5, 17, "ore_silver");
-            Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
-            Node(mining, "rock_titanium", "Titanium Rock", 40, 5.3, 24, "ore_titanium");
-            Node(mining, "rock_gold", "Gold Rock", 45, 5.5, 26, "ore_gold");
-            Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
+            Node(mining, "rock_copper", "Copper Rock", 1, 2.75, 6, "ore_copper");
+            Node(mining, "rock_tin", "Tin Rock", 1, 2.75, 6, "ore_tin");
+            Node(mining, "rock_clay", "Clay Rock", 1, 2.0, 4, "clay");
+            Node(mining, "rock_iron", "Iron Rock", 10, 5.25, 18, "ore_iron");
+            Node(mining, "rock_sand", "Sand Pit", 10, 3.0, 9, "sand");
+            Node(mining, "rock_silver", "Silver Rock", 20, 5.75, 22, "ore_silver");
+            Node(mining, "rock_coal", "Coal Rock", 30, 5.5, 22, "coal");
+            Node(mining, "rock_titanium", "Titanium Rock", 40, 6.0, 27, "ore_titanium");
+            Node(mining, "rock_gold", "Gold Rock", 45, 7.75, 37, "ore_gold");
+            Node(mining, "rock_duskite", "Duskite Rock", 50, 6.5, 32, "ore_duskite");
             // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
-            var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 6.5, 36, "ore_starsteel");
+            var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 8.25, 46, "ore_starsteel");
             starsteel.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
-            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 8.0, 54, "ore_aurorite");
+            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 9.75, 66, "ore_aurorite");
             // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
-            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 9.5, 70, "ore_astralite");
+            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 12.5, 92, "ore_astralite");
             riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
             riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
@@ -104,27 +104,27 @@ namespace Lemrov
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.HowTo = "Catch raw fish. Cooking turns them into food, which heals you in Combat.";
             // Spots are filed under the water they're in (NodeDef.Group): Coast, River, Lake, three each.
-            Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp").Group = "Coast";
-            Node(fishing, "spot_perch", "Perch Pond", 10, 4.5, 15, "raw_perch").Group = "Lake";
-            Node(fishing, "spot_trout", "Trout Stream", 20, 5.0, 20, "raw_trout").Group = "River";
+            Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 2.75, 7, "raw_shrimp").Group = "Coast";
+            Node(fishing, "spot_perch", "Perch Pond", 10, 4.25, 14, "raw_perch").Group = "Lake";
+            Node(fishing, "spot_trout", "Trout Stream", 20, 5.5, 22, "raw_trout").Group = "River";
             // The coast spots wash up a little sand (Mining's Sand Pit is its home).
-            var mackerel = Node(fishing, "spot_mackerel", "Mackerel Shoal", 30, 5.5, 26, "raw_mackerel");
+            var mackerel = Node(fishing, "spot_mackerel", "Mackerel Shoal", 30, 6.0, 28, "raw_mackerel");
             mackerel.Group = "Coast";
             mackerel.Outputs.Add(new Drop("sand", 1, 2, 0.08));
-            Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon").Group = "River";
-            Node(fishing, "spot_pike", "Pike Reeds", 45, 6.3, 35, "raw_pike").Group = "Lake";
-            var seaBass = Node(fishing, "spot_sea_bass", "Sea Bass Rocks", 50, 6.6, 38, "raw_sea_bass");
+            Node(fishing, "spot_salmon", "Salmon Run", 40, 6.5, 35, "raw_salmon").Group = "River";
+            Node(fishing, "spot_pike", "Pike Reeds", 45, 7.0, 39, "raw_pike").Group = "Lake";
+            var seaBass = Node(fishing, "spot_sea_bass", "Sea Bass Rocks", 50, 7.25, 42, "raw_sea_bass");
             seaBass.Group = "Coast";
             seaBass.Outputs.Add(new Drop("sand", 1, 2, 0.08));
-            Node(fishing, "spot_catfish", "Catfish Hole", 55, 6.8, 41, "raw_catfish").Group = "River";
-            Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin").Group = "Lake";
-            Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 7.5, 54, "raw_sturgeon").Group = "River";
-            Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray").Group = "Coast";
+            Node(fishing, "spot_catfish", "Catfish Hole", 55, 7.5, 45, "raw_catfish").Group = "River";
+            Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.5, 48, "raw_glimmerfin").Group = "Lake";
+            Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 8.0, 58, "raw_sturgeon").Group = "River";
+            Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.25, 62, "raw_moonray").Group = "Coast";
             // Late spots, one per water: a richer sturgeon run, the anglerfish's trench, and a deep pool with a bit of everything.
             var falls = Node(fishing, "spot_sturgeon_falls", "Sturgeon Falls", 85, 8.0, 64, "raw_sturgeon");
             falls.Outputs[0] = new Drop("raw_sturgeon", 2, 3);
             falls.Group = "River";
-            Node(fishing, "spot_anglerfish", "Abyssal Trench", 90, 8.5, 70, "raw_anglerfish").Group = "Coast";
+            Node(fishing, "spot_anglerfish", "Abyssal Trench", 90, 8.25, 68, "raw_anglerfish").Group = "Coast";
             var pool = Node(fishing, "spot_leviathan_pool", "Leviathan's Pool", 99, 9.5, 80, "raw_anglerfish");
             pool.Outputs[0] = new Drop("raw_anglerfish", 1, 2);
             pool.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.30));
@@ -146,22 +146,22 @@ namespace Lemrov
             // A new plant's picks often turn up weeds instead; that fades out by proficiency 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
             foraging.HowTo = "Pick plants by hand: flax for bowstrings and thread, cotton for Magic robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds instead; that fades with proficiency and stops at " + GameRules.ForageCleanProficiency + ".";
-            Node(foraging, "flax_patch", "Flax Patch", 1, 3.0, 8, "flax");
-            Node(foraging, "berry_bush", "Berry Bush", 10, 3.5, 14, "wild_berries");
+            Node(foraging, "flax_patch", "Flax Patch", 1, 3.25, 9, "flax");
+            Node(foraging, "berry_bush", "Berry Bush", 10, 4.75, 19, "wild_berries");
             Node(foraging, "cotton_bush", "Cotton Bush", 15, 3.75, 17, "cotton").Outputs[0] = new Drop("cotton", 1, 2);
             var hedge = Node(foraging, "nesting_hedge", "Nesting Hedge", 20, 4.0, 20, "feather");
             hedge.Outputs[0] = new Drop("feather", 3, 6);
             hedge.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
-            Node(foraging, "mushroom_ring", "Mushroom Ring", 35, 5.0, 30, "mushroom");
+            Node(foraging, "mushroom_ring", "Mushroom Ring", 35, 7.0, 42, "mushroom");
             Node(foraging, "flax_field", "Flax Field", 50, 5.5, 42, "flax").Outputs[0] = new Drop("flax", 3, 5);
-            Node(foraging, "sunfruit_bush", "Sunfruit Bush", 60, 6.0, 46, "sunfruit");
-            var cliff = Node(foraging, "cliffside_nests", "Cliffside Nests", 70, 6.5, 52, "bird_nest"); // a nest every pick
+            Node(foraging, "sunfruit_bush", "Sunfruit Bush", 60, 7.75, 60, "sunfruit");
+            var cliff = Node(foraging, "cliffside_nests", "Cliffside Nests", 70, 7.0, 56, "bird_nest"); // a nest every pick
             cliff.Outputs.Add(new Drop("feather", 4, 8));
-            Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 7.0, 60, "glowcap");
+            Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 8.25, 71, "glowcap");
             // Woodcutting's silverbark, gathered wild: one a pick, ~67% of a woodcutter's rate (CONTENT_RULES side sources).
-            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 7.5, 70, "bark_silver");
+            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 10.5, 98, "bark_silver");
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
-            var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 8.0, 80, "starbloom");
+            var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 9.75, 98, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
             // Odda's henhouse: opens after The Hen Thief. Feathers from level 1, and now and then a nest in the straw.
             var henhouse = Node(foraging, "henhouse", "Henhouse", 1, 3.0, 8, "feather");
@@ -193,14 +193,14 @@ namespace Lemrov
             // hits, for the biggest payout. XP per second follows the marks' curve (about 2.4 + 0.12 per level).
             var gangBoss = Ranks.Master;
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 1),
-                new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.44), new Drop("log_normal", 1, 3, 0.26),
+                new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.44), new Drop("log_normal", 1, 3, 0.34),
                 new Drop("bird_nest", 1, 1, 0.0052), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
                 new Drop("cabbage_seed", 1, 1, 0.03));
             Chest(thieving, "chest_farmhouse", "Farmhouse Chest", 5, 3.0, 9, 3, 12, 3, "lockpicks", Coins(3, 8),
                 new Drop("bread", 1, 2, 0.30), new Drop("potato_seed", 1, 3, 0.20), new Drop("onion_seed", 1, 3, 0.10),
                 new Drop("cabbage_seed", 1, 2, 0.05), new Drop("bird_nest", 1, 1, 0.0062));
             Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 5),
-                new Drop("raw_shrimp", 2, 4, 0.15), new Drop("feather", 3, 8, 0.34), new Drop("shrimp", 1, 2, 0.08),
+                new Drop("raw_shrimp", 2, 4, 0.23), new Drop("feather", 3, 8, 0.34), new Drop("shrimp", 1, 2, 0.08),
                 new Drop("bird_nest", 1, 1, 0.0062));
             Chest(thieving, "chest_tackle_box", "Tackle Box", 15, 3.0, 13, 5, 22, 3, "lockpicks", Coins(3, 9),
                 new Drop("raw_perch", 2, 4, 0.14), new Drop("feather", 5, 12, 0.25), new Drop("raw_trout", 1, 3, 0.15),
@@ -223,8 +223,8 @@ namespace Lemrov
             Chest(thieving, "chest_strongbox", "Merchant's Strongbox", 45, 4.0, 31, 10, 50, 4, "lockpick_steel", Coins(14, 34),
                 new Drop("bar_iron", 2, 4, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("pumpkin_seed", 1, 3, 0.10),
                 new Drop("sapphire", 1, 1, 0.034), new Drop("gold_ring", 1, 1, 0.02));
-            Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(30, 60),
-                new Drop("coal", 5, 10, 0.15), new Drop("ore_iron", 4, 8, 0.23), new Drop("log_willow", 4, 8, 0.19),
+            Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(32, 62),
+                new Drop("coal", 5, 10, 0.15), new Drop("ore_iron", 4, 8, 0.18), new Drop("log_willow", 4, 8, 0.19),
                 new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.03));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(10, 26),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.034),
@@ -240,26 +240,26 @@ namespace Lemrov
                 new Drop("gold_ring", 1, 1, 0.02));
             Job(thieving, TheftKind.Heist, "heist_bank_vault", "Bank Vault", 62, 30.0, 295, 40, 200, 10, Coins(278, 555),
                 new Drop("gold_ring", 1, 1, 0.10), new Drop("emerald", 1, 2, 0.14), new Drop("ruby", 1, 1, 0.02)).Rank = gangBoss;
-            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(14, 32),
+            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(15, 34),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("bar_duskite", 1, 2, 0.10),
-                new Drop("sapphire", 1, 1, 0.052), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04)).Rank = gangBoss;
+                new Drop("sapphire", 1, 1, 0.041), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04)).Rank = gangBoss;
             Job(thieving, TheftKind.BreakIn, "breakin_barracks", "Barracks Armoury", 68, 10.0, 106, 30, 130, 6, Coins(60, 110),
                 new Drop("bar_steel", 2, 4, 0.30), new Drop("bar_duskite", 1, 2, 0.15), new Drop("emberpepper_seed", 1, 2, 0.05),
                 new Drop("steel_sword", 1, 1, 0.04), new Drop("duskite_helmet", 1, 1, 0.01)).Rank = gangBoss;
             Chest(thieving, "chest_footlocker", "Knight's Footlocker", 70, 4.5, 49, 20, 100, 5, "lockpick_duskite", Coins(24, 55),
                 new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.15), new Drop("emerald", 1, 1, 0.031),
                 new Drop("emberpepper_seed", 1, 2, 0.06), new Drop("gold_ring", 1, 1, 0.02)).Rank = gangBoss;
-            Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(699, 1298),
-                new Drop("sapphire", 2, 4, 0.15), new Drop("bar_starsteel", 1, 2, 0.15), new Drop("ruby", 1, 1, 0.25),
+            Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(713, 1312),
+                new Drop("sapphire", 2, 4, 0.12), new Drop("bar_starsteel", 1, 2, 0.15), new Drop("ruby", 1, 1, 0.25),
                 new Drop("starwheat_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.033)).Rank = gangBoss;
-            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(36, 86),
-                new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.038), new Drop("bar_starsteel", 1, 1, 0.05),
+            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(38, 88),
+                new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.030), new Drop("bar_starsteel", 1, 1, 0.05),
                 new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04)).Rank = gangBoss;
             Job(thieving, TheftKind.BreakIn, "breakin_estate", "Noble Estate", 85, 12.0, 151, 40, 170, 7, Coins(96, 192),
                 new Drop("emerald", 1, 2, 0.056), new Drop("ruby", 1, 1, 0.08), new Drop("starwheat_seed", 1, 2, 0.08),
                 new Drop("gold_ring", 1, 1, 0.06), new Drop("diamond", 1, 2, 0.039)).Rank = gangBoss;
-            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(74, 148),
-                new Drop("sapphire", 1, 3, 0.031), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
+            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(76, 150),
+                new Drop("sapphire", 1, 3, 0.025), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
                 new Drop("moonray", 1, 1, 0.15), new Drop("starwheat_seed", 1, 2, 0.04)).Rank = gangBoss;
             Chest(thieving, "chest_royal_strongbox", "Royal Strongbox", 92, 5.5, 74, 30, 150, 6, "lockpick_starsteel", Coins(94, 188),
                 new Drop("ruby", 1, 1, 0.034), new Drop("bar_starsteel", 1, 2, 0.10), new Drop("gold_ring", 1, 1, 0.05),
@@ -487,7 +487,7 @@ namespace Lemrov
             voyage(deck, "crew_ferry", "Harbour Ferry Shiphand", 1, 3.0, 8, Coins(1, 3));
             // A share of the catch: the small fish a boat brings in at Fishing 10, together ~62% of a fisher's rate there.
             voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 10, 3.5, 13, Coins(2, 4))
-                .Outputs.Add(Cargo(Drop.Random("Random fish", 1, 1, 0.48, "raw_shrimp", "raw_perch")));
+                .Outputs.Add(Cargo(Drop.Random("Random fish", 1, 1, 0.78, "raw_shrimp", "raw_perch")));
             // A crate from the hold: one or two of a basic material, together ~62% of a copper-seam miner's rate there.
             voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 25, 4.0, 18, Coins(3, 6))
                 .Outputs.Add(Cargo(Drop.Random(null, 1, 2, 0.83, "log_normal", "ore_copper", "ore_tin", "flax")));
@@ -502,14 +502,14 @@ namespace Lemrov
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
             var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.31));
             river.Outputs.Add(Drop.AsCargo("coal", 1, 3, 0.34));
-            river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.38));
+            river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.30));
             river.Outputs.Add(Coins(3, 8));
             river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));
             // Master (your ship): long voyages for late materials, and seeds from far-off gardens.
             var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.31));
-            trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.34));
+            trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.24));
             trade.Outputs.Add(Coins(8, 18));
-            trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.04));
+            trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.027));
             trade.Outputs.Add(new Drop("sage_seed", 1, 1, 0.015));
             var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, Drop.AsCargo("ore_duskite", 1, 3, 0.36));
             isles.Outputs.Add(Drop.AsCargo("raw_glimmerfin", 1, 3, 0.43));
@@ -519,7 +519,7 @@ namespace Lemrov
             var edge = voyage(capt, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, Drop.AsCargo("ore_starsteel", 1, 3, 0.5));
             edge.Outputs.Add(Drop.AsCargo("raw_moonray", 1, 2, 0.41));
             edge.Outputs.Add(Coins(25, 55));
-            edge.Outputs.Add(new Drop("sapphire", 1, 2, 0.03));
+            edge.Outputs.Add(new Drop("sapphire", 1, 2, 0.024));
             edge.Outputs.Add(new Drop("gold_ring", 1, 1, 0.03));
             edge.Outputs.Add(new Drop("lavender_seed", 1, 1, 0.015));
         }
