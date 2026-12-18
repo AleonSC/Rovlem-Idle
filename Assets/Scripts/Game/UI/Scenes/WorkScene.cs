@@ -857,7 +857,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Scrolls the backdrop while a boat node is worked (whole art pixels); other nodes stand still.</summary>
         void ScrollBackground(float dt, bool working)
         {
-            if (node == null || node.SceneVerb == null) bgScroll = 0;
+            if (node == null || (node.SceneVerb != "steer" && node.SceneVerb != "ship")) bgScroll = 0; // smelting has a verb too, and stands still
             else if (working && lanes.Count > 0)
                 bgScroll = (bgScroll + (lanes[0].SinceImpact < GustSeconds ? GustPx : CruisePx) * dt) % TilePx;
             float x = -Mathf.Floor(bgScroll / MainScale) * MainScale;
