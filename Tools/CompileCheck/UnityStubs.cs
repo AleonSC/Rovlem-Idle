@@ -183,10 +183,17 @@ namespace UnityEngine.UIElements
         public StyleEnum<DisplayStyle> display;
         public StyleEnum<Position> position;
         public StyleBackground backgroundImage;
+        public StyleBackgroundSize backgroundSize;
+        public StyleBackgroundPosition backgroundPositionX;
     }
     public enum Position { Relative, Absolute }
     public enum StyleKeyword { Undefined, Null, Auto, None, Initial }
     public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(Sprite s) { } public StyleBackground(StyleKeyword k) { } public StyleBackground(Background b) { } public static implicit operator StyleBackground(StyleKeyword k) { return new StyleBackground(k); } }
+    public enum BackgroundPositionKeyword { Center, Top, Bottom, Left, Right }
+    public struct BackgroundPosition { public BackgroundPosition(BackgroundPositionKeyword k, Length offset) { } }
+    public struct StyleBackgroundPosition { public static implicit operator StyleBackgroundPosition(BackgroundPosition p) { return new StyleBackgroundPosition(); } public static implicit operator StyleBackgroundPosition(StyleKeyword k) { return new StyleBackgroundPosition(); } }
+    public struct BackgroundSize { public BackgroundSize(Length x, Length y) { } }
+    public struct StyleBackgroundSize { public static implicit operator StyleBackgroundSize(BackgroundSize s) { return new StyleBackgroundSize(); } public static implicit operator StyleBackgroundSize(StyleKeyword k) { return new StyleBackgroundSize(); } }
     public struct Background { public static Background FromRenderTexture(RenderTexture t) { return new Background(); } }
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }

@@ -374,6 +374,21 @@ namespace Lemrov.Unity.UI
         /// they pin to both edges and overlap by the same amount each; lanes are drawn in order, so every worker
         /// stands in front of the previous lane's target and stays visible.
         /// </summary>
+        /// <summary>Where the first lane's target stands, in world x (yours; while the foreman runs things, the first
+        /// hired worker's): the furnace's middle while smelting (art/forge.py FURN), the anvil's while smithing, else the
+        /// frame's middle. NaN before layout. SkillPanel lines Smithing's backdrop up with it.</summary>
+        public float TargetWorldX()
+        {
+            Lane l = null;
+            for (int i = foremanMode && !Ship ? 1 : 0; i < lanes.Count && l == null; i++)
+                if (lanes[i].Tree != null && lanes[i].Root.resolvedStyle.display != DisplayStyle.None) l = lanes[i];
+            if (l == null) return float.NaN;
+            var b = l.Tree.worldBound;
+            if (float.IsNaN(b.width) || b.width <= 0) return float.NaN;
+            float at = laneVerb == "smelt" ? 28.5f : laneVerb == "smith" ? 18.5f : 24f;
+            return b.xMin + at * b.width / 48f;
+        }
+
         void PlaceLanes()
         {
             float w = stage.resolvedStyle.width;

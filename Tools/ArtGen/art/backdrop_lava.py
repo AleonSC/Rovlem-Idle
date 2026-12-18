@@ -1,20 +1,28 @@
 """Smithing's skill backdrop: the lava works under the forge. A lava fall feeds a river along the cavern floor, a
 paddle wheel in it drives a chain of iron buckets that rides up a timber-lined shaft and off the top edge, toward the
-furnace in the work scene above (a lone smith's lane is centred, so the shaft sits under its furnace). backdrops.py."""
+furnace in the work scene above. Twice the other backdrops' width: SkillPanel.AlignLavaShaft slides it so the shaft sits
+under your furnace wherever hired workers' lanes put it, and there is scene to spare on both sides. backdrops.py."""
 
 import math
 
 from PIL import ImageDraw, Image
 
 from .core import hexc
-from .backdrop_kit import H, W, glow, wn, wx
+from .backdrop_kit import H, W as KIT_W, glow
+
+W = KIT_W * 2               # wide, so it can slide (keep SkillPanel.LavaShaftX = LIFT_X + 0.5)
+
+
+def wn(n):
+    """Counts picked for a 240-wide canvas: the same density over this one."""
+    return n * W // 240
 
 LAVA = ["#6a160a", "#b0301a", "#e0582a", "#f59a2f", "#ffd36a", "#fff2b0"]
 GROUND = -12                # the forge's floor sits above the top edge: this scene is what lies under it
 RIV_TOP, RIV_BOT = 124, 134  # the lava river
-FALL_X = wx(52)
-LIFT_X = W // 2 + 16        # under the work scene's furnace (its lane centred, the furnace right of the smith)
-WHEEL_X = wx(88)
+LIFT_X = W // 2             # the shaft's centre: SkillPanel puts it under the work scene's furnace
+FALLS = (LIFT_X - 139, LIFT_X + 196)  # lava falls feeding the river
+WHEEL_X = LIFT_X - 74
 
 
 def lava_band(d, x0, x1, top, bot):
@@ -60,9 +68,28 @@ def cavern(img, rng):
 
 
 def river(img, rng):
-    """A lava fall from the cave wall into the river that runs along the cavern floor."""
+    """Lava falls from the cave wall into the river that runs along the cavern floor."""
     d = ImageDraw.Draw(img)
-    x = FALL_X
+    for x in FALLS:
+        fall(d, x, rng)
+    d.rectangle([0, RIV_TOP - 3, W, RIV_TOP - 1], fill=hexc("#3a302a"))  # far bank
+    d.line([0, RIV_TOP - 3, W, RIV_TOP - 3], fill=hexc("#5a4c40"))
+    lava_band(d, 0, W, RIV_TOP, RIV_BOT)
+    for _ in range(wn(16)):
+        sx, sy, ln = rng.randint(0, W - 8), rng.randint(RIV_TOP + 1, RIV_BOT - 1), rng.randint(3, 9)
+        d.line([sx, sy, sx + ln, sy], fill=hexc(LAVA[4]))
+        d.point((sx + ln, sy), fill=hexc(LAVA[5]))
+    for x in FALLS:
+        for _ in range(12):
+            d.point((x + rng.randint(-10, 10), rng.randint(RIV_TOP - 6, RIV_TOP)), fill=hexc(rng.choice(LAVA[3:])))
+    d.rectangle([0, RIV_BOT + 1, W, H], fill=hexc("#241c18"))  # near bank
+    d.line([0, RIV_BOT + 1, W, RIV_BOT + 1], fill=hexc("#4a3e34"))
+    for _ in range(wn(20)):
+        d.point((rng.randint(0, W), rng.randint(RIV_BOT + 3, H - 1)), fill=hexc(rng.choice(["#3a2e26", "#8a2a14"])))
+
+
+def fall(d, x, rng):
+    """One lava fall pouring from a fissure high in the wall."""
     d.polygon([(x - 8, GROUND + 18), (x + 8, GROUND + 17), (x + 4, GROUND + 25), (x - 5, GROUND + 25)],
               fill=hexc("#0c0807"))
     for y in range(GROUND + 21, RIV_TOP + 2):
@@ -72,19 +99,6 @@ def river(img, rng):
             r = rng.random()
             col = LAVA[1] if edge else LAVA[4] if r < 0.08 else LAVA[3] if k == 0 else LAVA[2]
             d.point((x + k + (int(round(math.sin(y * 0.4))) if edge else 0), y), fill=hexc(col))
-    d.rectangle([0, RIV_TOP - 3, W, RIV_TOP - 1], fill=hexc("#3a302a"))  # far bank
-    d.line([0, RIV_TOP - 3, W, RIV_TOP - 3], fill=hexc("#5a4c40"))
-    lava_band(d, 0, W, RIV_TOP, RIV_BOT)
-    for _ in range(wn(16)):
-        sx, sy, ln = rng.randint(0, W - 8), rng.randint(RIV_TOP + 1, RIV_BOT - 1), rng.randint(3, 9)
-        d.line([sx, sy, sx + ln, sy], fill=hexc(LAVA[4]))
-        d.point((sx + ln, sy), fill=hexc(LAVA[5]))
-    for _ in range(12):
-        d.point((x + rng.randint(-10, 10), rng.randint(RIV_TOP - 6, RIV_TOP)), fill=hexc(rng.choice(LAVA[3:])))
-    d.rectangle([0, RIV_BOT + 1, W, H], fill=hexc("#241c18"))  # near bank
-    d.line([0, RIV_BOT + 1, W, RIV_BOT + 1], fill=hexc("#4a3e34"))
-    for _ in range(wn(20)):
-        d.point((rng.randint(0, W), rng.randint(RIV_BOT + 3, H - 1)), fill=hexc(rng.choice(["#3a2e26", "#8a2a14"])))
 
 
 def wheel(img, cx):
@@ -159,8 +173,9 @@ def smithing(rng):
     wheel(img, WHEEL_X)
     lift(img, rng)
     embers(img, rng)
-    glow(img, FALL_X, 100, (245, 110, 40), 1.4)
-    glow(img, W // 2, RIV_TOP + 4, (235, 95, 30), 1.6)
-    glow(img, wx(200), RIV_TOP + 4, (235, 95, 30), 1.2)
+    for x in FALLS:
+        glow(img, x, 100, (245, 110, 40), 1.4)
+    for x in range(LIFT_X - 330, W, 165):
+        glow(img, x, RIV_TOP + 4, (235, 95, 30), 1.4)
     glow(img, LIFT_X, 20, (240, 100, 35), 1.0)
     return img

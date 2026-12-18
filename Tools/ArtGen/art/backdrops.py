@@ -88,6 +88,8 @@ def backdrops():
     dr.text((pad, 16), "Skill backdrops (at 2x)", font=font(22, True), fill=hexc("#d9ad55"))
     for i, (sid, img) in enumerate(imgs):
         x, y = pad + (i % cols) * (W * 2 + pad), 60 + (i // cols) * (H * 2 + 30)
+        if img.width > W:  # a wide one (Smithing): its middle
+            img = img.crop(((img.width - W) // 2, 0, (img.width + W) // 2, H))
         sheet.alpha_composite(img.resize((W * 2, H * 2), Image.NEAREST), (x, y))
         dr.text((x, y + H * 2 + 6), sid, font=font(13), fill=hexc("#a8977e"))
     os.makedirs(OUT, exist_ok=True)

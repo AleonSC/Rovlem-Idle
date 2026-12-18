@@ -693,6 +693,8 @@ namespace Lemrov.Unity.UI
                 host.Insert(1, twin);
             }
             blurs.Add(new Blur { El = el, Twin = twin, Host = host });
+            SizeLava(el); // Smithing: the scene as AlignLavaShaft last placed it (nothing until then)
+            if (twin != null) SizeLava(twin);
         }
 
         /// <summary>Puts each blur exactly over the backdrop's rectangle, in its host's own coordinates (so scrolling and a
@@ -914,10 +916,43 @@ namespace Lemrov.Unity.UI
             if (eyeBtn != null) { Ui.Show(eyeBtn, on == 1); ApplyEye(); }
         }
 
+        /// <summary>Smithing: the backdrop's bucket-lift shaft (Tools/ArtGen art/backdrop_lava.py LIFT_X, its centre in art px)
+        /// sits under the furnace of the work scene's main lane, wherever hired workers' lanes put it. The art is wide, so
+        /// it slides within the backdrop (and the cards' blurs, the same rectangle); if it would still run out at a side,
+        /// it is drawn a little larger. Null size: not placed yet.</summary>
+        const float LavaShaftX = 432.5f;
+        float lavaX = float.NaN, lavaS;
+
+        void AlignLavaShaft()
+        {
+            var work = scene as WorkScene;
+            if (skill.Id != "smithing" || backdropShown != 1 || work == null || backdropTex == null) return;
+            float target = work.TargetWorldX();
+            var b = backdrop.worldBound;
+            if (float.IsNaN(target) || float.IsNaN(b.width) || b.width <= 0) return;
+            float tw = backdropTex.width, th = backdropTex.height, at = target - b.xMin;
+            float s = Math.Max(Math.Max(b.width / tw, b.height / th), // cover, as .node-backdrop
+                Math.Max(at / LavaShaftX, (b.width - at) / (tw - LavaShaftX))); // no bare side
+            float x = at - LavaShaftX * s;
+            if (Math.Abs(x - lavaX) < 0.5f && Math.Abs(s - lavaS) < 0.001f) return;
+            lavaX = x;
+            lavaS = s;
+            SizeLava(backdrop);
+            foreach (var bl in blurs) { SizeLava(bl.El); if (bl.Twin != null) SizeLava(bl.Twin); }
+        }
+
+        void SizeLava(VisualElement e)
+        {
+            if (float.IsNaN(lavaX)) return;
+            e.style.backgroundSize = new BackgroundSize(backdropTex.width * lavaS, backdropTex.height * lavaS);
+            e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, lavaX);
+        }
+
         public override void Refresh()
         {
             RefreshBackdrop();
             RefreshPatronBackdrop();
+            AlignLavaShaft();
             PlaceBlurs();
             if (windowLight != null && backdropShown == 1) LightWindows();
             if (backdropFx != null && backdropShown == 1)

@@ -1006,7 +1006,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
   `backdrop_workshops.py`, `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
-  rising off the top edge under the work scene's furnace), `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
+  rising off the top edge; twice as wide, `SkillPanel.AlignLavaShaft` slides it (and the cards' blurs) so the shaft sits
+  under the first lane's furnace from `WorkScene.TargetWorldX`), `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books): strips and `<skill id>.txt` (where they
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records

@@ -32,6 +32,7 @@ def vgrad(img, top, bot):
 def finish(img):
     """Brighter and richer than the UI around it, then darkened towards the edges so cards sit on a calm middle."""
     img = ImageEnhance.Color(ImageEnhance.Brightness(img).enhance(1.5)).enhance(1.25)
+    W, H = img.size  # Smithing's is wider (backdrop_lava.py)
     shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     px = shade.load()
     for y in range(H):
@@ -70,7 +71,7 @@ def round_tree(d, x, base, h, col, rng):
 
 def glow(img, cx, cy, rgb, scale=1.0):
     """A soft round light (lantern, fire, window): stacked translucent discs."""
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     for r, a in ((40, 10), (28, 14), (16, 22), (8, 30)):
         r = int(r * scale)

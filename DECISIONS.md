@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: The lava shaft follows your furnace
+- Decision: Smithing's backdrop shaft lines up with your furnace with hired workers too (it slides with the first
+  lane; the scene is drawn twice as wide so no side runs bare). Replaces "not repositioned for hired workers' lanes"
+  below.
+- Why: "make the shaft line up with hired workers too".
+- Rejected: not given.
+
 ## 2026-12-18: Smithing's skill backdrop is the lava works under the furnace
 - Decision: the scene behind Smithing's node list becomes an underground lava river whose paddle wheel drives a
   bucket lift up a shaft, off the top edge, toward the furnace in the work scene. The work-scene strip stays as it was.
