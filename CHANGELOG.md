@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Crafting, Fletching, Inscription, Herblore: new work animations. The knife strokes along the piece and curls of wood peel off; the fletcher shaves the stave, sets a feather on it and sights along the arrow; the scribe dips the quill in the ink pot (now at the near end of the desk) and writes on the tablet; the brewer stirs inside the cauldron and drops a herb in. The worker now stands in front of the station, and the body dips with each stroke
 - Sailing: the ship's lanterns flicker after dark
 - Sailing: the Harbour Ferry voyage now leaves the dock and sails out like the others (it stayed moored at the pier)
 - Smithing: the moving lava parts on the skill background no longer show a ghost of the still picture or a brighter box around them

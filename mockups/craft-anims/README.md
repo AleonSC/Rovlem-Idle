@@ -1,6 +1,6 @@
 # Crafting, Fletching, Inscription, Herblore: animation rework (mockup)
 
-Not approved yet. Before: only the hand twitches, the tool never touches the work, and the worker is drawn behind the
+Approved 2026-12-18 and built (`Tools/ArtGen/art/craft_poses.py`). Before: only the hand twitches, the tool never touches the work, and the worker is drawn behind the
 station. In each GIF: current on the left, proposed on the right.
 
 - **Crafting** (`carve.gif`): knife strokes along the piece on the bench, a curl of wood peeling off each stroke and
