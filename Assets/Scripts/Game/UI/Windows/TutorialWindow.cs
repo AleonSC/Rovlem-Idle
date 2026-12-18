@@ -48,12 +48,13 @@ namespace Lemrov.Unity.UI
             // The lines come one at a time ("Next"); the objective, reward and the step's own button after the last.
             bool handIn = Tutorial.StepMet(c, game.State);
             var lines = new List<VisualElement>();
+            var typing = new List<Typewriter>(); // each line writes itself out as it shows (Typewriter)
             if (handIn)
             {
-                lines.Add(Line(game, new DialogueLine(DialogueLine.Player, step.DoneLine)));
-                lines.Add(Line(game, new DialogueLine(def.NpcId, step.DoneReply)));
+                lines.Add(Line(game, new DialogueLine(DialogueLine.Player, step.DoneLine), typing));
+                lines.Add(Line(game, new DialogueLine(def.NpcId, step.DoneReply), typing));
             }
-            else foreach (var l in step.Lines) lines.Add(Line(game, l));
+            else foreach (var l in step.Lines) lines.Add(Line(game, l, typing));
             foreach (var l in lines) body.Add(l);
             var rest = new List<VisualElement>(); // shown with the last line
 
@@ -109,11 +110,12 @@ namespace Lemrov.Unity.UI
             };
             go = Ui.Btn(label, () =>
             {
+                if (typing[shown - 1].Typing) { typing[shown - 1].Finish(); return; } // first click: finish the line
                 if (shown < lines.Count)
                 {
                     shown++;
                     show();
-                    Ui.Pulse(lines[shown - 1], "tutorial-line-in", 0.05f); // fades and slides in
+                    typing[shown - 1].Play(); // fades in and writes itself out
                     return;
                 }
                 string opens = handIn ? null : step.Opens; // a hand-in: the next step's dialog opens next
@@ -124,13 +126,15 @@ namespace Lemrov.Unity.UI
             foot.Add(Banner.Ribbon(go, "tutorial-ribbon"));
             body.Add(foot);
             show();
+            typing[0].Play();
 
             layer = Popup.Open(from, Art.Load("Quests", "npc_" + def.NpcId), def.Name, sub, body, "tutorial-window");
             return layer;
         }
 
-        /// <summary>"[portrait] FOREMAN HALE: text"; the player's lines sit on the right.</summary>
-        static VisualElement Line(Game game, DialogueLine l)
+        /// <summary>"[portrait] FOREMAN HALE: text"; the player's lines sit on the right. Its text writes itself out
+        /// (added to <paramref name="typing"/>; played when the line shows).</summary>
+        static VisualElement Line(Game game, DialogueLine l, List<Typewriter> typing)
         {
             var c = game.Content;
             bool you = l.Speaker == DialogueLine.Player;
@@ -142,8 +146,10 @@ namespace Lemrov.Unity.UI
             row.Add(Banner.Well(Art.Sprite(tex, Art.Px1, name, "tutorial-portrait"), "tutorial-portrait-well"));
             var bubble = Ui.Div("tutorial-bubble");
             bubble.Add(Ui.Text(name.ToUpperInvariant(), "tutorial-speaker"));
-            bubble.Add(Ui.Text(Dialogue.Fill(c, game.State, l.Text), "tutorial-text"));
+            var text = Ui.Text("", "tutorial-text");
+            bubble.Add(text);
             row.Add(bubble);
+            typing.Add(new Typewriter(row, bubble, text, Dialogue.Fill(c, game.State, l.Text), you));
             return row;
         }
 

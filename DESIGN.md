@@ -216,7 +216,9 @@ and, at 99, gloves with a perk of their own.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
   tutorial and waits in the log until the Astral Rift and combat 90: beat the Titan at the Threshold, meet the Reaper.
-  Dialogue can quote your real combat level and max hit. A quest's train steps work a quest-only node: it gives
+  Dialogue can quote your real combat level and max hit. Dialogue lines (quests and the tutorial) write themselves
+  out letter by letter with a soft talking blip (lower for NPCs, higher for you) and a small bubble jiggle; a click
+  finishes the line. A quest step's lines type once a session, then just show. A quest's train steps work a quest-only node: it gives
   its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
   material and/or coins).
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.

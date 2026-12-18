@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Dialogue typing animation
+- Decision: dialogue lines write themselves out with a talk blip; the wobble is style B (the bubble jiggles on each
+  blip, letters just appear). Mockup: `mockups/dialogue-typing/`.
+- Why: not given (owner asked for writing, a sound effect and a small wobble, then picked B).
+- Rejected: A (each letter hops in, the bubble still) and C (both).
+
 ## 2026-12-18: The game is renamed Lemrov, and old saves come along
 - Decision: Product Name "Rovlem" -> "Lemrov" and Company Name "DefaultCompany" -> "Lemrov". On desktop, the first
   start copies `saves` and `backups` from the old `DefaultCompany/Rovlem` data folder if the new one has no saves.

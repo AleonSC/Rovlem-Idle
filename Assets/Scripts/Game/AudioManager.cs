@@ -230,8 +230,19 @@ namespace Lemrov.Unity
             { "coin", 0.8f },
         };
 
-        /// <summary>Play a sound effect by name (also used by the UI for button clicks).</summary>
-        public void Play(string name, float volume = 1f, float pitchJitter = 0.03f)
+        /// <summary>A dialogue blip ("talk") while a line types (<see cref="UI.Typewriter"/>): lower for NPCs, higher for
+        /// you, on a random step of a small scale so it sounds like speech.</summary>
+        public static void Talk(bool you)
+        {
+            if (Instance == null) return;
+            int step = TalkSteps[Random.Range(0, TalkSteps.Length)];
+            Instance.Play("talk", 0.35f, 0f, (you ? 1.58f : 1f) * Mathf.Pow(2f, step / 12f));
+        }
+        static readonly int[] TalkSteps = { 0, 2, 4, 2, -1, 0, 3 };
+
+        /// <summary>Play a sound effect by name (also used by the UI for button clicks). <paramref name="pitch"/> 0 =
+        /// the clip's own (<see cref="Pitch"/>).</summary>
+        public void Play(string name, float volume = 1f, float pitchJitter = 0.03f, float pitch = 0f)
         {
             if (Settings.Muted) return;
             float now = Time.unscaledTime;
@@ -242,8 +253,7 @@ namespace Lemrov.Unity
             lastPlayed[name] = now;
             var v = voices[nextVoice];
             nextVoice = (nextVoice + 1) % Voices;
-            float pitch;
-            if (!Pitch.TryGetValue(name, out pitch)) pitch = 1f;
+            if (pitch <= 0 && !Pitch.TryGetValue(name, out pitch)) pitch = 1f;
             v.pitch = pitch + Random.Range(-pitchJitter, pitchJitter);
             float trim;
             if (!Trim.TryGetValue(name, out trim)) trim = 1f;
