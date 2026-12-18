@@ -56,7 +56,7 @@ namespace Lemrov
         /// (tin and iron a tier early: the first day's tutorial mines tin, and iron waits in the bank for its bar).</summary>
         static void MiningSkill(GameContent c)
         {
-            var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "mine");
+            var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "pickaxe");
             mining.HowTo = "Mine rocks for ore, coal, clay, sand and gems. Smithing smelts them into bars, the base of all metal gear.";
             mining.Depletes = true;
             Node(mining, "rock_copper", "Copper Rock", 1, 2.75, 6, "ore_copper");

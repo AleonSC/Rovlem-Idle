@@ -22,10 +22,10 @@ namespace Lemrov.Unity
         /// <summary>Clips that dip the music while they play (fanfares that clash with it).</summary>
         static readonly HashSet<string> Ducks = new HashSet<string> { "levelup", "death" };
         /// <summary>Sounds that take turns between clips: each play uses the next one (the owner's two pickaxe
-        /// cracks for "mine"). Rate limit, trim and pitch go by the sound's name.</summary>
+        /// cracks for "pickaxe"). Rate limit, trim and pitch go by the sound's name.</summary>
         static readonly Dictionary<string, string[]> Alternates = new Dictionary<string, string[]>
         {
-            { "mine", new[] { "mine", "mine2" } },
+            { "pickaxe", new[] { "pickaxe", "pickaxe2" } },
         };
         readonly Dictionary<string, int> nextAlternate = new Dictionary<string, int>();
 
@@ -228,7 +228,7 @@ namespace Lemrov.Unity
         static readonly Dictionary<string, float> Trim = new Dictionary<string, float>
         {
             { "chop", 0.4f },
-            { "mine", 0.4f },
+            { "pickaxe", 0.4f },
             { "coin", 0.5f },
             { "levelup", 0.7f },
         };

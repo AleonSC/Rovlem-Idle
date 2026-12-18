@@ -84,6 +84,25 @@ namespace Lemrov.Unity.UI
             { "tree_elderwood", Forest(new[] { "#1a1428", "#221a34", "#2a2040", "#34284c" }, "#e8d8ff", 1.8f) },
         };
 
+        /// <summary>Each Foraging plant's own work scene (Anim/bg_&lt;node&gt;, Tools/ArtGen forage_bars.py): its drawn sky
+        /// bands and daytime lift, as <see cref="Trees"/>. Keep in step with forage_bars.BARS (anim.py build checks).</summary>
+        static readonly Dictionary<string, Spec> Plants = new Dictionary<string, Spec>
+        {
+            { "flax_patch", Forest(new[] { "#4a6a8c", "#5a7a98", "#7a96ac", "#98b0bc" }, null, 1f) },
+            { "berry_bush", Forest(new[] { "#4a5a80", "#6a6a8a", "#9a8090", "#c0a090" }, null, 1f) },
+            { "cotton_bush", Forest(new[] { "#4a6488", "#5a7494", "#7a90a6", "#a0aeb4" }, null, 1f) },
+            { "nesting_hedge", Forest(new[] { "#4e6690", "#6a7a9a", "#9a90a0", "#c8b0a4" }, null, 1f) },
+            { "henhouse", Forest(new[] { "#486a90", "#58789a", "#7690a8", "#96aab6" }, null, 1f) },
+            { "mushroom_ring", Forest(new[] { "#1e2a26", "#222e2a", "#26342e", "#2a3a32" }, null, 1.5f) },
+            { "flax_field", Forest(new[] { "#466890", "#56789c", "#7494ae", "#94aebe" }, null, 1f) },
+            { "sunfruit_bush", Forest(new[] { "#5a4a6a", "#8a5a6a", "#c07a62", "#e8a868" }, null, 1f) },
+            { "cliffside_nests", Forest(new[] { "#44648a", "#547496", "#7290aa", "#90aaba" }, null, 1f) },
+            { "marsh_herb_beds", Forest(new[] { "#3e4c5a", "#4c5a64", "#66706e", "#828a7a" }, null, 1.1f) },
+            { "glowcap_hollow", Forest(new[] { "#101820", "#121c24", "#142028", "#16242c" }, null, 1.6f) },
+            { "silverbark_thicket", Forest(new[] { "#3a4454", "#46505e", "#56606c", "#6a7480" }, null, 1.2f) },
+            { "starbloom_glade", Forest(new[] { "#0c0e24", "#10122c", "#141834", "#1a1e3e" }, null, 1.7f) },
+        };
+
         static Spec Forest(string[] sky, string moon, float dayLift)
         {
             return new Spec
@@ -122,12 +141,13 @@ namespace Lemrov.Unity.UI
             };
         }
 
-        /// <summary>A scene's spec by skill id, or by node id for a node with its own work scene (a tree, a voyage); null: none.</summary>
+        /// <summary>A scene's spec by skill id, or by node id for a node with its own work scene (a tree, a voyage, a plant); null: none.</summary>
         public static Spec SpecFor(string skillId)
         {
             Spec tree;
             if (skillId != null && Trees.TryGetValue(skillId, out tree)) return tree;
             if (skillId != null && Seas.TryGetValue(skillId, out tree)) return tree;
+            if (skillId != null && Plants.TryGetValue(skillId, out tree)) return tree;
             if (skillId == "woodcutting")
                 return new Spec
                 {

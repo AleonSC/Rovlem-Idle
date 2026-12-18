@@ -105,7 +105,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Scenes that change cross-fade (null for other skills): two layers, the backdrop and a twin over it, each
         /// with its own blur behind every card; a change fills the hidden one and fades to it (FadeTo, StepFade).
         /// Fishing: the water under the spot you fish, its catch swimming in it (each layer has its own fish); Woodcutting:
-        /// the forest of the tree you chop (<see cref="NodeScenes"/>); the skill's own scene comes back when you stop.
+        /// the forest of the tree you chop; Foraging: the place of the plant you pick (<see cref="NodeScenes"/>); the skill's own
+        /// scene comes back when you stop.
         /// Devotion: the temple dressed for your patron.</summary>
         VisualElement[] sceneLayers;
         UnderwaterFish[] swimmers;
@@ -754,20 +755,32 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Skills whose nodes have their own scene behind the node list: Fishing (Art/Underwater, its fish
-        /// swimming in it) and Woodcutting (Art/TreeBackdrops, Tools/ArtGen tree_scenes.py).</summary>
-        static bool NodeScenes(string skillId) { return skillId == "fishing" || skillId == "woodcutting"; }
+        /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen tree_scenes.py) and Foraging (Art/ForageBackdrops,
+        /// forage_scenes.py).</summary>
+        static bool NodeScenes(string skillId) { return skillId == "fishing" || ArtScenes(skillId) != null; }
+
+        /// <summary>The art folder of a skill's drawn node scenes (the blurs are in "&lt;folder&gt;Blur" with "Backdrops"
+        /// shortened to "Backdrop"), or null for Fishing's water and skills without node scenes.</summary>
+        static string ArtScenes(string skillId)
+        {
+            if (skillId == "woodcutting") return "TreeBackdrops";
+            if (skillId == "foraging") return "ForageBackdrops";
+            return null;
+        }
 
         /// <summary>A node's own scene, or null when it has none (then the skill's own backdrop shows).</summary>
         static UnityEngine.Texture2D NodeScene(NodeDef n)
         {
-            return n.SkillId == "woodcutting" ? Art.Load("TreeBackdrops", n.Id) : UnderwaterFish.Scene(n);
+            string dir = ArtScenes(n.SkillId);
+            return dir != null ? Art.Load(dir, n.Id) : UnderwaterFish.Scene(n);
         }
 
         /// <summary>Its blurred copy for the frosted cards (bilinear: a soft blur, not pixel art).</summary>
         static UnityEngine.Texture2D NodeBlur(NodeDef n)
         {
-            if (n.SkillId != "woodcutting") return UnderwaterFish.Blur(n);
-            var t = Art.Load("TreeBackdropBlur", n.Id);
+            string dir = ArtScenes(n.SkillId);
+            if (dir == null) return UnderwaterFish.Blur(n);
+            var t = Art.Load(dir.Replace("Backdrops", "BackdropBlur"), n.Id);
             if (t != null) t.filterMode = UnityEngine.FilterMode.Bilinear;
             return t;
         }

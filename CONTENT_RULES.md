@@ -243,6 +243,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       draws its own forest behind the node list (`TreeBackdrops/<id>` + blur) and behind the work scene (`Anim/bg_<id>`).
       Its bar's sky bands and moon also go in `DayLight.Trees` (`DayLight.cs`) so day and night work on it: the art
       build fails if the two differ, and a core test checks the art.
+- [ ] Foraging plants: a scene in `NODES` (`Tools/ArtGen/art/forage_scenes.py`), drawn behind the node list while you
+      forage it (`ForageBackdrops/<id>` + blur), and a strip in `BARS` (`forage_bars.py`) behind the work scene
+      (`Anim/bg_<id>`). Its strip's sky bands and lift also go in `DayLight.Plants` (`DayLight.cs`): the art build fails
+      if the two differ, and a core test checks the art.
 - [ ] Foraging plants: give the node a `ForageDef` (junk item and junk chance at proficiency 1; it reaches 0 at
       `GameRules.ForageCleanProficiency`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
       loot through `ForageDef.Loot(node, proficiency)` so the chances include the junk. The junk item counts as a source

@@ -14,6 +14,7 @@ from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
+from . import forage_scenes
 from . import library
 from . import pantry
 from . import tree_scenes
@@ -87,6 +88,15 @@ def backdrops():
         img.save(os.path.join(td, tid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, tid + ".png"))
         imgs.append((tid, img))
+    # Each Foraging plant's own place (forage_scenes.py; shown while you forage it, SkillPanel): Art/ForageBackdrops + blur.
+    fd, fdb = os.path.join(ART, "ForageBackdrops"), os.path.join(ART, "ForageBackdropBlur")
+    os.makedirs(fd, exist_ok=True)
+    os.makedirs(fdb, exist_ok=True)
+    for nid in forage_scenes.NODES:
+        img = finish(forage_scenes.backdrop(nid))
+        img.save(os.path.join(fd, nid + ".png"))
+        img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(fdb, nid + ".png"))
+        imgs.append((nid, img))
     # Inscription's and Cooking's windows every half hour, cut down to what changes, laid over the scene (SkillPanel,
     # WindowLight.cs).
     dl = os.path.join(ART, "BackdropLight")

@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, forage_pose, forge, library, mine_walls, pantry, stun, tree_scenes, wardrobe
+from art import care_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -527,8 +527,8 @@ def desk_frame(item, glow=0.0):
     for lx in (cx - 10, cx + 9):  # legs
         d.rectangle([lx - 1, base - 9, lx + 1, base], fill=OUTLINE)
         d.line([(lx, base - 9), (lx, base - 1)], fill=dark)
-    d.rectangle([cx + 6, base - 19, cx + 10, base - 14], fill=OUTLINE)  # ink pot
-    d.rectangle([cx + 7, base - 18, cx + 9, base - 15], fill=hexc("#2a3a6a"))
+    d.rectangle([cx - 14, base - 15, cx - 10, base - 10], fill=OUTLINE)  # ink pot, at the near end for the quill (craft_poses)
+    d.rectangle([cx - 13, base - 14, cx - 11, base - 11], fill=hexc("#2a3a6a"))
     piece = item_small(item, 14)
     if glow > 0:
         tint = Image.new("RGBA", piece.size, (150, 170, 255, int(120 * glow)))
@@ -1077,7 +1077,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             c.circle(0.44, 0.72 + b, 0.03, skin)
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16, "brew": 0.34, "tend": 0.48, "build": 0.34}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16, "tend": 0.48, "build": 0.34}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "survey":  # a leather spyglass with rings in the tier's metal
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (hx + ca * 0.10, hy - sa * 0.10)], hexc("#6b4426"), 0.08)
@@ -1086,13 +1086,6 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
                 rx, ry = hx + ca * k, hy - sa * k
                 c.line([(rx - ca * 0.015, ry + sa * 0.015), (rx + ca * 0.015, ry - sa * 0.015)], steel, w)
             c.circle(tx, ty, 0.02, hexc("#bfe6f2"))
-            c.circle(hx, hy, 0.03, skin)
-            return
-        if tool == "brew":  # stirring the cauldron with a long paddle, its band in the tier's metal
-            c.line([(hx - ca * 0.06, hy + sa * 0.06), (tx, ty)], wood, 0.04)
-            mx, my = hx + ca * 0.08, hy - sa * 0.08
-            c.line([(mx - ca * 0.02, my + sa * 0.02), (mx + ca * 0.02, my - sa * 0.02)], steel, 0.06)
-            c.ellipse(tx - 0.03, ty - 0.02, tx + 0.05, ty + 0.06, shade(wood, 1.2))
             c.circle(hx, hy, 0.03, skin)
             return
         if tool == "build":  # a claw hammer (the tool tier): a short handle, the head across its end, the claw behind
@@ -1143,22 +1136,6 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             for k in (-0.04, 0.0, 0.04):
                 bx, by = tx + px * k, ty + py * k
                 c.line([(bx, by), (bx + ca * 0.12, by - sa * 0.12)], steel, 0.022)
-        elif tool == "fletch":  # whittling knife (the tool tier) with a feather held in the other fingers
-            gx, gy = hx + ca * 0.08, hy - sa * 0.08
-            c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.04)
-            c.line([(gx, gy), (tx, ty)], steel, 0.03)
-            c.line([(gx, gy), (tx + px * 0.03, ty + py * 0.03)], shade(steel, 1.4), 0.012)
-            c.line([(hx, hy), (hx - px * 0.10, hy - py * 0.10)], hexc("#efe8da"), 0.035)
-        elif tool == "carve":  # short knife: wooden grip, metal blade
-            gx, gy = hx + ca * 0.10, hy - sa * 0.10
-            c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.04)
-            c.line([(gx, gy), (tx, ty)], steel, 0.035)
-            c.line([(gx, gy), (tx, ty)], shade(steel, 1.4), 0.012)
-        elif tool == "inscribe":  # quill: feather vane, metal nib (the tool tier)
-            c.line([(hx - ca * 0.06, hy + sa * 0.06), (tx, ty)], hexc("#efe8da"), 0.03)
-            vx, vy = hx - ca * 0.06, hy + sa * 0.06
-            c.line([(vx, vy), (hx + ca * 0.08 + px * 0.03, hy - sa * 0.08 + py * 0.03)], hexc("#efe8da"), 0.06)
-            c.line([(tx - ca * 0.05, ty + sa * 0.05), (tx, ty)], steel, 0.03)
         elif tool == "cook":
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], hexc("#2c2f35"), 0.04)
             c.ellipse(tx - 0.02, ty - 0.035, tx + 0.20, ty + 0.035, OUTLINE)  # pan, always level
@@ -1202,19 +1179,15 @@ VERB_POSES = {
     "fish": (40, 44, 48, 52, 58, 80, 66),     # tension builds, then a yank up on the catch
     "cook": (2, 6, 10, 6, 2, 28, 12),         # gentle shuffling, then a flip
     "steal": (-70, -60, -48, -36, -20, -4, -45),  # creep the hand towards the pocket
-    "carve": (-30, -18, -5, 10, -10, -40, -25),   # small strokes, then a firm cut down
-    "inscribe": (-30, -22, -30, -22, -14, -38, -28),
-    "fletch": (-35, -20, -35, -20, -8, -45, -30),     # quick shaving strokes along the shaft, then a firm trim  # quick pen strokes, then a flourish down
     "forage": (-40, -30, -18, -6, -24, -58, -44),  # reach in among the stems, then a low cut
     "sail": (20, 40, 60, 75, 45, 5, 15),             # reach up the line, then haul it down hand over hand
     "harvest": (-20, 10, 40, 70, 30, -25, -30),      # lift the hoe, then chop it into the bed
     "survey": (-10, 5, 18, 26, 30, 4, -6),            # raise the spyglass to the eye, hold, lower it on the sighting
-    "pray": (-20, -5, 10, 25, 40, 55, 10),
-    "brew": (-50, -40, -30, -45, -60, -70, -55),
-    "tend": (-35, -25, -5, 20, 40, -10, -30),
-    "build": (30, 52, 76, 100, 58, 14, 22),            # raise the hammer, then knock it down onto the piece          # dig the fork into the straw, then pitch it up       # stir the paddle round the pot            # swing the censer up over the pyre, then let it fall back
+    "pray": (-20, -5, 10, 25, 40, 55, 10),             # swing the censer up over the pyre, then let it fall back
+    "tend": (-35, -25, -5, 20, 40, -10, -30),          # dig the fork into the straw, then pitch it up
+    "build": (30, 52, 76, 100, 58, 14, 22),            # raise the hammer, then knock it down onto the piece
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 58, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25, "brew": -50, "tend": -50, "build": -55}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 58, "cook": 2, "steal": -75, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25, "tend": -50, "build": -55}
 # Skill -> verb (WorkScene.cs has the same table).
 SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build"}
 
@@ -1482,6 +1455,14 @@ def player_clips(who="player", metal=None, verb="chop"):
         look, steel = LOOKS[who], hexc(AXE_METALS[metal])
         pose = lambda i, bob=0, idle=False: render48(forge.smelt_pose(player_pose, i, bob, who, metal, idle, hexc(look["skin"]), steel))
         return {verb: [pose(i) for i in range(7)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in craft_poses.VERBS:  # the tool on the work, curls and ink and swirl drawn over it
+        look, steel = LOOKS[who], hexc(AXE_METALS[metal])
+
+        def craft(i, b, idle=False):
+            body = player_pose(0, b, who, metal, "chop", arm=False)
+            f = render48(craft_poses.pose(verb, i, body, look, steel, b, idle))
+            return f if idle else craft_poses.fx(f, verb, i)
+        return {verb: [craft(i, craft_poses.bob(verb, i)) for i in range(7)], verb + "_idle": [craft(0, b, True) for b in (0, 1)]}
     if verb in CARE_VERBS:
         return {
             verb: [render48(care_pose(verb, i, 0, who, metal)) for i in range(7)],
@@ -2741,6 +2722,8 @@ NODE_BACKGROUNDS = {
     "sail_edge_of_map": background_open_sea("edge"),
     # Each tree stands in its own forest (tree_scenes.py; day and night: DayLight.SpecFor).
     **{tree: (lambda t=tree: tree_scenes.bar(t)) for tree in tree_scenes.TREE_IDS},
+    # Each Foraging plant in its own place (forage_bars.py; day and night: DayLight.Plants).
+    **{plant: (lambda p=plant: forage_bars.bar(p)) for plant in forage_bars.BARS},
     # Each rock's wall shows its ore in the stone around you (mine_walls.py).
     **{rock: (lambda r=rock: mine_walls.rock_wall(r, mine_walls.PULSE_LOW)) for rock in mine_walls.ROCK_WALLS},
 }
@@ -2823,6 +2806,7 @@ def build():
                 BAR_LIGHT[skill][0](base, library.frame_hour(i)).save(os.path.join(ANIM, "bglight_%s_%02d.png" % (skill, i)))
     tree_scenes.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     check_sea_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
+    forage_bars.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))
         glow = mine_walls.rock_wall_glow(node_id)  # a pulsing wall's bright state (WorkScene fades it in and out)
