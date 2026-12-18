@@ -21,6 +21,13 @@ namespace Lemrov.Unity
         const float DuckLevel = 0.3f, DuckAttack = 0.12f, DuckRelease = 0.6f;
         /// <summary>Clips that dip the music while they play (fanfares that clash with it).</summary>
         static readonly HashSet<string> Ducks = new HashSet<string> { "levelup", "death" };
+        /// <summary>Sounds that take turns between clips: each play uses the next one (the owner's two pickaxe
+        /// cracks for "mine"). Rate limit, trim and pitch go by the sound's name.</summary>
+        static readonly Dictionary<string, string[]> Alternates = new Dictionary<string, string[]>
+        {
+            { "mine", new[] { "mine", "mine2" } },
+        };
+        readonly Dictionary<string, int> nextAlternate = new Dictionary<string, int>();
 
 
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
@@ -221,6 +228,7 @@ namespace Lemrov.Unity
         static readonly Dictionary<string, float> Trim = new Dictionary<string, float>
         {
             { "chop", 0.4f },
+            { "mine", 0.4f },
             { "coin", 0.5f },
             { "levelup", 0.7f },
         };
@@ -249,7 +257,7 @@ namespace Lemrov.Unity
             float now = Time.unscaledTime;
             float last;
             if (lastPlayed.TryGetValue(name, out last) && now - last < MinGap) return;
-            var clip = Clip("Sfx/" + name);
+            var clip = Clip("Sfx/" + ClipName(name));
             if (clip == null) return;
             lastPlayed[name] = now;
             var v = voices[nextVoice];
@@ -260,6 +268,17 @@ namespace Lemrov.Unity
             if (!Trim.TryGetValue(name, out trim)) trim = 1f;
             v.PlayOneShot(clip, volume * trim * Settings.MasterVolume * Settings.SfxVolume);
             if (Ducks.Contains(name)) duckUntil = Mathf.Max(duckUntil, now + clip.length / Mathf.Max(0.1f, v.pitch));
+        }
+
+        /// <summary>The clip to play for a sound: its own, or the next of its <see cref="Alternates"/>.</summary>
+        string ClipName(string name)
+        {
+            string[] alts;
+            if (!Alternates.TryGetValue(name, out alts)) return name;
+            int i;
+            nextAlternate.TryGetValue(name, out i);
+            nextAlternate[name] = (i + 1) % alts.Length;
+            return alts[i];
         }
 
         void ApplyVolumes() { UpdateMusic(0); }
