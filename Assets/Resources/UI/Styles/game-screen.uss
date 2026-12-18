@@ -32,6 +32,7 @@
     width: 34px; height: 34px; margin-right: 10px; flex-shrink: 0; align-items: center; justify-content: center;
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
 }
+.action-well:hover { border-color: var(--gold-bright); }
 .action-icon { width: 32px; height: 32px; }
 .action-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .action-col > .row { align-items: flex-end; }

@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: The top action box links to the current skill
+- Decision: clicking the top action box can open the skill being trained, but clicking the box must still work faster.
+  Built as: the icon square opens the skill (Combat for a fight); the rest of the box stays the fast-work click.
+- Why: "i want a way to click the bar at the top to visit the skill youre currently training but i like the click to
+  work faster".
+
 ## 2026-12-18: Devotion's Altar under the Pyres
 - Decision: on the Devotion page the Altar section goes below the Pyres (Your Gods stays on top).
 - Why: "altar unlocks later".

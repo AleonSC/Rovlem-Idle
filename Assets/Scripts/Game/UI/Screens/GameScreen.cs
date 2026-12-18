@@ -222,6 +222,8 @@ namespace Lemrov.Unity.UI
             actionBox = Banner.Card("action-box");
             Ui.OnClick(actionBox, e => ClickAction());
             var actionWell = Ui.Div("action-well");
+            // The well is a shortcut to the skill (or combat) being done; the rest of the box stays the fast-work click.
+            Ui.OnClick(actionWell, e => { e.StopPropagation(); GoToAction(); });
             actionIcon = Art.Slot(0, "action-icon");
             actionWell.Add(actionIcon);
             HoverCard.Attach(actionIcon, () =>
@@ -701,6 +703,15 @@ namespace Lemrov.Unity.UI
         {
             if (game == null || game.IsIdle) return;
             game.ActiveClick(); // pulses in OnActiveClicked
+        }
+
+        /// <summary>Opens the panel of what is being done: its skill, or Combat for a fight.</summary>
+        void GoToAction()
+        {
+            if (game == null) return;
+            var sa = game.CurrentAction as SkillAction;
+            if (sa != null) { Select(sa.Skill.Id); return; }
+            if (game.CurrentAction is CombatAction) Select(CombatKey);
         }
 
         /// <summary>The action bar pulses on every active click: its own, the node card's, the scene's.</summary>
