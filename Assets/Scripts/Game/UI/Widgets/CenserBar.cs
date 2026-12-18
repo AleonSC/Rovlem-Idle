@@ -6,8 +6,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Devotion's censer (Game.Incense.cs): a small icon top right of the work scene (<see cref="Root"/>; gold edge, a
-    /// burns-left bar and count while a stick is lit, grey when not) that opens the Censer window: the lit incense, its
-    /// effect and burns left, Auto-light, Put out, and every incense to light. Rules are in <see cref="Incense"/>.
+    /// actions-left bar and count while a stick is lit, grey when not) that opens the Censer window: the incense slot (a
+    /// click picks incense from your bank), its effect and Devotion actions left, Auto-light and Put out. Rules are in <see cref="Incense"/>.
     /// </summary>
     public sealed class CenserBar
     {
@@ -39,7 +39,7 @@ namespace Lemrov.Unity.UI
         {
             var st = game.State;
             var c = st.Censer;
-            if (new Stamp().Add(c.ItemId).Add((long)c.Burns).Add(c.Auto ? 1L : 0L).Add(st.Bank.Version).Changed(ref stamp))
+            if (new Stamp().Add(c.ItemId).Add((long)c.Actions).Add(c.Auto ? 1L : 0L).Add(st.Bank.Version).Changed(ref stamp))
             {
                 var item = c.ItemId != null ? game.Content.Item(c.ItemId) : null;
                 var lit = Incense.Lit(game.Content, st);
@@ -48,13 +48,13 @@ namespace Lemrov.Unity.UI
                 Ui.Show(iconCount, lit != null);
                 if (lit != null)
                 {
-                    iconBar.Set(item.Incense.Burns > 0 ? (double)c.Burns / item.Incense.Burns : 0);
-                    Ui.SetText(iconCount, Format.Compact(c.Burns));
+                    iconBar.Set(item.Incense.Actions > 0 ? (double)c.Actions / item.Incense.Actions : 0);
+                    Ui.SetText(iconCount, Format.Compact(c.Actions));
                 }
                 HoverCard.Hint(Root, item == null || lit == null
                     ? "Censer: nothing burning. Click to light incense."
-                    : "Censer: " + item.Name + "\n" + Incense.Effect(item.Incense) + "\n" + Format.Whole(c.Burns) + " / "
-                      + Format.Whole(item.Incense.Burns) + " burns left  ·  Auto-light " + (c.Auto ? "on" : "off") + "\nClick to open");
+                    : "Censer: " + item.Name + "\n" + Incense.Effect(item.Incense) + "\n" + Format.Whole(c.Actions) + " / "
+                      + Format.Whole(item.Incense.Actions) + " actions left  ·  Auto-light " + (c.Auto ? "on" : "off") + "\nClick to open");
             }
             if (popup != null)
             {
@@ -69,32 +69,25 @@ namespace Lemrov.Unity.UI
             popup = new IncensePopup(game, toasts, Root);
         }
 
-        /// <summary>The Censer window: the lit stick's card (like a pyre's node card on its side: the art in a deep well
-        /// with a CENSER badge and a skill-colour bottom edge, then the name, the effect and the burns left), Auto-light
-        /// and Put out, then every incense: its effect, how many you hold (or the level that makes it), and Light.</summary>
+        /// <summary>The Censer window: the incense slot (like a pyre's node card on its side: the art in a deep well with a
+        /// CENSER badge and a skill-colour bottom edge, then the name, the effect and the actions left), then Auto-light and
+        /// Put out. A click on the slot opens a picker of the incense in your bank (like the food and potion pickers).</summary>
         sealed class IncensePopup
         {
             public readonly VisualElement Layer;
             readonly Game game;
-            readonly List<ItemDef> items = new List<ItemDef>();
-            readonly List<Row> rows = new List<Row>();
+            readonly Toasts toasts;
             VisualElement card, well;
             Label name, effect, burns;
             Bar bar;
             Button autoOn, autoOff, putOut;
             string shownItem;
-            long stamp, cardStamp;
-
-            sealed class Row
-            {
-                public VisualElement Root;
-                public Label Count;
-                public Button Light;
-            }
+            long cardStamp;
 
             public IncensePopup(Game game, Toasts toasts, VisualElement from)
             {
                 this.game = game;
+                this.toasts = toasts;
                 var body = Ui.Div("censer-popup-body");
                 body.Add(BuildCard());
                 var ctl = Ui.Div("row", "censer-controls");
@@ -110,39 +103,46 @@ namespace Lemrov.Unity.UI
                 HoverCard.Hint(putOut, "Put the censer out. An untouched stick goes back to your bank; a started one is used up.");
                 ctl.Add(putOut);
                 body.Add(ctl);
-                body.Add(Banner.Section("Incense", "light one from your bank"));
+                Layer = Popup.Open(from, Icon, "Censer", Ui.Text("One stick burns at a time and loses a charge on every Devotion action, offline too. Incense only helps Devotion."), body, "censer-popup");
+                Refresh();
+            }
+
+            /// <summary>The incense picker: a tile per incense in your bank (the lit one selected); a pick lights it.</summary>
+            void OpenPicker()
+            {
+                var st = game.State;
+                string litId = Incense.Lit(game.Content, st) != null ? st.Censer.ItemId : null;
+                var options = new List<ChoosePicker.Option>();
                 foreach (var it in game.Content.ItemList)
                 {
                     if (it.Incense == null) continue;
-                    items.Add(it);
+                    long have = st.Bank.Count(it.Id);
+                    if (have <= 0) continue;
                     var item = it;
-                    var r = new Row();
-                    r.Root = Banner.DimCard("row", "censer-row");
-                    r.Root.Add(Banner.Diamond());
-                    r.Root.Add(Banner.Well(Art.Sprite(Art.Item(it.Id), 0, it.Name), "censer-row-well"));
-                    var col = Ui.Div("censer-col");
-                    col.Add(Ui.Text(it.Name, "censer-row-name"));
-                    col.Add(Ui.Text(Incense.Describe(it.Incense), "censer-row-effect"));
-                    r.Root.Add(col);
-                    r.Count = Ui.Text("", "censer-row-count");
-                    r.Root.Add(r.Count);
-                    r.Light = Ui.Btn("Light", () =>
+                    options.Add(new ChoosePicker.Option
                     {
-                        string why;
-                        if (!game.LightIncense(item.Id, out why) && why != null) toasts.Show(why, "toast-danger");
-                    }, "btn-small");
-                    r.Root.Add(r.Light);
-                    rows.Add(r);
-                    body.Add(r.Root);
+                        Icon = ItemIcon.Plain(it, it.Id, "icon-large"), Name = it.Name, Have = have, Selected = it.Id == litId,
+                        Hover = t => HoverCard.Hint(t, item.Name + ": " + Incense.Describe(item.Incense) + "\n" + Format.Whole(have) + " in bank"
+                            + (item.Id == litId ? "  ·  burning now" : "")),
+                        Pick = () =>
+                        {
+                            if (item.Id == litId) return true;
+                            string why;
+                            if (!game.LightIncense(item.Id, out why) && why != null) { toasts.Show(why, "toast-danger"); return false; }
+                            return true;
+                        },
+                    });
                 }
-                Layer = Popup.Open(from, Icon, "Censer", Ui.Text("One stick burns at a time and loses a burn each time a pyre burns, offline too. Incense only helps Devotion."), body, "censer-popup");
-                Refresh();
+                ChoosePicker.Open(card, Icon, "Choose incense", "Pick incense from your bank to light.", options,
+                    "No incense in your bank. Make it under Incense in Devotion.", null);
             }
 
             VisualElement BuildCard()
             {
                 var color = Theme.Skill(Devotion.SkillId);
-                card = Banner.Card("row", "censer-bar");
+                card = Banner.Card("row", "censer-bar", "censer-slot");
+                Ui.OnClick(card, e => { e.StopPropagation(); OpenPicker(); });
+                HoverCard.Hint(card, "Click to pick incense from your bank");
                 var art = Ui.Div("node-art", "censer-art");
                 art.style.borderBottomColor = color;
                 var scene = Ui.Div("node-scene");
@@ -183,7 +183,7 @@ namespace Lemrov.Unity.UI
             {
                 var st = game.State;
                 var c = st.Censer;
-                if (!new Stamp().Add(c.ItemId).Add((long)c.Burns).Add(c.Auto ? 1L : 0L).Add(st.Bank.Version).Changed(ref cardStamp)) return;
+                if (!new Stamp().Add(c.ItemId).Add((long)c.Actions).Add(c.Auto ? 1L : 0L).Add(st.Bank.Version).Changed(ref cardStamp)) return;
                 var item = c.ItemId != null ? game.Content.Item(c.ItemId) : null;
                 var lit = Incense.Lit(game.Content, st);
                 if (shownItem != (c.ItemId ?? ""))
@@ -191,56 +191,26 @@ namespace Lemrov.Unity.UI
                     shownItem = c.ItemId ?? "";
                     well.Clear();
                     well.Add(item != null ? Art.Sprite(Art.Item(item.Id), Art.Px2, item.Name, "node-sprite")
-                        : Art.Sprite(Icon, Art.Px2, "Censer", "node-sprite"));
+                        : Art.Sprite(Art.Load("Ui", "icon_plus"), 0, "+", "censer-plus"));
                 }
                 well.EnableInClassList("off", lit == null);
                 card.EnableInClassList("lit", lit != null);
-                Ui.SetText(name, item == null ? "Nothing burning" : item.Name);
-                Ui.SetText(effect, item == null ? "Light incense below to help every pyre burn. Make it under Incense in Devotion."
+                Ui.SetText(name, item == null ? "Empty incense slot" : item.Name);
+                Ui.SetText(effect, item == null ? "Click to pick incense from your bank. Make it under Incense in Devotion."
                     : Incense.Effect(item.Incense));
                 effect.EnableInClassList("off", lit == null);
                 Ui.Show(bar, item != null);
-                bar.Set(item != null && item.Incense.Burns > 0 ? (double)c.Burns / item.Incense.Burns : 0);
+                bar.Set(item != null && item.Incense.Actions > 0 ? (double)c.Actions / item.Incense.Actions : 0);
                 long held = item != null ? st.Bank.Count(item.Id) : 0;
                 Ui.SetText(burns, item == null ? "" : lit != null
-                    ? Format.Whole(c.Burns) + " / " + Format.Whole(item.Incense.Burns) + " burns left  ·  " + Format.Compact(held) + " in bank"
+                    ? Format.Whole(c.Actions) + " / " + Format.Whole(item.Incense.Actions) + " actions left  ·  " + Format.Compact(held) + " in bank"
                     : "Burnt out  ·  " + Format.Compact(held) + " in bank");
                 autoOn.EnableInClassList("selected", c.Auto);
                 autoOff.EnableInClassList("selected", !c.Auto);
                 putOut.SetEnabled(item != null);
             }
 
-            public void Refresh()
-            {
-                RefreshCard();
-                var st = game.State;
-                if (!new Stamp().Add(st.Censer.ItemId).Add(st.Censer.Burns > 0 ? 1L : 0L).Add(st.Bank.Version).Changed(ref stamp)) return;
-                for (int i = 0; i < items.Count; i++)
-                {
-                    var it = items[i];
-                    var r = rows[i];
-                    long held = st.Bank.Count(it.Id);
-                    bool lit = st.Censer.ItemId == it.Id && st.Censer.Burns > 0;
-                    string why = game.CanLightIncense(it.Id);
-                    r.Root.EnableInClassList("picked", lit);
-                    r.Root.EnableInClassList("empty", held == 0 && !lit);
-                    Ui.SetText(r.Count, held > 0 ? Format.Compact(held) + " in bank" : "made at Devotion " + MakeLevel(it.Id));
-                    Ui.SetText(r.Light, lit ? "Lit" : "Light");
-                    r.Light.SetEnabled(why == null);
-                    r.Light.EnableInClassList("btn-primary", why == null);
-                    r.Light.EnableInClassList("btn-secondary", why != null);
-                    HoverCard.Hint(r.Light, why);
-                }
-            }
-
-            string MakeLevel(string itemId)
-            {
-                var dev = game.Content.Skill(Devotion.SkillId);
-                foreach (var n in dev.Nodes)
-                    foreach (var o in n.Outputs)
-                        if (o.ItemId == itemId) return "LV " + n.LevelRequired;
-                return "";
-            }
+            public void Refresh() { RefreshCard(); }
         }
     }
 }

@@ -110,8 +110,8 @@ namespace Lemrov
             }
             if (it.Incense != null)
             {
-                bool lit = st.Censer.ItemId == it.Id && st.Censer.Burns > 0;
-                o.Add("Incense", Incense.Describe(it.Incense) + (lit ? "  ·  burning, " + Format.Whole(st.Censer.Burns) + " left" : ""), Find(WikiKind.Skill, Devotion.SkillId), lit ? ToneGood : 0);
+                bool lit = st.Censer.ItemId == it.Id && st.Censer.Actions > 0;
+                o.Add("Incense", Incense.Describe(it.Incense) + (lit ? "  ·  burning, " + Format.Whole(st.Censer.Actions) + " left" : ""), Find(WikiKind.Skill, Devotion.SkillId), lit ? ToneGood : 0);
             }
             if (it.ShopPrice > 0 && c.Skill(it.ShopSkill) != null) o.Add("Price", it.ShopPrice + "g each in the " + c.Skill(it.ShopSkill).Name + " shop", Find(WikiKind.Skill, it.ShopSkill));
             if (it.Arrow != null)

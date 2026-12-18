@@ -238,7 +238,7 @@ static partial class Tests
         g.State.Bank.Add("incense_ash", 3);
         g.State.Bank.Add("incense_thyme", 1);
         Check(g.CanLightIncense("wheat") == "Not incense" && g.CanLightIncense("incense_moonleaf") == "None in your bank", "checks");
-        Check(g.LightIncense("incense_ash", out why) && g.State.Bank.Count("incense_ash") == 2 && g.State.Censer.Burns == 25, "lit: " + why);
+        Check(g.LightIncense("incense_ash", out why) && g.State.Bank.Count("incense_ash") == 2 && g.State.Censer.Actions == 25, "lit: " + why);
         Check(g.CanLightIncense("incense_ash") == "Already burning", "already lit");
         Check(g.LightIncense("incense_thyme", out why) && g.State.Bank.Count("incense_ash") == 3, "an untouched stick goes back");
         var plainGame = DevotionGame("solenne");
@@ -252,19 +252,23 @@ static partial class Tests
         Check(Math.Abs(g.FavorPerBurn(pyre) - plain * 1.10) < 1e-9, "+10% favor per burn");
         Check(g.StartSkill(Devotion.SkillId, "pyre_normal", out why), "burn: " + why);
         OneAction(g, pyre);
-        Check(g.State.Censer.Burns == 24 && g.State.Stats.Get(Stat.IncenseBurns) == 1, "a burn used: " + g.State.Censer.Burns);
-        g.State.Censer.Burns = 1;
+        Check(g.State.Censer.Actions == 24 && g.State.Stats.Get(Stat.IncenseActions) == 1, "an action used: " + g.State.Censer.Actions);
+        g.State.Censer.Actions = 1;
         OneAction(g, pyre);
-        Check(g.State.Censer.Burns == 25 && g.State.Bank.Count("incense_ash") == 1, "auto-light: the next stick lit");
+        Check(g.State.Censer.Actions == 25 && g.State.Bank.Count("incense_ash") == 1, "auto-light: the next stick lit");
         g.SetIncenseAuto(false);
-        g.State.Censer.Burns = 1;
+        g.State.Censer.Actions = 1;
         OneAction(g, pyre);
-        Check(g.State.Censer.Burns == 0 && Incense.Lit(content, g.State) == null && g.State.Bank.Count("incense_ash") == 1, "auto off: burns out");
+        Check(g.State.Censer.Actions == 0 && Incense.Lit(content, g.State) == null && g.State.Bank.Count("incense_ash") == 1, "auto off: burns out");
         Check(Math.Abs(g.FavorPerBurn(pyre) - plain) < 1e-9, "the bonus ends");
         // Auto back on: a stick in the bank is lit before the next burn.
         g.SetIncenseAuto(true);
         OneAction(g, pyre);
-        Check(g.State.Censer.Burns == 24 && g.State.Bank.Count("incense_ash") == 0, "auto-light relights before a burn");
+        Check(g.State.Censer.Actions == 24 && g.State.Bank.Count("incense_ash") == 0, "auto-light relights before a burn");
+        // Any Devotion action uses a charge, not just pyre burns: making incense too.
+        Check(g.StartSkill(Devotion.SkillId, "make_incense_sage", out why), "make again: " + why);
+        OneAction(g, make);
+        Check(g.State.Censer.Actions == 23 && g.State.Stats.Get(Stat.IncenseActions) == 5, "making incense uses a charge: " + g.State.Censer.Actions);
 
         // Sage spares offerings.
         var s = DevotionGame("solenne", 99, 3);
@@ -293,10 +297,10 @@ static partial class Tests
         // Saved, and checked against the content on load.
         g.SyncState();
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(back.Censer.ItemId == "incense_ash" && back.Censer.Burns == 24 && back.Censer.Auto, "censer saved");
+        Check(back.Censer.ItemId == "incense_ash" && back.Censer.Actions == 23 && back.Censer.Auto, "censer saved");
         back.Censer.ItemId = "no_such_item";
         Incense.Normalize(content, back);
-        Check(back.Censer.ItemId == null && back.Censer.Burns == 0, "unknown incense dropped");
+        Check(back.Censer.ItemId == null && back.Censer.Actions == 0, "unknown incense dropped");
         var fresh = SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("p3", "New", T0)));
         Check(fresh.Censer.ItemId == null && fresh.Censer.Auto, "a new profile: empty censer, auto on");
     }

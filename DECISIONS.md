@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Incense lasts Devotion actions; picked from a slot
+- Decision: a lit stick loses a charge on every Devotion action (pyre burns and incense making), not only pyre burns.
+  The Censer window drops its incense list: the incense slot opens a picker of the incense in your bank, like the
+  food and potion pickers.
+- Why: "rework the censor mechanic so it lasts for x amount of devotion actions and not just burns"; "make it so it
+  works like the food and potion windows where you click the empty incense slot and it opens a window with all the
+  available ones in your bank".
+
 ## 2026-12-18: A progress bar at each worker's feet
 - Decision: layout A from `mockups/worker-progress-bar`: a thin pixel bar under each worker (gold = swing, red = stun,
   purple = knockout), the figures raised slightly to fit it.

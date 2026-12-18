@@ -3,13 +3,13 @@ using System.Collections.Generic;
 namespace Lemrov
 {
     /// <summary>
-    /// A stick of Devotion incense (<see cref="ItemDef.Incense"/>): lit in the censer, it helps every pyre burn for
-    /// <see cref="Burns"/> burns. Each effect is a fraction; 0 = none.
+    /// A stick of Devotion incense (<see cref="ItemDef.Incense"/>): lit in the censer, it helps every pyre burn and lasts
+    /// <see cref="Actions"/> Devotion actions (any pyre burn or incense made). Each effect is a fraction; 0 = none.
     /// </summary>
     public sealed class IncenseDef
     {
-        /// <summary>Burns one stick lasts.</summary>
-        public int Burns;
+        /// <summary>Devotion actions one stick lasts.</summary>
+        public int Actions;
         /// <summary>Favor per burn ×(1 + Favor).</summary>
         public double Favor;
         /// <summary>Chance a burn spares its offering (adds to the Acolyte's Gloves).</summary>
@@ -22,23 +22,23 @@ namespace Lemrov
         public double Share;
     }
 
-    /// <summary>The censer (saved): the incense picked, burns left on the lit stick (0 = none lit), and whether the next
+    /// <summary>The censer (saved): the incense picked, Devotion actions left on the lit stick (0 = none lit), and whether the next
     /// stick is lit from the bank when one burns out.</summary>
     public sealed class CenserState
     {
         public string ItemId;
-        public int Burns;
+        public int Actions;
         public bool Auto = true;
     }
 
-    /// <summary>Devotion's censer: one stick of incense burns at a time, one burn per pyre action (Game.Incense.cs).</summary>
+    /// <summary>Devotion's censer: one stick of incense burns at a time, one charge per Devotion action (Game.Incense.cs).</summary>
     public static class Incense
     {
         /// <summary>The lit stick's incense, or null.</summary>
         public static IncenseDef Lit(GameContent c, GameState s)
         {
             var p = s.Censer;
-            if (p.ItemId == null || p.Burns <= 0) return null;
+            if (p.ItemId == null || p.Actions <= 0) return null;
             var it = c.Item(p.ItemId);
             return it != null ? it.Incense : null;
         }
@@ -55,17 +55,17 @@ namespace Lemrov
             return string.Join(", ", parts.ToArray());
         }
 
-        /// <summary>"+10% favor per burn, for 25 burns".</summary>
-        public static string Describe(IncenseDef d) { return Effect(d) + ", for " + d.Burns + " burns"; }
+        /// <summary>"+10% favor per burn, for 25 actions".</summary>
+        public static string Describe(IncenseDef d) { return Effect(d) + ", for " + d.Actions + " Devotion actions"; }
 
         /// <summary>Load fix-up: incense gone from the game is dropped (the Auto-light choice stays).</summary>
         public static void Normalize(GameContent c, GameState s)
         {
             var p = s.Censer;
             var it = p.ItemId != null ? c.Item(p.ItemId) : null;
-            if (it == null || it.Incense == null) { p.ItemId = null; p.Burns = 0; return; }
-            if (p.Burns < 0) p.Burns = 0;
-            if (p.Burns > it.Incense.Burns) p.Burns = it.Incense.Burns;
+            if (it == null || it.Incense == null) { p.ItemId = null; p.Actions = 0; return; }
+            if (p.Actions < 0) p.Actions = 0;
+            if (p.Actions > it.Incense.Actions) p.Actions = it.Incense.Actions;
         }
     }
 }

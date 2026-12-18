@@ -16,7 +16,7 @@ namespace Lemrov
             var it = Content.Item(itemId);
             if (it == null || it.Incense == null) return "Not incense";
             var p = State.Censer;
-            if (p.ItemId == itemId && p.Burns > 0) return "Already burning";
+            if (p.ItemId == itemId && p.Actions > 0) return "Already burning";
             if (!State.Bank.Has(itemId, 1)) return "None in your bank";
             return null;
         }
@@ -57,37 +57,37 @@ namespace Lemrov
         void RefundStick(CenserState p)
         {
             var it = p.ItemId != null ? Content.Item(p.ItemId) : null;
-            if (it != null && it.Incense != null && p.Burns >= it.Incense.Burns) State.Bank.Add(p.ItemId, 1);
-            p.Burns = 0;
+            if (it != null && it.Incense != null && p.Actions >= it.Incense.Actions) State.Bank.Add(p.ItemId, 1);
+            p.Actions = 0;
         }
 
         bool LightStick(CenserState p)
         {
             var it = p.ItemId != null ? Content.Item(p.ItemId) : null;
             if (it == null || it.Incense == null || !State.Bank.TryRemove(p.ItemId, 1)) return false;
-            p.Burns = it.Incense.Burns;
+            p.Actions = it.Incense.Actions;
             State.Stats.Add(Stat.IncenseLit, 1);
             return true;
         }
 
-        /// <summary>Before a pyre burn: an empty censer with Auto-light on lights its incense again if the bank has one
+        /// <summary>Before a Devotion action: an empty censer with Auto-light on lights its incense again if the bank has one
         /// (made since the last burnt out).</summary>
         internal void RefillIncense()
         {
             var p = State.Censer;
-            if (p.ItemId == null || p.Burns > 0 || !p.Auto) return;
+            if (p.ItemId == null || p.Actions > 0 || !p.Auto) return;
             if (!LightStick(p)) return;
             InvalidateStats();
             RaiseCenser();
         }
 
-        /// <summary>After a pyre burn: the lit stick loses a burn; when it burns out the next is lit if Auto-light is on.</summary>
+        /// <summary>After a Devotion action (a pyre burn or incense made): the lit stick loses a charge; when it burns out the next is lit if Auto-light is on.</summary>
         internal void SpendIncense()
         {
             var p = State.Censer;
-            if (p.ItemId == null || p.Burns <= 0) return;
-            State.Stats.Add(Stat.IncenseBurns, 1);
-            if (--p.Burns > 0) return;
+            if (p.ItemId == null || p.Actions <= 0) return;
+            State.Stats.Add(Stat.IncenseActions, 1);
+            if (--p.Actions > 0) return;
             if (!p.Auto || !LightStick(p)) InvalidateStats(); // the bonus ends
             RaiseCenser();
         }

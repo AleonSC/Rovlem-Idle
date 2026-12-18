@@ -1174,7 +1174,7 @@ namespace Lemrov
                 if (it.Incense == null) continue;
                 var d = it.Incense;
                 need(it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Potion == null, it.Id + ": incense is a plain Misc item");
-                need(d.Burns > 0, it.Id + ": incense needs Burns > 0");
+                need(d.Actions > 0, it.Id + ": incense needs Actions > 0");
                 need(d.Favor >= 0 && d.Spare >= 0 && d.Spare < 1 && d.Speed >= 0 && d.Relic >= 0 && d.Share >= 0 && d.Share <= 0.5, it.Id + ": incense effects out of range");
                 need(d.Favor + d.Spare + d.Speed + d.Relic + d.Share > 0, it.Id + ": incense needs at least one effect");
                 bool byDevotion = false;

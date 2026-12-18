@@ -457,15 +457,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     pyres (patron card, gods strip, a god's popup with Worship, tiers and the offering pick); pyre cards show the
     offering line.
   - **Incense** (`Core/Devotion/Incense.cs`, `Core/Game.Incense.cs`, `ContentDb.IncenseRecipes`): Devotion's "Incense"
-    recipes roll herbs and Ash into sticks (`ItemDef.Incense`: Burns plus Favor, Spare, Speed, Relic and Share
+    recipes roll herbs and Ash into sticks (`ItemDef.Incense`: Actions plus Favor, Spare, Speed, Relic and Share
     fractions). One stick burns in the **censer** at a time (`State.Censer`,
-    `Game.LightIncense`/`PutOutIncense`/`SetIncenseAuto`) and loses a burn per pyre action (`SpendIncense` in
-    `PyreBurned`); with Auto-light on the next one of the same incense is lit from the bank (`RefillIncense` before each
-    burn). Ash Cone 5 (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster),
+    `Game.LightIncense`/`PutOutIncense`/`SetIncenseAuto`) and loses a charge per Devotion action, pyre burns and incense making alike (`SpendIncense` at the end of
+    `SkillAction.Complete`); with Auto-light on the next one of the same incense is lit from the bank (`RefillIncense`
+    before each Devotion action). Ash Cone 5 (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster),
     Lavender 50 (+25% favor), Moonleaf 60 (relics twice as often), Glowcap 80 (10% of each burn's favor to every other
     open god), Starbloom 95 (+40% favor, 20% spare). Only Devotion: skilling potions still work alongside. Saved as
-    "devotion"/"censer" (additive). UI: `Widgets/CenserBar.cs`, an icon top right of the work scene (burns bar and
-    count while lit) that opens the Censer window (lit stick, burns bar, Auto/Off, Put out, the incense to light).
+    "devotion"/"censer" (additive). UI: `Widgets/CenserBar.cs`, an icon top right of the work scene (actions bar and
+    count while lit) that opens the Censer window (the incense slot, actions bar, Auto/Off, Put out); a click on the
+    slot opens a `ChoosePicker` of the incense in your bank, like the food and potion pickers.
   - **Altar** (`Core/Game.Altar.cs`, `ContentDb.AltarDedications`, Devotion level `Devotion.AltarLevel` 20): dedicate a
     Husbandry animal from the bank (`ItemDef.Dedication`: favor, Rite hours; Hen 250/15m to Bison 7,500/8h; a bred
     rare variant twice its plain kind, within a full bar and 12h) to the patron (`Game.Dedicate`): its favor at once
