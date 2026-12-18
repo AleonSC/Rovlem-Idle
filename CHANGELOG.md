@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Appearance: the Circuit Suit and Grid Sentinel are now gunmetal instead of near-black, and their glow is a soft edge instead of a cyan smear, so the character reads clearly. The energy Blade's glow is tidier too
+- Appearance: the Weapon picker now shows an icon for each weapon (sword & shield, axe, spear, staff, bow, blade, an open hand for none) instead of names; hover one for its name
 - Cooking: the cook now works at a cast-iron range in a tiled kitchen instead of over a campfire, and the scene behind the recipe list is a fancy pantry. One small round window in each follows the time of day: its sky, the sun or moon crossing it, and the ray of light it casts
 - Tutorial: First Day now pays 1,000 coins (150 more at the end) and no longer gives Shrimp and a Hen; the offer's rewards header is centred and folds away, and lists what you end up with (logs, copper bars, a sword, shrimp, burnt food, a hen). You only collect what each step needs (the job stops there), cook 10 shrimp where the first always burns and the rest never do, and smith one Copper Sword for the fight (a new step). Tin, Clay and the Copper Sword stay hidden during the tutorial except when Hale asks for the sword
 - Portrait mode: each skill's list now has a simple scene drawn for a tall screen behind it (a pine forest, mine rails, a forge glow...), instead of a narrow zoomed-in slice of the wide one. Landscape is unchanged

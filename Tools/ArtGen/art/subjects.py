@@ -1,5 +1,6 @@
 """Subjects"""
 
+from .wardrobe import WEAPON_ICONS
 from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, shrimp, straw_dummy, tree, wooden_dummy
 from .rocks import ROCK_DRAW
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
@@ -353,7 +354,8 @@ SUBJECTS = {
     "burnt_food": ("Items", burnt_food()),
     "compost": ("Items", compost()),
     "smoke_ring": ("Items", smoke_ring()),
-    "icon_compost_bin": ("Ui", icon_compost_bin()),  # the compost strip on Farming's field
+    "icon_compost_bin": ("Ui", icon_compost_bin()),
+    **{name: ("Ui", fn) for name, fn in WEAPON_ICONS.items()},  # Appearance -> Weapon picker  # the compost strip on Farming's field
     "sunfruit": ("Items", sunfruit()),
     "glowcap": ("Items", mushroom(cap="#3a5aa8", stalk="#c8d8f0", glow="#7fe3e0")),
     "starbloom": ("Items", starbloom()),

@@ -827,7 +827,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and the cosmetics on the right: a tab per `CosmeticSlot` (with owned/total), a grid of small tiles (preview, name,
   Equipped / Owned / price; click to pick) and one detail bar with the picked tile's description and Buy / Equip.
   Banner style: both are `Banner.Card`s; the customizer has the hero portrait (look + total level) and the name on a
-  plank, a section per part and a `.seg` weapon toggle; the tabs are one sideways-scrolling line; Buy / Equip is a
+  plank, a section per part and a `.seg` weapon toggle of icons; the tabs are one sideways-scrolling line; Buy / Equip is a
   ribbon. Colours: a box per wheel, presets as tiles of their four colours, in a `Carousel`.
   Portrait (`SetPortrait`) moves the customizer into the card as a first "Character" tab; wheels and presets go two
   by two (wheels big enough to drag with a thumb) and the detail bar's ribbon goes full width under the text.
@@ -847,14 +847,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   it in `wardrobe.py`, rebuild (a core test checks every player sprite has a copy).
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
-  `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a 4 px halo of its colour
-  (falling alpha over the background, shades 0.85-0.50 of it over the outline), so the halo recolours too. Keep those
+  `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a soft 2 px halo of its colour
+  (falling alpha, over see-through pixels only: the outline stays dark), so the halo recolours too. Keep those
   two colours out of other art. In game the halo breathes: `PlayerLook` notes each copy's halo pixels (see-through
   pixels of those two colours) when it paints it, and `PlayerLook.Pulse` (called from `UiRoot.Update`, ~15 times a
   second, unscaled time) scales their alpha 0.55-1.35x over a 1.8 s sine. `CharacterLook.Shows(part)` decides which colour rows show (Glow with those outfits,
   Blade while the Blade is held).
 - Look weapon (same card): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
-  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive). Look only: the portrait
+  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive), picked from icons (`Ui/look_weapon_<id>`,
+  `wardrobe.weapon_icon`; a new look weapon needs one). Look only: the portrait
   (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `wardrobe.front_weapon`) and the Appearance preview clip
   (`Anim/player_look_<weapon>`); combat still shows the real gear. The character card is kept at least as tall as the
   column (`AppearancePanel.MatchHeights`) so it lines up with the cosmetics card.
