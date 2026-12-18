@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Bank: the item info box no longer shows a second divider line under the description
 - Smithing: the Titanium to Astralite headers show their bar again instead of the bellows
 - Workers now swing on their own: clicking speeds up only your own swing (workers keep their pace), and in Thieving a caught worker is stunned alone while you and the rest of the crew keep going. Output per hour is unchanged; the action bar now shows your own swing
 - Gathering: node times now follow what the item is worth. Cheap things are quicker (Clay Rock 2 s, Shrimp Spot 2.75 s, Normal Tree 2.25 s), valuable ones slower (Gold Rock 7.75 s, Mushroom Ring 7 s, Rift Vein 12.5 s). XP per hour is the same; recipe times follow their inputs. Nodes that give several items per action keep their times, and Silverbark Thicket is slower (10.5 s) so it doesn't outpace Woodcutting's silverbark
