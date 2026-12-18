@@ -861,6 +861,25 @@ namespace Lemrov
             Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 7.0, 90, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
             Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 8.0, 110, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
             Lockpicks(c, smithing);
+            Nails(c, smithing);
+        }
+
+        /// <summary>Construction's nails: five from a bar, one tier per metal (they used to be a Construction recipe).
+        /// Construction builds furniture and doors with them.</summary>
+        static void Nails(GameContent c, SkillDef smithing)
+        {
+            foreach (var t in new[] {
+                new { M = "bronze", N = "Bronze", Lvl = 5, Sec = 2.5, Xp = 8.0 },
+                new { M = "iron", N = "Iron", Lvl = 20, Sec = 3.0, Xp = 15.0 },
+                new { M = "steel", N = "Steel", Lvl = 35, Sec = 3.5, Xp = 24.0 } })
+            {
+                string id = "nails_" + t.M;
+                int value = Math.Max(1, (int)Math.Round(c.Item("bar_" + t.M).SellValue * 1.25 / 5) + 1);
+                var it = Item(c, id, t.N + " Nails", ItemCategory.Resource, value);
+                var n = Recipe(smithing, "smith_" + id, it.Name, t.Lvl, t.Sec, t.Xp, id, new ItemStack("bar_" + t.M, 1));
+                n.Outputs[0] = new Drop(id, 5, 5);
+                n.Group = t.N;
+            }
         }
 
         /// <summary>

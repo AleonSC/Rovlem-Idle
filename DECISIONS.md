@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Nails move to Smithing
+- Decision: Bronze, Iron and Steel Nails are Smithing recipes instead of Construction's (same item ids and levels,
+  five from a bar). Construction keeps planks, bricks and panes.
+- Why: owner asked to "move the nails from construction into smithing" (reason not given).
+
 ## 2026-12-18: Each crew member works on their own
 - Decision: clicking speeds up only the player's own swing, not the workers'; in Thieving, each worker is stunned on
   their own when caught instead of the whole squad. Built as a timer per crew member (output per hour unchanged).

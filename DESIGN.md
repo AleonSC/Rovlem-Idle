@@ -99,7 +99,7 @@ and, at 99, gloves with a perk of their own.
   interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
 
 ## Processing skills
-- **Smithing**: bars, then gear, lockpicks and workplaces.
+- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Bronze 5, Iron 20, Steel 35; five from a bar) and workplaces.
 - **Cooking**: fish, crops, eggs and milk into food; herbs into teas. Meals (dishes of more than one thing) sell for
   about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
@@ -118,8 +118,8 @@ and, at 99, gloves with a perk of their own.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense, and an altar where Husbandry animals start a Rite
   (full blessing for hours).
-- **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), nails (from bars), bricks, glass
-  panes and then furniture (Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
+- **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
+  panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon, open any time): four side-on rooms of 17 columns with a wall row, a floor row and
   a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed

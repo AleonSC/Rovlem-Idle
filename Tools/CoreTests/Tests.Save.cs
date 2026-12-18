@@ -537,6 +537,30 @@ static partial class Tests
         Check(s.Stats.Get(Stat.ItemGained("bison")) == 3 && s.Stats.Get(Stat.NodeActions("butcher_bison")) == 4, "stats follow");
     }
 
+    static void MigrateV20Nails()
+    {
+        // Nails are smithed now: an action, queue step or daily task on a Construction nail recipe follows it to Smithing,
+        // with its proficiency and node stats. Construction XP and its other recipes stay.
+        var st = GameState.CreateNew("old", "Old", T0);
+        st.Skill("construction").Xp = 5000;
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 20L;
+        Func<string, Dictionary<string, object>> step = node => new Dictionary<string, object> {
+            { "kind", "skill" }, { "skill", "construction" }, { "node", node }, { "limit", "UntilStops" }, { "amount", 0L }, { "done", 0.0 }, { "minutes", 60L }, { "elapsed", 0.0 } };
+        d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "construction" }, { "node", "build_nails_iron" }, { "timer", 0.5 } };
+        d["queue"] = new List<object> { step("build_nails_bronze"), step("build_plank") };
+        Json.GetObject(Json.GetObject(d, "skills"), "construction")["proficiency"] = new Dictionary<string, object> { { "build_nails_iron", 100.0 }, { "build_plank", 50.0 } };
+        Json.GetObject(d, "stats")["node.actions.build_nails_iron"] = 40.0;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.CurrentAction != null && s.CurrentAction.SkillId == "smithing" && s.CurrentAction.NodeId == "smith_nails_iron", "action follows to Smithing");
+        Check(s.Queue.Count == 2 && s.Queue[0].SkillId == "smithing" && s.Queue[0].NodeId == "smith_nails_bronze" && s.Queue[1].SkillId == "construction",
+            "queue step follows, others stay");
+        Check(s.Skill("smithing").ProficiencyXp.ContainsKey("smith_nails_iron") && !s.Skill("construction").ProficiencyXp.ContainsKey("build_nails_iron")
+            && s.Skill("construction").ProficiencyXp.ContainsKey("build_plank") && s.Skill("construction").Xp == 5000, "proficiency moves, Construction XP stays");
+        Check(s.Stats.Get(Stat.NodeActions("smith_nails_iron")) == 40, "node stats follow");
+        Check(content.Node("smithing", "smith_nails_bronze") != null, "the recipe is Smithing's");
+    }
+
     static void PlayTime()
     {
         var g = NewGame();
