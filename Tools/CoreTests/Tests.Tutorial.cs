@@ -55,15 +55,14 @@ static partial class Tests
         Check(!Tutorial.Wants(content, g.State, "tree_normal", null), "the tree's tag goes");
 
         g.TutorialContinue();
-        WorkUntilStep(g, "mining", "rock_copper", 99); // copper alone doesn't finish it
-        Check(t.Step == 1 && Tutorial.GoalDone(content, g.State, 0) == 5 && Tutorial.GoalDone(content, g.State, 1) == 0, "one goal met, one to go: step " + t.Step + " " + Tutorial.GoalDone(content, g.State, 0) + "/" + Tutorial.GoalDone(content, g.State, 1) + " copper " + g.State.Bank.Count("ore_copper") + " tin " + g.State.Bank.Count("ore_tin"));
-        g.StopAction();
-        WorkUntilStep(g, "mining", "rock_tin", 2);
-        Check(t.Step == 2 && Tutorial.Reached(content, g.State, "smithing"), "both ores: Smithing opens");
+        Check(def.Steps[1].Goals.Count == 1, "the ore step asks for copper only");
+        WorkUntilStep(g, "mining", "rock_copper", 2);
+        Check(t.Step == 2 && Tutorial.Reached(content, g.State, "smithing"), "copper ore: Smithing opens");
 
         WorkUntilStep(g, "smithing", "smelt_copper", 3);
         Check(t.Step == 3 && Tutorial.Reached(content, g.State, "fishing") && Tutorial.Reached(content, g.State, "cooking"), "bars: Fishing and Cooking");
-        WorkUntilStep(g, "fishing", "spot_shrimp", 99);
+        WorkUntilStep(g, "fishing", "spot_shrimp", 99); // fishing alone doesn't finish it
+        Check(t.Step == 3 && Tutorial.GoalDone(content, g.State, 0) >= 5 && Tutorial.GoalDone(content, g.State, 1) == 0, "one goal met, one to go");
         g.StopAction();
         WorkUntilStep(g, "cooking", "cook_shrimp", 4);
         Check(t.Step == 4 && Tutorial.Reached(content, g.State, Tutorial.Combat) && Tutorial.Reached(content, g.State, SkillIds.Melee), "shrimp: Combat and its skills");
@@ -233,25 +232,29 @@ static partial class Tests
         Check(Tutorial.GoalPlace(Tutorial.Current(content, g.State), Tutorial.Current(content, g.State).Goals[0]) == "woodcutting", "worked in Woodcutting");
         WorkUntilStep(g, "woodcutting", "tree_normal", 1);
         g.TutorialContinue();
-        Check(Tutorial.Guides(content, g.State, "rock_copper", null) && !Tutorial.Guides(content, g.State, "rock_tin", null)
-            && Tutorial.Wants(content, g.State, "rock_tin", null), "step 2: copper glows, tin only tagged");
-        WorkUntilStep(g, "mining", "rock_copper", 99);
-        Check(Tutorial.NextGoal(content, g.State) == 1 && Tutorial.Guides(content, g.State, "rock_tin", null)
-            && !Tutorial.Guides(content, g.State, "rock_copper", null), "copper done: the guide moves to tin");
+        Check(Tutorial.Guides(content, g.State, "rock_copper", null), "step 2: copper glows");
+        Check(Tutorial.GuidedBuy(content, g.State) == null && !Tutorial.GuidesCare(content, g.State), "mining: no buy, no care");
+        WorkUntilStep(g, "mining", "rock_copper", 2);
+        WorkUntilStep(g, "smithing", "smelt_copper", 3);
+        g.TutorialContinue();
+        Check(Tutorial.Guides(content, g.State, "spot_shrimp", null) && !Tutorial.Guides(content, g.State, "cook_shrimp", null)
+            && Tutorial.Wants(content, g.State, "cook_shrimp", null), "food step: fishing glows, cooking only tagged");
+        WorkUntilStep(g, "fishing", "spot_shrimp", 99);
+        Check(Tutorial.NextGoal(content, g.State) == 1 && Tutorial.Guides(content, g.State, "cook_shrimp", null)
+            && !Tutorial.Guides(content, g.State, "spot_shrimp", null), "shrimp caught: the guide moves to cooking");
         g.StopAction();
-        WorkUntilStep(g, "mining", "rock_tin", 99);
+        WorkUntilStep(g, "cooking", "cook_shrimp", 99);
         Check(Tutorial.StepMet(content, g.State) && Tutorial.NextGoal(content, g.State) == -1
-            && !Tutorial.Guides(content, g.State, "rock_tin", null), "all met: no card (the tracker: talk to Hale)");
+            && !Tutorial.Guides(content, g.State, "cook_shrimp", null), "all met: no card (the tracker: talk to Hale)");
         Check(!Tutorial.GuidesSale(content, g.State), "not a sale");
         var sell = content.Tutorial.Steps.Find(s => s.Id == "sell");
         Check(Tutorial.GoalPlace(sell, sell.Goals[0]) == Tutorial.Shop, "the sale is in the Shop");
         var fight = content.Tutorial.Steps.Find(s => s.Id == "fight");
         Check(Tutorial.GoalPlace(fight, fight.Goals[0]) == Tutorial.Combat, "dummies are in Combat");
-        Check(Tutorial.GuidedBuy(content, g.State) == null && !Tutorial.GuidesCare(content, g.State), "mining: no buy, no care");
         var pen = content.Tutorial.Steps.Find(s => s.Id == "pen");
         Check(Tutorial.GoalPlace(pen, pen.Goals[0]) == Tutorial.Shop && Tutorial.GoalPlace(pen, pen.Goals[1]) == "husbandry",
             "the hen: bought in the Shop, tended in Husbandry");
-        g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep();
+        g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep();
         Check(Tutorial.Current(content, g.State) == pen, "dev steps reach the pen: " + Tutorial.Current(content, g.State).Id);
         g.MarkTutorialSeen();
         Check(Tutorial.GuidedBuy(content, g.State) == "hen" && !Tutorial.GuidesCare(content, g.State), "pen step: buy a hen first");

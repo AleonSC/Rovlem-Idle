@@ -41,17 +41,16 @@ namespace Lemrov
             s.Reveals.Add("mining");
             HandIn(s, "Ten logs, as asked.", "Let's see... straight and dry. They'll do.", "Show him");
 
-            s = TStep(t, "ore", "Mine 5 Copper and 5 Tin", "To the rocks", "mining", 50,
+            s = TStep(t, "ore", "Mine 5 Copper Ore", "To the rocks", "mining", 50,
                 Say(hale, "Not bad. Everything you gather goes to the Bank, and stays there till you use it."),
-                Say(hale, "Now the rocks. One job at a time: start Mining and the axe goes down. Five copper, five tin."));
+                Say(hale, "Now the rocks. One job at a time: start Mining and the axe goes down. Five copper ore."));
             s.Goals.Add(Goal(Stat.ItemGained("ore_copper"), 5, "Mine Copper Ore", "ore_copper", "mining", "rock_copper"));
-            s.Goals.Add(Goal(Stat.ItemGained("ore_tin"), 5, "Mine Tin Ore", "ore_tin", "mining", "rock_tin"));
             s.Reveals.Add("smithing");
-            HandIn(s, "Copper and tin, five of each.", "Good clean ore. You've the knack for it.", "Show him");
+            HandIn(s, "Five copper ore, as asked.", "Good clean ore. You've the knack for it.", "Show him");
 
             s = TStep(t, "bars", "Smelt 5 Copper Bars", "To the forge", "smithing", 75,
                 Say(hale, "Ore's no use in a pile. Take it to the forge."),
-                Say(hale, "Smithing eats what Mining brings: each copper bar takes a copper ore from your bank. Keep the tin: at Smithing 10, copper and tin make bronze."));
+                Say(hale, "Smithing eats what Mining brings: each copper bar takes a copper ore from your bank. At Smithing 10, copper and tin make bronze."));
             s.Goals.Add(Goal(Stat.ItemGained("bar_copper"), 5, "Smelt Copper Bars", "bar_copper", "smithing", "smelt_copper"));
             s.Reveals.Add("fishing");
             s.Reveals.Add("cooking");
