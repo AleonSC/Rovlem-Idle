@@ -21,6 +21,8 @@ namespace Lemrov
         /// <summary>The sidebar key where the guide sends you, when it isn't the skill or monster's (the hen is bought in
         /// the Shop). Null: <see cref="Tutorial.GoalPlace"/> works it out.</summary>
         public string Place;
+        /// <summary>Cooking: the goal's first cook always burns (so the player meets burning) and the rest never do.</summary>
+        public bool FirstBurns;
     }
 
     /// <summary>One step of the tutorial: Foreman Hale's lines, then what to do. A step without goals is a Talk step
@@ -47,8 +49,6 @@ namespace Lemrov
         public readonly List<string> Reveals = new List<string>();
         /// <summary>Paid when the step is done.</summary>
         public long Coins;
-        /// <summary>Items given when the step is done.</summary>
-        public readonly List<ItemStack> Items = new List<ItemStack>();
 
         public bool IsTalk { get { return Goals.Count == 0; } }
     }
@@ -62,6 +62,8 @@ namespace Lemrov
         /// <summary>Sidebar entries a new profile starts with.</summary>
         public readonly List<string> Start = new List<string>();
         public readonly List<TutorialStep> Steps = new List<TutorialStep>();
+        /// <summary>What the player ends up with from the work itself (shown with the coins in Hale's offer).</summary>
+        public readonly List<ItemStack> Keeps = new List<ItemStack>();
     }
 
     /// <summary>Saved tutorial progress, and the one-time tips already shown. A default one is "no tutorial" (finished):
@@ -182,20 +184,64 @@ namespace Lemrov
             return n;
         }
 
-        /// <summary>Items over every step, summed by item, in the order they are first given.</summary>
-        public static List<ItemStack> TotalItems(GameContent c)
+        /// <summary>The current step's goal worked at this node (not one bought elsewhere), or -1.</summary>
+        static int GoalAt(GameContent c, GameState s, NodeDef node)
         {
-            var list = new List<ItemStack>();
-            if (c.Tutorial == null) return list;
-            foreach (var st in c.Tutorial.Steps)
-                foreach (var it in st.Items)
-                {
-                    int i = list.FindIndex(x => x.ItemId == it.ItemId);
-                    if (i < 0) list.Add(it);
-                    else list[i] = new ItemStack(it.ItemId, list[i].Count + it.Count);
-                }
-            return list;
+            var step = Current(c, s);
+            if (step == null || node == null) return -1;
+            for (int i = 0; i < step.Goals.Count; i++)
+            {
+                var g = step.Goals[i];
+                if (g.Place == null && g.NodeId == node.Id && g.SkillId == node.SkillId) return i;
+            }
+            return -1;
         }
+
+        /// <summary>How many more of an item drops may bring while the current step wants it from a node: the player
+        /// collects only what the step needs. long.MaxValue when the step doesn't count it.</summary>
+        public static long Room(GameContent c, GameState s, string itemId)
+        {
+            var step = Current(c, s);
+            if (step == null) return long.MaxValue;
+            string key = Stat.ItemGained(itemId);
+            for (int i = 0; i < step.Goals.Count; i++)
+            {
+                var g = step.Goals[i];
+                if (g.Place == null && g.NodeId != null && g.StatKey == key) return g.Count - GoalDone(c, s, i);
+            }
+            return long.MaxValue;
+        }
+
+        /// <summary>Why this node can't be worked now: its goal in the current step is already met ("talk to Hale"), or
+        /// null.</summary>
+        public static string NodeFull(GameContent c, GameState s, NodeDef node)
+        {
+            int i = GoalAt(c, s, node);
+            if (i < 0 || GoalDone(c, s, i) < Current(c, s).Goals[i].Count) return null;
+            var npc = c.Npc(c.Tutorial.NpcId);
+            return c.Tutorial.Name + ": that's all " + (npc != null ? npc.Name : "the foreman") + " needs. Talk to him";
+        }
+
+        /// <summary>Cooking under a <see cref="TutorialGoal.FirstBurns"/> goal: true for its first cook (it burns), false
+        /// for the rest (they don't). Null: the normal burn roll.</summary>
+        public static bool? ForcedBurn(GameContent c, GameState s, NodeDef node)
+        {
+            int i = GoalAt(c, s, node);
+            if (i < 0 || !Current(c, s).Goals[i].FirstBurns) return null;
+            return GoalDone(c, s, i) == 0;
+        }
+
+        /// <summary>Nodes kept out of sight while the tutorial runs: Mining shows only the copper it wants, Smithing the
+        /// copper sword only on the step that asks for one (the rest of the bars are Hale's).</summary>
+        public static bool HidesNode(GameContent c, GameState s, string nodeId)
+        {
+            if (!Active(s) || Array.IndexOf(Hidden, nodeId) < 0) return false;
+            var step = Current(c, s);
+            if (step != null) foreach (var g in step.Goals) if (g.NodeId == nodeId) return false;
+            return true;
+        }
+
+        static readonly string[] Hidden = { "rock_tin", "rock_clay", "smith_copper_sword" };
 
         /// <summary>The open goal (if any) worked at this node or monster: its card gets the quest glow.</summary>
         public static bool Wants(GameContent c, GameState s, string nodeId, string monsterId)
@@ -306,6 +352,8 @@ namespace Lemrov
             Action<string, string> key = (where, k) =>
                 need(c.Skill(k) != null || Array.IndexOf(Keys, k) >= 0, where + ": unknown sidebar key " + k);
             foreach (var k in def.Start) key("tutorial start", k);
+            foreach (var it in def.Keeps) need(c.Item(it.ItemId) != null && it.Count > 0, "tutorial keeps: bad item " + it.ItemId);
+            foreach (var id in Hidden) need(c.SkillList.Exists(sk => sk.Node(id) != null), "tutorial hides an unknown node " + id);
             foreach (var st in def.Steps)
             {
                 unique("tutorial step", st.Id);
@@ -315,7 +363,6 @@ namespace Lemrov
                 foreach (var l in st.Lines) need(l.Speaker == DialogueLine.Player || c.Npc(l.Speaker) != null, st.Id + ": unknown speaker " + l.Speaker);
                 foreach (var k in st.Reveals) key(st.Id, k);
                 if (st.Opens != null) key(st.Id + " opens", st.Opens);
-                foreach (var it in st.Items) need(c.Item(it.ItemId) != null && it.Count > 0, st.Id + ": bad item reward " + it.ItemId);
                 foreach (var g in st.Goals)
                 {
                     need(!string.IsNullOrEmpty(g.StatKey) && g.Count > 0 && !string.IsNullOrEmpty(g.Label), st.Id + ": a goal needs a statistic, a count and a label");

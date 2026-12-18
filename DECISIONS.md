@@ -12,6 +12,17 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: First Day rewards and pacing
+- Decision: no item rewards (the Shrimp and Hen are dropped); coins round up to 1,000 with 150 more at the finish
+  (farewell 250 -> 400; the new sword step pays 50 and the dummies 100 -> 50 to keep 1,000). The offer's REWARDS header
+  is centred and folds; it lists what the work leaves you with. Each step lets you collect only what it needs. The food
+  step is 10 shrimp: the first always burns, the rest never do. During the tutorial Tin, Clay and the Copper Sword are
+  hidden; a new step (after cooking) has Hale ask for one Copper Sword for the fight, and only one can be made.
+- Why: "remove the shrimp and hen. round up the quest coin reward to 1k, with 150 being awarded on quest completion";
+  "let the player only collect up to the amount needed"; "the first shrimp always burns so you learn about the burn
+  chance"; "hide the copper sword but have hale ask the player to make one, and only allow them to make one, for combat".
+- Rejected: item rewards (approved earlier today, now reversed).
+
 ## 2026-12-18: The tutorial starts with Hale's offer (accept or decline)
 - Decision: a new profile can't click anything until Hale's "First Day" offer comes up, at once, with an animated
   entrance. The player accepts the quest or declines the tutorial; declining warns about the coins and items they'd

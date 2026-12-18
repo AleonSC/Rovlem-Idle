@@ -45,6 +45,14 @@ namespace Lemrov
             return null;
         }
 
+        /// <summary>After an action at a node: once its goal in the current step is met, the job stops (the player
+        /// collects only what the step needs; <see cref="Tutorial.Room"/> caps the drops).</summary>
+        void TutorialNodeWorked(NodeDef node)
+        {
+            if (Tutorial.NodeFull(Content, State, node) == null) return;
+            StopAction(Content.Tutorial.Name + ": done here. Talk to " + Content.Npc(Content.Tutorial.NpcId).Name);
+        }
+
         /// <summary>The offer's Accept: the quest starts (step 1's dialog opens next).</summary>
         public void AcceptTutorial()
         {
@@ -88,7 +96,6 @@ namespace Lemrov
                 RaiseItemGained(ItemIds.Coins, step.Coins);
                 State.Stats.Add(Stat.CoinsFromTutorial, step.Coins);
             }
-            foreach (var i in step.Items) GainItem(i.ItemId, i.Count);
             foreach (var k in step.Reveals) t.Revealed.Add(k);
             t.Step++;
             if (t.Step >= def.Steps.Count) { t.Done = true; t.Baselines.Clear(); }

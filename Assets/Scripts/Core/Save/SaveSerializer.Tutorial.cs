@@ -8,8 +8,9 @@ namespace Lemrov.Save
     public static partial class SaveSerializer
     {
         /// <summary>The tutorial's step order: bump it when a step goes in before shipped ones, and remap older saves'
-        /// step indices in <see cref="ReadTutorial"/>. 2: the "pen" step went in at index 6, before the farewell.</summary>
-        const int TutorialOrder = 2;
+        /// step indices in <see cref="ReadTutorial"/>. 2: the "pen" step went in at index 6, before the farewell. 3: the
+        /// "sword" step went in at index 4, before the fight.</summary>
+        const int TutorialOrder = 3;
 
         static void WriteTutorial(GameState s, Dictionary<string, object> d)
         {
@@ -54,6 +55,12 @@ namespace Lemrov.Save
                 // Order 1 had no "pen" step: its farewell (index 6) is now index 7.
                 if (t.Step >= 6) t.Step++;
                 if (t.Seen >= 6 && t.Seen < int.MaxValue) t.Seen++;
+            }
+            if (Json.GetInt(e, "order", 1) < 3)
+            {
+                // Order 2 had no "sword" step: the fight (index 4) and everything after it moved up one.
+                if (t.Step >= 4) t.Step++;
+                if (t.Seen >= 4 && t.Seen < int.MaxValue) t.Seen++;
             }
             var baselines = Json.GetArray(e, "baselines");
             if (baselines != null) foreach (var b in baselines) t.Baselines.Add(Num(b));

@@ -232,11 +232,16 @@ and, at 99, gloves with a perk of their own.
 - **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15% (the icon square at the bar's left instead opens the skill being trained, or Combat); hired and temp workers keep their own pace. When idle, the bar reads "Idle: Click to resume last activity" and clicking it starts the last action again. In the work scene each worker
   stands over a thin bar of their own swing (red while stunned, purple while knocked out). A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
-- **Tutorial**: "First Day", 8 steps with Foreman Hale, who welcomes you to Lemrov, the starting town; sidebar entries open as you go.
-  A new profile first sees Hale's offer, animated in over the whole screen (nothing else can be clicked): the rewards over
-  the whole quest (850 coins, 10 Shrimp, a Hen) and **Accept quest** or **Decline tutorial**. Declining asks again,
-  listing what is lost and that First Day can't be taken later; it opens everything at once with no rewards. The
-  Shrimp come with the cooking step (food for the fight), the Hen with the farewell.
+- **Tutorial**: "First Day", 9 steps with Foreman Hale, who welcomes you to Lemrov, the starting town; sidebar entries open as you go.
+  A new profile first sees Hale's offer, animated in over the whole screen (nothing else can be clicked): the rewards
+  (a centred REWARDS header that folds away: 1,000 coins, 150 of them extra for finishing, and what the work leaves you
+  with: 10 Normal Logs, 4 Copper Bars, a Copper Sword, 9 Shrimp, 1 Burnt Food, a Hen) and **Accept quest** or
+  **Decline tutorial**. Declining asks again, listing what is lost and that First Day can't be taken later; it opens
+  everything at once with no rewards. Steps: 10 logs, 5 copper ore, 5 copper bars, catch and cook 10 shrimp, smith a
+  copper sword, beat 3 straw dummies, sell something, buy and tend a hen, then the farewell.
+  You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
+  again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
+  the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
 
 ## Money
 Coins come from selling (Shop → Sell), Thieving, combat, wages, dailies and achievements. They go to tools,

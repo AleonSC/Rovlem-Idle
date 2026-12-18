@@ -1248,7 +1248,9 @@ namespace Lemrov.Unity.UI
                 bool active = false;
                 foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
                 Root.EnableInClassList("active", active);
-                Root.EnableInClassList("tutorial-hidden", unlockedCount == 0 && Tutorial.Active(game.State)); // nothing open yet
+                bool anyShown = false; // the tutorial hides a few nodes (Tutorial.HidesNode): a group of only those hides too
+                foreach (var c in cards) if (!Tutorial.HidesNode(game.Content, game.State, c.Node.Id)) anyShown = true;
+                Root.EnableInClassList("tutorial-hidden", (unlockedCount == 0 && Tutorial.Active(game.State)) || !anyShown); // nothing open yet
                 // The tutorial's node is in here and the group is folded: the guide points at the header to open it.
                 bool guided = false;
                 if (!Root.ClassListContains("open")) foreach (var c in cards) if (Tutorial.Guides(game.Content, game.State, c.Node.Id, null)) guided = true;
@@ -1262,7 +1264,7 @@ namespace Lemrov.Unity.UI
                 }
                 unlockedCount = unlocked;
                 Root.EnableInClassList("locked", unlocked == 0);
-                Root.EnableInClassList("tutorial-hidden", unlocked == 0 && Tutorial.Active(game.State));
+                Root.EnableInClassList("tutorial-hidden", (unlocked == 0 && Tutorial.Active(game.State)) || !anyShown);
                 // A rank's group (Sailing: "Skipper") waits for the rank as well as the level.
                 var rank = cards.Count > 0 ? Ranks.Needed(game.Content, cards[0].Node) : null;
                 bool rankLocked = rank != null && game.Rank(cards[0].Node.SkillId) < rank.Index;
@@ -1558,8 +1560,9 @@ namespace Lemrov.Unity.UI
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;
-                // During the tutorial a locked node isn't shown at all (it appears when it opens).
-                Root.EnableInClassList("tutorial-hidden", locked && Tutorial.Active(game.State));
+                // During the tutorial a locked node isn't shown at all (it appears when it opens), nor are the rocks
+                // First Day doesn't use (Mining shows only copper).
+                Root.EnableInClassList("tutorial-hidden", (locked && Tutorial.Active(game.State)) || Tutorial.HidesNode(game.Content, game.State, Node.Id));
                 if (Node.Plot)
                 {
                     RefreshPlot(ss, statsChanged, locked);

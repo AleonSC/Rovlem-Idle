@@ -149,17 +149,23 @@
 .tutorial-offer-npc { margin-top: 4px; }
 .tutorial-offer-steps { font-size: 12px; -unity-text-align: middle-center; white-space: normal; margin: 8px 0 10px 0; }
 .tutorial-offer-section { margin: 4px 0 8px 0; }
-.tutorial-offer-rewards { justify-content: center; margin-bottom: 14px; }
+.tutorial-offer-rewards-head { justify-content: center; align-items: center; margin: 4px 0 8px 0; }
+.tutorial-offer-rewards-kicker { flex-grow: 0; }
+.tutorial-offer-chevron { width: 12px; height: 12px; margin-left: 6px; transition-property: rotate; transition-duration: 0.15s; }
+.tutorial-offer-rewards-head.folded .tutorial-offer-chevron { rotate: -90deg; }
+.tutorial-offer-rewards-head:hover .kicker-text { color: var(--gold-bright); }
+.tutorial-offer-rewards { justify-content: center; flex-wrap: wrap; }
+.tutorial-offer-rewards-note { -unity-text-align: middle-center; margin: 6px 0 12px 0; }
 .tutorial-offer-tile {
-    width: 96px; align-items: center; padding: 10px 6px 8px 6px; margin: 0 5px;
+    width: 84px; align-items: center; padding: 8px 4px 6px 4px; margin: 0 4px 8px 4px;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
     opacity: 0; scale: 0.3 0.3; transition-property: opacity, scale; transition-duration: 0.3s; transition-timing-function: ease-out-back;
 }
 .tutorial-offer-tile.in { opacity: 1; scale: 1 1; }
-.tutorial-offer-tile-well { width: 52px; height: 52px; }
+.tutorial-offer-tile-well { width: 48px; height: 48px; }
 .tutorial-offer-tile-icon { width: 40px; height: 40px; }
 .tutorial-offer-tile-num { font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); margin-top: 6px; }
-.tutorial-offer-tile-name { font-size: 11px; }
+.tutorial-offer-tile-name { font-size: 11px; white-space: normal; -unity-text-align: middle-center; }
 .tutorial-offer-foot { align-items: center; margin-top: 14px; }
 .tutorial-offer-foot > .spacer { flex-grow: 1; }
 .tutorial-offer .tutorial-offer-foot { opacity: 0; transition-property: opacity; transition-duration: 0.3s; }

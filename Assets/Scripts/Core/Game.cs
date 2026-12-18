@@ -191,7 +191,7 @@ namespace Lemrov
             if (locked != null) return locked;
             if (node.Pyre != null && Devotion.Patron(Content, State) == null) return "Choose a patron god first";
             if (!HasInputs(node)) return "Missing materials";
-            return null;
+            return Tutorial.NodeFull(Content, State, node);
         }
 
         public bool StartSkill(string skillId, string nodeId, out string reason)
@@ -506,6 +506,8 @@ namespace Lemrov
             long n = (long)rng.Range(d.Min, d.Max) * multiplier;
             if (n <= 0) return;
             string id = d.OneOf != null ? d.OneOf[rng.Range(0, d.OneOf.Length - 1)] : d.ItemId;
+            n = Math.Min(n, Tutorial.Room(Content, State, id)); // the tutorial: only what the step needs
+            if (n <= 0) return;
             GainItem(id, n);
             if (gained != null) gained.Add(new ItemStack(id, n));
         }
@@ -535,8 +537,10 @@ namespace Lemrov
         /// </summary>
         internal bool RollBurn(NodeDef node, List<ItemStack> gained, IRng rng)
         {
-            double chance = Burning.Chance(Content, State, node);
-            if (chance <= 0 || rng.NextDouble() >= chance) return false;
+            var forced = Tutorial.ForcedBurn(Content, State, node); // the tutorial: the first shrimp burns, the rest don't
+            if (forced.HasValue && !forced.Value) return false;
+            double chance = forced.HasValue ? 1 : Burning.Chance(Content, State, node);
+            if (chance <= 0 || (!forced.HasValue && rng.NextDouble() >= chance)) return false;
             GainDrop(Burning.ItemId, 1, gained, rng);
             return true;
         }
@@ -737,6 +741,7 @@ namespace Lemrov
         {
             if (ActionCompleted != null) ActionCompleted(info);
             if (!info.Failed && current is SkillAction && ((SkillAction)current).Node.QuestId != null) QuestNodeWorked(info.NodeId);
+            if (!info.Failed && current is SkillAction && Tutorial.Active(State)) TutorialNodeWorked(((SkillAction)current).Node);
             var q = State.QueueActive;
             CountForQueue(q != null && !q.IsCombat && q.SkillId == info.SkillId && q.NodeId == info.NodeId);
         }

@@ -37,11 +37,26 @@ namespace Lemrov.Unity.UI
                 "New face, eh? I'm short of hands. Help me out today and I'll show you how the camp works, and pay you for it."), typing);
             line.AddToClassList("tutorial-offer-line");
             card.Add(line);
-            card.Add(Ui.Text(def.Steps.Count + " short steps: chop, mine, smith, fish and cook, fight, sell, keep a hen.", "dim", "tutorial-offer-steps"));
-            card.Add(Banner.Section("REWARDS", "over the whole quest", "tutorial-offer-section"));
+            card.Add(Ui.Text(def.Steps.Count + " short steps: chop, mine, smith, fish and cook, make a sword, fight, sell, keep a hen.", "dim", "tutorial-offer-steps"));
+            // REWARDS, centred; a click folds the tiles away and back.
+            var rewardsHead = Ui.Div("row", "tutorial-offer-rewards-head");
+            Label rewardsText;
+            rewardsHead.Add(Banner.Kicker("REWARDS", out rewardsText, "tutorial-offer-rewards-kicker"));
+            rewardsHead.Add(Art.Sprite(Art.Load("Ui", "chevron_down"), Art.Px1, "Show or hide", "tutorial-offer-chevron"));
+            card.Add(rewardsHead);
             var tiles = Ui.Div("row", "tutorial-offer-rewards");
             foreach (var r in Rewards(c)) tiles.Add(Tile(c, r));
             card.Add(tiles);
+            var rewardsNote = Ui.Text("Coins from Hale, and what you make along the way", "dim", "small", "tutorial-offer-rewards-note");
+            card.Add(rewardsNote);
+            Ui.OnClick(rewardsHead, e =>
+            {
+                bool fold = !rewardsHead.ClassListContains("folded");
+                rewardsHead.EnableInClassList("folded", fold);
+                Ui.Show(tiles, !fold);
+                Ui.Show(rewardsNote, !fold);
+            });
+            HoverCard.Hint(rewardsHead, "Show or hide the rewards");
             card.Add(Banner.Rule("tutorial-offer-rule"));
 
             var foot = Ui.Div("row", "tutorial-offer-foot");
@@ -99,7 +114,7 @@ namespace Lemrov.Unity.UI
             card.Add(TutorialWindow.Line(game, new DialogueLine(def.NpcId, "Suit yourself. But the pay goes to whoever does the work."), typing));
             card.Add(Banner.Section("YOU WILL MISS OUT ON", null, "tutorial-offer-section"));
             var lost = Ui.Div("tutorial-decline-lost");
-            foreach (var r in Rewards(c))
+            foreach (var r in new[] { new ItemStack(ItemIds.Coins, Tutorial.TotalCoins(c)) })
             {
                 var row = Ui.Div("row", "tutorial-decline-item");
                 row.Add(Banner.Well(Art.Sprite(Art.Item(r.ItemId), Art.Px1, c.ItemName(r.ItemId), "tutorial-decline-icon"), "tutorial-decline-well"));
@@ -129,13 +144,13 @@ namespace Lemrov.Unity.UI
             UiRoot.After(0.2f, () => typing[0].Play());
         }
 
-        /// <summary>The coins then each item, summed over every step.</summary>
+        /// <summary>The coins over every step, then what the work leaves the player with (TutorialDef.Keeps).</summary>
         static List<ItemStack> Rewards(GameContent c)
         {
             var list = new List<ItemStack>();
             long coins = Tutorial.TotalCoins(c);
             if (coins > 0) list.Add(new ItemStack(ItemIds.Coins, coins));
-            list.AddRange(Tutorial.TotalItems(c));
+            list.AddRange(c.Tutorial.Keeps);
             return list;
         }
 

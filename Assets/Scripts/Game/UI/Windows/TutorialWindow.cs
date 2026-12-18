@@ -72,7 +72,7 @@ namespace Lemrov.Unity.UI
                 rest.Add(section);
                 rest.Add(row);
             }
-            else if (step.Coins > 0 || step.Items.Count > 0)
+            else if (step.Coins > 0)
             {
                 var row = Ui.Div("row", "tutorial-objective-row", "talk");
                 row.Add(RewardBox(c, step));
@@ -179,7 +179,7 @@ namespace Lemrov.Unity.UI
             return Art.Skill(g.SkillId);
         }
 
-        /// <summary>REWARD: the step's coins, items and what it opens.</summary>
+        /// <summary>REWARD: the step's coins and what it opens.</summary>
         static VisualElement RewardBox(GameContent c, TutorialStep step)
         {
             var box = Ui.Div("tutorial-reward");
@@ -191,14 +191,6 @@ namespace Lemrov.Unity.UI
                 coins.Add(Ui.Text(Format.Whole(step.Coins), "tutorial-reward-num"));
                 coins.Add(Ui.Text("coins", "tutorial-reward-word"));
                 box.Add(coins);
-            }
-            foreach (var it in step.Items)
-            {
-                var row = Ui.Div("row", "tutorial-reward-coins");
-                row.Add(Art.Sprite(Art.Item(it.ItemId), 16, c.ItemName(it.ItemId), "tutorial-reward-icon"));
-                row.Add(Ui.Text(Format.Whole(it.Count), "tutorial-reward-num"));
-                row.Add(Ui.Text(c.ItemName(it.ItemId), "tutorial-reward-word"));
-                box.Add(row);
             }
             string opens = OpensText(c, step);
             if (opens != null) box.Add(Ui.Text(opens, "dim", "small", "tutorial-reward-opens"));

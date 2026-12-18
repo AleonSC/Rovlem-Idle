@@ -19,7 +19,7 @@ namespace Lemrov
             return s;
         }
 
-        /// <summary>Eight steps, each teaching one thing: idling a node, switching skills, processing, food, combat,
+        /// <summary>Nine steps, each teaching one thing: idling a node, switching skills, processing, food, a weapon, combat,
         /// selling, keeping animals, and offline progress. Saves store the step's index: a step added before shipped ones
         /// needs a <see cref="Save.SaveSerializer"/> tutorial order bump (ReadTutorial).</summary>
         static void TutorialContent(GameContent c)
@@ -56,21 +56,29 @@ namespace Lemrov
             s.Reveals.Add("cooking");
             HandIn(s, "Five copper bars, fresh from the forge.", "Still warm! These will make fine tools one day.", "Show him");
 
-            s = TStep(t, "food", "Catch and cook 5 Shrimp", "Gone fishing", "fishing", 75,
+            s = TStep(t, "food", "Catch and cook 10 Shrimp", "Gone fishing", "fishing", 75,
                 Say(hale, "Good bars. Now, nobody fights on an empty stomach."),
-                Say(hale, "Catch some shrimp and cook them. Cooked food heals you in a fight, and you eat it on your own when you're hurt."));
-            s.Goals.Add(Goal(Stat.ItemGained("raw_shrimp"), 5, "Catch Raw Shrimp", "raw_shrimp", "fishing", "spot_shrimp"));
-            s.Goals.Add(Goal(Stat.ItemGained("shrimp"), 5, "Cook Shrimp", "shrimp", "cooking", "cook_shrimp"));
-            s.Items.Add(new ItemStack("shrimp", 10)); // food for the fight step
+                Say(hale, "Catch ten shrimp and cook them. Cooked food heals you in a fight, and you eat it on your own when you're hurt."),
+                Say(hale, "Mind the fire. A new cook burns some, and burnt food is good for nothing. You burn less as you get better."));
+            s.Goals.Add(Goal(Stat.ItemGained("raw_shrimp"), 10, "Catch Raw Shrimp", "raw_shrimp", "fishing", "spot_shrimp"));
+            s.Goals.Add(Goal(Stat.NodeActions("cook_shrimp"), 10, "Cook Shrimp", "shrimp", "cooking", "cook_shrimp"));
+            s.Goals[1].FirstBurns = true; // one burns, so the player meets burning; the other nine don't
             s.Reveals.Add(Tutorial.Combat);
             s.Reveals.Add(Tutorial.Gear);
             s.Reveals.Add(SkillIds.Melee);
             s.Reveals.Add(SkillIds.Ranged);
             s.Reveals.Add(SkillIds.Magic);
             s.Reveals.Add(SkillIds.Hitpoints);
-            HandIn(s, "Shrimp, caught and cooked.", "Smells right. Keep a few on you.", "Show him");
+            HandIn(s, "Shrimp, caught and cooked. Well, nine of them.", "Burnt the first, eh? Everyone does. Keep the good ones on you.", "Show him");
 
-            s = TStep(t, "fight", "Beat 3 Straw Dummies", "To the yard", Tutorial.Combat, 100,
+            s = TStep(t, "sword", "Smith a Copper Sword", "Back to the forge", "smithing", 50,
+                Say(hale, "Good. Before I send you to the yard, you'll want a blade."),
+                Say(hale, "Back to the forge: one copper bar makes a copper sword. Just the one, mind. I'm keeping the rest of those bars."),
+                Say(hale, "Then put it on. What you wear is under the Gear button at the top."));
+            s.Goals.Add(Goal(Stat.ItemGained("copper_sword"), 1, "Smith a Copper Sword", "copper_sword", "smithing", "smith_copper_sword"));
+            HandIn(s, "One copper sword.", "Bit soft, but it'll do for straw.", "Show him");
+
+            s = TStep(t, "fight", "Beat 3 Straw Dummies", "To the yard", Tutorial.Combat, 50,
                 Say(hale, "Let's see your sword arm. The Training Yard's dummies won't hurt you much."),
                 Say(hale, "Fighting runs on its own too. Your weapon picks your style: Melee, Ranged or Magic. Pick your food with the Food button in the Combat panel."));
             s.Goals.Add(Goal(Stat.Kills("straw_dummy"), 3, "Beat Straw Dummies", null, null, null, "straw_dummy"));
@@ -93,7 +101,7 @@ namespace Lemrov
             s.Goals.Add(Goal(Stat.AnimalCare, 2, "Tend her (play or groom)", "egg", "husbandry"));
             HandIn(s, "One hen, settled in.", "She'll lay for you now. Keep her happy and she'll keep you in eggs.", "Show him");
 
-            s = TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 250,
+            s = TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 400, // 150 more for finishing: 1,000 in all
                 Say(hale, "That's the work. Gather, make, fight, sell, and keep a few animals."),
                 Say(hale, "One more thing: leave a job running when you go. You keep at it while you're away, up to a day, and I'll tell you what you made when you're back."),
                 Say(you, "And the rest of the camp?"),
@@ -102,7 +110,14 @@ namespace Lemrov
                 Say(hale, "Someday someone will. Could be you."),
                 Say(you, "Have you SEEN my stats? Combat level {combat}. I hit for {maxhit}."),
                 Say(hale, "Then you'd best get to work. It's in your quest log, and it isn't going anywhere."));
-            s.Items.Add(new ItemStack("hen", 1)); // a second hen for the pen
+
+            // What the work leaves you with (Hale's offer lists it with the coins).
+            t.Keeps.Add(new ItemStack("log_normal", 10));
+            t.Keeps.Add(new ItemStack("bar_copper", 4));
+            t.Keeps.Add(new ItemStack("copper_sword", 1));
+            t.Keeps.Add(new ItemStack("shrimp", 9));
+            t.Keeps.Add(new ItemStack(Burning.ItemId, 1));
+            t.Keeps.Add(new ItemStack("hen", 1));
         }
     }
 }

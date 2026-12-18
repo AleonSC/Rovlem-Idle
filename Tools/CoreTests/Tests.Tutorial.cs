@@ -39,19 +39,49 @@ static partial class Tests
         long total = 0;
         foreach (var st in content.Tutorial.Steps) total += st.Coins;
         Check(Tutorial.TotalCoins(content) == total && total > 0, "total coins: " + total);
-        var items = Tutorial.TotalItems(content);
-        Check(items.Exists(i => i.ItemId == "shrimp" && i.Count == 10) && items.Exists(i => i.ItemId == "hen" && i.Count == 1), "item rewards: 10 Shrimp, a Hen");
+        Check(total == 1000 && content.Tutorial.Steps[content.Tutorial.Steps.Count - 1].Coins == 400, "1,000 coins, 400 of them for finishing: " + total);
+        Check(content.Tutorial.Keeps.Exists(i => i.ItemId == "shrimp" && i.Count == 9) && content.Tutorial.Keeps.Exists(i => i.ItemId == Burning.ItemId && i.Count == 1),
+            "the offer lists what the work leaves: 9 Shrimp, 1 Burnt Food");
+    }
 
-        // Each step's items arrive with it.
-        var it = TutorialGame(3);
-        while (Tutorial.Active(it.State))
+    /// <summary>The player collects only what a step needs (the job stops, extra drops are cut), the first shrimp
+    /// burns and the rest don't, and Mining and Smithing hide what First Day doesn't use.</summary>
+    static void TutorialCollectOnly()
+    {
+        string why;
+        for (int seed = 1; seed <= 5; seed++)
         {
-            var step = Tutorial.Current(content, it.State);
-            var before = new Dictionary<string, long>();
-            foreach (var r in step.Items) before[r.ItemId] = it.State.Bank.Count(r.ItemId);
-            it.DevTutorialStep();
-            foreach (var r in step.Items) Check(it.State.Bank.Count(r.ItemId) == before[r.ItemId] + r.Count, step.Id + " gives " + r);
+            var g = TutorialGame(seed);
+            g.TutorialContinue();
+            Check(g.StartSkill("woodcutting", "tree_normal", out why), why);
+            for (int i = 0; i < 600 && !g.IsIdle; i++) g.Tick(5);
+            Check(g.IsIdle && g.State.Bank.Count("log_normal") == 10, "logs: the job stops at exactly 10: " + g.State.Bank.Count("log_normal"));
+            Check(!g.StartSkill("woodcutting", "tree_normal", out why) && why != null, "the tree can't be worked again before the hand-in");
+            Check(g.StartSkill("woodcutting", "tree_oak", out why) || why != null, "other nodes follow their own rules");
+
+            // On to the food step.
+            g.StopAction();
+            while (g.State.Tutorial.Step < 3) g.DevTutorialStep();
+            g.TutorialContinue();
+            Check(g.StartSkill("fishing", "spot_shrimp", out why), why);
+            for (int i = 0; i < 2000 && !g.IsIdle; i++) g.Tick(5);
+            Check(g.State.Bank.Count("raw_shrimp") == 10, "shrimp: exactly 10 caught: " + g.State.Bank.Count("raw_shrimp"));
+            Check(g.StartSkill("cooking", "cook_shrimp", out why), why);
+            long burnt0 = g.State.Bank.Count(Burning.ItemId);
+            for (int i = 0; i < 20 && g.State.Bank.Count("shrimp") + g.State.Bank.Count(Burning.ItemId) == burnt0; i++) g.Tick(0.25);
+            Check(g.State.Bank.Count(Burning.ItemId) == burnt0 + 1 && g.State.Bank.Count("shrimp") == 0, "the first shrimp burns");
+            for (int i = 0; i < 600 && !g.IsIdle; i++) g.Tick(5);
+            Check(g.State.Bank.Count("shrimp") == 9 && g.State.Bank.Count(Burning.ItemId) == burnt0 + 1 && g.State.Bank.Count("raw_shrimp") == 0,
+                "the rest cook clean: 9 shrimp, 1 burnt: " + g.State.Bank.Count("shrimp"));
+            Check(Tutorial.StepMet(content, g.State), "ten cooks: hand it in");
+            g.TutorialContinue();
+            Check(Tutorial.ForcedBurn(content, g.State, content.Node("cooking", "cook_shrimp")) == null, "after the step: burning as usual");
         }
+        var t = TutorialGame();
+        Check(Tutorial.HidesNode(content, t.State, "rock_tin") && Tutorial.HidesNode(content, t.State, "rock_clay") && Tutorial.HidesNode(content, t.State, "smith_copper_sword")
+            && !Tutorial.HidesNode(content, t.State, "rock_copper"), "tutorial: tin, clay and the copper sword hidden");
+        t.SkipTutorial();
+        Check(!Tutorial.HidesNode(content, t.State, "rock_tin"), "after it: everything shows");
     }
 
     /// <summary>Idle a node until the tutorial's step moves on (or a time limit). With <paramref name="step"/> past the
@@ -63,6 +93,7 @@ static partial class Tests
         int from = g.State.Tutorial.Step;
         for (int i = 0; i < 600 && !Tutorial.StepMet(content, g.State); i++)
         {
+            if (g.IsIdle && Tutorial.NodeFull(content, g.State, content.Node(skillId, nodeId)) != null) break; // this goal's done
             if (g.IsIdle) Check(g.StartSkill(skillId, nodeId, out why), "start " + nodeId + ": " + why);
             g.Tick(5);
         }
@@ -106,6 +137,14 @@ static partial class Tests
         g.StopAction();
         WorkUntilStep(g, "cooking", "cook_shrimp", 4);
         Check(t.Step == 4 && Tutorial.Reached(content, g.State, Tutorial.Combat) && Tutorial.Reached(content, g.State, SkillIds.Melee), "shrimp: Combat and its skills");
+        Check(g.State.Bank.Count("shrimp") == 9 && g.State.Bank.Count(Burning.ItemId) == 1, "nine shrimp and one burnt");
+
+        // The sword: shown only now, and only one can be made.
+        Check(!Tutorial.HidesNode(content, g.State, "smith_copper_sword"), "the sword step shows the copper sword");
+        WorkUntilStep(g, "smithing", "smith_copper_sword", 5);
+        Check(t.Step == 5 && g.State.Bank.Count("copper_sword") == 1 && g.State.Bank.Count("bar_copper") == 4, "one sword, four bars left: "
+            + g.State.Bank.Count("copper_sword") + " / " + g.State.Bank.Count("bar_copper"));
+        Check(Tutorial.HidesNode(content, g.State, "smith_copper_sword"), "handed in: the sword hides again");
 
         string why;
         g.StopAction();
@@ -117,33 +156,33 @@ static partial class Tests
             if (g.IsIdle) Check(g.StartCombat("straw_dummy", out why), "fight: " + why);
             g.Tick(5);
         }
-        Check(t.Step == 4 && !Tutorial.Wants(content, g.State, null, "straw_dummy"), "three dummies: waiting for Hale, the tag gone");
+        Check(t.Step == 5 && !Tutorial.Wants(content, g.State, null, "straw_dummy"), "three dummies: waiting for Hale, the tag gone");
         Check(!Tutorial.ShowsMonster(content, g.State, "wooden_dummy"), "waiting for Hale: still only the Straw Dummy");
         g.TutorialContinue();
-        Check(t.Step == 5 && Tutorial.Reached(content, g.State, Tutorial.Shop), "three dummies: the Shop opens");
+        Check(t.Step == 6 && Tutorial.Reached(content, g.State, Tutorial.Shop), "three dummies: the Shop opens");
         Check(Tutorial.ShowsMonster(content, g.State, "wooden_dummy"), "handed in: every monster shows");
         g.StopAction();
         g.SellItem("log_normal", 1);
         g.Tick(1.5);
-        Check(t.Step == 5 && Tutorial.StepMet(content, g.State), "a sale: hand it in");
+        Check(t.Step == 6 && Tutorial.StepMet(content, g.State), "a sale: hand it in");
         g.TutorialContinue();
-        Check(t.Step == 6 && Tutorial.Reached(content, g.State, "husbandry") && Tutorial.Wants(content, g.State, "hen", null), "a sale: Husbandry opens, the hen wanted");
+        Check(t.Step == 7 && Tutorial.Reached(content, g.State, "husbandry") && Tutorial.Wants(content, g.State, "hen", null), "a sale: Husbandry opens, the hen wanted");
         Check(g.BuySupply("hen", 1, out why), "buy a hen: " + why);
         Check(g.PlaceAnimal(0, "hen", out why), "place the hen: " + why);
         Check(!Tutorial.StepMet(content, g.State) && Tutorial.GoalDone(content, g.State, 0) == 1, "a hen: one goal of two");
         Check(g.StartTending(0, CareKind.Play, out why), "tend: play: " + why);
         for (int i = 0; i < 60 && !Tutorial.StepMet(content, g.State); i++) g.Tick(1);
         g.StopAction();
-        Check(t.Step == 6 && Tutorial.StepMet(content, g.State), "played and groomed: hand it in");
+        Check(t.Step == 7 && Tutorial.StepMet(content, g.State), "played and groomed: hand it in");
         g.TutorialContinue();
-        Check(t.Step == 7 && !t.Done && Tutorial.Current(content, g.State).IsTalk, "the hen: the farewell waits");
+        Check(t.Step == 8 && !t.Done && Tutorial.Current(content, g.State).IsTalk, "the hen: the farewell waits");
         g.Tick(3600);
-        Check(t.Step == 7, "a Talk step never finishes by itself");
-        Check(ready == 7, "each goal step announced ready once: " + ready);
+        Check(t.Step == 8, "a Talk step never finishes by itself");
+        Check(ready == 8, "each goal step announced ready once: " + ready);
         long before = g.State.Bank.Count(ItemIds.Coins);
         g.TutorialContinue();
         Check(t.Done && !t.Skipped && !Tutorial.Active(g.State) && !Tutorial.DialogDue(content, g.State), "farewell: done");
-        Check(g.State.Bank.Count(ItemIds.Coins) == before + def.Steps[7].Coins, "the farewell pays");
+        Check(g.State.Bank.Count(ItemIds.Coins) == before + def.Steps[8].Coins, "the farewell pays");
         long paid = 0;
         foreach (var s in def.Steps) paid += s.Coins;
         Check(g.State.Stats.Get(Stat.CoinsFromTutorial) == paid, "every step's coins counted");
@@ -221,13 +260,21 @@ static partial class Tests
         var md = Lemrov.Util.Json.ParseObject(SaveSerializer.ToJson(mid.State));
         ((Dictionary<string, object>)md["tutorial"]).Remove("order");
         var m = SaveSerializer.FromJson(Lemrov.Util.Json.Write(md, false, null)).Tutorial;
-        Check(m.Step == 7 && m.Seen == 7 && content.Tutorial.Steps[m.Step].IsTalk, "an order-1 save on the farewell stays on it: " + m.Step);
+        Check(m.Step == 8 && m.Seen == 8 && content.Tutorial.Steps[m.Step].IsTalk, "an order-1 save on the farewell stays on it: " + m.Step);
         mid.State.Tutorial.Step = 5;
         mid.State.Tutorial.Seen = 4;
         md = Lemrov.Util.Json.ParseObject(SaveSerializer.ToJson(mid.State));
         ((Dictionary<string, object>)md["tutorial"]).Remove("order");
         m = SaveSerializer.FromJson(Lemrov.Util.Json.Write(md, false, null)).Tutorial;
-        Check(m.Step == 5 && m.Seen == 4, "earlier steps don't move");
+        Check(m.Step == 6 && m.Seen == 5, "an order-1 save on the fight: moved past the new sword step");
+        md = Lemrov.Util.Json.ParseObject(SaveSerializer.ToJson(mid.State));
+        ((Dictionary<string, object>)md["tutorial"]).Remove("order");
+        mid.State.Tutorial.Step = 3;
+        md = Lemrov.Util.Json.ParseObject(SaveSerializer.ToJson(mid.State));
+        ((Dictionary<string, object>)md["tutorial"])["order"] = 2L;
+        m = SaveSerializer.FromJson(Lemrov.Util.Json.Write(md, false, null)).Tutorial;
+        Check(m.Step == 3 && m.Seen == 5, "an order-2 save: steps before the sword don't move, those from it do");
+        mid.State.Tutorial.Step = 5;
         m = SaveSerializer.FromJson(SaveSerializer.ToJson(mid.State)).Tutorial;
         Check(m.Step == 5, "a current save isn't remapped");
     }
@@ -296,7 +343,7 @@ static partial class Tests
         var pen = content.Tutorial.Steps.Find(s => s.Id == "pen");
         Check(Tutorial.GoalPlace(pen, pen.Goals[0]) == Tutorial.Shop && Tutorial.GoalPlace(pen, pen.Goals[1]) == "husbandry",
             "the hen: bought in the Shop, tended in Husbandry");
-        g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep();
+        g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep(); g.DevTutorialStep();
         Check(Tutorial.Current(content, g.State) == pen, "dev steps reach the pen: " + Tutorial.Current(content, g.State).Id);
         g.MarkTutorialSeen();
         Check(Tutorial.GuidedBuy(content, g.State) == "hen" && !Tutorial.GuidesCare(content, g.State), "pen step: buy a hen first");

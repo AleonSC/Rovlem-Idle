@@ -52,6 +52,7 @@ static partial class Tests
         var clock = new FakeClock(T0);
         var pm = new ProfileManager(store, content, clock);
         var g = new Game(content, pm.Create("A"), new SystemRng(1));
+        g.SkipTutorial(); // First Day would stop the job at its 10 logs
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         g.SyncState();
