@@ -254,6 +254,7 @@ static partial class Tests
         Run("Quests: Beyond the Tear, named by Hale, opens with the Astral Rift; the Titan, the Reaper; live stats in lines", BeyondTheTearQuest);
         Run("Tutorial: a new profile plays First Day start to finish; steps open the sidebar and pay", TutorialPlaythrough);
         Run("Tutorial: Skip opens everything, pays nothing", TutorialSkip);
+        Run("Tutorial: a new profile gets Hale's offer first; accept starts it, decline skips; item rewards", TutorialOffer);
         Run("Tutorial: save round trip, offline steps, old saves load finished", TutorialSaveAndOffline);
         Run("Tutorial: one-time tips are due once, saved, and quiet during the tutorial", TutorialTips);
         Run("Tutorial: the guide points at the next open goal, one at a time", TutorialGuide);

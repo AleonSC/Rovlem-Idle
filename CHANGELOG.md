@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Tutorial: a new profile now opens on Foreman Hale's quest offer, which animates in and blocks the screen until you accept "First Day" or decline it. Declining warns what you'd miss. First Day now also gives 10 Shrimp (after the cooking step) and a Hen (at the farewell) on top of its 850 coins
 - Smithing: the lava river behind the recipe list now flows too, toward the wheel
 - Smithing: the lava works behind the recipe list now moves: the lava falls pour, the paddle wheel turns and the buckets climb the shaft to your furnace
 - Smithing: the lava lift behind the recipe list now always rises under your furnace, also when hired smiths share the forge; the cavern is wider, with a second lava fall

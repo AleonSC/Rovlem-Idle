@@ -534,6 +534,8 @@ namespace Lemrov.Unity.UI
             freshUnlocks.Clear();
             tutorialLayer = null;
             tipLayer = null;
+            if (offerLayer != null) offerLayer.RemoveFromHierarchy(); // another profile's offer
+            offerLayer = null;
             shownCoins = -1;
             shownSaveError = null;
             totalStamp = 0;
@@ -579,6 +581,7 @@ namespace Lemrov.Unity.UI
             windowHost.Add(gearWindow.Root);
             RefreshReach(true);
             Select(DefaultSelection());
+            OpenOfferIfDue();
             var warning = runner.Profiles.LoadWarning;
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
             // Saves live on one device: nudge now and then to keep a copy somewhere else.

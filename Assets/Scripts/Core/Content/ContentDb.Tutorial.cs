@@ -62,6 +62,7 @@ namespace Lemrov
                 Say(hale, "Catch some shrimp and cook them. Cooked food heals you in a fight, and you eat it on your own when you're hurt."));
             s.Goals.Add(Goal(Stat.ItemGained("raw_shrimp"), 5, "Catch Raw Shrimp", "raw_shrimp", "fishing", "spot_shrimp"));
             s.Goals.Add(Goal(Stat.ItemGained("shrimp"), 5, "Cook Shrimp", "shrimp", "cooking", "cook_shrimp"));
+            s.Items.Add(new ItemStack("shrimp", 10)); // food for the fight step
             s.Reveals.Add(Tutorial.Combat);
             s.Reveals.Add(Tutorial.Gear);
             s.Reveals.Add(SkillIds.Melee);
@@ -93,7 +94,7 @@ namespace Lemrov
             s.Goals.Add(Goal(Stat.AnimalCare, 2, "Tend her (play or groom)", "egg", "husbandry"));
             HandIn(s, "One hen, settled in.", "She'll lay for you now. Keep her happy and she'll keep you in eggs.", "Show him");
 
-            TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 250,
+            s = TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 250,
                 Say(hale, "That's the work. Gather, make, fight, sell, and keep a few animals."),
                 Say(hale, "One more thing: leave a job running when you go. You keep at it while you're away, up to a day, and I'll tell you what you made when you're back."),
                 Say(you, "And the rest of the camp?"),
@@ -102,6 +103,7 @@ namespace Lemrov
                 Say(hale, "Someday someone will. Could be you."),
                 Say(you, "Have you SEEN my stats? Combat level {combat}. I hit for {maxhit}."),
                 Say(hale, "Then you'd best get to work. It's in your quest log, and it isn't going anywhere."));
+            s.Items.Add(new ItemStack("hen", 1)); // a second hen for the pen
         }
     }
 }

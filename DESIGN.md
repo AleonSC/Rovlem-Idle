@@ -231,6 +231,10 @@ and, at 99, gloves with a perk of their own.
   stands over a thin bar of their own swing (red while stunned, purple while knocked out). A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 8 steps with Foreman Hale, who welcomes you to Lemrov, the starting town; sidebar entries open as you go.
+  A new profile first sees Hale's offer, animated in over the whole screen (nothing else can be clicked): the rewards over
+  the whole quest (850 coins, 10 Shrimp, a Hen) and **Accept quest** or **Decline tutorial**. Declining asks again,
+  listing what is lost and that First Day can't be taken later; it opens everything at once with no rewards. The
+  Shrimp come with the cooking step (food for the fight), the Hen with the farewell.
 
 ## Money
 Coins come from selling (Shop → Sell), Thieving, combat, wages, dailies and achievements. They go to tools,

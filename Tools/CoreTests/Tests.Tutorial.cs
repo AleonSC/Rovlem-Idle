@@ -6,12 +6,52 @@ using Lemrov.Util;
 
 static partial class Tests
 {
-    /// <summary>A brand-new profile (through ProfileManager, as the game makes one): the tutorial running.</summary>
-    static Game TutorialGame(int seed = 1)
+    /// <summary>A brand-new profile (through ProfileManager, as the game makes one): the tutorial running, its offer
+    /// accepted unless <paramref name="accept"/> is false.</summary>
+    static Game TutorialGame(int seed = 1, bool accept = true)
     {
         var pm = new ProfileManager(new MemorySaveStorage(), content, new FakeClock(T0));
         var g = new Game(content, pm.Create("New"), new SystemRng(seed));
+        if (accept) g.AcceptTutorial();
         return g;
+    }
+
+    static void TutorialOffer()
+    {
+        var g = TutorialGame(1, false);
+        var t = g.State.Tutorial;
+        Check(Tutorial.Active(g.State) && Tutorial.OfferDue(content, g.State) && !Tutorial.DialogDue(content, g.State),
+            "a new profile: Hale's offer first, not step 1's dialog");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(!back.Tutorial.Accepted && Tutorial.OfferDue(content, back), "the offer survives a reload");
+        var d = Lemrov.Util.Json.ParseObject(SaveSerializer.ToJson(g.State));
+        ((Dictionary<string, object>)d["tutorial"]).Remove("accepted");
+        Check(SaveSerializer.FromJson(Lemrov.Util.Json.Write(d, false, null)).Tutorial.Accepted, "a save from before the offer loads accepted");
+        g.AcceptTutorial();
+        Check(t.Accepted && !Tutorial.OfferDue(content, g.State) && Tutorial.DialogDue(content, g.State) && t.Step == 0, "accepted: step 1's dialog is due");
+
+        var no = TutorialGame(2, false);
+        long coins = no.State.Bank.Count(ItemIds.Coins);
+        no.SkipTutorial(); // Decline
+        Check(!Tutorial.Active(no.State) && !Tutorial.OfferDue(content, no.State) && no.State.Tutorial.Skipped, "declined: no tutorial, no offer");
+        Check(no.State.Bank.Count(ItemIds.Coins) == coins && Tutorial.Reached(content, no.State, "mining"), "nothing paid, everything open");
+
+        long total = 0;
+        foreach (var st in content.Tutorial.Steps) total += st.Coins;
+        Check(Tutorial.TotalCoins(content) == total && total > 0, "total coins: " + total);
+        var items = Tutorial.TotalItems(content);
+        Check(items.Exists(i => i.ItemId == "shrimp" && i.Count == 10) && items.Exists(i => i.ItemId == "hen" && i.Count == 1), "item rewards: 10 Shrimp, a Hen");
+
+        // Each step's items arrive with it.
+        var it = TutorialGame(3);
+        while (Tutorial.Active(it.State))
+        {
+            var step = Tutorial.Current(content, it.State);
+            var before = new Dictionary<string, long>();
+            foreach (var r in step.Items) before[r.ItemId] = it.State.Bank.Count(r.ItemId);
+            it.DevTutorialStep();
+            foreach (var r in step.Items) Check(it.State.Bank.Count(r.ItemId) == before[r.ItemId] + r.Count, step.Id + " gives " + r);
+        }
     }
 
     /// <summary>Idle a node until the tutorial's step moves on (or a time limit). With <paramref name="step"/> past the
@@ -134,6 +174,8 @@ static partial class Tests
         // Dev tools: start over, and skip a step without doing it.
         g.DevRestartTutorial();
         Check(Tutorial.Active(g.State) && t.Step == 0 && !t.Skipped && !Tutorial.Reached(content, g.State, "mining"), "restart: back to the logs, Mining hidden");
+        Check(Tutorial.OfferDue(content, g.State), "restart: Hale offers it again");
+        g.AcceptTutorial();
         g.DevTutorialStep();
         Check(t.Step == 1 && Tutorial.Reached(content, g.State, "mining") && Tutorial.DialogDue(content, g.State), "next step: on to Mining");
     }

@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: The tutorial starts with Hale's offer (accept or decline)
+- Decision: a new profile can't click anything until Hale's "First Day" offer comes up, at once, with an animated
+  entrance. The player accepts the quest or declines the tutorial; declining warns about the coins and items they'd
+  miss. Mockup `mockups/tutorial-intro` approved with item rewards: 10 Shrimp and a Hen join the 850 coins.
+- Why: "make it so players cant click anything before this pops up, and make it popup asap"; "warn they will miss out
+  on items and coins". Approved "with items".
+- Rejected: coins-only rewards.
+
 ## 2026-12-18: Smithing's lava works moves
 - Decision: the lava falls and the bucket lift on Smithing's backdrop are animated; the paddle wheel that drives the
   lift turns with it. Then the river flows too (rightward, the way the wheel's lower paddles push).

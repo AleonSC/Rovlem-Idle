@@ -47,6 +47,8 @@ namespace Lemrov
         public readonly List<string> Reveals = new List<string>();
         /// <summary>Paid when the step is done.</summary>
         public long Coins;
+        /// <summary>Items given when the step is done.</summary>
+        public readonly List<ItemStack> Items = new List<ItemStack>();
 
         public bool IsTalk { get { return Goals.Count == 0; } }
     }
@@ -69,6 +71,9 @@ namespace Lemrov
         /// <summary>Index of the step you're on (Steps.Count once done).</summary>
         public int Step;
         public bool Done = true;
+        /// <summary>The player took the quest from Hale's offer (a new profile starts with it offered, not accepted;
+        /// old saves and test games load accepted).</summary>
+        public bool Accepted = true;
         /// <summary>Done by pressing Skip (no rewards).</summary>
         public bool Skipped;
         /// <summary>The last step whose dialog the player has seen.</summary>
@@ -110,6 +115,7 @@ namespace Lemrov
             t.Step = 0;
             t.Done = c.Tutorial == null || c.Tutorial.Steps.Count == 0;
             t.Skipped = false;
+            t.Accepted = false;
             t.Seen = -1;
             t.Revealed.Clear();
             if (c.Tutorial != null) foreach (var k in c.Tutorial.Start) t.Revealed.Add(k);
@@ -153,11 +159,42 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>The dialog to show by itself: a step (or the farewell) the player hasn't seen yet.</summary>
+        /// <summary>The dialog to show by itself: a step (or the farewell) the player hasn't seen yet. Not before the
+        /// quest is accepted (<see cref="OfferDue"/>).</summary>
         public static bool DialogDue(GameContent c, GameState s)
         {
             var t = s.Tutorial;
-            return c.Tutorial != null && !t.Done && t.Seen < t.Step;
+            return c.Tutorial != null && !t.Done && t.Accepted && t.Seen < t.Step;
+        }
+
+        /// <summary>A new profile's first screen: Hale offers the quest, and nothing else can be done until the player
+        /// accepts it or declines the tutorial.</summary>
+        public static bool OfferDue(GameContent c, GameState s)
+        {
+            return c.Tutorial != null && !s.Tutorial.Done && !s.Tutorial.Accepted;
+        }
+
+        /// <summary>Coins over every step (the offer and the decline warning show it).</summary>
+        public static long TotalCoins(GameContent c)
+        {
+            long n = 0;
+            if (c.Tutorial != null) foreach (var st in c.Tutorial.Steps) n += st.Coins;
+            return n;
+        }
+
+        /// <summary>Items over every step, summed by item, in the order they are first given.</summary>
+        public static List<ItemStack> TotalItems(GameContent c)
+        {
+            var list = new List<ItemStack>();
+            if (c.Tutorial == null) return list;
+            foreach (var st in c.Tutorial.Steps)
+                foreach (var it in st.Items)
+                {
+                    int i = list.FindIndex(x => x.ItemId == it.ItemId);
+                    if (i < 0) list.Add(it);
+                    else list[i] = new ItemStack(it.ItemId, list[i].Count + it.Count);
+                }
+            return list;
         }
 
         /// <summary>The open goal (if any) worked at this node or monster: its card gets the quest glow.</summary>
@@ -278,6 +315,7 @@ namespace Lemrov
                 foreach (var l in st.Lines) need(l.Speaker == DialogueLine.Player || c.Npc(l.Speaker) != null, st.Id + ": unknown speaker " + l.Speaker);
                 foreach (var k in st.Reveals) key(st.Id, k);
                 if (st.Opens != null) key(st.Id + " opens", st.Opens);
+                foreach (var it in st.Items) need(c.Item(it.ItemId) != null && it.Count > 0, st.Id + ": bad item reward " + it.ItemId);
                 foreach (var g in st.Goals)
                 {
                     need(!string.IsNullOrEmpty(g.StatKey) && g.Count > 0 && !string.IsNullOrEmpty(g.Label), st.Id + ": a goal needs a statistic, a count and a label");

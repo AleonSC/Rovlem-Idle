@@ -14,7 +14,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The sidebar key of the panel on show (<see cref="Select"/>).</summary>
         string shownKey;
         Label moreSoon;
-        VisualElement tutorialLayer, tipLayer;
+        VisualElement tutorialLayer, tipLayer, offerLayer;
         Throttle reachCheck, tipCheck;
         /// <summary>Elements that aren't nav items but follow a reach key: top-bar buttons and More tiles.</summary>
         readonly List<KeyValuePair<string, VisualElement>> reachExtras = new List<KeyValuePair<string, VisualElement>>();
@@ -67,6 +67,7 @@ namespace Lemrov.Unity.UI
             tracker.Refresh(game);
             RefreshReach(false);
             RefreshGuide();
+            if (OpenOfferIfDue() || IsOpen(offerLayer)) return;
             if (game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return;
             if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return;
             if (Tutorial.DialogDue(game.Content, game.State)) { OpenTutorial(); return; }
@@ -121,7 +122,8 @@ namespace Lemrov.Unity.UI
 
         bool GuideBlocked()
         {
-            if (game == null || game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return true;
+            if (game == null || IsOpen(offerLayer) || Tutorial.OfferDue(game.Content, game.State)) return true;
+            if (game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return true;
             if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return true;
             foreach (var w in new Window[] { potionWindow, gearWindow, dailyWindow, menuWindow })
                 if (w != null && w.IsOpen) return true;
@@ -155,6 +157,15 @@ namespace Lemrov.Unity.UI
         }
 
         static bool IsOpen(VisualElement layer) { return layer != null && layer.parent != null && !layer.ClassListContains("ui-closing"); }
+
+        /// <summary>A new profile: Hale's offer goes up at once (from the bind, not a frame later) and blocks the screen
+        /// until the player accepts or declines. True when it was opened now.</summary>
+        bool OpenOfferIfDue()
+        {
+            if (game == null || IsOpen(offerLayer) || !Tutorial.OfferDue(game.Content, game.State)) return false;
+            offerLayer = TutorialOffer.Open(Root, game, toasts, OpenTutorial);
+            return offerLayer != null;
+        }
 
         void OpenTutorial()
         {

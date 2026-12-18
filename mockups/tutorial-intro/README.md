@@ -1,4 +1,6 @@
-# Tutorial intro mockups (proposed)
+# Tutorial intro mockups
+
+Approved with the item rewards and built (`Windows/TutorialOffer.cs`; see DECISIONS.md).
 
 A brand-new profile is offered "First Day" before it can do anything else.
 - The veil goes up on the very first frame of the game screen: nothing behind it is clickable until the player picks.

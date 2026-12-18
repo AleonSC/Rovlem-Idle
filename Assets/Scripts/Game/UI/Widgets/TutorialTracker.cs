@@ -54,7 +54,7 @@ namespace Lemrov.Unity.UI
             var c = game.Content;
             var s = game.State;
             var step = Tutorial.Current(c, s);
-            Ui.Show(Root, step != null);
+            Ui.Show(Root, step != null && s.Tutorial.Accepted); // hidden under Hale's offer
             if (step == null) return;
             long done = 0, goal = 0;
             for (int i = 0; i < step.Goals.Count; i++) { done += Tutorial.GoalDone(c, s, i); goal += step.Goals[i].Count; }

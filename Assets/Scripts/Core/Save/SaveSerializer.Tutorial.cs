@@ -16,7 +16,7 @@ namespace Lemrov.Save
             var t = s.Tutorial;
             var e = new Dictionary<string, object>
             {
-                { "step", (long)t.Step }, { "done", t.Done }, { "skipped", t.Skipped },
+                { "step", (long)t.Step }, { "done", t.Done }, { "skipped", t.Skipped }, { "accepted", t.Accepted },
                 { "seen", (long)Math.Min(t.Seen, int.MaxValue) }, { "order", (long)TutorialOrder },
             };
             var baselines = new List<object>();
@@ -47,6 +47,7 @@ namespace Lemrov.Save
             t.Step = Math.Max(0, Json.GetInt(e, "step"));
             t.Done = Json.GetBool(e, "done", true);
             t.Skipped = Json.GetBool(e, "skipped");
+            t.Accepted = Json.GetBool(e, "accepted", true); // saves from before the offer were already under way
             t.Seen = (int)Math.Max(-1, Math.Min(int.MaxValue, Json.GetLong(e, "seen", int.MaxValue)));
             if (Json.GetInt(e, "order", 1) < 2)
             {

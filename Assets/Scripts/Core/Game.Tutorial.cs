@@ -5,7 +5,7 @@ namespace Lemrov
     /// <summary>
     /// The tutorial (Tutorial.cs): a goal step's statistics are counted as you play (offline too); once they're reached
     /// the step waits for you to talk to Hale (the dialog's button hands it in). Talk steps finish on their button.
-    /// Each finished step pays its coins and opens its sidebar entries; the last one ends the tutorial.
+    /// A new profile first gets Hale's offer (accept, or decline = skip). Each finished step pays its coins and items, and opens its sidebar entries; the last one ends the tutorial.
     /// </summary>
     public sealed partial class Game
     {
@@ -45,7 +45,13 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>Skip the rest: everything opens, no rewards.</summary>
+        /// <summary>The offer's Accept: the quest starts (step 1's dialog opens next).</summary>
+        public void AcceptTutorial()
+        {
+            if (!State.Tutorial.Done) State.Tutorial.Accepted = true;
+        }
+
+        /// <summary>Skip the rest (or decline it at the offer): everything opens, no rewards.</summary>
         public void SkipTutorial()
         {
             var t = State.Tutorial;
@@ -82,6 +88,7 @@ namespace Lemrov
                 RaiseItemGained(ItemIds.Coins, step.Coins);
                 State.Stats.Add(Stat.CoinsFromTutorial, step.Coins);
             }
+            foreach (var i in step.Items) GainItem(i.ItemId, i.Count);
             foreach (var k in step.Reveals) t.Revealed.Add(k);
             t.Step++;
             if (t.Step >= def.Steps.Count) { t.Done = true; t.Baselines.Clear(); }
