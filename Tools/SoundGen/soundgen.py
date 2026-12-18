@@ -113,22 +113,6 @@ def chop():
     return mix(thud * 0.9, crack * 1.4, wood * 0.35)
 
 
-def mine():
-    """Cave echo: a solid pick tok that rings back twice off the tunnel walls. Own fixed seed."""
-    noise(0.05)  # keep the shared rng in step so the sounds after this one stay unchanged
-    r = np.random.default_rng(55)
-    sec = 0.9
-    n = int(SR * 0.12)
-    f = np.linspace(220, 90, n)
-    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.001, 0.03)
-    snap = lowpass(r.uniform(-1, 1, int(SR * 0.06)), 3000) * env(int(SR * 0.06), 0.0005, 0.012)
-    tok = mix(body, snap * 0.8, bell(900, 0.2, 0.05, ((1, 1), (2.3, 0.4))) * 0.3)
-    out = at(tok, 0, sec)
-    out += at(lowpass(tok, 1800) * 0.35, 0.18, sec)
-    out += at(lowpass(tok, 1100) * 0.15, 0.36, sec)
-    return out
-
-
 def fish():
     sec = 0.6
     n = int(SR * sec)
@@ -620,7 +604,7 @@ def talk():
 
 
 SFX = {
-    "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
+    "chop": chop, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
     "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest, "survey": survey,
