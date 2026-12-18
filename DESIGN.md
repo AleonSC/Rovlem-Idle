@@ -99,7 +99,7 @@ and, at 99, gloves with a perk of their own.
   interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
 
 ## Processing skills
-- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Bronze 5, Iron 20, Steel 35; five from a bar) and workplaces. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns and the buckets climb) in the scene above (it follows your furnace when hired smiths move it).
+- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Bronze 5, Iron 20, Steel 35; five from a bar) and workplaces. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it).
 - **Cooking**: fish, crops, eggs and milk into food; herbs into teas. Meals (dishes of more than one thing) sell for
   about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
@@ -216,7 +216,9 @@ and, at 99, gloves with a perk of their own.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
   tutorial and waits in the log until the Astral Rift and combat 90: beat the Titan at the Threshold, meet the Reaper.
-  Dialogue can quote your real combat level and max hit. A quest's train steps work a quest-only node: it gives
+  Dialogue can quote your real combat level and max hit. Dialogue lines (quests and the tutorial) write themselves
+  out letter by letter with a soft talking blip (lower for NPCs, higher for you) and a small bubble jiggle; a click
+  finishes the line. A quest step's lines type once a session, then just show. A quest's train steps work a quest-only node: it gives
   its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
   material and/or coins).
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.

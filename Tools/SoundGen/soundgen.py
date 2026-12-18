@@ -608,6 +608,17 @@ def double():
     return out
 
 
+def talk():
+    """Dialogue blip: a short soft woody "tok" with a tiny pitch drop at the start, played every second letter while a
+    line types. The UI pitches it per speaker (lower for NPCs, higher for you) with a random step so it sounds like talk."""
+    sec = 0.045
+    x = t(sec)
+    fr = 190 * (1 + 0.25 * np.exp(-x / 0.006))
+    ph = 2 * np.pi * np.cumsum(fr) / SR
+    tone = np.sin(ph) + 0.3 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)
+    return tone * np.clip(x / 0.003, 0, 1) * np.exp(-x / 0.014)
+
+
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
@@ -617,7 +628,7 @@ SFX = {
     # Appended last so the shared rng the sounds above draw from is untouched by them.
     "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
-    "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend, "build": hammer,
+    "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend, "build": hammer, "talk": talk,
 }
 
 

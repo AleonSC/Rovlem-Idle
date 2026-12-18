@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+body{background:#0b0908;margin:0}
+.stage{width:720px;padding:20px 30px;}
+.dlg{width:660px;padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+.chev{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--p2);align-self:flex-start}
+.ln{display:flex;gap:12px;align-items:flex-start;opacity:0}
+.ln.you{flex-direction:row-reverse;text-align:right}
+.bub{flex:1;padding:8px 12px;border-color:#8a6a2c;position:relative;transform-origin:20% 60%}
+.ln.you .bub{border-color:var(--border);transform-origin:80% 60%}
+.who{font-size:10px;font-weight:800;letter-spacing:2px;color:#d9ad55;margin-bottom:3px}
+.txt{font-size:14px;line-height:1.45;white-space:pre-wrap}
+.w{white-space:nowrap}
+.ch{display:inline-block;opacity:0;transform-origin:50% 80%;white-space:pre}
+.hb{color:#f3cd75;font-weight:700}
+.nx{position:absolute;right:8px;bottom:6px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg);opacity:0}
+.ln.you .nx{right:auto;left:8px}
+.hint{align-self:flex-end;font-size:11px;font-style:italic;color:var(--dim);margin-top:-6px}
+</style></head><body><div class="stage" id="stage"></div><script src="typing.js"></script>
+<script>document.getElementById('stage').innerHTML=html();render(0,'both');</script></body></html>

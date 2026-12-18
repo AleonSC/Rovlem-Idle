@@ -72,8 +72,6 @@
 .tutorial-dot-link { width: 10px; height: 1px; background-color: var(--border-light); margin: 0 3px; }
 
 .tutorial-line { align-items: flex-start; margin: 5px 0; transition-property: opacity, translate; transition-duration: 0.2s; }
-/* The next line ("Next", TutorialWindow): starts faded and a little low, then eases in. */
-.tutorial-line.tutorial-line-in { opacity: 0; translate: 0 6px; transition-duration: 0s; }
 .tutorial-line.you { flex-direction: row-reverse; }
 .tutorial-portrait-well { width: 52px; height: 52px; flex-shrink: 0; }
 .tutorial-portrait { width: 44px; height: 44px; }
@@ -149,8 +147,6 @@
 .tutorial-offer .banner-head-plank.in { scale: 1 1; }
 .tutorial-offer-sub { align-items: center; margin: 2px 0 8px 0; }
 .tutorial-offer-npc { margin-top: 4px; }
-.tutorial-offer-line { opacity: 0; translate: -24px 0; transition-property: opacity, translate; transition-duration: 0.35s; transition-timing-function: ease-out; }
-.tutorial-offer-line.in { opacity: 1; translate: 0 0; }
 .tutorial-offer-steps { font-size: 12px; -unity-text-align: middle-center; white-space: normal; margin: 8px 0 10px 0; }
 .tutorial-offer-section { margin: 4px 0 8px 0; }
 .tutorial-offer-rewards { justify-content: center; margin-bottom: 14px; }
