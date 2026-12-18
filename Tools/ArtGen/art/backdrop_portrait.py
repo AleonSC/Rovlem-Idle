@@ -228,15 +228,28 @@ def smithing(rng):
 
 
 def cooking(rng):
+    """The pantry: dark green wall, walnut dressers at the sides, a round window high up with its ray, the range."""
     img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
-    grad(d, 0, H, "#3a2a1e", "#22180f")
-    bricks(d, 0, H, "#3a2a1e", "#2a1c12")
-    d.rectangle([30, 160, 114, H], fill=hexc("#1a120c"))  # hearth
-    d.ellipse([30, 132, 114, 188], fill=hexc("#1a120c"))
-    glow(img, W // 2, 228, 34, "#f08030", 160)
+    grad(d, 0, H, "#22302a", "#141c16")
+    for side in (0, W - 34):  # dressers of jars
+        d.rectangle([side, 0, side + 34, H], fill=hexc("#2e1a10"))
+        for y in range(40, H - 40, 34):
+            d.line([side, y, side + 34, y], fill=hexc("#5a3a20"))
+            for x in range(side + 3, side + 31, 6):
+                d.rectangle([x, y - 8, x + 3, y - 1], fill=hexc(rng.choice(["#8a3a2a", "#c8802a", "#5a6a2a", "#a8a090"])))
+    d.ellipse([56, 22, 88, 54], fill=hexc("#6a5e4e"))  # round window
+    d.ellipse([60, 26, 84, 50], fill=hexc("#9ab8d8"))
+    d.line([72, 26, 72, 50], fill=hexc("#2a2420"), width=2)
+    d.line([60, 38, 84, 38], fill=hexc("#2a2420"), width=2)
+    shaft = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shaft).polygon([(62, 44), (82, 44), (96, 226), (48, 226)], fill=(255, 240, 200, 26))
+    img.alpha_composite(shaft)
     d = ImageDraw.Draw(img)
-    d.ellipse([54, 196, 90, 222], fill=hexc("#141010"))  # pot
-    d.line([72, 140, 72, 198], fill=hexc("#2a2420"))
+    d.rectangle([48, 196, 96, 230], fill=hexc("#1a1a20"))  # the range
+    d.rectangle([44, 192, 100, 196], fill=hexc("#2a2a32"))
+    d.rectangle([54, 204, 68, 222], fill=hexc("#c8501a"))
+    d.rectangle([86, 140, 92, 192], fill=hexc("#1a1a20"))  # its pipe
+    glow(img, 61, 214, 26, "#f08030", 110)
     return img
 
 

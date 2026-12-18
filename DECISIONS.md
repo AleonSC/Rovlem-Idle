@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Cooking gets a fancy pantry and a range (mockups/cooking-pantry)
+- Decision: build the mockup as shown. The skill backdrop becomes a fancy pantry with one small round window at the
+  top casting a ray of light; the animation bar is reworked (tiled kitchen, preserves, copper pans, the same window)
+  and the cook works on a range instead of a campfire. Both follow the day/night cycle through the window only (like
+  Inscription). (Not asked: the simple portrait backdrop was redrawn as a pantry too, so it still matches.)
+- Why: "mockup a cooking skill background ... to look like a fancy pantry? have one small round window at the top
+  casting a ray of light in and make it follow the day night cycle. rework the animation bar background to look nicer
+  and follow the day/light cycle too"; "have the animation bar cook on a range"; then "Build it".
+- Rejected: not given.
+
 ## 2026-12-18: First Day rewards and pacing
 - Decision: no item rewards (the Shrimp and Hen are dropped); coins round up to 1,000 with 150 more at the finish
   (farewell 250 -> 400; the new sword step pays 50 and the dummies 100 -> 50 to keep 1,000). The offer's REWARDS header

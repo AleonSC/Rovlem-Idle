@@ -4,6 +4,7 @@ from PIL import Image, ImageDraw
 
 from .core import hexc
 from . import library
+from . import pantry
 from .backdrop_kit import H, W, bricks, glow, lantern, planks, vgrad, window, wn, wx
 
 
@@ -32,84 +33,11 @@ def _fire(img, cx, base, w, rng):
             d.polygon([(cx + k - 1, base - 2), (cx + k, base - 2 - h), (cx + k + 2, base - 2)], fill=hexc(col))
 
 
-def _shelf(d, x0, x1, y):
-    d.rectangle([x0, y, x1, y + 2], fill=hexc("#6a4a2a"))
-    d.line([x0, y, x1, y], fill=hexc("#8a6440"))
-    d.line([x0, y + 3, x1, y + 3], fill=hexc("#1a120b"))
-    for bx in (x0 + 3, x1 - 3):
-        d.polygon([(bx - 1, y + 3), (bx + 1, y + 3), (bx, y + 7)], fill=hexc("#4a3018"))
-
-
-def _jar(d, x, base, col, h=7, w=5):
-    d.rectangle([x, base - h, x + w - 1, base - 1], fill=hexc(col))
-    d.line([x, base - h, x, base - 1], fill=tuple(min(255, int(v * 1.3)) for v in hexc(col)[:3]) + (255,))
-    d.rectangle([x + 1, base - h - 2, x + w - 2, base - h - 1], fill=hexc("#8a6a48"))
-
-
 def cooking(rng):
-    """An inn kitchen: brick walls, a hearth with a pot of stew over the fire, a beam hung with herbs and garlic,
-    shelves of jars and pots, and a table with bread, cheese and a fish."""
-    img = Image.new("RGBA", (W, H))
-    d = ImageDraw.Draw(img)
-    bricks(d, 0, 0, W, 128, ["#5a3a2a", "#4e3224", "#62402e", "#563626"], "#2a1a12", rng, 12, 5)
-    d.rectangle([0, 14, W, 19], fill=hexc("#3a2414"))  # beam
-    d.line([0, 14, W, 14], fill=hexc("#5a3a20"))
-    for k in range(wn(11)):
-        hx = 12 + k * (W - 24) // max(1, wn(11) - 1)
-        d.line([hx, 20, hx, 26], fill=hexc("#8a7a5a"))
-        if k % 3 == 0:  # garlic
-            for gy in (28, 33):
-                d.ellipse([hx - 2, gy - 2, hx + 2, gy + 2], fill=hexc("#e8e0d0"))
-        else:  # herb bundles
-            d.polygon([(hx - 3, 26), (hx + 3, 26), (hx + 1, 38), (hx - 1, 38)], fill=hexc(rng.choice(["#4a6a2c", "#5a7a34", "#6a5a2c"])))
-    hx = wx(84)  # the hearth
-    d.rectangle([hx - 34, 60, hx + 34, 128], fill=hexc("#5a5048"))
-    bricks(d, hx - 32, 62, hx + 32, 128, ["#6a5e54", "#625650", "#5a5048"], "#2a2420", rng, 9, 4)
-    d.rectangle([hx - 38, 56, hx + 38, 61], fill=hexc("#4a3420"))
-    d.line([hx - 38, 56, hx + 38, 56], fill=hexc("#7a5430"))
-    d.rectangle([hx - 22, 82, hx + 22, 128], fill=hexc("#140a06"))
-    d.pieslice([hx - 22, 72, hx + 22, 92], 180, 360, fill=hexc("#140a06"))
-    _fire(img, hx, 126, 14, rng)
-    d = ImageDraw.Draw(img)
-    d.line([hx, 80, hx, 98], fill=hexc("#3a3a3e"))  # the pot on its hook
-    d.ellipse([hx - 11, 96, hx + 11, 116], fill=hexc("#24242a"))
-    d.rectangle([hx - 11, 96, hx + 11, 101], fill=hexc("#24242a"))
-    d.line([hx - 11, 97, hx + 11, 97], fill=hexc("#4a4a54"))
-    d.ellipse([hx - 9, 96, hx + 9, 99], fill=hexc("#8a5a2a"))
-    d.point((hx - 3, 97), fill=hexc("#c8783a"))
-    for _ in range(10):  # steam
-        d.point((hx + rng.randint(-6, 6), rng.randint(80, 93)), fill=hexc("#8a7a70"))
-    for k, ob in enumerate(("#d8d0c0", "#a8b4a0", "#c8a070")):  # plates on the mantel
-        d.ellipse([hx - 26 + k * 18, 48, hx - 18 + k * 18, 56], fill=hexc(ob))
-    # shelves of jars and pots
-    sx0, sx1 = wx(162), wx(222)
-    for sy in (52, 80):
-        _shelf(d, sx0, sx1, sy)
-        x = sx0 + 2
-        while x < sx1 - 6:
-            col = rng.choice(["#8a3a2a", "#4a6a3a", "#c8a050", "#5a6a8a", "#6a4a2a", "#a86a3a"])
-            w = rng.randint(4, 7)
-            _jar(d, x, sy, col, rng.randint(5, 10), w)
-            x += w + rng.randint(1, 3)
-    window(img, wx(130), 36, 14, 18, light="#a8c0d0", frame="#3a2414")
-    d = ImageDraw.Draw(img)
-    _floor(d, 128, ("#3a2a1c", "#2a1e14"), rng, 20)
-    # the table with food on it
-    tx0, tx1, ty = wx(150), wx(214), 116
-    d.rectangle([tx0, ty, tx1, ty + 3], fill=hexc("#7a5430"))
-    d.line([tx0, ty, tx1, ty], fill=hexc("#a87a48"))
-    for lx in (tx0 + 3, tx1 - 5):
-        d.rectangle([lx, ty + 4, lx + 2, 138], fill=hexc("#4a3018"))
-    d.ellipse([tx0 + 6, ty - 7, tx0 + 20, ty + 1], fill=hexc("#c8843a"))
-    d.line([tx0 + 9, ty - 5, tx0 + 12, ty - 3], fill=hexc("#e8b060"))
-    d.line([tx0 + 14, ty - 6, tx0 + 17, ty - 4], fill=hexc("#e8b060"))
-    d.polygon([(tx0 + 26, ty), (tx0 + 36, ty), (tx0 + 36, ty - 6)], fill=hexc("#e8c860"))
-    d.point((tx0 + 33, ty - 2), fill=hexc("#c8a040"))
-    fx = tx0 + 42
-    d.polygon([(fx, ty - 2), (fx + 12, ty - 4), (fx + 16, ty - 2), (fx + 12, ty)], fill=hexc("#8aa8b8"))
-    d.polygon([(fx, ty - 2), (fx - 4, ty - 5), (fx - 4, ty + 1)], fill=hexc("#6a8898"))
-    d.point((fx + 13, ty - 3), fill=hexc("#1a2028"))
-    return img
+    """A fancy pantry by day: walnut dressers of preserves, cheese and bread, spice drawers, hams and copper pans, a
+    marble counter, and a round window casting one ray of light (art/pantry.py; its other hours are built by
+    backdrops.py)."""
+    return pantry.backdrop(pantry.frame_hour(pantry.NOON), W, H)
 
 
 def crafting(rng):
