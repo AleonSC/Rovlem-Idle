@@ -18,99 +18,138 @@ from art.backdrop_kit import H, W, finish, glow, bricks, wx, wn  # noqa: E402
 from art.backdrop_workshops import _floor, _fire  # noqa: E402
 
 LAVA = ["#6a160a", "#b0301a", "#e0582a", "#f59a2f", "#ffd36a", "#fff2b0"]
-CH_TOP, CH_BOT = 92, 100  # the channel's lava band
-FALL_X = wx(28)
-FURN_X = wx(162)
+GROUND = 62                 # the forge's floor: the surface above, the cavern below
+RIV_TOP, RIV_BOT = 124, 134  # the underground lava river
+FALL_X = wx(22)
+LIFT_X = wx(150)            # the bucket lift's centre: up from the river into the furnace
+WHEEL_X = wx(96)
 
 
-def rock(img, rng):
-    """Cavern wall: overlapping basalt chunks, darker up by the ceiling, stalactites."""
+def lava_band(d, x0, x1, top, bot):
+    for y in range(top, bot + 1):
+        m = abs(y - (top + bot) / 2) / ((bot - top) / 2)
+        d.line([x0, y, x1, y], fill=hexc(LAVA[3] if m < 0.35 else LAVA[2] if m < 0.75 else LAVA[1]))
+
+
+def forge_above(img, rng):
+    """The forge on the surface: brick walls, the furnace standing on the floor, tools, anvil, bars."""
     d = ImageDraw.Draw(img)
-    for y in range(H):
-        t = y / H
-        d.line([0, y, W, y], fill=(int(16 + 14 * t), int(12 + 9 * t), int(11 + 7 * t), 255))
-    for _ in range(wn(300)):
-        x, y, r = rng.randint(-6, W), rng.randint(-6, H), rng.randint(3, 10)
-        k = 0.65 + 0.5 * (y / H)
+    bricks(d, 0, 0, W, GROUND - 1, ["#3a3430", "#342e2a", "#2e2926", "#3e3632"], "#1a1614", rng, 14, 6)
+    fx = LIFT_X
+    d.rectangle([fx - 8, 0, fx + 8, 16], fill=hexc("#2e2724"))  # chimney
+    bricks(d, fx - 7, 0, fx + 7, 16, ["#3e3430", "#443a34"], "#1a1614", rng, 6, 4)
+    d.polygon([(fx - 24, 28), (fx + 24, 28), (fx + 10, 16), (fx - 10, 16)], fill=hexc("#3a302a"))
+    d.line([fx - 24, 28, fx + 24, 28], fill=hexc("#6a5a4e"))
+    bricks(d, fx - 22, 29, fx + 22, GROUND - 1, ["#4e423a", "#463a34", "#544840"], "#1a1614", rng, 9, 4)
+    d.rectangle([fx - 12, 40, fx + 12, GROUND - 4], fill=hexc("#1a0c06"))
+    d.pieslice([fx - 12, 34, fx + 12, 46], 180, 360, fill=hexc("#1a0c06"))
+    lava_band(d, fx - 11, fx + 11, GROUND - 10, GROUND - 5)  # the furnace's bed of lava, fed from below
+    _fire(img, fx, GROUND - 9, 10, rng)
+    d = ImageDraw.Draw(img)
+    for k in range(-10, 11, 3):
+        d.point((fx + k, GROUND - 8), fill=hexc(LAVA[4]))
+    # tools on the wall
+    for tx, kind in ((wx(40), "tongs"), (wx(48), "hammer"), (wx(56), "tongs")):
+        d.point((tx, 14), fill=hexc("#8a8a8a"))
+        if kind == "tongs":
+            d.line([tx - 1, 15, tx - 2, 34], fill=hexc("#3a3e44"))
+            d.line([tx + 1, 15, tx + 2, 34], fill=hexc("#4a4e54"))
+        else:
+            d.line([tx, 15, tx, 32], fill=hexc("#6a4426"), width=2)
+            d.rectangle([tx - 4, 29, tx + 4, 33], fill=hexc("#4a4e54"))
+    ax = wx(200)  # anvil on a stump with a glowing bar
+    d.rectangle([ax - 6, 46, ax + 6, GROUND - 1], fill=hexc("#4a3420"))
+    d.polygon([(ax - 13, 40), (ax + 11, 40), (ax + 16, 37), (ax + 11, 43), (ax + 5, 44), (ax + 5, 46),
+               (ax - 6, 46), (ax - 6, 44), (ax - 11, 43)], fill=hexc("#3e4248"))
+    d.line([ax - 13, 40, ax + 11, 40], fill=hexc("#8a9098"))
+    d.rectangle([ax - 6, 37, ax + 4, 39], fill=hexc("#e8702a"))
+    d.line([ax - 6, 37, ax + 4, 37], fill=hexc("#ffd060"))
+    glow(img, ax, 37, (255, 140, 60), 0.4)
+    d = ImageDraw.Draw(img)
+    for _ in range(10):
+        d.point((ax + rng.randint(-10, 10), 36 - rng.randint(1, 12)), fill=hexc(rng.choice(LAVA[3:])))
+    for row, n_ in enumerate((4, 3, 2)):  # bars
+        for k in range(n_):
+            x0, y0 = wx(14) + k * 8 + row * 4, GROUND - 2 - row * 3
+            d.polygon([(x0, y0), (x0 + 7, y0), (x0 + 6, y0 - 3), (x0 + 1, y0 - 3)], fill=hexc("#b87a44"))
+            d.line([x0 + 1, y0 - 3, x0 + 6, y0 - 3], fill=hexc("#e0a870"))
+    qx = wx(222)  # quench barrel
+    d.rounded_rectangle([qx - 7, 44, qx + 7, GROUND - 1], radius=2, fill=hexc("#5a3a20"))
+    d.line([qx - 7, 48, qx + 7, 48], fill=hexc("#3a3a3e"))
+    d.ellipse([qx - 6, 42, qx + 6, 46], fill=hexc("#2a4a5a"))
+    glow(img, fx, GROUND - 14, (255, 130, 50), 1.1)
+
+
+def ground(d, rng):
+    """The forge's flagstone floor, cut through: earth and stone strata down to the cavern roof."""
+    d.rectangle([0, GROUND, W, GROUND + 3], fill=hexc("#4a403a"))
+    d.line([0, GROUND, W, GROUND], fill=hexc("#6a5e54"))
+    for x in range(0, W, 16):
+        d.line([x, GROUND + 1, x, GROUND + 3], fill=hexc("#2a2422"))
+    for y, col in ((GROUND + 4, "#3a2a1e"), (GROUND + 8, "#30241a"), (GROUND + 12, "#282018")):
+        d.rectangle([0, y, W, y + 3], fill=hexc(col))
+    for _ in range(wn(40)):  # pebbles in the strata
+        x, y = rng.randint(0, W), rng.randint(GROUND + 5, GROUND + 15)
+        d.point((x, y), fill=hexc(rng.choice(["#5a4a3a", "#4a3e32", "#1e1712"])))
+    for x in range(0, W, 6):  # the cavern roof: rough teeth hanging down
+        ln = rng.randint(2, 9)
+        d.polygon([(x, GROUND + 16), (x + rng.randint(4, 7), GROUND + 16), (x + 3, GROUND + 16 + ln)],
+                  fill=hexc("#1c1512"))
+
+
+def cavern(img, rng):
+    """The cave below: basalt chunks, lava light in the cracks."""
+    d = ImageDraw.Draw(img)
+    top = GROUND + 16
+    for y in range(top, H):
+        t = (y - top) / (H - top)
+        d.line([0, y, W, y], fill=(int(18 + 14 * t), int(13 + 8 * t), int(11 + 6 * t), 255))
+    for _ in range(wn(180)):
+        x, y, r = rng.randint(-6, W), rng.randint(top, H), rng.randint(3, 9)
         c = hexc(rng.choice(["#2a201c", "#30251f", "#261d19", "#352820"]))
-        c = tuple(int(v * k) for v in c[:3]) + (255,)
         d.polygon([(x, y), (x + r, y - rng.randint(0, 3)), (x + r + 2, y + r), (x + 1, y + r + 1)], fill=c)
-    for x in range(0, W, 7):  # stalactites
-        ln = rng.randint(3, 14)
-        d.polygon([(x, 0), (x + rng.randint(4, 7), 0), (x + 3, ln)], fill=hexc("#120d0b"))
-    for _ in range(wn(5)):  # cracks with lava light in them
-        x, y = rng.randint(0, W), rng.randint(14, 80)
-        for _ in range(rng.randint(6, 14)):
+    for _ in range(wn(4)):
+        x, y = rng.randint(0, W), rng.randint(top + 6, RIV_TOP - 10)
+        for _ in range(rng.randint(5, 10)):
             d.point((x, y), fill=hexc(rng.choice(["#b0301a", "#e0582a"])))
             x += rng.choice((-1, 0, 1))
             y += 1
 
 
-def fall(img, rng):
-    """Lava pouring from a fissure high in the wall into a rock pool."""
+def river(img, rng):
+    """A lava fall from the cave wall into the river that runs along the cavern floor."""
     d = ImageDraw.Draw(img)
     x = FALL_X
-    d.polygon([(x - 10, 8), (x + 9, 6), (x + 5, 16), (x - 6, 17)], fill=hexc("#0c0807"))
-    for y in range(12, 96):
-        half = 2 if y < 30 else 3 if y < 60 else 4
-        wob = int(round(math.sin(y * 0.35) * 0.8))
+    d.polygon([(x - 8, GROUND + 18), (x + 8, GROUND + 17), (x + 4, GROUND + 25), (x - 5, GROUND + 25)],
+              fill=hexc("#0c0807"))
+    for y in range(GROUND + 21, RIV_TOP + 2):
+        half = 2 if y < 100 else 3
         for k in range(-half, half + 1):
             edge = abs(k) == half
             r = rng.random()
-            col = LAVA[1] if edge else LAVA[5] if r < 0.03 else LAVA[4] if r < 0.18 else LAVA[3] if abs(k) < half - 1 else LAVA[2]
-            d.point((x + k + (wob if edge else 0), y), fill=hexc(col))
-    d.ellipse([x - 22, 86, x + 26, 106], fill=hexc("#3a302a"))  # the pool's rim
-    d.ellipse([x - 18, 89, x + 22, 102], fill=hexc(LAVA[2]))
-    d.ellipse([x - 12, 91, x + 14, 99], fill=hexc(LAVA[3]))
-    for _ in range(12):  # splash
-        d.point((x + rng.randint(-14, 14), rng.randint(82, 92)), fill=hexc(rng.choice(LAVA[3:])))
-
-
-def channel(img, rng):
-    """Stone channel from the pool to the furnace; the flow streaks run toward the furnace."""
-    d = ImageDraw.Draw(img)
-    x0, x1 = FALL_X + 18, FURN_X - 28
-    bricks(d, x0, CH_TOP - 4, x1, CH_BOT + 6, ["#4a3e36", "#423830", "#4e423a"], "#1a1614", rng, 10, 4)
-    d.line([x0, CH_TOP - 4, x1, CH_TOP - 4], fill=hexc("#6a5a4e"))
-    for y in range(CH_TOP, CH_BOT + 1):
-        m = abs(y - (CH_TOP + CH_BOT) / 2) / ((CH_BOT - CH_TOP) / 2)
-        d.line([x0, y, x1, y], fill=hexc(LAVA[3] if m < 0.35 else LAVA[2] if m < 0.75 else LAVA[1]))
-    for _ in range(wn(14)):
-        sx, sy, ln = rng.randint(x0, x1 - 8), rng.randint(CH_TOP + 1, CH_BOT - 1), rng.randint(3, 9)
+            col = LAVA[1] if edge else LAVA[4] if r < 0.08 else LAVA[3] if k == 0 else LAVA[2]
+            d.point((x + k + (int(round(math.sin(y * 0.4))) if edge else 0), y), fill=hexc(col))
+    d.rectangle([0, RIV_TOP - 3, W, RIV_TOP - 1], fill=hexc("#3a302a"))  # far bank
+    d.line([0, RIV_TOP - 3, W, RIV_TOP - 3], fill=hexc("#5a4c40"))
+    lava_band(d, 0, W, RIV_TOP, RIV_BOT)
+    for _ in range(wn(16)):
+        sx, sy, ln = rng.randint(0, W - 8), rng.randint(RIV_TOP + 1, RIV_BOT - 1), rng.randint(3, 9)
         d.line([sx, sy, sx + ln, sy], fill=hexc(LAVA[4]))
         d.point((sx + ln, sy), fill=hexc(LAVA[5]))
-    for _ in range(wn(8)):  # crust plates
-        sx = rng.randint(x0, x1 - 4)
-        d.line([sx, rng.choice((CH_TOP, CH_BOT)), sx + 3, CH_TOP], fill=hexc("#4a1a10"))
-    return x0, x1
+    for _ in range(12):
+        d.point((x + rng.randint(-10, 10), rng.randint(RIV_TOP - 6, RIV_TOP)), fill=hexc(rng.choice(LAVA[3:])))
+    d.rectangle([0, RIV_BOT + 1, W, H], fill=hexc("#241c18"))  # near bank
+    d.line([0, RIV_BOT + 1, W, RIV_BOT + 1], fill=hexc("#4a3e34"))
+    for _ in range(wn(20)):
+        d.point((rng.randint(0, W), rng.randint(RIV_BOT + 3, H - 1)), fill=hexc(rng.choice(["#3a2e26", "#8a2a14"])))
 
 
-def sluice(d, gx):
-    """Iron sluice gate in the channel, raised on its rack."""
-    for x in (gx - 7, gx + 6):
-        d.rectangle([x, CH_TOP - 26, x + 1, CH_BOT + 6], fill=hexc("#24262b"))
-    d.rectangle([gx - 9, CH_TOP - 28, gx + 9, CH_TOP - 26], fill=hexc("#3e424a"))
-    d.line([gx - 9, CH_TOP - 28, gx + 9, CH_TOP - 28], fill=hexc("#6a707a"))
-    d.rectangle([gx - 5, CH_TOP - 22, gx + 4, CH_TOP - 6], fill=hexc("#5c616b"))  # the raised plate
-    d.line([gx - 5, CH_TOP - 6, gx + 4, CH_TOP - 6], fill=hexc("#b0301a"))
-    for y in (CH_TOP - 19, CH_TOP - 12):
-        d.point((gx - 3, y), fill=hexc("#8c929c"))
-        d.point((gx + 2, y), fill=hexc("#8c929c"))
-    d.line([gx, CH_TOP - 40, gx, CH_TOP - 28], fill=hexc("#4a4e56"))  # rack
-    d.ellipse([gx + 3, CH_TOP - 42, gx + 11, CH_TOP - 34], outline=hexc("#6a707a"))  # crank wheel
-    d.line([gx + 7, CH_TOP - 41, gx + 7, CH_TOP - 35], fill=hexc("#4a4e56"))
-    d.line([gx + 4, CH_TOP - 38, gx + 10, CH_TOP - 38], fill=hexc("#4a4e56"))
-
-
-def wheel(img, cx, shaft_to):
-    """Iron paddle wheel dipping into the flow; a belt up to the overhead shaft that works the bellows."""
+def wheel(img, cx):
+    """Iron paddle wheel turned by the river; its axle's chain drives the lift's bottom sprocket."""
     d = ImageDraw.Draw(img)
-    cy, r = CH_TOP - 8, 14
-    d.line([cx, cy, cx, 30], fill=hexc("#5a3b25"), width=2)  # belt
-    d.ellipse([cx - 4, 26, cx + 4, 34], fill=hexc("#4a4e56"))
-    d.line([cx, 30, shaft_to, 30], fill=hexc("#24262b"), width=2)  # overhead shaft
-    for bx in range(cx + 20, shaft_to, 28):
-        d.line([bx, 0, bx, 29], fill=hexc("#24262b"))
+    cy, r = RIV_TOP - 6, 13
+    d.line([cx, cy, LIFT_X, RIV_TOP - 10], fill=hexc("#3e424a"), width=2)  # drive chain to the lift
+    d.line([cx, cy - 2, LIFT_X, RIV_TOP - 12], fill=hexc("#5c616b"))
     d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=hexc("#3e424a"), width=2)
     for k in range(10):
         a = k * math.pi / 5 + 0.2
@@ -119,108 +158,68 @@ def wheel(img, cx, shaft_to):
         qx, qy = cx + (r + 3) * math.cos(a), cy + (r + 3) * math.sin(a)
         d.line([ex, ey, qx, qy], fill=hexc("#6a707a"), width=3)
     d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=hexc("#8c929c"))
-    d.point((cx, cy), fill=hexc("#24262b"))
-    for y in range(CH_TOP + 2, CH_BOT + 1):  # the flow closes over the lower paddles
-        m = abs(y - (CH_TOP + CH_BOT) / 2) / ((CH_BOT - CH_TOP) / 2)
-        d.line([cx - r - 4, y, cx + r + 4, y], fill=hexc(LAVA[3] if m < 0.35 else LAVA[2] if m < 0.75 else LAVA[1]))
+    lava_band(d, cx - r - 4, cx + r + 4, RIV_TOP + 2, RIV_BOT)  # the river over the lower paddles
     for k in range(9):
-        d.point((cx - r + k * 3, CH_TOP + 1 - k % 2), fill=hexc(LAVA[4]))
+        d.point((cx - r + k * 3, RIV_TOP + 1 - k % 2), fill=hexc(LAVA[4]))
 
 
-def furnace(img, rng, x1):
-    """The great furnace built into the rock: stone body, a chimney up into the ceiling, a glowing mouth, the lava
-    inlet at its side and big bellows worked by the shaft."""
+def lift(img, rng):
+    """The machine: a chain of iron buckets dipping into the river, carried up a shaft through the rock and tipped
+    into the furnace's bed above. Full buckets glow going up, empty ones come back down."""
     d = ImageDraw.Draw(img)
-    fx = FURN_X
-    d.rectangle([fx - 10, 0, fx + 10, 50], fill=hexc("#2e2724"))  # chimney
-    bricks(d, fx - 9, 0, fx + 9, 50, ["#3e3430", "#38302c", "#443a34"], "#1a1614", rng, 6, 4)
-    d.polygon([(fx - 30, 70), (fx + 30, 70), (fx + 12, 48), (fx - 12, 48)], fill=hexc("#3a302a"))  # hood
-    d.line([fx - 30, 70, fx + 30, 70], fill=hexc("#6a5a4e"))
-    bricks(d, fx - 28, 71, fx + 28, 128, ["#4e423a", "#463a34", "#544840", "#3e342e"], "#1a1614", rng, 9, 5)
-    d.rectangle([fx - 14, 98, fx + 14, 122], fill=hexc("#1a0c06"))  # mouth
-    d.pieslice([fx - 14, 90, fx + 14, 106], 180, 360, fill=hexc("#1a0c06"))
-    _fire(img, fx, 121, 12, rng)
+    cx, top, bot = LIFT_X, GROUND + 2, RIV_TOP + 4
+    d.rectangle([cx - 14, GROUND, cx + 14, bot - 10], fill=hexc("#120d0b"))  # the shaft cut through the rock
+    for x in (cx - 15, cx + 14):  # iron-banded timber lining
+        d.rectangle([x, GROUND, x + 1, bot - 10], fill=hexc("#3e2a19"))
+        for y in range(GROUND + 4, bot - 10, 8):
+            d.line([x - 1, y, x + 2, y], fill=hexc("#4a4e56"))
+    for x in (cx - 5, cx + 5):  # the two runs of chain
+        for y in range(top, bot, 2):
+            d.point((x, y), fill=hexc("#6a707a"))
+    for y, (px, py) in ((top, (cx, top)), (bot, (cx, bot))):  # sprockets
+        d.ellipse([cx - 7, y - 7, cx + 7, y + 7], outline=hexc("#5c616b"), width=2)
+        d.ellipse([cx - 2, y - 2, cx + 2, y + 2], fill=hexc("#8c929c"))
+        for k in range(8):
+            a = k * math.pi / 4
+            d.point((cx + 8 * math.cos(a), y + 8 * math.sin(a)), fill=hexc("#6a707a"))
+    for y in range(top + 8, bot - 6, 9):  # full buckets going up (left run)
+        d.rectangle([cx - 10, y, cx - 5, y + 4], fill=hexc("#3e424a"))
+        d.line([cx - 9, y, cx - 6, y], fill=hexc(LAVA[4]))
+        d.point((cx - 8, y + 1), fill=hexc(LAVA[3]))
+    for y in range(top + 12, bot - 6, 9):  # empty ones coming back down (right run)
+        d.rectangle([cx + 5, y, cx + 10, y + 4], fill=hexc("#3e424a"))
+        d.line([cx + 6, y + 4, cx + 9, y + 4], fill=hexc("#24262b"))
+    for _ in range(8):  # drips
+        d.point((cx - 7 + rng.randint(-1, 1), rng.randint(top + 10, bot - 10)), fill=hexc(LAVA[2]))
+    # the tipping chute through the floor into the furnace bed
+    d.rectangle([cx - 4, GROUND - 4, cx + 4, GROUND + 3], fill=hexc("#3e424a"))
+    d.rectangle([cx - 2, GROUND - 5, cx + 2, GROUND + 2], fill=hexc(LAVA[3]))
+    d.point((cx, GROUND - 5), fill=hexc(LAVA[5]))
+    glow(img, cx, (top + bot) // 2, (240, 100, 35), 1.0)
     d = ImageDraw.Draw(img)
-    d.line([fx - 16, 122, fx + 16, 122], fill=hexc("#24262b"), width=2)  # grate
-    # inlet: an iron sluice from the channel into the furnace's side
-    d.rectangle([x1, CH_TOP - 2, fx - 26, CH_BOT + 2], fill=hexc("#3e424a"))
-    d.line([x1, CH_TOP - 2, fx - 26, CH_TOP - 2], fill=hexc("#6a707a"))
-    d.rectangle([x1 + 1, CH_TOP + 1, fx - 26, CH_BOT - 1], fill=hexc(LAVA[3]))
-    for k in range(0, fx - 26 - x1, 4):
-        d.point((x1 + k + 1, CH_TOP + 3), fill=hexc(LAVA[4]))
-    for bx in (x1 + 2, fx - 28):
-        d.rectangle([bx - 1, CH_TOP - 4, bx + 1, CH_BOT + 4], fill=hexc("#24262b"))
-    # bellows on the furnace's far side, worked from the shaft
-    bx = fx + 40
-    d.line([fx + 4, 30, bx + 8, 30], fill=hexc("#24262b"), width=2)
-    d.line([bx + 8, 30, bx + 4, 92], fill=hexc("#3e424a"), width=2)  # rod down to the bellows
-    d.polygon([(bx - 10, 92), (bx + 12, 96), (bx + 12, 98), (bx - 10, 96)], fill=hexc("#6a4426"))
-    d.polygon([(bx - 10, 112), (bx + 12, 104), (bx + 12, 106), (bx - 10, 114)], fill=hexc("#5a3a20"))
-    d.polygon([(bx - 9, 96), (bx + 12, 98), (bx + 12, 104), (bx - 9, 112)], fill=hexc("#3a2414"))
-    for k in range(4):
-        d.line([bx - 6 + k * 4, 97, bx - 6 + k * 4, 110 - k], fill=hexc("#24170c"))
-    d.rectangle([fx + 22, 99, bx - 9, 102], fill=hexc("#4a4e54"))  # nozzle into the furnace
-    return fx
-
-
-def foreground(img, rng):
-    """Flagstone floor with glowing cooled-lava seams, the anvil, quench trough and a stack of bars."""
-    d = ImageDraw.Draw(img)
-    _floor(d, 128, ("#2a2220", "#1c1614"), rng, 18)
-    for _ in range(wn(6)):
-        x, y = rng.randint(0, W), rng.randint(131, H - 2)
-        for _ in range(rng.randint(5, 12)):
-            d.point((x, y), fill=hexc("#8a2a14" if rng.random() < 0.7 else "#d0461e"))
-            x += 1
-            y = max(130, min(H - 1, y + rng.choice((-1, 0, 1))))
-    ax = wx(198)  # anvil on a stone block
-    d.rectangle([ax - 8, 116, ax + 8, 136], fill=hexc("#3a3532"))
-    d.line([ax - 8, 116, ax + 8, 116], fill=hexc("#5a524a"))
-    d.polygon([(ax - 14, 104), (ax + 12, 104), (ax + 18, 101), (ax + 12, 108), (ax + 5, 109), (ax + 5, 116),
-               (ax - 6, 116), (ax - 6, 109), (ax - 12, 108)], fill=hexc("#3e4248"))
-    d.line([ax - 14, 104, ax + 12, 104], fill=hexc("#8a9098"))
-    d.rectangle([ax - 6, 101, ax + 4, 103], fill=hexc("#e8702a"))
-    d.line([ax - 6, 101, ax + 4, 101], fill=hexc("#ffd060"))
-    glow(img, ax, 100, (255, 140, 60), 0.5)
-    d = ImageDraw.Draw(img)
-    for _ in range(12):
-        d.point((ax + rng.randint(-12, 12), 100 - rng.randint(2, 16)), fill=hexc(rng.choice(LAVA[3:])))
-    qx = wx(220)  # quench trough
-    d.rectangle([qx - 10, 120, qx + 10, 134], fill=hexc("#3a3532"))
-    d.rectangle([qx - 8, 121, qx + 8, 124], fill=hexc("#2a4a5a"))
-    d.line([qx - 5, 121, qx + 1, 121], fill=hexc("#6a9aaa"))
-    for k in range(5):  # steam
-        d.point((qx - 6 + k * 3, 116 - k % 3 * 3), fill=hexc("#8a8a8a"))
-    for row, n_ in enumerate((4, 3, 2)):  # bars
-        for k in range(n_):
-            x0 = wx(8) + k * 8 + row * 4
-            y0 = 134 - row * 3
-            d.polygon([(x0, y0), (x0 + 7, y0), (x0 + 6, y0 - 3), (x0 + 1, y0 - 3)], fill=hexc("#b87a44"))
-            d.line([x0 + 1, y0 - 3, x0 + 6, y0 - 3], fill=hexc("#e0a870"))
+    lava_band(d, cx - 12, cx + 12, RIV_TOP + 6, RIV_BOT)
 
 
 def embers(img, rng):
     d = ImageDraw.Draw(img)
-    for _ in range(wn(30)):
-        x, y = rng.randint(0, W), rng.randint(10, 120)
-        d.point((x, y), fill=hexc(rng.choice(LAVA[3:]) if rng.random() < 0.7 else LAVA[2]))
+    for _ in range(wn(18)):
+        d.point((rng.randint(0, W), rng.randint(GROUND + 20, RIV_TOP - 4)),
+                fill=hexc(rng.choice(LAVA[3:]) if rng.random() < 0.7 else LAVA[2]))
 
 
 def smithing(rng):
     img = Image.new("RGBA", (W, H))
-    rock(img, rng)
-    fall(img, rng)
-    x0, x1 = channel(img, rng)
+    forge_above(img, rng)
     d = ImageDraw.Draw(img)
-    sluice(d, x0 + 22)
-    wheel(img, wx(100), FURN_X)
-    furnace(img, rng, x1)
-    foreground(img, rng)
+    cavern(img, rng)
+    ground(ImageDraw.Draw(img), rng)
+    river(img, rng)
+    wheel(img, WHEEL_X)
+    lift(img, rng)
     embers(img, rng)
-    glow(img, FALL_X, 60, (245, 110, 40), 1.6)
-    glow(img, FALL_X, 96, (245, 110, 40), 1.2)
-    glow(img, (x0 + x1) // 2, CH_TOP + 4, (235, 95, 30), 1.4)
-    glow(img, FURN_X, 112, (255, 130, 50), 1.6)
+    glow(img, FALL_X, 100, (245, 110, 40), 1.4)
+    glow(img, W // 2, RIV_TOP + 4, (235, 95, 30), 1.6)
+    glow(img, wx(200), RIV_TOP + 4, (235, 95, 30), 1.2)
     return img
 
 
