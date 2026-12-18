@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Skill cards: the "Requires level X" text on a locked card now sits low on the art instead of over the level badge and "+ Queue" button
 - Bank: the item info box no longer shows a second divider line under the description
 - Smithing: the Titanium to Astralite headers show their bar again instead of the bellows
 - Workers now swing on their own: clicking speeds up only your own swing (workers keep their pace), and in Thieving a caught worker is stunned alone while you and the rest of the crew keep going. Output per hour is unchanged; the action bar now shows your own swing
