@@ -13,7 +13,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bg_<skill> (1)                               128x48, tiles horizontally
   bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages, each rock's wall)
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
-  bglight_<skill>_<nn> (1)                     a scene every half hour of the day (Inscription's window: 00..47), WindowLight.cs
+  bglight_<skill>_<nn> (1)                     a scene every half hour of the day (Inscription's and Cooking's windows: 00..47, BAR_LIGHT), WindowLight.cs
   player_fight_body/_<style>_arm, gear_<item>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, forage_pose, forge, library, mine_walls, stun, tree_scenes, wardrobe
+from art import care_poses, forage_pose, forge, library, mine_walls, pantry, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -556,33 +556,6 @@ def desk_clips(item, magic=True):
     }
 
 
-def fire_frame(flick, flare=0.0, steam_t=-1):
-    f = frame()
-    d = ImageDraw.Draw(f)
-    cx, base = PIVOT[0], PIVOT[1]
-    for x0, x1, y in ((cx - 12, cx + 10, base - 2), (cx - 10, cx + 12, base - 4)):  # crossed logs
-        d.line([(x0, y + 1), (x1, y - 1)], fill=OUTLINE, width=4)
-        d.line([(x0 + 1, y + 1), (x1 - 1, y - 1)], fill=hexc("#7a5130"), width=2)
-    for i, (dx, sx) in enumerate(((-7, 0.8), (-1, 1.15), (5, 0.9))):  # stones
-        d.ellipse([cx + dx * 2 - 3, base - 2, cx + dx * 2 + 2, base + 2], fill=hexc("#6f6a64") if i != 1 else hexc("#5c5853"))
-    h = 1.0 + flare * 0.6
-    for (dx, height, w), col in (((-3, 13, 5), "#e2512b"), ((2, 16, 5), "#e2512b"), ((0, 12, 4), "#f59a2f"), ((-1, 7, 3), "#ffe27a")):
-        hh = height * h + flick[(dx + 3) % len(flick)]
-        x = cx + dx
-        d.polygon([(x - w, base - 4), (x + w, base - 4), (x + 1, base - 4 - hh), (x - 1, base - 4 - hh * 0.8)], fill=hexc(col))
-    if steam_t >= 0:
-        for k in range(3):
-            y = base - 20 - steam_t * 3 - k * 4
-            d.ellipse([cx - 4 + k * 3, y, cx + k * 3, y + 3], fill=(220, 220, 220, max(0, 170 - steam_t * 35 - k * 30)))
-    return f
-
-
-def fire_clips():
-    clips = {"idle": [fire_frame(fl) for fl in ((0, 1, 0, -1), (1, -1, 1, 0), (-1, 0, 1, 1), (0, 1, -1, 0))]}
-    clips["hit"] = [fire_frame((0, 1, 0, -1), flare=fl, steam_t=i) for i, fl in enumerate((1.0, 0.8, 0.5, 0.2))]
-    return clips
-
-
 def pyre_clips(node_id):
     """Devotion: the pyre's flames flicker; a burn flares it and sparks fly up."""
     layer = node_layer(node_id)
@@ -932,8 +905,8 @@ def target_clips(skill, node_id):
         if node_id in SMELT_ORE:  # the furnace and mould (art/forge.py)
             return forge.smelt_clips(frame, item_small(RECIPE_OUTPUT[node_id], 14), SMELT_ORE[node_id], burst)
         return forge.anvil_clips(item_small(RECIPE_OUTPUT[node_id], 14))
-    if skill == "cooking":
-        return fire_clips()
+    if skill == "cooking":  # the cast-iron range (art/pantry.py)
+        return pantry.range_clips(frame)
     if skill == "crafting":
         return bench_clips(CRAFT_SHOW.get(node_id, node_id[len("craft_"):]))
     if skill == "fletching":
@@ -2294,32 +2267,8 @@ def background_construction(w=128, h=48):
 
 
 def background_cooking(w=128, h=48):
-    """Cosy kitchen: plank wall, a shelf of pots, a night window, floorboards."""
-    img = Image.new("RGBA", (w, h))
-    d = _sky(img, ["#3a2a1f", "#3f2e22", "#433125", "#463427"])
-    for x in range(0, w, 8):
-        d.line([(x, 0), (x, h - 8)], fill=hexc("#33251b"))
-    wx = 88
-    d.rectangle([wx, 8, wx + 20, 24], fill=hexc("#2a1d15"))
-    d.rectangle([wx + 2, 10, wx + 18, 22], fill=hexc("#22304a"))
-    d.point((wx + 6, 13), fill=hexc("#f3efe0"))
-    d.point((wx + 14, 16), fill=hexc("#cfd8e8"))
-    d.ellipse([wx + 11, 11, wx + 15, 15], fill=hexc("#f0e6b8"))  # moon
-    d.line([(wx + 10, 10), (wx + 10, 22)], fill=hexc("#2a1d15"))
-    d.line([(wx + 2, 16), (wx + 18, 16)], fill=hexc("#2a1d15"))
-    d.rectangle([8, 14, 56, 15], fill=hexc("#6b4a2e"))  # shelf
-    for i, (px, col) in enumerate(((12, "#8c8a86"), (22, "#b4643a"), (33, "#6f7f8f"), (45, "#c58a45"))):
-        hh = 5 + i % 2 * 2
-        d.rectangle([px, 14 - hh, px + 6, 13], fill=hexc(col))
-        d.line([(px, 14 - hh), (px + 6, 14 - hh)], fill=shade(hexc(col), 1.3))
-    for x in (64, 70, 76):  # hanging herbs
-        d.line([(x, 0), (x, 6)], fill=hexc("#5a3d24"))
-        d.ellipse([x - 2, 6, x + 2, 11], fill=hexc("#5f9a43"))
-    d.rectangle([0, h - 8, w, h], fill=hexc("#5a3d26"))
-    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#7a5532"))
-    for x in range(0, w, 12):
-        d.line([(x, h - 7), (x, h)], fill=hexc("#45301e"))
-    return img
+    """The pantry kitchen with its round window at noon (as drawn when day and night are off): art/pantry.py bar."""
+    return pantry.bar(pantry.bar_base(w, h), library.frame_hour(library.NOON))
 
 
 def background_thieving(w=128, h=48):
@@ -2796,6 +2745,9 @@ NODE_BACKGROUNDS = {
 }
 
 
+# Bars whose windows alone follow the time of day: skill -> (draw(base, hour), base()).
+BAR_LIGHT = {"inscription": (library.bar, background_inscription_base), "cooking": (pantry.bar, pantry.bar_base)}
+
 BACKGROUNDS = {
     "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
@@ -2844,9 +2796,10 @@ def build():
                     strip(frames).save(os.path.join(ANIM, name + ".png"))
                     n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
-        if skill == "inscription":  # its window every half hour (WindowLight.cs cross-fades them)
+        if skill in BAR_LIGHT:  # its window every half hour (WindowLight.cs cross-fades them)
+            base = BAR_LIGHT[skill][1]()
             for i in range(library.FRAMES):
-                library.bar(background_inscription_base(), library.frame_hour(i)).save(os.path.join(ANIM, "bglight_%s_%02d.png" % (skill, i)))
+                BAR_LIGHT[skill][0](base, library.frame_hour(i)).save(os.path.join(ANIM, "bglight_%s_%02d.png" % (skill, i)))
     tree_scenes.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))
