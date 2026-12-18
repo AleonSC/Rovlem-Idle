@@ -54,6 +54,9 @@ namespace Lemrov.Unity.UI
             public string[] Sky, LandColours, WaterColours, Hide;
             public string[][] LandLooks;
             public bool PathToWater;
+            /// <summary>Per look, in place of <see cref="Land"/> and <see cref="Water"/> (with DayLift): for a scene drawn in
+            /// daylight colours (Sailing's bars), which by day stay as drawn.</summary>
+            public Vector3[] LandGrade, WaterGrade;
             /// <summary>Graded land is multiplied by this much more at dawn, by day and at dusk (not at night): for a
             /// backdrop drawn dark (a moonlit tree) so it still reads as day.</summary>
             public float DayLift = 1f;
@@ -90,11 +93,41 @@ namespace Lemrov.Unity.UI
             };
         }
 
-        /// <summary>A scene's spec by skill id, or by node id for a node with its own work scene (a tree); null: none.</summary>
+        /// <summary>Sailing's bars (Anim/bg_sailing and each voyage's bg_&lt;node&gt;, Tools/ArtGen anim.py): their drawn sky
+        /// bands and water. Drawn in daylight colours: graded by <see cref="DaylitGrade"/>. Keep in step with anim.py
+        /// (its build checks).</summary>
+        static readonly Dictionary<string, Spec> Seas = new Dictionary<string, Spec>
+        {
+            { "sailing", Sea(new[] { "#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a" }, new[] { "#2a5a80", "#4a80a8", "#3f7298", "#376890", "#30608a" }, 24, 38) },
+            { "crew_ferry", Sea(new[] { "#5a8ac8", "#6a9ad0", "#8ab4dc", "#a8c8e4" }, new[] { "#2f6f9a", "#d8ecf4", "#4a8ab4" }, 0, 0) },
+            { "crew_fishing_boat", Sea(new[] { "#5a6470", "#6a7480", "#7e8892", "#949ca4" }, new[] { "#3a5a6a", "#b8c4cc", "#5a7a8a" }, 0, 0) },
+            { "crew_merchant_ship", Sea(new[] { "#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a" }, new[] { "#2a5a80", "#a8c8d8", "#4a80a8" }, 0, 0) },
+            { "sail_coastal_run", Sea(new[] { "#3a5a8a", "#5a7aa8", "#8aa8c8", "#c8d8e0" }, new[] { "#2f6a92", "#4a88b0", "#245a80" }, 24, 44) },
+            { "sail_island_hop", Sea(new[] { "#2a7ab0", "#4a9ac8", "#7ab8d8", "#bfe0e8" }, new[] { "#2a9aa8", "#5ac0c8", "#1f8090" }, 24, 44) },
+            { "sail_river_trade", Sea(new[] { "#4a6a9a", "#6a8ab8", "#9ab8d0", "#d0dcd8" }, new[] { "#3a6a62", "#5a8a7a", "#2f5a52" }, 24, 44) },
+            { "sail_trade_route", Sea(new[] { "#3a6aa8", "#5a8ac0", "#8ab0d0", "#d8e4e8" }, new[] { "#2a6390", "#4a88b0", "#1f5078" }, 24, 44) },
+            { "sail_far_isles", Sea(new[] { "#4a5a8a", "#7a7aa8", "#b89ab8", "#e8c8c0" }, new[] { "#2f8a98", "#5ab0b8", "#22707e" }, 24, 44) },
+            { "sail_edge_of_map", Sea(new[] { "#1a1e2a", "#252a38", "#30364a", "#3c4258" }, new[] { "#1f3a52", "#3a5a78", "#152a3e" }, 24, 44) },
+        };
+
+        /// <summary>A scene drawn in daylight colours: by day as drawn, cooler and darker at night, warm at dawn and dusk (as <see cref="Tint"/>).</summary>
+        static readonly Vector3[] DaylitGrade = { new Vector3(0.5f, 0.55f, 0.72f), new Vector3(0.95f, 0.82f, 0.8f), new Vector3(1f, 1f, 1f), new Vector3(1f, 0.76f, 0.64f) };
+
+        static Spec Sea(string[] sky, string[] water, int glintTop, int glintBottom)
+        {
+            return new Spec
+            {
+                Sky = sky, WaterColours = water, LandGrade = DaylitGrade, WaterGrade = DaylitGrade,
+                Horizon = 22, Rise = 18, StarRows = 15, GlintTop = glintTop, GlintBottom = glintBottom,
+            };
+        }
+
+        /// <summary>A scene's spec by skill id, or by node id for a node with its own work scene (a tree, a voyage); null: none.</summary>
         public static Spec SpecFor(string skillId)
         {
             Spec tree;
             if (skillId != null && Trees.TryGetValue(skillId, out tree)) return tree;
+            if (skillId != null && Seas.TryGetValue(skillId, out tree)) return tree;
             if (skillId == "woodcutting")
                 return new Spec
                 {

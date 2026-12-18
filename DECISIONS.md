@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Sailing's backdrop is a voyage, and Sailing gets day and night (mockups/sailing-voyage)
+- Decision: build the mockup as shown. The scene behind the node list is a zoomed-out view of the vessel you're
+  working: moored at the harbour pier while idle; on starting a voyage it casts off, unfurls its sails and leaves, the
+  harbour fades into that voyage's open sea and it keeps sailing. Each node shows its own vessel and far horizon. The
+  backdrop and the animation bar both follow the day/night cycle. Then merge it into the main branch.
+- Why: "i want the skill background to show a zoomed out version of the ship youre working, sailing through the ocean.
+  have it fade between scenes and do an animation where it leaves the dock, then ends up in an open sea animation";
+  "i want the animation bar and the new background to both follow a day/night cycle"; then "Build it", "merge after".
+- Rejected: not given. (Not asked: the gulls of the mockup aren't in the game; the portrait scene is unchanged.)
+
 ## 2026-12-18: Cooking's pantry is a close-up of the wall
 - Decision: the backdrop behind the recipe list shows the pantry close up, without the floor: two shelf bays with
   bigger goods, the round window and its ray over a marble counter between them. It is drawn as dark and calm as

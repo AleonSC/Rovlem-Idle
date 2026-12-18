@@ -2579,11 +2579,12 @@ def background_cartography(w=128, h=48):
 
 
 def background_sailing(w=128, h=48):
-    """A harbour at sunset: open sea to the horizon, far sails, and the quay your own boat leaves from."""
+    """A harbour: open sea to the horizon, far sails, and the quay your own boat leaves from (drawn at sunset; with day
+    and night on, DayNight swaps the sky for the hour's)."""
     img = Image.new("RGBA", (w, h))
     d = _sky(img, ["#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a"])
     d.rectangle([0, 22, w, h], fill=hexc("#2a5a80"))
-    d.line([(0, 22), (w, 22)], fill=hexc("#e8b07a"))  # sun on the horizon
+    d.line([(0, 22), (w, 22)], fill=hexc("#4a80a8"))  # the horizon (the sky's light is DayNight's)
     for y, c in ((25, "#4a80a8"), (28, "#3f7298"), (32, "#376890"), (36, "#30608a")):
         for x in range((y * 5) % 11, w, 11):
             d.line([(x, y), (x + 3, y)], fill=hexc(c))
@@ -2730,7 +2731,7 @@ NODE_BACKGROUNDS = {
                                   "#e8e4dc", "#c2384a", "#c8a878", "ring"),
     "crew_fishing_boat": background_deck(["#5a6470", "#6a7480", "#7e8892", "#949ca4"], ["#3a5a6a", "#b8c4cc", "#5a7a8a"],
                                          "#7a6a5a", "#5a4a3a", "#9a8a72", "net"),
-    "crew_merchant_ship": background_deck(["#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a"], ["#2a5a80", "#e8b07a", "#4a80a8"],
+    "crew_merchant_ship": background_deck(["#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a"], ["#2a5a80", "#a8c8d8", "#4a80a8"],
                                           "#6b4426", "#3e2a1a", "#a07a4e", "rope"),
     "sail_coastal_run": background_voyage("coastal"),
     "sail_island_hop": background_voyage("island"),
@@ -2743,6 +2744,26 @@ NODE_BACKGROUNDS = {
     # Each rock's wall shows its ore in the stone around you (mine_walls.py).
     **{rock: (lambda r=rock: mine_walls.rock_wall(r, mine_walls.PULSE_LOW)) for rock in mine_walls.ROCK_WALLS},
 }
+
+
+# Sailing's bars: the skill's harbour and each voyage's own (DayLight.Seas lists their sky bands for day and night).
+SEA_BARS = ["sailing"] + [n for n in NODE_BACKGROUNDS if n.startswith(("crew_", "sail_"))]
+
+
+def check_sea_daylight(path):
+    """DayLight.cs lists each Sailing bar's sky bands (so DayNight can swap them): fail the build if they drift."""
+    with open(path) as f:
+        lines = f.read().splitlines()
+    for bar in SEA_BARS:
+        img = (BACKGROUNDS[bar] if bar in BACKGROUNDS else NODE_BACKGROUNDS[bar])()
+        line = next((ln for ln in lines if '{ "%s", Sea(' % bar in ln), None)
+        if line is None:
+            raise SystemExit("DayLight.cs has no Sea spec for %s (anim.py SEA_BARS)" % bar)
+        for y in (0,):  # the lower bands may be hidden (clouds, the far shore)
+            row = [img.getpixel((x, y))[:3] for x in range(img.width)]
+            c = "#%02x%02x%02x" % max(set(row), key=row.count)
+            if c not in line:
+                raise SystemExit("DayLight.cs: %s's sky band %s is not in its Sea spec" % (bar, c))
 
 
 # Bars whose windows alone follow the time of day: skill -> (draw(base, hour), base()).
@@ -2801,6 +2822,7 @@ def build():
             for i in range(library.FRAMES):
                 BAR_LIGHT[skill][0](base, library.frame_hour(i)).save(os.path.join(ANIM, "bglight_%s_%02d.png" % (skill, i)))
     tree_scenes.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
+    check_sea_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))
         glow = mine_walls.rock_wall_glow(node_id)  # a pulsing wall's bright state (WorkScene fades it in and out)

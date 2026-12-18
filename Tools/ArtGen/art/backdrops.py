@@ -17,6 +17,7 @@ from . import backdrop_fx
 from . import library
 from . import pantry
 from . import tree_scenes
+from . import voyage
 
 BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
 
@@ -27,7 +28,6 @@ BACKDROPS = {
     "fishing": gathering.fishing,
     "foraging": gathering.foraging,
     "thieving": gathering.thieving,
-    "sailing": gathering.sailing,
     "cartography": gathering.cartography,
     "farming": gathering.farming,
     "husbandry": gathering.husbandry,
@@ -64,6 +64,12 @@ def backdrops():
         img.save(os.path.join(d, sid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
+    # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
+    img = voyage.still("day")
+    img.save(os.path.join(d, "sailing.png"))
+    img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, "sailing.png"))
+    imgs.append(("sailing", img))
+    voyage.build(BLUR)
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)
@@ -113,4 +119,7 @@ def backdrops():
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, "backdrops_sheet.png")
     sheet.save(path)
+    print(path)
+    path = os.path.join(OUT, "voyage_sheet.png")
+    voyage.sheet().save(path)
     print(path)
