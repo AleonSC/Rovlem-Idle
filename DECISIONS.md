@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Crafting, Fletching, Inscription and Herblore animation rework
+- Decision: build the mocked-up work animations for the four weakest swings (`mockups/craft-anims/`): a knife on the
+  piece with curls of wood (Crafting), shave the stave, set a feather and sight the arrow (Fletching), dip the quill and
+  write on the tablet with the ink pot moved to the near end of the desk (Inscription), stir inside the cauldron and
+  drop a herb in (Herblore). The worker is drawn in front of the station; the body dips on each stroke.
+- Why: owner asked which animations needed polish, picked "Mock up weakest four", then "Build all four" and "merge when done".
+
 ## 2026-12-18: A Foraging scene for every plant (mockups/forage-backdrops)
 - Decision: Foraging's backdrop behind the node list changes to a scene for the plant you forage, like Woodcutting's
   forests: daylit fields, lanes and a farmyard for the early plants, deeper and stranger places (old woods, a sea

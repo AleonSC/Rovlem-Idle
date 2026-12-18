@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Crafting, Fletching, Inscription, Herblore: new work animations. The knife strokes along the piece and curls of wood peel off; the fletcher shaves the stave, sets a feather on it and sights along the arrow; the scribe dips the quill in the ink pot (now at the near end of the desk) and writes on the tablet; the brewer stirs inside the cauldron and drops a herb in. The worker now stands in front of the station, and the body dips with each stroke
 - Foraging: each plant now has its own scene behind the plant list, fading in while you forage it: a flax meadow, a lane of berry, cotton or sunfruit bushes, a blossoming hedge with nests, the henhouse yard, a mushroom ring in old woods, a field of blue flax, a sea cliff of nests, a reedy marsh of herbs, a glowing hollow at night, a misty silver thicket and a starlit glade. The scenes behind the plant list now follow the time of day
 - Sailing: the pier lamps at the harbour flicker after dark too
 - Sailing: the ship's lanterns flicker after dark
