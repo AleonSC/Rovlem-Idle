@@ -201,11 +201,14 @@
 
 /* Portrait: rows wrap (actions under the name), the editor full width, the boxes stacked, finger-sized buttons. */
 .portrait .queue-now-row { flex-wrap: wrap; }
+/* The name keeps most of the row, so the "UNTIL ..." tag drops to its own line instead of squeezing the name. */
+.portrait .queue-now-col { min-width: 60%; }
 .portrait .queue-now-frame { width: 52px; height: 52px; margin-right: 12px; }
 .portrait .queue-now-frame > .queue-now-icon { width: 40px; height: 40px; }
 .portrait .queue-now-name { font-size: 18px; }
 .portrait .queue-now-stop { margin: 8px 0 0 64px; }
 .portrait .queue-boxes { flex-direction: column; }
+.portrait .queue-box { flex-grow: 0; flex-shrink: 0; flex-basis: auto; } /* stacked: basis 0 collapsed them to no height */
 .portrait .queue-box.goal { margin: 0 0 8px 0; }
 .portrait .queue-row-text { min-width: 60%; margin-right: 0; }
 .portrait .queue-acts { margin: 8px 0 0 32px; }
