@@ -545,8 +545,8 @@ static partial class Tests
         big.Tick(20000);
         for (int i = 0; i < 40000; i++) small.Tick(0.5);
         double nb = big.State.Stats.Get(Stat.ForemanTrips("woodcutting")), ns = small.State.Stats.Get(Stat.ForemanTrips("woodcutting"));
-        // 14400s at x2.5 and 5600s at x2: (14400*2.5 + 5600*2) / (3s / 0.25) = 3933 trips.
-        Check(Math.Abs(nb - 3933) <= 1, "overtime trips: " + nb);
+        // 14400s at x2.5 and 5600s at x2: (14400*2.5 + 5600*2) / (2.25s / 0.25) = 5244 trips.
+        Check(Math.Abs(nb - 5244) <= 1, "overtime trips: " + nb);
         Check(Math.Abs(nb - ns) <= 1, "small ticks match: " + ns);
         Check(big.State.Achievements.ContainsKey("foreman_1000") && small.State.Achievements.ContainsKey("foreman_1000"), "Hands-off: 1,000 trips");
         Check(!g.State.Achievements.ContainsKey("foreman_1000"), "not before 1,000 trips");
@@ -561,9 +561,9 @@ static partial class Tests
         var r = OfflineProgress.Apply(off, 3600);
         long trips;
         r.ForemanTrips.TryGetValue("woodcutting", out trips);
-        Check(r.SecondsSimulated == 3600 && trips == 600 && r.Items["log_normal"] >= 600 && r.ActionDescription == null && r.HasAnything,
+        Check(r.SecondsSimulated == 3600 && trips == 800 && r.Items["log_normal"] >= 800 && r.ActionDescription == null && r.HasAnything,
             "offline report: " + trips + " trips, " + r.SecondsSimulated + "s");
-        Check(r.ForemanNodes["woodcutting"]["tree_normal"] == 600 && r.ForemanItems["woodcutting"]["log_normal"] == r.Items["log_normal"],
+        Check(r.ForemanNodes["woodcutting"]["tree_normal"] == 800 && r.ForemanItems["woodcutting"]["log_normal"] == r.Items["log_normal"],
             "report says where the foreman worked and what they brought");
     }
 

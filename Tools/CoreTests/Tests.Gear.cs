@@ -837,10 +837,10 @@ static partial class Tests
         Check(Gear.Totals(content, g.State).Accuracy == 0, "a totem adds no combat stats");
         // Skilling XP gets the bonus; combat XP doesn't.
         g.StartSkill("woodcutting", "tree_normal", out why);
-        g.Tick(30); // 10 chops
-        Check(Math.Abs(g.State.Skill("woodcutting").Xp - 10 * 10 * (1 + def.XpBonus)) < 1e-6, "+7.5% woodcutting xp: " + g.State.Skill("woodcutting").Xp);
+        g.Tick(22.5); // 10 chops
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - 10 * 8 * (1 + def.XpBonus)) < 1e-6, "+7.5% woodcutting xp: " + g.State.Skill("woodcutting").Xp);
         Check(p.Charges == def.Charges - 10 && p.Count == 2, "a charge per action: " + p.Charges);
-        Check(Math.Abs(g.State.Stats.Get(Stat.TotemXp) - 10 * 10 * def.XpBonus) < 1e-6, "totem xp counted");
+        Check(Math.Abs(g.State.Stats.Get(Stat.TotemXp) - 10 * 8 * def.XpBonus) < 1e-6, "totem xp counted");
         Check(g.State.Stats.Get(Stat.TotemsUsed) == 1, "one started");
         Check(Totems.Bonus(content, g.State, SkillIds.Melee) == 0, "skilling totem doesn't boost combat");
         // The same totem adds to its pocket, wherever no pocket is named.

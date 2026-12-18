@@ -51,11 +51,11 @@ namespace Lemrov
             royal.Outputs[0] = new Drop("log_oak", 2, 3);
             royal.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
             royal.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
-            var herbs = Charted(Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 4.8, 27, "mint"), 'M', 10, "Charted Land");
+            var herbs = Charted(Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 6.75, 38, "mint"), 'M', 10, "Charted Land");
             herbs.Outputs[0] = new Drop("mint", 1, 1);
             herbs.Outputs.Add(new Drop("sage", 1, 1, 0.20));
             herbs.Outputs.Add(new Drop("mint_seed", 1, 1, 0.05));
-            var deeps = Charted(Node(c.Skill("fishing"), "spot_mirror_deeps", "Mirror Lake Deeps", 48, 6.4, 38, "raw_pike"), 'L', 6, "Lake");
+            var deeps = Charted(Node(c.Skill("fishing"), "spot_mirror_deeps", "Mirror Lake Deeps", 48, 6.75, 40, "raw_pike"), 'L', 6, "Lake");
             deeps.Outputs.Add(new Drop("raw_glimmerfin", 1, 1, 0.10));
             var yew = Charted(Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 50, "log_yew"), 'P', 10, "Charted Land");
             yew.Outputs[0] = new Drop("log_yew", 1, 2);

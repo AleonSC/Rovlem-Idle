@@ -334,10 +334,10 @@ static partial class Tests
         g.ActionCompleted += i => completions++;
         string why;
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
-        g.Tick(30); // 3s per log
-        Check(completions == 10, "10 chops in 30s, got " + completions);
+        g.Tick(22.5); // 2.25s per log
+        Check(completions == 10, "10 chops in 22.5s, got " + completions);
         Check(g.State.Bank.Count("log_normal") >= 10, "logs in bank");
-        Check(g.State.Skill("woodcutting").Xp == 100, "100 xp");
+        Check(g.State.Skill("woodcutting").Xp == 80, "80 xp");
         Check(g.State.Skill("woodcutting").GetProficiencyXp("tree_normal") > 0, "proficiency xp");
         Check(!g.IsIdle && Math.Abs(g.CurrentAction.Progress01) < 1e-9, "still running, fresh progress");
     }
@@ -469,11 +469,11 @@ static partial class Tests
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         var a = (SkillAction)g.CurrentAction;
-        Check(Math.Abs(a.Duration - 3.0) < 1e-9, "base 3s");
+        Check(Math.Abs(a.Duration - 2.25) < 1e-9, "base 2.25s");
         g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(50);
-        Check(Math.Abs(a.Duration - 2.7) < 1e-9, "proficiency 50 = -10%");
+        Check(Math.Abs(a.Duration - 2.025) < 1e-9, "proficiency 50 = -10%");
         g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(99);
-        Check(Math.Abs(a.Duration - 2.4) < 1e-9, "proficiency 99 = -20%");
+        Check(Math.Abs(a.Duration - 1.8) < 1e-9, "proficiency 99 = -20%");
 
         Check(Proficiency.NextMilestone(0) == 25 && Proficiency.NextMilestone(25) == 50 && Proficiency.NextMilestone(98) == 99
               && Proficiency.NextMilestone(99) == 0, "next milestone");
@@ -500,7 +500,7 @@ static partial class Tests
         bool fromClick = false;
         g.ActionCompleted += i => fromClick = i.FromClick;
         for (int i = 0; i < 7; i++) g.ActiveClick(); // 7 * 15% = 105%
-        Check(g.State.Skill("woodcutting").Xp == 10 && fromClick, "7 clicks chop one log");
+        Check(g.State.Skill("woodcutting").Xp == 8 && fromClick, "7 clicks chop one log");
         Check(!NewGame().ActiveClick(), "click while idle does nothing");
     }
 

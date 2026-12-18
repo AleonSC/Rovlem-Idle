@@ -46,6 +46,9 @@ and, at 99, gloves with a perk of their own.
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
   processing at level 1, and about 2 hours at level and proficiency 99.
+- **Gathering times**: a node's time follows what its item is worth for its level, not just the level. Cheap bulk
+  (clay, shrimp, normal logs, sand) is quick; valuable finds (gold, mint, mushrooms, astralite) are slow. XP per action
+  scales with the time, so XP per hour is unchanged. Nodes that give several items per action keep their times.
 
 ## The chains
 - **Metal**: ores → bars, one per armour tier, alternating a pure metal (one ore) and an alloy (two ores, or ore and

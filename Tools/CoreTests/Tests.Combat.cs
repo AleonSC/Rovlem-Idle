@@ -527,7 +527,7 @@ static partial class Tests
         g.State.Skill("cooking").Xp = XpTable.XpForLevel(80);
         string why;
         Check(g.StartSkill("fishing", "spot_moonray", out why), "fish moonray: " + why);
-        g.Tick(80);
+        g.Tick(85);
         Check(g.State.Bank.Count("raw_moonray") >= 10, "moonray caught");
         Check(g.StartSkill("cooking", "cook_moonray", out why), "cook it");
         g.Tick(400);

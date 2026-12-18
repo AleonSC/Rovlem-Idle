@@ -226,11 +226,11 @@ static partial class Tests
         Check(Math.Abs(g.Boosts("woodcutting").SpeedMultiplier - 3 * 1.05 * 1.2) < 1e-9, "multiplier = workers x know-how x tools");
         Check(g.Boosts("mining").SpeedMultiplier == 1, "other skills untouched");
 
-        // 30 s of 3 s chops at 3.5x speed: 35 chops
+        // 30 s of 2.25 s chops at 3.78x speed: 50 chops
         int done = 0;
         g.ActionCompleted += info => done++;
         g.Tick(30.001); // float slack on the last chop
-        Check(done == 37, "37 chops in 30 s at 3.78x, got " + done);
+        Check(done == 50, "50 chops in 30 s at 3.78x, got " + done);
     }
 
     static void ShopToolsAndWorkersMax()
