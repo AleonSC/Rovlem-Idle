@@ -326,6 +326,7 @@ namespace Lemrov
             Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 3.5, 42, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starforged";
             Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
             Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 4.5, 64, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
+            foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
@@ -861,6 +862,25 @@ namespace Lemrov
             Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 7.0, 90, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
             Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 8.0, 110, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
             Lockpicks(c, smithing);
+            Nails(c, smithing);
+        }
+
+        /// <summary>Construction's nails: five from a bar, one tier per metal (they used to be a Construction recipe).
+        /// Construction builds furniture and doors with them.</summary>
+        static void Nails(GameContent c, SkillDef smithing)
+        {
+            foreach (var t in new[] {
+                new { M = "bronze", N = "Bronze", Lvl = 5, Sec = 2.5, Xp = 8.0 },
+                new { M = "iron", N = "Iron", Lvl = 20, Sec = 3.0, Xp = 15.0 },
+                new { M = "steel", N = "Steel", Lvl = 35, Sec = 3.5, Xp = 24.0 } })
+            {
+                string id = "nails_" + t.M;
+                int value = Math.Max(1, (int)Math.Round(c.Item("bar_" + t.M).SellValue * 1.25 / 5) + 1);
+                var it = Item(c, id, t.N + " Nails", ItemCategory.Resource, value);
+                var n = Recipe(smithing, "smith_" + id, it.Name, t.Lvl, t.Sec, t.Xp, id, new ItemStack("bar_" + t.M, 1));
+                n.Outputs[0] = new Drop(id, 5, 5);
+                n.Group = t.N;
+            }
         }
 
         /// <summary>

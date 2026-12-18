@@ -6,6 +6,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 - Work scene: each worker now stands over a thin bar of their own swing: gold while working, red while stunned, purple while knocked out
 - Thieving workers now have their own hidden Stature: a caught worker loses theirs instead of yours, and is knocked out alone when it runs out
+- Devotion: choosing another patron now fades the temple behind the pyres from the old god's look to the new one's, instead of switching at once
+- Devotion: the temple behind the pyres now follows your patron. With no patron it is bare stone with a blank statue; choose a god and the temple takes their colours and light, the window shows their sky, the statue becomes them, and their things fill the hall
+- Smithing looks new: smelting now happens at a furnace, where you hold a crucible of ore in the fire and pour it into a mould, and the bar cools from glowing to its own colour. Gear is hammered white-hot on the anvil with a bright strike and long sparks, then cools and gleams. The forge has a hearth, a tool rack and a steaming quench tub
+- Nails are smithed now: Bronze, Iron and Steel Nails moved from Construction to Smithing (same levels, five from a bar, about Smithing's lockpick XP). An action, queue step or proficiency you had on them moves with them
 - Bank: the item info box no longer shows a second divider line under the description
 - Smithing: the Titanium to Astralite headers show their bar again instead of the bellows
 - Workers now swing on their own: clicking speeds up only your own swing (workers keep their pace), and in Thieving a caught worker is stunned alone while you and the rest of the crew keep going. Output per hour is unchanged; the action bar now shows your own swing

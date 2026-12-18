@@ -24,6 +24,26 @@ Entry format:
 - Why: owner: "i want each worker in thieving to have their own hidden stature bar that they lose when stunned".
   Max, regen and no tea were Claude's defaults, not specified.
 
+## 2026-12-18: Devotion's backdrop follows the patron
+- Decision: the skill backdrop behind the node list changes with your patron, not the work-scene strip. A simple
+  temple with a blank statue is the default; choosing a god changes the same temple's colours, lighting, statue and
+  props (`mockups/devotion-patron-backdrop`).
+- Why: owner: "i wanted the skill backgrounds to change, not the animation bar" and "a simple temple as the default
+  background with a blank statue. choosing a god changes the background, lighting, statue, etc".
+- Rejected: a separate scene per god in the work-scene strip (`mockups/devotion-patron-scene`, removed).
+- Then: the mockup was approved and built ("Build the backdrops"), as drawn; merged to the main branch after.
+
+## 2026-12-18: Smithing animation rework approved
+- Decision: build the mockup in `mockups/smithing-anims`: smelting at a furnace (crucible on tongs, poured into a
+  mould, the bar cools), gear worked white-hot on the anvil with tongs, a strike flash, streak sparks and cooling, and
+  a forge backdrop with a side hearth, tool rack and quench tub.
+- Why: owner: "Build the rework" (no reason given).
+
+## 2026-12-18: Nails move to Smithing
+- Decision: Bronze, Iron and Steel Nails are Smithing recipes instead of Construction's (same item ids and levels,
+  five from a bar). Construction keeps planks, bricks and panes.
+- Why: owner asked to "move the nails from construction into smithing" (reason not given).
+
 ## 2026-12-18: Each crew member works on their own
 - Decision: clicking speeds up only the player's own swing, not the workers'; in Thieving, each worker is stunned on
   their own when caught instead of the whole squad. Built as a timer per crew member (output per hour unchanged).

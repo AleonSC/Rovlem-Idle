@@ -27,7 +27,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, forage_pose, mine_walls, stun, wardrobe
+from art import care_poses, forage_pose, forge, mine_walls, stun, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -456,36 +456,6 @@ def spot_clips(spot_id, catch_item):
     return {"idle": idle, "rest": rest, "hit": hit}
 
 
-def anvil_frame(bar_item, glow=0.0):
-    f = frame()
-    d = ImageDraw.Draw(f)
-    cx, base = PIVOT[0], PIVOT[1]
-    iron, dark = hexc("#4b4f57"), hexc("#2c2f35")
-    d.rectangle([cx - 6, base - 6, cx + 5, base], fill=OUTLINE)
-    d.rectangle([cx - 5, base - 5, cx + 4, base - 1], fill=dark)  # stump/stand
-    d.polygon([(cx - 13, base - 14), (cx + 12, base - 14), (cx + 9, base - 9), (cx - 7, base - 9), (cx - 9, base - 11)], fill=OUTLINE)
-    d.polygon([(cx - 12, base - 13), (cx + 11, base - 13), (cx + 8, base - 10), (cx - 7, base - 10), (cx - 9, base - 12)], fill=iron)
-    d.line([(cx - 11, base - 13), (cx + 10, base - 13)], fill=shade(iron, 1.4))
-    d.rectangle([cx - 4, base - 9, cx + 3, base - 6], fill=iron)
-    bar = item_small(bar_item, 14)
-    if glow > 0:
-        tint = Image.new("RGBA", bar.size, (255, 140, 40, int(110 * glow)))
-        bar = Image.composite(Image.alpha_composite(bar, tint), bar, bar.split()[3])
-    f.alpha_composite(bar, (cx - 7, base - 25))
-    return f
-
-
-def anvil_clips(bar_item):
-    clips = {"idle": [anvil_frame(bar_item, 0.6), anvil_frame(bar_item, 1.0)]}
-    hit = []
-    for i in range(4):
-        f = anvil_frame(bar_item, 1.0)
-        burst(f, PIVOT[0] - 5, PIVOT[1] - 17, i + 1, [hexc("#ffd36a"), hexc("#ff8a2a"), (255, 255, 230, 255)], n=9, speed=3.2, grav=0.6, size=1, seed=9)
-        hit.append(f)
-    clips["hit"] = hit
-    return clips
-
-
 def bench_frame(item, lift=0):
     """Carving bench: a wooden table with the piece being made on it."""
     f = frame()
@@ -901,7 +871,11 @@ def boat_clips(node_id):
 
 # Skipper voyages: you're aboard your own skiff at the tiller. The worker clip ("<who>_steer", SW x SW frames) is the
 # whole boat with its helmsman; the node's own clips are just the water at the bow (WorkScene.cs: NodeDef.SceneVerb).
-NODE_VERBS = {"sail_coastal_run": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer"}
+# Smelting's crucible: the colour of the ore lumps in it (the furnace scene, verb "smelt": art/forge.py).
+SMELT_ORE = {"smelt_copper": "#d0844a", "smelt_bronze": "#c9ccd2", "smelt_iron": "#a5624d", "smelt_silver": "#d4dae2", "smelt_steel": "#a5624d",
+             "smelt_titanium": "#e4e0d8", "smelt_gold": "#f0c848", "smelt_duskite": "#8a68c0", "smelt_starsteel": "#7fe3e0",
+             "smelt_starforged": "#7fe3e0", "smelt_aurorite": "#8ff0b0", "smelt_astralite": "#c9c4ff"}
+NODE_VERBS = {"sail_coastal_run": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer", **{n: "smelt" for n in SMELT_ORE}}
 SW = 48 - 26 + 48  # one lane: the worker frame plus the target TREE_OFFSET in (WorkScene.LaneUnits)
 BOW = (42, 31)  # where the bow meets the water, in the node's frame (TREE_OFFSET right of the boat's frame)
 
@@ -946,7 +920,9 @@ def target_clips(skill, node_id):
     if skill == "fishing":
         return spot_clips(node_id, SPOT_CATCH[node_id])
     if skill == "smithing":
-        return anvil_clips(RECIPE_OUTPUT[node_id])
+        if node_id in SMELT_ORE:  # the furnace and mould (art/forge.py)
+            return forge.smelt_clips(frame, item_small(RECIPE_OUTPUT[node_id], 14), SMELT_ORE[node_id], burst)
+        return forge.anvil_clips(item_small(RECIPE_OUTPUT[node_id], 14))
     if skill == "cooking":
         return fire_clips()
     if skill == "crafting":
@@ -987,6 +963,8 @@ GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titaniu
 SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
 # Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
 SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
+# Construction's nails (ContentDb.Nails), smithed from one bar: smith_<item> makes <item>.
+SMITH_NAILS = ["nails_bronze", "nails_iron", "nails_steel"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
@@ -1009,7 +987,7 @@ SCENE_NODES = {
                 "spot_catfish", "spot_mirror_deeps", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
-    "smithing": ["smelt_copper", "smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_titanium", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_starforged", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
+    "smithing": ["smelt_copper", "smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_titanium", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_starforged", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS + SMITH_NAILS],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_pike", "cook_sea_bass", "cook_catfish", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread",
@@ -1025,7 +1003,7 @@ SCENE_NODES = {
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS] + ["make_" + i for i in artgen.INCENSE],
     "herblore": ["brew_" + p for p in artgen.POTIONS],
-    "construction": ["build_" + i for i in artgen.BUILD_IDS],
+    "construction": ["build_" + i for i in artgen.BUILD_IDS if i not in SMITH_NAILS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
                  "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
@@ -1038,7 +1016,7 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
 RECIPE_OUTPUT = {"smelt_copper": "bar_copper", "smelt_titanium": "bar_titanium", "smelt_starforged": "bar_starforged", "smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel",
                  "smelt_aurorite": "bar_aurorite", "smelt_astralite": "bar_astralite"}
-RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS})
+RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS + SMITH_NAILS})
 
 
 # ---------------------------------------------------------------- player
@@ -1111,6 +1089,10 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             c.line([(sx, sy), (sx + ca * 0.16, sy - sa * 0.16)], wardrobe.sleeve(cloth) if who == "player" else cloth, 0.07)  # sleeve
             c.circle(hx, hy, 0.04, skin)
             return
+        if tool == "smith" and not idle:  # the off hand holds the hot piece on the anvil with tongs (art/forge.py)
+            c.line([(0.44, 0.72 + b), (0.66, 0.69)], OUTLINE, 0.05)
+            c.line([(0.44, 0.72 + b), (0.66, 0.69)], hexc("#5a5e66"), 0.022)
+            c.circle(0.44, 0.72 + b, 0.03, skin)
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
         length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16, "brew": 0.34, "tend": 0.48, "build": 0.34}[tool]
@@ -1514,6 +1496,10 @@ def player_clips(who="player", metal=None, verb="chop"):
             verb: [render48(forage_pose.pose(player_pose, i, 0, who, metal, steel=steel, look=look)) for i in range(7)],
             verb + "_idle": [render48(forage_pose.pose(player_pose, 0, bob, who, metal, idle=True, steel=steel, look=look)) for bob in (0, 1)],
         }
+    if verb == "smelt":  # long tongs holding the crucible (art/forge.py)
+        look, steel = LOOKS[who], hexc(AXE_METALS[metal])
+        pose = lambda i, bob=0, idle=False: render48(forge.smelt_pose(player_pose, i, bob, who, metal, idle, hexc(look["skin"]), steel))
+        return {verb: [pose(i) for i in range(7)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb in CARE_VERBS:
         return {
             verb: [render48(care_pose(verb, i, 0, who, metal)) for i in range(7)],
@@ -2123,32 +2109,8 @@ def background_fishing(w=128, h=48):
 
 
 def background_smithing(w=128, h=48):
-    """Forge: brick wall, a glowing furnace mouth, stone floor."""
-    img = Image.new("RGBA", (w, h))
-    d = _sky(img, ["#2a1d18", "#2f211b", "#33241d", "#36261f"])
-    for row in range(7):
-        y = row * 6
-        for x in range(-((row % 2) * 6), w, 12):
-            d.rectangle([x + 1, y + 1, x + 10, y + 4], fill=hexc("#4a2f25" if (x // 12 + row) % 3 else "#53352a"))
-    fx = 64
-    d.rectangle([fx - 14, 10, fx + 14, h - 8], fill=hexc("#3a3532"))  # furnace
-    d.rectangle([fx - 12, 12, fx + 12, 14], fill=hexc("#4c4642"))
-    d.ellipse([fx - 8, 20, fx + 8, h - 10], fill=hexc("#1a1210"))
-    d.ellipse([fx - 6, 24, fx + 6, h - 10], fill=hexc("#e2512b"))
-    d.ellipse([fx - 4, 28, fx + 4, h - 10], fill=hexc("#f59a2f"))
-    d.ellipse([fx - 2, 32, fx + 2, h - 10], fill=hexc("#ffe27a"))
-    glow = Image.new("RGBA", (w, h))
-    ImageDraw.Draw(glow).ellipse([fx - 34, 4, fx + 34, h + 20], fill=(245, 130, 50, 30))
-    img.alpha_composite(glow)
-    d = ImageDraw.Draw(img)
-    for tx, ln in ((14, 9), (20, 12), (104, 10), (110, 8)):  # tools on the wall
-        d.line([(tx, 8), (tx, 8 + ln)], fill=hexc("#6a4a30"))
-        d.rectangle([tx - 2, 8 + ln, tx + 2, 10 + ln], fill=hexc("#8c8a86"))
-    d.rectangle([0, h - 8, w, h], fill=hexc("#3a3532"))
-    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#57504a"))
-    for x in range(0, w, 16):
-        d.line([(x, h - 7), (x, h)], fill=hexc("#2c2826"))
-    return img
+    """Forge: brick wall, a hooded hearth at the side, a tool rack (art/forge.py)."""
+    return forge.background(_sky, True, w, h)
 
 
 def background_crafting(w=128, h=48):
@@ -2800,6 +2762,7 @@ def background_open_sea(kind):
 # Nodes whose scene isn't the skill's (WorkScene loads bg_<node> first): the crew jobs are aboard their ship, the
 # Skipper voyages out on open water.
 NODE_BACKGROUNDS = {
+    **{n: (lambda: forge.background(_sky, False)) for n in SMELT_ORE},  # the furnace is the node: no hearth behind it
     "crew_ferry": background_deck(["#5a8ac8", "#6a9ad0", "#8ab4dc", "#a8c8e4"], ["#2f6f9a", "#d8ecf4", "#4a8ab4"],
                                   "#e8e4dc", "#c2384a", "#c8a878", "ring"),
     "crew_fishing_boat": background_deck(["#5a6470", "#6a7480", "#7e8892", "#949ca4"], ["#3a5a6a", "#b8c4cc", "#5a7a8a"],

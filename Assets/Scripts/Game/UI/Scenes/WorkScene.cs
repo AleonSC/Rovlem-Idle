@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Animated scene at the top of a skill panel: the player works the active node in front of a
     /// tiled background. Every non-combat skill has one (its <see cref="SkillDef.Verb"/>): chop a tree, mine a rock, fish a
-    /// spot, hammer a bar on the anvil, cook over a fire, pickpocket an NPC. A skill shows its scene when
+    /// spot, pour a crucible or hammer on the anvil, cook over a fire, pickpocket an NPC. A skill shows its scene when
     /// "bg_&lt;skillId&gt;", "player_&lt;verb&gt;" and its nodes' "&lt;nodeId&gt;_idle" strips exist (Tools/ArtGen/anim.py).
     ///
     /// Workers bought in the shop (up to 4) each get a lane (worker + own target), drawn a little smaller and
@@ -44,7 +44,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk, a hammer on the bar, the
         /// forager's hand and sickle in among the stems), so the
         /// worker is drawn over it (anim.py ROCK_STRIKE, PLAYER_CHOP, VERB_POSES["smith"]).</summary>
-        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith", "build", "feed", "play", "groom", "forage" };
+        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith", "smelt", "build", "feed", "play", "groom", "forage" };
         /// <summary>Husbandry's care kinds (CareKind order): tending a pen animal shows "player_feed", "_play" or "_groom"
         /// (anim.py CARE_VERBS) instead of the skill's pitchfork. The worker stands in front so the grain, wand and brush show.</summary>
         static readonly string[] CareVerbs = { "feed", "play", "groom" };
@@ -593,6 +593,7 @@ namespace Lemrov.Unity.UI
             float hitX = 20, hitY = 34;
             if (laneVerb == "mine") { hitX = 19; hitY = 20; }
             else if (laneVerb == "smith") { hitX = 13; hitY = 27; }
+            else if (laneVerb == "smelt") { hitX = 8; hitY = 38; } // the metal splashing into the mould (art/forge.py MOULD)
             particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;

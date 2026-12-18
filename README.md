@@ -918,7 +918,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
   - Woodcutting: axe, chips fly; every 5th log the tree falls and regrows. Mining: pickaxe in a lantern-lit tunnel;
     every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
-    Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
+    Smithing (`art/forge.py`): smelting holds a crucible in a furnace on tongs and pours the bar into a mould (verb
+    "smelt", its own backdrop without the hearth); gear is hammered white-hot on the anvil, flashes, throws streak
+    sparks and cools to its colours. Cooking: pan over a campfire, flare and steam.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the open plots of one tier (the one you last harvested in, else your best) in a row on farmland, growing through its
@@ -998,6 +1000,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   in `FX`. Fishing's backdrop is empty water while you aren't fishing (`Art/Underwater/empty`), and swaps while you fish a spot: the water under it (`Art/Underwater/<node id>` or
   `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's
   raw fish swimming about in it (`Scenes/UnderwaterFish`); a change of water cross-fades (`SkillPanel.RefreshUnderwater`).
+  Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
+  (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
+  `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes
+  (the same two-layer fade as Fishing's water: `FadeTo`, `StepFade`).
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
