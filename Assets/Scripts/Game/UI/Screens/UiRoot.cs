@@ -56,10 +56,22 @@ namespace Lemrov.Unity.UI
             ApplyBleed(e);
         }
 
+        /// <summary>
+        /// <see cref="Bleed"/> by the larger side inset on both sides, so the layer's centre stays on the app's centre
+        /// (the transition doors' seam lines up with the seal and panel centred in the app).
+        /// </summary>
+        public static void BleedCentred(VisualElement e)
+        {
+            e.AddToClassList("bleed-centred");
+            Bleed(e);
+        }
+
         static void ApplyBleed(VisualElement e)
         {
-            e.style.left = -insetL;
-            e.style.right = -insetR; // ignored where the USS gives a width
+            float side = Mathf.Max(insetL, insetR);
+            bool centred = e.ClassListContains("bleed-centred");
+            e.style.left = centred ? -side : -insetL;
+            e.style.right = centred ? -side : -insetR; // ignored where the USS gives a width
             if (e.ClassListContains("bleed-sides")) return;
             e.style.top = -insetT;
             e.style.bottom = portraitNow && e.ClassListContains("bleed-landscape-bottom") ? 0f : -insetB;

@@ -93,19 +93,26 @@ namespace Lemrov.Unity.UI
             splash.Add(center);
             splash.RegisterCallback<PointerDownEvent>(e => { if (splashT >= 0) splashSpeed = SplashSkipSpeed; });
             Ui.Show(splash, false);
+            UiRoot.Bleed(splash); // covers the screen edges too, past the safe-area insets
             Root.Add(splash);
 
             // Under the doors: dims the screen behind them, and fades as they open.
             dim = Ui.Div("door-dim");
             dim.pickingMode = PickingMode.Ignore;
+            UiRoot.Bleed(dim);
             Root.Add(dim);
 
             // ---- Doors: each half holds a double-width wall, offset so the bricks line up, and an iron band on its
             // inner edge: the two bands meet in the middle as the seam. ----
+            // They sit in a box that reaches the screen edges (centred, so the seam stays under the seal).
+            var doors = Ui.Div("door-box");
+            doors.pickingMode = PickingMode.Ignore;
+            UiRoot.BleedCentred(doors);
+            Root.Add(doors);
             doorLeft = Door("door-left");
             doorRight = Door("door-right");
-            Root.Add(doorLeft);
-            Root.Add(doorRight);
+            doors.Add(doorLeft);
+            doors.Add(doorRight);
 
             // The seal: the adventurer in a banner portrait frame, their total level on its top edge.
             seal = Banner.Portrait(Art.Sprite(Art.Character("player"), 0, "Player"), "", out sealLevel, "door-seal");

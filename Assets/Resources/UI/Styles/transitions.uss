@@ -25,6 +25,7 @@
 
 /* Keep doors: each half shows its part of one full-width wall; an iron band with rivets runs down each inner edge,
    and the two meet as the seam (a dark gap between gold-rimmed bands). */
+.door-box { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
 .door-left { left: 0; }
 .door-right { right: 0; }

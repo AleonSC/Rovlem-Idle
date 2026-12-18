@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Phones with a camera hole: the launch splash and the brick doors now cover the whole screen, so the title scene no longer peeks through a strip at the top
 - Title screen on phones: the adventurer's scene shows again (the safe-area fix had stretched it out of place, leaving a smeared strip at the top and the bare wall below)
 
 ## 2026-12-17
