@@ -940,6 +940,7 @@ namespace Lemrov.Unity.UI
             lavaX = x;
             lavaS = s;
             SizeLava(backdrop);
+            if (backdropFx != null) backdropFx.Place(s, x); // the pouring falls and the turning lift
             foreach (var bl in blurs) { SizeLava(bl.El); if (bl.Twin != null) SizeLava(bl.Twin); }
         }
 

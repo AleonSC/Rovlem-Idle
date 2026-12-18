@@ -8,7 +8,7 @@ import math
 from PIL import ImageDraw, Image
 
 from .core import hexc
-from .backdrop_kit import H, W as KIT_W, glow
+from .backdrop_kit import H, W as KIT_W, finish, glow
 
 W = KIT_W * 2               # wide, so it can slide (keep SkillPanel.LavaShaftX = LIFT_X + 0.5)
 
@@ -23,6 +23,11 @@ RIV_TOP, RIV_BOT = 124, 134  # the lava river
 LIFT_X = W // 2             # the shaft's centre: SkillPanel puts it under the work scene's furnace
 FALLS = (LIFT_X - 139, LIFT_X + 196)  # lava falls feeding the river
 WHEEL_X = LIFT_X - 74
+# Animation (BackdropFx "loop"): the scene is drawn once per frame and these boxes cut out of it, so the moving parts
+# match the still backdrop exactly. The falls pour (FALL_STEP px a frame, the pattern repeats every FALL_PERIOD px);
+# the wheel turns and the buckets climb 1 px a frame (BUCKET_GAP frames per bucket).
+FALL_FRAMES, FALL_STEP, FALL_PERIOD, FALL_FPS = 16, 3, 48, 10
+BUCKET_GAP, LIFT_FPS = 8, 8
 
 
 def lava_band(d, x0, x1, top, bot):
@@ -67,11 +72,11 @@ def cavern(img, rng):
             y += 1
 
 
-def river(img, rng):
+def river(img, rng, t=0):
     """Lava falls from the cave wall into the river that runs along the cavern floor."""
     d = ImageDraw.Draw(img)
     for x in FALLS:
-        fall(d, x, rng)
+        fall(d, x, rng, t)
     d.rectangle([0, RIV_TOP - 3, W, RIV_TOP - 1], fill=hexc("#3a302a"))  # far bank
     d.line([0, RIV_TOP - 3, W, RIV_TOP - 3], fill=hexc("#5a4c40"))
     lava_band(d, 0, W, RIV_TOP, RIV_BOT)
@@ -88,20 +93,23 @@ def river(img, rng):
         d.point((rng.randint(0, W), rng.randint(RIV_BOT + 3, H - 1)), fill=hexc(rng.choice(["#3a2e26", "#8a2a14"])))
 
 
-def fall(d, x, rng):
-    """One lava fall pouring from a fissure high in the wall."""
+def fall(d, x, rng, t=0):
+    """One lava fall pouring from a fissure high in the wall; frame t of its pour."""
     d.polygon([(x - 8, GROUND + 18), (x + 8, GROUND + 17), (x + 4, GROUND + 25), (x - 5, GROUND + 25)],
               fill=hexc("#0c0807"))
     for y in range(GROUND + 21, RIV_TOP + 2):
         half = 2 if y < 100 else 3
         for k in range(-half, half + 1):
             edge = abs(k) == half
-            r = rng.random()
-            col = LAVA[1] if edge else LAVA[4] if r < 0.08 else LAVA[3] if k == 0 else LAVA[2]
-            d.point((x + k + (int(round(math.sin(y * 0.4))) if edge else 0), y), fill=hexc(col))
+            rng.random()  # (kept so the rest of the scene draws the same)
+            ys = (y - t * FALL_STEP) % FALL_PERIOD  # the pattern slides down, repeating
+            hot = ((ys * 73856093) ^ ((k + 3) * 19349663) ^ (x * 83492791)) % 1000 < 80
+            col = LAVA[1] if edge else LAVA[4] if hot else LAVA[3] if k == 0 else LAVA[2]
+            wob = int(round(math.sin(ys * 2 * math.pi / 16))) if edge else 0
+            d.point((x + k + wob, y), fill=hexc(col))
 
 
-def wheel(img, cx):
+def wheel(img, cx, t=0):
     """Iron paddle wheel turned by the river; its axle's chain drives the lift's bottom sprocket."""
     d = ImageDraw.Draw(img)
     cy, r = RIV_TOP - 6, 13
@@ -109,7 +117,7 @@ def wheel(img, cx):
     d.line([cx, cy - 2, LIFT_X, RIV_TOP - 12], fill=hexc("#5c616b"))
     d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=hexc("#3e424a"), width=2)
     for k in range(10):
-        a = k * math.pi / 5 + 0.2
+        a = k * math.pi / 5 + 0.2 - t * (math.pi / 5) / BUCKET_GAP  # turns one paddle per bucket
         ex, ey = cx + r * math.cos(a), cy + r * math.sin(a)
         d.line([cx, cy, ex, ey], fill=hexc("#4a4e56"))
         qx, qy = cx + (r + 3) * math.cos(a), cy + (r + 3) * math.sin(a)
@@ -120,7 +128,7 @@ def wheel(img, cx):
         d.point((cx - r + k * 3, RIV_TOP + 1 - k % 2), fill=hexc(LAVA[4]))
 
 
-def lift(img, rng):
+def lift(img, rng, t=0):
     """The machine: a chain of iron buckets dipping into the river, carried up a shaft through the rock and tipped
     into the furnace's bed above. Full buckets glow going up, empty ones come back down."""
     d = ImageDraw.Draw(img)
@@ -131,19 +139,19 @@ def lift(img, rng):
         for y in range(GROUND + 4, bot - 10, 8):
             d.line([x - 1, y, x + 2, y], fill=hexc("#4a4e56"))
     for x in (cx - 5, cx + 5):  # the two runs of chain
-        for y in range(top, bot, 2):
+        for y in range(top + (t if x < cx else -t) % 2, bot, 2):
             d.point((x, y), fill=hexc("#6a707a"))
     for y, (px, py) in ((top, (cx, top)), (bot, (cx, bot))):  # sprockets
         d.ellipse([cx - 7, y - 7, cx + 7, y + 7], outline=hexc("#5c616b"), width=2)
         d.ellipse([cx - 2, y - 2, cx + 2, y + 2], fill=hexc("#8c929c"))
         for k in range(8):
-            a = k * math.pi / 4
+            a = k * math.pi / 4 + t * (math.pi / 4) / BUCKET_GAP
             d.point((cx + 8 * math.cos(a), y + 8 * math.sin(a)), fill=hexc("#6a707a"))
-    for y in range(top + 8, bot - 6, 9):  # full buckets going up (left run)
+    for y in range(top + 2 + (BUCKET_GAP - t) % BUCKET_GAP, bot - 6, BUCKET_GAP):  # full buckets going up (left run)
         d.rectangle([cx - 10, y, cx - 5, y + 4], fill=hexc("#3e424a"))
         d.line([cx - 9, y, cx - 6, y], fill=hexc(LAVA[4]))
         d.point((cx - 8, y + 1), fill=hexc(LAVA[3]))
-    for y in range(top + 12, bot - 6, 9):  # empty ones coming back down (right run)
+    for y in range(top + 2 + t % BUCKET_GAP, bot - 6, BUCKET_GAP):  # empty ones coming back down (right run)
         d.rectangle([cx + 5, y, cx + 10, y + 4], fill=hexc("#3e424a"))
         d.line([cx + 6, y + 4, cx + 9, y + 4], fill=hexc("#24262b"))
     for _ in range(8):  # drips
@@ -164,14 +172,14 @@ def embers(img, rng):
                 fill=hexc(rng.choice(LAVA[3:]) if rng.random() < 0.7 else LAVA[2]))
 
 
-def smithing(rng):
-    """The cavern, the river and the bucket lift (see the module's note)."""
+def smithing(rng, t=0):
+    """The cavern, the river and the bucket lift (see the module's note); frame t of its moving parts."""
     img = Image.new("RGBA", (W, H))
     cavern(img, rng)
     ground(ImageDraw.Draw(img), rng)
-    river(img, rng)
-    wheel(img, WHEEL_X)
-    lift(img, rng)
+    river(img, rng, t)
+    wheel(img, WHEEL_X, t)
+    lift(img, rng, t)
     embers(img, rng)
     for x in FALLS:
         glow(img, x, 100, (245, 110, 40), 1.4)
@@ -179,3 +187,24 @@ def smithing(rng):
         glow(img, x, RIV_TOP + 4, (235, 95, 30), 1.4)
     glow(img, LIFT_X, 20, (240, 100, 35), 1.0)
     return img
+
+
+def fx():
+    """The moving parts for BackdropFx: name -> (x, y, fps, frames), each frame a square cut from the finished scene at
+    (x, y) (the box at its top-left, the rest clear). Uses the same seed as backdrops.py, so frame 0 is the still."""
+    import random
+    shots = [finish(smithing(random.Random("smithing"), t)) for t in range(FALL_FRAMES)]
+    boxes = {"lava_lift": (LIFT_X - 18, 0, LIFT_X + 19, RIV_BOT + 1, LIFT_FPS, BUCKET_GAP),
+             "lava_wheel": (WHEEL_X - 21, RIV_TOP - 27, WHEEL_X + 22, RIV_BOT + 1, LIFT_FPS, BUCKET_GAP)}
+    for i, x in enumerate(FALLS):
+        boxes["lava_fall_%d" % i] = (x - 8, 0, x + 9, RIV_TOP + 1, FALL_FPS, FALL_FRAMES)
+    out = {}
+    for name, (x0, y0, x1, y1, fps, n) in boxes.items():
+        size = max(x1 - x0, y1 - y0)
+        frames = []
+        for shot in shots[:n]:
+            f = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+            f.paste(shot.crop((x0, y0, x1, y1)), (0, 0))
+            frames.append(f)
+        out[name] = (x0, y0, fps, frames)
+    return out

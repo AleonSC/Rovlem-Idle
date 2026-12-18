@@ -1,11 +1,14 @@
 """Ambient animations on a skill backdrop (BackdropFx.cs): strips in Art/BackdropFx/<clip>.png (square frames side by
 side, like Art/Anim) and Art/BackdropFx/<skill id>.txt, which says where they play on that scene.
 
-Spec lines (coordinates are backdrop pixels, 432x150):
+Spec lines (coordinates are backdrop pixels, 432x150 unless a scene line says otherwise):
+  scene <width>             the backdrop's width when it isn't 432 (Smithing's, backdrop_lava.py)
   twinkle <x> <y> <#tint>   an ore speck that sparkles now and then (the white "twinkle" strip, tinted)
   cart <bottom y>           an ore cart ("minecart" strip) that rolls along the rails now and then
   lamp <x> <y>              a light that warms the cart as it passes
   book <y> <n>              a book ("flybook_<n>" strip) that flaps across the scene at height y now and then
+  loop <clip> <x> <y> <fps> a strip played over and over with its frames' top-left at (x, y): a moving part of the
+                            scene cut from it frame by frame (Smithing's lava falls, bucket lift and wheel)
 """
 
 import os
@@ -109,5 +112,10 @@ def build(fx):
             lines.append("cart %d" % f["cart_bottom"])
         lines += ["lamp %d %d" % l for l in f.get("lamps", [])]
         lines += ["book %d %d" % b for b in f.get("books", [])]
+        if "scene_w" in f:
+            lines.append("scene %d" % f["scene_w"])
+        for name, (x, y, fps, frames) in sorted(f.get("loops", {}).items()):
+            _strip(frames).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
+            lines.append("loop %s %d %d %d" % (name, x, y, fps))
         with open(os.path.join(FXDIR, sid + ".txt"), "w") as out:
             out.write("\n".join(lines) + "\n")

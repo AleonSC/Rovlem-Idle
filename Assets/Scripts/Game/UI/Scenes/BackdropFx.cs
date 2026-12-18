@@ -7,12 +7,14 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Ambient animations on a skill backdrop (SkillPanel's ".node-backdrop"): ore specks that twinkle now and then and
-    /// an ore cart that rolls along the rails, books that flap across a library (Inscription). Where they play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with
+    /// an ore cart that rolls along the rails, books that flap across a library (Inscription), moving parts cut from the
+    /// scene that loop in place (Smithing's lava falls, wheel and bucket lift). Where they play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with
     /// the strips by Tools/ArtGen (art/backdrop_fx.py). Display only: it reads no game state and runs on UI time.
     /// </summary>
     public sealed class BackdropFx
     {
-        const int SceneW = 432, SceneH = 150; // Tools/ArtGen backdrop_kit W, H
+        const int SceneH = 150; // Tools/ArtGen backdrop_kit H
+        int SceneW = 432; // backdrop_kit W, or the spec's "scene" line (Smithing's is wider)
         const int TwinklePx = 5, CartPx = 26; // frame sizes of the twinkle and minecart strips
         const float TwinkleFps = 12f, TwinkleWaitMin = 3f, TwinkleWaitMax = 12f;
         const float CartPxPerSec = 14f, CartWaitMin = 25f, CartWaitMax = 60f, CartFirstMin = 4f, CartFirstMax = 15f;
@@ -22,6 +24,8 @@ namespace Lemrov.Unity.UI
         static readonly Color CartDark = new Color(0.70f, 0.68f, 0.66f, 1f), CartLit = new Color(1f, 0.93f, 0.80f, 1f);
 
         sealed class Twinkle { public AnimSprite El; public int X, Y; public float Wait; public bool On; }
+        /// <summary>A moving part of the scene: its strip loops with the frames' top-left at (X, Y).</summary>
+        sealed class Loop { public AnimSprite El; public int X, Y, Size; }
         /// <summary>A flying book: flaps along its lane at height Y now and then, bobbing as it goes.</summary>
         sealed class Book { public AnimSprite El; public Clip Clip; public int Y; public float X, Wait, Time; public bool On; public int ShownX = int.MinValue, ShownY; }
 
@@ -29,6 +33,9 @@ namespace Lemrov.Unity.UI
         readonly List<Twinkle> twinkles = new List<Twinkle>();
         readonly List<int> lamps = new List<int>();
         readonly List<Book> books = new List<Book>();
+        readonly List<Loop> loops = new List<Loop>();
+        /// <summary>Set by <see cref="Place"/>: the scene drawn at this scale and left edge instead of USS cover.</summary>
+        float placedScale = -1, placedX;
         readonly Clip twinkleClip, cartClip;
         readonly AnimSprite cart;
         readonly System.Random rand = new System.Random();
@@ -44,7 +51,7 @@ namespace Lemrov.Unity.UI
             var spec = Resources.Load<TextAsset>("Art/BackdropFx/" + skillId);
             if (spec == null) return null;
             var fx = new BackdropFx(backdrop, spec.text);
-            return fx.twinkles.Count > 0 || fx.cart != null || fx.books.Count > 0 ? fx : null;
+            return fx.twinkles.Count > 0 || fx.cart != null || fx.books.Count > 0 || fx.loops.Count > 0 ? fx : null;
         }
 
         BackdropFx(VisualElement backdrop, string spec)
@@ -75,6 +82,17 @@ namespace Lemrov.Unity.UI
                     cartWait = Rand(CartFirstMin, CartFirstMax);
                 }
                 else if (p[0] == "lamp") lamps.Add(int.Parse(p[1]));
+                else if (p[0] == "scene") SceneW = int.Parse(p[1]);
+                else if (p[0] == "loop" && p.Length >= 5)
+                {
+                    var clip = Clip.Load("BackdropFx", p[1]);
+                    if (clip == null) continue;
+                    var l = new Loop { X = int.Parse(p[2]), Y = int.Parse(p[3]), Size = clip.Size };
+                    l.El = new AnimSprite(clip.Size, "backdrop-fx");
+                    l.El.Play(clip, float.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture), true);
+                    host.Add(l.El);
+                    loops.Add(l);
+                }
                 else if (p[0] == "book" && p.Length >= 3)
                 {
                     var clip = Clip.Load("BackdropFx", "flybook_" + p[2]);
@@ -112,6 +130,15 @@ namespace Lemrov.Unity.UI
             }
             if (cart != null) TickCart(dt);
             foreach (var b in books) TickBook(b, dt);
+            foreach (var l in loops) l.El.Tick(dt);
+        }
+
+        /// <summary>The backdrop draws its scene at <paramref name="scale"/> with its left edge at <paramref name="left"/>
+        /// (element px), still bottom-aligned: SkillPanel.AlignLavaShaft. Until called, USS cover is assumed.</summary>
+        public void Place(float scale, float left)
+        {
+            placedScale = scale;
+            placedX = left;
         }
 
         void TickBook(Book b, float dt)
@@ -188,7 +215,8 @@ namespace Lemrov.Unity.UI
         {
             float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            float s = Math.Max(w / SceneW, h / SceneH), ox = (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            float s = placedScale > 0 ? placedScale : Math.Max(w / SceneW, h / SceneH);
+            float ox = placedScale > 0 ? placedX : (w - SceneW * s) / 2f, oy = h - SceneH * s;
             if (s == scale && ox == offX && oy == offY) return true;
             scale = s; offX = ox; offY = oy;
             foreach (var t in twinkles)
@@ -210,6 +238,13 @@ namespace Lemrov.Unity.UI
                 b.El.style.width = BookPx * s;
                 b.El.style.height = BookPx * s;
                 b.ShownX = int.MinValue;
+            }
+            foreach (var l in loops)
+            {
+                l.El.style.width = l.Size * s;
+                l.El.style.height = l.Size * s;
+                l.El.style.left = ox + l.X * s;
+                l.El.style.top = oy + l.Y * s;
             }
             return true;
         }

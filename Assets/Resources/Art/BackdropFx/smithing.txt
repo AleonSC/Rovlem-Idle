@@ -1,0 +1,6 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/smithing.
+scene 864
+loop lava_fall_0 285 0 10
+loop lava_fall_1 620 0 10
+loop lava_lift 414 0 8
+loop lava_wheel 337 97 8

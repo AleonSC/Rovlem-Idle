@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Smithing's lava works moves
+- Decision: the lava falls and the bucket lift on Smithing's backdrop are animated; the paddle wheel that drives the
+  lift turns with it.
+- Why: "make the lava fall and buckets animated".
+- Rejected: not given.
+
 ## 2026-12-18: The lava shaft follows your furnace
 - Decision: Smithing's backdrop shaft lines up with your furnace with hired workers too (it slides with the first
   lane; the scene is drawn twice as wide so no side runs bare). Replaces "not repositioned for hired workers' lanes"

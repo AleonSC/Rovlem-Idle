@@ -1013,7 +1013,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   rising off the top edge; twice as wide, `SkillPanel.AlignLavaShaft` slides it (and the cards' blurs) so the shaft sits
   under the first lane's furnace from `WorkScene.TargetWorldX`), `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
-  ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books): strips and `<skill id>.txt` (where they
+  ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books;
+  Smithing's pouring lava falls, turning wheel and climbing buckets: `loop` strips cut from the scene drawn frame by frame,
+  placed with the shaft's slide): strips and `<skill id>.txt` (where they
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records
   in `FX`. Fishing's backdrop is empty water while you aren't fishing (`Art/Underwater/empty`), and swaps while you fish a spot: the water under it (`Art/Underwater/<node id>` or
   `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's

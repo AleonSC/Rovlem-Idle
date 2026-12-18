@@ -78,6 +78,7 @@ def backdrops():
         img.save(os.path.join(dl, "inscription_%02d.png" % i))
     fx = dict(gathering.FX)
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
+    fx["smithing"] = {"scene_w": lava.W, "loops": lava.fx()}  # the lava falls pour, the wheel and bucket lift turn
     backdrop_fx.build(fx)  # the twinkles and cart on the mine (Art/BackdropFx)
     dg = os.path.join(ART, "BackdropGlow")  # Devotion: the patron's statue, lit, pulsed over the temple (SkillPanel)
     os.makedirs(dg, exist_ok=True)
