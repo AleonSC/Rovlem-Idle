@@ -48,6 +48,26 @@ namespace Lemrov.Unity.UI
             cache[key] = clip;
             return clip;
         }
+
+        /// <summary>A strip of <paramref name="n"/> frames of any size laid in rows of <paramref name="cols"/>, left to right
+        /// then down (BackdropFx loops, Tools/ArtGen backdrop_fx.py _grid). Size is the frame height.</summary>
+        public static Clip LoadGrid(string folder, string name, int n, int cols)
+        {
+            Clip clip;
+            string key = folder + "/" + name + "#" + n + "x" + cols;
+            if (cache.TryGetValue(key, out clip) && (clip == null || clip.Frames[0] != null)) return clip;
+            var tex = Art.Load(folder, name);
+            if (tex != null && n > 0 && cols > 0)
+            {
+                int rows = (n + cols - 1) / cols, w = tex.width / cols, h = tex.height / rows;
+                var frames = new Sprite[n];
+                for (int i = 0; i < n; i++) // texture rects count up from the bottom row
+                    frames[i] = Sprite.Create(tex, new Rect(i % cols * w, tex.height - (i / cols + 1) * h, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+                clip = new Clip(name, frames, h);
+            }
+            cache[key] = clip;
+            return clip;
+        }
     }
 
     /// <summary>

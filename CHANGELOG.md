@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Smithing: the lava river behind the recipe list now flows too, toward the wheel
 - Smithing: the lava works behind the recipe list now moves: the lava falls pour, the paddle wheel turns and the buckets climb the shaft to your furnace
 - Smithing: the lava lift behind the recipe list now always rises under your furnace, also when hired smiths share the forge; the cavern is wider, with a second lava fall
 - Farming: the compost bin strip is now an icon top right of the farm scene, like the censer: it shows your compost count, pulses with a "!" when your junk could make compost, and opens the bin's window (Add junk, Compost all, Auto-compost)

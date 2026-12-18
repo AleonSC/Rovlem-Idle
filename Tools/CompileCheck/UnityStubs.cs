@@ -46,6 +46,7 @@ namespace UnityEngine
     public class Sprite : Object
     {
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType mesh) { return null; }
+        public Rect rect { get { return new Rect(); } }
     }
     public enum TextureFormat { RGBA32, ARGB32 }
     public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color32 Lerp(Color32 x, Color32 y, float t) { return x; } }

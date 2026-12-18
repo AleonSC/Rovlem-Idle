@@ -4,6 +4,7 @@ furnace in the work scene above. Twice the other backdrops' width: SkillPanel.Al
 under your furnace wherever hired workers' lanes put it, and there is scene to spare on both sides. backdrops.py."""
 
 import math
+import random
 
 from PIL import ImageDraw, Image
 
@@ -24,10 +25,13 @@ LIFT_X = W // 2             # the shaft's centre: SkillPanel puts it under the w
 FALLS = (LIFT_X - 139, LIFT_X + 196)  # lava falls feeding the river
 WHEEL_X = LIFT_X - 74
 # Animation (BackdropFx "loop"): the scene is drawn once per frame and these boxes cut out of it, so the moving parts
-# match the still backdrop exactly. The falls pour (FALL_STEP px a frame, the pattern repeats every FALL_PERIOD px);
-# the wheel turns and the buckets climb 1 px a frame (BUCKET_GAP frames per bucket).
-FALL_FRAMES, FALL_STEP, FALL_PERIOD, FALL_FPS = 16, 3, 48, 10
-BUCKET_GAP, LIFT_FPS = 8, 8
+# match the still backdrop exactly. Every part loops on one clock (FRAMES at FPS), so where boxes overlap they agree.
+# The falls pour FALL_STEP px a frame; the river's streaks slide right RIVER_STEP px a frame (the way the wheel's
+# lower paddles push); the wheel turns and the buckets climb 1 px a frame (BUCKET_GAP frames per bucket). Each
+# pattern repeats over FRAMES frames. The river is cut into RIVER_CUTS pieces (one strip would be too wide a texture).
+FRAMES, FPS = 48, 8
+FALL_STEP, RIVER_STEP, BUCKET_GAP, RIVER_CUTS = 3, 2, 8, 4
+FALL_PERIOD, RIVER_PERIOD = FALL_STEP * FRAMES, RIVER_STEP * FRAMES
 
 
 def lava_band(d, x0, x1, top, bot):
@@ -80,10 +84,15 @@ def river(img, rng, t=0):
     d.rectangle([0, RIV_TOP - 3, W, RIV_TOP - 1], fill=hexc("#3a302a"))  # far bank
     d.line([0, RIV_TOP - 3, W, RIV_TOP - 3], fill=hexc("#5a4c40"))
     lava_band(d, 0, W, RIV_TOP, RIV_BOT)
-    for _ in range(wn(16)):
-        sx, sy, ln = rng.randint(0, W - 8), rng.randint(RIV_TOP + 1, RIV_BOT - 1), rng.randint(3, 9)
-        d.line([sx, sy, sx + ln, sy], fill=hexc(LAVA[4]))
-        d.point((sx + ln, sy), fill=hexc(LAVA[5]))
+    for _ in range(wn(16)):  # (kept so the rest of the scene draws the same; the streaks are below)
+        rng.randint(0, W - 8), rng.randint(RIV_TOP + 1, RIV_BOT - 1), rng.randint(3, 9)
+    srng = random.Random("lava_river")  # bright streaks, a pattern RIVER_PERIOD px wide, sliding right
+    shift = t * RIVER_STEP
+    for _ in range(wn(16) * RIVER_PERIOD // W):
+        sx, sy, ln = srng.randrange(RIVER_PERIOD), srng.randint(RIV_TOP + 1, RIV_BOT - 1), srng.randint(3, 9)
+        for x in range(sx + shift - RIVER_PERIOD * 2, W + RIVER_PERIOD, RIVER_PERIOD):
+            d.line([x, sy, x + ln, sy], fill=hexc(LAVA[4]))
+            d.point((x + ln, sy), fill=hexc(LAVA[5]))
     for x in FALLS:
         for _ in range(12):
             d.point((x + rng.randint(-10, 10), rng.randint(RIV_TOP - 6, RIV_TOP)), fill=hexc(rng.choice(LAVA[3:])))
@@ -105,7 +114,7 @@ def fall(d, x, rng, t=0):
             ys = (y - t * FALL_STEP) % FALL_PERIOD  # the pattern slides down, repeating
             hot = ((ys * 73856093) ^ ((k + 3) * 19349663) ^ (x * 83492791)) % 1000 < 80
             col = LAVA[1] if edge else LAVA[4] if hot else LAVA[3] if k == 0 else LAVA[2]
-            wob = int(round(math.sin(ys * 2 * math.pi / 16))) if edge else 0
+            wob = int(round(math.sin(ys * 2 * math.pi / 16))) if edge else 0  # 16 divides FALL_PERIOD
             d.point((x + k + wob, y), fill=hexc(col))
 
 
@@ -190,21 +199,16 @@ def smithing(rng, t=0):
 
 
 def fx():
-    """The moving parts for BackdropFx: name -> (x, y, fps, frames), each frame a square cut from the finished scene at
-    (x, y) (the box at its top-left, the rest clear). Uses the same seed as backdrops.py, so frame 0 is the still."""
-    import random
-    shots = [finish(smithing(random.Random("smithing"), t)) for t in range(FALL_FRAMES)]
-    boxes = {"lava_lift": (LIFT_X - 18, 0, LIFT_X + 19, RIV_BOT + 1, LIFT_FPS, BUCKET_GAP),
-             "lava_wheel": (WHEEL_X - 21, RIV_TOP - 27, WHEEL_X + 22, RIV_BOT + 1, LIFT_FPS, BUCKET_GAP)}
+    """The moving parts for BackdropFx: name -> (x, y, fps, frames), each frame cut from the finished scene with its
+    top-left at (x, y). Uses the same seed as backdrops.py, so frame 0 is the still."""
+    shots = [finish(smithing(random.Random("smithing"), t)) for t in range(FRAMES)]
+    boxes = {}
+    cut = W // RIVER_CUTS
+    for i in range(RIVER_CUTS):  # first, so the parts standing in the river draw over it
+        boxes["lava_river_%d" % i] = (i * cut, RIV_TOP - 3, (i + 1) * cut, RIV_BOT + 1)
     for i, x in enumerate(FALLS):
-        boxes["lava_fall_%d" % i] = (x - 8, 0, x + 9, RIV_TOP + 1, FALL_FPS, FALL_FRAMES)
-    out = {}
-    for name, (x0, y0, x1, y1, fps, n) in boxes.items():
-        size = max(x1 - x0, y1 - y0)
-        frames = []
-        for shot in shots[:n]:
-            f = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-            f.paste(shot.crop((x0, y0, x1, y1)), (0, 0))
-            frames.append(f)
-        out[name] = (x0, y0, fps, frames)
-    return out
+        boxes["lava_fall_%d" % i] = (x - 8, 0, x + 9, RIV_TOP + 1)
+    boxes["lava_wheel"] = (WHEEL_X - 21, RIV_TOP - 27, WHEEL_X + 22, RIV_BOT + 1)
+    boxes["lava_lift"] = (LIFT_X - 18, 0, LIFT_X + 19, RIV_BOT + 1)
+    return [(name, x0, y0, FPS, [shot.crop((x0, y0, x1, y1)) for shot in shots])
+            for name, (x0, y0, x1, y1) in boxes.items()]

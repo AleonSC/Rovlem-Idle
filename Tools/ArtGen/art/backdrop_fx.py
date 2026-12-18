@@ -7,8 +7,9 @@ Spec lines (coordinates are backdrop pixels, 432x150 unless a scene line says ot
   cart <bottom y>           an ore cart ("minecart" strip) that rolls along the rails now and then
   lamp <x> <y>              a light that warms the cart as it passes
   book <y> <n>              a book ("flybook_<n>" strip) that flaps across the scene at height y now and then
-  loop <clip> <x> <y> <fps> a strip played over and over with its frames' top-left at (x, y): a moving part of the
-                            scene cut from it frame by frame (Smithing's lava falls, bucket lift and wheel)
+  loop <clip> <x> <y> <fps> <n> <cols>  n frames (any width and height) in rows of cols, played over and over with
+                            their top-left at (x, y), drawn in the order listed: a moving part of the scene cut from
+                            it frame by frame (Smithing's river, lava falls, wheel and bucket lift; all on one clock)
 """
 
 import os
@@ -20,6 +21,7 @@ from .backdrop_kit import W
 from . import library
 
 FXDIR = os.path.join(ART, "BackdropFx")
+MAX_TEX = 2048  # Unity's default import size limit: wider textures get scaled down
 TWINKLES = 8  # sparkle sites per scene, at least MIN_GAP px apart
 MIN_GAP = 28
 
@@ -82,6 +84,16 @@ def _strip(frames):
     return s
 
 
+def _grid(frames, cols):
+    """A loop's frames (any size) in rows of cols, left to right then down, so the texture stays within MAX_TEX."""
+    w, h = frames[0].size
+    rows = (len(frames) + cols - 1) // cols
+    s = Image.new("RGBA", (w * cols, h * rows), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        s.paste(f, ((i % cols) * w, (i // cols) * h))
+    return s
+
+
 def _sites(sid, glints):
     """Up to TWINKLES specks spread over the middle of the scene (the edges fade out)."""
     rng = random.Random(sid + "_fx")
@@ -114,8 +126,9 @@ def build(fx):
         lines += ["book %d %d" % b for b in f.get("books", [])]
         if "scene_w" in f:
             lines.append("scene %d" % f["scene_w"])
-        for name, (x, y, fps, frames) in sorted(f.get("loops", {}).items()):
-            _strip(frames).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
-            lines.append("loop %s %d %d %d" % (name, x, y, fps))
+        for name, x, y, fps, frames in f.get("loops", []):  # in drawing order
+            cols = min(len(frames), MAX_TEX // frames[0].width)
+            _grid(frames, cols).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
+            lines.append("loop %s %d %d %d %d %d" % (name, x, y, fps, len(frames), cols))
         with open(os.path.join(FXDIR, sid + ".txt"), "w") as out:
             out.write("\n".join(lines) + "\n")

@@ -25,7 +25,7 @@ namespace Lemrov.Unity.UI
 
         sealed class Twinkle { public AnimSprite El; public int X, Y; public float Wait; public bool On; }
         /// <summary>A moving part of the scene: its strip loops with the frames' top-left at (X, Y).</summary>
-        sealed class Loop { public AnimSprite El; public int X, Y, Size; }
+        sealed class Loop { public AnimSprite El; public int X, Y, W, H; }
         /// <summary>A flying book: flaps along its lane at height Y now and then, bobbing as it goes.</summary>
         sealed class Book { public AnimSprite El; public Clip Clip; public int Y; public float X, Wait, Time; public bool On; public int ShownX = int.MinValue, ShownY; }
 
@@ -83,11 +83,12 @@ namespace Lemrov.Unity.UI
                 }
                 else if (p[0] == "lamp") lamps.Add(int.Parse(p[1]));
                 else if (p[0] == "scene") SceneW = int.Parse(p[1]);
-                else if (p[0] == "loop" && p.Length >= 5)
+                else if (p[0] == "loop" && p.Length >= 7)
                 {
-                    var clip = Clip.Load("BackdropFx", p[1]);
+                    var clip = Clip.LoadGrid("BackdropFx", p[1], int.Parse(p[5]), int.Parse(p[6]));
                     if (clip == null) continue;
-                    var l = new Loop { X = int.Parse(p[2]), Y = int.Parse(p[3]), Size = clip.Size };
+                    var r = clip.Frames[0].rect;
+                    var l = new Loop { X = int.Parse(p[2]), Y = int.Parse(p[3]), W = (int)r.width, H = (int)r.height };
                     l.El = new AnimSprite(clip.Size, "backdrop-fx");
                     l.El.Play(clip, float.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture), true);
                     host.Add(l.El);
@@ -241,8 +242,8 @@ namespace Lemrov.Unity.UI
             }
             foreach (var l in loops)
             {
-                l.El.style.width = l.Size * s;
-                l.El.style.height = l.Size * s;
+                l.El.style.width = l.W * s;
+                l.El.style.height = l.H * s;
                 l.El.style.left = ox + l.X * s;
                 l.El.style.top = oy + l.Y * s;
             }
