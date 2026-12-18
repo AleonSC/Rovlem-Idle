@@ -267,7 +267,10 @@ namespace Lemrov.Unity.UI
         {
             var box = Banner.Card("dim", "quest-step");
             box.Add(Ui.Text(step.Objective, "h2", "quest-objective"));
-            foreach (var l in Quests.Lines(game.State, q, step)) box.Add(Line(l));
+            // The step's lines write themselves out one after another the first time this step shows (Typewriter).
+            var typing = new List<Typewriter>();
+            foreach (var l in Quests.Lines(game.State, q, step)) box.Add(Line(l, typing));
+            Typewriter.Chain(typing, "quest:" + q.Id + ":" + q.Steps.IndexOf(step));
             switch (step.Kind)
             {
                 case QuestStepKind.Talk:
@@ -300,8 +303,9 @@ namespace Lemrov.Unity.UI
 
         void Answer(string why) { if (why != null) toasts.Show(why, "toast-danger"); }
 
-        /// <summary>"[portrait] Maren Vell: text". The player speaks with their own sprite.</summary>
-        VisualElement Line(DialogueLine l)
+        /// <summary>"[portrait] Maren Vell: text". The player speaks with their own sprite. Its text writes itself out
+        /// (added to <paramref name="typing"/>).</summary>
+        VisualElement Line(DialogueLine l, List<Typewriter> typing)
         {
             bool you = l.Speaker == DialogueLine.Player;
             var npc = game.Content.Npc(l.Speaker);
@@ -311,8 +315,10 @@ namespace Lemrov.Unity.UI
             row.Add(Banner.Well(Art.Sprite(tex, Art.Px1, you ? "You" : npc != null ? npc.Name : l.Speaker, "quest-portrait"), "quest-portrait-well"));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text((you ? "You" : npc != null ? npc.Name : l.Speaker).ToUpperInvariant(), "quest-speaker"));
-            col.Add(Ui.Text(Dialogue.Fill(game.Content, game.State, l.Text), "quest-text"));
+            var text = Ui.Text("", "quest-text");
+            col.Add(text);
             row.Add(col);
+            typing.Add(new Typewriter(row, col, text, Dialogue.Fill(game.Content, game.State, l.Text), you));
             return row;
         }
 

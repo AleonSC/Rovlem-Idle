@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Dialogue typing animation
+- Decision: dialogue lines write themselves out with a talk blip; the wobble is style B (the bubble jiggles on each
+  blip, letters just appear). Mockup: `mockups/dialogue-typing/`.
+- Why: not given (owner asked for writing, a sound effect and a small wobble, then picked B).
+- Rejected: A (each letter hops in, the bubble still) and C (both).
+
 ## 2026-12-18: Smithing's lava works moves
 - Decision: the lava falls and the bucket lift on Smithing's backdrop are animated; the paddle wheel that drives the
   lift turns with it. Then the river flows too (rightward, the way the wheel's lower paddles push).

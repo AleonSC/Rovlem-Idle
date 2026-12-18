@@ -1,5 +1,7 @@
 # Dialogue typing mockup
 
+Approved: style B (built: `Game/UI/Kit/Typewriter.cs`, see DECISIONS.md).
+
 Dialogue lines write themselves out letter by letter (about 38 letters a second, short pauses after `, . ? !`), with a
 soft "tok" every second letter (lower for the NPC, higher for you, a small random pitch step so it sounds like talking)
 and a small wobble. The bubble is laid out at full size from the start, so it never grows while typing. A gold ◆ pulses

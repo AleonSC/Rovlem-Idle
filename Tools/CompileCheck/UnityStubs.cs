@@ -78,7 +78,7 @@ namespace UnityEngine
         public AudioClip clip; public bool loop; public float volume, pitch; public bool isPlaying;
         public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { }
     }
-    public static class Random { public static float Range(float a, float b) { return a; } }
+    public static class Random { public static float Range(float a, float b) { return a; } public static int Range(int a, int b) { return a; } }
     public static class GUIUtility { public static string systemCopyBuffer { get; set; } }
     public static class PlayerPrefs
     {
@@ -95,6 +95,7 @@ namespace UnityEngine
     public static class Mathf
     {
         public static float Clamp01(float v) { return Math.Max(0f, Math.Min(1f, v)); }
+        public static float Pow(float a, float b) { return (float)Math.Pow(a, b); }
         public static int FloorToInt(float v) { return (int)Math.Floor(v); }
         public static int RoundToInt(float v) { return (int)Math.Round(v); }
         public static float MoveTowards(float a, float b, float d) { return a; }
@@ -236,7 +237,7 @@ namespace UnityEngine.UIElements
     public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
     [System.Flags] public enum UsageHints { None = 0, DynamicTransform = 1, GroupTransform = 2 }
     public class FocusOutEvent : EventBase<FocusOutEvent> { }
-    public interface IVisualElementScheduledItem { IVisualElementScheduledItem Every(long intervalMs); IVisualElementScheduledItem Until(System.Func<bool> stop); }
+    public interface IVisualElementScheduledItem { IVisualElementScheduledItem Every(long intervalMs); IVisualElementScheduledItem Until(System.Func<bool> stop); IVisualElementScheduledItem StartingIn(long delayMs); }
     public interface IVisualElementScheduler { IVisualElementScheduledItem Execute(System.Action a); }
     public class VisualElement
     {

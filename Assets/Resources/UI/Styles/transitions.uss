@@ -51,3 +51,10 @@
 .door-dust { position: absolute; left: 0; top: 0; background-color: var(--text-dim); }
 .door-seal-glint { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
 .door-seal-streak { position: absolute; left: 0; top: -20px; bottom: -20px; width: 20px; rotate: 20deg; background-color: var(--gold-pale); opacity: 0.5; }
+
+/* Dialogue typing (Typewriter.cs): a line waiting its turn is hidden, then fades and rises in as it starts writing;
+   the bubble jiggles around a point near the speaker's side. */
+.typewriter-wait { opacity: 0; translate: 0 6px; transition-duration: 0s; }
+.quest-line { transition-property: opacity, translate; transition-duration: 0.18s; }
+.tutorial-bubble, .quest-line .header-col { transform-origin: 20% 60%; }
+.tutorial-line.you .tutorial-bubble, .quest-line.you .header-col { transform-origin: 80% 60%; }
