@@ -5,7 +5,6 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-18
 
 - Wiki: a recipe that makes a workplace (Tool Chest, Mine Cart, Rowboat...) now says which rank it claims, under "Used for"
-
 - Sailing: the pier lamps at the harbour flicker after dark too
 - Sailing: the ship's lanterns flicker after dark
 - Sailing: the Harbour Ferry voyage now leaves the dock and sails out like the others (it stayed moored at the pier)
