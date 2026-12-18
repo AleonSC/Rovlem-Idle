@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: The game is renamed Lemrov, and old saves come along
+- Decision: Product Name "Rovlem" -> "Lemrov" and Company Name "DefaultCompany" -> "Lemrov". On desktop, the first
+  start copies `saves` and `backups` from the old `DefaultCompany/Rovlem` data folder if the new one has no saves.
+  Copies, never moves; settings (PlayerPrefs) aren't carried over.
+- Why: the owner renamed the game and asked for older saves to be imported automatically.
+- Rejected: copying the folder by hand.
+
 ## 2026-12-18: Smithing's lava works moves
 - Decision: the lava falls and the bucket lift on Smithing's backdrop are animated; the paddle wheel that drives the
   lift turns with it. Then the river flows too (rightward, the way the wheel's lower paddles push).

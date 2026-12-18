@@ -50,6 +50,7 @@ namespace Lemrov.Unity
             Content = ContentDb.CreateDefault();
             foreach (var e in Content.Validate()) Debug.LogError("[Content] " + e);
 
+            OldNameImport.Run();
             var savesDir = Path.Combine(Application.persistentDataPath, "saves");
             Profiles = new ProfileManager(new FileSaveStorage(savesDir), Content, clock);
             Debug.Log("[Save] Profiles in " + savesDir);

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- The game is now called Lemrov (by Lemrov). On desktop, saves from when it was called Rovlem are copied over on first start, so your profiles carry across; settings (volume and the like) start at their defaults
 - Smithing: the lava river behind the recipe list now flows too, toward the wheel
 - Smithing: the lava works behind the recipe list now moves: the lava falls pour, the paddle wheel turns and the buckets climb the shaft to your furnace
 - Smithing: the lava lift behind the recipe list now always rises under your furnace, also when hired smiths share the forge; the cavern is wider, with a second lava fall
