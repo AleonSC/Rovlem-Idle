@@ -253,6 +253,56 @@ static partial class Tests
         Check(g.State.Stats.Get(Stat.KnockedOut) == 0 && g.State.Bank.Count("bread") == 50, "not knocked out, bread untouched");
     }
 
+    static void CrewOwnSwings()
+    {
+        // Each crew member swings on their own: a click pushes only yours.
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 10000000);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(70);
+        string why;
+        Check(g.Buy("woodcutting_worker2", out why) && g.Buy("woodcutting_worker3", out why), "hire two: " + why);
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        var sa = (SkillAction)g.CurrentAction;
+        g.Tick(0.1);
+        Check(sa.CrewSize == 3, "you and two workers: " + sa.CrewSize);
+        double w = sa.MemberProgress01(1);
+        g.ActiveClick();
+        Check(Math.Abs(sa.MemberProgress01(0) - w - GameRules.ActiveClickFraction) < 1e-9, "a click pushes your swing 15%");
+        Check(Math.Abs(sa.MemberProgress01(1) - w) < 1e-12 && Math.Abs(sa.MemberProgress01(2) - w) < 1e-12, "the workers' swings don't move");
+
+        // Together they keep the crew's rate (one action per Duration), a third of it each.
+        int done = 0, mine = 0;
+        g.ActionCompleted += i => { done++; if (i.Member == 0) mine++; };
+        double dur = sa.Duration;
+        g.Tick(30);
+        Check(Math.Abs(done - 30 / dur) <= 3 && Math.Abs(done - 3 * mine) <= 3, "crew rate kept: " + done + ", yours " + mine);
+
+        // Their swings survive a save.
+        g.Tick(0.7);
+        g.SyncState();
+        var sa2 = (SkillAction)new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State))).CurrentAction;
+        Check(sa2.CrewSize == 3 && Math.Abs(sa2.MemberProgress01(0) - sa.MemberProgress01(0)) < 1e-6
+            && Math.Abs(sa2.MemberProgress01(2) - sa.MemberProgress01(2)) < 1e-6, "crew swings kept in the save");
+
+        // Thieving: whoever is caught is stunned alone (always fail; a click puts you ahead of the workers).
+        g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
+        g.DevOpenAllAreas();
+        AllMasters(g);
+        g.State.Bank.Add(ItemIds.Coins, 10000000);
+        g.State.Skill("thieving").Xp = XpTable.XpForLevel(70);
+        Check(g.Buy("thieving_worker2", out why), "hire a thief: " + why);
+        g.StartSkill("thieving", "npc_farmer", out why);
+        sa = (SkillAction)g.CurrentAction;
+        double swing = sa.Duration * 2; // one person's swing
+        g.Tick(0.01);
+        g.ActiveClick();
+        g.Tick(swing * 0.85);
+        Check(sa.MemberStunLeft(0) > 0 && sa.MemberStunLeft(1) == 0 && sa.MemberProgress01(1) > 0.8, "you're caught, the worker keeps going");
+        double mineLeft = sa.StunLeft;
+        g.Tick(swing * 0.2);
+        Check(sa.MemberStunLeft(1) > 0 && Math.Abs(sa.StunLeft - (mineLeft - swing * 0.2)) < 1e-9, "the worker is caught on their own swing");
+    }
+
     static void StatureTeas()
     {
         // Max Stature grows with Thieving; HP plays no part.

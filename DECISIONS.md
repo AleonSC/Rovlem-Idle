@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Each crew member works on their own
+- Decision: clicking speeds up only the player's own swing, not the workers'; in Thieving, each worker is stunned on
+  their own when caught instead of the whole squad. Built as a timer per crew member (output per hour unchanged).
+  Stature stays shared: a caught worker still costs Stature, and at 0 the one caught is knocked out.
+- Why: owner: "i dont want clicking to speed up worker output, only the players" and "make it so individual workers
+  get stunned on their own rather the entire squad".
+
 ## 2026-12-17: Construction is a mostly cosmetic house-building skill
 - Decision: Construction builds furniture that you place in your own house: a side-on room (like the work scene) with
   a grid, doors that lead to new rooms. Most pieces are for looks; some (Displays) give effects, starting with the

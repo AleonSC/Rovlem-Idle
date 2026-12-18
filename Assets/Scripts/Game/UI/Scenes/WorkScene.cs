@@ -433,7 +433,8 @@ namespace Lemrov.Unity.UI
         void OnCompleted(ActionCompletedInfo info)
         {
             if (game.IsSimulating || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
-            var lane = Ship ? lanes[0] : lanes[hits % lanes.Count]; // aboard ship the whole crew lands every trip
+            // Each lane is one crew member (SkillAction's crew: you first); aboard ship the whole crew lands every trip.
+            var lane = Ship ? lanes[0] : lanes[Math.Min(info.Member, lanes.Count - 1)];
             if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
             if (info.Failed) { Caught(lane, info.Damage); return; }
@@ -738,8 +739,8 @@ namespace Lemrov.Unity.UI
                 TickForemanScene(dt);
                 return;
             }
-            double total = hits + (active != null ? game.CurrentAction.Progress01 : 0);
-            int turns = Ship ? 1 : n; // lanes taking turns (aboard ship: one, the whole crew together)
+            var sa = active != null ? game.CurrentAction as SkillAction : null;
+            int turns = Ship ? 1 : n; // a lane per crew member (aboard ship: one, the whole crew together)
             for (int i = 0; i < turns; i++)
             {
                 var l = lanes[i];
@@ -747,16 +748,16 @@ namespace Lemrov.Unity.UI
                 if (l.State == TreeState.Empty && l.StateTime >= StumpSeconds) SetTree(l, TreeState.Respawn);
                 l.Tree.Tick(dt);
                 l.SinceImpact += dt;
-                if (active == null || stunned)
+                // Each member swings on their own: a click pushes only yours, a caught thief is stunned alone.
+                bool down = Ship ? stunned : sa != null && sa.MemberStunLeft(i) > 0;
+                if (active == null || down)
                 {
-                    var rest = stunned && l.Stunned != null ? l.Stunned : l.Idle;
-                    if (l.Worker.Current != rest) l.Worker.Play(rest, stunned ? 6f : 2f, true);
+                    var rest = down && l.Stunned != null ? l.Stunned : l.Idle;
+                    if (l.Worker.Current != rest) l.Worker.Play(rest, down ? 6f : 2f, true);
                     l.Worker.Tick(dt);
                     continue;
                 }
-                // Actions until this lane's next hit (lanes take turns), mapped to a wind-up over n actions.
-                double until = ((i - hits) % turns + turns) % turns + (1 - (total - hits));
-                l.Worker.Show(l.Chop, Frame(l, 1 - until / turns));
+                l.Worker.Show(l.Chop, Frame(l, LaneProgress(sa, i)));
             }
 
         }
@@ -849,16 +850,20 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>A lane's wind-up: its member's own swing (aboard ship, whoever lands next).</summary>
+        double LaneProgress(SkillAction sa, int lane)
+        {
+            if (sa == null) return game.CurrentAction != null ? game.CurrentAction.Progress01 : 0;
+            if (!Ship) return sa.MemberProgress01(lane);
+            double p = 0;
+            for (int i = 0; i < sa.CrewSize; i++) p = Math.Max(p, sa.MemberProgress01(i));
+            return p;
+        }
+
         bool Stunned()
         {
             var sa = game.CurrentAction as SkillAction;
             return sa != null && sa.Skill == skill && sa.StunLeft > 0;
-        }
-
-        bool KnockedOut()
-        {
-            var sa = game.CurrentAction as SkillAction;
-            return sa != null && sa.Skill == skill && sa.KnockedOut;
         }
 
         /// <summary>Frames: 0 ready, 1-2 raise, 3 high, 4 swing, 5 impact, 6 recover (anim.py VERB_POSES).</summary>

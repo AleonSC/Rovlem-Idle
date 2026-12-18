@@ -19,6 +19,8 @@ namespace Lemrov
         public double Favor;
         /// <summary>True when the completion was triggered by a click (active play).</summary>
         public bool FromClick;
+        /// <summary>Who landed it: 0 you, then each hired worker and a temp worker (SkillAction's crew).</summary>
+        public int Member;
         /// <summary>Thieving: the pickpocket failed (no loot, 25% XP).</summary>
         public bool Failed;
         /// <summary>Thieving: Stature lost on a failed attempt.</summary>
@@ -382,7 +384,9 @@ namespace Lemrov
             else if (a.Kind == ActionSave.KindSkill && CanStartSkill(a.SkillId, a.NodeId) == null)
             {
                 var skill = Content.Skill(a.SkillId);
-                current = new SkillAction(this, skill, skill.Node(a.NodeId), a.Timer);
+                var sa = new SkillAction(this, skill, skill.Node(a.NodeId), a.Timer);
+                sa.RestoreCrew(a.CrewTimers);
+                current = sa;
             }
             else
             {

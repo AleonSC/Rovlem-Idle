@@ -75,6 +75,12 @@ namespace Lemrov.Save
                     { "monsterTimer", a.MonsterTimer }, { "respawn", a.RespawnTimer },
                 };
                 if (a.PenSlot >= 0) { ((Dictionary<string, object>)d["action"])["pen"] = (long)a.PenSlot; ((Dictionary<string, object>)d["action"])["care"] = (long)a.Care; }
+                if (a.CrewTimers != null && a.CrewTimers.Count > 0)
+                {
+                    var crew = new List<object>();
+                    foreach (var t in a.CrewTimers) crew.Add(t);
+                    ((Dictionary<string, object>)d["action"])["crew"] = crew;
+                }
             }
 
             var stats = new Dictionary<string, object>();
@@ -432,6 +438,8 @@ namespace Lemrov.Save
                     // Additive: Husbandry tending (a pen slot and a care); older saves weren't tending.
                     PenSlot = (int)Json.GetDouble(a, "pen", -1),
                     Care = (int)Json.GetDouble(a, "care", 0),
+                    // Additive: each worker's own swing; older saves start the workers' swings afresh.
+                    CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
                 };
 
             var stats = Json.GetObject(d, "stats");
@@ -497,6 +505,15 @@ namespace Lemrov.Save
         }
 
         /// <summary>Locked items, bank tabs and order, placeholders, what's been seen, and node materials. Needs the bank read first.</summary>
+        /// <summary>A JSON array of numbers (whole or not) as doubles; null when missing or empty.</summary>
+        static List<double> ReadDoubles(List<object> arr)
+        {
+            if (arr == null || arr.Count == 0) return null;
+            var list = new List<double>();
+            foreach (var o in arr) list.Add(o is long ? (long)o : o is double ? (double)o : 0);
+            return list;
+        }
+
         static void ReadBankSettings(Dictionary<string, object> d, GameState s)
         {
             var locked = Json.GetArray(d, "locked");

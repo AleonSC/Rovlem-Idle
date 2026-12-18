@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Workers now swing on their own: clicking speeds up only your own swing (workers keep their pace), and in Thieving a caught worker is stunned alone while you and the rest of the crew keep going. Output per hour is unchanged; the action bar now shows your own swing
 - Action Queue on phones: the running step's Goal and Time cap boxes no longer collapse into overlapping text, and the step's name stays on one line with the "Until ..." tag below it
 - Title screen on phones: the adventurer's scene shows again (the safe-area fix had stretched it out of place, leaving a smeared strip at the top and the bare wall below)
 

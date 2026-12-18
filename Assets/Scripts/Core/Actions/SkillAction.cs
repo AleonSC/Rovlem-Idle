@@ -11,7 +11,15 @@ namespace Lemrov
         /// being done to it (moves on by itself once its need is maxed).</summary>
         public readonly int PenSlot = -1;
         public CareKind Care { get; private set; }
-        double elapsed;
+
+        /// <summary>
+        /// Seconds into each crew member's own swing: [0] is you, then each hired worker and a temp worker. Each works
+        /// their own pace (an overtime worker faster), so a click pushes only yours and a caught thief is stunned alone.
+        /// A timer runs below zero while that member is stunned. Together they make what the old shared action did.
+        /// </summary>
+        readonly List<double> timers = new List<double> { 0 };
+        /// <summary>Thieving: whether each member's stun is a knockout (Stature hit 0), not a normal one.</summary>
+        readonly List<bool> knocked = new List<bool> { false };
 
         public SkillAction(Game game, SkillDef skill, NodeDef animal, double elapsed, int penSlot, CareKind care) : this(game, skill, animal, elapsed)
         {
@@ -23,10 +31,19 @@ namespace Lemrov
         {
             Skill = skill;
             Node = node;
-            this.elapsed = elapsed;
-            // A save taken mid-knockout: a stun longer than the node's own can only be one.
-            knockedOut = node.Theft != null && -elapsed > node.Theft.StunSeconds;
+            timers[0] = elapsed;
+            knocked[0] = WasKnockedOut(elapsed);
         }
+
+        /// <summary>Restores the workers' own timers from a save (none in saves from before they had them).</summary>
+        internal void RestoreCrew(IList<double> crew)
+        {
+            if (crew == null) return;
+            foreach (var t in crew) { timers.Add(t); knocked.Add(WasKnockedOut(t)); }
+        }
+
+        /// <summary>A save taken mid-knockout: a stun longer than the node's own can only be one.</summary>
+        bool WasKnockedOut(double t) { return Node.Theft != null && -t > Node.Theft.StunSeconds; }
 
         public override string Describe
         {
@@ -35,23 +52,57 @@ namespace Lemrov
 
         int ProficiencyLevel { get { return Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id); } }
 
-        /// <summary>Seconds per action after proficiency and shop boosts (workers, tools, encyclopedia).</summary>
+        /// <summary>Seconds per action of the whole crew together after proficiency and shop boosts (workers, tools, encyclopedia).</summary>
         public double Duration
         {
             get { return PenSlot >= 0 ? Game.TendSeconds(Node) : Game.ActionSeconds(Node); }
         }
 
-        public override double Progress01
+        /// <summary>Hired and temp workers work this node (not quest nodes, plots or tending).</summary>
+        bool Crewed { get { return PenSlot < 0 && Node.QuestId == null && !Node.Plot && !Node.Animal; } }
+
+        /// <summary>Workers on the job besides you: the timers follow the crew as it is hired or a temp worker leaves.</summary>
+        void SyncCrew(SkillBoosts b)
         {
-            get { double d = Duration; return d <= 0 || elapsed < 0 ? 0 : System.Math.Min(1, elapsed / d); }
+            int n = Crewed ? b.Crew : 1;
+            if (timers.Count > n) { timers.RemoveRange(n, timers.Count - n); knocked.RemoveRange(n, knocked.Count - n); }
+            while (timers.Count < n) { timers.Add(0); knocked.Add(false); }
         }
 
-        /// <summary>Thieving: seconds of stun left after getting caught (the timer runs below zero).</summary>
-        public double StunLeft { get { return elapsed < 0 ? -elapsed : 0; } }
+        /// <summary>Seconds one swing takes member i (0 = you): the crew's time times its power, over the member's own
+        /// (a hired worker on overtime works faster). The members' rates add up to the crew's.</summary>
+        double MemberSeconds(SkillBoosts b, int i)
+        {
+            if (!Crewed) return Duration;
+            double power = i >= 1 && i <= b.Hired && b.Overtime ? 1 + GameRules.OvertimeWorkerBonus : 1;
+            return Duration * b.WorkerPower / power;
+        }
 
-        bool knockedOut;
-        /// <summary>Thieving: the stun is a knockout (Stature hit 0), not a normal one.</summary>
-        public bool KnockedOut { get { return knockedOut && elapsed < 0; } }
+        /// <summary>Members working now: you, then each hired worker and a temp worker.</summary>
+        public int CrewSize { get { return timers.Count; } }
+
+        /// <summary>Member i's swing so far, 0-1 (0 while stunned).</summary>
+        public double MemberProgress01(int i)
+        {
+            if (i < 0 || i >= timers.Count || timers[i] < 0) return 0;
+            double d = MemberSeconds(Game.Boosts(Skill.Id), i);
+            return d <= 0 ? 0 : System.Math.Min(1, timers[i] / d);
+        }
+
+        /// <summary>Thieving: seconds of stun left for member i after getting caught.</summary>
+        public double MemberStunLeft(int i) { return i >= 0 && i < timers.Count && timers[i] < 0 ? -timers[i] : 0; }
+
+        /// <summary>Thieving: member i's stun is a knockout.</summary>
+        public bool MemberKnockedOut(int i) { return MemberStunLeft(i) > 0 && knocked[i]; }
+
+        /// <summary>Your own swing (the action bar): workers keep their own pace.</summary>
+        public override double Progress01 { get { return MemberProgress01(0); } }
+
+        /// <summary>Thieving: seconds of your stun left after getting caught (the timer runs below zero).</summary>
+        public double StunLeft { get { return MemberStunLeft(0); } }
+
+        /// <summary>Thieving: your stun is a knockout (Stature hit 0), not a normal one.</summary>
+        public bool KnockedOut { get { return MemberKnockedOut(0); } }
 
         /// <summary>Thieving: current success chance, or 1 for normal nodes.</summary>
         public double SuccessChance
@@ -87,54 +138,50 @@ namespace Lemrov
         {
             var key = Stat.SkillSeconds(Skill.Id);
             Game.State.Stats.Add(key, dt); // before completing, so a pet found now records the time
-            double rest = 0;
-            if (Node.Theft != null) rest = TickTheft(dt);
-            else
+            var b = Game.Boosts(Skill.Id);
+            SyncCrew(b);
+            // Event by event: run everyone up to the next swing that lands, then land it. Thieving's Stature regenerates
+            // one slice at a time the same way, so a big offline tick gives exactly what many small live ones do.
+            double rest = dt;
+            while (rest > 0 && Game.CurrentAction == this)
             {
-                elapsed += dt;
-                Advance(false);
+                int next = 0;
+                double wait = double.MaxValue;
+                for (int i = 0; i < timers.Count; i++)
+                {
+                    double w = System.Math.Max(0, MemberSeconds(b, i) - timers[i]);
+                    if (w < wait) { wait = w; next = i; }
+                }
+                double step = System.Math.Min(rest, wait);
+                if (Node.Theft != null) PlayerStature.Regen(Game.State, step);
+                for (int i = 0; i < timers.Count; i++) timers[i] += step;
+                rest -= step;
+                if (step < wait) break;
+                // Landed: what ran past the swing (a click, a crew that just got faster) carries on into the next one.
+                timers[next] = wait > 0 ? 0 : timers[next] - MemberSeconds(b, next);
+                Complete(next, false);
             }
             // Ended part-way: whatever is past the last completed action wasn't used.
-            double unused = Game.CurrentAction == this ? 0 : System.Math.Min(dt, rest + System.Math.Max(0, elapsed));
+            double unused = Game.CurrentAction == this ? 0 : System.Math.Min(dt, rest);
             Game.State.Stats.Add(key, -unused);
             return unused;
         }
 
-        /// <summary>
-        /// Thieving: Stature regenerates between attempts, one slice at a time, so a big offline tick
-        /// restores exactly as much as many small live ones. Returns time not reached when it stopped.
-        /// </summary>
-        double TickTheft(double dt)
-        {
-            double rest = dt;
-            while (rest > 0 && Game.CurrentAction == this)
-            {
-                double step = System.Math.Min(rest, System.Math.Max(0, Duration - elapsed));
-                PlayerStature.Regen(Game.State, step);
-                elapsed += step;
-                rest -= step;
-                Advance(false);
-            }
-            return rest;
-        }
-
         public override void ActiveClick()
         {
-            if (elapsed < 0) return; // stunned: clicks don't help
-            double push = Duration * GameRules.ActiveClickFraction * (1 + PerkValue(WornGloves(), GlovePerk.Nimble));
-            elapsed += push;
-            clicked += push;
-            Advance(true);
-        }
-
-        void Advance(bool fromClick)
-        {
-            while (Game.CurrentAction == this)
+            if (timers[0] < 0) return; // stunned: clicks don't help
+            var b = Game.Boosts(Skill.Id);
+            SyncCrew(b);
+            // A click pushes your own swing only: the workers keep their pace.
+            double own = MemberSeconds(b, 0);
+            double push = own * GameRules.ActiveClickFraction * (1 + PerkValue(WornGloves(), GlovePerk.Nimble));
+            timers[0] += push;
+            clicked += push * Duration / own; // in the crew's time, as the pet roll counts it
+            while (Game.CurrentAction == this && timers[0] >= own)
             {
-                double d = Duration;
-                if (elapsed < d) break;
-                elapsed -= d;
-                Complete(fromClick);
+                timers[0] -= own;
+                Complete(0, true);
+                own = MemberSeconds(b, 0);
             }
         }
 
@@ -153,18 +200,19 @@ namespace Lemrov
             return s;
         }
 
-        void Complete(bool fromClick)
+        /// <summary>Member's swing landed (0 = you).</summary>
+        void Complete(int member, bool fromClick)
         {
             if (PenSlot >= 0) { CompleteTend(fromClick); return; }
             if (!Game.HasInputs(Node)) { Game.StopAction("Out of materials"); return; }
 
             int proficiency = ProficiencyLevel;
             double share = Game.XpShare(Node); // workers add items, not XP
-            var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp * share, FromClick = fromClick };
+            var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp * share, FromClick = fromClick, Member = member };
 
             if (Node.Theft != null && Game.Rng.NextDouble() >= TheftChance())
             {
-                Caught(info);
+                Caught(info, member);
                 return;
             }
 
@@ -247,9 +295,9 @@ namespace Lemrov
         internal bool DevKnockOut()
         {
             if (Node.Theft == null) return false;
-            elapsed = 0; // any stun in progress ends: the knockout's stun starts from now
+            timers[0] = 0; // any stun in progress ends: the knockout's stun starts from now
             Game.State.PlayerStature = 0; // a tea can't save you at 0, and any hit keeps it there
-            Caught(new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp });
+            Caught(new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp }, 0);
             return true;
         }
 
@@ -271,11 +319,11 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), lose Stature, get stunned. At 0
-        /// Stature you're knocked out: a long stun (<see cref="GameRules.KnockoutStunSeconds"/>), then Stature refills
-        /// and the action carries on.
+        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), lose Stature, and the one caught
+        /// (you or a worker) is stunned while the rest carry on. At 0 Stature the one caught is knocked out: a long stun
+        /// (<see cref="GameRules.KnockoutStunSeconds"/>), then Stature refills and the action carries on.
         /// </summary>
-        void Caught(ActionCompletedInfo info)
+        void Caught(ActionCompletedInfo info, int member)
         {
             var st = Game.State;
             PlayerStature.Ensure(st);
@@ -287,14 +335,14 @@ namespace Lemrov
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);
             st.Stats.Add(Stat.SkillFails(Skill.Id), 1);
             st.Stats.Add(Stat.TheftDamage, info.Damage);
-            elapsed -= Node.Theft.StunSeconds;
-            knockedOut = false;
+            timers[member] -= Node.Theft.StunSeconds;
+            knocked[member] = false;
             PlayerStature.AutoDrink(Game);
             if (st.PlayerStature <= 0)
             {
                 info.KnockedOut = true;
-                knockedOut = true;
-                elapsed -= PlayerHealth.KnockoutSeconds(Game.Content, st) - Node.Theft.StunSeconds;
+                knocked[member] = true;
+                timers[member] -= PlayerHealth.KnockoutSeconds(Game.Content, st) - Node.Theft.StunSeconds;
                 PlayerStature.Refill(st);
                 st.Stats.Add(Stat.KnockedOut, 1);
             }
@@ -333,7 +381,8 @@ namespace Lemrov
 
         public override ActionSave Capture()
         {
-            return new ActionSave { Kind = ActionSave.KindSkill, SkillId = Skill.Id, NodeId = Node.Id, Timer = elapsed, PenSlot = PenSlot, Care = (int)Care };
+            return new ActionSave { Kind = ActionSave.KindSkill, SkillId = Skill.Id, NodeId = Node.Id, Timer = timers[0], PenSlot = PenSlot, Care = (int)Care,
+                CrewTimers = timers.Count > 1 ? timers.GetRange(1, timers.Count - 1) : null };
         }
     }
 }

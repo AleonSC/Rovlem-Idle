@@ -154,6 +154,7 @@ static partial class Tests
         Run("Thieving: stealth items", StealthItems);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
+        Run("Crew: each member swings on their own (clicks, stuns)", CrewOwnSwings);
         Run("Thieving: hit range leans low with proficiency", TheftHitRange);
         Run("Thieving offline", TheftOffline);
         Run("Thieving: Stature and teas", StatureTeas);
