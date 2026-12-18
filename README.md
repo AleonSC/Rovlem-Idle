@@ -1014,7 +1014,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   under the first lane's furnace from `WorkScene.TargetWorldX`), `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books;
-  Smithing's flowing river, pouring lava falls, turning wheel and climbing buckets: `loop` grids (`Clip.LoadGrid`, kept
+  Smithing's rising embers (`embers`: sparks BackdropFx moves itself), flowing river, pouring lava falls, turning wheel
+  and climbing buckets: `loop` grids (`Clip.LoadGrid`, kept
   within Unity's 2048 px import size) cut from the scene drawn frame by frame, all on one clock,
   placed with the shaft's slide): strips and `<skill id>.txt` (where they
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records

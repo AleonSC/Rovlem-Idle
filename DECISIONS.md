@@ -25,8 +25,8 @@ Entry format:
 
 ## 2026-12-18: Smithing's lava works moves
 - Decision: the lava falls and the bucket lift on Smithing's backdrop are animated; the paddle wheel that drives the
-  lift turns with it. Then the river flows too (rightward, the way the wheel's lower paddles push).
-- Why: "make the lava fall and buckets animated"; "make the river flow animated too".
+  lift turns with it. Then the river flows too (rightward, the way the wheel's lower paddles push), and embers drift up off the lava.
+- Why: "make the lava fall and buckets animated"; "make the river flow animated too"; "make the embers drift up animated too".
 - Rejected: not given.
 
 ## 2026-12-18: The lava shaft follows your furnace

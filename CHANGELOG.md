@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Smithing: embers now drift up off the lava behind the recipe list, swaying and fading as they cool
 - The game is now called Lemrov (by Lemrov). On desktop, saves from when it was called Rovlem are copied over on first start, so your profiles carry across; settings (volume and the like) start at their defaults
 - Tutorial: the mining step now asks for 5 copper ore only (no tin), since the next step only smelts copper bars
 - Smithing: the lava river behind the recipe list now flows too, toward the wheel

@@ -174,11 +174,9 @@ def lift(img, rng, t=0):
     lava_band(d, cx - 12, cx + 12, RIV_TOP + 6, RIV_BOT)
 
 
-def embers(img, rng):
-    d = ImageDraw.Draw(img)
-    for _ in range(wn(18)):
-        d.point((rng.randint(0, W), rng.randint(GROUND + 20, RIV_TOP - 4)),
-                fill=hexc(rng.choice(LAVA[3:]) if rng.random() < 0.7 else LAVA[2]))
+# Embers rising off the river, played by BackdropFx ("embers" line), not drawn into the scene: how many are in the air
+# at once, the x range they start in, the heights they rise from and fade out by, and their colours.
+EMBERS = {"count": 36, "x0": 8, "x1": W - 8, "y_from": RIV_TOP - 4, "y_to": GROUND + 30, "colours": LAVA[2:5]}
 
 
 def smithing(rng, t=0):
@@ -189,7 +187,6 @@ def smithing(rng, t=0):
     river(img, rng, t)
     wheel(img, WHEEL_X, t)
     lift(img, rng, t)
-    embers(img, rng)
     for x in FALLS:
         glow(img, x, 100, (245, 110, 40), 1.4)
     for x in range(LIFT_X - 330, W, 165):
