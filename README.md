@@ -915,7 +915,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
   - Woodcutting: axe, chips fly; every 5th log the tree falls and regrows. Mining: pickaxe in a lantern-lit tunnel;
     every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
-    Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
+    Smithing (`art/forge.py`): smelting holds a crucible in a furnace on tongs and pours the bar into a mould (verb
+    "smelt", its own backdrop without the hearth); gear is hammered white-hot on the anvil, flashes, throws streak
+    sparks and cools to its colours. Cooking: pan over a campfire, flare and steam.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the open plots of one tier (the one you last harvested in, else your best) in a row on farmland, growing through its

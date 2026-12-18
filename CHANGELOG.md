@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Smithing looks new: smelting now happens at a furnace, where you hold a crucible of ore in the fire and pour it into a mould, and the bar cools from glowing to its own colour. Gear is hammered white-hot on the anvil with a bright strike and long sparks, then cools and gleams. The forge has a hearth, a tool rack and a steaming quench tub
 - Nails are smithed now: Bronze, Iron and Steel Nails moved from Construction to Smithing (same levels, five from a bar, about Smithing's lockpick XP). An action, queue step or proficiency you had on them moves with them
 - Workers now swing on their own: clicking speeds up only your own swing (workers keep their pace), and in Thieving a caught worker is stunned alone while you and the rest of the crew keep going. Output per hour is unchanged; the action bar now shows your own swing
 - Gathering: node times now follow what the item is worth. Cheap things are quicker (Clay Rock 2 s, Shrimp Spot 2.75 s, Normal Tree 2.25 s), valuable ones slower (Gold Rock 7.75 s, Mushroom Ring 7 s, Rift Vein 12.5 s). XP per hour is the same; recipe times follow their inputs. Nodes that give several items per action keep their times, and Silverbark Thicket is slower (10.5 s) so it doesn't outpace Woodcutting's silverbark

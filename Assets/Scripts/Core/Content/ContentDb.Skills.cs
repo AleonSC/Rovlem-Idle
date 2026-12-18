@@ -326,6 +326,7 @@ namespace Lemrov
             Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 3.5, 42, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starforged";
             Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
             Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 4.5, 64, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
+            foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 

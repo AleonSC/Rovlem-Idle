@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Smithing animation rework approved
+- Decision: build the mockup in `mockups/smithing-anims`: smelting at a furnace (crucible on tongs, poured into a
+  mould, the bar cools), gear worked white-hot on the anvil with tongs, a strike flash, streak sparks and cooling, and
+  a forge backdrop with a side hearth, tool rack and quench tub.
+- Why: owner: "Build the rework" (no reason given).
+
 ## 2026-12-18: Nails move to Smithing
 - Decision: Bronze, Iron and Steel Nails are Smithing recipes instead of Construction's (same item ids and levels,
   five from a bar). Construction keeps planks, bricks and panes.
