@@ -140,8 +140,8 @@ namespace Lemrov
             Game.State.Stats.Add(key, dt); // before completing, so a pet found now records the time
             var b = Game.Boosts(Skill.Id);
             SyncCrew(b);
-            // Event by event: run everyone up to the next swing that lands, then land it. Thieving's Stature regenerates
-            // one slice at a time the same way, so a big offline tick gives exactly what many small live ones do.
+            // Event by event: run everyone up to the next swing that lands, then land it, so a big offline tick gives
+            // exactly what many small live ones do.
             double rest = dt;
             while (rest > 0 && Game.CurrentAction == this)
             {
@@ -153,7 +153,6 @@ namespace Lemrov
                     if (w < wait) { wait = w; next = i; }
                 }
                 double step = System.Math.Min(rest, wait);
-                if (Node.Theft != null) { PlayerStature.Regen(Game.State, step); PlayerStature.RegenWorkers(Game.State, step); }
                 for (int i = 0; i < timers.Count; i++) timers[i] += step;
                 rest -= step;
                 if (step < wait) break;

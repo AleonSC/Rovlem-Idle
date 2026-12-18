@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Thieving: Stature (yours and your workers') no longer refills on its own while thieving; only tea, or the refill after a knock-out, brings it back
 - Foraging: the tent's canvas is now a darker brown all over, so the lantern and the baskets stand out
 - Foraging: the scene behind the plant list when you aren't foraging is now the inside of the forager's tent: lantern-lit canvas, herbs drying on the ridge rope, the back flap open on the dusk, and baskets along the floor with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms heaped over their rims
 - Fishing, Sailing, Cooking, Devotion: new work animations. The line sags to the float, a nibble dips the rod and the bite bends it before the yank; crew jobs haul the rope hand over hand onto a growing coil; the pan slides on the range and tosses the food; the censer swings in wide arcs with a trail of smoke, in front of the pyre. The body dips with each stroke

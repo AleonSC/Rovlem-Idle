@@ -188,8 +188,6 @@ namespace Lemrov
         /// <summary>Max Stature: base plus this per Thieving level (PlayerStature.Max).</summary>
         public const int StatureBase = 90;
         public const int StaturePerThievingLevel = 10;
-        /// <summary>Share of max Stature regained per second while thieving.</summary>
-        public const double StatureRegenPerSecond = 0.002;
         /// <summary>Auto-drink tea when Stature falls below this share of max.</summary>
         public const double TeaThreshold = 0.4;
         /// <summary>Stun at 0 Stature (knocked out): Stature refills and the action carries on after it.</summary>
