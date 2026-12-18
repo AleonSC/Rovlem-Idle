@@ -222,6 +222,7 @@ namespace Lemrov.Unity
         {
             { "chop", 0.4f },
             { "coin", 0.5f },
+            { "levelup", 0.7f },
         };
 
         /// <summary>Per-clip pitch for the owner's own clips (below 1 = lower and a little slower). 1 = as is.</summary>
