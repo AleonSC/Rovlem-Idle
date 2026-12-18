@@ -13,7 +13,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bg_<skill> (1)                               128x48, tiles horizontally
   bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages, each rock's wall)
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
-  bglight_<skill>_<look> (1)                   a scene at each time of day (night/dawn/day/dusk: Inscription's window), WindowLight.cs
+  bglight_<skill>_<nn> (1)                     a scene every half hour of the day (Inscription's window: 00..47), WindowLight.cs
   player_fight_body/_<style>_arm, gear_<item>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
@@ -2176,8 +2176,8 @@ def background_fletching(w=128, h=48):
 
 
 def background_inscription(w=128, h=48):
-    """The scriptorium with its window by day (as drawn when day and night are off): art/library.py bar."""
-    return library.bar(background_inscription_base(w, h), "day")
+    """The scriptorium with its window at noon (as drawn when day and night are off): art/library.py bar."""
+    return library.bar(background_inscription_base(w, h), library.frame_hour(library.NOON))
 
 
 def background_inscription_base(w=128, h=48):
@@ -2844,9 +2844,9 @@ def build():
                     strip(frames).save(os.path.join(ANIM, name + ".png"))
                     n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
-        if skill == "inscription":  # its window at each time of day (WindowLight.cs cross-fades them)
-            for look in library.LOOKS:
-                library.bar(background_inscription_base(), look).save(os.path.join(ANIM, "bglight_%s_%s.png" % (skill, look)))
+        if skill == "inscription":  # its window every half hour (WindowLight.cs cross-fades them)
+            for i in range(library.FRAMES):
+                library.bar(background_inscription_base(), library.frame_hour(i)).save(os.path.join(ANIM, "bglight_%s_%02d.png" % (skill, i)))
     tree_scenes.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))

@@ -68,12 +68,14 @@ def backdrops():
         img.save(os.path.join(td, tid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, tid + ".png"))
         imgs.append((tid, img))
-    # Inscription's windows at each time of day, cut down to what changes, laid over the scene (SkillPanel, WindowLight.cs).
+    # Inscription's windows every half hour, cut down to what changes, laid over the scene (SkillPanel, WindowLight.cs).
     dl = os.path.join(ART, "BackdropLight")
     os.makedirs(dl, exist_ok=True)
-    looks = {k: finish(library.backdrop(k, W, H)) for k in library.LOOKS}
-    for k, img in library.light_overlays(looks).items():
-        img.save(os.path.join(dl, "inscription_%s.png" % k))
+    for old in os.listdir(dl):  # all generated: clear renamed ones
+        os.remove(os.path.join(dl, old))
+    frames = [finish(library.backdrop(library.frame_hour(i), W, H)) for i in range(library.FRAMES)]
+    for i, img in enumerate(library.light_overlays(frames)):
+        img.save(os.path.join(dl, "inscription_%02d.png" % i))
     fx = dict(gathering.FX)
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
     backdrop_fx.build(fx)  # the twinkles and cart on the mine (Art/BackdropFx)
