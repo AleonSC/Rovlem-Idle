@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-18
 
+- Sound: new level-up jingle (a medieval fanfare) replaces the old one
 - Cooking: the pantry behind the recipe list is now a close-up of its shelves (no floor), with bigger jars, bottles, cheese and bread, and darker and calmer like the forest and the mine so the cards stand out
 - Top bar: Stop works again (clicking it no longer resumes the action straight away)
 - Smithing: the forge behind the smiths is new: stone walls with shelves of bars and candles above the workers' heads, and a vent in the floor glowing with the lava below. The hearth and tool rack are gone, so the bar stays clear even with five hired smiths
