@@ -392,6 +392,18 @@ static partial class Tests
         Check(TipText(w.Page(w.Find(WikiKind.Node, crops[0].Id), g)).Contains("With compost"), "plot: with compost");
     }
 
+    static void WikiWorkplaceUse()
+    {
+        // A recipe that makes a workplace says which rank it claims; other recipes have no such line.
+        var w = new Wiki(content);
+        var g = NewGame();
+        string chest = TipText(w.Page(w.Find(WikiKind.Node, "smith_tool_chest"), g));
+        Check(chest.Contains("Crafting: become Practitioner"), "tool chest recipe: crafting rank: " + chest);
+        string bar = TipText(w.Page(w.Find(WikiKind.Node, "smelt_bronze"), g));
+        Check(!bar.Contains("become"), "bronze bar recipe: no rank line");
+        Check(TipText(w.Page(w.Find(WikiKind.Item, "tool_chest"), g)).Contains("Crafting: become Practitioner"), "tool chest item: crafting rank");
+    }
+
     static string DropText(Drop d)
     {
         var r = Rarity.Of(d);

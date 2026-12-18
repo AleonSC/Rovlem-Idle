@@ -167,11 +167,7 @@ namespace Lemrov
                     if (gl.ItemId == it.Id)
                         uses.Add("Magic: " + sp.Name, gl.Count + " per cast  ·  Magic Lv " + sp.Level, Find(WikiKind.Skill, SkillIds.Magic),
                             st.Level(SkillIds.Magic) >= sp.Level ? 0 : ToneBad);
-            foreach (var s in c.SkillList)
-                foreach (var r in s.Ranks)
-                    if (r.WorkplaceId == it.Id)
-                        uses.Add(s.Name + ": become " + r.Name, "used up to claim the rank  ·  " + s.Name + " Lv " + r.Level, Find(WikiKind.Skill, s.Id),
-                            Ranks.Of(st, s.Id) >= r.Index ? ToneGood : 0);
+            RankUses(uses, it.Id, g);
             foreach (var q in c.QuestList)
                 foreach (var step in q.Steps)
                 {
@@ -613,6 +609,20 @@ namespace Lemrov
                 outs.Add(qty + ItemName(d.ItemId), chance, Find(WikiKind.Item, d.ItemId));
             }
             if (n.Materials.Count > 0) outs.Add("Per action", g.Yield(n) + "x with " + ItemName(g.Material(n).ItemId) + " (pick the material on the recipe's card)");
+            // A recipe that makes a workplace says which rank it claims, so the page answers "what is this for?".
+            var rankUses = new WikiSection("Used for");
+            foreach (var d in n.Outputs) if (d.ItemId != null) RankUses(rankUses, d.ItemId, g);
+            if (rankUses.Lines.Count > 0) p.Sections.Add(rankUses);
+        }
+
+        /// <summary>"Used for" lines for an item a rank is claimed with (a workplace): one per rank it claims.</summary>
+        void RankUses(WikiSection uses, string itemId, Game g)
+        {
+            foreach (var s in c.SkillList)
+                foreach (var r in s.Ranks)
+                    if (r.WorkplaceId == itemId)
+                        uses.Add(s.Name + ": become " + r.Name, "used up to claim the rank  ·  " + s.Name + " Lv " + r.Level + "  ·  " + r.About, Find(WikiKind.Skill, s.Id),
+                            Ranks.Of(g.State, s.Id) >= r.Index ? ToneGood : 0);
         }
 
         void MonsterPage(WikiPage p, MonsterDef m, Game g)
