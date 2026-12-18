@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-18: Only the window in the middle of the pantry
+- Decision: the middle of Cooking's backdrop is bare wallpaper with just the round window and its ray, which now runs
+  off the bottom edge; the hanging ham, copper pan, sausages and the marble counter with the cake, eggs and cheese
+  are removed. The shelves at the sides stay.
+- Why: "remove everything in the middle like the pans, cakes, etc and just keep the window".
+- Rejected: not given.
+
 ## 2026-12-18: Sailing's backdrop is a voyage, and Sailing gets day and night (mockups/sailing-voyage)
 - Decision: build the mockup as shown. The scene behind the node list is a zoomed-out view of the vessel you're
   working: moored at the harbour pier while idle; on starting a voyage it casts off, unfurls its sails and leaves, the

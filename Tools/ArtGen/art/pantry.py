@@ -1,9 +1,8 @@
 """Cooking's fancy pantry (mockups/cooking-pantry):
 
 - the skill backdrop (Backdrops/cooking): a close-up of the pantry wall, no floor: two walnut dresser bays of
-  preserves, oils, wine, cheese and bread, a ham and a copper pan hung either side of one small round window high in
-  the middle, a marble counter under it with a cake under a glass dome, eggs and a cheese wheel; drawn as dark and
-  calm as the forest and the mine (DARKEN) so the cards read over it;
+  preserves, oils, wine, cheese and bread either side of bare wallpaper with one small round window high in the
+  middle, its ray running down off the bottom edge; drawn as dark and calm as the forest and the mine (DARKEN) so the cards read over it;
 - the animation bar (Anim/bg_cooking): cream tiles over a walnut wainscot, a shelf of preserves, copper pans, the same
   round window;
 - day and night: only the round window changes (its sky, the sun or moon crossing it) and the one ray of light it
@@ -193,12 +192,6 @@ def ham(d, x, y, big=True):
     d.point((x, y + 1), fill=hexc("#e8d0b0"))
 
 
-def sausages(d, x, y, n=4):
-    for k in range(n):
-        d.arc([x + k * 3 - 2, y, x + k * 3 + 2, y + 7], 0, 180, fill=hexc("#7a2a1a"), width=2)
-        d.point((x + k * 3, y + 4), fill=hexc("#a8402a"))
-
-
 def copper_pan(d, x, y, r):
     d.line([(x, y - 4), (x, y)], fill=hexc("#3a3030"))
     d.rectangle([x - 1, y, x + 1, y + 6], fill=hexc("#6a3a1a"))  # handle
@@ -225,7 +218,6 @@ def checker_floor(d, top, w, h, c1="#d8ccb4", c2="#2a2420", tile=10):
 # ------------------------------------------------------------------ the skill backdrop (432x150)
 
 WINDOW = (34, 14)  # the round window's centre height and radius; centred across the width
-COUNTER = 118  # the marble counter top in the middle, where the ray lands
 SHELVES = (40, 78, 116)  # shelf boards in the two bays
 BAY = 150  # each bay's width from its side
 SCALE = 1.7  # close up: everything on the shelves this much bigger than on the bar
@@ -264,26 +256,9 @@ def _bay(img, x0, x1, rng, rows):
         d.line([(px + 2, 0), (px + 2, H)], fill=hexc("#8a5a32"))
 
 
-def _big_ham(d, x, y):
-    d.line([(x, 0), (x, y)], fill=hexc("#8a7a5a"))
-    d.ellipse([x - 8, y, x + 8, y + 20], fill=hexc("#8a3a24"))
-    d.ellipse([x - 6, y + 2, x + 5, y + 15], fill=hexc("#a8503a"))
-    d.line([(x - 6, y + 14), (x + 6, y + 4)], fill=hexc("#e8d0b0"))  # the twine
-    d.line([(x - 5, y + 8), (x + 6, y + 12)], fill=hexc("#e8d0b0"))
-    d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=hexc("#e8d0b0"))
-
-
-def _big_pan(d, x, y, r):
-    d.line([(x, 0), (x, y)], fill=hexc("#3a3030"))
-    d.rectangle([x - 1, y, x + 1, y + 9], fill=hexc("#6a3a1a"))  # handle
-    d.ellipse([x - r, y + 9, x + r, y + 9 + 2 * r], fill=hexc("#c8703a"))
-    d.ellipse([x - r + 3, y + 12, x + r - 3, y + 6 + 2 * r], fill=hexc("#a85a2a"))
-    d.arc([x - r + 1, y + 10, x + r - 1, y + 8 + 2 * r], 200, 260, fill=hexc("#f0b080"), width=2)
-
-
 def backdrop(hour, W, H):
     """A close-up of the pantry wall at an hour, before backdrop_kit.finish (no floor: two dresser bays of preserves
-    fill the sides, the round window sits high between them over a marble counter). The base is noon; the others
+    fill the sides, the round window sits high on the bare wallpaper between them, its ray running off the bottom). The base is noon; the others
     differ only in the window, its ray and the room's dimming at night."""
     light = Light(hour)
     rng = random.Random(11)
@@ -300,37 +275,6 @@ def backdrop(hour, W, H):
     _bay(img, W - BAY, W, rng, [rows[2], rows[0], rows[1]])
     d = ImageDraw.Draw(img)
     cx = W // 2
-    _big_ham(d, BAY + 18, 30)
-    _big_pan(d, W - BAY - 18, 24, 9)
-    sausages(d, BAY + 34, 4, 5)
-    # the counter: a marble top with a cake under a glass dome, a basket of eggs and a cheese wheel; drawers below
-    d.rectangle([BAY, COUNTER, W - BAY, H], fill=hexc("#3a2214"))
-    for a in range(BAY + 6, W - BAY - 20, 44):
-        d.rectangle([a, COUNTER + 12, a + 38, COUNTER + 26], fill=hexc("#4a2c18"), outline=hexc("#24140a"))
-        d.rectangle([a + 17, COUNTER + 18, a + 21, COUNTER + 19], fill=hexc("#e0b850"))
-    d.rectangle([BAY - 2, COUNTER - 2, W - BAY + 2, COUNTER + 5], fill=hexc("#e4e0d8"))
-    d.line([(BAY - 2, COUNTER - 2), (W - BAY + 2, COUNTER - 2)], fill=hexc("#ffffff"))
-    d.line([(BAY + 20, COUNTER + 1), (BAY + 46, COUNTER - 1)], fill=hexc("#b8b0a8"))  # marble veins
-    d.line([(W - BAY - 50, COUNTER + 3), (W - BAY - 22, COUNTER)], fill=hexc("#b8b0a8"))
-    k = cx - 44  # cake on a stand under its dome
-    d.rectangle([k, COUNTER - 6, k + 24, COUNTER - 3], fill=hexc("#f0e4d0"))
-    d.rectangle([k + 10, COUNTER - 8, k + 14, COUNTER - 6], fill=hexc("#f0e4d0"))
-    d.rectangle([k + 3, COUNTER - 20, k + 21, COUNTER - 9], fill=hexc("#f4d8e0"))
-    d.line([(k + 3, COUNTER - 15), (k + 21, COUNTER - 15)], fill=hexc("#c84a5a"))
-    d.rectangle([k + 11, COUNTER - 23, k + 13, COUNTER - 21], fill=hexc("#d82a3a"))
-    d.arc([k - 4, COUNTER - 36, k + 28, COUNTER + 4], 180, 360, fill=hexc("#d0e8f0"))
-    d.line([(k - 4, COUNTER - 16), (k - 4, COUNTER - 3)], fill=hexc("#d0e8f0"))
-    d.line([(k + 28, COUNTER - 16), (k + 28, COUNTER - 3)], fill=hexc("#d0e8f0"))
-    d.point((k + 4, COUNTER - 30), fill=hexc("#ffffff"))
-    b = cx + 14  # egg basket
-    for ex in (b + 5, b + 11, b + 17, b + 8, b + 14):
-        ey = COUNTER - 16 if ex in (b + 8, b + 14) else COUNTER - 12
-        d.ellipse([ex - 3, ey, ex + 3, ey + 7], fill=hexc("#f0e8d8"))
-    d.rounded_rectangle([b, COUNTER - 9, b + 22, COUNTER - 2], 3, fill=hexc("#a8783a"))
-    for x in range(b + 2, b + 21, 3):
-        d.line([(x, COUNTER - 8), (x, COUNTER - 3)], fill=hexc("#7a5428"))
-    d.arc([b, COUNTER - 26, b + 22, COUNTER - 2], 180, 360, fill=hexc("#7a5428"), width=2)
-    cheese(d, cx + 44, COUNTER - 2, 9)
     # dark and calm like the other scenes behind the cards; the window and its light keep their own brightness
     img = ImageEnhance.Color(ImageEnhance.Brightness(img).enhance(DARKEN[0])).enhance(DARKEN[1])
     if light.dim:  # the room dims with the light outside
@@ -339,7 +283,7 @@ def backdrop(hour, W, H):
     d = ImageDraw.Draw(img)
     d.ellipse([cx - wr - 9, wy - wr - 9, cx + wr + 9, wy + wr + 9], fill=hexc("#2a2620"))  # plaster roundel
     oculus(img, cx, wy, wr, light, frame_w=4)
-    ray(img, cx, wy, wr, light, COUNTER, lean=0.5, motes=18)
+    ray(img, cx, wy, wr, light, H + 4, lean=0.5, motes=18)  # falls off the bottom edge
     return img
 
 
