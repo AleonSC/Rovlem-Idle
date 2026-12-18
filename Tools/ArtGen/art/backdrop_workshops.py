@@ -367,45 +367,6 @@ def inscription(rng):
     return img
 
 
-def devotion(rng):
-    """A temple at night: dark stone walls between pillars, a tall statue of a god with arms raised in the middle,
-    two braziers burning beside a stone altar, flagstones, and embers drifting up."""
-    img = Image.new("RGBA", (W, H))
-    d = ImageDraw.Draw(img)
-    bricks(d, 0, 0, W, 128, ["#2e2428", "#342a2e", "#2a2024", "#302628"], "#160e10", rng, 16, 7)
-    for px in (wx(24), wx(84), wx(348), wx(408)):  # pillars
-        d.rectangle([px - 7, 8, px + 7, 128], fill=hexc("#4a3e40"))
-        d.rectangle([px - 9, 4, px + 9, 10], fill=hexc("#5a4e50"))
-        d.rectangle([px - 9, 122, px + 9, 128], fill=hexc("#5a4e50"))
-        for k in (-3, 2):
-            d.line([px + k, 12, px + k, 120], fill=hexc("#3a3032"))
-    cx = W // 2  # the statue on its plinth
-    d.rectangle([cx - 22, 104, cx + 22, 128], fill=hexc("#4e4446"))
-    d.line([cx - 22, 104, cx + 22, 104], fill=hexc("#6a5e60"))
-    d.rectangle([cx - 9, 46, cx + 9, 104], fill=hexc("#463c3e"))  # robe
-    d.polygon([(cx - 9, 104), (cx - 15, 104), (cx - 9, 60)], fill=hexc("#463c3e"))
-    d.polygon([(cx + 9, 104), (cx + 15, 104), (cx + 9, 60)], fill=hexc("#463c3e"))
-    d.ellipse([cx - 8, 28, cx + 8, 46], fill=hexc("#4e4446"))  # head
-    d.line([cx - 9, 54, cx - 26, 26], fill=hexc("#463c3e"), width=5)  # arms raised
-    d.line([cx + 9, 54, cx + 26, 26], fill=hexc("#463c3e"), width=5)
-    glow(img, cx, 24, (255, 200, 120), 1.2)  # a halo of light behind the head
-    d = ImageDraw.Draw(img)
-    _floor(d, 128, ("#2a2224", "#1c1618"), rng, 20)
-    ax = cx  # the altar in front of the statue
-    d.rectangle([ax - 26, 118, ax + 26, 140], fill=hexc("#5a5052"))
-    d.line([ax - 26, 118, ax + 26, 118], fill=hexc("#7a6e70"))
-    d.rectangle([ax - 4, 119, ax + 4, 140], fill=hexc("#8a3448"))
-    for bx in (wx(150), wx(282)):  # braziers
-        d.polygon([(bx - 8, 112), (bx + 8, 112), (bx + 4, 120), (bx - 4, 120)], fill=hexc("#3a3236"))
-        d.rectangle([bx - 1, 120, bx + 1, 138], fill=hexc("#3a3236"))
-        d.line([bx - 6, 138, bx + 6, 138], fill=hexc("#3a3236"), width=2)
-        _fire(img, bx, 112, 6, rng)
-        d = ImageDraw.Draw(img)
-    for _ in range(wn(14)):  # embers drifting up
-        d.point((rng.randint(wx(120), wx(312)), rng.randint(20, 100)), fill=hexc(rng.choice(["#ffd060", "#ff8a2a", "#e0603a"])))
-    return img
-
-
 def herblore(rng):
     """An apothecary's cellar: dark stone walls, shelves of coloured jars on both sides, herbs hung from a beam, a big
     cauldron bubbling green over a fire in the middle and a worktable with a mortar beside it."""

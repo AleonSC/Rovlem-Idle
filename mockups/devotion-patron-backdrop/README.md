@@ -1,6 +1,6 @@
 # Devotion: the temple follows your patron god
 
-Proposal, awaiting owner review. This is the skill backdrop behind the node list (`Art/Backdrops/devotion`), not the
+Approved and built (`Tools/ArtGen/art/backdrop_devotion.py`, `SkillPanel.RefreshPatronBackdrop`). This is the skill backdrop behind the node list (`Art/Backdrops/devotion`), not the
 work-scene strip.
 
 One temple, the same layout for everyone: a round window high in the back wall, four pillars, hangings between them,

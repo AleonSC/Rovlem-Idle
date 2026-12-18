@@ -19,6 +19,7 @@ Entry format:
 - Why: owner: "i wanted the skill backgrounds to change, not the animation bar" and "a simple temple as the default
   background with a blank statue. choosing a god changes the background, lighting, statue, etc".
 - Rejected: a separate scene per god in the work-scene strip (`mockups/devotion-patron-scene`, removed).
+- Then: the mockup was approved and built ("Build the backdrops"), as drawn; merged to the main branch after.
 
 ## 2026-12-18: Each crew member works on their own
 - Decision: clicking speeds up only the player's own swing, not the workers'; in Thieving, each worker is stunned on

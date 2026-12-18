@@ -995,6 +995,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   in `FX`. Fishing's backdrop is empty water while you aren't fishing (`Art/Underwater/empty`), and swaps while you fish a spot: the water under it (`Art/Underwater/<node id>` or
   `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's
   raw fish swimming about in it (`Scenes/UnderwaterFish`); a change of water cross-fades (`SkillPanel.RefreshUnderwater`).
+  Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
+  (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
+  `SkillPanel.RefreshPatronBackdrop` swaps the scene and the card blurs when the patron changes.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;

@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from .core import ART, OUT, font, hexc
 from .backdrop_kit import H, W, finish
 from . import backdrop_combat as combat
+from . import backdrop_devotion as devotion
 from . import backdrop_gathering as gathering
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
@@ -30,13 +31,15 @@ BACKDROPS = {
     "crafting": workshops.crafting,
     "fletching": workshops.fletching,
     "inscription": workshops.inscription,
-    "devotion": workshops.devotion,
+    "devotion": devotion.bare,
     "herblore": workshops.herblore,
     "construction": workshops.construction,
     "melee": combat.melee,
     "ranged": combat.ranged,
     "magic": combat.magic,
 }
+# Devotion's temple dressed for each patron god (backdrop_devotion.py): Backdrops/devotion_<god id>.
+BACKDROPS.update({"devotion_" + g: fn for g, fn in devotion.PATRONS.items()})
 
 
 def backdrops():
