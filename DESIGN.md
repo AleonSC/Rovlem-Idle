@@ -87,11 +87,12 @@ and, at 99, gloves with a perk of their own.
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece), Rose Pig, Starry Cow, Frost Yak, White Bison. In the work scene the character feeds (flings
+  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
 - **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland). Start a voyage and it casts off, unfurls its sails and heads out; the harbour fades into that voyage's open sea (the harbour's far side, a fishing fleet, a sea lane, cliffs, palm islets, river banks, misty peaks, a storm at the Edge of the Map) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the sailing scene above both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster).
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar; never regenerates: only tea or a knock-out refills it). The coin skill.
+  Marks that carry metal drop its ore (at about 62% of Mining's rate) and only rarely a finished bar.
   Stealth needed follows a curve: level and proficiency alone master the early and mid jobs (only ever doing the
   Farmer reaches 100% around level 55), while the top jobs need nearly a full set of stealth gear even at 99.
   **Stealth gear**: rare finds from marks, chests and break-ins (one of each), at least one for every gear slot (Burlap
@@ -103,7 +104,7 @@ and, at 99, gloves with a perk of their own.
 ## Processing skills
 - **Smithing**: bars, then gear, lockpicks, nails (for Construction: Bronze 5, Iron 20, Steel 35; five from a bar) and workplaces. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.
 - **Cooking**: fish, crops, eggs and milk into food; herbs into teas. Meals (dishes of more than one thing) sell for
-  about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52. Dishes can burn into Burnt Food (one item for every dish;
+  about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52; the Pig's truffles bake into Truffle Pie 57. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
   add up). Teas never burn. Burnt Food is a small offering to Morvaine and goes in Farming's compost bin. The Smoke
   Ring (grown in a Charcoal Patch) worn in the Cooking gear set's ring slot makes dishes burn 25% less often; it
@@ -119,6 +120,7 @@ and, at 99, gloves with a perk of their own.
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
+  Thread spins from flax, or two from each of Husbandry's wool.
 - **Fletching**: strings bows, makes 8 tiers of arrows.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves. Its scene is a scriptorium where magic happens at the desk: rune rings turn round the tablet, light

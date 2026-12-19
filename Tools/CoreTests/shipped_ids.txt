@@ -884,6 +884,7 @@ item trollhide_chaps
 item trollhide_coif
 item trout
 item truffle
+item truffle_pie
 item unstrung_bow_astral
 item unstrung_bow_elderwood
 item unstrung_bow_ironwood
@@ -1066,6 +1067,7 @@ node cook_starbread
 node cook_starfeast
 node cook_sturgeon
 node cook_trout
+node cook_truffle_pie
 node cook_vegetable_soup
 node cook_yak_stew
 node cotton_bush

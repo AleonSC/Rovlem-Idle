@@ -585,6 +585,18 @@ static partial class Tests
 
     /// <summary>Cooking's meals (and fish turned into dishes) sell for at least 2.5x what goes into them, so
     /// cooking crops and fish into a meal always earns more than selling them raw. LEMROV_MEAL_PRICES=1 prints each.</summary>
+    /// <summary>Husbandry's wool spins into thread on Crafting's Thread recipe, two from each.</summary>
+    static void WoolSpinsThread()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("wool", 5);
+        Check(g.SetMaterial("crafting", "craft_thread", "wool"), "pick wool for thread");
+        string why;
+        Check(g.StartSkill("crafting", "craft_thread", out why), "spin wool: " + why);
+        g.Tick(content.Node("crafting", "craft_thread").ActionSeconds * 1.01);
+        Check(g.State.Bank.Count("wool") == 4 && g.State.Bank.Count("thread") >= 2, "one wool, two thread: " + g.State.Bank.Count("wool") + " / " + g.State.Bank.Count("thread"));
+    }
+
     static void CookingMealsProfit()
     {
         bool print = Environment.GetEnvironmentVariable("LEMROV_MEAL_PRICES") == "1";
