@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Trading Post: stalls now sell every tier of their skill's goods, not just tier 1-2, but only a rotating third of them at a time (at least 3). Every 4 hours (midnight, 4 AM, 8 AM... your time) each stall restocks with a new pick and fresh stock; the clock in the header counts down to it
 - Portrait: quest notices (a tutorial step ready to hand in to Hale, a quest step done, a quest complete) now drop down from under the top bar instead of popping up at the bottom
 - Farming: compost can now be bought in the shop (Supplies tab, Farming section) for 15 coins each
 - Trading Post (portrait): the header fits (the coins are already in the top bar; the restock time moves under the subtitle) and the stall list shows its stalls

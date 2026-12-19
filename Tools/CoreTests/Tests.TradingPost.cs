@@ -18,8 +18,8 @@ static partial class Tests
             "gathering and processing skills get stalls");
         Check(g.Stall(SkillIds.Melee) == null && g.Stall(Cartography.SkillId) == null, "combat and Cartography (coins only) don't");
         var logs = g.StallGood("log_normal");
-        Check(g.StallSkill("log_normal") == "woodcutting" && logs.Buyable && logs.Price == 2 && logs.Stock >= 100, "logs: woodcutting's, 2g, a stock: " + logs.Stock);
-        Check(g.StallGood("log_oak").Buyable && !g.StallGood("log_willow").Buyable, "oak is sold, willow (tier 3) isn't");
+        Check(g.StallSkill("log_normal") == "woodcutting" && logs.Price == 2 && logs.Stock >= 100, "logs: woodcutting's, 2g, a stock: " + logs.Stock);
+        Check(g.StallGood("log_willow") != null && g.StallGood("log_willow").Price > 0, "every tier is traded, willow (tier 3) too");
         Check(g.StallSkill("ore_copper") == "mining" && g.StallSkill("bar_bronze") == "smithing" && g.StallSkill("raw_shrimp") == "fishing", "each item at its own skill's stall");
         foreach (var st in g.Stalls)
             foreach (var gd in st.Goods)
@@ -27,8 +27,7 @@ static partial class Tests
                 var it = content.Item(gd.ItemId);
                 Check(it.SellValue > 0 && (it.Category == ItemCategory.Resource || it.Category == ItemCategory.Bar || it.Category == ItemCategory.Food) && !it.Unique,
                     gd.ItemId + ": a material with a value");
-                Check(gd.Buyable == (gd.Level < GameRules.TradeBuyBelowLevel), gd.ItemId + ": sold only below level " + GameRules.TradeBuyBelowLevel);
-                if (gd.Buyable) Check(gd.Stock >= 10 && gd.Stock % 10 == 0 && gd.Price >= 1, gd.ItemId + ": stock and price");
+                Check(gd.Stock >= 10 && gd.Stock % 10 == 0 && gd.Price >= 1, gd.ItemId + ": stock and price");
             }
     }
 
@@ -41,7 +40,6 @@ static partial class Tests
         foreach (var st in g.Stalls)
             foreach (var gd in st.Goods)
             {
-                if (!gd.Buyable) continue;
                 double back = content.Item(gd.ItemId).SellValue * (1 + blessing) * (1 + GameRules.TradeSellMaster);
                 Check(gd.Price > back, gd.ItemId + ": bought for " + gd.Price + ", sells back for at most " + back);
             }
@@ -53,35 +51,95 @@ static partial class Tests
         var t = new DateTime(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc);
         g.Now = () => t;
         g.State.Bank.Take(ItemIds.Coins, g.State.Coins);
-        g.State.Bank.Add(ItemIds.Coins, 100000);
-        Check(g.TradeBuy("log_normal", 10) != null && g.TradeMaxBuy("log_normal") == 0, "shut until its point of interest is explored");
+        g.State.Bank.Add(ItemIds.Coins, 1000000);
+        var offer = g.TradeOffer("woodcutting");
+        Check(offer.Count == TradingPost.OfferSize(g.Stall("woodcutting")) && offer.Count >= 2, "woodcutting offers a pick of its goods");
+        string a = offer[0].ItemId, b = offer[1].ItemId;
+        Check(g.TradeBuy(a, 10) != null && g.TradeMaxBuy(a) == 0, "shut until its point of interest is explored");
         OpenTradingPost(g);
-        var logs = g.StallGood("log_normal");
-        long coins = g.State.Coins, gained = (long)g.State.Stats.Get(Stat.ItemGained("log_normal"));
-        Check(g.TradeBuy("log_normal", 100) == null, "buy 100 logs");
-        Check(g.State.Bank.Count("log_normal") == 100 && g.State.Coins == coins - 100 * logs.Price, "logs in, coins out");
-        Check((long)g.State.Stats.Get(Stat.ItemGained("log_normal")) == gained, "bought, not gathered: no gain counted");
-        Check(g.TradeStockLeft("log_normal") == logs.Stock - 100 && g.TradeStockLeft("log_oak") == g.StallGood("log_oak").Stock, "stock goes down per item");
-        Check(g.TradeBuy("log_normal", logs.Stock) != null, "can't buy past today's stock");
-        Check(g.TradeBuy("log_willow", 1) != null && g.TradeBuy("log_normal", 0) != null, "not sold; no amount");
-        Check(g.TradeBuy("log_normal", logs.Stock - 100) == null && g.TradeStockLeft("log_normal") == 0 && g.TradeBuy("log_normal", 1) != null, "sold out");
+        var ga = g.StallGood(a);
+        long coins = g.State.Coins, gained = (long)g.State.Stats.Get(Stat.ItemGained(a));
+        Check(g.TradeBuy(a, 10) == null, "buy 10 " + a);
+        Check(g.State.Bank.Count(a) == 10 && g.State.Coins == coins - 10 * ga.Price, "goods in, coins out");
+        Check((long)g.State.Stats.Get(Stat.ItemGained(a)) == gained, "bought, not gathered: no gain counted");
+        Check(g.TradeStockLeft(a) == ga.Stock - 10 && g.TradeStockLeft(b) == g.StallGood(b).Stock, "stock goes down per item");
+        Check(g.TradeBuy(a, ga.Stock) != null, "can't buy past the restock's stock");
+        string off = null;
+        foreach (var gd in g.Stall("woodcutting").Goods) if (!g.TradeOnOffer(gd.ItemId)) { off = gd.ItemId; break; }
+        Check(off != null && g.TradeBuy(off, 1) != null && g.TradeStockLeft(off) == 0 && g.TradeMaxBuy(off) == 0, "goods not in this pick can't be bought: " + off);
+        Check(g.TradeBuy("copper_sword", 1) != null && g.TradeBuy(a, 0) != null, "not sold; no amount");
+        Check(g.TradeBuy(a, ga.Stock - 10) == null && g.TradeStockLeft(a) == 0 && g.TradeBuy(a, 1) != null, "sold out");
         g.State.Bank.Take(ItemIds.Coins, g.State.Coins);
-        Check(g.TradeBuy("log_oak", 1) != null && g.TradeMaxBuy("log_oak") == 0, "not enough coins");
+        Check(g.TradeBuy(b, 1) != null && g.TradeMaxBuy(b) == 0, "not enough coins");
         g.State.Bank.Add(ItemIds.Coins, 1000);
-        Check(g.TradeMaxBuy("log_oak") == Math.Min(g.StallGood("log_oak").Stock, 1000 / g.StallGood("log_oak").Price), "max: stock and coins allowing");
+        Check(g.TradeMaxBuy(b) == Math.Min(g.StallGood(b).Stock, 1000 / g.StallGood(b).Price), "max: stock and coins allowing");
 
-        // The next day it restocks; setting the clock back doesn't.
-        t = t.AddDays(1);
-        Check(g.TradeStockLeft("log_normal") == logs.Stock, "restocked the next day");
-        Check(g.TradeBuy("log_normal", 10) == null, "buy on the new day");
-        t = t.AddDays(-1);
-        Check(g.TradeStockLeft("log_normal") == logs.Stock - 10, "the clock set back keeps today's stock");
+        // The next restock (4 hours on) is a fresh one; setting the clock back doesn't refill.
+        int w = g.TradeWindow();
+        t = t.AddHours(GameRules.TradeRotateHours);
+        Check(g.TradeWindow() == w + 1, "4 hours on is the next restock");
+        string c2 = g.TradeOffer("woodcutting")[0].ItemId;
+        Check(g.TradeStockLeft(c2) == g.StallGood(c2).Stock, "restocked");
+        g.State.Bank.Add(ItemIds.Coins, 1000000);
+        Check(g.TradeBuy(c2, 10) == null, "buy in the new restock");
+        t = t.AddHours(-GameRules.TradeRotateHours);
+        Check(g.TradeWindow() == w + 1 && g.TradeStockLeft(c2) == g.StallGood(c2).Stock - 10, "the clock set back keeps this restock");
 
-        var b = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Trade;
-        Check(b.Day == g.State.Trade.Day && b.Bought["log_normal"] == 10, "saved");
+        var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Trade;
+        Check(saved.Window == g.State.Trade.Window && saved.Bought[c2] == 10, "saved");
         var json = SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)).Replace("\"trading\"", "\"tradingx\"");
         var old = SaveSerializer.FromJson(json).Trade;
-        Check(old.Day == -1 && old.Bought.Count == 0, "an older save loads with full stock");
+        Check(old.Window == -1 && old.Bought.Count == 0, "an older save loads with full stock");
+        var daily = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State).Replace("\"window\"", "\"day\"")).Trade;
+        Check(daily.Window == -1 && daily.Bought.Count == 0, "a save from the daily restock loads with full stock");
+    }
+
+    static void TradingPostRotation()
+    {
+        var g = NewGame(47);
+        var t = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
+        g.Now = () => t;
+        // Restocks are 4-hour blocks of local time from midnight; the clock counts down to the next.
+        for (int h = 0; h < 48; h++)
+        {
+            var at = t.AddHours(h).AddMinutes(17);
+            var left = TradingPost.UntilRotate(at);
+            Check(left > TimeSpan.Zero && left <= TimeSpan.FromHours(GameRules.TradeRotateHours), "time to restock in range at +" + h + "h");
+            Check(TradingPost.WindowOf(at + left - TimeSpan.FromSeconds(1)) == TradingPost.WindowOf(at)
+                && TradingPost.WindowOf(at + left) == TradingPost.WindowOf(at) + 1, "the restock turns over when the clock reaches 0");
+        }
+        Check(TradingPost.WindowOf(t.AddDays(1)) - TradingPost.WindowOf(t) == 24 / GameRules.TradeRotateHours, "six restocks a day");
+
+        // Each stall offers a third of its goods (at least 3), the same pick every time for a restock, and over a few
+        // days every good comes round.
+        foreach (var st in g.Stalls)
+        {
+            int k = TradingPost.OfferSize(st);
+            Check(k == Math.Min(st.Goods.Count, Math.Max(GameRules.TradeOfferMin, (int)Math.Ceiling(st.Goods.Count / 3.0))), st.SkillId + ": offers " + k + " of " + st.Goods.Count);
+            var seen = new HashSet<string>();
+            bool changes = false;
+            string prev = null;
+            for (int w = 1000; w < 1000 + 60; w++)
+            {
+                var o = TradingPost.Offer(st, w);
+                Check(o.Count == k, st.SkillId + ": " + k + " goods each restock");
+                var ids = new HashSet<string>();
+                string key = "";
+                foreach (var gd in o) { ids.Add(gd.ItemId); seen.Add(gd.ItemId); key += gd.ItemId + ","; }
+                Check(ids.Count == k, st.SkillId + ": no good twice");
+                string again = "";
+                foreach (var gd in TradingPost.Offer(st, w)) again += gd.ItemId + ",";
+                Check(again == key, st.SkillId + ": the same pick every time for a restock");
+                if (prev != null && prev != key) changes = true;
+                prev = key;
+            }
+            Check(seen.Count == st.Goods.Count, st.SkillId + ": every good comes round within 10 days (" + seen.Count + "/" + st.Goods.Count + ")");
+            Check(changes || k == st.Goods.Count, st.SkillId + ": the pick changes between restocks");
+        }
+        // Every tier is sold: the stall offers its top-tier goods some of the time.
+        bool top = false;
+        for (int w = 0; w < 60 && !top; w++) foreach (var gd in TradingPost.Offer(g.Stall("woodcutting"), w)) if (gd.Level >= 90) top = true;
+        Check(top, "woodcutting's level 90 logs come round");
     }
 
     static void TradingPostSell()

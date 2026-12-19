@@ -3,12 +3,16 @@ using System.Collections.Generic;
 
 namespace Lemrov
 {
-    /// <summary>The Trading Post (<see cref="TradingPost"/>): buying a stall's daily stock and selling to it.</summary>
+    /// <summary>The Trading Post (<see cref="TradingPost"/>): buying from a stall's rotating stock and selling to it.</summary>
     public sealed partial class Game
     {
         List<StallDef> stalls;
         Dictionary<string, StallGood> stallGoods;
         Dictionary<string, string> stallOf;
+        // The current restock's offer per stall, and the restock it was picked for.
+        Dictionary<string, List<StallGood>> offers;
+        HashSet<string> offered;
+        int offersWindow = int.MinValue;
 
         /// <summary>The stalls, in skill order (built once from the content).</summary>
         public List<StallDef> Stalls
@@ -43,28 +47,54 @@ namespace Lemrov
             return itemId != null && stallOf.TryGetValue(itemId, out s) ? s : null;
         }
 
-        /// <summary>Today's day number for the stock: never earlier than a day already bought on, so setting the clock
-        /// back can't refill it.</summary>
-        int TradeDay() { return Math.Max(Dailies.DayOf(Now()), State.Trade.Day); }
+        /// <summary>The current restock (<see cref="TradingPost.WindowOf"/>): never earlier than one already bought in, so
+        /// setting the clock back can't refill it.</summary>
+        public int TradeWindow() { return Math.Max(TradingPost.WindowOf(Now()), State.Trade.Window); }
 
-        /// <summary>Units of an item a stall still has for sale today (0 if it doesn't sell it).</summary>
+        /// <summary>What a stall offers in the current restock (empty if there's no such stall), in the stall's order.</summary>
+        public List<StallGood> TradeOffer(string skillId)
+        {
+            RefreshOffers();
+            List<StallGood> list;
+            return offers.TryGetValue(skillId ?? "", out list) ? list : new List<StallGood>();
+        }
+
+        /// <summary>The item is for sale in the current restock.</summary>
+        public bool TradeOnOffer(string itemId) { RefreshOffers(); return itemId != null && offered.Contains(itemId); }
+
+        void RefreshOffers()
+        {
+            int w = TradeWindow();
+            if (offers != null && w == offersWindow) return;
+            offers = new Dictionary<string, List<StallGood>>();
+            offered = new HashSet<string>();
+            foreach (var st in Stalls)
+            {
+                var o = TradingPost.Offer(st, w);
+                offers[st.SkillId] = o;
+                foreach (var g in o) offered.Add(g.ItemId);
+            }
+            offersWindow = w;
+        }
+
+        /// <summary>Units of an item a stall still has for sale in this restock (0 if it isn't on offer).</summary>
         public long TradeStockLeft(string itemId)
         {
             var g = StallGood(itemId);
-            if (g == null || !g.Buyable) return 0;
+            if (g == null || !TradeOnOffer(itemId)) return 0;
             long bought;
-            if (State.Trade.Day != TradeDay() || !State.Trade.Bought.TryGetValue(itemId, out bought)) bought = 0;
+            if (State.Trade.Window != TradeWindow() || !State.Trade.Bought.TryGetValue(itemId, out bought)) bought = 0;
             return Math.Max(0, g.Stock - bought);
         }
 
-        /// <summary>Time until the stalls restock (the next local midnight).</summary>
-        public TimeSpan TradeRestockIn() { return Dailies.UntilReset(Now()); }
+        /// <summary>Time until the stalls restock with a new pick (the next 4-hour mark).</summary>
+        public TimeSpan TradeRestockIn() { return TradingPost.UntilRotate(Now()); }
 
         /// <summary>The most of an item you could buy now: stock and coins allowing.</summary>
         public long TradeMaxBuy(string itemId)
         {
             var g = StallGood(itemId);
-            if (g == null || !g.Buyable || !TradingPost.Open(State)) return 0;
+            if (g == null || !TradeOnOffer(itemId) || !TradingPost.Open(State)) return 0;
             return Math.Min(TradeStockLeft(itemId), State.Coins / g.Price);
         }
 
@@ -74,16 +104,17 @@ namespace Lemrov
         {
             var g = StallGood(itemId);
             if (!TradingPost.Open(State)) return "The Trading Post isn't on your map yet";
-            if (g == null || !g.Buyable) return "No stall sells that";
+            if (g == null) return "No stall sells that";
+            if (!TradeOnOffer(itemId)) return "Not in stock: the stall has other goods until it restocks";
             if (count <= 0) return "Pick an amount";
             long left = TradeStockLeft(itemId);
-            if (left <= 0) return "Sold out for today";
-            if (count > left) return "Only " + left + " left today";
+            if (left <= 0) return "Sold out until the stall restocks";
+            if (count > left) return "Only " + left + " left until the stall restocks";
             long cost = g.Price * count;
             if (State.Coins < cost) return "Not enough coins";
             if (State.Bank.Take(ItemIds.Coins, cost) != cost) return "Not enough coins";
-            int day = TradeDay();
-            if (State.Trade.Day != day) { State.Trade.Bought.Clear(); State.Trade.Day = day; }
+            int w = TradeWindow();
+            if (State.Trade.Window != w) { State.Trade.Bought.Clear(); State.Trade.Window = w; }
             long had;
             State.Trade.Bought.TryGetValue(itemId, out had);
             State.Trade.Bought[itemId] = had + count;
