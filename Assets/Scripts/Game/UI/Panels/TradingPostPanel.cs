@@ -8,8 +8,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The Trading Post (TradingPost.cs), opened by exploring its site on the Cartography map. Left, the stalls (one
     /// per skill, with your level and what the stall pays you); right, the picked stall: what it pays (by your rank,
-    /// with a bar to the next), its tier 1-2 goods for sale today (stock, amount, Buy), the next tier shown as not
-    /// sold, then your goods it buys (shop price struck through, the stall's price, Sell 100 / Sell all).
+    /// with a bar to the next), its tier 1-2 goods for sale today (stock, amount, Buy), then your goods it buys (shop price struck through, the stall's price, Sell 100 / Sell all).
     /// mockups/trading-post.
     /// </summary>
     public sealed class TradingPostPanel : Panel
@@ -150,16 +149,13 @@ namespace Lemrov.Unity.UI
             stallCard.Add(head);
             live.Add(() => Ui.SetText(lvTag, "LV " + st.Level(pick)));
 
-            // Buy: today's stock of tier 1-2, then the next tier, never sold.
+            // Buy: today's stock of tier 1-2.
             stallCard.Add(Banner.Section("Buy · today's stock", "same price for everyone · bought goods give no XP"));
             var buys = Ui.Div("trade-buys");
-            StallGood next = null;
             foreach (var g in stall.Goods)
             {
                 if (g.Buyable) buys.Add(BuyTile(g));
-                else if (next == null) next = g;
             }
-            if (next != null) buys.Add(NotSoldTile(next, sk));
             stallCard.Add(buys);
 
             // Sell: your goods of this skill, at the stall's price.
@@ -258,24 +254,6 @@ namespace Lemrov.Unity.UI
                 tile.EnableInClassList("sold-out", left <= 0);
             });
             return tile;
-        }
-
-        VisualElement NotSoldTile(StallGood g, SkillDef sk)
-        {
-            var tile = Ui.Div("trade-buy", "trade-buy-none");
-            var item = game.Content.Item(g.ItemId);
-            tile.Add(Banner.Well(ItemIcon.Make(item, g.ItemId, "icon-large"), "trade-buy-well"));
-            tile.Add(Ui.Text(item != null ? item.Name : g.ItemId, "trade-buy-name"));
-            tile.Add(Banner.Tag("NOT SOLD", "small", "trade-not-sold"));
-            tile.Add(Ui.Text("Tier 3 and up is never sold. " + Verb(sk) + " it yourself.", "dim", "small", "trade-not-sold-note"));
-            return tile;
-        }
-
-        /// <summary>"Chop", "Mine"...: the skill's verb, capitalised, or "Make".</summary>
-        static string Verb(SkillDef sk)
-        {
-            string v = string.IsNullOrEmpty(sk.Verb) ? "make" : sk.Verb;
-            return char.ToUpperInvariant(v[0]) + v.Substring(1);
         }
 
         VisualElement SellRow(StallGood g, double bonus)
