@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Phone notifications, asked on first launch, per profile
+- Decision: local phone notifications (no server) for: queue finished, defeated in combat, offline limit reached, crops
+  ripe. The player opts in or out when a profile first opens, and changes each one in Settings → Notifications. The
+  choices belong to each profile (in its save), not the device. No "inventory full" notification.
+- Why: "Inventory full, queue finished, death, offline progress limit, farming crops grown. Have the player opt in or
+  out on first launch. They can alter the notifications in the settings for their profile." The bank has no size
+  limit, so the owner dropped "inventory full" rather than redefine it.
+- Rejected: remote push (Firebase/APNs; nothing happens outside the player's own game); per-device choices; "inventory
+  full" as "out of materials" or "any action stopped".
+
 ## 2026-12-19: Build the Trading Post as mocked up, found through Cartography
 - Decision: build `mockups/trading-post`: one building, a stall per skill that both sells that skill's tier 1-2
   materials (daily stock, 2× value, the same price for everyone, no XP) and buys its goods for +25% at Practitioner and

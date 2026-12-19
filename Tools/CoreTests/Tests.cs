@@ -75,6 +75,9 @@ static partial class Tests
         Run("Offline: clock forward-then-back can't be repeated", ClockTamper);
         Run("Offline progress via save/load", OfflineViaSave);
         Run("Offline time is capped and clamped", OfflineCap);
+        Run("Notifications: choices are per profile and saved", NotifyPrefsSaved);
+        Run("Notifications: queue, death, offline limit and crops are planned", NotifyPlans);
+        Run("Notifications: planning stays quick", NotifyPlanSpeed);
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);

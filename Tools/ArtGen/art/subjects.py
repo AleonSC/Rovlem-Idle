@@ -4,7 +4,7 @@ from .wardrobe import WEAPON_ICONS
 from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, shrimp, straw_dummy, tree, wooden_dummy
 from .rocks import ROCK_DRAW
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
-from .icons import icon_anvil, icon_axe, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
+from .icons import icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
@@ -306,6 +306,7 @@ SUBJECTS = {
     "altar": ("Items", altar()),
     "devotion": ("Skills", icon_pyre()),
     "icon_censer": ("Ui", icon_censer()),  # the Censer window's button on Devotion's scene
+    "icon_bell": ("Ui", icon_bell()),  # Notifications: the Settings tab and the first-launch question
     "pet_devotion": ("Pets", pet_ember()),
     **{"devotion_tool_%s" % m: ("Upgrades", tool_censer(METALS[m])) for m in METALS},
     # Herblore (ContentDb.HerbloreSkill): potions, the vial, the apothecary table, pestles, icon, pet

@@ -65,7 +65,7 @@ namespace UnityEngine
     public class Camera : Behaviour { public CameraClearFlags clearFlags; public Color backgroundColor; }
     public class MonoBehaviour : Behaviour { }
     public static class QualitySettings { public static int vSyncCount; }
-    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform; public static void OpenURL(string url) { }
+    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isEditor; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform; public static void OpenURL(string url) { }
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceivedThreaded; static void Unused() { logMessageReceivedThreaded(null, null, LogType.Log); } }
     public enum LogType { Error, Assert, Warning, Log, Exception }

@@ -365,6 +365,7 @@ namespace Lemrov.Save
             WriteHall(s, d);
             WriteTrading(s, d);
             WriteHome(s, d);
+            WriteNotify(s, d);
         }
 
         /// <summary>Throws FormatException on unreadable or newer-than-supported saves.</summary>
@@ -823,6 +824,7 @@ namespace Lemrov.Save
             ReadHall(d, s);
             ReadTrading(d, s);
             ReadHome(d, s);
+            ReadNotify(d, s);
             var rp = Json.GetObject(d, "reaper");
             if (rp != null)
             {

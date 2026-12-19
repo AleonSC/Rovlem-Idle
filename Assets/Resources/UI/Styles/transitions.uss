@@ -3,7 +3,8 @@
 .transitions { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 
 /* Launch splash: embers, dropping letters, blocky bar. */
-.splash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--bg-deep); align-items: center; justify-content: center; }
+.splash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; }
+.splash-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--bg-deep); }
 .splash-embers {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0.5;
     background-color: var(--bg-ember); background-image: resource("Art/Backgrounds/bg_embers"); background-size: 128px 128px; background-repeat: repeat repeat;

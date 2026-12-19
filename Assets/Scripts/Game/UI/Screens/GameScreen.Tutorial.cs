@@ -14,7 +14,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The sidebar key of the panel on show (<see cref="Select"/>).</summary>
         string shownKey;
         Label moreSoon;
-        VisualElement tutorialLayer, tipLayer, offerLayer;
+        VisualElement tutorialLayer, tipLayer, offerLayer, notifyLayer;
+        /// <summary>The profile the notifications question was opened for (once per visit: closing it unanswered asks next time).</summary>
+        string notifyAskedFor;
         Throttle reachCheck, tipCheck;
         /// <summary>Elements that aren't nav items but follow a reach key: top-bar buttons and More tiles.</summary>
         readonly List<KeyValuePair<string, VisualElement>> reachExtras = new List<KeyValuePair<string, VisualElement>>();
@@ -61,7 +63,8 @@ namespace Lemrov.Unity.UI
             return null;
         }
 
-        /// <summary>Each frame: the tracker, then (when nothing else is on screen) Hale's dialog or a tip.</summary>
+        /// <summary>Each frame: the tracker, then (when nothing else is on screen) Hale's dialog, the notifications
+        /// question or a tip.</summary>
         void RefreshTutorial()
         {
             tracker.Refresh(game);
@@ -71,6 +74,13 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return;
             if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return;
             if (Tutorial.DialogDue(game.Content, game.State)) { OpenTutorial(); return; }
+            if (IsOpen(notifyLayer)) return;
+            if (notifyAskedFor != game.State.ProfileId && NotifyPopup.Due(game))
+            {
+                notifyAskedFor = game.State.ProfileId;
+                notifyLayer = NotifyPopup.Open(Root, game, toasts);
+                return;
+            }
             if (!Settings.Tips || !tipCheck.Due(1f)) return;
             var tip = Tips.Due(game.Content, game.State);
             if (tip == null) return;

@@ -584,6 +584,7 @@ namespace Lemrov.Unity.UI
             windowHost.Add(gearWindow.Root);
             RefreshReach(true);
             Select(DefaultSelection());
+            notifyAskedFor = null; // each visit to a profile may ask once
             OpenOfferIfDue();
             var warning = runner.Profiles.LoadWarning;
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }

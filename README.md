@@ -722,6 +722,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   knockout and click-speed tips; never during offline catch-up. Settings → Pop-ups → Tips turns them off.
 
 ### App
+- **Notifications** (`Core/Notify/Notifications.cs`, `Game/Notifier.cs`, `NotifyPopup`): local phone notifications
+  through Unity's Mobile Notifications package (`com.unity.mobile.notifications`; the Game asmdef's version define
+  sets `LEMROV_NOTIFY`, and the code only runs on Android and iOS builds). Per profile: `NotifyPrefs` (`State.Notify`,
+  saved as `"notify"`, additive: an old save hasn't been asked) holds whether the first-launch question was answered
+  and which `NotifyKind`s are on. `GameRunner` calls `Notifier.Schedule` after saving on pause, quit and leaving for
+  the profile picker, and `CancelAll` on load and resume. `NotifyPlanner.Plan` runs a copy of the saved state
+  (save JSON round trip) through `Game.Tick` in the offline path's 60 s chunks, up to the offline cap, and notes the
+  first queue end (`QueueActive` goes null), Reaper visit and ripe own plot (not a farmhand's, not ripe at the start);
+  the offline limit is the cap plus `ClockDebtSeconds`. It stops once nothing more can happen or after a time budget
+  (1.5 s; a 24 h fight takes ~0.3 s on a desktop). `GameScreen` opens `NotifyPopup` once per visit while unanswered
+  (after the tutorial offer and Hale's dialog, before tips); Settings → Notifications sets each kind. A new kind: add it
+  to `NotifyKind`, `NotifyPrefs.All`/`Id`/`Label`/`Hint`, detect it in `NotifyPlanner`, and test it in `Tests.Notify.cs`.
 - **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
   toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
   code" puts the profile on the clipboard as `LEMROV2:` + base64 gzipped JSON (old `ROVLEM2:`/`ROVLEM1:` codes still import); "Import" adds a pasted code as a new profile
@@ -827,7 +839,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
   achievements), a Graphs fold (`StatsGraphs`), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
   Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).
-- Settings (`SettingsPanel.cs`, banner style): a tab per group (General, Pop-ups, Effects, Sound, Data) opens that
+- Settings (`SettingsPanel.cs`, banner style): a tab per group (General, Pop-ups, Effects, Sound, Notifications (the open profile's own), Data) opens that
   group's banner card, one line per setting (square switch with a ◆ knob; tap a row for its explanation). One column,
   capped at 820 px in landscape. Mute is the Sound card's first row; Reset settings has the red ◆.
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows

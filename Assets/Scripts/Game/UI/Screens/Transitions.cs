@@ -74,9 +74,13 @@ namespace Lemrov.Unity.UI
 
             // ---- Splash ----
             splash = Ui.Div("splash");
+            // The backdrop reaches past the safe-area insets, so the screen behind never shows in the bars.
+            var splashBg = Ui.Div("splash-bg");
+            UiRoot.Bleed(splashBg);
             var embers = Ui.Div("splash-embers");
             CosmeticFx.Pin(embers, "bg_embers");
-            splash.Add(embers);
+            splashBg.Add(embers);
+            splash.Add(splashBg);
             var center = Ui.Div("splash-center");
             var word = Ui.Div("splash-title");
             for (int i = 0; i < 7; i++) // Art/Ui/title_glyph_0..6: L E M R O V and the seal
