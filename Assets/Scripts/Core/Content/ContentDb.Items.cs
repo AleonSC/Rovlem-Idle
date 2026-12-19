@@ -15,8 +15,8 @@ namespace Lemrov
             Item(c, "log_willow", "Willow Logs", ItemCategory.Resource, 10);
             Item(c, "log_maple", "Maple Logs", ItemCategory.Resource, 20);
             Item(c, "log_yew", "Yew Logs", ItemCategory.Resource, 40);
-            Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 70);
-            Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 120);
+            Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 50);
+            Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 70);
             // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems), or seeds.
             // Worth less than searching it.
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
