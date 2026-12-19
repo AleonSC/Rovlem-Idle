@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Launch screen: in portrait the brown "LEMROV." splash now covers the whole screen, including the strip by the camera, instead of showing the next screen there
 - Queue: a step whose level an earlier "until level" step will reach no longer says "will be skipped". The level is checked when the step starts, as before
 
 ## 2026-12-18
