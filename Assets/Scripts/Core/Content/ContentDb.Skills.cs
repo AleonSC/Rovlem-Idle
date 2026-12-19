@@ -145,7 +145,7 @@ namespace Lemrov
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
             // A new plant's picks often turn up weeds instead; that fades out by proficiency 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
-            foraging.HowTo = "Pick plants by hand: flax for bowstrings and thread, cotton for Magic robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds instead; that fades with proficiency and stops at " + GameRules.ForageCleanProficiency + ".";
+            foraging.HowTo = "Pick plants by hand: flax for bowstrings and thread, cotton for Sorcery robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds instead; that fades with proficiency and stops at " + GameRules.ForageCleanProficiency + ".";
             Node(foraging, "flax_patch", "Flax Patch", 1, 3.25, 9, "flax");
             Node(foraging, "berry_bush", "Berry Bush", 10, 4.75, 19, "wild_berries");
             Node(foraging, "cotton_bush", "Cotton Bush", 15, 3.75, 17, "cotton").Outputs[0] = new Drop("cotton", 1, 2);
@@ -374,15 +374,15 @@ namespace Lemrov
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
             crafting.HowTo = "Turn logs, flax, cotton, hides, feathers, bones, bars, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, leather and robes, jewellery, cooking dishes, vials and workplaces like boats and the altar. Totems boost XP in other skills.";
 
-            // ---- Fletching: bows and arrows for the Ranged style, from logs, flax, feathers and bars ----
+            // ---- Fletching: bows and arrows for the Archery style, from logs, flax, feathers and bars ----
             var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "fletch", "fletch ", "fletch");
-            fletching.HowTo = "String the bows Crafting carves, and whittle arrows from logs and feathers, tipped with metal from bronze up. Every shot from a crafted bow uses an arrow: no arrows, no Ranged.";
+            fletching.HowTo = "String the bows Crafting carves, and whittle arrows from logs and feathers, tipped with metal from bronze up. Every shot from a crafted bow uses an arrow: no arrows, no Archery.";
             CraftingRecipes(c, crafting, fletching);
             ArrowRecipes(c, fletching);
 
             // ---- Inscription: basic glyphs on bark, then Silverbark binds them into combination glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
-            inscription.HowTo = "Write basic magic glyphs on bark, bind them into stronger glyphs with Silverbark, and inscribe the blank staves Crafting carves. Magic spells burn glyphs as ammo: no glyphs, no Magic (except with the starter wand).";
+            inscription.HowTo = "Write basic magic glyphs on bark, bind them into stronger glyphs with Silverbark, and inscribe the blank staves Crafting carves. Sorcery spells burn glyphs as ammo: no glyphs, no Sorcery (except with the starter wand).";
             InscriptionRecipes(c, inscription);
             StaffInscriptions(c, inscription);
             MagicSpells(c);
@@ -544,8 +544,8 @@ namespace Lemrov
 
         /// <summary>
         /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, an unstrung bow and a blank staff
-        /// per log, the bowstring, metal amulets, the sapphire ring and Inscription Bark; and Fletching's bows (Ranged): it
-        /// strings each unstrung bow with a bowstring. Inscription finishes the staves (Magic): StaffInscriptions.
+        /// per log, the bowstring, metal amulets, the sapphire ring and Inscription Bark; and Fletching's bows (Archery): it
+        /// strings each unstrung bow with a bowstring. Inscription finishes the staves (Sorcery): StaffInscriptions.
         /// Items are added here too, so the recipes and what they make stay together. Each recipe sits under a skill panel
         /// header (NodeDef.Group) by what it makes: Crafting's Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather and
         /// Robes, then Pottery & Glass (PotteryRecipes), in that order (a group's place is where its first recipe is added); Fletching's Bows, then Arrows.
@@ -614,7 +614,7 @@ namespace Lemrov
                 }
             }
 
-            // Ranged and Magic weapons: 8 logs + feathers (bow) or bones (staff), one of each per log. Bows are accurate,
+            // Archery and Sorcery weapons: 8 logs + feathers (bow) or bones (staff), one of each per log. Bows are accurate,
             // staves hit hard. Bonuses are the wooden one's times the tier's Mult, and each wood is worn at a metal's
             // level with that metal's Mult (1/10/20/40/60/80/90: copper, bronze, iron, titanium, starsteel, aurorite, astralite).
             var woods = new[] {
@@ -703,7 +703,7 @@ namespace Lemrov
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
 
-            // Ranged leather: hides (1 coif, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
+            // Archery leather: hides (1 coif, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
             var spin = Recipe(crafting, "craft_thread", "Thread", 1, 2.0, 5, "thread", new ItemStack("flax", 1));
             spin.Group = "Leather";
             // Husbandry's wool spins into thread too, two from each (Game.SetMaterial picks it).
@@ -725,8 +725,8 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Fletching: Ranged ammo (<see cref="Arrows"/>), a bow fires one per shot. Wooden arrows are plain logs and
-        /// feathers at Fletching 1; the rest tip a tier's logs with a bar (the last two use starsteel on the two best woods). Bonuses track the spell of the same level: Ranged's lower damage and quicker shots give each
+        /// Fletching: Archery ammo (<see cref="Arrows"/>), a bow fires one per shot. Wooden arrows are plain logs and
+        /// feathers at Fletching 1; the rest tip a tier's logs with a bar (the last two use starsteel on the two best woods). Bonuses track the spell of the same level: Archery's lower damage and quicker shots give each
         /// point the same damage per second as a spell's.
         /// </summary>
         static void ArrowRecipes(GameContent c, SkillDef fletching)
@@ -755,7 +755,7 @@ namespace Lemrov
             }
         }
 
-        /// <summary>Crafting's last group, Robes: Magic armour from cloth and glyphs.</summary>
+        /// <summary>Crafting's last group, Robes: Sorcery armour from cloth and glyphs.</summary>
         /// <summary>Crafting's Pottery & Glass: the cooking dish from clay, and vials from sand.</summary>
         static void PotteryRecipes(GameContent c, SkillDef crafting)
         {
@@ -768,7 +768,7 @@ namespace Lemrov
 
         static void RobeRecipes(GameContent c, SkillDef crafting)
         {
-            // Magic robes: cloth woven from Foraging's cotton (1 hat, 2 bottom, 3 top) + 3 glyphs per cloth, a
+            // Sorcery robes: cloth woven from Foraging's cotton (1 hat, 2 bottom, 3 top) + 3 glyphs per cloth, a
             // stronger glyph each tier. The least defence of the three armour kinds.
             Recipe(crafting, "craft_cloth", "Cloth", 10, 2.5, 8, "cloth", new ItemStack("cotton", 2)).Group = "Robes";
             int cloth = c.Item("cloth").SellValue;

@@ -20,7 +20,7 @@ namespace Lemrov.Unity.UI
     /// attack frames), "_hit" and "_death".
     ///
     /// Timing follows the rules, never leads them: each side winds up with its swing bar (frames 0-4), and on
-    /// <see cref="Game.CombatHit"/> lunges in (Melee and monsters) or looses an arrow / spell orb (Ranged, Magic).
+    /// <see cref="Game.CombatHit"/> lunges in (Melee and monsters) or looses an arrow / spell orb (Archery, Sorcery).
     /// The impact frame, splat, the target's hit clip and knockback land when the blow arrives. A kill plays the
     /// death clip and pops the drops; the monster fades back in as it respawns. Click the scene to attack sooner.
     /// Events during offline catch-up (<see cref="Game.IsSimulating"/>) are ignored.

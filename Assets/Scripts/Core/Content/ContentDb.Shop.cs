@@ -232,7 +232,7 @@ namespace Lemrov
             t.Description = "+" + Format.Percent(t.Value) + " " + skill.Name + (skill.Kind == SkillKind.Combat ? " attack" : "") + " speed per level, after " + after.Name + " " + after.MaxLevel + ". No level cap";
         }
 
-        /// <summary>Combat's shop line: Melee, Ranged and Magic Training, repeatable attack speed for that style (priced
+        /// <summary>Combat's shop line: Melee, Archery and Sorcery Training, repeatable attack speed for that style (priced
         /// like encyclopedia). The same for every style, so none is ahead.</summary>
         static void Training(GameContent c)
         {

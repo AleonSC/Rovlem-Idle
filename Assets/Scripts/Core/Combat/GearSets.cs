@@ -19,7 +19,7 @@ namespace Lemrov
     }
 
     /// <summary>
-    /// Gear sets: each skill, and each combat style (Melee, Ranged, Magic: the style's skill id is its key), keeps its
+    /// Gear sets: each skill, and each combat style (Melee, Archery, Sorcery: the style's skill id is its key), keeps its
     /// own gear in up to 3 loadouts. Starting an action puts
     /// on its skill's set (<see cref="Game.WearGearSet"/>): what you wear goes back to the bank and the set's active
     /// loadout comes out of it. The worn set's active loadout always matches what you wear. Rules in Game.GearSets.cs.
@@ -48,7 +48,7 @@ namespace Lemrov
             return action is CombatAction ? CombatKey(s) : null;
         }
 
-        /// <summary>Every set the player can have: Melee, Ranged and Magic, then each skill with nodes, in skill order.</summary>
+        /// <summary>Every set the player can have: Melee, Archery and Sorcery, then each skill with nodes, in skill order.</summary>
         public static List<string> Keys(GameContent c)
         {
             var list = new List<string>(CombatStyle.Skills);

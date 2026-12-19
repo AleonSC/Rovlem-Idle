@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Lemrov
 {
-    /// <summary>Combat potions help Melee, Ranged and Magic fights; skilling potions every gathering and processing skill.</summary>
+    /// <summary>Combat potions help Melee, Archery and Sorcery fights; skilling potions every gathering and processing skill.</summary>
     public enum PotionKind { Combat, Skilling }
 
     /// <summary>What a potion does while it's open on the belt (<see cref="PotionDef.Value"/> is the size).</summary>

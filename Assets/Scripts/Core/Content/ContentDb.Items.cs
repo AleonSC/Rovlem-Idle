@@ -122,11 +122,11 @@ namespace Lemrov
             // Also bought in Farming's section of the shop's Supplies tab.
             compost.ShopPrice = Composting.ShopPrice;
             compost.ShopSkill = "farming";
-            // Cotton (Foraging): Crafting weaves it into cloth for Magic robes. Thread (from flax) stitches leather.
+            // Cotton (Foraging): Crafting weaves it into cloth for Sorcery robes. Thread (from flax) stitches leather.
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
             Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
             Item(c, "thread", "Thread", ItemCategory.Resource, 3);
-            // Hides: dropped by monsters, stitched into Ranged leather armour (CraftingRecipes), one per leather tier.
+            // Hides: dropped by monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
             foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
@@ -200,12 +200,12 @@ namespace Lemrov
         public const double SilverJewelBonus = 0.05, GoldJewelBonus = 0.10;
 
         /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),
-        /// leather (Ranged) and robes (Magic), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
+        /// leather (Archery) and robes (Sorcery), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
         static readonly int[] ArmourAcc = { 2, 3, 2 }, ArmourStr = { 1, 2, 1 };
 
         sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
 
-        /// <summary>Ranged leather: one hide per tier, dropped by monsters (goblins, bandits, then skeletons, trolls,
+        /// <summary>Archery leather: one hide per tier, dropped by monsters (goblins, bandits, then skeletons, trolls,
         /// trolls, wyverns, frost giants, elder drakes and rift stalkers). One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
         static readonly LeatherTier[] LeatherTiers = {
             new LeatherTier { Id = "leather", Tier = 1, N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
@@ -221,7 +221,7 @@ namespace Lemrov
 
         sealed class RobeTier { public string Id, N, Glyph; public int Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
 
-        /// <summary>Magic robes: a glyph per tier (Inscription; Archmage and Void share Void glyphs, as none sits at 70), one tier every 10 levels like leather.</summary>
+        /// <summary>Sorcery robes: a glyph per tier (Inscription; Archmage and Void share Void glyphs, as none sits at 70), one tier every 10 levels like leather.</summary>
         static readonly RobeTier[] RobeTiers = {
             new RobeTier { Id = "apprentice", Tier = 1, N = "Apprentice", Glyph = "air", Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
             new RobeTier { Id = "initiate", Tier = 2, N = "Initiate", Glyph = "earth", Wear = 10, Craft = 20, Mult = 1.75, Xp = 20 },
@@ -239,7 +239,7 @@ namespace Lemrov
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
         /// style, at the tier's level (1, 10, 20 ... 90). Helmet, platelegs and platebody are Melee armour (their accuracy
-        /// and max hit only count with Melee, like leather for Ranged and robes for Magic); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
+        /// and max hit only count with Melee, like leather for Archery and robes for Sorcery); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
         {

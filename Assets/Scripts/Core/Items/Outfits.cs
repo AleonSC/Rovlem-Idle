@@ -51,7 +51,7 @@ namespace Lemrov
         }
 
         /// <summary>Null if the item may go in that gear set, else why not: a skilling outfit, skill gloves or stealth gear only go in
-        /// their own skill's set, and a combat style's set only takes that style's weapons (a bow goes in Ranged's).</summary>
+        /// their own skill's set, and a combat style's set only takes that style's weapons (a bow goes in Archery's).</summary>
         public static string WrongSet(GameContent c, string itemId, string setKey)
         {
             var it = c.Item(itemId);

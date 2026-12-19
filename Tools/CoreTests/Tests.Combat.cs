@@ -189,7 +189,7 @@ static partial class Tests
         }
     }
 
-    /// <summary>Leather (Ranged) and robes (Magic) of each tier, worst first, as head / body / legs ids (null: the style
+    /// <summary>Leather (Archery) and robes (Sorcery) of each tier, worst first, as head / body / legs ids (null: the style
     /// has no set of that tier).</summary>
     static readonly string[][] StyleArmourTiers = {
         new[] { "leather", "studded", "hardleather", "bogleather", "trollhide", "scaleleather", "wyvernhide", "frostfur", "drakehide", "rifthide" },
@@ -617,7 +617,7 @@ static partial class Tests
         Check(g.UseStyle(SkillIds.Ranged) == null && CombatStyle.Of(content, st) == SkillIds.Ranged, "picking ranged wears the bow");
         Check(CombatFormulas.MonsterAttackSeconds(content, st, m) > m.AttackSeconds, "sniper slows enemies");
         Check(g.UseStyle(SkillIds.Melee) == null && CombatStyle.Of(content, st) == SkillIds.Melee && g.CombatSet == SkillIds.Melee
-            && g.GearSet(SkillIds.Ranged).Presets[0][EquipSlot.Weapon] == "bow_normal", "melee with no sword: fists; the bow stays in the Ranged loadout");
+            && g.GearSet(SkillIds.Ranged).Presets[0][EquipSlot.Weapon] == "bow_normal", "melee with no sword: fists; the bow stays in the Archery loadout");
 
         // Saved.
         var loaded = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
@@ -630,9 +630,9 @@ static partial class Tests
         string why;
         Check(CombatStyle.Of(content, g.State) == SkillIds.Melee, "bare hands are melee");
         foreach (var id in new[] { "bow_normal", "staff_normal", "copper_sword" }) g.State.Bank.Add(id, 1);
-        g.State.Bank.Add("arrow_wooden", 1000); g.State.Bank.Add("glyph_air", 1000); // Ranged and Magic need ammo
+        g.State.Bank.Add("arrow_wooden", 1000); g.State.Bank.Add("glyph_air", 1000); // Archery and Sorcery need ammo
         g.State.Bank.Add("shrimp", 500); g.SetFood("shrimp"); // and food: no HP regen
-        Check(g.Equip("bow_normal", out why), "wear a bow at Ranged 1: " + why);
+        Check(g.Equip("bow_normal", out why), "wear a bow at Archery 1: " + why);
         Check(CombatStyle.Of(content, g.State) == SkillIds.Ranged, "a bow is ranged");
         Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.RangedAttackSeconds) < 1e-9, "ranged attack speed");
         int swings = 0;
@@ -644,15 +644,15 @@ static partial class Tests
         Check(st.Skill(SkillIds.Melee).Xp == 0 && st.Skill(SkillIds.Magic).Xp == 0, "the other styles don't");
         Check(st.Stats.Get(Stat.SkillActions(SkillIds.Ranged)) == swings && st.Stats.Get(Stat.SkillActions(SkillIds.Melee)) == 0, "attacks counted for the style");
         Check(Math.Abs(st.Stats.Get(Stat.SkillSeconds(SkillIds.Ranged)) - swings * GameRules.RangedAttackSeconds) < 1e-6, "time trained uses the style's speed");
-        // Swap to a staff mid-fight: the fight goes on in Magic.
+        // Swap to a staff mid-fight: the fight goes on in Sorcery.
         double ranged = st.Skill(SkillIds.Ranged).Xp;
         Check(g.Equip("staff_normal"), "wear a staff");
         g.Tick(300);
         Check(st.Skill(SkillIds.Magic).Xp > 0 && st.Skill(SkillIds.Ranged).Xp == ranged && !g.IsIdle, "now magic trains");
         var ca = (CombatAction)g.CurrentAction;
         Check(Math.Abs(ca.AttackSeconds - GameRules.MagicAttackSeconds) < 1e-9 && ca.PlayerSwing01 >= 0 && ca.PlayerSwing01 <= 1, "magic attack speed");
-        // A quicker weapon doesn't wait out the slow one's swing (the bow is held by the Ranged loadout).
-        Check(g.UseStyle(SkillIds.Ranged) == null && Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "back to the bow: Ranged's set goes on");
+        // A quicker weapon doesn't wait out the slow one's swing (the bow is held by the Archery loadout).
+        Check(g.UseStyle(SkillIds.Ranged) == null && Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "back to the bow: Archery's set goes on");
         g.Tick(0.01);
         Check(ca.PlayerSwing01 >= 0 && ca.PlayerSwing01 <= 1, "swing bar stays in range after a swap");
         // Equip best never switches style; with no weapon it picks one.
@@ -677,9 +677,9 @@ static partial class Tests
         Check(CombatStyle.BestLevel(a.State) == 20 && CombatStyle.Level(a.State) == 8, "best style 20, combat level 8: " + CombatStyle.Level(a.State));
         Check(!a.Equip("iron_helmet", out why) && why == "Requires Melee level 20", "plate needs Melee: " + why);
         Check(!a.Equip("iron_sword", out why) && why == "Requires Melee level 20", "sword still needs Melee: " + why);
-        Check(!a.Equip("staff_willow", out why) && why == "Requires Magic level 20", "staff needs Magic: " + why);
+        Check(!a.Equip("staff_willow", out why) && why == "Requires Sorcery level 20", "staff needs Sorcery: " + why);
         Check(!a.Equip("titanium_helmet", out why) && why == "Requires Melee level 40", "plate names Melee: " + why);
-        Check(a.Equip("bow_willow", out why), "bow with Ranged 20");
+        Check(a.Equip("bow_willow", out why), "bow with Archery 20");
         // Monsters roll against your combat level, whatever you hold.
         var m = content.Monster("skeleton");
         double taken = CombatFormulas.MonsterHitChance(content, a.State, m);
@@ -698,7 +698,7 @@ static partial class Tests
             if (melee == 0) melee = dps;
             Check(Math.Abs(dps / melee - 1) < 0.15, w + " damage per second near melee's: " + dps + " vs " + melee);
         }
-        // Ranged is the accurate one, magic the hard hitter.
+        // Archery is the accurate one, magic the hard hitter.
         Check(content.Item("bow_yew").Equip.Accuracy > content.Item("starsteel_sword").Equip.Accuracy
             && content.Item("staff_yew").Equip.Strength > content.Item("starsteel_sword").Equip.Strength, "bows are accurate, staves hit hard");
     }
@@ -715,7 +715,7 @@ static partial class Tests
         Check(g.SetSpell("water_bolt") != null && g.SetSpell("nope") != null, "can't pick a spell above your level");
         Check(g.SetSpell("air_bolt") == null && st.SpellId == "air_bolt", "pick Air Bolt");
         st.Bank.Add("glyph_air", 2);
-        // No staff: not the Magic style, so the spell does nothing.
+        // No staff: not the Sorcery style, so the spell does nothing.
         Check(Spells.Casting(content, st) == null, "no staff, no spell");
 
         st.Bank.Add("staff_normal", 1);
@@ -737,11 +737,11 @@ static partial class Tests
         Check(st.Bank.Count("glyph_air") == 0 && st.Stats.Get(Stat.SpellsCast) == 2, "each attack used a glyph: " + st.Stats.Get(Stat.SpellsCast));
         Check(g.IsIdle && st.Stats.Get(Stat.Hits) + st.Stats.Get(Stat.Misses) == 2, "no glyphs, no attack: the fight stopped");
         Check(stopped != null && stopped.StartsWith("Out of glyphs for Air Bolt"), "and said why: " + stopped);
-        Check(!g.StartCombat("straw_dummy", out why) && why.StartsWith("Out of glyphs"), "can't start a Magic fight without glyphs: " + why);
+        Check(!g.StartCombat("straw_dummy", out why) && why.StartsWith("Out of glyphs"), "can't start a Sorcery fight without glyphs: " + why);
 
         // No spell picked: starting picks the best one the bank has glyphs for.
         g.SetSpell(null);
-        Check(!g.StartCombat("straw_dummy", out why) && why.StartsWith("Magic needs a spell"), "no glyphs at all: " + why);
+        Check(!g.StartCombat("straw_dummy", out why) && why.StartsWith("Sorcery needs a spell"), "no glyphs at all: " + why);
         st.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(8);
         st.Bank.Add("glyph_air", 5); st.Bank.Add("glyph_water", 5);
         Check(g.StartCombat("straw_dummy", out why) && st.SpellId == "water_bolt", "picked Water Bolt by itself: " + why + " " + st.SpellId);
@@ -758,11 +758,11 @@ static partial class Tests
         saved.SpellId = "soul_surge";
         saved.Bank.Add("glyph_fire", 10); saved.Bank.Add("glyph_soul", 10);
         Check(Spells.Picked(content, saved) == null && Spells.Casting(content, saved) == null, "a spell above your level does nothing");
-        // Wiki: Magic lists the spells; a glyph says which spells use it.
+        // Wiki: Sorcery lists the spells; a glyph says which spells use it.
         var w = new Wiki(content);
         bool spells = false;
         foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Magic), g).Sections) if (sec.Title.StartsWith("Spells")) spells = sec.Lines.Count == 13;
-        Check(spells, "Magic wiki lists 13 spells");
+        Check(spells, "Sorcery wiki lists 13 spells");
     }
 
     /// <summary>Every monster tops up both ammo styles with arrows and glyphs it can use at its level.</summary>
@@ -872,7 +872,7 @@ static partial class Tests
         // The best arrow your level allows is fired; it hits harder and truer.
         st.Bank.Add("arrow_wooden", 2);
         st.Bank.Add("arrow_iron", 5);
-        Check(Arrows.Firing(content, st).Id == "arrow_wooden", "iron arrows need Ranged 10");
+        Check(Arrows.Firing(content, st).Id == "arrow_wooden", "iron arrows need Archery 10");
         var chicken = content.Monster("chicken");
         int withArrow = CombatFormulas.PlayerMaxHit(content, st);
         double aimArrow = CombatFormulas.PlayerHitChance(content, st, chicken);
@@ -887,7 +887,7 @@ static partial class Tests
         Check(g.IsIdle && stopped != null && stopped.StartsWith("Out of arrows"), "out of arrows: stopped and said why: " + stopped);
         Check(st.Bank.Count("arrow_iron") == 5, "arrows above your level are kept");
         st.Skill(SkillIds.Ranged).Xp = XpTable.XpForLevel(10);
-        Check(Arrows.Firing(content, st).Id == "arrow_iron", "Ranged 10 fires iron");
+        Check(Arrows.Firing(content, st).Id == "arrow_iron", "Archery 10 fires iron");
         // A staff doesn't use arrows.
         st.Bank.Add("staff_normal", 1);
         g.Equip("staff_normal");
@@ -933,11 +933,11 @@ static partial class Tests
         Check(moved.Stats.Get(Stat.NodeActions("fletch_arrow_iron")) == 7 && moved.Stats.Get(Stat.NodeActions("fletch_bow_oak")) == 3, "node stats moved (arrows and bows)");
         Check(moved.Stats.Get(Stat.NodeActions("craft_bone_totem_oak")) == 2, "Crafting's own recipes stay");
 
-        // Wiki: Ranged lists the arrows; an arrow's page says what it does.
+        // Wiki: Archery lists the arrows; an arrow's page says what it does.
         var w = new Wiki(content);
         bool listed = false;
         foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Ranged), g).Sections) if (sec.Title.StartsWith("Arrows")) listed = sec.Lines.Count == 9;
-        Check(listed, "Ranged wiki lists 9 arrows");
+        Check(listed, "Archery wiki lists 9 arrows");
     }
 
     static void StyleWeapons()

@@ -53,7 +53,7 @@ namespace Lemrov
         public readonly List<UpgradeDef> UpgradeList = new List<UpgradeDef>();
         public readonly List<AchievementDef> AchievementList = new List<AchievementDef>();
         readonly Dictionary<string, AchievementDef> achievements = new Dictionary<string, AchievementDef>();
-        /// <summary>Magic spells, in level order (the Combat panel lists them so).</summary>
+        /// <summary>Sorcery spells, in level order (the Combat panel lists them so).</summary>
         public readonly List<SpellDef> SpellList = new List<SpellDef>();
         readonly Dictionary<string, SpellDef> spells = new Dictionary<string, SpellDef>();
 
@@ -403,7 +403,7 @@ namespace Lemrov
                     var e = it.Equip;
                     need(e.Slot != EquipSlot.Pocket2, it.Id + ": pocket items use EquipSlot.Pocket (Pocket2 is only the second place to wear one)");
                     if (e.Slot == EquipSlot.Weapon)
-                        need(CombatStyle.IsStyle(e.SkillId) && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need a combat style SkillId (Melee, Ranged or Magic) and an accuracy or strength bonus");
+                        need(CombatStyle.IsStyle(e.SkillId) && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need a combat style SkillId (Melee, Archery or Sorcery) and an accuracy or strength bonus");
                     else
                     {
                         bool jewellery = e.Slot == EquipSlot.Amulet || e.Slot == EquipSlot.Ring;
@@ -411,7 +411,7 @@ namespace Lemrov
                         else
                         {
                             need(e.Defence > 0, it.Id + ": armour needs a defence bonus");
-                            need(e.SkillId == null || CombatStyle.IsStyle(e.SkillId), it.Id + ": armour's SkillId is the combat style it is made for (Melee, Ranged or Magic), or null for any style");
+                            need(e.SkillId == null || CombatStyle.IsStyle(e.SkillId), it.Id + ": armour's SkillId is the combat style it is made for (Melee, Archery or Sorcery), or null for any style");
                         }
                     }
                     need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel);
@@ -664,7 +664,7 @@ namespace Lemrov
                 need(HasAchievement("kill_" + m.Id + "_100"), m.Id + ": no kill achievement");
                 foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
                 need(AreaOf(m.Id) != null, m.Id + ": monster is in no area (add it to an area in ContentDb)");
-                need(CombatStyle.IsStyle(m.Weakness), m.Id + ": monster needs a Weakness (Melee, Ranged or Magic)");
+                need(CombatStyle.IsStyle(m.Weakness), m.Id + ": monster needs a Weakness (Melee, Archery or Sorcery)");
             }
         }
 
@@ -750,7 +750,7 @@ namespace Lemrov
             {
                 unique("talent", t.Id);
                 need(!string.IsNullOrEmpty(t.Name), t.Id + ": talent needs a name");
-                need(Talents.HasTree(t.SkillId) && Skill(t.SkillId) != null, t.Id + ": talents belong to a combat style skill (Melee, Ranged or Magic) or Hitpoints");
+                need(Talents.HasTree(t.SkillId) && Skill(t.SkillId) != null, t.Id + ": talents belong to a combat style skill (Melee, Archery or Sorcery) or Hitpoints");
                 need(t.Value > 0 && t.MaxRank >= 1, t.Id + ": talent needs a Value > 0 and MaxRank >= 1");
                 var req = t.Requires == null ? null : Talent(t.Requires);
                 need(t.Requires == null || req != null, t.Id + ": requires unknown talent " + t.Requires);
@@ -876,8 +876,8 @@ namespace Lemrov
             ValidateStealth(need);
             ValidateDevotion(need);
             ValidateHome(need);
-            need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Ranged needs a level 1 arrow");
-            need(SpellList.Count > 0 && SpellList[0].Level == 1, "Magic needs a level 1 spell");
+            need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Archery needs a level 1 arrow");
+            need(SpellList.Count > 0 && SpellList[0].Level == 1, "Sorcery needs a level 1 spell");
 
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints })
                 need(Skill(id) != null && Skill(id).Kind == SkillKind.Combat, "missing required skill " + id);

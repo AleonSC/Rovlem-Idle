@@ -3,7 +3,7 @@ using System;
 namespace Lemrov
 {
     /// <summary>
-    /// The three ways to fight. Your weapon picks the style: a sword is Melee, a bow Ranged, a staff Magic
+    /// The three ways to fight. Your weapon picks the style: a sword is Melee, a bow Archery, a staff Sorcery
     /// (<see cref="EquipStats.SkillId"/>); with no weapon you punch (Melee). The style's skill gives accuracy and
     /// max hit, earns the XP, and its skill tree (<see cref="Talents"/>) applies.
     /// </summary>
@@ -45,7 +45,7 @@ namespace Lemrov
             return best;
         }
 
-        /// <summary>Seconds between attacks before talents: Ranged is quick, Magic slow.</summary>
+        /// <summary>Seconds between attacks before talents: Archery is quick, Sorcery slow.</summary>
         public static double AttackSeconds(string style)
         {
             if (style == SkillIds.Ranged) return GameRules.RangedAttackSeconds;
@@ -67,7 +67,7 @@ namespace Lemrov
         /// <summary>Accuracy and max hit multiplier against <paramref name="m"/> (null: no monster, 1).</summary>
         public static double WeaknessMultiplier(MonsterDef m, string style) { return IsWeakTo(m, style) ? 1 + GameRules.WeaknessBonus : 1; }
 
-        /// <summary>"Melee, Ranged or Magic".</summary>
+        /// <summary>"Melee, Archery or Sorcery".</summary>
         public static string AnyName(GameContent c)
         {
             var names = new string[Skills.Length];

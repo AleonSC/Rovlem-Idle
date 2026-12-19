@@ -76,19 +76,19 @@ namespace Lemrov.Unity.UI
         GearDoll gearDoll;
         Label gearMaxHit, gearSpeed, gearAccuracy, gearDefence, treePoints;
         Button treeBtn;
-        // Abilities box: the stance chips of Melee and Ranged (one row per style), shown for the style you fight with.
+        // Abilities box: the stance chips of Melee and Archery (one row per style), shown for the style you fight with.
         readonly List<KeyValuePair<string, VisualElement>> stanceRows = new List<KeyValuePair<string, VisualElement>>();
         readonly List<KeyValuePair<StanceDef, VisualElement>> stanceChips = new List<KeyValuePair<StanceDef, VisualElement>>();
         long stanceStamp;
         readonly List<KeyValuePair<string, VisualElement>> styleChips = new List<KeyValuePair<string, VisualElement>>();
         readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
         long styleStamp, areaStamp;
-        // Magic style: a chip per spell (glyph icon, name, casts left); shown only while a staff is worn.
+        // Sorcery style: a chip per spell (glyph icon, name, casts left); shown only while a staff is worn.
         VisualElement spellRow;
         readonly List<KeyValuePair<SpellDef, VisualElement>> spellChips = new List<KeyValuePair<SpellDef, VisualElement>>();
         readonly List<KeyValuePair<SpellDef, Label>> spellCasts = new List<KeyValuePair<SpellDef, Label>>();
         long spellStamp;
-        // Ranged style: a chip per arrow (icon, name, how many); the one being fired is gold. Shown only while a bow is worn.
+        // Archery style: a chip per arrow (icon, name, how many); the one being fired is gold. Shown only while a bow is worn.
         VisualElement arrowRow;
         // Scouting reports (Cartography): an on/off switch and how many the bank holds; shown while you have any.
         VisualElement reportRow;
@@ -208,14 +208,14 @@ namespace Lemrov.Unity.UI
             return treeBtn;
         }
 
-        /// <summary>The Style popup's body: "STYLE" and the three style tiles, "STANCE" and the style's stances (Magic:
+        /// <summary>The Style popup's body: "STYLE" and the three style tiles, "STANCE" and the style's stances (Sorcery:
         /// "SPELL" and the spells), then the skill tree.</summary>
         VisualElement BuildStyleBar()
         {
             var bar = Ui.Div("combat-style-bar");
             bar.Add(Ui.Text("STYLE", "combat-bar-label", "first"));
             BuildStyles(bar);
-            stanceTitle = Ui.Text("STANCE", "combat-bar-label"); // "SPELL" for Magic
+            stanceTitle = Ui.Text("STANCE", "combat-bar-label"); // "SPELL" for Sorcery
             bar.Add(stanceTitle);
             foreach (var styleId in new[] { SkillIds.Melee, SkillIds.Ranged })
             {
@@ -251,7 +251,7 @@ namespace Lemrov.Unity.UI
                 var spell = sp;
                 var own = sp.Glyphs[sp.Glyphs.Count - 1].ItemId; // the spell's own element
                 var chip = Ui.Div("row", "stance-chip", "spell-chip");
-                HoverCard.Hint(chip, sp.Name + " (Magic " + sp.Level + ")\n" + Spells.Describe(game.Content, sp) + "\nEvery attack casts it and uses its glyphs. No glyphs, no Magic");
+                HoverCard.Hint(chip, sp.Name + " (Sorcery " + sp.Level + ")\n" + Spells.Describe(game.Content, sp) + "\nEvery attack casts it and uses its glyphs. No glyphs, no Sorcery");
                 chip.Add(ItemIcon.Make(game.Content.Item(own), own, "icon-small"));
                 var spellCol = Ui.Div("stance-col");
                 spellCol.Add(Ui.Text(sp.Name, "stance-name"));
@@ -277,12 +277,12 @@ namespace Lemrov.Unity.UI
         void BuildAmmoRows(VisualElement body)
         {
             arrowRow = Ui.Div("spell-row");            arrowRow = Ui.Div("spell-row");
-            arrowRow.Add(Ui.Text("Arrows: your bow fires the best you have, one per shot. No arrows, no Ranged", "dim", "small"));
+            arrowRow.Add(Ui.Text("Arrows: your bow fires the best you have, one per shot. No arrows, no Archery", "dim", "small"));
             var arrowPick = Ui.Div("chip-row", "spell-pick");
             foreach (var ar in game.Content.ArrowList)
             {
                 var chip = Ui.Div("chip", "spell-chip");
-                HoverCard.Hint(chip, ar.Name + " (Ranged " + ar.Arrow.Level + ")\n" + Arrows.Describe(ar.Arrow) + " · 1 per shot\nMade in Fletching");
+                HoverCard.Hint(chip, ar.Name + " (Archery " + ar.Arrow.Level + ")\n" + Arrows.Describe(ar.Arrow) + " · 1 per shot\nMade in Fletching");
                 chip.Add(ItemIcon.Make(ar, ar.Id, "icon-small"));
                 var arrowCol = Ui.Div("spell-chip-col");
                 arrowCol.Add(Ui.Text(ar.Name, "spell-chip-name"));
@@ -311,7 +311,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The Gear popup's body: the style's loadout tabs, four stat boxes, the gear window's body layout (click a
-        /// slot to pick from the bank), then arrows (Ranged) and scouting reports.</summary>
+        /// slot to pick from the bank), then arrows (Archery) and scouting reports.</summary>
         VisualElement BuildGear(Action<EquipSlot> openGear)
         {
             var gear = Ui.Div("gear-card", "combat-gear-body");
@@ -556,7 +556,7 @@ namespace Lemrov.Unity.UI
             Ui.SetText(gearDefence, "+" + lo.Gear.Defence);
         }
 
-        /// <summary>Spell chips: shown in the Magic style; picked one gold, locked ones dim; casts left from the bank.</summary>
+        /// <summary>Spell chips: shown in the Sorcery style; picked one gold, locked ones dim; casts left from the bank.</summary>
         void RefreshSpells()
         {
             var c = game.Content;
@@ -577,12 +577,12 @@ namespace Lemrov.Unity.UI
             foreach (var kv in spellCasts)
             {
                 long casts = Spells.CastsLeft(st, kv.Key);
-                Ui.SetText(kv.Value, mag < kv.Key.Level ? "Magic " + kv.Key.Level : Format.Compact(casts) + " casts");
+                Ui.SetText(kv.Value, mag < kv.Key.Level ? "Sorcery " + kv.Key.Level : Format.Compact(casts) + " casts");
                 kv.Value.EnableInClassList("short", mag >= kv.Key.Level && casts == 0);
             }
         }
 
-        /// <summary>Arrow chips: shown in the Ranged style; the one being fired gold, locked ones dim; how many the bank holds.</summary>
+        /// <summary>Arrow chips: shown in the Archery style; the one being fired gold, locked ones dim; how many the bank holds.</summary>
         void RefreshArrows()
         {
             var c = game.Content;
@@ -603,7 +603,7 @@ namespace Lemrov.Unity.UI
             foreach (var kv in arrowCounts)
             {
                 long have = st.Bank.Count(kv.Key.Id);
-                Ui.SetText(kv.Value, lvl < kv.Key.Arrow.Level ? "Ranged " + kv.Key.Arrow.Level : Format.Compact(have) + " left");
+                Ui.SetText(kv.Value, lvl < kv.Key.Arrow.Level ? "Archery " + kv.Key.Arrow.Level : Format.Compact(have) + " left");
                 kv.Value.EnableInClassList("short", lvl >= kv.Key.Arrow.Level && have == 0);
             }
         }

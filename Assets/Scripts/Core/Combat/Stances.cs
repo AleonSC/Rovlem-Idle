@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Lemrov
 {
-    /// <summary>A way to fight within a style (Melee and Ranged; Magic picks a spell instead).</summary>
+    /// <summary>A way to fight within a style (Melee and Archery; Sorcery picks a spell instead).</summary>
     public sealed class StanceDef
     {
         public string Id;
@@ -24,7 +24,7 @@ namespace Lemrov
     }
 
     /// <summary>
-    /// Stances: Melee (Faster, Stronger, Cautious) and Ranged (Quick, Precision, Sniper). One per style, none by default
+    /// Stances: Melee (Faster, Stronger, Cautious) and Archery (Quick, Precision, Sniper). One per style, none by default
     /// (plain attacks). Only the stance of the style you fight with applies. Picked with <see cref="Game.SetStance"/>.
     /// </summary>
     public static class Stances
@@ -52,7 +52,7 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>The stances of one style, in display order (none for Magic).</summary>
+        /// <summary>The stances of one style, in display order (none for Sorcery).</summary>
         public static List<StanceDef> For(string style)
         {
             var list = new List<StanceDef>();

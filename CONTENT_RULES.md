@@ -193,7 +193,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## Combat skill
 - [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)` with `About`, `Flavor` and `HowTo` set (see above). No nodes, verb or sound.
 - [ ] One pet and a skill icon. Hook it into the combat formulas in `CombatAction` and add tests.
-- [ ] A new **combat style** (like Ranged or Magic): add its id to `CombatStyle.Skills` with an attack speed and
+- [ ] A new **combat style** (like Archery or Sorcery): add its id to `CombatStyle.Skills` with an attack speed and
       damage multiplier, a level 1 weapon, and a skill tree in `ContentDb.SkillTrees` (`Validate` checks both). Add a
       row check in `Tools/Balance` (Styles table) so its damage per second stays near the others.
 
@@ -211,7 +211,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `ContentDb.MeleeAbilities` / `RangedAbilities` / `MagicAbilities`: `Ab(...)`. The id gets the style's prefix
       (`melee_rend`); unlock proficiency 1-99, `Cooldown > 0`, `Power > 0`; Bleed, Battle Cry and Mark need a
       `Duration`; Haste's `Power` is under 1 (`Validate` checks).
-- [ ] Ranged and Magic: set `Ammo` (arrows or casts it uses; 0 = none). Melee uses none (`Validate` checks).
+- [ ] Archery and Sorcery: set `Ammo` (arrows or casts it uses; 0 = none). Melee uses none (`Validate` checks).
 - [ ] Icon: `Abilities/<id>` (a draw function in `art/ranged_magic.py`, listed in `ABILITY_ICONS`; `ContentArt` checks).
 - [ ] A new `AbilityKind` needs its rule in `CombatAction.PlayerAttack`, its estimate in `Abilities.DamageBonus` /
       `SkipShare` (so kill times stay honest) and a test in `Tests.Abilities.cs`.
@@ -302,7 +302,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## Monster
 - [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
 - [ ] `Weakness`: the style it is weak to (`SkillIds.Melee`, `Ranged` or `Magic`; `Validate` checks). Fit the flavour
-      (flyers → Ranged, bones and stone → Melee, spirits and beasts that fear fire → Magic) and keep each area mixed.
+      (flyers → Archery, bones and stone → Melee, spirits and beasts that fear fire → Sorcery) and keep each area mixed.
 - [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`).
 - [ ] `ArmourTier`: the armour tier it suggests (`ArmourTiers.cs`: 1 to 10; the tier of the armour a player at its
       combat level wears), or leave it at 0 (none) for practice monsters. It's a label: `MaxHit` does the work. Set it
@@ -334,20 +334,20 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## Spell
 - [ ] `ContentDb.MagicSpells`: id (lower_snake_case), name, `Level` (in order), `MaxHit > 0`, `Accuracy`, and at
       least one glyph cost (`Validate()`). Its chip icon is its last glyph's sprite, so put the spell's own element last.
-      Magic can't attack without a spell, so keep one at level 1 with an easy glyph (`Validate()` checks).
-- Automatic: Combat spell picker, Magic wiki page, glyph "Used for", Sell all keeps its glyphs, saves.
+      Sorcery can't attack without a spell, so keep one at level 1 with an easy glyph (`Validate()` checks).
+- Automatic: Combat spell picker, Sorcery wiki page, glyph "Used for", Sell all keeps its glyphs, saves.
 
 ## Arrow
-- [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Ranged, in order),
+- [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Archery, in order),
       `MaxHit > 0`, `Accuracy`, and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
       Arrows are the exception: shop-only, added first by `ContentDb.TrainingArrow`, sprite in `art/training.py`. Keep bonuses near
-      the spell of the same level so Ranged and Magic stay level (`Tools/Balance` Styles table). Ranged can't attack
+      the spell of the same level so Archery and Sorcery stay level (`Tools/Balance` Styles table). Archery can't attack
       without arrows, so keep one at level 1 (`Validate()` checks).
 - [ ] An arrow is a `Misc` item with `ItemDef.Arrow`, in `GameContent.ArrowList` (`Validate()` checks); never gear,
       food or a totem. Its selling price mustn't beat its inputs (the `BowArrows` test checks).
 - [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/art/ranged_magic.py` (`Items/arrow_<id>`; `SCENE_NODES["fletching"]`
       in `anim.py` picks it up).
-- Automatic: Combat arrow chips, Ranged wiki page, item page, Sell all keeps them, statistics (arrows fired).
+- Automatic: Combat arrow chips, Archery wiki page, item page, Sell all keeps them, statistics (arrows fired).
 
 ## Quest
 - [ ] `ContentDb.QuestContent`: NPCs via `Npc(...)` (sprite `Quests/npc_<id>`), quest via `c.AddQuest` with an id
@@ -405,7 +405,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       exactly one `UpgradeKind.Foreman` (added by `ContentDb.Upgrades`, requiring a worker); no other skill gets one
       (`Validate()` checks). It shares the `Upgrades/foreman` icon.
 - [ ] Combat skills take only repeatable speed upgrades (`UpgradeKind.Efficiency`, see `ContentDb.Training`): no
-      tools or workers. Every combat style (Melee, Ranged, Magic) gets the same Training line, which speeds up its
+      tools or workers. Every combat style (Melee, Archery, Sorcery) gets the same Training line, which speeds up its
       swing (`CombatFormulas.AttackSeconds`). `Validate()` checks.
 - [ ] Build descriptions from `Value` (`Format.Percent`), never a typed-in number, so they can't drift.
 - [ ] Icons:

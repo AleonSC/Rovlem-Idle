@@ -57,7 +57,7 @@ namespace Lemrov
         public double Power = 1;
         /// <summary>Flurry's number of hits, Haste's quicker attacks, Shield's absorbed hits.</summary>
         public int Hits = 1;
-        /// <summary>Ranged and Magic: arrows fired or spell casts' worth of glyphs it uses (0 = none; Melee uses none).</summary>
+        /// <summary>Archery and Sorcery: arrows fired or spell casts' worth of glyphs it uses (0 = none; Melee uses none).</summary>
         public int Ammo = 1;
         /// <summary>Bleed, Battle Cry and Mark: seconds it lasts.</summary>
         public double Duration;
