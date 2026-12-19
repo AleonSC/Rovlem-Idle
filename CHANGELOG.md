@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-19
+
+- Notifications on phones and tablets: when a profile first opens, you're asked whether your phone should tell you, while the game is closed, when your queue finishes, you're defeated in combat, the 24-hour offline limit is reached, or a crop is ripe. Settings has a new Notifications tab to turn each one on or off for that profile
+
 ## 2026-12-18
 
 - Thieving: Stature (yours and your workers') no longer refills on its own while thieving; only tea, or the refill after a knock-out, brings it back
