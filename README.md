@@ -175,6 +175,19 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   everything else except coins, items worth nothing, one-of-a-kind finds (`ItemDef.Unique`: wish orbs, stealth gear,
   relics, tier 0 weapons), your combat food and tea, and potions on the belt
   (`Game.SellsWithAll`); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+- **Trading Post** (`Core/Shop/TradingPost.cs`, `Game.TradingPost.cs`, `TradingPostPanel`, `trading.uss`;
+  mockups/trading-post): opened by exploring the Cartography point of interest `TradingPost.PoiId` (`Tutorial.Trading`
+  shows its sidebar entry under Town and its More tile). `TradingPost.Build` makes one stall per gathering/processing
+  skill from the content: an item goes to the skill of the lowest-level node whose main output it is (cargo, `OneOf`,
+  quest nodes, coins aside), if it's a Resource, Bar or Food with a value and not unique. Goods below
+  `GameRules.TradeBuyBelowLevel` (20) are for sale at `TradeBuyMarkup` (2×) their value, rounded up, with a daily stock
+  of what the node makes in `TradeStockMinutes` (30) at base speed, rounded to tens. Stock resets on the local day
+  (`Dailies.DayOf`), never backwards (`TradeState.Day`); bought goods go straight to the bank (no `ItemGained` stat, no
+  queue counting). Selling to a stall pays `SellPrice` (the coin blessing included) +`TradeSellPractitioner` (25%) or
+  +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: claimed rank, or the level in a skill without
+  ranks). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (day and
+  bought counts; additive). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
+  (`Game.DevOpenTradingPost`: charts and explores its site, no reward).
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
@@ -391,7 +404,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Raft from Crafting: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
   head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; tools: spyglasses; Explorer's
   Gloves (25% chance a survey counts twice).
-  **Points of interest** (`PoiDef`, `GameContent.PoiList`, 14 in `CartographySkill`): a site on one tile, found when
+  **Points of interest** (`PoiDef`, `GameContent.PoiList`, 15 in `CartographySkill`; the Trading Post's opens it): a site on one tile, found when
   the tile is charted. At its level, that terrain's node explores it (`State.PoiProgress`) for a one-time
   reward and bonus XP (10 of the node's surveys); exploring takes as many surveys as charting a tile of its land; then it's in `State.PoisExplored`. The player picks it on the map
   (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`

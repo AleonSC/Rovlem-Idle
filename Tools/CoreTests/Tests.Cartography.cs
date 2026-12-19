@@ -75,6 +75,7 @@ static partial class Tests
 
         // Chart everything: the node keeps training (patrolling), with nothing left to chart.
         g.DevChartMap();
+        g.State.PoisExplored.Add(TradingPost.PoiId); // the grassland's early site, explored on the way
         Check(g.SurveyTarget(grass) == Cartography.NoTile && g.CanStartSkill(Cartography.SkillId, grass.Id) == null, "patrol charted land");
         double xp = g.State.Skill(Cartography.SkillId).Xp;
         OneAction(g, grass);
@@ -180,7 +181,10 @@ static partial class Tests
         h.DevChartMap();
         h.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
         var tomb = content.Poi("poi_barrow");
-        Check(WorldMap.At(tomb.Tile) == 'G' && h.SurveyTarget(grass) == barn.Tile, "auto-explores the first open site");
+        var post = content.Poi(TradingPost.PoiId);
+        Check(WorldMap.At(tomb.Tile) == 'G' && h.SurveyTarget(grass) == post.Tile, "auto-explores the first open site");
+        h.State.PoisExplored.Add(post.Id);
+        Check(h.SurveyTarget(grass) == barn.Tile, "then the next");
         h.State.PoisExplored.Add(barn.Id);
         Check(h.SurveyTarget(grass) == tomb.Tile, "then the next");
         h.State.PoisExplored.Add(tomb.Id);

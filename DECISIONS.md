@@ -22,6 +22,25 @@ Entry format:
 - Rejected: remote push (Firebase/APNs; nothing happens outside the player's own game); per-device choices; "inventory
   full" as "out of materials" or "any action stopped".
 
+## 2026-12-19: Build the Trading Post as mocked up, found through Cartography
+- Decision: build `mockups/trading-post`: one building, a stall per skill that both sells that skill's tier 1-2
+  materials (daily stock, 2× value, the same price for everyone, no XP) and buys its goods for +25% at Practitioner and
+  +50% at Master. It opens by exploring a new Cartography point of interest on the grassland west of camp (the one
+  Hale mentions), not at the start or after the tutorial.
+- Why: the owner wants buying to be a choice, not a bypass: "I just want it to be a choice rather than 'oh I can just
+  buy everything, why even train that skill ever'", and "a way to get materials early OR make money FROM those
+  materials if you train the skill". One system, not two: "I wanted the trading post to BE the specialist buyers".
+  Then "build the trading post as mocked up earlier with a cartography point of interest".
+- Rejected: separate specialist shops and an exchange; prices that drop as you train the skill (too much shop for a new
+  player); higher tiers for sale.
+
+## 2026-12-19: Hale points to a trading post found through Cartography
+- Decision: Hale's farewell ends with two new lines: he's heard of a trading post nearby that nobody has mapped, and
+  surveying with Cartography can find it; trading there helps you get ready for the rift. The Trading Post itself
+  (`mockups/trading-post`) isn't built yet.
+- Why: the owner wants the tutorial to point players to Cartography for the Trading Post, so it isn't missed.
+- Rejected: opening it when the tutorial ends or when your first skill reaches 40 (Claude's suggestions).
+
 ## 2026-12-19: Queue checks a step's level only when it starts
 - Decision: a queued step's level requirement is checked when the step starts, not when the queue starts; the queue
   panel doesn't warn "will be skipped" when an earlier "until level" step for that skill reaches the level.
