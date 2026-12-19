@@ -54,6 +54,9 @@ namespace Lemrov.Unity.UI
         Panel shown;
 
         Toasts toasts;
+        /// <summary>Quest notices (Hale's hand-ins, quest steps): portrait drops them from under the top bar (<see cref="QuestToasts"/>).</summary>
+        Toasts topToasts;
+        Toasts QuestToasts { get { return portrait ? topToasts : toasts; } }
         GainFeed gainFeed;
         GainTray gainTray;
         OfflineModal modal;
@@ -328,6 +331,8 @@ namespace Lemrov.Unity.UI
             toasts = new Toasts();
             UiRoot.ErrorShown += msg => toasts.Show(msg, "toast-danger", null, null, 20f);
             Root.Add(toasts.Root);
+            topToasts = new Toasts("toasts-top");
+            Root.Add(topToasts.Root);
             gainFeed = new GainFeed();
             Root.Add(gainFeed.Root);
             modal = new OfflineModal(runner);
@@ -874,6 +879,7 @@ namespace Lemrov.Unity.UI
 
             if (shown != null) shown.Refresh();
             toasts.Refresh();
+            topToasts.Refresh();
             gainFeed.Refresh();
             modal.Refresh();
             dev.Refresh();

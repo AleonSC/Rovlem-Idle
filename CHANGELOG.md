@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-19
 
 - Trading Post: stalls now sell every tier of their skill's goods, not just tier 1-2, but only a rotating third of them at a time (at least 3). Every 4 hours (midnight, 4 AM, 8 AM... your time) each stall restocks with a new pick and fresh stock; the clock in the header counts down to it
+- Portrait: quest notices (a tutorial step ready to hand in to Hale, a quest step done, a quest complete) now drop down from under the top bar instead of popping up at the bottom
 - Farming: compost can now be bought in the shop (Supplies tab, Farming section) for 15 coins each
 - Trading Post (portrait): the header fits (the coins are already in the top bar; the restock time moves under the subtitle) and the stall list shows its stalls
 - Portrait: Home moved from the ☰ menu to the More tab
@@ -12,6 +13,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Trading Post: the screen's layout now loads, so the stall list and the picked stall show, and the coin and restock boxes fit their text
 - Notifications on phones and tablets: when a profile first opens, you're asked whether your phone should tell you, while the game is closed, when your queue finishes, you're defeated in combat, the 24-hour offline limit is reached, or a crop is ripe. Settings has a new Notifications tab to turn each one on or off for that profile
 - Launch screen: in portrait the brown "LEMROV." splash now covers the whole screen, including the strip by the camera, instead of showing the next screen there
+- Opening doors: in portrait the closed doors now cover the whole screen, including the strip by the camera
 - New: the Trading Post. Find it on the Cartography map (grassland west of camp) and it opens under Town: a stall for every skill that sells that skill's tier 1-2 materials (a daily stock, at twice their value) and buys its goods for 25% more than the shop once you're a Practitioner in that skill, 50% more as a Master
 - Tutorial: at the end, Hale now mentions a trading post nearby that nobody has mapped yet, and says surveying with Cartography can find it to help you get ready for the rift
 - Queue: a step whose level an earlier "until level" step will reach no longer says "will be skipped". The level is checked when the step starts, as before

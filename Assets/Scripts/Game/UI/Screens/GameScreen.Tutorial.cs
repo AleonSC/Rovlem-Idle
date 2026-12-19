@@ -193,7 +193,7 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || step == null) return;
             var def = game.Content.Tutorial;
             var npc = game.Content.Npc(def.NpcId);
-            toasts.Show(def.Name + ": " + step.Objective + " done. Talk to " + (npc != null ? npc.Name : "the foreman"),
+            QuestToasts.Show(def.Name + ": " + step.Objective + " done. Talk to " + (npc != null ? npc.Name : "the foreman"),
                 "toast-level", null, Art.Load("Quests", "npc_" + def.NpcId), 6f);
             Ui.Pulse(tracker.Root, "pulse", 0.3f);
         }
