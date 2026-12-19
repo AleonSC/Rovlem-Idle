@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Rename Ranged to Archery and Magic to Sorcery
+- Decision: the bow combat skill is named Archery and the staff combat skill Sorcery. The name Arcana is kept for a
+  future non-combat (utility) magic skill: spells like an Alchemy recipe idled in a node, or Hydrate Plots building up
+  a large water supply that buffs farming plots. Only the display names change; the save ids stay "ranged" and "magic".
+- Why: the owner wants non-combat magic training and needed a name for it ("change combat magic to Sorcery and use
+  Arcana for the utility. Then change Ranged to Archery").
+- Rejected: none offered.
+
 ## 2026-12-19: Lower the top log prices
 - Decision: Ironwood Logs 70 -> 50 coins, Elderwood Logs 120 -> 70. Yew and lower stay.
 - Why: woodcutting earned the most gold of any gathering skill (single-skill bots over 12h: woodcutting 604K, mining

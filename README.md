@@ -17,7 +17,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Items/` | Item definitions and the `Bank`. `Potions.cs`: Herblore's potion belt (effects, doses). |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), proficiency bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster suggests (a label: gear stats decide the fight). |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Archery, Sorcery (the weapon picks). `Stances`: Melee and Archery attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster suggests (a label: gear stats decide the fight). |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. `PetTraining`: coins raise an owned pet's bonus (`GameRules.PetTrainingCosts`, saved on the record; rules in `Game.PetTraining.cs`). |
@@ -127,7 +127,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Encyclopedia**: repeatable, +5% speed per level, up to 20 levels, ×1.35 cost per level (starting at 500).
-  - **Melee / Ranged / Magic Training** (combat's only shop lines, `ContentDb.Training`, the same for every style):
+  - **Melee / Archery / Sorcery Training** (combat's only shop lines, `ContentDb.Training`, the same for every style):
     encyclopedia for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
   - **Thrift / Surplus** (processing skills only): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
@@ -214,8 +214,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.
   HP is 100 + 10 per Hitpoints level above 1 (`GameRules.StartingHp`/`HpPerHitpointsLevel`) and never regenerates on its
   own: you heal by eating, Mint Mending or lifesteal.
-  - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Ranged** (2.0 s,
-    ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
+  - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Archery** (2.0 s,
+    ×0.85 max hit, accurate), staff = **Sorcery** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
     is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** and gear defence,
     whatever you hold.
   - **Weaknesses** (`MonsterDef.Weakness`, `CombatStyle.IsWeakTo`): every monster is weak to one style; fighting it with
@@ -225,24 +225,24 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     monster has one too (`MonsterDef.CombatLevel`, mean of Attack and Defence); cards colour it by
     `CombatFormulas.MatchupOf` (at or below yours / up to 10 above / beyond). Weapons and style armour need their own
     style's level; any-style pieces (jewellery) need your best style (`CombatStyle.BestLevel`).
-  - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Ranged and Magic can't attack without it, except with
+  - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Archery and Sorcery can't attack without it, except with
     a tier 0 weapon (`EquipStats.NoAmmo`: no ammo used, no ammo bonus); Melee needs none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
     live and offline alike. Ammo is used hit or miss, after the damage roll.
   - **Stances** (`Stances.cs`): picked per style in the Combat panel's Style popup (the loadout bar's Style button). Melee: Faster (quicker, weaker),
-    Stronger (slower, harder), Cautious (+25% defence, only attacks after each enemy attack, 15% less damage). Ranged:
+    Stronger (slower, harder), Cautious (+25% defence, only attacks after each enemy attack, 15% less damage). Archery:
     Quick shot, Precision shot, Sniper shot (enemies attack 30% slower, you 15% slower). None picked = plain attacks.
-  - **Spells** (`Spells.cs`, `ContentDb.MagicSpells`): what Magic attacks with. Pick one on the Combat panel (shown
+  - **Spells** (`Spells.cs`, `ContentDb.MagicSpells`): what Sorcery attacks with. Pick one on the Combat panel (shown
     while a staff is worn); with none picked, starting a fight picks the best one the bank has glyphs for
     (`Spells.BestCastable`). Each attack uses its glyphs and adds a flat max hit (before ×1.25 and talents) and
     accuracy bonus. 12 spells, one per glyph: Air Bolt (1, +4/+4, 1 air) to Soul Surge (90, +56/+32); each uses one
     glyph of its element plus one supporting glyph. Saved as `combat.spell`.
-  - **Arrows** (`ItemDef.Arrow`, `ContentDb.ArrowRecipes`, `GameContent.ArrowList`): what Ranged shoots. A bow fires
-    the best arrow in the bank your Ranged level allows (`Arrows.Firing`), one per shot, adding max hit and accuracy
+  - **Arrows** (`ItemDef.Arrow`, `ContentDb.ArrowRecipes`, `GameContent.ArrowList`): what Archery shoots. A bow fires
+    the best arrow in the bank your Archery level allows (`Arrows.Firing`), one per shot, adding max hit and accuracy
     like a spell. 8 tiers made in **Fletching**: Wooden (1, +3/+3; Fletching 1 from a log and a feather, 5 per action) to
     Elderwood (90, +54/+30); metal tiers take a bar, a log and 2 feathers for 10. Bonuses track the spell of the same level, so
-    Ranged and Magic stay level. The Combat panel's Gear popup shows the arrows (and how many) while a bow is worn. Nothing extra
+    Archery and Sorcery stay level. The Combat panel's Gear popup shows the arrows (and how many) while a bow is worn. Nothing extra
     is saved: arrows are bank items.
-  - **Skill trees** (`Talents.cs`): shown as a tree on the Melee, Ranged and Magic pages' Skill tree tab (`SkillTreeView`,
+  - **Skill trees** (`Talents.cs`): shown as a tree on the Melee, Archery and Sorcery pages' Skill tree tab (`SkillTreeView`,
     in `StylePage` with the Abilities tab; empty side-node sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
     columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
@@ -265,7 +265,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     the next hits), Drain (heals `GameRules.DrainShare` of the damage). `AbilityDef.Ammo`: arrows or spell casts an
     ability uses (`CombatAction.UseAmmo`; Melee 0). Cooldowns, bleed, stun, mark, haste and ward aren't saved. Kill-time and food estimates add `Abilities.DamageBonus` and `SkipShare`. Saved as
     `"abilities"` (proficiency per style, rotation per style; additive). Shown on each style's page (Abilities tab: tiles
-    with ammo chips for Ranged and Magic, drag onto rotation slots, proficiency bar and popup), the Combat panel (rotation) and the fight
+    with ammo chips for Archery and Sorcery, drag onto rotation slots, proficiency bar and popup), the Combat panel (rotation) and the fight
     scene (cooldowns under your nameplate; stunned/frozen, bleeding/burning and marked tags on the enemy; ward and
     Barrage on yours).
   - **The Reaper** (`Combat/Reaper.cs`, `Game.Reaper.cs`, `ReaperUi.cs`): a combat death brings him (thieving
@@ -307,7 +307,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     and Staff sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
     goes back to the bank (`WearGearSet`, toasted).
   - **Style armour**: head, body and legs are made for one style (`EquipStats.SkillId`): plate for Melee, leather for
-    Ranged, robes for Magic. Their accuracy and max hit only count while you fight with that style (`Gear.Counts`,
+    Archery, robes for Sorcery. Their accuracy and max hit only count while you fight with that style (`Gear.Counts`,
     `Gear.Totals(c, s, style)`); defence always counts. One tier gives every style the same accuracy and max hit;
     plate has the most defence, robes the least, so an archer in plate is safer but hits less. Shields and the rare
     drops are any style. Hovers and the wiki say which style a piece is for.
@@ -327,18 +327,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     duskite, starsteel, starforged, aurorite and astralite (armour tiers 1-10, worn at 1, 10, 20 ... 90; Smithing from
     wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
-  - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Studded Leather,
+  - Crafting makes **leather** (Archery: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Studded Leather,
     Hard Leather, Bogleather, Troll Hide, Scaleleather, Wyvern Hide, Frostfur, Drakehide and Rifthide (wear 1, 10 ... 90;
     Crafting 6-96). Hides drop from Goblins (and cows), Bandits (tanned), Bandits and Skeletons, Trolls (bog and troll
-    hide), Wyverns (scales and hide), Frost Giants, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
+    hide), Wyverns (scales and hide), Frost Giants, Elder Drakes, Rift Stalkers. And **robes** (Sorcery: hat 1 cloth, bottom 2, top 3, + 3
     glyphs per cloth) in Apprentice (Air), Initiate (Earth), Adept (Fire), Scholar (Dust), Mystic (Storm), Sage (Steam), Arcane (Magma), Archmage
     and Void (Void glyphs) and Astral (Soul glyphs), worn at 1, 10 ... 90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
-    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/80/90. The
+    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Archery / Sorcery 1/10/20/40/60/80/90. The
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
-    level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
-    **Tier 0 weapons**: Oddly-Shaped Bow (Ranged), The Stick You Found As A Kid (Magic) and Undeniably Legendary Heroic
+    level 1 and worn at 1, let a new player try Archery or Sorcery straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
+    **Tier 0 weapons**: Oddly-Shaped Bow (Archery), The Stick You Found As A Kid (Sorcery) and Undeniably Legendary Heroic
     Item (Melee), each a 2% drop from the Training Yard dummies, one of each (`Unique`), never crafted, worn at 1; they
     need no ammo and get no ammo bonus (`EquipStats.NoAmmo`).
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail. `Game.EquipBest` (no button
@@ -347,7 +347,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     the bank holds). Click a slot to take the item off.
     A slot shows a small green ◆ when the bank has something better. Saved as `"equipment"` (additive, no version bump).
   - **Gear sets** (`Combat/GearSets.cs`, `Game.GearSets.cs`): each skill with nodes, and each combat style (Melee,
-    Ranged, Magic: keys are the style skill ids, `GearSets.IsCombat`), keeps its own gear in 3 loadouts. A style's
+    Archery, Sorcery: keys are the style skill ids, `GearSets.IsCombat`), keeps its own gear in 3 loadouts. A style's
     weapon slot only takes that style's weapons (`Outfits.WrongSet`). The style you fight with is `GameState.CombatStyle`
     (saved as `combat.style`; `Game.CombatSet` = its set): `UseStyle` (the Combat panel's style tabs) switches it and
     puts that style's loadout on (adding the bank's best weapon if it has none); equipping another style's weapon
@@ -397,7 +397,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     eggs and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
     Raw fish comes as a small extra from Goblins (perch), Bandits (trout), Trolls (pike) and Wyverns (sea bass).
     Raw meat too: Chickens and Goblins (chicken), Bandits (rabbit), Trolls (goat), Wyverns (mutton), Frost Giants (yak).
-    Every monster outside the Training Yard also tops up Ranged and Magic (`ContentDb.CombatSupplies`): arrows of its
+    Every monster outside the Training Yard also tops up Archery and Sorcery (`ContentDb.CombatSupplies`): arrows of its
     level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.
 - **Cartography** (gathering, `ContentDb.CartographySkill`, `Core/Skills/Cartography.cs`, `Core/Game.Cartography.cs`):
@@ -542,11 +542,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
     Forager's Gloves (`GlovePerk.NoJunk`) remove junk entirely. Counted as `skill.junk.*` (Statistics → General).
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
-  (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
+  (Bows) and makes the arrows Archery shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
   queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into cloth for Magic robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into cloth for Sorcery robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 98), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 150), Cliffside Nests (70, a bird
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 230), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 310, the best raw food, + 3% sapphire). Flax → Bowstring
@@ -592,7 +592,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     per wood: Wooden (5, 10 Air), Oak (15, 10 Earth), Willow (25, 10 Fire), Maple (45, 10 Storm), Yew (62, 10 Magma),
     Ironwood (78, 8 Void), Elderwood (92, 8 Soul), Astral (97, 12 Soul). Each glyph unlocks before its staff. Saves before v13 had
     `craft_staff_*`; the migration renames it to `craft_blank_staff_*` (actions, queue, foremen, dailies, proficiency, stats).
-  - XP is per action. Glyphs feed Magic spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
+  - XP is per action. Glyphs feed Sorcery spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
@@ -1022,8 +1022,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   both 48px clips at 3x; the enemy's nameplate (top right) carries its HP and swing bars and state tags; yours
   (top left, `CombatPanel.BuildYouPlate`) has your HP with the eat line, swing, then your food and an Eat button. Under the scene, the loadout bar's buttons open the rotation, style,
   food and gear popups. Each side winds up with its swing bar, and on each
-  `Game.CombatHit` you lunge with a sword swing (Melee), loose an arrow (Ranged) or cast a spell orb from your staff
-  (Magic); the monster lunges and strikes on its own swing. The splat, the target's hit clip and knockback land when
+  `Game.CombatHit` you lunge with a sword swing (Melee), loose an arrow (Archery) or cast a spell orb from your staff
+  (Sorcery); the monster lunges and strikes on its own swing. The splat, the target's hit clip and knockback land when
   the blow arrives. A kill plays the death clip and pops the drops; the monster fades back in as it respawns. Click
   the scene to attack sooner.
   - You wear your real gear: the player is stacked layers in one frame (art/fight_gear.py, anim.py `fighter_layers`):

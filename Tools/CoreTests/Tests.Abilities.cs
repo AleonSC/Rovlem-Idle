@@ -12,7 +12,7 @@ static partial class Tests
         var melee = content.AbilitiesFor(SkillIds.Melee);
         Check(melee.Count == 7, "Melee has 7 abilities: " + melee.Count);
         for (int i = 1; i < melee.Count; i++) Check(melee[i].Proficiency > melee[i - 1].Proficiency, "unlock levels rise: " + melee[i].Id);
-        Check(content.AbilitiesFor(SkillIds.Ranged).Count == 7 && content.AbilitiesFor(SkillIds.Magic).Count == 7, "Ranged and Magic have 7 each");
+        Check(content.AbilitiesFor(SkillIds.Ranged).Count == 7 && content.AbilitiesFor(SkillIds.Magic).Count == 7, "Archery and Sorcery have 7 each");
         foreach (var a in melee) Check(a.Ammo == 0, a.Id + ": Melee uses no ammo");
         Check(Abilities.Slots(1) == 2 && Abilities.Slots(20) == 3 && Abilities.Slots(50) == 4 && Abilities.Slots(99) == 5, "slots 2, then 20, 50, 90");
         Check(Abilities.NextSlotLevel(34) == 50 && Abilities.NextSlotLevel(95) == 0, "next slot level");
@@ -103,7 +103,7 @@ static partial class Tests
         Check(uses.ContainsKey("melee_riposte"), "Riposte answers a miss");
         Check(st.Stats.Get(Stat.AbilitiesUsed) > heavy, "abilities counted");
 
-        // A bow fights without Melee's rotation, and trains Ranged proficiency instead.
+        // A bow fights without Melee's rotation, and trains Archery proficiency instead.
         var r = NewGame(3);
         r.State.StyleProficiency[SkillIds.Melee] = XpTable.XpForLevel(99);
         r.SetAbilityOn("melee_heavy_strike", true, out why);
@@ -150,7 +150,7 @@ static partial class Tests
 
     static void RangedMagicAbilities()
     {
-        // Ranged: Aimed Shot never misses, Hunter's Mark shoots nothing, Volley fires 3 arrows, Barrage speeds shots up.
+        // Archery: Aimed Shot never misses, Hunter's Mark shoots nothing, Volley fires 3 arrows, Barrage speeds shots up.
         var uses = new Dictionary<string, int>();
         var hits = new List<CombatHitInfo>();
         var r = AbilityFight(SkillIds.Ranged, "bow_normal", "arrow_wooden",
@@ -177,7 +177,7 @@ static partial class Tests
         double a0 = plain.State.Stats.Get(Stat.SkillActions(SkillIds.Ranged)), a1 = fast.State.Stats.Get(Stat.SkillActions(SkillIds.Ranged));
         Check(a1 > a0 * 1.05, "Barrage adds attacks: " + a0 + " -> " + a1);
 
-        // Magic: Ward absorbs hits, Ignite burns, Soul Siphon heals, Meteor and Arcane Bolt use more glyphs.
+        // Sorcery: Ward absorbs hits, Ignite burns, Soul Siphon heals, Meteor and Arcane Bolt use more glyphs.
         uses = new Dictionary<string, int>();
         hits = new List<CombatHitInfo>();
         var m = AbilityFight(SkillIds.Magic, "staff_normal", "glyph_air",

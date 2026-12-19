@@ -21,7 +21,7 @@ namespace Lemrov
     {
         /// <summary>Melee: one skill for accuracy, max hit and evasion (was Attack, Strength and Defence before save v4).</summary>
         public const string Melee = "melee";
-        /// <summary>Ranged (bows) and Magic (staves): the other two combat styles (CombatStyle.cs).</summary>
+        /// <summary>Archery (bows) and Sorcery (staves): the other two combat styles (CombatStyle.cs).</summary>
         public const string Ranged = "ranged";
         public const string Magic = "magic";
         public const string Hitpoints = "hitpoints";

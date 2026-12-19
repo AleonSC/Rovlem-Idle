@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Lemrov
 {
-    /// <summary>Skilling totems boost every non-combat skill; combat totems boost Melee, Ranged, Magic and Hitpoints.</summary>
+    /// <summary>Skilling totems boost every non-combat skill; combat totems boost Melee, Archery, Sorcery and Hitpoints.</summary>
     public enum TotemKind { Skilling, Combat }
 
     /// <summary>

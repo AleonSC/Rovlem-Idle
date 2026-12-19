@@ -738,7 +738,7 @@ static partial class Tests
     }
 
     /// <summary>Every About window "Feeds into" link (SkillDef.Feeds) is real: one of the skill's node outputs is a
-    /// recipe input, seed or workplace of the other skill, or its spell glyph, arrow or gear (Magic, Ranged, Melee),
+    /// recipe input, seed or workplace of the other skill, or its spell glyph, arrow or gear (Sorcery, Archery, Melee),
     /// food (Hitpoints) or tea (Thieving). And every recipe input has a maker that lists the recipe's skill.</summary>
     static void SkillFeedsAreReal()
     {

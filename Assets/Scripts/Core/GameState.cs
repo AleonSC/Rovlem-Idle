@@ -153,7 +153,7 @@ namespace Lemrov
 
         /// <summary>Food auto-eaten in combat; null = none.</summary>
         public string FoodItemId;
-        /// <summary>Spell the Magic style casts (<see cref="Spells"/>); null for none.</summary>
+        /// <summary>Spell the Sorcery style casts (<see cref="Spells"/>); null for none.</summary>
         public string SpellId;
         /// <summary>The player switched scouting reports off: kills keep them in the bank (Combat panel toggle).</summary>
         public bool ScoutingReportsOff;

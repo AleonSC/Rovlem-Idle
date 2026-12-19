@@ -18,14 +18,14 @@ static partial class Tests
             if (robe == null && it.Equip.SkillId == SkillIds.Magic) robe = it;
             if (any == null && it.Equip.SkillId == null && Outfits.SkillOf(it) == null) any = it;
         }
-        Check(robe != null && any != null, "content has Magic armour and an any-style piece at level 20+");
+        Check(robe != null && any != null, "content has Sorcery armour and an any-style piece at level 20+");
         if (robe == null || any == null) return;
         g.DevSetLevel(SkillIds.Melee, 99);
-        Check(Gear.CanWear(content, g.State, robe.Id) != null, "Melee 99 can't wear " + robe.Id + " (Magic " + robe.Equip.Level + ")");
-        Check(Gear.Requirement(content, robe.Equip).StartsWith("Magic level"), "requirement names Magic: " + Gear.Requirement(content, robe.Equip));
+        Check(Gear.CanWear(content, g.State, robe.Id) != null, "Melee 99 can't wear " + robe.Id + " (Sorcery " + robe.Equip.Level + ")");
+        Check(Gear.Requirement(content, robe.Equip).StartsWith("Sorcery level"), "requirement names Sorcery: " + Gear.Requirement(content, robe.Equip));
         Check(Gear.CanWear(content, g.State, any.Id) == null, "Melee 99 wears any-style " + any.Id);
         g.DevSetLevel(SkillIds.Magic, robe.Equip.Level);
-        Check(Gear.CanWear(content, g.State, robe.Id) == null, "Magic " + robe.Equip.Level + " wears " + robe.Id);
+        Check(Gear.CanWear(content, g.State, robe.Id) == null, "Sorcery " + robe.Equip.Level + " wears " + robe.Id);
 
         // Gear already worn stays on when you no longer meet its level.
         g.State.Bank.Add(robe.Id, 1);
@@ -984,7 +984,7 @@ static partial class Tests
         var bow = content.Item("bow_oak").Equip;
         Check(ranged.Accuracy == bow.Accuracy + body.Accuracy && ranged.Strength == bow.Strength + body.Strength && ranged.Defence == body.Defence, "with a bow, leather adds accuracy and max hit");
         Check(Gear.Totals(content, g.State, SkillIds.Magic).Strength == bow.Strength, "totals for another style leave it out");
-        Check(Gear.Describe(content, body).Contains("only with Ranged"), "the hover says which style");
+        Check(Gear.Describe(content, body).Contains("only with Archery"), "the hover says which style");
         Check(punch > 0, "max hit with fists");
 
         // Equip best picks armour for the style you fight with.
@@ -1082,12 +1082,12 @@ static partial class Tests
         st.Bank.Add("bow_oak", 1);
         st.Bank.Add("copper_sword", 1);
         Check(g.CanSetLoadoutItem(SkillIds.Melee, "bow_oak", EquipSlot.Weapon) != null, "Melee's loadouts refuse a bow");
-        Check(g.CanSetLoadoutItem(SkillIds.Ranged, "bow_oak", EquipSlot.Weapon) == null, "Ranged's take it");
+        Check(g.CanSetLoadoutItem(SkillIds.Ranged, "bow_oak", EquipSlot.Weapon) == null, "Archery's take it");
         Check(g.CanSetLoadoutItem("woodcutting", "bow_oak", EquipSlot.Weapon) == null, "skill sets take any weapon");
-        Check(g.EquipTo(SkillIds.Ranged, 2, "bow_oak", out why) && g.HeldCount("bow_oak") == 1, "bow held in Ranged loadout 3: " + why);
+        Check(g.EquipTo(SkillIds.Ranged, 2, "bow_oak", out why) && g.HeldCount("bow_oak") == 1, "bow held in Archery loadout 3: " + why);
         g.SetActiveLoadout(SkillIds.Ranged, 2);
-        Check(g.UseStyle(SkillIds.Ranged) == null && g.WornGearSet == SkillIds.Ranged && Gear.Worn(st, EquipSlot.Weapon) == "bow_oak", "picking Ranged wears its loadout");
-        Check(g.UseStyle(SkillIds.Magic) != null && g.CombatSet == SkillIds.Ranged, "no staff: Magic refused, Ranged kept");
+        Check(g.UseStyle(SkillIds.Ranged) == null && g.WornGearSet == SkillIds.Ranged && Gear.Worn(st, EquipSlot.Weapon) == "bow_oak", "picking Archery wears its loadout");
+        Check(g.UseStyle(SkillIds.Magic) != null && g.CombatSet == SkillIds.Ranged, "no staff: Sorcery refused, Archery kept");
         Check(g.UseStyle(SkillIds.Melee) == null && Gear.Worn(st, EquipSlot.Weapon) == "copper_sword" && g.HeldCount("bow_oak") == 1, "Melee wears its best sword; the bow stays held");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
         Check(back.CombatStyle == SkillIds.Melee && back.GearSets[SkillIds.Ranged].Active == 2, "style and loadouts saved");
@@ -1112,6 +1112,6 @@ static partial class Tests
         Check(!split.State.GearSets.ContainsKey(GearSets.LegacyCombat), "the old set is gone");
         Check(split.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Weapon] == "copper_sword" && split.GearSet(SkillIds.Melee).Presets[0][EquipSlot.Head] == "copper_helmet", "the sword loadout went to Melee");
         Check(split.CombatSet == SkillIds.Ranged && split.WornGearSet == SkillIds.Ranged && split.GearSet(SkillIds.Ranged).Active == 1
-            && Gear.Worn(split.State, EquipSlot.Weapon) == "bow_oak", "the worn bow loadout went to Ranged and is still worn");
+            && Gear.Worn(split.State, EquipSlot.Weapon) == "bow_oak", "the worn bow loadout went to Archery and is still worn");
     }
 }
