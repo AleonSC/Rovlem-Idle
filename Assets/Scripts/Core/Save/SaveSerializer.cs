@@ -363,6 +363,7 @@ namespace Lemrov.Save
             d["exchangeTaken"] = taken;
             WriteTutorial(s, d);
             WriteHall(s, d);
+            WriteTrading(s, d);
             WriteHome(s, d);
         }
 
@@ -820,6 +821,7 @@ namespace Lemrov.Save
         {
             ReadTutorial(d, s);
             ReadHall(d, s);
+            ReadTrading(d, s);
             ReadHome(d, s);
             var rp = Json.GetObject(d, "reaper");
             if (rp != null)

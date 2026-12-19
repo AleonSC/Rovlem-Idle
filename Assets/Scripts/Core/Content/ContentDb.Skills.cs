@@ -416,6 +416,8 @@ namespace Lemrov
             // Points of interest: a site on one tile, found by charting it, explored once by that terrain's node.
             // Bonus XP is ten of that node's surveys.
             foreach (var p in new[] {
+                new { Id = TradingPost.PoiId, N = "Trading Post", V = "Find the trading post", C = 4, R = 12, Lvl = 3,
+                    D = "Carts and a painted sign at a crossroads west of camp. Traders here deal in every skill's goods.", Rw = new[] { new Drop(ItemIds.Coins, 100, 100) } },
                 new { Id = "poi_old_barn", N = "Old Barn", V = "Search the old barn", C = 7, R = 10, Lvl = 5,
                     D = "A leaning barn, door off its hinges. Something has been living in the hayloft.", Rw = new[] { new Drop(ItemIds.Coins, 250, 250), new Drop("wheat_seed", 5, 5) } },
                 new { Id = "poi_watchtower", N = "Ruined Watchtower", V = "Climb the watchtower", C = 12, R = 10, Lvl = 12,

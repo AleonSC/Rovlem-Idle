@@ -131,6 +131,11 @@ namespace Lemrov
         public const string BorrowedSaves = "hall.borrowedSaves";
         public const string WardSaves = "hall.wardSaves";
         public const string HungerXp = "hall.hungerXp";
+        /// <summary>The Trading Post (TradingPost.cs): units bought from stalls, coins paid for them, and coins its stalls
+        /// paid on top of the shop's price.</summary>
+        public const string TradeBought = "trade.bought";
+        public const string TradeCoinsSpent = "trade.coinsSpent";
+        public const string TradeBonusCoins = "trade.bonusCoins";
         public const string FoodEaten = "combat.foodEaten";
         public const string HpHealed = "combat.hpHealed";
         /// <summary>Survival tree: bites Light Eater saved, and killing blows Undying lived through.</summary>

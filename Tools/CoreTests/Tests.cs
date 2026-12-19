@@ -303,6 +303,11 @@ static partial class Tests
         Run("Reaper's Hall: relics (scythe, Gravecloth, Grave Edges, Lantern Shade)", HallRelics);
         Run("Reaper's Hall: save round trip, older saves", HallSave);
         Run("Reaper's Hall: dev tools open it and add souls", HallDev);
+        Run("Trading Post: a stall per skill, its goods, tier 1-2 for sale", TradingPostStalls);
+        Run("Trading Post: nothing can be bought and sold back at a profit", TradingPostNoProfitLoop);
+        Run("Trading Post: buying the daily stock; restocks the next day; saved", TradingPostBuy);
+        Run("Trading Post: stalls pay +25% at Practitioner, +50% at Master", TradingPostSell);
+        Run("Trading Post: exploring its point of interest on the map opens it", TradingPostFoundOnTheMap);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);

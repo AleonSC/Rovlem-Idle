@@ -252,8 +252,20 @@ and, at 99, gloves with a perk of their own.
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
 
 ## Money
-Coins come from selling (Shop → Sell), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials and cosmetics.
+Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
+encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, cosmetics
+and Trading Post goods.
+
+## Trading Post
+Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end
+of the tutorial. Exploring it adds a Trading Post entry under Town. One stall per gathering or processing skill (an item
+belongs to the skill whose lowest-level node makes it):
+- **Buy**: each stall sells its skill's goods made below level 20 (tier 1-2: logs and oak, copper, tin and iron,
+  shrimp and perch...) at 2× their value, the same price for everyone. Each item has a daily stock (what its node makes
+  in 30 minutes at base speed: 800 logs, 650 copper ore), refilled at midnight. Bought goods give no XP and don't
+  count as gathered. Tier 3 and up is never sold (the stall shows the next one as NOT SOLD).
+- **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
+  a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
 
 ## Paused
 - **Exchange**: a simulated market with moving prices; its panel is off while it's reworked.

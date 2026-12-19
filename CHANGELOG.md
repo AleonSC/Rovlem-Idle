@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- New: the Trading Post. Find it on the Cartography map (grassland west of camp) and it opens under Town: a stall for every skill that sells that skill's tier 1-2 materials (a daily stock, at twice their value) and buys its goods for 25% more than the shop once you're a Practitioner in that skill, 50% more as a Master
 - Tutorial: at the end, Hale now mentions a trading post nearby that nobody has mapped yet, and says surveying with Cartography can find it to help you get ready for the rift
 - Queue: a step whose level an earlier "until level" step will reach no longer says "will be skipped". The level is checked when the step starts, as before
 

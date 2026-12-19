@@ -161,6 +161,8 @@ namespace Lemrov
         public readonly ReaperState Reaper = new ReaperState();
         /// <summary>The Reaper's Hall: souls, boons held, relics bought (ReaperHall.cs).</summary>
         public readonly SoulState Hall = new SoulState();
+        /// <summary>The Trading Post: what was bought from its stalls today (TradingPost.cs).</summary>
+        public readonly TradeState Trade = new TradeState();
         /// <summary>The house: furniture placed in each room and ribbons hung (Home.cs).</summary>
         public readonly HomeState Home = new HomeState();
         /// <summary>Current Stature (thieving's composure bar, <see cref="PlayerStature"/>); negative = full.</summary>

@@ -1,11 +1,12 @@
 # Trading Post
 
-Mockup, not built. One building, one stall per skill. Each stall:
+Approved 2026-12-19 and built (`TradingPostPanel`). One building, one stall per skill. Each stall:
 - **Buy**: that skill's tier 1-2 materials, daily stock, about 2x the shop's sell price, the same for everyone. Bought
   goods give no XP. Tier 3 and up is never sold (dashed "NOT SOLD" tile).
 - **Sell to the stall**: that skill's materials, at the shop price until Practitioner (40), +25% from 40, +50% from 60
   (Master). Always below the buy price, so there's no buy-low / sell-high loop.
-- Opens after the tutorial (proposed); a "Trading Post" entry under Town. Uses the shop icon as a placeholder.
+- Opens by exploring its Cartography point of interest; a "Trading Post" entry under Town. (The mockup uses the shop
+  icon; the game has its own signpost icon.)
 
 - `trading-post-trained.png`: Woodcutting stall at 57 (Practitioner, +25%, bar to Master).
 - `trading-post-untrained.png`: Fishing stall at 38 (shop price, bar to Practitioner).

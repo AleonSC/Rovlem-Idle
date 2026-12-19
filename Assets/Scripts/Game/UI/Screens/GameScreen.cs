@@ -85,6 +85,7 @@ namespace Lemrov.Unity.UI
         const string ShopKey = "#shop";
         const string PetsKey = "#pets";
         const string HallKey = "#hall";
+        const string TradingKey = "#trading";
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
         const string WikiKey = "#wiki";

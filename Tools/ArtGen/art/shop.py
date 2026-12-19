@@ -316,3 +316,22 @@ def icon_shop():
         c.circle(0.50, 0.57, 0.06, hexc("#d27a3c"))
         c.circle(0.64, 0.56, 0.07, hexc("#5f9a43"))
     return draw
+
+
+def icon_trading_post():
+    """Trading Post: a crossroads signpost (two arrow boards) over a crate and a sack of goods."""
+    wood, board, crate, sack, gold = hexc("#6e4a2c"), hexc("#a8763f"), hexc("#8a5a30"), hexc("#c9b48a"), hexc("#e2b23f")
+
+    def draw(c):
+        c.rect(0.44, 0.08, 0.54, 0.90, wood)  # the post
+        c.poly([(0.16, 0.16), (0.70, 0.16), (0.82, 0.25), (0.70, 0.34), (0.16, 0.34)], board)  # arrow board, pointing right
+        c.rect(0.22, 0.23, 0.62, 0.26, shade(board, 0.7))
+        c.poly([(0.84, 0.40), (0.32, 0.40), (0.20, 0.49), (0.32, 0.58), (0.84, 0.58)], shade(board, 0.9))  # pointing left
+        c.rect(0.38, 0.47, 0.76, 0.50, shade(board, 0.65))
+        c.rect(0.08, 0.66, 0.40, 0.92, crate)  # a crate
+        c.rect(0.08, 0.66, 0.40, 0.70, shade(crate, 1.25))
+        c.line([(0.10, 0.70), (0.38, 0.90)], shade(crate, 0.7), 0.03)
+        c.poly([(0.60, 0.92), (0.62, 0.72), (0.70, 0.66), (0.80, 0.66), (0.88, 0.72), (0.92, 0.92)], sack)  # a sack
+        c.rect(0.68, 0.62, 0.82, 0.67, shade(sack, 0.75))
+        c.circle(0.76, 0.82, 0.06, gold)  # a coin mark on the sack
+    return draw
