@@ -206,13 +206,13 @@ namespace Lemrov.Unity.UI
             // player's own clicks, so only idle steps (node, boss) toast; the last step's toast is the completion one.
             if (game.IsSimulating || Quests.IsDone(game.State, q.Id)) return;
             if (step.Kind != QuestStepKind.Node && step.Kind != QuestStepKind.Boss) return;
-            QuestToasts.Show(q.Name + ": " + step.Objective + " done. Open Quests to go on", "toast-level", null, Art.Skill(SkillIds.Questing), 6f);
+            toasts.Show(q.Name + ": " + step.Objective + " done. Open Quests to go on", "toast-level", null, Art.Skill(SkillIds.Questing), 6f);
         }
 
         void OnQuestCompleted(QuestDef q)
         {
             if (game.IsSimulating) return;
-            QuestToasts.Show("Quest complete: " + q.Name + "!", "toast-pet", null, Art.Load("Quests", q.Id), 8f);
+            toasts.Show("Quest complete: " + q.Name + "!", "toast-pet", null, Art.Load("Quests", q.Id), 8f);
         }
 
         void OnQueueMessage(string msg)

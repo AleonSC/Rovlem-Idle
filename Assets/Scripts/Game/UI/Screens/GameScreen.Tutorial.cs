@@ -10,6 +10,8 @@ namespace Lemrov.Unity.UI
     public sealed partial class GameScreen : Panel
     {
         TutorialTracker tracker;
+        /// <summary>Portrait: holds the tracker under the top bar, clipping it as it slides down out of the bar.</summary>
+        VisualElement trackerSlot;
         TutorialGuide guide;
         /// <summary>The sidebar key of the panel on show (<see cref="Select"/>).</summary>
         string shownKey;
@@ -26,6 +28,8 @@ namespace Lemrov.Unity.UI
         void BuildTutorial()
         {
             tracker = new TutorialTracker(OpenTutorial);
+            trackerSlot = Ui.Div("tutorial-tracker-slot");
+            trackerSlot.pickingMode = PickingMode.Ignore;
             sidebar.Insert(sidebar.IndexOf(carousel) + 1, tracker.Root);
             // Over the sheets (portrait's Skills tiles), under the windows' dialogs and every popup opened later.
             guide = new TutorialGuide();
@@ -187,22 +191,30 @@ namespace Lemrov.Unity.UI
             });
         }
 
-        /// <summary>A step's goals are met: a toast says to hand it in (the tracker turns gold too). Not offline.</summary>
+        /// <summary>A step's goals are met: a toast says to hand it in (the tracker turns gold too); portrait has no
+        /// toast, the tracker itself slides down from the top bar instead. Not offline.</summary>
         void OnTutorialStepReady(TutorialStep step)
         {
             if (game.IsSimulating || step == null) return;
+            if (portrait) { tracker.Drop(); return; }
             var def = game.Content.Tutorial;
             var npc = game.Content.Npc(def.NpcId);
-            QuestToasts.Show(def.Name + ": " + step.Objective + " done. Talk to " + (npc != null ? npc.Name : "the foreman"),
+            toasts.Show(def.Name + ": " + step.Objective + " done. Talk to " + (npc != null ? npc.Name : "the foreman"),
                 "toast-level", null, Art.Load("Quests", "npc_" + def.NpcId), 6f);
             Ui.Pulse(tracker.Root, "pulse", 0.3f);
         }
 
-        /// <summary>The tracker sits under the nav list (landscape) or just above the tab bar (portrait).</summary>
+        /// <summary>The tracker sits under the nav list (landscape) or just under the top bar (portrait: the body is
+        /// column-reversed, so its last child is on top).</summary>
         void PlaceTracker(bool portraitOn)
         {
             tracker.Root.RemoveFromHierarchy();
-            if (portraitOn) content.parent.Insert(content.parent.IndexOf(content), tracker.Root);
+            trackerSlot.RemoveFromHierarchy();
+            if (portraitOn)
+            {
+                trackerSlot.Add(tracker.Root);
+                content.parent.Add(trackerSlot);
+            }
             else sidebar.Insert(sidebar.IndexOf(carousel) + 1, tracker.Root);
         }
     }

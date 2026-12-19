@@ -106,13 +106,3 @@
 .toast-shake { transition-duration: 0s; }
 /* "See-through pop-ups" setting: faded and click-through. */
 .toasts-see-through .toast-in { opacity: 0.45; }
-/* Quest notices (portrait only, GameScreen.QuestToasts): a stack hanging under the top bar, each one dropping down
-   from it instead of sliding in from the side. Landscape never fills it. */
-.toasts-top { display: none; }
-.portrait .toasts.toasts-top { display: flex; top: 64px; bottom: auto; }
-.toasts-top .toast {
-    margin-top: 0; margin-bottom: 6px; translate: 0 -24px;
-    transition-property: opacity, translate, height, margin-bottom, padding-top, padding-bottom, border-top-width, border-bottom-width;
-}
-.toasts-top .toast.toast-in { translate: 0 0; }
-.toasts-top .toast.toast-gone { margin-bottom: 0; }

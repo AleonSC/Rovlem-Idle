@@ -6,8 +6,7 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    /// <summary>Short notices stacked bottom-right (level ups, stop reasons, sales). They fade out on their own.
-    /// A second stack (<c>toasts-top</c>) drops quest notices from under the top bar in portrait.</summary>
+    /// <summary>Short notices stacked bottom-right (level ups, stop reasons, sales). They fade out on their own.</summary>
     public sealed class Toasts : Panel
     {
         const int MaxShown = 5;
@@ -17,12 +16,7 @@ namespace Lemrov.Unity.UI
         const float TapSlop = 10f;        // px: a touch that moves less than this is a tap
         const float SwipeDistance = 60f;  // px: drag at least this far sideways to swipe a toast away
 
-        public Toasts(params string[] extra) : base("toasts")
-        {
-            foreach (var c in extra) Root.AddToClassList(c);
-            Root.pickingMode = PickingMode.Ignore;
-            Refresh();
-        }
+        public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; Refresh(); }
 
         bool seeThrough;
 

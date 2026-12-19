@@ -6,7 +6,8 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The tutorial's tracker card (sidebar, above the Gains tray; portrait: over the tab bar): Hale's portrait,
+    /// The tutorial's tracker card (sidebar, above the Gains tray; portrait: under the top bar, sliding down out of it
+    /// when it appears and when a step is ready to hand in): Hale's portrait,
     /// "FIRST DAY · 2/7", the objective, the goals as a checklist (done green, the guide's one gold), a bar and the count. Click to reopen the step's dialog. Hidden once the
     /// tutorial is over.
     /// </summary>
@@ -20,6 +21,7 @@ namespace Lemrov.Unity.UI
         readonly List<Label> goalRows = new List<Label>();
         int goalStep = -1;
         long stamp = long.MinValue;
+        bool shown;
 
         public TutorialTracker(Action onClick)
         {
@@ -54,7 +56,10 @@ namespace Lemrov.Unity.UI
             var c = game.Content;
             var s = game.State;
             var step = Tutorial.Current(c, s);
-            Ui.Show(Root, step != null && s.Tutorial.Accepted); // hidden under Hale's offer
+            bool show = step != null && s.Tutorial.Accepted; // hidden under Hale's offer
+            Ui.Show(Root, show);
+            if (show && !shown) Drop();
+            shown = show;
             if (step == null) return;
             long done = 0, goal = 0;
             for (int i = 0; i < step.Goals.Count; i++) { done += Tutorial.GoalDone(c, s, i); goal += step.Goals[i].Count; }
@@ -75,6 +80,13 @@ namespace Lemrov.Unity.UI
             Ui.SetText(note, met ? "Done! Talk to " + who : talk ? "Talk to " + who : "Then talk to " + who);
             Ui.SetText(count, goal > 0 ? Format.Whole(done) + " / " + Format.Whole(goal) : "");
             Root.EnableInClassList("waiting", talk); // gold: Hale has something to say, or waits for your hand-in
+        }
+
+        /// <summary>Slides the card down from above (".tracker-up", portrait only in USS) to say Hale wants you.</summary>
+        public void Drop()
+        {
+            Root.AddToClassList("tracker-up");
+            UiRoot.After(0.05f, () => Root.RemoveFromClassList("tracker-up"));
         }
 
         /// <summary>One row per goal (only when a step has more than one): a diamond, the label and its count.</summary>
