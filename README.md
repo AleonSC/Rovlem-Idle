@@ -131,6 +131,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Thrift / Surplus** (processing skills only): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to proficiency's chances (Thrift in `Game.KeepChance`, Surplus in `Game.ExtraChance`).
+  - **Endless late-game lines** (no level cap: `UpgradeDef.Endless`, MaxLevel = `GameRules.EndlessMaxLevel`; prices in
+    `GameRules`, capped at `MaxUpgradeCost`). Each opens once a line is finished (`Requires`, with `RequiresMaxed` for a
+    repeatable): **Treatise** (`<skill>_treatise`, Efficiency kind, after Encyclopedia/Training 20) +2% speed a level,
+    1M ×1.18; **Crew drills** (`<skill>_drill`, `UpgradeKind.Drill`, after the fifth worker; not Farming) each hired worker
+    makes +5% a level (`SkillBoosts.HiredPower`; XP share still 1 / WorkerPower), 2M ×1.25; **Abundance**
+    (`<skill>_abundance`, Surplus kind, processing only, after Surplus 10) +1% double output a level, 2M ×1.2. The shop
+    and wiki show "Level N" for them, never "N / max".
   - **Overtime** (not in the shop: a small worker button in the bottom-left corner of the skill's work scene, shown once a
     worker is hired, opens a popup; `OvertimeWindow.cs`, `Game.BuyOvertime`): pay for 1 h shifts (up to 8 h booked;
     Max books as many as fit and you can pay, `Game.OvertimeMaxShifts`). While it runs the button goes gold with the time left beside it. Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
@@ -1099,8 +1106,8 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
   shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 6th worker is one more row in the worker list).
-  Tool icons are `Upgrades/<upgradeId>` in `Tools/ArtGen/art/shop.py`; worker icons are `Upgrades/worker<N>`; Thrift/Surplus share
-  `Upgrades/thrift` and `Upgrades/surplus`. Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
+  Tool icons are `Upgrades/<upgradeId>` in `Tools/ArtGen/art/shop.py`; worker icons are `Upgrades/worker<N>`; the rest share
+  one icon per line (`UpgradeDef.SharedArt`: thrift, surplus, treatise, drill, abundance, foreman, knowhow). Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in
   USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds, buttons and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)

@@ -412,6 +412,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
   - Tools: `Upgrades/<id>`.
   - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.
   - Thrift / Surplus: shared `Upgrades/thrift` and `Upgrades/surplus`.
+  - Treatise / Crew drills / Abundance: shared `Upgrades/treatise`, `Upgrades/drill`, `Upgrades/abundance`
+    (`UpgradeDef.SharedArt` maps every upgrade to its icon).
+- [ ] Endless upgrades (`MaxLevel = GameRules.EndlessMaxLevel`): a value per level > 0, a cost that grows, and a
+      `Requires` on a finished line (a one-off, or a repeatable with `RequiresMaxed`). Never Thrift (keep chance is
+      capped). Price the first level at about 1-5 hours of late-game earnings (`Tools/Balance/run.sh 96`). `Validate()` checks.
 
 ## Furniture (Construction and the Home)
 - [ ] A plain Misc item with `Furniture = new FurnitureDef { Kind, Width, Pegs, Opens }`, made by a Construction recipe

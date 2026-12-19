@@ -272,5 +272,25 @@ namespace Lemrov
         public const double ForemanRate = 0.25;
         public const long ForemanCost = 50000;
         public const int ForemanLevel = Ranks.MasterLevel;
+
+        // Endless upgrades (ContentDb.Endless): late-game coin sinks with no level cap, priced against the balance bots'
+        // late earnings (0.2-1M coins an hour at levels 85-90 with a full crew: Tools/Balance/run.sh 96). Each first
+        // level costs about 1-5 hours of that; a level's payback is ~100 h, so they sink coins without printing them.
+        /// <summary>Stands in for "no cap" in MaxLevel (UpgradeDef.Endless): far past what any price lets you reach.</summary>
+        public const int EndlessMaxLevel = 1000000;
+        /// <summary>Highest price any upgrade level can have (endless lines stop growing here).</summary>
+        public const double MaxUpgradeCost = 1e15;
+        /// <summary>Treatise: +speed per level, opens at Encyclopedia (or Training) 20.</summary>
+        public const double TreatiseSpeed = 0.02;
+        public const long TreatiseCost = 1000000;
+        public const double TreatiseGrowth = 1.18;
+        /// <summary>Crew drills: each hired worker's extra output per level, opens with the last worker.</summary>
+        public const double DrillBonus = 0.05;
+        public const long DrillCost = 2000000;
+        public const double DrillGrowth = 1.25;
+        /// <summary>Abundance: processing skills' Surplus past level 10, + extra output chance per level.</summary>
+        public const double AbundanceChance = 0.01;
+        public const long AbundanceCost = 2000000;
+        public const double AbundanceGrowth = 1.2;
     }
 }

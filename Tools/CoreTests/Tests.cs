@@ -124,6 +124,8 @@ static partial class Tests
         Run("Shop: five tools stack to +50%, five workers", ShopToolsAndWorkersMax);
         Run("Shop: workers add items, not XP", WorkersGiveNoXp);
         Run("Shop: thrift and surplus for processing skills", ShopProcessingUpgrades);
+        Run("Shop: endless late-game upgrades (treatise, crew drills, abundance)", EndlessUpgrades);
+        Run("Shop: crew drills add items, not XP", DrillsAddItemsNotXp);
         Run("Wiki: search", WikiSearch);
         Run("Wiki: pages", WikiPages);
         Run("Wiki: node page chips, current and base rows", WikiNodeLayout);
