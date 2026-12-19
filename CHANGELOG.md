@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- First Day: clicking a node whose goal is already met shows "that's all Hale needs. Talk to him" (with Hale's face) just above that node, instead of at the bottom of the screen
 - Portrait: the First Day tracker card (Hale's "Done! Talk to Hale") now sits under the top bar instead of over the tab bar, and slides down out of the top bar when it appears or a step is ready to hand in, in place of the hand-in pop-up. Quest pop-ups are back at the bottom
 - Farming: compost can now be bought in the shop (Supplies tab, Farming section) for 15 coins each
 - Trading Post (portrait): the header fits (the coins are already in the top bar; the restock time moves under the subtitle) and the stall list shows its stalls

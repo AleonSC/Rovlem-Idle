@@ -117,6 +117,53 @@ namespace Lemrov.Unity.UI
             UiRoot.After(lifetime, () => Expire(t, text));
         }
 
+        /// <summary>
+        /// A refusal over the thing that was clicked (a node card), not in the corner stack: the toast floats just above
+        /// <paramref name="anchor"/> (below it if there's no room), in the screen layer next to the stack, and rises in.
+        /// The same refusal again shakes it, as in the stack. Placed once, when its size is known.
+        /// </summary>
+        public void ShowAbove(VisualElement anchor, string text, Texture2D icon = null, float lifetime = 2.5f)
+        {
+            var layer = Root.parent;
+            if (anchor == null || anchor.panel == null || layer == null) { Show(text, "toast-danger", null, icon, lifetime); return; }
+            VisualElement same;
+            if (refusals.TryGetValue(text, out same) && same.parent != null && !same.ClassListContains("toast-out"))
+            {
+                leaveAt[same] = Time.unscaledTime + lifetime;
+                Shake(same);
+                return;
+            }
+            var t = Ui.Div("toast", "toast-danger", "toast-anchored");
+            t.Add(Ui.Div("toast-accent"));
+            if (icon != null) t.Add(Art.Sprite(icon, Art.Px2, "", "toast-icon"));
+            t.Add(Ui.Text(text, "toast-text"));
+            Wire(t);
+            layer.Insert(layer.IndexOf(Root) + 1, t);
+            refusals[text] = t;
+            EventCallback<GeometryChangedEvent> place = null;
+            place = e =>
+            {
+                float w = t.layout.width, h = t.layout.height, lw = layer.layout.width;
+                if (float.IsNaN(w) || w <= 0 || h <= 0) return;
+                t.UnregisterCallback(place);
+                Rect wb = anchor.worldBound;
+                var p0 = layer.WorldToLocal(wb.position);
+                var r = new Rect(p0.x, p0.y, wb.width, wb.height);
+                float x = Mathf.Clamp(r.center.x - w / 2, 8f, Mathf.Max(8f, lw - w - 8f));
+                float y = r.yMin - h - 6f;
+                if (y < AboveMinY) y = r.yMax + 6f;
+                t.style.left = x;
+                t.style.top = y;
+                UiRoot.After(0.02f, () => t.AddToClassList("toast-in"));
+            };
+            t.RegisterCallback(place);
+            leaveAt[t] = Time.unscaledTime + lifetime;
+            UiRoot.After(lifetime, () => Expire(t, text));
+        }
+
+        /// <summary>A toast over a node never goes higher than this (layer px): the top bar stays clear.</summary>
+        const float AboveMinY = 70f;
+
         /// <summary>Leaves when its (possibly pushed back) time is up.</summary>
         void Expire(VisualElement t, string text)
         {

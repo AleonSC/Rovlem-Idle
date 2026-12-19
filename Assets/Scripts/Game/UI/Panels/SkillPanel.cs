@@ -1251,7 +1251,11 @@ namespace Lemrov.Unity.UI
                 card.Hit();
                 return;
             }
-            if (!game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
+            if (game.StartSkill(skill.Id, n.Id, out reason)) return;
+            // The tutorial's "that's all Hale needs" says so over the card that was clicked, with Hale's face.
+            if (Tutorial.NodeFull(game.Content, game.State, n) != null)
+                toasts.ShowAbove(card.Root, reason, Art.Load("Quests", "npc_" + game.Content.Tutorial.NpcId));
+            else toasts.Show(reason, "toast-danger");
         }
 
         /// <summary>A folding header ("[bar] Bronze · 6 recipes ▸") over the cards of one NodeDef.Group.</summary>

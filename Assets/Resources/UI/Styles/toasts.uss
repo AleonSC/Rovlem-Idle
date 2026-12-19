@@ -106,3 +106,6 @@
 .toast-shake { transition-duration: 0s; }
 /* "See-through pop-ups" setting: faded and click-through. */
 .toasts-see-through .toast-in { opacity: 0.45; }
+/* A refusal over the node that was clicked (Toasts.ShowAbove): floats above the card and rises into place. */
+.toast-anchored { position: absolute; width: 280px; margin-top: 0; translate: 0 10px; }
+.toast-anchored.toast-in { translate: 0 0; }
