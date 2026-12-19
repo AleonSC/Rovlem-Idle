@@ -15,7 +15,7 @@ namespace Lemrov.Unity.UI
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly Label coins, restock;
+        readonly Label coins, restock, restockLine;
         readonly VisualElement closed, body, stallRows, stallCard;
         readonly Dictionary<string, long> amounts = new Dictionary<string, long>();
         /// <summary>Per-frame updates for the stall card's numbers (change-only setters).</summary>
@@ -46,6 +46,10 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(clockBox, "Every stall restocks at midnight, while you're away too.");
             right.Add(clockBox);
             col.Add(Ui.Text("Buy what you don't gather. Sell what you do, for more as you rank up.", "dim"));
+            // Portrait: the top bar shows the coins and the head has no room for the clock box, so the restock time
+            // goes on its own line under the subtitle (USS shows one or the other).
+            restockLine = Ui.Text("", "dim", "small", "trade-restock-line");
+            col.Add(restockLine);
 
             closed = Ui.Text("Find the trading post first: survey the grassland west of camp on the Cartography map.", "hint");
             Root.Add(closed);
@@ -86,7 +90,12 @@ namespace Lemrov.Unity.UI
                 foreach (var g in stall.Goods) s = s.Add(st.Bank.Count(g.ItemId) > 0).Add(st.LockedItems.Contains(g.ItemId));
             if (s.Changed(ref stamp)) { BuildList(); BuildStall(); }
             Ui.SetText(coins, Format.Whole(st.Coins));
-            if (clock.Due(1f)) Ui.SetText(restock, Format.Duration(Math.Ceiling(game.TradeRestockIn().TotalSeconds)));
+            if (clock.Due(1f))
+            {
+                string left = Format.Duration(Math.Ceiling(game.TradeRestockIn().TotalSeconds));
+                Ui.SetText(restock, left);
+                Ui.SetText(restockLine, "New stock in " + left);
+            }
             foreach (var a in listLive) a();
             foreach (var a in live) a();
         }
