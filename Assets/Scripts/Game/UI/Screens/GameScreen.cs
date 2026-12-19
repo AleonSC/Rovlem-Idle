@@ -815,6 +815,8 @@ namespace Lemrov.Unity.UI
 
             // Each label is rebuilt only when the number behind it changes.
             var skillAction = action as SkillAction;
+            var farm = game.FarmSkill;
+            bool ripe = farm != null && game.RipePlots() > 0; // a crop waits: Farming's entry (and the Skills tab) lights up
             foreach (var n in navItems)
             {
                 bool active = false;
@@ -829,6 +831,7 @@ namespace Lemrov.Unity.UI
                     }
                     n.SetXp(XpTable.ProgressToNext(ss.Xp));
                     n.SetClass("untrained", ss.Xp <= 0);
+                    if (farm != null && n.SkillId == farm.Id) n.SetClass("ripe", ripe);
                     active = skillAction != null && (skillAction.Skill.Id == n.SkillId
                         || n.SkillId == SkillIds.Questing && skillAction.Node.QuestId != null);
                 }
@@ -867,6 +870,7 @@ namespace Lemrov.Unity.UI
             }
             tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0);
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
+            tabs[SkillsTab].EnableInClassList("ripe", ripe);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);
 
             if (shown != null) shown.Refresh();

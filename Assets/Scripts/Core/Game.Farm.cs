@@ -146,6 +146,14 @@ namespace Lemrov
             return PlotPlanted(plot) && PlotGrown(plot) >= ActionSeconds(PlotCrop(plot)) - 1e-9;
         }
 
+        /// <summary>Plots with a ripe crop waiting to be harvested (the Farming nav entry lights up while any do).</summary>
+        public int RipePlots()
+        {
+            int n = 0;
+            for (int i = 0; i < PlotCount; i++) if (PlotRipe(i)) n++;
+            return n;
+        }
+
         /// <summary>Plots growing this crop right now.</summary>
         public int CropsGrowing(NodeDef crop)
         {

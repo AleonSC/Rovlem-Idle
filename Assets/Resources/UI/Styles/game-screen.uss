@@ -196,6 +196,14 @@
 /* Never trained: faded until it is. */
 .nav-item.untrained { opacity: 0.6; }
 .nav-item.untrained:hover, .nav-item.untrained.selected { opacity: 1; }
+/* Farming: a crop is ripe and waiting for you. A gold edge and warm fill on the row (a tile in the
+   portrait Skills sheet, and the Skills tab), the name in bright gold. */
+.nav-item.ripe { border-color: var(--gold); background-color: var(--panel-active); }
+.nav-item.ripe .nav-label { color: var(--gold-bright); }
+.nav-item.ripe.untrained { opacity: 1; }
+.skills-sheet .nav-tile.ripe { background-color: var(--panel-active); border-color: var(--gold-bright); }
+.tab-item.ripe { background-color: var(--panel-active); }
+.tab-item.ripe .tab-label { color: var(--gold-bright); }
 /* Shop: "3 new" (upgrades you can afford) in gold instead of dim. */
 .nav-item.has-new .nav-level { color: var(--gold); -unity-font-style: bold; }
 .sidebar.collapsed .nav-icon-tile { margin-right: 0; }

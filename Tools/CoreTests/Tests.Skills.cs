@@ -37,9 +37,11 @@ static partial class Tests
         Check(!g.Plant(0, potato.Id, out why), "can't plant twice: " + why);
         g.Tick(grow / 2);
         Check(Math.Abs(g.PlotProgress01(0) - 0.5) < 1e-6 && !g.PlotRipe(0), "half grown: " + g.PlotProgress01(0));
+        Check(g.RipePlots() == 0, "nothing ripe yet");
         Check(!g.Harvest(0, out why) && why.Contains("still growing"), "can't harvest while growing: " + why);
         g.Tick(grow * 10);
         Check(g.PlotRipe(0) && g.PlotGrown(0) == grow, "ripe, and waits there");
+        Check(g.RipePlots() == 1, "one ripe plot counted");
         Check(g.State.Stats.Get(Stat.SkillSeconds("farming")) > grow, "time trained counts the field growing");
         bool heard = false;
         g.ActionCompleted += info => { if (info.NodeId == potato.Id && info.Plot == 0 && !info.Farmhand) heard = true; };

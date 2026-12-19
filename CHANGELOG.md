@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-19
+
+- Farming: while a crop is ripe and waiting, Farming's entry in the sidebar lights up gold (in portrait, its tile and the Skills tab too)
+
 ## 2026-12-18
 
 - Thieving: Stature (yours and your workers') no longer refills on its own while thieving; only tea, or the refill after a knock-out, brings it back
