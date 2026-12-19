@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Trading Post sells every tier, on a 4-hour rotation
+- Decision: stalls sell all of their skill's goods (not only tier 1-2), but each restock offers only a pick of them.
+  Restocks come every 4 hours instead of at midnight. Claude set the pick to a third of a stall's goods (at least 3),
+  random but the same for everyone, with 30 minutes of the node's output as each good's stock per restock.
+- Why: "i want to implement all the goods in the trading post but i also dont want them to be all IN the trading post
+  at once. maybe have a rotating stock every 4 hours instead of a 24 hour reset?" It adds a late-game coin sink.
+- Rejected: the daily reset with tier 1-2 only.
+
 ## 2026-12-19: Compost sold in the shop
 - Decision: compost is a shop supply (Supplies tab, Farming section), 15 coins each. The compost bin still makes it.
 - Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Claude proposed 15

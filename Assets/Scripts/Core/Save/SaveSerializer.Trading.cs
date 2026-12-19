@@ -4,8 +4,8 @@ using Lemrov.Util;
 
 namespace Lemrov.Save
 {
-    // The Trading Post (TradingPost.cs): the day of the last purchase and what was bought that day. Additive: saves
-    // without it load with full stock.
+    // The Trading Post (TradingPost.cs): the restock of the last purchase and what was bought in it. Additive: saves
+    // without it, or from before restocks rotated (a "day" instead of a "window"), load with full stock.
     public static partial class SaveSerializer
     {
         static void WriteTrading(GameState s, Dictionary<string, object> d)
@@ -13,7 +13,7 @@ namespace Lemrov.Save
             var t = s.Trade;
             var bought = new Dictionary<string, object>();
             foreach (var kv in t.Bought) if (kv.Value > 0) bought[kv.Key] = kv.Value;
-            d["trading"] = new Dictionary<string, object> { { "day", (long)t.Day }, { "bought", bought } };
+            d["trading"] = new Dictionary<string, object> { { "window", (long)t.Window }, { "bought", bought } };
         }
 
         static void ReadTrading(Dictionary<string, object> d, GameState s)
@@ -21,7 +21,8 @@ namespace Lemrov.Save
             var e = Json.GetObject(d, "trading");
             if (e == null) return;
             var t = s.Trade;
-            t.Day = (int)Math.Max(-1, Math.Min(int.MaxValue, Json.GetLong(e, "day", -1)));
+            t.Window = (int)Math.Max(-1, Math.Min(int.MaxValue, Json.GetLong(e, "window", -1)));
+            if (t.Window < 0) return;
             var bought = Json.GetObject(e, "bought");
             if (bought != null)
                 foreach (var kv in bought)
