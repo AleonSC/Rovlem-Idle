@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Combat supplies in the shop: rations and training gear
+- Decision: the shop's Supplies tab sells combat consumables and starter gear for coins: five rations healing 10, 20,
+  30, 40 and 50 (Hitpoints section); Training Arrows and Training Glyphs (with a Training Bolt spell); a Training
+  Sword; and a training armour set for each style (plate, leather, robes) "between unarmed and tier 1 gear", so they
+  have no armour tier. Real arrow and glyph tiers stay unsold.
+- Why: give coins something to buy in combat. The owner set the heals ("make the food heal 10, 20, 30, 40, 50, add 5th
+  tier") and asked for the training items in place of selling existing ammo tiers. Prices are Claude's guesses
+  (rations and ammo at 2x their sell value, gear at 5x), not yet confirmed.
+- Rejected: Claude's first draft of four rations healing 50 to 350 and existing arrows and glyphs at 2x their value.
+
 ## 2026-12-19: Compost sold in the shop
 - Decision: compost is a shop supply (Supplies tab, Farming section), 15 coins each. The compost bin still makes it.
 - Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Claude proposed 15

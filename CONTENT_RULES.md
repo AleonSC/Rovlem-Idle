@@ -53,6 +53,8 @@ pass. Finish the content instead.
       (`ArmourTiers.cs`; `Validate` checks, and that nothing else has one). It's set on the item, not worked out from
       its level, so a drop or a quest reward can give any tier. Guideline: the tier of the plate worn at about its
       level (one every 10 levels: tier 1 at 1, 2 at 10, 3 at 20 ... 10 at 90), so a tier never skips progression.
+      The one exception is training armour (`ContentDb.Training.cs`): shop-only (`ShopPrice` > 0), level 1, no tier,
+      bonuses under tier 1's (the `TrainingSupplies` test checks).
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give a monster the drop), a robe
       tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
@@ -337,7 +339,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Arrow
 - [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Ranged, in order),
-      `MaxHit > 0`, `Accuracy`, and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Keep bonuses near
+      `MaxHit > 0`, `Accuracy`, and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
+      Arrows are the exception: shop-only, added first by `ContentDb.TrainingArrow`, sprite in `art/training.py`. Keep bonuses near
       the spell of the same level so Ranged and Magic stay level (`Tools/Balance` Styles table). Ranged can't attack
       without arrows, so keep one at level 1 (`Validate()` checks).
 - [ ] An arrow is a `Misc` item with `ItemDef.Arrow`, in `GameContent.ArrowList` (`Validate()` checks); never gear,

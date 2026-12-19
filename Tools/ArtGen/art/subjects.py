@@ -22,6 +22,7 @@ from .quest_star import chart_rift, hollow_star, mine_starstone, quest_hollow_st
 from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, scythe_icon, hood_icon, pet_icon, frame_icon
 from .quest_tear import quest_beyond_the_tear, threshold_titan
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
+from .training import TRAINING_ITEMS
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
@@ -206,6 +207,8 @@ SUBJECTS = {
        for piece, fn in (("sword", gear_sword), ("helmet", gear_helmet), ("shield", gear_shield),
                          ("platelegs", gear_platelegs), ("platebody", gear_platebody))},
     "bone_helmet": ("Items", bone_helmet()),
+    # Training supplies (the shop's rations, training ammo and training gear)
+    **{k: ("Items", v) for k, v in TRAINING_ITEMS.items()},
     "troll_club": ("Items", troll_club()),
     "wyvern_shield": ("Items", gear_shield("#356150", face="#4f8a6a", boss="#c9b26a")),
     "bandit": ("Monsters", bandit()),

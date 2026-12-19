@@ -149,6 +149,13 @@ and, at 99, gloves with a perk of their own.
   second is about the same. Each monster is weak to one style (+15%).
 - **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
   drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
+- **Training supplies** (shop only, Supplies tab; bought with coins, never made or dropped): rations in the Hitpoints
+  section (Hardtack, Trail Biscuit, Trail Ration, Field Ration, Soldier's Ration: heal 10/20/30/40/50, 2/4/6/8/10
+  coins); Training Arrows (Ranged, max hit +2, accuracy +2, 2 coins) and Training Glyphs (Magic, 2 coins), cast as
+  Training Bolt (level 1, max hit +2, accuracy +2), both below the first crafted tier, so wooden arrows and Air Bolt win
+  when you have them; a Training Sword (Melee, accuracy 6, max hit 3: between the wooden sword and copper, 15 coins);
+  and a training armour set per style (plate for Melee, leather for Ranged, robes for Magic: head 10, body 25, legs 15
+  coins), each piece about half its tier 1 piece's bonuses, with no armour tier (it counts as none). Gear comes ×1/×10.
 - **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
   90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
   as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
@@ -260,8 +267,8 @@ and, at 99, gloves with a perk of their own.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost, cosmetics
-and Trading Post goods.
+encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
+training supplies (rations, training ammo and gear), cosmetics and Trading Post goods.
 
 ## Trading Post
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end

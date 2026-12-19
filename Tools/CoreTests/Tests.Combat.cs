@@ -705,7 +705,7 @@ static partial class Tests
 
     static void GlyphSpells()
     {
-        Check(content.SpellList.Count == 12 && content.SpellList[0].Id == "air_bolt" && content.SpellList[0].Level == 1, "12 spells from Air Bolt");
+        Check(content.SpellList.Count == 13 && content.SpellList[0].Id == "training_bolt" && content.SpellList[1].Id == "air_bolt" && content.SpellList[1].Level == 1, "13 spells from Training Bolt, then Air Bolt");
         foreach (var it in content.ItemList) if (it.Id.StartsWith("glyph_")) Check(content.IsMaterial(it.Id), it.Id + " is used by a spell");
 
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 }); // every attack hits for max
@@ -761,8 +761,8 @@ static partial class Tests
         // Wiki: Magic lists the spells; a glyph says which spells use it.
         var w = new Wiki(content);
         bool spells = false;
-        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Magic), g).Sections) if (sec.Title.StartsWith("Spells")) spells = sec.Lines.Count == 12;
-        Check(spells, "Magic wiki lists 12 spells");
+        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Magic), g).Sections) if (sec.Title.StartsWith("Spells")) spells = sec.Lines.Count == 13;
+        Check(spells, "Magic wiki lists 13 spells");
     }
 
     /// <summary>Every monster tops up both ammo styles with arrows and glyphs it can use at its level.</summary>
@@ -847,10 +847,11 @@ static partial class Tests
 
     static void BowArrows()
     {
-        Check(content.ArrowList.Count == 8 && content.ArrowList[0].Id == "arrow_wooden" && content.ArrowList[0].Arrow.Level == 1, "8 arrows from Wooden");
+        Check(content.ArrowList.Count == 9 && content.ArrowList[0].Id == "arrow_training" && content.ArrowList[1].Id == "arrow_wooden" && content.ArrowList[1].Arrow.Level == 1, "9 arrows from Training, then Wooden");
         foreach (var a in content.ArrowList)
         {
             Check(content.IsMaterial(a.Id), a.Id + " counts as a material (Sell all keeps it)");
+            if (a.ShopPrice > 0) continue; // Training Arrows: shop-only (TrainingSupplies)
             var r = content.Node("fletching", "fletch_" + a.Id);
             Check(r != null && r.Outputs[0].Min >= 5, a.Id + ": made in Fletching, several per action");
             long inputs = 0;
@@ -935,8 +936,8 @@ static partial class Tests
         // Wiki: Ranged lists the arrows; an arrow's page says what it does.
         var w = new Wiki(content);
         bool listed = false;
-        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Ranged), g).Sections) if (sec.Title.StartsWith("Arrows")) listed = sec.Lines.Count == 8;
-        Check(listed, "Ranged wiki lists 8 arrows");
+        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Ranged), g).Sections) if (sec.Title.StartsWith("Arrows")) listed = sec.Lines.Count == 9;
+        Check(listed, "Ranged wiki lists 9 arrows");
     }
 
     static void StyleWeapons()
@@ -1412,5 +1413,58 @@ static partial class Tests
         Check(plain.State.Stats.Get(Stat.Deaths) == 1 && plain.State.Stats.Get(Stat.Undying) == 0, "no Undying: the first hit kills");
         var saved = fight(true);
         Check(saved.State.Stats.Get(Stat.Deaths) == 1 && saved.State.Stats.Get(Stat.Undying) == 1, "Undying: up once on 1 HP, then the next hit kills");
+    }
+
+    /// <summary>The shop's training supplies: rations, training ammo and a training set per style, all below tier 1.</summary>
+    static void TrainingSupplies()
+    {
+        var rations = new[] { "hardtack", "trail_biscuit", "trail_ration", "field_ration", "soldiers_ration" };
+        for (int i = 0; i < rations.Length; i++)
+        {
+            var r = content.Item(rations[i]);
+            Check(r != null && r.Category == ItemCategory.Food && r.Heal == 10 * (i + 1) && r.ShopSkill == SkillIds.Hitpoints && r.ShopPrice > r.SellValue,
+                rations[i] + ": a Hitpoints shop ration healing " + 10 * (i + 1));
+        }
+
+        // Each training piece is shop-only, level 1, has no armour tier, and every bonus is under its tier 1 piece's.
+        var pairs = new[,] {
+            { "training_sword", "copper_sword" }, { "training_helmet", "copper_helmet" }, { "training_platebody", "copper_platebody" }, { "training_platelegs", "copper_platelegs" },
+            { "training_coif", "leather_coif" }, { "training_body", "leather_body" }, { "training_chaps", "leather_chaps" },
+            { "training_hat", "apprentice_hat" }, { "training_robe_top", "apprentice_robe_top" }, { "training_robe_bottom", "apprentice_robe_bottom" } };
+        for (int i = 0; i < pairs.GetLength(0); i++)
+        {
+            var t = content.Item(pairs[i, 0]); var one = content.Item(pairs[i, 1]);
+            Check(t != null && t.Equip != null && t.ShopPrice > t.SellValue && t.Equip.Level == 1 && t.Equip.ArmourTier == ArmourTiers.None
+                && t.Equip.Slot == one.Equip.Slot && t.Equip.SkillId == one.Equip.SkillId, pairs[i, 0] + ": shop-only level 1 gear, no armour tier, same slot and style as " + pairs[i, 1]);
+            Check(t.Equip.Accuracy + t.Equip.Strength + t.Equip.Defence > 0 && t.Equip.Accuracy <= one.Equip.Accuracy && t.Equip.Strength <= one.Equip.Strength
+                && t.Equip.Defence <= one.Equip.Defence && t.Equip.Accuracy + t.Equip.Strength + t.Equip.Defence < one.Equip.Accuracy + one.Equip.Strength + one.Equip.Defence,
+                pairs[i, 0] + ": between nothing and " + pairs[i, 1]);
+        }
+        var wooden = content.Item("wooden_sword").Equip; var sword = content.Item("training_sword").Equip;
+        Check(sword.Accuracy > wooden.Accuracy && sword.Strength > wooden.Strength, "the training sword beats the tier 0 wooden sword");
+
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 });
+        var st = g.State;
+        string why;
+        st.Bank.Add(ItemIds.Coins, 100);
+        long coins = st.Coins;
+        Check(g.BuySupply("training_sword", 1, out why) && st.Bank.Count("training_sword") == 1 && st.Coins == coins - content.Item("training_sword").ShopPrice, "buy a training sword: " + why);
+        Check(g.Equip("training_sword") && CombatStyle.Of(content, st) == SkillIds.Melee, "it's a Melee weapon");
+        Check(g.BuySupply("training_platebody", 1, out why) && g.Equip("training_platebody") && ArmourTiers.Of(content, st) == ArmourTiers.None, "training armour is worn at no tier: " + why);
+
+        // Training ammo is the weakest: any crafted arrow or Air Bolt's glyphs win.
+        st.Bank.Add("arrow_training", 5);
+        st.Bank.Add("bow_normal", 1);
+        g.Equip("bow_normal");
+        Check(Arrows.Firing(content, st).Id == "arrow_training", "training arrows fire when they're all you have");
+        st.Bank.Add("arrow_wooden", 5);
+        Check(Arrows.Firing(content, st).Id == "arrow_wooden", "wooden arrows beat training arrows");
+        st.Bank.Add("glyph_training", 5);
+        Check(Spells.BestCastable(content, st).Id == "training_bolt", "training glyphs cast Training Bolt");
+        st.Bank.Add("glyph_air", 5);
+        Check(Spells.BestCastable(content, st).Id == "air_bolt", "Air Bolt beats Training Bolt");
+        var tb = content.Spell("training_bolt"); var ab = content.Spell("air_bolt");
+        var ta = content.Item("arrow_training").Arrow; var wa = content.Item("arrow_wooden").Arrow;
+        Check(tb.MaxHit < ab.MaxHit && tb.Accuracy < ab.Accuracy && ta.MaxHit < wa.MaxHit && ta.Accuracy < wa.Accuracy, "training ammo hits weaker than the first crafted tier");
     }
 }

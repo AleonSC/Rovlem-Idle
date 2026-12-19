@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Shop: new combat supplies in the Supplies tab. Rations (Hitpoints: heal 10 to 50, 2 to 10 coins), Training Arrows (Ranged) and Training Glyphs (Magic, cast as Training Bolt), and a Training Sword plus a training armour set for each style (plate, leather, robes), weaker than tier 1 gear
 - Portrait: quest notices (a tutorial step ready to hand in to Hale, a quest step done, a quest complete) now drop down from under the top bar instead of popping up at the bottom
 - Farming: compost can now be bought in the shop (Supplies tab, Farming section) for 15 coins each
 - Trading Post (portrait): the header fits (the coins are already in the top bar; the restock time moves under the subtitle) and the stall list shows its stalls

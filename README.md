@@ -928,7 +928,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Active play: click the top-bar action, the active node card, the tended pen animal or the fight scene to work faster.
 - Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
   and the coins in a banner card at its left), three big square tabs (Supplies, Buy items, Sell items; the selected one
-  a banner card). Supplies: one section per skill, each item bought by the lot (×10, ×100; animals ×1, ×10) straight
+  a banner card). Supplies: one section per skill, each item bought by the lot (×10, ×100; animals and gear ×1, ×10) straight
   into the bank, opening on the skill being trained. Buy items: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
   (`ShopPanel.Boxes.cs`): three columns, Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman) and
   Gear (outfit, gloves), each a stack of full boxes; tools and workers are one tier box each that shows the next tier
