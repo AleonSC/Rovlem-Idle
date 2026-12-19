@@ -141,8 +141,8 @@ namespace Lemrov.Unity.UI
             var title = Ui.Div("trade-stall-title");
             title.Add(Ui.Text(sk.Name + " stall", "h2"));
             var tags = Ui.Div("row", "trade-stall-tags");
-            tags.Add(Banner.Tag(RankName(sk, rank).ToUpperInvariant(), "small"));
-            var lvTag = Banner.Tag("", "small", "dim");
+            tags.Add(Banner.Tag(RankName(sk, rank).ToUpperInvariant(), "small", "trade-stall-tag-item"));
+            var lvTag = Banner.Tag("", "small", "dim", "trade-stall-tag-item");
             tags.Add(lvTag);
             title.Add(tags);
             head.Add(title);
@@ -304,8 +304,8 @@ namespace Lemrov.Unity.UI
                 live.Add(() => Ui.SetText(count, "×" + Format.Whole(game.State.Bank.Count(id))));
                 return row;
             }
-            var some = Ui.Btn("Sell 100", () => Sell(id, 100), "btn-danger", "btn-small");
-            var all = Ui.Btn("", () => Sell(id, game.State.Bank.Count(id)), "btn-danger", "btn-small", "trade-sell-all");
+            var some = Ui.Btn("Sell 100", () => Sell(id, 100), "btn-danger", "btn-small", "trade-sell-btn");
+            var all = Ui.Btn("", () => Sell(id, game.State.Bank.Count(id)), "btn-danger", "btn-small", "trade-sell-btn", "trade-sell-all");
             side.Add(some);
             side.Add(all);
             row.Add(side);
