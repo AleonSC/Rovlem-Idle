@@ -9,6 +9,7 @@
 .trade-restock-col { flex-direction: column; }
 .trade-restock-label { font-size: 9px; letter-spacing: 1.5px; color: var(--text-dim); -unity-font-style: bold; }
 .trade-restock-time { font-size: 14px; -unity-font-style: bold; }
+.trade-restock-line { display: none; }
 
 .trade-body { flex-direction: row; flex-grow: 1; min-height: 0; }
 .trade-stalls { width: 250px; flex-shrink: 0; margin-right: 14px; padding: 12px 10px; flex-direction: column; }
@@ -80,7 +81,11 @@
 
 /* Portrait: the stall list stacks over the stall; sell rows wrap. */
 .portrait .trade-body { flex-direction: column; }
-.portrait .trade-stalls { width: auto; margin: 0 0 10px 0; max-height: 200px; }
+.portrait .trade-coins, .portrait .trade-restock { display: none; }
+.portrait .trade-restock-line { display: flex; margin-top: 2px; }
+/* A fixed height gives the stall list's carousel room to scroll (a max-height alone left it at 0). */
+.portrait .trade-stalls { width: auto; height: 210px; margin: 0 0 10px 0; padding: 8px 10px; }
+.portrait .trade-stalls-note { display: none; }
 .portrait .trade-stall-head { flex-wrap: wrap; }
 .portrait .trade-pays { width: 100%; margin-top: 10px; }
 .portrait .trade-buy { width: 46%; margin-right: 8px; }

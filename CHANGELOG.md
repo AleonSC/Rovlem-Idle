@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Trading Post (portrait): the header fits (the coins are already in the top bar; the restock time moves under the subtitle) and the stall list shows its stalls
 - Portrait: Home moved from the ☰ menu to the More tab
 - Trading Post: the greyed-out "NOT SOLD" tile for the next tier is gone from each stall's Buy row
 - Trading Post: the screen's layout now loads, so the stall list and the picked stall show, and the coin and restock boxes fit their text
