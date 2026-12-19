@@ -274,10 +274,11 @@ pet training, action queue hours, home decor and Trading Post goods.
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end
 of the tutorial. Exploring it adds a Trading Post entry under Town. One stall per gathering or processing skill (an item
 belongs to the skill whose lowest-level node makes it):
-- **Buy**: each stall sells its skill's goods made below level 20 (tier 1-2: logs and oak, copper, tin and iron,
-  shrimp and perch...) at 2× their value, the same price for everyone. Each item has a daily stock (what its node makes
-  in 30 minutes at base speed: 800 logs, 650 copper ore), refilled at midnight. Bought goods give no XP and don't
-  count as gathered. Tier 3 and up is never sold.
+- **Buy**: each stall sells every tier of its skill's goods at 2× their value, the same price for everyone, but not
+  all at once: every 4 hours (midnight, 4 AM, 8 AM... local time) each stall restocks with a new pick of a third of its
+  goods (at least 3), the same pick for everyone. Each good in the pick has a stock (what its node makes in 30 minutes
+  at base speed: 800 normal logs, 650 copper ore). Over a few days every good comes round. Bought goods give no XP and
+  don't count as gathered.
 - **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
   a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
 
