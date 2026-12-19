@@ -211,6 +211,10 @@ namespace Lemrov
 
         /// <summary>XP bonus in its skill while a pet is owned.</summary>
         public const double PetXpBonus = 0.03;
+        /// <summary>Pet training (Pets panel): coins for each level, in order. Each level adds <see cref="PetTrainingXp"/>
+        /// to that pet's XP bonus (+3% → +6%). It never makes pets come faster.</summary>
+        public static readonly long[] PetTrainingCosts = { 10000, 50000, 250000 };
+        public const double PetTrainingXp = 0.01;
 
         // Home (Home.cs)
         /// <summary>Extra damage against a monster while its ribbon hangs on a Display at home.</summary>
@@ -272,6 +276,13 @@ namespace Lemrov
         public const double ForemanRate = 0.25;
         public const long ForemanCost = 50000;
         public const int ForemanLevel = Ranks.MasterLevel;
+
+        // Action queue hours (Game.Queue.cs): the queue holds QueueBaseHours, and each hour bought adds one, up to
+        // QueueMaxHours (the offline limit).
+        public const int QueueBaseHours = 4;
+        public const int QueueMaxHours = 24;
+        /// <summary>Coins for the <paramref name="n"/>th hour bought (1-based): 500 × n² (500, 2,000 ... 200,000; 1.435M for all 20).</summary>
+        public static long QueueHourCost(int n) { return n < 1 ? 0 : 500L * n * n; }
 
         // Endless upgrades (ContentDb.Endless): late-game coin sinks with no level cap, priced against the balance bots'
         // late earnings (0.2-1M coins an hour at levels 85-90 with a full crew: Tools/Balance/run.sh 96). Each first

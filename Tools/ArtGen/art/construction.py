@@ -854,6 +854,197 @@ _SAMPLE = {
 _WALL = {"wall_shelf", "ribbon_board", "window", "hill_painting", "chandelier", "grand_ribbon_board"}
 
 
+# ---------------------------------------------------------------- decor (Art/Home/decor_<id>.png, Decor.cs)
+# Bought with coins on the Home panel. A wall is 272x39 (the wall rows and the skirting), a floor 272x9 (the rows
+# under it); the house draws them over the room's own.
+
+DW_H, DF_H = WALL_H + 1, RH - WALL_H - 1
+
+
+def _wall(fn):
+    def make(rng):
+        img = Image.new("RGBA", (RW, DW_H))
+        d = ImageDraw.Draw(img)
+        skirt = fn(d, rng)
+        _skirting(d, skirt)
+        return img
+    return make
+
+
+def _floor(fn):
+    def make(rng):
+        img = Image.new("RGBA", (RW, DF_H))
+        d = ImageDraw.Draw(img)
+        fn(d, rng)
+        return img
+    return make
+
+
+def _whitewash(d, rng):
+    d.rectangle([0, 0, RW, WALL_H], fill=hexc("#cfc6b2"))
+    for _ in range(260):  # brush streaks and plaster flecks
+        x, y = rng.randint(0, RW), rng.randint(0, WALL_H - 3)
+        d.line([x, y, x + rng.randint(2, 6), y], fill=hexc(rng.choice(["#c4baa4", "#d8d0be", "#bcb29c"])))
+    d.rectangle([0, 0, RW, 2], fill=hexc("#5a4030"))
+    return "#5a4030"
+
+
+def _green_stripes(d, rng):
+    d.rectangle([0, 0, RW, WALL_H], fill=hexc("#2e4a34"))
+    for x in range(0, RW, 8):
+        d.rectangle([x, 0, x + 2, WALL_H], fill=hexc("#3c5e42"))
+        d.line([x + 5, 0, x + 5, WALL_H], fill=hexc("#284030"))
+    d.rectangle([0, WALL_H - 10, RW, WALL_H - 9], fill=hexc("#5a4030"))  # dado rail
+    d.rectangle([0, WALL_H - 8, RW, WALL_H - 3], fill=hexc("#243a2a"))
+    return "#4a3424"
+
+
+def _red_damask(d, rng):
+    d.rectangle([0, 0, RW, WALL_H], fill=hexc("#5a1e22"))
+    for row, y in enumerate(range(3, WALL_H - 6, 9)):
+        for x in range(4 + 8 * (row % 2), RW, 16):  # a small diamond flower
+            c = hexc("#7a3036")
+            d.point((x, y - 2), fill=c); d.point((x, y + 2), fill=c)
+            d.line([x - 2, y, x + 2, y], fill=c)
+            d.point((x - 1, y - 1), fill=c); d.point((x + 1, y - 1), fill=c)
+            d.point((x - 1, y + 1), fill=c); d.point((x + 1, y + 1), fill=c)
+            d.point((x, y), fill=hexc("#b0704a"))
+    d.rectangle([0, 0, RW, 1], fill=hexc("#c49a3a"))
+    return "#3a1a14"
+
+
+def _oak_panels(d, rng):
+    d.rectangle([0, 0, RW, WALL_H], fill=hexc("#6a4a2a"))
+    for x in range(0, RW, 16):  # framed panels, two rows
+        for y0, y1 in ((3, 17), (20, WALL_H - 5)):
+            d.rectangle([x + 2, y0, x + 13, y1], fill=hexc("#7a5632"))
+            d.line([x + 2, y0, x + 13, y0], fill=hexc("#8e6a40"))
+            d.line([x + 2, y0, x + 2, y1], fill=hexc("#8e6a40"))
+            d.line([x + 13, y0, x + 13, y1], fill=hexc("#4a3018"))
+            d.line([x + 2, y1, x + 13, y1], fill=hexc("#4a3018"))
+    d.rectangle([0, 0, RW, 1], fill=hexc("#4a3018"))
+    return "#4a3018"
+
+
+def _marble_wall(d, rng):
+    d.rectangle([0, 0, RW, WALL_H], fill=hexc("#d8d4cc"))
+    for _ in range(40):  # grey veins
+        x, y = rng.randint(0, RW), rng.randint(0, WALL_H - 4)
+        for _ in range(rng.randint(4, 10)):
+            d.point((x, y), fill=hexc(rng.choice(["#a8a4a0", "#b8b4ae"])))
+            x += 1; y += rng.choice((-1, 0, 1))
+    for y in range(0, WALL_H - 2, 12):  # big slabs
+        d.line([0, y, RW, y], fill=hexc("#bcb8b0"))
+        off = 24 if (y // 12) % 2 else 0
+        for x in range(off, RW, 48):
+            d.line([x, y, x, y + 11], fill=hexc("#bcb8b0"))
+    return "#8a8680"
+
+
+def _gilded(d, rng):
+    d.rectangle([0, 0, RW, WALL_H], fill=hexc("#2a1e3a"))
+    for x in range(0, RW, 16):  # gold pilasters and lozenges
+        d.rectangle([x, 0, x + 1, WALL_H], fill=GOLD_DK)
+        d.line([x, 0, x, WALL_H], fill=GOLD)
+        cx, cy = x + 8, 16
+        d.polygon([(cx, cy - 5), (cx + 4, cy), (cx, cy + 5), (cx - 4, cy)], fill=GOLD_DK)
+        d.polygon([(cx, cy - 3), (cx + 2, cy), (cx, cy + 3), (cx - 2, cy)], fill=GOLD)
+        d.point((cx, cy - 2), fill=GOLD_LT)
+    d.rectangle([0, 0, RW, 2], fill=GOLD_DK)
+    d.line([0, 1, RW, 1], fill=GOLD)
+    d.rectangle([0, WALL_H - 6, RW, WALL_H - 5], fill=GOLD_DK)
+    return "#9a7224"
+
+
+def _flagstone(d, rng):
+    d.rectangle([0, 0, RW, DF_H], fill=hexc("#5a5650"))
+    for y in (0, 4):
+        off = rng.randint(0, 10)
+        d.line([0, y + 4, RW, y + 4], fill=hexc("#3a3632"))
+        for x in range(-off, RW, rng.choice((11, 13))):
+            d.line([x, y, x, y + 3], fill=hexc("#3a3632"))
+            d.point((x + 3, y + 1), fill=hexc("#6a6660"))
+    d.line([0, 0, RW, 0], fill=hexc("#24201c"))
+
+
+def _checker(d, rng):
+    for i, x in enumerate(range(0, RW, 4)):
+        for j, y in enumerate(range(1, DF_H, 4)):
+            d.rectangle([x, y, x + 3, y + 3], fill=hexc("#e4dccc" if (i + j) % 2 else "#2a2624"))
+    d.line([0, 0, RW, 0], fill=hexc("#1a1612"))
+
+
+def _parquet(d, rng):
+    d.rectangle([0, 0, RW, DF_H], fill=hexc("#8a5a32"))
+    for i, x in enumerate(range(0, RW, 6)):  # herringbone-ish blocks
+        for j, y in enumerate(range(1, DF_H, 4)):
+            c = "#9a6a3a" if (i + j) % 2 else "#7a4e2a"
+            if (i + j) % 2:
+                d.rectangle([x, y, x + 5, y + 1], fill=hexc(c))
+            else:
+                d.rectangle([x, y, x + 1, y + 3], fill=hexc(c))
+    d.line([0, 0, RW, 0], fill=hexc("#2a180c"))
+
+
+def _marble_floor(d, rng):
+    d.rectangle([0, 0, RW, DF_H], fill=hexc("#e8e4dc"))
+    for x in range(0, RW, 12):
+        d.line([x, 1, x, DF_H], fill=hexc("#b8b4ac"))
+    d.line([0, 5, RW, 5], fill=hexc("#b8b4ac"))
+    for _ in range(30):
+        x, y = rng.randint(0, RW), rng.randint(1, DF_H - 1)
+        d.line([x, y, x + rng.randint(1, 3), y], fill=hexc("#c8c4bc"))
+    d.line([0, 0, RW, 0], fill=hexc("#6a6660"))
+
+
+def _royal_carpet(d, rng):
+    d.rectangle([0, 0, RW, DF_H], fill=hexc("#1e2a6a"))
+    d.line([0, 2, RW, 2], fill=GOLD_DK)
+    d.line([0, DF_H - 2, RW, DF_H - 2], fill=GOLD_DK)
+    for x in range(4, RW, 8):
+        d.point((x, 5), fill=GOLD)
+        d.point((x - 1, 5), fill=GOLD_DK); d.point((x + 1, 5), fill=GOLD_DK)
+    d.line([0, 0, RW, 0], fill=hexc("#0e1430"))
+
+
+DECOR = {
+    "decor_wall_whitewash": _wall(_whitewash), "decor_wall_green_stripes": _wall(_green_stripes),
+    "decor_wall_red_damask": _wall(_red_damask), "decor_wall_oak_panels": _wall(_oak_panels),
+    "decor_wall_marble": _wall(_marble_wall), "decor_wall_gilded": _wall(_gilded),
+    "decor_floor_flagstone": _floor(_flagstone), "decor_floor_checker": _floor(_checker),
+    "decor_floor_parquet": _floor(_parquet), "decor_floor_marble": _floor(_marble_floor),
+    "decor_floor_royal_carpet": _floor(_royal_carpet),
+}
+
+
+def decor(dest):
+    """Art/Home/decor_<id>.png, plus out/home_decor.png: the Hall with each wall paired with a floor, at 3x."""
+    imgs = {}
+    for did, fn in DECOR.items():
+        img = fn(random.Random(did))
+        img.save(os.path.join(dest, did + ".png"))
+        imgs[did] = img
+    walls = [k for k in DECOR if k.startswith("decor_wall_")]
+    floors = [k for k in DECOR if k.startswith("decor_floor_")]
+    rows = []
+    for i, w in enumerate(walls):
+        f = floors[i % len(floors)]
+        img = ROOMS["room_hall"](random.Random("room_hall"))
+        img.alpha_composite(imgs[w], (0, 0))
+        img.alpha_composite(imgs[f], (0, DW_H))
+        rows.append((w[len("decor_wall_"):] + " + " + f[len("decor_floor_"):], img.resize((RW * 3, RH * 3), Image.NEAREST)))
+    sheet = Image.new("RGBA", (RW * 3 + 20, sum(r.height + 26 for _, r in rows) + 10), hexc("#12100e"))
+    dr = ImageDraw.Draw(sheet)
+    y = 10
+    for name, r in rows:
+        dr.text((10, y), name, font=font(13), fill=hexc("#a8977e"))
+        sheet.alpha_composite(r, (10, y + 18))
+        y += r.height + 26
+    path = os.path.join(OUT, "home_decor.png")
+    sheet.save(path)
+    print(path)
+
+
 def rooms():
     """Art/Home/room_<id>.png (the house's room backdrops), plus out/home_rooms.png: each room at 3x with sample
     furniture placed (pieces at max(2, width) x 16 px square, centred on their cells)."""
@@ -887,3 +1078,4 @@ def rooms():
     path = os.path.join(OUT, "home_rooms.png")
     sheet.save(path)
     print(path)
+    decor(dest)

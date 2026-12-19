@@ -30,6 +30,32 @@ namespace Lemrov
         /// <summary>Actions (or attacks) done in the pet's skill when it dropped.</summary>
         public long SkillActions;
         public bool FoundOffline;
+        /// <summary>Training levels bought with coins (0..<see cref="PetTraining.MaxLevel"/>).</summary>
+        public int Training;
+    }
+
+    /// <summary>Pet training: coins raise an owned pet's XP bonus (<see cref="GameRules.PetTrainingCosts"/>).</summary>
+    public static class PetTraining
+    {
+        public static int MaxLevel { get { return GameRules.PetTrainingCosts.Length; } }
+
+        /// <summary>Coins for the next level after <paramref name="level"/>; 0 when maxed.</summary>
+        public static long NextCost(int level)
+        {
+            return level >= 0 && level < MaxLevel ? GameRules.PetTrainingCosts[level] : 0;
+        }
+
+        /// <summary>The pet's XP bonus at this training level.</summary>
+        public static double Bonus(PetDef pet, int level)
+        {
+            return pet.XpBonus + Math.Max(0, Math.Min(level, MaxLevel)) * GameRules.PetTrainingXp;
+        }
+
+        /// <summary>The pet's XP bonus as owned (its record's training), or its base bonus when not found.</summary>
+        public static double Bonus(PetDef pet, PetRecord rec)
+        {
+            return Bonus(pet, rec != null ? rec.Training : 0);
+        }
     }
 
     public static class PetChance

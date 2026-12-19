@@ -40,6 +40,7 @@ static partial class Tests
     static void QueueGoalFound()
     {
         var g = NewGame();
+        g.State.QueueHoursBought = GameRules.QueueMaxHours - GameRules.QueueBaseHours;
         g.Enqueue(QueueEntry.Skill("thieving", "npc_farmer", 120));
         g.SetQueuedGoal(0, QueueLimit.Found);
         var e = g.State.Queue[0];

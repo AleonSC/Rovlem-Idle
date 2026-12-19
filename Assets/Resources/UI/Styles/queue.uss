@@ -19,6 +19,7 @@
 .queue-plan-free { margin: 0 0 2px 0; padding: 0; font-size: 12px; color: var(--text-dim); }
 .queue-plan-free.danger-text { color: var(--danger-light); }
 .queue-plan-end { margin: 0 0 2px auto; padding: 0; font-size: 12px; color: var(--text); }
+.queue-hour-btn { margin: 0 0 0 8px; }
 .queue-track {
     flex-direction: row; height: 34px; overflow: hidden;
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);

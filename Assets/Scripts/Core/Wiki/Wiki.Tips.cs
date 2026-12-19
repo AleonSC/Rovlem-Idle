@@ -80,9 +80,10 @@ namespace Lemrov
                 var ps = c.Skill(pet.SkillId);
                 string sn = ps != null ? ps.Name : pet.SkillId;
                 tip.Subtitle = "Pet · " + sn;
-                top.Stats.Add(new WikiStat("+" + Format.Percent(pet.XpBonus), sn + " xp", ToneGood));
-                top.Stats.Add(new WikiStat("~" + GameRules.PetAverageHours + "h", sn + " per drop"));
                 PetRecord rec;
+                st.Pets.TryGetValue(pet.Id, out rec);
+                top.Stats.Add(new WikiStat("+" + Format.Percent(PetTraining.Bonus(pet, rec)), sn + " xp", ToneGood));
+                top.Stats.Add(new WikiStat("~" + GameRules.PetAverageHours + "h", sn + " per drop"));
                 tip.Notice = st.Pets.TryGetValue(pet.Id, out rec)
                     ? new WikiLine("Found " + rec.FoundUtc.ToString("d MMM yyyy", CultureInfo.InvariantCulture), "", null, ToneGood)
                     : new WikiLine("Not found yet", "", null, ToneBad);

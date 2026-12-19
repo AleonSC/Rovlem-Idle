@@ -424,10 +424,11 @@ namespace Lemrov
         public double PetXpMultiplier(string skillId)
         {
             var pet = Content.PetForSkill(skillId);
-            double m = pet != null && State.Pets.ContainsKey(pet.Id) ? 1 + pet.XpBonus : 1;
+            PetRecord rec;
+            double m = pet != null && State.Pets.TryGetValue(pet.Id, out rec) ? 1 + PetTraining.Bonus(pet, rec) : 1;
             // The Lantern Shade (the Reaper's Hall): every combat style's XP too.
             if (CombatStyle.IsStyle(skillId))
-                foreach (var p in Content.PetList) if (p.AllCombat && State.Pets.ContainsKey(p.Id)) m += p.XpBonus;
+                foreach (var p in Content.PetList) if (p.AllCombat && State.Pets.TryGetValue(p.Id, out rec)) m += PetTraining.Bonus(p, rec);
             return m;
         }
 

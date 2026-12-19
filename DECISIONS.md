@@ -22,6 +22,15 @@ Entry format:
   (rations and ammo at 2x their sell value, gear at 5x), not yet confirmed.
 - Rejected: Claude's first draft of four rations healing 50 to 350 and existing arrows and glyphs at 2x their value.
 
+## 2026-12-19: New coin sinks: pet training, queue hours, home decor
+- Decision: add pet training (coins raise a found pet's XP bonus, +3% to +6% in three levels), action queue hours
+  (the queue starts at 4 hours, +1 hour at a time for coins, up to 24), and home decor (wallpaper and floors).
+  Existing saves also drop to 4 hours; steps already queued keep their time.
+- Why: the owner wants more things to spend coins on ("do both but make the queue upgradeable from 4 hours. add 1
+  hour hour increments with cash"). Prices are Claude's proposal.
+- Rejected: paid bank tabs (takes away something free), paying to chart Cartography tiles and buying pets outright
+  (both break Fair XP).
+
 ## 2026-12-19: Endless late-game shop lines
 - Decision: add three uncapped coin sinks per skill: Treatise (+2% speed a level, 1M ×1.18, after Encyclopedia/Training
   20), Crew drills (+5% per hired worker a level, 2M ×1.25, after the fifth worker, no XP) and Abundance (Surplus past

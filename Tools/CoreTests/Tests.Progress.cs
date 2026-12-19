@@ -315,6 +315,28 @@ static partial class Tests
         Check(Completion.Sources(content, "ore_copper").Count == 4, "copper: mining (rock and Copper Hills Seam) + armoured dummy + goblin");
     }
 
+    static void PetTrainingBuys()
+    {
+        var g = NewGame();
+        var pet = content.PetForSkill("mining");
+        string why;
+        Check(!g.TrainPet(pet.Id, out why) && why.Contains("Find"), "a missing pet can't be trained: " + why);
+        g.DevSetPet(pet.Id, true);
+        double before = g.PetXpMultiplier("mining");
+        Check(Math.Abs(before - (1 + GameRules.PetXpBonus)) < 1e-9, "untrained: +3%");
+        Check(!g.TrainPet(pet.Id, out why) && why.Contains("coins"), "needs coins: " + why);
+        long total = 0;
+        foreach (var c in GameRules.PetTrainingCosts) total += c;
+        g.State.Bank.Add(ItemIds.Coins, total + 7);
+        for (int i = 0; i < PetTraining.MaxLevel; i++) Check(g.TrainPet(pet.Id, out why), "level " + (i + 1) + ": " + why);
+        Check(g.State.Coins == 7 && g.State.Stats.Get(Stat.PetTrainingCoins) == total, "paid every level");
+        Check(g.PetTrainingLevel(pet.Id) == PetTraining.MaxLevel && !g.TrainPet(pet.Id, out why) && why == "Fully trained", "maxed: " + why);
+        Check(Math.Abs(g.PetXpMultiplier("mining") - (1 + GameRules.PetXpBonus + PetTraining.MaxLevel * GameRules.PetTrainingXp)) < 1e-9, "trained: +6%");
+        Check(Math.Abs(g.PetXpMultiplier("woodcutting") - 1) < 1e-9, "only its own skill");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.Pets[pet.Id].Training == PetTraining.MaxLevel, "training saved");
+    }
+
     static void PetsDrop()
     {
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
