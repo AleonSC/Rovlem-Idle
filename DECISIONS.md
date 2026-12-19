@@ -14,8 +14,8 @@ Entry format:
 
 ## 2026-12-19: Compost sold in the shop
 - Decision: compost is a shop supply (Supplies tab, Farming section), 15 coins each. The compost bin still makes it.
-- Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Price picked by Claude,
-  not the owner: about three times the 5 Weeds it replaces, enough that the bin stays the cheap way.
+- Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Claude proposed 15
+  coins (about three times the 5 Weeds it replaces, so the bin stays the cheap way); the owner kept it ("Keep 15 coins").
 
 ## 2026-12-19: Phone notifications, asked on first launch, per profile
 - Decision: local phone notifications (no server) for: queue finished, defeated in combat, offline limit reached, crops
