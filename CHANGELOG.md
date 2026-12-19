@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Shop: three late-game lines with no level cap, for coins that had nothing left to buy. Treatise (after Encyclopedia or Training 20): +2% speed a level, from 1M. Crew drills (after hiring the fifth worker): each hired worker makes 5% more items a level, from 2M. Abundance (processing skills, after Surplus 10): +1% chance a level to double output, from 2M
 - Portrait: quest notices (a tutorial step ready to hand in to Hale, a quest step done, a quest complete) now drop down from under the top bar instead of popping up at the bottom
 - Farming: compost can now be bought in the shop (Supplies tab, Farming section) for 15 coins each
 - Trading Post (portrait): the header fits (the coins are already in the top bar; the restock time moves under the subtitle) and the stall list shows its stalls

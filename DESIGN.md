@@ -41,6 +41,10 @@ and, at 99, gloves with a perk of their own.
   - Master (60 + a 25K fee; Sailing: a ship instead): hire workers and a foreman (Thieving has no foreman).
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills.
+- **Late game (no level cap)**: once a line is finished, an endless one opens to spend late coins on. Treatise
+  (after Encyclopedia or Training 20): +2% speed a level, from 1M, ×1.18 a level. Crew drills (after the fifth
+  worker; not Farming): each hired worker makes +5% items a level (no XP), from 2M, ×1.25. Abundance (processing,
+  after Surplus 10): +1% double output a level, from 2M, ×1.2. A first level costs about 1-5 hours of late earnings.
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP; each swings on their own, so a thieving worker who
   gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
   keeps gathering at 25% speed on one node while you do something else.
@@ -260,7 +264,7 @@ and, at 99, gloves with a perk of their own.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost, cosmetics
+encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost, cosmetics
 and Trading Post goods.
 
 ## Trading Post

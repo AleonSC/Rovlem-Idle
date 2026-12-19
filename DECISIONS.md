@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Endless late-game shop lines
+- Decision: add three uncapped coin sinks per skill: Treatise (+2% speed a level, 1M ×1.18, after Encyclopedia/Training
+  20), Crew drills (+5% per hired worker a level, 2M ×1.25, after the fifth worker, no XP) and Abundance (Surplus past
+  10, +1% double output a level, 2M ×1.2). Prices are Claude's first guesses, priced against the balance bots' late
+  earnings (0.2-1M+/h at levels 85-90, with tens of millions unspent by 96 h).
+- Why: the owner picked "All three" of the proposed sinks: after a skill's shop is maxed only overtime, temp workers
+  and cosmetics were left to buy.
+- Rejected: Treatise only.
+
 ## 2026-12-19: Compost sold in the shop
 - Decision: compost is a shop supply (Supplies tab, Farming section), 15 coins each. The compost bin still makes it.
 - Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Claude proposed 15

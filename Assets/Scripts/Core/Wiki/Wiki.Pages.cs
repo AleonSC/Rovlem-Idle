@@ -731,7 +731,7 @@ namespace Lemrov
             p.Summary = u.Description + ".";
             var o = p.NewSection("Overview");
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
-            o.Add("Type", UpgradeDef.KindName(u.Kind) + (u.Kind == UpgradeKind.Tool ? " (every tier you own stacks)" : u.Repeatable ? " (repeatable)" : ""));
+            o.Add("Type", UpgradeDef.KindName(u.Kind) + (u.Kind == UpgradeKind.Tool ? " (every tier you own stacks)" : u.Endless ? " (no level cap)" : u.Repeatable ? " (repeatable)" : ""));
             o.Add("Level needed", s.Name + " " + u.LevelRequired, null, st.Level(s.Id) >= u.LevelRequired ? ToneGood : ToneBad);
             var master = Ranks.Top(s);
             if (master != null && (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman))
@@ -740,9 +740,10 @@ namespace Lemrov
             if (u.Requires != null)
             {
                 var req = c.Upgrade(u.Requires);
-                o.Add("Requires", req.Name, Find(WikiKind.Upgrade, req.Id), st.UpgradeLevel(req.Id) > 0 ? ToneGood : ToneBad);
+                int needLvl = u.RequiresMaxed ? req.MaxLevel : 1;
+                o.Add("Requires", req.Name + (u.RequiresMaxed ? " level " + req.MaxLevel : ""), Find(WikiKind.Upgrade, req.Id), st.UpgradeLevel(req.Id) >= needLvl ? ToneGood : ToneBad);
             }
-            o.Add("Owned", u.MaxLevel == 1 ? (lvl > 0 ? "Yes" : "No") : lvl + " / " + u.MaxLevel, null, lvl > 0 ? ToneGood : 0);
+            o.Add("Owned", u.MaxLevel == 1 ? (lvl > 0 ? "Yes" : "No") : u.Endless ? "Level " + lvl : lvl + " / " + u.MaxLevel, null, lvl > 0 ? ToneGood : 0);
             if (lvl < u.MaxLevel) o.Add(u.MaxLevel > 1 ? "Next level costs" : "Costs", Format.Whole(u.CostAt(lvl)) + "g");
             foreach (var m in u.Materials)
             {
@@ -750,7 +751,13 @@ namespace Lemrov
                 o.Add("Also costs", Format.Whole(m.Count) + " " + Format.Plural(ItemName(m.ItemId), m.Count),
                     Find(WikiKind.Item, m.ItemId), lvl > 0 ? 0 : own >= m.Count ? ToneGood : ToneBad);
             }
-            if (u.MaxLevel > 1)
+            if (u.Endless)
+            {
+                long ten = 0;
+                for (int i = lvl; i < lvl + 10; i++) ten += u.CostAt(i);
+                o.Add("Next 10 levels cost", Format.Whole(ten) + "g");
+            }
+            else if (u.MaxLevel > 1)
             {
                 long all = 0;
                 for (int i = lvl; i < u.MaxLevel; i++) all += u.CostAt(i);
@@ -759,6 +766,7 @@ namespace Lemrov
             var b = g.Boosts(s.Id);
             if (u.Kind == UpgradeKind.Thrift) o.Add("Your shop keep chance", Format.Percent(b.KeepChance));
             else if (u.Kind == UpgradeKind.Surplus) o.Add("Your shop extra resource chance", Format.Percent(b.ExtraChance));
+            else if (u.Kind == UpgradeKind.Drill) o.Add("Each hired worker makes", "×" + (1 + b.DrillBonus).ToString("0.##", CultureInfo.InvariantCulture));
             else if (u.Kind == UpgradeKind.Foreman)
             {
                 var node = g.ForemanNode(s.Id);

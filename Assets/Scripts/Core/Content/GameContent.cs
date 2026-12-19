@@ -725,8 +725,16 @@ namespace Lemrov
                 // Speed divides action and attack times: zero or less would make them zero or negative.
                 if (u.Kind == UpgradeKind.Efficiency || u.Kind == UpgradeKind.Worker)
                     need(u.Value > 0, u.Id + ": " + u.Kind + " value per level must be > 0");
-                if (u.Kind == UpgradeKind.Thrift || u.Kind == UpgradeKind.Surplus)
+                if (u.Kind == UpgradeKind.Thrift) need(!u.Endless, u.Id + ": Thrift can't be endless (keep chance has a cap: GameRules.PreserveCap)");
+                if ((u.Kind == UpgradeKind.Thrift || u.Kind == UpgradeKind.Surplus) && !u.Endless)
                     need(u.Value > 0 && u.Value * u.MaxLevel <= 0.5, u.Id + ": chance per level must be > 0 and at most 50% when maxed");
+                if (u.Endless || u.Kind == UpgradeKind.Drill)
+                {
+                    need(u.Value > 0 && u.CostGrowth > 1, u.Id + ": an endless upgrade needs a value per level > 0 and a cost that grows");
+                    var r0 = u.Requires == null ? null : Upgrade(u.Requires);
+                    need(r0 != null && (u.RequiresMaxed || r0.MaxLevel == 1), u.Id + ": an endless upgrade opens after a line is finished (Requires a maxed upgrade)");
+                }
+                need(!u.RequiresMaxed || (u.Requires != null && !Upgrade(u.Requires).Endless), u.Id + ": RequiresMaxed needs a Requires with a cap");
                 var req = u.Requires == null ? null : Upgrade(u.Requires);
                 need(req == null || req.SkillId == u.SkillId, u.Id + ": requires " + u.Requires + " from another skill");
                 // Walk the chain: a loop makes every upgrade in it impossible to buy.
