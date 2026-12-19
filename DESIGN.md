@@ -21,7 +21,7 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 |---|---|
 | Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
 | Processing (8) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction |
-| Combat (4) | Melee, Ranged, Magic, Hitpoints |
+| Combat (4) | Melee, Archery, Sorcery, Hitpoints |
 | Other (1) | Questing (quests only) |
 
 Levels go to 99. Every skill drops a pet. Each gathering and processing skill also has a skilling outfit (+5% XP)
@@ -68,10 +68,10 @@ and, at 99, gloves with a perk of their own.
 - **Meat**: Husbandry animals from the bank → raw meat (Cooking's Butchery) → meat dishes, each healing a little more
   than the fish of the same level (Roast Chicken 32 to Bison Roast 335).
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
-- **Ranged**: logs + feathers (+ bars from bronze up) → arrows (Fletching); Crafting carves bows, Fletching strings them.
-- **Magic**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
-- **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Ranged), robes from cloth and glyphs
-  (Crafting, Magic).
+- **Archery**: logs + feathers (+ bars from bronze up) → arrows (Fletching); Crafting carves bows, Fletching strings them.
+- **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
+- **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Archery), robes from cloth and glyphs
+  (Crafting, Sorcery).
 - **Totems** (Crafting): logs + feathers boost skilling XP; logs + bones boost combat XP. Worn in two pockets.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
@@ -154,37 +154,37 @@ and, at 99, gloves with a perk of their own.
 ## Combat
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
 - **HP**: 100 at Hitpoints 1, +10 a level (1,080 at 99). Monster max hits (by monster level) and food heals (by size) are scaled to match the old balance.
-- **Styles**: the weapon picks it. Melee (sword), Ranged (bow, uses arrows), Magic (staff, uses glyphs). Damage per
+- **Styles**: the weapon picks it. Melee (sword), Archery (bow, uses arrows), Sorcery (staff, uses glyphs). Damage per
   second is about the same. Each monster is weak to one style (+15%).
-- **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Ranged), The Stick You Found As A Kid (a wand, Magic), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
+- **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Archery), The Stick You Found As A Kid (a wand, Sorcery), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
   drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
 - **Training supplies** (shop only, Supplies tab; bought with coins, never made or dropped): rations in the Hitpoints
   section (Hardtack, Trail Biscuit, Trail Ration, Field Ration, Soldier's Ration: heal 10/20/30/40/50, 2/4/6/8/10
-  coins); Training Arrows (Ranged, max hit +2, accuracy +2, 2 coins) and Training Glyphs (Magic, 2 coins), cast as
+  coins); Training Arrows (Archery, max hit +2, accuracy +2, 2 coins) and Training Glyphs (Sorcery, 2 coins), cast as
   Training Bolt (level 1, max hit +2, accuracy +2), both below the first crafted tier, so wooden arrows and Air Bolt win
   when you have them; a Training Sword (Melee, accuracy 6, max hit 3: between the wooden sword and copper, 15 coins);
-  and a training armour set per style (plate for Melee, leather for Ranged, robes for Magic: head 10, body 25, legs 15
+  and a training armour set per style (plate for Melee, leather for Archery, robes for Sorcery: head 10, body 25, legs 15
   coins), each piece about half its tier 1 piece's bonuses, with no armour tier (it counts as none). Each set has its
-  own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Ranged), and a
-  novice's floppy cap, patched smock and baggy trousers (Magic). Gear comes ×1/×10.
+  own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Archery), and a
+  novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear comes ×1/×10.
 - **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
   90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
   as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
-  style (Melee, Ranged, Magic), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
-  Ranged, a sword or plate on Melee, a staff or robes on Magic). The Combat panel, top to bottom:
+  style (Melee, Archery, Sorcery), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
+  Archery, a sword or plate on Melee, a staff or robes on Sorcery). The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
   your equipped weapon, helmet, body, legs and shield, your outfit hidden under them; with a sword you stand on guard,
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
-  Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Ranged/
-  Magic, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
+  Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
+  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
   town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
   cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
   its hit range on you, e.g. "20-81 dmg"), time and xp per kill, Loot and Fight.
-- **Combat style pages** (Melee, Ranged, Magic): one window with Abilities / Skill tree tabs.
+- **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
 - **Hitpoints page**: a Vitals card (HP with the auto-eat line, the after-kill eat line, damage taken, food healing, auto-eat line,
@@ -200,11 +200,11 @@ and, at 99, gloves with a perk of their own.
   (dropping on a full slot swaps; drag one off the strip to remove), on the style's page; in a fight the first ready one fires on your attack, else a plain attack. Cooldowns 8-45 s.
   - Melee: Heavy Strike (200%), Shield Bash (stun: skips an enemy attack), Rend (bleed), Whirlwind (3 hits), Riposte
     (strikes back after a miss), Execute (300% under 25% HP), Battle Cry (+20% damage and accuracy for 10 s).
-  - Ranged: Power Shot (200%), Pinning Shot (stun), Volley (3 arrows at 70%), Aimed Shot (can't miss, 150%), Hunter's
+  - Archery: Power Shot (200%), Pinning Shot (stun), Volley (3 arrows at 70%), Aimed Shot (can't miss, 150%), Hunter's
     Mark (no shot; +20% damage taken for 10 s), Kill Shot (300% under 25% HP), Barrage (next 4 shots 50% faster).
-  - Magic: Arcane Bolt (200%, 2 casts), Frost Bind (stun), Ignite (burn), Chain Lightning (3 bolts at 70%), Ward
+  - Sorcery: Arcane Bolt (200%, 2 casts), Frost Bind (stun), Ignite (burn), Chain Lightning (3 bolts at 70%), Ward
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
-  - Ranged and Magic abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
+  - Archery and Sorcery abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
   item: copper, leather and apprentice robes are tier 1 (worn at 1), then bronze/studded/initiate 2 (10), iron/hard

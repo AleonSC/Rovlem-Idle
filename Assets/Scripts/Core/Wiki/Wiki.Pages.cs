@@ -117,7 +117,7 @@ namespace Lemrov
             if (it.Arrow != null)
             {
                 bool firing = Arrows.Firing(g.Content, st) == it;
-                o.Add("Arrow", Arrows.Describe(it.Arrow) + "  ·  Ranged Lv " + it.Arrow.Level + (firing ? "  ·  your bow is firing these" : ""), null,
+                o.Add("Arrow", Arrows.Describe(it.Arrow) + "  ·  Archery Lv " + it.Arrow.Level + (firing ? "  ·  your bow is firing these" : ""), null,
                     firing ? ToneGood : st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
             }
             GearLines(o, it, g);
@@ -165,7 +165,7 @@ namespace Lemrov
             foreach (var sp in c.SpellList)
                 foreach (var gl in sp.Glyphs)
                     if (gl.ItemId == it.Id)
-                        uses.Add("Magic: " + sp.Name, gl.Count + " per cast  ·  Magic Lv " + sp.Level, Find(WikiKind.Skill, SkillIds.Magic),
+                        uses.Add("Sorcery: " + sp.Name, gl.Count + " per cast  ·  Sorcery Lv " + sp.Level, Find(WikiKind.Skill, SkillIds.Magic),
                             st.Level(SkillIds.Magic) >= sp.Level ? 0 : ToneBad);
             RankUses(uses, it.Id, g);
             foreach (var q in c.QuestList)
@@ -179,7 +179,7 @@ namespace Lemrov
                         foreach (var i in step.Node.Inputs)
                             if (i.ItemId == it.Id) uses.Add("Quest: " + q.Name, "needs " + i.Count + " per action at " + step.Node.Name + "  ·  " + step.Count + " actions", ql, qTone);
                 }
-            if (it.Arrow != null) uses.Add("Ranged: ammo", "a bow fires the best arrow you have, one per shot  ·  Ranged Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
+            if (it.Arrow != null) uses.Add("Archery: ammo", "a bow fires the best arrow you have, one per shot  ·  Archery Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
                 st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
             if (it.Potion != null) uses.Add(Potions.KindName(it.Potion.Kind) + " potion", "put it on the potion belt (top bar): " + Potions.Describe(it.Potion));
             if (it.Dedication != null) uses.Add("Altar", "dedicate it to your patron in Devotion (level " + Devotion.AltarLevel + "): +" + Format.Whole(it.Dedication.Favor)
@@ -312,7 +312,7 @@ namespace Lemrov
                     break;
                 case SkillKind.Combat:
                     p.Summary = "Combat is idle: you and a monster attack on your own timers until one falls. The damage you deal trains your combat style and Hitpoints; kills drop loot into the bank.";
-                    how.Add("Style", "your weapon picks the style: Melee, Ranged or Magic (no weapon: Melee)");
+                    how.Add("Style", "your weapon picks the style: Melee, Archery or Sorcery (no weapon: Melee)");
                     how.Add("Gear", "accuracy and defence change your hit and dodge odds; strength raises your max hit");
                     how.Add("Food", "eaten automatically below " + Format.Percent(PlayerHealth.AutoEatAt(c, st)) + " HP"
                         + (PlayerHealth.AutoEatAt(c, st) > GameRules.AutoEatThreshold ? " (" + Format.Percent(GameRules.AutoEatThreshold) + " base; Watchful raises it)" : ""));
@@ -422,7 +422,7 @@ namespace Lemrov
                 if (s.Id == SkillIds.Ranged && c.ArrowList.Count > 0)
                 {
                     var firing = Arrows.Firing(c, st);
-                    var ars = p.NewSection("Arrows (made in Fletching; a bow fires the best you have, no arrows, no Ranged; a starter bow needs none)");
+                    var ars = p.NewSection("Arrows (made in Fletching; a bow fires the best you have, no arrows, no Archery; a starter bow needs none)");
                     foreach (var a in c.ArrowList)
                         ars.Add(a.Name + (a == firing ? "  (firing)" : ""), "Lv " + a.Arrow.Level + "  ·  " + Arrows.Describe(a.Arrow) + "  ·  " + Format.Whole(st.Bank.Count(a.Id)) + " in the bank",
                             Find(WikiKind.Item, a.Id), ss.Level >= a.Arrow.Level ? (a == firing ? ToneGood : 0) : ToneBad);
@@ -430,7 +430,7 @@ namespace Lemrov
                 if (s.Id == SkillIds.Magic && c.SpellList.Count > 0)
                 {
                     var picked = Spells.Picked(c, st);
-                    var sps = p.NewSection("Spells (Combat → Spell, uses glyphs from Inscription; no glyphs, no Magic; a starter wand needs none)");
+                    var sps = p.NewSection("Spells (Combat → Spell, uses glyphs from Inscription; no glyphs, no Sorcery; a starter wand needs none)");
                     foreach (var sp in c.SpellList)
                     {
                         bool ok = ss.Level >= sp.Level;

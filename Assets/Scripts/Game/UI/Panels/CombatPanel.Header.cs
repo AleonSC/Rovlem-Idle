@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The Combat panel's header, drawn like a skill page's (<see cref="SkillPanel"/>) for the style you fight with: the
     /// style's badge (its art in a frame edged in its colour, "LV 34" on top, its name below), the xp line and bar, the
-    /// proficiency bar and line, and the proficiency button. It follows the style bar (Melee, Ranged or Magic).
+    /// proficiency bar and line, and the proficiency button. It follows the style bar (Melee, Archery or Sorcery).
     /// </summary>
     public sealed partial class CombatPanel
     {

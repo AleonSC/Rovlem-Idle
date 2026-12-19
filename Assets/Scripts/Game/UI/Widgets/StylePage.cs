@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The body of a combat style's skill page (Melee, Ranged, Magic): one full-width card with Abilities / Skill tree
+    /// The body of a combat style's skill page (Melee, Archery, Sorcery): one full-width card with Abilities / Skill tree
     /// tabs (<see cref="AbilitiesCard"/>, <see cref="SkillTreeView"/>). A style without abilities shows only its tree.
     /// The open tab is remembered per style for the session.
     /// </summary>

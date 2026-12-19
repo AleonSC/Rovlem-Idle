@@ -21,9 +21,9 @@ namespace Lemrov
         /// <summary>The stance picked for <see cref="Style"/>, or null (plain attacks).</summary>
         public StanceDef Stance;
         public GearTotals Gear;
-        /// <summary>The spell the next attack casts (Magic, picked, glyphs in the bank), or null.</summary>
+        /// <summary>The spell the next attack casts (Sorcery, picked, glyphs in the bank), or null.</summary>
         public SpellDef Spell;
-        /// <summary>The arrow the next shot fires (Ranged, in the bank), or null.</summary>
+        /// <summary>The arrow the next shot fires (Archery, in the bank), or null.</summary>
         public ItemDef Arrow;
         /// <summary>Your armour tier (<see cref="ArmourTiers.Of"/>).</summary>
         public int ArmourTier;
@@ -158,7 +158,7 @@ namespace Lemrov
         }
 
         /// <summary>Seconds between your attacks: the style's speed, cut by its skill tree and its shop training
-        /// (Melee, Ranged or Magic Training).</summary>
+        /// (Melee, Archery or Sorcery Training).</summary>
         public static double AttackSeconds(GameContent c, GameState s)
         {
             string style = CombatStyle.Of(c, s);
@@ -606,7 +606,7 @@ namespace Lemrov
             if (!MonsterAlive) return;
             var st = Game.State;
             var c = Game.Content;
-            // Ranged and Magic need ammo: out of it, the fight stops (and says why) instead of swinging for nothing.
+            // Archery and Sorcery need ammo: out of it, the fight stops (and says why) instead of swinging for nothing.
             string noAmmo = Game.AmmoProblem();
             if (noAmmo != null) { Game.StopAction(noAmmo); return; }
             Game.RefillPotion(PotionKind.Combat); // a potion brewed since the last one ran out

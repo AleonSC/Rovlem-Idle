@@ -65,9 +65,9 @@ namespace Lemrov
         public const double ActiveClickFraction = 0.15;
 
         // Combat
-        /// <summary>Seconds between Melee attacks (also bare hands). Ranged and Magic have their own.</summary>
+        /// <summary>Seconds between Melee attacks (also bare hands). Archery and Sorcery have their own.</summary>
         public const double PlayerAttackSeconds = 2.4;
-        /// <summary>Ranged: quicker, lighter hits. Magic: slow, heavy hits. Damage per second is about the same.</summary>
+        /// <summary>Archery: quicker, lighter hits. Sorcery: slow, heavy hits. Damage per second is about the same.</summary>
         public const double RangedAttackSeconds = 2.0;
         public const double RangedDamage = 0.85;
         public const double MagicAttackSeconds = 3.0;

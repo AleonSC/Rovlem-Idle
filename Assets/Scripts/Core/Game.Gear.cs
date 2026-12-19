@@ -62,14 +62,14 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>Pick the spell the Magic style casts (null = none). Null if done, else why not.</summary>
+        /// <summary>Pick the spell the Sorcery style casts (null = none). Null if done, else why not.</summary>
         public string SetSpell(string spellId)
         {
             if (spellId != null)
             {
                 var sp = Content.Spell(spellId);
                 if (sp == null) return "Unknown spell";
-                if (State.Level(SkillIds.Magic) < sp.Level) return sp.Name + " needs Magic level " + sp.Level;
+                if (State.Level(SkillIds.Magic) < sp.Level) return sp.Name + " needs Sorcery level " + sp.Level;
             }
             State.SpellId = spellId;
             InvalidateStats();
@@ -93,7 +93,7 @@ namespace Lemrov
 
         /// <summary>
         /// Fight with a style: its gear set becomes the combat set (<see cref="GearSets.CombatKey"/>), put on now if you
-        /// wear a combat set. A loadout with no weapon of the style gets your best one from the bank. Ranged and Magic
+        /// wear a combat set. A loadout with no weapon of the style gets your best one from the bank. Archery and Sorcery
         /// need one (Melee can fight bare-handed). Null if done, else why not.
         /// </summary>
         public string UseStyle(string style)
@@ -128,7 +128,7 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Null if your style can attack now, else why not (<see cref="Ammo"/>): Ranged needs arrows, Magic a spell and
+        /// Null if your style can attack now, else why not (<see cref="Ammo"/>): Archery needs arrows, Sorcery a spell and
         /// its glyphs. With a staff and no spell picked, it first picks the best spell the bank has glyphs for.
         /// </summary>
         public string AmmoProblem()
@@ -328,8 +328,8 @@ namespace Lemrov
             return best;
         }
 
-        /// <summary>True if the bank holds what this style attacks with: arrows for Ranged, glyphs for a castable
-        /// spell for Magic. Melee (or a non-combat tool) needs nothing.</summary>
+        /// <summary>True if the bank holds what this style attacks with: arrows for Archery, glyphs for a castable
+        /// spell for Sorcery. Melee (or a non-combat tool) needs nothing.</summary>
         bool HasAmmoFor(string style)
         {
             if (style == SkillIds.Ranged) return Arrows.Best(Content, State) != null;

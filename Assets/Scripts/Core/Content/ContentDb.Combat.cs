@@ -10,10 +10,10 @@ namespace Lemrov
         static void Combat(GameContent c)
         {
             // ---- Combat skills ----
-            // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
+            // Melee, Archery and Sorcery are the combat styles: the weapon you wear picks one (CombatStyle.cs).
             Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f").HowTo = "Close-range combat style. Trains while you fight with a melee weapon (blades, clubs); raises your accuracy and max hit. Spend its skill points in its skill tree.";
-            Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").HowTo = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Fletching (the best your Ranged level allows). The Oddly-Shaped Bow needs none but hits weaker. Spend its skill points in its skill tree.";
-            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").HowTo = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. The Stick You Found As A Kid needs no glyphs but hits weaker. Spend its skill points in its skill tree.";
+            Skill(c, SkillIds.Ranged, "Archery", SkillKind.Combat, "#a8c24a").HowTo = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Fletching (the best your Archery level allows). The Oddly-Shaped Bow needs none but hits weaker. Spend its skill points in its skill tree.";
+            Skill(c, SkillIds.Magic, "Sorcery", SkillKind.Combat, "#6a6ae8").HowTo = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. The Stick You Found As A Kid needs no glyphs but hits weaker. Spend its skill points in its skill tree.";
             SkillTrees(c);
             MeleeAbilities(c);
             RangedAbilities(c);
@@ -218,7 +218,7 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Ranged and Magic supplies from every fight, so the two ammo styles aren't fed only by Fletching and
+        /// Archery and Sorcery supplies from every fight, so the two ammo styles aren't fed only by Fletching and
         /// Inscription. Each monster drops arrows a Ranger of its level can fire plus a log or feathers to fletch more,
         /// and glyphs for the spells of its level plus bark, silverbark or cloth to make more glyphs and robes.
         /// Small stacks: a top-up, not a replacement for the skills, except a monster's signature material (CONTENT_RULES:
@@ -259,7 +259,7 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Magic spells, one per glyph: what the Magic style attacks with (no spell, no attack). Each cast uses one glyph of its own element plus one
+        /// Sorcery spells, one per glyph: what the Sorcery style attacks with (no spell, no attack). Each cast uses one glyph of its own element plus one
         /// supporting glyph (Air Bolt needs only air), and adds a flat max hit and accuracy bonus to your staff.
         /// </summary>
         static void MagicSpells(GameContent c)
@@ -288,7 +288,7 @@ namespace Lemrov
         /// <summary>
         /// The skill tree of each combat style: three branches (columns) of three talents. A talent needs 3 ranks in
         /// the one above it. One point every 3 levels (33 at 99) against 45 ranks, so a tree can't be filled.
-        /// Melee leans on staying alive, Ranged on speed and accuracy, Magic on big hits.
+        /// Melee leans on staying alive, Archery on speed and accuracy, Sorcery on big hits.
         /// </summary>
         static void SkillTrees(GameContent c)
         {
@@ -326,7 +326,7 @@ namespace Lemrov
             Ab(c, "battle_cry", "Battle Cry", AbilityKind.BattleCry, 80, 40, 0.2, "+20% damage and accuracy for 10s", 1, 10);
         }
 
-        /// <summary>Ranged's abilities (precision and tempo). Ammo = arrows each fires. Ids are saved: don't rename.</summary>
+        /// <summary>Archery's abilities (precision and tempo). Ammo = arrows each fires. Ids are saved: don't rename.</summary>
         static void RangedAbilities(GameContent c)
         {
             string r = SkillIds.Ranged;
@@ -339,7 +339,7 @@ namespace Lemrov
             Ab(c, r, "barrage", "Barrage", AbilityKind.Haste, 80, 40, 0.5, "Your next 4 shots come 50% faster", 4);
         }
 
-        /// <summary>Magic's abilities (burns, wards, healing). Ammo = casts of your picked spell's glyphs. Ids are saved.</summary>
+        /// <summary>Sorcery's abilities (burns, wards, healing). Ammo = casts of your picked spell's glyphs. Ids are saved.</summary>
         static void MagicAbilities(GameContent c)
         {
             string m = SkillIds.Magic;

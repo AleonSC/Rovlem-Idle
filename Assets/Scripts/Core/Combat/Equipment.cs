@@ -17,8 +17,8 @@ namespace Lemrov
         public int Accuracy;
         public int Strength;
         public int Defence;
-        /// <summary>Weapons: the combat style it fights with (Melee, Ranged or Magic), whose level it needs.
-        /// Armour: the style it is made for (plate Melee, leather Ranged, robes Magic) or null; its accuracy and max hit
+        /// <summary>Weapons: the combat style it fights with (Melee, Archery or Sorcery), whose level it needs.
+        /// Armour: the style it is made for (plate Melee, leather Archery, robes Sorcery) or null; its accuracy and max hit
         /// only count while you fight with that style (<see cref="Gear.Counts"/>), its defence always. Style armour needs
         /// <see cref="Level"/> in its own style; pieces for no one style (jewellery) in any one (<see cref="CombatStyle.BestLevel"/>).</summary>
         public string SkillId;
@@ -94,7 +94,7 @@ namespace Lemrov
             return have < e.Level ? "Requires " + Requirement(c, e) : null;
         }
 
-        /// <summary>"Ranged level 20" (weapons and style armour), or for any-style pieces "Melee, Ranged or Magic level 20".</summary>
+        /// <summary>"Archery level 20" (weapons and style armour), or for any-style pieces "Melee, Archery or Sorcery level 20".</summary>
         public static string Requirement(GameContent c, EquipStats e)
         {
             var sk = c.Skill(e.SkillId);

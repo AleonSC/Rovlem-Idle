@@ -35,7 +35,7 @@ namespace Lemrov.Unity.UI
             styleBody = BuildStyleBar();
             barRotation = BarBtn(bar, "ROTATION", "Your abilities: which fire, in what order", () =>
                 barPopup = Popup.Open(barRotation.Root, Art.Skill(StyleShown), "Rotation", null, rotationBody, "combat-rotation-popup"));
-            barStyle = BarBtn(bar, "STYLE", "Fight with Melee, Ranged or Magic; the stance or spell; the skill tree", () =>
+            barStyle = BarBtn(bar, "STYLE", "Fight with Melee, Archery or Sorcery; the stance or spell; the skill tree", () =>
                 barPopup = Popup.Open(barStyle.Root, Art.Skill(StyleShown), "Style", null, styleBody, "combat-style-popup"));
             barFood = BarBtn(bar, "FOOD", "The food you eat in combat", () => foodBox.OpenPicker(barFood.Root));
             barGear = BarBtn(bar, "GEAR", "Your combat gear: the style's " + GearSets.PresetCount + " loadouts", () => OpenGear(barGear.Root));
@@ -116,7 +116,7 @@ namespace Lemrov.Unity.UI
                 : rotation.Count == 1 ? rotation[0].Name : rotation[0].Name + " +" + (rotation.Count - 1));
             SetChips(barRotation, all.Count == 0 ? Chips() : Chips(rotation.Count + " / " + slots + " slots", null));
 
-            // Style: "Melee · Cautious" and the stance's trades (Magic: the spell and its casts left).
+            // Style: "Melee · Cautious" and the stance's trades (Sorcery: the spell and its casts left).
             Art.Set(barStyle.Icon, Art.Skill(style));
             string styleName = c.Skill(style) != null ? c.Skill(style).Name : style;
             bool free = style == CombatStyle.Of(c, st) && Ammo.Free(c, st);

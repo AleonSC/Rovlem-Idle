@@ -3,13 +3,13 @@ using System.Collections.Generic;
 namespace Lemrov
 {
     /// <summary>
-    /// An arrow (<see cref="ItemDef.Arrow"/>): the Ranged style's ammo. Bows fire the best arrow the bank holds that your
-    /// Ranged level allows; each shot uses one and adds <see cref="MaxHit"/> to your flat max hit (before the style's
+    /// An arrow (<see cref="ItemDef.Arrow"/>): the Archery style's ammo. Bows fire the best arrow the bank holds that your
+    /// Archery level allows; each shot uses one and adds <see cref="MaxHit"/> to your flat max hit (before the style's
     /// damage and talents) and <see cref="Accuracy"/> to your gear accuracy. No arrows, no shot: the fight stops.
     /// </summary>
     public sealed class ArrowDef
     {
-        /// <summary>Ranged level needed to fire it.</summary>
+        /// <summary>Archery level needed to fire it.</summary>
         public int Level { get; set; }
         /// <summary>Flat max hit bonus.</summary>
         public int MaxHit { get; set; }
@@ -19,13 +19,13 @@ namespace Lemrov
 
     public static class Arrows
     {
-        /// <summary>The arrow your next shot fires: the bow is worn (Ranged style) and the bank holds it. Else null.</summary>
+        /// <summary>The arrow your next shot fires: the bow is worn (Archery style) and the bank holds it. Else null.</summary>
         public static ItemDef Firing(GameContent c, GameState s)
         {
             return CombatStyle.Of(c, s) == SkillIds.Ranged && !Ammo.Free(c, s) ? Best(c, s) : null;
         }
 
-        /// <summary>The best arrow in the bank your Ranged level allows (the list is in level order), whatever you hold.</summary>
+        /// <summary>The best arrow in the bank your Archery level allows (the list is in level order), whatever you hold.</summary>
         public static ItemDef Best(GameContent c, GameState s)
         {
             ItemDef best = null;
@@ -42,7 +42,7 @@ namespace Lemrov
         }
     }
 
-    /// <summary>What Ranged and Magic use up: arrows and glyphs. Melee needs nothing, nor does a tier 0 weapon.</summary>
+    /// <summary>What Archery and Sorcery use up: arrows and glyphs. Melee needs nothing, nor does a tier 0 weapon.</summary>
     public static class Ammo
     {
         /// <summary>True while the worn weapon needs no ammo (<see cref="EquipStats.NoAmmo"/>): no arrows or glyphs are
@@ -66,7 +66,7 @@ namespace Lemrov
             {
                 if (Spells.Casting(c, s, style) != null) return null;
                 var sp = Spells.Picked(c, s);
-                return sp == null ? "Magic needs a spell and its glyphs: make glyphs in Inscription, then pick a spell in Combat"
+                return sp == null ? "Sorcery needs a spell and its glyphs: make glyphs in Inscription, then pick a spell in Combat"
                     : "Out of glyphs for " + sp.Name + " (" + Spells.Cost(c, sp) + " per cast)";
             }
             return null;
