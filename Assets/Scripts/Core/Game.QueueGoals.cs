@@ -64,7 +64,7 @@ namespace Lemrov
             var e = State.Queue[index];
             double sec = e.Limit == QueueLimit.Found ? QueueFindSeconds(e, 0.9) : QueueStopSeconds(e) * 1.1;
             if (sec < 0 || double.IsInfinity(sec) || double.IsNaN(sec)) return false;
-            int m = (int)Math.Ceiling(Math.Min(sec / 60.0, QueueEntry.MaxTotalMinutes) / 15.0 - 1e-9) * 15;
+            int m = (int)Math.Ceiling(Math.Min(sec / 60.0, QueueCapMinutes) / 15.0 - 1e-9) * 15;
             m = Math.Max(15, Math.Min(e.Minutes + QueueMinutesFree, m));
             if (m != e.Minutes) { e.Minutes = m; if (QueueChanged != null) QueueChanged(); }
             return true;

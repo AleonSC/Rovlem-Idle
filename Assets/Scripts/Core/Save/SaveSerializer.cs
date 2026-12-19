@@ -101,6 +101,7 @@ namespace Lemrov.Save
                 {
                     { "found", Time(kv.Value.FoundUtc) }, { "seconds", kv.Value.SkillSeconds },
                     { "actions", kv.Value.SkillActions }, { "offline", kv.Value.FoundOffline },
+                    { "training", (long)kv.Value.Training },
                 };
             d["pets"] = pets;
 
@@ -194,6 +195,7 @@ namespace Lemrov.Save
             foreach (var e in s.Queue) queue.Add(QueueToJson(e));
             d["queue"] = queue;
             if (s.QueueActive != null) d["queueActive"] = QueueToJson(s.QueueActive);
+            d["queueHours"] = (long)s.QueueHoursBought;
         }
 
         /// <summary>Cosmetics, theme colours and the player's look.</summary>
@@ -492,6 +494,7 @@ namespace Lemrov.Save
                         SkillSeconds = Json.GetDouble(e, "seconds"),
                         SkillActions = Json.GetLong(e, "actions"),
                         FoundOffline = Json.GetBool(e, "offline"),
+                        Training = (int)Math.Max(0, Math.Min(PetTraining.MaxLevel, Json.GetLong(e, "training"))),
                     };
                 }
 
@@ -708,6 +711,7 @@ namespace Lemrov.Save
                     if (e != null) s.Queue.Add(e);
                 }
             s.QueueActive = QueueFromJson(Json.GetObject(d, "queueActive"));
+            s.QueueHoursBought = Math.Max(0, Math.Min(GameRules.QueueMaxHours - GameRules.QueueBaseHours, Json.GetInt(d, "queueHours")));
         }
 
         /// <summary>Thieving, combat, worn gear and gear sets, areas, talents and totem stacks.</summary>

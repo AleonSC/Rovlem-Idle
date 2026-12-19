@@ -24,6 +24,24 @@ Entry format:
 - Rejected (for now): extending the combat side-rate test to arrows and glyphs ("leave it for now"); the coin income
   gap between skills and Fighter deaths ("deal with later").
 
+## 2026-12-19: New coin sinks: pet training, queue hours, home decor
+- Decision: add pet training (coins raise a found pet's XP bonus, +3% to +6% in three levels), action queue hours
+  (the queue starts at 4 hours, +1 hour at a time for coins, up to 24), and home decor (wallpaper and floors).
+  Existing saves also drop to 4 hours; steps already queued keep their time.
+- Why: the owner wants more things to spend coins on ("do both but make the queue upgradeable from 4 hours. add 1
+  hour hour increments with cash"). Prices are Claude's proposal.
+- Rejected: paid bank tabs (takes away something free), paying to chart Cartography tiles and buying pets outright
+  (both break Fair XP).
+
+## 2026-12-19: Endless late-game shop lines
+- Decision: add three uncapped coin sinks per skill: Treatise (+2% speed a level, 1M ×1.18, after Encyclopedia/Training
+  20), Crew drills (+5% per hired worker a level, 2M ×1.25, after the fifth worker, no XP) and Abundance (Surplus past
+  10, +1% double output a level, 2M ×1.2). Prices are Claude's first guesses, priced against the balance bots' late
+  earnings (0.2-1M+/h at levels 85-90, with tens of millions unspent by 96 h).
+- Why: the owner picked "All three" of the proposed sinks: after a skill's shop is maxed only overtime, temp workers
+  and cosmetics were left to buy.
+- Rejected: Treatise only.
+
 ## 2026-12-19: Trading Post sells every tier, on a 4-hour rotation
 - Decision: stalls sell all of their skill's goods (not only tier 1-2), but each restock offers only a pick of them.
   Restocks come every 4 hours instead of at midnight. Claude set the pick to a third of a stall's goods (at least 3),

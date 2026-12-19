@@ -213,6 +213,7 @@ static partial class Tests
         foreach (var a in content.AreaList)
             if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
+        foreach (var d in Decor.All) if (!File.Exists(art + "Home/decor_" + d.Id + ".png")) missing.Add("Home/decor_" + d.Id);
         // Quests: an icon per quest, a portrait per NPC, a sprite per quest node, and each boss's sprite and fight clips.
         foreach (var q in content.QuestList) if (!File.Exists(art + "Quests/" + q.Id + ".png")) missing.Add("Quests/" + q.Id);
         foreach (var n in content.NpcList) if (!File.Exists(art + "Quests/npc_" + n.Id + ".png")) missing.Add("Quests/npc_" + n.Id);
@@ -230,8 +231,7 @@ static partial class Tests
         // Shop: tools have their own icon; know-how and workers share one (Art.Upgrade); scene workers per axe tier.
         foreach (var u in content.UpgradeList)
         {
-            string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow"
-                : u.Kind == UpgradeKind.Thrift ? "thrift" : u.Kind == UpgradeKind.Surplus ? "surplus" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
+            string id = UpgradeDef.SharedArt(u) ?? u.Id;
             if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
         }
         // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.

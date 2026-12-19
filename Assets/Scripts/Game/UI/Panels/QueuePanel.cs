@@ -19,12 +19,15 @@ namespace Lemrov.Unity.UI
         readonly VisualElement list;
         readonly Button startBtn, pauseBtn, clearBtn;
         readonly VisualElement track;
-        readonly Label planTime, planFree, planEnd;
+        readonly Label planTime, planFree, planEnd, intro;
+        readonly VisualElement ticks;
+        readonly Button hourBtn;
+        int ticksFor = -1;
         readonly List<PlanSeg> planSegs = new List<PlanSeg>();
         long planStamp;
         bool dirty = true;
         long statusStamp;
-        Throttle rowCheck, planCheck;
+        Throttle rowCheck, planCheck, hourCheck;
         readonly System.Action onQueueChanged;
         readonly List<RowNotes> rowNotes = new List<RowNotes>();
         /// <summary>The waiting step whose editor is open (by reference, so it stays open when moved).</summary>
@@ -57,7 +60,8 @@ namespace Lemrov.Unity.UI
 
             VisualElement btns, col;
             var header = Banner.Head(Art.Sprite(Art.Skill("queue"), 0, "Queue"), "Action queue", out btns, out col, "queue-head");
-            col.Add(Ui.Text("Plan up to 24 hours. Each step runs until its goal or its time cap, then the next starts. Works offline.", "dim", "small"));
+            intro = Ui.Text("", "dim", "small");
+            col.Add(intro);
             btns.AddToClassList("queue-buttons");
             startBtn = Ui.Btn("Start queue", StartClicked, "btn-primary");
             pauseBtn = Ui.Btn("Pause", () => { game.PauseQueue(); dirty = true; });
@@ -77,17 +81,13 @@ namespace Lemrov.Unity.UI
             line.Add(planFree);
             planEnd = Ui.Text("", "queue-plan-end");
             line.Add(planEnd);
+            // Buy one more hour of queue (GameRules.QueueHourCost), up to the 24-hour offline limit.
+            hourBtn = Ui.Btn("", () => { string why; game.BuyQueueHour(out why); }, "btn-small", "queue-hour-btn");
+            line.Add(hourBtn);
             plan.Add(line);
             track = Ui.Div("queue-track");
             plan.Add(track);
-            var ticks = Ui.Div("queue-ticks");
-            for (int h = 0; h <= 24; h += 3)
-            {
-                var t = Ui.Text(h + "h", "queue-tick");
-                t.style.left = Length.Percent(h / 24f * 100f);
-                t.EnableInClassList("last", h == 24);
-                ticks.Add(t);
-            }
+            ticks = Ui.Div("queue-ticks");
             plan.Add(ticks);
             var legend = Ui.Div("queue-legend");
             legend.Add(Ui.Div("queue-legend-solid"));
@@ -113,13 +113,16 @@ namespace Lemrov.Unity.UI
         public override void Refresh()
         {
             if (dirty) { dirty = false; Build(); }
+            int hours = game.QueueHours;
+            if (hours != ticksFor) BuildTicks(hours);
+            if (hourCheck.Due(1f)) SetHourButton();
             if (rowCheck.Due(0.5f)) foreach (var n in rowNotes) FillNotes(n);
             double planned = game.QueueSecondsPlanned;
             bool due = planCheck.Due(2f);
             if (new Stamp().Add(Math.Floor(planned / 60)).Add(planSegs.Count).Changed(ref planStamp) || due)
             {
                 Ui.SetText(planTime, Format.Minutes((int)Math.Ceiling(planned / 60 - 1e-9)));
-                Ui.SetText(planFree, "at most, of 24h · " + Format.Minutes(game.QueueMinutesFree) + " free");
+                Ui.SetText(planFree, "at most, of " + game.QueueHours + "h · " + Format.Minutes(game.QueueMinutesFree) + " free");
                 planFree.EnableInClassList("danger-text", game.QueueMinutesFree < 1);
                 SizePlanSegments();
             }
@@ -312,7 +315,47 @@ namespace Lemrov.Unity.UI
             planSegs.Add(seg);
         }
 
-        /// <summary>Width = the step's time cap out of 24 h (the running step: its time left); the solid part = the time
+        /// <summary>Hour ticks under the track for a queue of <paramref name="hours"/> (every 1, 2 or 3 hours), and the
+        /// intro line; the track and its segments are scaled to the same hours.</summary>
+        void BuildTicks(int hours)
+        {
+            ticksFor = hours;
+            ticks.Clear();
+            int every = hours <= 8 ? 1 : hours <= 16 ? 2 : 3;
+            for (int h = 0; h <= hours; h += every)
+            {
+                var t = Ui.Text(h + "h", "queue-tick");
+                t.style.left = Length.Percent(h / (float)hours * 100f);
+                t.EnableInClassList("last", h == hours);
+                ticks.Add(t);
+            }
+            if (hours % every != 0)
+            {
+                var t = Ui.Text(hours + "h", "queue-tick", "last");
+                t.style.left = Length.Percent(100f);
+                ticks.Add(t);
+            }
+            Ui.SetText(intro, "Plan up to " + hours + " hours. Each step runs until its goal or its time cap, then the next starts. Works offline.");
+            dirty = true;
+            SetHourButton();
+        }
+
+        /// <summary>"+1 hour · 2,000 coins": ready look when affordable, hidden once the queue holds 24 hours.</summary>
+        void SetHourButton()
+        {
+            long cost = game.NextQueueHourCost;
+            hourBtn.style.display = cost > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (cost <= 0) return;
+            Ui.SetText(hourBtn, "+1 hour · " + Format.Whole(cost) + " coins");
+            string why = game.CanBuyQueueHour();
+            bool can = why == null;
+            hourBtn.SetEnabled(can);
+            hourBtn.EnableInClassList("btn-primary", can);
+            hourBtn.EnableInClassList("btn-secondary", !can);
+            HoverCard.Hint(hourBtn, can ? "The queue holds one more hour (up to " + GameRules.QueueMaxHours + ")" : why);
+        }
+
+        /// <summary>Width = the step's time cap out of the queue's hours (the running step: its time left); the solid part = the time
         /// its goal is expected to take. Also "expected done in".</summary>
         void SizePlanSegments()
         {
@@ -324,7 +367,7 @@ namespace Lemrov.Unity.UI
                 double cap = e == active ? e.SecondsLeft : e.Minutes * 60.0;
                 double exp = Expected(e, cap);
                 expected += exp;
-                seg.Root.style.width = Length.Percent((float)Math.Max(0, Math.Min(100, cap / (QueueEntry.MaxTotalMinutes * 60.0) * 100)));
+                seg.Root.style.width = Length.Percent((float)Math.Max(0, Math.Min(100, cap / (game.QueueCapMinutes * 60.0) * 100)));
                 seg.Fill.style.width = Length.Percent((float)(cap <= 0 ? 100 : Math.Min(100, exp / cap * 100)));
                 Ui.SetText(seg.Text, SegText(e, cap));
             }

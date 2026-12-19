@@ -20,7 +20,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster suggests (a label: gear stats decide the fight). |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
-| `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
+| `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. `PetTraining`: coins raise an owned pet's bonus (`GameRules.PetTrainingCosts`, saved on the record; rules in `Game.PetTraining.cs`). |
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
@@ -103,8 +103,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   piece (`QueueEntry.AnyGear`), optionally "only if new to me" (one-of-a-kind items always are; a step whose item you
   own is skipped). Items count only when the queue's own action gains or uses them (`Game.queueCounting`, set around
   the action's tick and clicks; `GainItem` and `TakeInputs` report to `QueueGained`/`QueueUsed`), so sales, foremen
-  and plots don't. The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's left of the running
-  step plus every waiting step's cap. "+ Queue" shortens a step to fit, or refuses when full. A step also ends if its
+  and plots don't. The whole queue fits in its hours (`Game.QueueCapMinutes`: 4, plus hours
+  bought with coins up to 24, `GameRules.QueueHourCost`; saved as `queueHours`): what's left of the running
+  step plus every waiting step's cap. Steps planned past a smaller cap keep their time. "+ Queue" shortens a step to fit, or refuses when full. A step also ends if its
   action stops (out of materials, knocked out). Then the next step starts. `Game.QueueStopSeconds` estimates a goal
   at today's speed (combat: `CombatFormulas.SecondsPerKill`; finds: the average wait, with `QueueFindOdds` /
   `QueueFindSeconds` for the chance within a time, Poisson); the timeline, row estimates, "Fit goal" / "For 90%"
@@ -131,6 +132,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Thrift / Surplus** (processing skills only): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to proficiency's chances (Thrift in `Game.KeepChance`, Surplus in `Game.ExtraChance`).
+  - **Endless late-game lines** (no level cap: `UpgradeDef.Endless`, MaxLevel = `GameRules.EndlessMaxLevel`; prices in
+    `GameRules`, capped at `MaxUpgradeCost`). Each opens once a line is finished (`Requires`, with `RequiresMaxed` for a
+    repeatable): **Treatise** (`<skill>_treatise`, Efficiency kind, after Encyclopedia/Training 20) +2% speed a level,
+    1M ×1.18; **Crew drills** (`<skill>_drill`, `UpgradeKind.Drill`, after the fifth worker; not Farming) each hired worker
+    makes +5% a level (`SkillBoosts.HiredPower`; XP share still 1 / WorkerPower), 2M ×1.25; **Abundance**
+    (`<skill>_abundance`, Surplus kind, processing only, after Surplus 10) +1% double output a level, 2M ×1.2. The shop
+    and wiki show "Level N" for them, never "N / max".
   - **Overtime** (not in the shop: a small worker button in the bottom-left corner of the skill's work scene, shown once a
     worker is hired, opens a popup; `OvertimeWindow.cs`, `Game.BuyOvertime`): pay for 1 h shifts (up to 8 h booked;
     Max books as many as fit and you can pay, `Game.OvertimeMaxShifts`). While it runs the button goes gold with the time left beside it. Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
@@ -654,12 +662,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
   against that monster. `Home.Normalize` cleans a loaded house. The panel opens from the top bar (`#home`).
+  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
+  coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
+  (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
 
 ### Goals and collection
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)` with the real time it took
   (boosted speed, less what clicks skipped), so it averages one per 30 hours of training whatever the node or
   speed-ups, and can only drop once. Combat attacks roll for the style skill's pet and the
-  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. In a skill's work scene the
+  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill, +1% more per training level
+  bought with coins (`PetTraining`, up to 3). In a skill's work scene the
   owned pet sits beside the player and hops on each of their hits (see Work scene).
 - **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
   pets get theirs automatically.
@@ -1099,8 +1111,8 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
   shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 6th worker is one more row in the worker list).
-  Tool icons are `Upgrades/<upgradeId>` in `Tools/ArtGen/art/shop.py`; worker icons are `Upgrades/worker<N>`; Thrift/Surplus share
-  `Upgrades/thrift` and `Upgrades/surplus`. Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
+  Tool icons are `Upgrades/<upgradeId>` in `Tools/ArtGen/art/shop.py`; worker icons are `Upgrades/worker<N>`; the rest share
+  one icon per line (`UpgradeDef.SharedArt`: thrift, surplus, treatise, drill, abundance, foreman, knowhow). Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in
   USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds, buttons and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)

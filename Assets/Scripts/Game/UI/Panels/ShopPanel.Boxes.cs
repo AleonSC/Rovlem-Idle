@@ -23,6 +23,7 @@ namespace Lemrov.Unity.UI
                 Group("Crew", null);
                 TierBox("Workers", "hired", UpgradeKind.Worker);
                 Boxes(UpgradeKind.Foreman);
+                Boxes(UpgradeKind.Drill);
             }
             Group("Gear", null);
             BuildOutfit();
@@ -110,10 +111,15 @@ namespace Lemrov.Unity.UI
             return char.ToUpperInvariant(m[0]) + m.Substring(1);
         }
 
-        /// <summary>A repeatable upgrade's levels in a box: a gold bar and "4 / 20".</summary>
+        /// <summary>A repeatable upgrade's levels in a box: a gold bar and "4 / 20" (an endless one: "Level 4", no bar).</summary>
         static VisualElement LevelTrack(int level, int max)
         {
             var row = Ui.Div("shop-level-track");
+            if (max >= GameRules.EndlessMaxLevel)
+            {
+                row.Add(Ui.Text("Level " + level + "  ·  no cap", "shop-level-text"));
+                return row;
+            }
             var bar = new Bar("shop-level-bar");
             bar.Set(max <= 0 ? 0 : (double)level / max);
             row.Add(bar);

@@ -80,9 +80,10 @@ namespace Lemrov
                 var ps = c.Skill(pet.SkillId);
                 string sn = ps != null ? ps.Name : pet.SkillId;
                 tip.Subtitle = "Pet · " + sn;
-                top.Stats.Add(new WikiStat("+" + Format.Percent(pet.XpBonus), sn + " xp", ToneGood));
-                top.Stats.Add(new WikiStat("~" + GameRules.PetAverageHours + "h", sn + " per drop"));
                 PetRecord rec;
+                st.Pets.TryGetValue(pet.Id, out rec);
+                top.Stats.Add(new WikiStat("+" + Format.Percent(PetTraining.Bonus(pet, rec)), sn + " xp", ToneGood));
+                top.Stats.Add(new WikiStat("~" + GameRules.PetAverageHours + "h", sn + " per drop"));
                 tip.Notice = st.Pets.TryGetValue(pet.Id, out rec)
                     ? new WikiLine("Found " + rec.FoundUtc.ToString("d MMM yyyy", CultureInfo.InvariantCulture), "", null, ToneGood)
                     : new WikiLine("Not found yet", "", null, ToneBad);
@@ -190,8 +191,12 @@ namespace Lemrov
                 met &= Ranks.Of(st, s.Id) >= master.Index;
             }
             var req = u.Requires != null ? c.Upgrade(u.Requires) : null;
-            if (req != null) { need.Add(req.Name); met &= st.UpgradeLevel(req.Id) > 0; }
-            tip.Notice = new WikiLine("Requires " + string.Join(" · ", need.ToArray()), u.MaxLevel > 1 ? "owned " + lvl + " / " + u.MaxLevel : "", null, met ? ToneGood : ToneBad);
+            if (req != null)
+            {
+                need.Add(req.Name + (u.RequiresMaxed ? " " + req.MaxLevel : ""));
+                met &= st.UpgradeLevel(req.Id) >= (u.RequiresMaxed ? req.MaxLevel : 1);
+            }
+            tip.Notice = new WikiLine("Requires " + string.Join(" · ", need.ToArray()), u.Endless ? "owned " + lvl : u.MaxLevel > 1 ? "owned " + lvl + " / " + u.MaxLevel : "", null, met ? ToneGood : ToneBad);
             if (u.Materials.Count > 0)
             {
                 var also = new WikiSection("Also costs");

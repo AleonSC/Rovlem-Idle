@@ -183,6 +183,20 @@ namespace Lemrov
                         + (int)(GameRules.ForemanRate * 100) + "% speed. No XP",
                 });
 
+            // Late game: once the last worker is hired, drill the crew (endless). Not where workers only tend plots
+            // (Farming: crops grow at their own pace, as for overtime and temp workers).
+            if (!skill.HasPlots)
+            {
+                var drill = c.AddUpgrade(new UpgradeDef
+                {
+                    Id = skillId + "_drill", Name = skill.Name + " Crew Drills", SkillId = skillId, Kind = UpgradeKind.Drill,
+                    BaseCost = GameRules.DrillCost, CostGrowth = GameRules.DrillGrowth, MaxLevel = GameRules.EndlessMaxLevel,
+                    Value = GameRules.DrillBonus, Requires = prev,
+                });
+                drill.Description = "Each hired " + worker + " makes +" + Format.Percent(drill.Value) + " items per level. No level cap; no XP";
+            }
+            Treatise(c, skill, kh);
+
             // Speed alone can't make more from the same inputs; these do.
             if (skill.Kind != SkillKind.Processing) return;
             var thrift = c.AddUpgrade(new UpgradeDef
@@ -197,6 +211,25 @@ namespace Lemrov
                 LevelRequired = 25, BaseCost = 8000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.025,
             });
             surplus.Description = "+" + Format.Percent(surplus.Value) + " chance per level to make double " + skill.Name + " output";
+            var more = c.AddUpgrade(new UpgradeDef
+            {
+                Id = skillId + "_abundance", Name = skill.Name + " Abundance", SkillId = skillId, Kind = UpgradeKind.Surplus,
+                BaseCost = GameRules.AbundanceCost, CostGrowth = GameRules.AbundanceGrowth, MaxLevel = GameRules.EndlessMaxLevel,
+                Value = GameRules.AbundanceChance, Requires = surplus.Id, RequiresMaxed = true,
+            });
+            more.Description = "Surplus past its cap: +" + Format.Percent(more.Value) + " chance per level to make double " + skill.Name + " output. No level cap";
+        }
+
+        /// <summary>The endless speed line after a skill's Encyclopedia (or a style's Training) is maxed.</summary>
+        static void Treatise(GameContent c, SkillDef skill, UpgradeDef after)
+        {
+            var t = c.AddUpgrade(new UpgradeDef
+            {
+                Id = skill.Id + "_treatise", Name = skill.Name + " Treatise", SkillId = skill.Id, Kind = UpgradeKind.Efficiency,
+                BaseCost = GameRules.TreatiseCost, CostGrowth = GameRules.TreatiseGrowth, MaxLevel = GameRules.EndlessMaxLevel,
+                Value = GameRules.TreatiseSpeed, Requires = after.Id, RequiresMaxed = true,
+            });
+            t.Description = "+" + Format.Percent(t.Value) + " " + skill.Name + (skill.Kind == SkillKind.Combat ? " attack" : "") + " speed per level, after " + after.Name + " " + after.MaxLevel + ". No level cap";
         }
 
         /// <summary>Combat's shop line: Melee, Ranged and Magic Training, repeatable attack speed for that style (priced
@@ -211,6 +244,7 @@ namespace Lemrov
                     BaseCost = 500, CostGrowth = 1.35, MaxLevel = 20, Value = 0.05,
                 });
                 u.Description = "+" + Format.Percent(u.Value) + " " + c.Skill(style).Name + " attack speed per level";
+                Treatise(c, c.Skill(style), u);
             }
         }
 

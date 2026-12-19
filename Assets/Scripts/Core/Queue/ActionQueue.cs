@@ -27,8 +27,9 @@ namespace Lemrov
     /// <summary>One step of the action queue: what to do, for how long, and an optional early stop.</summary>
     public sealed class QueueEntry
     {
-        /// <summary>All steps together (what's left of the running one plus every waiting one) fit in 24 hours.</summary>
-        public const int MaxTotalMinutes = 24 * 60;
+        /// <summary>The most the queue can ever hold (all hours bought). The queue's own size is
+        /// <see cref="Game.QueueCapMinutes"/>: all steps together (what's left of the running one plus every waiting one) fit in it.</summary>
+        public const int MaxTotalMinutes = GameRules.QueueMaxHours * 60;
 
         public string Kind = ActionSave.KindSkill;
         public string SkillId;
