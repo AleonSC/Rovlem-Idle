@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Shop tabs: "Buy items" becomes "Skills", gear sits with its skill
+- Decision: the shop's Buy items tab is renamed Skills. All gear lives under its skill: the combat training sword and
+  armour sets move from Supplies into the Gear column of Melee, Archery and Sorcery on the Skills tab, beside where
+  skilling outfits and gloves already were. Supplies keeps only consumables (food, ammo, glyphs, vials, seeds,
+  animals). Sell items is unchanged.
+- Why: the owner wanted the rename and asked how to handle training armour in Supplies vs skilling gear under the
+  skill; they approved the proposal ("do it") so players get one rule: gear sits with its skill, Supplies is for
+  things you use up.
+- Rejected: none offered.
+
 ## 2026-12-19: Rename Ranged to Archery and Magic to Sorcery
 - Decision: the bow combat skill is named Archery and the staff combat skill Sorcery. The name Arcana is kept for a
   future non-combat (utility) magic skill: spells like an Alchemy recipe idled in a node, or Hydrate Plots building up

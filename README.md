@@ -115,8 +115,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 
 ### Economy
 - **Money & shop**: coins come from selling items (Shop → Sell items only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter sits at the
-  left of the shop header, beside its icon. Shop → Buy items sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
-  ("Upgrades" in landscape: tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves):
+  left of the shop header, beside its icon. Shop → Skills sells, per skill (combat skills: Training and their training gear), in three groups (`ShopPanel.Group`): **Skill upgrades**
+  ("Upgrades" in landscape: tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves, training gear). Supplies holds only consumables (things used up); gear always sits with its skill:
   - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
     `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
@@ -941,11 +941,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - The top-bar action box's icon square opens the current skill (or Combat); the rest of the box is an active click.
 - Active play: click the top-bar action, the active node card, the tended pen animal or the fight scene to work faster.
 - Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
-  and the coins in a banner card at its left), three big square tabs (Supplies, Buy items, Sell items; the selected one
-  a banner card). Supplies: one section per skill, each item bought by the lot (×10, ×100; animals and gear ×1, ×10) straight
-  into the bank, opening on the skill being trained. Buy items: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
+  and the coins in a banner card at its left), three big square tabs (Supplies, Skills, Sell items; the selected one
+  a banner card). Supplies (consumables only): one section per skill, each item bought by the lot (×10, ×100; animals ×1, ×10) straight
+  into the bank, opening on the skill being trained. Skills: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
   (`ShopPanel.Boxes.cs`): three columns, Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman) and
-  Gear (outfit, gloves), each a stack of full boxes; tools and workers are one tier box each that shows the next tier
+  Gear (outfit, gloves, training gear ×1/×10), each a stack of full boxes; tools and workers are one tier box each that shows the next tier
   and a strip checking off the owned ones. Portrait: a dim speed strip,
   group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Encyclopedia, Yield, Workers,
   Foreman, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square

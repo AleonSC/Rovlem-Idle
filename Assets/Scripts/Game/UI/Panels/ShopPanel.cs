@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop supplies, one section per skill), a Buy items tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, closed until opened: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, closed until opened: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (ShopPanel.Sell.cs: a filter box, sort chips and a grid of item tiles; the picked tile's sell card at the right, or under the grid in
     /// portrait, with an amount field, slider, quick picks and one Sell button; a footer with the bank's worth and "Sell all unlocked", which asks
     /// first unless turned off in Settings). Upgrade tiles rebuild only when owned upgrades or the skill's level change (coins only update the Buy
@@ -103,7 +103,7 @@ namespace Lemrov.Unity.UI
             onBank = (id, delta) => sellDirty = true;
             game.State.Bank.Changed += onBank;
             foreach (var s in game.Content.SkillList)
-                if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
+                if (game.Content.UpgradesForSkill(s.Id).Count > 0 || HasShopGear(game.Content, s.Id)) shopSkills.Add(s.Id);
 
             // Banner head (Banner.Head): the shop's icon, the coins in a banner card, then "◆ SHOP ◆" on a plank.
             VisualElement headLeft, headRight, headCol;
@@ -112,7 +112,7 @@ namespace Lemrov.Unity.UI
             headLeft.Add(CoinSlot);
             var tabs = Ui.Div("shop-tabs");
             suppliesTab = BigTab(SupplyIcon(), "Supplies", () => SetTab(ShopView.Supplies));
-            upgradesTab = BigTab(Art.Skill("shop"), "Buy items", () => SetTab(ShopView.Upgrades));
+            upgradesTab = BigTab(Art.Skill("shop"), "Skills", () => SetTab(ShopView.Upgrades));
             upgradesNew = TabTag(upgradesTab);
             sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", () => SetTab(ShopView.Sell));
             sellNew = TabTag(sellTab);
@@ -331,6 +331,7 @@ namespace Lemrov.Unity.UI
             if (!rebuilt && !due) return;
             RefreshOutfit();
             RefreshGloves();
+            RefreshSupplyOffers(gearSupplies, ref gearStamp);
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
@@ -397,6 +398,7 @@ namespace Lemrov.Unity.UI
                 Group("Gear", "Clothing worn for " + skill.Name);
                 BuildOutfit();
                 BuildGloves();
+                BuildShopGear();
             }
             groupBody = null;
             currentGroup = null;
