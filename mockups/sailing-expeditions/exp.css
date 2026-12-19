@@ -1,0 +1,34 @@
+.tabs{display:flex;gap:0}
+.tab{height:34px;padding:0 18px;display:flex;align-items:center;gap:7px;background:var(--p2);border:1px solid var(--border);margin-right:-1px;font-size:13px;font-weight:700;color:var(--dim)}
+.tab.selected{background:var(--p3);border-color:var(--gold);color:var(--gb);position:relative;z-index:1;box-shadow:inset 0 -3px 0 var(--gold)}
+.tab .tag{font-size:9px;padding:0 5px}
+.seg{display:flex}.seg>div{flex:1;border:1px solid var(--border);margin-right:-1px;background:var(--p2);padding:7px 8px;text-align:center}
+.seg>div.selected{background:var(--p3);border-color:var(--gold);position:relative;z-index:1;box-shadow:inset 0 -3px 0 var(--gold)}
+.chart{position:relative;width:720px;height:510px;background:url(sea_chart_bg.png) 0 0/720px 510px;image-rendering:pixelated;flex-shrink:0;border:1px solid var(--gd)}
+.chart svg{position:absolute;inset:0}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px}
+.pin .dot{width:22px;height:22px;transform:rotate(45deg);background:#0d0b09;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center}
+.pin .dot i{width:8px;height:8px;background:var(--gold)}
+.pin.sel .dot{width:28px;height:28px;background:var(--gold);border-color:var(--gb);box-shadow:0 0 0 3px rgba(0,0,0,.6),0 0 14px rgba(243,205,117,.8)}
+.pin.sel .dot i{background:#1c1408}
+.pin.lock .dot{border-color:#5a4b3c;border-style:dashed}.pin.lock .dot i{background:#5a4b3c}
+.pin .lb{background:rgba(13,11,9,.88);border:1px solid var(--gd);padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap;color:var(--text)}
+.pin.sel .lb{border-color:var(--gold);color:var(--gb)}
+.pin.lock .lb{border-color:#3e342b;color:var(--dim)}
+.pin .pc{font-size:9px;color:var(--gb);font-weight:700;letter-spacing:1px;background:rgba(13,11,9,.8);padding:0 4px}
+.find{width:76px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.find .well{width:58px;height:58px}
+.find .nm{font-size:10px;text-align:center;line-height:1.2;color:var(--text)}
+.find.unk .well{border-style:dashed;border-color:#5a4b3c}
+.find.unk .nm{color:var(--dim)}
+.find .q{position:absolute;bottom:1px;right:3px;font-size:11px;font-weight:800;color:var(--gb);text-shadow:0 1px 0 #000}
+.chance{font-size:9px;letter-spacing:.5px;color:var(--dim)}
+.ms{position:absolute;top:-3px;width:2px;height:14px;background:var(--gb)}
+.berth{flex:1;display:flex;align-items:center;gap:12px;padding:10px 12px}
+.logline{display:flex;gap:10px;font-size:13px;line-height:1.45;padding:7px 0;border-top:1px solid var(--border)}
+.logline b.d{width:48px;flex-shrink:0;color:var(--gold);font-size:11px;letter-spacing:1px;padding-top:2px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.62);z-index:8}
+.popup{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:860px}
+.newfind{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:8px;padding:0 4px;background:#79a85a;border-color:#a8d48a;color:#0d0b09}
+.pin.l{transform:translate(-11px,-50%);align-items:flex-start}
+.pin.r{transform:translate(calc(-100% + 11px),-50%);align-items:flex-end}
