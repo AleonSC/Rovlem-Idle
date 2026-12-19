@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Hale points to a trading post found through Cartography
+- Decision: Hale's farewell ends with two new lines: he's heard of a trading post nearby that nobody has mapped, and
+  surveying with Cartography can find it; trading there helps you get ready for the rift. The Trading Post itself
+  (`mockups/trading-post`) isn't built yet.
+- Why: the owner wants the tutorial to point players to Cartography for the Trading Post, so it isn't missed.
+- Rejected: opening it when the tutorial ends or when your first skill reaches 40 (Claude's suggestions).
+
 ## 2026-12-19: Queue checks a step's level only when it starts
 - Decision: a queued step's level requirement is checked when the step starts, not when the queue starts; the queue
   panel doesn't warn "will be skipped" when an earlier "until level" step for that skill reaches the level.

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Tutorial: at the end, Hale now mentions a trading post nearby that nobody has mapped yet, and says surveying with Cartography can find it to help you get ready for the rift
 - Queue: a step whose level an earlier "until level" step will reach no longer says "will be skipped". The level is checked when the step starts, as before
 
 ## 2026-12-18
