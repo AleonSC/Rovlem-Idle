@@ -177,6 +177,7 @@ namespace Lemrov.Unity.UI
             // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; Statistics and the wiki are
             // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
+            AddTile(moreGrid, moreSheet, HomeKey, null, "Home"); // the ☰ menu's Home icon is hidden in portrait
             reachTiles.Clear();
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, ActionTile(moreGrid, "gear", "Gear", OpenGear)));

@@ -134,7 +134,7 @@ and, at 99, gloves with a perk of their own.
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
 - **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
   panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
-  your **Home** (top bar house icon, open any time): four side-on rooms of 17 columns with a wall row, a floor row and
+  your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
   a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
   piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;

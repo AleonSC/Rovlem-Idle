@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Portrait: Home moved from the ☰ menu to the More tab
 - Trading Post: the greyed-out "NOT SOLD" tile for the next tier is gone from each stall's Buy row
 - Trading Post: the screen's layout now loads, so the stall list and the picked stall show, and the coin and restock boxes fit their text
 - Notifications on phones and tablets: when a profile first opens, you're asked whether your phone should tell you, while the game is closed, when your queue finishes, you're defeated in combat, the 24-hour offline limit is reached, or a crop is ripe. Settings has a new Notifications tab to turn each one on or off for that profile
