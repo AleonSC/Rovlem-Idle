@@ -17,6 +17,10 @@ Entry format:
 - Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Claude proposed 15
   coins (about three times the 5 Weeds it replaces, so the bin stays the cheap way); the owner kept it ("Keep 15 coins").
 
+## 2026-12-19: No "NOT SOLD" tile at Trading Post stalls
+- Decision: drop the greyed-out tile showing a stall's next tier as never sold; the Buy row lists only what's for sale.
+- Why: "it just takes up space".
+
 ## 2026-12-19: Phone notifications, asked on first launch, per profile
 - Decision: local phone notifications (no server) for: queue finished, defeated in combat, offline limit reached, crops
   ripe. The player opts in or out when a profile first opens, and changes each one in Settings → Notifications. The

@@ -165,6 +165,7 @@ namespace Lemrov.Unity.UI
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
             PanelIcon(topIconsRight, HomeKey, "Home");
+            panelIcons[HomeKey].AddToClassList("home-btn"); // portrait hides it: Home is a More tile there
             PanelIcon(topIconsRight, AppearanceKey, "Appearance");
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
@@ -593,7 +594,7 @@ namespace Lemrov.Unity.UI
                 toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
         }
 
-        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings) and the profile box into the ☰ menu (Gear
+        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings; Home is a More tile) and the profile box into the ☰ menu (Gear
         /// and Potions are More tiles; USS hides the left icons and the search box); landscape puts them back where they were
         /// built (icons beside the action box, profile atop the sidebar).</summary>
         public override void SetPortrait(bool on)

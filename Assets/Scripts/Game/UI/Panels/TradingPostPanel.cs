@@ -8,15 +8,14 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The Trading Post (TradingPost.cs), opened by exploring its site on the Cartography map. Left, the stalls (one
     /// per skill, with your level and what the stall pays you); right, the picked stall: what it pays (by your rank,
-    /// with a bar to the next), its tier 1-2 goods for sale today (stock, amount, Buy), the next tier shown as not
-    /// sold, then your goods it buys (shop price struck through, the stall's price, Sell 100 / Sell all).
+    /// with a bar to the next), its tier 1-2 goods for sale today (stock, amount, Buy), then your goods it buys (shop price struck through, the stall's price, Sell 100 / Sell all).
     /// mockups/trading-post.
     /// </summary>
     public sealed class TradingPostPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly Label coins, restock;
+        readonly Label coins, restock, restockLine;
         readonly VisualElement closed, body, stallRows, stallCard;
         readonly Dictionary<string, long> amounts = new Dictionary<string, long>();
         /// <summary>Per-frame updates for the stall card's numbers (change-only setters).</summary>
@@ -47,6 +46,10 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(clockBox, "Every stall restocks at midnight, while you're away too.");
             right.Add(clockBox);
             col.Add(Ui.Text("Buy what you don't gather. Sell what you do, for more as you rank up.", "dim"));
+            // Portrait: the top bar shows the coins and the head has no room for the clock box, so the restock time
+            // goes on its own line under the subtitle (USS shows one or the other).
+            restockLine = Ui.Text("", "dim", "small", "trade-restock-line");
+            col.Add(restockLine);
 
             closed = Ui.Text("Find the trading post first: survey the grassland west of camp on the Cartography map.", "hint");
             Root.Add(closed);
@@ -87,7 +90,12 @@ namespace Lemrov.Unity.UI
                 foreach (var g in stall.Goods) s = s.Add(st.Bank.Count(g.ItemId) > 0).Add(st.LockedItems.Contains(g.ItemId));
             if (s.Changed(ref stamp)) { BuildList(); BuildStall(); }
             Ui.SetText(coins, Format.Whole(st.Coins));
-            if (clock.Due(1f)) Ui.SetText(restock, Format.Duration(Math.Ceiling(game.TradeRestockIn().TotalSeconds)));
+            if (clock.Due(1f))
+            {
+                string left = Format.Duration(Math.Ceiling(game.TradeRestockIn().TotalSeconds));
+                Ui.SetText(restock, left);
+                Ui.SetText(restockLine, "New stock in " + left);
+            }
             foreach (var a in listLive) a();
             foreach (var a in live) a();
         }
@@ -141,8 +149,8 @@ namespace Lemrov.Unity.UI
             var title = Ui.Div("trade-stall-title");
             title.Add(Ui.Text(sk.Name + " stall", "h2"));
             var tags = Ui.Div("row", "trade-stall-tags");
-            tags.Add(Banner.Tag(RankName(sk, rank).ToUpperInvariant(), "small"));
-            var lvTag = Banner.Tag("", "small", "dim");
+            tags.Add(Banner.Tag(RankName(sk, rank).ToUpperInvariant(), "small", "trade-stall-tag-item"));
+            var lvTag = Banner.Tag("", "small", "dim", "trade-stall-tag-item");
             tags.Add(lvTag);
             title.Add(tags);
             head.Add(title);
@@ -150,16 +158,13 @@ namespace Lemrov.Unity.UI
             stallCard.Add(head);
             live.Add(() => Ui.SetText(lvTag, "LV " + st.Level(pick)));
 
-            // Buy: today's stock of tier 1-2, then the next tier, never sold.
+            // Buy: today's stock of tier 1-2.
             stallCard.Add(Banner.Section("Buy · today's stock", "same price for everyone · bought goods give no XP"));
             var buys = Ui.Div("trade-buys");
-            StallGood next = null;
             foreach (var g in stall.Goods)
             {
                 if (g.Buyable) buys.Add(BuyTile(g));
-                else if (next == null) next = g;
             }
-            if (next != null) buys.Add(NotSoldTile(next, sk));
             stallCard.Add(buys);
 
             // Sell: your goods of this skill, at the stall's price.
@@ -260,24 +265,6 @@ namespace Lemrov.Unity.UI
             return tile;
         }
 
-        VisualElement NotSoldTile(StallGood g, SkillDef sk)
-        {
-            var tile = Ui.Div("trade-buy", "trade-buy-none");
-            var item = game.Content.Item(g.ItemId);
-            tile.Add(Banner.Well(ItemIcon.Make(item, g.ItemId, "icon-large"), "trade-buy-well"));
-            tile.Add(Ui.Text(item != null ? item.Name : g.ItemId, "trade-buy-name"));
-            tile.Add(Banner.Tag("NOT SOLD", "small", "trade-not-sold"));
-            tile.Add(Ui.Text("Tier 3 and up is never sold. " + Verb(sk) + " it yourself.", "dim", "small", "trade-not-sold-note"));
-            return tile;
-        }
-
-        /// <summary>"Chop", "Mine"...: the skill's verb, capitalised, or "Make".</summary>
-        static string Verb(SkillDef sk)
-        {
-            string v = string.IsNullOrEmpty(sk.Verb) ? "make" : sk.Verb;
-            return char.ToUpperInvariant(v[0]) + v.Substring(1);
-        }
-
         VisualElement SellRow(StallGood g, double bonus)
         {
             var item = game.Content.Item(g.ItemId);
@@ -304,8 +291,8 @@ namespace Lemrov.Unity.UI
                 live.Add(() => Ui.SetText(count, "×" + Format.Whole(game.State.Bank.Count(id))));
                 return row;
             }
-            var some = Ui.Btn("Sell 100", () => Sell(id, 100), "btn-danger", "btn-small");
-            var all = Ui.Btn("", () => Sell(id, game.State.Bank.Count(id)), "btn-danger", "btn-small", "trade-sell-all");
+            var some = Ui.Btn("Sell 100", () => Sell(id, 100), "btn-danger", "btn-small", "trade-sell-btn");
+            var all = Ui.Btn("", () => Sell(id, game.State.Bank.Count(id)), "btn-danger", "btn-small", "trade-sell-btn", "trade-sell-all");
             side.Add(some);
             side.Add(all);
             row.Add(side);

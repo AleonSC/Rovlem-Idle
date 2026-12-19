@@ -134,7 +134,7 @@ and, at 99, gloves with a perk of their own.
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
 - **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
   panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
-  your **Home** (top bar house icon, open any time): four side-on rooms of 17 columns with a wall row, a floor row and
+  your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
   a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
   piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;
@@ -270,7 +270,7 @@ belongs to the skill whose lowest-level node makes it):
 - **Buy**: each stall sells its skill's goods made below level 20 (tier 1-2: logs and oak, copper, tin and iron,
   shrimp and perch...) at 2× their value, the same price for everyone. Each item has a daily stock (what its node makes
   in 30 minutes at base speed: 800 logs, 650 copper ore), refilled at midnight. Bought goods give no XP and don't
-  count as gathered. Tier 3 and up is never sold (the stall shows the next one as NOT SOLD).
+  count as gathered. Tier 3 and up is never sold.
 - **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
   a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
 
