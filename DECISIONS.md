@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: First Day offer shows only coins as its reward
+- Decision: the tutorial offer's REWARDS box shows just the coins; the items the steps make (logs, bars, sword,
+  shrimp, burnt food, hen) and the "Coins from Hale, and what you make along the way" line are removed.
+- Why: "You're limited to making specific amounts so what you make is redundant."
+
 ## 2026-12-19: Shop tabs: "Buy items" becomes "Skills", gear sits with its skill
 - Decision: the shop's Buy items tab is renamed Skills. All gear lives under its skill: the combat training sword and
   armour sets move from Supplies into the Gear column of Melee, Archery and Sorcery on the Skills tab, beside where

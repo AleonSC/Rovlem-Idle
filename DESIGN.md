@@ -265,8 +265,8 @@ and, at 99, gloves with a perk of their own.
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 9 steps with Foreman Hale, who welcomes you to Lemrov, the starting town; sidebar entries open as you go.
   A new profile first sees Hale's offer, animated in over the whole screen (nothing else can be clicked): the rewards
-  (a centred REWARDS header that folds away: 1,000 coins, 150 of them extra for finishing, and what the work leaves you
-  with: 10 Normal Logs, 4 Copper Bars, a Copper Sword, 9 Shrimp, 1 Burnt Food, a Hen) and **Accept quest** or
+  (a centred REWARDS header that folds away: 1,000 coins, 150 of them extra for finishing; what the steps make isn't
+  listed) and **Accept quest** or
   **Decline tutorial**. Declining asks again, listing what is lost and that First Day can't be taken later; it opens
   everything at once with no rewards. Steps: 10 logs, 5 copper ore, 5 copper bars, catch and cook 10 shrimp, smith a
   copper sword, beat 3 straw dummies, sell something, buy and tend a hen, then the farewell.

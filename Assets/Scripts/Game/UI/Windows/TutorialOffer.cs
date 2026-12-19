@@ -47,14 +47,11 @@ namespace Lemrov.Unity.UI
             var tiles = Ui.Div("row", "tutorial-offer-rewards");
             foreach (var r in Rewards(c)) tiles.Add(Tile(c, r));
             card.Add(tiles);
-            var rewardsNote = Ui.Text("Coins from Hale, and what you make along the way", "dim", "small", "tutorial-offer-rewards-note");
-            card.Add(rewardsNote);
             Ui.OnClick(rewardsHead, e =>
             {
                 bool fold = !rewardsHead.ClassListContains("folded");
                 rewardsHead.EnableInClassList("folded", fold);
                 Ui.Show(tiles, !fold);
-                Ui.Show(rewardsNote, !fold);
             });
             HoverCard.Hint(rewardsHead, "Show or hide the rewards");
             card.Add(Banner.Rule("tutorial-offer-rule"));
@@ -144,13 +141,13 @@ namespace Lemrov.Unity.UI
             UiRoot.After(0.2f, () => typing[0].Play());
         }
 
-        /// <summary>The coins over every step, then what the work leaves the player with (TutorialDef.Keeps).</summary>
+        /// <summary>The coins over every step. What the work leaves the player with (TutorialDef.Keeps) isn't shown:
+        /// it's only what the steps make, not a reward.</summary>
         static List<ItemStack> Rewards(GameContent c)
         {
             var list = new List<ItemStack>();
             long coins = Tutorial.TotalCoins(c);
             if (coins > 0) list.Add(new ItemStack(ItemIds.Coins, coins));
-            list.AddRange(c.Tutorial.Keeps);
             return list;
         }
 

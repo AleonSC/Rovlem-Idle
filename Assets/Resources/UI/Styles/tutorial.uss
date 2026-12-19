@@ -160,8 +160,7 @@
 .tutorial-offer-chevron { width: 12px; height: 12px; margin-left: 6px; transition-property: rotate; transition-duration: 0.15s; }
 .tutorial-offer-rewards-head.folded .tutorial-offer-chevron { rotate: -90deg; }
 .tutorial-offer-rewards-head:hover .kicker-text { color: var(--gold-bright); }
-.tutorial-offer-rewards { justify-content: center; flex-wrap: wrap; }
-.tutorial-offer-rewards-note { -unity-text-align: middle-center; margin: 6px 0 12px 0; }
+.tutorial-offer-rewards { justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
 .tutorial-offer-tile {
     width: 84px; align-items: center; padding: 8px 4px 6px 4px; margin: 0 4px 8px 4px;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
@@ -207,3 +206,8 @@
 .portrait .popup.tutorial-window, .portrait .popup.tip-window, .portrait .popup.tutorial-offer, .portrait .popup.tutorial-decline { width: 96%; }
 .portrait .tutorial-objective-row { flex-direction: column; }
 .portrait .tutorial-reward { width: auto; margin: 0 0 6px 0; }
+/* Portrait: the fixed-width Accept/Take ribbon would run past the card's edge; let it share the row instead. */
+.portrait .tutorial-offer-foot > .spacer { flex-grow: 0; width: 12px; }
+.portrait .tutorial-offer-foot > .tutorial-ribbon { width: auto; flex-grow: 1; flex-shrink: 1; margin-right: 8px; }
+.portrait .tutorial-offer-foot > .tutorial-ribbon > .btn { font-size: 14px; letter-spacing: 1px; }
+.portrait .tutorial-offer-foot > .btn { flex-shrink: 0; margin-left: 8px; }

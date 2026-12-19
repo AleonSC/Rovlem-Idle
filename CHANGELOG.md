@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- First Day offer: the Accept Quest button no longer runs off the edge of the card on phones in portrait, and the rewards show only the coins (the items you make along the way and the line about them are gone)
 - Shop: the "Buy items" tab is now "Skills". Training gear (the Training Sword and each style's training armour) moved from Supplies into the Gear column of Melee, Archery and Sorcery, so all gear sits with its skill and Supplies only sells things you use up (rations, arrows, glyphs, seeds, vials, animals)
 - Title screen: the adventurer's scene now matches the skill panel's. A pen animal being tended shows feeding, playing or grooming (not the pitchfork), the node's own backdrop shows (each tree, rock, furnace, voyage), smelting shows the furnace, Sailing shows the skiff or your ship, the tool is in your best tool's metal, and the swing keeps the same pace and pose as in game
 - Combat: the Ranged skill is now called Archery and the Magic skill Sorcery, everywhere in the game (your levels and progress are kept)
