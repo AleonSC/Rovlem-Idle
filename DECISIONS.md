@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Compost sold in the shop
+- Decision: compost is a shop supply (Supplies tab, Farming section), 15 coins each. The compost bin still makes it.
+- Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Price picked by Claude,
+  not the owner: about three times the 5 Weeds it replaces, enough that the bin stays the cheap way.
+
 ## 2026-12-19: Phone notifications, asked on first launch, per profile
 - Decision: local phone notifications (no server) for: queue finished, defeated in combat, offline limit reached, crops
   ripe. The player opts in or out when a profile first opens, and changes each one in Settings → Notifications. The
