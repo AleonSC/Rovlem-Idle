@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The Trading Post (TradingPost.cs), opened by exploring its site on the Cartography map. Left, the stalls (one
     /// per skill, with your level and what the stall pays you); right, the picked stall: what it pays (by your rank,
-    /// with a bar to the next), its tier 1-2 goods for sale today (stock, amount, Buy), then your goods it buys (shop price struck through, the stall's price, Sell 100 / Sell all).
+    /// with a bar to the next), the goods it has in stock this restock (a rotating pick that changes every 4 hours: stock, amount, Buy), then your goods it buys (shop price struck through, the stall's price, Sell 100 / Sell all).
     /// mockups/trading-post.
     /// </summary>
     public sealed class TradingPostPanel : Panel
@@ -43,7 +43,7 @@ namespace Lemrov.Unity.UI
             restock = Ui.Text("", "trade-restock-time");
             clockCol.Add(restock);
             clockBox.Add(clockCol);
-            HoverCard.Hint(clockBox, "Every stall restocks at midnight, while you're away too.");
+            HoverCard.Hint(clockBox, "Every " + GameRules.TradeRotateHours + " hours each stall restocks with a new pick of its goods, while you're away too.");
             right.Add(clockBox);
             col.Add(Ui.Text("Buy what you don't gather. Sell what you do, for more as you rank up.", "dim"));
             // Portrait: the top bar shows the coins and the head has no room for the clock box, so the restock time
@@ -83,7 +83,7 @@ namespace Lemrov.Unity.UI
             if (!open) return;
             if (pick == null || game.Stall(pick) == null) pick = game.Stalls.Count > 0 ? game.Stalls[0].SkillId : null;
             // Structure: the pick, every skill's rank (stall tags), which of the pick's goods you hold or have locked.
-            var s = new Stamp().Add(pick).Add(st.Trade.Day);
+            var s = new Stamp().Add(pick).Add(game.TradeWindow());
             foreach (var sl in game.Stalls) s = s.Add(TradingPost.RankOf(game.Content, st, sl.SkillId));
             var stall = game.Stall(pick);
             if (stall != null)
@@ -158,13 +158,10 @@ namespace Lemrov.Unity.UI
             stallCard.Add(head);
             live.Add(() => Ui.SetText(lvTag, "LV " + st.Level(pick)));
 
-            // Buy: today's stock of tier 1-2.
-            stallCard.Add(Banner.Section("Buy · today's stock", "same price for everyone · bought goods give no XP"));
+            // Buy: this restock's pick of the stall's goods.
+            stallCard.Add(Banner.Section("Buy · in stock now", "a new pick every " + GameRules.TradeRotateHours + " hours · same price for everyone · bought goods give no XP"));
             var buys = Ui.Div("trade-buys");
-            foreach (var g in stall.Goods)
-            {
-                if (g.Buyable) buys.Add(BuyTile(g));
-            }
+            foreach (var g in game.TradeOffer(pick)) buys.Add(BuyTile(g));
             stallCard.Add(buys);
 
             // Sell: your goods of this skill, at the stall's price.
@@ -232,7 +229,7 @@ namespace Lemrov.Unity.UI
             price.Add(Ui.Text(" each", "dim", "small"));
             tile.Add(price);
             var stockRow = Ui.Div("row", "trade-buy-stock");
-            stockRow.Add(Ui.Text("STOCK TODAY", "trade-buy-label"));
+            stockRow.Add(Ui.Text("IN STOCK", "trade-buy-label"));
             var stock = Ui.Text("", "small", "trade-buy-left");
             stockRow.Add(stock);
             tile.Add(stockRow);
