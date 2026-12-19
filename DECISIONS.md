@@ -25,6 +25,18 @@ Entry format:
   and design"): quilted padding for Melee, a headband, target vest and leg wraps for Ranged, a novice's cap, smock and
   trousers for Magic.
 
+## 2026-12-19: Item source fixes from the item sources analysis
+- Decision: from the item-sources report's rebalancing list: (1) Thieving's bar drops cut to about a quarter, and each
+  job that dropped a bar now drops that bar's ore at ~62% of Mining's rate (the side-source rule), with its coins
+  evened out for the value change; (2) wool spins into thread (2 per wool) and the Pig's truffles get a Cooking dish
+  (Truffle Pie); the Golden Fleece stays sell-only but sells for 2,500; (3) Marsh Herb Beds' sage cut to 4% and a
+  check that another skill's side drop of a Farming-only crop stays under 75% of its plots; (4) Island Hop's sunfruit
+  cut to ~62% of Foraging, and the side-source test now checks cargo carried before its own skill can make it.
+- Why: "i want thieving to give much less bar chance but an ore chance for that bar as well"; "golden fleece can be
+  sold for good money instead". The other items: "do it".
+- Rejected (for now): extending the combat side-rate test to arrows and glyphs ("leave it for now"); the coin income
+  gap between skills and Fighter deaths ("deal with later").
+
 ## 2026-12-19: New coin sinks: pet training, queue hours, home decor
 - Decision: add pet training (coins raise a found pet's XP bonus, +3% to +6% in three levels), action queue hours
   (the queue starts at 4 hours, +1 hour at a time for coins, up to 24), and home decor (wallpaper and floors).

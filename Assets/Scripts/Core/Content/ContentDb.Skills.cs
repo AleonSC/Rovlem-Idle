@@ -205,33 +205,41 @@ namespace Lemrov
             Chest(thieving, "chest_tackle_box", "Tackle Box", 15, 3.0, 13, 5, 22, 3, "lockpicks", Coins(3, 9),
                 new Drop("raw_perch", 2, 4, 0.14), new Drop("feather", 5, 12, 0.25), new Drop("raw_trout", 1, 3, 0.15),
                 new Drop("bird_nest", 1, 1, 0.0062));
-            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 9),
-                new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
-                new Drop("bar_steel", 1, 1, 0.02), new Drop("wheat_seed", 1, 2, 0.08));
-            Chest(thieving, "chest_guardhouse", "Guardhouse Chest", 28, 3.5, 20, 7, 35, 4, "lockpick_iron", Coins(4, 9),
-                new Drop("bread", 2, 3, 0.25), new Drop("bar_iron", 1, 3, 0.20), new Drop("wheat_seed", 1, 3, 0.10),
-                new Drop("bar_steel", 1, 2, 0.06), new Drop("amethyst", 1, 3, 0.044));
-            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(5, 15),
-                new Drop("coal", 2, 5, 0.12), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
-                new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06));
+            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 8),
+                new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.038), new Drop("bar_iron", 1, 1, 0.025),
+                new Drop("bar_steel", 1, 1, 0.01), new Drop("wheat_seed", 1, 2, 0.08),
+                new Drop("ore_copper", 1, 3, 0.465), new Drop("ore_iron", 1, 3, 0.177));
+            Chest(thieving, "chest_guardhouse", "Guardhouse Chest", 28, 3.5, 20, 7, 35, 4, "lockpick_iron", Coins(7, 17),
+                new Drop("bread", 2, 3, 0.25), new Drop("bar_iron", 1, 3, 0.05), new Drop("wheat_seed", 1, 3, 0.10),
+                new Drop("bar_steel", 1, 2, 0.015), new Drop("amethyst", 1, 3, 0.044),
+                new Drop("ore_iron", 1, 3, 0.207));
+            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(7, 20),
+                new Drop("coal", 2, 5, 0.12), new Drop("bar_iron", 1, 3, 0.03), new Drop("bar_steel", 1, 2, 0.012),
+                new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06),
+                new Drop("ore_iron", 1, 3, 0.207));
             Job(thieving, TheftKind.BreakIn, "breakin_townhouse", "Townhouse", 40, 8.0, 58, 15, 60, 5, Coins(27, 54),
-                new Drop("cloth", 2, 4, 0.30), new Drop("thread", 3, 6, 0.25), new Drop("bar_steel", 1, 2, 0.12),
-                new Drop("pumpkin_seed", 1, 3, 0.08), new Drop("sapphire", 1, 1, 0.068), new Drop("gold_ring", 1, 1, 0.01));
+                new Drop("cloth", 2, 4, 0.30), new Drop("thread", 3, 6, 0.25), new Drop("bar_steel", 1, 2, 0.03),
+                new Drop("pumpkin_seed", 1, 3, 0.08), new Drop("sapphire", 1, 1, 0.068), new Drop("gold_ring", 1, 1, 0.01),
+                new Drop("ore_iron", 1, 3, 0.472));
             Mark(thieving, "npc_courier", "Courier", 43, 3.5, 26, 9, 45, 4, Coins(11, 28),
                 new Drop("bread", 1, 2, 0.25), new Drop("cloth", 1, 2, 0.15), new Drop("pumpkin_seed", 1, 2, 0.06),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.008));
-            Chest(thieving, "chest_strongbox", "Merchant's Strongbox", 45, 4.0, 31, 10, 50, 4, "lockpick_steel", Coins(14, 34),
-                new Drop("bar_iron", 2, 4, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("pumpkin_seed", 1, 3, 0.10),
-                new Drop("sapphire", 1, 1, 0.034), new Drop("gold_ring", 1, 1, 0.02));
-            Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(32, 62),
+            Chest(thieving, "chest_strongbox", "Merchant's Strongbox", 45, 4.0, 31, 10, 50, 4, "lockpick_steel", Coins(23, 57),
+                new Drop("bar_iron", 2, 4, 0.062), new Drop("bar_steel", 1, 3, 0.038), new Drop("pumpkin_seed", 1, 3, 0.10),
+                new Drop("sapphire", 1, 1, 0.034), new Drop("gold_ring", 1, 1, 0.02),
+                new Drop("ore_iron", 1, 3, 0.236));
+            Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(25, 47),
                 new Drop("coal", 5, 10, 0.15), new Drop("ore_iron", 4, 8, 0.18), new Drop("log_willow", 4, 8, 0.19),
-                new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.03));
-            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(10, 26),
-                new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.034),
-                new Drop("gold_ring", 1, 1, 0.02), new Drop("moonmelon_seed", 1, 1, 0.05));
-            Chest(thieving, "chest_noble_coffer", "Noble's Coffer", 54, 4.0, 36, 12, 62, 5, "lockpick_steel", Coins(20, 44),
-                new Drop("bar_steel", 1, 3, 0.15), new Drop("sapphire", 1, 1, 0.034), new Drop("moonmelon_seed", 1, 2, 0.08),
-                new Drop("emerald", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.03));
+                new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.01),
+                new Drop("ore_duskite", 1, 3, 0.429));
+            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(12, 31),
+                new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.025), new Drop("sapphire", 1, 1, 0.034),
+                new Drop("gold_ring", 1, 1, 0.02), new Drop("moonmelon_seed", 1, 1, 0.05),
+                new Drop("ore_iron", 1, 3, 0.236));
+            Chest(thieving, "chest_noble_coffer", "Noble's Coffer", 54, 4.0, 36, 12, 62, 5, "lockpick_steel", Coins(24, 52),
+                new Drop("bar_steel", 1, 3, 0.038), new Drop("sapphire", 1, 1, 0.034), new Drop("moonmelon_seed", 1, 2, 0.08),
+                new Drop("emerald", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.03),
+                new Drop("ore_iron", 1, 3, 0.236));
             Job(thieving, TheftKind.BreakIn, "breakin_jeweller", "Jeweller's Shop", 55, 10.0, 90, 22, 90, 6, Coins(42, 94),
                 new Drop("amethyst", 1, 3, 0.12), new Drop("sapphire", 1, 2, 0.056), new Drop("emerald", 1, 1, 0.06),
                 new Drop("gold_ring", 1, 1, 0.05), new Drop("ruby", 1, 1, 0.01));
@@ -240,30 +248,37 @@ namespace Lemrov
                 new Drop("gold_ring", 1, 1, 0.02));
             Job(thieving, TheftKind.Heist, "heist_bank_vault", "Bank Vault", 62, 30.0, 295, 40, 200, 10, Coins(278, 555),
                 new Drop("gold_ring", 1, 1, 0.10), new Drop("emerald", 1, 2, 0.14), new Drop("ruby", 1, 1, 0.02)).Rank = gangBoss;
-            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(15, 34),
-                new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("bar_duskite", 1, 2, 0.10),
-                new Drop("sapphire", 1, 1, 0.041), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04)).Rank = gangBoss;
-            Job(thieving, TheftKind.BreakIn, "breakin_barracks", "Barracks Armoury", 68, 10.0, 106, 30, 130, 6, Coins(60, 110),
-                new Drop("bar_steel", 2, 4, 0.30), new Drop("bar_duskite", 1, 2, 0.15), new Drop("emberpepper_seed", 1, 2, 0.05),
-                new Drop("steel_sword", 1, 1, 0.04), new Drop("duskite_helmet", 1, 1, 0.01)).Rank = gangBoss;
-            Chest(thieving, "chest_footlocker", "Knight's Footlocker", 70, 4.5, 49, 20, 100, 5, "lockpick_duskite", Coins(24, 55),
-                new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.15), new Drop("emerald", 1, 1, 0.031),
-                new Drop("emberpepper_seed", 1, 2, 0.06), new Drop("gold_ring", 1, 1, 0.02)).Rank = gangBoss;
-            Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(713, 1312),
-                new Drop("sapphire", 2, 4, 0.12), new Drop("bar_starsteel", 1, 2, 0.15), new Drop("ruby", 1, 1, 0.25),
-                new Drop("starwheat_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.033)).Rank = gangBoss;
-            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(38, 88),
-                new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.030), new Drop("bar_starsteel", 1, 1, 0.05),
-                new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04)).Rank = gangBoss;
+            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(20, 46),
+                new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.038), new Drop("bar_duskite", 1, 2, 0.025),
+                new Drop("sapphire", 1, 1, 0.041), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04),
+                new Drop("ore_iron", 1, 3, 0.266), new Drop("ore_duskite", 1, 3, 0.215)).Rank = gangBoss;
+            Job(thieving, TheftKind.BreakIn, "breakin_barracks", "Barracks Armoury", 68, 10.0, 106, 30, 130, 6, Coins(73, 135),
+                new Drop("bar_steel", 2, 4, 0.075), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emberpepper_seed", 1, 2, 0.05),
+                new Drop("steel_sword", 1, 1, 0.04), new Drop("duskite_helmet", 1, 1, 0.01),
+                new Drop("ore_iron", 1, 3, 0.59), new Drop("ore_duskite", 1, 3, 0.477)).Rank = gangBoss;
+            Chest(thieving, "chest_footlocker", "Knight's Footlocker", 70, 4.5, 49, 20, 100, 5, "lockpick_duskite", Coins(28, 65),
+                new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emerald", 1, 1, 0.031),
+                new Drop("emberpepper_seed", 1, 2, 0.06), new Drop("gold_ring", 1, 1, 0.02),
+                new Drop("ore_duskite", 1, 3, 0.215)).Rank = gangBoss;
+            Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(626, 1152),
+                new Drop("sapphire", 2, 4, 0.12), new Drop("bar_starsteel", 1, 2, 0.038), new Drop("ruby", 1, 1, 0.25),
+                new Drop("starwheat_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.033),
+                new Drop("ore_starsteel", 4, 10, 0.709)).Rank = gangBoss;
+            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(30, 70),
+                new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.030), new Drop("bar_starsteel", 1, 1, 0.012),
+                new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04),
+                new Drop("ore_starsteel", 1, 3, 0.31)).Rank = gangBoss;
             Job(thieving, TheftKind.BreakIn, "breakin_estate", "Noble Estate", 85, 12.0, 151, 40, 170, 7, Coins(96, 192),
                 new Drop("emerald", 1, 2, 0.056), new Drop("ruby", 1, 1, 0.08), new Drop("starwheat_seed", 1, 2, 0.08),
                 new Drop("gold_ring", 1, 1, 0.06), new Drop("diamond", 1, 2, 0.039)).Rank = gangBoss;
-            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(76, 150),
-                new Drop("sapphire", 1, 3, 0.025), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
-                new Drop("moonray", 1, 1, 0.15), new Drop("starwheat_seed", 1, 2, 0.04)).Rank = gangBoss;
-            Chest(thieving, "chest_royal_strongbox", "Royal Strongbox", 92, 5.5, 74, 30, 150, 6, "lockpick_starsteel", Coins(94, 188),
-                new Drop("ruby", 1, 1, 0.034), new Drop("bar_starsteel", 1, 2, 0.10), new Drop("gold_ring", 1, 1, 0.05),
-                new Drop("diamond", 1, 1, 0.026)).Rank = gangBoss;
+            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(67, 132),
+                new Drop("sapphire", 1, 3, 0.025), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.01),
+                new Drop("moonray", 1, 1, 0.15), new Drop("starwheat_seed", 1, 2, 0.04),
+                new Drop("ore_starsteel", 1, 3, 0.341)).Rank = gangBoss;
+            Chest(thieving, "chest_royal_strongbox", "Royal Strongbox", 92, 5.5, 74, 30, 150, 6, "lockpick_starsteel", Coins(92, 183),
+                new Drop("ruby", 1, 1, 0.034), new Drop("bar_starsteel", 1, 2, 0.025), new Drop("gold_ring", 1, 1, 0.05),
+                new Drop("diamond", 1, 1, 0.026),
+                new Drop("ore_starsteel", 1, 3, 0.341)).Rank = gangBoss;
             Job(thieving, TheftKind.Heist, "heist_royal_treasury", "Royal Treasury", 95, 60.0, 828, 80, 350, 15, Coins(1930, 3474),
                 new Drop("gold_ring", 2, 4, 0.30), new Drop("ruby", 1, 2, 0.25), new Drop("diamond", 1, 1, 0.29),
                 new Drop("starwheat_seed", 2, 4, 0.10), new Drop("moonray", 2, 4, 0.04)).Rank = gangBoss;
@@ -499,7 +514,7 @@ namespace Lemrov
             coast.Outputs.Add(Drop.AsCargo("cotton", 2, 4, 0.37));
             coast.Outputs.Add(Coins(2, 6));
             var islands = voyage(skip, "sail_island_hop", "Island Hop", 45, 5.0, 30, Drop.AsCargo("feather", 4, 10, 0.5));
-            islands.Outputs.Add(Drop.AsCargo("sunfruit", 1, 2, 0.34));
+            islands.Outputs.Add(Drop.AsCargo("sunfruit", 1, 2, 0.27));
             islands.Outputs.Add(Coins(3, 8));
             islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
@@ -689,7 +704,11 @@ namespace Lemrov
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
 
             // Ranged leather: hides (1 coif, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
-            Recipe(crafting, "craft_thread", "Thread", 1, 2.0, 5, "thread", new ItemStack("flax", 1)).Group = "Leather";
+            var spin = Recipe(crafting, "craft_thread", "Thread", 1, 2.0, 5, "thread", new ItemStack("flax", 1));
+            spin.Group = "Leather";
+            // Husbandry's wool spins into thread too, two from each (Game.SetMaterial picks it).
+            spin.Materials.Add(new MaterialOption("flax", 1));
+            spin.Materials.Add(new MaterialOption("wool", 2));
             int thread = c.Item("thread").SellValue;
             var leatherPieces = new[] {
                 new { Id = "coif", N = "Coif", Slot = EquipSlot.Head, Hides = 1, Def = 3, P = 0 },
@@ -1083,11 +1102,15 @@ namespace Lemrov
             Item(c, "custard", "Custard", ItemCategory.Food, 51).Heal = 135;
             Item(c, "cheese", "Cheese", ItemCategory.Food, 54).Heal = 148;
             Item(c, "fish_pie", "Fish Pie", ItemCategory.Food, 111).Heal = 155;
+            Item(c, "truffle_pie", "Truffle Pie", ItemCategory.Food, 300).Heal = 175;
             Recipe(cooking, "cook_omelette", "Omelette", 25, 2.6, 30, "omelette", new ItemStack("egg", 2), new ItemStack("onion", 1));
             Recipe(cooking, "cook_custard", "Custard", 42, 3.0, 42, "custard", new ItemStack("egg", 2), new ItemStack("milk", 1), Dish);
             Recipe(cooking, "cook_cheese", "Cheese", 48, 3.2, 47, "cheese", new ItemStack("milk", 3));
             Recipe(cooking, "cook_fish_pie", "Fish Pie", 52, 3.3, 52, "fish_pie",
                 new ItemStack("salmon", 1), new ItemStack("milk", 1), new ItemStack("potato", 1), Dish);
+            // The Pig's truffles (Husbandry 54): their one use besides selling.
+            Recipe(cooking, "cook_truffle_pie", "Truffle Pie", 57, 3.4, 56, "truffle_pie",
+                new ItemStack("truffle", 1), new ItemStack("potato", 1), new ItemStack("wheat", 1), Dish);
         }
 
         /// <summary>The skill panel's headers for the skills that don't set <see cref="NodeDef.Group"/> where their nodes
@@ -1108,7 +1131,7 @@ namespace Lemrov
                 "Far Lands", "survey_sunken_coast survey_lake_isle survey_crater survey_whitepeaks survey_tower_isle");
             SetGroups(c, "cooking",
                 "Fish", "cook_shrimp cook_perch cook_trout cook_mackerel cook_salmon cook_pike cook_sea_bass cook_catfish cook_glimmerfin cook_sturgeon cook_moonray cook_anglerfish",
-                "Meals", "cook_baked_potato cook_vegetable_soup cook_omelette cook_pumpkin_pie cook_custard cook_cheese cook_fish_pie cook_ember_stew cook_fish_stew cook_starbread cook_glazed_moonray cook_starfeast",
+                "Meals", "cook_baked_potato cook_vegetable_soup cook_omelette cook_pumpkin_pie cook_custard cook_cheese cook_fish_pie cook_truffle_pie cook_ember_stew cook_fish_stew cook_starbread cook_glazed_moonray cook_starfeast",
                 "Teas", "brew_nettle_tea brew_berry_tea brew_mint_tea brew_mushroom_brew brew_sage_tea brew_sunfruit_tea brew_thyme_tea brew_glowcap_brew brew_lavender_tea brew_starbloom_tonic brew_moonleaf_tonic");
             // Cooking's farm dishes are added after its fish and teas: put the list in level order (stable) so each header
             // lists its dishes by level.

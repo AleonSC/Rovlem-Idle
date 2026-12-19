@@ -452,6 +452,7 @@ namespace Lemrov
             { "baked_potato", "Crisp skin, fluffy middle, a pat of butter. Simple and perfect." },
             { "vegetable_soup", "Potato, onion and cabbage in one warm bowl. Heals more than it should." },
             { "pumpkin_pie", "Spiced pumpkin in a golden crust. Gone before it cools." },
+            { "truffle_pie", "A pig found the truffle. You only had to bake it." },
             { "omelette", "Folded, fluffy and full of onion. The hens would rather not know." },
             { "custard", "Sweet, wobbly and set in a clay dish. Nobody shares it willingly." },
             { "cheese", "A firm wheel that smells stronger every day. Some say that's the point." },

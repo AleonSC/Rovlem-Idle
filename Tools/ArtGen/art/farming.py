@@ -457,6 +457,24 @@ def pumpkin_pie():
     return draw
 
 
+def truffle_pie():
+    """A golden pie with a dark truffle filling showing through slits, a truffle on top."""
+    crust, fill, truf = hexc("#d8a050"), hexc("#4a3428"), hexc("#2e2420")
+
+    def draw(c):
+        c.ellipse(0.04, 0.70, 0.96, 0.92, (0, 0, 0, 70))
+        c.poly([(0.08, 0.52), (0.92, 0.52), (0.84, 0.82), (0.16, 0.82)], shade(crust, 0.75))
+        c.ellipse(0.06, 0.40, 0.94, 0.64, crust)
+        c.ellipse(0.14, 0.43, 0.86, 0.61, shade(crust, 1.12))
+        for x in (0.30, 0.50, 0.70):
+            c.line([(x - 0.06, 0.48), (x + 0.04, 0.56)], fill, 0.035)  # slits
+        for x in (0.14, 0.30, 0.50, 0.70, 0.86):
+            c.circle(x, 0.52, 0.04, shade(crust, 1.15))
+        c.circle(0.50, 0.40, 0.09, truf)  # the truffle on top
+        c.circle(0.46, 0.36, 0.025, shade(truf, 1.6))
+    return draw
+
+
 def starbread():
     base = bread()
 

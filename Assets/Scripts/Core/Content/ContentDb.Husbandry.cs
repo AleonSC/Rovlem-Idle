@@ -19,7 +19,7 @@ namespace Lemrov
             Item(c, "wool", "Wool", ItemCategory.Resource, 8);
             Item(c, "milk", "Milk", ItemCategory.Resource, 6);
             Item(c, "truffle", "Truffle", ItemCategory.Resource, 90);
-            Item(c, "golden_fleece", "Golden Fleece", ItemCategory.Resource, 600);
+            Item(c, "golden_fleece", "Golden Fleece", ItemCategory.Resource, 2500);
 
             var hus = Skill(c, "husbandry", "Husbandry", SkillKind.Gathering, "#d39a5c", "tend", "tend the ", "tend");
             hus.HowTo = "Three steps, each with a pen of its own. As a stablehand you do chores in other people's barns for a wage and keep a small pen; as a herder you add a medium pen, and as a rancher a large one. Buy animals in the Shop (Supplies, Husbandry section) and put them in a pen slot. Each has three needs, fed, fun and clean, that fall over time. Tend an animal by picking Feed, Play or Groom on its card: you work at it like any job, and that need rises a little each action (feeding uses one of its crop from Farming each time). A need tended to 100 is maxed: it stays full and gives " + (int)(GameRules.MaxedBonus * 100) + "% more produce until the next harvest. An animal's happiness is the average of its needs, and a pen's the average of its animals'. Every " + Util.Format.Duration(GameRules.PenHarvestSeconds) + " each animal gives its produce and XP times its pen's happiness, rounded down, straight to the bank, offline too.";
