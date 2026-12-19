@@ -216,7 +216,9 @@ and, at 99, gloves with a perk of their own.
   Souls sell for 40 coins each.
 
 ## Goals and collection
-- **Pets**: one per skill, about one per 30 hours of training it; +3% XP in that skill.
+- **Pets**: one per skill, about one per 30 hours of training it; +3% XP in that skill. On the Pets panel, a found pet
+  can be trained with coins: three levels (10,000, 50,000, 250,000), each +1% XP, up to +6%. Training never makes
+  pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
 - **Daily tasks**: 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
@@ -232,7 +234,9 @@ and, at 99, gloves with a perk of their own.
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
 
 ## Helpers
-- **Action queue**: line up to 24 hours of actions. Each step has a time cap and a goal, and ends at whichever comes
+- **Action queue**: line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for
+  the nth hour: 500, 2,000, 4,500 ... 200,000; 1.435M for all), up to 24 hours. Steps already planned past the cap
+  (older saves) keep their time; nothing new fits until they run down. Each step has a time cap and a goal, and ends at whichever comes
   first: time only, a level, a count (actions or kills, N of any item collected, N of an item used up), or until an
   item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
   24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
@@ -260,8 +264,8 @@ and, at 99, gloves with a perk of their own.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost, cosmetics
-and Trading Post goods.
+encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost, cosmetics,
+pet training, action queue hours and Trading Post goods.
 
 ## Trading Post
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end

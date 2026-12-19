@@ -20,7 +20,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster suggests (a label: gear stats decide the fight). |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
-| `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
+| `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. `PetTraining`: coins raise an owned pet's bonus (`GameRules.PetTrainingCosts`, saved on the record; rules in `Game.PetTraining.cs`). |
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
@@ -103,8 +103,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   piece (`QueueEntry.AnyGear`), optionally "only if new to me" (one-of-a-kind items always are; a step whose item you
   own is skipped). Items count only when the queue's own action gains or uses them (`Game.queueCounting`, set around
   the action's tick and clicks; `GainItem` and `TakeInputs` report to `QueueGained`/`QueueUsed`), so sales, foremen
-  and plots don't. The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's left of the running
-  step plus every waiting step's cap. "+ Queue" shortens a step to fit, or refuses when full. A step also ends if its
+  and plots don't. The whole queue fits in its hours (`Game.QueueCapMinutes`: 4, plus hours
+  bought with coins up to 24, `GameRules.QueueHourCost`; saved as `queueHours`): what's left of the running
+  step plus every waiting step's cap. Steps planned past a smaller cap keep their time. "+ Queue" shortens a step to fit, or refuses when full. A step also ends if its
   action stops (out of materials, knocked out). Then the next step starts. `Game.QueueStopSeconds` estimates a goal
   at today's speed (combat: `CombatFormulas.SecondsPerKill`; finds: the average wait, with `QueueFindOdds` /
   `QueueFindSeconds` for the chance within a time, Poisson); the timeline, row estimates, "Fit goal" / "For 90%"

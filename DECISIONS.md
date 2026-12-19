@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: New coin sinks: pet training, queue hours, home decor
+- Decision: add pet training (coins raise a found pet's XP bonus, +3% to +6% in three levels), action queue hours
+  (the queue starts at 4 hours, +1 hour at a time for coins, up to 24), and home decor (wallpaper and floors).
+  Existing saves also drop to 4 hours; steps already queued keep their time.
+- Why: the owner wants more things to spend coins on ("do both but make the queue upgradeable from 4 hours. add 1
+  hour hour increments with cash"). Prices are Claude's proposal.
+- Rejected: paid bank tabs (takes away something free), paying to chart Cartography tiles and buying pets outright
+  (both break Fair XP).
+
 ## 2026-12-19: Compost sold in the shop
 - Decision: compost is a shop supply (Supplies tab, Farming section), 15 coins each. The compost bin still makes it.
 - Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Claude proposed 15

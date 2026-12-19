@@ -714,10 +714,13 @@ namespace Lemrov
             p.Summary = pet.Flavour;
             var o = p.NewSection("Overview");
             o.Add("Skill", s != null ? s.Name : pet.SkillId, Find(WikiKind.Skill, pet.SkillId));
-            o.Add("Bonus", "+" + Format.Percent(pet.XpBonus) + " " + (s != null ? s.Name : "") + " XP");
-            o.Add("Drop rate", "about 1 per " + GameRules.PetAverageHours + "h of training " + (s != null ? s.Name : "") + " (rolled every action, also offline)");
             PetRecord rec;
-            if (st.Pets.TryGetValue(pet.Id, out rec))
+            bool has = st.Pets.TryGetValue(pet.Id, out rec);
+            o.Add("Bonus", "+" + Format.Percent(PetTraining.Bonus(pet, rec)) + " " + (s != null ? s.Name : "") + " XP");
+            o.Add("Training", (has ? rec.Training : 0) + " / " + PetTraining.MaxLevel + "  ·  +" + Format.Percent(GameRules.PetTrainingXp)
+                + " XP a level, bought with coins on the Pets panel (up to +" + Format.Percent(PetTraining.Bonus(pet, PetTraining.MaxLevel)) + ")");
+            o.Add("Drop rate", "about 1 per " + GameRules.PetAverageHours + "h of training " + (s != null ? s.Name : "") + " (rolled every action, also offline)");
+            if (has)
                 o.Add("Found", rec.FoundUtc.ToString("d MMM yyyy", CultureInfo.InvariantCulture) + " after " + Format.Duration(rec.SkillSeconds) + " of training" + (rec.FoundOffline ? " (offline)" : ""), null, ToneGood);
             else
                 o.Add("Found", "Not yet  ·  " + Format.Duration(st.Stats.Get(Stat.SkillSeconds(pet.SkillId))) + " trained so far", null, ToneBad);

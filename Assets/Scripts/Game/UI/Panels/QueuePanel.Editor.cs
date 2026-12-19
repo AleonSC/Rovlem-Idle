@@ -237,7 +237,7 @@ namespace Lemrov.Unity.UI
             double fit = e.Limit == QueueLimit.Found ? game.QueueFindSeconds(e, 0.9) : game.QueueStopSeconds(e) * 1.1;
             if (e.Limit != QueueLimit.UntilStops && fit >= 0 && !double.IsInfinity(fit))
             {
-                int m = Math.Max(15, (int)Math.Ceiling(Math.Min(fit / 60.0, QueueEntry.MaxTotalMinutes) / 15.0 - 1e-9) * 15);
+                int m = Math.Max(15, (int)Math.Ceiling(Math.Min(fit / 60.0, game.QueueCapMinutes) / 15.0 - 1e-9) * 15);
                 string label = (e.Limit == QueueLimit.Found ? "For 90% · " : "Fit goal · ") + Format.Minutes(m);
                 quick.Add(HoverCard.Hint(Ui.Btn(label, () => game.FitQueuedTime(i), "btn-ghost", "btn-small"),
                     e.Limit == QueueLimit.Found ? "Time for a 90% chance to find it (within the free time)" : "The estimate plus 10% (within the free time)"));

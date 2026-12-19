@@ -200,6 +200,10 @@ namespace Lemrov
         public const string TempWorkerHours = "tempworker.hours";
         /// <summary>Coins paid for temp workers, less refunds when a hire replaced one.</summary>
         public const string TempWorkerCoins = "tempworker.coins";
+        /// <summary>Coins paid for pet training (Game.PetTraining.cs).</summary>
+        public const string PetTrainingCoins = "pets.trainingCoins";
+        /// <summary>Coins paid for action queue hours (Game.Queue.cs).</summary>
+        public const string QueueHourCoins = "queue.hourCoins";
         /// <summary>Trips foremen made (Game.Foreman.cs), in total and per skill.</summary>
         public const string ForemanTripsTotal = "foreman.trips";
         public static string ForemanTrips(string skillId) { return Key("foreman.trips.", skillId); }

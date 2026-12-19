@@ -87,6 +87,8 @@ namespace Lemrov
         /// <summary>Action queue: steps waiting to run, and the step running now (null = queue paused/idle).</summary>
         public readonly List<QueueEntry> Queue = new List<QueueEntry>();
         public QueueEntry QueueActive;
+        /// <summary>Queue hours bought with coins, on top of <see cref="GameRules.QueueBaseHours"/>.</summary>
+        public int QueueHoursBought;
 
         /// <summary>Recipes with a material choice (NodeDef.Materials): node id -> the material picked. No entry = first option.</summary>
         public readonly Dictionary<string, string> NodeMaterials = new Dictionary<string, string>();

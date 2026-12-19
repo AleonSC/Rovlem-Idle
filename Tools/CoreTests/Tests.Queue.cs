@@ -107,9 +107,33 @@ static partial class Tests
         Check(changed == 0, "bad index ignored");
     }
 
+    static void QueueHoursBuy()
+    {
+        var g = NewGame();
+        string why;
+        Check(g.QueueHours == GameRules.QueueBaseHours && g.QueueMinutesFree == GameRules.QueueBaseHours * 60, "starts at 4 hours");
+        Check(g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 10 * 60), out why) && g.State.Queue[0].Minutes == 4 * 60, "shortened to 4 hours");
+        Check(!g.BuyQueueHour(out why) && why.Contains("coins"), "needs coins: " + why);
+        long all = 0;
+        for (int n = 1; n <= GameRules.QueueMaxHours - GameRules.QueueBaseHours; n++) all += GameRules.QueueHourCost(n);
+        Check(GameRules.QueueHourCost(1) == 500 && all == 1435000, "500 × n², 1.435M for all: " + all);
+        g.State.Bank.Add(ItemIds.Coins, all);
+        Check(g.BuyQueueHour(out why) && g.QueueHours == 5 && g.QueueMinutesFree == 60, "+1 hour");
+        while (g.BuyQueueHour(out why)) { }
+        Check(g.QueueHours == 24 && g.State.Coins == 0 && why.Contains("24 hours"), "up to 24: " + why);
+        Check(g.State.Stats.Get(Stat.QueueHourCoins) == all, "counted");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).QueueHoursBought == 20, "hours saved");
+
+        // Steps planned past a smaller cap (an old save) keep their time; nothing new fits until they run down.
+        var h = NewGame();
+        h.State.Queue.Add(QueueEntry.Skill("mining", "rock_copper", 10 * 60));
+        Check(h.QueueMinutesFree == 0 && h.State.Queue[0].Minutes == 600 && !h.Enqueue(QueueEntry.Skill("mining", "rock_copper", 15)), "over the cap: kept, full");
+    }
+
     static void QueueDay()
     {
         var g = NewGame();
+        g.State.QueueHoursBought = GameRules.QueueMaxHours - GameRules.QueueBaseHours; // every hour bought
         string why;
         Check(g.QueueMinutesFree == 24 * 60, "empty queue: 24h free");
         Check(g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 23 * 60), out why), "23h of mining");
