@@ -32,7 +32,7 @@
 .trade-stall-frame { width: 64px; height: 64px; margin-right: 14px; flex-shrink: 0; }
 .trade-stall-title { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .trade-stall-tags { margin-top: 5px; }
-.trade-stall-tags > * { margin-right: 6px; }
+.trade-stall-tag-item { margin-right: 6px; }
 .trade-pays { width: 300px; flex-shrink: 0; padding: 10px 14px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
 .trade-pays.earning { border-color: var(--gold-dark); }
 .trade-pays-top { justify-content: space-between; align-items: center; }
@@ -81,7 +81,7 @@
 .trade-sell-total { width: 100px; flex-shrink: 0; -unity-text-align: middle-right; }
 .trade-sell-extra { width: 110px; flex-shrink: 0; margin-left: 10px; }
 .trade-sell-side { flex-grow: 1; justify-content: flex-end; align-items: center; flex-shrink: 0; }
-.trade-sell-side > .btn { margin-left: 6px; border-radius: 0; }
+.trade-sell-btn { margin-left: 6px; border-radius: 0; }
 
 /* Portrait: the stall list stacks over the stall; sell rows wrap. */
 .portrait .trade-body { flex-direction: column; }
