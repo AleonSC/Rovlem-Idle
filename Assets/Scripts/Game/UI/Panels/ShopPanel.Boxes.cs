@@ -9,8 +9,8 @@ namespace Lemrov.Unity.UI
         // Three columns (Upgrades, Crew, Gear), each a stack of full boxes. A line of tiers (tools, workers) is one box
         // showing the tier to buy next, with a strip of every tier under it that checks them off as they are bought.
 
-        /// <summary>The landscape Buy items tab: Upgrades (tools, the encyclopedia, thrift, surplus; Training for
-        /// combat), Crew (workers, foreman) and Gear (outfit, gloves).</summary>
+        /// <summary>The landscape Skills tab: Upgrades (tools, the encyclopedia, thrift, surplus; Training for
+        /// combat), Crew (workers, foreman) and Gear (outfit, gloves, shop gear).</summary>
         void BuildBoxes(SkillDef skill)
         {
             Group("Upgrades", null);
@@ -28,6 +28,7 @@ namespace Lemrov.Unity.UI
             Group("Gear", null);
             BuildOutfit();
             BuildGloves();
+            BuildShopGear();
         }
 
         /// <summary>The last <see cref="MakeTile"/>'s text column and level track (null when it has none).</summary>

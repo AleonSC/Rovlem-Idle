@@ -1,7 +1,8 @@
 namespace Lemrov
 {
-    // Training supplies: shop-only combat consumables and starter gear, bought with coins (ItemDef.ShopPrice) in the
-    // Hitpoints, Melee, Archery and Sorcery sections of Shop → Supplies. Never made by a skill or dropped.
+    // Training supplies: shop-only combat consumables and starter gear, bought with coins (ItemDef.ShopPrice). The
+    // consumables are in the Hitpoints, Archery and Sorcery sections of Shop → Supplies; the gear in each style's Gear
+    // column of Shop → Skills. Never made by a skill or dropped.
     public static partial class ContentDb
     {
         /// <summary>Training gear's shop price over its sell value (rations and ammo cost twice theirs).</summary>

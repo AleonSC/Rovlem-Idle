@@ -158,7 +158,8 @@ and, at 99, gloves with a perk of their own.
   second is about the same. Each monster is weak to one style (+15%).
 - **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Archery), The Stick You Found As A Kid (a wand, Sorcery), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
   drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
-- **Training supplies** (shop only, Supplies tab; bought with coins, never made or dropped): rations in the Hitpoints
+- **Training supplies** (shop only; bought with coins, never made or dropped; consumables in the Supplies tab, gear in
+  its style's Gear column on the Skills tab): rations in the Hitpoints
   section (Hardtack, Trail Biscuit, Trail Ration, Field Ration, Soldier's Ration: heal 10/20/30/40/50, 2/4/6/8/10
   coins); Training Arrows (Archery, max hit +2, accuracy +2, 2 coins) and Training Glyphs (Sorcery, 2 coins), cast as
   Training Bolt (level 1, max hit +2, accuracy +2), both below the first crafted tier, so wooden arrows and Air Bolt win

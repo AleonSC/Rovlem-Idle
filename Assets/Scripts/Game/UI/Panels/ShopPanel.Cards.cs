@@ -180,9 +180,13 @@ namespace Lemrov.Unity.UI
     
         // Supplies (ItemDef.ShopPrice, e.g. Herblore's vials): the Supplies tab, one section per skill (ShopSkill) in
         // skill order, one card each, bought by the lot (Buy ×10 on the ribbon, ×100 beside it), straight into the
-        // bank. Husbandry animals go one at a time (Buy ×1, ×10 beside it).
+        // bank. Husbandry animals go one at a time (Buy ×1, ×10 beside it). Shop items you wear (Equip, e.g. the combat
+        // training sets) aren't supplies: they sit in their skill's Gear column on the Skills tab (BuildShopGear).
         sealed class Supply { public ItemDef Item; public Offer Offer; public Button Hundred; public int Lot, BigLot; }
         readonly List<Supply> supplies = new List<Supply>();
+        /// <summary>The picked skill's shop gear on the Skills tab (rebuilt with it).</summary>
+        readonly List<Supply> gearSupplies = new List<Supply>();
+        long gearStamp;
         /// <summary>Each skill's Supplies section, so the tab can open on the skill being trained.</summary>
         readonly Dictionary<string, VisualElement> supplySections = new Dictionary<string, VisualElement>();
         /// <summary>The skill whose Supplies section to scroll to once laid out (null = none).</summary>
@@ -192,7 +196,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The Supplies tab's icon: the first supply's sprite (the shop's when there are none).</summary>
         Texture2D SupplyIcon()
         {
-            foreach (var it in game.Content.ItemList) if (it.ShopPrice > 0) return Art.Item(it.Id);
+            foreach (var it in game.Content.ItemList) if (it.ShopPrice > 0 && it.Equip == null) return Art.Item(it.Id);
             return Art.Skill("shop");
         }
 
@@ -213,26 +217,57 @@ namespace Lemrov.Unity.UI
                 foreach (var n in skill.Nodes) if (n.Animal && n.Stock != null) animals.Add(n.Stock);
                 foreach (var it in game.Content.ItemList)
                 {
-                    if (it.ShopPrice <= 0 || it.ShopSkill != skill.Id) continue;
-                    var item = it;
+                    if (it.ShopPrice <= 0 || it.ShopSkill != skill.Id || it.Equip != null) continue;
                     if (sec == null)
                     {
                         sec = MakeSection(skill.Id, "Supplies", Art.Skill(skill.Id), skill.Name, "Bought here, sent to your bank, used up as you work", true);
                         sec.Body.AddToClassList("shop-supply-grid");
                         supplySections[skill.Id] = sec.Root;
                     }
-                    bool single = animals.Contains(it.Id) || it.Equip != null; // animals and training gear come one at a time
-                    var sup = new Supply { Item = item, Lot = single ? 1 : 10, BigLot = single ? 10 : 100 };
-                    sup.Offer = MakeOffer(sec, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, Format.Whole(it.ShopPrice) + "g each",
-                        null, () => BuySupply(item, sup.Lot));
-                    sup.Hundred = Ui.Btn("×" + sup.BigLot, () => BuySupply(item, sup.BigLot), "btn-ghost", "btn-small", "shop-supply-more");
-                    sup.Offer.Root.Add(sup.Hundred);
-                    supplies.Add(sup);
+                    supplies.Add(SupplyOffer(sec, it, animals.Contains(it.Id))); // animals come one at a time
                 }
             }
             if (supplies.Count == 0) supplyBody.Add(Ui.Text("Nothing for sale yet.", "dim"));
             groupBody = null;
             columns = wasColumns;
+        }
+
+        /// <summary>A supply's card in <paramref name="sec"/>: Buy ×10 on the ribbon and ×100 beside it (×1 and ×10 when
+        /// <paramref name="single"/>).</summary>
+        Supply SupplyOffer(Section sec, ItemDef item, bool single)
+        {
+            var sup = new Supply { Item = item, Lot = single ? 1 : 10, BigLot = single ? 10 : 100 };
+            sup.Offer = MakeOffer(sec, OfferArt(Art.Item(item.Id), item.Name, WikiKind.Item, item.Id), item.Name, Format.Whole(item.ShopPrice) + "g each",
+                null, () => BuySupply(item, sup.Lot));
+            sup.Hundred = Ui.Btn("×" + sup.BigLot, () => BuySupply(item, sup.BigLot), "btn-ghost", "btn-small", "shop-supply-more");
+            sup.Offer.Root.Add(sup.Hundred);
+            return sup;
+        }
+
+        /// <summary>Whether the shop sells gear (ItemDef.ShopPrice with Equip) for this skill: it gets a Skills tab chip.</summary>
+        static bool HasShopGear(GameContent c, string skillId)
+        {
+            foreach (var it in c.ItemList) if (it.ShopPrice > 0 && it.Equip != null && it.ShopSkill == skillId) return true;
+            return false;
+        }
+
+        /// <summary>The picked skill's shop gear (the combat training sets) in its Gear column: one section, a card per
+        /// piece, bought one at a time (×1, ×10 beside it).</summary>
+        void BuildShopGear()
+        {
+            gearSupplies.Clear();
+            gearStamp = 0;
+            Section sec = null;
+            foreach (var it in game.Content.ItemList)
+            {
+                if (it.ShopPrice <= 0 || it.Equip == null || it.ShopSkill != skillId) continue;
+                if (sec == null)
+                {
+                    sec = MakeSection("TrainingGear", Art.Item(it.Id), "Training gear", "Starter gear, weaker than tier 1", false);
+                    if (!columns) sec.Body.AddToClassList("shop-supply-grid");
+                }
+                gearSupplies.Add(SupplyOffer(sec, it, true));
+            }
         }
 
         /// <summary>Scroll the Supplies tab to <see cref="supplyJump"/>'s section, retried each frame until laid out.</summary>
@@ -243,13 +278,16 @@ namespace Lemrov.Unity.UI
             if (!supplySections.TryGetValue(supplyJump, out root) || supplyScroll.ScrollToChild(root)) supplyJump = null;
         }
 
-        void RefreshSupplies()
+        void RefreshSupplies() { RefreshSupplyOffers(supplies, ref suppliesStamp); }
+
+        /// <summary>Bank counts and Buy states of supply cards, when coins or the counts changed.</summary>
+        void RefreshSupplyOffers(List<Supply> list, ref long stamp)
         {
-            if (supplies.Count == 0) return;
+            if (list.Count == 0) return;
             var s = new Stamp().Add(game.State.Coins);
-            foreach (var sup in supplies) s = s.Add(game.State.Bank.Count(sup.Item.Id));
-            if (!s.Changed(ref suppliesStamp)) return;
-            foreach (var sup in supplies)
+            foreach (var sup in list) s = s.Add(game.State.Bank.Count(sup.Item.Id));
+            if (!s.Changed(ref stamp)) return;
+            foreach (var sup in list)
             {
                 Ui.SetText(sup.Offer.State, "In your bank: " + Format.Whole(game.State.Bank.Count(sup.Item.Id)));
                 string why = game.CanBuySupply(sup.Item.Id, sup.Lot);
@@ -267,6 +305,7 @@ namespace Lemrov.Unity.UI
             if (!game.BuySupply(item.Id, count, out why)) { toasts.Show(why, "toast-danger"); return; }
             toasts.Show("Bought " + count + " × " + item.Name, "toast-info", null, Art.Item(item.Id));
             suppliesStamp = 0;
+            gearStamp = 0;
             coinsStamp = 0;
         }
     }
