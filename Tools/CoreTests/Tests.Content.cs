@@ -213,6 +213,7 @@ static partial class Tests
         foreach (var a in content.AreaList)
             if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
+        foreach (var d in Decor.All) if (!File.Exists(art + "Home/decor_" + d.Id + ".png")) missing.Add("Home/decor_" + d.Id);
         // Quests: an icon per quest, a portrait per NPC, a sprite per quest node, and each boss's sprite and fight clips.
         foreach (var q in content.QuestList) if (!File.Exists(art + "Quests/" + q.Id + ".png")) missing.Add("Quests/" + q.Id);
         foreach (var n in content.NpcList) if (!File.Exists(art + "Quests/npc_" + n.Id + ".png")) missing.Add("Quests/npc_" + n.Id);

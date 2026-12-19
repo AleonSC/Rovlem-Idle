@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Home: Edit mode has a Decor card: buy wallpapers (5,000 to 500,000 coins) and floors (5,000 to 300,000) once, then use them in any room
 - Pets: a found pet can be trained with coins on the Pets panel (10,000, 50,000 and 250,000), each level +1% XP in its skill, up to +6%
 - Action queue: now holds 4 hours to start; buy more one hour at a time with coins on the queue panel (500 coins for the 5th hour, rising to 200,000 for the 24th). Steps already queued past 4 hours keep their time
 - Portrait: quest notices (a tutorial step ready to hand in to Hale, a quest step done, a quest complete) now drop down from under the top bar instead of popping up at the bottom

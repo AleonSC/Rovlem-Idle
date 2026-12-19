@@ -169,6 +169,8 @@ namespace Lemrov
         public readonly TradeState Trade = new TradeState();
         /// <summary>The house: furniture placed in each room and ribbons hung (Home.cs).</summary>
         public readonly HomeState Home = new HomeState();
+        /// <summary>Home decor bought with coins and where it's used (Decor.cs).</summary>
+        public readonly DecorState HomeDecor = new DecorState();
         /// <summary>Current Stature (thieving's composure bar, <see cref="PlayerStature"/>); negative = full.</summary>
         public double PlayerStature = -1;
         /// <summary>Each hired or temp thieving worker's own hidden Stature, by crew slot (0 = the first worker); a

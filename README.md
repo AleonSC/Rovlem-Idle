@@ -653,12 +653,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
   against that monster. `Home.Normalize` cleans a loaded house. The panel opens from the top bar (`#home`).
+  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
+  coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
+  (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
 
 ### Goals and collection
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)` with the real time it took
   (boosted speed, less what clicks skipped), so it averages one per 30 hours of training whatever the node or
   speed-ups, and can only drop once. Combat attacks roll for the style skill's pet and the
-  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. In a skill's work scene the
+  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill, +1% more per training level
+  bought with coins (`PetTraining`, up to 3). In a skill's work scene the
   owned pet sits beside the player and hops on each of their hits (see Work scene).
 - **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
   pets get theirs automatically.

@@ -49,7 +49,7 @@ namespace Lemrov.Unity.UI
             left.Add(pieceCount);
             editBtn = Ui.Btn("Edit", ToggleEdit, "btn-primary", "btn-small", "home-edit-btn");
             right.Add(editBtn);
-            col.Add(Ui.Text("Your house. Build furniture with Construction and place it here.", "dim"));
+            col.Add(Ui.Text("Your house. Build furniture with Construction and place it here; Edit also sells wallpaper and floors.", "dim"));
 
             tabs = Ui.Div("row", "home-tabs");
             Root.Add(tabs);
@@ -59,6 +59,7 @@ namespace Lemrov.Unity.UI
             stage = Banner.Card("home-stage");
             room = Ui.Div("home-room");
             room.RegisterCallback<GeometryChangedEvent>(e => FitHeight());
+            AddDecorLayers();
             pieces = Layer(Ui.Div("home-pieces"));
             room.Add(pieces);
             grid = Layer(Ui.Div("home-grid"));
@@ -91,6 +92,7 @@ namespace Lemrov.Unity.UI
             tray = Ui.Div("row", "home-tray");
             trayCard.Add(tray);
             bodyCol.Add(trayCard);
+            bodyCol.Add(BuildDecorCard());
 
             var give = Banner.DimCard("home-effects-card");
             give.Add(Banner.Section("What your home gives", null));
@@ -153,6 +155,7 @@ namespace Lemrov.Unity.UI
             if (w <= 0) return;
             float h = w * RoomH / RoomW;
             foreach (var layer in new[] { pieces, grid }) { layer.style.width = w; layer.style.height = h; }
+            LayoutDecor(w, h);
             foreach (var kv in laid) Place(kv.Key, kv.Value.Key, kv.Value.Value);
         }
 
@@ -166,6 +169,7 @@ namespace Lemrov.Unity.UI
             BuildTabs(open);
             BuildRoom();
             BuildEdit();
+            BuildDecor();
             BuildEffects();
         }
 

@@ -140,7 +140,10 @@ and, at 99, gloves with a perk of their own.
   piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;
   Grand Ribbon Board 60, 6 pegs) holds monster ribbons. Every monster drops its own ribbon (1 in 500 kills, once);
   hung at home it gives +5% damage against that monster (the Carpenter's Gloves raise it by half). Workplace:
-  Carpenter's Bench (Crafting 20).
+  Carpenter's Bench (Crafting 20). **Decor** (Edit mode's Decor card): wallpapers (Whitewash 5,000, Green Stripes
+  15,000, Red Damask 40,000, Oak Panelling 80,000, Marble 200,000, Gilded 500,000) and floors (Flagstones 5,000,
+  Checker Tiles 20,000, Parquet 60,000, Marble 150,000, Royal Carpet 300,000), bought once with coins, then used in any
+  room for free (or the room's own put back). Looks only.
 
 ## Combat
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
@@ -265,7 +268,7 @@ and, at 99, gloves with a perk of their own.
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost, cosmetics,
-pet training, action queue hours and Trading Post goods.
+pet training, action queue hours, home decor and Trading Post goods.
 
 ## Trading Post
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end

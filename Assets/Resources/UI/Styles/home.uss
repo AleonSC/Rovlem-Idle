@@ -59,3 +59,12 @@
 .home-drag-ghost { position: absolute; width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; opacity: 0.9; }
 .home-drag-ghost.over-room { opacity: 0.25; }
 .home-effects Label, .home-status, .home-board Label { white-space: normal; }
+/* Decor (HomePanel.Decor.cs): wallpaper and floor layers over the room art, and the Decor card in Edit mode. */
+.home-decor-layer { -unity-background-scale-mode: stretch-to-fill; }
+.home-decor-card { padding: 12px; margin-bottom: 10px; }
+.home-decor-row { flex-wrap: wrap; margin-bottom: 6px; }
+.home-decor-tile { width: 112px; margin: 0 8px 8px 0; padding: 6px; align-items: stretch; }
+.home-decor-tile.selected { border-color: var(--gold); border-width: 2px; }
+.home-decor-swatch { height: 40px; -unity-background-scale-mode: scale-and-crop; border-width: 1px; border-color: var(--gold-dark); }
+.home-decor-swatch.floor { height: 18px; }
+.home-decor-name { margin: 4px 0; -unity-text-align: middle-center; white-space: normal; }
