@@ -56,7 +56,7 @@ static partial class Tests
         var w = new Wiki(content);
         string text = TipText(w.Page(w.Find(WikiKind.Node, "npc_merchant"), g));
         Check(text.Contains("Loot (per successful pickpocket)|1 × Gold Ring|0.5%"), "wiki loot chance: " + text);
-        Check(text.Contains("|5–15 × Coins|100%"), "coins always");
+        Check(text.Contains("|7–20 × Coins|100%"), "coins always");
     }
 
     static void TheftChance()

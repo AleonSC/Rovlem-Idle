@@ -4,6 +4,12 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Thieving: guards, chests, break-ins and heists now rarely give metal bars (about a quarter as often) and drop that bar's ore instead (copper, iron, duskite or starsteel); their coins were evened out to keep what each job earns about the same
+- Crafting: Thread can now be spun from wool, two thread per wool
+- Cooking: new Truffle Pie (level 57, heals 175) from a truffle, a potato and wheat, the first use for the Pig's truffles
+- Husbandry: the Golden Fleece now sells for 2,500 coins (was 600)
+- Foraging: Marsh Herb Beds give sage much less often (4%, was 20%), so Farming's sage planters stay the main source
+- Sailing: Island Hop brings back sunfruit a little less often (27%, was 34%)
 - Home: Edit mode has a Decor card: buy wallpapers (5,000 to 500,000 coins) and floors (5,000 to 300,000) once, then use them in any room
 - Pets: a found pet can be trained with coins on the Pets panel (10,000, 50,000 and 250,000), each level +1% XP in its skill, up to +6%
 - Action queue: now holds 4 hours to start; buy more one hour at a time with coins on the queue panel (500 coins for the 5th hour, rising to 200,000 for the 24th). Steps already queued past 4 hours keep their time

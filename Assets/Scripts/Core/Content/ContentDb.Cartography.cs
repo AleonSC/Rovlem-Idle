@@ -53,7 +53,7 @@ namespace Lemrov
             royal.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
             var herbs = Charted(Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 6.75, 38, "mint"), 'M', 10, "Charted Land");
             herbs.Outputs[0] = new Drop("mint", 1, 1);
-            herbs.Outputs.Add(new Drop("sage", 1, 1, 0.20));
+            herbs.Outputs.Add(new Drop("sage", 1, 1, 0.04)); // under Farming's sage planters (FarmingSideRates)
             herbs.Outputs.Add(new Drop("mint_seed", 1, 1, 0.05));
             var deeps = Charted(Node(c.Skill("fishing"), "spot_mirror_deeps", "Mirror Lake Deeps", 48, 6.75, 40, "raw_pike"), 'L', 6, "Lake");
             deeps.Outputs.Add(new Drop("raw_glimmerfin", 1, 1, 0.10));

@@ -1236,6 +1236,7 @@ static partial class Tests
                     foreach (var id in ids)
                     {
                         double home = HomeRate(id, skillId, n.LevelRequired);
+                        if (home <= 0 && d.Cargo) home = FirstHomeRate(id, skillId); // cargo carried before its own skill can make it (Sailing's sunfruit): against that skill's first node
                         if (home <= 0) continue;
                         bestHome = Math.Max(bestHome, home);
                         double share = perHour / ids.Length / home;
@@ -1470,6 +1471,28 @@ static partial class Tests
                 Check(share <= 0.75, n.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
             }
         }
+        // The other way round: another skill's side drop of a crop only Farming grows (Marsh Herb Beds' sage) stays
+        // under 75% of all of that crop's tier of plots.
+        foreach (var crop in content.Skill("farming").Nodes)
+        {
+            if (!crop.Plot || crop.Outputs.Count == 0 || crop.Outputs[0].OneOf != null) continue;
+            var o = crop.Outputs[0];
+            if (HomeRate(o.ItemId, "farming", XpTable.MaxLevel) > 0) continue; // another skill grows it as its main output too (mint)
+            double plots = GameRules.FarmPlotsPerTier * (o.Min + o.Max) / 2.0 * o.Chance * 3600 / crop.ActionSeconds;
+            foreach (var s in content.SkillList)
+            {
+                if (s.Id == "farming") continue;
+                foreach (var n in s.Nodes)
+                    for (int i = 1; i < n.Outputs.Count; i++)
+                    {
+                        var d = n.Outputs[i];
+                        if (d.OneOf != null || d.ItemId != o.ItemId) continue;
+                        double share = 3600 / n.ActionSeconds * d.Chance * (d.Min + d.Max) / 2.0 / plots;
+                        if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%} of Farming's plots", n.Id, d.ItemId, share));
+                        Check(share <= 0.75, n.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of Farming's plots (max 75%)");
+                    }
+            }
+        }
     }
 
     /// <summary>Materials once only one skill gave: each has a second way in, so a player can skip training for it.</summary>
@@ -1487,6 +1510,21 @@ static partial class Tests
     /// <summary>Per hour of an item from the best node, open at this level, of a skill that makes it as a node's main
     /// output (its first, with no inputs: a tree, a rock, a gem rock), counting every node of that skill that drops it
     /// (Mining's geode gives sapphires too). 0 when no such skill has a node open (the side source is the only way then).</summary>
+    /// <summary>Per hour of an item from the lowest-level node of a skill that makes it as a node's main output (for a side
+    /// source open before that skill can make it). 0 if no other skill makes it.</summary>
+    static double FirstHomeRate(string itemId, string notSkill)
+    {
+        int first = int.MaxValue;
+        foreach (var s in content.SkillList)
+        {
+            if (s.Id == notSkill || s.Id == "sailing" || s.Id == "thieving") continue;
+            foreach (var n in s.Nodes)
+                if (!n.Plot && !n.Animal && n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && n.Outputs[0].ItemId == itemId)
+                    first = Math.Min(first, n.LevelRequired);
+        }
+        return first == int.MaxValue ? 0 : HomeRate(itemId, notSkill, first);
+    }
+
     static double HomeRate(string itemId, string notSkill, int level)
     {
         double best = 0;
