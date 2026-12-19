@@ -1,7 +1,7 @@
 {
     "name": "Lemrov.Game",
     "rootNamespace": "Lemrov.Unity",
-    "references": ["Lemrov.Core"],
+    "references": ["Lemrov.Core", "Unity.Notifications.Unified"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
@@ -9,6 +9,8 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        { "name": "com.unity.mobile.notifications", "expression": "2.5.0", "define": "LEMROV_NOTIFY" }
+    ],
     "noEngineReferences": false
 }

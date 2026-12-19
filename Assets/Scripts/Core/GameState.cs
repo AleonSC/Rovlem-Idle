@@ -136,6 +136,8 @@ namespace Lemrov
         public readonly DailyState Daily = new DailyState();
         /// <summary>The tutorial's progress and the tips already shown (Tutorial.cs). Finished unless Tutorial.Begin ran.</summary>
         public readonly TutorialState Tutorial = new TutorialState();
+        /// <summary>Which phone notifications this profile wants (Notifications.cs). Not asked yet on a new profile.</summary>
+        public readonly NotifyPrefs Notify = new NotifyPrefs();
         /// <summary>Samples for the stats graphs (History.cs).</summary>
         public readonly History History = new History();
 

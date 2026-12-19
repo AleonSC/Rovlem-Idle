@@ -250,6 +250,13 @@ and, at 99, gloves with a perk of their own.
   You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
   again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
+- **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
+  phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
+  **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never
+  notify). Yes turns all four on (and the phone asks for permission), No turns them off; closing it unanswered asks
+  again next visit. Settings → Notifications turns each one on or off, per profile. Times are worked out when you
+  leave by running a copy of your profile forward with the same rules as offline progress, so a death time is a likely
+  time; coming back cancels the rest.
 
 ## Money
 Coins come from selling (Shop → Sell), Thieving, combat, wages, dailies and achievements. They go to tools,

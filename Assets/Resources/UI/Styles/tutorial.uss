@@ -129,6 +129,12 @@
 .btn.tip-more { margin: 0; }
 .tip-ribbon { width: 160px; }
 .tip-note { -unity-text-align: middle-center; margin-top: 10px; white-space: normal; }
+/* The notifications question (NotifyPopup): the four kinds, one per line with a gold diamond. */
+.notify-kinds { margin: 0 0 12px 8px; }
+.notify-kind { align-items: center; margin: 2px 0; }
+.notify-kind-gem { width: 8px; height: 8px; margin: 0 10px 0 4px; rotate: 45deg; background-color: var(--gold); }
+.notify-kind-text { font-size: 14px; color: var(--text); }
+.notify-window .tip-ribbon { width: 190px; }
 
 /* Hale's offer (TutorialOffer): a new profile's first screen, over everything until accepted or declined. The
    entrance is staged: TutorialOffer.Enter adds ".in" to each part in turn; ".out" fades the layer away. */

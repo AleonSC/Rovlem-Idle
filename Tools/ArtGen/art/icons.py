@@ -186,3 +186,24 @@ def icon_crossed_swords():
         _sword(c, (0.16, 0.86), (0.86, 0.16))
         _sword(c, (0.84, 0.86), (0.14, 0.16))
     return draw
+
+
+def icon_bell():
+    """Notifications (Settings tab, the first-launch question): a brass hand bell, its clapper showing under the lip,
+    a shine down its left side and two ring marks either side."""
+    brass = hexc("#d9a441")
+
+    def draw(c):
+        c.ellipse(0.22, 0.86, 0.78, 0.94, (0, 0, 0, 60))
+        c.circle(0.50, 0.14, 0.06, shade(brass, 0.7))  # the loop on top
+        c.poly([(0.38, 0.22), (0.62, 0.22), (0.70, 0.36), (0.74, 0.62), (0.84, 0.78), (0.16, 0.78), (0.26, 0.62), (0.30, 0.36)],
+               shade(brass, 0.75))
+        c.poly([(0.40, 0.24), (0.60, 0.24), (0.66, 0.36), (0.70, 0.62), (0.78, 0.74), (0.22, 0.74), (0.30, 0.62), (0.34, 0.36)], brass)
+        c.poly([(0.38, 0.32), (0.44, 0.28), (0.40, 0.62), (0.32, 0.70), (0.34, 0.60)], shade(brass, 1.35))  # shine
+        c.rect(0.14, 0.76, 0.86, 0.82, shade(brass, 0.6))  # the lip
+        c.circle(0.50, 0.86, 0.07, shade(brass, 0.55))  # clapper
+        for s in (-1, 1):  # ring marks
+            x = 0.50 + s * 0.40
+            c.line([(x, 0.30), (x + s * 0.06, 0.22)], (255, 240, 200, 230), 0.035)
+            c.line([(x + s * 0.02, 0.44), (x + s * 0.09, 0.42)], (255, 240, 200, 230), 0.035)
+    return draw

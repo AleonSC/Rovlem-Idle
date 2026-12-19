@@ -82,6 +82,7 @@ namespace Lemrov.Unity
             try
             {
                 CatchUpOffline();
+                Notifier.CancelAll(); // the player is here: what was booked for an earlier absence is stale
                 GameLoaded?.Invoke(Game);
             }
             catch
@@ -103,6 +104,7 @@ namespace Lemrov.Unity
             if (Game == null) return;
             if (!Save() && !leaveUnsaved) { leaveUnsaved = true; return; }
             leaveUnsaved = false;
+            Notifier.Schedule(Game); // left for the profile picker: if the app closes there, this profile's still count
             Game = null;
             PendingOfflineReport = null;
             GameUnloaded?.Invoke();
@@ -236,8 +238,8 @@ namespace Lemrov.Unity
         void OnApplicationPause(bool paused)
         {
             if (Game == null) return;
-            if (paused) Save();
-            else CatchUpOffline(); // mobile: app came back from the background
+            if (paused) { Save(); Notifier.Schedule(Game); }
+            else { Notifier.CancelAll(); CatchUpOffline(); } // mobile: app came back from the background
         }
 
         void OnApplicationFocus(bool focused)
@@ -248,6 +250,7 @@ namespace Lemrov.Unity
         void OnApplicationQuit()
         {
             Save();
+            Notifier.Schedule(Game);
         }
     }
 
