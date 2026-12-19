@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Compost sold in the shop
+- Decision: compost is a shop supply (Supplies tab, Farming section), 15 coins each. The compost bin still makes it.
+- Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Claude proposed 15
+  coins (about three times the 5 Weeds it replaces, so the bin stays the cheap way); the owner kept it ("Keep 15 coins").
+
 ## 2026-12-19: No "NOT SOLD" tile at Trading Post stalls
 - Decision: drop the greyed-out tile showing a stall's next tier as never sold; the Buy row lists only what's for sale.
 - Why: "it just takes up space".

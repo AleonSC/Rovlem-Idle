@@ -82,7 +82,7 @@ and, at 99, gloves with a perk of their own.
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
   other farms (weeds, a wage or vegetables). The compost bin (an icon top right of the farm scene) turns
-  5 Weeds or 3 Burnt Food into 1 compost; with Auto-compost on, each planting uses one and its harvest gives 25% more.
+  5 Weeds or 3 Burnt Food into 1 compost (the shop also sells it under Supplies, 15 coins each); with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring.
@@ -260,7 +260,7 @@ and, at 99, gloves with a perk of their own.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, cosmetics
+encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost, cosmetics
 and Trading Post goods.
 
 ## Trading Post

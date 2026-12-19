@@ -12,6 +12,9 @@ namespace Lemrov
     {
         public const string ItemId = "compost";
 
+        /// <summary>Its price in Farming's section of the shop's Supplies tab.</summary>
+        public const int ShopPrice = 15;
+
         /// <summary>One bin recipe: <see cref="Count"/> of <see cref="ItemId"/> make one compost.</summary>
         public sealed class Recipe
         {
