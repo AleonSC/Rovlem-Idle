@@ -123,5 +123,17 @@ namespace Lemrov
             if (State.TeaItemId == itemId && State.Bank.Count(itemId) <= 0) State.TeaItemId = null;
             return coins;
         }
+
+        /// <summary>Dev tool: chart the Trading Post's tile and explore its site (no reward or XP), so it opens.</summary>
+        public void DevOpenTradingPost()
+        {
+            var poi = Content.Poi(TradingPost.PoiId);
+            if (poi == null) return;
+            State.MapCharted.Add(poi.Tile);
+            State.MapSurveys.Remove(poi.Tile);
+            State.PoiProgress.Remove(poi.Id);
+            State.PoisExplored.Add(poi.Id);
+            InvalidateStats();
+        }
     }
 }

@@ -120,4 +120,15 @@ static partial class Tests
         for (int i = 0; i < 2000 && !TradingPost.Open(g.State); i++) g.Tick(1);
         Check(TradingPost.Open(g.State) && Tutorial.Reached(content, g.State, Tutorial.Trading), "explored: open");
     }
+
+    static void TradingPostDev()
+    {
+        var g = NewGame(46);
+        long coins = g.State.Coins;
+        var poi = content.Poi(TradingPost.PoiId);
+        g.DevOpenTradingPost();
+        Check(TradingPost.Open(g.State) && Cartography.Charted(g.State, poi.Tile) && g.State.Coins == coins, "the dev tool opens it, no reward");
+        g.DevOpenTradingPost();
+        Check(TradingPost.Open(g.State), "a second press changes nothing");
+    }
 }

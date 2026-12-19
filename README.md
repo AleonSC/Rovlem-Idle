@@ -186,7 +186,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   queue counting). Selling to a stall pays `SellPrice` (the coin blessing included) +`TradeSellPractitioner` (25%) or
   +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: claimed rank, or the level in a skill without
   ranks). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (day and
-  bought counts; additive). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`.
+  bought counts; additive). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
+  (`Game.DevOpenTradingPost`: charts and explores its site, no reward).
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,

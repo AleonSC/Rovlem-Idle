@@ -308,6 +308,7 @@ static partial class Tests
         Run("Trading Post: buying the daily stock; restocks the next day; saved", TradingPostBuy);
         Run("Trading Post: stalls pay +25% at Practitioner, +50% at Master", TradingPostSell);
         Run("Trading Post: exploring its point of interest on the map opens it", TradingPostFoundOnTheMap);
+        Run("Trading Post: the dev tool opens it", TradingPostDev);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
