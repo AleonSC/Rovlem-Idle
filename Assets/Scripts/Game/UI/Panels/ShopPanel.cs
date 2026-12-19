@@ -390,6 +390,7 @@ namespace Lemrov.Unity.UI
                 Group("Crew", "People who work " + skill.Name + " for you");
                 Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
                 Strip(skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
+                Strip("Crew drills", "Each hired worker makes more", UpgradeKind.Drill);
             }
             if (!columns)
             {
@@ -472,7 +473,7 @@ namespace Lemrov.Unity.UI
             foreach (var kind in kinds)
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
             if (list.Count == 0) return null;
-            bool anyNew = false, allRepeatable = true;
+            bool anyNew = false, allRepeatable = true, endless = false;
             int owned = 0, levels = 0, maxLevels = 0;
             foreach (var u in list)
             {
@@ -480,12 +481,14 @@ namespace Lemrov.Unity.UI
                 if (game.State.UpgradeLevel(u.Id) >= u.MaxLevel) owned++;
                 if (u.MaxLevel <= 1) allRepeatable = false;
                 levels += game.State.UpgradeLevel(u.Id);
-                maxLevels += u.MaxLevel;
+                if (u.Endless) endless = true;
+                else maxLevels += u.MaxLevel;
             }
             var sec = MakeSection(kinds.Length == 1 ? kinds[0].ToString() : title, Art.Upgrade(list[0]), title, hint, anyNew);
             // Repeatable upgrades (know-how; thrift + surplus) count levels; one-off tiers (tools, workers) count owned.
+            // An endless line has no top: just the level.
             Ui.SetText(sec.Progress, allRepeatable
-                ? "Lv " + levels + " / " + maxLevels
+                ? (endless ? "Lv " + levels : "Lv " + levels + " / " + maxLevels)
                 : owned + " / " + list.Count);
             var track = Ui.Div("shop-strip-tiles");
             for (int i = 0; i < list.Count; i++)
@@ -559,7 +562,7 @@ namespace Lemrov.Unity.UI
             var text = columns ? Ui.Div("shop-tile-text") : root;
             if (columns) root.Add(text);
             text.Add(HoverCard.Attach(Ui.Text(u.Name, "shop-tile-name"), WikiKind.Upgrade, u.Id));
-            if (u.MaxLevel > 1 && !columns) text.Add(Ui.Text("Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
+            if (u.MaxLevel > 1 && !columns) text.Add(Ui.Text(u.Endless ? "Level " + lvl + "  ·  no cap" : "Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
             text.Add(Ui.Text(u.Description, "shop-tile-desc"));
             lastText = columns ? text : null;
             lastTrack = u.MaxLevel > 1 && columns ? LevelTrack(lvl, u.MaxLevel) : null; // boxes: a gold bar and "4 / 20"
@@ -615,7 +618,7 @@ namespace Lemrov.Unity.UI
         static string BoostBreakdown(SkillBoosts b)
         {
             var parts = new List<string>();
-            parts.Add(b.Temp ? "You + a temp worker" : b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
+            parts.Add(b.Temp ? "You + a temp worker" : b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : b.DrillBonus > 0 ? " drilled (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
             parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
             parts.Add("Encyclopedia " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
             if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");

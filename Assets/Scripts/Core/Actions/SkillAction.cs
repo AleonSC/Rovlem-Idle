@@ -70,11 +70,11 @@ namespace Lemrov
         }
 
         /// <summary>Seconds one swing takes member i (0 = you): the crew's time times its power, over the member's own
-        /// (a hired worker on overtime works faster). The members' rates add up to the crew's.</summary>
+        /// (a hired worker on overtime or drilled works faster). The members' rates add up to the crew's.</summary>
         double MemberSeconds(SkillBoosts b, int i)
         {
             if (!Crewed) return Duration;
-            double power = i >= 1 && i <= b.Hired && b.Overtime ? 1 + GameRules.OvertimeWorkerBonus : 1;
+            double power = i >= 1 && i <= b.Hired ? b.HiredPower : 1;
             return Duration * b.WorkerPower / power;
         }
 

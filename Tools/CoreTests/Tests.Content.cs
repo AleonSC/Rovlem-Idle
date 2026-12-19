@@ -231,8 +231,7 @@ static partial class Tests
         // Shop: tools have their own icon; know-how and workers share one (Art.Upgrade); scene workers per axe tier.
         foreach (var u in content.UpgradeList)
         {
-            string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow"
-                : u.Kind == UpgradeKind.Thrift ? "thrift" : u.Kind == UpgradeKind.Surplus ? "surplus" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
+            string id = UpgradeDef.SharedArt(u) ?? u.Id;
             if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
         }
         // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.

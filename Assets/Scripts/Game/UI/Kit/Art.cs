@@ -41,14 +41,11 @@ namespace Lemrov.Unity.UI
         public static Texture2D Talent(TalentEffect effect) { return Load("Talents", Talents.IconId(effect)); }
         public static Texture2D Ability(string id) { return Load("Abilities", id); }
 
-        /// <summary>Tools have their own sprite; encyclopedia shares a scroll; workers show worker2/worker3 (Tools/ArtGen).</summary>
+        /// <summary>Tools have their own sprite; the rest share one per line (<see cref="UpgradeDef.SharedArt"/>, Tools/ArtGen).</summary>
         public static Texture2D Upgrade(UpgradeDef u)
         {
-            if (u.Kind == UpgradeKind.Efficiency) return Load("Upgrades", "knowhow");
-            if (u.Kind == UpgradeKind.Thrift) return Load("Upgrades", "thrift");
-            if (u.Kind == UpgradeKind.Surplus) return Load("Upgrades", "surplus");
-            if (u.Kind == UpgradeKind.Foreman) return Load("Upgrades", "foreman");
-            if (u.Kind == UpgradeKind.Worker) return Load("Upgrades", u.Id.Substring(u.Id.LastIndexOf('_') + 1));
+            var art = UpgradeDef.SharedArt(u);
+            if (art != null) return Load("Upgrades", art);
             return Load("Upgrades", u.Id);
         }
 

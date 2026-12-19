@@ -335,3 +335,51 @@ def icon_trading_post():
         c.rect(0.68, 0.62, 0.82, 0.67, shade(sack, 0.75))
         c.circle(0.76, 0.82, 0.06, gold)  # a coin mark on the sack
     return draw
+
+
+def icon_treatise():
+    """A thick leather tome with gold corners and a ribbon: the endless speed line after the encyclopedia."""
+    leather, gold, page = hexc("#6a2e2a"), hexc("#d9ad55"), hexc("#efe3cc")
+
+    def draw(c):
+        c.poly([(0.18, 0.84), (0.30, 0.92), (0.88, 0.80), (0.76, 0.72)], page)  # page block, seen from the side
+        c.poly([(0.18, 0.84), (0.18, 0.20), (0.76, 0.10), (0.76, 0.72)], leather)  # cover
+        c.poly([(0.18, 0.84), (0.30, 0.92), (0.30, 0.30), (0.18, 0.20)], shade(leather, 0.7))  # spine
+        c.line([(0.24, 0.30), (0.24, 0.86)], gold, 0.03)
+        for x, y in ((0.70, 0.14), (0.70, 0.66)):
+            c.rect(x - 0.02, y - 0.02, x + 0.06, y + 0.06, gold)  # corners
+        c.circle(0.48, 0.44, 0.10, gold)  # seal on the cover
+        c.circle(0.48, 0.44, 0.05, shade(leather, 1.2))
+        c.line([(0.56, 0.74), (0.60, 0.96)], hexc("#c0392b"), 0.04)  # ribbon
+    return draw
+
+
+def icon_drill():
+    """A whistle on a cord over a stopwatch: drilling the hired crew to work faster."""
+    brass, steel, face = hexc("#d9ad55"), hexc("#9aa0a8"), hexc("#efe3cc")
+
+    def draw(c):
+        c.circle(0.40, 0.60, 0.30, steel)  # stopwatch
+        c.circle(0.40, 0.60, 0.23, face)
+        c.rect(0.36, 0.22, 0.44, 0.30, steel)  # crown
+        c.line([(0.40, 0.60), (0.40, 0.42)], hexc("#3a2a1a"), 0.03)
+        c.line([(0.40, 0.60), (0.54, 0.66)], hexc("#c0392b"), 0.03)
+        c.line([(0.60, 0.10), (0.78, 0.30)], hexc("#c0392b"), 0.03)  # cord
+        c.poly([(0.66, 0.34), (0.94, 0.30), (0.94, 0.46), (0.70, 0.50)], brass)  # whistle
+        c.circle(0.70, 0.42, 0.09, shade(brass, 0.8))
+        c.rect(0.86, 0.32, 0.90, 0.38, shade(brass, 0.5))
+    return draw
+
+
+def icon_abundance():
+    """Three bars heaped with a gold star: surplus past its cap."""
+    bar, gold = hexc("#c9d6e4"), hexc("#f0c94a")
+
+    def draw(c):
+        for x, dy in ((0.02, 0.0), (0.48, 0.0), (0.25, -0.24)):  # two bars side by side, one on top
+            c.poly([(x, 0.90 + dy), (x + 0.05, 0.74 + dy), (x + 0.37, 0.74 + dy), (x + 0.42, 0.90 + dy)], bar)
+            c.poly([(x + 0.05, 0.74 + dy), (x + 0.37, 0.74 + dy), (x + 0.34, 0.69 + dy), (x + 0.08, 0.69 + dy)], shade(bar, 1.15))
+            c.rect(x, 0.90 + dy, x + 0.42, 0.94 + dy, shade(bar, 0.6))
+        c.poly([(0.80, 0.04), (0.85, 0.17), (0.98, 0.18), (0.88, 0.26), (0.92, 0.40), (0.80, 0.32),
+                (0.68, 0.40), (0.72, 0.26), (0.62, 0.18), (0.75, 0.17)], gold)
+    return draw
