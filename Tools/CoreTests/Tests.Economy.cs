@@ -1508,3 +1508,85 @@ static partial class Tests
         return best;
     }
 }
+
+static partial class Tests
+{
+    /// <summary>Late-game coin sinks: Treatise, Crew drills and Abundance open once a line is finished and never cap.</summary>
+    static void EndlessUpgrades()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 1000000000000);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
+        string why;
+
+        // Treatise: locked until Encyclopedia 20, then +2% speed a level, price ×1.18 a level.
+        var t = content.Upgrade("woodcutting_treatise");
+        Check(t != null && t.Endless && t.Kind == UpgradeKind.Efficiency, "woodcutting has an endless treatise");
+        g.State.Upgrades["woodcutting_knowhow"] = 19;
+        Check(!g.CanBuyNow(t.Id) && g.CanBuy(t.Id).Contains("level 20"), "treatise locked below Encyclopedia 20: " + g.CanBuy(t.Id));
+        g.State.Upgrades["woodcutting_knowhow"] = 20;
+        double before = g.Boosts("woodcutting").SpeedMultiplier;
+        long coins = g.State.Coins;
+        for (int i = 0; i < 25; i++) Check(g.Buy(t.Id, out why), "treatise level " + (i + 1) + ": " + why);
+        Check(g.State.UpgradeLevel(t.Id) == 25, "past any old cap");
+        Check(Math.Abs(g.Boosts("woodcutting").EfficiencyBonus - (1.0 + 25 * GameRules.TreatiseSpeed)) < 1e-9, "+2% speed a level on top of Encyclopedia's");
+        Check(g.Boosts("woodcutting").SpeedMultiplier > before, "faster");
+        long spent = 0;
+        for (int i = 0; i < 25; i++) spent += t.CostAt(i);
+        Check(coins - g.State.Coins == spent && t.CostAt(0) == GameRules.TreatiseCost && t.CostAt(1) == 1180000, "priced 1M ×1.18");
+        Check(content.Upgrade(SkillIds.Melee + "_treatise") != null, "combat styles get a treatise after Training");
+
+        // Prices stop growing before a long overflows.
+        Check(t.CostAt(GameRules.EndlessMaxLevel - 1) == (long)GameRules.MaxUpgradeCost, "price capped");
+
+        // Crew drills: after the fifth worker, each hired worker makes 5% more a level; your XP per hour doesn't change.
+        var d = content.Upgrade("woodcutting_drill");
+        Check(d != null && d.Endless, "woodcutting has crew drills");
+        Check(content.Upgrade("farming_drill") == null, "no drills where workers only tend plots");
+        Check(!g.CanBuyNow(d.Id), "drills locked before the fifth worker");
+        for (int n = 2; n <= 5; n++) g.State.Upgrades["woodcutting_worker" + n] = 1;
+        Check(g.Buy(d.Id, out why) && g.Buy(d.Id, out why), "two drills: " + why);
+        var b = g.Boosts("woodcutting");
+        Check(Math.Abs(b.WorkerPower - (1 + 4 * 1.10)) < 1e-9, "4 hired × 1.10 + you: " + b.WorkerPower);
+        var node = content.Skill("woodcutting").Node("tree_normal");
+        Check(Math.Abs(g.XpShare(node) - 1 / b.WorkerPower) < 1e-9, "drilled workers bring items, not XP");
+
+        // Abundance: Surplus past its cap, +1% double output a level. Thrift stays capped.
+        var a = content.Upgrade("smithing_abundance");
+        Check(a != null && a.Endless && a.Kind == UpgradeKind.Surplus, "smithing has abundance");
+        Check(content.Upgrade("woodcutting_abundance") == null, "gathering has no abundance");
+        Check(!g.CanBuyNow(a.Id), "abundance locked before Surplus 10");
+        g.State.Upgrades["smithing_surplus"] = 10;
+        for (int i = 0; i < 30; i++) Check(g.Buy(a.Id, out why), "abundance: " + why);
+        Check(Math.Abs(g.Boosts("smithing").ExtraChance - (0.25 + 30 * GameRules.AbundanceChance)) < 1e-9, "25% + 30 × 1%");
+        foreach (var u in content.UpgradeList) Check(!(u.Endless && u.Kind == UpgradeKind.Thrift), u.Id + ": thrift never endless");
+
+        // Saved levels survive loading (no cap to cut them to).
+        var h = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(h.State.UpgradeLevel(t.Id) == 25 && h.State.UpgradeLevel(a.Id) == 30 && h.State.UpgradeLevel(d.Id) == 2, "endless levels load as saved");
+    }
+
+    /// <summary>Drilled workers: the crew's items grow with the drills while your XP per hour stays the same.</summary>
+    static void DrillsAddItemsNotXp()
+    {
+        Func<int, Game> run = drills =>
+        {
+            var g = NewGame();
+            g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(90);
+            for (int n = 2; n <= 5; n++) g.State.Upgrades["woodcutting_worker" + n] = 1;
+            if (drills > 0) g.State.Upgrades["woodcutting_drill"] = drills;
+            string why;
+            Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
+            g.Tick(3600);
+            return g;
+        };
+        var plain = run(0);
+        var drilled = run(10); // each hired worker ×1.5
+        var node = content.Skill("woodcutting").Node("tree_normal");
+        double xp0 = plain.State.Skill("woodcutting").Xp, xp1 = drilled.State.Skill("woodcutting").Xp;
+        Check(Math.Abs(xp1 - xp0) <= node.Xp, "same XP per hour: " + xp0 + " vs " + xp1);
+        long l0 = plain.State.Bank.Count("log_normal"), l1 = drilled.State.Bank.Count("log_normal");
+        Check(l1 > l0 * 1.33, "about 7/5 the logs (5 → 7 workers' worth): " + l0 + " vs " + l1);
+    }
+}

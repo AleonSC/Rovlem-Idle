@@ -18,6 +18,9 @@ namespace Lemrov
         /// <summary>Gathering only, one-off: a foreman gathers on a node you pick while you train something else
         /// (Game.Foreman.cs), at GameRules.ForemanRate of your speed. No XP.</summary>
         Foreman,
+        /// <summary>Endless, opens with the last worker: each hired worker makes +Value more items per level (no XP:
+        /// XpShare divides by WorkerPower).</summary>
+        Drill,
     }
 
     /// <summary>
@@ -43,8 +46,13 @@ namespace Lemrov
         public double Value { get; set; }
         /// <summary>Tools: "bronze", "iron", "steel", "duskite", "starsteel" (art and scene visuals use it).</summary>
         public string Material { get; set; }
-        /// <summary>True for upgrades bought many times (encyclopedia, thrift, surplus).</summary>
+        /// <summary>True for upgrades bought many times (encyclopedia, thrift, surplus, the endless ones).</summary>
         public bool Repeatable { get { return MaxLevel > 1; } }
+        /// <summary>No level cap (late-game coin sinks: Treatise, Crew drills, Abundance). MaxLevel is set to
+        /// GameRules.EndlessMaxLevel only so code that counts levels stays finite; show the level alone, never "n / max".</summary>
+        public bool Endless { get { return MaxLevel >= GameRules.EndlessMaxLevel; } }
+        /// <summary>Requires needs the required upgrade at its max level, not just owned (Treatise after Encyclopedia 20).</summary>
+        public bool RequiresMaxed { get; set; }
         /// <summary>Items used up when buying, besides coins (tools: bars of their metal).</summary>
         public readonly List<ItemStack> Materials = new List<ItemStack>();
 
@@ -65,13 +73,30 @@ namespace Lemrov
                 case UpgradeKind.Efficiency: return "Encyclopedia";
                 case UpgradeKind.Thrift: return "Thrift";
                 case UpgradeKind.Foreman: return "Foreman";
+                case UpgradeKind.Drill: return "Crew drills";
                 default: return "Surplus";
             }
         }
 
+        /// <summary>The Upgrades/ sprite this upgrade shares with its line in every skill, or null for its own (tools:
+        /// Upgrades/&lt;id&gt;). The art test and Art.Upgrade both use it.</summary>
+        public static string SharedArt(UpgradeDef u)
+        {
+            if (u.Kind == UpgradeKind.Tool) return null;
+            if (u.Kind == UpgradeKind.Drill) return "drill";
+            if (u.Kind == UpgradeKind.Foreman) return "foreman";
+            if (u.Endless && u.Kind == UpgradeKind.Efficiency) return "treatise";
+            if (u.Endless && u.Kind == UpgradeKind.Surplus) return "abundance";
+            if (u.Kind == UpgradeKind.Efficiency) return "knowhow";
+            if (u.Kind == UpgradeKind.Thrift) return "thrift";
+            if (u.Kind == UpgradeKind.Surplus) return "surplus";
+            return u.Id.Substring(u.Id.LastIndexOf('_') + 1); // workers: worker2..worker5
+        }
+
         public long CostAt(int ownedLevel)
         {
-            return (long)Math.Round(BaseCost * Math.Pow(CostGrowth, ownedLevel));
+            // Endless lines grow without end: cap the price so it never overflows a long.
+            return (long)Math.Round(Math.Min(GameRules.MaxUpgradeCost, BaseCost * Math.Pow(CostGrowth, ownedLevel)));
         }
     }
 
@@ -92,6 +117,8 @@ namespace Lemrov
         public double KeepChance;
         /// <summary>Surplus: extra resource chance (Game.ExtraChance).</summary>
         public double ExtraChance;
+        /// <summary>Crew drills: each hired worker's extra output (0.05 a level).</summary>
+        public double DrillBonus;
         /// <summary>Overtime is running: each hired worker works GameRules.OvertimeWorkerBonus faster.</summary>
         public bool Overtime;
         /// <summary>A temp worker is booked (only while nobody is hired): works like one hired worker.</summary>
@@ -103,10 +130,16 @@ namespace Lemrov
         /// <summary>Everyone working in the scene: you, the hired workers and a temp worker.</summary>
         public int Crew { get { return Workers + (Temp ? 1 : 0); } }
 
-        /// <summary>Workers' combined output: you count 1, each hired worker 1 (1.5 on overtime), a temp worker 1.</summary>
+        /// <summary>One hired worker's output: 1, 1.5 on overtime, times crew drills.</summary>
+        public double HiredPower
+        {
+            get { return (Overtime ? 1 + GameRules.OvertimeWorkerBonus : 1) * (1 + DrillBonus); }
+        }
+
+        /// <summary>Workers' combined output: you count 1, each hired worker <see cref="HiredPower"/>, a temp worker 1.</summary>
         public double WorkerPower
         {
-            get { return 1 + Hired * (Overtime ? 1 + GameRules.OvertimeWorkerBonus : 1) + (Temp ? 1 : 0); }
+            get { return 1 + Hired * HiredPower + (Temp ? 1 : 0); }
         }
 
         public double SpeedMultiplier
@@ -140,6 +173,9 @@ namespace Lemrov
                         break;
                     case UpgradeKind.Surplus:
                         b.ExtraChance += u.Value * lvl;
+                        break;
+                    case UpgradeKind.Drill:
+                        b.DrillBonus += u.Value * lvl;
                         break;
                 }
             }
