@@ -5,6 +5,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-19
 
 - Notifications on phones and tablets: when a profile first opens, you're asked whether your phone should tell you, while the game is closed, when your queue finishes, you're defeated in combat, the 24-hour offline limit is reached, or a crop is ripe. Settings has a new Notifications tab to turn each one on or off for that profile
+- Launch screen: in portrait the brown "LEMROV." splash now covers the whole screen, including the strip by the camera, instead of showing the next screen there
+- Queue: a step whose level an earlier "until level" step will reach no longer says "will be skipped". The level is checked when the step starts, as before
 
 ## 2026-12-18
 

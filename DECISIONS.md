@@ -22,6 +22,11 @@ Entry format:
 - Rejected: remote push (Firebase/APNs; nothing happens outside the player's own game); per-device choices; "inventory
   full" as "out of materials" or "any action stopped".
 
+## 2026-12-19: Queue checks a step's level only when it starts
+- Decision: a queued step's level requirement is checked when the step starts, not when the queue starts; the queue
+  panel doesn't warn "will be skipped" when an earlier "until level" step for that skill reaches the level.
+- Why: "I want the queue to do a level check only when engaging in the task."
+
 ## 2026-12-18: Stature doesn't regenerate
 - Decision: Stature no longer refills over time while thieving, yours or your workers'. Tea and the knock-out refill
   are the only ways back.
