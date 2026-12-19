@@ -420,8 +420,10 @@ namespace Lemrov
                 {
                     // Armour tiers: every helmet, body and legs piece with defence has one; nothing else does.
                     bool armour = ArmourTiers.Counts(it.Equip.Slot) && it.Equip.Defence > 0 && it.Equip.Covers == null;
-                    need(armour ? it.Equip.ArmourTier >= 1 && it.Equip.ArmourTier <= ArmourTiers.Max : it.Equip.ArmourTier == ArmourTiers.None,
-                        it.Id + (armour ? ": a helmet, body or legs piece with defence needs an ArmourTier 1.." + ArmourTiers.Max : ": only helmet, body and legs armour has an ArmourTier"));
+                    // Training armour (shop-only, level 1) sits below tier 1: it has no tier.
+                    bool training = armour && it.ShopPrice > 0 && it.Equip.Level == 1 && it.Equip.ArmourTier == ArmourTiers.None;
+                    need(armour ? training || it.Equip.ArmourTier >= 1 && it.Equip.ArmourTier <= ArmourTiers.Max : it.Equip.ArmourTier == ArmourTiers.None,
+                        it.Id + (armour ? ": a helmet, body or legs piece with defence needs an ArmourTier 1.." + ArmourTiers.Max + " (or none: shop-only level 1 training armour)" : ": only helmet, body and legs armour has an ArmourTier"));
                 }
                 if (it.Totem != null)
                     need(it.Totem.XpBonus > 0 && it.Totem.Charges > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0,

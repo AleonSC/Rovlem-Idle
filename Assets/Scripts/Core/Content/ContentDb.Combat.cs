@@ -264,6 +264,7 @@ namespace Lemrov
         /// </summary>
         static void MagicSpells(GameContent c)
         {
+            TrainingSpell(c); // shop-only glyphs, below Air Bolt (ContentDb.Training.cs)
             foreach (var s in new[] {
                 new { Id = "air_bolt", N = "Air Bolt", Lvl = 1, Max = 4, Acc = 4, Base = "", Own = "air" },
                 new { Id = "water_bolt", N = "Water Bolt", Lvl = 8, Max = 6, Acc = 6, Base = "air", Own = "water" },

@@ -309,6 +309,7 @@ item arrow_iron
 item arrow_ironwood
 item arrow_starsteel
 item arrow_steel
+item arrow_training
 item arrow_wooden
 item ash
 item ashen_draught
@@ -469,6 +470,7 @@ item emerald
 item emerald_ring
 item feather
 item felt_slippers
+item field_ration
 item fish_pie
 item fish_stew
 item flax
@@ -513,6 +515,7 @@ item glyph_smoke
 item glyph_soul
 item glyph_steam
 item glyph_storm
+item glyph_training
 item glyph_void
 item glyph_water
 item goat
@@ -540,6 +543,7 @@ item grubbs_tooth
 item hardleather_body
 item hardleather_chaps
 item hardleather_coif
+item hardtack
 item hay_rack
 item hen
 item hide_bog
@@ -783,6 +787,7 @@ item skiff
 item slingshot
 item smoke_pellets
 item smoke_ring
+item soldiers_ration
 item staff_astral
 item staff_elderwood
 item staff_ironwood
@@ -876,6 +881,18 @@ item totem_yew_2
 item totem_yew_3
 item totem_yew_4
 item totem_yew_5
+item trail_biscuit
+item trail_ration
+item training_body
+item training_chaps
+item training_coif
+item training_hat
+item training_helmet
+item training_platebody
+item training_platelegs
+item training_robe_bottom
+item training_robe_top
+item training_sword
 item trapdoor
 item treasure_map
 item troll_club
@@ -1607,6 +1624,7 @@ spell smoke_blast
 spell soul_surge
 spell steam_blast
 spell storm_blast
+spell training_bolt
 spell void_wave
 spell water_bolt
 talent hitpoints_hardy

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
+- Shop: new combat supplies in the Supplies tab. Rations (Hitpoints: heal 10 to 50, 2 to 10 coins), Training Arrows (Ranged) and Training Glyphs (Magic, cast as Training Bolt), and a Training Sword plus a training armour set for each style, weaker than tier 1 gear and with its own look: quilted padding (Melee), a headband, target vest and leg wraps (Ranged), a novice's cap, smock and trousers (Magic)
 - Thieving: guards, chests, break-ins and heists now rarely give metal bars (about a quarter as often) and drop that bar's ore instead (copper, iron, duskite or starsteel); their coins were evened out to keep what each job earns about the same
 - Crafting: Thread can now be spun from wool, two thread per wool
 - Cooking: new Truffle Pie (level 57, heals 175) from a truffle, a potato and wheat, the first use for the Pig's truffles

@@ -237,6 +237,7 @@ static partial class Tests
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
         Run("Arrows: a bow fires the best arrow you have; out of arrows, the fight stops", BowArrows);
+        Run("Training supplies: rations, training ammo and gear below tier 1, bought in the shop", TrainingSupplies);
         Run("Tier 0 weapons: one-of-a-kind dummy drops that need no ammo and hit weaker", TierZeroWeapons);
         Run("Combat supplies: every monster drops arrows and glyphs for its level", CombatSupplies);
 

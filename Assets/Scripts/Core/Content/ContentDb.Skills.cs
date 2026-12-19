@@ -731,6 +731,7 @@ namespace Lemrov
         /// </summary>
         static void ArrowRecipes(GameContent c, SkillDef fletching)
         {
+            TrainingArrow(c); // shop-only, below wooden (ContentDb.Training.cs)
             foreach (var t in new[] {
                 new { Id = "wooden", N = "Wooden", Bar = "", Log = "log_normal", Lvl = 1, Craft = 1, Max = 3, Acc = 3, Xp = 4.0, Out = 5 },
                 new { Id = "bronze", N = "Bronze", Bar = "bar_bronze", Log = "log_normal", Lvl = 5, Craft = 5, Max = 5, Acc = 5, Xp = 8.0, Out = 10 },

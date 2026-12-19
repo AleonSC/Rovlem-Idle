@@ -221,8 +221,8 @@ namespace Lemrov.Unity.UI
                         sec.Body.AddToClassList("shop-supply-grid");
                         supplySections[skill.Id] = sec.Root;
                     }
-                    bool animal = animals.Contains(it.Id);
-                    var sup = new Supply { Item = item, Lot = animal ? 1 : 10, BigLot = animal ? 10 : 100 };
+                    bool single = animals.Contains(it.Id) || it.Equip != null; // animals and training gear come one at a time
+                    var sup = new Supply { Item = item, Lot = single ? 1 : 10, BigLot = single ? 10 : 100 };
                     sup.Offer = MakeOffer(sec, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, Format.Whole(it.ShopPrice) + "g each",
                         null, () => BuySupply(item, sup.Lot));
                     sup.Hundred = Ui.Btn("×" + sup.BigLot, () => BuySupply(item, sup.BigLot), "btn-ghost", "btn-small", "shop-supply-more");

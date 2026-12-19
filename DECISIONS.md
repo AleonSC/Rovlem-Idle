@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Combat supplies in the shop: rations and training gear
+- Decision: the shop's Supplies tab sells combat consumables and starter gear for coins: five rations healing 10, 20,
+  30, 40 and 50 (Hitpoints section); Training Arrows and Training Glyphs (with a Training Bolt spell); a Training
+  Sword; and a training armour set for each style (plate, leather, robes) "between unarmed and tier 1 gear", so they
+  have no armour tier. The shop doesn't sell the real arrow and glyph tiers.
+- Why: give coins something to buy in combat. The owner set the heals ("make the food heal 10, 20, 30, 40, 50, add 5th
+  tier") and asked for the training items in place of selling existing ammo tiers. Prices are Claude's guesses
+  (rations and ammo at 2x their sell value, gear at 5x), not yet confirmed.
+- Rejected: Claude's first draft of four rations healing 50 to 350 and existing arrows and glyphs at 2x their value.
+- Then: the training armour gets its own shapes, not tier 1's recoloured ("make the training armor a different shape
+  and design"): quilted padding for Melee, a headband, target vest and leg wraps for Ranged, a novice's cap, smock and
+  trousers for Magic.
+
 ## 2026-12-19: Item source fixes from the item sources analysis
 - Decision: from the item-sources report's rebalancing list: (1) Thieving's bar drops cut to about a quarter, and each
   job that dropped a bar now drops that bar's ore at ~62% of Mining's rate (the side-source rule), with its coins

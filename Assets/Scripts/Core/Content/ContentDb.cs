@@ -30,6 +30,7 @@ namespace Lemrov
             HerbloreSkill(c); // after Devotion: it brews its ash
             ConstructionSkill(c); // after the skills whose goods it builds with
             Combat(c);
+            TrainingSupplies(c); // after the combat skills whose shop sections sell them
             Ribbons(c); // after the monsters: one ribbon each
             CartographyLinks(c); // after every skill: it links Cartography to Inscription, Sailing, Combat and the gathering skills
             SkillAbout(c); // after every skill: About text and Feeds links
