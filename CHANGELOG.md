@@ -4,7 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-19
 
-- Shop: new combat supplies in the Supplies tab. Rations (Hitpoints: heal 10 to 50, 2 to 10 coins), Training Arrows (Ranged) and Training Glyphs (Magic, cast as Training Bolt), and a Training Sword plus a training armour set for each style (plate, leather, robes), weaker than tier 1 gear
+- Shop: new combat supplies in the Supplies tab. Rations (Hitpoints: heal 10 to 50, 2 to 10 coins), Training Arrows (Ranged) and Training Glyphs (Magic, cast as Training Bolt), and a Training Sword plus a training armour set for each style, weaker than tier 1 gear and with its own look: quilted padding (Melee), a headband, target vest and leg wraps (Ranged), a novice's cap, smock and trousers (Magic)
 - Home: Edit mode has a Decor card: buy wallpapers (5,000 to 500,000 coins) and floors (5,000 to 300,000) once, then use them in any room
 - Pets: a found pet can be trained with coins on the Pets panel (10,000, 50,000 and 250,000), each level +1% XP in its skill, up to +6%
 - Action queue: now holds 4 hours to start; buy more one hour at a time with coins on the queue panel (500 coins for the 5th hour, rising to 200,000 for the 24th). Steps already queued past 4 hours keep their time

@@ -21,6 +21,9 @@ Entry format:
   tier") and asked for the training items in place of selling existing ammo tiers. Prices are Claude's guesses
   (rations and ammo at 2x their sell value, gear at 5x), not yet confirmed.
 - Rejected: Claude's first draft of four rations healing 50 to 350 and existing arrows and glyphs at 2x their value.
+- Then: the training armour gets its own shapes, not tier 1's recoloured ("make the training armor a different shape
+  and design"): quilted padding for Melee, a headband, target vest and leg wraps for Ranged, a novice's cap, smock and
+  trousers for Magic.
 
 ## 2026-12-19: New coin sinks: pet training, queue hours, home decor
 - Decision: add pet training (coins raise a found pet's XP bonus, +3% to +6% in three levels), action queue hours

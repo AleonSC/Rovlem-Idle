@@ -16,7 +16,7 @@ from .inscription import GLYPHS
 from .crafting import TOTEM_WOOD
 from .ranged_magic import STAFF_GEMS
 from .style_armour import LEATHER, ROBES
-from .training import TRAINING_BLADE, TRAINING_GRIP, TRAINING_GUARD, TRAINING_LEATHER, TRAINING_PLATE, TRAINING_ROBE
+from .training import TRAINING_BLADE, TRAINING_FIGHT_LOOKS, TRAINING_GRIP, TRAINING_GUARD
 
 INK, RED, GOLD = (28, 22, 18, 255), hexc("#c2483f"), hexc("#c9a13a")
 WOOD, STRING = "#7a5130", "#e8e0c8"
@@ -493,15 +493,7 @@ def _looks():
     L["slingshot"] = ("weapon", "ranged", slingshot())
     L["simple_wand"] = ("weapon", "magic", stick())
     L["training_sword"] = ("weapon", "melee", sword(TRAINING_BLADE, guard=TRAINING_GUARD, grip=TRAINING_GRIP))
-    L["training_helmet"] = ("head", plate_helm(TRAINING_PLATE, plume=None))
-    L["training_platebody"] = ("body", plate_body(TRAINING_PLATE))
-    L["training_platelegs"] = ("legs", plate_legs(TRAINING_PLATE))
-    L["training_coif"] = ("head", coif(*TRAINING_LEATHER))
-    L["training_body"] = ("body", leather_body(*TRAINING_LEATHER))
-    L["training_chaps"] = ("legs", chaps(*TRAINING_LEATHER))
-    L["training_hat"] = ("head", robe_hat(TRAINING_ROBE[0], GLYPHS[TRAINING_ROBE[1]]))
-    L["training_robe_top"] = ("body", robe_top(TRAINING_ROBE[0], GLYPHS[TRAINING_ROBE[1]]))
-    L["training_robe_bottom"] = ("legs", robe_bottom(TRAINING_ROBE[0], GLYPHS[TRAINING_ROBE[1]]))
+    L.update(TRAINING_FIGHT_LOOKS)
     L["wooden_sword"] = ("weapon", "melee", sword("#c2a070", guard="#7a5130", grip="#7a5130"))
     L["wraith_blade"] = ("weapon", "melee", sword("#8fd6c2", guard="#3a3046", grip="#2a2230", wisps="#c8fff0"))
     L["drakefang"] = ("weapon", "melee", fang())
