@@ -24,17 +24,52 @@ namespace Lemrov
             }
         }
 
-        /// <summary>Whole minutes still free in the 24-hour queue.</summary>
-        public int QueueMinutesFree
+        /// <summary>Hours the queue holds: <see cref="GameRules.QueueBaseHours"/> plus the hours bought.</summary>
+        public int QueueHours { get { return Math.Min(GameRules.QueueMaxHours, GameRules.QueueBaseHours + Math.Max(0, State.QueueHoursBought)); } }
+
+        public int QueueCapMinutes { get { return QueueHours * 60; } }
+
+        /// <summary>Coins for the next queue hour; 0 when the queue is already at <see cref="GameRules.QueueMaxHours"/>.</summary>
+        public long NextQueueHourCost
         {
-            get { return Math.Max(0, (int)Math.Floor((QueueEntry.MaxTotalMinutes * 60.0 - QueueSecondsPlanned) / 60.0 + 1e-9)); }
+            get { return QueueHours >= GameRules.QueueMaxHours ? 0 : GameRules.QueueHourCost(State.QueueHoursBought + 1); }
         }
 
-        /// <summary>Add a step, shortened to fit the 24 hours if needed. False (with why) when the queue is full.</summary>
+        /// <summary>Null if you can buy another queue hour now, else why not.</summary>
+        public string CanBuyQueueHour()
+        {
+            if (QueueHours >= GameRules.QueueMaxHours) return "The queue already holds " + GameRules.QueueMaxHours + " hours";
+            long cost = NextQueueHourCost;
+            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Needs " + Format.Whole(cost) + " coins";
+            return null;
+        }
+
+        /// <summary>Pay for one more hour of queue.</summary>
+        public bool BuyQueueHour(out string why)
+        {
+            why = CanBuyQueueHour();
+            if (why != null) return false;
+            long cost = NextQueueHourCost;
+            State.Bank.TryRemove(ItemIds.Coins, cost);
+            State.Stats.Add(Stat.CoinsSpent, cost);
+            State.Stats.Add(Stat.QueueHourCoins, cost);
+            State.QueueHoursBought++;
+            if (QueueChanged != null) QueueChanged();
+            return true;
+        }
+
+        /// <summary>Whole minutes still free in the queue (<see cref="QueueCapMinutes"/>). Steps planned before the cap
+        /// shrank keep their time; nothing new fits until they run down.</summary>
+        public int QueueMinutesFree
+        {
+            get { return Math.Max(0, (int)Math.Floor((QueueCapMinutes * 60.0 - QueueSecondsPlanned) / 60.0 + 1e-9)); }
+        }
+
+        /// <summary>Add a step, shortened to fit the queue's hours if needed. False (with why) when the queue is full.</summary>
         public bool Enqueue(QueueEntry e, out string why)
         {
             int free = QueueMinutesFree;
-            if (free < 1) { why = "The queue is full (24 hours planned)"; return false; }
+            if (free < 1) { why = "The queue is full (" + QueueHours + " hours planned)"; return false; }
             e.Minutes = Math.Max(1, Math.Min(e.Minutes, free));
             State.Queue.Add(e);
             why = null;
@@ -117,7 +152,7 @@ namespace Lemrov
         }
 
         /// <summary>Queued step: raise (dir &gt; 0) or lower its time by one step (15 min under an hour, then 1 h),
-        /// never past the 24 hours. Fill (dir = 0) gives it all the free time.</summary>
+        /// never past the queue's hours. Fill (dir = 0) gives it all the free time.</summary>
         public void StepQueuedMinutes(int index, int dir)
         {
             if (index < 0 || index >= State.Queue.Count) return;

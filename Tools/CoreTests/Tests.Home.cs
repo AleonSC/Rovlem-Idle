@@ -6,6 +6,38 @@ using Lemrov.Util;
 
 static partial class Tests
 {
+    /// <summary>Decor: bought once with coins, used in any room (wall or floor), put back, saved; bad save data dropped.</summary>
+    static void HomeDecor()
+    {
+        var g = NewGame(3);
+        string why;
+        var wall = Decor.Get("wall_whitewash");
+        var floor = Decor.Get("floor_checker");
+        Check(wall != null && wall.Kind == DecorKind.Wall && floor != null && floor.Kind == DecorKind.Floor, "decor defined");
+        var ids = new HashSet<string>();
+        foreach (var d in Decor.All) Check(ids.Add(d.Id) && d.Cost > 0 && !string.IsNullOrEmpty(d.Name), "decor " + d.Id + ": unique id, a price, a name");
+        Check(g.SetRoomDecor(Home.Hall, DecorKind.Wall, wall.Id) != null, "can't use it before buying");
+        Check(!g.BuyDecor(wall.Id, out why) && why.Contains("coins"), "needs coins: " + why);
+        g.State.Bank.Add(ItemIds.Coins, wall.Cost + floor.Cost);
+        int v = g.HomeVersion;
+        Check(g.BuyDecor(wall.Id, out why) && g.BuyDecor(floor.Id, out why) && g.State.Coins == 0, "bought both");
+        Check(g.HomeVersion > v && g.State.Stats.Get(Stat.DecorCoins) == wall.Cost + floor.Cost, "house changed, coins counted");
+        Check(!g.BuyDecor(wall.Id, out why) && why == "Already yours", "bought once");
+        Check(g.SetRoomDecor(Home.Hall, DecorKind.Floor, wall.Id) != null, "a wallpaper isn't a floor");
+        Check(g.SetRoomDecor(Home.Hall, DecorKind.Wall, wall.Id) == null && g.SetRoomDecor(Home.Cellar, DecorKind.Wall, wall.Id) == null, "one wallpaper, two rooms");
+        Check(g.SetRoomDecor(Home.Hall, DecorKind.Floor, floor.Id) == null, "floor");
+        Check(Decor.InRoom(g.State, Home.Hall, DecorKind.Wall) == wall && Decor.InRoom(g.State, Home.Hall, DecorKind.Floor) == floor, "hall shows both");
+        Check(Decor.InRoom(g.State, Home.Workshop, DecorKind.Wall) == null, "other rooms keep their own");
+        Check(g.SetRoomDecor(Home.Cellar, DecorKind.Wall, null) == null && Decor.InRoom(g.State, Home.Cellar, DecorKind.Wall) == null, "room's own back");
+
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.HomeDecor.Owned.Count == 2 && Decor.InRoom(s, Home.Hall, DecorKind.Wall) == wall && Decor.InRoom(s, Home.Hall, DecorKind.Floor) == floor, "saved");
+
+        var json = SaveSerializer.ToJson(g.State).Replace("\"floor_checker\"", "\"nope\"");
+        var bad = SaveSerializer.FromJson(json);
+        Check(bad.HomeDecor.Owned.Count == 1 && Decor.InRoom(bad, Home.Hall, DecorKind.Floor) == null, "unknown decor dropped");
+    }
+
     /// <summary>Placing, moving and taking down furniture; rows don't clash; doors open rooms and stay while the room is used.</summary>
     static void HomePlacing()
     {

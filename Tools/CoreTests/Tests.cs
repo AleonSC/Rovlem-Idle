@@ -109,6 +109,7 @@ static partial class Tests
         Run("Completion log", CompletionLog);
         Run("Completion: the memoized log follows items, kills, pets and quest answers", CompletionMemoFollowsChanges);
         Run("Pets: drop, bonus, never twice", PetsDrop);
+        Run("Pets: training with coins raises the bonus", PetTrainingBuys);
         Run("Pets: rate and combat drops", PetRates);
         Run("Wish orbs: rare on any action, one of each", WishOrbs);
         Run("Pets drop offline", PetsOffline);
@@ -154,6 +155,7 @@ static partial class Tests
         Run("Home: place, move, take down, rows, doors open rooms", HomePlacing);
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
         Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);
+        Run("Home: decor bought with coins, used in any room", HomeDecor);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
@@ -180,6 +182,7 @@ static partial class Tests
         Run("Queue: big ticks match small ticks", QueueTickSize);
         Run("Queue: edit limits through Game", QueueEdit);
         Run("Queue: 24 hours in total", QueueDay);
+        Run("Queue: starts at 4 hours, buy more with coins", QueueHoursBuy);
         Run("Queue: warns when the early stop won't fit", QueueStopWarning);
         Run("Queue: count goals (items gained, used)", QueueGoalCounts);
         Run("Queue: until found", QueueGoalFound);

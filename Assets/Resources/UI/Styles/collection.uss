@@ -34,6 +34,7 @@
 .pet-plank { margin-top: 12px; max-width: 100%; }
 .pet-card.dim .pet-plank .wood-plank-text { color: var(--text-dim); }
 .pet-lines { align-self: stretch; margin-top: 12px; padding-top: 6px; border-top-width: 1px; border-color: var(--border); }
+.pet-train { align-self: stretch; margin-top: 8px; }
 /* Statistics ("Hall of records", StatisticsPanel.cs), in the banner kit: a banner card (crest, kicker + name plank,
    completion, played / away wells), record tiles, fold titles, the time split, dim skill cards, dim record cards. */
 .stats-body { padding-right: 14px; }

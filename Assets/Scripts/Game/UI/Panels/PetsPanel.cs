@@ -19,13 +19,16 @@ namespace Lemrov.Unity.UI
         readonly List<KeyValuePair<Label, string>> trainedLines = new List<KeyValuePair<Label, string>>();
         /// <summary>Found pets' "Found" values ("3h ago"), updated in place once a second.</summary>
         readonly List<KeyValuePair<Label, DateTime>> foundLines = new List<KeyValuePair<Label, DateTime>>();
+        /// <summary>Found pets' Train buttons (pet id), their ready look updated once a second.</summary>
+        readonly List<KeyValuePair<Button, string>> trainButtons = new List<KeyValuePair<Button, string>>();
 
         public PetsPanel(Game game) : base("panel", "pets-panel")
         {
             this.game = game;
             Root.Add(LogUi.Header("pets", "Pets", "tone-pet", out sub, out bar));
             Root.Add(Ui.Text("Each skill has a pet, found very rarely while training it (about one per "
-                + GameRules.PetAverageHours + "h). A pet gives +" + Math.Round(GameRules.PetXpBonus * 100) + "% XP in its skill.", "hint"));
+                + GameRules.PetAverageHours + "h). A pet gives +" + Math.Round(GameRules.PetXpBonus * 100) + "% XP in its skill; training it with coins adds +" + Math.Round(GameRules.PetTrainingXp * 100)
+                + "% a level, up to " + PetTraining.MaxLevel + " levels.", "hint"));
             var scroll = new Carousel("panel-scroll");
             grid = Ui.Div("card-grid");
             scroll.Add(grid);
@@ -39,9 +42,12 @@ namespace Lemrov.Unity.UI
         {
             var st = game.State;
             int found = st.Pets.Count;
-            if (found != builtFor)
+            // Rebuilt when a pet is found or trained.
+            int key = found;
+            foreach (var kv in st.Pets) key += kv.Value.Training * 1000;
+            if (key != builtFor)
             {
-                builtFor = found;
+                builtFor = key;
                 Ui.SetText(sub, found + " / " + game.Content.PetList.Count + " found");
                 bar.Set(game.Content.PetList.Count == 0 ? 0 : (double)found / game.Content.PetList.Count);
                 Build();
@@ -53,6 +59,17 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(kv.Key, Format.Duration(st.Stats.Get(Stat.SkillSeconds(kv.Value))));
             var now = DateTime.UtcNow;
             foreach (var kv in foundLines) Ui.SetText(kv.Key, Format.Ago(kv.Value, now));
+            foreach (var kv in trainButtons) SetTrainLook(kv.Key, kv.Value);
+        }
+
+        void SetTrainLook(Button b, string petId)
+        {
+            string why = game.CanTrainPet(petId);
+            bool can = why == null;
+            b.SetEnabled(can);
+            b.EnableInClassList("btn-primary", can);
+            b.EnableInClassList("btn-secondary", !can);
+            HoverCard.Hint(b, can ? "+" + Format.Percent(GameRules.PetTrainingXp) + " XP from this pet" : why);
         }
 
         void Build()
@@ -60,6 +77,7 @@ namespace Lemrov.Unity.UI
             grid.Clear();
             trainedLines.Clear();
             foundLines.Clear();
+            trainButtons.Clear();
             var st = game.State;
             var now = DateTime.UtcNow;
             foreach (var pet in game.Content.PetList)
@@ -81,13 +99,14 @@ namespace Lemrov.Unity.UI
                 skillTag.EnableInClassList("off", !has);
                 card.Add(Banner.Plank(has ? pet.Name : "???", true, "pet-plank"));
                 var body = Ui.Div("pet-lines");
-                var bonus = Line(body, "Bonus", "+" + Math.Round(pet.XpBonus * 100) + "% " + (pet.AllCombat ? "combat " : "") + "XP");
+                var bonus = Line(body, "Bonus", "+" + Format.Percent(PetTraining.Bonus(pet, has ? rec : null)) + " " + (pet.AllCombat ? "combat " : "") + "XP");
                 if (has) bonus.AddToClassList("good-text");
                 if (has)
                 {
                     var found = Line(body, "Found", Format.Ago(rec.FoundUtc, now));
                     found.AddToClassList("good-text");
                     foundLines.Add(new KeyValuePair<Label, DateTime>(found, rec.FoundUtc));
+                    Line(body, "Training", rec.Training + " / " + PetTraining.MaxLevel);
                 }
                 else
                 {
@@ -96,6 +115,18 @@ namespace Lemrov.Unity.UI
                     else Line(body, "From", "The Reaper's Hall");
                 }
                 card.Add(body);
+                if (has && rec.Training < PetTraining.MaxLevel)
+                {
+                    string id = pet.Id;
+                    var train = Ui.Btn("Train · " + Format.Whole(PetTraining.NextCost(rec.Training)) + " coins", () =>
+                    {
+                        string why;
+                        game.TrainPet(id, out why);
+                    }, "btn-small", "pet-train");
+                    SetTrainLook(train, id);
+                    trainButtons.Add(new KeyValuePair<Button, string>(train, id));
+                    card.Add(train);
+                }
                 grid.Add(card);
             }
         }
