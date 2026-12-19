@@ -61,6 +61,15 @@ static partial class Tests
         Check(g.QueueProblem(new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = "nope" }) != null
             && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "nope" }) != null
             && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "chicken" }) == null, "queue problem: unknown node or monster");
+        var mid = content.Skill("woodcutting").Nodes.Find(n => n.LevelRequired > 1 && n.RequiresQuest == null && Ranks.Needed(content, n) == null);
+        var later = new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = mid.Id, Minutes = 60 };
+        g.State.Queue.Add(later);
+        Check(g.QueueProblem(later) != null, "queue problem: level too low with no earlier goal");
+        g.State.Queue.Insert(0, QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Level, mid.LevelRequired));
+        Check(g.QueueProblem(later) == null, "queue problem: an earlier 'until level' step reaches the level, so no skip warning");
+        g.State.Queue[0].Amount = mid.LevelRequired - 1;
+        Check(g.QueueProblem(later) != null, "queue problem: an earlier goal below the level still warns");
+        g.State.Queue.Clear();
 
         // HP text rounds up, so it never reads 0 while alive.
         PlayerHealth.Ensure(g.Content, g.State);

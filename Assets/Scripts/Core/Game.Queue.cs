@@ -60,11 +60,34 @@ namespace Lemrov
             return goal + " needs about " + Util.Format.Duration(need) + "; this step ends after " + Util.Format.Minutes(e.Minutes);
         }
 
-        /// <summary>Why a waiting step would be skipped if it started now (unknown, level too low, no materials), or null.</summary>
+        /// <summary>Why a waiting step would be skipped if it started now (unknown, level too low, no materials), or null.
+        /// A level that an earlier step's "until level" goal will reach is no problem: the level is only checked when
+        /// the step starts.</summary>
         public string QueueProblem(QueueEntry e)
         {
             if (e.IsCombat) { var m = Content.Monster(e.MonsterId); return m == null ? "Unknown monster" : Areas.Locked(Content, State, m); }
-            return CanStartSkill(e.SkillId, e.NodeId);
+            string why = CanStartSkill(e.SkillId, e.NodeId);
+            if (why == null) return null;
+            var skill = Content.Skill(e.SkillId);
+            var node = skill == null ? null : skill.Node(e.NodeId);
+            if (node != null && State.Level(e.SkillId) < node.LevelRequired && Ranks.NodeLock(Content, State, node) == why
+                && QueuePlannedLevel(e) >= node.LevelRequired) return null;
+            return why;
+        }
+
+        /// <summary>The highest "until level" goal for <paramref name="e"/>'s skill among the running step and the
+        /// steps queued before it (0 if none).</summary>
+        int QueuePlannedLevel(QueueEntry e)
+        {
+            int best = 0;
+            var a = State.QueueActive;
+            if (a != null && !a.IsCombat && a.Limit == QueueLimit.Level && a.SkillId == e.SkillId) best = a.Amount;
+            foreach (var q in State.Queue)
+            {
+                if (q == e) break;
+                if (!q.IsCombat && q.Limit == QueueLimit.Level && q.SkillId == e.SkillId) best = Math.Max(best, q.Amount);
+            }
+            return best;
         }
 
         public void RemoveQueued(int index)
