@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Lower the top log prices
+- Decision: Ironwood Logs 70 -> 50 coins, Elderwood Logs 120 -> 70. Yew and lower stay.
+- Why: woodcutting earned the most gold of any gathering skill (single-skill bots over 12h: woodcutting 604K, mining
+  424K, fishing 304K), almost all of it from the top two trees (ironwood 35K/h vs ~25K for the best rock or fish,
+  elderwood 56K/h vs ~30K). The new prices put them at about 25K and 33K per hour. The owner approved Claude's
+  proposal ("yes").
+- Rejected: none offered.
+
 ## 2026-12-19: Combat supplies in the shop: rations and training gear
 - Decision: the shop's Supplies tab sells combat consumables and starter gear for coins: five rations healing 10, 20,
   30, 40 and 50 (Hitpoints section); Training Arrows and Training Glyphs (with a Training Bolt spell); a Training
