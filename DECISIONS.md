@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: No "NOT SOLD" tile at Trading Post stalls
+- Decision: drop the greyed-out tile showing a stall's next tier as never sold; the Buy row lists only what's for sale.
+- Why: "it just takes up space".
+
 ## 2026-12-19: Phone notifications, asked on first launch, per profile
 - Decision: local phone notifications (no server) for: queue finished, defeated in combat, offline limit reached, crops
   ripe. The player opts in or out when a profile first opens, and changes each one in Settings → Notifications. The
