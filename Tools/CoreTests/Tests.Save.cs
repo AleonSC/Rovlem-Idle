@@ -142,6 +142,24 @@ static partial class Tests
         store.Files["profiles"] = store.Files["profiles"].Replace("\"askill\"", "\"old_askill\"");
         var pm3 = new ProfileManager(store, content, new FakeClock(T0));
         Check(pm3.List().Count == 1 && pm3.List()[0].ActivitySkillId == "woodcutting", "old index upgraded");
+
+        // The title screen's scene matches the skill panel's: the tool's metal, the crew, a pen animal's care kind.
+        Check(pm3.List()[0].ActivityTool == null && pm3.List()[0].ActivityCrew == 1 && pm3.List()[0].ActivityCare == -1, "no tool, crew of one, no care");
+        var tool = content.UpgradesForSkill("woodcutting").Find(u => u.Kind == UpgradeKind.Tool);
+        s.Upgrades[tool.Id] = 1;
+        pm3.Save(s);
+        Check(pm3.List()[0].ActivityTool == tool.Material, "the best tool's metal");
+        var hen = content.Node("husbandry", "hen");
+        s.CurrentAction = new ActionSave { Kind = ActionSave.KindSkill, SkillId = "husbandry", NodeId = hen.Id, PenSlot = 0, Care = (int)CareKind.Groom };
+        pm3.Save(s);
+        Check(pm3.List()[0].ActivityCare == (int)CareKind.Groom, "tending: the care kind");
+        var pm4 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm4.List()[0].ActivityCare == (int)CareKind.Groom && pm4.List()[0].ActivityCrew == 1, "care and crew persisted in index");
+
+        // An index from before care, tool and crew were stored is filled in from the profile file.
+        store.Files["profiles"] = store.Files["profiles"].Replace("\"acrew\"", "\"old_acrew\"").Replace("\"acare\"", "\"old_acare\"");
+        var pm5 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm5.List()[0].ActivityCare == (int)CareKind.Groom, "old index: care read from the profile");
     }
 
     static void ProfileLooks()
