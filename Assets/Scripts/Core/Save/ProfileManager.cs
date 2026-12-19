@@ -17,6 +17,12 @@ namespace Lemrov.Save
         public string Activity;
         /// <summary>The current skilling action's skill and node ids (for the title screen's scene), else null.</summary>
         public string ActivitySkillId, ActivityNodeId;
+        /// <summary>What the title screen's scene needs to match the skill panel's: the pen animal's care kind
+        /// (<see cref="CareKind"/>) while tending one, else -1; the best tool's metal (null without one); everyone at work
+        /// (you, hired and temp workers: a Captain voyage's ship shows that crew).</summary>
+        public int ActivityCare = -1;
+        public string ActivityTool;
+        public int ActivityCrew = 1;
         /// <summary>Highest-levelled skills above their starting level, best first (at most <see cref="ProfileManager.TopSkillCount"/>).</summary>
         public List<SkillLevel> TopSkills = new List<SkillLevel>();
         /// <summary>The character's outfit, weapon and colours (the title screen draws each adventurer in them).</summary>
@@ -447,13 +453,21 @@ namespace Lemrov.Save
 
         ProfileSummary Summarize(GameState s)
         {
-            string activity = null, skillId = null, nodeId = null;
+            string activity = null, skillId = null, nodeId = null, tool = null;
+            int care = -1, crew = 1;
             var a = s.CurrentAction;
             if (a != null && a.Kind == ActionSave.KindSkill)
             {
                 var node = content.Node(a.SkillId, a.NodeId);
                 var skill = content.Skill(a.SkillId);
-                if (node != null) { activity = skill.Name + ": " + node.Name; skillId = a.SkillId; nodeId = a.NodeId; }
+                if (node != null)
+                {
+                    activity = skill.Name + ": " + node.Name; skillId = a.SkillId; nodeId = a.NodeId;
+                    if (a.PenSlot >= 0) care = a.Care;
+                    var b = SkillBoosts.Of(content, s, a.SkillId);
+                    tool = b.Tool != null ? b.Tool.Material : null;
+                    crew = b.Crew;
+                }
             }
             else if (a != null && a.Kind == ActionSave.KindCombat)
             {
@@ -471,6 +485,9 @@ namespace Lemrov.Save
                 Activity = activity,
                 ActivitySkillId = skillId,
                 ActivityNodeId = nodeId,
+                ActivityCare = care,
+                ActivityTool = tool,
+                ActivityCrew = crew,
                 TopSkills = TopSkills(s, content),
                 Look = s.Look.Clone(),
             };
@@ -518,8 +535,9 @@ namespace Lemrov.Save
                     var skills = Json.GetArray(e, "skills");
                     // Indexes from before top skills were stored: read them from the profile once.
                     // Indexes from before activity ids were stored: same, when there is an activity to place.
-                    // Indexes from before looks were stored: same.
-                    if (skills == null || (Json.GetString(e, "activity") != null && !e.ContainsKey("askill")) || !e.ContainsKey("look"))
+                    // Indexes from before looks were stored: same. And from before the scene's care, tool and crew were.
+                    if (skills == null || (Json.GetString(e, "activity") != null && !e.ContainsKey("askill")) || !e.ContainsKey("look")
+                        || (Json.GetString(e, "askill") != null && !e.ContainsKey("acrew")))
                     { AddFromFile(ProfilePrefix + id); continue; }
                     var sum = new ProfileSummary
                     {
@@ -532,6 +550,9 @@ namespace Lemrov.Save
                         Activity = Json.GetString(e, "activity"),
                         ActivitySkillId = Json.GetString(e, "askill"),
                         ActivityNodeId = Json.GetString(e, "anode"),
+                        ActivityCare = Json.GetInt(e, "acare", -1),
+                        ActivityTool = Json.GetString(e, "atool"),
+                        ActivityCrew = Json.GetInt(e, "acrew", 1),
                         Look = CharacterLook.FromJson(Json.GetObject(e, "look")),
                     };
                     foreach (var so in skills)
@@ -585,7 +606,8 @@ namespace Lemrov.Save
                 {
                     { "id", s.Id }, { "name", s.Name }, { "created", s.CreatedUtc.Ticks }, { "saved", s.LastSavedUtc.Ticks },
                     { "play", s.PlayTimeSeconds }, { "total", (long)s.TotalLevel }, { "activity", s.Activity },
-                    { "askill", s.ActivitySkillId }, { "anode", s.ActivityNodeId }, { "skills", skills },
+                    { "askill", s.ActivitySkillId }, { "anode", s.ActivityNodeId }, { "acare", (long)s.ActivityCare },
+                    { "atool", s.ActivityTool }, { "acrew", (long)s.ActivityCrew }, { "skills", skills },
                     { "look", s.Look.ToJson() },
                 });
             }

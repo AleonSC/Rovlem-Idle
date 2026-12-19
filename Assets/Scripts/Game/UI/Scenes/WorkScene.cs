@@ -40,7 +40,10 @@ namespace Lemrov.Unity.UI
         /// <summary>A lane is the worker frame plus the target drawn TREE_OFFSET px in: 22 + 48 px per scale.</summary>
         const int LaneUnits = 48 - 26 + 48;
         const int FellEvery = 5;
-        const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
+        internal const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f;
+        const float StumpSeconds = 0.5f;
+        /// <summary>The target's clip speeds: at rest, and the shake when the tool lands.</summary>
+        internal const float TargetIdleFps = 4f, TargetHitFps = 14f;
         /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk, a hammer on the bar, the
         /// forager's hand and sickle in among the stems, the knife on the piece, the quill on the tablet, the paddle in the
         /// cauldron, the censer over the pyre), so the worker is drawn over it (anim.py ROCK_STRIKE, PLAYER_CHOP, VERB_POSES["smith"], art/craft_poses.py).</summary>
@@ -48,7 +51,7 @@ namespace Lemrov.Unity.UI
             { "mine", "chop", "smith", "smelt", "build", "feed", "play", "groom", "forage", "carve", "fletch", "inscribe", "brew", "pray" };
         /// <summary>Husbandry's care kinds (CareKind order): tending a pen animal shows "player_feed", "_play" or "_groom"
         /// (anim.py CARE_VERBS) instead of the skill's pitchfork. The worker stands in front so the grain, wand and brush show.</summary>
-        static readonly string[] CareVerbs = { "feed", "play", "groom" };
+        internal static readonly string[] CareVerbs = { "feed", "play", "groom" };
 
         enum TreeState { Idle, Hit, Deplete, Empty, Respawn, Alert }
 
@@ -340,8 +343,14 @@ namespace Lemrov.Unity.UI
         /// </summary>
         string ShipClip(int crew)
         {
+            return ShipClipFor(node, foremanMode ? "_mate" : "_ship", crew);
+        }
+
+        /// <summary><see cref="ShipClip"/> for any node: kind "_ship" (you aboard) or "_mate" (the First Mate's). The title
+        /// screen shows the same ship.</summary>
+        internal static string ShipClipFor(NodeDef node, string kind, int crew)
+        {
             if (node == null || node.SceneVerb != "ship") return null;
-            string kind = foremanMode ? "_mate" : "_ship";
             for (int k = crew; k >= 0; k--)
                 if (Clip.Load(node.Id + kind + k) != null) return node.Id + kind + k;
             return null;
@@ -364,10 +373,16 @@ namespace Lemrov.Unity.UI
         /// <summary>The shown node's own scene verb (NodeDef.SceneVerb) when its clips exist, else the skill's.</summary>
         string SceneVerb()
         {
-            string care = CareVerb();
+            return VerbFor(verb, node, CareVerb());
+        }
+
+        /// <summary>The worker's verb for a node: the care kind's (care, or null) when its clips exist, else the node's own
+        /// scene verb, else the skill's. The title screen picks it the same way.</summary>
+        internal static string VerbFor(string skillVerb, NodeDef node, string care)
+        {
             if (care != null && Clip.Load("player_" + care) != null) return care;
             string v = node != null ? node.SceneVerb : null;
-            return v != null && Clip.Load("player_" + v) != null ? v : verb;
+            return v != null && Clip.Load("player_" + v) != null ? v : skillVerb;
         }
 
         /// <summary>
@@ -733,8 +748,8 @@ namespace Lemrov.Unity.UI
             if (l.ToIdle == null) { l.ToIdle = () => SetTree(l, TreeState.Idle); l.ToEmpty = () => SetTree(l, TreeState.Empty); }
             switch (s)
             {
-                case TreeState.Idle: l.Tree.Play(IdleClip(), 4f, true); break;
-                case TreeState.Hit: l.Tree.Play(TreeClip("hit"), 14f, false, l.ToIdle); break;
+                case TreeState.Idle: l.Tree.Play(IdleClip(), TargetIdleFps, true); break;
+                case TreeState.Hit: l.Tree.Play(TreeClip("hit"), TargetHitFps, false, l.ToIdle); break;
                 case TreeState.Deplete: l.Tree.Play(TreeClip("deplete"), 12f, false, l.ToEmpty); break;
                 case TreeState.Empty: l.Tree.Play(TreeClip("empty"), 0f, false); break;
                 case TreeState.Respawn: l.Tree.Play(TreeClip("respawn"), 8f, false, l.ToIdle); break;
@@ -988,10 +1003,14 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Frames: 0 ready, 1-2 raise, 3 high, 4 swing, 5 impact, 6 recover (anim.py VERB_POSES).</summary>
-        static int Frame(Lane l, double progress)
+        static int Frame(Lane l, double progress) { return Pose(l.SinceImpact, progress); }
+
+        /// <summary><see cref="Frame"/> from the seconds since the tool last landed and the swing's progress (0-1). The
+        /// title screen swings the same way.</summary>
+        internal static int Pose(float sinceImpact, double progress)
         {
-            if (l.SinceImpact < ImpactSeconds) return 5;
-            if (l.SinceImpact < ImpactSeconds + RecoverSeconds) return 6;
+            if (sinceImpact < ImpactSeconds) return 5;
+            if (sinceImpact < ImpactSeconds + RecoverSeconds) return 6;
             if (progress < 0.20) return 0;
             if (progress < 0.40) return 1;
             if (progress < 0.60) return 2;

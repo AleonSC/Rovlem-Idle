@@ -10,8 +10,8 @@ namespace Lemrov.Unity.UI
     /// Title screen. Left column: the "LEMROV." wordmark, then one slot per profile save place. The selected adventurer's
     /// slot is a card (portrait, level tag, name plank, Continue ribbon, a trash diamond that turns it into a hold-to-delete bar); the others
     /// are rows (click to select); free places are "NEW ADVENTURER" slots (click to open a name field). Right: the adventurer, large.
-    /// Backdrop: always the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
-    /// swinging at the node, as in <see cref="WorkScene"/>). Without scene art (idle, combat) it falls back to the
+    /// Backdrop: always the scene of what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/>
+    /// shows it (the node's or skill's backdrop, the player swinging at the node with the same verb, tool and pace). Without scene art (idle, combat) it falls back to the
     /// keep-wall cosmetic and the standing sprite.
     /// Every adventurer is drawn in their own profile's outfit, weapon and colours (<see cref="PlayerLook"/>).
     /// Look: "Profile screen" in Lemrov.uss; portrait puts the adventurer above the column.
@@ -22,7 +22,8 @@ namespace Lemrov.Unity.UI
         const string FallbackCosmetic = "bg_keep_wall";
         // Frames are 48 px (Tools/ArtGen/anim.py); the node is drawn 26 px into the worker's frame, as in WorkScene.
         const int Frame = 48, NodeOffset = 26;
-        const float SwingFps = 10f, IdleFps = 2f, HitFps = 12f, SwingPause = 0.6f;
+        /// <summary>The swing takes the node's base action time, kept between these so it neither blurs nor drags.</summary>
+        const float MinSwing = 1.2f, MaxSwing = 4f;
         /// <summary>Seconds the hold-to-delete bar must be held: long enough that a stray tap can't delete a save.</summary>
         const float HoldToDelete = 1.5f;
 
@@ -48,12 +49,16 @@ namespace Lemrov.Unity.UI
         Button continueBtn;
         float held = -1f;
 
-        // The scene's swing loop: wind up and land, the node shakes, a short pause, again.
-        Clip swing, stand, nodeIdle, nodeHit;
-        float pause = -1f;
+        // The scene's swing loop, posed as in WorkScene (WorkScene.Pose): wind up over the action time, land, the node
+        // shakes, again.
+        Clip swing, nodeIdle, nodeHit;
+        float cycle = 2f, progress, sinceImpact = 99f;
         // The worker is drawn over the node for verbs whose tool lands on top of it (WorkScene.WorkerInFront: mining, woodcutting, smithing).
         bool workerInFront;
         int scale;
+        // The worker clip's frame size and where the node stands in from its left (units): a Captain's ship is bigger,
+        // its bow spray at the right end, as in WorkScene's lanes.
+        int units = Frame, targetAt = Frame - NodeOffset;
 
         public ProfileScreen(GameRunner runner, Transitions transitions) : base("screen", "profile-screen")
         {
@@ -155,70 +160,86 @@ namespace Lemrov.Unity.UI
             menuFx.SetCosmetic(current != null ? current.Id : null);
         }
 
-        /// <summary>Loads the scene for the profile's activity; false (and clears it) when there's none or no art.</summary>
+        /// <summary>Loads the scene for the profile's activity, picked as the skill panel's <see cref="WorkScene"/> picks
+        /// it: the node's own backdrop, the care kind's or node's verb, the tool's metal, a Captain's ship. False (and
+        /// clears it) when there's none or no art.</summary>
         bool SetScene(ProfileSummary p)
         {
-            swing = stand = nodeIdle = nodeHit = null;
+            swing = nodeIdle = nodeHit = null;
             workerInFront = false;
             UnityEngine.Texture2D bg = null;
             var skill = p != null ? runner.Content.Skill(p.ActivitySkillId) : null;
             var node = p != null ? runner.Content.Node(p.ActivitySkillId, p.ActivityNodeId) : null;
             if (skill != null && node != null && skill.Verb != null)
             {
-                bg = Art.Load("Anim", "bg_" + skill.Id);
-                swing = Clip.Load("player_" + skill.Verb);
-                stand = Clip.Load("player_" + skill.Verb + "_idle") ?? swing;
+                bg = Art.Load("Anim", "bg_" + node.Id);
+                if (bg == null) bg = Art.Load("Anim", "bg_" + skill.Id); // not ??: Unity's null check
+                var cares = WorkScene.CareVerbs;
+                string care = p.ActivityCare >= 0 && p.ActivityCare < cares.Length ? cares[p.ActivityCare] : null;
+                string verb = WorkScene.VerbFor(skill.Verb, node, care);
+                string ship = WorkScene.ShipClipFor(node, "_ship", p.ActivityCrew - 1);
+                swing = ship != null ? Clip.Load(ship) : SceneKit.WorkerClip("player", verb, p.ActivityTool);
                 nodeIdle = Clip.Load(node.Id + "_idle");
                 nodeHit = Clip.Load(node.Id + "_hit") ?? nodeIdle;
-                workerInFront = WorkScene.WorkerInFront.Contains(skill.Verb);
+                workerInFront = ship == null && WorkScene.WorkerInFront.Contains(verb);
+                cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)node.ActionSeconds));
             }
             bool ok = bg != null && swing != null && nodeIdle != null;
-            if (!ok) swing = stand = nodeIdle = nodeHit = null;
+            if (!ok) swing = nodeIdle = nodeHit = null;
             sceneBg.style.backgroundImage = ok ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
             if (ok)
             {
-                LayerFigure();
-                target.Play(nodeIdle, IdleFps, true);
-                Swing();
+                units = swing.Size;
+                targetAt = units > Frame ? units - Frame : Frame - NodeOffset;
+                scale = 0; // sized again for this clip
+                SizeFigure();
+                target.Play(nodeIdle, WorkScene.TargetIdleFps, true);
+                progress = 0f;
+                sinceImpact = 99f;
+                worker.Show(swing, 0);
             }
             return ok;
         }
 
-        void Swing()
+        /// <summary>One frame of the swing: the pose follows the progress; at the end the tool lands and the node shakes.</summary>
+        void TickSwing(float dt)
         {
-            pause = -1f;
-            worker.Play(swing, SwingFps, false, () =>
+            sinceImpact += dt;
+            progress += dt / cycle;
+            if (progress >= 1f)
             {
-                target.Play(nodeHit, HitFps, false, () => target.Play(nodeIdle, IdleFps, true));
-                worker.Play(stand, IdleFps, true);
-                pause = SwingPause;
-            });
+                progress = 0f;
+                sinceImpact = 0f;
+                target.Play(nodeHit, WorkScene.TargetHitFps, false, () => target.Play(nodeIdle, WorkScene.TargetIdleFps, true));
+            }
+            worker.Show(swing, Math.Min(swing.Count - 1, WorkScene.Pose(sinceImpact, progress)));
         }
 
         /// <summary>The worker and node in whole-pixel scale, as large as the stage allows.</summary>
         void SizeFigure()
         {
             var r = stage.contentRect;
-            int units = Frame * 2 - NodeOffset;
-            int s = Math.Max(1, Math.Min((int)(r.height / Frame), (int)(r.width / units)));
+            if (float.IsNaN(r.width) || r.width <= 0) return;
+            int wide = Math.Max(units, targetAt + Frame);
+            int s = Math.Max(1, Math.Min((int)(r.height / units), (int)(r.width / wide)));
             if (s == scale) return;
             scale = s;
-            int px = Frame * s;
+            int px = units * s, node = Frame * s;
             worker.style.width = px; worker.style.height = px;
-            target.style.width = px; target.style.height = px;
+            target.style.width = node; target.style.height = node;
             LayerFigure();
-            // The standing sprite is 32 px art: the same height in whole pixels.
-            int still = 32 * Math.Max(1, px / 32);
+            // The standing sprite is 32 px art: as tall as a 48 px worker, in whole pixels.
+            int still = 32 * Math.Max(1, node / 32);
             heroSprite.style.width = still; heroSprite.style.height = still;
         }
 
-        /// <summary>Worker then node (the node 26 px into the worker's frame), or the node first with the worker pulled
-        /// back over it: the same spot either way.</summary>
+        /// <summary>Worker then node (the node targetAt units into the worker's frame), or the node first with the worker
+        /// pulled back over it: the same spot either way (WorkScene.SyncLanes).</summary>
         void LayerFigure()
         {
-            int s = Math.Max(1, scale), px = Frame * s, at = (Frame - NodeOffset) * s;
+            int s = Math.Max(1, scale), px = units * s, at = targetAt * s;
             if (workerInFront) target.PlaceBehind(worker); else worker.PlaceBehind(target);
-            target.style.marginLeft = workerInFront ? at : -NodeOffset * s;
+            target.style.marginLeft = workerInFront ? at : at - px;
             worker.style.marginLeft = workerInFront ? -(at + px) : 0;
         }
 
@@ -228,9 +249,8 @@ namespace Lemrov.Unity.UI
             TickHold(dt);
             fx.Tick(dt);
             if (swing == null) return;
-            worker.Tick(dt);
             target.Tick(dt);
-            if (pause >= 0f && (pause -= dt) < 0f) Swing();
+            TickSwing(dt);
         }
 
         /// <param name="hero">False on a switch: the old adventurer stays up while they step out (<see cref="ApplyHero"/> follows).</param>
