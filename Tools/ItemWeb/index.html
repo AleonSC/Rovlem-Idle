@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lemrov item web</title>
+<meta name="claude:search" content="An interactive web of every item in the idle game Lemrov and how items connect: what each is made from, where it drops and what it is used for. Search or click an item to see its recipe chain laid out left to right, with pixel-art sprites on a dark wooden ground with gold accents. Also known as a crafting tree, recipe graph or item dependency map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe4cc,#1a120b);--panel:light-dark(#fbf5e7,#251a10);--plank:light-dark(#7a4f2b,#3b2716);--ink:light-dark(#2a1b0e,#f3e7cf);--mute:light-dark(#6d5638,#b49d7c);--gold:light-dark(#a8761a,#e2b54a);--line:light-dark(#d2bf98,#4a3520)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{background:var(--plank);color:#f6e7c6;border-bottom:3px solid var(--gold);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font:800 26px/1.05 Cinzel,serif;margin:0;letter-spacing:.02em;color:#f3cf74}
+h1 small{font:500 14px "Alegreya Sans",sans-serif;color:#e3cfa6;letter-spacing:0;margin-left:8px}
+.search{position:relative;flex:1 1 240px;max-width:420px}
+input,select,button{font:inherit;font-size:16px}
+#q{width:100%;padding:9px 12px;border:2px solid var(--gold);background:#1a120b;color:#f6e7c6;border-radius:2px}
+#q:focus{outline:2px solid #f3cf74;outline-offset:1px}
+#sug{position:absolute;z-index:20;left:0;right:0;top:100%;background:var(--panel);color:var(--ink);border:2px solid var(--gold);border-top:0;max-height:50vh;overflow:auto;display:none}
+#sug div{display:flex;gap:8px;align-items:center;padding:6px 10px;cursor:pointer}
+#sug div.on,#sug div:hover{background:var(--line)}
+.ic{width:32px;height:32px;flex:none;image-rendering:pixelated;background-image:url(atlas.png);background-repeat:no-repeat}
+.hb{width:32px;height:32px;flex:none;display:grid;place-items:center}
+.hb i{width:16px;height:16px;transform:rotate(45deg);border:2px solid var(--gold)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{background:#2a1c10;color:#f6e7c6;border:2px solid var(--gold);padding:6px 12px;min-height:40px;cursor:pointer;border-radius:2px}
+button.sel{background:var(--gold);color:#1a120b;font-weight:700}
+button:focus-visible{outline:2px solid #f3cf74;outline-offset:2px}
+main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#panel{width:340px;flex:none;display:flex;flex-direction:column;background:var(--panel);border-left:3px solid var(--gold)}
+#side{flex:1;overflow:auto;padding:16px}
+#fold{width:100%;min-height:40px;border:0;border-bottom:2px solid var(--gold);display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700}
+#fold i{width:9px;height:9px;border:solid #f3cf74;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
+.shut #side{display:none}.shut #panel{width:44px}.shut #fold{height:100%;border:0;writing-mode:vertical-rl}.shut #fold i{transform:rotate(135deg)}
+@media(prefers-reduced-motion:reduce){#fold i{transition:none}}
+#side h2{font:800 20px/1.1 Cinzel,serif;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+#side h2 .ic{transform:scale(1.5);margin:6px 10px 6px 6px}
+.meta{color:var(--mute);font-size:14px;margin-bottom:6px}
+.desc{font-style:italic;margin:6px 0 12px}
+h3{font:600 14px Cinzel,serif;color:var(--gold);margin:16px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.row{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}
+.row:hover b{text-decoration:underline}
+.row span{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.row b{font-weight:600;display:block;line-height:1.2}
+#legend{position:absolute;left:12px;bottom:12px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:2px solid var(--gold);padding:8px 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 24px)}
+#legend label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#legend i{width:18px;height:3px;display:inline-block}
+#hint{position:absolute;right:12px;top:12px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:4px 8px}
+#tip{position:absolute;pointer-events:none;background:var(--panel);border:2px solid var(--gold);padding:4px 8px;font-size:14px;display:none;z-index:10;max-width:260px}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:600 18px Cinzel,serif;color:var(--gold)}
+@media(max-width:800px){main{flex-direction:column}#panel{width:auto;height:40%;border-left:0;border-top:3px solid var(--gold)}#fold i{transform:rotate(45deg)}.shut #panel{width:auto;height:auto}.shut #fold{height:auto;writing-mode:horizontal-tb}.shut #fold i{transform:rotate(-135deg)}h1 small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lemrov item web<small id="count"></small></h1>
+  <div class="search"><input id="q" placeholder="Find an item, monster or quest…" autocomplete="off" aria-label="Find an item"><div id="sug" role="listbox"></div></div>
+  <div class="ctl" id="view">
+    <button id="all" class="sel">Whole web</button>
+    <span style="color:#e3cfa6;font-size:14px">Depth</span>
+    <button data-d="1">1</button><button data-d="2" class="sel">2</button><button data-d="3">3</button><button data-d="9">All</button>
+  </div>
+</header>
+<main>
+  <div id="stage"><canvas id="cv"></canvas><div id="load">Loading the web…</div><div id="tip"></div>
+    <div id="hint">Click an item to trace it · drag to pan · scroll to zoom</div>
+    <div id="legend"></div>
+  </div>
+  <aside id="panel"><button id="fold" aria-expanded="true" aria-controls="side"><i></i><span>Hide details</span></button><div id="side"><h2>Every item, connected</h2><p class="meta">Each sprite is an item. Lines run from what goes in to what comes out: recipes, gathering, monster drops, quest rewards, shop buys and the things items are spent on.</p><p>Search for an item or click one to see its whole chain: sources on the left, uses on the right.</p><div id="stats"></div></div></aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const KINDS={craft:['Recipe','#e2b54a'],gather:['Gathered','#6fae5a'],drop:['Monster drop','#d0533c'],contains:['Found inside','#b07bd6'],reward:['Quest reward','#4fa3d1'],buy:['Shop','#d9d0b8'],use:['Spent on','#c98a52']};
+const HUBC={skill:'#6fae5a',monster:'#d0533c',quest:'#4fa3d1',upgrade:'#c98a52',spell:'#8d7be0',god:'#f0d070',shop:'#d9d0b8'};
+const on=Object.fromEntries(Object.keys(KINDS).map(k=>[k,true]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage'),tip=document.getElementById('tip');
+const atlas=new Image();atlas.src='atlas.png';
+let N=[],E=[],byId=new Map(),outE=new Map(),inE=new Map(),focus=null,depth=2,sim=null,vis=[],visE=[],tr=d3.zoomIdentity,hover=null;
+const hashOf=id=>id.replace(/[^A-Za-z0-9]+/g,'-');
+let byHash=new Map();
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+  d.items.forEach((it,i)=>N.push({...it,item:true,ix:i}));
+  d.hubs.forEach(h=>N.push({...h,item:false}));
+  N.forEach(n=>{byId.set(n.id,n);byHash.set(hashOf(n.id),n);outE.set(n.id,[]);inE.set(n.id,[])});
+  const seen=new Set();
+  d.edges.forEach(([a,b,k,l])=>{const key=a+'|'+b+'|'+l;if(seen.has(key)||a===b)return;seen.add(key);const e={s:byId.get(a),t:byId.get(b),k,l};E.push(e);outE.get(a).push(e);inE.get(b).push(e)});
+  document.getElementById('count').textContent=d.items.length+' items · '+E.length+' links';
+  const cats={};d.items.forEach(i=>cats[i.cat]=(cats[i.cat]||0)+1);
+  document.getElementById('stats').innerHTML='<h3>What is in it</h3>'+Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<div class="meta">${esc(c)}: <b>${n}</b></div>`).join('')+
+    '<h3>Most connected</h3>'+N.filter(n=>n.item).map(n=>[n,outE.get(n.id).length+inE.get(n.id).length]).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,c])=>rowHtml(n,c+' links')).join('');
+  bindRows(document.getElementById('stats'));
+  legend();document.getElementById('load').remove();
+  route();addEventListener('hashchange',route);
+});
+
+function icon(n){if(n.item){const x=(n.ix%26)*32,y=Math.floor(n.ix/26)*32;return `<span class="ic" style="background-position:-${x}px -${y}px"></span>`}return `<span class="hb"><i style="border-color:${HUBC[n.kind]};background:${HUBC[n.kind]}55"></i></span>`}
+function rowHtml(n,sub){return `<div class="row" data-id="${esc(n.id)}">${icon(n)}<div><b>${esc(n.name)}</b><span>${esc(sub)}</span></div></div>`}
+function bindRows(el){el.querySelectorAll('.row').forEach(r=>r.onclick=()=>go(r.dataset.id))}
+function go(id){location.hash=hashOf(id)}
+function route(){const n=byHash.get(location.hash.slice(1));setFocus(n||null)}
+
+function legend(){const L=document.getElementById('legend');
+  L.innerHTML=Object.entries(KINDS).map(([k,[n,c]])=>`<label><input type="checkbox" data-k="${k}" checked><i style="background:${c}"></i>${n}</label>`).join('');
+  L.querySelectorAll('input').forEach(i=>i.onchange=()=>{on[i.dataset.k]=i.checked;build()})}
+
+function setFocus(n){focus=n;document.getElementById('all').classList.toggle('sel',!n);build();side()}
+
+function build(){
+  let nodes,edges;
+  const live=E.filter(e=>on[e.k]);
+  if(!focus){const used=new Set();live.forEach(e=>{used.add(e.s);used.add(e.t)});nodes=N.filter(n=>used.has(n)||n.item);edges=live;nodes.forEach(n=>n.lvl=null)}
+  else{
+    // walk upstream (sources) and downstream (uses) separately, so the chain reads left to right
+    const lv=new Map([[focus,0]]),es=new Set();
+    const walk=(dir)=>{let fr=[focus];for(let d=1;d<=depth&&fr.length;d++){const nx=[];fr.forEach(n=>{(dir<0?inE:outE).get(n.id).forEach(e=>{if(!on[e.k])return;const m=dir<0?e.s:e.t;es.add(e);if(!lv.has(m)){lv.set(m,dir*d);nx.push(m)}})});fr=nx}};
+    walk(-1);walk(1);nodes=[...lv.keys()];nodes.forEach(n=>n.lvl=lv.get(n));
+    const ns=new Set(nodes);edges=live.filter(e=>es.has(e)&&ns.has(e.s)&&ns.has(e.t));
+  }
+  vis=nodes;visE=edges;
+  if(sim)sim.stop();
+  const W=stage.clientWidth,H=stage.clientHeight;
+  vis.forEach(n=>{if(n.x==null||focus){n.x=(focus?n.lvl*160:0)+Math.random()*40;n.y=Math.random()*H-H/2}n.fx=n.fy=null});
+  if(focus){focus.fx=0;focus.fy=0}
+  const links=visE.map(e=>({source:e.s,target:e.t}));
+  sim=d3.forceSimulation(vis).alphaDecay(focus?0.04:0.02)
+    .force('link',d3.forceLink(links).distance(focus?90:40).strength(focus?0.3:0.6))
+    .force('charge',d3.forceManyBody().strength(focus?-260:-70).distanceMax(focus?600:400))
+    .force('collide',d3.forceCollide(focus?30:14))
+    .on('tick',draw);
+  if(focus)sim.force('x',d3.forceX(n=>n.lvl*190).strength(0.8)).force('y',d3.forceY(0).strength(0.04));
+  else sim.force('x',d3.forceX(0).strength(0.03)).force('y',d3.forceY(0).strength(0.03));
+  fit(focus?1:0.45);
+}
+function fit(k){const W=stage.clientWidth,H=stage.clientHeight;tr=d3.zoomIdentity.translate(W/2,H/2).scale(k);d3.select(cv).call(zoom.transform,tr)}
+
+function side(){const S=document.getElementById('side');if(!focus){S.scrollTop=0;return route0()}
+  const n=focus,ins=inE.get(n.id),outs=outE.get(n.id);
+  const grp=(list,pick)=>{const g={};list.forEach(e=>{(g[KINDS[e.k][0]]??=[]).push(e)});return Object.entries(g).map(([k,es])=>`<h3>${esc(k)} (${es.length})</h3>`+es.map(e=>rowHtml(pick(e),e.l)).join('')).join('')};
+  S.innerHTML=`<h2>${icon(n)}${esc(n.name)}</h2><div class="meta">${n.item?esc(n.cat)+(n.sell?' · sells for '+n.sell+'g':''):esc(n.kind)+(n.info?' · '+esc(n.info):'')}</div>${n.desc?`<div class="desc">${esc(n.desc)}</div>`:''}`+
+    `<h3 style="font-size:16px">Where it comes from</h3>`+(ins.length?grp(ins,e=>e.s):'<div class="meta">No recorded source.</div>')+
+    `<h3 style="font-size:16px">What it is used for</h3>`+(outs.length?grp(outs,e=>e.t):'<div class="meta">Not used in anything (an end product).</div>');
+  S.scrollTop=0;bindRows(S)}
+let intro=null;function route0(){const S=document.getElementById('side');if(intro)S.innerHTML=intro;bindRows(S)}
+setTimeout(()=>intro=document.getElementById('side').innerHTML,0);
+
+function size(){const r=devicePixelRatio||1;cv.width=stage.clientWidth*r;cv.height=stage.clientHeight*r;draw()}
+new ResizeObserver(size).observe(stage);
+
+function rel(n){if(!hover)return true;if(n===hover)return true;return visE.some(e=>(e.s===hover&&e.t===n)||(e.t===hover&&e.s===n))}
+function draw(){
+  const r=devicePixelRatio||1;
+  ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.translate(tr.x,tr.y);ctx.scale(tr.k,tr.k);
+  const sz=focus?32:20;
+  for(const e of visE){const hot=hover&&(e.s===hover||e.t===hover);
+    ctx.globalAlpha=hover?(hot?0.95:0.06):(focus?0.75:0.4);ctx.strokeStyle=KINDS[e.k][1];ctx.lineWidth=(hot?2.2:1.2)/Math.sqrt(tr.k);
+    ctx.beginPath();ctx.moveTo(e.s.x,e.s.y);
+    if(focus){const mx=(e.s.x+e.t.x)/2;ctx.bezierCurveTo(mx,e.s.y,mx,e.t.y,e.t.x,e.t.y)}else ctx.lineTo(e.t.x,e.t.y);ctx.stroke();
+    if(focus||hot){const a=Math.atan2(e.t.y-e.s.y,e.t.x-e.s.x),bx=e.t.x-Math.cos(focus?0:a)*sz*.6,by=e.t.y-Math.sin(focus?0:a)*sz*.6,aa=focus?0:a;
+      ctx.fillStyle=KINDS[e.k][1];ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx-8*Math.cos(aa-.4),by-8*Math.sin(aa-.4));ctx.lineTo(bx-8*Math.cos(aa+.4),by-8*Math.sin(aa+.4));ctx.fill()}}
+  ctx.imageSmoothingEnabled=false;
+  const ink=getComputedStyle(document.body).color,bg=getComputedStyle(document.body).backgroundColor,gold=getComputedStyle(document.getElementById('side').querySelector('h3')||document.body).color;
+  for(const n of vis){ctx.globalAlpha=rel(n)?1:0.15;
+    const s=n===focus?sz*1.6:sz;
+    if(n.item){if(n===focus||n===hover){ctx.fillStyle='#c8962e';ctx.fillRect(n.x-s/2-3,n.y-s/2-3,s+6,s+6);ctx.fillStyle=bg;ctx.fillRect(n.x-s/2-1,n.y-s/2-1,s+2,s+2)}
+      ctx.drawImage(atlas,(n.ix%26)*32,Math.floor(n.ix/26)*32,32,32,n.x-s/2,n.y-s/2,s,s)}
+    else{const h=s*0.45;ctx.fillStyle=HUBC[n.kind];ctx.strokeStyle='#8a6420';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(n.x,n.y-h);ctx.lineTo(n.x+h,n.y);ctx.lineTo(n.x,n.y+h);ctx.lineTo(n.x-h,n.y);ctx.closePath();ctx.fill();ctx.stroke()}
+    if((focus||tr.k>1.6||n===hover||!n.item&&tr.k>0.7)&&ctx.globalAlpha>0.5){ctx.fillStyle=ink;ctx.font=`${n===focus?600:400} ${Math.max(11,13/Math.sqrt(tr.k))}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.fillText(n.name,n.x,n.y+s/2+13)}}
+  ctx.globalAlpha=1}
+
+function pick(ev){const [px,py]=d3.pointer(ev,cv),[x,y]=tr.invert([px,py]),R=(focus?20:13)/Math.min(1,tr.k)+2;let best=null,bd=R*R;
+  for(const n of vis){const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}return best}
+const zoom=d3.zoom().scaleExtent([0.1,8]).filter(ev=>!ev.button&&!(ev.type==='mousedown'&&pick(ev))).on('zoom',ev=>{tr=ev.transform;draw()});
+d3.select(cv).call(zoom).on('dblclick.zoom',null);
+d3.select(cv).call(d3.drag().container(cv).subject(ev=>{const n=pick(ev.sourceEvent);return n?{n,x:ev.x,y:ev.y}:null})
+  .on('start',ev=>{ev.subject.moved=false;sim.alphaTarget(0.2).restart();const n=ev.subject.n;n.fx=n.x;n.fy=n.y})
+  .on('drag',ev=>{ev.subject.moved=true;const n=ev.subject.n,[x,y]=tr.invert(d3.pointer(ev.sourceEvent,cv));n.fx=x;n.fy=y})
+  .on('end',ev=>{sim.alphaTarget(0);const n=ev.subject.n;if(n!==focus){n.fx=n.fy=null}if(!ev.subject.moved)go(n.id)}));
+cv.addEventListener('pointermove',ev=>{const n=pick(ev);if(n!==hover){hover=n;draw()}
+  cv.style.cursor=n?'pointer':'grab';
+  if(n){const b=stage.getBoundingClientRect();tip.style.display='block';tip.style.left=Math.min(ev.clientX-b.left+14,b.width-200)+'px';tip.style.top=(ev.clientY-b.top+14)+'px';
+    tip.innerHTML=`<b>${esc(n.name)}</b><br><span style="color:var(--mute)">${n.item?esc(n.cat):esc(n.kind)} · ${inE.get(n.id).length} in · ${outE.get(n.id).length} out</span>`}else tip.style.display='none'});
+cv.addEventListener('pointerleave',()=>{hover=null;tip.style.display='none';draw()});
+atlas.onload=draw;
+
+// search
+const q=document.getElementById('q'),sug=document.getElementById('sug');let hits=[],sel=0;
+function showSug(){const t=q.value.trim().toLowerCase();if(!t){sug.style.display='none';return}
+  hits=N.filter(n=>n.name.toLowerCase().includes(t)).sort((a,b)=>a.name.toLowerCase().indexOf(t)-b.name.toLowerCase().indexOf(t)||a.name.length-b.name.length).slice(0,12);sel=0;
+  sug.innerHTML=hits.map((n,i)=>`<div class="${i?'':'on'}" data-id="${esc(n.id)}" role="option">${icon(n)}<span>${esc(n.name)} <small style="color:var(--mute)">${esc(n.item?n.cat:n.kind)}</small></span></div>`).join('')||'<div>No match</div>';
+  sug.style.display='block';sug.querySelectorAll('[data-id]').forEach(d=>d.onmousedown=e=>{e.preventDefault();pickHit(byId.get(d.dataset.id))})}
+function pickHit(n){if(!n)return;q.value='';sug.style.display='none';q.blur();go(n.id)}
+q.addEventListener('input',showSug);q.addEventListener('blur',()=>setTimeout(()=>sug.style.display='none',100));
+q.addEventListener('keydown',e=>{const rows=sug.querySelectorAll('[data-id]');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;rows.forEach((r,i)=>r.classList.toggle('on',i===sel))}
+  else if(e.key==='Enter')pickHit(hits[sel]);else if(e.key==='Escape'){q.value='';showSug()}});
+const mainEl=document.querySelector('main'),fold=document.getElementById('fold');
+function setShut(v){mainEl.classList.toggle('shut',v);fold.setAttribute('aria-expanded',String(!v));fold.querySelector('span').textContent=v?'Show details':'Hide details';try{localStorage.setItem('lemrov-web-shut',v?'1':'')}catch(e){}}
+fold.onclick=()=>setShut(!mainEl.classList.contains('shut'));
+try{if(localStorage.getItem('lemrov-web-shut'))setShut(true)}catch(e){}
+document.getElementById('all').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);setFocus(null)};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{depth=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('sel',x===b));if(focus)build()});
+}
+</script>
+</body>
+</html>
