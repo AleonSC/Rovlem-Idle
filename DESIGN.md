@@ -82,7 +82,7 @@ and, at 99, gloves with a perk of their own.
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
   other farms (weeds, a wage or vegetables). The compost bin (an icon top right of the farm scene) turns
-  5 Weeds or 3 Burnt Food into 1 compost; with Auto-compost on, each planting uses one and its harvest gives 25% more.
+  5 Weeds or 3 Burnt Food into 1 compost (the shop also sells it under Supplies, 15 coins each); with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring.
@@ -134,7 +134,7 @@ and, at 99, gloves with a perk of their own.
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
 - **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
   panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
-  your **Home** (top bar house icon, open any time): four side-on rooms of 17 columns with a wall row, a floor row and
+  your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
   a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
   piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;
@@ -250,10 +250,29 @@ and, at 99, gloves with a perk of their own.
   You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
   again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
+- **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
+  phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
+  **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never
+  notify). Yes turns all four on (and the phone asks for permission), No turns them off; closing it unanswered asks
+  again next visit. Settings → Notifications turns each one on or off, per profile. Times are worked out when you
+  leave by running a copy of your profile forward with the same rules as offline progress, so a death time is a likely
+  time; coming back cancels the rest.
 
 ## Money
-Coins come from selling (Shop → Sell), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials and cosmetics.
+Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
+encyclopedias, workers, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost, cosmetics
+and Trading Post goods.
+
+## Trading Post
+Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end
+of the tutorial. Exploring it adds a Trading Post entry under Town. One stall per gathering or processing skill (an item
+belongs to the skill whose lowest-level node makes it):
+- **Buy**: each stall sells its skill's goods made below level 20 (tier 1-2: logs and oak, copper, tin and iron,
+  shrimp and perch...) at 2× their value, the same price for everyone. Each item has a daily stock (what its node makes
+  in 30 minutes at base speed: 800 logs, 650 copper ore), refilled at midnight. Bought goods give no XP and don't
+  count as gathered. Tier 3 and up is never sold.
+- **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
+  a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
 
 ## Paused
 - **Exchange**: a simulated market with moving prices; its panel is off while it's reworked.

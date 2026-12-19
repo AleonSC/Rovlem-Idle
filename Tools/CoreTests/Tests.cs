@@ -75,6 +75,9 @@ static partial class Tests
         Run("Offline: clock forward-then-back can't be repeated", ClockTamper);
         Run("Offline progress via save/load", OfflineViaSave);
         Run("Offline time is capped and clamped", OfflineCap);
+        Run("Notifications: choices are per profile and saved", NotifyPrefsSaved);
+        Run("Notifications: queue, death, offline limit and crops are planned", NotifyPlans);
+        Run("Notifications: planning stays quick", NotifyPlanSpeed);
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
@@ -303,6 +306,12 @@ static partial class Tests
         Run("Reaper's Hall: relics (scythe, Gravecloth, Grave Edges, Lantern Shade)", HallRelics);
         Run("Reaper's Hall: save round trip, older saves", HallSave);
         Run("Reaper's Hall: dev tools open it and add souls", HallDev);
+        Run("Trading Post: a stall per skill, its goods, tier 1-2 for sale", TradingPostStalls);
+        Run("Trading Post: nothing can be bought and sold back at a profit", TradingPostNoProfitLoop);
+        Run("Trading Post: buying the daily stock; restocks the next day; saved", TradingPostBuy);
+        Run("Trading Post: stalls pay +25% at Practitioner, +50% at Master", TradingPostSell);
+        Run("Trading Post: exploring its point of interest on the map opens it", TradingPostFoundOnTheMap);
+        Run("Trading Post: the dev tool opens it", TradingPostDev);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);

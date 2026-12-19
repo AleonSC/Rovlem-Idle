@@ -175,6 +175,19 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   everything else except coins, items worth nothing, one-of-a-kind finds (`ItemDef.Unique`: wish orbs, stealth gear,
   relics, tier 0 weapons), your combat food and tea, and potions on the belt
   (`Game.SellsWithAll`); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+- **Trading Post** (`Core/Shop/TradingPost.cs`, `Game.TradingPost.cs`, `TradingPostPanel`, `trading.uss`;
+  mockups/trading-post): opened by exploring the Cartography point of interest `TradingPost.PoiId` (`Tutorial.Trading`
+  shows its sidebar entry under Town and its More tile). `TradingPost.Build` makes one stall per gathering/processing
+  skill from the content: an item goes to the skill of the lowest-level node whose main output it is (cargo, `OneOf`,
+  quest nodes, coins aside), if it's a Resource, Bar or Food with a value and not unique. Goods below
+  `GameRules.TradeBuyBelowLevel` (20) are for sale at `TradeBuyMarkup` (2×) their value, rounded up, with a daily stock
+  of what the node makes in `TradeStockMinutes` (30) at base speed, rounded to tens. Stock resets on the local day
+  (`Dailies.DayOf`), never backwards (`TradeState.Day`); bought goods go straight to the bank (no `ItemGained` stat, no
+  queue counting). Selling to a stall pays `SellPrice` (the coin blessing included) +`TradeSellPractitioner` (25%) or
+  +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: claimed rank, or the level in a skill without
+  ranks). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (day and
+  bought counts; additive). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
+  (`Game.DevOpenTradingPost`: charts and explores its site, no reward).
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
@@ -391,7 +404,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Raft from Crafting: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
   head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; tools: spyglasses; Explorer's
   Gloves (25% chance a survey counts twice).
-  **Points of interest** (`PoiDef`, `GameContent.PoiList`, 14 in `CartographySkill`): a site on one tile, found when
+  **Points of interest** (`PoiDef`, `GameContent.PoiList`, 15 in `CartographySkill`; the Trading Post's opens it): a site on one tile, found when
   the tile is charted. At its level, that terrain's node explores it (`State.PoiProgress`) for a one-time
   reward and bonus XP (10 of the node's surveys); exploring takes as many surveys as charting a tile of its land; then it's in `State.PoisExplored`. The player picks it on the map
   (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
@@ -709,6 +722,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   knockout and click-speed tips; never during offline catch-up. Settings → Pop-ups → Tips turns them off.
 
 ### App
+- **Notifications** (`Core/Notify/Notifications.cs`, `Game/Notifier.cs`, `NotifyPopup`): local phone notifications
+  through Unity's Mobile Notifications package (`com.unity.mobile.notifications`; the Game asmdef's version define
+  sets `LEMROV_NOTIFY`, and the code only runs on Android and iOS builds). Per profile: `NotifyPrefs` (`State.Notify`,
+  saved as `"notify"`, additive: an old save hasn't been asked) holds whether the first-launch question was answered
+  and which `NotifyKind`s are on. `GameRunner` calls `Notifier.Schedule` after saving on pause, quit and leaving for
+  the profile picker, and `CancelAll` on load and resume. `NotifyPlanner.Plan` runs a copy of the saved state
+  (save JSON round trip) through `Game.Tick` in the offline path's 60 s chunks, up to the offline cap, and notes the
+  first queue end (`QueueActive` goes null), Reaper visit and ripe own plot (not a farmhand's, not ripe at the start);
+  the offline limit is the cap plus `ClockDebtSeconds`. It stops once nothing more can happen or after a time budget
+  (1.5 s; a 24 h fight takes ~0.3 s on a desktop). `GameScreen` opens `NotifyPopup` once per visit while unanswered
+  (after the tutorial offer and Hale's dialog, before tips); Settings → Notifications sets each kind. A new kind: add it
+  to `NotifyKind`, `NotifyPrefs.All`/`Id`/`Label`/`Hint`, detect it in `NotifyPlanner`, and test it in `Tests.Notify.cs`.
 - **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
   toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
   code" puts the profile on the clipboard as `LEMROV2:` + base64 gzipped JSON (old `ROVLEM2:`/`ROVLEM1:` codes still import); "Import" adds a pasted code as a new profile
@@ -814,7 +839,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
   achievements), a Graphs fold (`StatsGraphs`), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
   Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).
-- Settings (`SettingsPanel.cs`, banner style): a tab per group (General, Pop-ups, Effects, Sound, Data) opens that
+- Settings (`SettingsPanel.cs`, banner style): a tab per group (General, Pop-ups, Effects, Sound, Notifications (the open profile's own), Data) opens that
   group's banner card, one line per setting (square switch with a ◆ knob; tap a row for its explanation). One column,
   capped at 820 px in landscape. Mute is the Sound card's first row; Reset settings has the red ◆.
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows

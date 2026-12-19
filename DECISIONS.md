@@ -12,6 +12,44 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-19: Compost sold in the shop
+- Decision: compost is a shop supply (Supplies tab, Farming section), 15 coins each. The compost bin still makes it.
+- Why: the owner asked for it ("add a compost item that can be bought from the supplies shop"). Claude proposed 15
+  coins (about three times the 5 Weeds it replaces, so the bin stays the cheap way); the owner kept it ("Keep 15 coins").
+
+## 2026-12-19: No "NOT SOLD" tile at Trading Post stalls
+- Decision: drop the greyed-out tile showing a stall's next tier as never sold; the Buy row lists only what's for sale.
+- Why: "it just takes up space".
+
+## 2026-12-19: Phone notifications, asked on first launch, per profile
+- Decision: local phone notifications (no server) for: queue finished, defeated in combat, offline limit reached, crops
+  ripe. The player opts in or out when a profile first opens, and changes each one in Settings → Notifications. The
+  choices belong to each profile (in its save), not the device. No "inventory full" notification.
+- Why: "Inventory full, queue finished, death, offline progress limit, farming crops grown. Have the player opt in or
+  out on first launch. They can alter the notifications in the settings for their profile." The bank has no size
+  limit, so the owner dropped "inventory full" rather than redefine it.
+- Rejected: remote push (Firebase/APNs; nothing happens outside the player's own game); per-device choices; "inventory
+  full" as "out of materials" or "any action stopped".
+
+## 2026-12-19: Build the Trading Post as mocked up, found through Cartography
+- Decision: build `mockups/trading-post`: one building, a stall per skill that both sells that skill's tier 1-2
+  materials (daily stock, 2× value, the same price for everyone, no XP) and buys its goods for +25% at Practitioner and
+  +50% at Master. It opens by exploring a new Cartography point of interest on the grassland west of camp (the one
+  Hale mentions), not at the start or after the tutorial.
+- Why: the owner wants buying to be a choice, not a bypass: "I just want it to be a choice rather than 'oh I can just
+  buy everything, why even train that skill ever'", and "a way to get materials early OR make money FROM those
+  materials if you train the skill". One system, not two: "I wanted the trading post to BE the specialist buyers".
+  Then "build the trading post as mocked up earlier with a cartography point of interest".
+- Rejected: separate specialist shops and an exchange; prices that drop as you train the skill (too much shop for a new
+  player); higher tiers for sale.
+
+## 2026-12-19: Hale points to a trading post found through Cartography
+- Decision: Hale's farewell ends with two new lines: he's heard of a trading post nearby that nobody has mapped, and
+  surveying with Cartography can find it; trading there helps you get ready for the rift. The Trading Post itself
+  (`mockups/trading-post`) isn't built yet.
+- Why: the owner wants the tutorial to point players to Cartography for the Trading Post, so it isn't missed.
+- Rejected: opening it when the tutorial ends or when your first skill reaches 40 (Claude's suggestions).
+
 ## 2026-12-19: Queue checks a step's level only when it starts
 - Decision: a queued step's level requirement is checked when the step starts, not when the queue starts; the queue
   panel doesn't warn "will be skipped" when an earlier "until level" step for that skill reaches the level.

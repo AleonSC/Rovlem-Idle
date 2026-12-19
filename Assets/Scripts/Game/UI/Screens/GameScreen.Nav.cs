@@ -137,6 +137,7 @@ namespace Lemrov.Unity.UI
             var town = NavGroup(list, "Town", "nav.town");
             AddNav(town, BankKey, null, "Bank");
             AddNav(town, ShopKey, null, "Shop");
+            AddNav(town, TradingKey, null, "Trading Post"); // once its site on the Cartography map is explored (Tutorial.Reached)
             var activity = NavGroup(list, "Activity", "nav.activity");
             AddNav(activity, QueueKey, null, "Queue");
             AddNav(activity, CombatKey, null, "Combat");
@@ -176,9 +177,11 @@ namespace Lemrov.Unity.UI
             // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; Statistics and the wiki are
             // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
+            AddTile(moreGrid, moreSheet, HomeKey, null, "Home"); // the ☰ menu's Home icon is hidden in portrait
             reachTiles.Clear();
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, ActionTile(moreGrid, "gear", "Gear", OpenGear)));
+            reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Trading, ActionTile(moreGrid, "trading", "Trading Post", () => { moreSheet.Close(); Select(TradingKey); })));
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Hall, ActionTile(moreGrid, "hall", "Reaper's Hall", () => { moreSheet.Close(); Select(HallKey); })));
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
             magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });
@@ -328,6 +331,7 @@ namespace Lemrov.Unity.UI
                 else if (key == ShopKey) { var shop = new ShopPanel(game, toasts, shopNews); shop.CoinSlot.Add(shopCoinBox); p = shop; }
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == HallKey) p = new ReaperHallPanel(game, toasts);
+                else if (key == TradingKey) p = new TradingPostPanel(game, toasts);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);
                 else if (key == WikiKey) p = new WikiPanel(game);

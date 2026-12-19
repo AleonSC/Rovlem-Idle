@@ -281,6 +281,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
       (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
+- Automatic: a node's main output (a Resource, Bar or Food with a value) shows at its skill's Trading Post stall, for
+      sale if the node is below level 20 (`TradingPost.Build`; the `TradingPostNoProfitLoop` test keeps prices safe).
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
       (checked by the `Thieving: loot rarity` test).
 - [ ] Thieving marks get a `TheftDef.Perception` (`ContentDb.Job` sets `Stealth.PerceptionFor(level)`; a quest node

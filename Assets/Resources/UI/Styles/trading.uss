@@ -1,0 +1,93 @@
+/* The Trading Post (TradingPostPanel.cs, mockups/trading-post): a stall list at the left, the picked stall's card
+   at the right (what it pays, today's stock to buy, your goods to sell). Banner look: square corners, gold edges. */
+.trade-panel { flex-grow: 1; }
+.trade-coins { flex-direction: row; align-items: center; padding: 6px 12px; }
+.trade-coins-icon { width: 22px; height: 22px; margin-right: 6px; }
+.trade-coins-num { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); }
+.trade-restock { flex-direction: row; align-items: center; padding: 5px 10px; }
+.trade-restock-icon { width: 18px; height: 18px; margin-right: 8px; }
+.trade-restock-col { flex-direction: column; }
+.trade-restock-label { font-size: 9px; letter-spacing: 1.5px; color: var(--text-dim); -unity-font-style: bold; }
+.trade-restock-time { font-size: 14px; -unity-font-style: bold; }
+.trade-restock-line { display: none; }
+
+.trade-body { flex-direction: row; flex-grow: 1; min-height: 0; }
+.trade-stalls { width: 250px; flex-shrink: 0; margin-right: 14px; padding: 12px 10px; flex-direction: column; }
+.trade-stall-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.trade-stall-rows { flex-direction: column; }
+.trade-stall-row {
+    flex-direction: row; align-items: center; height: 44px; padding: 0 8px; margin-bottom: 2px; flex-shrink: 0;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0); border-left-width: 3px;
+}
+.trade-stall-row:hover { background-color: var(--panel-hover); }
+.trade-stall-row.selected { background-color: var(--panel-3); border-color: var(--gold-dark); border-left-color: var(--gold); }
+.trade-stall-row.selected .trade-stall-name { color: var(--gold-bright); }
+.trade-stall-well { width: 32px; height: 32px; margin-right: 9px; flex-shrink: 0; }
+.trade-stall-text { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.trade-stall-name { font-size: 13px; -unity-font-style: bold; }
+.trade-stalls-note { white-space: normal; border-top-width: 1px; border-color: var(--border); padding-top: 8px; margin-top: 8px; flex-shrink: 0; }
+
+.trade-scroll { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.trade-stall { padding: 16px 20px; flex-direction: column; }
+.trade-stall-head { flex-direction: row; align-items: center; margin-bottom: 14px; }
+.trade-stall-frame { width: 64px; height: 64px; margin-right: 14px; flex-shrink: 0; }
+.trade-stall-title { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.trade-stall-tags { margin-top: 5px; }
+.trade-stall-tag-item { margin-right: 6px; }
+.trade-pays { width: 300px; flex-shrink: 0; padding: 10px 14px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
+.trade-pays.earning { border-color: var(--gold-dark); }
+.trade-pays-top { justify-content: space-between; align-items: center; }
+.trade-pays-label { font-size: 10px; letter-spacing: 1.5px; color: var(--text-dim); -unity-font-style: bold; }
+.trade-pays-value { font-size: 20px; -unity-font-style: bold; color: var(--good); }
+.trade-pays-none { font-size: 18px; -unity-font-style: bold; color: var(--text-dim); }
+.trade-pays-next { justify-content: space-between; margin: 6px 0 3px 0; }
+.trade-pays-have { -unity-font-style: bold; }
+.trade-pays-bar { height: 6px; }
+
+.trade-buys { flex-direction: row; flex-wrap: wrap; margin-bottom: 14px; }
+.trade-buy {
+    width: 196px; flex-shrink: 0; margin: 0 12px 12px 0; padding: 14px 12px; align-items: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.trade-buy-well { width: 56px; height: 56px; margin-bottom: 8px; }
+.trade-buy-name { font-size: 14px; -unity-font-style: bold; margin-bottom: 4px; -unity-text-align: middle-center; white-space: normal; }
+.trade-buy-price { align-items: center; margin-bottom: 8px; }
+.trade-coin-small { width: 14px; height: 14px; margin-right: 4px; }
+.trade-buy-stock { width: 100%; justify-content: space-between; margin-bottom: 3px; }
+.trade-buy-label { font-size: 9px; letter-spacing: 1.5px; color: var(--text-dim); -unity-font-style: bold; }
+.trade-stock-bar { width: 100%; height: 6px; margin-bottom: 8px; }
+.trade-amount-row { width: 100%; align-items: center; margin-bottom: 8px; }
+.trade-step { width: 26px; height: 26px; flex-shrink: 0; }
+.trade-amount {
+    flex-grow: 1; height: 26px; margin: 0 4px; -unity-text-align: middle-center; -unity-font-style: bold; font-size: 13px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.trade-max { margin-left: 4px; }
+.trade-buy-go { width: 100%; height: 32px; border-radius: 0; letter-spacing: 1px; }
+.trade-buy.sold-out { opacity: 0.7; }
+
+.trade-sells { flex-direction: column; }
+.trade-sells-empty { padding: 8px 10px; }
+.trade-sell-row { flex-direction: row; align-items: center; min-height: 46px; padding: 4px 10px; border-top-width: 1px; border-color: var(--border); }
+.trade-sell-well { width: 34px; height: 34px; margin-right: 12px; flex-shrink: 0; }
+.trade-sell-name { width: 140px; flex-shrink: 0; font-size: 14px; -unity-font-style: bold; }
+.trade-sell-count { width: 90px; flex-shrink: 0; -unity-font-style: bold; }
+.trade-sell-each { width: 150px; flex-shrink: 0; }
+.trade-sell-each.raised { color: var(--good); }
+.trade-sell-total { width: 100px; flex-shrink: 0; -unity-text-align: middle-right; }
+.trade-sell-extra { width: 110px; flex-shrink: 0; margin-left: 10px; }
+.trade-sell-side { flex-grow: 1; justify-content: flex-end; align-items: center; flex-shrink: 0; }
+.trade-sell-btn { margin-left: 6px; border-radius: 0; }
+
+/* Portrait: the stall list stacks over the stall; sell rows wrap. */
+.portrait .trade-body { flex-direction: column; }
+.portrait .trade-coins, .portrait .trade-restock { display: none; }
+.portrait .trade-restock-line { display: flex; margin-top: 2px; }
+/* A fixed height gives the stall list's carousel room to scroll (a max-height alone left it at 0). */
+.portrait .trade-stalls { width: auto; height: 210px; margin: 0 0 10px 0; padding: 8px 10px; }
+.portrait .trade-stalls-note { display: none; }
+.portrait .trade-stall-head { flex-wrap: wrap; }
+.portrait .trade-pays { width: 100%; margin-top: 10px; }
+.portrait .trade-buy { width: 46%; margin-right: 8px; }
+.portrait .trade-sell-row { flex-wrap: wrap; }
+.portrait .trade-sell-each, .portrait .trade-sell-extra { width: auto; }

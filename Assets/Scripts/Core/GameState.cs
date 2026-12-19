@@ -136,6 +136,8 @@ namespace Lemrov
         public readonly DailyState Daily = new DailyState();
         /// <summary>The tutorial's progress and the tips already shown (Tutorial.cs). Finished unless Tutorial.Begin ran.</summary>
         public readonly TutorialState Tutorial = new TutorialState();
+        /// <summary>Which phone notifications this profile wants (Notifications.cs). Not asked yet on a new profile.</summary>
+        public readonly NotifyPrefs Notify = new NotifyPrefs();
         /// <summary>Samples for the stats graphs (History.cs).</summary>
         public readonly History History = new History();
 
@@ -161,6 +163,8 @@ namespace Lemrov
         public readonly ReaperState Reaper = new ReaperState();
         /// <summary>The Reaper's Hall: souls, boons held, relics bought (ReaperHall.cs).</summary>
         public readonly SoulState Hall = new SoulState();
+        /// <summary>The Trading Post: what was bought from its stalls today (TradingPost.cs).</summary>
+        public readonly TradeState Trade = new TradeState();
         /// <summary>The house: furniture placed in each room and ribbons hung (Home.cs).</summary>
         public readonly HomeState Home = new HomeState();
         /// <summary>Current Stature (thieving's composure bar, <see cref="PlayerStature"/>); negative = full.</summary>

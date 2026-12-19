@@ -118,7 +118,10 @@ namespace Lemrov
             // What a burnt dish turns into, whatever it was (Burning.cs). Morvaine takes it as an offering.
             Item(c, Burning.ItemId, "Burnt Food", ItemCategory.Misc, 1);
             // Farming's compost bin turns that junk into compost: a bigger harvest from the plot it's planted with (Composting.cs).
-            Item(c, Composting.ItemId, "Compost", ItemCategory.Misc, 3);
+            var compost = Item(c, Composting.ItemId, "Compost", ItemCategory.Misc, 3);
+            // Also bought in Farming's section of the shop's Supplies tab.
+            compost.ShopPrice = Composting.ShopPrice;
+            compost.ShopSkill = "farming";
             // Cotton (Foraging): Crafting weaves it into cloth for Magic robes. Thread (from flax) stitches leather.
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
             Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);

@@ -7,10 +7,11 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Settings in the banner style: a tab per group (General, Pop-ups, Effects, Sound, Data) opens that group's
+    /// Settings in the banner style: a tab per group (General, Pop-ups, Effects, Sound, Notifications, Data) opens that group's
     /// banner card, one line per setting. Tapping a row toggles it and opens its one-line explanation. Data rows
     /// (import, error log) open in place.
-    /// Everything except the save lives in <see cref="Settings"/> (PlayerPrefs), so it's shared by every profile.
+    /// Everything except the save and Notifications lives in <see cref="Settings"/> (PlayerPrefs), so it's shared by every
+    /// profile; Notifications are the open profile's own (<see cref="NotifyPrefs"/>, in its save).
     /// Export copies a one-line code to the clipboard; import adds it as a new profile and opens it.
     /// </summary>
     public sealed class SettingsPanel : Panel
@@ -94,6 +95,16 @@ namespace Lemrov.Unity.UI
             Volume(sound, "Music", () => Settings.MusicVolume, v => Settings.MusicVolume = v);
             Volume(sound, "Effects", () => Settings.SfxVolume, v => Settings.SfxVolume = v);
 
+            var notify = Section(scroll, "Notifications");
+            foreach (var kind in NotifyPrefs.All)
+            {
+                var k = kind;
+                Switch(notify, NotifyPrefs.Label(k), NotifyPrefs.Hint(k), () => runner.Game != null && runner.Game.State.Notify.On(k), v => SetNotify(k, v));
+            }
+            notify.Add(Ui.Text(Notifier.Supported
+                ? "For this profile only. Your phone sends them while the game is closed; if none arrive, allow Lemrov's notifications in your phone's settings."
+                : "For this profile only. Sent on phones and tablets while the game is closed.", "set-hint-text", "set-notify-note"));
+
             var data = Section(scroll, "Data");
             Link(data, "Save to a file", "backups folder", Download);
             Link(data, "Copy save code", "", Export);
@@ -152,6 +163,18 @@ namespace Lemrov.Unity.UI
         }
 
         public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; confirmRestore = null; BuildRestoreList(); Refresh(); }
+
+        /// <summary>Turn one notification on or off for the open profile. Turning one on also counts as the first-launch
+        /// answer and asks the phone for permission.</summary>
+        void SetNotify(NotifyKind kind, bool on)
+        {
+            var g = runner.Game;
+            if (g == null) return;
+            var n = g.State.Notify;
+            if (!n.Asked) n.Answer(false);
+            n.Set(kind, on);
+            if (on) Notifier.RequestPermission();
+        }
 
         /// <summary>Skip the rest of the tutorial: a second click within a few seconds confirms.</summary>
         void SkipTutorial()

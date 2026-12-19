@@ -107,6 +107,8 @@ namespace Lemrov
         public const string Potions = "potions";
         /// <summary>The Reaper's Hall: shows once Beyond the Tear is done.</summary>
         public const string Hall = "hall";
+        /// <summary>The Trading Post: shows once its point of interest on the map is explored.</summary>
+        public const string Trading = "trading";
 
         public static bool Active(GameState s) { return !s.Tutorial.Done; }
 
@@ -337,6 +339,7 @@ namespace Lemrov
             if (Active(s)) return s.Tutorial.Revealed.Contains(key);
             if (key == Pets) return s.Pets.Count > 0;
             if (key == Hall) return ReaperHall.Open(s);
+            if (key == Trading) return TradingPost.Open(s);
             if (key == Achievements) return s.Achievements.Count > 0;
             return true;
         }
@@ -376,6 +379,6 @@ namespace Lemrov
         }
 
         /// <summary>The sidebar keys that aren't skills.</summary>
-        public static readonly string[] Keys = { Bank, Shop, Queue, Combat, Pets, Completion, Achievements, Statistics, Wiki, Gear, Daily, Potions, Hall };
+        public static readonly string[] Keys = { Bank, Shop, Queue, Combat, Pets, Completion, Achievements, Statistics, Wiki, Gear, Daily, Potions, Hall, Trading };
     }
 }
