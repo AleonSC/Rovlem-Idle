@@ -186,14 +186,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   mockups/trading-post): opened by exploring the Cartography point of interest `TradingPost.PoiId` (`Tutorial.Trading`
   shows its sidebar entry under Town and its More tile). `TradingPost.Build` makes one stall per gathering/processing
   skill from the content: an item goes to the skill of the lowest-level node whose main output it is (cargo, `OneOf`,
-  quest nodes, coins aside), if it's a Resource, Bar or Food with a value and not unique. Goods below
-  `GameRules.TradeBuyBelowLevel` (20) are for sale at `TradeBuyMarkup` (2×) their value, rounded up, with a daily stock
-  of what the node makes in `TradeStockMinutes` (30) at base speed, rounded to tens. Stock resets on the local day
-  (`Dailies.DayOf`), never backwards (`TradeState.Day`); bought goods go straight to the bank (no `ItemGained` stat, no
+  quest nodes, coins aside), if it's a Resource, Bar or Food with a value and not unique. Every good can be sold, at
+  `TradeBuyMarkup` (2×) its value, rounded up, but only while it's in the stall's rotating pick: every
+  `GameRules.TradeRotateHours` (4) hours of local time (`TradingPost.WindowOf`) each stall offers `TradingPost.Offer`, a
+  seeded random third of its goods (`TradeOfferShare`, at least `TradeOfferMin` = 3), the same for everyone. Each offered
+  good has a stock of what its node makes in `TradeStockMinutes` (30) at base speed, rounded to tens, reset with the
+  pick and never backwards (`TradeState.Window`); bought goods go straight to the bank (no `ItemGained` stat, no
   queue counting). Selling to a stall pays `SellPrice` (the coin blessing included) +`TradeSellPractitioner` (25%) or
   +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: claimed rank, or the level in a skill without
-  ranks). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (day and
-  bought counts; additive). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
+  ranks). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (restock window and
+  bought counts; additive; an old `"day"` save loads with full stock). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
   (`Game.DevOpenTradingPost`: charts and explores its site, no reward).
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /

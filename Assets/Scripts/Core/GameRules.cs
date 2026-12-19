@@ -103,9 +103,14 @@ namespace Lemrov
         /// <summary>A stall asks this many times an item's value. Keep it above 1 + TradeSellMaster (plus any coin
         /// blessing), so nothing can be bought and sold back at a profit (test: TradingPostNoProfitLoop).</summary>
         public const double TradeBuyMarkup = 2.0;
-        /// <summary>Stalls sell goods made below this level (tier 1-2); higher ones must be earned.</summary>
-        public const int TradeBuyBelowLevel = 20;
-        /// <summary>A day's stock: what the item's node makes in this many minutes at base speed.</summary>
+        /// <summary>Stalls restock every this many hours (local time, from midnight: 0:00, 4:00, 8:00...), each time with a
+        /// new pick of their goods.</summary>
+        public const int TradeRotateHours = 4;
+        /// <summary>Each restock a stall offers this share of its goods (rounded up)...</summary>
+        public const double TradeOfferShare = 1.0 / 3;
+        /// <summary>...but at least this many (all of them in a smaller stall).</summary>
+        public const int TradeOfferMin = 3;
+        /// <summary>A restock's stock of an item: what its node makes in this many minutes at base speed.</summary>
         public const double TradeStockMinutes = 30;
         /// <summary>What a stall adds to the shop's price for its skill's goods at Practitioner and at Master.</summary>
         public const double TradeSellPractitioner = 0.25, TradeSellMaster = 0.50;
