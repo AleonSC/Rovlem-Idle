@@ -103,7 +103,7 @@ namespace Lemrov
             Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 30;
             // Gems: one rock each in Mining (GemRocks), worst first. Crafting sets them in amulets and rings.
             foreach (var g in Gems) Item(c, g.Id, g.N, ItemCategory.Misc, g.Value);
-            Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
+            Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 115); // one gold bar (90), worked
             // Foraging: flax (Crafting spins it into bowstrings for every bow), wild food and feathers.
             Item(c, "flax", "Flax", ItemCategory.Resource, 2);
             Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);

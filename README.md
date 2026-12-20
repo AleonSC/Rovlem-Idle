@@ -454,8 +454,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
   - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
     that only sometimes gives its gem, and a ring.
-  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
-    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
+  - **Jewellery**: amulets (1 bar + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
+    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring (1 gold bar) + 1 gem, Crafting 25-86) for the Ring slot. Every piece takes 4s.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Hay Rack, Altar, Apothecary Table, Raft, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
     Stove, Wheelbarrow, Crowbar (iron).

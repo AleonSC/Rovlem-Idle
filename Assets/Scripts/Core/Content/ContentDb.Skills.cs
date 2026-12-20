@@ -667,37 +667,37 @@ namespace Lemrov
                 if (isBow) Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, astralXp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;
             }
 
-            // Amulets: 2 bars + gems (the gem of the metal's tier), worn in the Amulet slot (combat level of the metal's gear).
+            // Every piece of jewellery: one bar (or a gold ring) + one gem, 4s. Amulets: the gem of the metal's tier,, worn in the Amulet slot (combat level of the metal's gear).
             var amulets = new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 20, Gem = "amethyst", Gems = 1, Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
-                new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Gems = 2, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
-                new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Gems = 2, Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
-                new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Gems = 2, Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Gems = 2, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 },
-                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Gems = 2, Acc = 15, Str = 9, Wear = 80, Xp = 290.0 } };
+                new { M = "bronze", N = "Bronze", Lvl = 20, Gem = "amethyst", Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
+                new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
+                new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
+                new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Acc = 12, Str = 7, Wear = 60, Xp = 220.0 },
+                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Acc = 15, Str = 9, Wear = 80, Xp = 290.0 } };
             foreach (var a in amulets)
             {
                 string bar = "bar_" + a.M;
-                var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((2 * c.Item(bar).SellValue + a.Gems * c.Item(a.Gem).SellValue) * 1.15)),
+                var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((c.Item(bar).SellValue + c.Item(a.Gem).SellValue) * 1.15)),
                     EquipSlot.Amulet, a.Acc, a.Str, 0, null, a.Wear);
-                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack(a.Gem, a.Gems)).Group = "Jewellery";
+                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 1), new ItemStack(a.Gem, 1)).Group = "Jewellery";
             }
-            // A gold ring from gold bars, so rings no longer wait on a lucky drop (monsters still drop them).
-            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 60, "gold_ring", new ItemStack("bar_gold", 5)).Group = "Jewellery";
-            // Rings: a gold ring set with 2 gems, one per gem (GemDef.Ring*).
+            // A gold ring from a gold bar, so rings no longer wait on a lucky drop (monsters still drop them).
+            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 60, "gold_ring", new ItemStack("bar_gold", 1)).Group = "Jewellery";
+            // Rings: a gold ring set with a gem, one per gem (GemDef.Ring*).
             foreach (var g in Gems)
             {
-                var ring = Wear(Item(c, g.Id + "_ring", g.N + " Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * g.Value) * 1.15)),
+                var ring = Wear(Item(c, g.Id + "_ring", g.N + " Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + g.Value) * 1.15)),
                     EquipSlot.Ring, g.RingAcc, g.RingStr, g.RingDef, null, g.RingWear);
-                Recipe(crafting, "craft_" + ring.Id, ring.Name, g.RingLvl, 5.0, g.RingXp, ring.Id, new ItemStack("gold_ring", 1), new ItemStack(g.Id, 2)).Group = "Jewellery";
+                Recipe(crafting, "craft_" + ring.Id, ring.Name, g.RingLvl, 4.0, g.RingXp, ring.Id, new ItemStack("gold_ring", 1), new ItemStack(g.Id, 1)).Group = "Jewellery";
             }
-            // Skilling jewellery (Jewellery): per gem a silver and a gold band (1 bar, speed) and pendant (2 bars, XP).
+            // Skilling jewellery (Jewellery): per gem a silver and a gold band (speed) and pendant (XP), each one bar + the gem.
             foreach (var jg in JewelGems)
                 foreach (var metal in new[] { new { M = "silver", N = "Silver", Lvl = jg.Silver, V = SilverJewelBonus }, new { M = "gold", N = "Gold", Lvl = jg.Gold, V = GoldJewelBonus } })
                     foreach (var kind in new[] { JewelKind.Speed, JewelKind.Xp })
                     {
                         bool band = kind == JewelKind.Speed;
-                        int bars = band ? 1 : 2;
+                        const int bars = 1;
                         string bar = "bar_" + metal.M, gemName = c.Item(jg.Gem).Name;
                         var it = Wear(Item(c, metal.M + "_" + jg.Gem + (band ? "_band" : "_pendant"), metal.N + " " + gemName + (band ? " Band" : " Pendant"), ItemCategory.Equipment,
                             (int)Math.Round((bars * c.Item(bar).SellValue + c.Item(jg.Gem).SellValue) * 1.15)), Jewellery.SlotOf(kind), 0, 0, 0, null, 1);

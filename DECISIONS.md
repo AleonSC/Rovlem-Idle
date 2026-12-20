@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Jewellery: one bar and one gem, 4s
+- Decision: every piece of jewellery is one bar plus one gem and takes 4s: amulets 1 bar + 1 gem, pendants 1 bar (like
+  bands), the Gold Ring 1 gold bar, gem rings a gold ring + 1 gem (was 5s). XP per piece unchanged.
+- Why: owner: "I just want one bar for each piece of jewelry plus the gem. So make all jewelry the same craft time of 4s"
+  (over giving jewellery the forging time rule).
+
 ## 2026-12-20: Smithing times: a gentle tier curve, forging never quicker than its bar
 - Decision: smelting gets a written curve, a little slower each tier (copper 3.0s up to astralite 6.0s), instead of
   following how long the ore takes to mine. Forging takes 1.5x its bar's smelt time, plus a quarter of that per extra bar
