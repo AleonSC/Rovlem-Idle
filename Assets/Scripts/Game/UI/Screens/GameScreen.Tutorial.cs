@@ -74,6 +74,7 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return;
             if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return;
             if (Tutorial.DialogDue(game.Content, game.State)) { OpenTutorial(); return; }
+            if (RefreshTour()) return;
             if (IsOpen(notifyLayer)) return;
             if (notifyAskedFor != game.State.ProfileId && NotifyPopup.Due(game))
             {

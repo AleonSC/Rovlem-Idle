@@ -351,7 +351,7 @@ namespace Lemrov.Unity.UI
                 else if (key == WikiKey) p = new WikiPanel(game);
                 else if (key == QueueKey) p = new QueuePanel(game);
                 else if (key == AchievementsKey) p = new AchievementsPanel(game);
-                else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
+                else if (key == SettingsKey) p = new SettingsPanel(runner, toasts) { TakeTour = StartTour };
                 else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
                 else if (key == HomeKey) p = new HomePanel(game, toasts, Select);
                 else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));

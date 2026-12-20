@@ -8,7 +8,7 @@ const hd=`<div style="display:flex;align-items:center;gap:16px;flex-shrink:0">
   <div class="bar" style="height:9px;border-color:#8a6a2c;margin-top:6px"><i style="width:77%;background:#b9824e"></i></div></div></div>`;
 // the work scene ("animation bar"): you swinging at the rock you're mining
 const scene=`<div class="bc" data-hl="scene" style="height:120px;padding:5px;flex-shrink:0"><div style="height:100%;position:relative;background:url(bg_mining.png) center/auto 100%;image-rendering:pixelated;display:flex;align-items:flex-end;justify-content:center;gap:0;padding-bottom:6px">
- ${I('player_swing',96,'margin-right:-22px')}<span data-hl="click">${I('rock_copper',72)}</span></div></div>`;
+ ${I('player_swing',96,'margin-right:-22px')}${I('rock_copper',72)}</div></div>`;
 const grp=`<div class="bc dim" style="display:flex;align-items:center;gap:12px;padding:8px 14px;flex-shrink:0">${I('chevron_down',10)}<div class="frame" style="width:34px;height:34px;border-width:1px">${I('ore_copper',28)}</div><span style="font-size:16px;font-weight:800;letter-spacing:3px;color:#f3cd75">◆ CORE ORES ◆</span><i style="flex:1;height:1px;background:linear-gradient(90deg,#8a6a2c,transparent)"></i></div>`;
 const loot=`<div style="background:#26201b;border:1px solid #3e342b;display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 6px;font-size:12px;font-weight:700">Loot</div>`;
 const card=(n,act)=>`<div class="bc ${act?'':'dim'}" ${act?'data-hl="click"':''} style="width:200px;display:flex;flex-direction:column;${act?'box-shadow:0 0 18px rgba(243,205,117,.25)':''};${n[2]>3?'opacity:.55':''}">
@@ -61,7 +61,7 @@ function spot(){
  document.querySelectorAll('.tour-dim[data-step]').forEach(d=>{
   const scr=d.closest('.screen'),r0=scr.getBoundingClientRect(),key=d.dataset.step;
   const holes=[...scr.querySelectorAll(`[data-hl="${key}"]`)];
-  if(key=='click')holes.push(scr.querySelector('.action'));
+  if(key=='click')holes.push(scr.querySelector('.action'),scr.querySelector('[data-hl="scene"]'));
   const pad=6;let rects='';let rings='';
   holes.forEach(h=>{const r=h.getBoundingClientRect(),x=r.left-r0.left-pad,y=r.top-r0.top-pad,w=r.width+2*pad,hh=r.height+2*pad;
    rects+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#000"/>`;

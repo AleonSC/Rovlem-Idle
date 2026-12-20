@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- UI tour: finishing First Day, Hale offers a quick tour ("Want a tour? I'll make it quick, I promise."): three stops that light up the animation bar, the nodes, and the places you can click to speed up a task, with the rest of the screen dimmed. Take it again any time from Settings → General → UI tour
 - Sidebar: the Queue is now a button under your profile, showing the time left and which step you're on (e.g. "2h 14m · 3/5") while it runs, filling up as the queue goes (or how many steps wait). "Town" is renamed Activity and holds Bank, Shop, Trading Post and the Reaper's Hall (once unlocked). Combat has its own section near the top: the Combat page, then Melee, Archery, Sorcery and Hitpoints
 - Thieving: the Tea card moved off the page into a cup icon top right of the scene, like the censer and compost bin. Click it to choose your tea; it shows your Stature as a bar along its bottom and how many teas are left, and pulses with a "!" when you drink none but have tea in the bank
 - Wiki: results show as a grid of tiles that fills the screen, with chips to show only items, skills, nodes, monsters, pets, upgrades, quests or topics. The page is now a slim card on the right, only as tall as what it says, with its numbers (action time, extra resource chance, times done...) as tiles, the base value under each. With no page open the card hides and the grid takes the space. The panel's subtitle line is gone

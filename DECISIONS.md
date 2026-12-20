@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: A quick UI tour after First Day
+- Decision: build `mockups/ui-tour`: Hale offers a tour once First Day is finished ("Want a tour? I'll make it quick,
+  I promise."), three spotlight stops (animation bar, nodes, click to speed up), replayable from Settings → General.
+  The click stop lights the whole animation bar, not just the node in it.
+- Why: the owner wants it "super quick and concise", with their own lines for now; "highlight the whole animation bar
+  instead of just the rock, cause you can click that".
+
 ## 2026-12-20: Sidebar: Queue as a button, one Combat section
 - Decision: mockup B (`mockups/sidebar-combat`): Queue becomes a button under the profile; Combat gets its own section
   (the Combat page, then the four combat skills) near the top. With a change: "Town" is renamed "Activity" and holds
