@@ -42,11 +42,11 @@ function card(o,s){
  </div></div>`;
 }
 const set=a=>new Set(a);
-const ch=set(['8,11','7,11','7,12','6,12','8,10','7,10','6,11','5,12','4,12','9,10','6,10','5,11','10,11','10,12','11,11','12,10','9,12']);
-const st={charted:ch,level:6,picked:'11,12',prog:{'11,12':.3},auto:false,poi:'11,12'};
-const sd={cap:'Abandoned Shack found! Explore it to claim it',status:'POINT OF INTEREST',tile:'11,12',title:'Abandoned Shack',
- desc:'A shack at the edge of the south fields, roof holed, door hanging open. The walls are sound. Nobody has lived here in years.',
- art:'poi_shack',lv:6,node:'Explore the shack',tp:0,sec:'3.0s',xp:'90 xp',mastT:'EXPLORE',done:5,of:16,
+const ch=set(['8,11','7,11','7,12','6,12','8,10','7,10','6,11','5,12','4,12','9,10','6,10','5,11','10,11','10,12','11,11','11,10','9,12']);
+const st={charted:ch,level:10,picked:'12,10',prog:{'12,10':.3},auto:false,poi:'12,10'};
+const sd={cap:'Abandoned Shack found! Explore it to claim it',status:'POINT OF INTEREST',tile:'12,10',title:'Abandoned Shack',
+ desc:'A shack in the woods east of camp, roof holed, door hanging open. The walls are sound. Nobody has lived here in years.',
+ art:'poi_shack',lv:10,node:'Explore the shack',tp:0,sec:'3.0s',xp:'90 xp',mastT:'EXPLORE',done:5,of:16,
  reward:`<span class="chipi" style="border-color:var(--gb);box-shadow:0 0 8px rgba(243,205,117,.4)"><img src="construction.png">Learn Construction</span><span class="chipi"><img src="home.png">A home</span><span class="chipi"><img src="coins.png">300</span><span class="chipi"><img src="plank.png">20 Plank</span>`,
- act:'EXPLORE',hint:'claiming it teaches you Construction',terr:'Grassland',tc:17,tt:71,lc:17,pf:2};
-document.getElementById('out').innerHTML=`<div class="shot" id="s0"><div class="lead"><b>2 · The Abandoned Shack: a point of interest near camp (Cartography 6). Its reward is the skill.</b></div>${card(st,sd)}</div>`;
+ act:'EXPLORE',hint:'claiming it teaches you Construction',terr:'Forest',tc:2,tt:24,lc:17,pf:2};
+document.getElementById('out').innerHTML=`<div class="shot" id="s0"><div class="lead"><b>2 · The Abandoned Shack: a point of interest in the forest east of camp (Cartography 10). Its reward is the skill.</b></div>${card(st,sd)}</div>`;
