@@ -199,6 +199,45 @@ def path_at(y):
     return 72 + 5 * math.sin(k * 0.22) + k * 0.9, 1 + k * 0.09
 
 
+def back_tree(d, kind, x, base, rng):
+    """One tree on the back hills: oak, pine, poplar, birch, bush, autumn-tinted or fruit tree."""
+    c = hexc
+    if kind == "pine":
+        h = rng.randint(10, 15)
+        d.rectangle([x, base - 2, x + 1, base], fill=c("#2a1c10"))
+        for i in range(4):
+            y0 = base - h + i * h // 5
+            ww = 2 + i * 2
+            d.polygon([(x, y0), (x - ww, y0 + h // 3), (x + ww + 1, y0 + h // 3)], fill=c("#1c3020" if i % 2 else "#213826"))
+    elif kind == "poplar":
+        h = rng.randint(12, 17)
+        d.rectangle([x, base - 2, x + 1, base], fill=c("#2a1c10"))
+        d.ellipse([x - 3, base - h, x + 4, base - 1], fill=c("#2a4420"))
+        d.line([x + 2, base - h + 3, x + 2, base - 4], fill=c("#365428"))
+    elif kind == "birch":
+        h = rng.randint(9, 13)
+        d.line([x, base - h + 3, x, base], fill=c("#d8d4c8"))
+        d.point((x, base - 3), fill=c("#2a2a2a"))
+        d.point((x, base - 6), fill=c("#2a2a2a"))
+        for ox, oy, r in ((-2, -h + 3, 3), (2, -h + 5, 3), (0, -h + 1, 3)):
+            d.ellipse([x + ox - r, base + oy - r, x + ox + r, base + oy + r], fill=c("#4a6a2a"))
+    elif kind == "bush":
+        r = rng.randint(3, 5)
+        d.ellipse([x - r - 2, base - r - 2, x + r + 2, base], fill=c("#26401e"))
+        d.ellipse([x - r, base - r - 3, x + r - 1, base - 2], fill=c("#30502a"))
+    elif kind == "autumn":
+        r = rng.randint(4, 6)
+        tree(d, x, base, r, "#6a4020", "#8a5a28")
+    elif kind == "fruit":
+        r = rng.randint(4, 6)
+        tree(d, x, base, r, "#2a4420", "#345428")
+        for _ in range(4):
+            d.point((x + rng.randint(-r + 1, r - 1), base - rng.randint(r, 2 * r)), fill=c("#c83a2a"))
+    else:  # oak, two greens
+        r = rng.randint(4, 7)
+        tree(d, x, base, r, rng.choice(("#22341c", "#2a3e1e", "#1e3020")), "#2c4422")
+
+
 def land_static():
     """Hills, trees, barn, silo, farmhouse, field soil, path: everything that never moves (tinted by the hour)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -206,11 +245,16 @@ def land_static():
     rng = random.Random(3)
     ridge(d, 90, 16, "#3a4a5c", 1.0, 0.013, 0.031)  # far blue hills
     ridge(d, 96, 12, "#2e4428", 4.0)  # near green hills
-    for _ in range(26):  # treeline on the near hills
+    for _ in range(40):  # faint far trees on the blue hills
         x = rng.randint(0, W)
-        if 170 < x < 260:
-            continue
-        tree(d, x, rng.randint(92, 98), rng.randint(4, 7), "#22341c", "#2c4422")
+        y = int(90 - 16 * (0.55 + 0.3 * math.sin(x * 0.013 + 1.0) + 0.15 * math.sin(x * 0.031 + 2.3))) + 2
+        d.ellipse([x - 2, y - 4, x + 2, y], fill=hexc("#34445a"))
+    kinds = ["oak", "oak", "pine", "pine", "poplar", "birch", "bush", "autumn", "fruit"]
+    for _ in range(60):  # treeline on the near hills, many kinds
+        x = rng.randint(0, W)
+        if 175 < x < 255 and rng.random() < 0.6:
+            continue  # thinner behind the middle, where the cards sit
+        back_tree(d, rng.choice(kinds), x, rng.randint(93, 99), rng)
     # windmill hill (left)
     d.ellipse([20, 78, 120, 112], fill=hexc("#34502a"))
     # field ground
@@ -221,7 +265,7 @@ def land_static():
         for x in range((i * 3) % 4, W, 4 + i // 2):
             d.point((x, y - 1), fill=hexc("#5a7a34"))
     # a dirt path winding down from the windmill's door through the field
-    for y in range(90, 126):
+    for y in range(90, 99):  # stops where the field begins
         cx, hw = path_at(y)
         d.line([cx - hw, y, cx + hw, y], fill=hexc("#6a5034"))
         d.point((cx - hw, y), fill=hexc("#4a3822"))
@@ -327,9 +371,6 @@ def wheat(d, t, lamps):
             x = x0 + band
             if band == 2 and 210 < x < 280:
                 continue  # the scarecrow's patch
-            px_, hw = path_at(base)
-            if abs(x - px_) <= hw + 1:
-                continue  # the windmill path
             sway = (wind(x, t) - 0.35) * amp + math.sin(t * 5 + r * 6) * 0.4
             hh = h + jitter
             top = (x + sway, base - hh)
@@ -467,6 +508,65 @@ def fly(d, x, y, t, face, low):
     d.polygon([(x - 1, y - 1), (x + 2, y - 1), (x + 2, wy - 1)], fill=c("#1e1e28"))
 
 
+COW_IN, COW_GRAZE, COW_VISIT = 5.0, 10.0, 14.5  # walks in, grazes, walks back out
+COW_FROM, COW_AT, COW_Y = -16, 122, 101
+
+
+def rect(d, box, **kw):
+    """d.rectangle with the corners in either order (shapes that flip with the facing)."""
+    x0, y0, x1, y1 = box
+    d.rectangle([min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)], **kw)
+
+
+def cow(d, t, ct):
+    """A cow ambles in from the left along the back of the field, grazes a while, then turns and ambles off."""
+    if ct < 0 or ct >= COW_VISIT:
+        return
+    c = hexc
+    if ct < COW_IN:
+        k = ct / COW_IN
+        x, face, walking = lerp(COW_FROM, COW_AT, k), 1, True
+    elif ct < COW_GRAZE:
+        k = ct - COW_IN
+        x, face, walking = COW_AT + (1 if 2.2 < k < 2.6 else 0) + (1 if k >= 2.6 else 0), 1, False
+    else:
+        k = (ct - COW_GRAZE) / (COW_VISIT - COW_GRAZE)
+        x, face, walking = lerp(COW_AT + 1, COW_FROM, k), -1, True
+    x, y = int(round(x)), COW_Y
+    step = int(t * 4) % 2 if walking else 0
+    bob = step if walking else 0
+    # legs (front and back pairs alternate when walking)
+    for lx, ph in ((-4, 0), (-2, 1), (3, 1), (5, 0)):
+        lift = 1 if walking and (step == ph) else 0
+        d.line([x + lx * face, y - 3, x + lx * face, y - lift], fill=c("#3a2e28"))
+    # body: white with black patches
+    rect(d, [x - 6, y - 8 - bob, x + 6, y - 3 - bob], fill=c("#e8e4dc"))
+    rect(d, [x - 6, y - 7 - bob, x + 6, y - 4 - bob], fill=c("#e8e4dc"))
+    rect(d, [x - 3 * face - 1, y - 8 - bob, x - 1 * face, y - 5 - bob], fill=c("#22201e"))
+    rect(d, [x + 3 * face, y - 7 - bob, x + 4 * face + face, y - 4 - bob], fill=c("#22201e"))
+    d.point((x - 5 * face, y - 4 - bob), fill=c("#22201e"))
+    d.line([x - 6, y - 3 - bob, x + 6, y - 3 - bob], fill=c("#bab4aa"))  # belly shade
+    d.point((x + 1 * face, y - 2), fill=c("#e8a0a0"))  # udder
+    # tail, swishing
+    sw = int(round(math.sin(t * (3.0 if not walking else 1.5)) * 1.5))
+    tx = x - 7 * face
+    d.line([tx, y - 7 - bob, tx - face * 1 + sw * face * 0, y - 3 - bob + abs(sw) // 2], fill=c("#3a2e28"))
+    d.point((tx - face + sw, y - 3), fill=c("#22201e"))
+    # head: up while walking, down in the grass while grazing (lifting now and then to chew and look)
+    grazing = not walking and not (1.0 < (ct - COW_IN) % 2.6 < 1.5)
+    hx = x + 8 * face
+    hy = y - 3 if grazing else y - 9 - bob
+    d.line([x + 6 * face, y - 7 - bob, hx, hy + 1], fill=c("#e8e4dc"), width=2)  # neck
+    rect(d, [min(hx, hx + 3 * face), hy, max(hx, hx + 3 * face), hy + 3], fill=c("#e8e4dc"))
+    rect(d, [min(hx + 2 * face, hx + 4 * face), hy + 2, max(hx + 2 * face, hx + 4 * face), hy + 4], fill=c("#e8a0a0"))
+    d.point((hx + 1 * face, hy + 1), fill=c("#1a1410"))  # eye
+    d.point((hx - face, hy - 1), fill=c("#d8d0b8"))  # horn
+    ear = 1 if math.sin(t * 2.3) > 0.8 else 0  # ear flick
+    d.point((hx - face * 2, hy + ear), fill=c("#22201e"))
+    if grazing and int(t * 3) % 2:
+        d.point((hx + 3 * face, hy + 4), fill=c("#4a7a2c"))  # a tuft being pulled
+
+
 def chicken(d, x, t, ph):
     """A hen pottering about: wanders back and forth, pecks now and then."""
     wx_ = x + math.sin(t * 0.5 + ph) * 8
@@ -594,7 +694,7 @@ def vignette():
     return shade, alpha
 
 
-def frame(hour, t):
+def frame(hour, t, cow_t=None):
     global STATIC, VIGNETTE
     if STATIC is None:
         STATIC = land_static()
@@ -610,6 +710,9 @@ def frame(hour, t):
     if tod.day > 0.3:
         for x, ph in CHICKENS:
             chicken(d, x, t, ph)
+        if cow_t is None:  # the whole-day views: one visit between 8:00 and 17:00
+            cow_t = (hour - 8) / 9.0 * COW_VISIT if 8 <= hour <= 17 else -1
+        cow(d, t, cow_t)
     wheat(d, t, tod.lamps)
     scarecrow(d, t, tod.night, tod.day)
     pumpkins(d)
@@ -702,8 +805,10 @@ def main():
     frames = [on_bg(frame(24.0 * i / n + 0.0, i * 0.1)) for i in range(n)]
     save_gif(frames, "1-day-night.gif", 100)
     # 2: real-speed motion at a few hours
-    for name, hour in (("2-morning.gif", 6.6), ("3-day.gif", 12.5), ("4-night.gif", 23.0)):
+    for name, hour in (("2-morning.gif", 6.6), ("4-night.gif", 23.0)):
         save_gif([on_bg(frame(hour, i * 0.08)) for i in range(70)], name, 80)
+    # midday runs long enough for a whole visit of the cow
+    save_gif([on_bg(frame(12.5, i * 0.08, i * 0.08 - 0.3)) for i in range(190)], "3-day.gif", 80)
     # 5: the phases, the current backdrop on top
     rows = [("current", on_bg(finish(current_farming(random.Random(1)))))]
     rows += [(k, on_bg(frame(LOOK_HOUR[k], 3.0))) for k in ("dawn", "day", "dusk", "night")]
