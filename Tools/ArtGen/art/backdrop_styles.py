@@ -22,7 +22,7 @@ TALL = (200, 356)  # portrait (SkillPanel's tall backdrop): 9:16 like backdrop_p
 
 N = 48            # frames per loop
 FPS = 12          # 4 s loop
-BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) + 0.5) / 16
+BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float64) + 0.5) / 16
 TAU = math.tau
 
 
@@ -40,9 +40,48 @@ def ramp_map(field, ramp):
     return cols[np.clip(idx, 0, len(ramp) - 1)]
 
 
+# Deterministic maths: numpy's sin/arctan2/pow may differ in the last bit between CPUs, which would flip dithered
+# pixels and fail Tools/ArtGen/check.py on another machine. These use only + - * / sqrt floor, which IEEE rounds the
+# same everywhere.
+_PI = math.pi
+
+
+def dsin(x):
+    k = np.floor(x / TAU + 0.5)
+    r = x - k * TAU                                    # -pi..pi
+    r = np.where(r > _PI / 2, _PI - r, np.where(r < -_PI / 2, -_PI - r, r))
+    r2 = r * r
+    p = 1.0 / 6227020800.0                             # Taylor to r^13: error under 1e-9 on -pi/2..pi/2
+    for c in (-1.0 / 39916800.0, 1.0 / 362880.0, -1.0 / 5040.0, 1.0 / 120.0, -1.0 / 6.0, 1.0):
+        p = p * r2 + c
+    return p * r
+
+
+def dcos(x):
+    return dsin(x + _PI / 2)
+
+
+def datan2(y, x):
+    ax, ay = np.abs(x), np.abs(y)
+    hi = np.maximum(ax, ay)
+    a = np.minimum(ax, ay) / np.where(hi > 0, hi, 1.0)
+    s = a * a
+    r = ((-0.0464964749 * s + 0.15931422) * s - 0.327622764) * s * a + a   # atan on 0..1, within 1e-5
+    r = np.where(ay > ax, _PI / 2 - r, r)
+    r = np.where(x < 0, _PI - r, r)
+    return np.where(y < 0, -r, r)
+
+
+def soft_pow(v, p):
+    """v ** p (v in 0..1) for p in quarters from 0.625 to 2, from sqrt alone."""
+    q = np.sqrt(v)
+    qq = np.sqrt(q)
+    return {0.625: q * np.sqrt(qq), 1.0: v, 1.25: v * qq, 1.5: v * q, 1.75: v * q * qq, 2.0: v * v}[p]
+
+
 def disc(cx, cy, r, soft=1.0):
     d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2)
-    return np.clip(1 - d / max(r, 0.01), 0, 1) ** soft
+    return soft_pow(np.clip(1 - d / max(r, 0.01), 0, 1), soft)
 
 
 def ring(cx, cy, r, w):
@@ -59,7 +98,7 @@ def use_size(w, h):
     """Draw at w x h from now on: the wide scene (backdrop_kit W, H) or the tall portrait one (TALL)."""
     global W, H, XX, YY, DITHER, VIG
     W, H = w, h
-    YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
+    YY, XX = np.mgrid[0:H, 0:W].astype(np.float64)
     DITHER = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W]
     VIG = vignette()
 
@@ -80,7 +119,7 @@ class Canvas:
     def px(self, x, y, col, alpha=1.0):
         x, y = int(round(x)), int(round(y))
         if 0 <= x < W and 0 <= y < H:
-            c = np.array(hexc(col) if isinstance(col, str) else col, np.float32)
+            c = np.array(hexc(col) if isinstance(col, str) else col, np.float64)
             self.a[y, x] = (self.a[y, x] * (1 - alpha) + c * alpha).astype(np.uint8)
 
     def line(self, x0, y0, x1, y1, col, alpha=1.0):
@@ -106,12 +145,12 @@ def feather(img):
 def periodic_noise(seed, t, k=5, scale=1.0):
     """Sum of drifting sine waves; every wave moves a whole number of cycles per loop, so frame N == frame 0."""
     r = random.Random(seed)
-    f = np.zeros((H, W), np.float32)
+    f = np.zeros((H, W), np.float64)
     for _ in range(k):
         fx, fy = r.uniform(0.01, 0.05) * scale, r.uniform(0.02, 0.07) * scale
         sp = r.choice([-2, -1, 1, 2])
         ph = r.uniform(0, TAU)
-        f += np.sin(XX * fx + YY * fy + TAU * sp * t + ph)
+        f += dsin(XX * fx + YY * fy + TAU * sp * t + ph)
     return f / k * 0.5 + 0.5
 
 
@@ -151,9 +190,9 @@ def melee(t, rng_seed=11):
     clash = 0.5                                  # the blades meet here each loop
     since = (t - clash) % 1.0
     beat = math.exp(-since * 9)                  # flash just after the clash
-    f = 0.10 + 0.16 * periodic_noise(1, t, 6) * (YY / H) ** 0.6       # heat rising from below
+    f = 0.10 + 0.16 * periodic_noise(1, t, 6) * soft_pow(YY / H, 0.625)       # heat rising from below
     f += 0.10 * periodic_noise(2, t, 4, 2.2) * (YY / H)
-    f += 0.30 * disc(cx, cy, 120, 1.6) + 0.35 * beat * disc(cx, cy, 160, 1.3)
+    f += 0.30 * disc(cx, cy, 120, 1.5) + 0.35 * beat * disc(cx, cy, 160, 1.25)
     # shockwave rings off the clash
     for k in range(2):
         s = since - k * 0.06
@@ -169,7 +208,7 @@ def melee(t, rng_seed=11):
         if p < 0.22:
             head = min(p / 0.08, 1.0)
             fade = 1 - max(0, (p - 0.08) / 0.14)
-            ang = np.arctan2(YY - sy, XX - sx)
+            ang = datan2(YY - sy, XX - sx)
             rel = ((ang - a0) * np.sign(sweep)) % TAU / abs(sweep * math.pi)   # 0..1 along the arc
             band = ring(sx, sy, rad, 2.5 + 4 * (1 - rel.clip(0, 1)))
             on = (rel <= head) & (rel >= 0)
@@ -244,14 +283,16 @@ def rune(cv, x, y, idx, col, alpha=1.0):
 def sorcery(t):
     cx, cy = W / 2, H / 2
     pulse = 0.5 + 0.5 * math.cos(TAU * t * 2)
-    ang = np.arctan2(YY - cy, XX - cx)
+    ang = datan2(YY - cy, XX - cx)
     dist = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2)
     # a slow nebula swirl around the circle
-    swirl = np.sin(ang * 3 + dist * 0.05 - TAU * t) * 0.5 + 0.5
+    swirl = dsin(ang * 3 + dist * 0.05 - TAU * t) * 0.5 + 0.5
     f = 0.08 + 0.16 * periodic_noise(3, t, 6, 1.4) + 0.10 * swirl * np.clip(1 - dist / 220, 0, 1)
-    f += (0.30 + 0.12 * pulse) * disc(cx, cy, 95, 1.4)
+    f += (0.30 + 0.12 * pulse) * disc(cx, cy, 95, 1.5)
     # god rays turning slowly (6-fold, 1/6 turn per loop)
-    rays = np.clip(np.cos(ang * 6 - TAU * t), 0, 1) ** 6
+    rays = np.clip(dcos(ang * 6 - TAU * t), 0, 1)
+    rays = rays * rays * rays
+    rays = rays * rays
     f += 0.18 * rays * np.clip(1 - dist / 200, 0, 1) * (dist > 30)
     # the circle's rings
     for rad, w, b in ((62, 1.2, 0.9), (56, 0.9, 0.6), (40, 1.0, 0.7), (22, 1.0, 0.5 + 0.4 * pulse)):
@@ -325,14 +366,17 @@ ARCH_RAMP = ["#060c0a", "#0c1c16", "#143024", "#1e4a32", "#2e6c40", "#5a9a50", "
 def archery(t):
     tx, ty = (W * 0.74, H / 2) if wide() else (W / 2, H * 0.58)   # the target, right of centre (portrait: middle)
     # wind: long streamlines rolling left to right, two speeds
-    wave = np.sin(XX * 0.018 + np.sin(YY * 0.05) * 1.5 - TAU * t * 2) * 0.5 + 0.5
-    lanes = np.clip(np.sin(YY * 0.42 + np.sin(XX * 0.02 - TAU * t) * 2.2), 0, 1) ** 10
+    wave = dsin(XX * 0.018 + dsin(YY * 0.05) * 1.5 - TAU * t * 2) * 0.5 + 0.5
+    lanes = np.clip(dsin(YY * 0.42 + dsin(XX * 0.02 - TAU * t) * 2.2), 0, 1)
+    l2 = lanes * lanes
+    l4 = l2 * l2
+    lanes = l4 * l4 * l2
     f = 0.10 + 0.12 * periodic_noise(4, t, 5, 0.8) + 0.22 * lanes * wave
     # the target's rings, breathing; brighter after each hit
     hits = (0.18, 0.52, 0.84)
     last = min(((t - h) % 1.0) for h in hits)
     hitflash = math.exp(-last * 14)
-    f += (0.25 + 0.35 * hitflash) * disc(tx, ty, 70, 1.8)
+    f += (0.25 + 0.35 * hitflash) * disc(tx, ty, 70, 1.75)
     breathe = 1 + 0.04 * math.sin(TAU * t * 2)
     for rad, b in ((52, 0.55), (38, 0.6), (24, 0.7), (11, 0.9)):
         f += b * ring(tx, ty, rad * breathe, 1.1)
@@ -466,7 +510,7 @@ def hitpoints(t):
     # the big heart, glowing
     hs = 7 * scale
     hx, hy = cx - 6.5 * hs + 0.5 * hs, cy - 5.5 * hs + 2
-    heart = np.zeros((H, W), np.float32)
+    heart = np.zeros((H, W), np.float64)
     for j, row in enumerate(HEART):
         for i, ch in enumerate(row):
             if ch == "X":
