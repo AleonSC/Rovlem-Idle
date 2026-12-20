@@ -11,7 +11,8 @@ colours, tint and stars).
 4. `6-with-cards.png`: at dusk under some node cards.
 
 What moves:
-- Sky: sun rises on the right and sets on the left, then the moon; clouds drift; stars twinkle, with a shooting star now
+- Sky: sun rises on the right and sets on the left, then the moon; clouds (each its own shape, lit tops and shaded
+  bases, far ones slower) drift; stars twinkle, with a shooting star now
   and then.
 - The windmill on the hill turns; the barn's weathervane swings in the gusts.
 - The wheat sways in waves of wind rolling across the field. The scarecrow (plaid tailcoat, top hat with a sunflower,

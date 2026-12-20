@@ -114,7 +114,68 @@ def over(img, draw_fn):
 
 RNG = random.Random(7)
 STAR_PTS = [(RNG.randint(0, W), RNG.randint(2, HZ - 20), RNG.random() * 6.28, RNG.random()) for _ in range(90)]
-CLOUDS = [(RNG.randint(0, W), RNG.randint(8, 48), RNG.randint(26, 54), RNG.uniform(0.6, 1.4)) for _ in range(7)]
+
+
+def cloud_shape(rng, w, h, wisp=False):
+    """A pixel cumulus: puffs of different sizes on a flat base, cut into three tones (lit top, body, shaded base).
+    wisp: a thin, stretched streak instead. Returns (hi, body, shade) masks."""
+    m = Image.new("L", (w + 4, int(h * 1.6) + 4), 0)
+    d = ImageDraw.Draw(m)
+    base = int(h * 1.6) + 1
+    if wisp:
+        for _ in range(4):
+            x0 = rng.randint(0, w // 3)
+            x1 = rng.randint(w // 2, w)
+            y = rng.randint(base - 3, base - 1)
+            d.ellipse([x0, y - 1, x1, y + 1], fill=255)
+    else:
+        n = rng.randint(3, 6)
+        xs = sorted(rng.uniform(0.15, 0.85) * w for _ in range(n))
+        for i, cx in enumerate(xs):
+            mid = 1 - abs(cx / w - 0.5) * 1.6  # tallest towards the middle
+            r = max(3, int(h * (0.4 + 0.45 * mid) * rng.uniform(0.85, 1.15)))
+            d.ellipse([cx - r, base - 2 * r, cx + r, base], fill=255)
+        c = rng.uniform(0.38, 0.62) * w  # one big dome
+        d.ellipse([c - h * 0.75, base - h * 1.5 + 1, c + h * 0.75, base], fill=255)
+        d.rectangle([w * 0.08, base - 3, w * 0.92, base], fill=255)
+        d.ellipse([0, base - 5, w * 0.3, base], fill=255)
+        d.ellipse([w * 0.7, base - 4, w, base], fill=255)
+        d.rectangle([0, base + 1, w + 4, m.height], fill=0)  # flat bottom
+    px = m.load()
+    hi, body, sh = (Image.new("L", m.size, 0) for _ in range(3))
+    ph, pb, ps = hi.load(), body.load(), sh.load()
+    for y in range(m.height):
+        for x in range(m.width):
+            if not px[x, y]:
+                continue
+            top = y == 0 or not px[x, y - 1] or (y > 1 and not px[x, y - 2] and (x // 2) % 2)
+            if top:
+                ph[x, y] = 255
+            elif y >= base - (1 if wisp else 2):
+                ps[x, y] = 255
+            else:
+                pb[x, y] = 255
+    return hi, body, sh
+
+
+def make_clouds():
+    rng = random.Random(21)
+    out = []
+    for k in range(10):
+        far = k < 4  # far: small, high-ish, slow and faint; near: big and quicker
+        wisp = k in (1, 6)
+        w = rng.randint(18, 30) if far else rng.randint(34, 70)
+        h = rng.randint(6, 8) if far else rng.randint(10, 16)
+        if wisp:
+            w, h = rng.randint(50, 90), 4
+        y = rng.randint(30, 56) if far else rng.randint(4, 40)
+        out.append(dict(masks=cloud_shape(rng, w, h, wisp), x=rng.randint(0, W + 120), y=y,
+                        speed=(1.4 if far else 3.2) * rng.uniform(0.8, 1.25), alpha=0.65 if far else (0.55 if wisp else 0.95)))
+    out.sort(key=lambda c: c["speed"])  # far ones drawn first
+    return out
+
+
+CLOUDS = make_clouds()
 
 
 def ridge(d, base, amp, col, seed, f1=0.021, f2=0.047):
@@ -384,6 +445,13 @@ def smoke(img, t, tod):
 
 # ------------------------------------------------------------------ sky
 
+def _paste(img, layer, x, y):
+    """alpha_composite that allows the layer to hang off the edges."""
+    l, r = max(0, -x), min(layer.width, W - x)
+    if r > l:
+        img.alpha_composite(layer.crop((l, 0, r, layer.height)), (x + l, y))
+
+
 def sky(img, tod, t):
     d = ImageDraw.Draw(img)
     for y in range(H):
@@ -423,17 +491,21 @@ def sky(img, tod, t):
             d.ellipse([x - 2, y - 3, x + 1, y], fill=(200, 200, 186, 255))
             d.ellipse([x + 2, y + 1, x + 4, y + 3], fill=(206, 206, 192, 255))
 
-    def clouds(dd):
-        base = lerpc((240, 236, 228), (255, 170, 140), clamp(1 - tod.day - tod.night))
-        base = lerpc(base, (58, 64, 92), tod.night)
-        for cx, cy, w, sp in CLOUDS:
-            x = (cx - t * 3.2 * sp) % (W + 120) - 60
-            a = int(200 if tod.night < 0.5 else 150)
-            for k, (ox, oy, rw, rh) in enumerate(((0, 0, w, 6), (-w // 3, -3, w // 2, 6), (w // 5, -5, w // 2, 7))):
-                dd.ellipse([x + ox - rw / 2, cy + oy - rh / 2, x + ox + rw / 2, cy + oy + rh / 2],
-                           fill=base + (a,))
-            dd.line([x - w / 2 + 4, cy + 3, x + w / 2 - 4, cy + 3], fill=lerpc(base, (0, 0, 0), 0.25) + (a,))
-    over(img, clouds)
+    # cloud colours: lit top catches the sun's colour, base in shadow
+    dawnish = clamp(1 - tod.day - tod.night)
+    body = lerpc((236, 236, 240), (240, 160, 150), dawnish)
+    body = lerpc(body, (52, 58, 88), tod.night)
+    hi = lerpc((255, 255, 255), (255, 214, 150), dawnish)
+    hi = lerpc(hi, (120, 130, 170), tod.night)  # moonlit rims
+    sh = lerpc((190, 200, 222), (150, 90, 120), dawnish)
+    sh = lerpc(sh, (34, 38, 62), tod.night)
+    for cl in CLOUDS:
+        x = int((cl["x"] - t * cl["speed"]) % (W + 160) - 80)
+        for mask, col in zip(cl["masks"], (hi, body, sh)):
+            a = mask.point(lambda v, k=cl["alpha"]: int(v * k))
+            layer = Image.new("RGBA", mask.size, col + (0,))
+            layer.putalpha(a)
+            img.alpha_composite(layer, (x, cl["y"])) if 0 <= x and x + mask.width <= W else _paste(img, layer, x, cl["y"])
 
 
 # ------------------------------------------------------------------ one frame
