@@ -16,8 +16,7 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class BackdropFx
     {
-        const int SceneH = 150; // Tools/ArtGen backdrop_kit H
-        int SceneW = 432; // backdrop_kit W, or the spec's "scene" line (Smithing's is wider)
+        int SceneW = 432, SceneH = 150; // backdrop_kit W, H, or the spec's "scene" line (Smithing's is wider; the style loops' portrait ones tall)
         const int TwinklePx = 5, CartPx = 26; // frame sizes of the twinkle and minecart strips
         const float TwinkleFps = 12f, TwinkleWaitMin = 3f, TwinkleWaitMax = 12f;
         const float CartPxPerSec = 14f, CartWaitMin = 25f, CartWaitMax = 60f, CartFirstMin = 4f, CartFirstMax = 15f;
@@ -105,7 +104,7 @@ namespace Lemrov.Unity.UI
                     cartWait = Rand(CartFirstMin, CartFirstMax);
                 }
                 else if (p[0] == "lamp") lamps.Add(int.Parse(p[1]));
-                else if (p[0] == "scene") SceneW = int.Parse(p[1]);
+                else if (p[0] == "scene") { SceneW = int.Parse(p[1]); if (p.Length >= 3) SceneH = int.Parse(p[2]); }
                 else if (p[0] == "embers" && p.Length >= 7)
                 {
                     emberX0 = int.Parse(p[2]); emberX1 = int.Parse(p[3]); emberFrom = int.Parse(p[4]); emberTo = int.Parse(p[5]);

@@ -310,7 +310,7 @@ namespace UnityEngine.UIElements
         public Rect worldBound;
         public Vector2 WorldToLocal(Vector2 p) { return p; }
     }
-    public class TextElement : VisualElement { public string text; }
+    public class TextElement : VisualElement { public string text; public bool enableRichText; }
     public struct UQueryState<T> where T : VisualElement { public void ForEach(Action<T> f) { } }
     public class UQueryBuilder<T> where T : VisualElement { public void ForEach(Action<T> f) { } public UQueryState<T> Build() { return new UQueryState<T>(); } }
     public static class UQueryExtensions
@@ -374,7 +374,8 @@ namespace UnityEditor
 {
     public sealed class MenuItem : System.Attribute { public MenuItem(string path) { } }
     public static class EditorApplication { public static void Exit(int code) { } public static System.Action delayCall; }
-    public static class AssetDatabase { public static bool DeleteAsset(string path) { return false; } }
+    public static class AssetDatabase { public static bool DeleteAsset(string path) { return false; } public static void ImportAsset(string path) { } }
+    [System.AttributeUsage(System.AttributeTargets.Class)] public sealed class InitializeOnLoadAttribute : System.Attribute { }
     public enum BuildTarget { WebGL, Android, iOS }
     [System.Flags] public enum BuildOptions { None = 0 }
     public struct BuildPlayerOptions
@@ -403,6 +404,12 @@ namespace UnityEditor.Build.Reporting
     public enum BuildResult { Unknown, Succeeded, Failed, Cancelled }
     public struct BuildSummary { public BuildResult result; public int totalErrors; }
     public class BuildReport { public BuildSummary summary; }
+}
+
+namespace UnityEditor.Build
+{
+    public interface IOrderedCallback { int callbackOrder { get; } }
+    public interface IPreprocessBuildWithReport : IOrderedCallback { void OnPreprocessBuild(Reporting.BuildReport report); }
 }
 
 namespace UnityEditor.SceneManagement

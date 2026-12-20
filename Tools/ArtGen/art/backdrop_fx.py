@@ -2,7 +2,8 @@
 side, like Art/Anim) and Art/BackdropFx/<skill id>.txt, which says where they play on that scene.
 
 Spec lines (coordinates are backdrop pixels, 432x150 unless a scene line says otherwise):
-  scene <width>             the backdrop's width when it isn't 432 (Smithing's, backdrop_lava.py)
+  scene <width> [<height>]  the backdrop's size when it isn't 432x150 (Smithing's is wider, backdrop_lava.py; the
+                            combat styles' portrait loops are tall, "<skill id>_portrait", backdrop_styles.py)
   twinkle <x> <y> <#tint>   an ore speck that sparkles now and then (the white "twinkle" strip, tinted)
   cart <bottom y>           an ore cart ("minecart" strip) that rolls along the rails now and then
   lamp <x> <y>              a light that warms the cart as it passes
@@ -134,7 +135,7 @@ def build(fx):
         lines += ["lamp %d %d" % l for l in f.get("lamps", [])]
         lines += ["book %d %d" % b for b in f.get("books", [])]
         if "scene_w" in f:
-            lines.append("scene %d" % f["scene_w"])
+            lines.append("scene %d" % f["scene_w"] + (" %d" % f["scene_h"] if "scene_h" in f else ""))
         for name, x, y, fps, frames in f.get("loops", []):  # in drawing order
             cols = min(len(frames), MAX_TEX // frames[0].width)
             _grid(frames, cols).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene

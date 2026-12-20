@@ -782,3 +782,4 @@
 /* Dev tools' Quests tab (DevPanel.Quests.cs): full-width rows, a status tag after the name. */
 .dev-quest-title { align-items: center; }
 .gold-tag.dev-quest-status { margin-left: 8px; padding: 0 6px; font-size: 10px; }
+.portrait .changelog-btn { top: 12px; right: 12px; }

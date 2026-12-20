@@ -14,6 +14,8 @@
     --well: #191511;
     /* A node card's art area over its blurred backdrop (.themed in skills.uss) */
     --well-glass: rgba(25, 21, 17, 0.35);
+    /* A card over a skill backdrop that lets it show through a little (the combat style pages, abilities.uss) */
+    --panel-glass: rgba(28, 24, 21, 0.82);
     --border: #3e342b;
     --border-dark: #2a231d;
     --border-light: #5a4b3c;

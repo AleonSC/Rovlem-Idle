@@ -255,7 +255,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
   then, as on a skill node, the Loot box across the card and a full-width Fight (Retreat while fighting). No time-per-kill estimate.
-- **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs.
+- **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs, on a slightly
+  see-through card. Behind it (and behind the Hitpoints page) an abstract looping backdrop, not a place: Melee's
+  crossed swords clash (sparks, shockwaves, slashes, embers); Sorcery's magic circle of runes turns (stars, orbiting
+  motes); Archery's arrows of light strike a target (wind, leaves); Hitpoints' pixel heart beats over a heart-monitor
+  trace (blood cells). 4 s loops.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
 - **Hitpoints page**: a Vitals card (HP with the auto-eat line, the after-kill eat line, damage taken, food healing, auto-eat line,
