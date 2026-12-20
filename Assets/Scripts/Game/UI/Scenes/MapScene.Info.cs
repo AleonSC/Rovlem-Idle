@@ -13,7 +13,8 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed partial class MapScene
     {
-        VisualElement info, infoHero, infoNodeArt, infoRewards, infoRibbon, infoGives;
+        VisualElement info, infoHero, infoNodeArt, infoRewards, infoRewardSlots, infoRibbon, infoGives;
+        Label infoRewardNote;
         Label infoStatus, infoCoord, infoTitle, infoLand, infoText, infoWhy, infoCount, infoLevel, infoHint, infoGivesText;
         Button infoAct;
         ActionTimer infoTimer;
@@ -30,6 +31,14 @@ namespace Lemrov.Unity.UI
         VisualElement BuildInfo()
         {
             var box = Banner.Card("map-drawer");
+            // While the shown tile is the one being surveyed, a click anywhere on the drawer works faster, like the
+            // ribbon (its buttons keep their own clicks).
+            Ui.OnClick(box, e =>
+            {
+                for (var el = e.target as VisualElement; el != null && el != box; el = el.parent) if (el is Button) return;
+                int target = Target();
+                if (picked != Cartography.NoTile && picked == target) Act();
+            });
             box.Add(Ui.CloseBtn(Unpick, "Close", "map-drawer-close"));
             var head = Ui.Div("row", "map-info-head");
             infoStatus = Banner.Tag("", "map-info-status");
@@ -58,7 +67,11 @@ namespace Lemrov.Unity.UI
             countBar.Add(infoCount);
             box.Add(countBar);
 
-            infoRewards = Ui.Div("row", "map-info-rewards");
+            // A point of interest's reward: a "REWARD · one-time" section title, then a slot per item and one for the XP.
+            infoRewards = Ui.Div("map-info-rewards");
+            infoRewards.Add(Banner.Section("Reward", out infoRewardNote, "map-info-rewards-title"));
+            infoRewardSlots = Ui.Div("row", "map-info-reward-slots");
+            infoRewards.Add(infoRewardSlots);
             box.Add(infoRewards);
             infoGives = Ui.Div("map-info-gives");
             infoGivesText = Ui.Text("", "map-info-gives-text");
@@ -201,7 +214,7 @@ namespace Lemrov.Unity.UI
             {
                 canAct = poiLock == null && !game.NodeLocked(n);
                 act = t == target ? "Explore faster" : "Explore";
-                hint = canAct ? (t == target ? "Each click adds a little progress" : "Or click the sign again") : "Once explored, the sign fades";
+                hint = canAct ? (t == target ? "Click anywhere here to work faster" : "Or click the sign again") : "Once explored, the sign fades";
             }
             else
             {
@@ -211,13 +224,14 @@ namespace Lemrov.Unity.UI
                 act = locked && s != TileState.Charted ? "Level " + n.LevelRequired
                     : s == TileState.Charted ? (patrolling ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
                     : t == target ? "Survey faster" : "Survey here";
-                if (canAct && s == TileState.Reach) hint = t == target ? "Each click adds a little progress" : "Or click the tile again";
+                if (canAct && s == TileState.Reach) hint = t == target ? "Click anywhere here to work faster" : "Or click the tile again";
                 else if (locked && s != TileState.Charted)
                 {
                     int left = n.LevelRequired - st.Level(skill.Id);
                     if (left > 0) hint = left == 1 ? "1 level to go" : left + " levels to go";
                 }
             }
+            info.EnableInClassList("working", t == target && target != Cartography.NoTile);
             Ui.SetText(infoAct, act.ToUpperInvariant());
             infoAct.SetEnabled(canAct);
             infoAct.EnableInClassList("btn-primary", canAct);
@@ -247,8 +261,8 @@ namespace Lemrov.Unity.UI
             return text;
         }
 
-        /// <summary>A point of interest's reward as dim tags (item icon and amount, then the XP); rebuilt only when the
-        /// point changes.</summary>
+        /// <summary>A point of interest's reward as slots (the item in a well, its amount on a gold badge, the name under
+        /// it; the XP last); rebuilt only when the point changes. Once explored the slots dim and the note says "found".</summary>
         void RefreshRewards(PoiDef poi, bool explored)
         {
             Ui.Show(infoRewards, poi != null);
@@ -256,20 +270,28 @@ namespace Lemrov.Unity.UI
             rewardsBuilt = true;
             rewardsFor = poi;
             infoRewards.EnableInClassList("found", explored);
-            infoRewards.Clear();
+            infoRewardSlots.Clear();
             if (poi == null) return;
-            infoRewards.Add(Ui.Text(explored ? "FOUND" : "REWARD", "map-info-rewards-label"));
+            Ui.SetText(infoRewardNote, explored ? "found" : "one-time");
             foreach (var d in poi.Reward)
             {
                 var item = game.Content.Item(d.ItemId);
                 string name = item != null ? item.Name : d.ItemId;
-                Label text;
-                infoRewards.Add(Banner.IconTag(Art.Item(d.ItemId), name, out text, "dim", "map-info-reward"));
-                text.text = d.ItemId == ItemIds.Coins ? Format.Whole(d.Min) : Format.Whole(d.Min) + " " + name;
+                var slot = RewardSlot(Art.Item(d.ItemId), Format.Whole(d.Min), d.ItemId == ItemIds.Coins ? "Coins" : name);
+                HoverCard.Attach(slot, WikiKind.Item, d.ItemId);
+                infoRewardSlots.Add(slot);
             }
-            Label xp;
-            infoRewards.Add(Banner.IconTag(Art.Load("Ui", "icon_xp"), "XP", out xp, "dim", "map-info-reward"));
-            xp.text = Format.Whole(poi.Xp) + " xp";
+            infoRewardSlots.Add(RewardSlot(Art.Load("Ui", "icon_xp"), Format.Whole(poi.Xp), "XP"));
+        }
+
+        static VisualElement RewardSlot(UnityEngine.Texture2D art, string amount, string name)
+        {
+            var slot = Ui.Div("map-info-reward");
+            var well = Banner.Well(Art.Sprite(art, 0, name), "map-info-reward-well");
+            well.Add(Ui.Text(amount, "map-info-reward-amount"));
+            slot.Add(well);
+            slot.Add(Ui.Text(name, "map-info-reward-name"));
+            return slot;
         }
     }
 }

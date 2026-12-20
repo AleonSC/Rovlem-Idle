@@ -115,7 +115,8 @@ and, at 99, gloves with a perk of their own.
 - **Cartography**: survey a 20×15 world map tile by tile. Charted land opens richer nodes in other skills; points of
   interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
-  it opens and a big Survey / Explore button; click it again to survey. The Map table (treasure maps, scouting
+  it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
+  anywhere on the drawer works faster. The Map table (treasure maps, scouting
   reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
   across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).
   **Shop**: the Spyglass is gear, not a tool upgrade: five tiers (Bronze 10, Iron 20, Steel 40, Duskite 60, Starsteel
@@ -204,8 +205,9 @@ and, at 99, gloves with a perk of their own.
   Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
   town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
   cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
-  armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
-  its hit range on you, e.g. "20-81 dmg"), time and xp per kill, Loot and Fight.
+  armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
+  chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
+  then, as on a skill node, the Loot box across the card and a full-width Fight (Retreat while fighting). No time-per-kill estimate.
 - **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.

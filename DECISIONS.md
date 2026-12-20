@@ -22,6 +22,21 @@ Entry format:
   it to gear", then "Build it". Numbers are Claude's proposal.
 - Rejected: a separate MAP ROOM column; a Surveyor's Chain line (its survey cut moved onto the spyglass).
 
+## 2026-12-20: Cartography reward slots
+- Decision: the drawer's point-of-interest rewards become a REWARD section title ("one-time", "found" once explored)
+  over item slots: the icon in a well, the amount on a gold badge, the name under it, the XP as the last slot.
+- Why: owner: "make the 'rewards' section look better".
+
+## 2026-12-20: Exploration section in the sidebar
+- Decision: a new "Exploration" skill section holds Cartography and Questing, placed above Gathering. Sidebar only:
+  Cartography stays a gathering skill in the rules.
+- Why: not given.
+
+## 2026-12-20: Cartography drawer clicks work faster
+- Decision: while the drawer's tile is the one being surveyed or explored, a click anywhere on the drawer works faster,
+  like its Survey Faster ribbon.
+- Why: owner: "make it so you can click the entire node window to 'survey faster'".
+
 ## 2026-12-20: Cartography map-first layout and tile queue
 - Decision: built the approved mockup (`mockups/cartography-rework`). The map is the centrepiece and opens maximized;
   the node section headers (Home Lands, Wild Lands, Far Lands) are gone; clicking a tile shows its node in a drawer on
@@ -31,6 +46,16 @@ Entry format:
   node shows up on the right side when you click a plot of land to explore. the treasure map are a button that open a
   window"; approved with "Build this layout"; then "add an option to queue up tiles to explore. auto explore does what
   it normally does but the queue follows a line of tiles that you set".
+
+## 2026-12-20: Monster cards: tale of the tape, no kill-time estimate, Loot above Fight
+- Decision: build mockups/combat-card option A. The odds box becomes a "tale of the tape": YOU · VS · IT, then hit
+  chance, damage and speed for both sides, a gold gem marking the side with the edge. The time-per-kill bar is removed;
+  XP per kill becomes a stat chip. Loot spans the card with a full-width Fight under it, like a skill node. While
+  fighting, a bar shows the monster's HP (Claude's addition, shown in the mockup). The wiki keeps its time per kill.
+- Why: owner: "i dont want it to calculate the average time to kill", "i want it to show their attack speed too", "i
+  want the combat nodes to look like the skill nodes where its the loot above the fight button", "make the 'you hit'
+  'it hit' window look better and make more sense"; picked "Build A".
+- Rejected: B (a box per side, "two corners").
 
 ## 2026-12-20: Leather and robes by the hide; charted nodes don't pace recipes
 - Decision: leather and robes take 4s per hide or cloth (coif 4s, chaps 8s, body 12s), like Smithing's per-bar rule,

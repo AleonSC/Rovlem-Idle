@@ -221,6 +221,7 @@
     border-width: 0 0 0 1px; background-color: var(--panel);
 }
 .app .btn.map-drawer-close { position: absolute; top: 10px; right: 10px; margin: 0; }
+.map-drawer.working:hover { border-color: var(--gold-bright); } /* a click anywhere works faster (MapScene.Info.cs) */
 .map-info-head { align-items: center; margin: 0 36px 6px 0; }
 .map-info-status { font-size: 11px; padding: 1px 9px; }
 .map-info-status.good { border-color: var(--good); color: var(--good); }
@@ -238,10 +239,18 @@
 .map-info-count { height: 20px; border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); justify-content: center; margin-bottom: 10px; }
 .map-info-count > .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0; background-color: var(--map-count-fill); }
 .map-info-count-text { font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text); padding: 0 8px; margin: 0; }
-.map-info-rewards { flex-wrap: wrap; align-items: center; margin: 0 0 10px 0; }
-.map-info-rewards-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 8px; }
-.map-info-reward { margin: 2px 6px 2px 0; padding: 1px 8px 1px 4px; }
-.map-info-reward > .gold-tag-icon { width: 20px; height: 20px; margin-right: 4px; }
+.map-info-rewards { margin: 2px 0 10px 0; }
+.map-info-rewards-title { margin-bottom: 6px; }
+.map-info-reward-slots { flex-wrap: wrap; }
+.map-info-reward { width: 72px; align-items: center; margin: 0 6px 4px 0; }
+.map-info-reward-well { width: 48px; height: 48px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); align-items: center; justify-content: center; }
+.map-info-reward-well > .banner-well-sprite { width: 32px; height: 32px; }
+.map-info-reward-amount {
+    position: absolute; right: -4px; bottom: -6px; padding: 0 4px; margin: 0; font-size: 11px; -unity-font-style: bold;
+    color: var(--gold-bright); background-color: var(--panel); border-width: 1px; border-color: var(--gold);
+}
+.map-info-reward-name { font-size: 10px; color: var(--text-dim); -unity-text-align: upper-center; white-space: normal; margin: 8px 0 0 0; padding: 0; }
+.map-info-rewards.found .map-info-reward { opacity: 0.5; }
 .map-info-gives { padding: 8px 10px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); margin-bottom: 10px; }
 .map-info-gives-text { font-size: 12px; white-space: normal; color: var(--text-dim); margin: 0; padding: 0; }
 .map-info-gap { flex-grow: 1; }
