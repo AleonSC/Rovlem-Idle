@@ -82,11 +82,14 @@
 }
 .scene-streak.scene-streak-out { translate: 0 -50%; opacity: 1; }
 .scene-streak.scene-streak-pop { scale: 1.12 1.12; }
+/* The farm scene's status ("Next harvest in 4h 5m"): a small banner plank left of the slot icon (.slot-btn: 36px at
+   top 10px, right 10px), centred on it. */
 .scene-caption {
-    position: absolute; right: 12px; top: 8px;
-    padding: 3px 10px; border-radius: 8px;
-    background-color: var(--scrim-panel);
-    font-size: 12px; color: var(--text);
+    position: absolute; right: 54px; top: 16px; height: 24px; max-width: 70%;
+    padding: 0 10px; border-radius: 0; border-width: 1px; border-color: var(--gold-dark);
+    background-color: var(--bg-deep);
+    font-size: 12px; color: var(--text); -unity-text-align: middle-left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .work-scene:hover { border-color: var(--gold-dark); }
 /* Level-up burst on the player (WorkScene.OnLevelUp). The player's centre is (72, 72) in the main lane. */
@@ -664,9 +667,9 @@
    own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
    veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
 .backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
-/* Farming's living farm shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
-.bright-backdrop .backdrop-veil { opacity: 0.55; }
-.bright-backdrop .node-blur { opacity: 0.45; }
+/* Farming's living farm shows brighter than the other scenes (35%), its cards' blurs to match (SkillPanel). */
+.bright-backdrop .backdrop-veil { opacity: 0.65; }
+.bright-backdrop .node-blur { opacity: 0.35; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
 .node-blur {
     position: absolute; display: none;

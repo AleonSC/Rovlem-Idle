@@ -13,10 +13,10 @@ Entry format:
 ```
 
 ## 2026-12-20: Farming's backdrop shows brighter than the others
-- Decision: Farming's living farm shows at 45% strength behind the node list (its cards' blurs too), where the other
+- Decision: Farming's living farm shows at 35% strength behind the node list (its cards' blurs too), where the other
   skills' scenes show at 20%.
 - Why: in game it looked "way too washed out"; after the fix made it as dim as the other scenes, the owner picked
-  "Make farm brighter".
+  "Make farm brighter"; at 45% it was "a little too bright now, it needs that opaque solid color over it".
 - Rejected: keeping it as dim as the other backdrops.
 
 ## 2026-12-20: Farming's backdrop becomes a living farm

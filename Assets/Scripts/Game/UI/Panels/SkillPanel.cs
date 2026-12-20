@@ -592,6 +592,8 @@ namespace Lemrov.Unity.UI
                     foreach (var c in cards) AddBlur(c.Root, blurTex);
                     foreach (var g in groups) AddBlur(g.Head, blurTex);
                     if (questHead != null) AddBlur(questHead, blurTex);
+                    if (farmField != null) AddBlur(farmField.Head, blurTex);
+                    if (penField != null) AddBlur(penField.Head, blurTex);
                 }
             }
             nodeArea.Add(scroll);
