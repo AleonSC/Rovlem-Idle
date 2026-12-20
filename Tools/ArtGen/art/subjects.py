@@ -10,7 +10,7 @@ from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, i
 from .thieving import STEALTH_ITEMS, _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wooden_sword, wyvern
 from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
-from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
+from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .survival import SURVIVAL_ICONS
 from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, simple_wand, slingshot, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, tool_whittler, ABILITY_ICONS
 from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, ash, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic, tool_censer
@@ -290,7 +290,7 @@ SUBJECTS = {
     "crafting": ("Skills", icon_spool()),
     "pet_crafting": ("Pets", pet_magpie()),
     **{"crafting_tool_%s" % m: ("Upgrades", tool_knife(METALS[m])) for m in METALS},
-    **{totem_id(w, bone, t): ("Items", totem(col, bone, t)) for w, col in TOTEM_WOOD.items() for bone in (False, True) for t in TOTEM_TIERS},
+    **{totem_id(w, bone): ("Items", totem(col, bone, TOTEM_GEM[w])) for w, col in TOTEM_WOOD.items() for bone in (False, True)},
     **{"%s_amulet" % m: ("Items", amulet(GEAR_METALS[m], GEMS[AMULET_GEM[m]])) for m in AMULET_GEM},
     **{g + "_ring": ("Items", gem_ring(col)) for g, col in GEMS.items()},
     **{"%s_%s_band" % (m, g): ("Items", gem_ring(GEMS[g], col)) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},

@@ -773,44 +773,65 @@ static partial class Tests
         Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");
     }
 
-    static void TotemTierRules()
+    static void TotemWoodRules()
     {
         var crafting = content.Skill("crafting");
-        foreach (var wood in new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" })
-            foreach (var kind in Totems.Kinds)
+        foreach (var kind in Totems.Kinds)
+        {
+            double lastBonus = 0;
+            int lastCharges = 0, lastLvl = 0;
+            foreach (var wood in Totems.Woods)
             {
-                var first = content.Item(Totems.ItemId(kind, wood, 1)).Totem;
-                Check(first.Tier == 1 && first.XpBonus <= 0.04 + 1e-9, wood + " tier I is small: " + first.XpBonus);
-                int lastLvl = 0;
-                for (int tier = 1; tier <= Totems.MaxTier; tier++)
+                string id = Totems.ItemId(kind, wood);
+                var it = content.Item(id);
+                Check(it != null && it.Totem != null && it.Totem.Kind == kind, id + " exists");
+                if (it == null || it.Totem == null) continue;
+                Check(it.Totem.XpBonus > lastBonus && it.Totem.Charges > lastCharges, id + " beats the wood before");
+                NodeDef node = null;
+                foreach (var n in crafting.Nodes) if (n.Id == "craft_" + id) node = n;
+                Check(node != null && node.Outputs[0].ItemId == id, id + " has a recipe");
+                if (node == null) continue;
+                Check(node.LevelRequired >= lastLvl, id + " level " + node.LevelRequired);
+                bool log = false, gem = false, totem = false;
+                foreach (var inp in node.Inputs)
                 {
-                    string id = Totems.ItemId(kind, wood, tier);
-                    var it = content.Item(id);
-                    Check(it != null && it.Totem != null && it.Totem.Kind == kind && it.Totem.Tier == tier, id + " exists");
-                    Check(Math.Abs(it.Totem.XpBonus - first.XpBonus * tier) < 1e-9, id + " bonus = base x tier");
-                    Check(it.Totem.Charges >= first.Charges, id + " charges never drop");
-                    NodeDef node = null;
-                    foreach (var n in crafting.Nodes) if (n.Id == "craft_" + id) node = n;
-                    Check(node != null && node.Outputs[0].ItemId == id, id + " has a recipe");
-                    Check(node.LevelRequired >= Totems.TierLevel(tier) && node.LevelRequired >= lastLvl, id + " level " + node.LevelRequired);
-                    lastLvl = node.LevelRequired;
-                    bool takesBelow = false;
-                    foreach (var inp in node.Inputs) if (inp.ItemId == Totems.ItemId(kind, wood, tier - 1)) takesBelow = true;
-                    Check(takesBelow == (tier > 1), id + " is carved from the tier below");
+                    if (inp.ItemId.StartsWith("log_")) log = true;
+                    if (inp.ItemId == it.Totem.Gem && inp.Count == 1) gem = true;
+                    if (content.Item(inp.ItemId).Totem != null) totem = true;
                 }
+                Check(log && !totem && gem == (it.Totem.Gem != null), id + ": logs and its gem, one step");
+                Check((wood == "normal") == (it.Totem.Gem == null), id + " gem " + it.Totem.Gem);
+                lastBonus = it.Totem.XpBonus; lastCharges = it.Totem.Charges; lastLvl = node.LevelRequired;
             }
-        Check(content.Item("totem_elderwood_5").Totem.XpBonus == 0.2, "top totem keeps +20%");
-        Check(content.Item("totem_oak_3").Name == "Oak Totem III", "tier in the name");
-        // A tier upgrade uses up the totem below.
-        var g = NewGame();
-        string why;
-        g.State.Skill("crafting").Xp = XpTable.XpForLevel(40);
-        g.State.Bank.Add("totem_normal", 1);
-        g.State.Bank.Add("log_normal", 10);
-        g.State.Bank.Add("feather", 5);
-        Check(g.StartSkill("crafting", "craft_totem_normal_2", out why), "start upgrade: " + why);
-        g.Tick(content.Node("crafting", "craft_totem_normal_2").ActionSeconds + 0.01);
-        Check(g.State.Bank.Count("totem_normal_2") == 1 && g.State.Bank.Count("totem_normal") == 0, "upgraded: " + g.State.Bank.Count("totem_normal_2"));
+        }
+        Check(content.Item("totem_normal").Totem.XpBonus == 0.05 && content.Item("totem_elderwood").Totem.XpBonus == 0.2, "+5% to +20%");
+        Check(content.Item("totem_elderwood").Totem.Charges == 2000 && content.Item("bone_totem_elderwood").Totem.Gem == "diamond", "elderwood: 2,000, diamond");
+        Check(content.Item("totem_oak_3") == null, "no tiers");
+    }
+
+    static void MigrateV21Totems()
+    {
+        // Tiered totems become their wood's one totem everywhere: bank (counts add up), pockets, recipes and stats.
+        var st = GameState.CreateNew("old", "Old", T0);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 21L;
+        d["bank"] = new List<object> {
+            new Dictionary<string, object> { { "id", "totem_oak" }, { "n", 2L } },
+            new Dictionary<string, object> { { "id", "totem_oak_3" }, { "n", 3L } },
+            new Dictionary<string, object> { { "id", "bone_totem_elderwood_5" }, { "n", 1L } } };
+        d["bankOrder"] = new List<object> { "totem_oak", "totem_oak_3" };
+        d["equipment"] = new Dictionary<string, object> { { "Pocket", "totem_willow_2" }, { "Pocket2", "totem_willow_4" } };
+        d["totemStacks"] = new Dictionary<string, object> {
+            { "Pocket", new Dictionary<string, object> { { "n", 2L }, { "charges", 50L } } },
+            { "Pocket2", new Dictionary<string, object> { { "n", 3L }, { "charges", 80L } } } };
+        Json.GetObject(d, "stats")["node.actions.craft_totem_oak_2"] = 4.0;
+        Json.GetObject(d, "stats")["node.actions.craft_totem_oak"] = 6.0;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.Bank.Count("totem_oak") == 5 && s.Bank.Count("bone_totem_elderwood") == 1 && s.Bank.Count("totem_oak_3") == 0, "bank: one id per wood");
+        Check(s.BankOrder.Count == 1 && s.BankOrder[0] == "totem_oak", "bank order has it once");
+        Check(s.Equipment[EquipSlot.Pocket] == "totem_willow" && s.TotemStacks[EquipSlot.Pocket].Count == 5 && s.TotemStacks[EquipSlot.Pocket].Charges == 50
+            && !s.Equipment.ContainsKey(EquipSlot.Pocket2) && !s.TotemStacks.ContainsKey(EquipSlot.Pocket2), "two pockets of willow: one stack");
+        Check(s.Stats.Get(Stat.NodeActions("craft_totem_oak")) == 10, "recipe stats add up");
     }
 
     static void TotemRules()
@@ -848,7 +869,7 @@ static partial class Tests
         Check(g.Equip("totem_oak") && p.Count == 3 && p.Charges == def.Charges - 10, "same totem stacks");
         // Pocket 1 goes first; pocket 2 waits.
         Check(g.Equip("totem_normal", P1, out why) && Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P1, "pocket 1 first");
-        Check(Totems.Bonus(content, g.State, "mining") == 0.01, "its bonus counts");
+        Check(Totems.Bonus(content, g.State, "mining") == 0.05, "its bonus counts");
         // A different totem swaps the old stack out; the started one is used up.
         g.Tick(3); // one chop on the normal totem
         Check(g.Equip("bone_totem_normal", P1, out why) && g.State.Bank.Count("totem_normal") == 2 && Gear.Worn(g.State, P1) == "bone_totem_normal", "swap: 2 of 3 back");
@@ -893,19 +914,19 @@ static partial class Tests
         Check(m.CanPocketTotem("totem_normal", EquipSlot.Head) != null && m.CanPocketTotem("copper_sword", P1) != null, "pockets and totems only");
         // Combat totem: spent per kill, boosts combat XP only.
         Check(g.Equip("bone_totem_normal", P1, out why), "pocket bone totem: " + why);
-        Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.01 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
+        Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.05 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
         g.StartCombat("chicken", out why);
         g.Tick(300);
         double kills = g.State.Stats.Get(Stat.Kills("chicken"));
-        Check(kills > 0 && Totems.Stack(g.State, P1).Charges == 100 - kills, "a charge per kill");
+        Check(kills > 0 && Totems.Stack(g.State, P1).Charges == 500 - kills, "a charge per kill");
         // Saved; a totem worn without a stack is fixed up as a stack of one.
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         var bt = Totems.Stack(back, P1);
-        Check(Gear.Worn(back, P1) == "bone_totem_normal" && bt != null && bt.Count == 1 && bt.Charges == 100 - kills && Gear.Worn(back, P2) == null, "pockets saved");
+        Check(Gear.Worn(back, P1) == "bone_totem_normal" && bt != null && bt.Count == 1 && bt.Charges == 500 - kills && Gear.Worn(back, P2) == null, "pockets saved");
         back.TotemStacks.Clear();
         back.TotemStacks[EquipSlot.Head] = new TotemStack { Count = 3, Charges = 5 };
         new Game(content, back);
-        Check(Totems.Stack(back, P1).Count == 1 && Totems.Stack(back, P1).Charges == 100 && back.TotemStacks.Count == 1, "load fix-up");
+        Check(Totems.Stack(back, P1).Count == 1 && Totems.Stack(back, P1).Charges == 500 && back.TotemStacks.Count == 1, "load fix-up");
         // Failed thefts don't use charges.
         var t = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 });
         t.State.Bank.Add("totem_normal", 1);
@@ -914,7 +935,7 @@ static partial class Tests
         t.SetFood("shrimp");
         t.StartSkill("thieving", "npc_farmer", out why);
         t.Tick(20);
-        Check(t.State.Stats.Get(Stat.SkillFails("thieving")) > 0 && Totems.Stack(t.State, P1).Charges == 100, "fails don't spend charges");
+        Check(t.State.Stats.Get(Stat.SkillFails("thieving")) > 0 && Totems.Stack(t.State, P1).Charges == 500, "fails don't spend charges");
         // Placeholders off: the slot goes.
         var np = NewGame();
         np.State.Bank.Add("totem_normal", 1);
@@ -928,7 +949,7 @@ static partial class Tests
         // Offline (one big tick) spends the same as many small ones, across totems in the stack.
         var big = NewGame(); var small = NewGame();
         foreach (var x in new[] { big, small }) { x.State.Bank.Add("totem_willow", 2); x.Equip("totem_willow"); x.StartSkill("mining", "rock_copper", out why); }
-        double actions = 200 * content.Node("mining", "rock_copper").ActionSeconds; // 200 actions: the first willow totem (150) and 50 of the second
+        double actions = 1200 * content.Node("mining", "rock_copper").ActionSeconds; // 1200 actions: the first willow totem (1000) and 200 of the second
         big.Tick(actions);
         for (int i = 0; i < actions; i++) small.Tick(1);
         Check(Totems.Stack(big.State, P1).Count == 1 && Totems.Stack(big.State, P1).Charges == Totems.Stack(small.State, P1).Charges

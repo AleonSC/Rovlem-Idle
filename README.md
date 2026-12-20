@@ -438,10 +438,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`NodeDef.Supply`). A kill uses a scouting report for a second drop roll (cargo again excepted: monsters' ores,
     logs, fish, feathers and gems are `Drop.AsCargo`) unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
 - **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
-  - **Totems** (10 logs + feathers or bones, one recipe pair per log): a feather totem boosts all skilling XP, a bone
-    totem all combat XP, by +1% (normal logs) to +4% (elderwood) for 100 to 250 successful actions or kills. Tiers II-V
-    (`totem_oak_3`) are carved from the tier below plus more logs and feathers/bones (sapphires at IV and V); bonus =
-    base × tier (elderwood V: +20%), charges +25% a tier, Crafting level at least 20 / 40 / 60 / 80 (`Totems.TierLevel`).
+  - **Totems** (one step: 15 logs + feathers or bones + the wood's gem, one recipe pair per wood): a feather totem
+    boosts all skilling XP, a bone totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 500 to 2,000
+    successful actions or kills. Gems: none (normal), amethyst (oak, willow), sapphire (maple), emerald (yew), ruby
+    (ironwood), diamond (elderwood) (`TotemDef.Gem`). The old tiers II-V (`totem_oak_3`) load as their wood's totem
+    (save v22, `Totems.OldTierIds`).
     The whole stack is worn in one of the two gear **pockets** (`EquipSlot.Pocket`/`Pocket2`, `Game.Equip(id, slot)`),
     picked in the Gear window or the bank card (chips show what each pocket holds). `State.Equipment` holds the id,
     `State.TotemStacks` the count and charges. The bank keeps a placeholder slot if that item's placeholder is on. The same

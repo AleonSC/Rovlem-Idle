@@ -571,50 +571,35 @@ namespace Lemrov
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
 
-            // Totems: 10 logs + feathers or bones make tier I. Better logs: bigger base bonus, more charges. Tiers II-V
-            // are carved from the tier below plus more logs and feathers/bones (sapphires at IV and V): bonus = base x tier,
-            // charges +25% a tier. Tier I keeps the old ids (totem_oak); higher tiers add _<tier> (totem_oak_3).
+            // Totems: one per wood and kind, carved in one step from 15 logs, feathers (skilling) or bones (combat) and the
+            // wood's gem (none for plain wood). Better wood: bigger bonus (+5% to +20%) and more charges (500 to 2,000).
+            // Ids from Totems.ItemId (totem_oak, bone_totem_oak); the old tiers II-V (totem_oak_3) load as these.
             var logs = new[] {
-                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.01, Charges = 100, Xp = 10.0, Extra = 5 },
-                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.015, Charges = 125, Xp = 20.0, Extra = 6 },
-                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.02, Charges = 150, Xp = 32.0, Extra = 8 },
-                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.025, Charges = 175, Xp = 48.0, Extra = 10 },
-                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.03, Charges = 200, Xp = 68.0, Extra = 12 },
-                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.035, Charges = 225, Xp = 90.0, Extra = 15 },
-                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.04, Charges = 250, Xp = 120.0, Extra = 20 } };
-            int gemValue = c.Item("sapphire").SellValue;
+                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 500, Xp = 10.0, Extra = 5, Gem = (string)null },
+                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.075, Charges = 750, Xp = 20.0, Extra = 6, Gem = "amethyst" },
+                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.10, Charges = 1000, Xp = 32.0, Extra = 8, Gem = "amethyst" },
+                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.125, Charges = 1250, Xp = 48.0, Extra = 10, Gem = "sapphire" },
+                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.15, Charges = 1500, Xp = 68.0, Extra = 12, Gem = "emerald" },
+                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.175, Charges = 1750, Xp = 90.0, Extra = 15, Gem = "ruby" },
+                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.20, Charges = 2000, Xp = 120.0, Extra = 20, Gem = "diamond" } };
             foreach (var t in logs)
             {
                 int logValue = c.Item(t.Log).SellValue;
-                foreach (var kind in new[] { TotemKind.Skilling, TotemKind.Combat })
+                int gemValue = t.Gem != null ? c.Item(t.Gem).SellValue : 0;
+                foreach (var kind in Totems.Kinds)
                 {
                     bool combat = kind == TotemKind.Combat;
                     string extra = combat ? "bones" : "feather";
-                    int extraValue = c.Item(extra).SellValue;
-                    string prev = null;
-                    int prevValue = 0;
-                    for (int tier = 1; tier <= Totems.MaxTier; tier++)
-                    {
-                        string id = Totems.ItemId(kind, t.Id, tier);
-                        int nLogs = tier == 1 ? 10 : 5 * tier;
-                        int nExtra = tier == 1 ? t.Extra : t.Extra * tier / 2;
-                        int gems = Totems.Sapphires(tier);
-                        int value = (int)Math.Round((prevValue + nLogs * logValue + nExtra * extraValue + gems * gemValue) * 1.2);
-                        var it = Item(c, id, t.N + (combat ? " Bone Totem" : " Totem") + (tier > 1 ? " " + Totems.Roman(tier) : ""), ItemCategory.Misc, value);
-                        it.Totem = new TotemDef { Kind = kind, Tier = tier, XpBonus = Math.Round(t.Bonus * tier, 4), Charges = Totems.TierCharges(t.Charges, tier) };
-                        // Tier I opens at the wood's level; each tier also needs its Crafting gate (Totems.TierLevel).
-                        // Bone totems unlock a few levels after the feather totem of the same log and tier.
-                        int lvl = tier == 1 ? t.Lvl : Math.Max(t.Lvl + 2 * (tier - 1), Totems.TierLevel(tier));
-                        lvl = Math.Min(tier == 1 ? 90 : 99, lvl + (combat ? 3 : 0));
-                        var inputs = new List<ItemStack>();
-                        if (prev != null) inputs.Add(new ItemStack(prev, 1));
-                        inputs.Add(new ItemStack(t.Log, nLogs));
-                        inputs.Add(new ItemStack(extra, nExtra));
-                        if (gems > 0) inputs.Add(new ItemStack("sapphire", gems));
-                        Recipe(crafting, "craft_" + id, it.Name, lvl, 4.0 + 0.5 * (tier - 1), t.Xp * tier, id, inputs.ToArray()).Group = combat ? "Bone Totems" : "Totems";
-                        prev = id;
-                        prevValue = value;
-                    }
+                    int nExtra = t.Extra * 2;
+                    string id = Totems.ItemId(kind, t.Id);
+                    int value = (int)Math.Round((Totems.Logs * logValue + nExtra * c.Item(extra).SellValue + gemValue) * 1.2);
+                    var it = Item(c, id, t.N + (combat ? " Bone Totem" : " Totem"), ItemCategory.Misc, value);
+                    it.Totem = new TotemDef { Kind = kind, XpBonus = t.Bonus, Charges = t.Charges, Gem = t.Gem };
+                    // Bone totems unlock a few levels after the feather totem of the same wood.
+                    int lvl = Math.Min(90, t.Lvl + (combat ? 3 : 0));
+                    var inputs = new List<ItemStack> { new ItemStack(t.Log, Totems.Logs), new ItemStack(extra, nExtra) };
+                    if (t.Gem != null) inputs.Add(new ItemStack(t.Gem, 1));
+                    Recipe(crafting, "craft_" + id, it.Name, lvl, 5.0, t.Xp * 3, id, inputs.ToArray()).Group = combat ? "Bone Totems" : "Totems";
                 }
             }
 

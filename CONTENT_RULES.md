@@ -67,9 +67,9 @@ pass. Finish the content instead.
 - [ ] A tier 0 weapon (`EquipStats.NoAmmo`: never uses arrows or glyphs, gets no ammo bonus) is a `Unique` level 1
       weapon, a monster drop, never crafted (`Validate()` and the `TierZeroWeapons` test check). `GameContent.IsMaterial`
       keeps it from Sell all.
-- [ ] A totem (`ItemDef.Totem`: kind, `Tier`, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
-      `ContentDb.CraftingRecipes` (a new wood is a row in `logs`: it gets tiers I-V, ids from `Totems.ItemId`), the wood in
-      `TOTEM_WOOD` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`), and in `Descriptions.TotemWoods`. The `TotemTierRules` test checks.
+- [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`, `Gem`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
+      `ContentDb.CraftingRecipes` (a new wood is a row in `logs` with its gem: one skilling and one bone totem, ids from `Totems.ItemId`), the wood in
+      `Totems.Woods`, `TOTEM_WOOD` and `TOTEM_GEM` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`). Better wood beats the one before. The `TotemWoodRules` test checks.
 - [ ] A potion (`ItemDef.Potion`: kind, effect, `Value`, `Doses`) is a `Misc` item with an effect of its kind (combat
       effects for combat potions; `Potions.IsCombat`). Add it as a row in `PotionRows` (`ContentDb.Herblore.cs`: its
       recipe, value and group follow), a description in `Descriptions`, and its colour and flask shape in `POTIONS`

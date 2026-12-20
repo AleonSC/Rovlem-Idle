@@ -75,7 +75,7 @@ and, at 99, gloves with a perk of their own.
 - **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
 - **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Archery), robes from cloth and glyphs
   (Crafting, Sorcery).
-- **Totems** (Crafting): logs + feathers boost skilling XP; logs + bones boost combat XP. Worn in two pockets.
+- **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
 
