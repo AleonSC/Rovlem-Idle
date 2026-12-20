@@ -3,6 +3,7 @@
 from PIL import Image, ImageDraw
 
 from .core import hexc
+from . import arcana as arcana_art
 from . import library
 from . import pantry
 from . import workshop
@@ -185,3 +186,9 @@ def construction(rng):
     for _ in range(wn(30)):  # sawdust
         d.point((rng.randint(0, W - 1), rng.randint(130, H - 1)), fill=hexc(rng.choice(["#e6c88a", "#c99a5c", "#f4e2b8"])))
     return img
+
+
+def arcana(rng):
+    """The arcanist's sanctum (art/arcana.py): violet stone, night windows, shelves of books and crystals, a rune
+    circle with a pillar of light, a lectern and a basin of water."""
+    return arcana_art.backdrop(rng, W, H, bricks, glow, wx, wn)

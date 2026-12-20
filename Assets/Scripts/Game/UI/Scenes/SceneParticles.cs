@@ -66,6 +66,7 @@ namespace Lemrov.Unity.UI
             { "cartography", new[] { Puff(Paper) } },
             { "devotion", new[] { Rising(Ember), Sparks(Spark) } },
             { "herblore", new[] { Rising(Leaf), Puff(Water) } },
+            { "arcana", new[] { Rising(Arcane), Sparks(Arcane) } }, // the spell lands in a burst of violet motes
             { "construction", new[] { Chips(Wood, 4, 3), Puff(DustColors) } }, // wood chips and sawdust
         };
         static readonly Kind[] Default = { Puff(DustColors) };

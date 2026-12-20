@@ -369,10 +369,15 @@ def magic(rng):
     return img
 
 
+def arcana(rng):
+    from . import arcana as arcana_art
+    return arcana_art.portrait(rng, W, H, grad, glow, stars)
+
+
 SCENES = {
     "woodcutting": woodcutting, "mining": mining, "fishing": fishing, "foraging": foraging,
     "thieving": thieving, "sailing": sailing, "cartography": cartography, "farming": farming,
     "husbandry": barn.portrait, "smithing": smithing, "cooking": cooking, "crafting": crafting,
-    "fletching": fletching, "inscription": inscription, "devotion": devotion, "herblore": herblore,
+    "fletching": fletching, "inscription": inscription, "devotion": devotion, "herblore": herblore, "arcana": arcana,
     "construction": construction, "melee": melee, "ranged": ranged, "magic": magic,
 }

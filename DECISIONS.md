@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Build Arcana, the non-combat magic skill (mockups/arcana)
+- Decision: build the Arcana mockup: Wells (casts fill a big store another skill drinks from: Hydrate Plots, Kindle
+  the Forge, Quicken Roots, Fair Winds, Scrying) and Alchemy (pick a recipe and idle it). Sorcery stays the combat magic.
+- Why: the owner wanted non-combat magic training, e.g. an alchemy spell idled in a node and "hydrate plots" that
+  builds a high-cap water supply that buffs farming plots; approved by asking to "build this and then merge it".
+- Rejected: not given.
+
 ## 2026-12-20: Quest details open in a pop-up
 - Decision: in portrait, the Quests page shows only the quest list; clicking a quest opens its details in a pop-up that can be read or closed. Landscape keeps the list and the quest side by side.
 - Why: the list plus the detail took up too much space in portrait mode; landscape has room for both.

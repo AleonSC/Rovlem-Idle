@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- New skill, Arcana (non-combat magic): cast Wells with glyphs to fill stores other skills drink from (Hydrate Plots makes crops grow 20% faster and give 10% more; also the Forge, Roots, Winds and Scrying), and idle Alchemy recipes (copper to tin, sand to glass, logs to coal, bones to compost, iron to silver, silver to gold). New pet, outfit, gloves, wand upgrades and an Arcane Lectern workplace
 - UI tour: Hale now offers it when you skip or decline First Day too, not only when you finish it
 - UI tour: the nodes stop now unfolds the node group (the one you're working, else the first), scrolls it into view and lights its cards; before, a folded group meant nothing lit up
 - Quests (phones, portrait): the Quests page now shows just the quest log; tap a quest to read it (requirements, rewards, story and the current step) in a pop-up you can close. Landscape keeps the list beside the quest
