@@ -740,7 +740,7 @@ static partial class Tests
         Check(sk != null && sk.Kind == SkillKind.Gathering && sk.Ranks.Count == 3 && content.Pet("pet_sailing") != null, "Sailing: gathering, three ranks, a pet");
         Check(sk.Ranks[0].Name == "Deckhand" && sk.Ranks[1].Name == "Skipper" && sk.Ranks[2].Name == "Captain", "Deckhand, Skipper, Captain");
         Check(sk.Ranks[1].WorkplaceId == "skiff" && sk.Ranks[2].WorkplaceId == "ship" && sk.Ranks[2].Fee == 0, "a skiff, then a ship (no fee)");
-        foreach (var n in sk.Nodes) Check(n.Group == sk.Ranks[n.Rank].Name, n.Id + " is filed under its rank");
+        foreach (var n in sk.Nodes) Check(n.Group == (n.Group == ContentDb.DockChores ? ContentDb.DockChores : sk.Ranks[n.Rank].Name) && (n.Group != ContentDb.DockChores || n.Rank == 0), n.Id + " is filed under its rank (dock chores: Deckhand)");
         // A Skipper's scene shows you steering your own skiff, a Captain's your ship and crew; Deckhands keep the skill's verb.
         foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : n.Rank == 2 ? "ship" : null), n.Id + " scene verb: " + n.SceneVerb);
         // Apprentice jobs pay a wage: coins first. Later voyages bring cargo.
@@ -751,7 +751,14 @@ static partial class Tests
         Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
 
         // Shiphands: named so. The fishing boat: a share of the small fish caught at its level (no deep-water fish), one loot row.
-        foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Name.EndsWith(" Shiphand"), n.Id + " is a shiphand job");
+        foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Name.EndsWith(" Shiphand") || n.Group == ContentDb.DockChores, n.Id + " is a shiphand job or a dock chore");
+        // Dock chores come first: menial work on the quay before any ship takes you on (mockups/sailing-dock-chores).
+        var chores = sk.Nodes.FindAll(n => n.Group == ContentDb.DockChores);
+        int firstCrew = int.MaxValue;
+        foreach (var n in Ranks.NodesAt(sk, 0)) if (n.Group != ContentDb.DockChores) firstCrew = Math.Min(firstCrew, n.LevelRequired);
+        Check(chores.Count == 5 && chores.Exists(n => n.LevelRequired == 1), "five dock chores, one at level 1");
+        Check(firstCrew == 10 && content.Node("sailing", "crew_ferry").LevelRequired == 10, "no ship before level 10: " + firstCrew);
+        foreach (var n in chores) Check(n.Rank == 0 && n.LevelRequired < firstCrew && n.Inputs.Count == 0, n.Id + ": a deckhand's chore before the crew jobs");
         var boat = content.Node("sailing", "crew_fishing_boat");
         var catchDrop = boat.Outputs[1];
         Check(catchDrop.Label == "Random fish" && catchDrop.Min >= 1 && catchDrop.Max >= catchDrop.Min && catchDrop.Cargo
@@ -781,8 +788,9 @@ static partial class Tests
         g.RankClaimed += (id, r) => { if (id == "sailing") claimed++; };
         string why;
         Check(g.Rank("sailing") == 0 && Ranks.Current(content, g.State, "sailing").Name == "Deckhand", "everyone starts as a deckhand");
-        Check(g.StartSkill("sailing", "crew_ferry", out why), "crew the ferry: " + why);
-        g.Tick(3.01);
+        Check(!g.StartSkill("sailing", "crew_ferry", out why), "no ship takes on a level 1 deckhand");
+        Check(g.StartSkill("sailing", "dock_scrub_deck", out why), "scrub the deck: " + why);
+        g.Tick(2.51);
         Check(g.State.Bank.Count(ItemIds.Coins) >= 1 && g.State.Skill("sailing").Xp > 0, "paid and trained");
         g.StopAction();
 

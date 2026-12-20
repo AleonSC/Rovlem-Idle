@@ -4,7 +4,7 @@ from .wardrobe import WEAPON_ICONS
 from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, shrimp, straw_dummy, tree, wooden_dummy
 from .rocks import ROCK_DRAW
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
-from .icons import icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
+from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_signal_flags, icon_drafting_table, icon_fixative_ink, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
@@ -24,7 +24,7 @@ from .quest_tear import quest_beyond_the_tear, threshold_titan
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .training import TRAINING_ITEMS
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
-from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
+from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
@@ -365,6 +365,7 @@ SUBJECTS = {
     "compost": ("Items", compost()),
     "smoke_ring": ("Items", smoke_ring()),
     "icon_compost_bin": ("Ui", icon_compost_bin()),
+    "hint_arrow": ("Ui", hint_arrow()),  # points at a button to teach it (SlotButton.SetHint: the tea button)
     "icon_tea": ("Ui", tea("#a8642a", garnish="#4f8a3a")),  # the Tea window's button on theft skills' scenes
     **{name: ("Ui", fn) for name, fn in WEAPON_ICONS.items()},  # Appearance -> Weapon picker  # the compost strip on Farming's field
     "sunfruit": ("Items", sunfruit()),
@@ -494,6 +495,7 @@ SUBJECTS = {
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
     # a farmhand's chores
     **{n: ("Nodes", fn()) for n, (fn, _) in CHORES.items()},
+    **{n: ("Nodes", fn()) for n, (fn, _) in DOCK_CHORES.items()},
     # herb planters: the herbs, their seeds (a pouch with the herb on it), the planter ripe
     **{h: ("Items", herb_item(h)) for h in HERBS},
     **{h + "_seed": ("Items", seed_pouch(herb_item(h), HERBS[h][3])) for h in HERBS},

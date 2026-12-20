@@ -1,0 +1,82 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#e6e9ef;background:#0e1520}
+img{image-rendering:pixelated}
+:root{--panel:#142031;--p2:#1a2840;--well:#101a29;--border:#2a3a55;--bl:#3a4d6b;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--dim:#9aa7bb;--good:#79a85a;--prof:#3b5b9a}
+.screen{width:1500px;padding:28px 40px 36px}
+h1{font-size:22px;letter-spacing:3px;color:var(--gb);text-align:center}
+.sub{color:var(--dim);font-size:13px;text-align:center;margin:6px 0 10px}
+.rowhead{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.rowhead i{flex:1;height:1px;background:linear-gradient(90deg,var(--bl),transparent)}
+.rowhead small{font-weight:400;letter-spacing:0;color:var(--dim);font-size:12px}
+.row{display:flex;gap:16px;align-items:flex-start}
+.card{width:270px;background:var(--panel);border:1px solid var(--gd);position:relative}
+.card::before{content:'';position:absolute;inset:3px;border:1px solid var(--border);pointer-events:none}
+.art{height:130px;position:relative;background:var(--well) url(blur.png) center/cover;border-bottom:2px solid var(--gd);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.art::after{content:'';position:absolute;inset:0;background:rgba(16,26,41,.45)}
+.art>*{position:relative;z-index:1}.art .item{width:96px;height:96px}
+.lv{position:absolute;left:10px;top:10px;border:1px solid var(--gold);background:var(--panel);color:var(--gb);font:700 12px Inter;letter-spacing:2px;padding:1px 8px;z-index:2}
+.q{position:absolute;left:10px;top:36px;border:1px solid var(--bl);background:var(--p2);font:700 11px Inter;padding:2px 8px;z-index:2}
+.body{padding:10px}
+.name{text-align:center;font-size:18px;font-weight:700;margin:2px 0 8px;white-space:nowrap}
+.timer{display:flex;justify-content:space-between;border:1px solid var(--bl);background:var(--well);padding:4px 10px;font-weight:700;font-size:14px;position:relative;overflow:hidden}
+.timer i{position:absolute;left:0;top:0;bottom:0;background:rgba(217,173,85,.28)}
+.timer span{display:flex;align-items:center;gap:6px;position:relative}.timer img{width:16px;height:16px}
+.gives{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.g{display:flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid var(--border);background:var(--well);font-size:12px}
+.g img{width:20px;height:20px}.g small{color:var(--dim)}
+.prof{margin-top:7px;height:20px;border:1px solid var(--border);background:#0b111b;position:relative;font:700 12px Inter;text-align:center;line-height:18px}
+.prof i{position:absolute;left:0;top:0;bottom:0;background:var(--prof)}.prof span{position:relative}
+.active{border:2px solid var(--gold);box-shadow:0 0 14px rgba(217,173,85,.3)}
+.locked .art .item{filter:grayscale(.8) brightness(.55)}.locked .name,.locked .gives{opacity:.55}
+.locked .lockic{position:absolute;right:10px;top:10px;width:24px;height:24px;z-index:2}
+.locked .lv{border-color:#a05a4a;color:#e0907a}
+.tag{position:absolute;right:10px;top:10px;z-index:2;font:800 10px Inter;letter-spacing:1.5px;padding:2px 6px;border:1px solid var(--good);color:var(--good);background:var(--panel)}
+.note{margin-top:24px;color:var(--dim);font-size:13px;line-height:20px;display:flex;gap:30px}
+.note b{color:var(--gb)}
+table{border-collapse:collapse;font-size:12px}td,th{border:1px solid var(--border);padding:3px 9px;text-align:left}th{color:var(--gold);font-weight:700}
+td.new{color:var(--gb)}td.chg{color:#e0907a}
+</style></head><body><div class="screen">
+<h1>◆ SAILING · DOCK CHORES ◆</h1>
+<div class="sub">Menial harbour work at the bottom of Deckhand: you earn your sea legs on the quay before any ship takes you on. Shown at Sailing Lv 3.</div>
+
+<div class="rowhead">◆ DOCK CHORES <small>— wage in coins, now and then something picked up off the quay</small><i></i></div>
+<div class="row" id="chores"></div>
+<div class="rowhead">◆ CREW JOBS <small>— the old Deckhand voyages, pushed back to make room</small><i></i></div>
+<div class="row" id="crew"></div>
+
+<div class="note">
+<table><tr><th>Node</th><th>Lv</th><th>Time</th><th>XP</th><th>Gives</th></tr>
+<tr><td class="new">Scrubbing the Deck</td><td>1</td><td>2.5s</td><td>6</td><td>1-2 coins · Feather 5% (gulls)</td></tr>
+<tr><td class="new">Coiling Rope</td><td>2</td><td>2.6s</td><td>7</td><td>1-2 coins · Flax 5% (frayed ends)</td></tr>
+<tr><td class="new">Topping Off the Kegs</td><td>4</td><td>2.8s</td><td>9</td><td>1-3 coins · Coins ×2 tip 10%</td></tr>
+<tr><td class="new">Loading the Ship</td><td>6</td><td>3.0s</td><td>10</td><td>1-3 coins · a basic material 8% (log, copper, tin, flax)</td></tr>
+<tr><td class="new">Tarring the Hull</td><td>8</td><td>3.2s</td><td>12</td><td>2-3 coins · Coal 5%</td></tr>
+<tr><td class="chg">Harbour Ferry Shiphand</td><td>1 → 10</td><td>3.0 → 3.5s</td><td>8 → 13</td><td>1-3 → 2-4 coins</td></tr>
+<tr><td class="chg">Fishing Boat Shiphand</td><td>10 → 15</td><td>3.5 → 3.8s</td><td>13 → 16</td><td>unchanged</td></tr>
+</table>
+<div style="max-width:560px"><b>How it fits.</b> Same pattern as Farming's chores: plain nodes, grouped "Dock chores" at the top of the Deckhand
+step, no workers needed. The odd finds stay small (well under the 50-75% side-source rate). The backdrop stays the
+moored ship at the pier (you're working on it, it doesn't sail). Each chore gets its own animation-bar clip (scrub,
+coil, pour, hoist, tar), like the farm chores.<br><b>Open question:</b> push the ferry and fishing boat back (as
+shown), or keep them at 1 and 10 and fit the chores in between as side options?</div>
+</div>
+</div>
+<script>
+const card=(o)=>`<div class="card ${o.cls||''}"><div class="art"><img class="item" src="${o.img}"></div><div class="lv">LV ${o.lv}</div>
+${o.cls&&o.cls.includes('locked')?'<img class="lockic" src="lock.png">':'<div class="q">+ Queue</div>'}${o.tag?`<div class="tag">${o.tag}</div>`:''}
+<div class="body"><div class="name">${o.name}</div><div class="timer"><i style="width:${o.fill||0}%"></i><span><img src="icon_time.png">${o.t}</span><span><img src="icon_xp.png">+${o.xp} xp</span></div>
+<div class="gives">${o.g.map(g=>`<div class="g"><img src="${g[0]}.png">${g[1]} <small>${g[2]||''}</small></div>`).join('')}</div>
+<div class="prof"><i style="width:${o.p||0}%"></i><span>Proficiency ${o.p||0}</span></div></div></div>`;
+document.getElementById('chores').innerHTML=[
+ {img:'dock_scrub_deck.png',lv:1,name:'Scrubbing the Deck',t:'2.5s',xp:6,p:9,g:[['coins','1-2'],['feather','Feather','5%']]},
+ {img:'dock_coil_rope.png',lv:2,name:'Coiling Rope',t:'2.6s',xp:7,p:3,cls:'active',fill:62,tag:'WORKING',g:[['coins','1-2'],['flax','Flax','5%']]},
+ {img:'dock_top_off_kegs.png',lv:4,name:'Topping Off the Kegs',t:'2.8s',xp:9,cls:'locked',g:[['coins','1-3'],['coins','Tip ×2','10%']]},
+ {img:'dock_load_ship.png',lv:6,name:'Loading the Ship',t:'3.0s',xp:10,cls:'locked',g:[['coins','1-3'],['log_normal','Material','8%']]},
+ {img:'dock_tar_hull.png',lv:8,name:'Tarring the Hull',t:'3.2s',xp:12,cls:'locked',g:[['coins','2-3'],['coal','Coal','5%']]},
+].map(card).join('');
+document.getElementById('crew').innerHTML=[
+ {img:'crew_ferry.png',lv:10,name:'Harbour Ferry Shiphand',t:'3.5s',xp:13,cls:'locked',g:[['coins','2-4']]},
+ {img:'crew_fishing_boat.png',lv:15,name:'Fishing Boat Shiphand',t:'3.8s',xp:16,cls:'locked',g:[['coins','2-4'],['raw_shrimp','Random fish','78%']]},
+].map(card).join('');
+</script></body></html>

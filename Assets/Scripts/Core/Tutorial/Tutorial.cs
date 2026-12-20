@@ -101,7 +101,7 @@ namespace Lemrov
         public const string Achievements = "achievements";
         public const string Statistics = "statistics";
         public const string Wiki = "wiki";
-        /// <summary>Top-bar buttons: Gear comes with Combat; Daily tasks and the potion belt once it's over.</summary>
+        /// <summary>Gear (top bar) comes with Combat; Daily tasks (sidebar) and the potion belt once it's over.</summary>
         public const string Gear = "gear";
         public const string Daily = "daily";
         public const string Potions = "potions";
@@ -109,6 +109,8 @@ namespace Lemrov
         public const string Hall = "hall";
         /// <summary>The Trading Post: shows once its point of interest on the map is explored.</summary>
         public const string Trading = "trading";
+        /// <summary>Home (your house): shows once the Abandoned Shack is found.</summary>
+        public const string Home = "home";
 
         public static bool Active(GameState s) { return !s.Tutorial.Done; }
 
@@ -340,6 +342,7 @@ namespace Lemrov
             if (key == Pets) return s.Pets.Count > 0;
             if (key == Hall) return ReaperHall.Open(s);
             if (key == Trading) return TradingPost.Open(s);
+            if (key == Home) return Shack.Learned(s);
             if (key == Achievements) return s.Achievements.Count > 0;
             return true;
         }
@@ -379,6 +382,6 @@ namespace Lemrov
         }
 
         /// <summary>The sidebar keys that aren't skills.</summary>
-        public static readonly string[] Keys = { Bank, Shop, Queue, Combat, Pets, Completion, Achievements, Statistics, Wiki, Gear, Daily, Potions, Hall, Trading };
+        public static readonly string[] Keys = { Bank, Shop, Queue, Combat, Pets, Completion, Achievements, Statistics, Wiki, Gear, Daily, Potions, Hall, Trading, Home };
     }
 }

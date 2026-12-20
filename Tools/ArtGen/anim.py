@@ -713,9 +713,9 @@ FARM_CROPS.update({t: col for t, (_, _, col, _) in artgen.FRUIT_TREES.items()})
 
 
 def chore_clips(node_id):
-    """A farmhand's or stablehand's chores and Husbandry's animals (WorkScene.cs, PenField.cs): the job sways a
-    little (idle); each go (an animal's harvest) kicks up its bits (hit)."""
-    table = artgen.CHORES if node_id in artgen.CHORES else artgen.BARN_CHORES if node_id in artgen.BARN_CHORES else artgen.RARE_ANIMALS if node_id in artgen.RARE_ANIMALS else artgen.ANIMALS
+    """A farmhand's, stablehand's or deckhand's chores and Husbandry's animals (WorkScene.cs, PenField.cs): the job
+    sways a little (idle); each go (an animal's harvest) kicks up its bits (hit)."""
+    table = artgen.CHORES if node_id in artgen.CHORES else artgen.DOCK_CHORES if node_id in artgen.DOCK_CHORES else artgen.BARN_CHORES if node_id in artgen.BARN_CHORES else artgen.RARE_ANIMALS if node_id in artgen.RARE_ANIMALS else artgen.ANIMALS
     cols = [hexc(c) for c in table[node_id][1]]
     layer = node_layer(node_id)
     clips = {"idle": [place(sway(layer, dx)) for dx in (0, 1, 0, -1)]}
@@ -931,6 +931,8 @@ def target_clips(skill, node_id):
     if skill == "construction":
         return sawhorse_clips(node_id if node_id in artgen.REPAIRS else node_id[len("build_"):])
     if skill == "sailing":
+        if node_id in artgen.DOCK_CHORES:  # on the quay: the job itself, like a farmhand's chore
+            return chore_clips(node_id)
         if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
         return crew_clips(node_id) if node_id in CREW_RIGS else boat_clips(node_id)
@@ -981,7 +983,7 @@ SCENE_NODES = {
     "foraging": list(PLANTS),
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "husbandry": list(artgen.BARN_CHORES) + list(artgen.ANIMALS) + list(artgen.RARE_ANIMALS),
-    "sailing": list(VOYAGES),
+    "sailing": list(artgen.DOCK_CHORES) + list(VOYAGES),
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS] + ["make_" + i for i in artgen.INCENSE],
     "herblore": ["brew_" + p for p in artgen.POTIONS],

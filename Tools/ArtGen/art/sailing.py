@@ -268,3 +268,130 @@ def tool_compass(metal):
         c.circle(0.50, 0.56, 0.03, shade(m, 1.4))
         c.line([(0.24, 0.40), (0.32, 0.30)], shade(m, 1.5), 0.025)  # glint
     return draw
+
+
+# ---------------- A deckhand's dock chores (Sailing, before the crew jobs) ----------------
+
+DOCK_WOOD, DOCK_DARK = hexc("#a8784a"), hexc("#6b4a2e")
+
+
+def _dock_deck(c, y=0.78):
+    """Deck planks seen from a low angle."""
+    c.ellipse(0.04, 0.86, 0.96, 0.98, (0, 0, 0, 70))
+    c.poly([(0.10, y), (0.90, y), (0.98, 0.92), (0.02, 0.92)], shade(DOCK_WOOD, 0.85))
+    for i in range(1, 4):
+        t = i / 4
+        c.line([(0.10 + 0.80 * t, y), (0.02 + 0.96 * t, 0.92)], shade(DOCK_WOOD, 0.6), 0.015)
+
+
+def dock_scrub_deck():
+    """Wet planks, a bucket of suds and a scrubbing brush."""
+    def draw(c):
+        _dock_deck(c)
+        c.ellipse(0.10, 0.80, 0.46, 0.88, hexc("#8fd0f0"))  # a wet patch
+        b = hexc("#8a6237")
+        c.poly([(0.54, 0.44), (0.86, 0.44), (0.82, 0.84), (0.58, 0.84)], b)
+        for y in (0.52, 0.68):
+            c.line([(0.55, y), (0.85, y)], hexc("#5a5e66"), 0.025)
+        for x, y, r in ((0.60, 0.38, 0.07), (0.70, 0.34, 0.08), (0.80, 0.38, 0.06), (0.74, 0.26, 0.05)):
+            c.circle(x, y, r, hexc("#eef6ff"))  # suds
+        c.rect(0.12, 0.66, 0.44, 0.74, hexc("#c8a060"))  # the brush
+        for x in (0.15, 0.21, 0.27, 0.33, 0.39):
+            c.line([(x, 0.74), (x, 0.80)], hexc("#e6d4a0"), 0.02)
+        c.line([(0.28, 0.66), (0.40, 0.34)], hexc("#7a5130"), 0.04)
+    return draw
+
+
+def dock_coil_rope():
+    """A rope coiled flat on the deck, its end trailing off."""
+    rope = hexc("#d2b27a")
+
+    def draw(c):
+        _dock_deck(c)
+        for i, (w, h) in enumerate(((0.36, 0.16), (0.28, 0.12), (0.20, 0.085), (0.12, 0.05))):
+            c.ellipse(0.50 - w, 0.62 - h, 0.50 + w, 0.62 + h, shade(rope, 0.75 if i % 2 else 1.0))
+        c.ellipse(0.44, 0.59, 0.56, 0.65, shade(rope, 0.45))
+        for y in (0.50, 0.40, 0.30):  # the top of the coil, stacked
+            c.ellipse(0.20, y, 0.80, y + 0.16, shade(rope, 0.75))
+            c.ellipse(0.24, y, 0.76, y + 0.12, rope)
+        c.ellipse(0.34, 0.32, 0.66, 0.40, shade(rope, 0.45))
+        c.line([(0.80, 0.70), (0.92, 0.82), (0.86, 0.92)], rope, 0.05)  # the loose end
+    return draw
+
+
+def dock_top_off_kegs():
+    """A beer keg standing on the quay, ale poured in from a jug and foaming over its top."""
+    def draw(c):
+        c.ellipse(0.04, 0.84, 0.96, 0.98, (0, 0, 0, 70))
+        k = hexc("#9a6a3a")
+        c.poly([(0.16, 0.42), (0.64, 0.42), (0.70, 0.66), (0.64, 0.90), (0.16, 0.90), (0.10, 0.66)], k)  # bulging staves
+        c.poly([(0.30, 0.42), (0.46, 0.42), (0.48, 0.66), (0.46, 0.90), (0.30, 0.90), (0.28, 0.66)], shade(k, 1.15))
+        for y in (0.50, 0.82):
+            c.line([(0.14, y), (0.66, y)], hexc("#5a5e66"), 0.035)
+        c.rect(0.66, 0.70, 0.78, 0.75, hexc("#c8a050"))  # the tap
+        c.rect(0.74, 0.70, 0.78, 0.80, hexc("#c8a050"))
+        c.ellipse(0.16, 0.36, 0.64, 0.48, shade(k, 0.7))  # the lid
+        for x, y, r in ((0.30, 0.40, 0.07), (0.42, 0.37, 0.08), (0.53, 0.40, 0.06), (0.20, 0.46, 0.04)):
+            c.circle(x, y, r, hexc("#fff4d8"))  # foam
+        c.line([(0.47, 0.30), (0.56, 0.16)], hexc("#e0a838"), 0.05)  # ale pouring in
+        j = hexc("#b0b4bc")  # the jug, tipped
+        c.poly([(0.52, 0.12), (0.84, 0.02), (0.92, 0.24), (0.62, 0.30)], j)
+        c.poly([(0.52, 0.12), (0.62, 0.30), (0.54, 0.26)], shade(j, 0.7))
+        c.line([(0.86, 0.06), (0.98, 0.12), (0.92, 0.22)], shade(j, 0.7), 0.03)
+    return draw
+
+
+def dock_load_ship():
+    """A crate swinging up in a rope sling from a hook, another waiting on the quay."""
+    crate = hexc("#b88a52")
+
+    def box(c, x0, y0, x1, y1):
+        c.rect(x0, y0, x1, y1, crate)
+        c.rect(x0, y0, x1, y0 + 0.04, shade(crate, 1.2))
+        c.line([(x0, y0), (x1, y1)], shade(crate, 0.65), 0.03)
+        c.line([(x0, y1), (x1, y0)], shade(crate, 0.65), 0.03)
+        for x in (x0, x1):
+            c.line([(x, y0), (x, y1)], shade(crate, 0.55), 0.03)
+
+    def draw(c):
+        c.ellipse(0.04, 0.84, 0.96, 0.98, (0, 0, 0, 70))
+        c.rect(0.02, 0.86, 0.98, 0.94, shade(DOCK_WOOD, 0.75))  # the quay edge
+        box(c, 0.08, 0.62, 0.40, 0.88)
+        rope = hexc("#d2b27a")
+        c.line([(0.68, 0.02), (0.68, 0.14)], rope, 0.03)
+        c.line([(0.64, 0.16), (0.68, 0.12), (0.72, 0.16), (0.70, 0.20)], hexc("#7a7e86"), 0.03)  # hook
+        c.line([(0.68, 0.20), (0.50, 0.40)], rope, 0.025)
+        c.line([(0.68, 0.20), (0.86, 0.40)], rope, 0.025)
+        box(c, 0.50, 0.38, 0.86, 0.66)
+    return draw
+
+
+def dock_tar_hull():
+    """Hull planks, half tarred black, a pot of steaming tar and its brush."""
+    def draw(c):
+        c.ellipse(0.04, 0.84, 0.96, 0.98, (0, 0, 0, 70))
+        c.poly([(0.04, 0.14), (0.96, 0.22), (0.90, 0.66), (0.10, 0.58)], DOCK_WOOD)  # the hull's flank
+        for i in range(1, 5):
+            t = i / 5
+            c.line([(0.04 + 0.06 * t, 0.14 + 0.44 * t), (0.96 - 0.06 * t, 0.22 + 0.44 * t)], shade(DOCK_WOOD, 0.65), 0.02)
+        tar = hexc("#3a2c24")
+        c.poly([(0.04, 0.14), (0.44, 0.17), (0.46, 0.62), (0.10, 0.58)], tar)
+        c.line([(0.12, 0.24), (0.38, 0.26)], hexc("#7a6a5a"), 0.02)
+        c.line([(0.14, 0.42), (0.40, 0.44)], hexc("#7a6a5a"), 0.02)  # its shine
+        p = hexc("#4a4e56")
+        c.poly([(0.56, 0.62), (0.90, 0.62), (0.86, 0.92), (0.60, 0.92)], p)
+        c.ellipse(0.56, 0.58, 0.90, 0.66, hexc("#1e1814"))
+        c.line([(0.78, 0.62), (0.92, 0.38)], hexc("#7a5130"), 0.04)  # brush handle
+        for x, y in ((0.64, 0.52), (0.70, 0.44)):
+            c.circle(x, y, 0.035, (220, 220, 220, 150))  # steam
+    return draw
+
+
+# Sailing's dock chores (ContentDb.Sailing, mockups/sailing-dock-chores): node id -> (draw fn, colours that fly off on each go).
+DOCK_CHORES = {
+    "dock_scrub_deck": (dock_scrub_deck, ("#8fd0f0", "#eef6ff", "#c8a060")),
+    "dock_coil_rope": (dock_coil_rope, ("#d2b27a", "#e6d4a0", "#a8784a")),
+    "dock_top_off_kegs": (dock_top_off_kegs, ("#e0a838", "#fff4d8", "#9a6a3a")),
+    "dock_load_ship": (dock_load_ship, ("#b88a52", "#d2b27a", "#7a5130")),
+    "dock_tar_hull": (dock_tar_hull, ("#3a2c24", "#1e1814", "#a8784a")),
+}
