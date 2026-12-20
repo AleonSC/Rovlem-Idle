@@ -62,6 +62,12 @@ Entry format:
 - Why: "add a highlight to the tea bar and an arrow when the player first gets stunned and it never goes away until
   they click the tea button".
 
+## 2026-12-20: Your character walks around the Home
+- Decision: the player's character appears in the open Home room: walks in, wanders, watches the pointer, and in Edit
+  mode moves out of the way of the piece being placed (it never blocks a tap).
+- Why: "make it so the players can see their character in their home... when the player wants to place something,
+  the character will intentionally move out of the mouse pointers way".
+
 ## 2026-12-20: Home moves into the sidebar's Activity section
 - Decision: Home leaves the top bar and becomes a sidebar entry under Activity, after Trading Post, hidden until the
   Abandoned Shack is found (portrait: the More tile, hidden the same way).

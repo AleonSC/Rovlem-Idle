@@ -192,7 +192,8 @@ and, at 99, gloves with a perk of their own.
   Then it builds planks (from logs), bricks, glass
   panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
-  a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
+  a rug row. Your character lives there: they walk in when you open a room, wander about, and stop to watch the
+  pointer while it's over the room; in Edit mode they hurry out of the way of the piece you're placing. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
   piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;
   Grand Ribbon Board 60, 6 pegs) holds monster ribbons. Every monster drops its own ribbon (1 in 500 kills, once);

@@ -699,7 +699,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   bank and taking it down puts it back (`OwnedCount` counts placed pieces). Rooms open through door pieces
   (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
-  against that monster. `Home.Normalize` cleans a loaded house. The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
+  against that monster. `Home.Normalize` cleans a loaded house. The player's
+  character walks the open room (`HomePanel.Hero.cs`, display only: `Anim/player_walk` and `player_look_none`, mirrored
+  to face left; it watches the pointer and, in Edit mode, dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
   Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
