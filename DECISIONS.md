@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Sailing dock chores push the crew jobs back (mockups/sailing-dock-chores)
+- Decision: five dock chores open Sailing (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4, Loading the
+  Ship 6, Tarring the Hull 8), and the Harbour Ferry Shiphand moves from Lv 1 to 10 and the Fishing Boat Shiphand
+  from Lv 10 to 15, so you work the quay before any ship takes you on. Not built yet.
+- Why: the owner asked for menial level-1 jobs "before you can use the ships at all", then picked "push them back".
+- Rejected: keeping the ferry at 1 and the fishing boat at 10 with the chores as side options.
+
 ## 2026-12-20: Sidebar: Queue as a button, one Combat section
 - Decision: mockup B (`mockups/sidebar-combat`): Queue becomes a button under the profile; Combat gets its own section
   (the Combat page, then the four combat skills) near the top. With a change: "Town" is renamed "Activity" and holds
