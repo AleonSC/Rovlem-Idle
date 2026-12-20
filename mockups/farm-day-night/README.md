@@ -20,7 +20,7 @@ What moves:
   burlap face) flutters its straw; by day a crow now and then lands on its shoulder, sits a while, then flies off.
   A dirt path winds down from the windmill to the wheat.
 - Smoke curls from the farmhouse chimney.
-- By day: a flock of birds crosses, hens potter about by the barn and peck, and a cow ambles in, grazes a while,
+- By day: a flock of birds crosses, hens potter about by the barn and peck, and a cow ambles in along the fence, grazes a while,
   then ambles off.
 - The back hills have many kinds of trees: oaks, pines, poplars, birches, bushes, autumn and fruit trees.
 - At dawn: mist drifts low over the fields.

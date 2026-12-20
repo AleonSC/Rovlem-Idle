@@ -509,7 +509,7 @@ def fly(d, x, y, t, face, low):
 
 
 COW_IN, COW_GRAZE, COW_VISIT = 5.0, 10.0, 14.5  # walks in, grazes, walks back out
-COW_FROM, COW_AT, COW_Y = -16, 122, 101
+COW_FROM, COW_AT, COW_Y = -16, 150, 127
 
 
 def rect(d, box, **kw):
@@ -519,7 +519,7 @@ def rect(d, box, **kw):
 
 
 def cow(d, t, ct):
-    """A cow ambles in from the left along the back of the field, grazes a while, then turns and ambles off."""
+    """A cow ambles in from the left along the front of the field (behind the fence), grazes a while, then turns and ambles off."""
     if ct < 0 or ct >= COW_VISIT:
         return
     c = hexc
@@ -710,12 +710,13 @@ def frame(hour, t, cow_t=None):
     if tod.day > 0.3:
         for x, ph in CHICKENS:
             chicken(d, x, t, ph)
-        if cow_t is None:  # the whole-day views: one visit between 8:00 and 17:00
-            cow_t = (hour - 8) / 9.0 * COW_VISIT if 8 <= hour <= 17 else -1
-        cow(d, t, cow_t)
     wheat(d, t, tod.lamps)
     scarecrow(d, t, tod.night, tod.day)
     pumpkins(d)
+    if tod.day > 0.3:  # the cow grazes along the front of the field, just behind the fence
+        if cow_t is None:  # the whole-day views: one visit between 8:00 and 17:00
+            cow_t = (hour - 8) / 9.0 * COW_VISIT if 8 <= hour <= 17 else -1
+        cow(d, t, cow_t)
     fence(d)
     # the lantern post by the gate
     d.rectangle([196, 112, 197, 140], fill=hexc("#4a3420"))
