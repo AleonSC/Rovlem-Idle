@@ -257,6 +257,11 @@ def land_static():
         back_tree(d, rng.choice(kinds), x, rng.randint(93, 99), rng)
     # windmill hill (left)
     d.ellipse([20, 78, 120, 112], fill=hexc("#34502a"))
+    # a few trees along the crest of the windmill hill, clear of the sails
+    trng = random.Random(5)
+    for x, kind in ((30, "oak"), (39, "pine"), (47, "bush"), (98, "birch"), (106, "oak"), (113, "pine")):
+        crest = 95 - 17 * math.sqrt(max(0.0, 1 - ((x - 70) / 50.0) ** 2))
+        back_tree(d, kind, x, int(crest) + 3, trng)
     # field ground
     d.rectangle([0, 98, W, H], fill=hexc("#33481f"))
     # back crop rows (cabbages / greens), receding

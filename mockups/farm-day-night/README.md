@@ -22,7 +22,8 @@ What moves:
 - Smoke curls from the farmhouse chimney.
 - By day: a flock of birds crosses, hens potter about by the barn and peck, and a cow ambles in along the fence, grazes a while,
   then ambles off.
-- The back hills have many kinds of trees: oaks, pines, poplars, birches, bushes, autumn and fruit trees.
+- The back hills have many kinds of trees: oaks, pines, poplars, birches, bushes, autumn and fruit trees; more line
+  the crest of the windmill hill.
 - At dawn: mist drifts low over the fields.
 - At night: barn, farmhouse and windmill windows light up, the gate lantern flickers, fireflies blink over the wheat,
   and a blinking owl sits on the scarecrow's arm.
