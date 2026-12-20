@@ -22,3 +22,7 @@ Tools/**/out/
 
 # Python
 __pycache__/
+
+# Copied from CHANGELOG.md by Assets/Scripts/Editor/ChangelogSync.cs
+Assets/Resources/Changelog.txt
+Assets/Resources/Changelog.txt.meta

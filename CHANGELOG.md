@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Title screen: a Changelog button at the top right opens this list of changes, newest first
 - Home: your character now lives in your house. They walk in when you open a room, wander about and stop to look around, and turn to watch your pointer while it's over the room. In Edit mode they stop wandering and hurry out of the way of whatever you're placing or moving
 - New skill, Arcana (non-combat magic): cast Wells with glyphs to fill stores other skills drink from (Hydrate Plots makes crops grow 20% faster and give 10% more; also the Forge, Roots, Winds and Scrying), and idle Alchemy recipes (copper to tin, sand to glass, logs to coal, bones to compost, iron to silver, silver to gold). New pet, outfit, gloves, wand upgrades and an Arcane Lectern workplace
 - UI tour: Hale now offers it when you skip or decline First Day too, not only when you finish it
