@@ -138,6 +138,7 @@ namespace Lemrov.Unity.UI
             var activity = NavGroup(list, "Activity", "nav.town");
             AddNav(activity, BankKey, null, "Bank");
             AddNav(activity, ShopKey, null, "Shop");
+            AddNav(activity, DailyKey, null, "Daily tasks"); // once the tutorial is over (Tutorial.Reached)
             AddNav(activity, TradingKey, null, "Trading Post"); // once its site on the Cartography map is explored (Tutorial.Reached)
             AddNav(activity, HomeKey, null, "Home"); // once the Abandoned Shack is found (Tutorial.Reached)
             AddNav(activity, HallKey, null, "Reaper's Hall"); // once Beyond the Tear is done (Tutorial.Reached)
@@ -176,6 +177,7 @@ namespace Lemrov.Unity.UI
             // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; Statistics and the wiki are
             // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
+            AddTile(moreGrid, moreSheet, DailyKey, null, "Daily tasks");
             AddTile(moreGrid, moreSheet, HomeKey, null, "Home"); // once the Abandoned Shack is found
             reachTiles.Clear();
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
@@ -354,6 +356,7 @@ namespace Lemrov.Unity.UI
                 else if (key == AchievementsKey) p = new AchievementsPanel(game);
                 else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
                 else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
+                else if (key == DailyKey) p = new DailyPanel(game, toasts);
                 else if (key == HomeKey) p = new HomePanel(game, toasts, Select);
                 else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts) { Open = Select };

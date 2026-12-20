@@ -528,7 +528,7 @@
 /* Last so it wins over any display rule: Ui.Show toggles it. */
 .hidden { display: none; }
 
-/* Top-bar icons and pop-up windows (Window.cs, DailyWindow.cs, GraphsWindow.cs) */
+/* Top-bar icons and pop-up windows (Window.cs, GraphsWindow.cs) */
 .top-icons { margin-right: 12px; }
 /* Square icon boxes with a --gold-dark edge (banner style). */
 .top-icon {
@@ -543,7 +543,6 @@
 .top-icon > .top-icon-lock { display: none; position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; }
 .top-icon.locked > .top-icon-lock { display: flex; }
 .top-icon.locked > .top-icon-sprite { -unity-background-image-tint-color: rgb(110, 104, 96); }
-.top-icon.has-claim { border-color: var(--gold); background-color: var(--panel-3); }
 .top-icon.pulse { scale: 1.15 1.15; border-color: var(--gold-bright); }
 /* Count badge: a small red square on the box's top-right corner. */
 .top-icon-badge {
@@ -680,10 +679,10 @@
 .portrait .loadout-slot, .portrait .loadout-slot-gap { width: 72px; height: 72px; }
 .portrait .loadout-link-v { width: 72px; }
 
-/* Daily tasks (DailyWindow): a banner card. Streak line (◆ per day, gold when done), task cards (dim banner cards:
+/* Daily tasks (DailyPanel, a page): the banner head, then a centred column. Streak line (◆ per day, gold when done), task cards (dim banner cards:
    well, bold name, square gold bar, "96 / 150 · +900 coins"; Claim is a small ribbon when ready), the bonus box, a
    dim footer. */
-.daily-window { width: 470px; }
+.daily-body { width: 100%; max-width: 640px; align-self: center; padding: 14px 0 20px 0; }
 .daily-streak { flex-direction: row; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .daily-diamonds { flex-direction: row; align-items: center; margin: 0 10px 0 2px; }
 .daily-diamond { width: 9px; height: 9px; margin-right: 5px; rotate: 45deg; background-color: var(--border); }

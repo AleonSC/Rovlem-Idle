@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Daily tasks become a page in Activity
+- Decision: Daily tasks leave the top bar and become a full page (not a pop-up) under the sidebar's Activity section.
+- Why: asked what else belongs in Activity; Daily was the one suggested, and the owner chose a full page over keeping
+  the window ("make daily a full page in activity and merge it").
+- Rejected: a sidebar entry that opens the old pop-up window.
+
 ## 2026-12-20: Home moves into the sidebar's Activity section
 - Decision: Home leaves the top bar and becomes a sidebar entry under Activity, after Trading Post, hidden until the
   Abandoned Shack is found (portrait: the More tile, hidden the same way).
