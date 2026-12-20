@@ -664,6 +664,9 @@
    own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
    veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
 .backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
+/* Farming's living farm shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
+.bright-backdrop .backdrop-veil { opacity: 0.55; }
+.bright-backdrop .node-blur { opacity: 0.45; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
 .node-blur {
     position: absolute; display: none;

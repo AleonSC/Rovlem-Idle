@@ -1120,7 +1120,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the `owl`, `firefly` sprites and a falling star (`shooting`). The cards' blur (`BackdropBlur/farming`) is the farm by day
   without the hens, tinted for the hour. Both layered scenes (Sailing, Farming) set their backdrop to full opacity and end
   with a `.backdrop-veil` (80% of `--bg`): UI Toolkit fades each child by its parent's opacity on its own, so layers at
-  the backdrop's 0.2 would show through each other and wash the scene out.
+  the backdrop's 0.2 would show through each other and wash the scene out. Farming's shows brighter (`.bright-backdrop`
+  on the node area: a lighter veil and stronger card blurs).
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
   `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes

@@ -521,7 +521,11 @@ namespace Lemrov.Unity.UI
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
                 if (skill.Id == "sailing") sailing = new SailingBackdrop(backdrop);
-                if (skill.Id == "farming") farm = new FarmBackdrop(backdrop);
+                if (skill.Id == "farming")
+                {
+                    farm = new FarmBackdrop(backdrop);
+                    nodeArea.AddToClassList("bright-backdrop"); // the owner wants the farm brighter than other scenes
+                }
                 windowLight = WindowLight.Load("BackdropLight", skill.Id);
                 if (windowLight != null)
                 {

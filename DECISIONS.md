@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Farming's backdrop shows brighter than the others
+- Decision: Farming's living farm shows at 45% strength behind the node list (its cards' blurs too), where the other
+  skills' scenes show at 20%.
+- Why: in game it looked "way too washed out"; after the fix made it as dim as the other scenes, the owner picked
+  "Make farm brighter".
+- Rejected: keeping it as dim as the other backdrops.
+
 ## 2026-12-20: Farming's backdrop becomes a living farm
 - Decision: build `mockups/farm-day-night` into the game as Farming's backdrop: an animated farm with the day/night
   cycle (sun and moon, varied drifting clouds, turning windmill, wheat in the wind, chimney smoke, hens, birds, dawn
