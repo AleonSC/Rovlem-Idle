@@ -515,6 +515,31 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>UI tour: the node group being worked (else the first group), or null for a plain list.</summary>
+        NodeGroup TourGroup()
+        {
+            var sa = game.CurrentAction as SkillAction;
+            foreach (var g in groups) if (sa != null && g.Has(sa.Node)) return g;
+            return groups.Count > 0 ? groups[0] : null;
+        }
+
+        /// <summary>UI tour, when its nodes stop begins: unfold that group (not saved: the player's folds stay as they were).</summary>
+        public void TourOpenNodes()
+        {
+            var g = TourGroup();
+            if (g != null) g.SetOpen(true, false);
+        }
+
+        /// <summary>UI tour, each frame of a nodes stop: keep the group at the top of the list; its cards.</summary>
+        public List<VisualElement> TourCards()
+        {
+            var g = TourGroup();
+            var list = new List<VisualElement>();
+            foreach (var c in cards) if (g == null || g.Has(c.Node)) list.Add(c.Root);
+            if (nodeScroll != null && list.Count > 0) nodeScroll.ScrollToChild(g != null ? g.Root : list[0]);
+            return list;
+        }
+
         /// <summary>The node area: the list with the skill's themed backdrop (and blurs) behind it, and the fold strip.</summary>
         void BuildNodeArea()
         {
@@ -1408,6 +1433,8 @@ namespace Lemrov.Unity.UI
             }
 
             public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
+
+            public bool Has(NodeDef n) { foreach (var c in cards) if (c.Node == n) return true; return false; }
 
             /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
             public void SetOpen(bool open, bool save)

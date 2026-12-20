@@ -6,6 +6,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 - Melee, Archery, Sorcery and Hitpoints pages: the scenes behind them (training yard, range, tower) are replaced by animated backdrops built round each style's symbol: crossed swords that clash in a burst of sparks, a turning magic circle of runes, arrows of light striking a target, and a beating heart over a heart-monitor line. Hitpoints had no backdrop before
 - Melee, Archery and Sorcery pages: the card around the abilities and skill tree is now slightly see-through, so the style's scene shows faintly behind it
+- UI tour: Hale now offers it when you skip or decline First Day too, not only when you finish it
+- UI tour: the nodes stop now unfolds the node group (the one you're working, else the first), scrolls it into view and lights its cards; before, a folded group meant nothing lit up
 - Quests (phones, portrait): the Quests page now shows just the quest log; tap a quest to read it (requirements, rewards, story and the current step) in a pop-up you can close. Landscape keeps the list beside the quest
 - Skills on phones: a locked group's long note (e.g. "NEEDS GANG BOSS RANK · FROM LEVEL 62") wraps onto two lines so the fold buttons stay on the header
 - Sailing: while you do a dock chore, the scene behind the list shows a merchant ship moored at a busy pier (a gangplank, kegs and crates) and a deckhand in a red cap doing the chore: scrubbing the deck, coiling rope, pouring ale into a keg, hoisting crates aboard on the yard's tackle, or tarring the hull. It follows the time of day like the rest of the scene
