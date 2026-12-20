@@ -169,6 +169,9 @@ namespace Lemrov.Unity.UI
             dailyButton.Add(dailyBadge);
             PanelIcon(topIconsRight, HomeKey, "Home");
             panelIcons[HomeKey].AddToClassList("home-btn"); // portrait hides it: Home is a More tile there
+            var homeLock = Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "top-icon-lock"); // shown while the shack isn't found (.locked)
+            homeLock.pickingMode = PickingMode.Ignore;
+            panelIcons[HomeKey].Add(homeLock);
             PanelIcon(topIconsRight, AppearanceKey, "Appearance");
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
@@ -512,6 +515,7 @@ namespace Lemrov.Unity.UI
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
                 game.ActionCompleted -= OnAnimalBorn;
+                game.ActionCompleted -= OnShack;
                 game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
                 game.RankClaimed -= OnRankClaimed;
@@ -567,6 +571,7 @@ namespace Lemrov.Unity.UI
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
             game.ActionCompleted += OnAnimalBorn;
+            game.ActionCompleted += OnShack;
             game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
             game.RankClaimed += OnRankClaimed;
@@ -836,7 +841,9 @@ namespace Lemrov.Unity.UI
                         n.SetMaxed(lvl >= XpTable.MaxLevel);
                     }
                     n.SetXp(XpTable.ProgressToNext(ss.Xp));
-                    n.SetClass("untrained", ss.Xp <= 0);
+                    bool locked = n.SkillId == Home.SkillId && !Shack.Learned(st); // Construction: learned at the Abandoned Shack
+                    n.SetClass("locked", locked);
+                    n.SetClass("untrained", ss.Xp <= 0 && !locked);
                     active = skillAction != null && (skillAction.Skill.Id == n.SkillId
                         || n.SkillId == SkillIds.Questing && skillAction.Node.QuestId != null);
                 }
@@ -873,6 +880,7 @@ namespace Lemrov.Unity.UI
                 n.SetClass("active", active);
                 if (n.SkillId != null) n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
             }
+            panelIcons[HomeKey].EnableInClassList("locked", !Shack.Learned(st)); // the house is the Abandoned Shack, once found
             tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0);
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);

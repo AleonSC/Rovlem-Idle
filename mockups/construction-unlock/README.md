@@ -1,5 +1,8 @@
 # Construction unlock: the Abandoned Shack (mockup)
 
+Approved 2026-12-20 and built (`Shack.cs`, `HomePanel.Shack.cs`). Built with the shack on the Old Barn's tile (7,10,
+Cartography 5); the barn moved to the forest (12,11: 12,10 holds the Ruined Watchtower).
+
 Construction starts locked. You learn it by finding and exploring the **Abandoned Shack**, a Cartography point of
 interest in the fields north-west of camp (level 5, tile 7,10, where the Old Barn was; Hale mentions it, like the Trading Post). Claiming the shack makes it your
 Home, and your first Construction builds repair it.

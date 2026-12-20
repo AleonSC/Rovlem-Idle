@@ -294,10 +294,15 @@ namespace Lemrov.Unity.UI
             // The icon sits on a tile: edged in the skill's colour (Paint), plain for the rest.
             item.Tile = Ui.Div("nav-icon-tile");
             item.Tile.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), 0, label, "nav-icon"));
+            // A skill not learned yet (Construction before the Abandoned Shack): a padlock on the tile, "Found on the map" under the name.
+            var lockIcon = Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "nav-lock");
+            lockIcon.pickingMode = PickingMode.Ignore;
+            item.Tile.Add(lockIcon);
             if (skillId != null)
             {
                 item.Xp = new Bar("bar-thin").Ease();
                 col.Add(item.Xp);
+                col.Add(Ui.Text("Found on the map", "nav-lock-hint"));
                 item.Level.AddToClassList("nav-lv-num");
                 item.Root.AddToClassList("nav-skill");
                 item.SkillColor = Theme.Skill(skillId);
@@ -339,9 +344,9 @@ namespace Lemrov.Unity.UI
                 else if (key == AchievementsKey) p = new AchievementsPanel(game);
                 else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
                 else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
-                else if (key == HomeKey) p = new HomePanel(game, toasts);
+                else if (key == HomeKey) p = new HomePanel(game, toasts, Select);
                 else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
-                else p = new SkillPanel(game, game.Content.Skill(key), toasts);
+                else p = new SkillPanel(game, game.Content.Skill(key), toasts) { Open = Select };
                 panels[key] = p;
                 p.SetPortrait(portrait);
             }

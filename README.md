@@ -670,6 +670,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
+  The Abandoned Shack (`Core/Home/Shack.cs`, `HomePanel.Shack.cs`): Construction is learned by exploring its point of
+  interest (`Shack.PoiId`; `Shack.Learned`). `Shack.CheckLock` (called from `Ranks.CheckNode`) locks every Construction
+  recipe before that, the repairs out of order or once done, and furniture until `Shack.Repaired`. Repairs are nodes
+  with `NodeDef.Repair` 1..4 and no outputs; `SkillAction` calls `Game.RepairShack`, which moves `GameState.ShackRepairs`
+  (saved as `shackRepairs`) and stops the action. The Hall shows `Art/Home/room_shack_<repairs>` until repaired.
 
 ### Goals and collection
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)` with the real time it took
@@ -1107,7 +1112,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 - Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a
-  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`) and `Skills/home`.
+  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`; the shack's stages
+  `room_shack_0..3` by `room_shack`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
 
 ## Adding things
 **New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,

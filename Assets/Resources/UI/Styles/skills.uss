@@ -217,6 +217,7 @@
 .map-info-rewards-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 8px; }
 .map-info-reward { margin: 2px 6px 2px 0; padding: 1px 8px 1px 4px; }
 .map-info-reward > .gold-tag-icon { width: 20px; height: 20px; margin-right: 4px; }
+.map-info-reward-skill { border-color: var(--gold-bright); }
 /* The main action: a big ribbon across the panel (much bigger than a card's button: it gets clicked a lot). */
 .ribbon.map-info-ribbon { width: auto; height: 58px; margin: 0 10px 4px 10px; }
 .ribbon.map-info-ribbon > .btn { font-size: 19px; letter-spacing: 4px; }

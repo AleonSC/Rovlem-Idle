@@ -108,7 +108,8 @@ and, at 99, gloves with a perk of their own.
   Hood +1 ... Shadow Key +8, 14 in all). It only counts while worn in your Thieving gear set (pocket items in a pocket),
   equipped from the bank or the Gear window, and needs the Thieving level of the job that drops it.
 - **Cartography**: survey a 20×15 world map tile by tile. Charted land opens richer nodes in other skills; points of
-  interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
+  interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
+  camp, tile 12,11, Cartography 10). Draws treasure maps, scouting reports and sea charts.
 
 ## Processing skills
 - **Smithing**: bars, then gear, lockpicks, nails (for Construction: Bronze 5, Iron 20, Steel 35; five from a bar) and workplaces. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.
@@ -143,8 +144,18 @@ and, at 99, gloves with a perk of their own.
   patron; then it takes their colours and light, the window shows their sky, the statue becomes them (glowing softly
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
-- **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
-  panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
+- **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
+  LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and the Home button
+  is greyed with a padlock (it opens on the same steps). The shack is a Cartography point of interest on the fields
+  north-west of camp (tile 7,10, Cartography 5; Hale mentions it at the end of the tutorial). Exploring it (reward:
+  Learn Construction, a home, 300 coins, 20 Planks) plays the NEW SKILL moment and makes the shack your Home, in ruins
+  (holes in the floor, gaps in the walls, a hole in the roof, an empty doorway). Its first four recipes are one-time
+  repairs, in order: Mend the floor (Lv 1, 6 Planks), Patch the walls (3, 10 Planks), Fix the roof (6, 8 Planks + 15
+  Bronze Nails), Hang a new door (9, 12 Planks + 6 Bronze Nails); each shows on the shack when done, and the action
+  stops after it. Planks can be sawn meanwhile; furniture recipes, Edit and placing wait for all four, then the shack
+  is the Hall. Saves that already had Construction XP or furniture placed keep their house (claimed and repaired).
+  Then it builds planks (from logs), bricks, glass
+  panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
   a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed

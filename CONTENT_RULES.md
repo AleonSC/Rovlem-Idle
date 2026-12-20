@@ -286,6 +286,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
       (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
+- [ ] A Construction repair of the Abandoned Shack (`NodeDef.Repair`, `Shack.RepairIds`) is the only node allowed no
+      outputs (`Validate()`); it needs a sprite in `REPAIRS` (`art/construction.py`) and a stage of `room_shack`.
 - Automatic: a node's main output (a Resource, Bar or Food with a value) shows at its skill's Trading Post stall, for
       sale if the node is below level 20 (`TradingPost.Build`; the `TradingPostNoProfitLoop` test keeps prices safe).
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer

@@ -840,6 +840,126 @@ def room_upstairs(rng):
     return img
 
 
+# ---------------------------------------------------------------- the Abandoned Shack (Shack.cs)
+# Where Construction is learned. Its four repairs are one-time recipes (sprites in Art/Nodes, drawn on the sawhorse in
+# the work scene); the shack's room backdrop shows them: Art/Home/room_shack_<repairs done> (0..3), the Hall after.
+
+def repair_floor():
+    """New floorboards and a few nails."""
+    face, mid, dark = _wood("normal")
+
+    def draw(c):
+        for i, y in enumerate((14, 19, 24)):
+            R(c, 4 + i * 2, y, 27 - i, y + 3, face if i % 2 == 0 else mid)
+            R(c, 4 + i * 2, y + 3, 27 - i, y + 3, dark)
+        for x, y in ((9, 9), (13, 7), (17, 9)):
+            R(c, x, y, x, y + 4, IRON)
+            R(c, x - 1, y, x + 1, y, shade(IRON, 1.4))
+    return draw
+
+
+def repair_walls():
+    """A wall patch: two fresh upright planks nailed across an old dark gap."""
+    face, mid, dark = _wood("normal")
+
+    def draw(c):
+        R(c, 6, 4, 25, 29, hexc("#3a281a"))
+        R(c, 13, 8, 18, 25, hexc("#1a2438"))  # the gap onto the night
+        R(c, 11, 6, 15, 28, face)
+        R(c, 16, 6, 20, 28, mid)
+        R(c, 15, 6, 15, 28, dark)
+        for y in (9, 24):
+            P(c, 13, y, IRON)
+            P(c, 18, y, IRON)
+    return draw
+
+
+def repair_roof():
+    """A stack of roof shingles."""
+    sh, shd = hexc("#7a5a44"), hexc("#4e3626")
+
+    def draw(c):
+        for i, y in enumerate((22, 17, 12, 7)):
+            x = 5 + (i % 2) * 2
+            POLY(c, [(x, y + 5), (x + 20, y + 5), (x + 22, y), (x + 2, y)], sh if i % 2 == 0 else shade(sh, 0.88))
+            R(c, x, y + 5, x + 20, y + 5, shd)
+            for k in range(x + 5, x + 20, 5):
+                P(c, k, y + 3, shd)
+    return draw
+
+
+def repair_door():
+    """A new plank door on iron hinges."""
+    face, mid, dark = _wood("normal")
+
+    def draw(c):
+        R(c, 9, 3, 22, 29, mid)
+        for x in (12, 16, 19):
+            R(c, x, 3, x, 29, dark)
+        R(c, 9, 3, 22, 4, face)
+        for y in (8, 23):
+            R(c, 7, y, 15, y + 1, IRON)
+        P(c, 20, 16, GOLD)
+    return draw
+
+
+REPAIRS = {"repair_floor": repair_floor, "repair_walls": repair_walls, "repair_roof": repair_roof, "repair_door": repair_door}
+
+
+def room_shack(repairs):
+    """The Hall's planks in ruins: holes in the floor (fixed by repair 1), gaps onto the night in the walls (2), a hole in
+    the roof with moonlight falling in (3), cobwebs, dirt, and an empty doorway at the right end (the door, repair 4)."""
+    rng = random.Random("shack")
+    img = room_hall(random.Random("room_hall"))
+    d = ImageDraw.Draw(img)
+    night, star = hexc("#1a2438"), hexc("#c8d4f0")
+    for _ in range(500):  # grime
+        x, y = rng.randrange(RW), rng.randrange(WALL_H)
+        d.point((x, y), fill=shade(img.getpixel((x, y)), 0.75))
+    if repairs < 2:
+        for x, top, bot in ((40, 6, 30), (48, 12, 26), (136, 4, 20), (192, 14, 34), (200, 8, 28), (232, 4, 16)):
+            d.rectangle([x, top, x + 6, bot], fill=night)
+            d.polygon([(x, bot), (x + 6, bot), (x + 3, bot + 3)], fill=night)
+            for _ in range(2):
+                d.point((x + rng.randint(1, 5), rng.randint(top + 1, bot - 1)), fill=star)
+        d.line([(152, 6), (166, 30)], fill=hexc("#4e3626"), width=4)  # a plank hanging loose
+        d.line([(150, 6), (164, 30)], fill=hexc("#2a1c12"), width=1)
+    else:
+        for x, top, bot in ((40, 6, 30), (48, 12, 26), (136, 4, 20), (192, 14, 34), (200, 8, 28), (232, 4, 16)):
+            d.rectangle([x, 4, x + 6, WALL_H - 3], fill=hexc("#6a4a30"))  # fresh planks, paler than the old
+            d.line([x + 7, 4, x + 7, WALL_H - 3], fill=hexc("#2a1c12"))
+            d.point((x + 3, 6), fill=IRON)
+            d.point((x + 3, WALL_H - 5), fill=IRON)
+    if repairs < 3:
+        d.rectangle([96, 0, 118, 3], fill=night)
+        shaft = Image.new("RGBA", (RW, RH))
+        ImageDraw.Draw(shaft).polygon([(96, 0), (118, 0), (132, RH), (100, RH)], fill=(200, 215, 255, 38))
+        img.alpha_composite(shaft)
+    web = (200, 200, 210, 90)
+    for cx, sx in ((0, 1), (RW - 1, -1)):
+        for i in range(0, 14, 3):
+            d.line([(cx, 4 + i), (cx + sx * (14 - i), 4)], fill=web)
+        d.line([(cx, 4), (cx + sx * 12, 16)], fill=web)
+    if repairs < 1:
+        for x, w in ((60, 22), (176, 16), (220, 12)):
+            d.rectangle([x, WALL_H + 3, x + w, RH - 2], fill=hexc("#0e0a06"))
+            d.line([(x - 2, WALL_H + 2), (x + w // 2, WALL_H - 1)], fill=hexc("#6a4a32"), width=2)
+    else:
+        for x, w in ((60, 22), (176, 16), (220, 12)):
+            d.rectangle([x, WALL_H + 3, x + w, RH - 2], fill=hexc("#7a5a3a"))  # new boards
+            for y in range(WALL_H + 5, RH - 1, 3):
+                d.line([x, y, x + w, y], fill=hexc("#5a4030"))
+    # the doorway at the right end: open onto the night until the door is hung (the Hall's own art after that)
+    d.rectangle([252, 8, 266, WALL_H], fill=night)
+    d.rectangle([251, 7, 267, 8], fill=hexc("#2a1c12"))
+    for _ in range(3):
+        d.point((rng.randint(253, 265), rng.randint(10, 30)), fill=star)
+    for _ in range(40):  # leaves and dirt on the floor
+        x = rng.randrange(RW)
+        d.point((x, RH - rng.randint(2, 7)), fill=rng.choice([hexc("#6a5a3a"), hexc("#7a6a4a"), hexc("#5a6a2a")]))
+    return img
+
+
 ROOMS = {"room_hall": room_hall, "room_workshop": room_workshop, "room_cellar": room_cellar, "room_upstairs": room_upstairs}
 
 # A sample layout per room for the preview: (item id, column).
@@ -1053,6 +1173,8 @@ def rooms():
     style = STYLES["pixel"]
     sprites = {}
     rows = []
+    for k in range(4):  # the Abandoned Shack before each repair (Shack.Stage)
+        room_shack(k).save(os.path.join(dest, "room_shack_%d.png" % k))
     for rid, fn in ROOMS.items():
         img = fn(random.Random(rid))
         img.save(os.path.join(dest, rid + ".png"))

@@ -238,7 +238,25 @@ namespace Lemrov.Save
                 [20] = NailsToSmithing,
                 // v21 -> v22: totems lose their tiers: one totem per wood (totem_oak_3 becomes totem_oak).
                 [21] = OneTotemPerWood,
+                // v22 -> v23: Construction is learned at the Abandoned Shack (Shack.cs). Anyone who already trained it or
+                // furnished a house keeps it: the shack counts as explored and fully repaired.
+                [22] = ShackForBuilders,
             };
+
+        /// <summary>v22 -> v23: a save with Construction XP or a furnished house gets the Abandoned Shack explored and repaired.</summary>
+        static void ShackForBuilders(Dictionary<string, object> d)
+        {
+            var skills = Json.GetObject(d, "skills");
+            var con = skills != null ? Json.GetObject(skills, Home.SkillId) : null;
+            bool built = (con != null && Json.GetDouble(con, "xp") > 0) || Json.GetObject(d, "home") != null;
+            if (!built) return;
+            var map = Json.GetObject(d, "map");
+            if (map == null) d["map"] = map = new Dictionary<string, object>();
+            var pois = Json.GetArray(map, "pois");
+            if (pois == null) map["pois"] = pois = new List<object>();
+            if (!pois.Contains(Shack.PoiId)) pois.Add(Shack.PoiId);
+            d["shackRepairs"] = (long)Shack.RepairCount;
+        }
 
         /// <summary>v21 -> v22: a totem of tier II-V becomes its wood's one totem, wherever the save names it (bank, pockets,
         /// loadouts, actions, queue, proficiency, statistics); counts that land on the same id add up. Two pockets that

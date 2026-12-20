@@ -12,6 +12,17 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Construction is learned at the Abandoned Shack
+- Decision: Construction is an unlock skill. Cartography finds the Abandoned Shack (a point of interest); exploring it
+  teaches Construction and makes the shack your home, in ruins. The first four Construction recipes repair it once each,
+  in order (floor, walls, roof, door); furniture and placing open after the last, when the shack becomes the Hall. The
+  shack goes where the Old Barn was (7,10, Cartography 5); the barn moves to the forest east of camp. Approved the
+  mockup (`mockups/construction-unlock`). Builders from old saves keep their house.
+- Why: the house should be claimed, not given or bought; it gives Cartography an early payoff and the house a story.
+  Placement: "put it where the old barn is and move the old barn into the forest spot".
+- Rejected: buying the house with coins; the shack near camp (11,12) or in the forest (12,10). The forest spot (12,10)
+  holds the Ruined Watchtower, so the barn went one tile south, 12,11.
+
 ## 2026-12-20: Shop Skills tab starts expanded in portrait
 - Decision: in portrait, the Skills tab's groups (Skill upgrades, Crew, Gear) and their sections start open instead of
   closed (a fold the player closed stays closed).

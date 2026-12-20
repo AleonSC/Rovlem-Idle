@@ -213,6 +213,14 @@ namespace Lemrov.Unity.UI
             infoRewards.Clear();
             if (poi == null) return;
             infoRewards.Add(Ui.Text(explored ? "FOUND" : "REWARD", "map-info-rewards-label"));
+            if (poi.Id == Shack.PoiId) // the shack teaches Construction and becomes your home (Shack.cs)
+            {
+                Label learn, home;
+                infoRewards.Add(Banner.IconTag(Art.Skill(Home.SkillId), "Construction", out learn, "map-info-reward", "map-info-reward-skill"));
+                learn.text = "Learn Construction";
+                infoRewards.Add(Banner.IconTag(Art.Skill("home"), "Home", out home, "dim", "map-info-reward"));
+                home.text = "A home";
+            }
             foreach (var d in poi.Reward)
             {
                 var item = game.Content.Item(d.ItemId);

@@ -5,12 +5,14 @@ using Lemrov.Util;
 namespace Lemrov.Save
 {
     // The house (Home.cs): room id → pieces { id, col, ribbons }. Additive: saves without it load an empty house.
+    // shackRepairs: the Abandoned Shack's repairs done (Shack.cs), 0 when absent.
     // Ids are checked against content when the game starts (Home.Normalize).
     public static partial class SaveSerializer
     {
         static void WriteHome(GameState s, Dictionary<string, object> d)
         {
             WriteDecor(s, d);
+            if (s.ShackRepairs > 0) d["shackRepairs"] = (long)s.ShackRepairs;
             if (s.Home.Rooms.Count == 0) return;
             var rooms = new Dictionary<string, object>();
             foreach (var kv in s.Home.Rooms)
@@ -76,6 +78,7 @@ namespace Lemrov.Save
         static void ReadHome(Dictionary<string, object> d, GameState s)
         {
             ReadDecor(d, s);
+            s.ShackRepairs = (int)Math.Max(0, Math.Min(Shack.RepairCount, Json.GetLong(d, "shackRepairs")));
             var rooms = Json.GetObject(d, "home");
             if (rooms == null) return;
             foreach (var kv in rooms)
