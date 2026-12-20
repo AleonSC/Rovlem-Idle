@@ -1,0 +1,32 @@
+.whead{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.whead .frame{width:44px;height:44px}.whead .frame img{width:34px;height:34px}
+.wsearch{flex:1;height:38px;background:var(--deep);border:1px solid var(--bl);display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;color:var(--dim);font-size:13px}
+.wsearch b{color:var(--text);font-weight:600}
+.wsearch .btn{height:26px;margin-left:auto;font-size:11px;padding:0 10px}
+.chips{display:flex;gap:6px;flex-shrink:0}
+.chip{height:24px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;background:var(--p2);border:1px solid var(--border);color:var(--dim)}
+.chip small{color:var(--dim);font-weight:400}
+.chip.selected{border-color:var(--gold);background:var(--p3);color:var(--gb)}
+.res{display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--p2);border:1px solid var(--border);min-width:0}
+.res .well{width:30px;height:30px}.res .well img{width:26px;height:26px}
+.res .t{flex:1;min-width:0}.res .t div:first-child{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .t div:last-child{font-size:10px;color:var(--dim)}
+.res .tag{font-size:9px;padding:0 5px;letter-spacing:1px}
+.res.sel{background:var(--p3);border-color:var(--gold)}
+.res.hit .t div:first-child b{color:var(--gb)}
+.pg{padding:14px 16px}
+.pg h1{font-size:22px;font-weight:800;line-height:1.1}
+.pg .sub{font-size:11px;color:var(--dim);margin-top:2px}
+.pg p{font-size:12px;color:var(--dim);line-height:1.45}
+.stats{display:grid;gap:6px}
+.st{background:var(--deep);border:1px solid var(--border);padding:7px 9px}
+.st .l{font-size:9px;letter-spacing:1.5px;font-weight:700;color:var(--dim);display:flex;align-items:center;gap:4px}.st .l img{width:12px;height:12px}
+.st .v{font-size:18px;font-weight:800;color:var(--text);margin-top:2px}
+.st .b{font-size:10px;color:var(--dim)}.st .b.up{color:var(--good)}
+.give{display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--p2);border:1px solid var(--border);font-size:12px;font-weight:600}
+.give .well{width:28px;height:28px}.give .well img{width:24px;height:24px}
+.give .p{margin-left:auto;color:var(--dim);font-weight:700}
+.give img.c{width:10px;height:10px;margin-left:6px}
+.lk{color:var(--gb);font-weight:700}
+.close{position:absolute;top:8px;right:8px;width:24px;height:24px;border:1px solid var(--bl);background:var(--p2);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
+.vsplit{width:1px;background:var(--border);align-self:stretch}
