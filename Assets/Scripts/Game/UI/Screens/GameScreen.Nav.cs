@@ -134,15 +134,16 @@ namespace Lemrov.Unity.UI
             menuWindow.Close();
             if (game == null) return;
             if (game.Content.SkillList.Count > 0) Art.Set(skillsTabIcon, Art.Skill(game.Content.SkillList[0].Id));
-            var town = NavGroup(list, "Town", "nav.town");
-            AddNav(town, BankKey, null, "Bank");
-            AddNav(town, ShopKey, null, "Shop");
-            AddNav(town, TradingKey, null, "Trading Post"); // once its site on the Cartography map is explored (Tutorial.Reached)
-            var activity = NavGroup(list, "Activity", "nav.activity");
-            AddNav(activity, QueueKey, null, "Queue");
-            AddNav(activity, CombatKey, null, "Combat");
+            // "Activity" was "Town": the fold key stays so saved folds carry over. The queue is a button over the list.
+            var activity = NavGroup(list, "Activity", "nav.town");
+            AddNav(activity, BankKey, null, "Bank");
+            AddNav(activity, ShopKey, null, "Shop");
+            AddNav(activity, TradingKey, null, "Trading Post"); // once its site on the Cartography map is explored (Tutorial.Reached)
             AddNav(activity, HallKey, null, "Reaper's Hall"); // once Beyond the Tear is done (Tutorial.Reached)
-            foreach (var g in NavSections) Section(list, g);
+            // Combat: the fight panel, then the combat skills.
+            var combat = NavGroup(list, "Combat", "nav." + NavKey("Combat"));
+            AddNav(combat, CombatKey, null, "Combat");
+            foreach (var g in NavSections) Section(list, g, g == "Combat" ? combat : null);
             var coll = NavGroup(list, "Collection", "nav.collection");
             AddNav(coll, PetsKey, null, "Pets");
             AddNav(coll, CompletionKey, null, "Completion log");
@@ -214,19 +215,19 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Skill sections of the sidebar and the portrait sheet, in order. Display only: Cartography and Sailing
         /// are gathering skills in the rules but sit under Exploration with Questing.</summary>
-        static readonly string[] NavSections = { "Exploration", "Gathering", "Processing", "Combat skills" };
+        static readonly string[] NavSections = { "Combat", "Exploration", "Gathering", "Processing" };
 
         static string NavSectionOf(SkillDef sk)
         {
             if (sk.Kind == SkillKind.Quest || sk.Id == Cartography.SkillId || sk.Id == Cartography.SeaSkillId) return "Exploration";
-            return sk.Kind == SkillKind.Gathering ? "Gathering" : sk.Kind == SkillKind.Processing ? "Processing" : "Combat skills";
+            return sk.Kind == SkillKind.Gathering ? "Gathering" : sk.Kind == SkillKind.Processing ? "Processing" : "Combat";
         }
 
         /// <summary>Fold key per section; the old kind keys stay so saved folds carry over.</summary>
         static string NavKey(string section)
         {
             return section == "Gathering" ? SkillKind.Gathering.ToString() : section == "Processing" ? SkillKind.Processing.ToString()
-                : section == "Combat skills" ? SkillKind.Combat.ToString() : section;
+                : section == "Combat" ? SkillKind.Combat.ToString() : section;
         }
 
         /// <summary>A sheet tile (portrait): icon, name, level and XP bar. Shares <see cref="NavItem"/> with the sidebar,
@@ -257,9 +258,9 @@ namespace Lemrov.Unity.UI
             return d;
         }
 
-        void Section(VisualElement list, string title)
+        /// <summary>A skill section; <paramref name="body"/> is a group already made (Combat, under its fight panel) or null.</summary>
+        void Section(VisualElement list, string title, VisualElement body)
         {
-            VisualElement body = null;
             foreach (var s in game.Content.SkillList)
             {
                 if (NavSectionOf(s) != title) continue;
@@ -367,10 +368,41 @@ namespace Lemrov.Unity.UI
             content.Add(p.Root);
             p.OnShow();
             foreach (var n in navItems) n.SetSelected(n.Key == key);
+            queueButton.EnableInClassList("selected", key == QueueKey);
             foreach (var kv in panelIcons) kv.Value.EnableInClassList("selected", kv.Key == key);
             // The Skills tab shows the last skill opened.
             if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));
             foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(key));
+        }
+
+        /// <summary>Atop the sidebar, under the profile: the action queue as a button (icon, "QUEUE", then the time left
+        /// and step ("2h 14m · 3/5") while it runs, else the steps waiting), filled from the left as the run goes.
+        /// Collapsed, only the icon shows. Portrait keeps the More sheet's Queue tile.</summary>
+        VisualElement BuildQueueButton()
+        {
+            queueButton = Ui.Div("queue-btn");
+            queueFill = Ui.Div("queue-btn-fill");
+            queueFill.pickingMode = PickingMode.Ignore;
+            queueButton.Add(queueFill);
+            queueButton.Add(Art.Sprite(Art.Skill("queue"), 0, "Queue", "queue-btn-icon"));
+            queueButton.Add(Ui.Text("QUEUE", "queue-btn-label"));
+            queueStatus = Ui.Text("", "queue-btn-status");
+            queueButton.Add(queueStatus);
+            HoverCard.Hint(queueButton, "Action queue");
+            Ui.OnClick(queueButton, e => { if (game != null) Select(QueueKey); });
+            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Queue, queueButton));
+            return queueButton;
+        }
+
+        /// <summary>Each frame: time left and step while the queue runs (and the fill), else the steps waiting.</summary>
+        void RefreshQueueButton(GameState st)
+        {
+            bool running = st.QueueActive != null;
+            Ui.SetText(queueStatus, running ? Format.Duration(game.QueueSecondsPlanned) + " · " + game.QueueStep + "/" + game.QueueSteps
+                : st.Queue.Count > 0 ? st.Queue.Count + " waiting" : "");
+            queueButton.EnableInClassList("active", running);
+            float pct = running ? (float)(100 * game.QueueRunProgress) : 0f;
+            if (Mathf.Abs(pct - queueFillPct) >= 0.1f) { queueFillPct = pct; queueFill.style.width = Length.Percent(pct); }
         }
 
         /// <summary>The bottom tab (portrait) a panel belongs to.</summary>

@@ -178,6 +178,7 @@ static partial class Tests
         Run("Thieving: ranks and kinds of job", TheftKinds);
         Run("Thieving: a lockpick per chest attempt", ChestPicks);
         Run("Queue: steps run in order", QueueSteps);
+        Run("Queue: step count and progress of a run", QueueRunCount);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
         Run("Bank: lock and sell all unlocked", BankLockSell);

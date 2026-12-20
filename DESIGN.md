@@ -302,7 +302,7 @@ and, at 99, gloves with a perk of their own.
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
 
 ## Helpers
-- **Action queue**: line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for
+- **Action queue** (a button under the profile: time left, step 3/5, filling as the run goes): line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for
   the nth hour: 500, 2,000, 4,500 ... 200,000; 1.435M for all), up to 24 hours. Steps already planned past the cap
   (older saves) keep their time; nothing new fits until they run down. Each step has a time cap and a goal, and ends at whichever comes
   first: time only, a level, a count (actions or kills, N of any item collected, N of an item used up), or until an
@@ -337,7 +337,7 @@ training supplies (rations, training ammo and gear), cosmetics, pet training, ac
 
 ## Trading Post
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end
-of the tutorial. Exploring it adds a Trading Post entry under Town. One stall per gathering or processing skill (an item
+of the tutorial. Exploring it adds a Trading Post entry under Activity. One stall per gathering or processing skill (an item
 belongs to the skill whose lowest-level node makes it):
 - **Buy**: each stall sells every tier of its skill's goods at 2× their value, the same price for everyone, but not
   all at once: every 4 hours (midnight, 4 AM, 8 AM... local time) each stall restocks with a new pick of a third of its

@@ -201,6 +201,7 @@ namespace Lemrov.Save
             d["queue"] = queue;
             if (s.QueueActive != null) d["queueActive"] = QueueToJson(s.QueueActive);
             d["queueHours"] = (long)s.QueueHoursBought;
+            if (s.QueueRunDone > 0) { d["queueRunDone"] = (long)s.QueueRunDone; d["queueRunSeconds"] = s.QueueRunSeconds; }
         }
 
         /// <summary>Cosmetics, theme colours and the player's look.</summary>
@@ -725,6 +726,8 @@ namespace Lemrov.Save
                     if (e != null) s.Queue.Add(e);
                 }
             s.QueueActive = QueueFromJson(Json.GetObject(d, "queueActive"));
+            s.QueueRunDone = Math.Max(0, Json.GetInt(d, "queueRunDone"));
+            s.QueueRunSeconds = Math.Max(0, Json.GetDouble(d, "queueRunSeconds"));
             s.QueueHoursBought = Math.Max(0, Math.Min(GameRules.QueueMaxHours - GameRules.QueueBaseHours, Json.GetInt(d, "queueHours")));
         }
 
