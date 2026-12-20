@@ -689,7 +689,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   bank and taking it down puts it back (`OwnedCount` counts placed pieces). Rooms open through door pieces
   (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
-  against that monster. `Home.Normalize` cleans a loaded house. The panel opens from the top bar (`#home`).
+  against that monster. `Home.Normalize` cleans a loaded house. The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
   Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
@@ -870,7 +870,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   collapses it to a thin rail (saved), then the Queue button (`BuildQueueButton`: while it runs, time left and step
   "2h 14m · 3/5" (`Game.QueueStep`/`QueueSteps`) and a fill (`QueueRunProgress`, from `State.QueueRunDone`/
   `QueueRunSeconds`: this run's finished steps, saved; reset when the queue starts from a stop); else steps waiting;
-  the icon alone when collapsed). Sections: Activity (Bank, Shop, Trading Post, Reaper's Hall; fold key
+  the icon alone when collapsed). Sections: Activity (Bank, Shop, Trading Post, Home, Reaper's Hall; fold key
   `nav.town`), Combat (the Combat panel, then the combat skills), Exploration, Gathering, Processing, Collection. On a portrait screen the root gets the `.portrait` class
   and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu
   holds a 3x2 grid (Daily, Appearance, Settings / Achievements, Pets, Completion) and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes

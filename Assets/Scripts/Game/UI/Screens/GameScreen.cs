@@ -170,11 +170,6 @@ namespace Lemrov.Unity.UI
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
-            PanelIcon(topIconsRight, HomeKey, "Home");
-            panelIcons[HomeKey].AddToClassList("home-btn"); // portrait hides it: Home is a More tile there
-            var homeLock = Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "top-icon-lock"); // shown while the shack isn't found (.locked)
-            homeLock.pickingMode = PickingMode.Ignore;
-            panelIcons[HomeKey].Add(homeLock);
             PanelIcon(topIconsRight, AppearanceKey, "Appearance");
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
@@ -608,7 +603,7 @@ namespace Lemrov.Unity.UI
                 toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
         }
 
-        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings; Home is a More tile) and the profile box into the ☰ menu (Gear
+        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings) and the profile box into the ☰ menu (Gear
         /// and Potions are More tiles; USS hides the left icons and the search box); landscape puts them back where they were
         /// built (icons beside the action box, profile atop the sidebar).</summary>
         public override void SetPortrait(bool on)
@@ -885,7 +880,6 @@ namespace Lemrov.Unity.UI
                 if (n.SkillId != null) n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
             }
             RefreshQueueButton(st);
-            panelIcons[HomeKey].EnableInClassList("locked", !Shack.Learned(st)); // the house is the Abandoned Shack, once found
             tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0);
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);

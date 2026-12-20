@@ -139,6 +139,7 @@ namespace Lemrov.Unity.UI
             AddNav(activity, BankKey, null, "Bank");
             AddNav(activity, ShopKey, null, "Shop");
             AddNav(activity, TradingKey, null, "Trading Post"); // once its site on the Cartography map is explored (Tutorial.Reached)
+            AddNav(activity, HomeKey, null, "Home"); // once the Abandoned Shack is found (Tutorial.Reached)
             AddNav(activity, HallKey, null, "Reaper's Hall"); // once Beyond the Tear is done (Tutorial.Reached)
             // Combat: the fight panel, then the combat skills.
             var combat = NavGroup(list, "Combat", "nav." + NavKey("Combat"));
@@ -175,7 +176,7 @@ namespace Lemrov.Unity.UI
             // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; Statistics and the wiki are
             // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
-            AddTile(moreGrid, moreSheet, HomeKey, null, "Home"); // the ☰ menu's Home icon is hidden in portrait
+            AddTile(moreGrid, moreSheet, HomeKey, null, "Home"); // once the Abandoned Shack is found
             reachTiles.Clear();
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, ActionTile(moreGrid, "gear", "Gear", OpenGear)));

@@ -177,8 +177,8 @@ and, at 99, gloves with a perk of their own.
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
-  LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and the Home button
-  is greyed with a padlock (it opens on the same steps). The shack is a Cartography point of interest on the fields
+  LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
+  hidden from the sidebar's Activity section until then. The shack is a Cartography point of interest on the fields
   north-west of camp (tile 7,10, Cartography 5; Hale mentions it at the end of the tutorial). Exploring it (reward:
   Learn Construction, a home, 300 coins, 20 Planks) plays the NEW SKILL moment and makes the shack your Home, in ruins
   (holes in the floor, gaps in the walls, a hole in the roof, an empty doorway). Its first four recipes are one-time
