@@ -41,6 +41,8 @@ Entry format:
 - Decision: Melee attacks every 3.0s at level 1 down to 2.0s at 99 (straight line), Archery and Sorcery in proportion
   (2.5s-1.67s, 3.75s-2.5s), so today's speeds land around level 50. A floor of 1.0s on any attack. Weapons and gear
   that change speed come later. Drop rates stay as they are (owner: "no keep the drop rates").
+  The Training Yard dummies are exempt from the 50% signature-material floor (owner: "Exempt the dummy"; the slower
+  level-1 swings left the Armoured Dummy's ore at 48%).
 - Why: owner: "combat attack times should be based on your respective combat skill level"; picked Claude's suggested
   numbers ("Build attack speed").
 
