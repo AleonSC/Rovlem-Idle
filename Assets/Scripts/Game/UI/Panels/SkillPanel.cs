@@ -105,8 +105,11 @@ namespace Lemrov.Unity.UI
         /// <summary>Sailing: the vessel you're working, moored or at sea, as layers over the backdrop (null otherwise).</summary>
         SailingBackdrop sailing;
         string sailedVessel, sailBlurShown;
-        UnityEngine.Color sailBlurTint = UnityEngine.Color.white;
-        int sailBlurCount = -1;
+        /// <summary>Farming: a living farm through the day, as layers over the backdrop (null otherwise).</summary>
+        FarmBackdrop farm;
+        /// <summary>The hour's tint last given the cards' blurs (Sailing, Farming) and to how many (change-only).</summary>
+        UnityEngine.Color blurTint = UnityEngine.Color.white;
+        int blurTintCount = -1;
         /// <summary>Scenes that change cross-fade (null for other skills): two layers, the backdrop and a twin over it, each
         /// with its own blur behind every card; a change fills the hidden one and fades to it (FadeTo, StepFade).
         /// Fishing: the water under the spot you fish, its catch swimming in it (each layer has its own fish); Woodcutting:
@@ -518,6 +521,11 @@ namespace Lemrov.Unity.UI
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
                 if (skill.Id == "sailing") sailing = new SailingBackdrop(backdrop);
+                if (skill.Id == "farming")
+                {
+                    farm = new FarmBackdrop(backdrop);
+                    nodeArea.AddToClassList("bright-backdrop"); // the owner wants the farm brighter than other scenes
+                }
                 windowLight = WindowLight.Load("BackdropLight", skill.Id);
                 if (windowLight != null)
                 {
@@ -1002,10 +1010,16 @@ namespace Lemrov.Unity.UI
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(tex);
                 }
             }
-            var tint = Step(sailing.Tint);
-            if (tint == sailBlurTint && blurs.Count == sailBlurCount) return;
-            sailBlurTint = tint;
-            sailBlurCount = blurs.Count;
+            TintBlurs(sailing.Tint);
+        }
+
+        /// <summary>The cards' blurs take the hour's light (change-only; cards added later too).</summary>
+        void TintBlurs(UnityEngine.Color c)
+        {
+            var tint = Step(c);
+            if (tint == blurTint && blurs.Count == blurTintCount) return;
+            blurTint = tint;
+            blurTintCount = blurs.Count;
             foreach (var b in blurs) b.El.style.unityBackgroundImageTintColor = tint;
         }
 
@@ -1077,6 +1091,10 @@ namespace Lemrov.Unity.UI
             if (sailing != null && backdropShown == 1)
             {
                 try { RefreshSailing(); } catch (Exception e) { UiRoot.Report(e); }
+            }
+            if (farm != null && backdropShown == 1)
+            {
+                try { farm.Tick(UnityEngine.Time.unscaledDeltaTime); TintBlurs(farm.Tint); } catch (Exception e) { UiRoot.Report(e); }
             }
             if (sceneLayers != null && backdropShown == 1)
             {

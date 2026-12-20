@@ -15,6 +15,7 @@ from . import backdrop_portrait as portrait
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
+from . import farm_backdrop
 from . import forage_scenes
 from . import library
 from . import pantry
@@ -31,7 +32,6 @@ BACKDROPS = {
     "foraging": gathering.foraging,
     "thieving": gathering.thieving,
     "cartography": gathering.cartography,
-    "farming": gathering.farming,
     "husbandry": lambda rng: barn.backdrop(12),  # noon; barn.py draws it every half hour (WINDOW_LIGHT)
     "smithing": lava.smithing,
     "cooking": workshops.cooking,
@@ -75,6 +75,11 @@ def backdrops():
     voyage.still("day", None).filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, "sailing.png"))  # no vessel
     imgs.append(("sailing", img))
     voyage.build(BLUR)
+    # Farming: a living farm in layers (Art/Farm, farm_backdrop.py; FarmBackdrop.cs moves them), and it by day as a still.
+    img = farm_backdrop.still("day")
+    img.save(os.path.join(d, "farming.png"))
+    imgs.append(("farming", img))
+    farm_backdrop.build(BLUR)  # and its blur, without the hens
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)
@@ -146,4 +151,7 @@ def backdrops():
     print(path)
     path = os.path.join(OUT, "voyage_sheet.png")
     voyage.sheet().save(path)
+    print(path)
+    path = os.path.join(OUT, "farm_sheet.png")
+    farm_backdrop.sheet().save(path)
     print(path)

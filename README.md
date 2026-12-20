@@ -1115,6 +1115,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
   the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
   `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
+  Farming's backdrop is a living farm built from layers the same way (`Scenes/FarmBackdrop`; `Art/Farm` from
+  `art/farm_backdrop.py`, `farm.txt` saying where each sits and the clouds' and smoke's colours per look): the sky at
+  the four looks blended for the hour, the land tinted, DayNight's sun and moon behind drifting clouds (`cloud_<n>_hi/body/shade`).
+  Looping frames: the windmill's `sail_<nn>`, `wheat_<nn>` (gusts), `scarecrow_<nn>`, `vane_<n>`. By day hens, a flock
+  (`birds_<n>`), now and then a crow that lands on the scarecrow's shoulder (`crow_*`) and a cow that walks in, grazes by the
+  fence and leaves (`cow_*`); chimney smoke (`puff`); dawn mist (`mist_<n>`); after dark `windows`, the flickering `lantern`,
+  the `owl`, `firefly` sprites and a falling star (`shooting`). The cards' blur (`BackdropBlur/farming`) is the farm by day
+  without the hens, tinted for the hour. Both layered scenes (Sailing, Farming) set their backdrop to full opacity and end
+  with a `.backdrop-veil` (80% of `--bg`): UI Toolkit fades each child by its parent's opacity on its own, so layers at
+  the backdrop's 0.2 would show through each other and wash the scene out. Farming's shows brighter (`.bright-backdrop`
+  on the node area: a lighter veil and stronger card blurs).
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
   `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes
