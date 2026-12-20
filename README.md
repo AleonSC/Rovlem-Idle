@@ -766,8 +766,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the nodes you can do: locked cards are hidden); after it, all, except
   Pets (a pet found) and Achievements (one unlocked); Quests always show. Saved under `"tutorial"`; a save
   without it is from before the tutorial and loads finished. Dev panel (F1): Restart tutorial, Tutorial: next step.
-- **UI tour** (`Core/Tutorial/UiTour.cs`, `UiTourOffer`, `UiTourOverlay`, `GameScreen.Tour.cs`): finishing First Day
-  (not skipping it) puts `UiTour.Pending` in the tutorial's saved tip set; once nothing else is up, Hale offers the tour
+- **UI tour** (`Core/Tutorial/UiTour.cs`, `UiTourOffer`, `UiTourOverlay`, `GameScreen.Tour.cs`): ending First Day
+  (finishing, skipping or declining it) puts `UiTour.Pending` in the tutorial's saved tip set; once nothing else is up, Hale offers the tour
   and the key is removed. The tour opens a skill page (the one being trained, else Woodcutting) and walks `UiTour.Steps`:
   each lights its targets (`scene-card`, the node cards' block, then the scene, the active `node-card` and the action
   box) through holes in a veil painted in code, with Hale's callout beside them. Settings → General → UI tour replays it.
