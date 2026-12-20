@@ -1317,8 +1317,8 @@ static partial class Tests
     }
 
     /// <summary>
-    /// Forge pace (GameRules.ForgeExtraBar): a Smithing recipe made from bars takes its bar's smelt time plus
-    /// ForgeExtraBar of it per extra bar, and pays each bar's smelting XP. A sword is never quicker than its bar.
+    /// Forge pace (GameRules.ForgeTime): a Smithing recipe made from bars takes ForgeTime times its bar's smelt time,
+    /// whatever the item, and pays each bar's smelting XP. A sword is never quicker than its bar.
     /// </summary>
     static void ForgePace()
     {
@@ -1328,7 +1328,6 @@ static partial class Tests
         {
             if (n.Id.StartsWith("smelt_") || n.QuestId != null) continue;
             double slowest = 0, xp = 0;
-            long bars = 0;
             foreach (var i in n.Inputs)
             {
                 NodeDef smelt = null;
@@ -1336,17 +1335,16 @@ static partial class Tests
                 Check(smelt != null, n.Id + " is made from smelted bars");
                 if (smelt == null) continue;
                 slowest = Math.Max(slowest, smelt.ActionSeconds);
-                bars += i.Count;
                 xp += i.Count * smelt.Xp;
             }
             Check(n.ActionSeconds >= slowest, n.Id + " takes " + n.ActionSeconds + "s, its bar " + slowest + "s");
-            Check(Math.Abs(n.ActionSeconds - slowest * (1 + GameRules.ForgeExtraBar * (bars - 1))) < 0.06 && Math.Abs(n.Xp - xp) < 0.06,
+            Check(GameRules.ForgeTime >= 1 && Math.Abs(n.ActionSeconds - slowest * GameRules.ForgeTime) < 0.06 && Math.Abs(n.Xp - xp) < 0.06,
                 n.Id + ": " + n.ActionSeconds + "s, " + n.Xp + " xp");
             forged++;
         }
         Check(forged > 50, "gear, lockpicks, nails and workplaces are paced: " + forged);
-        // A platebody (5 bars) takes twice a sword, not five times.
-        Check(Math.Abs(content.Node("smithing", "smith_steel_platebody").ActionSeconds - 2 * content.Node("smithing", "smith_steel_sword").ActionSeconds) < 0.06, "platebody is 2x a sword");
+        // A platebody (5 bars) takes as long as a sword.
+        Check(content.Node("smithing", "smith_steel_platebody").ActionSeconds == content.Node("smithing", "smith_steel_sword").ActionSeconds, "platebody takes a sword's time");
     }
 
     /// <summary>

@@ -14,8 +14,9 @@ Entry format:
 
 ## 2026-12-20: Smithing times: a gentle tier curve, forging never quicker than its bar
 - Decision: smelting gets a written curve, a little slower each tier (copper 3.0s up to astralite 6.0s), instead of
-  following how long the ore takes to mine. Forging takes the bar's smelt time plus a quarter per extra bar (sword 1x,
-  platebody 2x), paying each bar's smelting XP. Covers gear, lockpicks, nails and workplaces.
+  following how long the ore takes to mine. Forging any item takes 1.5x its bar's smelt time, whatever the item, paying
+  each bar's smelting XP (owner: "I want smithing items from the bar to be 50% slower than the bar no matter what
+  item it is"). Covers gear, lockpicks, nails and workplaces.
 - Why: owner asked "Does it make sense that a sword takes less time to make than the bar it's made from?"; then "I
   don't want steel to take that long in general" and "I like the idea of higher levelled stuff taking a bit longer but
   I don't think it should be that much of a disparity".

@@ -169,8 +169,8 @@ namespace Lemrov
 
         /// <summary>
         /// Times and pays every Smithing recipe made from bars (gear, lockpicks, nails, workplaces) off smelting those
-        /// bars: it takes the slowest bar's smelt time, plus GameRules.ForgeExtraBar of it for every bar after the first,
-        /// and pays each bar's smelting XP, so every bar gives the same XP whatever it becomes. The times and XP written
+        /// bars: it takes GameRules.ForgeTime times the slowest bar's smelt time, whatever the item or bar count, and pays
+        /// each bar's smelting XP, so every bar gives the same XP whatever it becomes. The times and XP written
         /// on these recipes are placeholders. Quest nodes keep their own.
         /// </summary>
         static void ForgePace(GameContent c)
@@ -183,18 +183,16 @@ namespace Lemrov
             {
                 if (n.Inputs.Count == 0 || n.QuestId != null || IsSmelt(n)) continue;
                 double slowest = 0, xp = 0;
-                long bars = 0;
                 bool allBars = true;
                 foreach (var i in n.Inputs)
                 {
                     NodeDef s;
                     if (!smelt.TryGetValue(i.ItemId, out s)) { allBars = false; break; }
                     slowest = Math.Max(slowest, s.ActionSeconds);
-                    bars += i.Count;
                     xp += i.Count * s.Xp;
                 }
                 if (!allBars) continue;
-                n.ActionSeconds = Math.Round(slowest * (1 + GameRules.ForgeExtraBar * (bars - 1)), 1);
+                n.ActionSeconds = Math.Round(slowest * GameRules.ForgeTime, 1);
                 n.Xp = Math.Round(xp, 1);
             }
         }
