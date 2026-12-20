@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: A dock-chores backdrop (mockups/dock-chores-backdrop)
+- Decision: build the mockup as is: while a dock chore runs, the merchant ship stays moored at a busy pier (gangplank,
+  kegs, crates) and a small deckhand in a red cap loops the chore, following the time of day.
+- Why: "Build it as is", then "merge after".
+- Rejected: a closer view with a bigger deckhand (offered as the alternative).
+
 ## 2026-12-20: Sailing dock chores push the crew jobs back (mockups/sailing-dock-chores)
 - Decision: five dock chores open Sailing (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4, Loading the
   Ship 6, Tarring the Hull 8), and the Harbour Ferry Shiphand moves from Lv 1 to 10 and the Fishing Boat Shiphand

@@ -1025,9 +1025,10 @@ namespace Lemrov.Unity.UI
         {
             var doing = game.CurrentAction as SkillAction;
             var n = doing != null && doing.Skill == skill ? doing.Node : null;
-            if (n != null && n.Group == ContentDb.DockChores) n = null; // a dock chore is worked on the quay: the vessel stays moored
+            string chore = null;
+            if (n != null && n.Group == ContentDb.DockChores) { chore = n.Id; n = null; } // on the quay: the merchant stays moored
             if (n != null) sailedVessel = SailingBackdrop.VesselOf(n);
-            sailing.Tick(UnityEngine.Time.unscaledDeltaTime, n, sailedVessel ?? BestVessel());
+            sailing.Tick(UnityEngine.Time.unscaledDeltaTime, n, sailedVessel ?? BestVessel(), chore);
             if (sailing.BlurId != sailBlurShown)
             {
                 sailBlurShown = sailing.BlurId;

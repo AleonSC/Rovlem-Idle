@@ -141,6 +141,12 @@ static partial class Tests
             if (sk.Kind == SkillKind.Gathering)
                 foreach (var n in sk.Nodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
         }
+        // Sailing's dock chores: the busy quay and a deckhand at each chore on the backdrop (art/dock_quay.py FRAMES).
+        if (!File.Exists(art + "Voyage/quay.png")) missing.Add("Voyage/quay");
+        foreach (var n in content.Skill("sailing").Nodes)
+            if (n.Group == ContentDb.DockChores)
+                for (int f = 0; f < 8; f++)
+                    if (!File.Exists(art + "Voyage/chore_" + n.Id + "_" + f + ".png")) missing.Add("Voyage/chore_" + n.Id + "_" + f);
         // Every non-combat skill has a work scene: background, worker clips per tool tier, and each node's clips
         // (WorkScene.Verbs / anim.py SKILL_VERB; trees and rocks also deplete, NPCs have a "caught" alert).
         foreach (var sk in content.SkillList)

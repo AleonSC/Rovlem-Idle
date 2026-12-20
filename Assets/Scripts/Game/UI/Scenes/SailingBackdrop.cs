@@ -13,6 +13,9 @@ namespace Lemrov.Unity.UI
     /// the harbour back in from the left, the vessel fading out and back in at its new place. Everything follows the time of day
     /// (<see cref="DayLight"/>): each layer is drawn at the four looks and the two the hour falls between are blended;
     /// the sun or moon crosses the sky behind drifting clouds; lanterns light up after dark. Layers: Art/Voyage (Tools/ArtGen art/voyage.py).
+    /// While you work a dock chore (mockups/dock-chores-backdrop) the merchant ship stays moored, the quay is busy (a
+    /// gangplank, kegs and crates) and a deckhand does the chore over and over (Art/Voyage quay, chore_&lt;node&gt;_&lt;f&gt;:
+    /// art/dock_quay.py).
     /// Built inside SkillPanel's backdrop element, so its opacity and cropping apply. Display only, on UI time.
     /// </summary>
     public sealed class SailingBackdrop
@@ -36,6 +39,11 @@ namespace Lemrov.Unity.UI
         static readonly int[] PierLampX = { 91, 197 };
         const int PierLampY = 96, LampSize = 32;
         const float CloudMargin = 50f;
+        // A dock chore's deckhand (dock_quay.py FRAMES), looped; the quay and deckhand fade in and out over QuayFade.
+        const int ChoreFrames = 8;
+        const float ChoreFps = 4.5f, QuayFade = 0.6f;
+        /// <summary>The vessel moored while you work a dock chore: the quay's art is drawn round it.</summary>
+        public const string ChoreVessel = "merchant";
         static readonly string[] Looks = { "night", "dawn", "day", "dusk" }; // DayLight.Night .. Dusk
         /// <summary>How lit the lanterns are at each look (as the lamps drawn into the scene: voyage.py LAMPS).</summary>
         static readonly float[] Lamps = { 1f, 0.35f, 0f, 0.6f };
@@ -93,6 +101,9 @@ namespace Lemrov.Unity.UI
         readonly Texture2D[] gullTex = new Texture2D[2];
         readonly List<Cloud> clouds = new List<Cloud>();
         readonly VisualElement[] pierLamps = new VisualElement[2];
+        readonly VisualElement quay, choreLayer;
+        string wantChore, choreId, choreShown;
+        float quayAlpha;
         /// <summary>Each look's cloud colours (clouds.txt): body, lit underside, storm cloud.</summary>
         readonly Color[,] cloudColours = new Color[4, 3];
         readonly Color[] cloudShown = new Color[3];
@@ -164,6 +175,9 @@ namespace Lemrov.Unity.UI
                 gulls.Add(g);
             }
             foreach (var s in slots) { s.Pier[0] = Layer(); s.Pier[1] = Layer(); }
+            quay = Layer(); // on the pier, in front of the moored merchant
+            quay.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "quay"));
+            choreLayer = Layer();
             var lampTex = Art.Load("Voyage", "pier_lamp");
             for (int i = 0; i < pierLamps.Length; i++)
             {
@@ -231,9 +245,12 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Moves the scene on. <paramref name="voyage"/>: the Sailing node being worked (null: none);
-        /// <paramref name="idle"/>: the vessel to moor while there's none.</summary>
-        public void Tick(float dt, NodeDef voyage, string idle)
+        /// <paramref name="idle"/>: the vessel to moor while there's none; <paramref name="chore"/>: the dock chore being
+        /// worked (null: none), shown on the quay while the <see cref="ChoreVessel"/> is moored.</summary>
+        public void Tick(float dt, NodeDef voyage, string idle, string chore)
         {
+            wantChore = voyage == null ? chore : null;
+            if (wantChore != null) { choreId = wantChore; idle = ChoreVessel; }
             dt = Mathf.Min(dt, 0.1f);
             dtShown = dt;
             time += dt;
@@ -250,6 +267,8 @@ namespace Lemrov.Unity.UI
             }
             Step();
             StepFade(dt);
+            bool quayOn = wantChore != null && kind == ChoreVessel && phase == Phase.Harbour;
+            quayAlpha = Mathf.MoveTowards(quayAlpha, quayOn ? 1f : 0f, dt / QuayFade);
             crest = (crest + CrestPxPerSec * dt) % SceneW;
             wakeTime += dt;
             Hour();
@@ -374,6 +393,8 @@ namespace Lemrov.Unity.UI
                     Place(sl.Crests[i], 0, 0, SceneW, SceneH);
                 }
             Place(vignette, 0, 0, SceneW, SceneH);
+            Place(quay, 0, 0, SceneW, SceneH);
+            Place(choreLayer, 0, 0, SceneW, SceneH);
             Place(beam, LampX - BeamR, LampY - BeamR, BeamR * 2, BeamR * 2);
             for (int i = 0; i < pierLamps.Length; i++)
                 Place(pierLamps[i], PierLampX[i] - LampSize / 2, PierLampY - LampSize / 2, LampSize, LampSize);
@@ -399,7 +420,8 @@ namespace Lemrov.Unity.UI
             switch (phase)
             {
                 case Phase.Harbour:
-                    vx = MooredX; vwl = MooredWl + bobPort; vpitch = 0f; sail = 0; vwake = 0f;
+                    // Steady while a chore is drawn round it, so the deckhand on deck doesn't float off it.
+                    vx = MooredX; vwl = MooredWl + (wantChore != null || quayAlpha > 0f ? 0f : bobPort); vpitch = 0f; sail = 0; vwake = 0f;
                     break;
                 case Phase.Departing:
                 {
@@ -474,6 +496,8 @@ namespace Lemrov.Unity.UI
                 harbourShown = harbourX; harbourScale = scale;
                 var t = new Translate(harbourX * scale, 0f);
                 beam.style.translate = t;
+                quay.style.translate = t;
+                choreLayer.style.translate = t;
                 foreach (var l in pierLamps) l.style.translate = t;
             }
             float shift = -Mathf.Floor(crest);
@@ -489,6 +513,8 @@ namespace Lemrov.Unity.UI
                 foreach (var sl in slots) foreach (var c in sl.Crests) c.style.unityBackgroundImageTintColor = tint;
                 vessel.style.unityBackgroundImageTintColor = tint;
                 wake.style.unityBackgroundImageTintColor = tint;
+                quay.style.unityBackgroundImageTintColor = tint;
+                choreLayer.style.unityBackgroundImageTintColor = tint;
             }
             Orbs();
             Clouds(stormW);
@@ -517,6 +543,20 @@ namespace Lemrov.Unity.UI
             string wt = kind + "_" + wf;
             if (wt != wakeShown) { wakeShown = wt; Tex(wake, Art.Load("Voyage", "wake_" + wt)); }
             Opacity(wake, vwake * valpha);
+            DrawChore(harbourW);
+        }
+
+        /// <summary>The busy quay and the deckhand at their chore, looping (change-only), faded with the harbour.</summary>
+        void DrawChore(float harbourW)
+        {
+            float a = quayAlpha * harbourW;
+            Opacity(quay, a);
+            Opacity(choreLayer, a);
+            if (a <= 0f || choreId == null) return;
+            string tex = choreId + "_" + Mathf.FloorToInt(time * ChoreFps) % ChoreFrames;
+            if (tex == choreShown) return;
+            choreShown = tex;
+            Tex(choreLayer, Art.Load("Voyage", "chore_" + tex));
         }
 
         /// <summary>Shifts a slot's layers <paramref name="x"/> scene px sideways (change-only).</summary>

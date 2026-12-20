@@ -1,4 +1,4 @@
-# Sailing: a backdrop for the dock chores (mockup only)
+# Sailing: a backdrop for the dock chores (built as is: art/dock_quay.py, SailingBackdrop)
 
 While you work a dock chore the backdrop stays at the harbour (it never casts off), but the quay comes alive:
 the merchant ship you're working on is moored at the pier, a gangplank runs up to its deck, kegs and crates are
