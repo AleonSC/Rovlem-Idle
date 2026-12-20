@@ -190,7 +190,7 @@ namespace Lemrov
             stalker.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
             stalker.Drops.Add(new Drop("rift_ring", 1, 1, 0.005));
 
-            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 330, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
+            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 350, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
             titan.Drops.Add(new Drop("bones", 5, 10));
             titan.Drops.Add(new Drop("coins", 1839, 4179, 0.9));
             titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.667));

@@ -74,7 +74,7 @@ namespace Lemrov
                 string armourStyle = Gear.ArmourStyle(e);
                 if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
                 if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
-                    o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
+                    o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId, st.Level(e.SkillId))) + " attacks at your level, ×"
                         + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
                 if (e.NoAmmo)
                     o.Add("Tier 0", e.SkillId == SkillIds.Melee ? "a starter weapon: one of each, dropped by Training Yard dummies, never crafted"
@@ -412,7 +412,8 @@ namespace Lemrov
             if (CombatStyle.IsStyle(s.Id))
             {
                 if (string.IsNullOrEmpty(s.HowTo)) p.Summary = s.Name + " is a combat style: wear a " + s.Name + " weapon to fight with it. It trains by fighting.";
-                o.Add("Attacks every", Format.Seconds(CombatStyle.AttackSeconds(s.Id)) + "  ·  ×" + CombatStyle.DamageMultiplier(s.Id).ToString("0.##", CultureInfo.InvariantCulture) + " max hit");
+                o.Add("Attacks every", Format.Seconds(CombatStyle.AttackSeconds(s.Id, st.Level(s.Id))) + " at your level (" + Format.Seconds(CombatStyle.AttackSeconds(s.Id, 1))
+                    + " at 1, " + Format.Seconds(CombatStyle.AttackSeconds(s.Id, XpTable.MaxLevel)) + " at 99)  ·  ×" + CombatStyle.DamageMultiplier(s.Id).ToString("0.##", CultureInfo.InvariantCulture) + " max hit");
                 o.Add("Skill points", Talents.PointsFree(c, st, s.Id) + " to spend  ·  " + Talents.PointsSpent(c, st, s.Id) + " spent  ·  1 every "
                     + GameRules.LevelsPerSkillPoint + " levels", null, Talents.PointsFree(c, st, s.Id) > 0 ? ToneGood : 0);
                 var ws = p.NewSection("Weapons");

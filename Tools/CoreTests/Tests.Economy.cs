@@ -161,7 +161,7 @@ static partial class Tests
         Check(s.State.Stats.Get(Stat.WishOrbsFound) >= 1, "skilling finds orbs");
         var f = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); f.DevOpenAllAreas();
         f.StartCombat("chicken", out why);
-        f.Tick(2.5);
+        f.Tick(3.1);
         Check(f.State.Stats.Get(Stat.WishOrbsFound) >= 1, "combat finds orbs");
 
         // Unlucky: none.
@@ -1397,7 +1397,7 @@ static partial class Tests
     /// <summary>
     /// Combat's drops of other skills' materials (all cargo: a scouting report doesn't roll them again) stay at most at
     /// 75% of their own skill's rate at the monster's combat level, and each monster that drops any has one or two
-    /// signature materials at 50-75%. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
+    /// signature materials at 50-75% (the Training Yard's dummies need none). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
     /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
     static bool IsGem(string itemId) { return Array.Exists(ContentDb.Gems, g => g.Id == itemId); }
@@ -1427,7 +1427,9 @@ static partial class Tests
                 Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
                 Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
             }
-            Check(materials == 0 || (signature >= (gems ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+            // The Training Yard's dummies are exempt from the 50% floor (owner's call): at their low levels swings are slow.
+            bool dummy = content.AreaOf(m.Id) != null && content.AreaOf(m.Id).Id == "training_yard";
+            Check(materials == 0 || (signature >= (gems || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
     }
 

@@ -465,7 +465,7 @@ static partial class Tests
             g.State.Bank.Add(ItemIds.Coins, 100000000);
             string why;
             for (int i = 0; i < levels; i++) Check(g.Buy("melee_knowhow", out why), "buy training " + i + ": " + why);
-            Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.PlayerAttackSeconds / (1 + 0.05 * levels)) < 1e-9, "swing time at " + levels);
+            Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - CombatStyle.AttackSeconds(SkillIds.Melee, g.State.Level(SkillIds.Melee)) / (1 + 0.05 * levels)) < 1e-9, "swing time at " + levels);
             g.StartCombat("chicken", out why);
             g.Tick(600);
             return g.State.Stats.Get(Stat.SkillActions(SkillIds.Melee));
@@ -634,7 +634,7 @@ static partial class Tests
         g.State.Bank.Add("shrimp", 500); g.SetFood("shrimp"); // and food: no HP regen
         Check(g.Equip("bow_normal", out why), "wear a bow at Archery 1: " + why);
         Check(CombatStyle.Of(content, g.State) == SkillIds.Ranged, "a bow is ranged");
-        Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.RangedAttackSeconds) < 1e-9, "ranged attack speed");
+        Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - CombatStyle.AttackSeconds(SkillIds.Ranged, 1)) < 1e-9 && Math.Abs(CombatStyle.AttackSeconds(SkillIds.Ranged, 1) - GameRules.RangedAttackSeconds * 1.25) < 1e-9, "ranged attack speed");
         int swings = 0;
         g.CombatHit += h => { if (h.ByPlayer) { swings++; Check(h.StyleId == CombatStyle.Of(content, g.State), "hit names its style"); } };
         g.StartCombat("chicken", out why);
@@ -643,14 +643,16 @@ static partial class Tests
         Check(st.Skill(SkillIds.Ranged).Xp > 0 && st.Skill(SkillIds.Hitpoints).Xp > 0, "ranged and hitpoints train");
         Check(st.Skill(SkillIds.Melee).Xp == 0 && st.Skill(SkillIds.Magic).Xp == 0, "the other styles don't");
         Check(st.Stats.Get(Stat.SkillActions(SkillIds.Ranged)) == swings && st.Stats.Get(Stat.SkillActions(SkillIds.Melee)) == 0, "attacks counted for the style");
-        Check(Math.Abs(st.Stats.Get(Stat.SkillSeconds(SkillIds.Ranged)) - swings * GameRules.RangedAttackSeconds) < 1e-6, "time trained uses the style's speed");
+        double trained = st.Stats.Get(Stat.SkillSeconds(SkillIds.Ranged)); // each swing at its level's speed, quicker as Archery levels
+        Check(trained <= swings * CombatStyle.AttackSeconds(SkillIds.Ranged, 1) + 1e-6 && trained >= swings * CombatStyle.AttackSeconds(SkillIds.Ranged, st.Level(SkillIds.Ranged)) - 1e-6,
+            "time trained uses the style's speed");
         // Swap to a staff mid-fight: the fight goes on in Sorcery.
         double ranged = st.Skill(SkillIds.Ranged).Xp;
         Check(g.Equip("staff_normal"), "wear a staff");
         g.Tick(300);
         Check(st.Skill(SkillIds.Magic).Xp > 0 && st.Skill(SkillIds.Ranged).Xp == ranged && !g.IsIdle, "now magic trains");
         var ca = (CombatAction)g.CurrentAction;
-        Check(Math.Abs(ca.AttackSeconds - GameRules.MagicAttackSeconds) < 1e-9 && ca.PlayerSwing01 >= 0 && ca.PlayerSwing01 <= 1, "magic attack speed");
+        Check(Math.Abs(ca.AttackSeconds - CombatStyle.AttackSeconds(SkillIds.Magic, st.Level(SkillIds.Magic))) < 1e-9 && ca.PlayerSwing01 >= 0 && ca.PlayerSwing01 <= 1, "magic attack speed");
         // A quicker weapon doesn't wait out the slow one's swing (the bow is held by the Archery loadout).
         Check(g.UseStyle(SkillIds.Ranged) == null && Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "back to the bow: Archery's set goes on");
         g.Tick(0.01);
@@ -1082,7 +1084,7 @@ static partial class Tests
         for (int i = 0; i < 3; i++) g.LearnTalent("melee_weapon_proficiency");
         Check(CombatFormulas.PlayerHitChance(content, st, m) > acc0, "weapon proficiency: more hits");
         for (int i = 0; i < 4; i++) g.LearnTalent("melee_frenzy");
-        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - GameRules.PlayerAttackSeconds * 0.92) < 1e-9, "frenzy: -8% attack time");
+        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - CombatStyle.AttackSeconds(SkillIds.Melee, st.Level(SkillIds.Melee)) * 0.92) < 1e-9, "frenzy: -8% attack time");
         for (int i = 0; i < 3; i++) g.LearnTalent("melee_iron_skin");
         Check(CombatFormulas.MonsterHitChance(content, st, m) < eva0, "iron skin: hit less");
         Check(CombatFormulas.SecondsPerKill(content, st, m) < kill0 && Talents.PointsFree(content, st, SkillIds.Melee) == 0, "faster kills");
@@ -1093,7 +1095,7 @@ static partial class Tests
         g.Equip("bow_normal");
         int bowHit = (int)Math.Floor(CombatFormulas.PlayerMaxHit(st.Level(SkillIds.Ranged), content.Item("bow_normal").Equip.Strength) * GameRules.RangedDamage + 1e-9);
         Check(CombatFormulas.PlayerMaxHit(content, st) == bowHit, "with a bow the melee tree is off: " + CombatFormulas.PlayerMaxHit(content, st) + " vs " + bowHit);
-        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - GameRules.RangedAttackSeconds) < 1e-9, "and so is frenzy");
+        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - CombatStyle.AttackSeconds(SkillIds.Ranged, st.Level(SkillIds.Ranged))) < 1e-9, "and so is frenzy");
 
         // XP talent: same rolls, 10% more style xp (hitpoints xp unchanged).
         var plain = NewGame(9);
@@ -1199,7 +1201,7 @@ static partial class Tests
         Check(!cs.Pets.ContainsKey(melee) && !cs.Pets.ContainsKey(hp) && cs.Stats.Get(Stat.WishOrbsFound) == 0, "an all-clicks attack earns no pet or orb time");
         Check(cs.Stats.Get(Stat.SkillSeconds(SkillIds.Melee)) == 0, "and no time trained");
         var idle = fight();
-        idle.Tick(GameRules.PlayerAttackSeconds + 1e-6);
+        idle.Tick(CombatFormulas.AttackSeconds(content, idle.State) + 1e-6);
         Check(idle.State.Pets.ContainsKey(melee) && idle.State.Pets.ContainsKey(hp), "a waited-out attack still rolls with its full time");
     }
 

@@ -333,7 +333,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
       doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
       are its signature materials at 50-75% (aim ~62%), the rest small extras. Gems never count as signature
-      materials (a monster whose only one was a gem may have none). Coins carry the value a change moves.
+      materials (a monster whose only one was a gem may have none). The Training Yard's dummies need no signature
+      material (their low-level swings are slow; owner's call). Coins carry the value a change moves.
       The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
