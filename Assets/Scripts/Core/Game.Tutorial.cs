@@ -66,6 +66,7 @@ namespace Lemrov
             if (t.Done) return;
             t.Done = true;
             t.Skipped = true;
+            UiTour.Queue(State);
             t.Seen = int.MaxValue;
             t.Baselines.Clear();
         }
