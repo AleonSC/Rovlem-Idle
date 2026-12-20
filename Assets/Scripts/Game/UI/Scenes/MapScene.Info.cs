@@ -13,7 +13,8 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed partial class MapScene
     {
-        VisualElement info, infoHero, infoNodeArt, infoRewards, infoRibbon, infoGives;
+        VisualElement info, infoHero, infoNodeArt, infoRewards, infoRewardSlots, infoRibbon, infoGives;
+        Label infoRewardNote;
         Label infoStatus, infoCoord, infoTitle, infoLand, infoText, infoWhy, infoCount, infoLevel, infoHint, infoGivesText;
         Button infoAct;
         ActionTimer infoTimer;
@@ -66,7 +67,11 @@ namespace Lemrov.Unity.UI
             countBar.Add(infoCount);
             box.Add(countBar);
 
-            infoRewards = Ui.Div("row", "map-info-rewards");
+            // A point of interest's reward: a "REWARD · one-time" section title, then a slot per item and one for the XP.
+            infoRewards = Ui.Div("map-info-rewards");
+            infoRewards.Add(Banner.Section("Reward", out infoRewardNote, "map-info-rewards-title"));
+            infoRewardSlots = Ui.Div("row", "map-info-reward-slots");
+            infoRewards.Add(infoRewardSlots);
             box.Add(infoRewards);
             infoGives = Ui.Div("map-info-gives");
             infoGivesText = Ui.Text("", "map-info-gives-text");
@@ -256,8 +261,8 @@ namespace Lemrov.Unity.UI
             return text;
         }
 
-        /// <summary>A point of interest's reward as dim tags (item icon and amount, then the XP); rebuilt only when the
-        /// point changes.</summary>
+        /// <summary>A point of interest's reward as slots (the item in a well, its amount on a gold badge, the name under
+        /// it; the XP last); rebuilt only when the point changes. Once explored the slots dim and the note says "found".</summary>
         void RefreshRewards(PoiDef poi, bool explored)
         {
             Ui.Show(infoRewards, poi != null);
@@ -265,20 +270,28 @@ namespace Lemrov.Unity.UI
             rewardsBuilt = true;
             rewardsFor = poi;
             infoRewards.EnableInClassList("found", explored);
-            infoRewards.Clear();
+            infoRewardSlots.Clear();
             if (poi == null) return;
-            infoRewards.Add(Ui.Text(explored ? "FOUND" : "REWARD", "map-info-rewards-label"));
+            Ui.SetText(infoRewardNote, explored ? "found" : "one-time");
             foreach (var d in poi.Reward)
             {
                 var item = game.Content.Item(d.ItemId);
                 string name = item != null ? item.Name : d.ItemId;
-                Label text;
-                infoRewards.Add(Banner.IconTag(Art.Item(d.ItemId), name, out text, "dim", "map-info-reward"));
-                text.text = d.ItemId == ItemIds.Coins ? Format.Whole(d.Min) : Format.Whole(d.Min) + " " + name;
+                var slot = RewardSlot(Art.Item(d.ItemId), Format.Whole(d.Min), d.ItemId == ItemIds.Coins ? "Coins" : name);
+                HoverCard.Attach(slot, WikiKind.Item, d.ItemId);
+                infoRewardSlots.Add(slot);
             }
-            Label xp;
-            infoRewards.Add(Banner.IconTag(Art.Load("Ui", "icon_xp"), "XP", out xp, "dim", "map-info-reward"));
-            xp.text = Format.Whole(poi.Xp) + " xp";
+            infoRewardSlots.Add(RewardSlot(Art.Load("Ui", "icon_xp"), Format.Whole(poi.Xp), "XP"));
+        }
+
+        static VisualElement RewardSlot(UnityEngine.Texture2D art, string amount, string name)
+        {
+            var slot = Ui.Div("map-info-reward");
+            var well = Banner.Well(Art.Sprite(art, 0, name), "map-info-reward-well");
+            well.Add(Ui.Text(amount, "map-info-reward-amount"));
+            slot.Add(well);
+            slot.Add(Ui.Text(name, "map-info-reward-name"));
+            return slot;
         }
     }
 }

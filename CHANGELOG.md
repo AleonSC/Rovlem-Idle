@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Cartography: a point of interest's rewards show as item slots under a REWARD heading (icon, amount badge, name; the XP last), instead of a row of small tags. Once explored they fade and the heading says "found"
 - Sidebar: new Exploration section at the top of the skills, holding Cartography and Questing (the Quests section is gone; Cartography left Gathering). The portrait skills sheet matches
 - Cartography: while you survey or explore the tile shown in the side panel, clicking anywhere on the panel works faster (not just the Survey Faster button)
 - Cartography: the map is now the whole page and opens full size. Click a tile and its details slide in on the right (land, surveys, rewards, what charting it opens, and a big Survey / Explore button); the lists of lands are gone. Map table recipes open from a new MAP TABLE button in the header, and the "All land" and "Points of interest" progress sits beside your level

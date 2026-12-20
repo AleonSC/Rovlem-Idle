@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Cartography reward slots
+- Decision: the drawer's point-of-interest rewards become a REWARD section title ("one-time", "found" once explored)
+  over item slots: the icon in a well, the amount on a gold badge, the name under it, the XP as the last slot.
+- Why: owner: "make the 'rewards' section look better".
+
 ## 2026-12-20: Exploration section in the sidebar
 - Decision: a new "Exploration" skill section holds Cartography and Questing, placed above Gathering. Sidebar only:
   Cartography stays a gathering skill in the rules.
