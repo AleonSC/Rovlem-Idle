@@ -13,8 +13,8 @@ Entry format:
 ```
 
 ## 2026-12-20: Quest details open in a pop-up
-- Decision: the Quests page shows only the quest list; clicking a quest opens its details in a pop-up that can be read or closed.
-- Why: the list plus the detail took up too much space in portrait mode.
+- Decision: in portrait, the Quests page shows only the quest list; clicking a quest opens its details in a pop-up that can be read or closed. Landscape keeps the list and the quest side by side.
+- Why: the list plus the detail took up too much space in portrait mode; landscape has room for both.
 - Rejected: not given.
 
 ## 2026-12-20: A quick UI tour after First Day
