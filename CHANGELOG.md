@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Smithing: bars need less coal. Steel, Duskite and Starforged take 1 coal (was 2, 2 and 3), Aurorite and Astralite 2 (was 4 and 5), so the coal alloys no longer stand out in mining time
 - Mining: coal is quick to dig, since it isn't an ore. The Coal Rock takes 2s (was 5.5s) and gives 5 XP (was 22), the least XP per hour at its level; the Deep Coal Seam takes 6s (was 7.5s) for 18 XP (was 52). Coal sells for 3 coins (was 8), and Thieving and Sailing give more of it. Steel and the other coal alloys no longer wait so long on coal
 - Smithing: smelting follows a gentle curve, a little slower each tier: Copper 3.0s, Bronze 3.3s, Iron and Silver 3.6s, Steel 3.9s, Titanium 4.2s, Gold and Duskite 4.5s, Starsteel 4.8s, Starforged 5.1s, Aurorite 5.5s, Astralite 6.0s (was 3.4s to 30.9s, with steel and the coal alloys far slower). XP per hour about the same
 - Smithing: forging never takes less time than smelting its bar. A sword or helmet takes its bar's smelt time, a shield 1.25x, platelegs 1.5x, a platebody 2x (Steel Sword 2.5s → 3.9s, Steel Platebody 4.5s → 7.8s). Each bar gives its smelting XP whatever you make, so a platebody pays 5 bars' worth. Lockpicks, nails and workplaces follow the same rule

@@ -65,7 +65,7 @@ namespace Lemrov
             Node(mining, "rock_iron", "Iron Rock", 10, 5.25, 18, "ore_iron");
             Node(mining, "rock_sand", "Sand Pit", 10, 3.0, 9, "sand");
             Node(mining, "rock_silver", "Silver Rock", 20, 5.75, 22, "ore_silver");
-            // Coal isn't an ore: quick to dig (smelting eats 2-5 a bar) and the least XP per hour at its level.
+            // Coal isn't an ore: quick to dig (smelting eats 1-2 a bar) and the least XP per hour at its level.
             Node(mining, "rock_coal", "Coal Rock", 30, 2.0, 5, "coal");
             Node(mining, "rock_titanium", "Titanium Rock", 40, 6.0, 27, "ore_titanium");
             Node(mining, "rock_gold", "Gold Rock", 45, 7.75, 37, "ore_gold");
@@ -334,14 +334,14 @@ namespace Lemrov
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 10, 3.3, 13, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
             Recipe(smithing, "smelt_iron", "Iron Bar", 20, 3.6, 22, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
             Recipe(smithing, "smelt_silver", "Silver Bar", 20, 3.6, 27, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
-            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 3.9, 28, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
+            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 3.9, 28, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 1)).Group = "Steel";
             Recipe(smithing, "smelt_titanium", "Titanium Bar", 40, 4.2, 37, "bar_titanium", new ItemStack("ore_titanium", 1)).Group = "Titanium";
             Recipe(smithing, "smelt_gold", "Gold Bar", 45, 4.5, 43, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
-            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 4.5, 42, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
+            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 4.5, 42, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 1)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 4.8, 51, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
-            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 5.1, 61, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starforged";
-            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 5.5, 72, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
-            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 6.0, 85, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
+            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 5.1, 61, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 1)).Group = "Starforged";
+            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 5.5, 72, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 2)).Group = "Aurorite";
+            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 6.0, 85, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 2)).Group = "Astralite";
             // Smelting keeps these times (RecipePace skips it): a gentle curve, 3s for copper up to 6s for astralite, with
             // XP written for about the XP per hour each tier had when it was paced off mining.
             foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil

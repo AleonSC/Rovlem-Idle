@@ -21,6 +21,9 @@ Entry format:
   I don't think it should be that much of a disparity".
 - Coal: "I want coal to be fast since it's not an ore. I just want it to have less exp than most options." Coal Rock
   2.0s and 5 XP (2.5 XP/s, below the ores at its level), Deep Coal Seam 6.0s and 18 XP; coal sells for 3.
+- Coal per bar: steel, duskite and starforged 1, aurorite and astralite 2 (was 2/2/3/4/5), to smooth mining time per bar.
+  Owner: "I don't like how the time for steel jumps up so much"; asked to change the amount per bar, not remove coal
+  or change mine times.
 - Rejected: forging = bars × smelt time (a platebody 5x a sword); smelt times paced off mining (steel 20s, coal alloys
   2-3x their neighbours); Melvor's flat 2s for everything.
 
