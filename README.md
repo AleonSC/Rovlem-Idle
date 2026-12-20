@@ -301,8 +301,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
-    keep what they reached. Combat shows the route as one sideways row: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows You hit / It hits
-  rows (chance, swing time, its max hit) and the time and XP per kill, as does its wiki page.
+    keep what they reached. Combat shows the route as one sideways row: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows a tale of the tape
+  (you and it: hit chance, damage, speed) and XP per kill; its wiki page shows the time per kill too.
 - **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in
   their own style, shields and jewellery in your best style).
@@ -788,8 +788,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   action's progress (hourglass + the action's time, star + "+N xp" right, optional middle text such as theft odds). The level
   requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are
   `Art/Ui/icon_time` and `icon_xp` (ArtGen `ui_assets`).
-  Monster cards use it too: the time per kill (`CombatFormulas.SecondsPerKill`, blank when you can't win), `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
-  (no level badge: monsters have no level requirement).
+  Monster cards don't: they show XP per kill as a stat chip and no time estimate (the owner's call).
 - UI style (the house style, "banner"): every new or restyled screen, window and popup follows it, so the game
   converges on one look. The profile screen and the "Welcome back" report are the reference. Parts, all in
   `Kit/Banner.cs` (look in `Styles/banner.uss`; screens add sizes and placement only, never their own copy):

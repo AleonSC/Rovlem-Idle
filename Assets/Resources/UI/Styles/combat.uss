@@ -312,41 +312,44 @@
 .monster-head > .node-fold .node-fold-icon { width: 10px; height: 7px; }
 /* Odds box: "You hit" (green) over "It hits" (red): icon, who, a square bar of the hit chance, the chance in bold,
    and a dim line at the end ("every 2.4s" / "max 3 dmg"). */
-.monster-versus { margin-top: 10px; padding: 4px 8px; border-width: 1px; border-color: var(--border); background-color: var(--bg); }
-.versus-side { flex-direction: row; align-items: center; height: 22px; }
-.versus-icon { width: 14px; height: 14px; margin-right: 6px; flex-shrink: 0; }
-.versus-who { width: 52px; font-size: 11px; -unity-font-style: bold; flex-shrink: 0; }
-.versus-you .versus-who, .versus-you .versus-hit { color: var(--good-bright); }
-.versus-it .versus-who, .versus-it .versus-hit { color: var(--danger-light); }
-.versus-bar { flex-grow: 1; flex-shrink: 1; height: 8px; margin: 0; border-radius: 0; border-color: var(--border); background-color: var(--bg-deep); }
-.versus-bar > .bar-fill { border-radius: 0; }
-.versus-hit { width: 48px; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-right; flex-shrink: 0; }
-.versus-it .versus-hit.danger-text { color: var(--danger-bright); }
-.versus-sub { width: 76px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-right; flex-shrink: 0; }
-/* Time / xp per kill, filling gold as the kill progresses. */
-.monster-kill-timer {
-    height: 26px; margin: 8px 0 0 0; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep);
-}
-.monster-kill-timer > .bar-fill { opacity: 0.3; }
-.monster-kill-timer > .action-timer-row { padding: 0 8px; }
-.monster-kill-timer .action-timer-time, .monster-kill-timer .action-timer-xp { font-size: 13px; }
-.monster-kill-timer .action-timer-extra { font-size: 11px; margin-left: 4px; }
-/* Foot: the Loot box (square, "Loot ▸" centred) left, Fight or Retreat right. Open, the loot list takes the
-   card's width and the button drops under it. */
-.monster-foot { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-.monster-foot > .loot-table { width: 120px; margin: 0; border-radius: 0; }
-.monster-foot > .loot-table.open { width: 100%; margin-bottom: 8px; }
-.monster-fight { width: 140px; height: 30px; margin: 0 0 0 auto; padding: 0; font-size: 12px; letter-spacing: 2px; }
+/* Tale of the tape: YOU · VS · IT over three lines (hit chance, damage, speed); a gold gem marks the side with the edge. */
+.monster-tape { margin-top: 10px; border-width: 1px; border-color: var(--border); background-color: var(--bg); }
+.tape-head { height: 20px; padding: 0 10px; align-items: center; }
+.tape-head-you, .tape-head-vs, .tape-head-it { flex-grow: 1; flex-basis: 0; font-size: 10px; -unity-font-style: bold; letter-spacing: 2px; }
+.tape-head-you { color: var(--good-bright); }
+.tape-head-vs { color: var(--gold); -unity-text-align: middle-center; }
+.tape-head-it { color: var(--danger-light); -unity-text-align: middle-right; }
+.tape-row { height: 22px; padding: 0 10px; align-items: center; border-top-width: 1px; border-color: var(--bg-deep); }
+
+.tape-side { flex-grow: 1; flex-basis: 0; align-items: center; }
+.tape-it { justify-content: flex-end; }
+.tape-value { font-size: 13px; -unity-font-style: bold; color: var(--text-dim); }
+.tape-side.edge .tape-value { color: var(--text); }
+.tape-gem.banner-gem { margin: 0 5px; visibility: hidden; }
+.tape-side.edge .tape-gem { visibility: visible; }
+.tape-label { flex-shrink: 0; width: 112px; justify-content: center; align-items: center; }
+.tape-icon { width: 13px; height: 13px; margin-right: 5px; }
+.tape-label-text { font-size: 10px; letter-spacing: 1px; color: var(--text-dim); }
+.tape-it .tape-value.danger-text { color: var(--danger-bright); }
+.monster-stat.xp { border-color: var(--gold-dark); }
+.monster-stat.xp .monster-stat-value { color: var(--gold-bright); }
+/* The monster's HP, shown while you fight it. */
+.monster-hp-bar { height: 18px; margin: 8px 0 0 0; border-radius: 0; border-color: var(--border); background-color: var(--bg-deep); justify-content: center; }
+.monster-hp-bar > .bar-fill { border-radius: 0; background-color: var(--danger); }
+.monster-hp-text { position: absolute; left: 0; right: 0; font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center; color: var(--text); }
+/* Foot, as on a skill node: the Loot box across the card, Fight or Retreat full width under it. */
+.monster-foot { flex-direction: column; margin-top: 8px; }
+.monster-foot > .loot-table { width: 100%; margin: 0 0 8px 0; border-radius: 0; }
+.monster-fight { width: 100%; height: 30px; margin: 0; padding: 0; font-size: 12px; letter-spacing: 2px; }
 .monster-card .btn-locked { color: var(--text-dim); border-color: var(--border-light); }
-.monster-retreat { width: 130px; height: 30px; margin: 0 0 0 auto; padding: 0; font-size: 12px; letter-spacing: 1px; }
+.monster-retreat { width: 100%; height: 30px; margin: 0; padding: 0; font-size: 12px; letter-spacing: 1px; }
 .monster-card.locked .monster-head-sprite { opacity: 0.45; }
-/* Folded: the header (small well, name), kill timer and Fight. */
+/* Folded: the header (small well, name) and Fight (the HP bar too while fighting). */
 .monster-card.folded { align-self: flex-start; } /* not stretched to its row's tallest card */
 .monster-card.folded .node-fold-icon { rotate: 180deg; }
 .monster-card.folded .monster-well { width: 40px; height: 48px; }
 .monster-card.folded .monster-stats, .monster-card.folded .monster-head > .queue-add,
-.monster-card.folded .monster-versus, .monster-card.folded .loot-table { display: none; }
-.monster-card.folded .monster-kill-timer { margin-top: 8px; }
+.monster-card.folded .monster-tape, .monster-card.folded .loot-table { display: none; }
 .monster-card.folded .monster-foot { margin-top: 8px; }
 
 .portrait .monster-card { padding: 10px; }

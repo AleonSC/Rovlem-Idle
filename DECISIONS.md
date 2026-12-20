@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Monster cards: tale of the tape, no kill-time estimate, Loot above Fight
+- Decision: build mockups/combat-card option A. The odds box becomes a "tale of the tape": YOU · VS · IT, then hit
+  chance, damage and speed for both sides, a gold gem marking the side with the edge. The time-per-kill bar is removed;
+  XP per kill becomes a stat chip. Loot spans the card with a full-width Fight under it, like a skill node. While
+  fighting, a bar shows the monster's HP (Claude's addition, shown in the mockup). The wiki keeps its time per kill.
+- Why: owner: "i dont want it to calculate the average time to kill", "i want it to show their attack speed too", "i
+  want the combat nodes to look like the skill nodes where its the loot above the fight button", "make the 'you hit'
+  'it hit' window look better and make more sense"; picked "Build A".
+- Rejected: B (a box per side, "two corners").
+
 ## 2026-12-20: Leather and robes by the hide; charted nodes don't pace recipes
 - Decision: leather and robes take 4s per hide or cloth (coif 4s, chaps 8s, body 12s), like Smithing's per-bar rule,
   XP per piece kept. Charted-land nodes no longer count when a recipe's time is paced off its inputs, unless nothing
