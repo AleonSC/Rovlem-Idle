@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Sailing's scene slides from the dock to the sea
+- Decision: leaving port, the harbour slides out of the scene as the open sea slides in (the sea comes from the right;
+  back to port the harbour comes from the left), in place of the cross-fade. Sailing's scene shows brighter, as
+  Farming's (45%; its cards' blurs too), where other skills' scenes show at 20%.
+- Why: "the sailing background is too washed out and the transition from the dock to the sea is not smooth".
+- Rejected: the cross-fade; Sailing as dim as the other scenes.
+
 ## 2026-12-20: Farming's backdrop shows brighter than the others
 - Decision: Farming's living farm shows at 45% strength behind the node list (its cards' blurs too), where the other
   skills' scenes show at 20%.

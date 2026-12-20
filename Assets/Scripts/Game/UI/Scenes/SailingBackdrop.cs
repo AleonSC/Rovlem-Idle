@@ -7,9 +7,10 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Sailing's scene behind the node list (mockups/sailing-voyage): a zoomed-out view of the vessel you're working.
     /// Idle, it is moored at the harbour pier (the last vessel you sailed, else the best you can). Start a voyage and it
-    /// casts off, unfurls its sails and pulls away; the harbour fades into that voyage's open sea while it settles in the
-    /// middle, then it keeps sailing: bobbing and pitching, its wake flickering, the swell scrolling under it. Another
-    /// voyage or stopping fades the vessel out and back in at its new place. Everything follows the time of day
+    /// casts off, unfurls its sails and pulls away; the harbour slides out to the left as that voyage's open sea slides
+    /// in from the right, the vessel settling in the middle, then it keeps sailing: bobbing and pitching, its wake
+    /// flickering, the swell scrolling under it. Another voyage slides the next sea in the same way and stopping slides
+    /// the harbour back in from the left, the vessel fading out and back in at its new place. Everything follows the time of day
     /// (<see cref="DayLight"/>): each layer is drawn at the four looks and the two the hour falls between are blended;
     /// the sun or moon crosses the sky behind drifting clouds; lanterns light up after dark. Layers: Art/Voyage (Tools/ArtGen art/voyage.py).
     /// Built inside SkillPanel's backdrop element, so its opacity and cropping apply. Display only, on UI time.
@@ -19,7 +20,9 @@ namespace Lemrov.Unity.UI
         // Sizes in scene px (Tools/ArtGen art/voyage.py: W, H, HZ, LW, LH, CX, WL).
         const int SceneW = 432, SceneH = 150, Horizon = 82, VesselW = 180, VesselH = 120, VesselCx = 90, VesselWl = 100;
         const float MooredX = 130f, MooredWl = 118f, OutX = 300f, SeaX = 216f, SeaWl = 114f;
-        const float DepartSeconds = 4.5f, FadeSeconds = 1.2f, SwapSeconds = 0.9f, CrestPxPerSec = 16f, WakeFps = 6f;
+        const float DepartSeconds = 4.5f, SlideSeconds = 1.6f, SwapSeconds = 0.9f, CrestPxPerSec = 16f, WakeFps = 6f;
+        // Scenes sliding past each other overlap by their feathered edges (backdrop_kit FEATHER), so no dark seam shows.
+        const float SlideGap = SceneW - 18f;
         const float SunUp = 5.5f, SunDown = 19.5f; // as DayNight
         // The lighthouse's beam (voyage.py BEAM, LIGHTHOUSE): swept to and fro round its lamp after dark.
         const int BeamR = 140, LampX = 372, LampY = Horizon - 51;
@@ -95,8 +98,11 @@ namespace Lemrov.Unity.UI
         readonly Color[] cloudShown = new Color[3];
         float cloudScale = -1f;
         float beamShown = float.NaN;
+        readonly float[] slideShown = { float.NaN, float.NaN }, slideScale = { -1f, -1f };
+        float harbourShown = float.NaN, harbourScale = -1f;
         int on; // the slot shown (or fading in)
-        float fade = 1f; // 0..1 into the slot on
+        float fade = 1f; // 0..1 of the slide into the slot on
+        int slideDir = 1; // +1: the new scene comes in from the right (heading out); -1: from the left (back to port)
         Phase phase;
         bool started, swapped;
         float time, phaseTime, crest, wakeTime, dtShown;
@@ -239,7 +245,7 @@ namespace Lemrov.Unity.UI
             {
                 started = true;
                 kind = wantKind;
-                Show(wantScene, true);
+                Show(wantScene, true, 1);
                 phase = wantSea ? Phase.AtSea : Phase.Harbour;
             }
             Step();
@@ -263,10 +269,10 @@ namespace Lemrov.Unity.UI
                     break;
                 case Phase.Departing:
                     if (!wantSea || wantKind != kind) Swap();
-                    else if (phaseTime >= DepartSeconds) { Show(wantScene, false); Go(Phase.Settling); }
+                    else if (phaseTime >= DepartSeconds) { Show(wantScene, false, 1); Go(Phase.Settling); }
                     break;
                 case Phase.Settling:
-                    if (phaseTime >= FadeSeconds) Go(Phase.AtSea);
+                    if (phaseTime >= SlideSeconds) Go(Phase.AtSea);
                     break;
                 case Phase.AtSea:
                     if (!wantSea || wantKind != kind || wantScene != slots[on].Scene) Swap();
@@ -276,7 +282,7 @@ namespace Lemrov.Unity.UI
                     {
                         swapped = true; // the vessel is out of sight: change it, its place and the scene
                         kind = wantKind;
-                        Show(wantScene, false);
+                        Show(wantScene, false, wantScene == Harbour ? -1 : 1);
                     }
                     if (phaseTime >= SwapSeconds) Go(slots[on].Scene == Harbour ? Phase.Harbour : Phase.AtSea);
                     break;
@@ -292,11 +298,13 @@ namespace Lemrov.Unity.UI
             swapped = false;
         }
 
-        /// <summary>Puts a scene in the hidden slot and fades to it (or shows it at once).</summary>
-        void Show(string scene, bool now)
+        /// <summary>Puts a scene in the hidden slot and slides it in, from the right (<paramref name="dir"/> 1) or the
+        /// left (-1), pushing the old one out the other side (or shows it at once).</summary>
+        void Show(string scene, bool now, int dir)
         {
             if (slots[on].Scene == scene) return;
             on = 1 - on;
+            slideDir = dir;
             slots[on].Scene = scene;
             fade = now ? 1f : 0f;
             lookA = -1; // reload the slot's textures
@@ -305,7 +313,7 @@ namespace Lemrov.Unity.UI
 
         void StepFade(float dt)
         {
-            if (fade < 1f) fade = Mathf.Min(1f, fade + dt / FadeSeconds);
+            if (fade < 1f) fade = Mathf.Min(1f, fade + dt / SlideSeconds);
         }
 
         /// <summary>The two looks the hour falls between (Day only while day and night are off), the tint and the lamps.</summary>
@@ -406,7 +414,7 @@ namespace Lemrov.Unity.UI
                 }
                 case Phase.Settling:
                 {
-                    float k = Ease(phaseTime / FadeSeconds);
+                    float k = Ease(phaseTime / SlideSeconds);
                     sail = 3;
                     vx = Mathf.Lerp(OutX, SeaX, k);
                     vwl = Mathf.Lerp(MooredWl, SeaWl, k) + bobSea * Mathf.Lerp(0.5f, 1f, k);
@@ -432,25 +440,41 @@ namespace Lemrov.Unity.UI
                 }
             }
             if (kind == "ferry") sail = 3; // no sails to furl: the same sprite throughout
+            if (slots[on].Scene == Harbour) vx += SlideX(on); // moored: it comes in with the harbour
+        }
+
+        /// <summary>How far (scene px) a slot is slid sideways now: the one on comes in, the other goes out.</summary>
+        float SlideX(int i)
+        {
+            float k = Ease(fade);
+            return Mathf.Round(i == on ? slideDir * (1f - k) * SlideGap : -slideDir * k * SlideGap);
         }
 
         void Draw()
         {
-            float k = Ease(fade), harbourW = 0f, stormW = 0f;
+            float k = Ease(fade), harbourW = 0f, stormW = 0f, harbourX = 0f;
             for (int i = 0; i < 2; i++)
             {
                 var s = slots[i];
-                float weight = s.Scene == null ? 0f : i == on ? k : 1f - k;
+                // Both scenes show in full while one slides in and pushes the other out; the old one hides once gone.
+                float weight = s.Scene == null || (i != on && k >= 1f) ? 0f : 1f;
+                float x = SlideX(i);
                 bool harbour = s.Scene == Harbour;
-                if (harbour) harbourW += weight;
-                if (s.Scene == "edge") stormW += weight;
-                // The sky drawn first stays opaque; the second fades by its weight.
-                float skyW = i == 0 ? (s.Scene == null ? 0f : 1f) : weight;
-                Pair(s.Sky, skyW);
+                if (harbour) { harbourW += weight; harbourX = x; }
+                if (s.Scene == "edge") stormW += i == on ? k : 1f - k; // the storm's clouds fade in
+                Pair(s.Sky, weight);
                 Pair(s.Ground, weight);
                 Pair(s.Pier, harbour ? weight : 0f);
                 float cw = harbour ? 0f : weight;
                 for (int c = 0; c < 2; c++) Opacity(s.Crests[c], cw);
+                Slide(i, x);
+            }
+            if (harbourX != harbourShown || scale != harbourScale) // the harbour's lamps and beam go with it
+            {
+                harbourShown = harbourX; harbourScale = scale;
+                var t = new Translate(harbourX * scale, 0f);
+                beam.style.translate = t;
+                foreach (var l in pierLamps) l.style.translate = t;
             }
             float shift = -Mathf.Floor(crest);
             if (shift != crestShown || scale != crestScale)
@@ -493,6 +517,22 @@ namespace Lemrov.Unity.UI
             string wt = kind + "_" + wf;
             if (wt != wakeShown) { wakeShown = wt; Tex(wake, Art.Load("Voyage", "wake_" + wt)); }
             Opacity(wake, vwake * valpha);
+        }
+
+        /// <summary>Shifts a slot's layers <paramref name="x"/> scene px sideways (change-only).</summary>
+        void Slide(int i, float x)
+        {
+            if (x == slideShown[i] && scale == slideScale[i]) return;
+            slideShown[i] = x; slideScale[i] = scale;
+            var s = slots[i];
+            var t = new Translate(x * scale, 0f);
+            for (int j = 0; j < 2; j++)
+            {
+                s.Sky[j].style.translate = t;
+                s.Ground[j].style.translate = t;
+                s.Pier[j].style.translate = t;
+                s.Crests[j].style.translate = t;
+            }
         }
 
         /// <summary>A lantern flickering like a flame: a few uneven waves, mostly bright, now and then dipping. Lamps

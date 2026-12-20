@@ -520,7 +520,11 @@ namespace Lemrov.Unity.UI
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
-                if (skill.Id == "sailing") sailing = new SailingBackdrop(backdrop);
+                if (skill.Id == "sailing")
+                {
+                    sailing = new SailingBackdrop(backdrop);
+                    nodeArea.AddToClassList("bright-backdrop"); // the owner wants the sea brighter too
+                }
                 if (skill.Id == "farming")
                 {
                     farm = new FarmBackdrop(backdrop);
