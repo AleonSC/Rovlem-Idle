@@ -1306,12 +1306,12 @@ static partial class Tests
         Check(GameRules.GatherAhead > 1, "gathering stays ahead");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
-        // Smelting keeps its written curve: a little slower each armour tier, copper 3s to astralite 6s.
+        // Smelting keeps its written curve: a little slower each armour tier, copper 2s to astralite 6s.
         double prev = 0;
         foreach (var m in new[] { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
         {
             double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
-            Check(t > prev && t >= 3 && t <= 6, m + " bar takes " + t + "s, the one before " + prev + "s");
+            Check(t > prev && t >= 2 && t <= 6, m + " bar takes " + t + "s, the one before " + prev + "s");
             prev = t;
         }
     }

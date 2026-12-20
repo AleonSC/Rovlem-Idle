@@ -59,8 +59,8 @@ namespace Lemrov
             var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "pickaxe");
             mining.HowTo = "Mine rocks for ore, coal, clay, sand and gems. Smithing smelts them into bars, the base of all metal gear.";
             mining.Depletes = true;
-            Node(mining, "rock_copper", "Copper Rock", 1, 2.75, 6, "ore_copper");
-            Node(mining, "rock_tin", "Tin Rock", 1, 2.75, 6, "ore_tin");
+            Node(mining, "rock_copper", "Copper Rock", 1, 2.0, 4.4, "ore_copper");
+            Node(mining, "rock_tin", "Tin Rock", 1, 2.0, 4.4, "ore_tin");
             Node(mining, "rock_clay", "Clay Rock", 1, 2.0, 4, "clay");
             Node(mining, "rock_iron", "Iron Rock", 10, 5.25, 18, "ore_iron");
             Node(mining, "rock_sand", "Sand Pit", 10, 3.0, 9, "sand");
@@ -330,7 +330,7 @@ namespace Lemrov
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             smithing.HowTo = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             // A bar per armour tier, one every 10 levels (pure metal, then an alloy), plus silver and gold for jewellery.
-            Recipe(smithing, "smelt_copper", "Copper Bar", 1, 3.0, 7.5, "bar_copper", new ItemStack("ore_copper", 1)).Group = "Copper";
+            Recipe(smithing, "smelt_copper", "Copper Bar", 1, 2.0, 5, "bar_copper", new ItemStack("ore_copper", 1)).Group = "Copper";
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 10, 3.3, 13, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
             Recipe(smithing, "smelt_iron", "Iron Bar", 20, 3.6, 22, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
             Recipe(smithing, "smelt_silver", "Silver Bar", 20, 3.6, 27, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
@@ -342,7 +342,7 @@ namespace Lemrov
             Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 5.1, 61, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 1)).Group = "Starforged";
             Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 5.5, 72, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 2)).Group = "Aurorite";
             Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 6.0, 85, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 2)).Group = "Astralite";
-            // Smelting keeps these times (RecipePace skips it): a gentle curve, 3s for copper up to 6s for astralite, with
+            // Smelting keeps these times (RecipePace skips it): a gentle curve, 2s for copper, then 3.3s for bronze up to 6s for astralite, with
             // XP written for about the XP per hour each tier had when it was paced off mining.
             foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil
             // Gear, ordered by level, after the bars they need. Time and XP come from the bars (ForgePace).

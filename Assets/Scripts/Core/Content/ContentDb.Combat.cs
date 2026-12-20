@@ -33,8 +33,8 @@ namespace Lemrov
             wooden.Drops.Add(new Drop("slingshot", 1, 1, 0.02));
             var armoured = c.AddMonster(new MonsterDef { Id = "armoured_dummy", Weakness = SkillIds.Magic, Name = "Armoured Dummy", Hitpoints = 16, MaxHit = 3, AttackLevel = 1, DefenceLevel = 6, AttackSeconds = 3.2 });
             armoured.Drops.Add(new Drop("coins", 1, 1, 0.7));
-            armoured.Drops.Add(Drop.AsCargo("ore_copper", 2, 4, 0.63));
-            armoured.Drops.Add(Drop.AsCargo("ore_tin", 2, 4, 0.63));
+            armoured.Drops.Add(Drop.AsCargo("ore_copper", 2, 4, 0.87));
+            armoured.Drops.Add(Drop.AsCargo("ore_tin", 2, 4, 0.87));
             armoured.Drops.Add(new Drop("bar_bronze", 1, 1, 0.04));
             armoured.Drops.Add(new Drop("simple_wand", 1, 1, 0.02));
 
@@ -51,8 +51,8 @@ namespace Lemrov
             var goblin = c.AddMonster(new MonsterDef { Id = "goblin", ArmourTier = 1, Weakness = SkillIds.Melee, Name = "Goblin", Hitpoints = 70, MaxHit = 22, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
             goblin.Drops.Add(new Drop("bones"));
             goblin.Drops.Add(new Drop("coins", 4, 15, 0.8));
-            goblin.Drops.Add(Drop.AsCargo("ore_copper", 4, 10, 0.7));
-            goblin.Drops.Add(Drop.AsCargo("ore_tin", 2, 5, 0.3));
+            goblin.Drops.Add(Drop.AsCargo("ore_copper", 4, 10, 0.96));
+            goblin.Drops.Add(Drop.AsCargo("ore_tin", 2, 5, 0.41));
             goblin.Drops.Add(Drop.AsCargo("raw_perch", 1, 2, 0.2)); // the hens weren't all they took
             goblin.Drops.Add(Drop.AsCargo("raw_chicken", 1, 2, 0.15)); // the stolen hens
             goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));

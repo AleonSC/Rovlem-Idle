@@ -928,8 +928,9 @@ static partial class Tests
         // Offline (one big tick) spends the same as many small ones, across totems in the stack.
         var big = NewGame(); var small = NewGame();
         foreach (var x in new[] { big, small }) { x.State.Bank.Add("totem_willow", 2); x.Equip("totem_willow"); x.StartSkill("mining", "rock_copper", out why); }
-        big.Tick(600); // 200 actions: the first willow totem (150) and 50 of the second
-        for (int i = 0; i < 600; i++) small.Tick(1);
+        double actions = 200 * content.Node("mining", "rock_copper").ActionSeconds; // 200 actions: the first willow totem (150) and 50 of the second
+        big.Tick(actions);
+        for (int i = 0; i < actions; i++) small.Tick(1);
         Check(Totems.Stack(big.State, P1).Count == 1 && Totems.Stack(big.State, P1).Charges == Totems.Stack(small.State, P1).Charges
               && Math.Abs(big.State.Skill("mining").Xp - small.State.Skill("mining").Xp) < 1e-6, "offline path matches");
     }

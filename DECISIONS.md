@@ -25,6 +25,7 @@ Entry format:
 - Coal per bar: steel, duskite and starforged 1, aurorite and astralite 2 (was 2/2/3/4/5), to smooth mining time per bar.
   Owner: "I don't like how the time for steel jumps up so much"; asked to change the amount per bar, not remove coal
   or change mine times.
+- Copper and tin ore mine in 2s each (bronze's ore 4s), and copper bars smelt in 2s (owner's call).
 - Rejected: forging = bars × smelt time (a platebody 5x a sword); smelt times paced off mining (steel 20s, coal alloys
   2-3x their neighbours); Melvor's flat 2s for everything.
 
