@@ -12,6 +12,20 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Totems: one per wood, wood + gem, no tiers
+- Decision: drop totem tiers I-V. Each wood makes one skilling and one bone totem in one step from logs, feathers/bones
+  and one gem paired with the wood (normal none, oak/willow amethyst, maple sapphire, yew emerald, ironwood ruby,
+  elderwood diamond). Bonus is the old tier V's (+5% to +20%). Charges raised to 500-2,000 (proposed by Claude so
+  the craft pays for itself; owner confirmed). Max speed bonuses cut elderwood's 10 minutes to ~2 min solo, ~20s with
+  workers: kept (owner: "if you get to that level of quick crafting then you're already high enough level to where
+  these totems are important"). Old tiered totems become their wood's totem.
+- Why: 70 overlapping totems and a long upgrade chain; gems now come steadily. Owner picked "each wood pairs with one
+  gem" for simplicity ("Do option 2").
+- Craft time: wooden 30s up to elderwood 10 minutes (owner: "I want the elder wood totem to take 10 minutes to craft
+  and the wood totem to take 30 seconds. Scale the rest between those"; replaces an earlier +5s a wood). Claude picked
+  a geometric scale (x1.65 a wood: 30s, 50s, 80s, 2m15s, 3m40s, 6m05s, 10m) and XP per craft scales with the time.
+- Rejected: wood sets the bonus and gem sets the charges (35 recipes or a gem picker, 35 items); keeping tiers I/III/V.
+
 ## 2026-12-20: Gem rocks give a gem every swing
 - Decision: each gem rock gives its gem every action, at amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.
   XP and coins per hour kept: gem prices drop by the same factor (8-26x). Gem drops elsewhere stay as they were (owner:

@@ -220,7 +220,8 @@ static partial class Tests
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
         Run("Totems: v9 active totems become pockets", PocketMigration);
-        Run("Totems: tiers I-V, each carved from the one below", TotemTierRules);
+        Run("Totems: one per wood, logs + feathers/bones + the wood's gem, better wood better totem", TotemWoodRules);
+        Run("Saves: v21 tiered totems become their wood's one totem", MigrateV21Totems);
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Temp worker: from Practitioner, cost, x2 items not XP, runs down while training, cap, save, ticks, hire refunds", TempWorkerRules);
         Run("Foreman: shop, assign, 25% rate, no XP, rests while you train, overtime, ticks, save, offline", ForemanRules);

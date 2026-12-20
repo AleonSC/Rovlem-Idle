@@ -236,7 +236,36 @@ namespace Lemrov.Save
                 [19] = d => { var moved = (Dictionary<string, object>)Remap(d, RamMoves); d.Clear(); foreach (var kv in moved) d[kv.Key] = kv.Value; },
                 // v20 -> v21: nails are smithed now (Construction's build_nails_X becomes Smithing's smith_nails_X).
                 [20] = NailsToSmithing,
+                // v21 -> v22: totems lose their tiers: one totem per wood (totem_oak_3 becomes totem_oak).
+                [21] = OneTotemPerWood,
             };
+
+        /// <summary>v21 -> v22: a totem of tier II-V becomes its wood's one totem, wherever the save names it (bank, pockets,
+        /// loadouts, actions, queue, proficiency, statistics); counts that land on the same id add up. Two pockets that
+        /// now hold the same totem become one stack in pocket 1.</summary>
+        static void OneTotemPerWood(Dictionary<string, object> d)
+        {
+            var moved = (Dictionary<string, object>)Remap(d, Totems.OldTierIds());
+            d.Clear();
+            foreach (var kv in moved) d[kv.Key] = kv.Value;
+            foreach (var key in new[] { "bankOrder", "bankPlaceholderItems", "locked", "sellSeen", "bankSeen" })
+            {
+                var list = Json.GetArray(d, key);
+                if (list == null) continue;
+                var seen = new HashSet<string>();
+                list.RemoveAll(o => o is string && !seen.Add((string)o));
+            }
+            var gear = Json.GetObject(d, "equipment");
+            var stacks = Json.GetObject(d, "totemStacks");
+            if (gear == null || stacks == null) return;
+            var p1 = Json.GetString(gear, "Pocket");
+            var s1 = Json.GetObject(stacks, "Pocket");
+            var s2 = Json.GetObject(stacks, "Pocket2");
+            if (p1 == null || p1 != Json.GetString(gear, "Pocket2") || s1 == null || s2 == null) return;
+            s1["n"] = Json.GetLong(s1, "n") + Json.GetLong(s2, "n");
+            gear.Remove("Pocket2");
+            stacks.Remove("Pocket2");
+        }
 
         /// <summary>v20 -> v21: the nail recipes moved from Construction to Smithing. An action, queue step or daily task on
         /// one follows it to Smithing, and so do its proficiency and node statistics.</summary>

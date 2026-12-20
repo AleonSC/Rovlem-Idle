@@ -138,7 +138,7 @@ namespace Lemrov
         /// Times every recipe that uses gathered materials off its inputs: its action takes GatherAhead times the seconds
         /// the best base node open at its level (or the lowest one, if none is open yet) needs to gather them, summed
         /// over its gathered inputs (other inputs, like bars, don't count). XP per action and an explicit proficiency XP
-        /// scale with the time, so XP per hour stays as written. Quest nodes, plots, jewellery and Smithing's smelting (a gentle tier curve, written in
+        /// scale with the time, so XP per hour stays as written. Quest nodes, plots, jewellery, totems (Totems.CraftSeconds) and Smithing's smelting (a gentle tier curve, written in
         /// ProcessingSkills) keep their times.
         /// </summary>
         static void RecipePace(GameContent c)
@@ -148,7 +148,7 @@ namespace Lemrov
                 if (Array.IndexOf(GatherYieldSkills, s.Id) >= 0) continue;
                 foreach (var n in s.Nodes)
                 {
-                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null || IsSmelt(n) || IsJewellery(n)) continue;
+                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null || IsSmelt(n) || IsJewellery(n) || IsTotem(n)) continue;
                     double gather = 0;
                     foreach (var i in n.Inputs)
                     {
@@ -165,6 +165,8 @@ namespace Lemrov
             }
         }
 
+        /// <summary>Crafting's totems keep their written time (Totems.CraftSeconds: 30s for plain wood up to 10 minutes for elderwood).</summary>
+        static bool IsTotem(NodeDef n) { return n.Group == "Totems" || n.Group == "Bone Totems"; }
         static bool IsSmelt(NodeDef n) { return n.Id.StartsWith("smelt_", StringComparison.Ordinal); }
         /// <summary>Crafting's jewellery keeps its written 4s: one bar and one gem a piece, whatever the gem.</summary>
         static bool IsJewellery(NodeDef n) { return n.Group == "Jewellery" || n.Group == "Skilling Jewellery"; }
