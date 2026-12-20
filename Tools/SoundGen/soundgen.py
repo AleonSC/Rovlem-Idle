@@ -603,6 +603,19 @@ def talk():
     return tone * np.clip(x / 0.003, 0, 1) * np.exp(-x / 0.014)
 
 
+def cast():
+    """Arcana: a soft airy swish as the wand comes down, then a rising three-note shimmer as the spell takes.
+    Own fixed seed, like carve()."""
+    r = np.random.default_rng(83)
+    sec = 0.6
+    out = np.zeros(int(SR * sec))
+    n = int(SR * 0.16)
+    out += at(lowpass(highpass(r.uniform(-1, 1, n), 1200), 5000) * env(n, 0.05, 0.08) * 0.35, 0.0, sec)
+    for k, (start, f) in enumerate(((0.14, 1047), (0.20, 1319), (0.26, 1568))):
+        out += at(bell(f, 0.32, decay=0.14) * (0.16 + 0.03 * k), start, sec)
+    return out
+
+
 SFX = {
     "chop": chop, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
@@ -613,6 +626,7 @@ SFX = {
     "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
     "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend, "build": hammer, "talk": talk,
+    "cast": cast,
 }
 
 

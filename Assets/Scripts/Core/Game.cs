@@ -195,6 +195,8 @@ namespace Lemrov
             if (locked != null) return locked;
             if (node.Pyre != null && Devotion.Patron(Content, State) == null) return "Choose a patron god first";
             if (!HasInputs(node)) return "Missing materials";
+            var full = WellFullReason(node); // Arcana: a full store has no room for another cast
+            if (full != null) return full;
             return Tutorial.NodeFull(Content, State, node);
         }
 

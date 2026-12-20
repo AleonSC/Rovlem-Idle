@@ -15,6 +15,7 @@ from .survival import SURVIVAL_ICONS
 from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, simple_wand, slingshot, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, tool_whittler, ABILITY_ICONS
 from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, ash, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic, tool_censer
 from .herblore import POTIONS, apothecary_table, icon_mortar, pet_toad, potion, tool_pestle, vial
+from .arcana import SPELLS, arcane_lectern, icon_orb, pet_moth, tool_wand
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds, burnt_food
 from .quest_lantern import drowned_lamplighter, drowned_lighthouse, ferry_landing, icon_quest, lamplighter_lantern, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
@@ -324,6 +325,12 @@ SUBJECTS = {
     "herblore": ("Skills", icon_mortar()),
     "pet_herblore": ("Pets", pet_toad()),
     **{"herblore_tool_%s" % m: ("Upgrades", tool_pestle(METALS[m])) for m in METALS},
+    # Arcana (ContentDb.ArcanaSkill): the wells' spells (node art), the Arcane Lectern, wands, icon, pet
+    **{n: ("Nodes", fn()) for n, fn in SPELLS.items()},
+    "arcane_lectern": ("Items", arcane_lectern()),
+    "arcana": ("Skills", icon_orb()),
+    "pet_arcana": ("Pets", pet_moth()),
+    **{"arcana_tool_%s" % m: ("Upgrades", tool_wand(METALS[m])) for m in METALS},
     # Fletching: skill icon, pet, whittling knife tools (its arrows are with the bows below)
     "fletching": ("Skills", icon_fletching()),
     "pet_fletching": ("Pets", pet_porcupine()),

@@ -41,6 +41,7 @@ BACKDROPS = {
     "inscription": workshops.inscription,
     "devotion": devotion.bare,
     "herblore": workshops.herblore,
+    "arcana": workshops.arcana,
     "construction": workshops.construction,
     "melee": combat.melee,
     "ranged": combat.ranged,

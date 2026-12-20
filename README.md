@@ -592,6 +592,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
   Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
   More tile in portrait; each slot's Choose opens an icon picker of that kind's potions), the effect line on brew cards, the shop's Supplies group.
+- **Arcana** (processing, `ContentDb.Arcana.cs`, `Core/Skills/Wells.cs`, `Core/Game.Wells.cs`, UI `Widgets/WellSlot.cs`,
+  art `art/arcana.py`): utility magic paid in glyphs. **Wells** (`NodeDef.Well`: store id, the skill it serves, what it
+  helps, bonus, per cast, cap): a cast fills `State.Wells[store]` (`FillWell`, stops when full); speed wells add to
+  `ComputeActionSeconds` and lose 1 per action (`DrinkWells`); plot wells water growing plots in `TickPlots`
+  (`WaterPlots`, 1 per plot a minute) and add to harvests (`WellHarvestBonus`). Saved as "wells" (additive). Each served
+  skill's scene shows a `WellSlot` button with the store. **Alchemy**: plain recipes (group Alchemy). Gloves:
+  `GlovePerk.Wellspring`. Workplace: Arcane Lectern.
 - **Husbandry** (gathering, `ContentDb.Husbandry`, `Core/Game.Pens.cs`, UI `Widgets/PenField.cs`): three **pens**
   (small / medium / large; one per rank: Stablehand, Herder at 40, Rancher at 60), each with **4 slots**
   (`GameRules.PenTier`, `PenSlotLevels`/`PenSlotCosts`; `State.Pens`, saved as "pens"). The first small slot is open; the

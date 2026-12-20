@@ -16,11 +16,11 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
   own skill's rate: enough to get by, slower than training it.
 
-## Skills (22)
+## Skills (23)
 | Kind | Skills |
 |---|---|
 | Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
-| Processing (8) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction |
+| Processing (9) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction, Arcana |
 | Combat (4) | Melee, Archery, Sorcery, Hitpoints |
 | Other (1) | Questing (quests only) |
 
@@ -83,6 +83,7 @@ and, at 99, gloves with a perk of their own.
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
+- **Arcana**: glyphs (Inscription) → wells that other skills drink from, and alchemy that turns cheap materials into rarer ones.
 
 ## Gathering skills
 - **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there and in the scene (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day.
@@ -201,6 +202,23 @@ and, at 99, gloves with a perk of their own.
   15,000, Red Damask 40,000, Oak Panelling 80,000, Marble 200,000, Gilded 500,000) and floors (Flagstones 5,000,
   Checker Tiles 20,000, Parquet 60,000, Marble 150,000, Royal Carpet 300,000), bought once with coins, then used in any
   room for free (or the room's own put back). Looks only.
+
+### Arcana (utility magic)
+Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
+- **Wells**: each cast adds to a big store for another skill (shown as a small well button on that skill's scene).
+  The skill drinks from it while it works, offline too.
+  | Spell | Lv | Glyphs | Per cast | Cap | Effect while it holds |
+  |---|---|---|---|---|---|
+  | Hydrate Plots | 1 | 1 Water | 20 | 6,000 | crops grow 20% faster, +10% harvest; each growing plot drinks 1 a minute |
+  | Kindle the Forge | 12 | Fire + coal | 10 | 3,000 | Smithing 10% faster; 1 per action |
+  | Quicken Roots | 22 | Mud | 8 | 2,000 | herbs and trees grow 15% faster |
+  | Fair Winds | 30 | 2 Air | 5 | 1,500 | Sailing 15% faster; 1 per action |
+  | Scrying | 45 | Storm | 6 | 1,200 | surveys 15% faster; 1 per survey |
+  A full store stops the cast.
+- **Alchemy**: pick a recipe and idle it: Copper → Tin (20), Sand → Glass (22), Logs → Coal (25), Bones → Compost (28),
+  Iron → Silver (40), Silver → Gold (55). Each costs more than it gives in coins: it trades coins for time.
+- Pet: Glimmer the Moon Moth. Outfit: Arcanist. Gloves: Arcanist's Gloves (each cast fills 25% more). Workplace: Arcane
+  Lectern (Crafting 22).
 
 ## Combat
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
