@@ -20,7 +20,7 @@ namespace Lemrov
             // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems), or seeds.
             // Worth less than searching it.
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
-                new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.074), new Drop("gold_ring", 1, 1, 0.02),
+                new Drop("feather", 5, 10), new Drop("sapphire", 21, 21, 0.074), new Drop("gold_ring", 1, 1, 0.02),
                 new Drop("potato_seed", 1, 3, 0.25), new Drop("onion_seed", 1, 2, 0.15), new Drop("wheat_seed", 1, 2, 0.10), new Drop("pumpkin_seed", 1, 1, 0.05),
                 new Drop("mint_seed", 1, 2, 0.06), new Drop("sage_seed", 1, 1, 0.03), new Drop("apple_sapling", 1, 1, 0.005) };
             // Bark: what Inscription writes glyphs on. Birch Bark has its own tree; every other log tree sometimes drops
@@ -172,18 +172,18 @@ namespace Lemrov
             public double Sec, Xp, Chance, RingXp;
         }
 
-        /// <summary>Every gem, worst first. Sapphire keeps its old ring stats. Each rock earns about what the ore of its level
-        /// does (Tools/Balance); the ring needs the rock's level in Crafting (sapphire's stays at 40).</summary>
+        /// <summary>Every gem, worst first. Sapphire keeps its old ring stats. Each rock gives a gem every swing and earns about
+        /// what it did when gems were a chance per swing (gem prices dropped to match); the ring needs the rock's level in Crafting (sapphire's stays at 40).</summary>
         public static readonly GemDef[] Gems = {
-            new GemDef { Id = "amethyst", N = "Amethyst", Value = 40, Rock = "rock_amethyst", RockName = "Amethyst Rock", Lvl = 20, Sec = 4.5, Xp = 17, Chance = 0.18,
+            new GemDef { Id = "amethyst", N = "Amethyst", Value = 5, Rock = "rock_amethyst", RockName = "Amethyst Rock", Lvl = 20, Sec = 3.0, Xp = 11.3, Chance = 1,
                 RingLvl = 25, RingXp = 90, RingWear = 10, RingAcc = 2, RingStr = 1, RingDef = 4 },
-            new GemDef { Id = "sapphire", N = "Sapphire", Value = 150, Rock = "rock_sapphire", RockName = "Sapphire Rock", Lvl = 40, Sec = 5.5, Xp = 26, Chance = 0.075,
+            new GemDef { Id = "sapphire", N = "Sapphire", Value = 7, Rock = "rock_sapphire", RockName = "Sapphire Rock", Lvl = 40, Sec = 3.5, Xp = 16.5, Chance = 1,
                 RingLvl = 40, RingXp = 150, RingWear = 30, RingAcc = 0, RingStr = 2, RingDef = 8 },
-            new GemDef { Id = "emerald", N = "Emerald", Value = 250, Rock = "rock_emerald", RockName = "Emerald Rock", Lvl = 55, Sec = 6.25, Xp = 34, Chance = 0.07,
+            new GemDef { Id = "emerald", N = "Emerald", Value = 11, Rock = "rock_emerald", RockName = "Emerald Rock", Lvl = 55, Sec = 4.0, Xp = 21.8, Chance = 1,
                 RingLvl = 58, RingXp = 200, RingWear = 45, RingAcc = 6, RingStr = 3, RingDef = 6 },
-            new GemDef { Id = "ruby", N = "Ruby", Value = 400, Rock = "rock_ruby", RockName = "Ruby Rock", Lvl = 70, Sec = 7.0, Xp = 43, Chance = 0.07,
+            new GemDef { Id = "ruby", N = "Ruby", Value = 18, Rock = "rock_ruby", RockName = "Ruby Rock", Lvl = 70, Sec = 4.5, Xp = 27.6, Chance = 1,
                 RingLvl = 72, RingXp = 260, RingWear = 60, RingAcc = 4, RingStr = 7, RingDef = 8 },
-            new GemDef { Id = "diamond", N = "Diamond", Value = 700, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 7.75, Xp = 56, Chance = 0.06,
+            new GemDef { Id = "diamond", N = "Diamond", Value = 27, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 5.0, Xp = 36.1, Chance = 1,
                 RingLvl = 86, RingXp = 340, RingWear = 80, RingAcc = 8, RingStr = 8, RingDef = 14 } };
 
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver

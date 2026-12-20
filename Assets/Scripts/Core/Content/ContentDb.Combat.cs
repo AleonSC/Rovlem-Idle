@@ -100,7 +100,7 @@ namespace Lemrov
             troll.Drops.Add(Drop.AsCargo("raw_pike", 1, 3, 0.2)); // fished from under the bridge
             troll.Drops.Add(Drop.AsCargo("raw_goat", 1, 2, 0.15)); // hill trolls eat the flocks
             troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
-            troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
+            troll.Drops.Add(new Drop("sapphire", 21, 21, 0.03));
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
             troll.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
             troll.Drops.Add(new Drop("hide_bog", 1, 2, 0.3)); // the mossy underside, for Bogleather
@@ -116,7 +116,7 @@ namespace Lemrov
             wyvern.Drops.Add(new Drop("coins", 73, 183, 0.9));
             wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
             wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.156));
-            wyvern.Drops.Add(Drop.AsCargo("sapphire", 1, 1, 0.06));
+            wyvern.Drops.Add(Drop.AsCargo("sapphire", 21, 21, 0.06));
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
             wyvern.Drops.Add(new Drop("hide_wyvern", 1, 2, 0.3));
@@ -133,7 +133,7 @@ namespace Lemrov
             golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.715));
             golem.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 2, 0.06));
             golem.Drops.Add(Drop.AsCargo("sand", 2, 6, 0.2)); // it crumbles
-            golem.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.05));
+            golem.Drops.Add(Drop.AsCargo("sapphire", 21, 42, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
             golem.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));
             golem.Drops.Add(new Drop("thyme_seed", 1, 2, 0.06));
@@ -170,7 +170,7 @@ namespace Lemrov
             drake.Drops.Add(new Drop("coins", 1141, 2729, 0.9));
             drake.Drops.Add(new Drop("bar_starsteel", 2, 4, 0.15));
             drake.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.05));
-            drake.Drops.Add(Drop.AsCargo("sapphire", 1, 3, 0.31));
+            drake.Drops.Add(Drop.AsCargo("sapphire", 21, 63, 0.31));
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
             drake.Drops.Add(new Drop("hide_drake", 1, 2, 0.3));
@@ -186,7 +186,7 @@ namespace Lemrov
             stalker.Drops.Add(new Drop("hide_rift", 1, 2, 0.3));
             stalker.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.1));
             stalker.Drops.Add(Drop.AsCargo("raw_anglerfish", 2, 4, 0.2));
-            stalker.Drops.Add(Drop.AsCargo("diamond", 1, 1, 0.03));
+            stalker.Drops.Add(Drop.AsCargo("diamond", 26, 26, 0.03));
             stalker.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
             stalker.Drops.Add(new Drop("rift_ring", 1, 1, 0.005));
 
@@ -197,7 +197,7 @@ namespace Lemrov
             titan.Drops.Add(new Drop("bar_astralite", 1, 2, 0.06));
             titan.Drops.Add(Drop.AsCargo("ore_aurorite", 2, 5, 0.2));
             titan.Drops.Add(Drop.AsCargo("feather", 20, 40, 0.4));
-            titan.Drops.Add(Drop.AsCargo("diamond", 1, 2, 0.05));
+            titan.Drops.Add(Drop.AsCargo("diamond", 26, 52, 0.05));
             titan.Drops.Add(new Drop("starfruit_sapling", 1, 1, 0.008));
             titan.Drops.Add(new Drop("titan_heart", 1, 1, 0.004));
 

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Mining: gem rocks give a gem every swing instead of now and then: Amethyst 3s, Sapphire 3.5s, Emerald 4s, Ruby 4.5s, Diamond 5s (were 4.5s to 7.75s at a 6-18% chance). Gems are 8-26x as plentiful, so they sell for less (Amethyst 5, Sapphire 7, Emerald 11, Ruby 18, Diamond 27; were 40 to 700) and every other gem drop (monsters, Thieving, Sailing, nests) gives that many more at the same odds. XP and coins per hour are kept. Jewellery sells for less with the cheaper gems; tier IV-V totems take a little longer
 - Mining and Smithing: Silver and Gold Rocks take 4s (were 5.75s and 7.75s), and Silver and Gold Bars smelt in 4s. XP and coins per hour are kept (Silver Ore sells for 6, Gold Ore 15), and Sailing and Cartography bring back silver and gold ore more often
 - Crafting: every piece of jewellery takes 4s and one bar plus one gem. Amulets use 1 bar and 1 gem (was 2 bars and 1-2 gems), pendants 1 bar (was 2), the Gold Ring 1 gold bar (was 5), and gem rings a gold ring and 1 gem (was 2 gems, 5s). XP per piece is unchanged; Gold Rings now sell for 115 (was 500), and amulets, pendants and gem rings for a bit less
 - Mining: new Skyshard Rock (level 70, 6s) gives Skyshard Ore, which Starforged Bars now use instead of Starsteel Ore (still with one coal), so mining a Starforged Bar takes 8s like smelting it

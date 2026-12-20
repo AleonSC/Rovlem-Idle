@@ -24,8 +24,8 @@ namespace Lemrov
             var carto = c.Skill(Cartography.SkillId);
             // Other skills' finds stay under 75% of their rate at Cartography 25, drawing maps nonstop (ContainerSideRates).
             Item(c, "treasure_map", "Treasure Map", ItemCategory.Misc, 15).Contents = new List<Drop> {
-                Coins(11, 41), new Drop("ore_gold", 1, 2, 0.175), new Drop("amethyst", 1, 1, 0.06), new Drop("sapphire", 1, 1, 0.02),
-                new Drop("emerald", 1, 1, 0.01), new Drop("ruby", 1, 1, 0.004), new Drop("diamond", 1, 1, 0.001),
+                Coins(11, 41), new Drop("ore_gold", 1, 2, 0.175), new Drop("amethyst", 8, 8, 0.06), new Drop("sapphire", 21, 21, 0.02),
+                new Drop("emerald", 22, 22, 0.01), new Drop("ruby", 22, 22, 0.004), new Drop("diamond", 26, 26, 0.001),
                 new Drop("bird_nest", 1, 1, 0.02), new Drop("apple_sapling", 1, 1, 0.01) };
             Item(c, ItemIds.ScoutingReport, "Scouting Report", ItemCategory.Misc, 7);
             Item(c, "sea_chart", "Sea Chart", ItemCategory.Misc, 19);
@@ -64,7 +64,7 @@ namespace Lemrov
             yew.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
             var star = Charted(Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 48, "ore_starsteel"), 'X', 2, "Charted Land");
             star.Outputs[0] = new Drop("ore_starsteel", 1, 2);
-            star.Outputs.Add(new Drop("diamond", 1, 1, 0.01));
+            star.Outputs.Add(new Drop("diamond", 26, 26, 0.01));
             herbs.Forage = new ForageDef { JunkItemId = "weeds", JunkChance = 0.45 };
 
             // In level order with the rest of each skill's nodes; level 40+ needs a practitioner like every other node.

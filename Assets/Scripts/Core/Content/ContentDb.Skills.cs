@@ -72,24 +72,24 @@ namespace Lemrov
             Node(mining, "rock_duskite", "Duskite Rock", 50, 5.0, 25, "ore_duskite");
             // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
             var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 7.5, 42, "ore_starsteel");
-            starsteel.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
+            starsteel.Outputs.Add(new Drop("sapphire", 21, 21, 0.12));
             Node(mining, "rock_skyshard", "Skyshard Rock", 70, 6.0, 37, "ore_skyshard");
             Node(mining, "rock_aurorite", "Aurorite Rock", 80, 7.0, 47, "ore_aurorite");
             // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
             var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 7.5, 55, "ore_astralite");
-            riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
+            riftVein.Outputs.Add(new Drop("diamond", 26, 26, 0.02));
             riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
             var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 6.0, 18, "coal");
             seam.Outputs[0] = new Drop("coal", 3, 5);
-            seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.016));
+            seam.Outputs.Add(new Drop("sapphire", 21, 21, 0.016));
             var vein = Node(mining, "rock_starsteel_vein", "Rich Starsteel Vein", 90, 8.0, 60, "ore_starsteel");
             vein.Outputs[0] = new Drop("ore_starsteel", 1, 2);
-            vein.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
+            vein.Outputs.Add(new Drop("sapphire", 21, 21, 0.03));
             var star = Node(mining, "rock_fallen_star", "Fallen Star", 99, 9.0, 72, "ore_starsteel");
             star.Outputs[0] = new Drop("ore_starsteel", 2, 3);
-            star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
-            // Gem rocks: one per gem, nothing but the gem, and only now and then (worth about the ore of the level).
+            star.Outputs.Add(new Drop("sapphire", 21, 42, 0.08));
+            // Gem rocks: one per gem, a gem every swing (3s for amethyst up to 5s for diamond), worth about the ore of the level.
             foreach (var g in Gems)
             {
                 var rock = Node(mining, g.Rock, g.RockName, g.Lvl, g.Sec, g.Xp, g.Id);
@@ -130,7 +130,7 @@ namespace Lemrov
             var pool = Node(fishing, "spot_leviathan_pool", "Leviathan's Pool", 99, 9.5, 80, "raw_anglerfish");
             pool.Outputs[0] = new Drop("raw_anglerfish", 1, 2);
             pool.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.30));
-            pool.Outputs.Add(new Drop("sapphire", 1, 1, 0.05));
+            pool.Outputs.Add(new Drop("sapphire", 21, 21, 0.05));
             pool.Group = "Lake";
             // Maren's ferry landing: opens after The Lantern in the Reeds. More glimmerfin a cast, and now and then a moonray.
             var ferry = Node(fishing, "spot_ferry_landing", "Ferry Landing", 65, 7.5, 52, "raw_glimmerfin");
@@ -164,7 +164,7 @@ namespace Lemrov
             Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 10.5, 98, "bark_silver");
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 9.75, 98, "starbloom");
-            glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
+            glade.Outputs.Add(new Drop("sapphire", 21, 21, 0.03));
             // Odda's henhouse: opens after The Hen Thief. Feathers from level 1, and now and then a nest in the straw.
             var henhouse = Node(foraging, "henhouse", "Henhouse", 1, 3.0, 8, "feather");
             henhouse.Outputs[0] = new Drop("feather", 2, 4);
@@ -213,76 +213,76 @@ namespace Lemrov
                 new Drop("ore_copper", 1, 3, 0.465), new Drop("ore_iron", 1, 3, 0.232));
             Chest(thieving, "chest_guardhouse", "Guardhouse Chest", 28, 3.5, 20, 7, 35, 4, "lockpick_iron", Coins(7, 17),
                 new Drop("bread", 2, 3, 0.25), new Drop("bar_iron", 1, 3, 0.05), new Drop("wheat_seed", 1, 3, 0.10),
-                new Drop("bar_steel", 1, 2, 0.015), new Drop("amethyst", 1, 3, 0.044),
+                new Drop("bar_steel", 1, 2, 0.015), new Drop("amethyst", 8, 25, 0.044),
                 new Drop("ore_iron", 1, 3, 0.272));
             Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(7, 20),
                 new Drop("coal", 2, 5, 0.30), new Drop("bar_iron", 1, 3, 0.03), new Drop("bar_steel", 1, 2, 0.012),
-                new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06),
+                new Drop("sapphire", 21, 21, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06),
                 new Drop("ore_iron", 1, 3, 0.272));
             Job(thieving, TheftKind.BreakIn, "breakin_townhouse", "Townhouse", 40, 8.0, 58, 15, 60, 5, Coins(27, 54),
                 new Drop("cloth", 2, 4, 0.30), new Drop("thread", 3, 6, 0.25), new Drop("bar_steel", 1, 2, 0.03),
-                new Drop("pumpkin_seed", 1, 3, 0.08), new Drop("sapphire", 1, 1, 0.068), new Drop("gold_ring", 1, 1, 0.01),
+                new Drop("pumpkin_seed", 1, 3, 0.08), new Drop("sapphire", 21, 21, 0.068), new Drop("gold_ring", 1, 1, 0.01),
                 new Drop("ore_iron", 1, 3, 0.619));
             Mark(thieving, "npc_courier", "Courier", 43, 3.5, 26, 9, 45, 4, Coins(11, 28),
                 new Drop("bread", 1, 2, 0.25), new Drop("cloth", 1, 2, 0.15), new Drop("pumpkin_seed", 1, 2, 0.06),
-                new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.008));
+                new Drop("sapphire", 21, 21, 0.03), new Drop("gold_ring", 1, 1, 0.008));
             Chest(thieving, "chest_strongbox", "Merchant's Strongbox", 45, 4.0, 31, 10, 50, 4, "lockpick_steel", Coins(23, 57),
                 new Drop("bar_iron", 2, 4, 0.062), new Drop("bar_steel", 1, 3, 0.038), new Drop("pumpkin_seed", 1, 3, 0.10),
-                new Drop("sapphire", 1, 1, 0.034), new Drop("gold_ring", 1, 1, 0.02),
+                new Drop("sapphire", 21, 21, 0.034), new Drop("gold_ring", 1, 1, 0.02),
                 new Drop("ore_iron", 1, 3, 0.31));
             Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(25, 47),
                 new Drop("coal", 5, 10, 0.38), new Drop("ore_iron", 4, 8, 0.236), new Drop("log_willow", 4, 8, 0.19),
                 new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.01),
                 new Drop("ore_duskite", 1, 3, 0.558));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(12, 31),
-                new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.025), new Drop("sapphire", 1, 1, 0.034),
+                new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.025), new Drop("sapphire", 21, 21, 0.034),
                 new Drop("gold_ring", 1, 1, 0.02), new Drop("moonmelon_seed", 1, 1, 0.05),
                 new Drop("ore_iron", 1, 3, 0.31));
             Chest(thieving, "chest_noble_coffer", "Noble's Coffer", 54, 4.0, 36, 12, 62, 5, "lockpick_steel", Coins(24, 52),
-                new Drop("bar_steel", 1, 3, 0.038), new Drop("sapphire", 1, 1, 0.034), new Drop("moonmelon_seed", 1, 2, 0.08),
-                new Drop("emerald", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.03),
+                new Drop("bar_steel", 1, 3, 0.038), new Drop("sapphire", 21, 21, 0.034), new Drop("moonmelon_seed", 1, 2, 0.08),
+                new Drop("emerald", 22, 22, 0.04), new Drop("gold_ring", 1, 1, 0.03),
                 new Drop("ore_iron", 1, 3, 0.31));
             Job(thieving, TheftKind.BreakIn, "breakin_jeweller", "Jeweller's Shop", 55, 10.0, 90, 22, 90, 6, Coins(42, 94),
-                new Drop("amethyst", 1, 3, 0.12), new Drop("sapphire", 1, 2, 0.056), new Drop("emerald", 1, 1, 0.06),
-                new Drop("gold_ring", 1, 1, 0.05), new Drop("ruby", 1, 1, 0.01));
+                new Drop("amethyst", 8, 25, 0.12), new Drop("sapphire", 21, 42, 0.056), new Drop("emerald", 22, 22, 0.06),
+                new Drop("gold_ring", 1, 1, 0.05), new Drop("ruby", 22, 22, 0.01));
             Mark(thieving, "npc_banker", "Banker", 57, 4.0, 37, 14, 70, 5, Coins(17, 40),
-                new Drop("bread", 2, 3, 0.25), new Drop("sapphire", 1, 1, 0.034), new Drop("moonmelon_seed", 1, 2, 0.05),
+                new Drop("bread", 2, 3, 0.25), new Drop("sapphire", 21, 21, 0.034), new Drop("moonmelon_seed", 1, 2, 0.05),
                 new Drop("gold_ring", 1, 1, 0.02));
             Job(thieving, TheftKind.Heist, "heist_bank_vault", "Bank Vault", 62, 30.0, 295, 40, 200, 10, Coins(278, 555),
-                new Drop("gold_ring", 1, 1, 0.10), new Drop("emerald", 1, 2, 0.14), new Drop("ruby", 1, 1, 0.02)).Rank = gangBoss;
+                new Drop("gold_ring", 1, 1, 0.10), new Drop("emerald", 22, 45, 0.14), new Drop("ruby", 22, 22, 0.02)).Rank = gangBoss;
             Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(20, 46),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.038), new Drop("bar_duskite", 1, 2, 0.025),
-                new Drop("sapphire", 1, 1, 0.041), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04),
+                new Drop("sapphire", 21, 21, 0.041), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04),
                 new Drop("ore_iron", 1, 3, 0.349), new Drop("ore_duskite", 1, 3, 0.28)).Rank = gangBoss;
             Job(thieving, TheftKind.BreakIn, "breakin_barracks", "Barracks Armoury", 68, 10.0, 106, 30, 130, 6, Coins(73, 135),
                 new Drop("bar_steel", 2, 4, 0.075), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emberpepper_seed", 1, 2, 0.05),
                 new Drop("steel_sword", 1, 1, 0.04), new Drop("duskite_helmet", 1, 1, 0.01),
                 new Drop("ore_iron", 1, 3, 0.774), new Drop("ore_duskite", 1, 3, 0.62)).Rank = gangBoss;
             Chest(thieving, "chest_footlocker", "Knight's Footlocker", 70, 4.5, 49, 20, 100, 5, "lockpick_duskite", Coins(28, 65),
-                new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emerald", 1, 1, 0.031),
+                new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emerald", 22, 22, 0.031),
                 new Drop("emberpepper_seed", 1, 2, 0.06), new Drop("gold_ring", 1, 1, 0.02),
                 new Drop("ore_duskite", 1, 3, 0.28)).Rank = gangBoss;
             Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(626, 1152),
-                new Drop("sapphire", 2, 4, 0.12), new Drop("bar_starsteel", 1, 2, 0.038), new Drop("ruby", 1, 1, 0.25),
-                new Drop("starwheat_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.033),
+                new Drop("sapphire", 42, 84, 0.12), new Drop("bar_starsteel", 1, 2, 0.038), new Drop("ruby", 22, 22, 0.25),
+                new Drop("starwheat_seed", 1, 3, 0.10), new Drop("diamond", 26, 26, 0.033),
                 new Drop("ore_starsteel", 4, 10, 0.709)).Rank = gangBoss;
             Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(30, 70),
-                new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.030), new Drop("bar_starsteel", 1, 1, 0.012),
+                new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 21, 42, 0.030), new Drop("bar_starsteel", 1, 1, 0.012),
                 new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04),
                 new Drop("ore_starsteel", 1, 3, 0.31)).Rank = gangBoss;
             Job(thieving, TheftKind.BreakIn, "breakin_estate", "Noble Estate", 85, 12.0, 151, 40, 170, 7, Coins(96, 192),
-                new Drop("emerald", 1, 2, 0.056), new Drop("ruby", 1, 1, 0.08), new Drop("starwheat_seed", 1, 2, 0.08),
-                new Drop("gold_ring", 1, 1, 0.06), new Drop("diamond", 1, 2, 0.039)).Rank = gangBoss;
+                new Drop("emerald", 22, 45, 0.056), new Drop("ruby", 22, 22, 0.08), new Drop("starwheat_seed", 1, 2, 0.08),
+                new Drop("gold_ring", 1, 1, 0.06), new Drop("diamond", 26, 52, 0.039)).Rank = gangBoss;
             Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(67, 132),
-                new Drop("sapphire", 1, 3, 0.025), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.01),
+                new Drop("sapphire", 21, 63, 0.025), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.01),
                 new Drop("moonray", 1, 1, 0.15), new Drop("starwheat_seed", 1, 2, 0.04),
                 new Drop("ore_starsteel", 1, 3, 0.341)).Rank = gangBoss;
             Chest(thieving, "chest_royal_strongbox", "Royal Strongbox", 92, 5.5, 74, 30, 150, 6, "lockpick_starsteel", Coins(92, 183),
-                new Drop("ruby", 1, 1, 0.034), new Drop("bar_starsteel", 1, 2, 0.025), new Drop("gold_ring", 1, 1, 0.05),
-                new Drop("diamond", 1, 1, 0.026),
+                new Drop("ruby", 22, 22, 0.034), new Drop("bar_starsteel", 1, 2, 0.025), new Drop("gold_ring", 1, 1, 0.05),
+                new Drop("diamond", 26, 26, 0.026),
                 new Drop("ore_starsteel", 1, 3, 0.341)).Rank = gangBoss;
             Job(thieving, TheftKind.Heist, "heist_royal_treasury", "Royal Treasury", 95, 60.0, 828, 80, 350, 15, Coins(1930, 3474),
-                new Drop("gold_ring", 2, 4, 0.30), new Drop("ruby", 1, 2, 0.25), new Drop("diamond", 1, 1, 0.29),
+                new Drop("gold_ring", 2, 4, 0.30), new Drop("ruby", 22, 44, 0.25), new Drop("diamond", 26, 26, 0.29),
                 new Drop("starwheat_seed", 2, 4, 0.10), new Drop("moonray", 2, 4, 0.04)).Rank = gangBoss;
 
             StealthItems(c, thieving);
@@ -450,19 +450,19 @@ namespace Lemrov
                 new { Id = "poi_barrow", N = "Barrow Mound", V = "Enter the barrow", C = 17, R = 9, Lvl = 28,
                     D = "A grassy mound with a stone door. Old kings were buried with their gold.", Rw = new[] { new Drop(ItemIds.Coins, 800, 800), new Drop("gold_ring", 1, 1), new Drop("bones", 20, 20) } },
                 new { Id = "poi_marsh_shrine", N = "Marsh Shrine", V = "Follow the marsh lights", C = 4, R = 7, Lvl = 30,
-                    D = "Pale lights drift over the reeds and lead to a sunken shrine.", Rw = new[] { new Drop(ItemIds.Coins, 500, 500), new Drop("sapphire", 1, 1) } },
+                    D = "Pale lights drift over the reeds and lead to a sunken shrine.", Rw = new[] { new Drop(ItemIds.Coins, 500, 500), new Drop("sapphire", 21, 21) } },
                 new { Id = "poi_troll_cave", N = "Troll Cave", V = "Find the troll cave", C = 10, R = 5, Lvl = 36,
                     D = "A cave that smells of smoke and wet dog. The trolls keep what they dig up.", Rw = new[] { new Drop("hide_troll", 10, 10), new Drop("ore_duskite", 15, 15) } },
                 new { Id = "poi_hermit", N = "Hermit's Hut", V = "Find the hermit", C = 3, R = 3, Lvl = 40,
-                    D = "Deep in the pines lives a hermit who trades in odd things.", Rw = new[] { new Drop("log_yew", 30, 30), new Drop("emerald", 1, 1) } },
+                    D = "Deep in the pines lives a hermit who trades in odd things.", Rw = new[] { new Drop("log_yew", 30, 30), new Drop("emerald", 22, 22) } },
                 new { Id = "poi_drowned_bell", N = "Drowned Bell", V = "Ring the drowned bell", C = 0, R = 12, Lvl = 50,
                     D = "At low tide the old bell tower rises out of the sea. Ring it and the tide gives something back.", Rw = new[] { new Drop(ItemIds.Coins, 2500, 2500), new Drop("gold_ring", 1, 1) } },
                 new { Id = "poi_lake_cave", N = "Lakeheart Cave", V = "Enter the lake cave", C = 10, R = 7, Lvl = 55,
-                    D = "A cave under the island, half full of glowing water.", Rw = new[] { new Drop("raw_glimmerfin", 15, 15), new Drop("ruby", 1, 1) } },
+                    D = "A cave under the island, half full of glowing water.", Rw = new[] { new Drop("raw_glimmerfin", 15, 15), new Drop("ruby", 22, 22) } },
                 new { Id = "poi_star_heart", N = "Heart of the Star", V = "Touch the heart of the star", C = 8, R = 2, Lvl = 65,
-                    D = "At the bottom of the crater, the fallen star still glows warm.", Rw = new[] { new Drop("ore_starsteel", 25, 25), new Drop("diamond", 1, 1) } },
+                    D = "At the bottom of the crater, the fallen star still glows warm.", Rw = new[] { new Drop("ore_starsteel", 25, 25), new Drop("diamond", 26, 26) } },
                 new { Id = "poi_summit", N = "Whitepeak Summit", V = "Reach the summit", C = 12, R = 2, Lvl = 75,
-                    D = "The highest point in the land. Someone left a cairn at the top.", Rw = new[] { new Drop(ItemIds.Coins, 5000, 5000), new Drop("diamond", 1, 1) } },
+                    D = "The highest point in the land. Someone left a cairn at the top.", Rw = new[] { new Drop(ItemIds.Coins, 5000, 5000), new Drop("diamond", 26, 26) } },
                 new { Id = "poi_stormwatch", N = "Stormwatch Tower", V = "Climb the Stormwatch Tower", C = 18, R = 2, Lvl = 90,
                     D = "A lighthouse-tower on a rock at sea, lit by no one. The keeper's hoard is still inside.", Rw = new[] { new Drop(ItemIds.Coins, 10000, 10000), new Drop("bar_starsteel", 10, 10) } } })
             {
@@ -520,7 +520,7 @@ namespace Lemrov
             var islands = voyage(skip, "sail_island_hop", "Island Hop", 45, 5.0, 30, Drop.AsCargo("feather", 4, 10, 0.5));
             islands.Outputs.Add(Drop.AsCargo("sunfruit", 1, 2, 0.27));
             islands.Outputs.Add(Coins(3, 8));
-            islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
+            islands.Outputs.Add(new Drop("sapphire", 21, 21, 0.02));
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
             var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.31));
             river.Outputs.Add(Drop.AsCargo("coal", 2, 5, 0.53));
@@ -531,7 +531,7 @@ namespace Lemrov
             var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.31));
             trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.42));
             trade.Outputs.Add(Coins(8, 18));
-            trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.027));
+            trade.Outputs.Add(new Drop("sapphire", 21, 21, 0.027));
             trade.Outputs.Add(new Drop("sage_seed", 1, 1, 0.015));
             var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, Drop.AsCargo("ore_duskite", 1, 3, 0.468));
             isles.Outputs.Add(Drop.AsCargo("raw_glimmerfin", 1, 3, 0.43));
@@ -541,7 +541,7 @@ namespace Lemrov
             var edge = voyage(capt, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, Drop.AsCargo("ore_starsteel", 1, 3, 0.5));
             edge.Outputs.Add(Drop.AsCargo("raw_moonray", 1, 2, 0.41));
             edge.Outputs.Add(Coins(25, 55));
-            edge.Outputs.Add(new Drop("sapphire", 1, 2, 0.024));
+            edge.Outputs.Add(new Drop("sapphire", 21, 42, 0.024));
             edge.Outputs.Add(new Drop("gold_ring", 1, 1, 0.03));
             edge.Outputs.Add(new Drop("lavender_seed", 1, 1, 0.015));
         }

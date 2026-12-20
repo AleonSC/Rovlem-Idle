@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Gem rocks give a gem every swing
+- Decision: each gem rock gives its gem every action, at amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.
+  XP and coins per hour kept: gem prices drop by the same factor (8-26x) and every other gem drop gives that many more
+  at the same chance. Jewellery stays at a flat 4s (not paced off the gem).
+- Why: owner asked whether to keep a gem chance or give a gem every action; picked every action with those times.
+- Rejected: faster rocks with a higher gem chance; 8s to 20s per gem.
+
 ## 2026-12-20: Jewellery: one bar and one gem, 4s
 - Decision: every piece of jewellery is one bar plus one gem and takes 4s: amulets 1 bar + 1 gem, pendants 1 bar (like
   bands), the Gold Ring 1 gold bar, gem rings a gold ring + 1 gem (was 5s). XP per piece unchanged.
