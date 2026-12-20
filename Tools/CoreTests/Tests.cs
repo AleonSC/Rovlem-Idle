@@ -100,6 +100,7 @@ static partial class Tests
         Run("Side sources: bones, silver and gold ore have a second way in", SecondSources);
         Run("Gathering yield: off, one item per gathering action", GatherYield);
         Run("Recipe pace: at base, gathering stays a bit ahead of processing", RecipePace);
+        Run("Forge pace: a smithed piece takes at least as long as smelting its bars", ForgePace);
         Run("Extra resources: gathering pulls ahead with level and proficiency, keep is capped", ExtraResources);
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);

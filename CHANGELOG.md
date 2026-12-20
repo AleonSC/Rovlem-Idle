@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-20
+
+- Smithing: forging now takes as long as smelting the bars it uses, and pays the same XP per bar as smelting them. A sword takes as long as one bar (a Steel Sword was 2.5s, now 20.3s), a platebody as long as five (Steel Platebody 4.5s → 101.5s). Lockpicks, nails and the workplaces (Tool Chest, Mine Cart...) follow the same rule. Mining, smelting and forging a piece earns about the same XP per hour as before; forging bars you already have is slower than it was
+
 ## 2026-12-19
 
 - Shop: the "Buy items" tab is now "Skills". Training gear (the Training Sword and each style's training armour) moved from Supplies into the Gear column of Melee, Archery and Sorcery, so all gear sits with its skill and Supplies only sells things you use up (rations, arrows, glyphs, seeds, vials, animals)

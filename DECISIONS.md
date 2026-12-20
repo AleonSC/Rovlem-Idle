@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Forging takes at least as long as smelting its bars
+- Decision: every Smithing recipe made from bars takes as long as smelting those bars (bars × smelt time, factor
+  `GameRules.ForgePace` = 1.0) and pays their smelting XP, so it earns the bar's smelting XP per hour. Covers gear,
+  lockpicks, nails and workplaces.
+- Why: owner asked "Does it make sense that a sword takes less time to make than the bar it's made from?" and said yes
+  to rebalancing so forged items take at least as long as the bars they use.
+
 ## 2026-12-19: Shop tabs: "Buy items" becomes "Skills", gear sits with its skill
 - Decision: the shop's Buy items tab is renamed Skills. All gear lives under its skill: the combat training sword and
   armour sets move from Supplies into the Gear column of Melee, Archery and Sorcery on the Skills tab, beside where

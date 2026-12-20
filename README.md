@@ -76,7 +76,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   best base node open at its level needs to gather its inputs (bronze: 2.75 s copper + 2.75 s tin → 6.9 s), so an hour of
   gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
   Inputs that aren't gathered (bars, totems) don't count; quest nodes keep their times. Big crafts are long on purpose.
-  Test: `RecipePace`.
+  Test: `RecipePace`. Smithing recipes made from bars are paced after it (`GameRules.ForgePace`, `ContentDb.ForgePace`):
+  they take ForgePace times the seconds of smelting their bars and pay ForgePace times the bars' smelting XP; their
+  written time and XP are placeholders. Test: `ForgePace`.
 - **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerProficiency` / `PreserveCap`):
   one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
   gathering nodes (no inputs, a farm plot or a pen animal) skill level and node proficiency each give up to +50% at 99; the shop's

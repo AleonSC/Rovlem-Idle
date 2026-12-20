@@ -232,6 +232,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GatherPrices` divides the price to match (README "Gathering yield"; ×1 for now). Don't pre-scale them by hand. Recipes keep
       their real input counts. A recipe that uses gathered materials gets its time and XP set by `ContentDb.RecipePace`
       (README "Recipe pace"): write its XP for the time you write, and the pass keeps XP per hour.
+      A Smithing recipe made only from bars gets both from `ContentDb.ForgePace` (smelting its bars): write 0, 0.
 - [ ] `Group` (required, `Validate` checks): the folding header the skill panel files the node under. Smithing groups
       by metal ("Bronze": the bar and everything made from it). Mining: a gem rock goes under "Gem Rocks", every other
       rock under "Core Ores". Woodcutting, Foraging, Cartography and Cooking list theirs in `ContentDb.NodeGroups`

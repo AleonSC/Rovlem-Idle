@@ -722,7 +722,7 @@ static partial class Tests
         g.Tick(content.Node("smithing", "smelt_aurorite").ActionSeconds * ore + 1);
         Check(g.State.Bank.Count("bar_aurorite") >= 5, "aurorite bars smelted: " + g.State.Bank.Count("bar_aurorite"));
         Check(g.StartSkill("smithing", "smith_aurorite_platebody", out why), "smith an aurorite platebody: " + why);
-        g.Tick(5);
+        g.Tick(content.Node("smithing", "smith_aurorite_platebody").ActionSeconds + 1);
         Check(g.Equip("aurorite_platebody", out why), "wear it: " + why);
     }
 
@@ -767,7 +767,7 @@ static partial class Tests
         g.Tick(content.Node("smithing", "smelt_starsteel").ActionSeconds * ore + 1);
         Check(g.State.Bank.Count("bar_starsteel") >= ore, "bars smelted: " + g.State.Bank.Count("bar_starsteel"));
         Check(g.StartSkill("smithing", "smith_starsteel_sword", out why), "smith a starsteel sword: " + why);
-        g.Tick(3);
+        g.Tick(content.Node("smithing", "smith_starsteel_sword").ActionSeconds + 1);
         Check(g.Equip("starsteel_sword", out why), "wear it: " + why);
         // Steel gear still loses to the new tiers: a duskite or starsteel set beats steel.
         Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");

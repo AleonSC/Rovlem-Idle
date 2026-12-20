@@ -342,8 +342,8 @@ namespace Lemrov
             Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
             Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 4.5, 64, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
             foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil
-            // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
-            foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
+            // Gear, ordered by level, after the bars they need. Time and XP come from smelting the bars (ForgePace).
+            foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 0, 0, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
             cooking.HowTo = "Cook raw fish, vegetables and meat into food that heals you in Combat, and brew foraged plants, farmed herbs and weeds into teas that restore your Stature while Thieving. Butcher Husbandry animals from your bank into raw meat and bones (and, from the big animals, a hide or the Golden Fleece): the meat comes double " + Util.Format.Percent(Lemrov.Butchery.StartChance) + " of the time at the recipe's level, " + Util.Format.Percent(Lemrov.Butchery.PerLevel) + " more per level past it, up to " + Util.Format.Percent(Lemrov.Butchery.MaxChance) + ", and a rare variant gives double everything. Meat cooks into dishes like fish. A new dish often burns into Burnt Food; that fades as your level and the recipe's proficiency grow. Teas never burn.";
@@ -878,11 +878,12 @@ namespace Lemrov
                 new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
                 new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
-            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 6.0, 50, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
-            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 8.0, 120, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
-            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
-            Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 7.0, 90, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
-            Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 8.0, 110, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
+            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 0, 0, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
+            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 0, 0, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
+            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 0, 0, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
+            Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 0, 0, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
+            Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 0, 0, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
+            // Workplaces, lockpicks and nails take their time and XP from smelting their bars too (ForgePace).
             Lockpicks(c, smithing);
             Nails(c, smithing);
         }
@@ -892,14 +893,14 @@ namespace Lemrov
         static void Nails(GameContent c, SkillDef smithing)
         {
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 5, Sec = 2.5, Xp = 8.0 },
-                new { M = "iron", N = "Iron", Lvl = 20, Sec = 3.0, Xp = 15.0 },
-                new { M = "steel", N = "Steel", Lvl = 35, Sec = 3.5, Xp = 24.0 } })
+                new { M = "bronze", N = "Bronze", Lvl = 5 },
+                new { M = "iron", N = "Iron", Lvl = 20 },
+                new { M = "steel", N = "Steel", Lvl = 35 } })
             {
                 string id = "nails_" + t.M;
                 int value = Math.Max(1, (int)Math.Round(c.Item("bar_" + t.M).SellValue * 1.25 / 5) + 1);
                 var it = Item(c, id, t.N + " Nails", ItemCategory.Resource, value);
-                var n = Recipe(smithing, "smith_" + id, it.Name, t.Lvl, t.Sec, t.Xp, id, new ItemStack("bar_" + t.M, 1));
+                var n = Recipe(smithing, "smith_" + id, it.Name, t.Lvl, 0, 0, id, new ItemStack("bar_" + t.M, 1));
                 n.Outputs[0] = new Drop(id, 5, 5);
                 n.Group = t.N;
             }
@@ -912,14 +913,14 @@ namespace Lemrov
         static void Lockpicks(GameContent c, SkillDef smithing)
         {
             foreach (var t in new[] {
-                new { Id = "lockpicks", M = "bronze", N = "Bronze", Lvl = 4, Sec = 2.5, Xp = 8.0, Value = 2 },
-                new { Id = "lockpick_iron", M = "iron", N = "Iron", Lvl = 15, Sec = 3.0, Xp = 15.0, Value = 4 },
-                new { Id = "lockpick_steel", M = "steel", N = "Steel", Lvl = 33, Sec = 3.5, Xp = 24.0, Value = 8 },
-                new { Id = "lockpick_duskite", M = "duskite", N = "Duskite", Lvl = 53, Sec = 4.0, Xp = 36.0, Value = 16 },
-                new { Id = "lockpick_starsteel", M = "starsteel", N = "Starsteel", Lvl = 73, Sec = 4.5, Xp = 50.0, Value = 30 } })
+                new { Id = "lockpicks", M = "bronze", N = "Bronze", Lvl = 4, Value = 2 },
+                new { Id = "lockpick_iron", M = "iron", N = "Iron", Lvl = 15, Value = 4 },
+                new { Id = "lockpick_steel", M = "steel", N = "Steel", Lvl = 33, Value = 8 },
+                new { Id = "lockpick_duskite", M = "duskite", N = "Duskite", Lvl = 53, Value = 16 },
+                new { Id = "lockpick_starsteel", M = "starsteel", N = "Starsteel", Lvl = 73, Value = 30 } })
             {
                 var it = Item(c, t.Id, t.N + " Lockpick", ItemCategory.Misc, t.Value);
-                var n = Recipe(smithing, t.Id == "lockpicks" ? "smith_lockpicks" : "smith_" + t.Id, it.Name, t.Lvl, t.Sec, t.Xp, t.Id, new ItemStack("bar_" + t.M, 1));
+                var n = Recipe(smithing, t.Id == "lockpicks" ? "smith_lockpicks" : "smith_" + t.Id, it.Name, t.Lvl, 0, 0, t.Id, new ItemStack("bar_" + t.M, 1));
                 n.Outputs[0] = new Drop(t.Id, 5, 5);
                 n.Group = t.N;
             }        }

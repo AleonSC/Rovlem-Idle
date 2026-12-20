@@ -234,7 +234,7 @@ namespace Lemrov
             new RobeTier { Id = "void", Tier = 9, N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75, DefMult = 1.6 },
             new RobeTier { Id = "astral", Tier = 10, N = "Astral", Glyph = "soul", Wear = 90, Craft = 95, Mult = 9.5, Xp = 94, DefMult = 1.6 } };
 
-        sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; public double XpPerBar; }
+        sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; }
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
@@ -247,17 +247,17 @@ namespace Lemrov
             foreach (var t in new[] {
                 // Ten tiers, one every 10 levels, alternating a pure metal (one ore) and an alloy (two inputs, or ore + coal).
                 // Mult follows the wear level, the same as leather and robes worn there.
-                new { M = "copper", Tier = 1, N = "Copper", Wear = 1, Smith = 1, BarValue = 4, Xp = 6.0, Mult = 1.0, Step = 2 },
-                new { M = "bronze", Tier = 2, N = "Bronze", Wear = 10, Smith = 12, BarValue = 8, Xp = 10.0, Mult = 1.75, Step = 2 },
-                new { M = "iron", Tier = 3, N = "Iron", Wear = 20, Smith = 22, BarValue = 18, Xp = 16.0, Mult = 2.75, Step = 2 },
-                new { M = "steel", Tier = 4, N = "Steel", Wear = 30, Smith = 32, BarValue = 40, Xp = 22.0, Mult = 3.4, Step = 2 },
-                new { M = "titanium", Tier = 5, N = "Titanium", Wear = 40, Smith = 42, BarValue = 60, Xp = 28.0, Mult = 4.0, Step = 2 },
-                new { M = "duskite", Tier = 6, N = "Duskite", Wear = 50, Smith = 52, BarValue = 80, Xp = 32.0, Mult = 4.75, Step = 2 },
-                new { M = "starsteel", Tier = 7, N = "Starsteel", Wear = 60, Smith = 62, BarValue = 150, Xp = 38.0, Mult = 5.5, Step = 2 },
-                new { M = "starforged", Tier = 8, N = "Starforged", Wear = 70, Smith = 72, BarValue = 210, Xp = 44.0, Mult = 6.25, Step = 2 },
-                new { M = "aurorite", Tier = 9, N = "Aurorite", Wear = 80, Smith = 82, BarValue = 280, Xp = 50.0, Mult = 7.0, Step = 2 },
+                new { M = "copper", Tier = 1, N = "Copper", Wear = 1, Smith = 1, BarValue = 4, Mult = 1.0, Step = 2 },
+                new { M = "bronze", Tier = 2, N = "Bronze", Wear = 10, Smith = 12, BarValue = 8, Mult = 1.75, Step = 2 },
+                new { M = "iron", Tier = 3, N = "Iron", Wear = 20, Smith = 22, BarValue = 18, Mult = 2.75, Step = 2 },
+                new { M = "steel", Tier = 4, N = "Steel", Wear = 30, Smith = 32, BarValue = 40, Mult = 3.4, Step = 2 },
+                new { M = "titanium", Tier = 5, N = "Titanium", Wear = 40, Smith = 42, BarValue = 60, Mult = 4.0, Step = 2 },
+                new { M = "duskite", Tier = 6, N = "Duskite", Wear = 50, Smith = 52, BarValue = 80, Mult = 4.75, Step = 2 },
+                new { M = "starsteel", Tier = 7, N = "Starsteel", Wear = 60, Smith = 62, BarValue = 150, Mult = 5.5, Step = 2 },
+                new { M = "starforged", Tier = 8, N = "Starforged", Wear = 70, Smith = 72, BarValue = 210, Mult = 6.25, Step = 2 },
+                new { M = "aurorite", Tier = 9, N = "Aurorite", Wear = 80, Smith = 82, BarValue = 280, Mult = 7.0, Step = 2 },
                 // The endgame tier, from the Astral Rift's ore: worn at 90, Smithing 95-99 (one level a piece).
-                new { M = "astralite", Tier = 10, N = "Astralite", Wear = 90, Smith = 95, BarValue = 450, Xp = 56.0, Mult = 9.5, Step = 1 } })
+                new { M = "astralite", Tier = 10, N = "Astralite", Wear = 90, Smith = 95, BarValue = 450, Mult = 9.5, Step = 1 } })
             {
                 // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {
@@ -271,7 +271,7 @@ namespace Lemrov
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
                         p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear, ArmourTiers.Counts(p.Slot) ? t.Tier : 0);
-                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * t.Step, XpPerBar = t.Xp });
+                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * t.Step });
                 }
             }
             return recipes;

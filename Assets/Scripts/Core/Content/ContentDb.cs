@@ -42,6 +42,7 @@ namespace Lemrov
             TutorialContent(c); // after the skills, monsters and NPCs it points at
             GatherYields(c, gathered, gatherHome); // after quests: their gathering nodes (Royal Oak, Copper Seam...) scale too
             RecipePace(c); // after the yields: a recipe's time follows how fast its inputs are gathered
+            ForgePace(c); // after RecipePace: forging follows the (paced) smelting of its bars
 
             // Last, so every skill, monster, pet and quest above gets its achievements.
             Achievements.AddDefaults(c);
@@ -160,6 +161,36 @@ namespace Lemrov
                     n.Xp = Math.Round(n.Xp * f, 1);
                     n.ActionSeconds = seconds;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Times and pays every Smithing recipe made from bars (gear, lockpicks, nails, workplaces) off the smelting of
+        /// those bars: it takes GameRules.ForgePace times the seconds smelting them takes, and pays their smelting XP by
+        /// the same factor, so forging earns the bar's smelting XP per hour and a piece never forges faster than its bars
+        /// smelt. The times and XP written on these recipes are placeholders. Quest nodes keep their own.
+        /// </summary>
+        static void ForgePace(GameContent c)
+        {
+            var smithing = c.Skill("smithing");
+            var smelt = new Dictionary<string, NodeDef>();
+            foreach (var n in smithing.Nodes)
+                if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) smelt[n.Outputs[0].ItemId] = n;
+            foreach (var n in smithing.Nodes)
+            {
+                if (n.Inputs.Count == 0 || n.QuestId != null || n.Id.StartsWith("smelt_", StringComparison.Ordinal)) continue;
+                double seconds = 0, xp = 0;
+                bool bars = true;
+                foreach (var i in n.Inputs)
+                {
+                    NodeDef s;
+                    if (!smelt.TryGetValue(i.ItemId, out s)) { bars = false; break; }
+                    seconds += i.Count * s.ActionSeconds;
+                    xp += i.Count * s.Xp;
+                }
+                if (!bars) continue;
+                n.ActionSeconds = Math.Round(seconds * GameRules.ForgePace, 1);
+                n.Xp = Math.Round(xp * GameRules.ForgePace, 1);
             }
         }
 
