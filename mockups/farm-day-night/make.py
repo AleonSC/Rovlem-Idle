@@ -182,11 +182,15 @@ def land_static():
     d.polygon([(0, 132), (W, 128), (W, H), (0, H)], fill=hexc("#2a2216"))
     for y in range(134, H, 4):
         d.line([0, y, W, y - 3], fill=hexc("#221a10"))
-    for px_, py_ in ((236, 143), (246, 145), (262, 142), (420, 144)):
+    return img
+
+
+def pumpkins(d):
+    """In the field, just behind the fence (drawn after the wheat, before the fence)."""
+    for px_, py_ in ((228, 129), (238, 130), (262, 128), (420, 129)):
         d.ellipse([px_ - 5, py_ - 6, px_ + 5, py_], fill=hexc("#d8782a"))
         d.line([px_, py_ - 6, px_, py_], fill=hexc("#a8561a"))
         d.line([px_, py_ - 8, px_ + 1, py_ - 6], fill=hexc("#3a5a24"))
-    return img
 
 
 def fence(d):
@@ -418,6 +422,7 @@ def frame(hour, t):
             chicken(d, x, t, ph)
     wheat(d, t, tod.lamps)
     scarecrow(d, t, tod.night)
+    pumpkins(d)
     fence(d)
     # the lantern post by the gate
     d.rectangle([196, 112, 197, 140], fill=hexc("#4a3420"))
