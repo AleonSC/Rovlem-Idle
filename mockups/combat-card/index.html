@@ -48,22 +48,44 @@ h1{font-size:20px;letter-spacing:3px;color:var(--gb);text-align:center}
 .fighting{border-color:var(--gold);box-shadow:0 0 14px rgba(217,173,85,.25)}
 .hpbar{margin-top:7px;height:16px;border:1px solid var(--line);background:#0b0a08;position:relative;font:700 10px Inter,Arial;text-align:center;line-height:14px}
 .hpbar i{position:absolute;left:0;top:0;bottom:0;background:#8e2f2a}.hpbar span{position:relative}
+/* A: tale of the tape */
+.tape{margin-top:9px;border:1px solid var(--line);background:var(--well)}
+.tape .th{display:grid;grid-template-columns:1fr 110px 1fr;align-items:center;border-bottom:1px solid var(--line);font:800 10px Inter,Arial;letter-spacing:2px;padding:4px 10px}
+.tape .th .y{color:var(--good)}.tape .th .m{color:var(--bad);text-align:right}.tape .th .v{color:var(--gold);text-align:center}
+.tape .tr{display:grid;grid-template-columns:1fr 110px 1fr;align-items:center;padding:3px 10px;font:700 13px Inter,Arial}
+.tape .tr+.tr{border-top:1px solid #2a251d}
+.tape .tr .l{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--dim);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.tape .tr .l img{width:13px;height:13px}
+.tape .tr .b{color:#fff}.tape .tr .w{color:#8a8172}
+.tape .tr span:last-child{text-align:right}
+.tape .tr .b::after{content:' ◆';color:var(--gold);font-size:8px;vertical-align:2px}
+.tape .tr span:last-child.b::after{content:''}.tape .tr span:last-child.b::before{content:'◆ ';color:var(--gold);font-size:8px;vertical-align:2px}
+/* B: two corners */
+.corners{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.side{border:1px solid var(--line);background:var(--well);padding:4px 8px 5px}
+.side.y{border-left:3px solid var(--good)}.side.m{border-left:3px solid var(--bad)}
+.side .sh{font:800 10px Inter,Arial;letter-spacing:2px;margin-bottom:3px}.side.y .sh{color:var(--good)}.side.m .sh{color:var(--bad)}
+.side .sl{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:18px}
+.side .sl img{width:13px;height:13px}.side .sl span{color:var(--dim)}.side .sl b{margin-left:auto}
 .note{max-width:1150px;margin:22px auto 0;color:var(--dim);font-size:13px;line-height:20px}
 .note b{color:var(--gb)}
 </style></head><body><div class="screen">
 <h1>◆ COMBAT CARDS ◆</h1>
-<div class="sub">Training Yard, Melee level 1. Top: as now. Bottom: no average kill time, the monster's attack speed shown, Loot above a full-width Fight like a skill node.</div>
+<div class="sub">Training Yard, Melee level 1. Top: as now. Below: two ways to show the fight odds, each with the same three things for both sides.</div>
 
 <div class="rowhead">NOW <small>— the hourglass bar is the average time per kill; you see your speed but not the monster's</small><i></i></div>
 <div class="row" id="old"></div>
 
-<div class="rowhead">NEW <small>— XP per kill moves up into the stat chips; both sides show "every Xs"; the Loot box spans the card with Fight under it</small><i></i></div>
-<div class="row" id="new"></div>
+<div class="rowhead">A · TALE OF THE TAPE <small>— you on the left, it on the right, one line per stat; ◆ marks who has the edge</small><i></i></div>
+<div class="row" id="newA"></div>
+<div class="rowhead">B · TWO CORNERS <small>— a small box each, same three lines, green for you and red for it</small><i></i></div>
+<div class="row" id="newB"></div>
 
-<div class="note"><b>What changes:</b> the time-per-kill bar is gone (it was an estimate). "It hits" now reads <b>every 4.0s · 1 dmg</b>, so you can compare
-its speed with yours at a glance. XP per kill sits in a gold chip beside HP / ATK / DEF. The Loot box is full width (closed by default, opens
-in place like a skill node's), and FIGHT is the full-width button at the bottom; while you fight it becomes <b>Retreat</b> and a thin bar shows the
-monster's HP. Folded cards stay one row (header and Fight).</div>
+<div class="note"><b>Why the old box confused:</b> one bar and percentage per side, with "every 2.4s" on your line but damage on its line, so the
+two lines didn't say the same things. <b>Now</b> both sides show the same three things, labelled: <b>hit chance</b> (how often a swing lands),
+<b>damage</b> (what a hit does: yours 1 to your max hit, its 1 to its max), and <b>speed</b> (one swing every so many seconds). Your numbers follow your
+level, gear, stance and talents. In A the ◆ marks the better side (higher hit chance and damage, quicker speed); hover a line for the full sentence.
+The rest is as before: XP per kill in a gold chip, Loot above a full-width FIGHT, Retreat and the monster's HP while fighting.</div>
 </div>
 <script>
 const M=[
@@ -88,8 +110,22 @@ document.getElementById('old').innerHTML=M.map(m=>`<div><div class="card old">${
  <div class="timer"><span><img src="icon_time.png">${m.kill}</span><span><img src="icon_xp.png">+${m.xp} xp</span></div>
  <div class="foot">${loot(m,0)}<div class="fight">FIGHT</div></div></div></div>`).join('');
 const st=[['open',0],['closed',0],['closed',1]];
-document.getElementById('new').innerHTML=M.map((m,i)=>`<div><div class="card new ${st[i][1]?'fighting':''}">${head(m,1)}${versus(m,1)}
+const YOU={hitd:{straw_dummy:61,wooden_dummy:46,armoured_dummy:36},dmg:'1–11',spd:'2.4s'};
+function n(v){return parseFloat(v)}
+function tape(m){const yh=YOU.hitd[m.id],mh=50;const md=m.dmg.replace(' dmg','').replace('-','–');
+ const row=(ic,l,a,b,aw)=>`<div class="tr"><span class="${aw===1?'b':aw===0?'w':''}">${a}</span><span class="l"><img src="${ic}.png">${l}</span><span class="${aw===0?'b':aw===1?'w':''}">${b}</span></div>`;
+ return `<div class="tape"><div class="th"><span class="y">YOU</span><span class="v">VS</span><span class="m">IT</span></div>
+ ${row('accuracy','Hit chance',yh+'%',mh+'%',yh>mh?1:yh<mh?0:2)}
+ ${row('maxhit','Damage',YOU.dmg,md,1)}
+ ${row('speed','Speed','every '+YOU.spd,'every '+m.spd,n(YOU.spd)<n(m.spd)?1:0)}</div>`}
+function corners(m){const yh=YOU.hitd[m.id];const md=m.dmg.replace(' dmg','').replace('-','–');
+ const side=(c,h,a,b,d)=>`<div class="side ${c}"><div class="sh">${h}</div>
+ <div class="sl"><img src="accuracy.png"><span>Hits</span><b>${a}</b></div><div class="sl"><img src="maxhit.png"><span>Damage</span><b>${b}</b></div><div class="sl"><img src="speed.png"><span>Every</span><b>${d}</b></div></div>`;
+ return `<div class="corners">${side('y','YOU',yh+'%',YOU.dmg,YOU.spd)}${side('m','IT',50+'%',md,m.spd)}</div>`}
+function card(m,i,vsf){return `<div><div class="card new ${st[i][1]?'fighting':''}">${head(m,1)}${vsf(m)}
  ${st[i][1]?`<div class="hpbar"><i style="width:56%"></i><span>9 / 16 HP</span></div>`:''}
  ${loot(m,st[i][0]=='open')}${st[i][1]?'<div class="retreat">Retreat</div>':'<div class="fight">FIGHT</div>'}</div>
- <div class="lbl">${['LOOT OPENED','LOOT CLOSED','WHILE FIGHTING'][i]}</div></div>`).join('');
+ <div class="lbl">${['LOOT OPENED','LOOT CLOSED','WHILE FIGHTING'][i]}</div></div>`}
+document.getElementById('newA').innerHTML=M.map((m,i)=>card(m,i,tape)).join('');
+document.getElementById('newB').innerHTML=M.map((m,i)=>card(m,i,corners)).join('');
 </script></body></html>
