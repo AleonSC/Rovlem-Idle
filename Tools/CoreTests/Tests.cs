@@ -160,7 +160,13 @@ static partial class Tests
         Run("Home: the Abandoned Shack teaches Construction; repairs in order, then furniture", HomeShack);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
+        Run("Cartography: the tile queue", CartographyQueue);
+        Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
+        Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
+        Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);
+        Run("World map: Sailing charts the sea; landfalls", WorldMapSea);
+        Run("Save: v23 map tiles move into the big world", MigrateV23BigMap);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: stealth items", StealthItems);
         Run("Thieving: loot rarity", TheftLoot);
@@ -236,6 +242,7 @@ static partial class Tests
         Run("Saves: v17 renames mastery to proficiency", MigrateV17Proficiency);
         Run("Saves: v18 drops the retired Sapphire Geode", MigrateV18Geode);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
+        Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
         Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);

@@ -161,7 +161,7 @@ static partial class Tests
         Check(s.State.Stats.Get(Stat.WishOrbsFound) >= 1, "skilling finds orbs");
         var f = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); f.DevOpenAllAreas();
         f.StartCombat("chicken", out why);
-        f.Tick(2.5);
+        f.Tick(3.1);
         Check(f.State.Stats.Get(Stat.WishOrbsFound) >= 1, "combat finds orbs");
 
         // Unlucky: none.
@@ -745,7 +745,7 @@ static partial class Tests
         foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : n.Rank == 2 ? "ship" : null), n.Id + " scene verb: " + n.SceneVerb);
         // Apprentice jobs pay a wage: coins first. Later voyages bring cargo.
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
-        foreach (var n in sk.Nodes) if (n.Rank > 0) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
+        foreach (var n in sk.Nodes) if (n.Rank > 0 && n.Survey == null) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
         Check(content.Node("crafting", "craft_skiff") != null && content.Node("crafting", "craft_ship") != null, "boats are crafted");
         Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
         Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
@@ -1315,11 +1315,38 @@ static partial class Tests
         }
         Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
             && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
+        // Kitchen pace: every dish follows one level curve whatever its ingredients (farm and pen produce too), potions
+        // take 10-30s, and teas keep their written 2-4.4s, each tier a little longer than the last.
+        double lastTea = 0;
+        foreach (var n in content.Skill("cooking").Nodes)
+        {
+            if (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")
+                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 3.4 && n.ActionSeconds <= 10.5, n.Id + " takes " + n.ActionSeconds + "s");
+            if (n.Group == "Teas")
+            {
+                Check(n.ActionSeconds > lastTea && n.ActionSeconds <= 4.4, n.Id + " is a tier above the last tea: " + n.ActionSeconds + "s");
+                lastTea = n.ActionSeconds;
+            }
+        }
+        Check(content.Node("cooking", "cook_beef_steak").ActionSeconds == content.Node("cooking", "cook_glimmerfin").ActionSeconds, "beef cooks as long as fish of its level");
+        foreach (var n in content.Skill("herblore").Nodes)
+            if (n.Inputs.Count > 0) Check(n.ActionSeconds >= 10 && n.ActionSeconds <= 30, n.Id + " brews in " + n.ActionSeconds + "s");
+        // Leather and robes: 4s per hide or cloth, so a body gives the same XP per hour as a coif.
+        foreach (var n in content.Skill("crafting").Nodes)
+            if ((n.Group == "Leather" || n.Group == "Robes") && content.Item(n.Outputs[0].ItemId).Equip != null)
+            {
+                long per = n.Inputs[0].Count; // hides, or cloth
+                Check(Math.Abs(n.ActionSeconds - 4.0 * per) < 0.01, n.Id + ": " + n.ActionSeconds + "s for " + per);
+            }
+        // Charted-land nodes don't speed up recipes: yew recipes take longer than maple ones (Old-Growth Yew is a bonus).
+        Check(content.Node("crafting", "craft_unstrung_bow_yew").ActionSeconds > content.Node("crafting", "craft_unstrung_bow_maple").ActionSeconds
+            && content.Node("crafting", "craft_blank_staff_yew").ActionSeconds > content.Node("crafting", "craft_blank_staff_maple").ActionSeconds, "yew recipes outlast maple ones");
+        Check(content.Node("herblore", "brew_nettle_draught").ActionSeconds == 10 && content.Node("herblore", "brew_starbloom_elixir").ActionSeconds == 30, "potions 10s to 30s");
     }
 
     /// <summary>
-    /// Forge pace (GameRules.ForgeTime, ForgeExtraBar): a Smithing recipe made from bars takes ForgeTime times its bar's
-    /// smelt time, plus ForgeExtraBar of that per extra bar, and pays each bar's smelting XP. A sword is never quicker than its bar.
+    /// Forge pace (GameRules.ForgeTime): a Smithing recipe made from bars takes ForgeTime times the time to smelt all its
+    /// bars, and pays each bar's smelting XP. A sword is never quicker than its bar.
     /// </summary>
     static void ForgePace()
     {
@@ -1328,8 +1355,7 @@ static partial class Tests
         foreach (var n in smithing.Nodes)
         {
             if (n.Id.StartsWith("smelt_") || n.QuestId != null) continue;
-            double slowest = 0, xp = 0;
-            long bars = 0;
+            double slowest = 0, smeltAll = 0, xp = 0;
             foreach (var i in n.Inputs)
             {
                 NodeDef smelt = null;
@@ -1337,17 +1363,18 @@ static partial class Tests
                 Check(smelt != null, n.Id + " is made from smelted bars");
                 if (smelt == null) continue;
                 slowest = Math.Max(slowest, smelt.ActionSeconds);
-                bars += i.Count;
+                smeltAll += i.Count * smelt.ActionSeconds;
                 xp += i.Count * smelt.Xp;
             }
             Check(n.ActionSeconds >= slowest, n.Id + " takes " + n.ActionSeconds + "s, its bar " + slowest + "s");
-            Check(GameRules.ForgeTime >= 1 && Math.Abs(n.ActionSeconds - slowest * GameRules.ForgeTime * (1 + GameRules.ForgeExtraBar * (bars - 1))) < 0.06 && Math.Abs(n.Xp - xp) < 0.06,
+            Check(GameRules.ForgeTime >= 1 && Math.Abs(n.ActionSeconds - smeltAll * GameRules.ForgeTime) < 0.06 && Math.Abs(n.Xp - xp) < 0.06,
                 n.Id + ": " + n.ActionSeconds + "s, " + n.Xp + " xp");
             forged++;
         }
         Check(forged > 50, "gear, lockpicks, nails and workplaces are paced: " + forged);
-        // A platebody (5 bars) takes twice a sword, not five times.
-        Check(Math.Abs(content.Node("smithing", "smith_steel_platebody").ActionSeconds - 2 * content.Node("smithing", "smith_steel_sword").ActionSeconds) < 0.11, "platebody is 2x a sword");
+        // A platebody (5 bars) takes five times a sword: every piece of a metal gives the same XP per hour.
+        var sword = content.Node("smithing", "smith_steel_sword"); var body = content.Node("smithing", "smith_steel_platebody");
+        Check(Math.Abs(body.ActionSeconds - 5 * sword.ActionSeconds) < 0.11 && Math.Abs(body.Xp / body.ActionSeconds - sword.Xp / sword.ActionSeconds) < 0.05, "platebody is 5x a sword, same XP per hour");
     }
 
     /// <summary>
@@ -1370,7 +1397,7 @@ static partial class Tests
     /// <summary>
     /// Combat's drops of other skills' materials (all cargo: a scouting report doesn't roll them again) stay at most at
     /// 75% of their own skill's rate at the monster's combat level, and each monster that drops any has one or two
-    /// signature materials at 50-75%. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
+    /// signature materials at 50-75% (the Training Yard's dummies need none). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
     /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
     static bool IsGem(string itemId) { return Array.Exists(ContentDb.Gems, g => g.Id == itemId); }
@@ -1400,7 +1427,9 @@ static partial class Tests
                 Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
                 Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
             }
-            Check(materials == 0 || (signature >= (gems ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+            // The Training Yard's dummies are exempt from the 50% floor (owner's call): at their low levels swings are slow.
+            bool dummy = content.AreaOf(m.Id) != null && content.AreaOf(m.Id).Id == "training_yard";
+            Check(materials == 0 || (signature >= (gems || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
     }
 

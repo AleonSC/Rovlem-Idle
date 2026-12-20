@@ -747,6 +747,12 @@ static partial class Tests
             {
                 if (sk.Kind == SkillKind.Combat || sk.Kind == SkillKind.Quest) continue;
                 var tool = content.Upgrade(sk.Id + "_tool_" + metal);
+                if (HeldTools.For(content, sk.Id).Count > 0) // Cartography's spyglass is gear, a tier per metal
+                {
+                    var held = content.Item("spyglass_" + metal);
+                    Check(held != null && held.HeldTool.SkillId == sk.Id && held.HeldTool.Material == metal, sk.Id + " has a " + metal + " spyglass");
+                    continue;
+                }
                 Check(tool != null && tool.Material == metal, sk.Id + " has a " + metal + " tool");
                 if (tool == null) continue;
                 if (sk.Id == "woodcutting") { Check(tool.BaseCost > prevCost, metal + " tool costs more"); prevCost = tool.BaseCost; }

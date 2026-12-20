@@ -193,12 +193,12 @@ static partial class Tests
         var fresh = NewGame(6);
         fresh.State.PoisExplored.Remove(Shack.PoiId);
         fresh.State.ShackRepairs = 0;
-        var json = SaveSerializer.ToJson(fresh.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 22");
-        Check(json.Contains("\"version\": 22"), "old save made");
+        var json = SaveSerializer.ToJson(fresh.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 24");
+        Check(json.Contains("\"version\": 24"), "old save made");
         var old = SaveSerializer.FromJson(json);
         Check(!Shack.Learned(old) && old.ShackRepairs == 0, "an old save without Construction finds the shack");
         fresh.State.Skill(Home.SkillId).Xp = 50;
-        old = SaveSerializer.FromJson(SaveSerializer.ToJson(fresh.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 22"));
+        old = SaveSerializer.FromJson(SaveSerializer.ToJson(fresh.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 24"));
         Check(Shack.Learned(old) && Shack.Repaired(old), "an old save with Construction XP has its house");
     }
 }

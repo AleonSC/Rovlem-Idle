@@ -176,8 +176,8 @@ namespace Lemrov
         /// <summary>The swing of a style with a stance (null: plain attacks).</summary>
         internal static double AttackSeconds(GameContent c, GameState s, string style, StanceDef stance)
         {
-            return CombatStyle.AttackSeconds(style) * Stances.SpeedOf(stance) * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed)))
-                / SkillBoosts.Of(c, s, style).SpeedMultiplier;
+            return Math.Max(GameRules.MinAttackSeconds, CombatStyle.AttackSeconds(style, s.Level(style)) * Stances.SpeedOf(stance)
+                * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed))) / SkillBoosts.Of(c, s, style).SpeedMultiplier);
         }
 
         /// <summary>Chance a hit is critical (skill tree).</summary>

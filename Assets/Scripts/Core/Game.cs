@@ -52,6 +52,8 @@ namespace Lemrov
         public bool Repaired;
         /// <summary>Cartography: that survey charted the tile.</summary>
         public bool Charted;
+        /// <summary>Sailing: charting this sea tile reached land across the water (a landfall): that land tile, else NoTile.</summary>
+        public int Landfall = Cartography.NoTile;
     }
 
     public sealed class CombatHitInfo

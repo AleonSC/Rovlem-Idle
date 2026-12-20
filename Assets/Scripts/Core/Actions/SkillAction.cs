@@ -268,8 +268,8 @@ namespace Lemrov
 
             if (info.Repaired) Game.StopAction("Repaired"); // a repair is done once
             else if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
-            else if ((info.Charted || info.PoiExplored) && !Game.State.MapAutoExplore)
-                Game.StopAction(info.Charted ? "Tile charted" : "Explored"); // Cartography: auto explore off
+            else if (info.Charted || info.PoiExplored)
+                Game.MapMoveOn(Node, info.Charted); // Cartography: the tile queue, else auto explore (off: stop)
         }
 
         /// <summary>The pet (and on quest work the Questing pet) and wish orb rolls for the real time this action took.</summary>

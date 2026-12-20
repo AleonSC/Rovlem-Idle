@@ -137,15 +137,17 @@
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
 
-/* ---- Cartography's map scene (MapScene.cs, MapScene.Info.cs): a banner card (gold edge, inner line; the map sits
-   5 px in). Folded, a strip the work scene's height panned to the focus tile; expanded, the whole map with the picked
-   tile's side panel. Tiles are laid out in % of the map (C#). ---- */
-.skill-panel > .map-scene { margin-bottom: 14px; border-radius: 0; border-color: var(--gold); background-color: var(--panel); }
+/* ---- Cartography's map scene (MapScene.cs, .Info.cs, .Queue.cs): the whole panel (SkillPanel "map-first": no node
+   list). A banner card in the sea's colour; the map is fitted and placed in C# (whole pixels from 3x up). Tiles are laid
+   out in % of the map. Clicking a tile opens the drawer on the right (".drawer-open"; the map moves left). ---- */
+.skill-panel.map-first > .node-area, .skill-panel.map-first > .panel-scroll { display: none; }
+.skill-panel > .map-scene {
+    flex-grow: 1; flex-shrink: 1; height: auto; min-height: 260px; margin-bottom: 0;
+    border-radius: 0; border-color: var(--gold); background-color: var(--map-sea);
+}
 .skill-panel > .map-scene:hover { border-color: var(--gold); }
-.map-scene.expanded { height: auto; flex-direction: row; padding: 5px; }
-.map-view { position: absolute; left: 5px; top: 5px; right: 5px; bottom: 5px; overflow: hidden; background-color: var(--map-sea); }
-.map-scene.expanded .map-view { position: relative; left: 0; top: 0; right: auto; bottom: auto; flex-shrink: 0; }
-.map-canvas { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.map-view { position: absolute; overflow: hidden; background-color: var(--map-sea); }
+.map-canvas { position: absolute; left: 0; top: 0; -unity-background-scale-mode: stretch-to-fill; }
 .map-tile {
     position: absolute;
     border-width: 1px; border-color: rgba(0, 0, 0, 0);
@@ -167,95 +169,153 @@
 .map-tile.poi-open { border-color: var(--gold-bright); }
 .map-tile.poi-open:hover { background-color: var(--map-target); }
 .map-marker { position: absolute; translate: -50% -100%; }
+/* The bigger world (MapScene.View.cs): drag / scroll / pinch; fog over what isn't known; sea that Sailing charts. */
+.map-fog { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
+.map-tile.sea.charted { background-color: var(--map-sea-charted); }
+.map-tile.sea.reach { background-color: var(--map-sea-tint); border-color: var(--map-sea-edge); }
+.map-tile.sea.reach-locked { background-color: rgba(0, 0, 0, 0); border-color: var(--map-sea-edge-dim); }
+.map-tile.sea.reach:hover { background-color: var(--shine); }
+.map-tile.sea .map-bar-fill { background-color: var(--map-sea-edge); }
+.map-zoom { position: absolute; right: 12px; top: 12px; }
+.map-scene.drawer-open .map-zoom { right: 366px; }
+.app .btn.map-zoom-btn {
+    width: 30px; height: 30px; min-width: 30px; margin: 0 0 -1px 0; padding: 0; border-radius: 0;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright);
+    font-size: 16px; -unity-font-style: bold;
+}
+.app .btn.map-zoom-btn .btn-icon-img { width: 18px; height: 18px; }
+.map-mini {
+    position: absolute; right: 12px; bottom: 52px; width: 180px; height: 135px; overflow: hidden;
+    background-color: var(--map-sea); border-width: 1px; border-color: var(--gold);
+}
+.map-mini-map, .map-mini-fog { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
+.map-mini-view { position: absolute; border-width: 2px; border-color: var(--text); }
+.map-legend-sea { background-color: var(--map-sea-tint); border-color: var(--map-sea-edge); }
+.map-info-status.sea { border-color: var(--map-sea-edge); color: var(--map-sea-text); background-color: var(--map-sea-tag); }
 .map-marker.idle { opacity: 0.6; }
-/* The hint: folded, a small square plate top right (left of the fold box); expanded, a dark strip across the map's top. */
+/* The hint: a dark plate centred at the top of the room the map has. */
 .map-caption {
-    position: absolute; right: 40px; top: 6px; padding: 3px 10px;
-    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--gold-dark);
+    position: absolute; top: 12px; left: 50%; translate: -50% 0; height: 30px; padding: 0 14px; justify-content: center;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
 }
-.map-caption-text { font-size: 12px; color: var(--gold-bright); -unity-font-style: bold; padding: 0; margin: 0 8px; }
-.map-scene.expanded .map-caption {
-    left: 0; right: 0; top: 0; height: 28px; padding: 0; justify-content: center;
-    border-width: 0 0 1px 0; background-color: var(--map-plate);
-}
-/* Expand / collapse: the square fold box, top right of the card. */
-.app .skill-panel .btn.square-fold-btn.map-toggle { position: absolute; top: 8px; right: 8px; width: 30px; height: 22px; margin: 0; }
-.map-toggle-icon { width: 12px; height: 8px; -unity-background-image-tint-color: var(--gold); }
-/* Auto explore: "AUTO EXPLORE [Off|On]" on a dark plate, bottom right folded, bottom left expanded. */
+.map-scene.drawer-open .map-caption { left: 40%; }
+.map-caption-text { font-size: 12px; color: var(--gold-bright); -unity-font-style: bold; padding: 0; margin: 0 8px; white-space: nowrap; }
+.map-scene.queue-mode .map-caption { border-color: var(--gold-bright); }
+/* Bottom left: Auto explore and the tile queue, each on a dark plate. */
+.map-controls { position: absolute; left: 12px; bottom: 12px; align-items: flex-end; }
 .map-auto {
-    position: absolute; right: 8px; bottom: 8px; padding-left: 10px;
+    padding-left: 10px; align-items: center; margin-right: 8px;
     background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
 }
 .map-auto-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); margin-right: 8px; }
 .map-auto-seg { border-width: 0; }
 .map-auto-seg > .seg-btn { min-width: 36px; height: 22px; font-size: 11px; }
-.map-scene.expanded .map-auto { right: auto; left: 10px; bottom: 10px; }
-
-/* Side panel (expanded). */
-.map-info { display: none; }
-.map-scene.expanded .map-info {
-    display: flex; flex-grow: 1; flex-shrink: 1; min-width: 360px; padding: 12px 20px 12px 22px;
+.map-queue {
+    align-items: center; padding: 3px; background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
 }
-.map-info-head { align-items: center; margin: 0 36px 6px 0; }
-.map-info-status { font-size: 11px; padding: 1px 9px; }
-.map-info-status.good { border-color: var(--good); color: var(--good); }
-.map-info-coord { margin-left: 10px; font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); }
-.map-info-title { color: var(--gold-bright); margin-bottom: 4px; }
-.map-info-text { font-size: 13px; white-space: normal; color: var(--text); margin-bottom: 10px; }
-.map-info-why { font-size: 12px; white-space: normal; color: var(--danger-bright); margin: -4px 0 8px 0; }
-.map-info-node { padding: 12px 14px; margin-bottom: 14px; align-items: center; }
-.map-info-portrait { width: 76px; height: 76px; margin: 6px 14px 0 0; }
-.map-info-portrait > .framed-portrait-sprite { width: 64px; height: 64px; }
-.map-info-portrait .gold-tag { padding: 0 6px; font-size: 11px; letter-spacing: 1px; }
-.map-info-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.map-info-node-name { font-size: 16px; margin-bottom: 6px; }
-.map-info-timer { margin: 0 0 6px 0; }
-.map-info-count { height: 18px; border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); justify-content: center; }
-.map-info-count > .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0; background-color: var(--map-count-fill); }
-.map-info-count-text { font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text); padding: 0 8px; margin: 0; }
-.map-info-rewards { flex-wrap: wrap; margin: -4px 0 12px 0; }
-.map-info-rewards-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 8px; }
-.map-info-reward { margin: 2px 6px 2px 0; padding: 1px 8px 1px 4px; }
-.map-info-reward > .gold-tag-icon { width: 20px; height: 20px; margin-right: 4px; }
-.map-info-reward-skill { border-color: var(--gold-bright); }
-/* The main action: a big ribbon across the panel (much bigger than a card's button: it gets clicked a lot). */
-.ribbon.map-info-ribbon { width: auto; height: 58px; margin: 0 10px 4px 10px; }
-.ribbon.map-info-ribbon > .btn { font-size: 19px; letter-spacing: 4px; }
-.ribbon.map-info-ribbon.long > .btn { font-size: 16px; letter-spacing: 2px; }
-.map-info-hint { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; margin-bottom: 8px; }
-.map-info-section { margin-top: 6px; }
-.map-progress-row { margin-top: 6px; }
-.map-progress-name { width: 150px; font-size: 12px; color: var(--text-dim); flex-shrink: 0; }
-.map-progress-bar { flex-grow: 1; height: 8px; border-radius: 0; }
-.map-progress-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
-.map-progress-value { width: 70px; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-right; flex-shrink: 0; }
-.map-legend { flex-wrap: wrap; margin-top: auto; padding-top: 10px; border-top-width: 1px; border-color: var(--border); }
-.map-legend-item { align-items: center; margin: 8px 14px 0 0; }
+.map-queue > .seg-btn.map-queue-edit { height: 22px; padding: 0 10px; border-radius: 0; font-size: 10px; letter-spacing: 1.5px; color: var(--gold); }
+.map-queue > .seg-btn.map-queue-edit.selected { color: var(--on-gold-dark); }
+.map-queue-count { font-size: 11px; color: var(--text-dim); margin: 0 8px; min-width: 44px; }
+.app .map-queue .btn.map-queue-btn { height: 22px; margin: 0 0 0 4px; border-radius: 0; }
+.map-queue-num {
+    position: absolute; left: 1px; top: 1px; min-width: 14px; height: 14px; padding: 0 2px; margin: 0;
+    font-size: 10px; -unity-font-style: bold; -unity-text-align: middle-center;
+    color: var(--on-gold); background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep);
+}
+.map-scene.queue-mode .map-tile.reach, .map-scene.queue-mode .map-tile.reach-locked, .map-scene.queue-mode .map-tile.fog { border-color: var(--gold-dark); }
+/* Bottom right: the legend (while the drawer is shut). */
+.map-legend {
+    position: absolute; right: 12px; bottom: 12px; height: 30px; padding: 0 12px; align-items: center;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
+}
+.map-legend-item { align-items: center; margin-left: 12px; }
+.map-legend-item:first-child { margin-left: 0; }
 .map-legend-text { font-size: 11px; color: var(--text-dim); }
-.map-legend-swatch { width: 12px; height: 12px; margin-right: 6px; border-width: 1px; border-color: var(--border-light); }
+.map-legend-swatch { width: 11px; height: 11px; margin-right: 5px; border-width: 1px; border-color: var(--border-light); }
 .map-legend-charted { background-color: var(--good); }
 .map-legend-reach { background-color: var(--map-reach-fog); border-color: var(--gold-bright); }
 .map-legend-locked { background-color: var(--map-fog); border-color: var(--text-dim); }
-.map-legend-fog { background-color: var(--map-fog); }
 .map-legend-poi { background-image: resource("Art/Ui/map_poi"); -unity-background-scale-mode: stretch-to-fill; border-width: 0; }
+.map-scene .overtime-corner { left: 12px; top: 12px; bottom: auto; }
 
-/* Portrait: expanded, the map takes the panel (the node list hides), the side panel goes under it and tightens up. */
-.portrait .map-scene.expanded { flex-direction: column; }
-.portrait .map-scene.expanded .map-view { align-self: center; }
-.portrait .map-scene.expanded .map-info { min-width: 0; flex-grow: 1; flex-shrink: 1; min-height: 0; overflow: hidden; padding: 8px 8px 6px 8px; }
-.portrait .skill-panel.map-expanded > .panel-scroll { display: none; }
-.portrait .skill-panel > .map-scene.expanded { flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 0; }
-.portrait .map-caption { right: 40px; left: 4px; }
-.portrait .map-caption-text { font-size: 11px; white-space: normal; }
-.portrait .map-info-head { margin-right: 0; }
-.portrait .map-info-title { font-size: 18px; margin-bottom: 2px; }
-.portrait .map-info-text { font-size: 12px; margin-bottom: 4px; }
-.portrait .map-info-node { padding: 8px; margin-bottom: 8px; }
-.portrait .map-info-portrait { width: 52px; height: 52px; }
-.portrait .map-info-portrait > .framed-portrait-sprite { width: 44px; height: 44px; }
-.portrait .ribbon.map-info-ribbon { height: 48px; }
-.portrait .ribbon.map-info-ribbon > .btn { font-size: 16px; }
-.portrait .map-info-section, .portrait .map-progress-row, .portrait .map-legend { display: none; }
+/* The drawer about the picked tile: a banner card on the right (MapScene.DrawerWidth = its width). */
+.map-drawer {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 354px; padding: 16px 18px 12px 18px;
+    border-width: 0 0 0 1px; background-color: var(--panel);
+}
+.app .btn.map-drawer-close { position: absolute; top: 10px; right: 10px; margin: 0; }
+.map-drawer.working:hover { border-color: var(--gold-bright); } /* a click anywhere works faster (MapScene.Info.cs) */
+.map-info-head { align-items: center; margin: 0 36px 6px 0; }
+.map-info-status { font-size: 11px; padding: 1px 9px; }
+.map-info-status.good { border-color: var(--good); color: var(--good); }
+.map-info-status.off { border-color: var(--gold-dark); color: var(--text-dim); }
+.map-info-coord { margin-left: 10px; font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); }
+.map-info-hero { align-items: center; margin: 14px 0 6px 0; }
+.map-info-portrait { width: 104px; height: 104px; }
+.map-info-portrait > .framed-portrait-sprite { width: 92px; height: 92px; }
+.map-info-portrait .gold-tag { padding: 0 6px; font-size: 11px; letter-spacing: 1px; }
+.map-info-title { color: var(--gold-bright); -unity-text-align: middle-center; margin: 4px 0 0 0; }
+.map-info-land { font-size: 11px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); -unity-text-align: middle-center; margin-bottom: 6px; }
+.map-info-text { font-size: 12px; white-space: normal; color: var(--text); -unity-text-align: middle-center; margin-bottom: 10px; }
+.map-info-why { font-size: 12px; white-space: normal; color: var(--danger-bright); -unity-text-align: middle-center; margin: -4px 0 8px 0; }
+.map-info-timer { margin: 0 0 6px 0; }
+.map-info-count { height: 20px; border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); justify-content: center; margin-bottom: 10px; }
+.map-info-count > .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0; background-color: var(--map-count-fill); }
+.map-info-count-text { font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text); padding: 0 8px; margin: 0; }
+.map-info-rewards { margin: 2px 0 10px 0; }
+.map-info-rewards-title { margin-bottom: 6px; }
+.map-info-reward-slots { flex-wrap: wrap; }
+.map-info-reward { width: 72px; align-items: center; margin: 0 6px 4px 0; }
+.map-info-reward-well { width: 48px; height: 48px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); align-items: center; justify-content: center; }
+.map-info-reward-skill > .map-info-reward-well { border-color: var(--gold-bright); } /* the Abandoned Shack teaches Construction */
+.map-info-reward-well > .banner-well-sprite { width: 32px; height: 32px; }
+.map-info-reward-amount {
+    position: absolute; right: -4px; bottom: -6px; padding: 0 4px; margin: 0; font-size: 11px; -unity-font-style: bold;
+    color: var(--gold-bright); background-color: var(--panel); border-width: 1px; border-color: var(--gold);
+}
+.map-info-reward-name { font-size: 10px; color: var(--text-dim); -unity-text-align: upper-center; white-space: normal; margin: 8px 0 0 0; padding: 0; }
+.map-info-rewards.found .map-info-reward { opacity: 0.5; }
+.map-info-gives { padding: 8px 10px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); margin-bottom: 10px; }
+.map-info-gives-text { font-size: 12px; white-space: normal; color: var(--text-dim); margin: 0; padding: 0; }
+.map-info-gap { flex-grow: 1; }
+.ribbon.map-info-ribbon { width: auto; height: 54px; margin: 0 6px 4px 6px; flex-shrink: 0; }
+.ribbon.map-info-ribbon > .btn { font-size: 17px; letter-spacing: 4px; }
+.ribbon.map-info-ribbon.long > .btn { font-size: 15px; letter-spacing: 2px; }
+.map-info-hint { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; margin-bottom: 6px; }
+.app .btn.map-info-queue { align-self: center; margin: 2px 0 0 0; }
+
+/* The progress chips in the skill header. */
+.map-progress { align-items: center; margin-left: 18px; flex-shrink: 1; }
+.map-progress-chip {
+    align-items: center; height: 30px; padding: 0 10px; margin-right: 8px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
+}
+.map-progress-name { font-size: 11px; color: var(--text-dim); margin-right: 8px; }
+.map-progress-bar { width: 60px; height: 6px; border-radius: 0; }
+.map-progress-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
+.map-progress-value { font-size: 12px; -unity-font-style: bold; margin-left: 8px; }
+/* The header's MAP TABLE button (treasure map art + label); it glows while a quest step waits in its popup. */
+.app .skill-header .btn.header-map-table-btn {
+    height: 42px; padding: 0 14px 0 8px; margin: 0 0 0 10px; align-items: center; flex-direction: row; border-radius: 0;
+    border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel-2); background-image: none;
+}
+.app .skill-header .btn.header-map-table-btn.quest { border-color: var(--gold-bright); background-color: var(--gold-dark); }
+.header-map-table-icon { width: 28px; height: 28px; margin-right: 8px; }
+.header-map-table-text { font-size: 12px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold-bright); margin: 0; padding: 0; }
+.map-table-popup .map-table-body { min-width: 640px; }
+
+/* Portrait: the drawer comes up from the bottom over the lower half; the map fits the top (MapScene.PortraitDrawer). */
+.portrait .map-drawer { top: auto; left: 0; height: 55%; width: auto; border-width: 1px 0 0 0; padding: 10px 10px 8px 10px; }
+.portrait .map-info-hero { display: none; }
+.portrait .map-info-title { font-size: 18px; }
+.portrait .map-info-text { font-size: 11px; margin-bottom: 4px; }
+.portrait .ribbon.map-info-ribbon { height: 46px; }
+.portrait .ribbon.map-info-ribbon > .btn { font-size: 15px; }
+.portrait .map-legend, .portrait .map-progress, .portrait .map-auto-label, .portrait .map-scene.drawer-open .map-controls { display: none; }
+.portrait .map-caption-text { font-size: 11px; }
+.app.portrait .skill-header .btn.header-map-table-btn { height: 36px; padding: 0 6px; margin-left: 6px; }
+.portrait .header-map-table-text { display: none; }
+.portrait .map-table-popup .map-table-body { min-width: 0; }
 
 /* Banner look: the work scene sits in a banner card (SkillPanel's .scene-card, 5 px in). */
 .scene-card { padding: 5px; margin-bottom: 14px; flex-shrink: 0; }
@@ -601,6 +661,13 @@
 }
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
 .backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+/* A scene built from layers (FarmBackdrop, SailingBackdrop): UI Toolkit fades each child by its parent's opacity on its
+   own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
+   veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
+.backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
+/* Farming's living farm shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
+.bright-backdrop .backdrop-veil { opacity: 0.55; }
+.bright-backdrop .node-blur { opacity: 0.45; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
 .node-blur {
     position: absolute; display: none;
@@ -1358,7 +1425,6 @@
 .overtime-corner.active .btn.overtime-btn { border-color: var(--gold-bright); }
 .overtime-corner.active .overtime-btn-pip { display: flex; }
 .overtime-left { margin-left: 6px; background-color: var(--scrim); }
-.map-scene.expanded .overtime-corner { display: none; } /* the expanded map puts its buttons there */
 .portrait .overtime-corner { left: 8px; bottom: 8px; }
 .portrait .btn.overtime-btn { width: 30px; height: 30px; }
 .portrait .overtime-btn-icon { width: 24px; height: 24px; }

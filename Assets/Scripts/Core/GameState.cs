@@ -107,12 +107,16 @@ namespace Lemrov
 
         /// <summary>Cartography (Cartography.cs): map tiles charted (town is always charted and isn't stored).</summary>
         public readonly HashSet<int> MapCharted = new HashSet<int>();
+        /// <summary>Sailing: sea tiles charted (Cartography.SeaTerrain); kept apart from the land count.</summary>
+        public readonly HashSet<int> SeaCharted = new HashSet<int>();
         /// <summary>Cartography: surveys done on tiles not yet charted, by tile.</summary>
         public readonly Dictionary<int, int> MapSurveys = new Dictionary<int, int>();
         /// <summary>Cartography: the tile each survey node was told to work (node id -> tile). No entry = nearest in reach.</summary>
         public readonly Dictionary<string, int> SurveyTargets = new Dictionary<string, int>();
         /// <summary>Cartography: after charting a tile, go on to the next one of that terrain (else the survey stops).</summary>
         public bool MapAutoExplore;
+        /// <summary>Cartography: tiles the player queued, worked in order (Game.MapQueue.cs); done ones drop off.</summary>
+        public readonly List<int> MapQueue = new List<int>();
         /// <summary>Cartography: points of interest explored (PoiDef ids).</summary>
         public readonly HashSet<string> PoisExplored = new HashSet<string>();
         /// <summary>Cartography: surveys done on points of interest not yet explored, by id.</summary>

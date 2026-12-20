@@ -59,7 +59,7 @@ namespace Lemrov.Unity.UI
                 int have = s.Skill(Cartography.SkillId).Level;
                 Step(1, "Reach Cartography level " + lvl, "you are level " + have, have >= lvl, have < lvl);
                 bool found = poi != null && Cartography.PoiFound(s, poi);
-                Step(2, "Chart the fields north-west of camp", poi != null ? "the shack is on tile " + WorldMap.Col(poi.Tile) + "," + WorldMap.Row(poi.Tile) : "", found, have >= lvl && !found);
+                Step(2, "Chart the fields north-west of camp", poi != null ? "the shack is on tile " + (WorldMap.Col(poi.Tile) - WorldMap.HomeCol) + "," + (WorldMap.Row(poi.Tile) - WorldMap.HomeRow) : "", found, have >= lvl && !found);
                 Step(3, "Explore the Abandoned Shack", "claim it and learn Construction", false, found);
                 Ui.SetText(shackGo, "Open Cartography");
                 return;

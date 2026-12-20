@@ -121,7 +121,7 @@ namespace Lemrov.Unity.UI
         {
             int tier = ShownTier();
             var b = game.Boosts(skill.Id);
-            string mat = b.Tool != null ? b.Tool.Material : null;
+            string mat = b.ToolMaterial;
             var stamp = new Stamp().Add(game.PlotsOpen).Add(tier).Add(b.Hired).Add(mat ?? "");
             if (!stamp.Changed(ref plotsStamp)) return;
             material = mat;

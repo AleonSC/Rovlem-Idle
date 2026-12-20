@@ -65,8 +65,12 @@ namespace Lemrov
         public const double ActiveClickFraction = 0.15;
 
         // Combat
-        /// <summary>Seconds between Melee attacks (also bare hands). Archery and Sorcery have their own.</summary>
+        /// <summary>Seconds between Melee attacks (also bare hands) at about level 50. Archery and Sorcery have their own.
+        /// The style's level scales it (CombatStyle.AttackSeconds): AttackLevelSlow times as long at level 1, AttackLevelFast at 99.</summary>
         public const double PlayerAttackSeconds = 2.4;
+        public const double AttackLevelSlow = 1.25, AttackLevelFast = 2.0 / 2.4;
+        /// <summary>No attack, however sped up (stance, talents, boosts, later gear), comes quicker than this.</summary>
+        public const double MinAttackSeconds = 1.0;
         /// <summary>Archery: quicker, lighter hits. Sorcery: slow, heavy hits. Damage per second is about the same.</summary>
         public const double RangedAttackSeconds = 2.0;
         public const double RangedDamage = 0.85;
@@ -255,11 +259,21 @@ namespace Lemrov
         // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
         public const double GatherAhead = 1.25;
 
-        // Forge pace (ContentDb.ForgePace): a Smithing recipe made from bars takes ForgeTime times its bar's smelt time,
-        // plus ForgeExtraBar of that for every bar after the first (sword 1x, shield 1.25x, platelegs 1.5x, platebody 2x),
-        // so big pieces take a bit longer and pay a bit more XP per hour, without a platebody being 5x a sword.
+        // Kitchen pace (ContentDb.KitchenPace): a Cooking dish takes DishSeconds at its level (3.4s at 1, like shrimp,
+        // up to 10.5s at 99, rising fastest early like the fish), a Herblore potion PotionSeconds (10s at 1 up to 30s at 95).
+        public static double DishSeconds(int level)
+        {
+            return System.Math.Round(3.4 + 7.1 * System.Math.Sqrt(System.Math.Max(0, level - 1) / 98.0), 1);
+        }
+
+        public static double PotionSeconds(int level)
+        {
+            return System.Math.Round(10 + 20 * System.Math.Min(1.0, System.Math.Max(0, level - 1) / 94.0), 1);
+        }
+
+        // Forge pace (ContentDb.ForgePace): a Smithing recipe made from bars takes ForgeTime times the time to smelt all
+        // its bars (a 5-bar platebody 5x a sword), so every piece of a metal gives the same XP per hour.
         public const double ForgeTime = 1.5;
-        public const double ForgeExtraBar = 0.25;
 
         // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
         /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>

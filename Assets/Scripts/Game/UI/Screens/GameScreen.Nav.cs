@@ -142,10 +142,7 @@ namespace Lemrov.Unity.UI
             AddNav(activity, QueueKey, null, "Queue");
             AddNav(activity, CombatKey, null, "Combat");
             AddNav(activity, HallKey, null, "Reaper's Hall"); // once Beyond the Tear is done (Tutorial.Reached)
-            Section(list, "Gathering", SkillKind.Gathering);
-            Section(list, "Processing", SkillKind.Processing);
-            Section(list, "Combat skills", SkillKind.Combat);
-            Section(list, "Quests", SkillKind.Quest);
+            foreach (var g in NavSections) Section(list, g);
             var coll = NavGroup(list, "Collection", "nav.collection");
             AddNav(coll, PetsKey, null, "Pets");
             AddNav(coll, CompletionKey, null, "Completion log");
@@ -158,16 +155,16 @@ namespace Lemrov.Unity.UI
             // Appearance and Settings live in the profile menu atop the sidebar (BuildProfileBox).
 
             // Portrait sheets: the same entries as tiles (Combat, Bank and Shop are tabs of their own).
-            foreach (var kind in new[] { SkillKind.Gathering, SkillKind.Processing, SkillKind.Combat, SkillKind.Quest })
+            foreach (var g in NavSections)
             {
                 VisualElement grid = null;
                 foreach (var sk in game.Content.SkillList)
                 {
-                    if (sk.Kind != kind) continue;
+                    if (NavSectionOf(sk) != g) continue;
                     if (grid == null)
                     {
                         grid = Ui.Div("nav-grid");
-                        NavGroup(skillsSheet.Content, KindTitle(kind), "nav." + kind).Add(grid);
+                        NavGroup(skillsSheet.Content, g, "nav." + NavKey(g)).Add(grid);
                     }
                     AddTile(grid, skillsSheet, sk.Id, sk.Id, sk.Name);
                 }
@@ -215,10 +212,21 @@ namespace Lemrov.Unity.UI
             return tile;
         }
 
-        static string KindTitle(SkillKind kind)
+        /// <summary>Skill sections of the sidebar and the portrait sheet, in order. Display only: Cartography and Sailing
+        /// are gathering skills in the rules but sit under Exploration with Questing.</summary>
+        static readonly string[] NavSections = { "Exploration", "Gathering", "Processing", "Combat skills" };
+
+        static string NavSectionOf(SkillDef sk)
         {
-            return kind == SkillKind.Gathering ? "Gathering" : kind == SkillKind.Processing ? "Processing"
-                : kind == SkillKind.Combat ? "Combat skills" : "Quests";
+            if (sk.Kind == SkillKind.Quest || sk.Id == Cartography.SkillId || sk.Id == Cartography.SeaSkillId) return "Exploration";
+            return sk.Kind == SkillKind.Gathering ? "Gathering" : sk.Kind == SkillKind.Processing ? "Processing" : "Combat skills";
+        }
+
+        /// <summary>Fold key per section; the old kind keys stay so saved folds carry over.</summary>
+        static string NavKey(string section)
+        {
+            return section == "Gathering" ? SkillKind.Gathering.ToString() : section == "Processing" ? SkillKind.Processing.ToString()
+                : section == "Combat skills" ? SkillKind.Combat.ToString() : section;
         }
 
         /// <summary>A sheet tile (portrait): icon, name, level and XP bar. Shares <see cref="NavItem"/> with the sidebar,
@@ -249,13 +257,13 @@ namespace Lemrov.Unity.UI
             return d;
         }
 
-        void Section(VisualElement list, string title, SkillKind kind)
+        void Section(VisualElement list, string title)
         {
             VisualElement body = null;
             foreach (var s in game.Content.SkillList)
             {
-                if (s.Kind != kind) continue;
-                if (body == null) body = NavGroup(list, title, "nav." + kind);
+                if (NavSectionOf(s) != title) continue;
+                if (body == null) body = NavGroup(list, title, "nav." + NavKey(title));
                 AddNav(body, s.Id, s.Id, s.Name);
             }
         }

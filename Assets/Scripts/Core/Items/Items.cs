@@ -47,6 +47,9 @@ namespace Lemrov
         public OutfitDef Outfit { get; set; }
         /// <summary>Skill gloves (<see cref="Gloves"/>): bought in the shop at level 99, a perk for one skill. Null for everything else.</summary>
         public GloveDef Glove { get; set; }
+        /// <summary>A held tool (<see cref="HeldTools"/>, Cartography's spyglass): bought in the shop, worn in its skill's
+        /// weapon slot for speed. Null for everything else.</summary>
+        public HeldToolDef HeldTool { get; set; }
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): crafted, speeds up or adds XP to a few skills. Null for everything else.</summary>
         public JewelDef Jewel { get; set; }
         /// <summary>Thieving stealth while worn in your Thieving gear set or a pocket (<see cref="Stealth"/>): unique

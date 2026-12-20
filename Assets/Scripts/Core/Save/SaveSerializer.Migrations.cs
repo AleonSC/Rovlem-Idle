@@ -238,12 +238,16 @@ namespace Lemrov.Save
                 [20] = NailsToSmithing,
                 // v21 -> v22: totems lose their tiers: one totem per wood (totem_oak_3 becomes totem_oak).
                 [21] = OneTotemPerWood,
-                // v22 -> v23: Construction is learned at the Abandoned Shack (Shack.cs). Anyone who already trained it or
+                // v22 -> v23: Cartography's spyglass tool upgrades become spyglass items worn in its gear set.
+                [22] = SpyglassesToGear,
+                // v23 -> v24: the world map grows to 60x45 with the old map (Homeland) in its middle: tile numbers move.
+                [23] = BigWorldMap,
+                // v24 -> v25: Construction is learned at the Abandoned Shack (Shack.cs). Anyone who already trained it or
                 // furnished a house keeps it: the shack counts as explored and fully repaired.
-                [22] = ShackForBuilders,
+                [24] = ShackForBuilders,
             };
 
-        /// <summary>v22 -> v23: a save with Construction XP or a furnished house gets the Abandoned Shack explored and repaired.</summary>
+        /// <summary>v24 -> v25: a save with Construction XP or a furnished house gets the Abandoned Shack explored and repaired.</summary>
         static void ShackForBuilders(Dictionary<string, object> d)
         {
             var skills = Json.GetObject(d, "skills");
@@ -256,6 +260,81 @@ namespace Lemrov.Save
             if (pois == null) map["pois"] = pois = new List<object>();
             if (!pois.Contains(Shack.PoiId)) pois.Add(Shack.PoiId);
             d["shackRepairs"] = (long)Shack.RepairCount;
+        }
+
+        /// <summary>v22 -> v23: each Cartography tool upgrade owned (cartography_tool_X) becomes the item spyglass_X. The
+        /// best goes in the weapon slot of the Cartography gear set (worn if you wear that set, else its active loadout),
+        /// if that slot is empty; the rest go to the bank. Speed is kept: the best spyglass alone gives what the
+        /// stacked tools gave.</summary>
+        static void SpyglassesToGear(Dictionary<string, object> d)
+        {
+            var ups = Json.GetObject(d, "upgrades");
+            if (ups == null) return;
+            var owned = new List<string>();
+            foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" })
+            {
+                string id = "cartography_tool_" + m;
+                object v;
+                if (!ups.TryGetValue(id, out v)) continue;
+                ups.Remove(id);
+                if (v is long && (long)v > 0) owned.Add("spyglass_" + m);
+            }
+            if (owned.Count == 0) return;
+            string best = owned[owned.Count - 1];
+            Dictionary<string, object> slots = null;
+            var gs = Json.GetObject(d, "gearSets");
+            if (gs != null && Json.GetString(gs, "worn") == "cartography")
+                slots = Json.GetObject(d, "equipment");
+            else if (gs != null)
+            {
+                var sets = Json.GetObject(gs, "sets");
+                if (sets == null) gs["sets"] = sets = new Dictionary<string, object>();
+                var set = Json.GetObject(sets, "cartography");
+                if (set == null) sets["cartography"] = set = new Dictionary<string, object> { { "active", 0L }, { "presets", new List<object> { new Dictionary<string, object>(), new Dictionary<string, object>(), new Dictionary<string, object>() } } };
+                var presets = Json.GetArray(set, "presets");
+                int active = (int)Json.GetLong(set, "active");
+                if (presets != null && active >= 0 && active < presets.Count) slots = presets[active] as Dictionary<string, object>;
+            }
+            if (slots != null && Json.GetString(slots, "Weapon") == null) { slots["Weapon"] = best; owned.Remove(best); }
+            var bank = Json.GetArray(d, "bank");
+            if (bank == null) d["bank"] = bank = new List<object>();
+            foreach (var id in owned) bank.Add(new Dictionary<string, object> { { "id", id }, { "n", 1L } });
+        }
+
+        /// <summary>v23 -> v24: every saved map tile (charted, surveys, survey targets, the tile queue) is renumbered from the
+        /// old 20-wide map to its place on the 60x45 world (<see cref="WorldMap.Home"/>).</summary>
+        static void BigWorldMap(Dictionary<string, object> d)
+        {
+            var map = Json.GetObject(d, "map");
+            if (map == null) return;
+            Func<long, long> move = t => t >= 0 && t < 20 * 15 ? WorldMap.Home((int)(t % 20), (int)(t / 20)) : -1;
+            foreach (var key in new[] { "charted", "queue" })
+            {
+                var list = Json.GetArray(map, key);
+                if (list == null) continue;
+                var moved = new List<object>();
+                foreach (var o in list) if (o is long && move((long)o) >= 0) moved.Add(move((long)o));
+                map[key] = moved;
+            }
+            var surveys = Json.GetObject(map, "surveys");
+            if (surveys != null)
+            {
+                var moved = new Dictionary<string, object>();
+                foreach (var kv in surveys)
+                {
+                    long t;
+                    if (long.TryParse(kv.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out t) && move(t) >= 0)
+                        moved[move(t).ToString(CultureInfo.InvariantCulture)] = kv.Value;
+                }
+                map["surveys"] = moved;
+            }
+            var targets = Json.GetObject(map, "targets");
+            if (targets != null)
+            {
+                var moved = new Dictionary<string, object>();
+                foreach (var kv in targets) if (kv.Value is long && move((long)kv.Value) >= 0) moved[kv.Key] = move((long)kv.Value);
+                map["targets"] = moved;
+            }
         }
 
         /// <summary>v21 -> v22: a totem of tier II-V becomes its wood's one totem, wherever the save names it (bank, pockets,

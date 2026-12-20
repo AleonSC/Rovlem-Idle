@@ -135,9 +135,26 @@ namespace Lemrov.Unity.UI
             else toasts.Show(name + ": done (" + game.State.ShackRepairs + "/" + Shack.RepairCount + " repairs)", "toast-info", null, icon);
         }
 
+        /// <summary>Sailing charted water that reaches land across the sea: the fog lifts off it (Cartography.Landfall).</summary>
+        void OnLandfall(ActionCompletedInfo info)
+        {
+            if (info.Landfall == Cartography.NoTile || game.IsSimulating) return;
+            var node = Cartography.NodeFor(game.Content, WorldMap.At(info.Landfall));
+            string dir = Direction(info.SurveyedTile, info.Landfall);
+            toasts.Show("Landfall! Land sighted to the " + dir + (node != null ? ": " + node.Name : "") + ". Cartography can survey it now",
+                "toast-accent", null, Art.Skill(Cartography.SeaSkillId), 8f);
+        }
+
+        static string Direction(int from, int to)
+        {
+            int dc = WorldMap.Col(to) - WorldMap.Col(from), dr = WorldMap.Row(to) - WorldMap.Row(from);
+            return dr < 0 ? "north" : dr > 0 ? "south" : dc < 0 ? "west" : "east";
+        }
+
         /// <summary>Husbandry's breeding pen had a baby: a toast, or the rare-find moment for a rare variant.</summary>
         void OnAnimalBorn(ActionCompletedInfo info)
         {
+            OnLandfall(info);
             if (!info.Bred || game.IsSimulating) return; // the welcome-back window lists offline babies with the loot
             var item = game.Content.Item(info.NodeId);
             string name = item != null ? item.Name : info.NodeId;

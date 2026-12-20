@@ -39,12 +39,12 @@ namespace Lemrov
                 new ItemStack("parchment", 2), new ItemStack("glyph_water", 2)).Group = "Map table";
             // Your own boat's voyages (Skipper and Captain) carry a sea chart when you have one; a shiphand's don't.
             foreach (var n in c.Skill("sailing").Nodes)
-                if (n.Rank > 0) n.Supply = "sea_chart";
+                if (n.Rank > 0 && n.Survey == null) n.Supply = "sea_chart";
 
             // ---- Charted land: chart enough of a terrain and a richer node opens in another skill ----
             var mining = c.Skill("mining");
             var wc = c.Skill("woodcutting");
-            var seam = Charted(Node(mining, "rock_copper_seam", "Copper Hills Seam", 15, 4.0, 12, "ore_copper"), 'C', 5, "Charted Land");
+            var seam = Charted(Node(mining, "rock_copper_seam", "Copper Hills Seam", 15, 4.0, 15, "ore_copper"), 'C', 5, "Charted Land");
             seam.Outputs[0] = new Drop("ore_copper", 2, 2);
             seam.Outputs.Add(new Drop("ore_tin", 2, 2));
             var royal = Charted(Node(wc, "tree_royal_oak", "Royal Oak", 25, 5.0, 24, "log_oak"), 'F', 12, "Charted Land");
@@ -57,7 +57,7 @@ namespace Lemrov
             herbs.Outputs.Add(new Drop("mint_seed", 1, 1, 0.05));
             var deeps = Charted(Node(c.Skill("fishing"), "spot_mirror_deeps", "Mirror Lake Deeps", 48, 6.75, 40, "raw_pike"), 'L', 6, "Lake");
             deeps.Outputs.Add(new Drop("raw_glimmerfin", 1, 1, 0.10));
-            var yew = Charted(Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 50, "log_yew"), 'P', 10, "Charted Land");
+            var yew = Charted(Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 54, "log_yew"), 'P', 10, "Charted Land");
             yew.Outputs[0] = new Drop("log_yew", 1, 2);
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.015));
             yew.Outputs.Add(new Drop("bark_silver", 1, 1, 0.05));

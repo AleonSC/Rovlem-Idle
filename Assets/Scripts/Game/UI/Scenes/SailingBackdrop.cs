@@ -48,6 +48,7 @@ namespace Lemrov.Unity.UI
             { "crew_fishing_boat", new[] { "fishing", "fishing" } },
             { "crew_merchant_ship", new[] { "merchant", "lane" } },
             { "sail_coastal_run", new[] { "skiff", "coastal" } },
+            { "sail_chart_waters", new[] { "skiff", "coastal" } },
             { "sail_island_hop", new[] { "skiff", "island" } },
             { "sail_river_trade", new[] { "skiff", "river" } },
             { "sail_trade_route", new[] { "ship", "lane" } },
@@ -165,6 +166,11 @@ namespace Lemrov.Unity.UI
             }
             vignette = Layer();
             vignette.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "vignette"));
+            // The layers at full strength under one veil, not each faded by the backdrop's opacity (.backdrop-veil).
+            host.style.opacity = 1f;
+            var veil = Ui.Div("backdrop-veil");
+            veil.pickingMode = PickingMode.Ignore;
+            host.Add(veil);
         }
 
         void LoadClouds()

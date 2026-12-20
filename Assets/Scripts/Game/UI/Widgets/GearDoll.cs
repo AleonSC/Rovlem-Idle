@@ -128,7 +128,7 @@ namespace Lemrov.Unity.UI
                 var upMark = Ui.Div("loadout-slot-up");
                 upMark.pickingMode = PickingMode.Ignore;
                 tab.Add(upMark);
-                string stats = worn == null ? null : worn.Outfit != null ? "\n" + Outfits.Describe(c, worn.Outfit) : worn.Glove != null ? "\n" + Gloves.Describe(worn.Glove) : worn.Jewel != null ? "\n" + Jewellery.Describe(c, worn.Jewel) : worn.Stealth > 0 ? "\n" + Stealth.Describe(worn) : worn.Equip != null ? "\n" + Gear.Describe(c, worn.Equip) : null;
+                string stats = worn == null ? null : worn.Outfit != null ? "\n" + Outfits.Describe(c, worn.Outfit) : worn.Glove != null ? "\n" + Gloves.Describe(worn.Glove) : worn.HeldTool != null ? "\n" + HeldTools.Describe(c, worn.HeldTool) : worn.Jewel != null ? "\n" + Jewellery.Describe(c, worn.Jewel) : worn.Stealth > 0 ? "\n" + Stealth.Describe(worn) : worn.Equip != null ? "\n" + Gear.Describe(c, worn.Equip) : null;
                 HoverCard.Hint(tab, (worn != null ? (stack != null ? Format.Whole(stack.Count) + " × " : "") + worn.Name : Gear.SlotName(sl) + ": empty")
                     + (stats ?? "")
                     + (stack != null && worn != null ? "\n" + Format.Whole(stack.Charges) + " " + Totems.Unit(worn.Totem.Kind) + " left on the current one" : "")

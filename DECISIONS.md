@@ -23,10 +23,124 @@ Entry format:
 - Rejected: buying the house with coins; the shack near camp (11,12) or in the forest (12,10). The forest spot (12,10)
   holds the Ruined Watchtower, so the barn went one tile south, 12,11.
 
+## 2026-12-20: Farming's backdrop shows brighter than the others
+- Decision: Farming's living farm shows at 45% strength behind the node list (its cards' blurs too), where the other
+  skills' scenes show at 20%.
+- Why: in game it looked "way too washed out"; after the fix made it as dim as the other scenes, the owner picked
+  "Make farm brighter".
+- Rejected: keeping it as dim as the other backdrops.
+
+## 2026-12-20: Farming's backdrop becomes a living farm
+- Decision: build `mockups/farm-day-night` into the game as Farming's backdrop: an animated farm with the day/night
+  cycle (sun and moon, varied drifting clouds, turning windmill, wheat in the wind, chimney smoke, hens, birds, dawn
+  mist, lit windows, a lantern, owl and fireflies at night), with the changes asked for on the mockup: no hay bales,
+  pumpkins behind the fence, a fancier scarecrow, a crow that now and then lands on its shoulder and sits a while, a
+  cow that walks in slowly, grazes by the fence and leaves, a dirt path up to the windmill (not through the wheat),
+  more kinds of trees at the back and trees on the windmill's hill.
+- Why: asked for "a fancy detailed farming skill background thats animated with day/night cycle. and motion", commented
+  the changes on the mockup, then "build the farm backdrop into the game, merge after".
+- Rejected: the old still farmland at sunrise.
+
+## 2026-12-20: A bigger world map; Sailing charts the sea
+- Decision: the Cartography map becomes one 60x45 world with the old map ("Homeland") in the middle, scrolled and zoomed,
+  with fog over what you haven't reached (mockup `mockups/big-map`, approved). Past Homeland, levels climb with distance.
+  Sailing charts the sea from its Skipper rank (tier 2), the deep sea from Captain; reaching new land is a landfall.
+- Why: the owner wants Sailing in the new Exploration section and wants it to really explore, and wants a map that can
+  keep expanding. They asked whether to switch scenes at the border or make one bigger map to scroll and zoom, and
+  picked the bigger map; sea exploring should come later in Sailing, after its second rank.
+- Rejected: regions joined at the edges with a scene switch (needs content on every side, or sides that don't line
+  up); regions unlocked in a fixed order whatever the direction.
+
+## 2026-12-20: Cartography shop: the Spyglass is gear, plus three upgrades
+- Decision: build `mockups/cartography-shop` v3. Cartography's Spyglass stops being a stacking tool upgrade and becomes
+  an item worn in the weapon slot of its gear set, sold in the Gear column (only the worn one counts, so each tier
+  holds the full bonus: +10% speed and 3% fewer surveys a tile per tier). Signal Flags, Drafting Table and Fixative
+  Ink go under Upgrades. Spyglasses already bought become items (the best put in the Cartography set).
+- Why: asked to "mockup some cartography upgrades in the shop"; then "turn the surveyor chain into a spyglass", "these
+  all can go under 'upgrades', they dont need a new section", "make the spyglass an equipable 'weapon' slot, and move
+  it to gear", then "Build it". Numbers are Claude's proposal.
+- Rejected: a separate MAP ROOM column; a Surveyor's Chain line (its survey cut moved onto the spyglass).
+
+## 2026-12-20: Cartography reward slots
+- Decision: the drawer's point-of-interest rewards become a REWARD section title ("one-time", "found" once explored)
+  over item slots: the icon in a well, the amount on a gold badge, the name under it, the XP as the last slot.
+- Why: owner: "make the 'rewards' section look better".
+
+## 2026-12-20: Exploration section in the sidebar
+- Decision: a new "Exploration" skill section holds Cartography and Questing, placed above Gathering. Sidebar only:
+  Cartography stays a gathering skill in the rules.
+- Why: not given.
+
+## 2026-12-20: Cartography drawer clicks work faster
+- Decision: while the drawer's tile is the one being surveyed or explored, a click anywhere on the drawer works faster,
+  like its Survey Faster ribbon.
+- Why: owner: "make it so you can click the entire node window to 'survey faster'".
+
+## 2026-12-20: Cartography map-first layout and tile queue
+- Decision: built the approved mockup (`mockups/cartography-rework`). The map is the centrepiece and opens maximized;
+  the node section headers (Home Lands, Wild Lands, Far Lands) are gone; clicking a tile shows its node in a drawer on
+  the right; the Map table is a header button that opens a window. Added a tile queue: a line of tiles set on the map,
+  worked in order across lands; Auto explore keeps doing what it did, taking over once the queue is empty.
+- Why: owner: "make it so the map is the main centerpiece and starts maximized. there are no more node headers, the
+  node shows up on the right side when you click a plot of land to explore. the treasure map are a button that open a
+  window"; approved with "Build this layout"; then "add an option to queue up tiles to explore. auto explore does what
+  it normally does but the queue follows a line of tiles that you set".
+
+## 2026-12-20: Attack speed follows the style's level
+- Decision: Melee attacks every 3.0s at level 1 down to 2.0s at 99 (straight line), Archery and Sorcery in proportion
+  (2.5s-1.67s, 3.75s-2.5s), so today's speeds land around level 50. A floor of 1.0s on any attack. Weapons and gear
+  that change speed come later. Drop rates stay as they are (owner: "no keep the drop rates").
+  The Training Yard dummies are exempt from the 50% signature-material floor (owner: "Exempt the dummy"; the slower
+  level-1 swings left the Armoured Dummy's ore at 48%).
+  The Astral Titan's max hit goes 330 → 350 so it still kills a level-99 player without armour (owner: "Titan max hit 350").
+- Why: owner: "combat attack times should be based on your respective combat skill level"; picked Claude's suggested
+  numbers ("Build attack speed").
+
+## 2026-12-20: Monster cards: tale of the tape, no kill-time estimate, Loot above Fight
+- Decision: build mockups/combat-card option A. The odds box becomes a "tale of the tape": YOU · VS · IT, then hit
+  chance, damage and speed for both sides, a gold gem marking the side with the edge. The time-per-kill bar is removed;
+  XP per kill becomes a stat chip. Loot spans the card with a full-width Fight under it, like a skill node. While
+  fighting, a bar shows the monster's HP (Claude's addition, shown in the mockup). The wiki keeps its time per kill.
+- Why: owner: "i dont want it to calculate the average time to kill", "i want it to show their attack speed too", "i
+  want the combat nodes to look like the skill nodes where its the loot above the fight button", "make the 'you hit'
+  'it hit' window look better and make more sense"; picked "Build A".
+- Rejected: B (a box per side, "two corners").
+
+## 2026-12-20: Leather and robes by the hide; charted nodes don't pace recipes
+- Decision: leather and robes take 4s per hide or cloth (coif 4s, chaps 8s, body 12s), like Smithing's per-bar rule,
+  XP per piece kept. Charted-land nodes no longer count when a recipe's time is paced off its inputs, unless nothing
+  else gathers the item (mint), so yew bows and staves take longer than maple ones.
+- Why: owner: "also do 2 and 3" (the audit's leather/robes and yew-vs-maple items).
+
+## 2026-12-20: Processing audit: dishes on one curve, teas tiered, potions 10-30s
+- Decision: Cooking's dishes (fish, meat, meals) all follow one level curve, 3.4s at 1 to 10.5s at 99 (rising fastest
+  early, like the fish), instead of following their ingredients, which left farm and pen dishes 3x quicker than fish.
+  Teas keep their written times, 2s rising each tier to 4.4s. Potions take 10s at level 1 rising evenly to 30s at 95.
+  XP per hour kept everywhere. Butchering keeps its times (Claude's call; not raised).
+- Why: owner: "i want potions to take between 10 and 30 seconds to brew"; "i want teas tiered better"; "fix the cooking
+  issue" (dishes from farm and pen produce weren't paced, so at level 60 fish took 9.4s and beef 3.5s).
+- Not taken up from the audit: flat 6.9s combination glyphs (leather/robes and yew followed in the next entry).
+
 ## 2026-12-20: Shop Skills tab starts expanded in portrait
 - Decision: in portrait, the Skills tab's groups (Skill upgrades, Crew, Gear) and their sections start open instead of
   closed (a fold the player closed stays closed).
 - Why: not given.
+
+## 2026-12-20: Gathering and Smithing time audit fixes
+- Decision: from an audit of node times. Forging anything takes 1.5x the time to smelt all its bars (a platebody 5x a
+  sword), replacing the "quarter per extra bar" middle ground. Copper Lockpicks (4) and Copper Nails (5) are added and
+  the bronze ones move to 13 and 15; the Farmhouse Chest takes copper picks, the Wall Shelf and Plain Table copper
+  nails. Iron items keep iron bars and move past iron smelting (Wheelbarrow 21, Iron Lockpick 23, Mine Cart 25, Iron
+  Stove 27). Astralite gear 92/94/96/98, platebody 99. Tree XP smoothed (Oak, Willow, Maple, Yew, Old-Growth Yew,
+  Ironwood) and the Silverbark Tree made 5.5s so it isn't slower than Maple (Silverbark Thicket 8.9s to stay ~62% of
+  it). Copper Hills Seam 15 XP, above the Iron Rock's rate.
+- Why: owner: "smithing should have consistent times" ("the time to smith anything from any bar is 1.5x the amount of
+  the time it took to smelt all the bars for that recipe"); "move bronze lockpicks and nails up"; picked copper picks
+  and nails at 4/5; for iron items "Keep iron, move to 20+"; "fix astralite"; "fix the other tree issues"; "fix copper seam".
+- Kept as they are (owner): totem times ("very good exp sources and you can craft a bunch and have them for a long
+  time"); the mining time zigzag ("gold and silver are jewelry metals and the other ones take into account the coal");
+  Birch ("gives bark for scripts"); the 2s to 4s Mining jump at level 10.
+- Rejected: copper picks only, bronze moved up; iron workplaces on bronze bars.
 
 ## 2026-12-20: Totems: one per wood, wood + gem, no tiers
 - Decision: drop totem tiers I-V. Each wood makes one skilling and one bone totem in one step from logs, feathers/bones

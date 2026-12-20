@@ -63,13 +63,14 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>The skill whose gear set a skilling outfit, skill gloves or stealth gear (<see cref="Stealth"/>)
+        /// <summary>The skill whose gear set a skilling outfit, skill gloves, a held tool or stealth gear (<see cref="Stealth"/>)
         /// belong to, or null for any other item. A stealth pocket item is null too: pockets are shared by every set.</summary>
         public static string SkillOf(ItemDef it)
         {
             if (it == null) return null;
             if (it.Outfit != null) return it.Outfit.SkillId;
             if (it.Glove != null) return it.Glove.SkillId;
+            if (it.HeldTool != null) return it.HeldTool.SkillId;
             return it.Stealth > 0 && it.Equip != null && GearSets.InSet(it.Equip.Slot) ? Stealth.SkillId : null;
         }
 
