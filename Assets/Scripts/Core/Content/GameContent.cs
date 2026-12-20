@@ -531,7 +531,7 @@ namespace Lemrov
                     need(n.ActionSeconds > 0, n.Id + ": ActionSeconds must be > 0");
                     need(n.Xp > 0, n.Id + ": Xp must be > 0");
                     need(n.LevelRequired >= 1 && n.LevelRequired <= XpTable.MaxLevel, n.Id + ": LevelRequired must be 1.." + XpTable.MaxLevel);
-                    need(n.Outputs.Count > 0, n.Id + ": node gives nothing");
+                    need(n.Outputs.Count > 0 || n.Repair > 0, n.Id + ": node gives nothing (only the shack's repairs may: Shack.cs)");
                     if (n.LevelRequired == 1) startable = true;
                     bool chest = n.Theft != null && n.Theft.Kind == TheftKind.Chest;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");

@@ -126,6 +126,7 @@ namespace Lemrov
             if (s.Level(sk.Id) < node.LevelRequired) { if (explain) reason = "Requires " + sk.Name + " level " + node.LevelRequired; return false; }
             var need = Needed(c, node);
             if (need != null && Of(s, sk.Id) < need.Index) { if (explain) reason = "Requires " + need.Name + " rank"; return false; }
+            if (!Shack.CheckLock(c, s, node, explain, out reason)) return false;
             return Cartography.CheckLock(c, s, node, explain, out reason);
         }
 

@@ -437,7 +437,10 @@ namespace Lemrov
             foreach (var p in new[] {
                 new { Id = TradingPost.PoiId, N = "Trading Post", V = "Find the trading post", C = 4, R = 12, Lvl = 3,
                     D = "Carts and a painted sign at a crossroads west of camp. Traders here deal in every skill's goods.", Rw = new[] { new Drop(ItemIds.Coins, 100, 100) } },
-                new { Id = "poi_old_barn", N = "Old Barn", V = "Search the old barn", C = 7, R = 10, Lvl = 5,
+                new { Id = Shack.PoiId, N = "Abandoned Shack", V = "Explore the shack", C = 7, R = 10, Lvl = ShackLevel,
+                    D = "A shack in the fields north-west of camp, roof holed, door hanging open. The walls are sound. Nobody has lived here in years.",
+                    Rw = new[] { new Drop(ItemIds.Coins, 300, 300), new Drop("plank", 20, 20) } },
+                new { Id = "poi_old_barn", N = "Old Barn", V = "Search the old barn", C = 12, R = 11, Lvl = 10,
                     D = "A leaning barn, door off its hinges. Something has been living in the hayloft.", Rw = new[] { new Drop(ItemIds.Coins, 250, 250), new Drop("wheat_seed", 5, 5) } },
                 new { Id = "poi_watchtower", N = "Ruined Watchtower", V = "Climb the watchtower", C = 12, R = 10, Lvl = 12,
                     D = "A broken stone tower above the trees. From the top you can see half the kingdom.", Rw = new[] { new Drop(ItemIds.Coins, 400, 400), new Drop("bird_nest", 2, 2) } },

@@ -22,6 +22,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Everything drawn in the room with its kind and column, laid out again in pixels when the room resizes.</summary>
         readonly List<KeyValuePair<VisualElement, KeyValuePair<FurnitureDef, int>>> laid = new List<KeyValuePair<VisualElement, KeyValuePair<FurnitureDef, int>>>();
         readonly Toasts toasts;
+        /// <summary>Opens a sidebar panel by key (the shack card's Open Cartography / Open Construction).</summary>
+        readonly Action<string> select;
         readonly VisualElement tabs, stage, room, pieces, ghost, grid, effects, editBar, trayCard, tray, chips, pickedBox;
         readonly Label status, pieceCount;
         readonly Button editBtn, clearBtn;
@@ -39,10 +41,11 @@ namespace Lemrov.Unity.UI
         int boardIndex = -1;
         string boardRoom;
 
-        public HomePanel(Game game, Toasts toasts) : base("panel", "home-panel")
+        public HomePanel(Game game, Toasts toasts, Action<string> select) : base("panel", "home-panel")
         {
             this.game = game;
             this.toasts = toasts;
+            this.select = select;
             VisualElement left, right, col;
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("home"), 0, "Home"), "Home", out left, out right, out col));
             pieceCount = Ui.Text("", "dim", "small", "home-count");
@@ -84,6 +87,7 @@ namespace Lemrov.Unity.UI
             editBar.Add(clearBtn);
             stage.Add(editBar);
             bodyCol.Add(stage);
+            bodyCol.Add(BuildShackCard());
 
             trayCard = Banner.DimCard("home-tray-card");
             trayCard.Add(Banner.Section("Your furniture", "in the bank"));
@@ -114,7 +118,8 @@ namespace Lemrov.Unity.UI
 
         public override void Refresh()
         {
-            var s = new Stamp().Add(game.HomeVersion).Add(game.State.Bank.Version);
+            var s = new Stamp().Add(game.HomeVersion).Add(game.State.Bank.Version).Add(game.State.PoisExplored.Count)
+                .Add(game.State.MapCharted.Count).Add(game.State.Skill(Cartography.SkillId).Level); // the shack card's steps
             if (s.Changed(ref stamp)) dirty = true;
             if (!dirty) return;
             dirty = false;
@@ -171,6 +176,7 @@ namespace Lemrov.Unity.UI
             BuildEdit();
             BuildDecor();
             BuildEffects();
+            BuildShack();
         }
 
         void BuildTabs(HashSet<string> open)
@@ -195,7 +201,7 @@ namespace Lemrov.Unity.UI
 
         void BuildRoom()
         {
-            var tex = Art.Load("Home", "room_" + roomId);
+            var tex = Art.Load("Home", RoomArt());
             room.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
             room.EnableInClassList("editing", editing);
             pieces.Clear();
@@ -216,7 +222,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(grid, editing);
             Ui.Show(ghost, false);
             string hint;
-            if (!editing) hint = list == null ? "An empty room. Press Edit to place furniture." : null;
+            if (!editing) hint = list == null && Shack.Repaired(game.State) ? "An empty room. Press Edit to place furniture." : null;
             else if (placing != null) hint = "Tap a spot in the room to place it.";
             else if (moving >= 0) hint = "Tap a spot to move it there.";
             else hint = "Pick a piece below, or tap one in the room.";
@@ -288,6 +294,7 @@ namespace Lemrov.Unity.UI
 
         void ToggleEdit()
         {
+            if (!editing && !Shack.Repaired(game.State)) return; // the shack is furnished once it's repaired
             editing = !editing;
             placing = null;
             moving = -1;

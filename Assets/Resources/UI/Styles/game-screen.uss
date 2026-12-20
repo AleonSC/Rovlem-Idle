@@ -199,6 +199,16 @@
 /* Shop: "3 new" (upgrades you can afford) in gold instead of dim. */
 .nav-item.has-new .nav-level { color: var(--gold); -unity-font-style: bold; }
 .sidebar.collapsed .nav-icon-tile { margin-right: 0; }
+/* A skill not learned yet (Construction before the Abandoned Shack): grey icon, a padlock, no level or bar, a gold hint. */
+.nav-icon-tile > .nav-lock { display: none; position: absolute; right: -4px; bottom: -4px; width: 12px; height: 12px; }
+.nav-item.locked .nav-lock { display: flex; }
+.nav-item.locked .nav-icon { -unity-background-image-tint-color: rgb(110, 104, 96); }
+.nav-item.locked .nav-icon-tile { border-color: var(--border); }
+.nav-item.locked .nav-label { color: var(--dim); }
+.nav-item.locked .bar-thin, .nav-item.locked .nav-lv, .nav-item.locked .nav-lv-rule { display: none; }
+.nav-lock-hint { display: none; font-size: 10px; color: var(--gold); margin-top: 2px; }
+.nav-item.locked .nav-lock-hint { display: flex; }
+.sidebar.collapsed .nav-lock-hint { display: none; }
 
 /* ---------------- Achievement unlocked (AchievementFx.cs sets the motion) ---------------- */
 

@@ -159,6 +159,16 @@ namespace Lemrov.Unity.UI
                 wip.Add(Banner.Tag("WORK IN PROGRESS", "wip-tag"));
                 wip.Add(Ui.Text("Construction and the Home are new and still changing. Pieces, rooms and numbers may move.", "dim", "small"));
                 Root.Add(wip);
+                // Not learned until the Abandoned Shack is explored (Shack.cs): say where it is.
+                shackLock = Banner.DimCard("skill-shack-lock");
+                var top = Ui.Div("row", "skill-shack-top");
+                top.Add(Banner.Tag("NOT LEARNED", "skill-shack-tag"));
+                top.Add(Ui.Text("Find a place of your own to build in first.", "skill-shack-head"));
+                shackLock.Add(top);
+                shackLock.Add(Ui.Text("An empty shack waits in the fields north-west of camp. Reach Cartography " + ContentDb.ShackLevel
+                    + ", chart the land there and explore the Abandoned Shack: it becomes your home, and you learn Construction.", "dim", "small", "skill-shack-text"));
+                shackLock.Add(Banner.Ribbon(Ui.Btn("Open Cartography", () => { if (Open != null) Open(Cartography.SkillId); }, "btn-primary"), "skill-shack-ribbon"));
+                Root.Add(shackLock);
             }
             BuildHeader(style);
             BuildScene();
@@ -1077,8 +1087,14 @@ namespace Lemrov.Unity.UI
             e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, lavaX);
         }
 
+        /// <summary>Opens a sidebar panel by key (the Construction lock card's Open Cartography).</summary>
+        public Action<string> Open;
+        /// <summary>Construction: the "not learned" card, shown until the Abandoned Shack is explored.</summary>
+        VisualElement shackLock;
+
         public override void Refresh()
         {
+            if (shackLock != null) Ui.Show(shackLock, !Shack.Learned(game.State));
             RefreshBackdrop();
             RefreshPatronBackdrop();
             AlignLavaShaft();

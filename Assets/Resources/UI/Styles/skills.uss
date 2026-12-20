@@ -267,6 +267,7 @@
 .map-info-reward-slots { flex-wrap: wrap; }
 .map-info-reward { width: 72px; align-items: center; margin: 0 6px 4px 0; }
 .map-info-reward-well { width: 48px; height: 48px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); align-items: center; justify-content: center; }
+.map-info-reward-skill > .map-info-reward-well { border-color: var(--gold-bright); } /* the Abandoned Shack teaches Construction */
 .map-info-reward-well > .banner-well-sprite { width: 32px; height: 32px; }
 .map-info-reward-amount {
     position: absolute; right: -4px; bottom: -6px; padding: 0 4px; margin: 0; font-size: 11px; -unity-font-style: bold;

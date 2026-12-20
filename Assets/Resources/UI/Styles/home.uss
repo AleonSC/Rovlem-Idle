@@ -52,6 +52,12 @@
 .home-board-row-name { flex-grow: 1; margin-left: 8px; }
 .home-board-found { margin-top: 10px; white-space: normal; }
 .wip-note { flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 8px; flex-shrink: 0; }
+/* Construction before the Abandoned Shack (SkillPanel): a card saying where to learn it. */
+.skill-shack-lock { padding: 10px 14px; margin-bottom: 8px; flex-shrink: 0; }
+.skill-shack-top { align-items: center; }
+.skill-shack-head { margin-left: 10px; font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); white-space: normal; }
+.skill-shack-text { white-space: normal; margin: 6px 0 8px 0; }
+.skill-shack-ribbon { align-self: flex-start; width: 240px; }
 .wip-tag { margin-right: 10px; }
 /* Dragging a piece from the tray (HomePanel.Drag.cs): it follows the pointer, and fades over the room, where the
    green or red outline shows the spot. */
@@ -68,3 +74,24 @@
 .home-decor-swatch { height: 40px; -unity-background-scale-mode: scale-and-crop; border-width: 1px; border-color: var(--gold-dark); }
 .home-decor-swatch.floor { height: 18px; }
 .home-decor-name { margin: 4px 0; -unity-text-align: middle-center; white-space: normal; }
+
+/* ---------------- The Abandoned Shack (HomePanel.Shack.cs, mockups/construction-unlock) ---------------- */
+/* Before it's found the room is the shack, dimmed; while it's in ruins a card lists the steps or the four repairs. */
+.home-room.home-room-unfound { -unity-background-image-tint-color: rgb(110, 104, 96); }
+.home-shack-card { padding: 12px 14px; margin-bottom: 10px; }
+.home-shack-note { white-space: normal; margin: 8px 0 10px 0; font-size: 13px; }
+.home-shack-steps { flex-direction: column; }
+.home-shack-step {
+    align-items: center; padding: 8px 10px; margin-bottom: 6px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
+}
+.home-shack-step.now { border-color: var(--gold); }
+.home-shack-step.done { opacity: 0.65; }
+.home-shack-num {
+    width: 24px; height: 24px; margin-right: 12px; flex-shrink: 0; -unity-text-align: middle-center;
+    border-width: 1px; border-color: var(--gold-dark); color: var(--gold); -unity-font-style: bold; font-size: 12px;
+}
+.home-shack-step.done .home-shack-num { background-color: var(--gold); color: var(--on-gold); border-color: var(--gold-bright); }
+.home-shack-col { flex-grow: 1; flex-shrink: 1; }
+.home-shack-title { font-size: 13px; white-space: normal; }
+.home-shack-ribbon { align-self: center; margin-top: 10px; width: 260px; }
