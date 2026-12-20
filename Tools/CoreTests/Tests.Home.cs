@@ -143,4 +143,62 @@ static partial class Tests
         Check(g.Equip(gl.Id, out why), "worn in the Construction set: " + why);
         Check(Math.Abs(Home.RibbonBonus(content, g.State, content.Monster("goblin")) - GameRules.RibbonDamage * (1 + gl.Glove.Value)) < 1e-9, "ribbons give more");
     }
+    /// <summary>The Abandoned Shack: Construction is locked until it's explored; four repairs in order, once each; furniture
+    /// waits for them; saved; old saves of builders keep their house.</summary>
+    static void HomeShack()
+    {
+        var g = NewGame(5);
+        var s = g.State;
+        s.PoisExplored.Remove(Shack.PoiId);
+        s.ShackRepairs = 0;
+        var con = content.Skill(Home.SkillId);
+        var floor = con.Node("repair_floor");
+        var walls = con.Node("repair_walls");
+        var plank = con.Node("build_plank");
+        var stool = con.Node("build_wooden_stool");
+        Check(content.Poi(Shack.PoiId) != null && content.Poi(Shack.PoiId).Level == ContentDb.ShackLevel, "the shack is on the map");
+        g.DevGive("log_normal", 100);
+        g.DevGive("plank", 100);
+        g.DevGive("nails_bronze", 100);
+        Check(g.CanStartSkill(Home.SkillId, plank.Id) == Shack.NotLearned, "every recipe locked before the shack: " + g.CanStartSkill(Home.SkillId, plank.Id));
+        Check(g.CanStartSkill(Home.SkillId, floor.Id) == Shack.NotLearned, "repairs too");
+        s.PoisExplored.Add(Shack.PoiId);
+        Check(Shack.Learned(s) && !Shack.Repaired(s) && Shack.Stage(s) == 0, "claimed, in ruins");
+        Check(g.CanStartSkill(Home.SkillId, plank.Id) == null, "planks open");
+        Check(g.CanStartSkill(Home.SkillId, stool.Id).StartsWith("Repair the shack first"), "furniture waits for the repairs");
+        Check(g.CanStartSkill(Home.SkillId, walls.Id) != null, "repairs go in order");
+        string why;
+        Check(g.StartSkill(Home.SkillId, floor.Id, out why), "start the floor: " + why);
+        long planks = s.Bank.Count("plank");
+        double xp = s.Skill(Home.SkillId).Xp;
+        g.Tick(g.ActionSeconds(floor) + 0.01);
+        Check(s.ShackRepairs == 1 && Shack.Stage(s) == 1, "the floor is mended");
+        Check(s.Bank.Count("plank") == planks - 6 && s.Skill(Home.SkillId).Xp >= xp + floor.Xp - 0.01, "it used its planks and gave XP");
+        Check(g.IsIdle && g.CanStartSkill(Home.SkillId, floor.Id) == "Already repaired", "done once, then it stops");
+        s.Skill(Home.SkillId).Xp = XpTable.XpForLevel(9);
+        Check(g.PlaceFurniture(Home.Hall, "wooden_stool", 0) != null, "nothing placed in the ruins");
+        foreach (var id in new[] { "repair_walls", "repair_roof", "repair_door" })
+        {
+            Check(g.StartSkill(Home.SkillId, id, out why), "start " + id + ": " + why);
+            g.Tick(g.ActionSeconds(con.Node(id)) + 0.01);
+        }
+        Check(Shack.Repaired(s) && Shack.Stage(s) == -1, "all four done: it's the Hall");
+        Check(g.CanStartSkill(Home.SkillId, stool.Id) == null, "furniture opens");
+        g.DevGive("wooden_stool", 1);
+        Check(g.PlaceFurniture(Home.Hall, "wooden_stool", 0) == null, "and can be placed");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(back.ShackRepairs == Shack.RepairCount && Shack.Learned(back), "saved");
+
+        // v22 -> v23: builders keep their house; others find the shack like anyone new.
+        var fresh = NewGame(6);
+        fresh.State.PoisExplored.Remove(Shack.PoiId);
+        fresh.State.ShackRepairs = 0;
+        var json = SaveSerializer.ToJson(fresh.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 24");
+        Check(json.Contains("\"version\": 24"), "old save made");
+        var old = SaveSerializer.FromJson(json);
+        Check(!Shack.Learned(old) && old.ShackRepairs == 0, "an old save without Construction finds the shack");
+        fresh.State.Skill(Home.SkillId).Xp = 50;
+        old = SaveSerializer.FromJson(SaveSerializer.ToJson(fresh.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 24"));
+        Check(Shack.Learned(old) && Shack.Repaired(old), "an old save with Construction XP has its house");
+    }
 }

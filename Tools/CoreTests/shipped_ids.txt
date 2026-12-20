@@ -1299,6 +1299,10 @@ node quest_star_binding
 node quest_wade_reeds
 node quest_ward_lantern
 node rabbit
+node repair_door
+node repair_floor
+node repair_roof
+node repair_walls
 node rock_amethyst
 node rock_aurorite
 node rock_clay

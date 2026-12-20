@@ -122,7 +122,8 @@ and, at 99, gloves with a perk of their own.
   level), so it takes more surveys too. The map opens fitted to Homeland: drag to move, scroll or pinch to zoom, a
   button brings Homeland back; a minimap (bottom right) shows the whole world. The header counts land charted ("171 / ?":
   how much there is stays a mystery) and sea charted. Charted land opens richer nodes in other skills; points of
-  interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
+  interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
+  camp, Homeland tile 12,11, Cartography 10). Draws treasure maps, scouting reports and sea charts.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
   it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting
@@ -173,8 +174,18 @@ and, at 99, gloves with a perk of their own.
   patron; then it takes their colours and light, the window shows their sky, the statue becomes them (glowing softly
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
-- **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
-  panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
+- **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
+  LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and the Home button
+  is greyed with a padlock (it opens on the same steps). The shack is a Cartography point of interest on the fields
+  north-west of camp (tile 7,10, Cartography 5; Hale mentions it at the end of the tutorial). Exploring it (reward:
+  Learn Construction, a home, 300 coins, 20 Planks) plays the NEW SKILL moment and makes the shack your Home, in ruins
+  (holes in the floor, gaps in the walls, a hole in the roof, an empty doorway). Its first four recipes are one-time
+  repairs, in order: Mend the floor (Lv 1, 6 Planks), Patch the walls (3, 10 Planks), Fix the roof (6, 8 Planks + 15
+  Bronze Nails), Hang a new door (9, 12 Planks + 6 Bronze Nails); each shows on the shack when done, and the action
+  stops after it. Planks can be sawn meanwhile; furniture recipes, Edit and placing wait for all four, then the shack
+  is the Hall. Saves that already had Construction XP or furniture placed keep their house (claimed and repaired).
+  Then it builds planks (from logs), bricks, glass
+  panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
   a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed

@@ -48,6 +48,8 @@ namespace Lemrov
         /// <summary>Cartography: the point of interest this action explored on (else null), and whether that finished it.</summary>
         public PoiDef Poi;
         public bool PoiExplored;
+        /// <summary>Construction: this action was a repair of the Abandoned Shack (Shack.cs); ShackRepairs moved on.</summary>
+        public bool Repaired;
         /// <summary>Cartography: that survey charted the tile.</summary>
         public bool Charted;
         /// <summary>Sailing: charting this sea tile reached land across the water (a landfall): that land tile, else NoTile.</summary>

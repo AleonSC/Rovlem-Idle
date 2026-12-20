@@ -253,6 +253,7 @@ namespace Lemrov
                 GlovePerks(gloves, info);
             }
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
+            if (Node.Repair > 0) Game.RepairShack(Node, info); // Construction: one of the shack's repairs
 
             Game.CountAction(Node, info.Doubled, info.Junk);
             Game.AddXp(Skill.Id, info.Xp);
@@ -265,7 +266,8 @@ namespace Lemrov
             RollFinds(seconds); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
 
-            if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
+            if (info.Repaired) Game.StopAction("Repaired"); // a repair is done once
+            else if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
             else if (info.Charted || info.PoiExplored)
                 Game.MapMoveOn(Node, info.Charted); // Cartography: the tile queue, else auto explore (off: stop)
         }
