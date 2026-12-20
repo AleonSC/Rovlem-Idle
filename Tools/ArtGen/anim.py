@@ -186,7 +186,7 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_silver": "#d4dae2", "rock_coal": "#3a3634", "rock_gold": "#f0c848",
-         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
+         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_skyshard": "#3f9fd8", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
          "rock_clay": "#9a8a82", "rock_sand": "#e0c27a", "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
          **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
 

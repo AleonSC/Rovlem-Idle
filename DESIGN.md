@@ -63,7 +63,7 @@ and, at 99, gloves with a perk of their own.
 ## The chains
 - **Metal**: ores → bars, one per armour tier, alternating a pure metal (one ore) and an alloy (two ores, or ore and
   coal): copper 1, bronze 10 (copper + tin), iron 20, steel 30 (iron + coal), titanium 40, duskite 50 (+ coal),
-  starsteel 60, starforged 70 (starsteel ore + coal), aurorite 80 (+ coal), astralite 90 (+ coal); silver 20 and gold 45
+  starsteel 60, starforged 70 (skyshard ore + coal), aurorite 80 (+ coal), astralite 90 (+ coal); silver 20 and gold 45
   for jewellery. Bars make gear, arrows, lockpicks and workplaces, and buy tools.
 - **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
   little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line, one bite every 4 seconds in a fight) is how you heal, plus

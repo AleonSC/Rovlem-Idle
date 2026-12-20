@@ -52,6 +52,7 @@ namespace Lemrov
             Item(c, "ore_titanium", "Titanium Ore", ItemCategory.Resource, 13);
             Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 12);
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 27);
+            Item(c, "ore_skyshard", "Skyshard Ore", ItemCategory.Resource, 28); // the Starforged bar's own ore
             Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 39);
             // Only the Astral Rift's monsters drop it: the endgame metal (gear worn at 90).
             Item(c, "ore_astralite", "Astralite Ore", ItemCategory.Resource, 54);

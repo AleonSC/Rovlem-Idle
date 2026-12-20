@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Mining: new Skyshard Rock (level 70, 6s) gives Skyshard Ore, which Starforged Bars now use instead of Starsteel Ore (still with one coal), so mining a Starforged Bar takes 8s like smelting it
 - Mining: the Titanium Rock takes 6.5s (was 6s), Duskite 5s (was 6.5s), Starsteel 7.5s (was 8.25s), Aurorite 7s (was 9.75s) and the Rift Vein 7.5s (was 12.5s), so mining a bar's ore and coal takes about as long as smelting it. XP per hour and coins per hour are kept (those ores sell for less). Thieving, Sailing and monsters drop duskite and astralite ore more often to keep up
 - Mining: Copper and Tin Rocks take 2s (was 2.75s), so the ore for a bronze bar takes 4s, and the Iron Rock takes 4s (was 5.25s). Iron Bars smelt in 4s. Copper Bars smelt in 2s. Goblins and the Armoured Dummy drop copper and tin ore, and Thieving and Bandits iron ore, a little more often to keep up
 - Smithing: bars need less coal. Steel, Duskite and Starforged take 1 coal (was 2, 2 and 3), Aurorite and Astralite 1 (was 4 and 5), so the coal alloys no longer stand out in mining time

@@ -73,6 +73,7 @@ namespace Lemrov
             // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
             var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 7.5, 42, "ore_starsteel");
             starsteel.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
+            Node(mining, "rock_skyshard", "Skyshard Rock", 70, 6.0, 37, "ore_skyshard");
             Node(mining, "rock_aurorite", "Aurorite Rock", 80, 7.0, 47, "ore_aurorite");
             // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
             var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 7.5, 55, "ore_astralite");
@@ -339,7 +340,7 @@ namespace Lemrov
             Recipe(smithing, "smelt_gold", "Gold Bar", 45, 7.0, 67, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 7.0, 65, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 1)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 7.5, 80, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
-            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 8.0, 96, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 1)).Group = "Starforged";
+            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 8.0, 96, "bar_starforged", new ItemStack("ore_skyshard", 1), new ItemStack("coal", 1)).Group = "Starforged";
             Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 8.5, 111, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 1)).Group = "Aurorite";
             Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 9.0, 128, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 1)).Group = "Astralite";
             // Smelting keeps these times (RecipePace skips it): copper 2s, bronze and iron 4s, then steel 6s rising 0.5s a

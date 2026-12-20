@@ -29,7 +29,9 @@ Entry format:
 - Copper and tin ore mine in 2s each (bronze's ore 4s), and copper bars smelt in 2s; bronze bars smelt in 4s; iron ore mines and iron bars smelt in 4s (owner's call).
 - Steel takes 6s to mine (ore + coal) and 6s to smelt, and each tier after adds 0.5s to both, up to astralite at 9s
   ("Make steel 6 to mine and smelt. Then scale the rest up from there, up until 9 seconds"). Ore rock times were set to
-  hit those totals with the coal counts as they are; starforged can't (it shares starsteel's ore and adds a coal).
+  hit those totals with the coal counts as they are; starforged couldn't (it shared starsteel's ore
+  and added a coal), so it got its own ore: Skyshard Ore from a level 70 Skyshard Rock (6s + 2s coal = 8s). Owner:
+  "Give its own ore" (over removing its coal).
 - Rejected: forging = bars × smelt time (a platebody 5x a sword); smelt times paced off mining (steel 20s, coal alloys
   2-3x their neighbours); Melvor's flat 2s for everything.
 
