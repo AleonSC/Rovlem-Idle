@@ -12,6 +12,13 @@ Spec lines (coordinates are backdrop pixels, 432x150 unless a scene line says ot
   loop <clip> <x> <y> <fps> <n> <cols>  n frames (any width and height) in rows of cols, played over and over with
                             their top-left at (x, y), drawn in the order listed: a moving part of the scene cut from
                             it frame by frame (Smithing's river, lava falls, wheel and bucket lift; all on one clock)
+  walker <clip> <px> <seconds> <ax> <ay>  a sprite (square frames of px, its feet at ax, ay in each) that goes round a
+                            path every <seconds>, set out by the step lines after it (Husbandry's barn cat)
+  step <until> <x0> <y0> <x1> <y1> <arc> <first> <n> <fps>  up to <until> (0..1 of the round) it goes from (x0, y0) to
+                            (x1, y1) playing frames first..first+n-1 at fps (0: just the first); arc > 0: a jump that
+                            climbs arc px above the higher end; n 0: hidden
+  daytint <#night> <#dawn> <#day> <#dusk>  the loops and walkers take the time of day's light as this tint, blended at
+                            DayLight's key hours (the scene itself changes by BackdropLight frames)
 """
 
 import os
@@ -132,6 +139,16 @@ def build(fx):
             cols = min(len(frames), MAX_TEX // frames[0].width)
             _grid(frames, cols).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
             lines.append("loop %s %d %d %d %d %d" % (name, x, y, fps, len(frames), cols))
+        for name, frames, secs, (ax, ay), steps in f.get("walkers", []):
+            _strip([_enhance(fr) for fr in frames]).save(os.path.join(FXDIR, name + ".png"))
+            lines.append("walker %s %d %d %d %d" % (name, frames[0].width, secs, ax, ay))
+            for until, a, b, fr, arc in steps:
+                if fr is None:  # hidden until then
+                    lines.append("step %.3f 0 0 0 0 0 0 0 0" % until)
+                else:
+                    lines.append("step %.3f %d %d %d %d %d %d %d %d" % ((until,) + a + b + (arc,) + fr))
+        if "daytint" in f:
+            lines.append("daytint " + " ".join(f["daytint"]))
         if "embers" in f:  # after the loops, so the sparks rise in front of them
             e = f["embers"]
             lines.append("embers %d %d %d %d %d %s" % (e["count"], e["x0"], e["x1"], e["y_from"], e["y_to"],
