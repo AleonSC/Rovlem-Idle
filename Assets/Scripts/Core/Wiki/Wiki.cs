@@ -120,14 +120,16 @@ namespace Lemrov
         /// <summary>
         /// Best matches first. Every word of the query must match the name or keywords (a trailing "s"
         /// is dropped if that helps, and names forgive one or two typos). Empty query: everything.
+        /// <paramref name="kind"/>: only entries of that kind (the wiki's filter chips).
         /// </summary>
-        public List<WikiEntry> Search(string query, int max = 50)
+        public List<WikiEntry> Search(string query, int max = 50, WikiKind? kind = null)
         {
             var words = (query ?? "").ToLowerInvariant().Split(new[] { ' ', ',', '-' }, StringSplitOptions.RemoveEmptyEntries);
             var scored = new List<KeyValuePair<int, WikiEntry>>();
             for (int i = 0; i < Entries.Count; i++)
             {
                 var e = Entries[i];
+                if (kind.HasValue && e.Kind != kind.Value) continue;
                 int total = 0;
                 bool all = true;
                 foreach (var w in words)
@@ -146,6 +148,14 @@ namespace Lemrov
             var result = new List<WikiEntry>();
             for (int i = 0; i < scored.Count && result.Count < max; i++) result.Add(scored[i].Value);
             return result;
+        }
+
+        /// <summary>How many entries there are of one kind (the filter chips' counts).</summary>
+        public int Count(WikiKind kind)
+        {
+            int n = 0;
+            foreach (var e in Entries) if (e.Kind == kind) n++;
+            return n;
         }
 
         static int KindBonus(WikiKind k) { return k == WikiKind.Topic ? 4 : k == WikiKind.Item ? 3 : k == WikiKind.Skill ? 2 : k == WikiKind.Node ? 1 : 0; }

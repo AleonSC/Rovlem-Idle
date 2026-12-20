@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Wiki gets a results grid and a slim page card
+- Decision: build mockup A (`mockups/wiki-compact`): results as a 3-column grid with kind filter chips, the page as a
+  slim card only as tall as its content, plain facts as tiles.
+- Why: "the wiki can look better, it doesnt need such a big box on the right".
+- Rejected: B, the results list with a short wide page card and related links under it.
+
 ## 2026-12-20: Crafting's backdrop becomes a workshop with day and night and a cat
 - Decision: build the "Crafting skill background mockup" (a Claude artifact) into the game as Crafting's backdrop: a
   detailed workshop (pegboard of tools, shelves of pots, glass and cloth, a hide on a frame, spinning wheel, workbench

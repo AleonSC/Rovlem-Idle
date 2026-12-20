@@ -1,5 +1,8 @@
 # Wiki: smaller page box
 
+Approved: A (grid + card), built in `WikiPanel`. The panel keeps its banner head (only the subtitle goes) instead of
+the merged head row, and the "See also" row is not built (the wiki has no related-pages data).
+
 The page box today fills the whole right side but holds a few lines. Two ways to shrink it:
 
 - `wiki-a-grid-card.png`: **A, grid + card.** Results fill the width as a 3-column grid; the page is a slim 340px

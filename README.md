@@ -888,7 +888,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Settings (`SettingsPanel.cs`, banner style): a tab per group (General, Pop-ups, Effects, Sound, Notifications (the open profile's own), Data) opens that
   group's banner card, one line per setting (square switch with a ◆ knob; tap a row for its explanation). One column,
   capped at 820 px in landscape. Mute is the Sound card's first row; Reset settings has the red ◆.
-- Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows
+- Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type, as a grid of tiles
+  (three to a row, four with no page open; one column in portrait); chips under the search narrow them to one kind
+  (`Wiki.Search(q, max, kind)`). The page is a slim card on the right, only as tall as its content (scrolls past the
+  screen); plain facts show as tiles (label, value, "base" under), linked rows as rows. A page shows
   everything about the entry. For items: category, sell price, owned, total obtained, where to get it (node, level,
   quantity, chance, time; monster drops), what uses it (recipes, food, selling). For nodes: level, base and your
   action time, XP and XP/h, proficiency, double/keep chances, needs and gives, gold/h. Skills, monsters, pets,

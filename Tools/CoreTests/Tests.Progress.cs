@@ -388,6 +388,9 @@ static partial class Tests
         Check(w.Search("pet").Count >= content.PetList.Count, "keyword: pet");
         Check(w.Search("xqzv").Count == 0, "nonsense finds nothing");
         Check(w.Search("goblin").Exists(x => x.Id == "coins"), "drops are searchable by monster");
+        var nodes = w.Search("copper", 50, WikiKind.Node);
+        Check(nodes.Count > 0 && nodes.TrueForAll(x => x.Kind == WikiKind.Node) && nodes[0].Id == "rock_copper", "kind filter: copper nodes only");
+        Check(w.Search("", 5000, WikiKind.Pet).Count == content.PetList.Count && w.Count(WikiKind.Pet) == content.PetList.Count, "kind filter: every pet, counted");
     }
 
     static void WikiNewSources()
