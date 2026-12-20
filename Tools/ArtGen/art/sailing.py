@@ -62,6 +62,11 @@ def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
             for x in (0.08, 0.12, 0.88, 0.92):
                 c.line([(x, 0.86), (x + 0.02, 0.62)], hexc("#7a9a4a"), 0.02)
                 c.ellipse(x - 0.005, 0.60, x + 0.035, 0.68, hexc("#7a5130"))
+        if extra == "buoy":  # charting the waters: a striped marker buoy bobbing beside the skiff
+            c.line([(0.84, 0.70), (0.84, 0.50)], hexc("#5a3b1f"), 0.02)
+            c.poly([(0.84, 0.50), (0.94, 0.54), (0.84, 0.58)], hexc("#c8402e"))
+            c.ellipse(0.76, 0.66, 0.92, 0.80, hexc("#c8402e"))
+            c.rect(0.76, 0.71, 0.92, 0.74, hexc("#efe8da"))
         if extra == "rocks":
             c.ellipse(0.74, 0.70, 0.96, 0.86, hexc("#6a6560"))
             c.ellipse(0.78, 0.70, 0.90, 0.78, hexc("#8a8580"))

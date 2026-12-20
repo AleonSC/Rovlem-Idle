@@ -24,8 +24,8 @@ namespace Lemrov.Unity.UI
 
         /// <summary>"All land" and "Points of interest" chips with a thin bar each: the skill panel puts them in its header.</summary>
         public VisualElement Progress { get; private set; }
-        Bar totalBar, poiBar;
-        Label totalValue, poiValue;
+        Bar totalBar, poiBar, seaBar;
+        Label totalValue, poiValue, seaValue;
 
         VisualElement BuildInfo()
         {
@@ -87,7 +87,7 @@ namespace Lemrov.Unity.UI
         {
             var legend = Ui.Div("row", "map-legend");
             Ui.NoPicking(legend);
-            foreach (var l in new[] { new[] { "charted", "Charted" }, new[] { "reach", "In reach" }, new[] { "locked", "Locked" }, new[] { "poi", "Point of interest" } })
+            foreach (var l in new[] { new[] { "charted", "Charted" }, new[] { "reach", "In reach" }, new[] { "locked", "Locked" }, new[] { "sea", "Sea (Sailing)" }, new[] { "poi", "Point of interest" } })
             {
                 var item = Ui.Div("row", "map-legend-item");
                 item.Add(Ui.Div("map-legend-swatch", "map-legend-" + l[0]));
@@ -100,7 +100,8 @@ namespace Lemrov.Unity.UI
         VisualElement BuildProgress()
         {
             var row = Ui.Div("row", "map-progress");
-            row.Add(Chip("All land", out totalBar, out totalValue));
+            row.Add(Chip("Land", out totalBar, out totalValue));
+            row.Add(Chip("Sea", out seaBar, out seaValue));
             var poi = Chip("Points of interest", out poiBar, out poiValue);
             row.Add(poi);
             poiChip = poi;
@@ -124,10 +125,14 @@ namespace Lemrov.Unity.UI
         void RefreshProgress()
         {
             var st = game.State;
-            if (!new Stamp().Add(st.MapCharted.Count).Add(st.PoisExplored.Count).Changed(ref progressStamp)) return;
+            if (!new Stamp().Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(st.PoisExplored.Count).Changed(ref progressStamp)) return;
+            // How much world there is stays a mystery ("?"); the bars still fill toward it.
             int total = Cartography.ChartableTotal(), charted = Cartography.ChartedTotal(st);
-            Ui.SetText(totalValue, charted + " / " + total);
+            Ui.SetText(totalValue, charted + " / ?");
             totalBar.Set((double)charted / total);
+            int sea = Cartography.SeaChartedTotal(st);
+            Ui.SetText(seaValue, sea.ToString());
+            seaBar.Set((double)sea / WorldMap.SeaTiles.Count);
             int found = 0;
             foreach (var p in game.Content.PoiList) if (Cartography.PoiFound(st, p)) found++;
             int pois = game.Content.PoiList.Count;
@@ -141,10 +146,10 @@ namespace Lemrov.Unity.UI
         void RefreshTimer(int t, int target)
         {
             var sa = game.CurrentAction as SkillAction;
-            bool working = t == target && sa != null && sa.Skill == skill;
+            bool working = t == target && sa != null && sa.Node.Survey != null;
             infoTimer.Set(working ? sa.Progress01 : 0);
             if (!new Stamp().Add(t).Add(game.StatVersion).Changed(ref timerStamp)) return;
-            var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
+            var n = Mappable(t) ? NodeAt(t) : null;
             if (n == null) return;
             var poi = StateOf(t) == TileState.Charted ? FoundPoi(t) : null;
             infoTimer.SetStats(game.ActionSeconds(n), poi != null ? poi.Xp : game.XpPerAction(n));
@@ -158,22 +163,27 @@ namespace Lemrov.Unity.UI
             var poi = s == TileState.Charted ? FoundPoi(t) : null;
             bool explored = Cartography.PoiExplored(st, poi);
             string poiLock = Cartography.PoiLock(game.Content, st, poi);
-            int done = poi != null ? Cartography.PoiProgress(st, poi) : WorldMap.Chartable(t) ? Cartography.Surveys(st, t) : 0;
-            if (!new Stamp().Add(t).Add((long)s).Add(done).Add(target).Add(active).Add(st.MapCharted.Count).Add(st.PoisExplored.Count)
-                .Add(st.Level(skill.Id)).Add(game.StatVersion).Changed(ref infoStamp)) return;
-            var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
+            int done = poi != null ? Cartography.PoiProgress(st, poi) : Mappable(t) ? Cartography.Surveys(st, t) : 0;
+            if (!new Stamp().Add(t).Add((long)s).Add(done).Add(target).Add(active).Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(st.PoisExplored.Count)
+                .Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Add(game.StatVersion).Changed(ref infoStamp)) return;
+            var n = Mappable(t) ? NodeAt(t) : null;
+            bool sea = WorldMap.IsSea(t);
+            string tileLock = n != null && s != TileState.Charted ? Cartography.TileLock(game.Content, st, t) : null;
+            int tileLevel = n != null ? Cartography.TileLevel(game.Content, t) : 0;
             bool town = WorldMap.At(t) == WorldMap.Town;
             string status = town ? "TOWN" : n == null ? "NO LAND TO CHART"
                 : poi != null ? (explored ? "EXPLORED" : t == target ? "EXPLORING" : "POINT OF INTEREST")
                 : s == TileState.Charted ? "CHARTED" : s == TileState.Fog ? "UNCHARTED"
-                : s == TileState.ReachLocked ? "LOCKED" : t == target ? "SURVEYING" : "IN REACH";
+                : s == TileState.ReachLocked ? "LOCKED" : s == TileState.Plain ? "OPEN SEA" : t == target ? (sea ? "CHARTING" : "SURVEYING") : "IN REACH";
             Ui.SetText(infoStatus, status);
             infoStatus.EnableInClassList("good", (s == TileState.Charted && (poi == null || explored)) || town);
-            infoStatus.EnableInClassList("off", !town && (n == null || s == TileState.Fog || s == TileState.ReachLocked));
+            infoStatus.EnableInClassList("off", !town && (n == null || s == TileState.Fog || s == TileState.ReachLocked || s == TileState.Plain));
+            infoStatus.EnableInClassList("sea", sea);
             Ui.SetText(infoCoord, "TILE " + Coord(t));
             Ui.SetText(infoTitle, poi != null ? poi.Name : PlaceName(t));
             // Under the name: the land (a point of interest's terrain, else the terrain's group: Home Lands ...).
-            string land = n == null ? "" : poi != null ? n.Name : n.Group ?? "";
+            string land = n == null ? "" : poi != null ? n.Name : sea ? "Sailing · " + (WorldMap.DeepSea(t) ? "deep sea" : "near waters")
+                : !WorldMap.InHome(t) ? "Beyond Homeland" : n.Group ?? "";
             Ui.SetText(infoLand, land.ToUpperInvariant());
             Ui.Show(infoLand, land.Length > 0);
             Ui.SetText(infoText, poi != null ? poi.Description : n != null ? n.Description ?? ""
@@ -182,7 +192,9 @@ namespace Lemrov.Unity.UI
             string why = null;
             if (poi != null) why = poiLock;
             else if (n != null && s != TileState.Charted)
-                why = s == TileState.Fog ? "Out of reach: chart the land next to it first." : game.NodeLockReason(n);
+                why = s == TileState.Fog ? "Out of reach: chart the land next to it first."
+                    : s == TileState.Plain ? (game.NodeLockReason(n) ?? "Out of reach: chart the water next to it first.")
+                    : game.NodeLockReason(n) ?? tileLock;
             Ui.SetText(infoWhy, why ?? "");
             Ui.Show(infoWhy, why != null);
             RefreshRewards(poi, explored);
@@ -192,11 +204,11 @@ namespace Lemrov.Unity.UI
             if (n != null)
             {
                 Art.Set(infoNodeArt, Art.Node(n));
-                Ui.SetText(infoLevel, "LV " + (poi != null ? poi.Level : n.LevelRequired));
+                Ui.SetText(infoLevel, "LV " + (poi != null ? poi.Level : tileLevel));
                 int of = poi != null ? Cartography.PoiSurveys(game.Content, poi) : Cartography.SurveysToChart(game.Content, t);
                 bool full = explored || (poi == null && s == TileState.Charted);
                 Ui.SetText(infoCount, poi != null ? (explored ? "EXPLORED" : "EXPLORE " + done + " / " + of)
-                    : s == TileState.Charted ? "CHARTED" : "SURVEYS " + done + " / " + of);
+                    : s == TileState.Charted ? "CHARTED" : (sea ? "SOUNDINGS " : "SURVEYS ") + done + " / " + of);
                 countBar.Set(full ? 1 : (double)done / of);
             }
             string gives = n != null && poi == null ? Gives(n) : null;
@@ -214,17 +226,16 @@ namespace Lemrov.Unity.UI
             else
             {
                 bool patrolling = s == TileState.Charted && active == n && target == Cartography.NoTile;
-                bool locked = n != null && game.NodeLocked(n);
+                bool locked = n != null && (game.NodeLocked(n) || (s != TileState.Charted && tileLock != null));
                 canAct = n != null && !locked && (s == TileState.Reach || s == TileState.Charted) && !patrolling;
-                act = locked && s != TileState.Charted ? "Level " + n.LevelRequired
-                    : s == TileState.Charted ? (patrolling ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
-                    : t == target ? "Survey faster" : "Survey here";
-                if (canAct && s == TileState.Reach) hint = t == target ? "Click anywhere here to work faster" : "Or click the tile again";
-                else if (locked && s != TileState.Charted)
-                {
-                    int left = n.LevelRequired - st.Level(skill.Id);
-                    if (left > 0) hint = left == 1 ? "1 level to go" : left + " levels to go";
-                }
+                int need = n != null && game.NodeLocked(n) ? n.LevelRequired : tileLevel;
+                int left = n != null ? need - st.Level(n.SkillId) : 0;
+                act = locked && s != TileState.Charted ? (left > 0 ? "Level " + need : "Locked")
+                    : s == TileState.Charted ? (patrolling ? "Patrolling" : sea ? "Charted" : "Patrol " + (n != null ? n.Name : ""))
+                    : t == target ? (sea ? "Sail faster" : "Survey faster") : sea ? "Set sail" : "Survey here";
+                if (sea && s == TileState.Charted) canAct = false; // charted water has nothing to patrol
+                if (canAct && s == TileState.Reach) hint = t == target ? "Click anywhere here to work faster" : sea ? "Sailing: chart this stretch of sea" : "Or click the tile again";
+                else if (locked && s != TileState.Charted && left > 0) hint = left == 1 ? "1 level to go" : left + " levels to go";
             }
             info.EnableInClassList("working", t == target && target != Cartography.NoTile);
             Ui.SetText(infoAct, act.ToUpperInvariant());
@@ -243,6 +254,8 @@ namespace Lemrov.Unity.UI
         string Gives(NodeDef n)
         {
             char terrain = n.Survey.Terrain;
+            if (terrain == Cartography.SeaTerrain)
+                return "Sea charted: " + Cartography.SeaChartedTotal(game.State) + ". Reach land across the water and it's a landfall: Cartography can survey it.";
             int c = Cartography.ChartedCount(game.State, terrain), all = WorldMap.TilesOf(terrain).Count;
             var text = n.Name + ": " + c + " / " + all + " tiles charted.";
             foreach (var sk in game.Content.SkillList)

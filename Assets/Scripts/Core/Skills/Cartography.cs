@@ -28,26 +28,59 @@ namespace Lemrov
     /// </summary>
     public static class WorldMap
     {
-        public const int Cols = 20, Rows = 15, Tiles = Cols * Rows;
+        public const int Cols = 60, Rows = 45, Tiles = Cols * Rows;
+        /// <summary>Homeland: the first map (20x15, town in its south), in the middle of the world. Past its edges the
+        /// land climbs in level (<see cref="Cartography.TileLevel"/>).</summary>
+        public const int HomeCol = 20, HomeRow = 15, HomeCols = 20, HomeRows = 15;
         public const char Town = 'T', Sea = 'W', Isles = 'I';
 
         static readonly string[] grid =
         {
-            "WWWWWWWWWWWWWWWWWWWW",
-            "WWWWWGGGGGSSWWWWWWWW",
-            "WWWPPPPXXGSSSSSSWZZZ",
-            "WWPPPPPGGHSSSSSRSWWW",
-            "WWPPPPGGHHHHHGGRGGWW",
-            "WGPPMMGHHHHHGGGRRRGW",
-            "GGGMMMGHHLKLGGGRGGGW",
-            "MMMMMMCCLKKLLFRRFGGG",
-            "MMMMMMCCLLLFFFFRFFGG",
-            "GGMMMMMGGGCFFFFRRGGW",
-            "GGGGGGGGGGGFFFFFFRWW",
-            "UGGGGAAGGTTFFFFGGGWW",
-            "UUGGGGGGTTTGFWFGGWWW",
-            "WWWWWWWWWWWWWWIIWWWW",
-            "WWWWWWWWWWWWWWIWWWWW",
+            "WWWWWWWWWWWWWWWWWWWWWWWHHSHWWWWSXXWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWWWHPPHHHHHSSPPPHSSXXXXWWSWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWHHPPPHHHHHSSPPPHSSSSSSSSSSSSSWWWWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWHHHHPPPHHPHHHHPPPHSSSSSSSSSSSSSSSSSSSSWWWWWWWWWW",
+            "WWWWWWWWWWHHSHHHPPPPPHHHHHHPPHSSHHSSSSSSSSSSHSSSHHWWWWWWWWWW",
+            "WWWWWWWWWWHHHHHHPPPPPHHHHHPPPHHHHPHSSSSSSSSHHHHHHPPWWWWWWWWW",
+            "WWWWWWWWWWWHHHHHPPPPPHHHHHPPPHHHHPHSSSSSSSSHHHHHHPWWWWWWWWWW",
+            "WWWWWWWWWWWWSSHHHPPPHHSHHHHHHHSHHHHSSSSSSSSSHHHSHWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWWSSHHHHSSSSSHHHHHSSSSSSXXSSSSSSSHHWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWWWSWWWWWWSSSHHHHHSSSSSSXXXSSSWWWWWWWWWWWWWWWWW",
+            "WGGPWWWWWWWWWWWWWWWWWWWWWWSHHSHSSSSWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWMMFMMFMFMWWWWWWWWWWWGGGGGSSWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWMMMMFMMFMMMHWWWWWWWWPPPPXXGSSSSSSWZZZWWWWWWWWGGGWWWWWWWWW",
+            "WWWMMFFFMMMMMMMMHWWWWWPPPPPGGHSSSSSRSWWWWWWWFFFFFGGFFWWWWWWW",
+            "WWMMMFFMMMMMMMMMMMWWWWPPPPGGHHHHHGGRGGWWWWFAAFFGFFFFAFGWWWWW",
+            "WWMMMMMMHMMMMMFMMFFGWGPPMMGHHHHHGGGRRRGWWFFFFFGFFFFFGAGGWWWW",
+            "WWMMHHHHGHMMFFFFFFFMGGGMMMGHHLKLGGGRGGGWGGGGGGFFFFFFAFGGWWWW",
+            "WMMMGGGGGGMFFFFFFFMMMMMMMMCCLKKLLFRRFGGGFGFFFGFAAFFFAFGGGWWW",
+            "WMMHHGGGGHMFMMFFFFFMMMMMMMCCLLLFFFFRFFGGGGGFFGFAAAAAAFFFWWWW",
+            "FFMHHHHGGHMMMHMFPPFMGGMMMMMGGGCFFFFRRGGWFGGGFGGFAGGAGAFGWWWW",
+            "WFMMHHHHGHMMMHMFPPPFGGGGGGGGGGGFFFFFFRWWFFFGGGGFGGGGGAFGWWWW",
+            "WFMMMMMHHHMFMFFFPPPFUGGGGAAGGTTFFFFGGGWWWGGGFFGFGGGGAAFWWWWW",
+            "WFFFFMMMHHMMMFPPPPPMUUGGGGGGTTTGFWFGGWWWWWWFFFGFGGGGAFWWWWWW",
+            "WWFPFFFMHHMMMFPPPPPMWWWWWWWWWWWWWWIIWWWWWWWWWWWWAWWWWWWWWWWW",
+            "WWFFFFFMMMMMFFFPPPPWWWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWFPPMMMMFFFFPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWPPFMMMFFFFFWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWWHFMMMMMFWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWAAAAAWWWWWWWWWWWWWWWWWWWWWWGGGGFFWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWAAFFFFAWWWWWWWWWWWWWWWWWWWWWGFFFFAAWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWAAFFFFFWWWWWWWWWWWWWWWWWWWWWFFAFAAWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWAAFFFFFWWWWWFFFFWWWWWWWWWWWWWAAAAWWWWWWWWWWWWWW",
+            "WWWWGGGGGWWWWWAFFFFWWWWWWFFFFFWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWGGGGFWWWWWWWWWWWWWWWWFFAAFWWWWWWWWWWWWWWWWWWWWWFFFWWWWWW",
+            "WWWWGFFGFWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWFFFFFWWWWW",
+            "WWWWWWFWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWAAAWWWWWW",
+            "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
         };
 
         /// <summary>Each tile's neighbours (up, down, left, right) on the map, worked out once.</summary>
@@ -66,6 +99,33 @@ namespace Lemrov
         public static int Col(int tile) { return tile % Cols; }
         public static int Row(int tile) { return tile / Cols; }
         public static bool InRange(int tile) { return tile >= 0 && tile < Tiles; }
+        /// <summary>A tile by its place on Homeland (the first 20x15 map: content and tests name tiles this way).</summary>
+        public static int Home(int col, int row) { return Tile(HomeCol + col, HomeRow + row); }
+        /// <summary>Steps (rows or columns, whichever is more) from Homeland's edge; 0 inside it.</summary>
+        public static int HomeDistance(int tile)
+        {
+            int c = Col(tile), r = Row(tile);
+            int dc = c < HomeCol ? HomeCol - c : c >= HomeCol + HomeCols ? c - (HomeCol + HomeCols - 1) : 0;
+            int dr = r < HomeRow ? HomeRow - r : r >= HomeRow + HomeRows ? r - (HomeRow + HomeRows - 1) : 0;
+            return System.Math.Max(dc, dr);
+        }
+        public static bool InHome(int tile) { return HomeDistance(tile) == 0; }
+        /// <summary>Water Sailing charts (open sea and the near isles): see <see cref="Cartography.SeaTerrain"/>.</summary>
+        public static bool IsSea(int tile) { char t = At(tile); return t == Sea || t == Isles; }
+        /// <summary>Every sea tile, in map order. Shared: don't change it.</summary>
+        public static List<int> SeaTiles { get { return seaTiles; } }
+        static readonly List<int> seaTiles = BuildSea();
+        /// <summary>For sea tiles, steps over water to the nearest land; deep sea is more than <see cref="NearWaters"/>.</summary>
+        public static readonly int[] ShoreDistance = Shore();
+        public const int NearWaters = 2;
+        public static bool DeepSea(int tile) { return IsSea(tile) && ShoreDistance[tile] > NearWaters; }
+        /// <summary>Each land tile's landmass (4-neighbour land, town included), -1 for sea; and each landmass's tiles.</summary>
+        public static readonly int[] Landmass = Masses();
+        public static List<int> LandmassTiles(int mass) { return masses[mass]; }
+        static List<List<int>> masses;
+
+        /// <summary>Steps from town over land and sea alike: orders tiles that can't be walked to (sea, islands).</summary>
+        public static readonly int[] Steps = WalkAll();
 
         /// <summary>Land a survey node can chart (not town, not sea).</summary>
         public static bool Chartable(int tile) { char t = At(tile); return t != Town && t != Sea && t != Isles; }
@@ -109,6 +169,70 @@ namespace Lemrov
             return d;
         }
 
+        static int[] Masses()
+        {
+            var id = new int[Tiles];
+            masses = new List<List<int>>();
+            for (int i = 0; i < Tiles; i++) id[i] = -1;
+            for (int i = 0; i < Tiles; i++)
+            {
+                if (IsSea(i) || id[i] >= 0) continue;
+                var list = new List<int>();
+                var open = new Queue<int>();
+                id[i] = masses.Count;
+                open.Enqueue(i);
+                while (open.Count > 0)
+                {
+                    int t = open.Dequeue();
+                    list.Add(t);
+                    foreach (int n in neighbours[t]) if (!IsSea(n) && id[n] < 0) { id[n] = masses.Count; open.Enqueue(n); }
+                }
+                masses.Add(list);
+            }
+            return id;
+        }
+
+        static List<int> BuildSea()
+        {
+            var list = new List<int>();
+            for (int i = 0; i < Tiles; i++) if (IsSea(i)) list.Add(i);
+            return list;
+        }
+
+        static int[] Shore()
+        {
+            var d = new int[Tiles];
+            var open = new Queue<int>();
+            for (int i = 0; i < Tiles; i++)
+            {
+                d[i] = IsSea(i) ? Unreachable : 0;
+                if (!IsSea(i)) open.Enqueue(i);
+            }
+            while (open.Count > 0)
+            {
+                int t = open.Dequeue();
+                foreach (int n in neighbours[t]) if (d[n] == Unreachable) { d[n] = d[t] + 1; open.Enqueue(n); }
+            }
+            return d;
+        }
+
+        static int[] WalkAll()
+        {
+            var d = new int[Tiles];
+            var open = new Queue<int>();
+            for (int i = 0; i < Tiles; i++)
+            {
+                d[i] = Unreachable;
+                if (At(i) == Town) { d[i] = 0; open.Enqueue(i); }
+            }
+            while (open.Count > 0)
+            {
+                int t = open.Dequeue();
+                foreach (int n in neighbours[t]) if (d[n] == Unreachable) { d[n] = d[t] + 1; open.Enqueue(n); }
+            }
+            return d;
+        }
+
         static int[] Walk()
         {
             var d = new int[Tiles];
@@ -143,6 +267,15 @@ namespace Lemrov
     public static class Cartography
     {
         public const string SkillId = "cartography";
+        /// <summary>The sea: charted by Sailing's survey node (its <see cref="SurveyDef.Terrain"/>), from its Skipper rank.
+        /// Near waters (<see cref="WorldMap.NearWaters"/> of land) take a skiff; the deep sea a Captain's ship.</summary>
+        public const char SeaTerrain = WorldMap.Sea;
+        public const string SeaSkillId = "sailing", SeaNodeId = "sail_chart_waters";
+        /// <summary>Past Homeland, land needs this level plus <see cref="LevelPerStep"/> per step from its edge (and at
+        /// least its terrain node's); the deep sea needs <see cref="DeepSeaLevel"/>.</summary>
+        public const int OuterLevel = 40, LevelPerStep = 2, DeepSeaLevel = 60;
+        /// <summary>Charted land and sea lift the fog this far around them (the map shows Homeland whole).</summary>
+        public const int SightRange = 3;
         /// <summary>Surveys per tile at level 1 (Grassland); each level of the terrain adds 6% (<see cref="SurveysAt"/>).</summary>
         public const int BaseSurveys = 20;
         public const double SurveyGrowth = 1.06;
@@ -153,14 +286,43 @@ namespace Lemrov
         public static int SurveysToChart(GameContent c, int tile)
         {
             var node = WorldMap.InRange(tile) ? NodeFor(c, WorldMap.At(tile)) : null;
-            return node != null ? node.Survey.Surveys : BaseSurveys;
+            if (node == null) return BaseSurveys;
+            int lvl = TileLevel(c, tile);
+            return lvl > node.LevelRequired ? System.Math.Max(node.Survey.Surveys, SurveysAt(lvl)) : node.Survey.Surveys;
+        }
+
+        /// <summary>The level (of the node's skill) a tile needs: its node's, more past Homeland, more on the deep sea.</summary>
+        public static int TileLevel(GameContent c, int tile)
+        {
+            var node = WorldMap.InRange(tile) ? NodeFor(c, WorldMap.At(tile)) : null;
+            int lvl = node != null ? node.LevelRequired : 1;
+            if (WorldMap.IsSea(tile)) return WorldMap.DeepSea(tile) ? System.Math.Max(lvl, DeepSeaLevel) : lvl;
+            int d = WorldMap.HomeDistance(tile);
+            return d > 0 ? System.Math.Min(XpTable.MaxLevel, System.Math.Max(lvl, OuterLevel + LevelPerStep * d)) : lvl;
+        }
+
+        /// <summary>A survey node works this tile: its terrain's, or any sea tile for the sea node.</summary>
+        public static bool Works(SurveyDef sv, int tile)
+        {
+            if (sv == null || !WorldMap.InRange(tile)) return false;
+            return sv.Terrain == SeaTerrain ? WorldMap.IsSea(tile) : WorldMap.At(tile) == sv.Terrain;
+        }
+
+        /// <summary>The tiles a survey node works.</summary>
+        public static List<int> TilesFor(SurveyDef sv) { return sv.Terrain == SeaTerrain ? WorldMap.SeaTiles : WorldMap.TilesOf(sv.Terrain); }
+
+        /// <summary>A survey node by id: Cartography's, or Sailing's sea node.</summary>
+        public static NodeDef SurveyNode(GameContent c, string nodeId)
+        {
+            var n = c.Node(SkillId, nodeId) ?? c.Node(SeaSkillId, nodeId);
+            return n != null && n.Survey != null ? n : null;
         }
         /// <summary>No tile (a node with nothing left in reach to chart).</summary>
         public const int NoTile = -1;
 
         public static bool Charted(GameState s, int tile)
         {
-            return WorldMap.InRange(tile) && (WorldMap.At(tile) == WorldMap.Town || s.MapCharted.Contains(tile));
+            return WorldMap.InRange(tile) && (WorldMap.At(tile) == WorldMap.Town || s.MapCharted.Contains(tile) || s.SeaCharted.Contains(tile));
         }
 
         public static int Surveys(GameState s, int tile)
@@ -169,10 +331,11 @@ namespace Lemrov
             return s.MapSurveys.TryGetValue(tile, out n) ? n : 0;
         }
 
-        /// <summary>The survey node that charts this terrain, or null (town, sea).</summary>
+        /// <summary>The survey node that charts this terrain (Sailing's for the sea), or null (town).</summary>
         public static NodeDef NodeFor(GameContent c, char terrain)
         {
-            var sk = c.Skill(SkillId);
+            if (terrain == WorldMap.Isles) terrain = SeaTerrain;
+            var sk = c.Skill(terrain == SeaTerrain ? SeaSkillId : SkillId);
             if (sk == null) return null;
             foreach (var n in sk.Nodes) if (n.Survey != null && n.Survey.Terrain == terrain) return n;
             return null;
@@ -187,10 +350,15 @@ namespace Lemrov
         /// <summary>Not charted yet, and a survey could start on it now.</summary>
         public static bool InReach(GameContent c, GameState s, int tile)
         {
-            if (!WorldMap.InRange(tile) || !WorldMap.Chartable(tile) || Charted(s, tile)) return false;
+            if (!WorldMap.InRange(tile) || WorldMap.At(tile) == WorldMap.Town || Charted(s, tile)) return false;
             var node = NodeFor(c, WorldMap.At(tile));
             if (node == null || !CanReach(s, node.Survey)) return false;
-            if (WorldMap.Distance[tile] == WorldMap.Unreachable) return node.Survey.NeedsSkill != null; // by sea
+            // Past Homeland and out on the deep sea a tile needs more than its node: a higher level, and a ship.
+            int lvl = TileLevel(c, tile);
+            if (lvl > node.LevelRequired && s.Level(node.SkillId) < lvl) return false;
+            if (WorldMap.DeepSea(tile) && Ranks.Of(s, SeaSkillId) < Ranks.Master) return false;
+            if (WorldMap.Distance[tile] == WorldMap.Unreachable && node.Survey.NeedsSkill != null) return true; // by sea
+            // Next to charted land (town counts) or charted sea: sea charting brings you to islands (a landfall).
             var next = WorldMap.Neighbours(tile);
             for (int i = 0; i < next.Length; i++) if (Charted(s, next[i])) return true;
             return false;
@@ -234,7 +402,7 @@ namespace Lemrov
                 }
                 return false;
             }
-            var tiles = WorldMap.TilesOf(sv.Terrain);
+            var tiles = TilesFor(sv);
             for (int i = 0; i < tiles.Count; i++)
                 if (Charted(s, tiles[i]) || InReach(c, s, tiles[i])) return true;
             if (explain) reason = "None in reach yet: chart the land next to it first";
@@ -248,14 +416,78 @@ namespace Lemrov
         {
             if (node.Survey == null) return NoTile;
             int picked;
-            if (s.SurveyTargets.TryGetValue(node.Id, out picked) && WorldMap.InRange(picked)
-                && WorldMap.At(picked) == node.Survey.Terrain && (InReach(c, s, picked) || PoiOpen(c, s, c.PoiAt(picked)))) return picked;
+            if (s.SurveyTargets.TryGetValue(node.Id, out picked) && Works(node.Survey, picked)
+                && (InReach(c, s, picked) || PoiOpen(c, s, c.PoiAt(picked)))) return picked;
             int best = NoTile;
-            foreach (int t in WorldMap.TilesOf(node.Survey.Terrain))
-                if (InReach(c, s, t) && (best == NoTile || WorldMap.Distance[t] < WorldMap.Distance[best])) best = t;
+            foreach (int t in TilesFor(node.Survey))
+                if (InReach(c, s, t) && (best == NoTile || Nearness(t) < Nearness(best))) best = t;
             if (best != NoTile) return best;
             // Nothing left to chart: explore a point of interest found on this land (the first in the list).
             foreach (var p in c.PoiList) if (WorldMap.At(p.Tile) == node.Survey.Terrain && PoiOpen(c, s, p)) return p.Tile;
+            return NoTile;
+        }
+
+        /// <summary>Next to charted land (town counts) or charted sea: the edge of what's known.</summary>
+        public static bool NextToCharted(GameState s, int tile)
+        {
+            foreach (int n in WorldMap.Neighbours(tile)) if (Charted(s, n)) return true;
+            return false;
+        }
+
+        /// <summary>Why this tile can't be worked though its node may be open: past Homeland's level, or the deep sea
+        /// without a ship. Null when the tile itself asks nothing more.</summary>
+        public static string TileLock(GameContent c, GameState s, int tile)
+        {
+            var node = WorldMap.InRange(tile) ? NodeFor(c, WorldMap.At(tile)) : null;
+            if (node == null) return null;
+            if (WorldMap.DeepSea(tile) && Ranks.Of(s, SeaSkillId) < Ranks.Master) return "The deep sea needs a ship: Sailing's Captain rank";
+            int lvl = TileLevel(c, tile);
+            var sk = c.Skill(node.SkillId);
+            if (lvl > node.LevelRequired && s.Level(node.SkillId) < lvl) return "Needs " + (sk != null ? sk.Name : node.SkillId) + " level " + lvl;
+            return null;
+        }
+
+        /// <summary>How near town a tile is, for picking targets: on foot, else over land and sea.</summary>
+        static int Nearness(int tile)
+        {
+            return WorldMap.Distance[tile] != WorldMap.Unreachable ? WorldMap.Distance[tile] : WorldMap.Unreachable + WorldMap.Steps[tile];
+        }
+
+        /// <summary>What the map shows (the rest is fog): Homeland, and everything within <see cref="SightRange"/> of
+        /// charted land or sea. One entry per tile.</summary>
+        public static bool[] Revealed(GameState s)
+        {
+            var v = new bool[WorldMap.Tiles];
+            for (int i = 0; i < WorldMap.Tiles; i++) v[i] = WorldMap.InHome(i);
+            foreach (int t in s.MapCharted) Reveal(v, t);
+            foreach (int t in s.SeaCharted) Reveal(v, t);
+            return v;
+        }
+
+        static void Reveal(bool[] v, int tile)
+        {
+            int c0 = WorldMap.Col(tile), r0 = WorldMap.Row(tile);
+            for (int r = System.Math.Max(0, r0 - SightRange); r <= System.Math.Min(WorldMap.Rows - 1, r0 + SightRange); r++)
+                for (int c = System.Math.Max(0, c0 - SightRange); c <= System.Math.Min(WorldMap.Cols - 1, c0 + SightRange); c++)
+                    v[WorldMap.Tile(c, r)] = true;
+        }
+
+        /// <summary>Land across the water this sea tile reaches, on a landmass nothing charted touched before (a
+        /// landfall), or <see cref="NoTile"/>. Ask before charting the sea tile.</summary>
+        public static int Landfall(GameState s, int seaTile)
+        {
+            foreach (int n in WorldMap.Neighbours(seaTile))
+            {
+                if (WorldMap.IsSea(n) || WorldMap.Distance[n] != WorldMap.Unreachable) continue;
+                bool known = false;
+                foreach (int m in WorldMap.LandmassTiles(WorldMap.Landmass[n]))
+                {
+                    if (Charted(s, m)) { known = true; break; }
+                    foreach (int k in WorldMap.Neighbours(m)) if (k != seaTile && Charted(s, k)) known = true;
+                    if (known) break;
+                }
+                if (!known) return n;
+            }
             return NoTile;
         }
 
@@ -301,6 +533,8 @@ namespace Lemrov
 
         /// <summary>Land charted, of all there is to chart (for the skill page).</summary>
         public static int ChartedTotal(GameState s) { return s.MapCharted.Count; }
+        /// <summary>Sea charted (Sailing).</summary>
+        public static int SeaChartedTotal(GameState s) { return s.SeaCharted.Count; }
 
         public static int ChartableTotal()
         {

@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Cartography: the world map is three times as wide and tall. The old map (now "Homeland") sits in the middle; fog covers everything you haven't reached and lifts as you chart. Drag to move, scroll or pinch to zoom, and a button brings Homeland back; a minimap shows the whole world. Past Homeland the land keeps going, needing more levels the further out you go (40 + 2 per step). The header counts land ("171 / ?") and sea charted
+- Sidebar: Sailing moves into the Exploration section
+- Sailing: new Skipper voyage, Chart the Waters (level 40). Click blue-edged sea on the Cartography map to chart it tile by tile; a Captain's ship (Sailing 60) reaches the deep sea. Reaching land you can't walk to is a landfall, and Cartography can then survey that island
 - Sidebar: new Exploration section at the top of the skills, holding Cartography and Questing (the Quests section is gone; Cartography left Gathering). The portrait skills sheet matches
 - Cartography: while you survey or explore the tile shown in the side panel, clicking anywhere on the panel works faster (not just the Survey Faster button)
 - Cartography: the map is now the whole page and opens full size. Click a tile and its details slide in on the right (land, surveys, rewards, what charting it opens, and a big Survey / Explore button); the lists of lands are gone. Map table recipes open from a new MAP TABLE button in the header, and the "All land" and "Points of interest" progress sits beside your level

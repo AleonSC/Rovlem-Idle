@@ -122,6 +122,7 @@ namespace Lemrov.Unity.UI
             { "crew_fishing_boat", Sea(new[] { "#5a6470", "#6a7480", "#7e8892", "#949ca4" }, new[] { "#3a5a6a", "#b8c4cc", "#5a7a8a" }, 0, 0) },
             { "crew_merchant_ship", Sea(new[] { "#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a" }, new[] { "#2a5a80", "#a8c8d8", "#4a80a8" }, 0, 0) },
             { "sail_coastal_run", Sea(new[] { "#3a5a8a", "#5a7aa8", "#8aa8c8", "#c8d8e0" }, new[] { "#2f6a92", "#4a88b0", "#245a80" }, 24, 44) },
+            { "sail_chart_waters", Sea(new[] { "#3a5a8a", "#5a7aa8", "#8aa8c8", "#c8d8e0" }, new[] { "#2f6a92", "#4a88b0", "#245a80" }, 24, 44) },
             { "sail_island_hop", Sea(new[] { "#2a7ab0", "#4a9ac8", "#7ab8d8", "#bfe0e8" }, new[] { "#2a9aa8", "#5ac0c8", "#1f8090" }, 24, 44) },
             { "sail_river_trade", Sea(new[] { "#4a6a9a", "#6a8ab8", "#9ab8d0", "#d0dcd8" }, new[] { "#3a6a62", "#5a8a7a", "#2f5a52" }, 24, 44) },
             { "sail_trade_route", Sea(new[] { "#3a6aa8", "#5a8ac0", "#8ab0d0", "#d8e4e8" }, new[] { "#2a6390", "#4a88b0", "#1f5078" }, 24, 44) },

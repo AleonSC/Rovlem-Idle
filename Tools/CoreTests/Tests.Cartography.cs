@@ -10,9 +10,9 @@ static partial class Tests
 
     static void CartographyMap()
     {
-        int town = WorldMap.Tile(9, 11);
+        int town = WorldMap.Home(9, 11);
         Check(WorldMap.At(town) == WorldMap.Town && WorldMap.Distance[town] == 0, "town is at distance 0");
-        Check(WorldMap.Distance[WorldMap.Tile(0, 0)] == WorldMap.Unreachable, "sea is unreachable on foot");
+        Check(WorldMap.Distance[WorldMap.Home(0, 0)] == WorldMap.Unreachable, "sea is unreachable on foot");
         foreach (int z in WorldMap.TilesOf('Z')) Check(WorldMap.Distance[z] == WorldMap.Unreachable, "the tower isle is out at sea");
         // Every terrain on the map has exactly one survey node, and every survey node has land to chart. The rest are
         // the Map table's recipes.
@@ -29,14 +29,14 @@ static partial class Tests
         int t = g.SurveyTarget(grass);
         Check(t != Cartography.NoTile && Cartography.InReach(content, g.State, t), "grassland next to town is in reach");
         Check(WorldMap.Distance[t] == 1, "the first target is next to town: " + t);
-        Check(!Cartography.InReach(content, g.State, WorldMap.Tile(5, 1)), "far grassland isn't in reach yet");
+        Check(!Cartography.InReach(content, g.State, WorldMap.Home(5, 1)), "far grassland isn't in reach yet");
         Check(g.CanStartSkill(Cartography.SkillId, "survey_marsh") != null, "the marsh is out of reach at the start");
         // Picking a target: only a tile of the node's terrain that's in reach.
         int other = Cartography.NoTile;
         foreach (int x in WorldMap.TilesOf('G')) if (x != t && Cartography.InReach(content, g.State, x)) { other = x; break; }
         Check(other != Cartography.NoTile && g.SetSurveyTarget("survey_grassland", other) && g.SurveyTarget(grass) == other, "pick another tile in reach");
-        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Tile(5, 1)), "can't pick a tile out of reach");
-        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Tile(11, 11)), "can't pick another terrain's tile");
+        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Home(5, 1)), "can't pick a tile out of reach");
+        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Home(11, 11)), "can't pick another terrain's tile");
         Check(!g.SetSurveyTarget("survey_grassland", -1) && !g.SetSurveyTarget("tree_normal", other), "bad tile or node");
     }
 
@@ -203,7 +203,7 @@ static partial class Tests
                 Check(n.Survey.Surveys == Cartography.SurveysAt(n.LevelRequired) && n.Survey.Surveys > prev, n.Id + ": " + n.Survey.Surveys + " surveys a tile, more than lower land");
                 prev = n.Survey.Surveys;
             }
-        Check(Cartography.SurveysAt(1) == 20 && Cartography.SurveysToChart(content, WorldMap.TilesOf('F')[0]) == 34
+        Check(Cartography.SurveysAt(1) == 20 && Cartography.SurveysToChart(content, WorldMap.TilesOf('F').Find(WorldMap.InHome)) == 34
             && Cartography.PoiSurveys(content, content.PoiList[content.PoiList.Count - 1]) == Cartography.SurveysAt(85), "20 on Grassland, 34 in the Kingswood; a site takes its land's count");
 
         // Charted land: the Royal Oak waits for 12 Kingswood tiles.
@@ -240,7 +240,7 @@ static partial class Tests
         Check(content.Item("treasure_map").Contents != null && content.Item("treasure_map").Contents.Count > 0, "a treasure map is searched from the bank");
 
         // Sea charts: your own boat's voyages use one per trip for a second cargo roll; without, the voyage still sails.
-        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.Rank > 0), n.Id + ": sea charts on your own boat's voyages");
+        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.Rank > 0 && n.Survey == null), n.Id + ": sea charts on your own boat's voyages");
         var v = NewGame(2);
         var trade = content.Node("sailing", "sail_trade_route");
         v.State.Skill("sailing").Xp = XpTable.XpForLevel(trade.LevelRequired);
@@ -325,8 +325,8 @@ static partial class Tests
         string why;
         Check(g.QueueTile(a, out why) && g.QueueTile(b, out why), "queue two tiles: " + why);
         Check(!g.QueueTile(a, out why) && why.Contains("queue"), "a tile goes in once");
-        Check(!g.QueueTile(WorldMap.Tile(9, 11), out why), "town isn't queued");
-        Check(!g.QueueTile(WorldMap.Tile(0, 0), out why), "nor the sea");
+        Check(!g.QueueTile(WorldMap.Home(9, 11), out why), "town isn't queued");
+        Check(!g.QueueTile(WorldMap.Home(0, 0), out why), "nor the sea");
         Check(g.MapQueueHead() == a, "the head is the first queued");
         Check(g.StartMapQueue(out why) && g.SurveyTarget(grass) == a, "start the queue: " + why);
         // Auto explore off: with tiles queued, charting goes on along the queue anyway.
@@ -370,7 +370,7 @@ static partial class Tests
         Check(h.State.MapQueue.Count == 0, "unqueue");
         // A queued tile out of reach blocks with a reason.
         var k = NewGame();
-        Check(k.QueueTile(WorldMap.Tile(5, 1), out why) && !k.StartMapQueue(out why) && why.Contains("out of reach"), "out of reach blocks: " + why);
+        Check(k.QueueTile(WorldMap.Home(5, 1), out why) && !k.StartMapQueue(out why) && why.Contains("out of reach"), "out of reach blocks: " + why);
         k.ClearMapQueue();
         Check(k.State.MapQueue.Count == 0, "clear");
     }

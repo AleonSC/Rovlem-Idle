@@ -1,5 +1,8 @@
 # Cartography: the big map (mockup)
 
+Approved 2026-12-20 and built (`MapScene.View.cs`, `Cartography.cs`; see DECISIONS.md). Built without region names
+(outer land uses the existing terrains); a landfall happens when charted sea first reaches an island, not by chance.
+
 Asked 2026-12-20: one bigger world map the player scrolls and zooms, instead of regions joined at the edges.
 Sailing explores the sea from its Skipper rank (option 1 + 2: sea charting and landfalls).
 

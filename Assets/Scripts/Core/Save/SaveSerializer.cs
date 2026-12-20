@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 22;
+        public const int CurrentVersion = 23;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -144,6 +144,9 @@ namespace Lemrov.Save
             var charted = new List<object>();
             foreach (int t in s.MapCharted) charted.Add((long)t);
             charted.Sort();
+            var sea = new List<object>();
+            foreach (int t in s.SeaCharted) sea.Add((long)t);
+            sea.Sort();
             var surveys = new Dictionary<string, object>();
             foreach (var kv in s.MapSurveys) surveys[kv.Key.ToString(System.Globalization.CultureInfo.InvariantCulture)] = (long)kv.Value;
             var targets = new Dictionary<string, object>();
@@ -157,7 +160,7 @@ namespace Lemrov.Save
             var mapQueue = new List<object>();
             foreach (int t in s.MapQueue) mapQueue.Add((long)t);
             d["map"] = new Dictionary<string, object> { { "charted", charted }, { "surveys", surveys }, { "targets", targets },
-                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue } };
+                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue }, { "sea", sea } };
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -630,13 +633,17 @@ namespace Lemrov.Save
                 if (charted != null)
                     foreach (var o in charted)
                         if (o is long && WorldMap.InRange((int)(long)o) && WorldMap.Chartable((int)(long)o)) s.MapCharted.Add((int)(long)o);
+                var sea = Json.GetArray(map, "sea"); // added 2026-12-20 (v23); older saves have none
+                if (sea != null)
+                    foreach (var o in sea)
+                        if (o is long && WorldMap.InRange((int)(long)o) && WorldMap.IsSea((int)(long)o)) s.SeaCharted.Add((int)(long)o);
                 var surveys = Json.GetObject(map, "surveys");
                 if (surveys != null)
                     foreach (var kv in surveys)
                     {
                         int tile, n = Json.GetInt(surveys, kv.Key);
                         if (int.TryParse(kv.Key, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out tile)
-                            && WorldMap.InRange(tile) && !s.MapCharted.Contains(tile) && n > 0) s.MapSurveys[tile] = n;
+                            && WorldMap.InRange(tile) && !s.MapCharted.Contains(tile) && !s.SeaCharted.Contains(tile) && n > 0) s.MapSurveys[tile] = n;
                     }
                 var targets = Json.GetObject(map, "targets");
                 if (targets != null) foreach (var kv in targets) if (kv.Value is long) s.SurveyTargets[kv.Key] = Json.GetInt(targets, kv.Key);
