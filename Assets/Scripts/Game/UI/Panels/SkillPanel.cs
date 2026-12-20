@@ -69,13 +69,19 @@ namespace Lemrov.Unity.UI
         VisualElement sceneCard;
         // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
-        FoodBox teaBox;
+        FoodBox teaBox; // only when there's no scene to hold the tea icon
+        TeaBar tea; // the tea icon top right of the scene (opens the Tea window)
         FarmField farmField; // Farming only: the plots
         PenField penField; // Husbandry only: the pens
         ShrineBar shrine; // Devotion only: patron and gods
         CenserBar censer; // Devotion only: the censer icon on the scene (opens its window)
         AltarBar altar; // Devotion only: the Rite and the animals to dedicate
         Carousel nodeScroll;
+        /// <summary>Cartography with its map art: the map is the whole panel (no node list; MapScene), its non-survey
+        /// nodes (the Map table, and a quest node while its quest is on) open in a popup from the header's MAP TABLE button.</summary>
+        readonly bool mapFirst;
+        VisualElement mapTableBody, headerMain;
+        Button mapTableBtn;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
         VisualElement nodeArea;
         /// <summary>The header row: name and XP, then the About and Proficiency icon buttons (their folds stay hidden).</summary>
@@ -100,8 +106,13 @@ namespace Lemrov.Unity.UI
         /// <summary>Sailing: the vessel you're working, moored or at sea, as layers over the backdrop (null otherwise).</summary>
         SailingBackdrop sailing;
         string sailedVessel, sailBlurShown;
-        UnityEngine.Color sailBlurTint = UnityEngine.Color.white;
-        int sailBlurCount = -1;
+        /// <summary>Farming: a living farm through the day, as layers over the backdrop (null otherwise).</summary>
+        FarmBackdrop farm;
+        /// <summary>Crafting: the workshop cat wandering its routine over the backdrop (null otherwise).</summary>
+        CraftingCat craftCat;
+        /// <summary>The hour's tint last given the cards' blurs (Sailing, Farming) and to how many (change-only).</summary>
+        UnityEngine.Color blurTint = UnityEngine.Color.white;
+        int blurTintCount = -1;
         /// <summary>Scenes that change cross-fade (null for other skills): two layers, the backdrop and a twin over it, each
         /// with its own blur behind every card; a change fills the hidden one and fades to it (FadeTo, StepFade).
         /// Fishing: the water under the spot you fish, its catch swimming in it (each layer has its own fish); Woodcutting:
@@ -142,6 +153,8 @@ namespace Lemrov.Unity.UI
             this.toasts = toasts;
             bool style = Talents.HasTree(skill.Id); // a combat style, or Hitpoints (Survival tree)
             foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
+            mapFirst = skill.Nodes.Count > 0 && skill.Nodes[0].Survey != null && MapScene.HasArt;
+            if (mapFirst) Root.AddToClassList("map-first");
             // Construction is still being built: say so at the top (owner's ask, DECISIONS 2026-12-17).
             if (skill.Id == Home.SkillId)
             {
@@ -149,6 +162,16 @@ namespace Lemrov.Unity.UI
                 wip.Add(Banner.Tag("WORK IN PROGRESS", "wip-tag"));
                 wip.Add(Ui.Text("Construction and the Home are new and still changing. Pieces, rooms and numbers may move.", "dim", "small"));
                 Root.Add(wip);
+                // Not learned until the Abandoned Shack is explored (Shack.cs): say where it is.
+                shackLock = Banner.DimCard("skill-shack-lock");
+                var top = Ui.Div("row", "skill-shack-top");
+                top.Add(Banner.Tag("NOT LEARNED", "skill-shack-tag"));
+                top.Add(Ui.Text("Find a place of your own to build in first.", "skill-shack-head"));
+                shackLock.Add(top);
+                shackLock.Add(Ui.Text("An empty shack waits in the fields north-west of camp. Reach Cartography " + ContentDb.ShackLevel
+                    + ", chart the land there and explore the Abandoned Shack: it becomes your home, and you learn Construction.", "dim", "small", "skill-shack-text"));
+                shackLock.Add(Banner.Ribbon(Ui.Btn("Open Cartography", () => { if (Open != null) Open(Cartography.SkillId); }, "btn-primary"), "skill-shack-ribbon"));
+                Root.Add(shackLock);
             }
             BuildHeader(style);
             BuildScene();
@@ -174,7 +197,7 @@ namespace Lemrov.Unity.UI
             // Header: the badge (level on top, name below), then the xp line, the xp and proficiency bars with the About,
             // Ranks and Proficiency icon buttons at their end, and the proficiency line.
             header = Ui.Div("panel-header", "skill-header");
-            var main = Ui.Div("row", "skill-header-main", "min-body");
+            var main = headerMain = Ui.Div("row", "skill-header-main", "min-body");
             header.Add(main);
             // Minimized (the button at the top right, saved per skill): only the name, level and xp bar stay.
             var mini = Ui.Div("row", "skill-header-mini");
@@ -267,6 +290,16 @@ namespace Lemrov.Unity.UI
 
             // At the end of the bars: About, Ranks and Proficiency as square icon boxes.
             var icons = Ui.Div("skill-header-icons");
+            if (mapFirst)
+            {
+                // Cartography: MAP TABLE (treasure map art) opens the Map table's cards in a popup.
+                Button tBtn = null;
+                tBtn = mapTableBtn = Ui.Btn("", () => Lend(tBtn, "Map table", mapTableBody, Art.Item("treasure_map"), null, "map-table-popup"), "header-map-table-btn");
+                tBtn.Add(Art.Sprite(Art.Item("treasure_map"), 0, "Map table", "header-map-table-icon"));
+                tBtn.Add(Ui.Text("MAP TABLE", "header-map-table-text"));
+                HoverCard.Hint(tBtn, "Map table: draw treasure maps, scouting reports and sea charts");
+                icons.Add(tBtn);
+            }
             Button aBtn = null;
             aBtn = aboutBtn = Ui.Btn("", () => aboutWindow.Open(aBtn), "btn-ghost", "header-icon-btn");
             aboutBtn.Add(Art.Sprite(Art.Load("Ui", "icon_about"), 0, "About", "header-icon"));
@@ -322,10 +355,11 @@ namespace Lemrov.Unity.UI
             }
             else if (skill.Nodes.Count > 0 && skill.Nodes[0].Survey != null && MapScene.HasArt)
             {
-                // Cartography: the world map in place of the work scene (expandable for this skill only).
+                // Cartography: the world map in place of the work scene and the node list; its progress chips go in the header.
                 var map = new MapScene(game, skill, toasts);
                 sceneShown = true;
                 Root.Add(map.Root);
+                headerMain.Add(map.Progress);
                 scene = map;
             }
             else
@@ -357,8 +391,9 @@ namespace Lemrov.Unity.UI
 
             if (hasTheft)
             {
-                teaBox = new FoodBox(game, true);
-                Root.Add(teaBox.Root);
+                // Tea: an icon top right of the scene, like the censer and the compost bin (a card above the list if there's no scene).
+                if (sceneCard != null) { tea = new TeaBar(game); sceneCard.Add(tea.Root); }
+                else { teaBox = new FoodBox(game, true); Root.Add(teaBox.Root); }
             }
         }
 
@@ -410,6 +445,18 @@ namespace Lemrov.Unity.UI
                 }
                 scroll.Add(questSection);
             }
+            // Cartography: the popup's body (kept in a hidden holder while shut, so Lend can put it back).
+            VisualElement tableGrid = null;
+            if (mapFirst)
+            {
+                var holder = Ui.Div("hidden");
+                mapTableBody = Ui.Div("map-table-body");
+                holder.Add(mapTableBody);
+                Root.Add(holder);
+                if (questSection != null) { questSection.RemoveFromHierarchy(); mapTableBody.Add(questSection); }
+                tableGrid = FillGrid(Ui.Div("card-grid", "map-table-grid"));
+                mapTableBody.Add(tableGrid);
+            }
             // Every node has a Group (smithing: the metal) and goes under a header per group that folds (a node without one
             // would share a plain grid).
             VisualElement grid = null;
@@ -430,8 +477,11 @@ namespace Lemrov.Unity.UI
                 if (n.Plot && n.PlotTier == 0) continue;
                 // Husbandry's animals live in the pens (PenField), not as cards.
                 if (n.Animal) continue;
+                // Cartography: surveys are worked from the map; everything else goes in the Map table popup.
+                if (mapFirst && n.Survey != null) continue;
                 var card = new NodeCard(this, n);
                 cards.Add(card);
+                if (mapFirst) { tableGrid.Add(card.Root); continue; }
                 if (n.Group == null)
                 {
                     if (grid == null) { grid = FillGrid(Ui.Div("card-grid")); scroll.Add(grid); }
@@ -484,7 +534,16 @@ namespace Lemrov.Unity.UI
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
-                if (skill.Id == "sailing") sailing = new SailingBackdrop(backdrop);
+                if (skill.Id == "sailing")
+                {
+                    sailing = new SailingBackdrop(backdrop);
+                    nodeArea.AddToClassList("bright-backdrop"); // the owner wants the sea brighter too
+                }
+                if (skill.Id == "farming")
+                {
+                    farm = new FarmBackdrop(backdrop);
+                    nodeArea.AddToClassList("farm-backdrop"); // the owner wants the farm a little brighter than other scenes
+                }
                 windowLight = WindowLight.Load("BackdropLight", skill.Id);
                 if (windowLight != null)
                 {
@@ -496,6 +555,7 @@ namespace Lemrov.Unity.UI
                         backdrop.Insert(i, windowLayers[i]); // under BackdropFx's flying books
                     }
                 }
+                if (skill.Id == "crafting") craftCat = new CraftingCat(backdrop); // over the window light
                 nodeArea.Add(backdrop);
                 if (NodeScenes(skill.Id) || skill.Id == Devotion.SkillId)
                 {
@@ -551,6 +611,8 @@ namespace Lemrov.Unity.UI
                     foreach (var c in cards) AddBlur(c.Root, blurTex);
                     foreach (var g in groups) AddBlur(g.Head, blurTex);
                     if (questHead != null) AddBlur(questHead, blurTex);
+                    if (farmField != null) AddBlur(farmField.Head, blurTex);
+                    if (penField != null) AddBlur(penField.Head, blurTex);
                 }
             }
             nodeArea.Add(scroll);
@@ -724,6 +786,13 @@ namespace Lemrov.Unity.UI
                 tall.pickingMode = PickingMode.Ignore;
                 tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 host.Insert(twin != null ? 2 : 1, tall);
+            }
+            if (host.ClassListContains("node-group-head"))
+            {
+                // A dark veil over the header's blurred scene, so its title reads (.node-head-veil in skills.uss).
+                var veil = Ui.Div("node-head-veil");
+                veil.pickingMode = PickingMode.Ignore;
+                host.Insert(1 + (twin != null ? 1 : 0) + (tall != null ? 1 : 0), veil);
             }
             blurs.Add(new Blur { El = el, Twin = twin, Tall = tall, Host = host });
             SizeLava(el); // Smithing: the scene as AlignLavaShaft last placed it (nothing until then)
@@ -956,8 +1025,10 @@ namespace Lemrov.Unity.UI
         {
             var doing = game.CurrentAction as SkillAction;
             var n = doing != null && doing.Skill == skill ? doing.Node : null;
+            string chore = null;
+            if (n != null && n.Group == ContentDb.DockChores) { chore = n.Id; n = null; } // on the quay: the merchant stays moored
             if (n != null) sailedVessel = SailingBackdrop.VesselOf(n);
-            sailing.Tick(UnityEngine.Time.unscaledDeltaTime, n, sailedVessel ?? BestVessel());
+            sailing.Tick(UnityEngine.Time.unscaledDeltaTime, n, sailedVessel ?? BestVessel(), chore);
             if (sailing.BlurId != sailBlurShown)
             {
                 sailBlurShown = sailing.BlurId;
@@ -969,19 +1040,25 @@ namespace Lemrov.Unity.UI
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(tex);
                 }
             }
-            var tint = Step(sailing.Tint);
-            if (tint == sailBlurTint && blurs.Count == sailBlurCount) return;
-            sailBlurTint = tint;
-            sailBlurCount = blurs.Count;
+            TintBlurs(sailing.Tint);
+        }
+
+        /// <summary>The cards' blurs take the hour's light (change-only; cards added later too).</summary>
+        void TintBlurs(UnityEngine.Color c)
+        {
+            var tint = Step(c);
+            if (tint == blurTint && blurs.Count == blurTintCount) return;
+            blurTint = tint;
+            blurTintCount = blurs.Count;
             foreach (var b in blurs) b.El.style.unityBackgroundImageTintColor = tint;
         }
 
-        /// <summary>The vessel of the highest Sailing node you can work (moored while you haven't sailed yet).</summary>
+        /// <summary>The vessel of the highest Sailing voyage you can work (the ferry while you're still on dock chores).</summary>
         string BestVessel()
         {
             NodeDef best = null;
             foreach (var n in skill.Nodes)
-                if (!game.NodeLocked(n) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
+                if (!game.NodeLocked(n) && n.Group != ContentDb.DockChores && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
             return best != null ? SailingBackdrop.VesselOf(best) : "ferry";
         }
 
@@ -1030,8 +1107,14 @@ namespace Lemrov.Unity.UI
             e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, lavaX);
         }
 
+        /// <summary>Opens a sidebar panel by key (the Construction lock card's Open Cartography).</summary>
+        public Action<string> Open;
+        /// <summary>Construction: the "not learned" card, shown until the Abandoned Shack is explored.</summary>
+        VisualElement shackLock;
+
         public override void Refresh()
         {
+            if (shackLock != null) Ui.Show(shackLock, !Shack.Learned(game.State));
             RefreshBackdrop();
             RefreshPatronBackdrop();
             AlignLavaShaft();
@@ -1044,6 +1127,14 @@ namespace Lemrov.Unity.UI
             if (sailing != null && backdropShown == 1)
             {
                 try { RefreshSailing(); } catch (Exception e) { UiRoot.Report(e); }
+            }
+            if (farm != null && backdropShown == 1)
+            {
+                try { farm.Tick(UnityEngine.Time.unscaledDeltaTime); TintBlurs(farm.Tint); } catch (Exception e) { UiRoot.Report(e); }
+            }
+            if (craftCat != null && backdropShown == 1)
+            {
+                try { craftCat.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
             if (sceneLayers != null && backdropShown == 1)
             {
@@ -1088,6 +1179,7 @@ namespace Lemrov.Unity.UI
             }
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
+            if (tea != null) tea.Refresh();
             // Farming: your field shows in the scene, unless you're doing a chore on someone else's farm.
             var doing = game.CurrentAction as SkillAction;
             // Where the skill's foreman gathers while you're elsewhere (read once for every card).
@@ -1113,17 +1205,12 @@ namespace Lemrov.Unity.UI
                 anyQuest |= on;
             }
             if (questSection != null) Ui.Show(questSection, anyQuest);
+            // Cartography: a quest step waits in the Map table popup: its button glows.
+            if (mapTableBtn != null) mapTableBtn.EnableInClassList("quest", anyQuest);
             // Guarded one by one: a card that throws must not freeze the other cards and the scene's animations.
             foreach (var c in cards) { try { c.Refresh(ss, statsChanged, doing, foremanAt); } catch (Exception e) { UiRoot.Report(e); } }
             foreach (var g in groups) { try { g.Refresh(statsChanged, doing); } catch (Exception e) { UiRoot.Report(e); } }
             if (ownField) { try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
-            // Cartography: only the picked tile's node shows under the map (none for sea or town).
-            var map = scene as MapScene;
-            if (map != null)
-            {
-                var focus = map.FocusNode();
-                foreach (var c in cards) if (c.Node.Survey != null) Ui.Show(c.Root, c.Node == focus);
-            }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             if (overtime != null) { try { overtime.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }

@@ -365,7 +365,7 @@ static partial class Tests
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); g.DevOpenAllAreas();
         string why;
         g.StartCombat("chicken", out why);
-        g.Tick(2.5);
+        g.Tick(3.1);
         Check(g.State.Pets.ContainsKey("pet_melee") && g.State.Pets.ContainsKey("pet_hitpoints"), "combat drops melee + hitpoints pets");
         Check(!g.State.Pets.ContainsKey("pet_strength"), "not other styles");
     }
@@ -388,6 +388,9 @@ static partial class Tests
         Check(w.Search("pet").Count >= content.PetList.Count, "keyword: pet");
         Check(w.Search("xqzv").Count == 0, "nonsense finds nothing");
         Check(w.Search("goblin").Exists(x => x.Id == "coins"), "drops are searchable by monster");
+        var nodes = w.Search("copper", 50, WikiKind.Node);
+        Check(nodes.Count > 0 && nodes.TrueForAll(x => x.Kind == WikiKind.Node) && nodes[0].Id == "rock_copper", "kind filter: copper nodes only");
+        Check(w.Search("", 5000, WikiKind.Pet).Count == content.PetList.Count && w.Count(WikiKind.Pet) == content.PetList.Count, "kind filter: every pet, counted");
     }
 
     static void WikiNewSources()

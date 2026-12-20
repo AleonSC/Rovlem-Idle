@@ -8,44 +8,44 @@ TOTEM_WOOD = {"normal": "#8a5a32", "oak": "#6e4a2a", "willow": "#7a7444", "maple
               "ironwood": "#4f5560", "elderwood": "#4a3a5a"}
 
 
-TOTEM_TIERS = [1, 2, 3, 4, 5]
-# Band trim per tier (I plain wood, II bronze, III silver, IV gold, V gold) and its sapphire eyes from IV.
-TOTEM_TRIM = {2: "#b8783a", 3: "#c8ccd4", 4: "#e8b830", 5: "#f0c838"}
+# The gem each wood's totem is carved with (ContentDb.CraftingRecipes): its eyes and the inlay on its front.
+TOTEM_GEM = {"normal": None, "oak": "amethyst", "willow": "amethyst", "maple": "sapphire", "yew": "emerald",
+             "ironwood": "ruby", "elderwood": "diamond"}
 
 
-def totem_id(wood, bone, tier):
-    return ("bone_totem_" if bone else "totem_") + wood + ("_%d" % tier if tier > 1 else "")
+def totem_id(wood, bone):
+    return ("bone_totem_" if bone else "totem_") + wood
 
 
-def totem(wood, bone=False, tier=1):
-    """Carved pole with a face; feather totems wear feathers, bone totems a skull. Higher tiers get metal bands,
-    tier pips down the front, sapphire eyes (IV+) and a glow (V)."""
+def totem(wood, bone=False, gem=None):
+    """Carved pole with a face; feather totems wear feathers, bone totems a skull. A gem totem gets gold bands, gem
+    eyes and a gem set in its front; the diamond (elderwood) one a crown band and sparkles."""
     wood = hexc(wood)
 
     def draw(c):
         c.ellipse(0.26, 0.86, 0.74, 0.96, (0, 0, 0, 70))
         c.rect(0.34, 0.14, 0.66, 0.92, wood)
         c.rect(0.50, 0.14, 0.66, 0.92, shade(wood, 0.78))
-        band = hexc(TOTEM_TRIM[tier]) if tier > 1 else shade(wood, 1.3)
-        c.rect(0.30, 0.48, 0.70, 0.54, band)  # carved bands (metal from tier II)
+        band = hexc("#e8b830") if gem else shade(wood, 1.3)
+        c.rect(0.30, 0.48, 0.70, 0.54, band)  # carved bands (gold with a gem)
         c.rect(0.30, 0.76, 0.70, 0.82, band)
-        eye = hexc("#5aa0ff") if tier >= 4 else (28, 22, 18, 255)
+        eye = hexc(GEMS[gem]) if gem else (28, 22, 18, 255)
         c.rect(0.39, 0.24, 0.45, 0.30, eye)  # face
         c.rect(0.55, 0.24, 0.61, 0.30, eye)
         c.rect(0.42, 0.36, 0.58, 0.40, (28, 22, 18, 255))
-        if tier == 1:
-            c.poly([(0.46, 0.58), (0.54, 0.58), (0.50, 0.70)], shade(wood, 1.45))  # carved arrow
+        if gem:
+            g = hexc(GEMS[gem])
+            c.poly([(0.50, 0.58), (0.58, 0.65), (0.50, 0.72), (0.42, 0.65)], g)  # inlaid gem
+            c.rect(0.47, 0.61, 0.50, 0.64, shade(g, 1.5))
         else:
-            for i in range(min(tier - 1, 3)):  # tier pips: one per tier above I
-                x = 0.50 - (min(tier - 1, 3) - 1) * 0.06 + i * 0.12
-                c.rect(x - 0.035, 0.67, x + 0.035, 0.73, band)
-        if tier == 5:
+            c.poly([(0.46, 0.58), (0.54, 0.58), (0.50, 0.70)], shade(wood, 1.45))  # carved arrow
+        if gem == "diamond":
             c.rect(0.30, 0.18, 0.70, 0.22, band)  # gold crown band
             c.rect(0.30, 0.62, 0.70, 0.66, band)
-            g = hexc("#ffe680")
-            c.circle(0.24, 0.40, 0.025, g)  # sparkles
-            c.circle(0.78, 0.30, 0.02, g)
-            c.circle(0.76, 0.86, 0.02, g)
+            sp = hexc("#ffe680")
+            c.circle(0.24, 0.40, 0.025, sp)  # sparkles
+            c.circle(0.78, 0.30, 0.02, sp)
+            c.circle(0.76, 0.86, 0.02, sp)
         if bone:
             ivory = hexc("#e6dcc4")
             c.ellipse(0.38, 0.02, 0.62, 0.20, ivory)  # skull cap

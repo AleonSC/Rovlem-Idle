@@ -42,6 +42,8 @@ namespace Lemrov
             TutorialContent(c); // after the skills, monsters and NPCs it points at
             GatherYields(c, gathered, gatherHome); // after quests: their gathering nodes (Royal Oak, Copper Seam...) scale too
             RecipePace(c); // after the yields: a recipe's time follows how fast its inputs are gathered
+            ForgePace(c); // after RecipePace: forging follows the (paced) smelting of its bars
+            KitchenPace(c); // after RecipePace: dishes and potions follow a level curve instead
 
             // Last, so every skill, monster, pet and quest above gets its achievements.
             Achievements.AddDefaults(c);
@@ -137,7 +139,8 @@ namespace Lemrov
         /// Times every recipe that uses gathered materials off its inputs: its action takes GatherAhead times the seconds
         /// the best base node open at its level (or the lowest one, if none is open yet) needs to gather them, summed
         /// over its gathered inputs (other inputs, like bars, don't count). XP per action and an explicit proficiency XP
-        /// scale with the time, so XP per hour stays as written. Quest nodes and plots keep their times.
+        /// scale with the time, so XP per hour stays as written. Quest nodes, plots, jewellery, totems (Totems.CraftSeconds) and Smithing's smelting (a gentle tier curve, written in
+        /// ProcessingSkills) keep their times.
         /// </summary>
         static void RecipePace(GameContent c)
         {
@@ -146,7 +149,7 @@ namespace Lemrov
                 if (Array.IndexOf(GatherYieldSkills, s.Id) >= 0) continue;
                 foreach (var n in s.Nodes)
                 {
-                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null) continue;
+                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null || IsSmelt(n) || IsJewellery(n) || IsTotem(n) || IsTea(n)) continue;
                     double gather = 0;
                     foreach (var i in n.Inputs)
                     {
@@ -163,16 +166,81 @@ namespace Lemrov
             }
         }
 
+        /// <summary>Crafting's totems keep their written time (Totems.CraftSeconds: 30s for plain wood up to 10 minutes for elderwood).</summary>
+        static bool IsTotem(NodeDef n) { return n.Group == "Totems" || n.Group == "Bone Totems"; }
+        /// <summary>Cooking's teas keep their written times (Teas: 2s for Nettle Tea up to 4.4s for Moonleaf Tonic).</summary>
+        static bool IsTea(NodeDef n) { return n.SkillId == "cooking" && n.Group == "Teas"; }
+        static bool IsSmelt(NodeDef n) { return n.Id.StartsWith("smelt_", StringComparison.Ordinal); }
+        /// <summary>Crafting's jewellery keeps its written 4s: one bar and one gem a piece, whatever the gem.</summary>
+        static bool IsJewellery(NodeDef n) { return n.Group == "Jewellery" || n.Group == "Skilling Jewellery"; }
+
+        /// <summary>
+        /// Cooking's dishes (Fish, Meat, Meals) take GameRules.DishSeconds(level) and Herblore's potions
+        /// GameRules.PotionSeconds(level), whatever their ingredients (farm and pen produce isn't gathered, so pacing off
+        /// inputs left those 3x quicker than fish). XP per action and proficiency XP scale with the time: XP per hour is kept.
+        /// </summary>
+        static void KitchenPace(GameContent c)
+        {
+            foreach (var n in c.Skill("cooking").Nodes)
+                if (n.QuestId == null && (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")) Repace(n, GameRules.DishSeconds(n.LevelRequired));
+            foreach (var n in c.Skill("herblore").Nodes)
+                if (n.QuestId == null && n.Inputs.Count > 0) Repace(n, GameRules.PotionSeconds(n.LevelRequired));
+        }
+
+        static void Repace(NodeDef n, double seconds)
+        {
+            double f = seconds / n.ActionSeconds;
+            if (n.ProficiencyXp > 0) n.ProficiencyXp *= f;
+            n.Xp = Math.Round(n.Xp * f, 1);
+            n.ActionSeconds = seconds;
+        }
+
+        /// <summary>
+        /// Times and pays every Smithing recipe made from bars (gear, lockpicks, nails, workplaces) off smelting those
+        /// bars: it takes GameRules.ForgeTime times the time to smelt all its bars, and pays each bar's smelting XP, so every bar gives the same XP whatever it becomes. The times and XP written
+        /// on these recipes are placeholders. Quest nodes keep their own.
+        /// </summary>
+        static void ForgePace(GameContent c)
+        {
+            var smithing = c.Skill("smithing");
+            var smelt = new Dictionary<string, NodeDef>();
+            foreach (var n in smithing.Nodes)
+                if (IsSmelt(n)) smelt[n.Outputs[0].ItemId] = n;
+            foreach (var n in smithing.Nodes)
+            {
+                if (n.Inputs.Count == 0 || n.QuestId != null || IsSmelt(n)) continue;
+                double smeltAll = 0, xp = 0;
+                bool allBars = true;
+                foreach (var i in n.Inputs)
+                {
+                    NodeDef s;
+                    if (!smelt.TryGetValue(i.ItemId, out s)) { allBars = false; break; }
+                    smeltAll += i.Count * s.ActionSeconds;
+                    xp += i.Count * s.Xp;
+                }
+                if (!allBars) continue;
+                n.ActionSeconds = Math.Round(smeltAll * GameRules.ForgeTime, 1);
+                n.Xp = Math.Round(xp, 1);
+            }
+        }
+
         /// <summary>Seconds per item at the best base gathering node (no inputs, no quest) open at this level, else at the
         /// lowest one; 0 if no gathering node makes it for sure.</summary>
         static double GatherSecondsPerItem(GameContent c, string itemId, int level)
+        {
+            // Charted-land nodes are a bonus for exploring, so they only count for an item nothing else gathers (mint).
+            double main = GatherSecondsPerItem(c, itemId, level, false);
+            return main > 0 ? main : GatherSecondsPerItem(c, itemId, level, true);
+        }
+
+        static double GatherSecondsPerItem(GameContent c, string itemId, int level, bool charted)
         {
             double open = 0, lowest = 0;
             int lowestLevel = int.MaxValue;
             foreach (var skillId in GatherYieldSkills)
                 foreach (var n in c.Skill(skillId).Nodes)
                 {
-                    if (n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.Outputs.Count == 0) continue;
+                    if (n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.Outputs.Count == 0 || (!charted && n.RequiresCharted != default(char))) continue;
                     var d = n.Outputs[0];
                     if (d.ItemId != itemId || d.OneOf != null || d.Chance < 1) continue;
                     double per = n.ActionSeconds / ((d.Min + d.Max) / 2.0);

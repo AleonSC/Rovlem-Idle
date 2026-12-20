@@ -134,18 +134,18 @@ namespace Lemrov.Unity.UI
             menuWindow.Close();
             if (game == null) return;
             if (game.Content.SkillList.Count > 0) Art.Set(skillsTabIcon, Art.Skill(game.Content.SkillList[0].Id));
-            var town = NavGroup(list, "Town", "nav.town");
-            AddNav(town, BankKey, null, "Bank");
-            AddNav(town, ShopKey, null, "Shop");
-            AddNav(town, TradingKey, null, "Trading Post"); // once its site on the Cartography map is explored (Tutorial.Reached)
-            var activity = NavGroup(list, "Activity", "nav.activity");
-            AddNav(activity, QueueKey, null, "Queue");
-            AddNav(activity, CombatKey, null, "Combat");
+            // "Activity" was "Town": the fold key stays so saved folds carry over. The queue is a button over the list.
+            var activity = NavGroup(list, "Activity", "nav.town");
+            AddNav(activity, BankKey, null, "Bank");
+            AddNav(activity, ShopKey, null, "Shop");
+            AddNav(activity, DailyKey, null, "Daily tasks"); // once the tutorial is over (Tutorial.Reached)
+            AddNav(activity, TradingKey, null, "Trading Post"); // once its site on the Cartography map is explored (Tutorial.Reached)
+            AddNav(activity, HomeKey, null, "Home"); // once the Abandoned Shack is found (Tutorial.Reached)
             AddNav(activity, HallKey, null, "Reaper's Hall"); // once Beyond the Tear is done (Tutorial.Reached)
-            Section(list, "Gathering", SkillKind.Gathering);
-            Section(list, "Processing", SkillKind.Processing);
-            Section(list, "Combat skills", SkillKind.Combat);
-            Section(list, "Quests", SkillKind.Quest);
+            // Combat: the fight panel, then the combat skills.
+            var combat = NavGroup(list, "Combat", "nav." + NavKey("Combat"));
+            AddNav(combat, CombatKey, null, "Combat");
+            foreach (var g in NavSections) Section(list, g, g == "Combat" ? combat : null);
             var coll = NavGroup(list, "Collection", "nav.collection");
             AddNav(coll, PetsKey, null, "Pets");
             AddNav(coll, CompletionKey, null, "Completion log");
@@ -158,16 +158,16 @@ namespace Lemrov.Unity.UI
             // Appearance and Settings live in the profile menu atop the sidebar (BuildProfileBox).
 
             // Portrait sheets: the same entries as tiles (Combat, Bank and Shop are tabs of their own).
-            foreach (var kind in new[] { SkillKind.Gathering, SkillKind.Processing, SkillKind.Combat, SkillKind.Quest })
+            foreach (var g in NavSections)
             {
                 VisualElement grid = null;
                 foreach (var sk in game.Content.SkillList)
                 {
-                    if (sk.Kind != kind) continue;
+                    if (NavSectionOf(sk) != g) continue;
                     if (grid == null)
                     {
                         grid = Ui.Div("nav-grid");
-                        NavGroup(skillsSheet.Content, KindTitle(kind), "nav." + kind).Add(grid);
+                        NavGroup(skillsSheet.Content, g, "nav." + NavKey(g)).Add(grid);
                     }
                     AddTile(grid, skillsSheet, sk.Id, sk.Id, sk.Name);
                 }
@@ -177,7 +177,8 @@ namespace Lemrov.Unity.UI
             // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; Statistics and the wiki are
             // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
-            AddTile(moreGrid, moreSheet, HomeKey, null, "Home"); // the ☰ menu's Home icon is hidden in portrait
+            AddTile(moreGrid, moreSheet, DailyKey, null, "Daily tasks");
+            AddTile(moreGrid, moreSheet, HomeKey, null, "Home"); // once the Abandoned Shack is found
             reachTiles.Clear();
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
             reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, ActionTile(moreGrid, "gear", "Gear", OpenGear)));
@@ -215,10 +216,21 @@ namespace Lemrov.Unity.UI
             return tile;
         }
 
-        static string KindTitle(SkillKind kind)
+        /// <summary>Skill sections of the sidebar and the portrait sheet, in order. Display only: Cartography and Sailing
+        /// are gathering skills in the rules but sit under Exploration with Questing.</summary>
+        static readonly string[] NavSections = { "Combat", "Exploration", "Gathering", "Processing" };
+
+        static string NavSectionOf(SkillDef sk)
         {
-            return kind == SkillKind.Gathering ? "Gathering" : kind == SkillKind.Processing ? "Processing"
-                : kind == SkillKind.Combat ? "Combat skills" : "Quests";
+            if (sk.Kind == SkillKind.Quest || sk.Id == Cartography.SkillId || sk.Id == Cartography.SeaSkillId) return "Exploration";
+            return sk.Kind == SkillKind.Gathering ? "Gathering" : sk.Kind == SkillKind.Processing ? "Processing" : "Combat";
+        }
+
+        /// <summary>Fold key per section; the old kind keys stay so saved folds carry over.</summary>
+        static string NavKey(string section)
+        {
+            return section == "Gathering" ? SkillKind.Gathering.ToString() : section == "Processing" ? SkillKind.Processing.ToString()
+                : section == "Combat" ? SkillKind.Combat.ToString() : section;
         }
 
         /// <summary>A sheet tile (portrait): icon, name, level and XP bar. Shares <see cref="NavItem"/> with the sidebar,
@@ -249,13 +261,13 @@ namespace Lemrov.Unity.UI
             return d;
         }
 
-        void Section(VisualElement list, string title, SkillKind kind)
+        /// <summary>A skill section; <paramref name="body"/> is a group already made (Combat, under its fight panel) or null.</summary>
+        void Section(VisualElement list, string title, VisualElement body)
         {
-            VisualElement body = null;
             foreach (var s in game.Content.SkillList)
             {
-                if (s.Kind != kind) continue;
-                if (body == null) body = NavGroup(list, title, "nav." + kind);
+                if (NavSectionOf(s) != title) continue;
+                if (body == null) body = NavGroup(list, title, "nav." + NavKey(title));
                 AddNav(body, s.Id, s.Id, s.Name);
             }
         }
@@ -294,10 +306,15 @@ namespace Lemrov.Unity.UI
             // The icon sits on a tile: edged in the skill's colour (Paint), plain for the rest.
             item.Tile = Ui.Div("nav-icon-tile");
             item.Tile.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), 0, label, "nav-icon"));
+            // A skill not learned yet (Construction before the Abandoned Shack): a padlock on the tile, "Found on the map" under the name.
+            var lockIcon = Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "nav-lock");
+            lockIcon.pickingMode = PickingMode.Ignore;
+            item.Tile.Add(lockIcon);
             if (skillId != null)
             {
                 item.Xp = new Bar("bar-thin").Ease();
                 col.Add(item.Xp);
+                col.Add(Ui.Text("Found on the map", "nav-lock-hint"));
                 item.Level.AddToClassList("nav-lv-num");
                 item.Root.AddToClassList("nav-skill");
                 item.SkillColor = Theme.Skill(skillId);
@@ -337,11 +354,12 @@ namespace Lemrov.Unity.UI
                 else if (key == WikiKey) p = new WikiPanel(game);
                 else if (key == QueueKey) p = new QueuePanel(game);
                 else if (key == AchievementsKey) p = new AchievementsPanel(game);
-                else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
+                else if (key == SettingsKey) p = new SettingsPanel(runner, toasts) { TakeTour = StartTour };
                 else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
-                else if (key == HomeKey) p = new HomePanel(game, toasts);
+                else if (key == DailyKey) p = new DailyPanel(game, toasts);
+                else if (key == HomeKey) p = new HomePanel(game, toasts, Select);
                 else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
-                else p = new SkillPanel(game, game.Content.Skill(key), toasts);
+                else p = new SkillPanel(game, game.Content.Skill(key), toasts) { Open = Select };
                 panels[key] = p;
                 p.SetPortrait(portrait);
             }
@@ -354,10 +372,41 @@ namespace Lemrov.Unity.UI
             content.Add(p.Root);
             p.OnShow();
             foreach (var n in navItems) n.SetSelected(n.Key == key);
+            queueButton.EnableInClassList("selected", key == QueueKey);
             foreach (var kv in panelIcons) kv.Value.EnableInClassList("selected", kv.Key == key);
             // The Skills tab shows the last skill opened.
             if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));
             foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(key));
+        }
+
+        /// <summary>Atop the sidebar, under the profile: the action queue as a button (icon, "QUEUE", then the time left
+        /// and step ("2h 14m · 3/5") while it runs, else the steps waiting), filled from the left as the run goes.
+        /// Collapsed, only the icon shows. Portrait keeps the More sheet's Queue tile.</summary>
+        VisualElement BuildQueueButton()
+        {
+            queueButton = Ui.Div("queue-btn");
+            queueFill = Ui.Div("queue-btn-fill");
+            queueFill.pickingMode = PickingMode.Ignore;
+            queueButton.Add(queueFill);
+            queueButton.Add(Art.Sprite(Art.Skill("queue"), 0, "Queue", "queue-btn-icon"));
+            queueButton.Add(Ui.Text("QUEUE", "queue-btn-label"));
+            queueStatus = Ui.Text("", "queue-btn-status");
+            queueButton.Add(queueStatus);
+            HoverCard.Hint(queueButton, "Action queue");
+            Ui.OnClick(queueButton, e => { if (game != null) Select(QueueKey); });
+            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Queue, queueButton));
+            return queueButton;
+        }
+
+        /// <summary>Each frame: time left and step while the queue runs (and the fill), else the steps waiting.</summary>
+        void RefreshQueueButton(GameState st)
+        {
+            bool running = st.QueueActive != null;
+            Ui.SetText(queueStatus, running ? Format.Duration(game.QueueSecondsPlanned) + " · " + game.QueueStep + "/" + game.QueueSteps
+                : st.Queue.Count > 0 ? st.Queue.Count + " waiting" : "");
+            queueButton.EnableInClassList("active", running);
+            float pct = running ? (float)(100 * game.QueueRunProgress) : 0f;
+            if (Mathf.Abs(pct - queueFillPct) >= 0.1f) { queueFillPct = pct; queueFill.style.width = Length.Percent(pct); }
         }
 
         /// <summary>The bottom tab (portrait) a panel belongs to.</summary>

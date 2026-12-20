@@ -86,6 +86,27 @@
 .sidebar-expand { width: 30px; height: 30px; margin-left: 0; }
 .sidebar-toggle-icon { width: 8px; height: 12px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
 
+/* Queue button (GameScreen.BuildQueueButton): under the profile, a square gold-edged bar: icon, "QUEUE", and at the
+   right the time left and step "2h 14m · 3/5" (running) or the steps waiting; a fill shows the run's progress. Collapsed: the icon alone, centred on the rail. */
+.queue-btn {
+    flex-direction: row; align-items: center; flex-shrink: 0;
+    height: 32px; margin: 4px 12px 4px 10px; padding: 0 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark);
+}
+.queue-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.queue-btn.selected { border-color: var(--gold); background-color: var(--panel-3); }
+/* The run's progress: a faint gold fill from the left (width set in C#), behind the icon and text. */
+.queue-btn-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background-color: var(--queue-fill); }
+.sidebar.collapsed .queue-btn-fill { display: none; }
+.queue-btn-icon { width: 22px; height: 22px; margin-right: 8px; flex-shrink: 0; }
+.queue-btn-label { font-size: 12px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--gold); padding: 0; }
+.queue-btn.active .queue-btn-label, .queue-btn.selected .queue-btn-label { color: var(--gold-bright); }
+.queue-btn-status { margin-left: auto; font-size: 11px; -unity-font-style: bold; color: var(--text-dim); padding: 0; }
+.queue-btn.active .queue-btn-status { color: var(--text); }
+.sidebar.collapsed > .queue-btn { width: 34px; height: 34px; margin: 0 4px 6px 0; padding: 0; align-self: center; justify-content: center; }
+.sidebar.collapsed .queue-btn-label, .sidebar.collapsed .queue-btn-status { display: none; }
+.sidebar.collapsed .queue-btn-icon { margin-right: 0; }
+
 /* Profile (GameScreen.BuildProfileBox): a banner card with the framed portrait, gold name, dim total level, a thin gold
    bar and a caret; click to fold open Save and Profiles. */
 .profile-box { flex-grow: 1; flex-shrink: 1; min-width: 0; }
@@ -199,6 +220,16 @@
 /* Shop: "3 new" (upgrades you can afford) in gold instead of dim. */
 .nav-item.has-new .nav-level { color: var(--gold); -unity-font-style: bold; }
 .sidebar.collapsed .nav-icon-tile { margin-right: 0; }
+/* A skill not learned yet (Construction before the Abandoned Shack): grey icon, a padlock, no level or bar, a gold hint. */
+.nav-icon-tile > .nav-lock { display: none; position: absolute; right: -4px; bottom: -4px; width: 12px; height: 12px; }
+.nav-item.locked .nav-lock { display: flex; }
+.nav-item.locked .nav-icon { -unity-background-image-tint-color: rgb(110, 104, 96); }
+.nav-item.locked .nav-icon-tile { border-color: var(--border); }
+.nav-item.locked .nav-label { color: var(--dim); }
+.nav-item.locked .bar-thin, .nav-item.locked .nav-lv, .nav-item.locked .nav-lv-rule { display: none; }
+.nav-lock-hint { display: none; font-size: 10px; color: var(--gold); margin-top: 2px; }
+.nav-item.locked .nav-lock-hint { display: flex; }
+.sidebar.collapsed .nav-lock-hint { display: none; }
 
 /* ---------------- Achievement unlocked (AchievementFx.cs sets the motion) ---------------- */
 

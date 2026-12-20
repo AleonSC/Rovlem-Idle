@@ -92,7 +92,7 @@ namespace Lemrov.Unity.UI
             var it = outfitItem;
             var skill = game.Content.Skill(skillId);
             string effect = "+" + Format.Percent(it.Outfit.XpBonus) + " " + skill.Name + " XP while worn";
-            outfitSection = MakeSection("Outfit", Art.Item(it.Id), it.Name, effect, false);
+            outfitSection = MakeSection("Outfit", Art.Item(it.Id), it.Name, effect, true);
             HoverCard.Attach(outfitSection.Title, WikiKind.Item, it.Id);
             outfit = MakeOffer(outfitSection, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, effect,
                 "One item that fills your head, body and legs; taking any of them off sends the whole outfit back to the bank. "
@@ -130,7 +130,7 @@ namespace Lemrov.Unity.UI
             var skill = game.Content.Skill(skillId);
             bool locked = game.State.Level(skillId) < Gloves.Level;
             string effect = Gloves.Describe(it.Glove) + " while worn";
-            glovesSection = MakeSection("Gloves", Art.Item(it.Id), it.Name, effect, false);
+            glovesSection = MakeSection("Gloves", Art.Item(it.Id), it.Name, effect, true);
             glovesSection.Root.AddToClassList("gloves-card");
             glovesSection.Root.EnableInClassList("locked", locked);
             HoverCard.Attach(glovesSection.Title, WikiKind.Item, it.Id);
@@ -263,7 +263,7 @@ namespace Lemrov.Unity.UI
                 if (it.ShopPrice <= 0 || it.Equip == null || it.ShopSkill != skillId) continue;
                 if (sec == null)
                 {
-                    sec = MakeSection("TrainingGear", Art.Item(it.Id), "Training gear", "Starter gear, weaker than tier 1", false);
+                    sec = MakeSection("TrainingGear", Art.Item(it.Id), "Training gear", "Starter gear, weaker than tier 1", true);
                     if (!columns) sec.Body.AddToClassList("shop-supply-grid");
                 }
                 gearSupplies.Add(SupplyOffer(sec, it, true));

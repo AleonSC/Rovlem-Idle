@@ -100,6 +100,7 @@ static partial class Tests
         Run("Side sources: bones, silver and gold ore have a second way in", SecondSources);
         Run("Gathering yield: off, one item per gathering action", GatherYield);
         Run("Recipe pace: at base, gathering stays a bit ahead of processing", RecipePace);
+        Run("Forge pace: a smithed piece takes at least as long as smelting its bars", ForgePace);
         Run("Extra resources: gathering pulls ahead with level and proficiency, keep is capped", ExtraResources);
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);
@@ -156,9 +157,16 @@ static partial class Tests
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
         Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);
         Run("Home: decor bought with coins, used in any room", HomeDecor);
+        Run("Home: the Abandoned Shack teaches Construction; repairs in order, then furniture", HomeShack);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
+        Run("Cartography: the tile queue", CartographyQueue);
+        Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
+        Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
+        Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);
+        Run("World map: Sailing charts the sea; landfalls", WorldMapSea);
+        Run("Save: v23 map tiles move into the big world", MigrateV23BigMap);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: stealth items", StealthItems);
         Run("Thieving: loot rarity", TheftLoot);
@@ -170,6 +178,7 @@ static partial class Tests
         Run("Thieving: ranks and kinds of job", TheftKinds);
         Run("Thieving: a lockpick per chest attempt", ChestPicks);
         Run("Queue: steps run in order", QueueSteps);
+        Run("Queue: step count and progress of a run", QueueRunCount);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
         Run("Bank: lock and sell all unlocked", BankLockSell);
@@ -219,7 +228,8 @@ static partial class Tests
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
         Run("Totems: v9 active totems become pockets", PocketMigration);
-        Run("Totems: tiers I-V, each carved from the one below", TotemTierRules);
+        Run("Totems: one per wood, logs + feathers/bones + the wood's gem, better wood better totem", TotemWoodRules);
+        Run("Saves: v21 tiered totems become their wood's one totem", MigrateV21Totems);
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Temp worker: from Practitioner, cost, x2 items not XP, runs down while training, cap, save, ticks, hire refunds", TempWorkerRules);
         Run("Foreman: shop, assign, 25% rate, no XP, rests while you train, overtime, ticks, save, offline", ForemanRules);
@@ -233,6 +243,7 @@ static partial class Tests
         Run("Saves: v17 renames mastery to proficiency", MigrateV17Proficiency);
         Run("Saves: v18 drops the retired Sapphire Geode", MigrateV18Geode);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
+        Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
         Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
@@ -270,6 +281,7 @@ static partial class Tests
         Run("Tutorial: save round trip, offline steps, old saves load finished", TutorialSaveAndOffline);
         Run("Tutorial: one-time tips are due once, saved, and quiet during the tutorial", TutorialTips);
         Run("Tutorial: the guide points at the next open goal, one at a time", TutorialGuide);
+        Run("UI tour: offered once after First Day is finished, never after a skip", UiTourOffer);
         Run("ItemGained fires for gains, not moves", ItemGainedEvent);
         Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
         Run("Ranks: every trade has a career; workplace, guild fee, old saves seeded", Careers);
@@ -363,6 +375,7 @@ static partial class Tests
         // AreasOpenInOrder and the Ranks tests cover the locks (pass masters: false).
         var g = new Game(content, GameState.CreateNew("p1", "Test", T0), new SystemRng(seed));
         g.DevOpenAllAreas();
+        g.DevClaimShack(); // Construction learned and the house repaired; the Shack tests cover the locks
         if (masters) AllMasters(g);
         return g;
     }

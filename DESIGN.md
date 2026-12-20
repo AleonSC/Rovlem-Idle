@@ -40,7 +40,7 @@ and, at 99, gloves with a perk of their own.
     naming the rank) and on its wiki page.
   - Master (60 + a 25K fee; Sailing: a ship instead): hire workers and a foreman (Thieving has no foreman).
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
-  Thrift and Surplus for processing skills.
+  Thrift and Surplus for processing skills. Cartography's tool is a Spyglass you wear instead (see Cartography).
 - **Late game (no level cap)**: once a line is finished, an endless one opens to spend late coins on. Treatise
   (after Encyclopedia or Training 20): +2% speed a level, from 1M, ×1.18 a level. Crew drills (after the fifth
   worker; not Farming): each hired worker makes +5% items a level (no XP), from 2M, ×1.25. Abundance (processing,
@@ -52,7 +52,15 @@ and, at 99, gloves with a perk of their own.
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
-  processing at level 1, and about 2 hours at level and proficiency 99.
+  processing at level 1, and about 2 hours at level and proficiency 99. Smelting is the exception: bars take 2s (copper), 4s (bronze and iron), then 6s (steel) rising
+  0.5s a tier to 9s (astralite), about as long as mining the bar's ore and coal, a
+  little longer each tier. Forging anything takes 1.5x the time to smelt all its bars (a 5-bar platebody 5x a
+  sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.
+  Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (3.4s at
+  level 1, like shrimp, up to 10.5s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
+  (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. XP per hour is kept.
+  Leather and robes take 4s per hide or cloth (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
+  nodes don't count when pacing a recipe (they're a bonus for exploring), unless nothing else gathers the item (mint).
 - **Gathering times**: a node's time follows what its item is worth for its level, not just the level. Cheap bulk
   (clay, shrimp, normal logs, sand) is quick; valuable finds (gold, mint, mushrooms, astralite) are slow. XP per action
   scales with the time, so XP per hour is unchanged. Nodes that give several items per action keep their times.
@@ -60,7 +68,7 @@ and, at 99, gloves with a perk of their own.
 ## The chains
 - **Metal**: ores → bars, one per armour tier, alternating a pure metal (one ore) and an alloy (two ores, or ore and
   coal): copper 1, bronze 10 (copper + tin), iron 20, steel 30 (iron + coal), titanium 40, duskite 50 (+ coal),
-  starsteel 60, starforged 70 (starsteel ore + coal), aurorite 80 (+ coal), astralite 90 (+ coal); silver 20 and gold 45
+  starsteel 60, starforged 70 (skyshard ore + coal), aurorite 80 (+ coal), astralite 90 (+ coal); silver 20 and gold 45
   for jewellery. Bars make gear, arrows, lockpicks and workplaces, and buy tools.
 - **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
   little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line, one bite every 4 seconds in a fight) is how you heal, plus
@@ -72,7 +80,7 @@ and, at 99, gloves with a perk of their own.
 - **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
 - **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Archery), robes from cloth and glyphs
   (Crafting, Sorcery).
-- **Totems** (Crafting): logs + feathers boost skilling XP; logs + bones boost combat XP. Worn in two pockets.
+- **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
 
@@ -80,6 +88,8 @@ and, at 99, gloves with a perk of their own.
 - **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there and in the scene (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day.
 - **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks. Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
+  Gem rocks give a gem every swing: amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.
+  Coal isn't an ore: the Coal Rock is quick (2s) and cheap (3 coins) and gives the least XP per hour at its level.
 - **Fishing**: 12 fish by water (coast, river, lake). Its scene follows the time of day like Woodcutting's, the sun or moon leaving a path on the water. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day.
 - **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows. In its scene you kneel at the plant with a basket on your back, cut with a sickle and toss each pick over your shoulder; the basket fills as you go. Its meadow scene follows the time of day like Woodcutting's (Mining doesn't: it's underground). Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, which fades in while you forage it: a flax meadow, a country lane of berry, cotton or sunfruit bushes, a blossoming hedge, the henhouse yard, a mushroom ring in old woods, a sea of flax, a sea cliff of nests, a reedy marsh of herbs, a glowing hollow at night, a misty silver thicket and a starlit glade. You kneel in that same place in the work scene above. Both follow the time of day.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
@@ -93,20 +103,50 @@ and, at 99, gloves with a perk of their own.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
   10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
-- **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland). Start a voyage and it casts off, unfurls its sails and heads out; the harbour fades into that voyage's open sea (the harbour's far side, a fishing fleet, a sea lane, cliffs, palm islets, river banks, misty peaks, a storm at the Edge of the Map) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the sailing scene above both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster).
+  Behind the pens is the inside of a barn: cows at a hay rack, pigs in the mud, sheep, hens on a roost, all moving; hay
+  lofts, the big door open on the yard (a dirt path, trees) and a ginger cat that dozes on one loft, crosses the shelf
+  over the door to its bowl on the other (looks around, eats, licks a paw) and goes back; a swallow darts under the
+  rafters. It follows the time of day: the sky in the door and windows, the light through them, the lanterns lit at night.
+- **Sailing**: start on the quay with dock chores for a wage (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4 (now and then a tip), Loading the Ship 6, Tarring the Hull 8; behind the list a merchant ship stays moored at a busy pier, a gangplank up to its deck, kegs and crates stacked, while a deckhand in a red cap does the chore: scrubbing on deck, coiling rope by a bollard, pouring ale into a keg, hauling a crate up on the yard's tackle, brushing tar along the hull), then crew other ships for a wage (Harbour Ferry 10, Fishing Boat 15, Merchant Ship 25), then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland). Start a voyage and it casts off, unfurls its sails and heads out; the harbour slides out as that voyage's open sea slides in (the harbour's far side, a fishing fleet, a sea lane, cliffs, palm islets, river banks, misty peaks, a storm at the Edge of the Map) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the sailing scene above both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster).
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar; never regenerates: only tea or a knock-out refills it). The coin skill.
+  The tea you drink is chosen from a cup icon top right of the scene (like the censer and compost bin): it shows your
+  Stature as a bar along its bottom and the tea's count, and pulses "!" when you drink none but hold tea.
+  The first time you get caught, the cup glows bright gold with a bobbing arrow pointing at it; that stays (across
+  sessions) until you click the cup once.
   Marks that carry metal drop its ore (at about 62% of Mining's rate) and only rarely a finished bar.
   Stealth needed follows a curve: level and proficiency alone master the early and mid jobs (only ever doing the
   Farmer reaches 100% around level 55), while the top jobs need nearly a full set of stealth gear even at 99.
   **Stealth gear**: rare finds from marks, chests and break-ins (one of each), at least one for every gear slot (Burlap
   Hood +1 ... Shadow Key +8, 14 in all). It only counts while worn in your Thieving gear set (pocket items in a pocket),
   equipped from the bank or the Gear window, and needs the Thieving level of the job that drops it.
-- **Cartography**: survey a 20×15 world map tile by tile. Charted land opens richer nodes in other skills; points of
-  interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
+- **Cartography**: survey a 60×45 world map tile by tile. The first map (Homeland, 20×15, with town) sits in its
+  middle; fog hides everything you haven't reached, and charting a tile lifts it 3 tiles around. Past Homeland the land
+  goes on with no border: a tile there needs Cartography 40 + 2 per step from Homeland's edge (and at least its terrain's
+  level), so it takes more surveys too. The map opens fitted to Homeland: drag to move, scroll or pinch to zoom, a
+  button brings Homeland back; a minimap (bottom right) shows the whole world. The header counts land charted ("171 / ?":
+  how much there is stays a mystery) and sea charted. Charted land opens richer nodes in other skills; points of
+  interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
+  camp, Homeland tile 12,11, Cartography 10). Draws treasure maps, scouting reports and sea charts.
+  The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
+  it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
+  anywhere on the drawer works faster. The Map table (treasure maps, scouting
+  reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
+  across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).
+  **Shop**: the Spyglass is gear, not a tool upgrade: five tiers (Bronze 10, Iron 20, Steel 40, Duskite 60, Starsteel
+  80; the tools' coins and bars), sold in the Gear column and worn in the weapon slot of the Cartography gear set.
+  Only the worn one counts: Bronze +10% speed and 3% fewer surveys to chart a tile, up to Starsteel +50% and 15%
+  fewer. Buying a better one puts it straight on. Under Upgrades: Signal Flags (level 20, 5 levels, from 8K ×1.6:
+  points of interest need 8% fewer surveys a level), Drafting Table (25, 10 levels, from 6K ×1.6: +2.5% a level that
+  a Map table draw makes two) and Fixative Ink (25, 10 levels, from 5K ×1.6: +2% a level to keep a draw's materials).
+  XP per survey and per draw is unchanged.
+  **The sea** is charted by Sailing (Chart the Waters, from Skipper, Sailing 40: 5s, 27 XP, 3-8 coins, no cargo): sea
+  next to charted land or water gets a blue edge on the map; click it to set sail. A skiff works the near waters (2 tiles
+  of land); the deep sea needs a Captain's ship and Sailing 60. Reaching land you can't walk to is a **landfall** ("Land
+  sighted to the south!"): Cartography can then survey that island.
 
 ## Processing skills
-- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Bronze 5, Iron 20, Steel 35; five from a bar) and workplaces. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.
+- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.
 - **Cooking**: fish, crops, eggs and milk into food; herbs into teas. Meals (dishes of more than one thing) sell for
   about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52; the Pig's truffles bake into Truffle Pie 57. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
@@ -138,8 +178,18 @@ and, at 99, gloves with a perk of their own.
   patron; then it takes their colours and light, the window shows their sky, the statue becomes them (glowing softly
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
-- **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
-  panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
+- **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
+  LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
+  hidden from the sidebar's Activity section until then. The shack is a Cartography point of interest on the fields
+  north-west of camp (tile 7,10, Cartography 5; Hale mentions it at the end of the tutorial). Exploring it (reward:
+  Learn Construction, a home, 300 coins, 20 Planks) plays the NEW SKILL moment and makes the shack your Home, in ruins
+  (holes in the floor, gaps in the walls, a hole in the roof, an empty doorway). Its first four recipes are one-time
+  repairs, in order: Mend the floor (Lv 1, 6 Planks), Patch the walls (3, 10 Planks), Fix the roof (6, 8 Planks + 15
+  Bronze Nails), Hang a new door (9, 12 Planks + 6 Bronze Nails); each shows on the shack when done, and the action
+  stops after it. Planks can be sawn meanwhile; furniture recipes, Edit and placing wait for all four, then the shack
+  is the Hall. Saves that already had Construction XP or furniture placed keep their house (claimed and repaired).
+  Then it builds planks (from logs), bricks, glass
+  panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
   a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
@@ -183,8 +233,9 @@ and, at 99, gloves with a perk of their own.
   Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
   town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
   cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
-  armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF chips, "You hit" and "It hits" rows (chance, your speed,
-  its hit range on you, e.g. "20-81 dmg"), time and xp per kill, Loot and Fight.
+  armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
+  chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
+  then, as on a skill node, the Loot box across the card and a full-width Fight (Retreat while fighting). No time-per-kill estimate.
 - **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
@@ -240,7 +291,7 @@ and, at 99, gloves with a perk of their own.
   pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
-- **Daily tasks**: 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
+- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
   double at 11 days.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
@@ -253,7 +304,7 @@ and, at 99, gloves with a perk of their own.
 - **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
 
 ## Helpers
-- **Action queue**: line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for
+- **Action queue** (a button under the profile: time left, step 3/5, filling as the run goes): line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for
   the nth hour: 500, 2,000, 4,500 ... 200,000; 1.435M for all), up to 24 hours. Steps already planned past the cap
   (older saves) keep their time; nothing new fits until they run down. Each step has a time cap and a goal, and ends at whichever comes
   first: time only, a level, a count (actions or kills, N of any item collected, N of an item used up), or until an
@@ -273,6 +324,11 @@ and, at 99, gloves with a perk of their own.
   You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
   again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
+- **UI tour**: after finishing First Day (not after skipping or declining it), Hale asks "Want a tour? I'll make it
+  quick, I promise." (No thanks / Sure). Three quick stops, each lighting up part of a skill page with the rest dimmed
+  and a line from Hale (Skip, Next, Got it): the animation bar ("This animation bar. Character do thing here."), the
+  nodes ("These are nodes. Player click to do thing."), then every spot a click speeds up: the animation bar, the node
+  being worked and the action bar ("Player click to speed up node tasks."). Settings → General → UI tour takes it again.
 - **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
   phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
   **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never
@@ -288,7 +344,7 @@ training supplies (rations, training ammo and gear), cosmetics, pet training, ac
 
 ## Trading Post
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end
-of the tutorial. Exploring it adds a Trading Post entry under Town. One stall per gathering or processing skill (an item
+of the tutorial. Exploring it adds a Trading Post entry under Activity. One stall per gathering or processing skill (an item
 belongs to the skill whose lowest-level node makes it):
 - **Buy**: each stall sells every tier of its skill's goods at 2× their value, the same price for everyone, but not
   all at once: every 4 hours (midnight, 4 AM, 8 AM... local time) each stall restocks with a new pick of a third of its

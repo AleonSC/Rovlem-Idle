@@ -11,10 +11,10 @@ namespace Lemrov.Unity.UI
     /// the work scene. A tile overlay shows what's charted, what's in reach (gold edge) and what's still fog; the tile
     /// being surveyed glows and shows its survey progress bar, with the surveyor's pennant on it.
     ///
-    /// Folded, the strip is the work scene's height (the map at 3x, more if needed to fill its width) and pans to the
-    /// focus tile (the one being surveyed, or the one picked). "Expand map" opens the whole map with a side panel about
-    /// the picked tile; only this skill's scene expands. Clicking a tile picks it; a tile in reach is also made its terrain's survey target and that survey
-    /// starts (clicking the tile already being surveyed works faster, like clicking the node card).
+    /// The map is the whole panel (Cartography lists no node cards: SkillPanel "map-first"): scaled to fit the card,
+    /// whole pixels when it can. Clicking a tile picks it and a drawer about it slides in on the right (MapScene.Info.cs;
+    /// the map moves left to make room, or up in portrait); a tile in reach is also made its terrain's survey target, and
+    /// a second click surveys it (clicking the tile already being surveyed works faster). The drawer's close box unpicks.
     ///
     /// Points of interest (PoiDef) show a gold sign on their tile once it's charted (a faded one when explored);
     /// clicking an open one sends its terrain's node to explore it.
@@ -22,9 +22,8 @@ namespace Lemrov.Unity.UI
     public sealed partial class MapScene : Panel
     {
         const int TilePx = 10; // world_map.png: 10 px a tile
-        const int FoldedScale = 3;
-        const string ExpandKey = "fold.cartography-map";
-        const int InfoWidth = 360, CardPad = 5; // USS: .map-scene.expanded .map-info min-width, .map-scene padding
+        const int DrawerWidth = 354, CardPad = 5; // USS: .map-drawer width, the card's inner line
+        const float PortraitDrawer = 0.55f; // USS: .portrait .map-drawer height
 
         readonly Game game;
         readonly SkillDef skill;
@@ -36,16 +35,16 @@ namespace Lemrov.Unity.UI
         readonly Texture2D poiArt, poiDoneArt;
         readonly string[] hints = new string[WorldMap.Tiles];
         readonly Label caption;
-        readonly Button toggle, autoOff, autoOn;
-        readonly VisualElement toggleIcon;
+        readonly Button autoOff, autoOn;
+        readonly VisualElement legend;
 
         /// <summary>True when the map art is there (the panel shows the work scene otherwise).</summary>
         public readonly bool Available;
         public static bool HasArt { get { return Art.Load("Ui", "world_map") != null; } }
 
         int picked = Cartography.NoTile, lastTarget = Cartography.NoTile;
-        bool expanded, portrait;
-        long mapStamp, infoStamp, panStamp, autoStamp;
+        bool portrait, drawerOpen;
+        long mapStamp, infoStamp, autoStamp;
         readonly Action<ActionCompletedInfo> onCompleted;
 
         public MapScene(Game game, SkillDef skill, Toasts toasts) : base("work-scene", "map-scene")
@@ -64,55 +63,21 @@ namespace Lemrov.Unity.UI
             canvas = Ui.Div("map-canvas");
             canvas.style.backgroundImage = new StyleBackground(map);
             view.Add(canvas);
-            for (int t = 0; t < WorldMap.Tiles; t++)
-            {
-                var el = Ui.Div("map-tile");
-                el.style.left = Length.Percent(100f * WorldMap.Col(t) / WorldMap.Cols);
-                el.style.top = Length.Percent(100f * WorldMap.Row(t) / WorldMap.Rows);
-                el.style.width = Length.Percent(100f / WorldMap.Cols);
-                el.style.height = Length.Percent(100f / WorldMap.Rows);
-                int tile = t;
-                Ui.OnClick(el, e => { e.StopPropagation(); Pick(tile, true); });
-                HoverCard.Hint(el, "");
-                if (WorldMap.Chartable(t))
-                {
-                    var bar = Ui.Div("map-bar");
-                    bars[t] = Ui.Div("map-bar-fill");
-                    bar.Add(bars[t]);
-                    el.Add(bar);
-                }
-                if (game.Content.PoiAt(t) != null && poiArt != null)
-                {
-                    poiSigns[t] = Ui.Div("map-poi");
-                    Ui.NoPicking(poiSigns[t]);
-                    el.Insert(0, poiSigns[t]);
-                }
-                tiles[t] = el;
-                canvas.Add(el);
-            }
             marker = Art.Sprite(Art.Load("Ui", "map_marker"), 0, "You", "map-marker");
             Ui.NoPicking(marker);
             canvas.Add(marker);
             Root.Add(view);
+            BuildView(); // zoom, fog and minimap (MapScene.View.cs); tile overlays come as the fog lifts (MakeTile)
 
-            // The side panel about the picked tile (shown when expanded; MapScene.Info.cs).
-            info = BuildInfo();
-            Root.Add(info);
-
-            // The hint: a dark strip across the top of the map (expanded), a small plate top right (folded).
+            // The hint: a dark plate at the top of the map.
             var capRow = Ui.Div("row", "map-caption");
             Ui.NoPicking(capRow);
             capRow.Add(Banner.Gem("map-caption-gem"));
             caption = Ui.Text("", "map-caption-text");
             capRow.Add(caption);
             capRow.Add(Banner.Gem("map-caption-gem"));
-            view.Add(capRow);
-            // Expand / collapse: a square fold box at the top right, like the node groups'.
-            toggle = Ui.Btn("", () => SetExpanded(!expanded), "btn-ghost", "square-fold-btn", "map-toggle");
-            toggleIcon = Art.Sprite(Art.Load("Ui", "chevron_down"), 0, "Expand map", "map-toggle-icon");
-            toggle.Add(toggleIcon);
-            Root.Add(toggle);
-            // Auto explore: an Off / On seg on the map.
+            Root.Add(capRow);
+            // Auto explore: an Off / On seg on the map, bottom left.
             var auto = Ui.Div("row", "map-auto");
             auto.Add(Ui.Text("AUTO EXPLORE", "map-auto-label"));
             var seg = Banner.Seg("map-auto-seg");
@@ -121,23 +86,70 @@ namespace Lemrov.Unity.UI
             seg.Add(autoOff);
             seg.Add(autoOn);
             auto.Add(seg);
-            HoverCard.Hint(auto, "On: after charting a tile, go on to the next tile of the same land. Off: stop there.");
-            view.Add(auto);
-            SetExpanded(Settings.IsOpen(ExpandKey, false));
+            HoverCard.Hint(auto, "On: after charting a tile (and once the queue is done), go on to the next tile of the same land. Off: stop there.");
+            // Bottom left: Auto explore, then the tile queue (MapScene.Queue.cs).
+            var controls = Ui.Div("row", "map-controls");
+            controls.Add(auto);
+            controls.Add(BuildQueue());
+            Root.Add(controls);
+            // The legend: bottom right, while the drawer is shut.
+            legend = BuildLegend();
+            Root.Add(legend);
+            // The drawer about the picked tile (MapScene.Info.cs), and the progress chips the skill panel puts in its header.
+            info = BuildInfo();
+            Root.Add(info);
+            Progress = BuildProgress();
+            SetDrawer(false);
 
-            Root.RegisterCallback<AttachToPanelEvent>(e => MarkParent());
-            view.RegisterCallback<GeometryChangedEvent>(e => { if (!expanded) Layout(); });
-            Root.RegisterCallback<GeometryChangedEvent>(e => { if (expanded) Layout(); });
+            Root.RegisterCallback<GeometryChangedEvent>(e => Layout());
             onCompleted = info2 =>
             {
-                if (game.IsSimulating || info2.SkillId != skill.Id || Root.panel == null) return;
+                if (game.IsSimulating || (info2.SkillId != skill.Id && info2.SkillId != Cartography.SeaSkillId) || Root.panel == null) return;
                 if (info2.PoiExplored && info2.Poi != null)
                     toasts.Show("Explored the " + info2.Poi.Name + "! " + RewardText(info2.Poi), "toast-accent");
-                if ((info2.Charted || info2.PoiExplored) && WorldMap.InRange(info2.SurveyedTile))
+                if ((info2.Charted || info2.PoiExplored) && WorldMap.InRange(info2.SurveyedTile) && tiles[info2.SurveyedTile] != null)
                     Ui.Pulse(tiles[info2.SurveyedTile], "map-tile-flash", 0.5f);
             };
             game.ActionCompleted += onCompleted;
         }
+
+        /// <summary>A tile's overlay (charted / in reach / fog tint, survey bar, queue number, point of interest sign),
+        /// made once the tile is out of the fog. Under the pennant and the fog.</summary>
+        void MakeTile(int t)
+        {
+            var el = Ui.Div("map-tile");
+            el.style.left = Length.Percent(100f * WorldMap.Col(t) / WorldMap.Cols);
+            el.style.top = Length.Percent(100f * WorldMap.Row(t) / WorldMap.Rows);
+            el.style.width = Length.Percent(100f / WorldMap.Cols);
+            el.style.height = Length.Percent(100f / WorldMap.Rows);
+            int tile = t;
+            Ui.OnClick(el, e =>
+            {
+                e.StopPropagation();
+                if (dragged) return; // the end of a drag, not a click
+                if (queueMode) ToggleQueued(tile); else Pick(tile, true);
+            });
+            HoverCard.Hint(el, "");
+            if (Mappable(t))
+            {
+                var bar = Ui.Div("map-bar");
+                bars[t] = Ui.Div("map-bar-fill");
+                bar.Add(bars[t]);
+                el.Add(bar);
+                if (WorldMap.Chartable(t)) AddQueueNum(t, el);
+            }
+            if (game.Content.PoiAt(t) != null && poiArt != null)
+            {
+                poiSigns[t] = Ui.Div("map-poi");
+                Ui.NoPicking(poiSigns[t]);
+                el.Insert(0, poiSigns[t]);
+            }
+            tiles[t] = el;
+            canvas.Insert(0, el);
+        }
+
+        /// <summary>Land Cartography charts, or sea Sailing charts.</summary>
+        static bool Mappable(int t) { return WorldMap.Chartable(t) || WorldMap.IsSea(t); }
 
         public override void Unbind() { if (onCompleted != null) game.ActionCompleted -= onCompleted; }
 
@@ -153,22 +165,22 @@ namespace Lemrov.Unity.UI
             autoStamp = 0;
         }
 
-        void SetExpanded(bool on)
+        /// <summary>Opens or shuts the drawer (open while a tile is picked); the map refits to the room left.</summary>
+        void SetDrawer(bool open)
         {
-            expanded = on;
-            Settings.SetOpen(ExpandKey, on);
-            Root.EnableInClassList("expanded", on);
-            MarkParent();
-            Art.Set(toggleIcon, Art.Load("Ui", on ? "chevron_up" : "chevron_down"));
-            HoverCard.Hint(toggle, on ? "Collapse map" : "Expand map");
-            panStamp = 0;
+            drawerOpen = open;
+            Root.EnableInClassList("drawer-open", open);
+            Ui.Show(info, open);
+            Ui.Show(legend, !open);
             Layout();
         }
 
-        /// <summary>Tells the skill panel the map is open (USS: in portrait the node list makes way for it).</summary>
-        void MarkParent()
+        /// <summary>The drawer's close box: nothing picked.</summary>
+        void Unpick()
         {
-            if (Root.parent != null) Root.parent.EnableInClassList("map-expanded", expanded);
+            picked = Cartography.NoTile;
+            mapStamp = 0;
+            infoStamp = 0;
         }
 
         // ---------------- What's where ----------------
@@ -177,7 +189,7 @@ namespace Lemrov.Unity.UI
         NodeDef Active()
         {
             var sa = game.CurrentAction as SkillAction;
-            return sa != null && sa.Skill == skill && sa.Node.Survey != null ? sa.Node : null;
+            return sa != null && sa.Node.Survey != null ? sa.Node : null; // Cartography's surveys, or Sailing charting the sea
         }
 
         /// <summary>The tile being surveyed now (NoTile when idle or patrolling).</summary>
@@ -187,14 +199,13 @@ namespace Lemrov.Unity.UI
             return n == null ? Cartography.NoTile : game.SurveyTarget(n);
         }
 
-        /// <summary>The tile the view centres on and the side panel describes.</summary>
-        int Focus()
+        /// <summary>Where the pennant stands when nothing is being surveyed: the picked tile, else the first land's
+        /// next tile, else by the town.</summary>
+        int Rest()
         {
             if (picked != Cartography.NoTile) return picked;
-            int t = Target();
-            if (t != Cartography.NoTile) return t;
             var first = skill.Nodes.Count > 0 ? game.SurveyTarget(skill.Nodes[0]) : Cartography.NoTile;
-            return first != Cartography.NoTile ? first : WorldMap.Tile(9, 11);
+            return first != Cartography.NoTile ? first : WorldMap.Home(9, 11);
         }
 
         NodeDef NodeAt(int tile) { return Cartography.NodeFor(game.Content, WorldMap.At(tile)); }
@@ -205,7 +216,7 @@ namespace Lemrov.Unity.UI
         {
             char c = WorldMap.At(t);
             if (c == WorldMap.Town) return "Town";
-            if (c == WorldMap.Sea) return "Open sea";
+            if (c == WorldMap.Sea) return WorldMap.DeepSea(t) ? "Deep sea" : "Open sea";
             if (c == WorldMap.Isles) return "The Near Isles";
             var n = NodeAt(t);
             return n != null ? n.Name : "Unknown land";
@@ -215,12 +226,17 @@ namespace Lemrov.Unity.UI
 
         TileState StateOf(int t)
         {
-            if (!WorldMap.Chartable(t)) return TileState.Plain;
+            if (!Mappable(t)) return TileState.Plain;
             var st = game.State;
             if (Cartography.Charted(st, t)) return TileState.Charted;
-            if (!Cartography.InReach(game.Content, st, t)) return TileState.Fog;
             var n = NodeAt(t);
-            return n != null && !game.NodeLocked(n) ? TileState.Reach : TileState.ReachLocked;
+            if (Cartography.InReach(game.Content, st, t))
+                return n != null && !game.NodeLocked(n) ? TileState.Reach : TileState.ReachLocked;
+            // At the edge of what's known but asking more of the tile (a level past Homeland, a ship for the deep sea).
+            bool edge = Cartography.NextToCharted(st, t) && Cartography.TileLock(game.Content, st, t) != null;
+            if (WorldMap.IsSea(t))
+                return edge && n != null && !game.NodeLocked(n) ? TileState.ReachLocked : TileState.Plain; // before Skipper, just water
+            return edge ? TileState.ReachLocked : TileState.Fog;
         }
 
         /// <summary>The point of interest on this tile, if the player has found it (its tile is charted).</summary>
@@ -244,15 +260,15 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Clicks ----------------
 
-        /// <summary>A click on a tile: the first picks it (its node card shows below the map, and a tile in reach becomes
-        /// its node's target); a second click on the picked tile surveys it.</summary>
+        /// <summary>A click on a tile: the first picks it (the drawer shows it, and a tile in reach becomes its node's
+        /// target); a second click on the picked tile surveys it.</summary>
         void Pick(int tile, bool act)
         {
             bool again = picked == tile;
             picked = tile;
             infoStamp = 0;
             mapStamp = 0;
-            if (!act || !WorldMap.Chartable(tile)) return;
+            if (!act || !Mappable(tile)) return;
             var n = NodeAt(tile);
             if (n == null) return;
             if (Cartography.Charted(game.State, tile))
@@ -261,16 +277,10 @@ namespace Lemrov.Unity.UI
                 if (poi == null || Cartography.PoiExplored(game.State, poi)) return; // just look
                 var locked = Cartography.PoiLock(game.Content, game.State, poi) ?? game.NodeLockReason(n);
                 if (locked == null) Aim(n, tile, again);
-                else if (!expanded) toasts.Show(locked, "toast-danger");
-                return;
+                return; // else the drawer says why
             }
             var why = game.NodeLockReason(n);
-            if (why != null || !Cartography.InReach(game.Content, game.State, tile))
-            {
-                if (expanded) return; // the side panel says why
-                toasts.Show(why ?? "Out of reach: chart the land next to it first", "toast-danger");
-                return;
-            }
+            if (why != null || !Cartography.InReach(game.Content, game.State, tile)) return; // the drawer says why
             Aim(n, tile, again);
         }
 
@@ -281,14 +291,6 @@ namespace Lemrov.Unity.UI
             game.SetSurveyTarget(n.Id, tile);
         }
 
-        /// <summary>The node of the picked tile (else the one the view centres on): the only card shown under the map.
-        /// Null for sea and town, which show none.</summary>
-        public NodeDef FocusNode()
-        {
-            int t = Focus();
-            return WorldMap.Chartable(t) ? NodeAt(t) : null;
-        }
-
         /// <summary>Survey this tile: retarget its terrain's node and start it, or work faster if it's already the target.</summary>
         void Survey(NodeDef n, int tile)
         {
@@ -296,79 +298,51 @@ namespace Lemrov.Unity.UI
             if (active == n && game.SurveyTarget(n) == tile) { game.ActiveClick(); return; }
             game.SetSurveyTarget(n.Id, tile);
             string reason;
-            if (active != n && !game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
+            if (active != n && !game.StartSkill(n.SkillId, n.Id, out reason)) toasts.Show(reason, "toast-danger");
             mapStamp = 0;
         }
 
-        /// <summary>The side panel's button: survey the picked tile, or patrol its charted terrain.</summary>
+        /// <summary>The drawer's button: survey the picked tile, or patrol its charted terrain.</summary>
         void Act()
         {
-            int t = Focus();
-            var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
+            int t = picked;
+            if (t == Cartography.NoTile) return;
+            var n = Mappable(t) ? NodeAt(t) : null;
             if (n == null) return;
             if (!Cartography.Charted(game.State, t) || Cartography.PoiOpen(game.Content, game.State, FoundPoi(t))) { Survey(n, t); return; }
             string reason;
-            if (Active() != n && !game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
+            if (Active() != n && !game.StartSkill(n.SkillId, n.Id, out reason)) toasts.Show(reason, "toast-danger");
         }
 
         // ---------------- Layout and refresh ----------------
 
-        /// <summary>Sizes the map: folded at 3x panned to the focus tile; expanded as big as whole pixels allow.</summary>
+        /// <summary>The view fills the card (less the drawer's room while it's open); the camera (MapScene.View.cs) keeps
+        /// its place, and the first layout fits Homeland.</summary>
         void Layout()
         {
             if (!Available) return;
-            int mw = WorldMap.Cols * TilePx, mh = WorldMap.Rows * TilePx;
-            float scale = FoldedScale;
-            float vw = view.layout.width, vh = view.layout.height;
-            if (expanded)
+            float w = Root.layout.width, h = Root.layout.height;
+            if (float.IsNaN(w) || w <= 0 || float.IsNaN(h) || h <= 0) return;
+            w -= 2 * CardPad;
+            h -= 2 * CardPad;
+            float oldW = ViewW, oldH = ViewH;
+            if (drawerOpen)
             {
-                if (float.IsNaN(Root.layout.width) || Root.layout.width <= 0) return;
-                // Landscape: the side panel takes InfoWidth (USS .map-info) and the card 5 px a side (.map-scene); portrait:
-                // the map fills the width.
-                float room = (portrait ? Root.layout.width : Root.layout.width - InfoWidth) - 2 * CardPad;
-                scale = Mathf.Max(1, Mathf.Floor(Mathf.Min(room / mw, (portrait ? 9999 : 450) / (float)mh)));
-                if (portrait)
-                {
-                    // A phone: fill the width, whole pixels or not, but leave the side panel (below) half the room.
-                    scale = Mathf.Max(1, room / mw);
-                    float tall = Root.parent != null ? Root.parent.layout.height : float.NaN;
-                    if (!float.IsNaN(tall) && tall > 0) scale = Mathf.Max(1, Mathf.Min(scale, tall * 0.5f / mh));
-                }
-                view.style.width = mw * scale;
-                view.style.height = mh * scale;
-                vw = mw * scale;
-                vh = mh * scale;
+                if (portrait) h *= 1 - PortraitDrawer;
+                else w -= DrawerWidth;
             }
-            else
+            view.style.left = CardPad;
+            view.style.top = CardPad;
+            view.style.width = Mathf.Round(w);
+            view.style.height = Mathf.Round(h);
+            Ui.Show(mini, !drawerOpen);
+            view.schedule.Execute(() =>
             {
-                view.style.width = StyleKeyword.Null;
-                view.style.height = StyleKeyword.Null;
-                if (float.IsNaN(vw) || vw <= 0) return;
-                scale = Mathf.Max(FoldedScale, Mathf.Ceil(vw / mw)); // the strip is always covered end to end
-            }
-            canvas.style.width = mw * scale;
-            canvas.style.height = mh * scale;
-            marker.style.width = 12 * scale;
-            marker.style.height = 16 * scale;
-            Pan(scale, vw, vh);
-        }
-
-        float lastScale = FoldedScale;
-        int panTile = WorldMap.Tile(9, 11);
-
-        void Pan(float scale, float vw, float vh)
-        {
-            lastScale = scale;
-            if (expanded) { canvas.style.left = 0f; canvas.style.top = 0f; return; }
-            int f = panTile;
-            float tile = TilePx * scale;
-            float mw = WorldMap.Cols * tile, mh = WorldMap.Rows * tile;
-            float x = vw / 2 - (WorldMap.Col(f) + 0.5f) * tile;
-            float y = vh / 2 - (WorldMap.Row(f) + 0.5f) * tile + tile * 0.4f; // a little low: the pennant stands above
-            x = Mathf.Min(0, Mathf.Max(vw - mw, x));
-            y = Mathf.Min(0, Mathf.Max(vh - mh, y));
-            canvas.style.left = Mathf.Round(x);
-            canvas.style.top = Mathf.Round(y);
+                if (!viewSet) { FitHome(); return; }
+                // Keep what was in the middle in the middle as the view changes size.
+                if (!float.IsNaN(oldW) && oldW > 0) { panX += (ViewW - oldW) / 2; panY += (ViewH - oldH) / 2; }
+                ApplyView();
+            });
         }
 
         int openNodes, openVersion;
@@ -382,9 +356,10 @@ namespace Lemrov.Unity.UI
             // The pick follows the survey: once the picked tile is charted and the node moves on, show the new target.
             if (target != lastTarget)
             {
-                if (picked == lastTarget) picked = Cartography.NoTile;
+                if (picked == lastTarget && picked != Cartography.NoTile && target != Cartography.NoTile) picked = target;
                 lastTarget = target;
             }
+            if ((picked != Cartography.NoTile) != drawerOpen) SetDrawer(picked != Cartography.NoTile);
             int surveyed = 0;
             foreach (var kv in st.MapSurveys) surveyed += kv.Value * (kv.Key + 1);
             foreach (var kv in st.PoiProgress) surveyed += kv.Value * 7;
@@ -397,40 +372,39 @@ namespace Lemrov.Unity.UI
                 openNodes = 0;
                 foreach (var n in skill.Nodes) openNodes = openNodes * 3 + (game.NodeLocked(n) ? 0 : 1);
             }
-            if (new Stamp().Add(st.MapCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)openNodes).Changed(ref mapStamp))
+            RefreshFog();
+            if (new Stamp().Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)openNodes)
+                .Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Changed(ref mapStamp))
                 RedrawTiles(target);
-            int focus = Focus();
-            if (target != Cartography.NoTile || picked == Cartography.NoTile) panTile = focus;
-            if (new Stamp().Add(panTile).Add(expanded).Changed(ref panStamp))
-            {
-                float vw = view.layout.width, vh = view.layout.height;
-                if (!float.IsNaN(vw) && vw > 0) Pan(lastScale, vw, vh);
-            }
             RefreshCaption(target);
+            RefreshProgress();
+            RefreshQueue();
             if (new Stamp().Add(st.MapAutoExplore).Changed(ref autoStamp))
             {
                 autoOn.EnableInClassList("selected", st.MapAutoExplore);
                 autoOff.EnableInClassList("selected", !st.MapAutoExplore);
             }
-            if (expanded) RefreshInfo(focus, target);
-            if (expanded) RefreshTimer(focus, target);
+            if (drawerOpen) RefreshInfo(picked, target);
+            if (drawerOpen) RefreshTimer(picked, target);
         }
 
         void RedrawTiles(int target)
         {
             var st = game.State;
-            int focus = Focus();
             for (int t = 0; t < WorldMap.Tiles; t++)
             {
                 var el = tiles[t];
+                if (el == null) continue; // still in the fog
                 var s = StateOf(t);
+                bool sea = WorldMap.IsSea(t);
+                el.EnableInClassList("sea", sea);
                 el.EnableInClassList("charted", s == TileState.Charted);
                 el.EnableInClassList("reach", s == TileState.Reach);
                 el.EnableInClassList("reach-locked", s == TileState.ReachLocked);
                 el.EnableInClassList("fog", s == TileState.Fog);
                 el.EnableInClassList("target", t == target);
                 el.EnableInClassList("picked", t == picked);
-                int done = WorldMap.Chartable(t) ? Cartography.Surveys(st, t) : 0;
+                int done = Mappable(t) ? Cartography.Surveys(st, t) : 0;
                 var poi = s == TileState.Charted ? FoundPoi(t) : null;
                 bool explored = Cartography.PoiExplored(st, poi);
                 if (poi != null && !explored) done = Cartography.PoiProgress(st, poi);
@@ -443,12 +417,12 @@ namespace Lemrov.Unity.UI
                 el.EnableInClassList("poi-open", poi != null && Cartography.PoiOpen(game.Content, st, poi));
                 el.EnableInClassList("surveyed", done > 0 || t == target);
                 if (bars[t] != null)
-                    bars[t].style.width = Length.Percent(100f * done / Cartography.SurveysToChart(game.Content, t));
+                    bars[t].style.width = Length.Percent(Mathf.Min(100f, 100f * done / Cartography.SurveysNeeded(game.Content, game.State, t)));
                 string hint = Hint(t, s);
                 if (hint != hints[t]) { hints[t] = hint; HoverCard.Hint(el, hint); }
             }
             // The pennant stands on the tile being surveyed, else the picked one.
-            int at = target != Cartography.NoTile ? target : focus;
+            int at = target != Cartography.NoTile ? target : Rest();
             marker.style.left = Length.Percent(100f * (WorldMap.Col(at) + 0.5f) / WorldMap.Cols);
             marker.style.top = Length.Percent(100f * (WorldMap.Row(at) + 0.6f) / WorldMap.Rows);
             marker.EnableInClassList("idle", target == Cartography.NoTile);
@@ -457,8 +431,9 @@ namespace Lemrov.Unity.UI
         string Hint(int t, TileState s)
         {
             string name = PlaceName(t) + " (" + Coord(t) + ")";
-            var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
+            var n = Mappable(t) ? NodeAt(t) : null;
             var poi = s == TileState.Charted ? FoundPoi(t) : null;
+            int lvl = n != null ? Cartography.TileLevel(game.Content, t) : 0;
             if (poi != null)
             {
                 if (Cartography.PoiExplored(game.State, poi)) return poi.Name + " (" + Coord(t) + "): explored";
@@ -468,8 +443,8 @@ namespace Lemrov.Unity.UI
             switch (s)
             {
                 case TileState.Charted: return name + ": charted";
-                case TileState.Reach: return name + ": in reach (Lv " + n.LevelRequired + "). Click to survey it";
-                case TileState.ReachLocked: return name + ": " + (game.NodeLockReason(n) ?? "locked");
+                case TileState.Reach: return name + ": in reach (Lv " + lvl + "). Click to " + (WorldMap.IsSea(t) ? "chart it (Sailing)" : "survey it");
+                case TileState.ReachLocked: return name + ": " + (game.NodeLockReason(n) ?? Cartography.TileLock(game.Content, game.State, t) ?? "locked");
                 case TileState.Fog: return name + ": uncharted. Chart the land next to it first";
                 default: return name;
             }
@@ -483,16 +458,20 @@ namespace Lemrov.Unity.UI
             int done = target == Cartography.NoTile ? 0 : Cartography.Surveys(game.State, target);
             var exploring = target != Cartography.NoTile && Cartography.Charted(game.State, target) ? game.Content.PoiAt(target) : null;
             if (exploring != null) done = Cartography.PoiProgress(game.State, exploring);
-            if (!new Stamp().Add(active).Add(target).Add(done).Add(picked).Changed(ref captionStamp)) return;
+            if (!new Stamp().Add(active).Add(target).Add(done).Add(picked).Add(queueMode).Changed(ref captionStamp)) return;
             string text;
-            if (active != null && exploring != null)
-                text = exploring.Verb + " (" + Coord(target) + ") · " + done + " / " + Cartography.PoiSurveys(game.Content, exploring);
+            if (queueMode)
+                text = "Click tiles to queue them, in order · click a queued tile to take it out";
+            else if (active != null && exploring != null)
+                text = exploring.Verb + " (" + Coord(target) + ") · " + done + " / " + Cartography.PoiSurveysNeeded(game.Content, game.State, exploring);
+            else if (active != null && target != Cartography.NoTile && WorldMap.IsSea(target))
+                text = "Charting the waters (" + Coord(target) + ") · " + done + " / " + Cartography.SurveysNeeded(game.Content, game.State, target);
             else if (active != null && target != Cartography.NoTile)
-                text = "Surveying " + active.Name + " (" + Coord(target) + ") · " + done + " / " + Cartography.SurveysToChart(game.Content, target);
+                text = "Surveying " + active.Name + " (" + Coord(target) + ") · " + done + " / " + Cartography.SurveysNeeded(game.Content, game.State, target);
             else if (active != null)
                 text = "Patrolling the " + active.Name + ": nothing left in reach to chart";
             else
-                text = "Click a gold-edged tile, then click it again to survey it";
+                text = picked != Cartography.NoTile ? PlaceName(picked) + " · tile " + Coord(picked) : "Click a gold-edged tile · drag to move, scroll to zoom";
             Ui.SetText(caption, text);
         }
     }

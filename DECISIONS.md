@@ -12,6 +12,282 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Quest details open in a pop-up
+- Decision: in portrait, the Quests page shows only the quest list; clicking a quest opens its details in a pop-up that can be read or closed. Landscape keeps the list and the quest side by side.
+- Why: the list plus the detail took up too much space in portrait mode; landscape has room for both.
+- Rejected: not given.
+
+## 2026-12-20: A dock-chores backdrop (mockups/dock-chores-backdrop)
+- Decision: build the mockup as is: while a dock chore runs, the merchant ship stays moored at a busy pier (gangplank,
+  kegs, crates) and a small deckhand in a red cap loops the chore, following the time of day.
+- Why: "Build it as is", then "merge after".
+- Rejected: a closer view with a bigger deckhand (offered as the alternative).
+
+## 2026-12-20: A quick UI tour after First Day
+- Decision: build `mockups/ui-tour`: Hale offers a tour once First Day is finished ("Want a tour? I'll make it quick,
+  I promise."), three spotlight stops (animation bar, nodes, click to speed up), replayable from Settings → General.
+  The click stop lights the whole animation bar, not just the node in it.
+- Why: the owner wants it "super quick and concise", with their own lines for now; "highlight the whole animation bar
+  instead of just the rock, cause you can click that".
+
+## 2026-12-20: Sailing dock chores push the crew jobs back (mockups/sailing-dock-chores)
+- Decision: five dock chores open Sailing (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4, Loading the
+  Ship 6, Tarring the Hull 8), and the Harbour Ferry Shiphand moves from Lv 1 to 10 and the Fishing Boat Shiphand
+  from Lv 10 to 15, so you work the quay before any ship takes you on. Built as mocked up, except the odd finds:
+  the side-source rule (other skills' materials at 50-75% of their own rate) rules out a 5% feather, flax, material or
+  coal, so the chores pay coins only, with the kegs' tip.
+- Why: the owner asked for menial level-1 jobs "before you can use the ships at all", then picked "push them back" and "build dock chores".
+- Rejected: keeping the ferry at 1 and the fishing boat at 10 with the chores as side options.
+
+## 2026-12-20: Daily tasks become a page in Activity
+- Decision: Daily tasks leave the top bar and become a full page (not a pop-up) under the sidebar's Activity section.
+- Why: asked what else belongs in Activity; Daily was the one suggested, and the owner chose a full page over keeping
+  the window ("make daily a full page in activity and merge it").
+- Rejected: a sidebar entry that opens the old pop-up window.
+
+## 2026-12-20: Teach the tea button with a highlight and an arrow
+- Decision: when the player is first stunned (caught) thieving, highlight the tea button and point an arrow at it;
+  it never goes away until they click the button.
+- Why: "add a highlight to the tea bar and an arrow when the player first gets stunned and it never goes away until
+  they click the tea button".
+
+## 2026-12-20: Home moves into the sidebar's Activity section
+- Decision: Home leaves the top bar and becomes a sidebar entry under Activity, after Trading Post, hidden until the
+  Abandoned Shack is found (portrait: the More tile, hidden the same way).
+- Why: asked "should i move the player home to activity?", agreed with the suggestion ("yes do that and merge it").
+
+## 2026-12-20: Sidebar: Queue as a button, one Combat section
+- Decision: mockup B (`mockups/sidebar-combat`): Queue becomes a button under the profile; Combat gets its own section
+  (the Combat page, then the four combat skills) near the top. With a change: "Town" is renamed "Activity" and holds
+  the Reaper's Hall (once unlocked) with Bank, Shop and Trading Post.
+- Why: the owner asked whether Combat belonged in Exploration with Queue as a button; picked B ("do B, but rename
+  town to activity and put the reapers hall there for when its unlocked").
+- Rejected: A (Combat and Reaper's Hall inside Exploration, combat skills left at the bottom).
+
+## 2026-12-20: Thieving's tea becomes a scene icon
+- Decision: move the Tea card off the Thieving page into a slot icon on the scene (top right), opening a Tea window,
+  like the censer and the compost bin.
+- Why: "move the tea header into a button on the animation bar, similar to the compost bin and censor".
+
+## 2026-12-20: Wiki gets a results grid and a slim page card
+- Decision: build mockup A (`mockups/wiki-compact`): results as a 3-column grid with kind filter chips, the page as a
+  slim card only as tall as its content, plain facts as tiles.
+- Why: "the wiki can look better, it doesnt need such a big box on the right".
+- Rejected: B, the results list with a short wide page card and related links under it.
+
+## 2026-12-20: Crafting's backdrop becomes a workshop with day and night and a cat
+- Decision: build the "Crafting skill background mockup" (a Claude artifact) into the game as Crafting's backdrop: a
+  detailed workshop (pegboard of tools, shelves of pots, glass and cloth, a hide on a frame, spinning wheel, workbench
+  with a half-carved bow and totem, barrel of staves, lantern, rug) with the changes asked for on the mockup: no game
+  UI on it; the sun and moon move as on the other backgrounds (rise behind the sill, arc over, set behind the other
+  side, as the library's windows) and the light shafts follow them with no jump when a day ends; and a cat that naps
+  with z's, wakes, stretches, walks round sniffing, jumps on the bench, then to the window to look out and nap, and goes
+  back to its napping spot.
+- Why: asked for "a fancy skill background behind the nodes for the crafting skill ... very detailed ... a night/day
+  cycle through the window with a light ray", commented the changes on the mockup, then "build, merge".
+- Rejected: the old plain workshop; the mockup's first sun and moon (a circle round the window) and its sweeping ray.
+## 2026-12-20: Sailing's scene slides from the dock to the sea
+- Decision: leaving port, the harbour slides out of the scene as the open sea slides in (the sea comes from the right;
+  back to port the harbour comes from the left), in place of the cross-fade. Sailing's scene shows brighter, as
+  Farming's (45%; its cards' blurs too), where other skills' scenes show at 20%.
+- Why: "the sailing background is too washed out and the transition from the dock to the sea is not smooth".
+- Rejected: the cross-fade; Sailing as dim as the other scenes.
+
+## 2026-12-20: Construction is learned at the Abandoned Shack
+- Decision: Construction is an unlock skill. Cartography finds the Abandoned Shack (a point of interest); exploring it
+  teaches Construction and makes the shack your home, in ruins. The first four Construction recipes repair it once each,
+  in order (floor, walls, roof, door); furniture and placing open after the last, when the shack becomes the Hall. The
+  shack goes where the Old Barn was (7,10, Cartography 5); the barn moves to the forest east of camp. Approved the
+  mockup (`mockups/construction-unlock`). Builders from old saves keep their house.
+- Why: the house should be claimed, not given or bought; it gives Cartography an early payoff and the house a story.
+  Placement: "put it where the old barn is and move the old barn into the forest spot".
+- Rejected: buying the house with coins; the shack near camp (11,12) or in the forest (12,10). The forest spot (12,10)
+  holds the Ruined Watchtower, so the barn went one tile south, 12,11.
+
+## 2026-12-20: Husbandry's backdrop is the inside of a barn
+- Decision: build `mockups/husbandry-barn` as Husbandry's skill backdrop: a barn with pens of cows, pigs, sheep and hens
+  (all moving), hay lofts, the big door open on the yard with a dirt path and trees, a shelf over the door, pots on the
+  right loft, a ginger barn cat with a daily round (doze, cross the door shelf, at its bowl: look around, eat, look
+  around, lick a paw, go back and lie down), a swallow, and a day/night cycle (the yard, the light shafts, the barn's
+  light, lanterns lit at night).
+- Why: owner asked for "a fancy animated skill background for the husbandry skill... the inside of a barn, with a few
+  pens of animals", then by comments: the cat walking the shelves and jumping to a new shelf over the doorway, its food
+  bowl routine, hens with necks, a day/night cycle, a dirt path and trees, pots instead of sacks, no lone bale, no
+  "weird circles"; then "build the barn backdrop into the game, merge".
+- Rejected: the old pasture at dusk.
+
+## 2026-12-20: Farming's backdrop shows brighter than the others
+- Decision: Farming's living farm shows at 28% strength behind the node list (its cards' blurs too), where the other
+  skills' scenes show at 20%.
+- Why: in game it looked "way too washed out"; after the fix made it as dim as the other scenes, the owner picked
+  "Make farm brighter"; at 45% it was "a little too bright now, it needs that opaque solid color over it", and at 35% "a bit darker still".
+- Rejected: keeping it as dim as the other backdrops.
+
+## 2026-12-20: Farming's backdrop becomes a living farm
+- Decision: build `mockups/farm-day-night` into the game as Farming's backdrop: an animated farm with the day/night
+  cycle (sun and moon, varied drifting clouds, turning windmill, wheat in the wind, chimney smoke, hens, birds, dawn
+  mist, lit windows, a lantern, owl and fireflies at night), with the changes asked for on the mockup: no hay bales,
+  pumpkins behind the fence, a fancier scarecrow, a crow that now and then lands on its shoulder and sits a while, a
+  cow that walks in slowly, grazes by the fence and leaves, a dirt path up to the windmill (not through the wheat),
+  more kinds of trees at the back and trees on the windmill's hill.
+- Why: asked for "a fancy detailed farming skill background thats animated with day/night cycle. and motion", commented
+  the changes on the mockup, then "build the farm backdrop into the game, merge after".
+- Rejected: the old still farmland at sunrise.
+
+## 2026-12-20: A bigger world map; Sailing charts the sea
+- Decision: the Cartography map becomes one 60x45 world with the old map ("Homeland") in the middle, scrolled and zoomed,
+  with fog over what you haven't reached (mockup `mockups/big-map`, approved). Past Homeland, levels climb with distance.
+  Sailing charts the sea from its Skipper rank (tier 2), the deep sea from Captain; reaching new land is a landfall.
+- Why: the owner wants Sailing in the new Exploration section and wants it to really explore, and wants a map that can
+  keep expanding. They asked whether to switch scenes at the border or make one bigger map to scroll and zoom, and
+  picked the bigger map; sea exploring should come later in Sailing, after its second rank.
+- Rejected: regions joined at the edges with a scene switch (needs content on every side, or sides that don't line
+  up); regions unlocked in a fixed order whatever the direction.
+
+## 2026-12-20: Cartography shop: the Spyglass is gear, plus three upgrades
+- Decision: build `mockups/cartography-shop` v3. Cartography's Spyglass stops being a stacking tool upgrade and becomes
+  an item worn in the weapon slot of its gear set, sold in the Gear column (only the worn one counts, so each tier
+  holds the full bonus: +10% speed and 3% fewer surveys a tile per tier). Signal Flags, Drafting Table and Fixative
+  Ink go under Upgrades. Spyglasses already bought become items (the best put in the Cartography set).
+- Why: asked to "mockup some cartography upgrades in the shop"; then "turn the surveyor chain into a spyglass", "these
+  all can go under 'upgrades', they dont need a new section", "make the spyglass an equipable 'weapon' slot, and move
+  it to gear", then "Build it". Numbers are Claude's proposal.
+- Rejected: a separate MAP ROOM column; a Surveyor's Chain line (its survey cut moved onto the spyglass).
+
+## 2026-12-20: Cartography reward slots
+- Decision: the drawer's point-of-interest rewards become a REWARD section title ("one-time", "found" once explored)
+  over item slots: the icon in a well, the amount on a gold badge, the name under it, the XP as the last slot.
+- Why: owner: "make the 'rewards' section look better".
+
+## 2026-12-20: Exploration section in the sidebar
+- Decision: a new "Exploration" skill section holds Cartography and Questing, placed above Gathering. Sidebar only:
+  Cartography stays a gathering skill in the rules.
+- Why: not given.
+
+## 2026-12-20: Cartography drawer clicks work faster
+- Decision: while the drawer's tile is the one being surveyed or explored, a click anywhere on the drawer works faster,
+  like its Survey Faster ribbon.
+- Why: owner: "make it so you can click the entire node window to 'survey faster'".
+
+## 2026-12-20: Cartography map-first layout and tile queue
+- Decision: built the approved mockup (`mockups/cartography-rework`). The map is the centrepiece and opens maximized;
+  the node section headers (Home Lands, Wild Lands, Far Lands) are gone; clicking a tile shows its node in a drawer on
+  the right; the Map table is a header button that opens a window. Added a tile queue: a line of tiles set on the map,
+  worked in order across lands; Auto explore keeps doing what it did, taking over once the queue is empty.
+- Why: owner: "make it so the map is the main centerpiece and starts maximized. there are no more node headers, the
+  node shows up on the right side when you click a plot of land to explore. the treasure map are a button that open a
+  window"; approved with "Build this layout"; then "add an option to queue up tiles to explore. auto explore does what
+  it normally does but the queue follows a line of tiles that you set".
+
+## 2026-12-20: Attack speed follows the style's level
+- Decision: Melee attacks every 3.0s at level 1 down to 2.0s at 99 (straight line), Archery and Sorcery in proportion
+  (2.5s-1.67s, 3.75s-2.5s), so today's speeds land around level 50. A floor of 1.0s on any attack. Weapons and gear
+  that change speed come later. Drop rates stay as they are (owner: "no keep the drop rates").
+  The Training Yard dummies are exempt from the 50% signature-material floor (owner: "Exempt the dummy"; the slower
+  level-1 swings left the Armoured Dummy's ore at 48%).
+  The Astral Titan's max hit goes 330 → 350 so it still kills a level-99 player without armour (owner: "Titan max hit 350").
+- Why: owner: "combat attack times should be based on your respective combat skill level"; picked Claude's suggested
+  numbers ("Build attack speed").
+
+## 2026-12-20: Monster cards: tale of the tape, no kill-time estimate, Loot above Fight
+- Decision: build mockups/combat-card option A. The odds box becomes a "tale of the tape": YOU · VS · IT, then hit
+  chance, damage and speed for both sides, a gold gem marking the side with the edge. The time-per-kill bar is removed;
+  XP per kill becomes a stat chip. Loot spans the card with a full-width Fight under it, like a skill node. While
+  fighting, a bar shows the monster's HP (Claude's addition, shown in the mockup). The wiki keeps its time per kill.
+- Why: owner: "i dont want it to calculate the average time to kill", "i want it to show their attack speed too", "i
+  want the combat nodes to look like the skill nodes where its the loot above the fight button", "make the 'you hit'
+  'it hit' window look better and make more sense"; picked "Build A".
+- Rejected: B (a box per side, "two corners").
+
+## 2026-12-20: Leather and robes by the hide; charted nodes don't pace recipes
+- Decision: leather and robes take 4s per hide or cloth (coif 4s, chaps 8s, body 12s), like Smithing's per-bar rule,
+  XP per piece kept. Charted-land nodes no longer count when a recipe's time is paced off its inputs, unless nothing
+  else gathers the item (mint), so yew bows and staves take longer than maple ones.
+- Why: owner: "also do 2 and 3" (the audit's leather/robes and yew-vs-maple items).
+
+## 2026-12-20: Processing audit: dishes on one curve, teas tiered, potions 10-30s
+- Decision: Cooking's dishes (fish, meat, meals) all follow one level curve, 3.4s at 1 to 10.5s at 99 (rising fastest
+  early, like the fish), instead of following their ingredients, which left farm and pen dishes 3x quicker than fish.
+  Teas keep their written times, 2s rising each tier to 4.4s. Potions take 10s at level 1 rising evenly to 30s at 95.
+  XP per hour kept everywhere. Butchering keeps its times (Claude's call; not raised).
+- Why: owner: "i want potions to take between 10 and 30 seconds to brew"; "i want teas tiered better"; "fix the cooking
+  issue" (dishes from farm and pen produce weren't paced, so at level 60 fish took 9.4s and beef 3.5s).
+- Not taken up from the audit: flat 6.9s combination glyphs (leather/robes and yew followed in the next entry).
+
+## 2026-12-20: Shop Skills tab starts expanded in portrait
+- Decision: in portrait, the Skills tab's groups (Skill upgrades, Crew, Gear) and their sections start open instead of
+  closed (a fold the player closed stays closed).
+- Why: not given.
+
+## 2026-12-20: Gathering and Smithing time audit fixes
+- Decision: from an audit of node times. Forging anything takes 1.5x the time to smelt all its bars (a platebody 5x a
+  sword), replacing the "quarter per extra bar" middle ground. Copper Lockpicks (4) and Copper Nails (5) are added and
+  the bronze ones move to 13 and 15; the Farmhouse Chest takes copper picks, the Wall Shelf and Plain Table copper
+  nails. Iron items keep iron bars and move past iron smelting (Wheelbarrow 21, Iron Lockpick 23, Mine Cart 25, Iron
+  Stove 27). Astralite gear 92/94/96/98, platebody 99. Tree XP smoothed (Oak, Willow, Maple, Yew, Old-Growth Yew,
+  Ironwood) and the Silverbark Tree made 5.5s so it isn't slower than Maple (Silverbark Thicket 8.9s to stay ~62% of
+  it). Copper Hills Seam 15 XP, above the Iron Rock's rate.
+- Why: owner: "smithing should have consistent times" ("the time to smith anything from any bar is 1.5x the amount of
+  the time it took to smelt all the bars for that recipe"); "move bronze lockpicks and nails up"; picked copper picks
+  and nails at 4/5; for iron items "Keep iron, move to 20+"; "fix astralite"; "fix the other tree issues"; "fix copper seam".
+- Kept as they are (owner): totem times ("very good exp sources and you can craft a bunch and have them for a long
+  time"); the mining time zigzag ("gold and silver are jewelry metals and the other ones take into account the coal");
+  Birch ("gives bark for scripts"); the 2s to 4s Mining jump at level 10.
+- Rejected: copper picks only, bronze moved up; iron workplaces on bronze bars.
+
+## 2026-12-20: Totems: one per wood, wood + gem, no tiers
+- Decision: drop totem tiers I-V. Each wood makes one skilling and one bone totem in one step from logs, feathers/bones
+  and one gem paired with the wood (normal none, oak/willow amethyst, maple sapphire, yew emerald, ironwood ruby,
+  elderwood diamond). Bonus is the old tier V's (+5% to +20%). Charges raised to 500-2,000 (proposed by Claude so
+  the craft pays for itself; owner confirmed). Max speed bonuses cut elderwood's 10 minutes to ~2 min solo, ~20s with
+  workers: kept (owner: "if you get to that level of quick crafting then you're already high enough level to where
+  these totems are important"). Old tiered totems become their wood's totem.
+- Why: 70 overlapping totems and a long upgrade chain; gems now come steadily. Owner picked "each wood pairs with one
+  gem" for simplicity ("Do option 2").
+- Craft time: wooden 30s up to elderwood 10 minutes (owner: "I want the elder wood totem to take 10 minutes to craft
+  and the wood totem to take 30 seconds. Scale the rest between those"; replaces an earlier +5s a wood). Claude picked
+  a geometric scale (x1.65 a wood: 30s, 50s, 80s, 2m15s, 3m40s, 6m05s, 10m) and XP per craft scales with the time.
+- Rejected: wood sets the bonus and gem sets the charges (35 recipes or a gem picker, 35 items); keeping tiers I/III/V.
+
+## 2026-12-20: Gem rocks give a gem every swing
+- Decision: each gem rock gives its gem every action, at amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.
+  XP and coins per hour kept: gem prices drop by the same factor (8-26x). Gem drops elsewhere stay as they were (owner:
+  "I don't want gem drops from elsewhere to be adjusted"), so gems are exempt from the side sources' 50-75% minimum
+  and never a monster's signature material. Jewellery stays at a flat 4s (not paced off the gem).
+- Why: owner asked whether to keep a gem chance or give a gem every action; picked every action with those times.
+- Rejected: faster rocks with a higher gem chance; 8s to 20s per gem.
+
+## 2026-12-20: Jewellery: one bar and one gem, 4s
+- Decision: every piece of jewellery is one bar plus one gem and takes 4s: amulets 1 bar + 1 gem, pendants 1 bar (like
+  bands), the Gold Ring 1 gold bar, gem rings a gold ring + 1 gem (was 5s). XP per piece unchanged.
+- Why: owner: "I just want one bar for each piece of jewelry plus the gem. So make all jewelry the same craft time of 4s"
+  (over giving jewellery the forging time rule).
+- Also: silver and gold take 4s each to mine and to smelt ("I want gold and silver to take 4s each for mining and
+  Smithing").
+
+## 2026-12-20: Smithing times: a gentle tier curve, forging never quicker than its bar
+- Decision: smelting gets a written curve, a little slower each tier (copper 3.0s up to astralite 6.0s), instead of
+  following how long the ore takes to mine. Forging takes 1.5x its bar's smelt time, plus a quarter of that per extra bar
+  (sword 1x, platebody 2x), paying each bar's smelting XP. Owner first asked for "50% slower than the bar no matter
+  what item it is", then picked this "middle ground" so multi-bar items don't give 5x a sword's XP per hour. Covers gear, lockpicks, nails and workplaces.
+- Why: owner asked "Does it make sense that a sword takes less time to make than the bar it's made from?"; then "I
+  don't want steel to take that long in general" and "I like the idea of higher levelled stuff taking a bit longer but
+  I don't think it should be that much of a disparity".
+- Coal: "I want coal to be fast since it's not an ore. I just want it to have less exp than most options." Coal Rock
+  2.0s and 5 XP (2.5 XP/s, below the ores at its level), Deep Coal Seam 6.0s and 18 XP; coal sells for 3.
+- Coal per bar: 1 for every coal bar (steel, duskite, starforged, aurorite, astralite; was 2/2/3/4/5; aurorite and
+  astralite went 2 → 1 on the owner's "Give aurite and astralite one coal"), to smooth mining time per bar.
+  Owner: "I don't like how the time for steel jumps up so much"; asked to change the amount per bar, not remove coal
+  or change mine times.
+- Copper and tin ore mine in 2s each (bronze's ore 4s), and copper bars smelt in 2s; bronze bars smelt in 4s; iron ore mines and iron bars smelt in 4s (owner's call).
+- Steel takes 6s to mine (ore + coal) and 6s to smelt, and each tier after adds 0.5s to both, up to astralite at 9s
+  ("Make steel 6 to mine and smelt. Then scale the rest up from there, up until 9 seconds"). Ore rock times were set to
+  hit those totals with the coal counts as they are; starforged couldn't (it shared starsteel's ore
+  and added a coal), so it got its own ore: Skyshard Ore from a level 70 Skyshard Rock (6s + 2s coal = 8s). Owner:
+  "Give its own ore" (over removing its coal).
+- Rejected: forging = bars × smelt time (a platebody 5x a sword); smelt times paced off mining (steel 20s, coal alloys
+  2-3x their neighbours); Melvor's flat 2s for everything.
+
 ## 2026-12-19: Shop tabs: "Buy items" becomes "Skills", gear sits with its skill
 - Decision: the shop's Buy items tab is renamed Skills. All gear lives under its skill: the combat training sword and
   armour sets move from Supplies into the Gear column of Melee, Archery and Sorcery on the Skills tab, beside where

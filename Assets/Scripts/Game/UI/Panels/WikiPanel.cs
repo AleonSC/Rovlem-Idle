@@ -6,8 +6,9 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// In-game wiki: type anything, results update as you type (left), the chosen page shows on the
-    /// right with every fact from <see cref="Wiki"/>. Linked rows open that page; Back walks the history.
+    /// In-game wiki: type anything, results update as you type (a grid of tiles, narrowed by the kind chips), the chosen
+    /// page shows as a slim card on the right with every fact from <see cref="Wiki"/>: plain numbers as tiles, linked rows
+    /// as rows that open that page; Back walks the history. With no page open the card hides and the grid takes the width.
     /// The page's values (owned, kills, proficiency) update in place, looked at again when what they come from moves (the
     /// bank, stats, levels; checked twice a second, and every few seconds regardless); it is rebuilt only when its layout changes.
     /// </summary>
@@ -24,6 +25,9 @@ namespace Lemrov.Unity.UI
         readonly Carousel pageScroll, resultsScroll;
         readonly Button back;
         readonly List<WikiEntry> history = new List<WikiEntry>();
+        /// <summary>The kind chips (Everything first, its userData null); <see cref="filter"/> is the picked kind.</summary>
+        readonly List<VisualElement> filters = new List<VisualElement>();
+        WikiKind? filter;
         string lastQuery;
         WikiEntry current;
         Throttle pageCheck, pageForce;
@@ -38,7 +42,6 @@ namespace Lemrov.Unity.UI
 
             VisualElement titleRow, headCol;
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("wiki"), 0, "Wiki"), "Wiki", out titleRow, out headCol));
-            headCol.Add(Ui.Text("Search any item, skill, node, monster, pet or upgrade.", "dim", "small", "wiki-subtitle"));
 
             var box = Ui.Div("wiki-search");
             box.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Search", "wiki-search-icon"));
@@ -50,6 +53,15 @@ namespace Lemrov.Unity.UI
             box.Add(placeholder);
             box.Add(Ui.Btn("Clear", () => SetQuery(""), "btn-ghost", "btn-small"));
             Root.Add(box);
+
+            var chips = Ui.Div("chip-row", "wiki-filters");
+            chips.Add(Filter("Everything", wiki.Entries.Count, null));
+            foreach (WikiKind k in Enum.GetValues(typeof(WikiKind)))
+            {
+                int n = wiki.Count(k);
+                if (n > 0) chips.Add(Filter(KindName(k), n, k));
+            }
+            Root.Add(chips);
 
             split = Ui.Div("wiki-split");
             var left = Ui.Div("wiki-results-col");
@@ -64,12 +76,46 @@ namespace Lemrov.Unity.UI
             back = Ui.IconTextBtn("chevron_left", "Back", GoBack, "btn-ghost", "btn-small", "wiki-back");
             right.Add(back);
             right.Add(Ui.CloseBtn(ClosePage, "Close page", "wiki-close"));
-            pageScroll = new Carousel("panel-scroll");
+            pageScroll = new Carousel("panel-scroll", "wiki-page-scroll") { FitContent = true };
             page = Ui.Div("wiki-page");
             pageScroll.Add(page);
             right.Add(pageScroll);
             split.Add(right);
             Root.Add(split);
+        }
+
+        VisualElement Filter(string name, int count, WikiKind? kind)
+        {
+            var chip = Ui.Div("chip", "wiki-filter");
+            chip.Add(Ui.Text(name, "chip-label"));
+            chip.Add(Ui.Text(count.ToString(), "chip-label", "wiki-filter-count"));
+            chip.userData = kind;
+            chip.EnableInClassList("selected", kind == null);
+            Ui.OnClick(chip, e => SetFilter(kind));
+            filters.Add(chip);
+            return chip;
+        }
+
+        void SetFilter(WikiKind? kind)
+        {
+            filter = kind;
+            foreach (var c in filters) c.EnableInClassList("selected", (WikiKind?)c.userData == kind);
+            lastQuery = null; // rebuild the results
+        }
+
+        static string KindName(WikiKind k)
+        {
+            switch (k)
+            {
+                case WikiKind.Item: return "Items";
+                case WikiKind.Skill: return "Skills";
+                case WikiKind.Node: return "Nodes";
+                case WikiKind.Monster: return "Monsters";
+                case WikiKind.Pet: return "Pets";
+                case WikiKind.Upgrade: return "Upgrades";
+                case WikiKind.Quest: return "Quests";
+                default: return "Topics";
+            }
         }
 
         /// <summary>Open with a query (top-bar search) or a specific entry (e.g. "Open in wiki" from the bank).</summary>
@@ -121,10 +167,10 @@ namespace Lemrov.Unity.UI
         {
             results.Clear();
             resultsScroll.ScrollToStart();
-            var found = wiki.Search(q, MaxResults);
-            Ui.SetText(resultCount, q.Trim().Length == 0 ? "Everything (" + wiki.Entries.Count + ")" : found.Count == 0 ? "No matches" : found.Count + (found.Count == MaxResults ? "+" : "") + " results");
+            var found = wiki.Search(q, MaxResults, filter);
+            Ui.SetText(resultCount, q.Trim().Length == 0 ? (filter.HasValue ? KindName(filter.Value) : "Everything") + " (" + (filter.HasValue ? wiki.Count(filter.Value) : wiki.Entries.Count) + ")" : found.Count == 0 ? "No matches" : found.Count + (found.Count == MaxResults ? "+" : "") + " results");
             if (found.Count == 0)
-                results.Add(Ui.Text("Nothing called \"" + q.Trim() + "\". Try part of a name, a skill or a monster.", "dim", "empty-text"));
+                results.Add(Ui.Text("Nothing called \"" + q.Trim() + "\"" + (filter.HasValue ? " in " + KindName(filter.Value) : "") + ". Try part of a name, a skill or a monster.", "dim", "empty-text", "wiki-none"));
             foreach (var e in found)
             {
                 var entry = e;
@@ -232,37 +278,50 @@ namespace Lemrov.Unity.UI
             foreach (var s in p.Sections)
             {
                 page.Add(Banner.Section(s.Title, null, "wiki-section"));
+                VisualElement tiles = null;
                 foreach (var l in s.Lines)
                 {
                     var line = l;
-                    // Every row keeps the icon and chevron spaces, so labels and values line up across sections.
-                    var row = Ui.Div("wiki-line");
-                    if (l.Link != null)
+                    if (l.Link == null)
                     {
-                        row.AddToClassList("wiki-link");
-                        row.Add(Banner.Well(Icon(l.Link, Art.Px1), "wiki-line-well"));
-                        Ui.OnClick(row, ev => Show(line.Link, true));
+                        // A plain fact: a tile (small label, big value, the base under it), two to a row; a long value spans the row.
+                        if (tiles == null) { tiles = Ui.Div("wiki-tiles"); page.Add(tiles); }
+                        tiles.Add(Tile(l));
+                        continue;
                     }
-                    else row.Add(Ui.Div("wiki-icon", "wiki-icon-space"));
+                    tiles = null;
+                    // Every row keeps the icon and chevron spaces, so labels and values line up across sections.
+                    var row = Ui.Div("wiki-line", "wiki-link");
+                    row.Add(Banner.Well(Icon(l.Link, Art.Px1), "wiki-line-well"));
+                    Ui.OnClick(row, ev => Show(line.Link, true));
                     row.Add(Ui.Text(l.Label, "wiki-label"));
                     var v = Ui.Text("", "wiki-value");
                     SetValue(v, l);
                     pageValues.Add(v);
                     row.Add(v);
-                    row.Add(l.Link != null ? Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "wiki-chevron") : Ui.Div("wiki-chevron"));
+                    row.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "wiki-chevron"));
                     page.Add(row);
-                    if (l.Base != null)
-                    {
-                        // The same stat with no bonuses, dimmed under the "Current" row.
-                        var b = Ui.Div("wiki-line", "wiki-base-line");
-                        b.Add(Ui.Div("wiki-icon", "wiki-icon-space"));
-                        b.Add(Ui.Text("Base", "wiki-label"));
-                        b.Add(Ui.Text(l.Base, "wiki-value"));
-                        b.Add(Ui.Div("wiki-chevron"));
-                        page.Add(b);
-                    }
                 }
             }
+        }
+
+        /// <summary>Values longer than this make their tile span the card's width.</summary>
+        const int ShortValue = 12;
+
+        VisualElement Tile(WikiLine l)
+        {
+            var tile = Ui.Div("wiki-tile");
+            tile.EnableInClassList("wide", (l.Value ?? "").Length > ShortValue || (l.Base ?? "").Length > ShortValue);
+            // "Current action time" reads "ACTION TIME": the base under the value says what "current" meant.
+            var label = l.Label ?? "";
+            if (l.Base != null && label.StartsWith("Current ")) label = label.Substring(8);
+            tile.Add(Ui.Text(label.ToUpperInvariant(), "wiki-tile-label"));
+            var v = Ui.Text("", "wiki-tile-value");
+            SetValue(v, l);
+            pageValues.Add(v);
+            tile.Add(v);
+            if (l.Base != null) tile.Add(Ui.Text("base " + l.Base, "wiki-tile-base"));
+            return tile;
         }
 
         static void SetValue(Label v, WikiLine l)

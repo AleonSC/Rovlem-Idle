@@ -54,6 +54,7 @@
     --scrim-panel: rgba(18, 16, 14, 0.7);
     --hero-wall-tint: #3a3330;
     --hero-glow: rgba(217, 173, 85, 0.18);
+    --queue-fill: rgba(217, 173, 85, 0.18); /* the sidebar Queue button's progress fill */
     --home-hover: #fff2c8; /* Home: a piece under the pointer */
     --home-picked: rgba(230, 190, 90, 0.18); /* Home: the piece picked to move */
     --home-cell-line: rgba(255, 230, 160, 0.16); /* Home: Edit mode's column lines */
@@ -83,6 +84,12 @@
     --map-reach-fog: rgba(52, 48, 44, 0.32);
     --map-target: rgba(243, 205, 117, 0.28);
     --map-sea: #16324c;
+    --map-sea-edge: #5fc0dc; /* sea Sailing can chart (in reach) */
+    --map-sea-edge-dim: rgba(95, 192, 220, 0.35); /* the deep sea (a ship) */
+    --map-sea-tint: rgba(95, 192, 220, 0.12);
+    --map-sea-charted: rgba(255, 255, 255, 0.06);
+    --map-sea-tag: #1d4a5c; --map-sea-text: #bfeaf6;
+    --map-unknown: #1e1a16; /* the fog's colour (the fog itself is a texture: MapScene.View.cs) */
     --map-plate: rgba(13, 11, 9, 0.9); /* the map's hint strip and Auto explore plate */
     --map-count-fill: rgba(217, 173, 85, 0.35); /* the side panel's surveys count */
     /* Scene particles (SceneParticles.cs, "pt-*" in skills.uss): what flies off a hit. */

@@ -13,6 +13,7 @@ sailing. SailingBackdrop.cs builds the scene from the layers drawn here (Art/Voy
   vignette                          the darkened edges (backdrop_kit.finish's shade)
   beam                              the lighthouse's beam, pointing left from the middle (swept round the lamp after dark)
   gull_<0..1>                       a gull, wings up and down (they drift over by day)
+  quay, chore_<node>_<f>            the busy quay and a deckhand at each dock chore (art/dock_quay.py)
 Plus Art/Backdrops/sailing (the harbour by day, as a still), Art/BackdropBlur/sailing (its blur) and
 Art/BackdropBlur/sailing_<scenery> (each open sea by day) for the frosted cards. Keep the sizes in step with
 SailingBackdrop.cs."""
@@ -682,6 +683,11 @@ def build(blur_px):
         save(vessel_lights(kind), "lights_" + kind)
         for f in range(3):
             save(wake(kind, f), "wake_%s_%d" % (kind, f))
+    from . import dock_quay
+    save(dock_quay.quay(), "quay")
+    for node_id in dock_quay.CHORES:
+        for f in range(dock_quay.FRAMES):
+            save(dock_quay.chore(node_id, f), "chore_%s_%d" % (node_id, f))
     db = os.path.join(ART, "BackdropBlur")
     for s in SCENERY:
         # The cards' frosted glass: the scenery only. The vessel moves (and is whichever you sail), so a still one

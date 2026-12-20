@@ -44,8 +44,8 @@ namespace Lemrov
             Part("plank", "Plank", 1, 1, S("log_normal", 1)),
             Piece("wooden_stool", "Wooden Stool", 1, FurnitureKind.Floor, 1, S("plank", 3)),
             Piece("crate", "Crate", 3, FurnitureKind.Floor, 1, S("plank", 4)),
-            Piece("wall_shelf", "Wall Shelf", 6, FurnitureKind.Wall, 1, S("plank", 3), S("nails_bronze", 2)),
-            Piece("plain_table", "Plain Table", 8, FurnitureKind.Floor, 2, S("plank", 6), S("nails_bronze", 4)),
+            Piece("wall_shelf", "Wall Shelf", 6, FurnitureKind.Wall, 1, S("plank", 3), S("nails_copper", 2)),
+            Piece("plain_table", "Plain Table", 8, FurnitureKind.Floor, 2, S("plank", 6), S("nails_copper", 4)),
             Part("plank_oak", "Oak Plank", 10, 1, S("log_oak", 1)),
             Part("brick", "Brick", 12, 1, S("clay", 2)),
             Piece("oak_chair", "Oak Chair", 13, FurnitureKind.Floor, 1, S("plank_oak", 4), S("nails_bronze", 3)),
@@ -79,6 +79,8 @@ namespace Lemrov
         };
 
         public const string ConstructionWorkplace = "carpenters_bench";
+        /// <summary>Cartography level of the Abandoned Shack, where Construction is learned (Shack.cs).</summary>
+        public const int ShackLevel = 5;
 
         /// <summary>XP per second of a Construction recipe at this level (Herblore's pace).</summary>
         static double BuildXpPerSecond(int level) { return (8 + level * 1.2) / (3 + level / 25.0); }
@@ -90,12 +92,28 @@ namespace Lemrov
                 ConstructionWorkplace, new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
 
             var con = Skill(c, Home.SkillId, "Construction", SkillKind.Processing, "#c2804a", "build", "build ", "build");
-            con.HowTo = "Saw logs into planks, and turn clay into bricks and glass into panes. Then build furniture with them, and with nails from Smithing. "
-                + "Open your house from the Home button in the top bar: drag furniture onto the wall and floor of a room, and place a door to open the next room "
+            con.HowTo = "Learn it by exploring the Abandoned Shack on the Cartography map (Cartography " + ShackLevel + ", in the fields north-west of camp): it becomes your house. "
+                + "Its first four recipes repair the shack, once each and in order (floor, walls, roof, door); furniture opens when it's fixed up. "
+                + "Saw logs into planks, and turn clay into bricks and glass into panes. Then build furniture with them, and with nails from Smithing. "
+                + "Open your house from Home in the sidebar (Activity): drag furniture onto the wall and floor of a room, and place a door to open the next room "
                 + "(Oak Door: the Workshop; Trapdoor: the Cellar; Staircase: Upstairs). Placing is free, and pieces go back to the bank when you take them down. "
                 + "Most furniture is for looks. A Ribbon Board (3 pegs) or Grand Ribbon Board (6 pegs) holds ribbons: every monster drops its own ribbon now and then "
                 + "(1 in " + Math.Round(1 / GameRules.RibbonChance) + " kills, one each), and while it hangs at home you deal "
                 + Util.Format.Percent(GameRules.RibbonDamage) + " more damage to that monster.";
+            // The Abandoned Shack's repairs (Shack.cs): one-time recipes, done in order, before any furniture.
+            var repairs = new[]
+            {
+                new { Name = "Mend the floor", Level = 1, Seconds = 4.0, Xp = 40.0, In = new[] { S("plank", 6) } },
+                new { Name = "Patch the walls", Level = 3, Seconds = 5.0, Xp = 60.0, In = new[] { S("plank", 10) } },
+                new { Name = "Fix the roof", Level = 6, Seconds = 6.0, Xp = 90.0, In = new[] { S("plank", 8), S("nails_bronze", 15) } },
+                new { Name = "Hang a new door", Level = 9, Seconds = 6.0, Xp = 120.0, In = new[] { S("plank", 12), S("nails_bronze", 6) } },
+            };
+            for (int i = 0; i < repairs.Length; i++)
+            {
+                var r = repairs[i];
+                var n = con.AddNode(new NodeDef { Id = Shack.RepairIds[i], Name = r.Name, LevelRequired = r.Level, ActionSeconds = r.Seconds, Xp = r.Xp, Group = "Repairs", Repair = i + 1 });
+                n.Inputs.AddRange(r.In);
+            }
             foreach (var r in BuildRows)
             {
                 int value = 0;

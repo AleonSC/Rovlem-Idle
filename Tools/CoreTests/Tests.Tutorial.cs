@@ -353,3 +353,28 @@ static partial class Tests
         Check(Tutorial.NextGoal(content, g.State) == -1, "skipped: nothing to point at");
     }
 }
+
+static partial class Tests
+{
+    static void UiTourOffer()
+    {
+        var g = TutorialGame();
+        Check(!UiTour.OfferDue(g.State), "no tour offer while First Day runs");
+        for (int i = 0; i < 50 && Tutorial.Active(g.State); i++) g.DevTutorialStep();
+        Check(!Tutorial.Active(g.State) && UiTour.OfferDue(g.State), "First Day finished: the tour is offered");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(UiTour.OfferDue(back), "the waiting offer survives a reload");
+        Check(Tips.Due(content, g.State) == null || Tips.Due(content, g.State).Id != UiTour.Pending, "the offer is not a tip");
+        UiTour.Offered(g.State);
+        Check(!UiTour.OfferDue(g.State), "offered once, not again");
+        Check(!UiTour.OfferDue(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State))), "and not after a reload");
+
+        var skip = TutorialGame();
+        skip.SkipTutorial();
+        Check(!UiTour.OfferDue(skip.State), "skipping First Day: no tour offer");
+        var declined = TutorialGame(1, false);
+        declined.SkipTutorial();
+        Check(!UiTour.OfferDue(declined.State), "declining First Day: no tour offer");
+        Check(UiTour.Steps.Count == 3, "three stops");
+    }
+}

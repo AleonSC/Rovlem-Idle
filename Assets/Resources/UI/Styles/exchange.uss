@@ -30,7 +30,7 @@
 
 .search-btn, .stats-btn { display: none; }
 .portrait .search-btn, .portrait .stats-btn { display: flex; }
-.portrait .top-icons-left, .portrait .top-search, .portrait .home-btn { display: none; } /* Food, Gear: More tiles; search: .search-btn */
+.portrait .top-icons-left, .portrait .top-search { display: none; } /* Food, Gear: More tiles; search: .search-btn */
 
 /* Dropdowns (GameScreen.Dropdown): the ☰ menu hangs from the top bar, More rises from its tab. Neither covers
    its bar, and a pointer marks the button that opened it. */
@@ -573,4 +573,5 @@
 .shop-tier-label { margin-top: 6px; font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
 .shop-tier-pip.owned > .shop-tier-label { color: var(--good); }
 .shop-tier-pip.next > .shop-tier-label { color: var(--gold-bright); }
+.shop-tier-worn { margin-top: 4px; font-size: 9px; padding: 0 4px; }
 .shop-tier-line { flex-grow: 1; height: 2px; min-width: 6px; margin-top: 19px; background-color: var(--border); }

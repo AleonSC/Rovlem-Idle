@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, closed until opened: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, open until folded: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (ShopPanel.Sell.cs: a filter box, sort chips and a grid of item tiles; the picked tile's sell card at the right, or under the grid in
     /// portrait, with an amount field, slider, quick picks and one Sell button; a footer with the bank's worth and "Sell all unlocked", which asks
     /// first unless turned off in Settings). Upgrade tiles rebuild only when owned upgrades or the skill's level change (coins only update the Buy
@@ -68,7 +68,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A collapsible shop section: big header (icon, title, "N new", hint, progress, caret) over a body.
-        /// Open/closed is kept per skill and section (Settings.IsOpen); until toggled, open when it has something new.</summary>
+        /// Open/closed is kept per skill and section (Settings.IsOpen); open until toggled.</summary>
         sealed class Section
         {
             public VisualElement Root, Body;
@@ -324,11 +324,13 @@ namespace Lemrov.Unity.UI
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId)).Add(game.Rank(skillId)); // a new rank can open hiring (Ranks.cs)
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
             sig = sig.Add(st.OvertimeLeft(skillId) > 0).Add(st.TempWorkerLeft(skillId) > 0); // the Know-how speed line changes when overtime starts or ends
+            sig = HeldToolSig(sig); // a spyglass bought, sold or put on
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
             bool due = coinCheck.Due(0.2f);
             if (!rebuilt && !due) return;
+            RefreshHeldTool();
             RefreshOutfit();
             RefreshGloves();
             RefreshSupplyOffers(gearSupplies, ref gearStamp);
@@ -387,6 +389,7 @@ namespace Lemrov.Unity.UI
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
                 Strip("Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
                 SpeedLine(Strip("Encyclopedia", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b, BoostBreakdown(b));
+                Strip("Signal flags", "Points of interest need fewer surveys", UpgradeKind.Explore);
                 Strip("Yield", "Chance to keep materials or make extra", UpgradeKind.Thrift, UpgradeKind.Surplus);
                 Group("Crew", "People who work " + skill.Name + " for you");
                 Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
@@ -396,6 +399,7 @@ namespace Lemrov.Unity.UI
             if (!columns)
             {
                 Group("Gear", "Clothing worn for " + skill.Name);
+                BuildHeldTool();
                 BuildOutfit();
                 BuildGloves();
                 BuildShopGear();
@@ -415,7 +419,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Starts a group: a chevron and a section title (gold caps, dim note, fading rule), then the sections
-        /// built after it until the next group. Click the head to fold it; closed until first opened, saved per group.</summary>
+        /// built after it until the next group. Click the head to fold it; open until first folded, saved per group.</summary>
         void Group(string title, string hint)
         {
             if (columns) { GroupColumn(title, hint); return; }
@@ -428,7 +432,7 @@ namespace Lemrov.Unity.UI
             g.Add(head);
             groupBody = Ui.Div("shop-group-body");
             g.Add(groupBody);
-            FoldMotion.Bind(g, head, groupBody, "fold.shopgroup/" + title, false);
+            FoldMotion.Bind(g, head, groupBody, "fold.shopgroup/" + title, true);
             upgradeBody.Add(g);
             groups.Add(new KeyValuePair<VisualElement, VisualElement>(g, groupBody));
         }
@@ -475,18 +479,17 @@ namespace Lemrov.Unity.UI
             foreach (var kind in kinds)
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
             if (list.Count == 0) return null;
-            bool anyNew = false, allRepeatable = true, endless = false;
+            bool allRepeatable = true, endless = false;
             int owned = 0, levels = 0, maxLevels = 0;
             foreach (var u in list)
             {
-                if (game.IsNewInShop(u.Id)) anyNew = true;
                 if (game.State.UpgradeLevel(u.Id) >= u.MaxLevel) owned++;
                 if (u.MaxLevel <= 1) allRepeatable = false;
                 levels += game.State.UpgradeLevel(u.Id);
                 if (u.Endless) endless = true;
                 else maxLevels += u.MaxLevel;
             }
-            var sec = MakeSection(kinds.Length == 1 ? kinds[0].ToString() : title, Art.Upgrade(list[0]), title, hint, anyNew);
+            var sec = MakeSection(kinds.Length == 1 ? kinds[0].ToString() : title, Art.Upgrade(list[0]), title, hint, true);
             // Repeatable upgrades (know-how; thrift + surplus) count levels; one-off tiers (tools, workers) count owned.
             // An endless line has no top: just the level.
             Ui.SetText(sec.Progress, allRepeatable
@@ -621,7 +624,8 @@ namespace Lemrov.Unity.UI
         {
             var parts = new List<string>();
             parts.Add(b.Temp ? "You + a temp worker" : b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : b.DrillBonus > 0 ? " drilled (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
-            parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
+            parts.Add(b.HeldTool != null ? b.HeldTool.Name + " (+" + Format.Percent(b.ToolBonus) + ")"
+                : b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
             parts.Add("Encyclopedia " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
             if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");
             if (b.ExtraChance > 0) parts.Add(Format.Percent(b.ExtraChance) + " extra");

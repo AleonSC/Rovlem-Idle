@@ -24,6 +24,23 @@ namespace Lemrov
             }
         }
 
+        /// <summary>While the queue runs: the step on now (1-based) and the steps in this run (finished + now + waiting).</summary>
+        public int QueueStep { get { return State.QueueRunDone + 1; } }
+        public int QueueSteps { get { return State.QueueRunDone + 1 + State.Queue.Count; } }
+
+        /// <summary>While the queue runs: the share of this run's time used, finished steps' time plus the running
+        /// step's, against that plus what's still planned (0..1).</summary>
+        public double QueueRunProgress
+        {
+            get
+            {
+                if (State.QueueActive == null) return 0;
+                double used = State.QueueRunSeconds + State.QueueActive.Elapsed;
+                double all = used + QueueSecondsPlanned;
+                return all > 0 ? Math.Min(1, used / all) : 0;
+            }
+        }
+
         /// <summary>Hours the queue holds: <see cref="GameRules.QueueBaseHours"/> plus the hours bought.</summary>
         public int QueueHours { get { return Math.Min(GameRules.QueueMaxHours, GameRules.QueueBaseHours + Math.Max(0, State.QueueHoursBought)); } }
 
@@ -208,6 +225,9 @@ namespace Lemrov
         {
             var finished = State.QueueActive;
             State.QueueActive = null;
+            // A new run starts from a stop; otherwise the finished step counts towards this one.
+            if (finished == null) { State.QueueRunDone = 0; State.QueueRunSeconds = 0; }
+            else { State.QueueRunDone++; State.QueueRunSeconds += finished.Elapsed; }
             while (State.Queue.Count > 0)
             {
                 var e = State.Queue[0];

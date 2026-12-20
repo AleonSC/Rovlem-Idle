@@ -10,9 +10,9 @@ static partial class Tests
 
     static void CartographyMap()
     {
-        int town = WorldMap.Tile(9, 11);
+        int town = WorldMap.Home(9, 11);
         Check(WorldMap.At(town) == WorldMap.Town && WorldMap.Distance[town] == 0, "town is at distance 0");
-        Check(WorldMap.Distance[WorldMap.Tile(0, 0)] == WorldMap.Unreachable, "sea is unreachable on foot");
+        Check(WorldMap.Distance[WorldMap.Home(0, 0)] == WorldMap.Unreachable, "sea is unreachable on foot");
         foreach (int z in WorldMap.TilesOf('Z')) Check(WorldMap.Distance[z] == WorldMap.Unreachable, "the tower isle is out at sea");
         // Every terrain on the map has exactly one survey node, and every survey node has land to chart. The rest are
         // the Map table's recipes.
@@ -29,14 +29,14 @@ static partial class Tests
         int t = g.SurveyTarget(grass);
         Check(t != Cartography.NoTile && Cartography.InReach(content, g.State, t), "grassland next to town is in reach");
         Check(WorldMap.Distance[t] == 1, "the first target is next to town: " + t);
-        Check(!Cartography.InReach(content, g.State, WorldMap.Tile(5, 1)), "far grassland isn't in reach yet");
+        Check(!Cartography.InReach(content, g.State, WorldMap.Home(5, 1)), "far grassland isn't in reach yet");
         Check(g.CanStartSkill(Cartography.SkillId, "survey_marsh") != null, "the marsh is out of reach at the start");
         // Picking a target: only a tile of the node's terrain that's in reach.
         int other = Cartography.NoTile;
         foreach (int x in WorldMap.TilesOf('G')) if (x != t && Cartography.InReach(content, g.State, x)) { other = x; break; }
         Check(other != Cartography.NoTile && g.SetSurveyTarget("survey_grassland", other) && g.SurveyTarget(grass) == other, "pick another tile in reach");
-        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Tile(5, 1)), "can't pick a tile out of reach");
-        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Tile(11, 11)), "can't pick another terrain's tile");
+        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Home(5, 1)), "can't pick a tile out of reach");
+        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Home(11, 11)), "can't pick another terrain's tile");
         Check(!g.SetSurveyTarget("survey_grassland", -1) && !g.SetSurveyTarget("tree_normal", other), "bad tile or node");
     }
 
@@ -141,12 +141,18 @@ static partial class Tests
     static void CartographyPois()
     {
         Check(content.PoiList.Count >= 10, "points of interest on the map: " + content.PoiList.Count);
-        var barn = content.Poi("poi_old_barn");
+        var barn = content.Poi(Shack.PoiId);
+        var oldBarn = content.Poi("poi_old_barn");
+        Check(oldBarn != null && WorldMap.At(oldBarn.Tile) == 'F' && oldBarn.Level >= 10, "the old barn is in the forest");
         var grass = content.Node(Cartography.SkillId, "survey_grassland");
-        Check(barn != null && WorldMap.At(barn.Tile) == 'G' && content.PoiAt(barn.Tile) == barn, "the old barn is on grassland");
+        Check(barn != null && WorldMap.At(barn.Tile) == 'G' && content.PoiAt(barn.Tile) == barn, "the abandoned shack is on grassland");
 
         var g = NewGame();
         var s = g.State;
+        s.PoisExplored.Remove(Shack.PoiId); // NewGame claims the shack
+        s.ShackRepairs = 0;
+        Check(!Shack.Learned(s), "Construction isn't learned before the shack");
+        Check(!Tutorial.Reached(content, s, Tutorial.Home), "Home hides from the sidebar before the shack");
         Check(!Cartography.PoiFound(s, barn) && !g.SetSurveyTarget(grass.Id, barn.Tile), "unfound until its tile is charted");
         s.MapCharted.Add(barn.Tile);
         Check(Cartography.PoiFound(s, barn) && Cartography.PoiLock(content, s, barn).Contains("level " + barn.Level), "found, but needs its level");
@@ -164,20 +170,23 @@ static partial class Tests
         for (int i = 0; i < Cartography.PoiSurveys(content, barn) - 1; i++) OneAction(g, grass);
         Check(Cartography.PoiProgress(s, barn) == Cartography.PoiSurveys(content, barn) - 1 && done[0].Poi == barn && !done[0].PoiExplored, "surveys count on the site");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
-        Check(back.PoiProgress["poi_old_barn"] == Cartography.PoiSurveys(content, barn) - 1, "progress saved");
+        Check(back.PoiProgress[Shack.PoiId] == Cartography.PoiSurveys(content, barn) - 1, "progress saved");
         double xp = s.Skill(Cartography.SkillId).Xp;
         OneAction(g, grass);
         var last = done[done.Count - 1];
         Check(last.PoiExplored && Cartography.PoiExplored(s, barn) && Cartography.PoiProgress(s, barn) == 0, "the last survey explores it");
         Check(s.Skill(Cartography.SkillId).Xp >= xp + barn.Xp + grass.Xp - 0.01, "bonus XP");
-        Check(s.Bank.Count(ItemIds.Coins) >= coins + 250 && s.Bank.Count("wheat_seed") >= 5, "its reward");
+        Check(s.Bank.Count(ItemIds.Coins) >= coins + 300 && s.Bank.Count("plank") >= 20, "its reward");
+        Check(Shack.Learned(s), "exploring the shack teaches Construction");
+        Check(Tutorial.Reached(content, s, Tutorial.Home), "Home shows in the sidebar once the shack is found");
         Check(s.Stats.Get(Stat.PoisExplored) == 1, "stat");
         Check(g.SurveyTarget(grass) != barn.Tile && !g.SetSurveyTarget(grass.Id, barn.Tile), "explored once only");
         back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
-        Check(back.PoisExplored.Contains("poi_old_barn") && back.PoiProgress.Count == 0, "explored saved");
+        Check(back.PoisExplored.Contains(Shack.PoiId) && back.PoiProgress.Count == 0, "explored saved");
 
         // With nothing left to chart, the node explores open sites on its land before patrolling.
         var h = NewGame();
+        h.State.PoisExplored.Remove(Shack.PoiId); // NewGame claims the shack
         h.DevChartMap();
         h.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
         var tomb = content.Poi("poi_barrow");
@@ -203,7 +212,7 @@ static partial class Tests
                 Check(n.Survey.Surveys == Cartography.SurveysAt(n.LevelRequired) && n.Survey.Surveys > prev, n.Id + ": " + n.Survey.Surveys + " surveys a tile, more than lower land");
                 prev = n.Survey.Surveys;
             }
-        Check(Cartography.SurveysAt(1) == 20 && Cartography.SurveysToChart(content, WorldMap.TilesOf('F')[0]) == 34
+        Check(Cartography.SurveysAt(1) == 20 && Cartography.SurveysToChart(content, WorldMap.TilesOf('F').Find(WorldMap.InHome)) == 34
             && Cartography.PoiSurveys(content, content.PoiList[content.PoiList.Count - 1]) == Cartography.SurveysAt(85), "20 on Grassland, 34 in the Kingswood; a site takes its land's count");
 
         // Charted land: the Royal Oak waits for 12 Kingswood tiles.
@@ -240,7 +249,7 @@ static partial class Tests
         Check(content.Item("treasure_map").Contents != null && content.Item("treasure_map").Contents.Count > 0, "a treasure map is searched from the bank");
 
         // Sea charts: your own boat's voyages use one per trip for a second cargo roll; without, the voyage still sails.
-        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.Rank > 0), n.Id + ": sea charts on your own boat's voyages");
+        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.Rank > 0 && n.Survey == null), n.Id + ": sea charts on your own boat's voyages");
         var v = NewGame(2);
         var trade = content.Node("sailing", "sail_trade_route");
         v.State.Skill("sailing").Xp = XpTable.XpForLevel(trade.LevelRequired);
@@ -304,5 +313,142 @@ static partial class Tests
         var coin = straw.Drops.Find(d => d.ItemId == ItemIds.Coins);
         Check(rk >= 3 && lootLogs == rk * logs.Min && lootCoins == (rk + 2) * coin.Min,
             "reports roll the coins again, not the logs: " + rk + " kills, " + lootLogs + " logs, " + lootCoins + " coins");
+    }
+}
+
+static partial class Tests
+{
+    /// <summary>The tile queue: a line of tiles worked in order across lands; then auto explore decides.</summary>
+    static void CartographyQueue()
+    {
+        var g = NewGame();
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        int a = g.SurveyTarget(grass);
+        // A second grassland tile next to the first (reached only once the first is charted), then a line into
+        // another land: the queue follows it whatever the land.
+        int b = Cartography.NoTile;
+        foreach (int n in WorldMap.Neighbours(a))
+            if (WorldMap.At(n) == 'G' && !Cartography.InReach(content, g.State, n)) { b = n; break; }
+        if (b == Cartography.NoTile) foreach (int n in WorldMap.Neighbours(a)) if (WorldMap.At(n) == 'G' && n != a) { b = n; break; }
+        Check(b != Cartography.NoTile, "a grassland tile next to the first");
+        string why;
+        Check(g.QueueTile(a, out why) && g.QueueTile(b, out why), "queue two tiles: " + why);
+        Check(!g.QueueTile(a, out why) && why.Contains("queue"), "a tile goes in once");
+        Check(!g.QueueTile(WorldMap.Home(9, 11), out why), "town isn't queued");
+        Check(!g.QueueTile(WorldMap.Home(0, 0), out why), "nor the sea");
+        Check(g.MapQueueHead() == a, "the head is the first queued");
+        Check(g.StartMapQueue(out why) && g.SurveyTarget(grass) == a, "start the queue: " + why);
+        // Auto explore off: with tiles queued, charting goes on along the queue anyway.
+        for (int i = 0; i < Cartography.SurveysToChart(content, a); i++) OneAction(g, grass);
+        Check(Cartography.Charted(g.State, a) && g.CurrentAction != null && g.SurveyTarget(grass) == b, "goes on to the next queued tile");
+        Check(g.State.MapQueue.Count == 1 && g.State.MapQueue[0] == b, "done tiles drop off");
+        // Saved with the map.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.MapQueue.Count == 1 && back.MapQueue[0] == b, "queue saved");
+        var old = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State).Replace("\"queue\"", "\"_gone\""));
+        Check(old.MapQueue.Count == 0, "an older save has an empty queue");
+        // Queue empty, auto explore off: charting the last tile stops.
+        for (int i = 0; i < Cartography.SurveysToChart(content, b); i++) OneAction(g, grass);
+        Check(Cartography.Charted(g.State, b) && g.State.MapQueue.Count == 0 && g.CurrentAction == null, "queue done, auto explore off: stop");
+
+        // Another land: the queue switches node.
+        var h = NewGame();
+        h.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
+        int g1 = Cartography.NoTile, other = Cartography.NoTile;
+        foreach (int t in WorldMap.TilesOf('G'))
+        {
+            if (!Cartography.InReach(content, h.State, t)) continue;
+            foreach (int n in WorldMap.Neighbours(t))
+            {
+                if (!WorldMap.Chartable(n) || WorldMap.At(n) == 'G' || Cartography.Charted(h.State, n)) continue;
+                var on = Cartography.NodeFor(content, WorldMap.At(n));
+                if (on == null || on.Survey.NeedsSkill != null || h.CanStartSkill(Cartography.SkillId, on.Id) != null && Cartography.InReach(content, h.State, n)) continue;
+                g1 = t; other = n; break;
+            }
+            if (g1 != Cartography.NoTile) break;
+        }
+        Check(g1 != Cartography.NoTile, "a grassland tile in reach with other land next to it");
+        Check(h.QueueTile(g1, out why) && h.QueueTile(other, out why), "queue across lands: " + why);
+        Check(h.StartMapQueue(out why), "start: " + why);
+        for (int i = 0; i < Cartography.SurveysToChart(content, g1); i++) OneAction(h, grass);
+        var sa = h.CurrentAction as SkillAction;
+        var otherNode = Cartography.NodeFor(content, WorldMap.At(other));
+        Check(Cartography.Charted(h.State, g1) && sa != null && sa.Node == otherNode && h.SurveyTarget(otherNode) == other,
+            "switched to " + otherNode.Id + " for the next queued tile");
+        h.UnqueueTile(other);
+        Check(h.State.MapQueue.Count == 0, "unqueue");
+        // A queued tile out of reach blocks with a reason.
+        var k = NewGame();
+        Check(k.QueueTile(WorldMap.Home(5, 1), out why) && !k.StartMapQueue(out why) && why.Contains("out of reach"), "out of reach blocks: " + why);
+        k.ClearMapQueue();
+        Check(k.State.MapQueue.Count == 0, "clear");
+    }
+}
+
+static partial class Tests
+{
+    static void CartographySpyglass()
+    {
+        var g = NewGame();
+        var s = g.State;
+        string why;
+        Check(content.Upgrade("cartography_tool_bronze") == null && HeldTools.For(content, Cartography.SkillId).Count == 5, "Cartography's spyglass is gear: five tiers, no tool upgrades");
+        Check(!g.BuyHeldTool("spyglass_bronze", out why) && why.Contains("level 10"), "needs its level: " + why);
+        s.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(45);
+        Check(!g.BuyHeldTool("spyglass_bronze", out why) && why.StartsWith("Need"), "needs coins: " + why);
+        s.Bank.Add(ItemIds.Coins, 100000);
+        Check(!g.BuyHeldTool("spyglass_bronze", out why) && why.Contains("Bronze Bar"), "and bars: " + why);
+        s.Bank.Add("bar_bronze", 25);
+        s.Bank.Add("bar_steel", 100);
+        double before = g.Boosts(Cartography.SkillId).SpeedMultiplier;
+        Check(g.BuyHeldTool("spyglass_bronze", out why), "buy bronze: " + why);
+        Check(s.Bank.Count("bar_bronze") == 0 && s.Bank.Count(ItemIds.Coins) == 100000 - 500, "coins and bars spent");
+        Check(g.GearSetItem(Cartography.SkillId, HeldTools.Slot) == "spyglass_bronze" && s.Bank.Count("spyglass_bronze") == 0, "it goes straight into the Cartography gear set");
+        Check(!g.BuyHeldTool("spyglass_bronze", out why) && why.Contains("already"), "one each: " + why);
+        // Its speed and survey cut count while you wear the Cartography set, i.e. while surveying.
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start: " + why);
+        var b = g.Boosts(Cartography.SkillId);
+        Check(Math.Abs(b.SpeedMultiplier - before * 1.1) < 1e-9 && b.ToolMaterial == "bronze", "bronze: +10% speed, its metal in the scene");
+        int t = g.SurveyTarget(grass);
+        Check(Cartography.SurveysNeeded(content, s, t) == (int)Math.Round(Cartography.SurveysToChart(content, t) * 0.97), "bronze: 3% fewer surveys a tile");
+        Check(g.BuyHeldTool("spyglass_steel", out why) && Gear.Worn(s, EquipSlot.Weapon) == "spyglass_steel" && s.Bank.Count("spyglass_bronze") == 1,
+            "a better one goes on; the old one to the bank: " + why);
+        b = g.Boosts(Cartography.SkillId);
+        Check(Math.Abs(b.SpeedMultiplier - before * 1.3) < 1e-9 && b.HeldTool.Id == "spyglass_steel", "steel alone: +30%, no stacking");
+        Check(Cartography.SurveysNeeded(content, s, t) == (int)Math.Round(Cartography.SurveysToChart(content, t) * 0.91), "steel: 9% fewer");
+        // A tile charts at the lower count.
+        for (int i = 0; i < Cartography.SurveysNeeded(content, s, t); i++) OneAction(g, grass);
+        Check(Cartography.Charted(s, t), "charted after the spyglass's count");
+        // Only in the Cartography set: no other set takes it, and it does nothing for another skill.
+        Check(Outfits.WrongSet(content, "spyglass_bronze", "woodcutting") != null && Outfits.WrongSet(content, "spyglass_bronze", SkillIds.Melee) != null, "Cartography's set only");
+        Check(g.Boosts("woodcutting").HeldTool == null, "no other skill's speed");
+        Check(g.BestFor(EquipSlot.Weapon) == null || g.BestFor(EquipSlot.Weapon).HeldTool == null, "Equip best leaves it alone");
+        Check(Completion.Sources(content, "spyglass_iron").Count > 0, "the shop is its source");
+    }
+
+    static void CartographyShopUpgrades()
+    {
+        var g = NewGame();
+        var s = g.State;
+        s.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(30);
+        s.Bank.Add(ItemIds.Coins, 1000000);
+        string why;
+        // Signal Flags: points of interest need 8% fewer surveys a level; tiles don't.
+        var barn = content.Poi("poi_old_barn");
+        int full = Cartography.PoiSurveysNeeded(content, s, barn);
+        Check(full == Cartography.PoiSurveys(content, barn), "no flags: a site's full count");
+        Check(g.Buy("cartography_flags", out why) && g.Buy("cartography_flags", out why), "two levels of flags: " + why);
+        Check(Cartography.PoiSurveysNeeded(content, s, barn) == (int)Math.Round(full * 0.84), "-16% on a site");
+        Check(Cartography.SurveysNeeded(content, s, barn.Tile) == full, "tiles unchanged");
+        // Drafting Table and Fixative Ink: the Map table's Surplus and Thrift; surveys get neither.
+        var draw = content.Node(Cartography.SkillId, "draw_treasure_map");
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        double extra = g.ExtraChance(draw), keep = g.KeepChance(draw), survey = g.ExtraChance(grass);
+        Check(g.Buy("cartography_surplus", out why) && g.Buy("cartography_thrift", out why), "table and ink: " + why);
+        Check(Math.Abs(g.ExtraChance(draw) - extra - 0.025) < 1e-9, "the table: +2.5% double draws");
+        Check(Math.Abs(g.KeepChance(draw) - keep - 0.02) < 1e-9, "the ink: +2% keep");
+        Check(g.ExtraChance(grass) == survey && g.KeepChance(grass) == 0, "surveys aren't helped");
+        Check(content.Upgrade("cartography_surplus").Name == "Drafting Table" && UpgradeDef.SharedArt(content.Upgrade("cartography_thrift")) == "fixative_ink", "their own names and art");
     }
 }

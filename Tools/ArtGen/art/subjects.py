@@ -4,13 +4,13 @@ from .wardrobe import WEAPON_ICONS
 from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, shrimp, straw_dummy, tree, wooden_dummy
 from .rocks import ROCK_DRAW
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
-from .icons import icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
+from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
-from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
+from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_signal_flags, icon_drafting_table, icon_fixative_ink, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wooden_sword, wyvern
 from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
-from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
+from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .survival import SURVIVAL_ICONS
 from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, simple_wand, slingshot, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, tool_whittler, ABILITY_ICONS
 from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, ash, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic, tool_censer
@@ -24,13 +24,13 @@ from .quest_tear import quest_beyond_the_tear, threshold_titan
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .training import TRAINING_ITEMS
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
-from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
+from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
 from .butchery import MEAT_DISHES, RAW_MEAT
 from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, egg, golden_fleece, hay_rack, icon_husbandry, milk, pet_sheepdog, tool_pitchfork, truffle, wool
-from .construction import FURNITURE, MATERIALS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon, tool_saw
+from .construction import FURNITURE, MATERIALS, REPAIRS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon, tool_saw
 from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, cheese, compost, custard, icon_compost_bin, emberpepper, fish_pie, icon_watering_can, moonmelon, omelette, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, truffle_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb, smoke_ring
 
 
@@ -72,6 +72,7 @@ SUBJECTS = {
     "ore_titanium": ("Items", ore("#5e5a58", "#e4e0d8")),
     "ore_duskite": ("Items", ore("#4f4a55", "#8a68c0")),
     "ore_starsteel": ("Items", ore("#3f4650", "#7fe3e0")),
+    "ore_skyshard": ("Items", ore("#353e52", "#3f9fd8")),
     "ore_aurorite": ("Items", ore("#3d4a48", "#8ff0b0")),
     "bar_titanium": ("Items", bar("#b8b2a6")),
     "bar_duskite": ("Items", bar("#6e52a0")),
@@ -156,6 +157,7 @@ SUBJECTS = {
     "heist_wizard_tower": ("Nodes", tower()),
     "heist_royal_treasury": ("Nodes", treasury()),
     **{("lockpicks" if m == "bronze" else "lockpick_" + m): ("Items", lockpick(METALS[m])) for m in ("bronze", "iron", "steel", "duskite", "starsteel")},
+    "lockpick_copper": ("Items", lockpick("#d06a3c")),
     "crowbar": ("Items", crowbar()),
     **{k: ("Items", f()) for k, f in STEALTH_ITEMS.items()},
     "thieving": ("Skills", icon_mask()),
@@ -289,7 +291,7 @@ SUBJECTS = {
     "crafting": ("Skills", icon_spool()),
     "pet_crafting": ("Pets", pet_magpie()),
     **{"crafting_tool_%s" % m: ("Upgrades", tool_knife(METALS[m])) for m in METALS},
-    **{totem_id(w, bone, t): ("Items", totem(col, bone, t)) for w, col in TOTEM_WOOD.items() for bone in (False, True) for t in TOTEM_TIERS},
+    **{totem_id(w, bone): ("Items", totem(col, bone, TOTEM_GEM[w])) for w, col in TOTEM_WOOD.items() for bone in (False, True)},
     **{"%s_amulet" % m: ("Items", amulet(GEAR_METALS[m], GEMS[AMULET_GEM[m]])) for m in AMULET_GEM},
     **{g + "_ring": ("Items", gem_ring(col)) for g, col in GEMS.items()},
     **{"%s_%s_band" % (m, g): ("Items", gem_ring(GEMS[g], col)) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
@@ -363,6 +365,8 @@ SUBJECTS = {
     "compost": ("Items", compost()),
     "smoke_ring": ("Items", smoke_ring()),
     "icon_compost_bin": ("Ui", icon_compost_bin()),
+    "hint_arrow": ("Ui", hint_arrow()),  # points at a button to teach it (SlotButton.SetHint: the tea button)
+    "icon_tea": ("Ui", tea("#a8642a", garnish="#4f8a3a")),  # the Tea window's button on theft skills' scenes
     **{name: ("Ui", fn) for name, fn in WEAPON_ICONS.items()},  # Appearance -> Weapon picker  # the compost strip on Farming's field
     "sunfruit": ("Items", sunfruit()),
     "glowcap": ("Items", mushroom(cap="#3a5aa8", stalk="#c8d8f0", glow="#7fe3e0")),
@@ -458,6 +462,7 @@ SUBJECTS = {
     "sail_coastal_run": ("Nodes", boat("skiff", water="#3a7fa0", extra="rocks")),
     "sail_island_hop": ("Nodes", boat("skiff", water="#2f9aa8", extra="island")),
     "sail_river_trade": ("Nodes", boat("skiff", water="#4a7a6a", extra="reeds")),
+    "sail_chart_waters": ("Nodes", boat("skiff", water="#2a6390", extra="buoy")),
     "sail_trade_route": ("Nodes", boat("ship", hull="#7a5130", water="#2a6390")),
     "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
     "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),
@@ -490,6 +495,7 @@ SUBJECTS = {
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
     # a farmhand's chores
     **{n: ("Nodes", fn()) for n, (fn, _) in CHORES.items()},
+    **{n: ("Nodes", fn()) for n, (fn, _) in DOCK_CHORES.items()},
     # herb planters: the herbs, their seeds (a pouch with the herb on it), the planter ripe
     **{h: ("Items", herb_item(h)) for h in HERBS},
     **{h + "_seed": ("Items", seed_pouch(herb_item(h), HERBS[h][3])) for h in HERBS},
@@ -522,7 +528,10 @@ SUBJECTS = {
     **{n: ("Nodes", terrain(n)) for n in TERRAINS},
     "cartography": ("Skills", icon_map()),
     "pet_cartography": ("Pets", pet_tortoise()),
-    **{"cartography_tool_%s" % m: ("Upgrades", tool_spyglass(METALS[m])) for m in METALS},
+    **{"spyglass_%s" % m: ("Items", tool_spyglass(METALS[m])) for m in METALS},  # held tools, worn in its weapon slot
+    "signal_flags": ("Upgrades", icon_signal_flags()),
+    "drafting_table": ("Upgrades", icon_drafting_table()),
+    "fixative_ink": ("Upgrades", icon_fixative_ink()),
     "raft": ("Items", raft()),
     "pet_sailing": ("Pets", pet_gull()),
     **{"sailing_tool_%s" % m: ("Upgrades", tool_compass(METALS[m])) for m in METALS},
@@ -530,6 +539,7 @@ SUBJECTS = {
     # the bench, icon, pet, saws; and the top-bar Home button
     **{k: ("Items", fn) for k, fn in MATERIALS.items()},
     **{k: ("Items", fn()) for k, fn in FURNITURE.items()},
+    **{k: ("Nodes", fn()) for k, fn in REPAIRS.items()},  # the Abandoned Shack's repairs (Shack.cs)
     **{"ribbon_" + m: ("Items", ribbon(m)) for m in RIBBONS},
     "carpenters_bench": ("Items", carpenters_bench()),
     "construction": ("Skills", icon_construction()),

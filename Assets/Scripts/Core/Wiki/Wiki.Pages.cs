@@ -44,6 +44,13 @@ namespace Lemrov
                 o.Add("Perk", Gloves.Describe(it.Glove) + "  ·  " + c.Skill(it.Glove.SkillId).Name + (on ? "  ·  you're wearing them" : ""), Find(WikiKind.Skill, it.Glove.SkillId), on ? ToneGood : 0);
                 o.Add("Price", Format.Compact(it.Glove.Cost) + "g in the shop at level " + Gloves.Level, null, st.Level(it.Glove.SkillId) >= Gloves.Level ? 0 : ToneBad);
             }
+            else if (it.HeldTool != null)
+            {
+                bool on = g.GearSetItem(it.HeldTool.SkillId, HeldTools.Slot) == it.Id;
+                o.Add("While worn", HeldTools.Describe(c, it.HeldTool) + (on ? "  ·  in your " + c.Skill(it.HeldTool.SkillId).Name + " gear set" : ""), Find(WikiKind.Skill, it.HeldTool.SkillId), on ? ToneGood : 0);
+                o.Add("Price", Format.Compact(it.HeldTool.Cost) + "g and " + it.HeldTool.Bars + " " + c.ItemName("bar_" + it.HeldTool.Material) + "s in the shop at level " + it.Equip.Level,
+                    null, st.Level(it.HeldTool.SkillId) >= it.Equip.Level ? 0 : ToneBad);
+            }
             else if (it.Stealth > 0)
             {
                 bool on = Stealth.Wearing(st, it.Id);
@@ -67,7 +74,7 @@ namespace Lemrov
                 string armourStyle = Gear.ArmourStyle(e);
                 if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
                 if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
-                    o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
+                    o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId, st.Level(e.SkillId))) + " attacks at your level, ×"
                         + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
                 if (e.NoAmmo)
                     o.Add("Tier 0", e.SkillId == SkillIds.Melee ? "a starter weapon: one of each, dropped by Training Yard dummies, never crafted"
@@ -83,6 +90,7 @@ namespace Lemrov
                 ? "The currency. Earned by selling items and spent in the shop."
                 : it.Outfit != null ? it.Name + " is a skilling outfit from the " + c.Skill(it.Outfit.SkillId).Name + " shop: one item that fills your head, body and legs slots."
                 : it.Glove != null ? it.Name + " are skill gloves from the " + c.Skill(it.Glove.SkillId).Name + " shop, sold once you reach level " + Gloves.Level + " " + c.Skill(it.Glove.SkillId).Name + "."
+                : it.HeldTool != null ? it.Name + " is a " + c.Skill(it.HeldTool.SkillId).Name + " tool from its shop: wear it in the weapon slot of your " + c.Skill(it.HeldTool.SkillId).Name + " gear set. Only the one you wear counts."
                 : it.Id == Burning.RingId ? it.Name + " is a rare find in a Charcoal Patch: wear it in the ring slot of your Cooking gear set and dishes burn less often."
                 : it.Jewel != null ? it.Name + " is skilling jewellery made in Crafting: wear it in the " + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot of any gear set."
                 : it.Stealth > 0 ? it.Name + " is stealth gear: worn " + (Totems.IsPocket(it.Equip.Slot) ? "in a pocket" : "in the " + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot of your Thieving gear set") + ", it adds " + it.Stealth + " stealth on every Thieving job. A rare find, one at most."
@@ -188,6 +196,7 @@ namespace Lemrov
             if (it.Totem != null) uses.Add("XP boost", "wear the stack in a gear pocket (Gear window or bank): " + Totems.Describe(it.Totem));
             if (it.Outfit != null) uses.Add("Skilling outfit", Outfits.Describe(c, it.Outfit) + "  ·  wear it in your " + c.Skill(it.Outfit.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Outfit.SkillId));
             else if (it.Glove != null) uses.Add("Skill gloves", Gloves.Describe(it.Glove) + "  ·  wear them in your " + c.Skill(it.Glove.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Glove.SkillId));
+            else if (it.HeldTool != null) uses.Add("Held tool", HeldTools.Describe(c, it.HeldTool) + "  ·  wear it in your " + c.Skill(it.HeldTool.SkillId).Name + " gear set's weapon slot (Gear window or bank)", Find(WikiKind.Skill, it.HeldTool.SkillId));
             else if (it.Jewel != null) uses.Add("Skilling jewellery", Jewellery.Describe(c, it.Jewel) + "  ·  wear it in the gear set of a skill it helps (Gear window or bank)");
             else if (it.Stealth > 0) uses.Add("Stealth gear", Stealth.Describe(it) + " (Gear window or bank; Sell all keeps it)",
                 Find(WikiKind.Skill, Stealth.SkillId), Stealth.Wearing(st, it.Id) ? ToneGood : 0);
@@ -216,6 +225,7 @@ namespace Lemrov
             var from = new WikiSection("Where to get it");
             if (it.Outfit != null) from.Add("Shop: " + c.Skill(it.Outfit.SkillId).Name, Format.Compact(it.Outfit.Cost) + "g", Find(WikiKind.Skill, it.Outfit.SkillId));
             if (it.Glove != null) from.Add("Shop: " + c.Skill(it.Glove.SkillId).Name, Format.Compact(it.Glove.Cost) + "g at level " + Gloves.Level, Find(WikiKind.Skill, it.Glove.SkillId));
+            if (it.HeldTool != null) from.Add("Shop: " + c.Skill(it.HeldTool.SkillId).Name, Format.Compact(it.HeldTool.Cost) + "g and " + it.HeldTool.Bars + " bars at level " + it.Equip.Level, Find(WikiKind.Skill, it.HeldTool.SkillId));
             bool burnt = it.Id == Burning.ItemId;
             if (burnt) from.Add("Cooking: any dish that burns", "the burn chance shrinks with your Cooking level and the recipe's proficiency", Find(WikiKind.Skill, "cooking"));
             foreach (var s in c.SkillList)
@@ -402,7 +412,8 @@ namespace Lemrov
             if (CombatStyle.IsStyle(s.Id))
             {
                 if (string.IsNullOrEmpty(s.HowTo)) p.Summary = s.Name + " is a combat style: wear a " + s.Name + " weapon to fight with it. It trains by fighting.";
-                o.Add("Attacks every", Format.Seconds(CombatStyle.AttackSeconds(s.Id)) + "  ·  ×" + CombatStyle.DamageMultiplier(s.Id).ToString("0.##", CultureInfo.InvariantCulture) + " max hit");
+                o.Add("Attacks every", Format.Seconds(CombatStyle.AttackSeconds(s.Id, st.Level(s.Id))) + " at your level (" + Format.Seconds(CombatStyle.AttackSeconds(s.Id, 1))
+                    + " at 1, " + Format.Seconds(CombatStyle.AttackSeconds(s.Id, XpTable.MaxLevel)) + " at 99)  ·  ×" + CombatStyle.DamageMultiplier(s.Id).ToString("0.##", CultureInfo.InvariantCulture) + " max hit");
                 o.Add("Skill points", Talents.PointsFree(c, st, s.Id) + " to spend  ·  " + Talents.PointsSpent(c, st, s.Id) + " spent  ·  1 every "
                     + GameRules.LevelsPerSkillPoint + " levels", null, Talents.PointsFree(c, st, s.Id) > 0 ? ToneGood : 0);
                 var ws = p.NewSection("Weapons");

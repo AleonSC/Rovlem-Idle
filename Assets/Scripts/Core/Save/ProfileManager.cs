@@ -465,7 +465,7 @@ namespace Lemrov.Save
                     activity = skill.Name + ": " + node.Name; skillId = a.SkillId; nodeId = a.NodeId;
                     if (a.PenSlot >= 0) care = a.Care;
                     var b = SkillBoosts.Of(content, s, a.SkillId);
-                    tool = b.Tool != null ? b.Tool.Material : null;
+                    tool = b.ToolMaterial;
                     crew = b.Crew;
                 }
             }

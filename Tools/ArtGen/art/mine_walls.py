@@ -437,7 +437,7 @@ from art.core import Canvas
 WALLS = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_silver": silver, "rock_coal": coal,
          "rock_gold": gold, "rock_deep_coal": coal, "rock_clay": clay, "rock_sand": sand}
 # Ore colour of the rocks whose wall is drawn from it (gems and the fantasy metals).
-ORE = {"rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_starsteel_vein": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
+ORE = {"rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_starsteel_vein": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_skyshard": "#3f9fd8", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
        **{"rock_" + g: c for g, c in GEMS.items()}}
 
 
@@ -476,5 +476,5 @@ def rock_wall_glow(rock_id):
 
 
 PULSE_LOW = 0.1  # the backdrop's (dim) glow; WorkScene fades bgglow_ in over it
-ROCK_WALLS = ["rock_copper", "rock_tin", "rock_clay", "rock_sand", "rock_iron", "rock_silver", "rock_coal", "rock_gold", "rock_deep_coal", "rock_duskite", "rock_starsteel", "rock_aurorite", "rock_rift_vein", "rock_copper_seam", "rock_starfall_seam",
+ROCK_WALLS = ["rock_copper", "rock_tin", "rock_clay", "rock_sand", "rock_iron", "rock_silver", "rock_coal", "rock_gold", "rock_deep_coal", "rock_duskite", "rock_starsteel", "rock_skyshard", "rock_aurorite", "rock_rift_vein", "rock_copper_seam", "rock_starfall_seam",
               "rock_starsteel_vein", "rock_titanium", "rock_fallen_star"] + ["rock_" + g for g in GEMS]

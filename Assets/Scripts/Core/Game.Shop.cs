@@ -145,7 +145,9 @@ namespace Lemrov
                 e += Math.Max(0, State.Level(node.SkillId) - 1) * GameRules.ExtraPerLevel;
                 e += Proficiency.ExtraChance(State.Skill(node.SkillId).ProficiencyLevel(node.Id));
             }
-            return e + Boosts(node.SkillId).ExtraChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
+            // The shop's Surplus is for recipes: Cartography's Drafting Table helps the Map table, not its surveys.
+            double surplus = node.Inputs.Count > 0 || Content.Skill(node.SkillId).Kind == SkillKind.Processing ? Boosts(node.SkillId).ExtraChance : 0;
+            return e + surplus + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
                 + Devotion.Bonus(Content, State, BlessingKind.Yield, node.SkillId)
                 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Yield)
                 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Extra)
@@ -327,6 +329,56 @@ namespace Lemrov
             State.Stats.Add(Stat.CoinsSpent, it.Glove.Cost);
             GainItem(it.Id, 1);
             return true;
+        }
+
+        // ---------------- Held tools (Cartography's spyglass) ----------------
+
+        /// <summary>Null if this held tool can be bought now, else why not (have one, level, coins, bars).</summary>
+        public string CanBuyHeldTool(string itemId) { string why; CheckBuyHeldTool(itemId, true, out why); return why; }
+
+        /// <summary>True if this held tool can be bought now (<see cref="CanBuyHeldTool"/> is null), without building a reason.</summary>
+        public bool CanBuyHeldToolNow(string itemId) { string why; return CheckBuyHeldTool(itemId, false, out why); }
+
+        bool CheckBuyHeldTool(string itemId, bool explain, out string reason)
+        {
+            reason = null;
+            var it = Content.Item(itemId);
+            if (it == null || it.HeldTool == null) { if (explain) reason = "Not for sale"; return false; }
+            var t = it.HeldTool;
+            if (OwnedCount(itemId) > 0) { if (explain) reason = "You already have one"; return false; }
+            if (State.Level(t.SkillId) < it.Equip.Level) { if (explain) reason = "Needs " + Content.Skill(t.SkillId).Name + " level " + it.Equip.Level; return false; }
+            if (!State.Bank.Has(ItemIds.Coins, t.Cost)) { if (explain) reason = "Need " + Util.Format.Compact(t.Cost - State.Coins) + " more coins"; return false; }
+            string bar = "bar_" + t.Material;
+            if (!State.Bank.Has(bar, t.Bars)) { if (explain) reason = "Need " + (t.Bars - State.Bank.Count(bar)) + " more " + Content.Item(bar).Name + "s"; return false; }
+            return true;
+        }
+
+        /// <summary>Buy a held tool (<see cref="HeldTools"/>) for its coins and bars. If it beats the one its skill's gear
+        /// set holds (or there is none) it goes straight into that set's weapon slot (<see cref="Equip(string, out string)"/>),
+        /// else into the bank.</summary>
+        public bool BuyHeldTool(string itemId, out string reason)
+        {
+            reason = CanBuyHeldTool(itemId);
+            if (reason != null) return false;
+            var it = Content.Item(itemId);
+            var t = it.HeldTool;
+            State.Bank.TryRemove(ItemIds.Coins, t.Cost);
+            State.Bank.TryRemove("bar_" + t.Material, t.Bars);
+            State.Stats.Add(Stat.CoinsSpent, t.Cost);
+            GainItem(it.Id, 1);
+            var had = Content.Item(GearSetItem(t.SkillId, HeldTools.Slot));
+            if (had == null || had.HeldTool == null || had.HeldTool.Speed < t.Speed) { string why; Equip(it.Id, out why); }
+            InvalidateStats();
+            return true;
+        }
+
+        /// <summary>What a gear set's active loadout has in a slot: what you wear, for the set you wear.</summary>
+        public string GearSetItem(string key, EquipSlot slot)
+        {
+            if (key == State.GearSetWorn) return Gear.Worn(State, slot);
+            string id;
+            var set = GearSet(key);
+            return set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
         }
 
         /// <summary>How many of a pair of gloves you own: in the bank, worn, or held by a loadout.</summary>

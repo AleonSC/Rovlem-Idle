@@ -141,6 +141,12 @@ static partial class Tests
             if (sk.Kind == SkillKind.Gathering)
                 foreach (var n in sk.Nodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
         }
+        // Sailing's dock chores: the busy quay and a deckhand at each chore on the backdrop (art/dock_quay.py FRAMES).
+        if (!File.Exists(art + "Voyage/quay.png")) missing.Add("Voyage/quay");
+        foreach (var n in content.Skill("sailing").Nodes)
+            if (n.Group == ContentDb.DockChores)
+                for (int f = 0; f < 8; f++)
+                    if (!File.Exists(art + "Voyage/chore_" + n.Id + "_" + f + ".png")) missing.Add("Voyage/chore_" + n.Id + "_" + f);
         // Every non-combat skill has a work scene: background, worker clips per tool tier, and each node's clips
         // (WorkScene.Verbs / anim.py SKILL_VERB; trees and rocks also deplete, NPCs have a "caught" alert).
         foreach (var sk in content.SkillList)
@@ -545,6 +551,7 @@ static partial class Tests
                 ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
                 if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
                 if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
+                if (n.Repair > 0) ng.State.ShackRepairs = n.Repair - 1; // the shack's repairs go in order (Shack.cs)
                 if (n.Survey != null || n.RequiresCharted != '\0') ng.DevChartMap(); // Cartography: its terrain in reach; charted land opens nodes
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 if (n.Pyre != null) // Devotion: a pyre burns for a patron, with one of their offerings

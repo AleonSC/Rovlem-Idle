@@ -52,13 +52,15 @@ namespace Lemrov
             Upgrades(c, "fletching", "Whittling Knife", "fletcher");
             Upgrades(c, "farming", "Hoe", "farmhand");
             Upgrades(c, "husbandry", "Pitchfork", "stablehand");
-            Upgrades(c, "cartography", "Spyglass", "scout");
+            Upgrades(c, "cartography", null, "scout"); // its spyglass is gear (Spyglasses)
+            CartographyShop(c);
             Upgrades(c, Devotion.SkillId, "Censer", "acolyte");
             Upgrades(c, "herblore", "Pestle", "herbalist");
             Upgrades(c, Home.SkillId, "Saw", "builder");
             Training(c);
             SkillingOutfits(c);
             SkillGloves(c);
+            Spyglasses(c);
 
             // Interface cosmetics. The id is the USS class (Lemrov.uss, "Cosmetics" section).
             Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
@@ -124,16 +126,23 @@ namespace Lemrov
         /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (extra output).
         /// Worker tiers are a list: add a worker by adding a row here (and a look in anim.py).
         /// </summary>
+        /// <summary>A metal tier of tools: a skill's tool upgrades (<see cref="Upgrades"/>) and Cartography's spyglasses.</summary>
+        sealed class ToolTier { public string M, N; public int Lvl, Bars; public long Cost; }
+
+        static readonly ToolTier[] ToolTiers = {
+            new ToolTier { M = "bronze", N = "Bronze", Lvl = 10, Cost = 500L, Bars = 25 },
+            new ToolTier { M = "iron", N = "Iron", Lvl = 20, Cost = 2500L, Bars = 50 },
+            new ToolTier { M = "steel", N = "Steel", Lvl = 40, Cost = 10000L, Bars = 100 },
+            new ToolTier { M = "duskite", N = "Duskite", Lvl = 60, Cost = 50000L, Bars = 200 },
+            new ToolTier { M = "starsteel", N = "Starsteel", Lvl = 80, Cost = 200000L, Bars = 400 } };
+
+        /// <param name="tool">The tool's name ("Axe"), or null for a skill with held tools instead (Cartography's
+        /// spyglass, <see cref="Spyglasses"/>): no tool upgrades.</param>
         static void Upgrades(GameContent c, string skillId, string tool, string worker)
         {
             var skill = c.Skill(skillId);
             string prev = null;
-            foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 10, Cost = 500L, Bars = 25 },
-                new { M = "iron", N = "Iron", Lvl = 20, Cost = 2500L, Bars = 50 },
-                new { M = "steel", N = "Steel", Lvl = 40, Cost = 10000L, Bars = 100 },
-                new { M = "duskite", N = "Duskite", Lvl = 60, Cost = 50000L, Bars = 200 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Cost = 200000L, Bars = 400 } })
+            foreach (var t in tool == null ? new ToolTier[0] : ToolTiers)
             {
                 var id = skillId + "_tool_" + t.M;
                 var tu = c.AddUpgrade(new UpgradeDef
@@ -304,6 +313,45 @@ namespace Lemrov
                 it.Equip = new EquipStats { Slot = EquipSlot.Gloves, Level = 1 };
                 it.Glove = new GloveDef { SkillId = g.Skill, Perk = g.P, Value = g.V, Cost = cost };
             }
+        }
+
+        /// <summary>Cartography's spyglass (HeldTools.cs): one per metal, at the tool tiers' levels, coins and bars, worn
+        /// in the weapon slot of the Cartography gear set. Only the worn one counts, so tier n gives n times a tool's
+        /// +10% speed, and 3% fewer surveys a tile per tier.</summary>
+        static void Spyglasses(GameContent c)
+        {
+            for (int i = 0; i < ToolTiers.Length; i++)
+            {
+                var t = ToolTiers[i];
+                var it = Item(c, "spyglass_" + t.M, t.N + " Spyglass", ItemCategory.Equipment, (int)(t.Cost / 5));
+                it.Equip = new EquipStats { Slot = HeldTools.Slot, SkillId = Cartography.SkillId, Level = t.Lvl };
+                it.HeldTool = new HeldToolDef { SkillId = Cartography.SkillId, Material = t.M, Speed = 0.10 * (i + 1), SurveyCut = 0.03 * (i + 1), Cost = t.Cost, Bars = t.Bars };
+            }
+        }
+
+        /// <summary>Cartography's own upgrades: Signal Flags (points of interest need fewer surveys), the Drafting Table
+        /// (Surplus for the Map table) and Fixative Ink (Thrift for it). Speed alone only makes more surveys.</summary>
+        static void CartographyShop(GameContent c)
+        {
+            string id = Cartography.SkillId;
+            var flags = c.AddUpgrade(new UpgradeDef
+            {
+                Id = id + "_flags", Name = "Signal Flags", SkillId = id, Kind = UpgradeKind.Explore, Art = "signal_flags",
+                LevelRequired = 20, BaseCost = 8000, CostGrowth = 1.6, MaxLevel = 5, Value = 0.08,
+            });
+            flags.Description = "Points of interest need " + Format.Percent(flags.Value) + " fewer surveys to explore per level";
+            var table = c.AddUpgrade(new UpgradeDef
+            {
+                Id = id + "_surplus", Name = "Drafting Table", SkillId = id, Kind = UpgradeKind.Surplus, Art = "drafting_table",
+                LevelRequired = 25, BaseCost = 6000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.025,
+            });
+            table.Description = "+" + Format.Percent(table.Value) + " chance per level that a Map table draw makes two";
+            var ink = c.AddUpgrade(new UpgradeDef
+            {
+                Id = id + "_thrift", Name = "Fixative Ink", SkillId = id, Kind = UpgradeKind.Thrift, Art = "fixative_ink",
+                LevelRequired = 25, BaseCost = 5000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.02,
+            });
+            ink.Description = "+" + Format.Percent(ink.Value) + " chance per level to keep a Map table draw's materials";
         }
 
         static void Careers(GameContent c)

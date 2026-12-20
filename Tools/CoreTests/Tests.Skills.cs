@@ -557,7 +557,7 @@ static partial class Tests
             var gem = content.Item(g.Id);
             Check(gem != null && gem.Category == ItemCategory.Misc && gem.SellValue == g.Value, g.Id + ": a gem item");
             var rock = content.Node("mining", g.Rock);
-            Check(rock != null && rock.Outputs.Count == 1 && rock.Outputs[0].ItemId == g.Id && rock.Outputs[0].Chance < 1, g.Id + ": its own rock, now and then");
+            Check(rock != null && rock.Outputs.Count == 1 && rock.Outputs[0].ItemId == g.Id && rock.Outputs[0].Chance == 1, g.Id + ": its own rock, a gem every swing");
             var ring = content.Item(g.Id + "_ring");
             Check(ring != null && ring.Equip != null && ring.Equip.Slot == EquipSlot.Ring, g.Id + ": a ring");
             Check(content.Node("crafting", "craft_" + g.Id + "_ring") != null, g.Id + ": Crafting sets the ring");

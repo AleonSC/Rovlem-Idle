@@ -74,6 +74,7 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return;
             if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return;
             if (Tutorial.DialogDue(game.Content, game.State)) { OpenTutorial(); return; }
+            if (RefreshTour()) return;
             if (IsOpen(notifyLayer)) return;
             if (notifyAskedFor != game.State.ProfileId && NotifyPopup.Due(game))
             {
@@ -135,7 +136,7 @@ namespace Lemrov.Unity.UI
             if (game == null || IsOpen(offerLayer) || Tutorial.OfferDue(game.Content, game.State)) return true;
             if (game.IsSimulating || runner.PendingOfflineReport != null || Transitions.Busy || Reaper.Awaits(game.State)) return true;
             if (IsOpen(tutorialLayer) || IsOpen(tipLayer)) return true;
-            foreach (var w in new Window[] { potionWindow, gearWindow, dailyWindow, menuWindow })
+            foreach (var w in new Window[] { potionWindow, gearWindow, menuWindow })
                 if (w != null && w.IsOpen) return true;
             return false;
         }

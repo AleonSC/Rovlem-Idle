@@ -161,7 +161,7 @@ static partial class Tests
         Check(s.State.Stats.Get(Stat.WishOrbsFound) >= 1, "skilling finds orbs");
         var f = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); f.DevOpenAllAreas();
         f.StartCombat("chicken", out why);
-        f.Tick(2.5);
+        f.Tick(3.1);
         Check(f.State.Stats.Get(Stat.WishOrbsFound) >= 1, "combat finds orbs");
 
         // Unlucky: none.
@@ -740,18 +740,25 @@ static partial class Tests
         Check(sk != null && sk.Kind == SkillKind.Gathering && sk.Ranks.Count == 3 && content.Pet("pet_sailing") != null, "Sailing: gathering, three ranks, a pet");
         Check(sk.Ranks[0].Name == "Deckhand" && sk.Ranks[1].Name == "Skipper" && sk.Ranks[2].Name == "Captain", "Deckhand, Skipper, Captain");
         Check(sk.Ranks[1].WorkplaceId == "skiff" && sk.Ranks[2].WorkplaceId == "ship" && sk.Ranks[2].Fee == 0, "a skiff, then a ship (no fee)");
-        foreach (var n in sk.Nodes) Check(n.Group == sk.Ranks[n.Rank].Name, n.Id + " is filed under its rank");
+        foreach (var n in sk.Nodes) Check(n.Group == (n.Group == ContentDb.DockChores ? ContentDb.DockChores : sk.Ranks[n.Rank].Name) && (n.Group != ContentDb.DockChores || n.Rank == 0), n.Id + " is filed under its rank (dock chores: Deckhand)");
         // A Skipper's scene shows you steering your own skiff, a Captain's your ship and crew; Deckhands keep the skill's verb.
         foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : n.Rank == 2 ? "ship" : null), n.Id + " scene verb: " + n.SceneVerb);
         // Apprentice jobs pay a wage: coins first. Later voyages bring cargo.
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
-        foreach (var n in sk.Nodes) if (n.Rank > 0) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
+        foreach (var n in sk.Nodes) if (n.Rank > 0 && n.Survey == null) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
         Check(content.Node("crafting", "craft_skiff") != null && content.Node("crafting", "craft_ship") != null, "boats are crafted");
         Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
         Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
 
         // Shiphands: named so. The fishing boat: a share of the small fish caught at its level (no deep-water fish), one loot row.
-        foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Name.EndsWith(" Shiphand"), n.Id + " is a shiphand job");
+        foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Name.EndsWith(" Shiphand") || n.Group == ContentDb.DockChores, n.Id + " is a shiphand job or a dock chore");
+        // Dock chores come first: menial work on the quay before any ship takes you on (mockups/sailing-dock-chores).
+        var chores = sk.Nodes.FindAll(n => n.Group == ContentDb.DockChores);
+        int firstCrew = int.MaxValue;
+        foreach (var n in Ranks.NodesAt(sk, 0)) if (n.Group != ContentDb.DockChores) firstCrew = Math.Min(firstCrew, n.LevelRequired);
+        Check(chores.Count == 5 && chores.Exists(n => n.LevelRequired == 1), "five dock chores, one at level 1");
+        Check(firstCrew == 10 && content.Node("sailing", "crew_ferry").LevelRequired == 10, "no ship before level 10: " + firstCrew);
+        foreach (var n in chores) Check(n.Rank == 0 && n.LevelRequired < firstCrew && n.Inputs.Count == 0, n.Id + ": a deckhand's chore before the crew jobs");
         var boat = content.Node("sailing", "crew_fishing_boat");
         var catchDrop = boat.Outputs[1];
         Check(catchDrop.Label == "Random fish" && catchDrop.Min >= 1 && catchDrop.Max >= catchDrop.Min && catchDrop.Cargo
@@ -781,8 +788,9 @@ static partial class Tests
         g.RankClaimed += (id, r) => { if (id == "sailing") claimed++; };
         string why;
         Check(g.Rank("sailing") == 0 && Ranks.Current(content, g.State, "sailing").Name == "Deckhand", "everyone starts as a deckhand");
-        Check(g.StartSkill("sailing", "crew_ferry", out why), "crew the ferry: " + why);
-        g.Tick(3.01);
+        Check(!g.StartSkill("sailing", "crew_ferry", out why), "no ship takes on a level 1 deckhand");
+        Check(g.StartSkill("sailing", "dock_scrub_deck", out why), "scrub the deck: " + why);
+        g.Tick(2.51);
         Check(g.State.Bank.Count(ItemIds.Coins) >= 1 && g.State.Skill("sailing").Xp > 0, "paid and trained");
         g.StopAction();
 
@@ -1244,7 +1252,8 @@ static partial class Tests
                         Check(share <= 0.75, n.Id + ": " + id + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
                     }
                     // A pool ("Random fish") is one material: the whole pool against the best of its items' skills.
-                    if (bestHome > 0)
+                    // Gems are exempt from the minimum: their rocks give one every swing, other sources stay rare finds.
+                    if (bestHome > 0 && !IsGem(d.ItemId))
                         Check(perHour / bestHome >= 0.5, n.Id + ": " + (d.Label ?? d.ItemId) + " at " + Math.Round(perHour / bestHome * 100) + "% of its own skill's rate (min 50%)");
                 }
             }
@@ -1304,15 +1313,76 @@ static partial class Tests
     static void RecipePace()
     {
         Check(GameRules.GatherAhead > 1, "gathering stays ahead");
-        // Bronze: one copper and one tin, each 3 s at level 1.
-        var bronze = content.Node("smithing", "smelt_bronze");
-        double gather = 0;
-        foreach (var i in bronze.Inputs) gather += i.Count * content.Node("mining", i.ItemId == "ore_copper" ? "rock_copper" : "rock_tin").ActionSeconds;
-        Check(Math.Abs(bronze.ActionSeconds - gather * GameRules.GatherAhead) < 0.06, "bronze takes " + bronze.ActionSeconds + "s for " + gather + "s of mining");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
-        // A recipe with no gathered inputs (bars into gear) keeps its written time.
-        Check(content.Node("smithing", "smith_aurorite_platebody").ActionSeconds < 10, "gear from bars keeps its time");
+        // Smelting keeps its written times (2-9s), not paced off mining: copper 2s, bronze 4s, steel 6s, astralite 9s.
+        foreach (var m in new[] { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
+        {
+            double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
+            Check(t >= 2 && t <= 9, m + " bar takes " + t + "s");
+        }
+        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
+            && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
+        // Kitchen pace: every dish follows one level curve whatever its ingredients (farm and pen produce too), potions
+        // take 10-30s, and teas keep their written 2-4.4s, each tier a little longer than the last.
+        double lastTea = 0;
+        foreach (var n in content.Skill("cooking").Nodes)
+        {
+            if (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")
+                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 3.4 && n.ActionSeconds <= 10.5, n.Id + " takes " + n.ActionSeconds + "s");
+            if (n.Group == "Teas")
+            {
+                Check(n.ActionSeconds > lastTea && n.ActionSeconds <= 4.4, n.Id + " is a tier above the last tea: " + n.ActionSeconds + "s");
+                lastTea = n.ActionSeconds;
+            }
+        }
+        Check(content.Node("cooking", "cook_beef_steak").ActionSeconds == content.Node("cooking", "cook_glimmerfin").ActionSeconds, "beef cooks as long as fish of its level");
+        foreach (var n in content.Skill("herblore").Nodes)
+            if (n.Inputs.Count > 0) Check(n.ActionSeconds >= 10 && n.ActionSeconds <= 30, n.Id + " brews in " + n.ActionSeconds + "s");
+        // Leather and robes: 4s per hide or cloth, so a body gives the same XP per hour as a coif.
+        foreach (var n in content.Skill("crafting").Nodes)
+            if ((n.Group == "Leather" || n.Group == "Robes") && content.Item(n.Outputs[0].ItemId).Equip != null)
+            {
+                long per = n.Inputs[0].Count; // hides, or cloth
+                Check(Math.Abs(n.ActionSeconds - 4.0 * per) < 0.01, n.Id + ": " + n.ActionSeconds + "s for " + per);
+            }
+        // Charted-land nodes don't speed up recipes: yew recipes take longer than maple ones (Old-Growth Yew is a bonus).
+        Check(content.Node("crafting", "craft_unstrung_bow_yew").ActionSeconds > content.Node("crafting", "craft_unstrung_bow_maple").ActionSeconds
+            && content.Node("crafting", "craft_blank_staff_yew").ActionSeconds > content.Node("crafting", "craft_blank_staff_maple").ActionSeconds, "yew recipes outlast maple ones");
+        Check(content.Node("herblore", "brew_nettle_draught").ActionSeconds == 10 && content.Node("herblore", "brew_starbloom_elixir").ActionSeconds == 30, "potions 10s to 30s");
+    }
+
+    /// <summary>
+    /// Forge pace (GameRules.ForgeTime): a Smithing recipe made from bars takes ForgeTime times the time to smelt all its
+    /// bars, and pays each bar's smelting XP. A sword is never quicker than its bar.
+    /// </summary>
+    static void ForgePace()
+    {
+        var smithing = content.Skill("smithing");
+        int forged = 0;
+        foreach (var n in smithing.Nodes)
+        {
+            if (n.Id.StartsWith("smelt_") || n.QuestId != null) continue;
+            double slowest = 0, smeltAll = 0, xp = 0;
+            foreach (var i in n.Inputs)
+            {
+                NodeDef smelt = null;
+                foreach (var s in smithing.Nodes) if (s.Id.StartsWith("smelt_") && s.Outputs[0].ItemId == i.ItemId) smelt = s;
+                Check(smelt != null, n.Id + " is made from smelted bars");
+                if (smelt == null) continue;
+                slowest = Math.Max(slowest, smelt.ActionSeconds);
+                smeltAll += i.Count * smelt.ActionSeconds;
+                xp += i.Count * smelt.Xp;
+            }
+            Check(n.ActionSeconds >= slowest, n.Id + " takes " + n.ActionSeconds + "s, its bar " + slowest + "s");
+            Check(GameRules.ForgeTime >= 1 && Math.Abs(n.ActionSeconds - smeltAll * GameRules.ForgeTime) < 0.06 && Math.Abs(n.Xp - xp) < 0.06,
+                n.Id + ": " + n.ActionSeconds + "s, " + n.Xp + " xp");
+            forged++;
+        }
+        Check(forged > 50, "gear, lockpicks, nails and workplaces are paced: " + forged);
+        // A platebody (5 bars) takes five times a sword: every piece of a metal gives the same XP per hour.
+        var sword = content.Node("smithing", "smith_steel_sword"); var body = content.Node("smithing", "smith_steel_platebody");
+        Check(Math.Abs(body.ActionSeconds - 5 * sword.ActionSeconds) < 0.11 && Math.Abs(body.Xp / body.ActionSeconds - sword.Xp / sword.ActionSeconds) < 0.05, "platebody is 5x a sword, same XP per hour");
     }
 
     /// <summary>
@@ -1335,9 +1405,11 @@ static partial class Tests
     /// <summary>
     /// Combat's drops of other skills' materials (all cargo: a scouting report doesn't roll them again) stay at most at
     /// 75% of their own skill's rate at the monster's combat level, and each monster that drops any has one or two
-    /// signature materials at 50-75%. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
+    /// signature materials at 50-75% (the Training Yard's dummies need none). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
     /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
+    static bool IsGem(string itemId) { return Array.Exists(ContentDb.Gems, g => g.Id == itemId); }
+
     static void CombatSideRates()
     {
         bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
@@ -1346,6 +1418,7 @@ static partial class Tests
             int level = Math.Max(1, m.CombatLevel);
             double kills = KillsPerHour(m);
             int materials = 0, signature = 0;
+            bool gems = false;
             foreach (var d in m.Drops)
             {
                 if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
@@ -1353,12 +1426,18 @@ static partial class Tests
                 if (home <= 0) continue;
                 double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
                 if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", m.Id, d.ItemId, share));
-                materials++;
-                if (share >= 0.5) signature++;
+                if (IsGem(d.ItemId)) gems = true; // gems: rare finds, not counted as a signature material
+                else
+                {
+                    materials++;
+                    if (share >= 0.5) signature++;
+                }
                 Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
                 Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
             }
-            Check(materials == 0 || (signature >= 1 && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+            // The Training Yard's dummies are exempt from the 50% floor (owner's call): at their low levels swings are slow.
+            bool dummy = content.AreaOf(m.Id) != null && content.AreaOf(m.Id).Id == "training_yard";
+            Check(materials == 0 || (signature >= (gems || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
     }
 

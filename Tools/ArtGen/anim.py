@@ -186,7 +186,7 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_silver": "#d4dae2", "rock_coal": "#3a3634", "rock_gold": "#f0c848",
-         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
+         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_skyshard": "#3f9fd8", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
          "rock_clay": "#9a8a82", "rock_sand": "#e0c27a", "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
          **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
 
@@ -713,9 +713,9 @@ FARM_CROPS.update({t: col for t, (_, _, col, _) in artgen.FRUIT_TREES.items()})
 
 
 def chore_clips(node_id):
-    """A farmhand's or stablehand's chores and Husbandry's animals (WorkScene.cs, PenField.cs): the job sways a
-    little (idle); each go (an animal's harvest) kicks up its bits (hit)."""
-    table = artgen.CHORES if node_id in artgen.CHORES else artgen.BARN_CHORES if node_id in artgen.BARN_CHORES else artgen.RARE_ANIMALS if node_id in artgen.RARE_ANIMALS else artgen.ANIMALS
+    """A farmhand's, stablehand's or deckhand's chores and Husbandry's animals (WorkScene.cs, PenField.cs): the job
+    sways a little (idle); each go (an animal's harvest) kicks up its bits (hit)."""
+    table = artgen.CHORES if node_id in artgen.CHORES else artgen.DOCK_CHORES if node_id in artgen.DOCK_CHORES else artgen.BARN_CHORES if node_id in artgen.BARN_CHORES else artgen.RARE_ANIMALS if node_id in artgen.RARE_ANIMALS else artgen.ANIMALS
     cols = [hexc(c) for c in table[node_id][1]]
     layer = node_layer(node_id)
     clips = {"idle": [place(sway(layer, dx)) for dx in (0, 1, 0, -1)]}
@@ -762,7 +762,7 @@ def plot_clips(plot_id):
 
 # Sailing voyages (ContentDb.Sailing): what comes aboard on each trip (a wage for deckhands, cargo after).
 VOYAGES = {"crew_ferry": "coins", "crew_fishing_boat": "coins", "crew_merchant_ship": "coins",
-           "sail_coastal_run": "raw_trout", "sail_island_hop": "feather", "sail_river_trade": "log_maple",
+           "sail_coastal_run": "raw_trout", "sail_island_hop": "feather", "sail_river_trade": "log_maple", "sail_chart_waters": "coins",
            "sail_trade_route": "raw_salmon", "sail_far_isles": "ore_duskite", "sail_edge_of_map": "ore_starsteel"}
 
 
@@ -857,7 +857,7 @@ def boat_clips(node_id):
 SMELT_ORE = {"smelt_copper": "#d0844a", "smelt_bronze": "#c9ccd2", "smelt_iron": "#a5624d", "smelt_silver": "#d4dae2", "smelt_steel": "#a5624d",
              "smelt_titanium": "#e4e0d8", "smelt_gold": "#f0c848", "smelt_duskite": "#8a68c0", "smelt_starsteel": "#7fe3e0",
              "smelt_starforged": "#7fe3e0", "smelt_aurorite": "#8ff0b0", "smelt_astralite": "#c9c4ff"}
-NODE_VERBS = {"sail_coastal_run": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer", **{n: "smelt" for n in SMELT_ORE}}
+NODE_VERBS = {"sail_coastal_run": "steer", "sail_chart_waters": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer", **{n: "smelt" for n in SMELT_ORE}}
 SW = 48 - 26 + 48  # one lane: the worker frame plus the target TREE_OFFSET in (WorkScene.LaneUnits)
 BOW = (42, 31)  # where the bow meets the water, in the node's frame (TREE_OFFSET right of the boat's frame)
 
@@ -929,8 +929,10 @@ def target_clips(skill, node_id):
     if skill == "herblore":
         return cauldron_clips(node_id[len("brew_"):])
     if skill == "construction":
-        return sawhorse_clips(node_id[len("build_"):])
+        return sawhorse_clips(node_id if node_id in artgen.REPAIRS else node_id[len("build_"):])
     if skill == "sailing":
+        if node_id in artgen.DOCK_CHORES:  # on the quay: the job itself, like a farmhand's chore
+            return chore_clips(node_id)
         if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
         return crew_clips(node_id) if node_id in CREW_RIGS else boat_clips(node_id)
@@ -944,13 +946,13 @@ MAP_TABLE = ["draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
 GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
 SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
 # Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
-SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
+SMITH_PICKS = ["lockpick_copper", "lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
 # Construction's nails (ContentDb.Nails), smithed from one bar: smith_<item> makes <item>.
-SMITH_NAILS = ["nails_bronze", "nails_iron", "nails_steel"]
+SMITH_NAILS = ["nails_copper", "nails_bronze", "nails_iron", "nails_steel"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
-CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone, t) for w in TOTEM_LOGS for bone in (False, True) for t in artgen.TOTEM_TIERS]
+CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone) for w in TOTEM_LOGS for bone in (False, True)]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite")] + ["craft_gold_ring"] + ["craft_%s_ring" % g for g in artgen.GEMS]
                + ["craft_%s_%s_%s" % (m, g, k) for g in artgen.JEWEL_GEMS for m in artgen.JEWEL_METALS for k in ("band", "pendant")]
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS + ["astral"] for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
@@ -981,11 +983,11 @@ SCENE_NODES = {
     "foraging": list(PLANTS),
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "husbandry": list(artgen.BARN_CHORES) + list(artgen.ANIMALS) + list(artgen.RARE_ANIMALS),
-    "sailing": list(VOYAGES),
+    "sailing": list(artgen.DOCK_CHORES) + list(VOYAGES),
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS] + ["make_" + i for i in artgen.INCENSE],
     "herblore": ["brew_" + p for p in artgen.POTIONS],
-    "construction": ["build_" + i for i in artgen.BUILD_IDS if i not in SMITH_NAILS],
+    "construction": list(artgen.REPAIRS) + ["build_" + i for i in artgen.BUILD_IDS if i not in SMITH_NAILS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
                  "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
@@ -2692,6 +2694,7 @@ NODE_BACKGROUNDS = {
     "sail_coastal_run": background_voyage("coastal"),
     "sail_island_hop": background_voyage("island"),
     "sail_river_trade": background_voyage("river"),
+    "sail_chart_waters": background_voyage("coastal"),
     "sail_trade_route": background_open_sea("trade"),
     "sail_far_isles": background_open_sea("isles"),
     "sail_edge_of_map": background_open_sea("edge"),

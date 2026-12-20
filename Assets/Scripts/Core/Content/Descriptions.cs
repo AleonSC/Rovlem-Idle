@@ -59,6 +59,7 @@ namespace Lemrov
             { "bar_gold", "A small, absurdly heavy ingot. Guards suddenly take an interest." },
             { "ore_duskite", "Purple-black ore that seems to hold a little twilight inside." },
             { "ore_starsteel", "Fell from the sky long ago and still looks a bit smug about it." },
+            { "ore_skyshard", "Deep blue and humming faintly. Starforged smiths swear by it." },
             { "ore_aurorite", "Glows in shifting greens, like the northern lights froze inside a stone." },
             { "ore_astralite", "A shard of the night sky, still cold from the void it fell through." },
             { "bar_bronze", "A humble ingot of bronze, already slightly dented somehow." },
@@ -85,6 +86,11 @@ namespace Lemrov
             { "parchment", "Bark scraped thin and pressed flat, ready for ink." },
             { "treasure_map", "An X, a dotted line and a warning. Search it to see what's buried." },
             { "scouting_report", "Where the monsters sleep, eat and hide their spoils." },
+            { "spyglass_bronze", "Brass-bound and a little bent. Still sees further than you can." },
+            { "spyglass_iron", "Heavy enough to steady in the wind. Counts the hills for you." },
+            { "spyglass_steel", "Sharp lenses in a steel tube. The coast comes to you." },
+            { "spyglass_duskite", "Dark glass that cuts the haze. Distant ridges stand out like ink." },
+            { "spyglass_starsteel", "Sees past the horizon, if you believe the maker. You do." },
             { "sea_chart", "Currents, shoals and safe harbours, drawn from what you've charted." },
             { "draw_treasure_map", "Old rumours and new surveys, inked into a map worth digging for." },
             { "draw_scouting_report", "Sketch the lairs you've seen so hunters know where to look." },
@@ -403,6 +409,7 @@ namespace Lemrov
             { "raft", "Logs lashed tight with thread. Floats, mostly. Gets a surveyor out onto the lake." },
             { "skiff", "A small, nimble boat for those ready to leave the shallows." },
             { "ship", "A proper ship with sails, a hull and room for your ambitions." },
+            { "lockpick_copper", "A soft copper pin. It bends before most locks do, but farmhouse chests forgive it." },
             { "lockpicks", "A bent bronze pin. Strictly for locks you've lost the key to." },
             { "lockpick_iron", "Stiff iron picks that open a guardhouse chest before the guard is back." },
             { "lockpick_steel", "Fine steel picks with a tension wrench, for a merchant's better locks." },
@@ -477,6 +484,7 @@ namespace Lemrov
             { "plank_yew", "A dark, dense yew plank. Bowyers sulk when you build with it." },
             { "plank_ironwood", "An ironwood plank, heavy enough to stop a door-to-door salesman." },
             { "plank_elderwood", "An elderwood plank that hums faintly when the wind blows." },
+            { "nails_copper", "Soft copper nails. Fine for a shelf, if nobody leans on it." },
             { "nails_bronze", "A handful of bronze nails. Most of them are straight." },
             { "nails_iron", "Iron nails that bite deep and stay put." },
             { "nails_steel", "Bright steel nails for work that has to last a lifetime." },
@@ -541,6 +549,10 @@ namespace Lemrov
             { "relic_red_standard", "A torn war banner, red as the day it was first raised." },
             { "relic_widow_veil", "A black lace veil. Whoever wears it hears the dead whisper." },
             { "pyre_normal", "A small heap of kindling, built neat and square for the gods." },
+            { "repair_floor", "New boards over the holes, so nobody puts a foot through." },
+            { "repair_walls", "Fresh planks where the old ones rotted out. No more draught." },
+            { "repair_roof", "Patch the hole the moon looks through. Dry at last." },
+            { "repair_door", "A sturdy door on new hinges. Now it's a home." },
             { "pyre_oak", "Stout oak logs stacked crosswise. It burns long and steady." },
             { "pyre_willow", "Pale willow that burns quick and bright, with a sweet smoke." },
             { "pyre_maple", "Maple logs that crackle and spit sparks at the sky." },
@@ -589,6 +601,7 @@ namespace Lemrov
             { "rock_duskite", "Stone shot through with violet ore that seems to soak up the light." },
             { "rock_titanium", "A pale, glittering crag that blunts careless picks." },
             { "rock_starsteel", "Flecked with metal that glints even in a pitch-dark tunnel." },
+            { "rock_skyshard", "Blue shards jut from the stone like frozen lightning." },
             { "rock_aurorite", "Pale stone shot through with veins that drift green to violet." },
             { "rock_rift_vein", "Starstone shaken loose when the rift closed. It still points at the sky." },
             { "rock_deep_coal", "A seam so deep the canaries refuse to come down. Sapphires lurk within." },
@@ -730,10 +743,16 @@ namespace Lemrov
             { "heist_bank_vault", "Thick doors and thicker walls. The gang has a plan for both." },
             { "heist_wizard_tower", "A tower full of wards, traps and treasure. The archmage is away. Probably." },
             { "heist_royal_treasury", "The kingdom's gold, under the palace. The job of a lifetime." },
+            { "dock_scrub_deck", "Somebody else's deck, somebody else's gulls. Scrub until it shines." },
+            { "dock_coil_rope", "Every rope coiled neat and flat, the way the bosun likes it." },
+            { "dock_top_off_kegs", "No crew sails without ale. Pour carefully; the bosun counts." },
+            { "dock_load_ship", "Crates up the gangplank, one after another, until the hold is full." },
+            { "dock_tar_hull", "Hot tar into every seam. It smells awful, and keeps the sea out." },
             { "crew_ferry", "Hauling ropes on the harbour ferry. Glamorous, it is not." },
             { "crew_fishing_boat", "Mending nets and gutting the catch for a captain with no sense of smell." },
             { "crew_merchant_ship", "Shifting cargo on a merchant vessel. Mostly crates, occasionally logs." },
             { "sail_coastal_run", "A gentle trip along the coast, never out of sight of land." },
+            { "sail_chart_waters", "Sound the depths buoy by buoy, and see what lies past the horizon." },
             { "sail_island_hop", "A breezy tour of sunny islands where the fruit grows on its own." },
             { "sail_river_trade", "Barging cargo upriver, past mills, mines and very slow cows." },
             { "sail_trade_route", "The long merchant lanes, where fortunes are made and cargo goes missing." },
@@ -758,34 +777,6 @@ namespace Lemrov
             { "reapers_scythe", "He had a spare. He says he has a lot of spares." },
             { "threshold_titan", "It fills the tear like a door. Something behind it is holding the handle." },
         };
-
-        /// <summary>Totems of tier II-V (feather, bone): the same line for every wood, the wood named in it.</summary>
-        static readonly string[][] TotemTiers =
-        {
-            new[] { "{0}, carved deeper and feathered twice. It watches you work harder.",
-                    "{0} and bone, re-lashed tighter. The rattling has gained some rhythm." },
-            new[] { "A taller {1} figure with a crest of feathers and a very serious face.",
-                    "A {1} pole crowned with a second skull. They seem to get along." },
-            new[] { "{0} inlaid with a sapphire eye. It no longer blinks.",
-                    "{0} and bone set with a sapphire. It glints whenever something dies." },
-            new[] { "A masterwork of {1} and feathers, two sapphire eyes ablaze. Quietly demanding.",
-                    "A towering {1} and bone idol with sapphire eyes. Smells faintly of victory." },
-        };
-
-        static readonly string[][] TotemWoods =
-        {
-            new[] { "normal", "Plain wood", "wooden" }, new[] { "oak", "Oak", "oak" }, new[] { "willow", "Willow", "willow" },
-            new[] { "maple", "Maple", "maple" }, new[] { "yew", "Yew", "yew" }, new[] { "ironwood", "Ironwood", "ironwood" },
-            new[] { "elderwood", "Elderwood", "elderwood" },
-        };
-
-        static Descriptions()
-        {
-            foreach (var w in TotemWoods)
-                for (int tier = 2; tier <= Totems.MaxTier; tier++)
-                    for (int k = 0; k < 2; k++)
-                        Text[Totems.ItemId(k == 0 ? TotemKind.Skilling : TotemKind.Combat, w[0], tier)] = string.Format(TotemTiers[tier - 2][k], w[1], w[2]);
-        }
 
         /// <summary>The line for an item, node or monster id; null if it has none.</summary>
         public static string For(string id)

@@ -11,7 +11,7 @@ namespace Lemrov.Unity.UI
     /// the "welcome back" modal.
     ///
     /// Portrait (phones) keeps one row on top: the action, totems (icons only) and a ☰ button whose menu holds
-    /// the wiki search, the Gear/Daily icons and the profile buttons (the same elements, moved by
+    /// the wiki search, the Gear icons and the profile buttons (the same elements, moved by
     /// <see cref="SetPortrait"/>). The sidebar becomes five bottom tabs: Skills and More open a sheet of tiles, Combat,
     /// Bank and Shop go straight to their panel.
     /// </summary>
@@ -61,9 +61,6 @@ namespace Lemrov.Unity.UI
         GainTray gainTray;
         OfflineModal modal;
         VisualElement windowHost;
-        Label dailyBadge;
-        VisualElement dailyButton;
-        DailyWindow dailyWindow;
         PotionWindow potionWindow;
         GearWindow gearWindow;
         DevPanel dev;
@@ -72,9 +69,12 @@ namespace Lemrov.Unity.UI
         VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox;
         /// <summary>The magnifier's top-bar icon (phones in landscape) and More tile (portrait, phone or desktop).</summary>
         VisualElement magnifierButton, magnifierTile;
-        VisualElement sidebarHead, sidebarExpand;
+        VisualElement sidebarHead, sidebarExpand, queueButton;
+        Label queueStatus;
+        VisualElement queueFill;
+        float queueFillPct = -1;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
-        Label menuBadge;
+        Label moreBadge;
         MenuWindow menuWindow;
         NavSheet skillsSheet, moreSheet;
         readonly Dictionary<string, VisualElement> tabs = new Dictionary<string, VisualElement>();
@@ -97,6 +97,7 @@ namespace Lemrov.Unity.UI
         const string SettingsKey = "#settings";
         const string AppearanceKey = "#appearance";
         const string HomeKey = "#home";
+        const string DailyKey = "#daily";
         readonly GameRunner runner;
         AchievementFx achievementFx;
         LootFlight lootFlight;
@@ -162,13 +163,6 @@ namespace Lemrov.Unity.UI
             BuildTotemChips(top);
 
             topIconsRight = Ui.Div("row", "top-icons", "top-icons-right");
-            dailyButton = TopIcon(topIconsRight, Art.Skill("daily"), "Daily tasks", () => OpenOnly(dailyWindow));
-            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Daily, dailyButton));
-            dailyBadge = Ui.Text("", "top-icon-badge");
-            dailyBadge.pickingMode = PickingMode.Ignore;
-            dailyButton.Add(dailyBadge);
-            PanelIcon(topIconsRight, HomeKey, "Home");
-            panelIcons[HomeKey].AddToClassList("home-btn"); // portrait hides it: Home is a More tile there
             PanelIcon(topIconsRight, AppearanceKey, "Appearance");
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
@@ -202,10 +196,6 @@ namespace Lemrov.Unity.UI
             // Portrait only (USS): opens the dropdown that holds the icons and profile buttons below.
             menuButton = Ui.Div("top-icon", "menu-btn");
             for (int i = 0; i < 3; i++) menuButton.Add(Ui.Div("menu-btn-line"));
-            menuBadge = Ui.Text("", "top-icon-badge");
-            menuBadge.pickingMode = PickingMode.Ignore;
-            Ui.Show(menuBadge, false);
-            menuButton.Add(menuBadge);
             Ui.OnClick(menuButton, e => OpenOnly(menuWindow));
             top.Add(menuButton);
 
@@ -300,6 +290,7 @@ namespace Lemrov.Unity.UI
             sidebarExpand.Add(expandIcon);
             HoverCard.Hint(sidebarExpand, "Show the sidebar");
             sidebar.Add(sidebarExpand);
+            sidebar.Add(BuildQueueButton());
             carousel = new Carousel("nav-carousel");
             sidebar.Add(carousel);
             sidebar.EnableInClassList("collapsed", !Settings.IsOpen(SidebarKey, true));
@@ -318,6 +309,10 @@ namespace Lemrov.Unity.UI
             tabs[ShopKey].Add(shopBadge);
             var more = Tab(tabbar, MoreTab, null, "More", () => OpenOnly(moreSheet));
             for (int i = 0; i < 3; i++) more.Add(Ui.Div("more-dot")); // three gold diamonds
+            moreBadge = Ui.Text("", "top-icon-badge"); // daily tasks ready to claim (the Daily tile is in the More sheet)
+            moreBadge.pickingMode = PickingMode.Ignore;
+            Ui.Show(moreBadge, false);
+            tabs[MoreTab].Add(moreBadge);
             body.Add(tabbar);
             body.Add(content);
             Root.Add(body);
@@ -449,7 +444,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Android back: close an open top-bar window, menu or sheet. False if none was open.</summary>
         public bool CloseWindow()
         {
-            foreach (var w in new Window[] { potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var w in new Window[] { potionWindow, gearWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
             return false;
         }
@@ -486,7 +481,7 @@ namespace Lemrov.Unity.UI
         void OpenOnly(Window w)
         {
             if (w == null) return;
-            foreach (var other in new Window[] { potionWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var other in new Window[] { potionWindow, gearWindow, menuWindow, skillsSheet, moreSheet })
                 if (other != null && other != w) other.Close();
             w.Toggle();
         }
@@ -512,6 +507,7 @@ namespace Lemrov.Unity.UI
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
                 game.ActionCompleted -= OnAnimalBorn;
+                game.ActionCompleted -= OnShack;
                 game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
                 game.RankClaimed -= OnRankClaimed;
@@ -535,7 +531,6 @@ namespace Lemrov.Unity.UI
             windowHost.Add(menuWindow.Root);
             windowHost.Add(skillsSheet.Root);
             windowHost.Add(moreSheet.Root);
-            dailyWindow = null;
             potionWindow = null;
             gearWindow = null;
             game = g;
@@ -567,6 +562,7 @@ namespace Lemrov.Unity.UI
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
             game.ActionCompleted += OnAnimalBorn;
+            game.ActionCompleted += OnShack;
             game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
             game.RankClaimed += OnRankClaimed;
@@ -582,8 +578,6 @@ namespace Lemrov.Unity.UI
             game.GearSetWorn += OnGearSetWorn;
             game.ReaperCame += OnReaperCame;
             game.ActiveClicked += OnActiveClicked;
-            dailyWindow = new DailyWindow(game, toasts);
-            windowHost.Add(dailyWindow.Root);
             gearWindow = new GearWindow(game, toasts);
             potionWindow = new PotionWindow(game);
             windowHost.Add(potionWindow.Root);
@@ -599,7 +593,7 @@ namespace Lemrov.Unity.UI
                 toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
         }
 
-        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings; Home is a More tile) and the profile box into the ☰ menu (Gear
+        /// <summary>Portrait moves the right-hand top icons (Appearance, Settings) and the profile box into the ☰ menu (Gear
         /// and Potions are More tiles; USS hides the left icons and the search box); landscape puts them back where they were
         /// built (icons beside the action box, profile atop the sidebar).</summary>
         public override void SetPortrait(bool on)
@@ -781,13 +775,9 @@ namespace Lemrov.Unity.UI
             if (claim != lastClaim)
             {
                 lastClaim = claim;
-                Ui.SetText(dailyBadge, claim > 0 ? claim.ToString() : "");
-                Ui.Show(dailyBadge, claim > 0);
-                dailyButton.EnableInClassList("has-claim", claim > 0);
-                Ui.SetText(menuBadge, claim > 0 ? claim.ToString() : "");
-                Ui.Show(menuBadge, claim > 0);
+                Ui.SetText(moreBadge, claim > 0 ? claim.ToString() : "");
+                Ui.Show(moreBadge, claim > 0);
             }
-            if (dailyWindow != null) dailyWindow.Refresh();
             if (potionWindow != null) potionWindow.Refresh();
             if (gearWindow != null) gearWindow.Refresh();
             string q = topSearch.value ?? "";
@@ -836,7 +826,9 @@ namespace Lemrov.Unity.UI
                         n.SetMaxed(lvl >= XpTable.MaxLevel);
                     }
                     n.SetXp(XpTable.ProgressToNext(ss.Xp));
-                    n.SetClass("untrained", ss.Xp <= 0);
+                    bool locked = n.SkillId == Home.SkillId && !Shack.Learned(st); // Construction: learned at the Abandoned Shack
+                    n.SetClass("locked", locked);
+                    n.SetClass("untrained", ss.Xp <= 0 && !locked);
                     active = skillAction != null && (skillAction.Skill.Id == n.SkillId
                         || n.SkillId == SkillIds.Questing && skillAction.Node.QuestId != null);
                 }
@@ -852,8 +844,13 @@ namespace Lemrov.Unity.UI
                         Ui.Show(shopBadge, a > 0);
                     }
                 }
+                else if (n.Key == DailyKey)
+                {
+                    int c = Dailies.Claimable(st);
+                    if (n.Changed(c)) { n.SetLevel(c > 0 ? c + " ready" : ""); n.SetClass("has-new", c > 0); }
+                }
                 else if (n.Key == AchievementsKey) { int a = st.Achievements.Count; if (n.Changed(a)) n.SetLevel(a + "/" + game.Content.AchievementList.Count); }
-                else if (n.Key == QueueKey)
+                else if (n.Key == QueueKey) // the More sheet's tile (portrait)
                 {
                     int waiting = st.QueueActive != null ? -1 : st.Queue.Count;
                     if (n.Changed(waiting)) n.SetLevel(waiting < 0 ? "running" : waiting > 0 ? waiting + " waiting" : "");
@@ -873,6 +870,7 @@ namespace Lemrov.Unity.UI
                 n.SetClass("active", active);
                 if (n.SkillId != null) n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
             }
+            RefreshQueueButton(st);
             tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0);
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);

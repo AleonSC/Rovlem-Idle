@@ -116,9 +116,45 @@ namespace Lemrov.Unity.UI
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, tex, 8f);
         }
 
+        /// <summary>The Abandoned Shack (Shack.cs): exploring it teaches Construction (the rare-find moment); each repair a toast.</summary>
+        void OnShack(ActionCompletedInfo info)
+        {
+            if (game.IsSimulating) return; // the welcome-back window covers time away
+            var icon = Art.Skill(Home.SkillId);
+            if (info.PoiExplored && info.Poi != null && info.Poi.Id == Shack.PoiId)
+            {
+                const string sub = "The Abandoned Shack is yours  ·  open Home to fix it up";
+                if (Settings.RareMoments) rareFindFx.Play(new RareFindFx.Find { Icon = icon, Heading = "NEW SKILL!", Name = "Construction", Tone = "rare-orb", Sub = sub });
+                else toasts.Show("New skill: Construction! " + sub, "toast-accent", null, icon, 8f);
+            }
+            if (!info.Repaired) return;
+            var node = game.Content.Node(Home.SkillId, info.NodeId);
+            string name = node != null ? node.Name : info.NodeId;
+            if (Shack.Repaired(game.State))
+                toasts.Show(name + ": the shack is fixed up. It's your Hall now: furnish it from Home", "toast-accent", null, Art.Skill("home"), 8f);
+            else toasts.Show(name + ": done (" + game.State.ShackRepairs + "/" + Shack.RepairCount + " repairs)", "toast-info", null, icon);
+        }
+
+        /// <summary>Sailing charted water that reaches land across the sea: the fog lifts off it (Cartography.Landfall).</summary>
+        void OnLandfall(ActionCompletedInfo info)
+        {
+            if (info.Landfall == Cartography.NoTile || game.IsSimulating) return;
+            var node = Cartography.NodeFor(game.Content, WorldMap.At(info.Landfall));
+            string dir = Direction(info.SurveyedTile, info.Landfall);
+            toasts.Show("Landfall! Land sighted to the " + dir + (node != null ? ": " + node.Name : "") + ". Cartography can survey it now",
+                "toast-accent", null, Art.Skill(Cartography.SeaSkillId), 8f);
+        }
+
+        static string Direction(int from, int to)
+        {
+            int dc = WorldMap.Col(to) - WorldMap.Col(from), dr = WorldMap.Row(to) - WorldMap.Row(from);
+            return dr < 0 ? "north" : dr > 0 ? "south" : dc < 0 ? "west" : "east";
+        }
+
         /// <summary>Husbandry's breeding pen had a baby: a toast, or the rare-find moment for a rare variant.</summary>
         void OnAnimalBorn(ActionCompletedInfo info)
         {
+            OnLandfall(info);
             if (!info.Bred || game.IsSimulating) return; // the welcome-back window lists offline babies with the loot
             var item = game.Content.Item(info.NodeId);
             string name = item != null ? item.Name : info.NodeId;
@@ -197,7 +233,8 @@ namespace Lemrov.Unity.UI
         {
             if (game.IsSimulating) return; // the badge shows it
             toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
-            Ui.Pulse(dailyButton, "pulse", 0.3f);
+            NavItem daily;
+            if (navByKey.TryGetValue(DailyKey, out daily)) Ui.Pulse(daily.Root, "pulse", 0.3f);
         }
 
         void OnQuestStepDone(QuestDef q, QuestStep step)

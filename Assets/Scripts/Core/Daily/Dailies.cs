@@ -236,7 +236,7 @@ namespace Lemrov
                 if (skill.Kind == SkillKind.Combat || skill.HasPlots) continue; // plots grow at their own pace: no daily goal fits
                 // The best node you can do now; its first output is what you gather or make.
                 NodeDef best = null;
-                foreach (var n in skill.Nodes) if (!n.Animal && Ranks.NodeOpen(c, s, n) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
+                foreach (var n in skill.Nodes) if (!n.Animal && n.Repair == 0 && Ranks.NodeOpen(c, s, n) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
                 if (best == null) continue;
                 bool coinsOut = best.Outputs.Count == 0 || best.Outputs[0].ItemId == ItemIds.Coins;
                 if (!coinsOut)

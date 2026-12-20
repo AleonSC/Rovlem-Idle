@@ -38,13 +38,13 @@ namespace Lemrov
             wc.Depletes = true;
             Node(wc, "tree_normal", "Normal Tree", 1, 2.25, 8, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
             Node(wc, "tree_birch", "Birch Tree", 5, 3.75, 13, "bark_birch"); // only birch bark: the low tier for Inscription
-            Node(wc, "tree_oak", "Oak Tree", 15, 4.25, 16, "log_oak");
-            Node(wc, "tree_willow", "Willow Tree", 30, 5.25, 23, "log_willow");
-            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 6.5, 32, "bark_silver"); // only silverbark: for combination glyphs
-            Node(wc, "tree_maple", "Maple Tree", 45, 5.75, 31, "log_maple");
-            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.75, 47, "log_yew");
+            Node(wc, "tree_oak", "Oak Tree", 15, 4.25, 17, "log_oak");
+            Node(wc, "tree_willow", "Willow Tree", 30, 5.25, 26, "log_willow");
+            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 5.5, 29, "bark_silver"); // only silverbark: for combination glyphs
+            Node(wc, "tree_maple", "Maple Tree", 45, 5.75, 34, "log_maple");
+            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.75, 48, "log_yew");
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
-            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.25, 60, "log_ironwood");
+            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.25, 62, "log_ironwood");
             var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 7.75, 78, "log_elderwood");
             elder.Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
             // Every log tree, whatever its level, sometimes drops Basic Bark.
@@ -59,35 +59,37 @@ namespace Lemrov
             var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "pickaxe");
             mining.HowTo = "Mine rocks for ore, coal, clay, sand and gems. Smithing smelts them into bars, the base of all metal gear.";
             mining.Depletes = true;
-            Node(mining, "rock_copper", "Copper Rock", 1, 2.75, 6, "ore_copper");
-            Node(mining, "rock_tin", "Tin Rock", 1, 2.75, 6, "ore_tin");
+            Node(mining, "rock_copper", "Copper Rock", 1, 2.0, 4.4, "ore_copper");
+            Node(mining, "rock_tin", "Tin Rock", 1, 2.0, 4.4, "ore_tin");
             Node(mining, "rock_clay", "Clay Rock", 1, 2.0, 4, "clay");
-            Node(mining, "rock_iron", "Iron Rock", 10, 5.25, 18, "ore_iron");
+            Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 13.7, "ore_iron");
             Node(mining, "rock_sand", "Sand Pit", 10, 3.0, 9, "sand");
-            Node(mining, "rock_silver", "Silver Rock", 20, 5.75, 22, "ore_silver");
-            Node(mining, "rock_coal", "Coal Rock", 30, 5.5, 22, "coal");
-            Node(mining, "rock_titanium", "Titanium Rock", 40, 6.0, 27, "ore_titanium");
-            Node(mining, "rock_gold", "Gold Rock", 45, 7.75, 37, "ore_gold");
-            Node(mining, "rock_duskite", "Duskite Rock", 50, 6.5, 32, "ore_duskite");
+            Node(mining, "rock_silver", "Silver Rock", 20, 4.0, 15.3, "ore_silver");
+            // Coal isn't an ore: quick to dig (smelting eats 1 a bar) and the least XP per hour at its level.
+            Node(mining, "rock_coal", "Coal Rock", 30, 2.0, 5, "coal");
+            Node(mining, "rock_titanium", "Titanium Rock", 40, 6.5, 29, "ore_titanium");
+            Node(mining, "rock_gold", "Gold Rock", 45, 4.0, 19.1, "ore_gold");
+            Node(mining, "rock_duskite", "Duskite Rock", 50, 5.0, 25, "ore_duskite");
             // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
-            var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 8.25, 46, "ore_starsteel");
+            var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 7.5, 42, "ore_starsteel");
             starsteel.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
-            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 9.75, 66, "ore_aurorite");
+            Node(mining, "rock_skyshard", "Skyshard Rock", 70, 6.0, 37, "ore_skyshard");
+            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 7.0, 47, "ore_aurorite");
             // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
-            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 12.5, 92, "ore_astralite");
+            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 7.5, 55, "ore_astralite");
             riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
             riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
-            var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 7.5, 52, "coal");
+            var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 6.0, 18, "coal");
             seam.Outputs[0] = new Drop("coal", 3, 5);
-            seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
+            seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.016));
             var vein = Node(mining, "rock_starsteel_vein", "Rich Starsteel Vein", 90, 8.0, 60, "ore_starsteel");
             vein.Outputs[0] = new Drop("ore_starsteel", 1, 2);
             vein.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
             var star = Node(mining, "rock_fallen_star", "Fallen Star", 99, 9.0, 72, "ore_starsteel");
             star.Outputs[0] = new Drop("ore_starsteel", 2, 3);
             star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
-            // Gem rocks: one per gem, nothing but the gem, and only now and then (worth about the ore of the level).
+            // Gem rocks: one per gem, a gem every swing (3s for amethyst up to 5s for diamond), worth about the ore of the level.
             foreach (var g in Gems)
             {
                 var rock = Node(mining, g.Rock, g.RockName, g.Lvl, g.Sec, g.Xp, g.Id);
@@ -159,7 +161,7 @@ namespace Lemrov
             cliff.Outputs.Add(new Drop("feather", 4, 8));
             Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 8.25, 71, "glowcap");
             // Woodcutting's silverbark, gathered wild: one a pick, ~67% of a woodcutter's rate (CONTENT_RULES side sources).
-            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 10.5, 98, "bark_silver");
+            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 8.9, 83, "bark_silver");
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 9.75, 98, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
@@ -196,7 +198,7 @@ namespace Lemrov
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.44), new Drop("log_normal", 1, 3, 0.34),
                 new Drop("bird_nest", 1, 1, 0.0052), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
                 new Drop("cabbage_seed", 1, 1, 0.03));
-            Chest(thieving, "chest_farmhouse", "Farmhouse Chest", 5, 3.0, 9, 3, 12, 3, "lockpicks", Coins(3, 8),
+            Chest(thieving, "chest_farmhouse", "Farmhouse Chest", 5, 3.0, 9, 3, 12, 3, "lockpick_copper", Coins(3, 8),
                 new Drop("bread", 1, 2, 0.30), new Drop("potato_seed", 1, 3, 0.20), new Drop("onion_seed", 1, 3, 0.10),
                 new Drop("cabbage_seed", 1, 2, 0.05), new Drop("bird_nest", 1, 1, 0.0062));
             Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 5),
@@ -208,38 +210,38 @@ namespace Lemrov
             Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 8),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.038), new Drop("bar_iron", 1, 1, 0.025),
                 new Drop("bar_steel", 1, 1, 0.01), new Drop("wheat_seed", 1, 2, 0.08),
-                new Drop("ore_copper", 1, 3, 0.465), new Drop("ore_iron", 1, 3, 0.177));
+                new Drop("ore_copper", 1, 3, 0.465), new Drop("ore_iron", 1, 3, 0.232));
             Chest(thieving, "chest_guardhouse", "Guardhouse Chest", 28, 3.5, 20, 7, 35, 4, "lockpick_iron", Coins(7, 17),
                 new Drop("bread", 2, 3, 0.25), new Drop("bar_iron", 1, 3, 0.05), new Drop("wheat_seed", 1, 3, 0.10),
                 new Drop("bar_steel", 1, 2, 0.015), new Drop("amethyst", 1, 3, 0.044),
-                new Drop("ore_iron", 1, 3, 0.207));
+                new Drop("ore_iron", 1, 3, 0.272));
             Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(7, 20),
-                new Drop("coal", 2, 5, 0.12), new Drop("bar_iron", 1, 3, 0.03), new Drop("bar_steel", 1, 2, 0.012),
+                new Drop("coal", 2, 5, 0.30), new Drop("bar_iron", 1, 3, 0.03), new Drop("bar_steel", 1, 2, 0.012),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06),
-                new Drop("ore_iron", 1, 3, 0.207));
+                new Drop("ore_iron", 1, 3, 0.272));
             Job(thieving, TheftKind.BreakIn, "breakin_townhouse", "Townhouse", 40, 8.0, 58, 15, 60, 5, Coins(27, 54),
                 new Drop("cloth", 2, 4, 0.30), new Drop("thread", 3, 6, 0.25), new Drop("bar_steel", 1, 2, 0.03),
                 new Drop("pumpkin_seed", 1, 3, 0.08), new Drop("sapphire", 1, 1, 0.068), new Drop("gold_ring", 1, 1, 0.01),
-                new Drop("ore_iron", 1, 3, 0.472));
+                new Drop("ore_iron", 1, 3, 0.619));
             Mark(thieving, "npc_courier", "Courier", 43, 3.5, 26, 9, 45, 4, Coins(11, 28),
                 new Drop("bread", 1, 2, 0.25), new Drop("cloth", 1, 2, 0.15), new Drop("pumpkin_seed", 1, 2, 0.06),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.008));
             Chest(thieving, "chest_strongbox", "Merchant's Strongbox", 45, 4.0, 31, 10, 50, 4, "lockpick_steel", Coins(23, 57),
                 new Drop("bar_iron", 2, 4, 0.062), new Drop("bar_steel", 1, 3, 0.038), new Drop("pumpkin_seed", 1, 3, 0.10),
                 new Drop("sapphire", 1, 1, 0.034), new Drop("gold_ring", 1, 1, 0.02),
-                new Drop("ore_iron", 1, 3, 0.236));
+                new Drop("ore_iron", 1, 3, 0.31));
             Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(25, 47),
-                new Drop("coal", 5, 10, 0.15), new Drop("ore_iron", 4, 8, 0.18), new Drop("log_willow", 4, 8, 0.19),
+                new Drop("coal", 5, 10, 0.38), new Drop("ore_iron", 4, 8, 0.236), new Drop("log_willow", 4, 8, 0.19),
                 new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.01),
-                new Drop("ore_duskite", 1, 3, 0.429));
+                new Drop("ore_duskite", 1, 3, 0.558));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(12, 31),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.025), new Drop("sapphire", 1, 1, 0.034),
                 new Drop("gold_ring", 1, 1, 0.02), new Drop("moonmelon_seed", 1, 1, 0.05),
-                new Drop("ore_iron", 1, 3, 0.236));
+                new Drop("ore_iron", 1, 3, 0.31));
             Chest(thieving, "chest_noble_coffer", "Noble's Coffer", 54, 4.0, 36, 12, 62, 5, "lockpick_steel", Coins(24, 52),
                 new Drop("bar_steel", 1, 3, 0.038), new Drop("sapphire", 1, 1, 0.034), new Drop("moonmelon_seed", 1, 2, 0.08),
                 new Drop("emerald", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.03),
-                new Drop("ore_iron", 1, 3, 0.236));
+                new Drop("ore_iron", 1, 3, 0.31));
             Job(thieving, TheftKind.BreakIn, "breakin_jeweller", "Jeweller's Shop", 55, 10.0, 90, 22, 90, 6, Coins(42, 94),
                 new Drop("amethyst", 1, 3, 0.12), new Drop("sapphire", 1, 2, 0.056), new Drop("emerald", 1, 1, 0.06),
                 new Drop("gold_ring", 1, 1, 0.05), new Drop("ruby", 1, 1, 0.01));
@@ -251,15 +253,15 @@ namespace Lemrov
             Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(20, 46),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.038), new Drop("bar_duskite", 1, 2, 0.025),
                 new Drop("sapphire", 1, 1, 0.041), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04),
-                new Drop("ore_iron", 1, 3, 0.266), new Drop("ore_duskite", 1, 3, 0.215)).Rank = gangBoss;
+                new Drop("ore_iron", 1, 3, 0.349), new Drop("ore_duskite", 1, 3, 0.28)).Rank = gangBoss;
             Job(thieving, TheftKind.BreakIn, "breakin_barracks", "Barracks Armoury", 68, 10.0, 106, 30, 130, 6, Coins(73, 135),
                 new Drop("bar_steel", 2, 4, 0.075), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emberpepper_seed", 1, 2, 0.05),
                 new Drop("steel_sword", 1, 1, 0.04), new Drop("duskite_helmet", 1, 1, 0.01),
-                new Drop("ore_iron", 1, 3, 0.59), new Drop("ore_duskite", 1, 3, 0.477)).Rank = gangBoss;
+                new Drop("ore_iron", 1, 3, 0.774), new Drop("ore_duskite", 1, 3, 0.62)).Rank = gangBoss;
             Chest(thieving, "chest_footlocker", "Knight's Footlocker", 70, 4.5, 49, 20, 100, 5, "lockpick_duskite", Coins(28, 65),
                 new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emerald", 1, 1, 0.031),
                 new Drop("emberpepper_seed", 1, 2, 0.06), new Drop("gold_ring", 1, 1, 0.02),
-                new Drop("ore_duskite", 1, 3, 0.215)).Rank = gangBoss;
+                new Drop("ore_duskite", 1, 3, 0.28)).Rank = gangBoss;
             Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(626, 1152),
                 new Drop("sapphire", 2, 4, 0.12), new Drop("bar_starsteel", 1, 2, 0.038), new Drop("ruby", 1, 1, 0.25),
                 new Drop("starwheat_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.033),
@@ -330,20 +332,22 @@ namespace Lemrov
             smithing.HowTo = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             // A bar per armour tier, one every 10 levels (pure metal, then an alloy), plus silver and gold for jewellery.
             Recipe(smithing, "smelt_copper", "Copper Bar", 1, 2.0, 5, "bar_copper", new ItemStack("ore_copper", 1)).Group = "Copper";
-            Recipe(smithing, "smelt_bronze", "Bronze Bar", 10, 2.0, 8, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
-            Recipe(smithing, "smelt_iron", "Iron Bar", 20, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
-            Recipe(smithing, "smelt_silver", "Silver Bar", 20, 2.0, 15, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
-            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
-            Recipe(smithing, "smelt_titanium", "Titanium Bar", 40, 2.5, 22, "bar_titanium", new ItemStack("ore_titanium", 1)).Group = "Titanium";
-            Recipe(smithing, "smelt_gold", "Gold Bar", 45, 2.5, 24, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
-            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
-            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 3.2, 34, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
-            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 3.5, 42, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starforged";
-            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
-            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 4.5, 64, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
+            Recipe(smithing, "smelt_bronze", "Bronze Bar", 10, 4.0, 16, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
+            Recipe(smithing, "smelt_iron", "Iron Bar", 20, 4.0, 24, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            Recipe(smithing, "smelt_silver", "Silver Bar", 20, 4.0, 30, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
+            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 6.0, 43, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 1)).Group = "Steel";
+            Recipe(smithing, "smelt_titanium", "Titanium Bar", 40, 6.5, 57, "bar_titanium", new ItemStack("ore_titanium", 1)).Group = "Titanium";
+            Recipe(smithing, "smelt_gold", "Gold Bar", 45, 4.0, 38, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
+            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 7.0, 65, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 1)).Group = "Duskite";
+            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 7.5, 80, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
+            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 8.0, 96, "bar_starforged", new ItemStack("ore_skyshard", 1), new ItemStack("coal", 1)).Group = "Starforged";
+            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 8.5, 111, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 1)).Group = "Aurorite";
+            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 9.0, 128, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 1)).Group = "Astralite";
+            // Smelting keeps these times (RecipePace skips it): copper 2s, bronze and iron 4s, then steel 6s rising 0.5s a
+            // tier to astralite 9s, each about as long as mining the bar's ore and coal. XP keeps each tier's XP per hour.
             foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil
-            // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
-            foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
+            // Gear, ordered by level, after the bars they need. Time and XP come from the bars (ForgePace).
+            foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 0, 0, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
             cooking.HowTo = "Cook raw fish, vegetables and meat into food that heals you in Combat, and brew foraged plants, farmed herbs and weeds into teas that restore your Stature while Thieving. Butcher Husbandry animals from your bank into raw meat and bones (and, from the big animals, a hide or the Golden Fleece): the meat comes double " + Util.Format.Percent(Lemrov.Butchery.StartChance) + " of the time at the recipe's level, " + Util.Format.Percent(Lemrov.Butchery.PerLevel) + " more per level past it, up to " + Util.Format.Percent(Lemrov.Butchery.MaxChance) + ", and a rare variant gives double everything. Meat cooks into dishes like fish. A new dish often burns into Burnt Food; that fades as your level and the recipe's proficiency grow. Teas never burn.";
@@ -433,7 +437,10 @@ namespace Lemrov
             foreach (var p in new[] {
                 new { Id = TradingPost.PoiId, N = "Trading Post", V = "Find the trading post", C = 4, R = 12, Lvl = 3,
                     D = "Carts and a painted sign at a crossroads west of camp. Traders here deal in every skill's goods.", Rw = new[] { new Drop(ItemIds.Coins, 100, 100) } },
-                new { Id = "poi_old_barn", N = "Old Barn", V = "Search the old barn", C = 7, R = 10, Lvl = 5,
+                new { Id = Shack.PoiId, N = "Abandoned Shack", V = "Explore the shack", C = 7, R = 10, Lvl = ShackLevel,
+                    D = "A shack in the fields north-west of camp, roof holed, door hanging open. The walls are sound. Nobody has lived here in years.",
+                    Rw = new[] { new Drop(ItemIds.Coins, 300, 300), new Drop("plank", 20, 20) } },
+                new { Id = "poi_old_barn", N = "Old Barn", V = "Search the old barn", C = 12, R = 11, Lvl = 10,
                     D = "A leaning barn, door off its hinges. Something has been living in the hayloft.", Rw = new[] { new Drop(ItemIds.Coins, 250, 250), new Drop("wheat_seed", 5, 5) } },
                 new { Id = "poi_watchtower", N = "Ruined Watchtower", V = "Climb the watchtower", C = 12, R = 10, Lvl = 12,
                     D = "A broken stone tower above the trees. From the top you can see half the kingdom.", Rw = new[] { new Drop(ItemIds.Coins, 400, 400), new Drop("bird_nest", 2, 2) } },
@@ -462,7 +469,7 @@ namespace Lemrov
                 new { Id = "poi_stormwatch", N = "Stormwatch Tower", V = "Climb the Stormwatch Tower", C = 18, R = 2, Lvl = 90,
                     D = "A lighthouse-tower on a rock at sea, lit by no one. The keeper's hoard is still inside.", Rw = new[] { new Drop(ItemIds.Coins, 10000, 10000), new Drop("bar_starsteel", 10, 10) } } })
             {
-                int tile = WorldMap.Tile(p.C, p.R);
+                int tile = WorldMap.Home(p.C, p.R);
                 var node = Cartography.NodeFor(c, WorldMap.At(tile));
                 var poi = new PoiDef { Id = p.Id, Name = p.N, Verb = p.V, Description = p.D, Tile = tile, Level = p.Lvl, Xp = node != null ? node.Xp * 10 : 0 };
                 poi.Reward.AddRange(p.Rw);
@@ -480,7 +487,7 @@ namespace Lemrov
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
             s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
-            s.HowTo = "Crew other people's boats for a wage as a deckhand, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew.";
+            s.HowTo = "Start on the quay: dock chores (scrubbing, coiling rope, topping off the kegs, loading, tarring) pay a small wage until a ship takes you on at level 10. Then crew other people's boats for a wage as a deckhand, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew. From Skipper, chart the sea on the Cartography map (Chart the Waters) and find new land.";
             Career(c, s, "skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
                 "Sail your own skiff on short runs and keep the cargo.",
                 "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship",
@@ -501,10 +508,17 @@ namespace Lemrov
             // in at 50-75% of the rate of its own skill's best node at the voyage's level (aimed at ~62%, at full speed,
             // no upgrades), so sailing feeds the other skills without replacing them. A sea chart rolls only the coins
             // and rare finds again, never the cargo. The SideSourceRates test holds the 75% ceiling.
-            // Apprentice: crew for a wage, and a share of the hold.
-            voyage(deck, "crew_ferry", "Harbour Ferry Shiphand", 1, 3.0, 8, Coins(1, 3));
-            // A share of the catch: the small fish a boat brings in at Fishing 10, together ~62% of a fisher's rate there.
-            voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 10, 3.5, 13, Coins(2, 4))
+            // Apprentice, first: dock chores (mockups/sailing-dock-chores). Menial work on the quay for a wage, before any
+            // ship takes you on; now and then something turns up (side-source rule as the voyages).
+            DockChore(s, "dock_scrub_deck", "Scrubbing the Deck", 1, 2.5, 6, Coins(1, 2));
+            DockChore(s, "dock_coil_rope", "Coiling Rope", 2, 2.6, 7, Coins(1, 2));
+            DockChore(s, "dock_top_off_kegs", "Topping Off the Kegs", 4, 2.8, 9, Coins(1, 3), new Drop(ItemIds.Coins, 2, 4, 0.1));
+            DockChore(s, "dock_load_ship", "Loading the Ship", 6, 3.0, 10, Coins(1, 3));
+            DockChore(s, "dock_tar_hull", "Tarring the Hull", 8, 3.2, 12, Coins(2, 3));
+            // Then crew for a wage, and a share of the hold.
+            voyage(deck, "crew_ferry", "Harbour Ferry Shiphand", 10, 3.5, 13, Coins(2, 4));
+            // A share of the catch: the small fish a boat brings in at Fishing 15, together ~62% of a fisher's rate there.
+            voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 15, 3.8, 16, Coins(2, 4))
                 .Outputs.Add(Cargo(Drop.Random("Random fish", 1, 1, 0.78, "raw_shrimp", "raw_perch")));
             // A crate from the hold: one or two of a basic material, together ~62% of a copper-seam miner's rate there.
             voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 25, 4.0, 18, Coins(3, 6))
@@ -519,17 +533,22 @@ namespace Lemrov
             islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
             var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.31));
-            river.Outputs.Add(Drop.AsCargo("coal", 1, 3, 0.34));
-            river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.30));
+            river.Outputs.Add(Drop.AsCargo("coal", 2, 5, 0.53));
+            river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.43));
             river.Outputs.Add(Coins(3, 8));
             river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));
+            // Skipper: chart the sea on the Cartography map (Cartography.SeaTerrain), sounding a tile at a time like a survey.
+            // Near waters by skiff; the deep sea needs a Captain's ship (Cartography.InReach). Reaching land across the
+            // water is a landfall: Cartography can then survey it. Pays a wage of coins, no cargo.
+            var chart = voyage(skip, Cartography.SeaNodeId, "Chart the Waters", 40, 5.0, 27, Coins(3, 8));
+            chart.Survey = new SurveyDef { Terrain = Cartography.SeaTerrain, Surveys = Cartography.SurveysAt(40) };
             // Master (your ship): long voyages for late materials, and seeds from far-off gardens.
             var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.31));
-            trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.24));
+            trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.42));
             trade.Outputs.Add(Coins(8, 18));
             trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.027));
             trade.Outputs.Add(new Drop("sage_seed", 1, 1, 0.015));
-            var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, Drop.AsCargo("ore_duskite", 1, 3, 0.36));
+            var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, Drop.AsCargo("ore_duskite", 1, 3, 0.468));
             isles.Outputs.Add(Drop.AsCargo("raw_glimmerfin", 1, 3, 0.43));
             isles.Outputs.Add(Coins(15, 35));
             isles.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
@@ -567,50 +586,37 @@ namespace Lemrov
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
 
-            // Totems: 10 logs + feathers or bones make tier I. Better logs: bigger base bonus, more charges. Tiers II-V
-            // are carved from the tier below plus more logs and feathers/bones (sapphires at IV and V): bonus = base x tier,
-            // charges +25% a tier. Tier I keeps the old ids (totem_oak); higher tiers add _<tier> (totem_oak_3).
+            // Totems: one per wood and kind, carved in one step (30s for plain wood up to 10 minutes for elderwood; XP per second kept) from 15 logs, feathers (skilling) or bones (combat) and the
+            // wood's gem (none for plain wood). Better wood: bigger bonus (+5% to +20%) and more charges (500 to 2,000).
+            // Ids from Totems.ItemId (totem_oak, bone_totem_oak); the old tiers II-V (totem_oak_3) load as these.
             var logs = new[] {
-                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.01, Charges = 100, Xp = 10.0, Extra = 5 },
-                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.015, Charges = 125, Xp = 20.0, Extra = 6 },
-                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.02, Charges = 150, Xp = 32.0, Extra = 8 },
-                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.025, Charges = 175, Xp = 48.0, Extra = 10 },
-                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.03, Charges = 200, Xp = 68.0, Extra = 12 },
-                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.035, Charges = 225, Xp = 90.0, Extra = 15 },
-                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.04, Charges = 250, Xp = 120.0, Extra = 20 } };
-            int gemValue = c.Item("sapphire").SellValue;
-            foreach (var t in logs)
+                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 500, Xp = 10.0, Extra = 5, Gem = (string)null },
+                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.075, Charges = 750, Xp = 20.0, Extra = 6, Gem = "amethyst" },
+                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.10, Charges = 1000, Xp = 32.0, Extra = 8, Gem = "amethyst" },
+                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.125, Charges = 1250, Xp = 48.0, Extra = 10, Gem = "sapphire" },
+                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.15, Charges = 1500, Xp = 68.0, Extra = 12, Gem = "emerald" },
+                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.175, Charges = 1750, Xp = 90.0, Extra = 15, Gem = "ruby" },
+                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.20, Charges = 2000, Xp = 120.0, Extra = 20, Gem = "diamond" } };
+            for (int w = 0; w < logs.Length; w++)
             {
+                var t = logs[w];
+                double sec = Totems.CraftSeconds[w];
                 int logValue = c.Item(t.Log).SellValue;
-                foreach (var kind in new[] { TotemKind.Skilling, TotemKind.Combat })
+                int gemValue = t.Gem != null ? c.Item(t.Gem).SellValue : 0;
+                foreach (var kind in Totems.Kinds)
                 {
                     bool combat = kind == TotemKind.Combat;
                     string extra = combat ? "bones" : "feather";
-                    int extraValue = c.Item(extra).SellValue;
-                    string prev = null;
-                    int prevValue = 0;
-                    for (int tier = 1; tier <= Totems.MaxTier; tier++)
-                    {
-                        string id = Totems.ItemId(kind, t.Id, tier);
-                        int nLogs = tier == 1 ? 10 : 5 * tier;
-                        int nExtra = tier == 1 ? t.Extra : t.Extra * tier / 2;
-                        int gems = Totems.Sapphires(tier);
-                        int value = (int)Math.Round((prevValue + nLogs * logValue + nExtra * extraValue + gems * gemValue) * 1.2);
-                        var it = Item(c, id, t.N + (combat ? " Bone Totem" : " Totem") + (tier > 1 ? " " + Totems.Roman(tier) : ""), ItemCategory.Misc, value);
-                        it.Totem = new TotemDef { Kind = kind, Tier = tier, XpBonus = Math.Round(t.Bonus * tier, 4), Charges = Totems.TierCharges(t.Charges, tier) };
-                        // Tier I opens at the wood's level; each tier also needs its Crafting gate (Totems.TierLevel).
-                        // Bone totems unlock a few levels after the feather totem of the same log and tier.
-                        int lvl = tier == 1 ? t.Lvl : Math.Max(t.Lvl + 2 * (tier - 1), Totems.TierLevel(tier));
-                        lvl = Math.Min(tier == 1 ? 90 : 99, lvl + (combat ? 3 : 0));
-                        var inputs = new List<ItemStack>();
-                        if (prev != null) inputs.Add(new ItemStack(prev, 1));
-                        inputs.Add(new ItemStack(t.Log, nLogs));
-                        inputs.Add(new ItemStack(extra, nExtra));
-                        if (gems > 0) inputs.Add(new ItemStack("sapphire", gems));
-                        Recipe(crafting, "craft_" + id, it.Name, lvl, 4.0 + 0.5 * (tier - 1), t.Xp * tier, id, inputs.ToArray()).Group = combat ? "Bone Totems" : "Totems";
-                        prev = id;
-                        prevValue = value;
-                    }
+                    int nExtra = t.Extra * 2;
+                    string id = Totems.ItemId(kind, t.Id);
+                    int value = (int)Math.Round((Totems.Logs * logValue + nExtra * c.Item(extra).SellValue + gemValue) * 1.2);
+                    var it = Item(c, id, t.N + (combat ? " Bone Totem" : " Totem"), ItemCategory.Misc, value);
+                    it.Totem = new TotemDef { Kind = kind, XpBonus = t.Bonus, Charges = t.Charges, Gem = t.Gem };
+                    // Bone totems unlock a few levels after the feather totem of the same wood.
+                    int lvl = Math.Min(90, t.Lvl + (combat ? 3 : 0));
+                    var inputs = new List<ItemStack> { new ItemStack(t.Log, Totems.Logs), new ItemStack(extra, nExtra) };
+                    if (t.Gem != null) inputs.Add(new ItemStack(t.Gem, 1));
+                    Recipe(crafting, "craft_" + id, it.Name, lvl, sec, Math.Round(t.Xp * 0.6 * sec), id, inputs.ToArray()).Group = combat ? "Bone Totems" : "Totems";
                 }
             }
 
@@ -663,37 +669,37 @@ namespace Lemrov
                 if (isBow) Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, astralXp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;
             }
 
-            // Amulets: 2 bars + gems (the gem of the metal's tier), worn in the Amulet slot (combat level of the metal's gear).
+            // Every piece of jewellery: one bar (or a gold ring) + one gem, 4s. Amulets: the gem of the metal's tier,, worn in the Amulet slot (combat level of the metal's gear).
             var amulets = new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 20, Gem = "amethyst", Gems = 1, Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
-                new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Gems = 2, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
-                new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Gems = 2, Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
-                new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Gems = 2, Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Gems = 2, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 },
-                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Gems = 2, Acc = 15, Str = 9, Wear = 80, Xp = 290.0 } };
+                new { M = "bronze", N = "Bronze", Lvl = 20, Gem = "amethyst", Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
+                new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
+                new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
+                new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Acc = 12, Str = 7, Wear = 60, Xp = 220.0 },
+                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Acc = 15, Str = 9, Wear = 80, Xp = 290.0 } };
             foreach (var a in amulets)
             {
                 string bar = "bar_" + a.M;
-                var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((2 * c.Item(bar).SellValue + a.Gems * c.Item(a.Gem).SellValue) * 1.15)),
+                var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((c.Item(bar).SellValue + c.Item(a.Gem).SellValue) * 1.15)),
                     EquipSlot.Amulet, a.Acc, a.Str, 0, null, a.Wear);
-                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack(a.Gem, a.Gems)).Group = "Jewellery";
+                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 1), new ItemStack(a.Gem, 1)).Group = "Jewellery";
             }
-            // A gold ring from gold bars, so rings no longer wait on a lucky drop (monsters still drop them).
-            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 60, "gold_ring", new ItemStack("bar_gold", 5)).Group = "Jewellery";
-            // Rings: a gold ring set with 2 gems, one per gem (GemDef.Ring*).
+            // A gold ring from a gold bar, so rings no longer wait on a lucky drop (monsters still drop them).
+            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 60, "gold_ring", new ItemStack("bar_gold", 1)).Group = "Jewellery";
+            // Rings: a gold ring set with a gem, one per gem (GemDef.Ring*).
             foreach (var g in Gems)
             {
-                var ring = Wear(Item(c, g.Id + "_ring", g.N + " Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * g.Value) * 1.15)),
+                var ring = Wear(Item(c, g.Id + "_ring", g.N + " Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + g.Value) * 1.15)),
                     EquipSlot.Ring, g.RingAcc, g.RingStr, g.RingDef, null, g.RingWear);
-                Recipe(crafting, "craft_" + ring.Id, ring.Name, g.RingLvl, 5.0, g.RingXp, ring.Id, new ItemStack("gold_ring", 1), new ItemStack(g.Id, 2)).Group = "Jewellery";
+                Recipe(crafting, "craft_" + ring.Id, ring.Name, g.RingLvl, 4.0, g.RingXp, ring.Id, new ItemStack("gold_ring", 1), new ItemStack(g.Id, 1)).Group = "Jewellery";
             }
-            // Skilling jewellery (Jewellery): per gem a silver and a gold band (1 bar, speed) and pendant (2 bars, XP).
+            // Skilling jewellery (Jewellery): per gem a silver and a gold band (speed) and pendant (XP), each one bar + the gem.
             foreach (var jg in JewelGems)
                 foreach (var metal in new[] { new { M = "silver", N = "Silver", Lvl = jg.Silver, V = SilverJewelBonus }, new { M = "gold", N = "Gold", Lvl = jg.Gold, V = GoldJewelBonus } })
                     foreach (var kind in new[] { JewelKind.Speed, JewelKind.Xp })
                     {
                         bool band = kind == JewelKind.Speed;
-                        int bars = band ? 1 : 2;
+                        const int bars = 1;
                         string bar = "bar_" + metal.M, gemName = c.Item(jg.Gem).Name;
                         var it = Wear(Item(c, metal.M + "_" + jg.Gem + (band ? "_band" : "_pendant"), metal.N + " " + gemName + (band ? " Band" : " Pendant"), ItemCategory.Equipment,
                             (int)Math.Round((bars * c.Item(bar).SellValue + c.Item(jg.Gem).SellValue) * 1.15)), Jewellery.SlotOf(kind), 0, 0, 0, null, 1);
@@ -720,7 +726,7 @@ namespace Lemrov
                     var p = leatherPieces[i];
                     var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * t.HideValue + thread) * 1.2)), p.Slot,
                         (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Ranged, t.Wear, t.Tier);
-                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, 4.0, t.Xp * p.Hides, it.Id, new ItemStack(t.Hide, p.Hides), new ItemStack("thread", 1)).Group = "Leather";
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Hides, t.Xp * p.Hides, it.Id, new ItemStack(t.Hide, p.Hides), new ItemStack("thread", 1)).Group = "Leather";
                 }
         }
 
@@ -783,7 +789,7 @@ namespace Lemrov
                     string glyph = "glyph_" + t.Glyph;
                     var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Cloth * (cloth + 3 * c.Item(glyph).SellValue) * 1.2)), p.Slot,
                         (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Magic, t.Wear, t.Tier);
-                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, 4.0, t.Xp * p.Cloth, it.Id, new ItemStack("cloth", p.Cloth), new ItemStack(glyph, 3 * p.Cloth)).Group = "Robes";
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Cloth, t.Xp * p.Cloth, it.Id, new ItemStack("cloth", p.Cloth), new ItemStack(glyph, 3 * p.Cloth)).Group = "Robes";
                 }
         }
 
@@ -878,11 +884,12 @@ namespace Lemrov
                 new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
                 new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
-            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 6.0, 50, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
-            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 8.0, 120, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
-            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
-            Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 7.0, 90, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
-            Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 8.0, 110, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
+            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 0, 0, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
+            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 25, 0, 0, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
+            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 27, 0, 0, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
+            Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 21, 0, 0, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
+            Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 0, 0, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
+            // Workplaces, lockpicks and nails take their time and XP from their bars too (ForgePace).
             Lockpicks(c, smithing);
             Nails(c, smithing);
         }
@@ -892,14 +899,15 @@ namespace Lemrov
         static void Nails(GameContent c, SkillDef smithing)
         {
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 5, Sec = 2.5, Xp = 8.0 },
-                new { M = "iron", N = "Iron", Lvl = 20, Sec = 3.0, Xp = 15.0 },
-                new { M = "steel", N = "Steel", Lvl = 35, Sec = 3.5, Xp = 24.0 } })
+                new { M = "copper", N = "Copper", Lvl = 5 },
+                new { M = "bronze", N = "Bronze", Lvl = 15 },
+                new { M = "iron", N = "Iron", Lvl = 20 },
+                new { M = "steel", N = "Steel", Lvl = 35 } })
             {
                 string id = "nails_" + t.M;
                 int value = Math.Max(1, (int)Math.Round(c.Item("bar_" + t.M).SellValue * 1.25 / 5) + 1);
                 var it = Item(c, id, t.N + " Nails", ItemCategory.Resource, value);
-                var n = Recipe(smithing, "smith_" + id, it.Name, t.Lvl, t.Sec, t.Xp, id, new ItemStack("bar_" + t.M, 1));
+                var n = Recipe(smithing, "smith_" + id, it.Name, t.Lvl, 0, 0, id, new ItemStack("bar_" + t.M, 1));
                 n.Outputs[0] = new Drop(id, 5, 5);
                 n.Group = t.N;
             }
@@ -912,14 +920,15 @@ namespace Lemrov
         static void Lockpicks(GameContent c, SkillDef smithing)
         {
             foreach (var t in new[] {
-                new { Id = "lockpicks", M = "bronze", N = "Bronze", Lvl = 4, Sec = 2.5, Xp = 8.0, Value = 2 },
-                new { Id = "lockpick_iron", M = "iron", N = "Iron", Lvl = 15, Sec = 3.0, Xp = 15.0, Value = 4 },
-                new { Id = "lockpick_steel", M = "steel", N = "Steel", Lvl = 33, Sec = 3.5, Xp = 24.0, Value = 8 },
-                new { Id = "lockpick_duskite", M = "duskite", N = "Duskite", Lvl = 53, Sec = 4.0, Xp = 36.0, Value = 16 },
-                new { Id = "lockpick_starsteel", M = "starsteel", N = "Starsteel", Lvl = 73, Sec = 4.5, Xp = 50.0, Value = 30 } })
+                new { Id = "lockpick_copper", M = "copper", N = "Copper", Lvl = 4, Value = 1 },
+                new { Id = "lockpicks", M = "bronze", N = "Bronze", Lvl = 13, Value = 2 },
+                new { Id = "lockpick_iron", M = "iron", N = "Iron", Lvl = 23, Value = 4 },
+                new { Id = "lockpick_steel", M = "steel", N = "Steel", Lvl = 33, Value = 8 },
+                new { Id = "lockpick_duskite", M = "duskite", N = "Duskite", Lvl = 53, Value = 16 },
+                new { Id = "lockpick_starsteel", M = "starsteel", N = "Starsteel", Lvl = 73, Value = 30 } })
             {
                 var it = Item(c, t.Id, t.N + " Lockpick", ItemCategory.Misc, t.Value);
-                var n = Recipe(smithing, t.Id == "lockpicks" ? "smith_lockpicks" : "smith_" + t.Id, it.Name, t.Lvl, t.Sec, t.Xp, t.Id, new ItemStack("bar_" + t.M, 1));
+                var n = Recipe(smithing, t.Id == "lockpicks" ? "smith_lockpicks" : "smith_" + t.Id, it.Name, t.Lvl, 0, 0, t.Id, new ItemStack("bar_" + t.M, 1));
                 n.Outputs[0] = new Drop(t.Id, 5, 5);
                 n.Group = t.N;
             }        }
@@ -1044,6 +1053,18 @@ namespace Lemrov
             n.PlotTier = tier;
             n.Rank = tier; // vegetables from Farmhand (40+ get Farmer in Careers), herbs Farmer, trees Farm Owner
             n.Group = FarmTierGroups[tier];
+            return n;
+        }
+
+        /// <summary>The group Sailing's dock chores are filed under: worked on the quay, so the scene stays moored.</summary>
+        public const string DockChores = "Dock chores";
+
+        /// <summary>A deckhand's dock chore (Sailing rank 0): menial work on the quay, for the drops given.</summary>
+        static NodeDef DockChore(SkillDef s, string id, string name, int level, double seconds, double xp, params Drop[] drops)
+        {
+            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, Rank = Ranks.Apprentice });
+            n.Outputs.AddRange(drops);
+            n.Group = DockChores;
             return n;
         }
 

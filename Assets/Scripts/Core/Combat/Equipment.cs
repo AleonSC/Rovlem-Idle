@@ -136,6 +136,7 @@ namespace Lemrov
         {
             if (it.Outfit != null) return Outfits.Describe(c, it.Outfit);
             if (it.Glove != null) return Gloves.Describe(it.Glove);
+            if (it.HeldTool != null) return HeldTools.Describe(c, it.HeldTool) + "  ·  " + Requirement(c, it.Equip);
             if (it.Jewel != null) return Jewellery.Describe(c, it.Jewel);
             if (it.Stealth > 0) return Stealth.Describe(it) + "  ·  " + Requirement(c, it.Equip);
             return Describe(c, it.Equip).Replace("\n", "  ·  ") + "  ·  " + Requirement(c, it.Equip);

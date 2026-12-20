@@ -67,9 +67,9 @@ pass. Finish the content instead.
 - [ ] A tier 0 weapon (`EquipStats.NoAmmo`: never uses arrows or glyphs, gets no ammo bonus) is a `Unique` level 1
       weapon, a monster drop, never crafted (`Validate()` and the `TierZeroWeapons` test check). `GameContent.IsMaterial`
       keeps it from Sell all.
-- [ ] A totem (`ItemDef.Totem`: kind, `Tier`, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
-      `ContentDb.CraftingRecipes` (a new wood is a row in `logs`: it gets tiers I-V, ids from `Totems.ItemId`), the wood in
-      `TOTEM_WOOD` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`), and in `Descriptions.TotemWoods`. The `TotemTierRules` test checks.
+- [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`, `Gem`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
+      `ContentDb.CraftingRecipes` (a new wood is a row in `logs` with its gem: one skilling and one bone totem, ids from `Totems.ItemId`), the wood in
+      `Totems.Woods`, `TOTEM_WOOD` and `TOTEM_GEM` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`). Better wood beats the one before. The `TotemWoodRules` test checks.
 - [ ] A potion (`ItemDef.Potion`: kind, effect, `Value`, `Doses`) is a `Misc` item with an effect of its kind (combat
       effects for combat potions; `Potions.IsCombat`). Add it as a row in `PotionRows` (`ContentDb.Herblore.cs`: its
       recipe, value and group follow), a description in `Descriptions`, and its colour and flask shape in `POTIONS`
@@ -120,7 +120,8 @@ pass. Finish the content instead.
       at 50-75% of the per-hour rate of that skill's best node open at the same level (every node of the skill that
       drops it counts: Mining's Starsteel Rock for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
       cargo is `Drop.AsCargo` (a sea chart doesn't roll it again). Thieving pays the value a change takes away (or
-      adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it. The
+      adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it, and gems only keep the
+      under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
@@ -147,7 +148,10 @@ pass. Finish the content instead.
 - [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
-      `Upgrades/<upgradeId>`.
+      `Upgrades/<upgradeId>`. A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
+      and gets held tools (`ItemDef.HeldTool`, one per metal, `EquipStats` weapon slot with SkillId = the skill;
+      `Validate` checks each tier is faster), sprites at `Items/<id>`. A gathering skill with recipes may have Thrift
+      and Surplus too (both or neither; they only help recipes).
 - [ ] Skill icon: `Skills/<id>`.
 - [ ] Skill backdrop: a scene in `BACKDROPS` (`Tools/ArtGen/art/backdrops.py`; draw it in `backdrop_gathering.py` or
       `backdrop_workshops.py`) that makes `Backdrops/<id>`, shown behind the skill's node list. Keep it dark (it is
@@ -232,6 +236,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GatherPrices` divides the price to match (README "Gathering yield"; ×1 for now). Don't pre-scale them by hand. Recipes keep
       their real input counts. A recipe that uses gathered materials gets its time and XP set by `ContentDb.RecipePace`
       (README "Recipe pace"): write its XP for the time you write, and the pass keeps XP per hour.
+      A Smithing recipe made only from bars gets both from `ContentDb.ForgePace` (from its bars): write 0, 0.
+      Smelting recipes are not paced: write a time on the 3-6s tier curve and XP for that tier's XP per hour.
 - [ ] `Group` (required, `Validate` checks): the folding header the skill panel files the node under. Smithing groups
       by metal ("Bronze": the bar and everything made from it). Mining: a gem rock goes under "Gem Rocks", every other
       rock under "Core Ores". Woodcutting, Foraging, Cartography and Cooking list theirs in `ContentDb.NodeGroups`
@@ -276,13 +282,15 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       Every plain animal has a rare variant from `Rare(...)` (`RareOf`/`Rare` link both ways, same pen and feed, twice
       the produce, not sold: `Validate()` checks); its art is an entry in `RARES` in `art/husbandry.py` (a recolour).
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
-      `WorldMap`, in the `cartography` skill only. A new terrain is a new letter in the grid plus its survey node; land
+      `WorldMap`, in the `cartography` skill only (the sea, `W`/`I`, is Sailing's `sail_chart_waters`: the one exception). A new terrain is a new letter in the grid plus its survey node; land
       you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks
       go through `Ranks.NodeLock`, so the queue, foreman and dailies respect them. Art: a row in `TERRAINS` in
       `art/cartography.py` (sprite and scene clips).
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
       (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
+- [ ] A Construction repair of the Abandoned Shack (`NodeDef.Repair`, `Shack.RepairIds`) is the only node allowed no
+      outputs (`Validate()`); it needs a sprite in `REPAIRS` (`art/construction.py`) and a stage of `room_shack`.
 - Automatic: a node's main output (a Resource, Bar or Food with a value) shows at its skill's Trading Post stall, for
       sale if the node is below level 20 (`TradingPost.Build`; the `TradingPostNoProfitLoop` test keeps prices safe).
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
@@ -326,7 +334,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
       doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
-      are its signature materials at 50-75% (aim ~62%), the rest small extras. Coins carry the value a change moves.
+      are its signature materials at 50-75% (aim ~62%), the rest small extras. Gems never count as signature
+      materials (a monster whose only one was a gem may have none). The Training Yard's dummies need no signature
+      material (their low-level swings are slow; owner's call). Coins carry the value a change moves.
       The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.

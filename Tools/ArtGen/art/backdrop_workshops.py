@@ -5,7 +5,8 @@ from PIL import Image, ImageDraw
 from .core import hexc
 from . import library
 from . import pantry
-from .backdrop_kit import H, W, bricks, glow, lantern, planks, vgrad, window, wn, wx
+from . import workshop
+from .backdrop_kit import H, W, bricks, glow, planks, vgrad, window, wn, wx
 
 
 def _floor(d, top, cols, rng, step=12):
@@ -41,69 +42,10 @@ def cooking(rng):
 
 
 def crafting(rng):
-    """A carver's workshop: plank walls, a window, a pegboard of tools, a workbench with a vise, shavings and a
-    half-carved totem, a barrel of offcuts and a lantern."""
-    img = Image.new("RGBA", (W, H))
-    d = ImageDraw.Draw(img)
-    planks(d, 0, 0, W, 128, ["#4a3420", "#523a24", "#46301c", "#4e3622"], rng, 10)
-    window(img, wx(36), 34, 20, 22, light="#9ab8c0", frame="#2a1c10")
-    d = ImageDraw.Draw(img)
-    # pegboard with tool outlines
-    px0, px1 = wx(96), wx(156)
-    d.rectangle([px0, 30, px1, 76], fill=hexc("#7a6040"))
-    d.rectangle([px0, 30, px1, 76], outline=hexc("#3a2614"))
-    for y in range(34, 76, 5):
-        for x in range(px0 + 3, px1, 5):
-            d.point((x, y), fill=hexc("#5a4428"))
-    t = px0 + 8  # saw
-    d.polygon([(t, 38), (t + 24, 42), (t + 24, 48), (t, 46)], fill=hexc("#9aa0a8"))
-    for k in range(t, t + 24, 2):
-        d.point((k, 47 - (k - t) // 12), fill=hexc("#6a7078"))
-    d.rectangle([t - 6, 38, t, 47], fill=hexc("#7a4a28"))
-    for k in range(4):  # chisels
-        cx = px0 + 40 + k * 6
-        d.line([cx, 36, cx, 44], fill=hexc("#8a5a30"), width=2)
-        d.line([cx, 45, cx, 50], fill=hexc("#a0a8b0"))
-    d.rectangle([px0 + 10, 56, px0 + 22, 62], fill=hexc("#8a6038"))  # mallet
-    d.line([px0 + 16, 62, px0 + 16, 72], fill=hexc("#6a4426"), width=2)
-    d.line([px0 + 32, 56, px0 + 50, 70], fill=hexc("#5a6068"), width=2)  # square
-    d.line([px0 + 32, 56, px0 + 32, 70], fill=hexc("#5a6068"), width=2)
-    lantern(img, wx(176), 20, (140, 230, 210))
-    d = ImageDraw.Draw(img)
-    _floor(d, 128, ("#2e2016", "#22180e"), rng, 18)
-    # the workbench
-    bx0, bx1, by = wx(84), wx(176), 104
-    d.rectangle([bx0, by, bx1, by + 5], fill=hexc("#8a6038"))
-    d.line([bx0, by, bx1, by], fill=hexc("#b08050"))
-    d.line([bx0, by + 6, bx1, by + 6], fill=hexc("#2a1a0e"))
-    for lx in (bx0 + 3, bx1 - 6):
-        d.rectangle([lx, by + 6, lx + 3, 136], fill=hexc("#5a3a20"))
-    d.rectangle([bx0 + 2, 124, bx1 - 2, 126], fill=hexc("#5a3a20"))
-    d.rectangle([bx0 + 10, by - 6, bx0 + 20, by], fill=hexc("#4a4e54"))  # vise
-    d.rectangle([bx0 + 13, by - 10, bx0 + 17, by - 6], fill=hexc("#c8a070"))
-    d.line([bx0 + 6, by - 3, bx0 + 10, by - 3], fill=hexc("#7a7e84"))
-    tx = bx0 + 46  # half-carved totem
-    d.rectangle([tx - 5, by - 26, tx + 5, by], fill=hexc("#a87a48"))
-    d.line([tx - 5, by - 26, tx - 5, by], fill=hexc("#c89a60"))
-    for fy, c in ((by - 22, "#5fb0a0"), (by - 12, "#c84a3a")):
-        d.point((tx - 2, fy), fill=hexc("#2a1a0e"))
-        d.point((tx + 2, fy), fill=hexc("#2a1a0e"))
-        d.line([tx - 2, fy + 3, tx + 2, fy + 3], fill=hexc(c))
-    d.polygon([(tx - 7, by - 26), (tx + 7, by - 26), (tx, by - 31)], fill=hexc("#8a6038"))
-    for _ in range(16):  # shavings
-        sx = rng.randint(bx0 + 24, bx1 - 4)
-        d.point((sx, by - 1), fill=hexc(rng.choice(["#e0b878", "#c89a60"])))
-        if rng.random() < 0.4:
-            d.point((sx + rng.randint(-8, 8), rng.randint(130, 140)), fill=hexc("#c89a60"))
-    d.line([bx1 - 22, by - 2, bx1 - 8, by - 4], fill=hexc("#9aa0a8"))  # a knife
-    d.line([bx1 - 26, by - 1, bx1 - 22, by - 2], fill=hexc("#6a4426"), width=2)
-    rx = wx(198)  # barrel of offcuts
-    d.rounded_rectangle([rx, 112, rx + 16, 136], radius=3, fill=hexc("#5a3a20"))
-    for y in (116, 132):
-        d.line([rx, y, rx + 16, y], fill=hexc("#3a3a3e"))
-    for k, h in enumerate((14, 20, 10, 17)):
-        d.rectangle([rx + 2 + k * 3, 112 - h, rx + 4 + k * 3, 112], fill=hexc(rng.choice(["#a87a48", "#8a6038", "#c89a60"])))
-    return img
+    """A carver's and leatherworker's workshop by day: plank walls, a window onto the hills, a pegboard of tools,
+    shelves of pots and glass, the workbench with a half-carved bow and totem, a spinning wheel, a barrel of staves
+    (art/workshop.py; its other hours and its cat are built by backdrops.py)."""
+    return workshop.noon(W, H)
 
 
 def fletching(rng):

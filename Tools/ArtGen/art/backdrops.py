@@ -3,7 +3,7 @@ backdrop_gathering.py, backdrop_workshops.py, backdrop_lava.py (Smithing) and ba
 
 import os
 import random
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from .core import ART, OUT, font, hexc
 from .backdrop_kit import H, W, finish
@@ -14,11 +14,14 @@ from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
+from . import barn
+from . import farm_backdrop
 from . import forage_scenes
 from . import library
 from . import pantry
 from . import tree_scenes
 from . import voyage
+from . import workshop
 
 BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
 
@@ -30,8 +33,7 @@ BACKDROPS = {
     "foraging": gathering.foraging,
     "thieving": gathering.thieving,
     "cartography": gathering.cartography,
-    "farming": gathering.farming,
-    "husbandry": gathering.husbandry,
+    "husbandry": lambda rng: barn.backdrop(12),  # noon; barn.py draws it every half hour (WINDOW_LIGHT)
     "smithing": lava.smithing,
     "cooking": workshops.cooking,
     "crafting": workshops.crafting,
@@ -44,8 +46,12 @@ BACKDROPS = {
     "ranged": combat.ranged,
     "magic": combat.magic,
 }
-# Indoor scenes whose windows alone follow the time of day: skill id -> draw(hour, W, H) before finish.
-WINDOW_LIGHT = {"inscription": library.backdrop, "cooking": pantry.backdrop}
+# Indoor scenes whose windows (and, in the barn, the light) follow the time of day: skill id -> draw(hour, W, H) before finish.
+WINDOW_LIGHT = {"inscription": library.backdrop, "cooking": pantry.backdrop, "husbandry": barn.backdrop,
+                "crafting": workshop.backdrop}
+# Scenes whose light frames cover (almost) all of them: the still keeps only what never changes, so no pixel is drawn
+# twice under the backdrop's opacity, and both leave out what the scene's loops draw (skill id -> cut(img)).
+LIGHT_ONLY = {"husbandry": barn.cut, "crafting": lambda img: img}
 # Devotion's temple dressed for each patron god (backdrop_devotion.py): Backdrops/devotion_<god id>.
 BACKDROPS.update({"devotion_" + g: fn for g, fn in devotion.PATRONS.items()})
 
@@ -53,7 +59,8 @@ BACKDROPS.update({"devotion_" + g: fn for g, fn in devotion.PATRONS.items()})
 def backdrops():
     """Art/Backdrops/<skill id>, its blurred copy Art/BackdropBlur/<skill id> (what node cards show of the scene behind
     them: SkillPanel lines it up with the scene), the scenes' ambient animations (Art/BackdropFx, backdrop_fx.py), plus
-    Inscription's and Cooking's window light at each time of day (Art/BackdropLight, library.py, pantry.py), the tall portrait scenes
+    Inscription's, Cooking's and Crafting's window light at each time of day (Art/BackdropLight, library.py, pantry.py,
+    workshop.py) and Crafting's cat (Art/Workshop), the tall portrait scenes
     (Art/BackdropsPortrait + Art/BackdropPortraitBlur, backdrop_portrait.py), plus out/backdrops_sheet.png (each at 2x)."""
     d = os.path.join(ART, "Backdrops")
     db = os.path.join(ART, "BackdropBlur")
@@ -71,6 +78,11 @@ def backdrops():
     voyage.still("day", None).filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, "sailing.png"))  # no vessel
     imgs.append(("sailing", img))
     voyage.build(BLUR)
+    # Farming: a living farm in layers (Art/Farm, farm_backdrop.py; FarmBackdrop.cs moves them), and it by day as a still.
+    img = farm_backdrop.still("day")
+    img.save(os.path.join(d, "farming.png"))
+    imgs.append(("farming", img))
+    farm_backdrop.build(BLUR)  # and its blur, without the hens
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)
@@ -97,7 +109,7 @@ def backdrops():
         img.save(os.path.join(fd, nid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(fdb, nid + ".png"))
         imgs.append((nid, img))
-    # Inscription's and Cooking's windows every half hour, cut down to what changes, laid over the scene (SkillPanel,
+    # Inscription's, Cooking's and Crafting's windows every half hour, cut down to what changes, laid over the scene (SkillPanel,
     # WindowLight.cs).
     dl = os.path.join(ART, "BackdropLight")
     os.makedirs(dl, exist_ok=True)
@@ -105,9 +117,20 @@ def backdrops():
         os.remove(os.path.join(dl, old))
     for sid, scene in WINDOW_LIGHT.items():
         frames = [finish(scene(library.frame_hour(i), W, H)) for i in range(library.FRAMES)]
-        for i, img in enumerate(library.light_overlays(frames)):
+        overlays = library.light_overlays(frames)
+        if sid in LIGHT_ONLY:
+            overlays = [LIGHT_ONLY[sid](o) for o in overlays]
+            still = Image.open(os.path.join(d, sid + ".png")).convert("RGBA")
+            changed = overlays[0].getchannel("A").point(lambda v: 255 if v else 0)
+            for o in overlays[1:]:
+                changed = ImageChops.lighter(changed, o.getchannel("A").point(lambda v: 255 if v else 0))
+            still.putalpha(ImageChops.multiply(still.getchannel("A"), ImageChops.invert(changed)))
+            LIGHT_ONLY[sid](still).save(os.path.join(d, sid + ".png"))
+        for i, img in enumerate(overlays):
             img.save(os.path.join(dl, "%s_%02d.png" % (sid, i)))
+    workshop.build()  # Crafting's cat (CraftingCat.cs walks it round the workshop)
     fx = dict(gathering.FX)
+    fx["husbandry"] = barn.fx()  # the pens' animals, the cat and a swallow
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
     fx["smithing"] = {"scene_w": lava.W, "loops": lava.fx(), "embers": lava.EMBERS}  # the lava works moves
     backdrop_fx.build(fx)  # the twinkles and cart on the mine (Art/BackdropFx)
@@ -132,4 +155,10 @@ def backdrops():
     print(path)
     path = os.path.join(OUT, "voyage_sheet.png")
     voyage.sheet().save(path)
+    print(path)
+    path = os.path.join(OUT, "workshop_sheet.png")
+    workshop.sheet().save(path)
+    print(path)
+    path = os.path.join(OUT, "farm_sheet.png")
+    farm_backdrop.sheet().save(path)
     print(path)

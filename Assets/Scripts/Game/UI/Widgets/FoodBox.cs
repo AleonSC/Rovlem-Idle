@@ -10,6 +10,8 @@ namespace Lemrov.Unity.UI
     /// count, the name with a "HEALS +12" tag and when it eats, and a picker of icon tiles (every food in the bank,
     /// plus "No food"). Rules are in <see cref="Game.SetFood"/> / <see cref="Game.SetTea"/>.
     /// Card mode (the Thieving page's tea card): a dim banner card with your Stature bar, Change and the picker inline.
+    /// Window mode (<c>window</c>: the Tea window, <see cref="TeaBar"/>): the same card without its "TEA" header and
+    /// minimize button (the window has its own head); the status goes under the name.
     /// Plate mode (the Combat panel): <see cref="Well"/> (tagged FOOD) and <see cref="Line"/> may be placed by the panel;
     /// the well, or <see cref="OpenPicker"/> (the panel's Food button), opens the picker as a <see cref="Popup"/>; the line shows about how many fights of the current
     /// monster the food lasts (<see cref="CombatFormulas.KillsOnFood"/>) while fighting.
@@ -32,7 +34,7 @@ namespace Lemrov.Unity.UI
         bool fightsWarn;
         float nextFights;
 
-        public FoodBox(Game game, bool tea = false, bool plate = false)
+        public FoodBox(Game game, bool tea = false, bool plate = false, bool window = false)
         {
             this.game = game;
             this.tea = tea;
@@ -62,11 +64,19 @@ namespace Lemrov.Unity.UI
             }
 
             Root = Banner.Card("combat-settings", tea ? "tea-box" : "combat-cell", "food-box", "dim");
-            // "FOOD  Eats below 50% HP ───": the note is the status (red when not eating or out).
-            Root.Add(Banner.Section(tea ? "Tea" : "Food", out status));
-            status.AddToClassList("food-status");
-            Root.Add(Ui.MinimizeButton(Root, tea ? "min.thieving.tea" : "min.combat.food"));
-            Root.AddToClassList("min-corner");
+            if (window)
+            {
+                Root.AddToClassList("food-box-window");
+                status = Ui.Text("", "food-status", "food-window-status");
+            }
+            else
+            {
+                // "FOOD  Eats below 50% HP ───": the note is the status (red when not eating or out).
+                Root.Add(Banner.Section(tea ? "Tea" : "Food", out status));
+                status.AddToClassList("food-status");
+                Root.Add(Ui.MinimizeButton(Root, tea ? "min.thieving.tea" : "min.combat.food"));
+                Root.AddToClassList("min-corner");
+            }
 
             var main = Ui.Div("row", "food-main", "min-body");
             HoverCard.Hint(slot, tea ? "Choose the tea you drink while thieving" : "Choose the food you eat in combat");
@@ -76,6 +86,7 @@ namespace Lemrov.Unity.UI
             nameRow.Add(name);
             nameRow.Add(healTag);
             info.Add(nameRow);
+            if (window) info.Add(status);
             heal = Ui.Text("", "food-heal"); // what to do with nothing chosen
             info.Add(heal);
             fights = Ui.Text("", "food-fights");

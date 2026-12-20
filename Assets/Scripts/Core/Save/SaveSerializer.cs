@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 21;
+        public const int CurrentVersion = 25;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -144,6 +144,9 @@ namespace Lemrov.Save
             var charted = new List<object>();
             foreach (int t in s.MapCharted) charted.Add((long)t);
             charted.Sort();
+            var sea = new List<object>();
+            foreach (int t in s.SeaCharted) sea.Add((long)t);
+            sea.Sort();
             var surveys = new Dictionary<string, object>();
             foreach (var kv in s.MapSurveys) surveys[kv.Key.ToString(System.Globalization.CultureInfo.InvariantCulture)] = (long)kv.Value;
             var targets = new Dictionary<string, object>();
@@ -154,8 +157,10 @@ namespace Lemrov.Save
             foreach (var id in poiIds) pois.Add(id);
             var poiSurveys = new Dictionary<string, object>();
             foreach (var kv in s.PoiProgress) poiSurveys[kv.Key] = (long)kv.Value;
+            var mapQueue = new List<object>();
+            foreach (int t in s.MapQueue) mapQueue.Add((long)t);
             d["map"] = new Dictionary<string, object> { { "charted", charted }, { "surveys", surveys }, { "targets", targets },
-                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore } };
+                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue }, { "sea", sea } };
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -196,6 +201,7 @@ namespace Lemrov.Save
             d["queue"] = queue;
             if (s.QueueActive != null) d["queueActive"] = QueueToJson(s.QueueActive);
             d["queueHours"] = (long)s.QueueHoursBought;
+            if (s.QueueRunDone > 0) { d["queueRunDone"] = (long)s.QueueRunDone; d["queueRunSeconds"] = s.QueueRunSeconds; }
         }
 
         /// <summary>Cosmetics, theme colours and the player's look.</summary>
@@ -232,7 +238,7 @@ namespace Lemrov.Save
             // Additive: saves without it fight with Melee's set (old saves pick it when their Combat set is split).
             if (s.CombatStyle != null) ((Dictionary<string, object>)d["combat"])["style"] = s.CombatStyle;
             // Additive: saves without it load at full Stature with no tea, so no version bump.
-            d["thieving"] = new Dictionary<string, object> { { "tea", s.TeaItemId }, { "stature", s.PlayerStature } };
+            d["thieving"] = new Dictionary<string, object> { { "tea", s.TeaItemId }, { "stature", s.PlayerStature }, { "teaHintDone", s.TeaHintDone } };
             if (s.WorkerStature.Exists(v => v >= 0))
             {
                 var workers = new List<object>();
@@ -628,17 +634,26 @@ namespace Lemrov.Save
                 if (charted != null)
                     foreach (var o in charted)
                         if (o is long && WorldMap.InRange((int)(long)o) && WorldMap.Chartable((int)(long)o)) s.MapCharted.Add((int)(long)o);
+                var sea = Json.GetArray(map, "sea"); // added 2026-12-20 (v24); older saves have none
+                if (sea != null)
+                    foreach (var o in sea)
+                        if (o is long && WorldMap.InRange((int)(long)o) && WorldMap.IsSea((int)(long)o)) s.SeaCharted.Add((int)(long)o);
                 var surveys = Json.GetObject(map, "surveys");
                 if (surveys != null)
                     foreach (var kv in surveys)
                     {
                         int tile, n = Json.GetInt(surveys, kv.Key);
                         if (int.TryParse(kv.Key, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out tile)
-                            && WorldMap.InRange(tile) && !s.MapCharted.Contains(tile) && n > 0) s.MapSurveys[tile] = n;
+                            && WorldMap.InRange(tile) && !s.MapCharted.Contains(tile) && !s.SeaCharted.Contains(tile) && n > 0) s.MapSurveys[tile] = n;
                     }
                 var targets = Json.GetObject(map, "targets");
                 if (targets != null) foreach (var kv in targets) if (kv.Value is long) s.SurveyTargets[kv.Key] = Json.GetInt(targets, kv.Key);
                 s.MapAutoExplore = Json.GetBool(map, "auto");
+                var mapQueue = Json.GetArray(map, "queue"); // added 2026-12-20; older saves have none (an empty queue)
+                if (mapQueue != null)
+                    foreach (var o in mapQueue)
+                        if (o is long && WorldMap.InRange((int)(long)o) && WorldMap.Chartable((int)(long)o) && !s.MapQueue.Contains((int)(long)o))
+                            s.MapQueue.Add((int)(long)o);
                 var pois = Json.GetArray(map, "pois");
                 if (pois != null) foreach (var o in pois) if (o is string) s.PoisExplored.Add((string)o);
                 var poiSurveys = Json.GetObject(map, "poiSurveys");
@@ -711,6 +726,8 @@ namespace Lemrov.Save
                     if (e != null) s.Queue.Add(e);
                 }
             s.QueueActive = QueueFromJson(Json.GetObject(d, "queueActive"));
+            s.QueueRunDone = Math.Max(0, Json.GetInt(d, "queueRunDone"));
+            s.QueueRunSeconds = Math.Max(0, Json.GetDouble(d, "queueRunSeconds"));
             s.QueueHoursBought = Math.Max(0, Math.Min(GameRules.QueueMaxHours - GameRules.QueueBaseHours, Json.GetInt(d, "queueHours")));
         }
 
@@ -722,6 +739,7 @@ namespace Lemrov.Save
             {
                 s.TeaItemId = Json.GetString(th, "tea");
                 s.PlayerStature = Json.GetDouble(th, "stature", -1);
+                s.TeaHintDone = Json.GetBool(th, "teaHintDone"); // additive: older saves show the hint once if you've been caught
                 // Additive: each worker's hidden Stature; older saves have them all full.
                 s.WorkerStature = ReadDoubles(Json.GetArray(th, "workers")) ?? new List<double>();
             }

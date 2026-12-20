@@ -29,7 +29,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The backup whose Restore was pressed once (a second press restores).</summary>
         string confirmRestore;
         readonly VisualElement errorList;
-        readonly VisualElement skipTutorial;
+        readonly VisualElement skipTutorial, uiTour;
+        /// <summary>Settings → General → UI tour: GameScreen starts the tour (UiTourOverlay).</summary>
+        public System.Action TakeTour;
         float skipAsked = -100f;
         int errorVersion = -1;
         const int ErrorRowsShown = 5;
@@ -67,6 +69,8 @@ namespace Lemrov.Unity.UI
             Switch(general, "Confirm \"Sell all\"", "Click \"Sell all unlocked\" twice to sell everything that isn't locked.", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
             // Only while this profile's tutorial runs (Refresh). Skipping opens every page in the sidebar.
             skipTutorial = Link(general, "Skip tutorial", "First Day", SkipTutorial);
+            // Hidden while First Day runs (Refresh): Hale's guide does the showing then.
+            uiTour = Link(general, "UI tour", "take it again", () => { if (TakeTour != null) TakeTour(); });
 
             var popups = Section(scroll, "Pop-ups");
             Switch(popups, "Tips", "A short tip the first time something new turns up (proficiency, pets, quests...). Each shows once.", () => Settings.Tips, v => Settings.Tips = v);
@@ -194,6 +198,7 @@ namespace Lemrov.Unity.UI
         public override void Refresh()
         {
             Ui.Show(skipTutorial, runner.Game != null && Tutorial.Active(runner.Game.State));
+            Ui.Show(uiTour, runner.Game != null && !Tutorial.Active(runner.Game.State) && TakeTour != null);
             if (ErrorLog.Version == errorVersion) return;
             errorVersion = ErrorLog.Version;
             var list = ErrorLog.Snapshot();

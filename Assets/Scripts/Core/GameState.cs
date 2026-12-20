@@ -87,6 +87,10 @@ namespace Lemrov
         /// <summary>Action queue: steps waiting to run, and the step running now (null = queue paused/idle).</summary>
         public readonly List<QueueEntry> Queue = new List<QueueEntry>();
         public QueueEntry QueueActive;
+        /// <summary>This run of the queue (since it last started from a stop): steps finished and the seconds they took.
+        /// For the sidebar's "step 3/5" and progress fill.</summary>
+        public int QueueRunDone;
+        public double QueueRunSeconds;
         /// <summary>Queue hours bought with coins, on top of <see cref="GameRules.QueueBaseHours"/>.</summary>
         public int QueueHoursBought;
 
@@ -107,12 +111,16 @@ namespace Lemrov
 
         /// <summary>Cartography (Cartography.cs): map tiles charted (town is always charted and isn't stored).</summary>
         public readonly HashSet<int> MapCharted = new HashSet<int>();
+        /// <summary>Sailing: sea tiles charted (Cartography.SeaTerrain); kept apart from the land count.</summary>
+        public readonly HashSet<int> SeaCharted = new HashSet<int>();
         /// <summary>Cartography: surveys done on tiles not yet charted, by tile.</summary>
         public readonly Dictionary<int, int> MapSurveys = new Dictionary<int, int>();
         /// <summary>Cartography: the tile each survey node was told to work (node id -> tile). No entry = nearest in reach.</summary>
         public readonly Dictionary<string, int> SurveyTargets = new Dictionary<string, int>();
         /// <summary>Cartography: after charting a tile, go on to the next one of that terrain (else the survey stops).</summary>
         public bool MapAutoExplore;
+        /// <summary>Cartography: tiles the player queued, worked in order (Game.MapQueue.cs); done ones drop off.</summary>
+        public readonly List<int> MapQueue = new List<int>();
         /// <summary>Cartography: points of interest explored (PoiDef ids).</summary>
         public readonly HashSet<string> PoisExplored = new HashSet<string>();
         /// <summary>Cartography: surveys done on points of interest not yet explored, by id.</summary>
@@ -171,6 +179,8 @@ namespace Lemrov
         public readonly HomeState Home = new HomeState();
         /// <summary>Home decor bought with coins and where it's used (Decor.cs).</summary>
         public readonly DecorState HomeDecor = new DecorState();
+        /// <summary>Repairs done to the Abandoned Shack (0..Shack.RepairCount; Shack.cs).</summary>
+        public int ShackRepairs;
         /// <summary>Current Stature (thieving's composure bar, <see cref="PlayerStature"/>); negative = full.</summary>
         public double PlayerStature = -1;
         /// <summary>Each hired or temp thieving worker's own hidden Stature, by crew slot (0 = the first worker); a
@@ -178,6 +188,8 @@ namespace Lemrov
         public List<double> WorkerStature = new List<double>();
         /// <summary>Tea auto-drunk while thieving; null = none.</summary>
         public string TeaItemId;
+        /// <summary>The tea button's hint (arrow and highlight, once you've been caught thieving) was clicked: it never shows again.</summary>
+        public bool TeaHintDone;
         /// <summary>The potion belt (Potions.cs): one combat and one skilling slot. Missing = empty.</summary>
         public readonly Dictionary<PotionKind, PotionSlot> Potions = new Dictionary<PotionKind, PotionSlot>();
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>

@@ -308,7 +308,8 @@ def cartography(rng):
 
 
 def farming(rng):
-    """Farmland at sunrise: a red barn and silo, crop rows, a fence, a scarecrow, a round hay bale and pumpkins."""
+    """Farmland at sunrise: a red barn and silo, crop rows, a fence, a scarecrow, a round hay bale and pumpkins. No longer
+    the game's (farm_backdrop.py is): mockups/farm-day-night shows it beside the new one."""
     img = Image.new("RGBA", (W, H))
     vgrad(img, "#26324a", "#5a4a3a")
     d = ImageDraw.Draw(img)
@@ -377,59 +378,4 @@ def farming(rng):
         d.ellipse([px_ - 5, py_ - 6, px_ + 5, py_], fill=hexc("#d8782a"))
         d.line([px_, py_ - 6, px_, py_], fill=hexc("#a8561a"))
         d.line([px_, py_ - 8, px_ + 1, py_ - 6], fill=hexc("#3a5a24"))
-    return img
-
-
-def husbandry(rng):
-    """A pasture at dusk: a stable with a lit door, a paddock fence, a trough, grazing sheep and a cow."""
-    img = Image.new("RGBA", (W, H))
-    vgrad(img, "#2a2a44", "#4a3e32")
-    d = ImageDraw.Draw(img)
-    glow(img, wx(190), 88, (255, 170, 110), 1.8)
-    d = ImageDraw.Draw(img)
-    for _ in range(wn(5)):
-        cx, cy = rng.randint(0, W), rng.randint(10, 44)
-        d.ellipse([cx - 18, cy - 3, cx + 18, cy + 3], fill=hexc("#45455a"))
-    hills(d, 96, 6, "#2a3a26", rng, 54)
-    for _ in range(wn(6)):
-        round_tree(d, rng.randint(0, W), 98, rng.randint(10, 15), hexc("#223220"), rng)
-    # the stable, its door lit
-    bx, bb = wx(60), 112
-    d.rectangle([bx, bb - 24, bx + 46, bb], fill=hexc("#6a3a22"))
-    d.polygon([(bx - 4, bb - 23), (bx + 23, bb - 38), (bx + 50, bb - 23)], fill=hexc("#3a2016"))
-    for k in range(bx + 2, bx + 46, 4):
-        d.line([k, bb - 22, k, bb], fill=hexc("#5a3020"))
-    d.rectangle([bx + 17, bb - 15, bx + 29, bb], fill=hexc("#e8a860"))
-    d.line([bx + 23, bb - 15, bx + 23, bb], fill=hexc("#8a5a30"))
-    d.rectangle([bx + 19, bb - 32, bx + 27, bb - 27], fill=hexc("#d8b860"))  # hay in the loft door
-    # the pasture
-    d.rectangle([0, 112, W, H], fill=hexc("#2e4220"))
-    for x in range(0, W, 3):
-        d.point((x, 112 + (x * 7) % 20), fill=hexc("#3a5428"))
-    d.rectangle([0, 136, W, H], fill=hexc("#2a2216"))
-    for y in range(138, H, 4):
-        d.line([0, y, W, y], fill=hexc("#221a10"))
-    # paddock fence
-    for x in range(0, W, 18):
-        d.rectangle([x, 114, x + 2, 136], fill=hexc("#5a3e24"))
-        d.point((x, 114), fill=hexc("#8a6038"))
-    for y in (119, 127):
-        d.line([0, y, W, y], fill=hexc("#6a4a2c"))
-        d.line([0, y + 1, W, y + 1], fill=hexc("#3a2614"))
-    # sheep and a cow grazing beyond the fence
-    for sx in (wx(128), wx(146), wx(214)):
-        d.ellipse([sx - 7, 104, sx + 7, 113], fill=hexc("#c8c2b8"))
-        d.ellipse([sx - 10, 106, sx - 5, 111], fill=hexc("#2a2424"))
-        d.line([sx - 4, 113, sx - 4, 116], fill=hexc("#2a2424"))
-        d.line([sx + 4, 113, sx + 4, 116], fill=hexc("#2a2424"))
-    cx = wx(172)
-    d.rectangle([cx - 10, 100, cx + 10, 110], fill=hexc("#d8d2c8"))
-    d.ellipse([cx - 4, 101, cx + 3, 106], fill=hexc("#2a2624"))
-    d.rectangle([cx - 15, 102, cx - 9, 109], fill=hexc("#d8d2c8"))
-    for lx in (cx - 8, cx - 4, cx + 5, cx + 9):
-        d.line([lx, 110, lx, 115], fill=hexc("#b8b2a8"))
-    # a trough at the front
-    tx = wx(30)
-    d.polygon([(tx - 12, 130), (tx + 12, 130), (tx + 9, 138), (tx - 9, 138)], fill=hexc("#6a4a2c"))
-    d.line([tx - 11, 131, tx + 11, 131], fill=hexc("#5a8aa8"))
     return img

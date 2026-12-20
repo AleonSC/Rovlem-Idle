@@ -344,6 +344,15 @@ static partial class Tests
         }
         Check(teas == 11, "eleven teas (six from foraged plants, five from farmed herbs): " + teas);
 
+        // The tea button's hint: due once you've been caught, gone for good once clicked (and saved).
+        var h = NewGame();
+        Check(!h.TeaHintDue, "hint: not before being caught");
+        h.State.Stats.Add(Stat.TheftDamage, 5);
+        Check(h.TeaHintDue, "hint: due once caught");
+        h.SeeTeaHint();
+        Check(!h.TeaHintDue, "hint: gone once clicked");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(h.State)).TeaHintDone, "hint: clicked survives a save");
+
         // A tea can't be both; Validate says so.
         var c = ContentDb.CreateDefault();
         c.Item("nettle_tea").Heal = 10;
@@ -402,7 +411,7 @@ static partial class Tests
         Check(TheftDef.Phrase(TheftKind.Chest) == "pick the lock of the " && TheftDef.Noun(TheftKind.Heist) == "heist", "wording per kind");
         var w = new Wiki(content);
         string text = TipText(w.Page(w.Find(WikiKind.Node, "chest_farmhouse"), g));
-        Check(text.Contains("Loot (per chest opened)|") && text.Contains("Needs|Bronze Lockpick|1 per action"), "chest wiki: " + text);
+        Check(text.Contains("Loot (per chest opened)|") && text.Contains("Needs|Copper Lockpick|1 per action"), "chest wiki: " + text);
     }
 
     /// <summary>A chest uses up one lockpick per attempt, caught or not, and stops when they run out.</summary>
@@ -412,15 +421,15 @@ static partial class Tests
         {
             var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = caught ? 0.999 : 0.1 });
             g.DevSetLevel("thieving", 10);
-            g.State.Bank.Add("lockpicks", 3);
+            g.State.Bank.Add("lockpick_copper", 3);
             int tries = 0, fails = 0;
             g.ActionCompleted += i => { tries++; if (i.Failed) fails++; };
             string why;
             Check(g.StartSkill("thieving", "chest_farmhouse", out why), "start: " + why);
             g.Tick(3.0);
-            Check(tries == 1 && g.State.Bank.Count("lockpicks") == 2 && fails == (caught ? 1 : 0), (caught ? "caught" : "opened") + ": one pick gone");
+            Check(tries == 1 && g.State.Bank.Count("lockpick_copper") == 2 && fails == (caught ? 1 : 0), (caught ? "caught" : "opened") + ": one pick gone");
             for (int k = 0; k < 100 && g.CurrentAction != null; k++) g.Tick(1);
-            Check(tries == 3 && g.State.Bank.Count("lockpicks") == 0 && g.CurrentAction == null, (caught ? "caught" : "opened") + ": three picks, three tries, then it stops");
+            Check(tries == 3 && g.State.Bank.Count("lockpick_copper") == 0 && g.CurrentAction == null, (caught ? "caught" : "opened") + ": three picks, three tries, then it stops");
             Check(caught ? g.State.Stats.Get(Stat.ItemGained(ItemIds.Coins)) == 0 : g.State.Coins >= 3 * 2, "loot only when opened");
         }
         var g2 = NewGame();
