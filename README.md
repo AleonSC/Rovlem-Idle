@@ -724,7 +724,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
   Days only move forward: setting the clock back keeps today's tasks and streak, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
-- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`): story quests with requirements
+- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list beside the picked quest; in portrait a click opens it in a popup): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a

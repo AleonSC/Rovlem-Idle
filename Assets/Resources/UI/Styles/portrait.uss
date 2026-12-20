@@ -218,7 +218,6 @@
 .portrait .exchange-chart { height: 150px; }
 /* Short portrait screens: shorter fixed blocks so the main content keeps room. */
 .portrait.short-screen .wiki-results-col { height: 120px; }
-.portrait.short-screen .quest-list-scroll { height: 120px; }
 .portrait.short-screen .exchange-chart { height: 110px; }
 /* Skill panels: the fixed blocks above the list never squash (the scene is absolute art). */
 .portrait .skill-panel > .work-scene, .portrait .skill-panel > .panel-header { flex-shrink: 0; }

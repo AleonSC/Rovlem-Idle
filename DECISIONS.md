@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Quest details open in a pop-up
+- Decision: in portrait, the Quests page shows only the quest list; clicking a quest opens its details in a pop-up that can be read or closed. Landscape keeps the list and the quest side by side.
+- Why: the list plus the detail took up too much space in portrait mode; landscape has room for both.
+- Rejected: not given.
+
 ## 2026-12-20: A dock-chores backdrop (mockups/dock-chores-backdrop)
 - Decision: build the mockup as is: while a dock chore runs, the merchant ship stays moored at a busy pier (gangplank,
   kegs, crates) and a small deckhand in a red cap loops the chore, following the time of day.
