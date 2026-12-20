@@ -8,5 +8,5 @@ under the profile box (fill = queue progress, time left, steps done). Dashed out
 
 Render: `node shot.js 2`.
 
-**Approved**: B, with "Town" renamed "Activity" and the Reaper's Hall in it (4th column, "BUILT"). The queue fill bar
-was left out of the game: the button shows the time left (running) or the steps waiting.
+**Approved**: B, with "Town" renamed "Activity" and the Reaper's Hall in it (4th column, "BUILT"). Built as shown:
+time left, step and fill while it runs; the steps waiting when it doesn't.

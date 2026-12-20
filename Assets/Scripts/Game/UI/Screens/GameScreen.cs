@@ -74,6 +74,8 @@ namespace Lemrov.Unity.UI
         VisualElement magnifierButton, magnifierTile;
         VisualElement sidebarHead, sidebarExpand, queueButton;
         Label queueStatus;
+        VisualElement queueFill;
+        float queueFillPct = -1;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
         Label menuBadge;
         MenuWindow menuWindow;

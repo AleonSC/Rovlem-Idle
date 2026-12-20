@@ -87,6 +87,10 @@ namespace Lemrov
         /// <summary>Action queue: steps waiting to run, and the step running now (null = queue paused/idle).</summary>
         public readonly List<QueueEntry> Queue = new List<QueueEntry>();
         public QueueEntry QueueActive;
+        /// <summary>This run of the queue (since it last started from a stop): steps finished and the seconds they took.
+        /// For the sidebar's "step 3/5" and progress fill.</summary>
+        public int QueueRunDone;
+        public double QueueRunSeconds;
         /// <summary>Queue hours bought with coins, on top of <see cref="GameRules.QueueBaseHours"/>.</summary>
         public int QueueHoursBought;
 

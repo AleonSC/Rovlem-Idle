@@ -54,6 +54,7 @@
     --scrim-panel: rgba(18, 16, 14, 0.7);
     --hero-wall-tint: #3a3330;
     --hero-glow: rgba(217, 173, 85, 0.18);
+    --queue-fill: rgba(217, 173, 85, 0.18); /* the sidebar Queue button's progress fill */
     --home-hover: #fff2c8; /* Home: a piece under the pointer */
     --home-picked: rgba(230, 190, 90, 0.18); /* Home: the piece picked to move */
     --home-cell-line: rgba(255, 230, 160, 0.16); /* Home: Edit mode's column lines */

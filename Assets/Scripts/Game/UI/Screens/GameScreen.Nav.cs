@@ -376,10 +376,14 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Atop the sidebar, under the profile: the action queue as a button (icon, "QUEUE", then the time left
-        /// while it runs or the steps waiting). Collapsed, only the icon shows. Portrait keeps the More sheet's Queue tile.</summary>
+        /// and step ("2h 14m · 3/5") while it runs, else the steps waiting), filled from the left as the run goes.
+        /// Collapsed, only the icon shows. Portrait keeps the More sheet's Queue tile.</summary>
         VisualElement BuildQueueButton()
         {
             queueButton = Ui.Div("queue-btn");
+            queueFill = Ui.Div("queue-btn-fill");
+            queueFill.pickingMode = PickingMode.Ignore;
+            queueButton.Add(queueFill);
             queueButton.Add(Art.Sprite(Art.Skill("queue"), 0, "Queue", "queue-btn-icon"));
             queueButton.Add(Ui.Text("QUEUE", "queue-btn-label"));
             queueStatus = Ui.Text("", "queue-btn-status");
@@ -390,13 +394,15 @@ namespace Lemrov.Unity.UI
             return queueButton;
         }
 
-        /// <summary>Each frame: time left while the queue runs, else the steps waiting.</summary>
+        /// <summary>Each frame: time left and step while the queue runs (and the fill), else the steps waiting.</summary>
         void RefreshQueueButton(GameState st)
         {
             bool running = st.QueueActive != null;
-            Ui.SetText(queueStatus, running ? Format.Duration(game.QueueSecondsPlanned) + " left"
+            Ui.SetText(queueStatus, running ? Format.Duration(game.QueueSecondsPlanned) + " · " + game.QueueStep + "/" + game.QueueSteps
                 : st.Queue.Count > 0 ? st.Queue.Count + " waiting" : "");
             queueButton.EnableInClassList("active", running);
+            float pct = running ? (float)(100 * game.QueueRunProgress) : 0f;
+            if (Mathf.Abs(pct - queueFillPct) >= 0.1f) { queueFillPct = pct; queueFill.style.width = Length.Percent(pct); }
         }
 
         /// <summary>The bottom tab (portrait) a panel belongs to.</summary>

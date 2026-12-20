@@ -60,7 +60,7 @@ const S=[
  ['B · ONE COMBAT SECTION','Queue becomes the same button. A COMBAT section right after Town: Combat, Reaper\'s Hall, then the 4 combat skills (moved up from the bottom).',
   head+qbtn+town+sec('COMBAT')+nav('combat','Combat',{sel:1,isNew:1})+nav('hall','Reaper\'s Hall',{isNew:1})+cskills+expl+gath],
  ['BUILT · B + ACTIVITY','Approved: B, with Town renamed Activity and the Reaper\'s Hall in it (once unlocked).',
-  head+qbtn.replace(' newb','').replace('2h 14m · 3/5','2h 14m left')+sec('ACTIVITY')+nav('bank','Bank',{ct:'16'})+nav('shop','Shop')+nav('trading','Trading Post')+nav('hall','Reaper\'s Hall')+sec('COMBAT')+nav('combat','Combat',{sel:1})+cskills+expl+gath],
+  head+qbtn.replace(' newb','')+sec('ACTIVITY')+nav('bank','Bank',{ct:'16'})+nav('shop','Shop')+nav('trading','Trading Post')+nav('hall','Reaper\'s Hall')+sec('COMBAT')+nav('combat','Combat',{sel:1})+cskills+expl+gath],
 ];
 document.getElementById('out').innerHTML=S.map(s=>`<div class="col"><h3>${s[0]}</h3><div class="side">${s[2]}</div><p>${s[1]}</p></div>`).join('');
 </script></body></html>
