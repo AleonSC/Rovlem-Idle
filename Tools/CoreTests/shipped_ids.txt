@@ -1188,6 +1188,11 @@ node craft_wyvernhide_coif
 node crew_ferry
 node crew_fishing_boat
 node crew_merchant_ship
+node dock_coil_rope
+node dock_load_ship
+node dock_scrub_deck
+node dock_tar_hull
+node dock_top_off_kegs
 node draw_scouting_report
 node draw_sea_chart
 node draw_treasure_map

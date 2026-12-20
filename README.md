@@ -624,8 +624,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
-- **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: crew other people's ships for a wage (Harbour Ferry 1,
-  Fishing Boat 10, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
+- **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: dock chores on the quay first (group `ContentDb.DockChores`:
+  Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4, Loading the Ship 6, Tarring the Hull 8: coins; the
+  backdrop stays moored, the bar shows the chore like a farm chore), then crew other people's ships for a wage (Harbour
+  Ferry 10, Fishing Boat 15, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
   logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
   maple, coal, silver ore). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
   Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, gold ore, duskite, glimmerfin, starsteel, moonray, gems), and
@@ -1013,7 +1015,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     when a click would plant it; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
     Husbandry: tending shows a Feed (grain from a pail), Play (feather wand) or Groom (brush) clip (`player_feed` /
     `_play` / `_groom`, anim.py `CARE_VERBS`) instead of the pitchfork.
-    Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
+    Sailing: a dock chore shows the job on the quay (`art/sailing.py` `DOCK_CHORES`, clips as a farm chore's); a
+    Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
     open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
     are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their
     stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate

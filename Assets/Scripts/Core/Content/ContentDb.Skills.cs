@@ -487,7 +487,7 @@ namespace Lemrov
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
             s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
-            s.HowTo = "Crew other people's boats for a wage as a deckhand, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew. From Skipper, chart the sea on the Cartography map (Chart the Waters) and find new land.";
+            s.HowTo = "Start on the quay: dock chores (scrubbing, coiling rope, topping off the kegs, loading, tarring) pay a small wage until a ship takes you on at level 10. Then crew other people's boats for a wage as a deckhand, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew. From Skipper, chart the sea on the Cartography map (Chart the Waters) and find new land.";
             Career(c, s, "skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
                 "Sail your own skiff on short runs and keep the cargo.",
                 "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship",
@@ -508,10 +508,17 @@ namespace Lemrov
             // in at 50-75% of the rate of its own skill's best node at the voyage's level (aimed at ~62%, at full speed,
             // no upgrades), so sailing feeds the other skills without replacing them. A sea chart rolls only the coins
             // and rare finds again, never the cargo. The SideSourceRates test holds the 75% ceiling.
-            // Apprentice: crew for a wage, and a share of the hold.
-            voyage(deck, "crew_ferry", "Harbour Ferry Shiphand", 1, 3.0, 8, Coins(1, 3));
-            // A share of the catch: the small fish a boat brings in at Fishing 10, together ~62% of a fisher's rate there.
-            voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 10, 3.5, 13, Coins(2, 4))
+            // Apprentice, first: dock chores (mockups/sailing-dock-chores). Menial work on the quay for a wage, before any
+            // ship takes you on; now and then something turns up (side-source rule as the voyages).
+            DockChore(s, "dock_scrub_deck", "Scrubbing the Deck", 1, 2.5, 6, Coins(1, 2));
+            DockChore(s, "dock_coil_rope", "Coiling Rope", 2, 2.6, 7, Coins(1, 2));
+            DockChore(s, "dock_top_off_kegs", "Topping Off the Kegs", 4, 2.8, 9, Coins(1, 3), new Drop(ItemIds.Coins, 2, 4, 0.1));
+            DockChore(s, "dock_load_ship", "Loading the Ship", 6, 3.0, 10, Coins(1, 3));
+            DockChore(s, "dock_tar_hull", "Tarring the Hull", 8, 3.2, 12, Coins(2, 3));
+            // Then crew for a wage, and a share of the hold.
+            voyage(deck, "crew_ferry", "Harbour Ferry Shiphand", 10, 3.5, 13, Coins(2, 4));
+            // A share of the catch: the small fish a boat brings in at Fishing 15, together ~62% of a fisher's rate there.
+            voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 15, 3.8, 16, Coins(2, 4))
                 .Outputs.Add(Cargo(Drop.Random("Random fish", 1, 1, 0.78, "raw_shrimp", "raw_perch")));
             // A crate from the hold: one or two of a basic material, together ~62% of a copper-seam miner's rate there.
             voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 25, 4.0, 18, Coins(3, 6))
@@ -1046,6 +1053,18 @@ namespace Lemrov
             n.PlotTier = tier;
             n.Rank = tier; // vegetables from Farmhand (40+ get Farmer in Careers), herbs Farmer, trees Farm Owner
             n.Group = FarmTierGroups[tier];
+            return n;
+        }
+
+        /// <summary>The group Sailing's dock chores are filed under: worked on the quay, so the scene stays moored.</summary>
+        public const string DockChores = "Dock chores";
+
+        /// <summary>A deckhand's dock chore (Sailing rank 0): menial work on the quay, for the drops given.</summary>
+        static NodeDef DockChore(SkillDef s, string id, string name, int level, double seconds, double xp, params Drop[] drops)
+        {
+            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, Rank = Ranks.Apprentice });
+            n.Outputs.AddRange(drops);
+            n.Group = DockChores;
             return n;
         }
 

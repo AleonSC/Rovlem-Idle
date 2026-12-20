@@ -24,7 +24,7 @@ from .quest_tear import quest_beyond_the_tear, threshold_titan
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .training import TRAINING_ITEMS
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
-from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
+from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
@@ -494,6 +494,7 @@ SUBJECTS = {
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
     # a farmhand's chores
     **{n: ("Nodes", fn()) for n, (fn, _) in CHORES.items()},
+    **{n: ("Nodes", fn()) for n, (fn, _) in DOCK_CHORES.items()},
     # herb planters: the herbs, their seeds (a pouch with the herb on it), the planter ripe
     **{h: ("Items", herb_item(h)) for h in HERBS},
     **{h + "_seed": ("Items", seed_pouch(herb_item(h), HERBS[h][3])) for h in HERBS},

@@ -1025,6 +1025,7 @@ namespace Lemrov.Unity.UI
         {
             var doing = game.CurrentAction as SkillAction;
             var n = doing != null && doing.Skill == skill ? doing.Node : null;
+            if (n != null && n.Group == ContentDb.DockChores) n = null; // a dock chore is worked on the quay: the vessel stays moored
             if (n != null) sailedVessel = SailingBackdrop.VesselOf(n);
             sailing.Tick(UnityEngine.Time.unscaledDeltaTime, n, sailedVessel ?? BestVessel());
             if (sailing.BlurId != sailBlurShown)
@@ -1051,12 +1052,12 @@ namespace Lemrov.Unity.UI
             foreach (var b in blurs) b.El.style.unityBackgroundImageTintColor = tint;
         }
 
-        /// <summary>The vessel of the highest Sailing node you can work (moored while you haven't sailed yet).</summary>
+        /// <summary>The vessel of the highest Sailing voyage you can work (the ferry while you're still on dock chores).</summary>
         string BestVessel()
         {
             NodeDef best = null;
             foreach (var n in skill.Nodes)
-                if (!game.NodeLocked(n) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
+                if (!game.NodeLocked(n) && n.Group != ContentDb.DockChores && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
             return best != null ? SailingBackdrop.VesselOf(best) : "ferry";
         }
 

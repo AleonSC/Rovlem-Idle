@@ -1,4 +1,4 @@
-# Sailing: dock chores (mockup only)
+# Sailing: dock chores (built; the odd finds became coins only, see DECISIONS)
 
 Five menial harbour jobs at the bottom of Deckhand, before you crew any ship (like Farming's chores):
 Scrubbing the Deck (1), Coiling Rope (2), Topping Off the Kegs (4), Loading the Ship (6), Tarring the Hull (8).
