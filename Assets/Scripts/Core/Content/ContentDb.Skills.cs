@@ -64,11 +64,11 @@ namespace Lemrov
             Node(mining, "rock_clay", "Clay Rock", 1, 2.0, 4, "clay");
             Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 13.7, "ore_iron");
             Node(mining, "rock_sand", "Sand Pit", 10, 3.0, 9, "sand");
-            Node(mining, "rock_silver", "Silver Rock", 20, 5.75, 22, "ore_silver");
+            Node(mining, "rock_silver", "Silver Rock", 20, 4.0, 15.3, "ore_silver");
             // Coal isn't an ore: quick to dig (smelting eats 1 a bar) and the least XP per hour at its level.
             Node(mining, "rock_coal", "Coal Rock", 30, 2.0, 5, "coal");
             Node(mining, "rock_titanium", "Titanium Rock", 40, 6.5, 29, "ore_titanium");
-            Node(mining, "rock_gold", "Gold Rock", 45, 7.75, 37, "ore_gold");
+            Node(mining, "rock_gold", "Gold Rock", 45, 7.0, 33.4, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 5.0, 25, "ore_duskite");
             // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
             var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 7.5, 42, "ore_starsteel");
@@ -524,7 +524,7 @@ namespace Lemrov
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
             var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.31));
             river.Outputs.Add(Drop.AsCargo("coal", 2, 5, 0.53));
-            river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.30));
+            river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.43));
             river.Outputs.Add(Coins(3, 8));
             river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));
             // Master (your ship): long voyages for late materials, and seeds from far-off gardens.

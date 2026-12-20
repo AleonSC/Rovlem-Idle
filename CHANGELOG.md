@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Mining: the Silver Rock takes 4s (was 5.75s) and the Gold Rock 7s (was 7.75s), so mining a silver or gold bar takes as long as smelting it. XP and coins per hour are kept (Silver Ore sells for 6, Gold Ore 27), and Sailing's river trade brings back silver ore a bit more often
 - Crafting: every piece of jewellery takes 4s and one bar plus one gem. Amulets use 1 bar and 1 gem (was 2 bars and 1-2 gems), pendants 1 bar (was 2), the Gold Ring 1 gold bar (was 5), and gem rings a gold ring and 1 gem (was 2 gems, 5s). XP per piece is unchanged; Gold Rings now sell for 115 (was 500), and amulets, pendants and gem rings for a bit less
 - Mining: new Skyshard Rock (level 70, 6s) gives Skyshard Ore, which Starforged Bars now use instead of Starsteel Ore (still with one coal), so mining a Starforged Bar takes 8s like smelting it
 - Mining: the Titanium Rock takes 6.5s (was 6s), Duskite 5s (was 6.5s), Starsteel 7.5s (was 8.25s), Aurorite 7s (was 9.75s) and the Rift Vein 7.5s (was 12.5s), so mining a bar's ore and coal takes about as long as smelting it. XP per hour and coins per hour are kept (those ores sell for less). Thieving, Sailing and monsters drop duskite and astralite ore more often to keep up

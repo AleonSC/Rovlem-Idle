@@ -17,6 +17,7 @@ Entry format:
   bands), the Gold Ring 1 gold bar, gem rings a gold ring + 1 gem (was 5s). XP per piece unchanged.
 - Why: owner: "I just want one bar for each piece of jewelry plus the gem. So make all jewelry the same craft time of 4s"
   (over giving jewellery the forging time rule).
+- Also: the Silver Rock takes 4s and the Gold Rock 7s, matching their smelt times (owner said yes).
 
 ## 2026-12-20: Smithing times: a gentle tier curve, forging never quicker than its bar
 - Decision: smelting gets a written curve, a little slower each tier (copper 3.0s up to astralite 6.0s), instead of
