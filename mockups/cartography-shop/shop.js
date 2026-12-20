@@ -1,4 +1,4 @@
-/* Shop · Skills tab · Cartography, with cartography-only upgrades added under Upgrades (landscape boxes, as built). */
+/* Shop · Skills tab · Cartography, with cartography-only upgrades under Upgrades; the Spyglass is gear (weapon slot) (landscape boxes, as built). */
 const ACT=['cartography','Cartography · Survey Grassland','#c2a05a',48];
 const G='#d9ad55',GB='#f3cd75',RED='#ff7a6e',OK='#79a85a';
 gather.find(s=>s[0]=='cartography')[2]=42; gather.find(s=>s[0]=='cartography')[3]=35;
@@ -26,13 +26,11 @@ const box=(o)=>{
   <div style="flex:1;min-width:0">${o.mat?`<div style="font-size:11.5px;display:flex;align-items:center;gap:5px">${I(o.mat[0],16)}<b style="white-space:nowrap;color:${o.mat[2]?OK:RED}">${o.mat[1]}</b><span style="white-space:nowrap">${o.mat[3]}</span></div>`:''}</div>
   ${o.owned?tag('OWNED','d'):lk?`<span class="dim" style="font-size:11.5px;text-align:right">${o.lock}</span>`:can?ribS(o.buy,130):`<span class="sbtn" style="height:28px;width:110px;color:#a8977e">${o.buy}</span>`}
  </div>
- ${o.strip?`<div style="display:flex;align-items:flex-start;margin-top:10px;padding-top:12px;border-top:1px solid #3e342b">${o.strip.map((p,i)=>`${i?`<div style="flex:1;height:2px;min-width:6px;margin-top:19px;background:#3e342b"></div>`:''}<div style="display:flex;flex-direction:column;align-items:center;${p[2]=='l'?'opacity:.75':''}"><div class="well" style="width:40px;height:40px;${p[2]=='o'?'border-color:'+OK:p[2]=='n'?'border:2px solid '+GB:''}">${I(p[0],30)}${p[2]=='o'?`<img src="icon_success.png" style="position:absolute;right:-5px;bottom:-5px;width:14px;height:14px">`:''}</div><span style="margin-top:5px;font-size:11px;font-weight:700;color:${p[2]=='o'?OK:p[2]=='n'?GB:'#a8977e'}">${p[1]}</span></div>`).join('')}</div>`:''}
+ ${o.strip?`<div style="display:flex;align-items:flex-start;margin-top:10px;padding-top:12px;border-top:1px solid #3e342b">${o.strip.map((p,i)=>`${i?`<div style="flex:1;height:2px;min-width:6px;margin-top:19px;background:#3e342b"></div>`:''}<div style="display:flex;flex-direction:column;align-items:center;${p[2]=='l'?'opacity:.75':''}"><div class="well" style="width:40px;height:40px;${p[2]=='o'||p[2]=='w'?'border-color:'+OK:p[2]=='n'?'border:2px solid '+GB:''}">${I(p[0],30)}${p[2]=='o'||p[2]=='w'?`<img src="icon_success.png" style="position:absolute;right:-5px;bottom:-5px;width:14px;height:14px">`:''}</div><span style="margin-top:5px;font-size:11px;font-weight:700;color:${p[2]=='o'||p[2]=='w'?OK:p[2]=='n'?GB:'#a8977e'}">${p[1]}</span>${p[2]=='w'?`<span class="tag d" style="font-size:8px;padding:0 4px;margin-top:3px;letter-spacing:1px">WORN</span>`:''}</div>`).join('')}</div>`:''}
  </div>`;};
 const col=(c,hl)=>`<div class="bc dim" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:5px;${hl?'border-color:'+G:''}"><div style="display:contents">${c}</div></div>`;
 
-const UP=colHead('UPGRADES','3 NEW')
- +box({head:['Tools','2 / 5 owned'],kick:'NEXT',ic:'cartography_tool_steel',n:'Steel Spyglass',d:'+10% Cartography speed and tiles need 3% fewer surveys to chart, stacking with your other spyglasses',lv:40,lvOk:1,nw:1,mat:['bar_steel','120 / 100','1',''],buy:'BUY 10Kg',ok:1,
-   strip:[['cartography_tool_bronze','Bronze','o'],['cartography_tool_iron','Iron','o'],['cartography_tool_steel','Steel','n'],['cartography_tool_duskite','Duskite','l'],['cartography_tool_starsteel','Starsteel','l']]})
+const UP=colHead('UPGRADES','2 NEW')
  +box({ic:'knowhow',n:'Cartography Encyclopedia',d:'+5% Cartography speed per level',track:[8,20],buy:'BUY 5.5Kg',ok:1})
  +box({ic:'signal_flags',n:'Signal Flags',d:'Points of interest need 8% fewer surveys to explore per level',lv:20,lvOk:1,track:[2,5],buy:'BUY 20.5Kg',ok:1})
  +box({ic:'drafting_table',n:'Drafting Table',d:'+2.5% chance per level that a Map table draw makes two',lv:25,lvOk:1,nw:1,track:[0,10],buy:'BUY 6Kg',ok:1})
@@ -41,10 +39,13 @@ const CREW=colHead('CREW','')
  +box({head:['Workers','0 / 4 hired'],kick:'NEXT',ic:'worker2',n:'Hire a second scout',d:'Second scout works alongside you: 2x Cartography items. Workers give no XP',lv:60,lock:'Needs Cartography 60',
    strip:[['worker2','2×','n'],['worker3','3×','l'],['worker4','4×','l'],['worker5','5×','l']]})
  +box({ic:'foreman',n:'Head Surveyor',d:'Keeps your scouts surveying a land you pick while you train something else. No XP',lv:75,lock:'Needs a second scout'});
-const GEAR=colHead('GEAR','')
+const GEAR=colHead('GEAR','1 NEW')
+ +box({head:['Spyglass','2 / 5 bought'],kick:'NEXT',ic:'cartography_tool_steel',n:'Steel Spyglass',d:'+30% Cartography speed, tiles need 9% fewer surveys. Worn in the weapon slot of your Cartography gear',lv:40,lvOk:1,nw:1,mat:['bar_steel','120 / 100','1',''],buy:'BUY 10Kg',ok:1,
+   strip:[['cartography_tool_bronze','Bronze','o'],['cartography_tool_iron','Iron','w'],['cartography_tool_steel','Steel','n'],['cartography_tool_duskite','Duskite','l'],['cartography_tool_starsteel','Starsteel','l']]})
  +box({ic:'outfit_cartography',n:'Explorer Outfit',d:'+5% Cartography XP while worn. Fills the body, legs and feet',owned:1})
  +box({ic:'gloves_cartography',n:'Explorer\'s Gloves',d:'25% chance a survey counts twice towards charting',lv:99,lock:'Needs Cartography 99'});
 const cols=`<div style="flex:1;min-height:0;display:flex;gap:12px">${col(UP)}${col(CREW)}${col(GEAR)}</div>`;
 S.push(chrome('shop',ACT,`${header}${cols}`));
-/* close-up: the whole Upgrades column */
+/* close-ups: both columns whole */
 S.push(`<div class="screen" style="width:420px;height:auto;padding:16px;background:#12100e">${col(UP).replace('overflow:hidden;padding:5px','padding:5px')}</div>`);
+S.push(`<div class="screen" style="width:420px;height:auto;padding:16px;background:#12100e">${col(GEAR).replace('overflow:hidden;padding:5px','padding:5px')}</div>`);
