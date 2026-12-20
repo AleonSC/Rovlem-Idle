@@ -37,6 +37,13 @@ Entry format:
   window"; approved with "Build this layout"; then "add an option to queue up tiles to explore. auto explore does what
   it normally does but the queue follows a line of tiles that you set".
 
+## 2026-12-20: Attack speed follows the style's level
+- Decision: Melee attacks every 3.0s at level 1 down to 2.0s at 99 (straight line), Archery and Sorcery in proportion
+  (2.5s-1.67s, 3.75s-2.5s), so today's speeds land around level 50. A floor of 1.0s on any attack. Weapons and gear
+  that change speed come later. Drop rates stay as they are (owner: "no keep the drop rates").
+- Why: owner: "combat attack times should be based on your respective combat skill level"; picked Claude's suggested
+  numbers ("Build attack speed").
+
 ## 2026-12-20: Monster cards: tale of the tape, no kill-time estimate, Loot above Fight
 - Decision: build mockups/combat-card option A. The odds box becomes a "tale of the tape": YOU · VS · IT, then hit
   chance, damage and speed for both sides, a gold gem marking the side with the edge. The time-per-kill bar is removed;

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Combat: your attack speed follows your level in the style you fight with: Melee 3.0s at level 1 down to 2.0s at 99 (was 2.4s at every level), Archery 2.5s to 1.67s (was 2.0s), Sorcery 3.75s to 2.5s (was 3.0s); around level 50 it's the same as before. Stances, talents and later gear speed it up from there, never below one attack a second
 - Cartography: a point of interest's rewards show as item slots under a REWARD heading (icon, amount badge, name; the XP last), instead of a row of small tags. Once explored they fade and the heading says "found"
 - Sidebar: new Exploration section at the top of the skills, holding Cartography and Questing (the Quests section is gone; Cartography left Gathering). The portrait skills sheet matches
 - Cartography: while you survey or explore the tile shown in the side panel, clicking anywhere on the panel works faster (not just the Survey Faster button)

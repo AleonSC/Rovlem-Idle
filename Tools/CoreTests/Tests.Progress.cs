@@ -365,7 +365,7 @@ static partial class Tests
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); g.DevOpenAllAreas();
         string why;
         g.StartCombat("chicken", out why);
-        g.Tick(2.5);
+        g.Tick(3.1);
         Check(g.State.Pets.ContainsKey("pet_melee") && g.State.Pets.ContainsKey("pet_hitpoints"), "combat drops melee + hitpoints pets");
         Check(!g.State.Pets.ContainsKey("pet_strength"), "not other styles");
     }

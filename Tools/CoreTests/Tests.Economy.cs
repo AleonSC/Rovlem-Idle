@@ -161,7 +161,7 @@ static partial class Tests
         Check(s.State.Stats.Get(Stat.WishOrbsFound) >= 1, "skilling finds orbs");
         var f = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); f.DevOpenAllAreas();
         f.StartCombat("chicken", out why);
-        f.Tick(2.5);
+        f.Tick(3.1);
         Check(f.State.Stats.Get(Stat.WishOrbsFound) >= 1, "combat finds orbs");
 
         // Unlucky: none.

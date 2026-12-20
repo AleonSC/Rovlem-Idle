@@ -45,12 +45,20 @@ namespace Lemrov
             return best;
         }
 
-        /// <summary>Seconds between attacks before talents: Archery is quick, Sorcery slow.</summary>
+        /// <summary>Seconds between attacks at about level 50, before talents: Archery is quick, Sorcery slow.</summary>
         public static double AttackSeconds(string style)
         {
             if (style == SkillIds.Ranged) return GameRules.RangedAttackSeconds;
             if (style == SkillIds.Magic) return GameRules.MagicAttackSeconds;
             return GameRules.PlayerAttackSeconds;
+        }
+
+        /// <summary>Seconds between attacks at this level of the style, before stance, talents and gear: Melee 3.0s at
+        /// level 1 down to 2.0s at 99 (GameRules.AttackLevelSlow / AttackLevelFast), the others in proportion.</summary>
+        public static double AttackSeconds(string style, int level)
+        {
+            double t = Math.Max(0, Math.Min(1, (level - 1) / 98.0));
+            return AttackSeconds(style) * (GameRules.AttackLevelSlow + (GameRules.AttackLevelFast - GameRules.AttackLevelSlow) * t);
         }
 
         /// <summary>Max hit multiplier: makes up for the attack speed, so the three styles deal about the same per second.</summary>
