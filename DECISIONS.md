@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Sailing's scene slides from the dock to the sea
+- Decision: leaving port, the harbour slides out of the scene as the open sea slides in (the sea comes from the right;
+  back to port the harbour comes from the left), in place of the cross-fade. Sailing's scene shows at 45% opacity
+  (other skills' scenes stay at 20%).
+- Why: "the sailing background is too washed out and the transition from the dock to the sea is not smooth".
+- Rejected: the cross-fade.
+
 ## 2026-12-20: Farming's backdrop becomes a living farm
 - Decision: build `mockups/farm-day-night` into the game as Farming's backdrop: an animated farm with the day/night
   cycle (sun and moon, varied drifting clouds, turning windmill, wheat in the wind, chimney smoke, hens, birds, dawn

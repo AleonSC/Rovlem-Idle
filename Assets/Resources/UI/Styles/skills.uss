@@ -633,6 +633,8 @@
     opacity: 0.2; /* the scene through an 80% "filter" of the background colour */
     overflow: hidden; /* BackdropFx sprites past the scene's cropped sides */
 }
+/* Sailing's living scene (SailingBackdrop) shows stronger: at 0.2 its sea and sky read washed out. */
+.node-backdrop.sailing-scene { opacity: 0.45; }
 /* Portrait (SkillPanel, Art/BackdropsPortrait): a simple tall scene in place of the wide one, which would crop to a
    narrow zoomed sliver; the cards' blurs swap the same way. The wide layers (and their fx, fish, glows) stay laid out,
    so the blurs keep their rectangle, but are hidden. */
