@@ -114,6 +114,11 @@ and, at 99, gloves with a perk of their own.
   equipped from the bank or the Gear window, and needs the Thieving level of the job that drops it.
 - **Cartography**: survey a 20×15 world map tile by tile. Charted land opens richer nodes in other skills; points of
   interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
+  The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
+  it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
+  anywhere on the drawer works faster. The Map table (treasure maps, scouting
+  reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
+  across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).
 
 ## Processing skills
 - **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.

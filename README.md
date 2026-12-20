@@ -422,9 +422,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the tile is charted. At its level, that terrain's node explores it (`State.PoiProgress`) for a one-time
   reward and bonus XP (10 of the node's surveys); exploring takes as many surveys as charting a tile of its land; then it's in `State.PoisExplored`. The player picks it on the map
   (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
-  (`Game/UI/Scenes`): a click picks a tile (and aims its node there), a second click surveys it; under the map only the
-  picked tile's node card shows (`SkillPanel`); an Off / On seg on the map toggles Auto explore. Expanded, the side
-  panel (`MapScene.Info.cs`, banner look) describes the picked tile, with its main action as a big ribbon. Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
+  (`Game/UI/Scenes`) is the whole panel (`SkillPanel` "map-first": no node list; the Map table's recipes, and a quest
+  node while its step is on, open in a popup from the header's MAP TABLE button; the all-land and points-of-interest
+  chips sit in the header). A click picks a tile (and aims its node there) and opens the drawer on the right
+  (`MapScene.Info.cs`, banner look: the node, what charting its land opens, the main action as a big ribbon); a second
+  click surveys it. An Off / On seg toggles Auto explore. **Tile queue** (`Game.MapQueue.cs`, `State.MapQueue`, UI
+  `MapScene.Queue.cs`): QUEUE mode makes clicks line tiles up (up to 40); START surveys them in order, switching
+  survey node when the land changes (`MapMoveOn`, after each chart or explore); once the queue is empty, Auto explore
+  decides as before. A queued tile that can't be worked stops the survey with the reason. Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
   **Links to other skills** (`ContentDb.CartographyLinks`):
   - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
     tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper

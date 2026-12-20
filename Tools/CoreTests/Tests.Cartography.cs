@@ -306,3 +306,72 @@ static partial class Tests
             "reports roll the coins again, not the logs: " + rk + " kills, " + lootLogs + " logs, " + lootCoins + " coins");
     }
 }
+
+static partial class Tests
+{
+    /// <summary>The tile queue: a line of tiles worked in order across lands; then auto explore decides.</summary>
+    static void CartographyQueue()
+    {
+        var g = NewGame();
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        int a = g.SurveyTarget(grass);
+        // A second grassland tile next to the first (reached only once the first is charted), then a line into
+        // another land: the queue follows it whatever the land.
+        int b = Cartography.NoTile;
+        foreach (int n in WorldMap.Neighbours(a))
+            if (WorldMap.At(n) == 'G' && !Cartography.InReach(content, g.State, n)) { b = n; break; }
+        if (b == Cartography.NoTile) foreach (int n in WorldMap.Neighbours(a)) if (WorldMap.At(n) == 'G' && n != a) { b = n; break; }
+        Check(b != Cartography.NoTile, "a grassland tile next to the first");
+        string why;
+        Check(g.QueueTile(a, out why) && g.QueueTile(b, out why), "queue two tiles: " + why);
+        Check(!g.QueueTile(a, out why) && why.Contains("queue"), "a tile goes in once");
+        Check(!g.QueueTile(WorldMap.Tile(9, 11), out why), "town isn't queued");
+        Check(!g.QueueTile(WorldMap.Tile(0, 0), out why), "nor the sea");
+        Check(g.MapQueueHead() == a, "the head is the first queued");
+        Check(g.StartMapQueue(out why) && g.SurveyTarget(grass) == a, "start the queue: " + why);
+        // Auto explore off: with tiles queued, charting goes on along the queue anyway.
+        for (int i = 0; i < Cartography.SurveysToChart(content, a); i++) OneAction(g, grass);
+        Check(Cartography.Charted(g.State, a) && g.CurrentAction != null && g.SurveyTarget(grass) == b, "goes on to the next queued tile");
+        Check(g.State.MapQueue.Count == 1 && g.State.MapQueue[0] == b, "done tiles drop off");
+        // Saved with the map.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.MapQueue.Count == 1 && back.MapQueue[0] == b, "queue saved");
+        var old = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State).Replace("\"queue\"", "\"_gone\""));
+        Check(old.MapQueue.Count == 0, "an older save has an empty queue");
+        // Queue empty, auto explore off: charting the last tile stops.
+        for (int i = 0; i < Cartography.SurveysToChart(content, b); i++) OneAction(g, grass);
+        Check(Cartography.Charted(g.State, b) && g.State.MapQueue.Count == 0 && g.CurrentAction == null, "queue done, auto explore off: stop");
+
+        // Another land: the queue switches node.
+        var h = NewGame();
+        h.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
+        int g1 = Cartography.NoTile, other = Cartography.NoTile;
+        foreach (int t in WorldMap.TilesOf('G'))
+        {
+            if (!Cartography.InReach(content, h.State, t)) continue;
+            foreach (int n in WorldMap.Neighbours(t))
+            {
+                if (!WorldMap.Chartable(n) || WorldMap.At(n) == 'G' || Cartography.Charted(h.State, n)) continue;
+                var on = Cartography.NodeFor(content, WorldMap.At(n));
+                if (on == null || on.Survey.NeedsSkill != null || h.CanStartSkill(Cartography.SkillId, on.Id) != null && Cartography.InReach(content, h.State, n)) continue;
+                g1 = t; other = n; break;
+            }
+            if (g1 != Cartography.NoTile) break;
+        }
+        Check(g1 != Cartography.NoTile, "a grassland tile in reach with other land next to it");
+        Check(h.QueueTile(g1, out why) && h.QueueTile(other, out why), "queue across lands: " + why);
+        Check(h.StartMapQueue(out why), "start: " + why);
+        for (int i = 0; i < Cartography.SurveysToChart(content, g1); i++) OneAction(h, grass);
+        var sa = h.CurrentAction as SkillAction;
+        var otherNode = Cartography.NodeFor(content, WorldMap.At(other));
+        Check(Cartography.Charted(h.State, g1) && sa != null && sa.Node == otherNode && h.SurveyTarget(otherNode) == other,
+            "switched to " + otherNode.Id + " for the next queued tile");
+        h.UnqueueTile(other);
+        Check(h.State.MapQueue.Count == 0, "unqueue");
+        // A queued tile out of reach blocks with a reason.
+        var k = NewGame();
+        Check(k.QueueTile(WorldMap.Tile(5, 1), out why) && !k.StartMapQueue(out why) && why.Contains("out of reach"), "out of reach blocks: " + why);
+        k.ClearMapQueue();
+        Check(k.State.MapQueue.Count == 0, "clear");
+    }
+}

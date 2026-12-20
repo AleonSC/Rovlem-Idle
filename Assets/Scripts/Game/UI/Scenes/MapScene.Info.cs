@@ -5,97 +5,141 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The expanded map's side panel about the picked tile, in the banner look: a status tag and the tile, the place's
-    /// name and text, its node in a framed portrait (LV tag, ActionTimer, surveys count), a point of interest's reward
-    /// tags, the main action as a big gold ribbon (Survey here / Survey faster / Explore / Patrol), a PROGRESS section
-    /// (this land, all land, points of interest) and the legend.
+    /// The drawer about the picked tile, in the banner look (open only while a tile is picked; its close box unpicks):
+    /// a status tag and the tile, the node's framed portrait with its LV tag, the place's name and land, its text and why
+    /// it's locked, an ActionTimer and the surveys count, a point of interest's reward tags, what charting this land opens
+    /// in other skills, and the main action as a big gold ribbon at the bottom (Survey here / Survey faster / Explore /
+    /// Patrol). Also the map's legend and the two progress chips (all land, points of interest) for the skill header.
     /// </summary>
     public sealed partial class MapScene
     {
-        VisualElement info, infoNode, infoNodeArt, infoRewards, infoRibbon, terrainRow;
-        Label infoStatus, infoCoord, infoTitle, infoText, infoWhy, infoNodeName, infoCount, infoLevel, infoHint;
-        Label terrainName, terrainValue, totalValue, poiValue;
+        VisualElement info, infoHero, infoNodeArt, infoRewards, infoRewardSlots, infoRibbon, infoGives;
+        Label infoRewardNote;
+        Label infoStatus, infoCoord, infoTitle, infoLand, infoText, infoWhy, infoCount, infoLevel, infoHint, infoGivesText;
         Button infoAct;
         ActionTimer infoTimer;
-        Bar countBar, terrainBar, totalBar, poiBar;
+        Bar countBar;
         PoiDef rewardsFor;
         bool rewardsBuilt;
-        long timerStamp;
+        long timerStamp, progressStamp;
+
+        /// <summary>"All land" and "Points of interest" chips with a thin bar each: the skill panel puts them in its header.</summary>
+        public VisualElement Progress { get; private set; }
+        Bar totalBar, poiBar;
+        Label totalValue, poiValue;
 
         VisualElement BuildInfo()
         {
-            var box = Ui.Div("map-info");
+            var box = Banner.Card("map-drawer");
+            // While the shown tile is the one being surveyed, a click anywhere on the drawer works faster, like the
+            // ribbon (its buttons keep their own clicks).
+            Ui.OnClick(box, e =>
+            {
+                for (var el = e.target as VisualElement; el != null && el != box; el = el.parent) if (el is Button) return;
+                int target = Target();
+                if (picked != Cartography.NoTile && picked == target) Act();
+            });
+            box.Add(Ui.CloseBtn(Unpick, "Close", "map-drawer-close"));
             var head = Ui.Div("row", "map-info-head");
             infoStatus = Banner.Tag("", "map-info-status");
             infoCoord = Ui.Text("", "map-info-coord");
             head.Add(infoStatus);
             head.Add(infoCoord);
             box.Add(head);
+
+            infoHero = Ui.Div("map-info-hero");
+            infoNodeArt = Art.Slot(0, "map-info-sprite");
+            infoHero.Add(Banner.Portrait(infoNodeArt, "LV 1", out infoLevel, "map-info-portrait"));
+            box.Add(infoHero);
             infoTitle = Ui.Text("", "h1", "map-info-title");
             box.Add(infoTitle);
+            infoLand = Ui.Text("", "map-info-land");
+            box.Add(infoLand);
             infoText = Ui.Text("", "map-info-text");
             box.Add(infoText);
             infoWhy = Ui.Text("", "map-info-why");
             box.Add(infoWhy);
 
-            infoNode = Banner.DimCard("row", "map-info-node");
-            infoNodeArt = Art.Slot(0, "map-info-sprite");
-            infoNode.Add(Banner.Portrait(infoNodeArt, "LV 1", out infoLevel, "map-info-portrait"));
-            var col = Ui.Div("map-info-col");
-            infoNodeName = Ui.Text("", "h2", "map-info-node-name");
-            col.Add(infoNodeName);
             infoTimer = new ActionTimer("action-timer-inline", "map-info-timer");
-            col.Add(infoTimer);
+            box.Add(infoTimer);
             countBar = new Bar("map-info-count");
             infoCount = Ui.Text("", "map-info-count-text");
             countBar.Add(infoCount);
-            col.Add(countBar);
-            infoNode.Add(col);
-            box.Add(infoNode);
+            box.Add(countBar);
 
-            infoRewards = Ui.Div("row", "map-info-rewards");
+            // A point of interest's reward: a "REWARD · one-time" section title, then a slot per item and one for the XP.
+            infoRewards = Ui.Div("map-info-rewards");
+            infoRewards.Add(Banner.Section("Reward", out infoRewardNote, "map-info-rewards-title"));
+            infoRewardSlots = Ui.Div("row", "map-info-reward-slots");
+            infoRewards.Add(infoRewardSlots);
             box.Add(infoRewards);
+            infoGives = Ui.Div("map-info-gives");
+            infoGivesText = Ui.Text("", "map-info-gives-text");
+            infoGives.Add(infoGivesText);
+            box.Add(infoGives);
 
+            box.Add(Ui.Div("map-info-gap"));
             infoAct = Ui.Btn("", Act, "btn-primary", "map-info-act");
             infoRibbon = Banner.Ribbon(infoAct, "map-info-ribbon");
             box.Add(infoRibbon);
             infoHint = Ui.Text("", "map-info-hint");
             box.Add(infoHint);
+            box.Add(BuildDrawerQueue());
+            return box;
+        }
 
-            box.Add(Banner.Section("Progress", null, "map-info-section"));
-            terrainRow = ProgressRow("", out terrainName, out terrainBar, out terrainValue);
-            box.Add(terrainRow);
-            Label n;
-            box.Add(ProgressRow("All land charted", out n, out totalBar, out totalValue));
-            var poiRow = ProgressRow("Points of interest", out n, out poiBar, out poiValue);
-            box.Add(poiRow);
-            poiRowHint = poiRow;
-
+        static VisualElement BuildLegend()
+        {
             var legend = Ui.Div("row", "map-legend");
-            foreach (var l in new[] { new[] { "charted", "Charted" }, new[] { "reach", "In reach" }, new[] { "locked", "Locked" }, new[] { "fog", "Uncharted" }, new[] { "poi", "Point of interest" } })
+            Ui.NoPicking(legend);
+            foreach (var l in new[] { new[] { "charted", "Charted" }, new[] { "reach", "In reach" }, new[] { "locked", "Locked" }, new[] { "poi", "Point of interest" } })
             {
                 var item = Ui.Div("row", "map-legend-item");
                 item.Add(Ui.Div("map-legend-swatch", "map-legend-" + l[0]));
                 item.Add(Ui.Text(l[1], "map-legend-text"));
                 legend.Add(item);
             }
-            box.Add(legend);
-            return box;
+            return legend;
         }
 
-        VisualElement poiRowHint;
+        VisualElement BuildProgress()
+        {
+            var row = Ui.Div("row", "map-progress");
+            row.Add(Chip("All land", out totalBar, out totalValue));
+            var poi = Chip("Points of interest", out poiBar, out poiValue);
+            row.Add(poi);
+            poiChip = poi;
+            return row;
+        }
+
+        static VisualElement Chip(string name, out Bar bar, out Label value)
+        {
+            var chip = Ui.Div("row", "map-progress-chip");
+            chip.Add(Ui.Text(name, "map-progress-name"));
+            bar = new Bar("map-progress-bar");
+            chip.Add(bar);
+            value = Ui.Text("", "map-progress-value");
+            chip.Add(value);
+            return chip;
+        }
+
+        VisualElement poiChip;
         string poiHint;
 
-        static VisualElement ProgressRow(string name, out Label nameLabel, out Bar bar, out Label value)
+        void RefreshProgress()
         {
-            var row = Ui.Div("row", "map-progress-row");
-            nameLabel = Ui.Text(name, "map-progress-name");
-            row.Add(nameLabel);
-            bar = new Bar("map-progress-bar");
-            row.Add(bar);
-            value = Ui.Text("", "map-progress-value");
-            row.Add(value);
-            return row;
+            var st = game.State;
+            if (!new Stamp().Add(st.MapCharted.Count).Add(st.PoisExplored.Count).Changed(ref progressStamp)) return;
+            int total = Cartography.ChartableTotal(), charted = Cartography.ChartedTotal(st);
+            Ui.SetText(totalValue, charted + " / " + total);
+            totalBar.Set((double)charted / total);
+            int found = 0;
+            foreach (var p in game.Content.PoiList) if (Cartography.PoiFound(st, p)) found++;
+            int pois = game.Content.PoiList.Count;
+            Ui.SetText(poiValue, found + " / " + pois);
+            poiBar.Set(pois > 0 ? (double)found / pois : 0);
+            string ph = found + " found, " + st.PoisExplored.Count + " explored";
+            if (ph != poiHint) { poiHint = ph; HoverCard.Hint(poiChip, ph); }
         }
 
         /// <summary>The timer fills with the survey while the shown tile is the one being worked on.</summary>
@@ -126,12 +170,17 @@ namespace Lemrov.Unity.UI
             bool town = WorldMap.At(t) == WorldMap.Town;
             string status = town ? "TOWN" : n == null ? "NO LAND TO CHART"
                 : poi != null ? (explored ? "EXPLORED" : t == target ? "EXPLORING" : "POINT OF INTEREST")
-                : s == TileState.Charted ? "CHARTED" : s == TileState.Fog ? "UNCHARTED" : t == target ? "SURVEYING" : "IN REACH";
+                : s == TileState.Charted ? "CHARTED" : s == TileState.Fog ? "UNCHARTED"
+                : s == TileState.ReachLocked ? "LOCKED" : t == target ? "SURVEYING" : "IN REACH";
             Ui.SetText(infoStatus, status);
             infoStatus.EnableInClassList("good", (s == TileState.Charted && (poi == null || explored)) || town);
-            infoStatus.EnableInClassList("off", !town && (n == null || s == TileState.Fog));
+            infoStatus.EnableInClassList("off", !town && (n == null || s == TileState.Fog || s == TileState.ReachLocked));
             Ui.SetText(infoCoord, "TILE " + Coord(t));
             Ui.SetText(infoTitle, poi != null ? poi.Name : PlaceName(t));
+            // Under the name: the land (a point of interest's terrain, else the terrain's group: Home Lands ...).
+            string land = n == null ? "" : poi != null ? n.Name : n.Group ?? "";
+            Ui.SetText(infoLand, land.ToUpperInvariant());
+            Ui.Show(infoLand, land.Length > 0);
             Ui.SetText(infoText, poi != null ? poi.Description : n != null ? n.Description ?? ""
                 : town ? "Home. Already on every map you'll ever draw."
                 : WorldMap.At(t) == WorldMap.Isles ? "Little isles off the south coast. Only a boat goes there." : "Open water.");
@@ -142,18 +191,22 @@ namespace Lemrov.Unity.UI
             Ui.SetText(infoWhy, why ?? "");
             Ui.Show(infoWhy, why != null);
             RefreshRewards(poi, explored);
-            Ui.Show(infoNode, n != null);
+            Ui.Show(infoHero, n != null);
+            Ui.Show(infoTimer, n != null);
+            Ui.Show(countBar, n != null);
             if (n != null)
             {
                 Art.Set(infoNodeArt, Art.Node(n));
                 Ui.SetText(infoLevel, "LV " + (poi != null ? poi.Level : n.LevelRequired));
-                Ui.SetText(infoNodeName, poi != null ? poi.Verb : n.Name);
                 int of = poi != null ? Cartography.PoiSurveys(game.Content, poi) : Cartography.SurveysToChart(game.Content, t);
                 bool full = explored || (poi == null && s == TileState.Charted);
                 Ui.SetText(infoCount, poi != null ? (explored ? "EXPLORED" : "EXPLORE " + done + " / " + of)
                     : s == TileState.Charted ? "CHARTED" : "SURVEYS " + done + " / " + of);
                 countBar.Set(full ? 1 : (double)done / of);
             }
+            string gives = n != null && poi == null ? Gives(n) : null;
+            Ui.SetText(infoGivesText, gives ?? "");
+            Ui.Show(infoGives, gives != null);
 
             bool canAct;
             string act, hint = null;
@@ -161,16 +214,24 @@ namespace Lemrov.Unity.UI
             {
                 canAct = poiLock == null && !game.NodeLocked(n);
                 act = t == target ? "Explore faster" : "Explore";
-                if (canAct) hint = t == target ? "Each click adds a little progress" : "Or click the sign again";
+                hint = canAct ? (t == target ? "Click anywhere here to work faster" : "Or click the sign again") : "Once explored, the sign fades";
             }
             else
             {
                 bool patrolling = s == TileState.Charted && active == n && target == Cartography.NoTile;
-                canAct = n != null && !game.NodeLocked(n) && (s == TileState.Reach || s == TileState.Charted) && !patrolling;
-                act = s == TileState.Charted ? (patrolling ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
+                bool locked = n != null && game.NodeLocked(n);
+                canAct = n != null && !locked && (s == TileState.Reach || s == TileState.Charted) && !patrolling;
+                act = locked && s != TileState.Charted ? "Level " + n.LevelRequired
+                    : s == TileState.Charted ? (patrolling ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
                     : t == target ? "Survey faster" : "Survey here";
-                if (canAct && s == TileState.Reach) hint = t == target ? "Each click adds a little progress" : "Or click the tile again";
+                if (canAct && s == TileState.Reach) hint = t == target ? "Click anywhere here to work faster" : "Or click the tile again";
+                else if (locked && s != TileState.Charted)
+                {
+                    int left = n.LevelRequired - st.Level(skill.Id);
+                    if (left > 0) hint = left == 1 ? "1 level to go" : left + " levels to go";
+                }
             }
+            info.EnableInClassList("working", t == target && target != Cartography.NoTile);
             Ui.SetText(infoAct, act.ToUpperInvariant());
             infoAct.SetEnabled(canAct);
             infoAct.EnableInClassList("btn-primary", canAct);
@@ -180,29 +241,28 @@ namespace Lemrov.Unity.UI
             Ui.Show(infoRibbon, n != null);
             Ui.SetText(infoHint, hint ?? "");
             Ui.Show(infoHint, hint != null);
-
-            Ui.Show(terrainRow, n != null);
-            if (n != null)
-            {
-                int c = Cartography.ChartedCount(st, n.Survey.Terrain), all = WorldMap.TilesOf(n.Survey.Terrain).Count;
-                Ui.SetText(terrainName, n.Name + " tiles");
-                Ui.SetText(terrainValue, c + " / " + all);
-                terrainBar.Set(all > 0 ? (double)c / all : 0);
-            }
-            int total = Cartography.ChartableTotal(), charted = Cartography.ChartedTotal(st);
-            Ui.SetText(totalValue, charted + " / " + total);
-            totalBar.Set((double)charted / total);
-            int found = 0;
-            foreach (var p in game.Content.PoiList) if (Cartography.PoiFound(st, p)) found++;
-            int pois = game.Content.PoiList.Count;
-            Ui.SetText(poiValue, found + " / " + pois);
-            poiBar.Set(pois > 0 ? (double)found / pois : 0);
-            string ph = found + " found, " + st.PoisExplored.Count + " explored";
-            if (ph != poiHint) { poiHint = ph; HoverCard.Hint(poiRowHint, ph); }
         }
 
-        /// <summary>A point of interest's reward as dim tags (item icon and amount, then the XP); rebuilt only when the
-        /// point changes.</summary>
+        /// <summary>This land's tiles charted, and what charting them opens in other skills (NodeDef.RequiresCharted):
+        /// "Grassland: 12 / 71 tiles charted. Chart 5 to open the Copper Hills Seam in Mining."</summary>
+        string Gives(NodeDef n)
+        {
+            char terrain = n.Survey.Terrain;
+            int c = Cartography.ChartedCount(game.State, terrain), all = WorldMap.TilesOf(terrain).Count;
+            var text = n.Name + ": " + c + " / " + all + " tiles charted.";
+            foreach (var sk in game.Content.SkillList)
+                foreach (var o in sk.Nodes)
+                {
+                    if (o.RequiresCharted != terrain) continue;
+                    text += c >= o.RequiresChartedTiles
+                        ? " Opened the " + o.Name + " in " + sk.Name + "."
+                        : " Chart " + o.RequiresChartedTiles + " to open the " + o.Name + " in " + sk.Name + ".";
+                }
+            return text;
+        }
+
+        /// <summary>A point of interest's reward as slots (the item in a well, its amount on a gold badge, the name under
+        /// it; the XP last); rebuilt only when the point changes. Once explored the slots dim and the note says "found".</summary>
         void RefreshRewards(PoiDef poi, bool explored)
         {
             Ui.Show(infoRewards, poi != null);
@@ -210,20 +270,28 @@ namespace Lemrov.Unity.UI
             rewardsBuilt = true;
             rewardsFor = poi;
             infoRewards.EnableInClassList("found", explored);
-            infoRewards.Clear();
+            infoRewardSlots.Clear();
             if (poi == null) return;
-            infoRewards.Add(Ui.Text(explored ? "FOUND" : "REWARD", "map-info-rewards-label"));
+            Ui.SetText(infoRewardNote, explored ? "found" : "one-time");
             foreach (var d in poi.Reward)
             {
                 var item = game.Content.Item(d.ItemId);
                 string name = item != null ? item.Name : d.ItemId;
-                Label text;
-                infoRewards.Add(Banner.IconTag(Art.Item(d.ItemId), name, out text, "dim", "map-info-reward"));
-                text.text = d.ItemId == ItemIds.Coins ? Format.Whole(d.Min) : Format.Whole(d.Min) + " " + name;
+                var slot = RewardSlot(Art.Item(d.ItemId), Format.Whole(d.Min), d.ItemId == ItemIds.Coins ? "Coins" : name);
+                HoverCard.Attach(slot, WikiKind.Item, d.ItemId);
+                infoRewardSlots.Add(slot);
             }
-            Label xp;
-            infoRewards.Add(Banner.IconTag(Art.Load("Ui", "icon_xp"), "XP", out xp, "dim", "map-info-reward"));
-            xp.text = Format.Whole(poi.Xp) + " xp";
+            infoRewardSlots.Add(RewardSlot(Art.Load("Ui", "icon_xp"), Format.Whole(poi.Xp), "XP"));
+        }
+
+        static VisualElement RewardSlot(UnityEngine.Texture2D art, string amount, string name)
+        {
+            var slot = Ui.Div("map-info-reward");
+            var well = Banner.Well(Art.Sprite(art, 0, name), "map-info-reward-well");
+            well.Add(Ui.Text(amount, "map-info-reward-amount"));
+            slot.Add(well);
+            slot.Add(Ui.Text(name, "map-info-reward-name"));
+            return slot;
         }
     }
 }

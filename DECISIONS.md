@@ -12,6 +12,31 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Cartography reward slots
+- Decision: the drawer's point-of-interest rewards become a REWARD section title ("one-time", "found" once explored)
+  over item slots: the icon in a well, the amount on a gold badge, the name under it, the XP as the last slot.
+- Why: owner: "make the 'rewards' section look better".
+
+## 2026-12-20: Exploration section in the sidebar
+- Decision: a new "Exploration" skill section holds Cartography and Questing, placed above Gathering. Sidebar only:
+  Cartography stays a gathering skill in the rules.
+- Why: not given.
+
+## 2026-12-20: Cartography drawer clicks work faster
+- Decision: while the drawer's tile is the one being surveyed or explored, a click anywhere on the drawer works faster,
+  like its Survey Faster ribbon.
+- Why: owner: "make it so you can click the entire node window to 'survey faster'".
+
+## 2026-12-20: Cartography map-first layout and tile queue
+- Decision: built the approved mockup (`mockups/cartography-rework`). The map is the centrepiece and opens maximized;
+  the node section headers (Home Lands, Wild Lands, Far Lands) are gone; clicking a tile shows its node in a drawer on
+  the right; the Map table is a header button that opens a window. Added a tile queue: a line of tiles set on the map,
+  worked in order across lands; Auto explore keeps doing what it did, taking over once the queue is empty.
+- Why: owner: "make it so the map is the main centerpiece and starts maximized. there are no more node headers, the
+  node shows up on the right side when you click a plot of land to explore. the treasure map are a button that open a
+  window"; approved with "Build this layout"; then "add an option to queue up tiles to explore. auto explore does what
+  it normally does but the queue follows a line of tiles that you set".
+
 ## 2026-12-20: Monster cards: tale of the tape, no kill-time estimate, Loot above Fight
 - Decision: build mockups/combat-card option A. The odds box becomes a "tale of the tape": YOU · VS · IT, then hit
   chance, damage and speed for both sides, a gold gem marking the side with the edge. The time-per-kill bar is removed;
