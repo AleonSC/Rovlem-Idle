@@ -190,4 +190,23 @@ static partial class Tests
         while (g.QueueRunning && t < 600) { g.Tick(0.1); t += 0.1; }
         Check(Math.Abs(t - est) < 1, "estimate " + est + "s, took " + t + "s");
     }
+
+    static void QueueRunCount()
+    {
+        var g = NewGame();
+        for (int i = 0; i < 3; i++) g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 1));
+        g.StartQueue();
+        Check(g.QueueStep == 1 && g.QueueSteps == 3, "step 1/3: " + g.QueueStep + "/" + g.QueueSteps);
+        Check(g.QueueRunProgress < 0.01, "nothing used yet");
+        for (int i = 0; i < 61; i++) g.Tick(1);
+        Check(g.QueueStep == 2 && g.QueueSteps == 3, "step 2/3: " + g.QueueStep + "/" + g.QueueSteps);
+        Check(Math.Abs(g.QueueRunProgress - 1 / 3.0) < 0.05, "a third done: " + g.QueueRunProgress);
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.QueueRunDone == 1 && Math.Abs(back.QueueRunSeconds - 60) < 1.01, "run saved");
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 1));
+        Check(g.QueueSteps == 4, "a step added joins the run");
+        g.PauseQueue();
+        g.StartQueue();
+        Check(g.QueueStep == 1 && g.QueueSteps == 2 && g.QueueRunProgress < 0.01, "a restart begins a new run: " + g.QueueStep + "/" + g.QueueSteps);
+    }
 }

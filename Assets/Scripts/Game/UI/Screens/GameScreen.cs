@@ -72,7 +72,10 @@ namespace Lemrov.Unity.UI
         VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox;
         /// <summary>The magnifier's top-bar icon (phones in landscape) and More tile (portrait, phone or desktop).</summary>
         VisualElement magnifierButton, magnifierTile;
-        VisualElement sidebarHead, sidebarExpand;
+        VisualElement sidebarHead, sidebarExpand, queueButton;
+        Label queueStatus;
+        VisualElement queueFill;
+        float queueFillPct = -1;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
         Label menuBadge;
         MenuWindow menuWindow;
@@ -167,11 +170,6 @@ namespace Lemrov.Unity.UI
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
-            PanelIcon(topIconsRight, HomeKey, "Home");
-            panelIcons[HomeKey].AddToClassList("home-btn"); // portrait hides it: Home is a More tile there
-            var homeLock = Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "top-icon-lock"); // shown while the shack isn't found (.locked)
-            homeLock.pickingMode = PickingMode.Ignore;
-            panelIcons[HomeKey].Add(homeLock);
             PanelIcon(topIconsRight, AppearanceKey, "Appearance");
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
@@ -303,6 +301,7 @@ namespace Lemrov.Unity.UI
             sidebarExpand.Add(expandIcon);
             HoverCard.Hint(sidebarExpand, "Show the sidebar");
             sidebar.Add(sidebarExpand);
+            sidebar.Add(BuildQueueButton());
             carousel = new Carousel("nav-carousel");
             sidebar.Add(carousel);
             sidebar.EnableInClassList("collapsed", !Settings.IsOpen(SidebarKey, true));
@@ -604,7 +603,7 @@ namespace Lemrov.Unity.UI
                 toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
         }
 
-        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings; Home is a More tile) and the profile box into the ☰ menu (Gear
+        /// <summary>Portrait moves the right-hand top icons (Daily, Appearance, Settings) and the profile box into the ☰ menu (Gear
         /// and Potions are More tiles; USS hides the left icons and the search box); landscape puts them back where they were
         /// built (icons beside the action box, profile atop the sidebar).</summary>
         public override void SetPortrait(bool on)
@@ -860,7 +859,7 @@ namespace Lemrov.Unity.UI
                     }
                 }
                 else if (n.Key == AchievementsKey) { int a = st.Achievements.Count; if (n.Changed(a)) n.SetLevel(a + "/" + game.Content.AchievementList.Count); }
-                else if (n.Key == QueueKey)
+                else if (n.Key == QueueKey) // the More sheet's tile (portrait)
                 {
                     int waiting = st.QueueActive != null ? -1 : st.Queue.Count;
                     if (n.Changed(waiting)) n.SetLevel(waiting < 0 ? "running" : waiting > 0 ? waiting + " waiting" : "");
@@ -880,7 +879,7 @@ namespace Lemrov.Unity.UI
                 n.SetClass("active", active);
                 if (n.SkillId != null) n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
             }
-            panelIcons[HomeKey].EnableInClassList("locked", !Shack.Learned(st)); // the house is the Abandoned Shack, once found
+            RefreshQueueButton(st);
             tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0);
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);

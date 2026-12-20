@@ -189,7 +189,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Game.SellsWithAll`); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Trading Post** (`Core/Shop/TradingPost.cs`, `Game.TradingPost.cs`, `TradingPostPanel`, `trading.uss`;
   mockups/trading-post): opened by exploring the Cartography point of interest `TradingPost.PoiId` (`Tutorial.Trading`
-  shows its sidebar entry under Town and its More tile). `TradingPost.Build` makes one stall per gathering/processing
+  shows its sidebar entry under Activity and its More tile). `TradingPost.Build` makes one stall per gathering/processing
   skill from the content: an item goes to the skill of the lowest-level node whose main output it is (cargo, `OneOf`,
   quest nodes, coins aside), if it's a Resource, Bar or Food with a value and not unique. Every good can be sold, at
   `TradeBuyMarkup` (2×) its value, rounded up, but only while it's in the stall's rotating pick: every
@@ -689,7 +689,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   bank and taking it down puts it back (`OwnedCount` counts placed pieces). Rooms open through door pieces
   (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
-  against that monster. `Home.Normalize` cleans a loaded house. The panel opens from the top bar (`#home`).
+  against that monster. `Home.Normalize` cleans a loaded house. The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
   Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
@@ -867,7 +867,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Layout: PC landscape uses a sidebar and a content panel. The top bar: wordmark, Gear/Potions, the coin counter (click = Shop), the
   action box (fills the space), totem chips, Daily/Appearance/Settings, then the wiki search (as wide as the bank's item
   panel). The sidebar opens with the profile (name, total level; click for Save and Profiles) and a chevron that
-  collapses it to a thin rail (saved). On a portrait screen the root gets the `.portrait` class
+  collapses it to a thin rail (saved), then the Queue button (`BuildQueueButton`: while it runs, time left and step
+  "2h 14m · 3/5" (`Game.QueueStep`/`QueueSteps`) and a fill (`QueueRunProgress`, from `State.QueueRunDone`/
+  `QueueRunSeconds`: this run's finished steps, saved; reset when the queue starts from a stop); else steps waiting;
+  the icon alone when collapsed). Sections: Activity (Bank, Shop, Trading Post, Home, Reaper's Hall; fold key
+  `nav.town`), Combat (the Combat panel, then the combat skills), Exploration, Gathering, Processing, Collection. On a portrait screen the root gets the `.portrait` class
   and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu
   holds a 3x2 grid (Daily, Appearance, Settings / Achievements, Pets, Completion) and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
