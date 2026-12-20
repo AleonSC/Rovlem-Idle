@@ -12,10 +12,10 @@ S.push(chrome('construction',['log_normal','Woodcutting · Tree','#79a85a',40],`
  <div style="display:flex;align-items:center;gap:14px"><div class="frame" style="width:64px;height:64px">${I('construction',52,'filter:grayscale(1) brightness(.5)')}<img class="lk" src="lock.png" style="position:absolute;right:-6px;bottom:-6px;width:20px;height:20px"></div>
   <div style="flex:1"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:26px;font-weight:800">Construction</span><span class="tag d">NOT LEARNED</span></div>
   <div class="dim" style="font-size:13px;margin-top:4px">Build furniture and fix up a home of your own. First you need somewhere to build.</div></div></div>
- <div class="roomwrap"><div class="room"><div class="room shack" style="position:absolute;inset:0;filter:grayscale(.6) brightness(.7)"></div><div class="veil">${kick('◆ SOMEWHERE OUT THERE ◆')}<div style="font-size:18px;font-weight:800;color:#f3cd75">An empty shack is waiting to be found</div><div class="dim" style="font-size:12px">Hale: "Folk say there's an old shack in the woods east of camp. Nobody's lived there in years."</div></div></div></div>
+ <div class="roomwrap"><div class="room"><div class="room shack" style="position:absolute;inset:0;filter:grayscale(.6) brightness(.7)"></div><div class="veil">${kick('◆ SOMEWHERE OUT THERE ◆')}<div style="font-size:18px;font-weight:800;color:#f3cd75">An empty shack is waiting to be found</div><div class="dim" style="font-size:12px">Hale: "Folk say there's an old shack in the fields north-west of camp. Nobody's lived there in years."</div></div></div></div>
  <div style="display:flex;gap:14px">
   <div class="bc" style="flex:1;padding:12px 14px">${sec('HOW TO LEARN IT','with Cartography')}
-   ${steps([['Reach Cartography level 10','you are level 4','now',40],['Chart the forest east of camp','the shack is on tile 12,10','',null],['Explore the Abandoned Shack','claim it and learn Construction','',null]])}
+   ${steps([['Reach Cartography level 5','you are level 4','now',80],['Chart the fields north-west of camp','the shack is on tile 7,10','',null],['Explore the Abandoned Shack','claim it and learn Construction','',null]])}
    <div style="display:flex;justify-content:center;margin-top:12px">${ribbon('OPEN THE MAP',240)}</div></div>
   <div class="bc" style="width:380px;padding:12px 14px">${sec('WHAT IT OPENS')}
    ${gv('construction','The Construction skill','planks, nails, then furniture')}
