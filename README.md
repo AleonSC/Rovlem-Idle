@@ -626,7 +626,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
 - **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: dock chores on the quay first (group `ContentDb.DockChores`:
   Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4, Loading the Ship 6, Tarring the Hull 8: coins; the
-  backdrop stays moored, the bar shows the chore like a farm chore), then crew other people's ships for a wage (Harbour
+  backdrop keeps `SailingBackdrop.ChoreVessel` moored with the busy quay and a deckhand looping the chore, Art/Voyage
+  `quay` and `chore_<node>_<f>` from `art/dock_quay.py`; the bar shows the chore like a farm chore), then crew other people's ships for a wage (Harbour
   Ferry 10, Fishing Boat 15, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
   logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
   maple, coal, silver ore). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
