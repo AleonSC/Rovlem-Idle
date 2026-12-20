@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: In-game feedback goes to a Discord webhook
+- Decision: a Feedback button (note + screenshot + error log) that posts to a Discord channel through a webhook, with
+  a Settings → General switch to hide it. The webhook URL lives in a git-ignored Resources file, so only builds made
+  with it have the button.
+- Why: for sending the APK to a trusted friend; "it doesn't need to be super secure", so the quickest setup won.
+- Rejected: a Google Apps Script relay into Google Drive; GitHub Issues with a token in the build.
+
 ## 2026-12-20: Abstract animated backdrops for the combat styles and Hitpoints
 - Decision: Melee, Archery, Sorcery and Hitpoints get abstract looping backdrops (clashing swords, magic circle,
   target and arrows, beating heart with an ECG trace; mockups/style-backdrops) instead of scenery, built into the game.

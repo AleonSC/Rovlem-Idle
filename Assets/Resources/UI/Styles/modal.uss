@@ -231,3 +231,21 @@
 .window-plank-head .banner-head-frame > .banner-frame-sprite { width: 32px; height: 32px; }
 .portrait .window-plank-head .wood-plank.banner-head-plank { min-width: 0; height: 40px; }
 .portrait .window-plank-head .banner-head-plank > .wood-plank-text { font-size: 18px; }
+
+/* Feedback popup (FeedbackWindow): a note box, the screenshot with its Attach chip, Send as the ribbon. */
+.popup.feedback-popup { width: 440px; max-width: 96%; }
+.feedback-hint { white-space: normal; margin-bottom: 8px; }
+.feedback-note { margin: 0 0 10px 0; }
+.feedback-note .unity-base-text-field__input, .feedback-note .unity-text-field__input {
+    min-height: 96px; border-radius: 0; white-space: normal; -unity-text-align: upper-left;
+}
+.feedback-note:focus .unity-base-text-field__input, .feedback-note:focus .unity-text-field__input { border-color: var(--gold); }
+.feedback-shot-row { align-items: center; margin-bottom: 10px; }
+.feedback-shot {
+    flex-grow: 1; height: 130px; margin-right: 10px;
+    border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel-2);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.feedback-shot.off { opacity: 0.3; }
+.feedback-attach { flex-shrink: 0; margin: 0; }
+.feedback-send { align-self: center; width: 220px; margin-top: 6px; }

@@ -352,6 +352,10 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   and a line from Hale (Skip, Next, Got it): the animation bar ("This animation bar. Character do thing here."), the
   nodes ("These are nodes. Player click to do thing."), then every spot a click speeds up: the animation bar, the node
   being worked and the action bar ("Player click to speed up node tasks."). Settings → General → UI tour takes it again.
+- **Feedback** (test builds only): a speech-bubble button right of Settings (in the ☰ menu on phones in portrait)
+  screenshots the page you're on and opens a box for a note. Send posts the note, the screenshot (its Attach chip
+  turns it off) and the error log, if it has any errors, to the developer's Discord. Settings → General → Feedback
+  button hides or shows it. Builds made without a webhook file have neither the button nor the setting.
 - **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
   phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
   **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never
