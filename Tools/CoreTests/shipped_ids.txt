@@ -763,6 +763,11 @@ item slingshot
 item smoke_pellets
 item smoke_ring
 item soldiers_ration
+item spyglass_bronze
+item spyglass_duskite
+item spyglass_iron
+item spyglass_starsteel
+item spyglass_steel
 item staff_astral
 item staff_elderwood
 item staff_ironwood
@@ -1320,6 +1325,7 @@ node rock_tin
 node rock_titanium
 node rose_pig
 node sage_planter
+node sail_chart_waters
 node sail_coastal_run
 node sail_edge_of_map
 node sail_far_isles
@@ -1558,13 +1564,11 @@ talent ranged_rapid_fire
 talent ranged_scavenger
 talent ranged_steady_aim
 upgrade cartography_drill
+upgrade cartography_flags
 upgrade cartography_foreman
 upgrade cartography_knowhow
-upgrade cartography_tool_bronze
-upgrade cartography_tool_duskite
-upgrade cartography_tool_iron
-upgrade cartography_tool_starsteel
-upgrade cartography_tool_steel
+upgrade cartography_surplus
+upgrade cartography_thrift
 upgrade cartography_treatise
 upgrade cartography_worker2
 upgrade cartography_worker3

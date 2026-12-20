@@ -822,3 +822,33 @@ static partial class Tests
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("y", "Y", T0))).LastExportUtc == DateTime.MinValue, "never exported round trips");
     }
 }
+
+static partial class Tests
+{
+    static void MigrateV22Spyglass()
+    {
+        // Cartography's tool upgrades become spyglass items: the best in the Cartography set's weapon slot, the rest in
+        // the bank; the upgrades go.
+        var st = GameState.CreateNew("old", "Old", T0);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 22L;
+        Json.GetObject(d, "upgrades")["cartography_tool_bronze"] = 1L;
+        Json.GetObject(d, "upgrades")["cartography_tool_iron"] = 1L;
+        Json.GetObject(d, "upgrades")["mining_tool_bronze"] = 1L;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.UpgradeLevel("cartography_tool_bronze") == 0 && s.UpgradeLevel("cartography_tool_iron") == 0 && s.UpgradeLevel("mining_tool_bronze") == 1, "Cartography's tools go, others stay");
+        GearSet set;
+        Check(s.GearSets.TryGetValue("cartography", out set) && set.Presets[set.Active][EquipSlot.Weapon] == "spyglass_iron", "the best is in the Cartography set");
+        Check(s.Bank.Count("spyglass_bronze") == 1 && s.Bank.Count("spyglass_iron") == 0, "the rest in the bank");
+        var g = new Game(content, s, new SystemRng(1));
+        Check(g.OwnedCount("spyglass_iron") == 1 && g.OwnedCount("spyglass_bronze") == 1, "each owned once");
+        // Wearing the Cartography set: the best goes straight on.
+        st = GameState.CreateNew("old2", "Old", T0);
+        st.GearSetWorn = "cartography";
+        d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 22L;
+        Json.GetObject(d, "upgrades")["cartography_tool_steel"] = 1L;
+        s = SaveSerializer.FromJson(Json.Write(d));
+        Check(Gear.Worn(s, EquipSlot.Weapon) == "spyglass_steel" && s.Bank.Count("spyglass_steel") == 0, "worn when the set is on");
+    }
+}

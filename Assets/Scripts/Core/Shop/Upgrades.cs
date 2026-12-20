@@ -21,6 +21,8 @@ namespace Lemrov
         /// <summary>Endless, opens with the last worker: each hired worker makes +Value more items per level (no XP:
         /// XpShare divides by WorkerPower).</summary>
         Drill,
+        /// <summary>Cartography only, repeatable: points of interest need Value fewer surveys per level (Signal Flags).</summary>
+        Explore,
     }
 
     /// <summary>
@@ -53,6 +55,9 @@ namespace Lemrov
         public bool Endless { get { return MaxLevel >= GameRules.EndlessMaxLevel; } }
         /// <summary>Requires needs the required upgrade at its max level, not just owned (Treatise after Encyclopedia 20).</summary>
         public bool RequiresMaxed { get; set; }
+        /// <summary>The Upgrades/ sprite when it has its own instead of its kind's (Cartography's Drafting Table is a
+        /// Surplus with a table on it). Null for the kind's art.</summary>
+        public string Art { get; set; }
         /// <summary>Items used up when buying, besides coins (tools: bars of their metal).</summary>
         public readonly List<ItemStack> Materials = new List<ItemStack>();
 
@@ -74,6 +79,7 @@ namespace Lemrov
                 case UpgradeKind.Thrift: return "Thrift";
                 case UpgradeKind.Foreman: return "Foreman";
                 case UpgradeKind.Drill: return "Crew drills";
+                case UpgradeKind.Explore: return "Signal flags";
                 default: return "Surplus";
             }
         }
@@ -82,6 +88,7 @@ namespace Lemrov
         /// Upgrades/&lt;id&gt;). The art test and Art.Upgrade both use it.</summary>
         public static string SharedArt(UpgradeDef u)
         {
+            if (u.Art != null) return u.Art;
             if (u.Kind == UpgradeKind.Tool) return null;
             if (u.Kind == UpgradeKind.Drill) return "drill";
             if (u.Kind == UpgradeKind.Foreman) return "foreman";
@@ -112,6 +119,15 @@ namespace Lemrov
         public int Tools;
         /// <summary>Best tool owned (its metal shows in the work scene), or null.</summary>
         public UpgradeDef Tool;
+        /// <summary>The worn held tool (<see cref="HeldTools"/>, Cartography's spyglass), or null. Its speed is in ToolBonus.</summary>
+        public ItemDef HeldTool;
+        /// <summary>The tool's metal the work scene shows: the best tool upgrade's, or the worn held tool's. Null for the starter tool.</summary>
+        public string ToolMaterial
+        {
+            get { return Tool != null ? Tool.Material : HeldTool != null ? HeldTool.HeldTool.Material : null; }
+        }
+        /// <summary>Signal Flags: share of the surveys a point of interest needs taken off.</summary>
+        public double ExploreCut;
         public int EfficiencyLevels;
         public double EfficiencyBonus;
         public double KeepChance;
@@ -177,8 +193,13 @@ namespace Lemrov
                     case UpgradeKind.Drill:
                         b.DrillBonus += u.Value * lvl;
                         break;
+                    case UpgradeKind.Explore:
+                        b.ExploreCut += u.Value * lvl;
+                        break;
                 }
             }
+            b.HeldTool = HeldTools.WornItem(content, state, skillId);
+            if (b.HeldTool != null) b.ToolBonus += b.HeldTool.HeldTool.Speed;
             b.Overtime = b.Hired > 0 && state.OvertimeLeft(skillId) > 0;
             b.Temp = b.Hired == 0 && state.TempWorkerLeft(skillId) > 0;
             return b;

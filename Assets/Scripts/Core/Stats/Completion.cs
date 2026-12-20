@@ -176,7 +176,7 @@ namespace Lemrov
                 foreach (var b in q.Steps) if (b.Boss != null) foreach (var d in b.Boss.Drops) if (d.ItemId == itemId) return true;
             }
             var outfit = c.Item(itemId);
-            if (Outfits.SkillOf(outfit) != null) return true; // the shop (outfits, skill gloves)
+            if (Outfits.SkillOf(outfit) != null) return true; // the shop (outfits, skill gloves, held tools)
             if (outfit != null && outfit.ShopPrice > 0) return true; // the shop's supplies (vials)
             return itemId == ItemIds.Coins;
         }
@@ -240,6 +240,7 @@ namespace Lemrov
             var god = c.GodOfRelic(itemId);
             if (god != null) list.Add("Devotion: any pyre with " + god.Name + " as patron (rare)");
             if (item != null && item.Glove != null) list.Add("Shop: " + c.Skill(item.Glove.SkillId).Name + " (level " + Gloves.Level + ")");
+            if (item != null && item.HeldTool != null) list.Add("Shop: " + c.Skill(item.HeldTool.SkillId).Name + " (level " + item.Equip.Level + ")");
             return list;
         }
     }

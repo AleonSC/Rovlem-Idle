@@ -39,7 +39,7 @@ namespace Lemrov
                 new ItemStack("parchment", 2), new ItemStack("glyph_water", 2)).Group = "Map table";
             // Your own boat's voyages (Skipper and Captain) carry a sea chart when you have one; a shiphand's don't.
             foreach (var n in c.Skill("sailing").Nodes)
-                if (n.Rank > 0) n.Supply = "sea_chart";
+                if (n.Rank > 0 && n.Survey == null) n.Supply = "sea_chart";
 
             // ---- Charted land: chart enough of a terrain and a richer node opens in another skill ----
             var mining = c.Skill("mining");

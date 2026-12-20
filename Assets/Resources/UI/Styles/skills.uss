@@ -169,6 +169,29 @@
 .map-tile.poi-open { border-color: var(--gold-bright); }
 .map-tile.poi-open:hover { background-color: var(--map-target); }
 .map-marker { position: absolute; translate: -50% -100%; }
+/* The bigger world (MapScene.View.cs): drag / scroll / pinch; fog over what isn't known; sea that Sailing charts. */
+.map-fog { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
+.map-tile.sea.charted { background-color: var(--map-sea-charted); }
+.map-tile.sea.reach { background-color: var(--map-sea-tint); border-color: var(--map-sea-edge); }
+.map-tile.sea.reach-locked { background-color: rgba(0, 0, 0, 0); border-color: var(--map-sea-edge-dim); }
+.map-tile.sea.reach:hover { background-color: var(--shine); }
+.map-tile.sea .map-bar-fill { background-color: var(--map-sea-edge); }
+.map-zoom { position: absolute; right: 12px; top: 12px; }
+.map-scene.drawer-open .map-zoom { right: 366px; }
+.app .btn.map-zoom-btn {
+    width: 30px; height: 30px; min-width: 30px; margin: 0 0 -1px 0; padding: 0; border-radius: 0;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright);
+    font-size: 16px; -unity-font-style: bold;
+}
+.app .btn.map-zoom-btn .btn-icon-img { width: 18px; height: 18px; }
+.map-mini {
+    position: absolute; right: 12px; bottom: 52px; width: 180px; height: 135px; overflow: hidden;
+    background-color: var(--map-sea); border-width: 1px; border-color: var(--gold);
+}
+.map-mini-map, .map-mini-fog { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
+.map-mini-view { position: absolute; border-width: 2px; border-color: var(--text); }
+.map-legend-sea { background-color: var(--map-sea-tint); border-color: var(--map-sea-edge); }
+.map-info-status.sea { border-color: var(--map-sea-edge); color: var(--map-sea-text); background-color: var(--map-sea-tag); }
 .map-marker.idle { opacity: 0.6; }
 /* The hint: a dark plate centred at the top of the room the map has. */
 .map-caption {

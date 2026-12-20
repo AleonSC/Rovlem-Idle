@@ -6,7 +6,7 @@ from .rocks import ROCK_DRAW
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
 from .icons import icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
-from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
+from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_signal_flags, icon_drafting_table, icon_fixative_ink, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wooden_sword, wyvern
 from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
@@ -460,6 +460,7 @@ SUBJECTS = {
     "sail_coastal_run": ("Nodes", boat("skiff", water="#3a7fa0", extra="rocks")),
     "sail_island_hop": ("Nodes", boat("skiff", water="#2f9aa8", extra="island")),
     "sail_river_trade": ("Nodes", boat("skiff", water="#4a7a6a", extra="reeds")),
+    "sail_chart_waters": ("Nodes", boat("skiff", water="#2a6390", extra="buoy")),
     "sail_trade_route": ("Nodes", boat("ship", hull="#7a5130", water="#2a6390")),
     "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
     "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),
@@ -524,7 +525,10 @@ SUBJECTS = {
     **{n: ("Nodes", terrain(n)) for n in TERRAINS},
     "cartography": ("Skills", icon_map()),
     "pet_cartography": ("Pets", pet_tortoise()),
-    **{"cartography_tool_%s" % m: ("Upgrades", tool_spyglass(METALS[m])) for m in METALS},
+    **{"spyglass_%s" % m: ("Items", tool_spyglass(METALS[m])) for m in METALS},  # held tools, worn in its weapon slot
+    "signal_flags": ("Upgrades", icon_signal_flags()),
+    "drafting_table": ("Upgrades", icon_drafting_table()),
+    "fixative_ink": ("Upgrades", icon_fixative_ink()),
     "raft": ("Items", raft()),
     "pet_sailing": ("Pets", pet_gull()),
     **{"sailing_tool_%s" % m: ("Upgrades", tool_compass(METALS[m])) for m in METALS},

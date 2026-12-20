@@ -22,7 +22,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. `PetTraining`: coins raise an owned pet's bonus (`GameRules.PetTrainingCosts`, saved on the record; rules in `Game.PetTraining.cs`). |
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
-| `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed). |
+| `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed, with a worn held tool). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). `Dialogue.cs`: `{combat}` and `{maxhit}` in a line become your real stats (`Dialogue.Fill`, used by the quest and tutorial windows). Rules in `Core/Game.Quests.cs`. |
@@ -405,7 +405,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.
 - **Cartography** (gathering, `ContentDb.CartographySkill`, `Core/Skills/Cartography.cs`, `Core/Game.Cartography.cs`):
-  chart the world map (`WorldMap`: a 20x15 grid of terrain letters, town in the south). One survey node per terrain
+  chart the world map (`WorldMap`: a 60x45 grid of terrain letters; the first 20x15 map, Homeland, sits at
+  `HomeCol`/`HomeRow` = 20,15 and content names its tiles with `WorldMap.Home(col, row)`; town in its south). Past
+  Homeland a tile needs `Cartography.TileLevel` = 40 + 2 per step from its edge (`HomeDistance`), at least its node's,
+  and the surveys for that level; `InReach` checks it (`TileLock` says why). Tiles next to charted sea count as in reach
+  too (islands). Fog: `Cartography.Revealed` (Homeland, and 3 tiles around anything charted). **The sea**
+  (`Cartography.SeaTerrain`, `W` and `I` tiles) is charted by Sailing's `sail_chart_waters` (Skipper; the one survey
+  node outside Cartography) into `State.SeaCharted` (saved as "map.sea"); near waters (`WorldMap.NearWaters` = 2 of
+  land) by skiff, deep sea (`DeepSea`) needs Captain and Sailing 60. Charting water beside a landmass nothing charted
+  touched (`WorldMap.Landmass`) is a landfall (`ActionCompletedInfo.Landfall`, a toast in `GameScreen.Events`). Save v24
+  moved old tile numbers into the big world (`BigWorldMap` migration). One survey node per terrain
   (`NodeDef.Survey`): Grassland (1), Farmland (5), Kingswood (10), River Valley (15), Copper Hills (20), Hollow Marsh (25),
   Troll Hills (30), Old-Growth Pines (35), Mirror Lake (40), Sunken Coast (45), Lake Isle (50), Starfall Crater (60),
   Whitepeaks (70), Tower Isle (85). Each action surveys the node's target tile (the player's pick, `Game.SetSurveyTarget`,
@@ -416,8 +425,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Every survey pays a few coins (more on higher land). Some tiles turn up coins or a bird nest when charted (fixed per tile, `Cartography.Find`). A node with nothing in reach
   is locked (`Ranks.NodeLock`); with everything charted it still trains (patrol). Career: Wanderer, Surveyor (40, a
   Raft from Crafting: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
-  head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; tools: spyglasses; Explorer's
-  Gloves (25% chance a survey counts twice).
+  head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; Explorer's
+  Gloves (25% chance a survey counts twice). Its tool is gear, not an upgrade: **held tools** (`Items/HeldTools.cs`,
+  `ItemDef.HeldTool`, `ContentDb.Spyglasses`): spyglass_<metal>, worn in the Cartography set's weapon slot
+  (`Outfits.SkillOf` keeps it there), bought with `Game.BuyHeldTool` (shop Gear column, `ShopPanel.Tools.cs`; a
+  better one goes straight into the set). Only the worn one counts (`SkillBoosts.HeldTool`, its speed in `ToolBonus`,
+  `ToolMaterial` for the scene), and it cuts the surveys a tile needs (`Cartography.SurveysNeeded`; points of interest
+  `PoiSurveysNeeded`, with Signal Flags, `UpgradeKind.Explore`). Its Drafting Table and Fixative Ink are Surplus and
+  Thrift with their own art (`UpgradeDef.Art`), for the Map table only (`Game.ExtraChance` gives a gathering skill's
+  Surplus to recipes alone). Saves before v23 turn owned `cartography_tool_X` into `spyglass_X`.
   **Points of interest** (`PoiDef`, `GameContent.PoiList`, 15 in `CartographySkill`; the Trading Post's opens it): a site on one tile, found when
   the tile is charted. At its level, that terrain's node explores it (`State.PoiProgress`) for a one-time
   reward and bonus XP (10 of the node's surveys); exploring takes as many surveys as charting a tile of its land; then it's in `State.PoisExplored`. The player picks it on the map
@@ -429,7 +445,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   click surveys it. An Off / On seg toggles Auto explore. **Tile queue** (`Game.MapQueue.cs`, `State.MapQueue`, UI
   `MapScene.Queue.cs`): QUEUE mode makes clicks line tiles up (up to 40); START surveys them in order, switching
   survey node when the land changes (`MapMoveOn`, after each chart or explore); once the queue is empty, Auto explore
-  decides as before. A queued tile that can't be worked stops the survey with the reason. Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
+  decides as before. A queued tile that can't be worked stops the survey with the reason. The camera, fog and minimap
+  (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
+  fog is a soft texture (8 px a tile, bilinear, cloud noise). Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
   **Links to other skills** (`ContentDb.CartographyLinks`):
   - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
     tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
@@ -1024,7 +1042,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
     shows a banner across the top of the scene (`.scene-banner`). Not during offline catch-up.
-  - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
+  - Tool heads show the best tool tier bought (Cartography: the worn spyglass, `SkillBoosts.ToolMaterial`). Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
   backdrop (`Anim/bg_area_<area>`, anim.py `AREA_BACKGROUNDS`) with you on the left and the monster on the right,

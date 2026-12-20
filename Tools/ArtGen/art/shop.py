@@ -383,3 +383,53 @@ def icon_abundance():
         c.poly([(0.80, 0.04), (0.85, 0.17), (0.98, 0.18), (0.88, 0.26), (0.92, 0.40), (0.80, 0.32),
                 (0.68, 0.40), (0.72, 0.26), (0.62, 0.18), (0.75, 0.17)], gold)
     return draw
+
+
+def icon_signal_flags():
+    """Two flag poles, a red and a gold pennant, on a little mound: points of interest need fewer surveys."""
+    pole, red, gold, ground = hexc("#7a5130"), hexc("#c2483f"), hexc("#e0b04a"), hexc("#6a8a4a")
+
+    def draw(c):
+        c.ellipse(0.10, 0.80, 0.90, 0.98, ground)
+        c.ellipse(0.16, 0.80, 0.84, 0.90, shade(ground, 1.2))
+        for x, flag, h in ((0.30, red, 0.10), (0.62, gold, 0.24)):
+            c.line([(x, 0.88), (x, h)], pole, 0.05)
+            c.circle(x, h - 0.01, 0.03, shade(gold, 1.2))  # pole knob
+            c.poly([(x + 0.02, h + 0.04), (x + 0.30, h + 0.12), (x + 0.02, h + 0.22)], flag)
+            c.poly([(x + 0.02, h + 0.13), (x + 0.30, h + 0.12), (x + 0.02, h + 0.22)], shade(flag, 0.75))
+    return draw
+
+
+def icon_drafting_table():
+    """A slanted drafting board with a map pinned to it and dividers on top: the Map table draws two."""
+    wood, paper, ink, brass = hexc("#8c6238"), hexc("#e8d6aa"), hexc("#c2483f"), hexc("#e0b04a")
+
+    def draw(c):
+        c.line([(0.20, 0.70), (0.14, 0.96)], shade(wood, 0.7), 0.06)  # legs
+        c.line([(0.80, 0.62), (0.86, 0.96)], shade(wood, 0.7), 0.06)
+        c.poly([(0.06, 0.44), (0.94, 0.28), (0.94, 0.62), (0.06, 0.78)], wood)
+        c.poly([(0.06, 0.74), (0.94, 0.58), (0.94, 0.64), (0.06, 0.80)], shade(wood, 0.7))
+        c.poly([(0.14, 0.46), (0.86, 0.33), (0.86, 0.56), (0.14, 0.70)], paper)
+        c.line([(0.22, 0.60), (0.38, 0.50), (0.54, 0.56), (0.74, 0.42)], ink, 0.03)  # a route
+        c.circle(0.74, 0.42, 0.035, ink)
+        c.line([(0.50, 0.06), (0.40, 0.40)], shade(brass, 0.9), 0.03)  # dividers
+        c.line([(0.50, 0.06), (0.62, 0.38)], brass, 0.03)
+        c.circle(0.50, 0.07, 0.04, shade(brass, 1.2))
+    return draw
+
+
+def icon_fixative_ink():
+    """A squat ink pot with a quill in it and a drop running back in: a chance to keep a draw's materials."""
+    glass, ink, quill, arrow = hexc("#3a4a78"), hexc("#1c2440"), hexc("#ece4d0"), hexc("#79c25a")
+
+    def draw(c):
+        c.poly([(0.18, 0.56), (0.70, 0.56), (0.78, 0.92), (0.10, 0.92)], glass)
+        c.poly([(0.44, 0.56), (0.70, 0.56), (0.78, 0.92), (0.48, 0.92)], shade(glass, 0.75))
+        c.rect(0.26, 0.44, 0.62, 0.56, shade(glass, 1.3))  # neck
+        c.rect(0.22, 0.62, 0.34, 0.84, shade(glass, 1.5))  # shine
+        c.ellipse(0.28, 0.42, 0.60, 0.50, ink)
+        c.line([(0.42, 0.46), (0.86, 0.06)], quill, 0.06)  # the feather
+        c.line([(0.52, 0.38), (0.80, 0.12)], shade(quill, 0.8), 0.025)
+        c.line([(0.06, 0.40), (0.06, 0.20), (0.20, 0.10)], arrow, 0.05)  # back into the pot
+        c.poly([(0.16, 0.04), (0.28, 0.12), (0.16, 0.18)], arrow)
+    return draw

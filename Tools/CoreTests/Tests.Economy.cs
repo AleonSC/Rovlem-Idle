@@ -745,7 +745,7 @@ static partial class Tests
         foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : n.Rank == 2 ? "ship" : null), n.Id + " scene verb: " + n.SceneVerb);
         // Apprentice jobs pay a wage: coins first. Later voyages bring cargo.
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
-        foreach (var n in sk.Nodes) if (n.Rank > 0) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
+        foreach (var n in sk.Nodes) if (n.Rank > 0 && n.Survey == null) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
         Check(content.Node("crafting", "craft_skiff") != null && content.Node("crafting", "craft_ship") != null, "boats are crafted");
         Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
         Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");

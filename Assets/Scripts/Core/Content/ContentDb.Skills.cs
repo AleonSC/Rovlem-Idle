@@ -466,7 +466,7 @@ namespace Lemrov
                 new { Id = "poi_stormwatch", N = "Stormwatch Tower", V = "Climb the Stormwatch Tower", C = 18, R = 2, Lvl = 90,
                     D = "A lighthouse-tower on a rock at sea, lit by no one. The keeper's hoard is still inside.", Rw = new[] { new Drop(ItemIds.Coins, 10000, 10000), new Drop("bar_starsteel", 10, 10) } } })
             {
-                int tile = WorldMap.Tile(p.C, p.R);
+                int tile = WorldMap.Home(p.C, p.R);
                 var node = Cartography.NodeFor(c, WorldMap.At(tile));
                 var poi = new PoiDef { Id = p.Id, Name = p.N, Verb = p.V, Description = p.D, Tile = tile, Level = p.Lvl, Xp = node != null ? node.Xp * 10 : 0 };
                 poi.Reward.AddRange(p.Rw);
@@ -484,7 +484,7 @@ namespace Lemrov
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
             s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
-            s.HowTo = "Crew other people's boats for a wage as a deckhand, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew.";
+            s.HowTo = "Crew other people's boats for a wage as a deckhand, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew. From Skipper, chart the sea on the Cartography map (Chart the Waters) and find new land.";
             Career(c, s, "skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
                 "Sail your own skiff on short runs and keep the cargo.",
                 "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship",
@@ -527,6 +527,11 @@ namespace Lemrov
             river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.43));
             river.Outputs.Add(Coins(3, 8));
             river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));
+            // Skipper: chart the sea on the Cartography map (Cartography.SeaTerrain), sounding a tile at a time like a survey.
+            // Near waters by skiff; the deep sea needs a Captain's ship (Cartography.InReach). Reaching land across the
+            // water is a landfall: Cartography can then survey it. Pays a wage of coins, no cargo.
+            var chart = voyage(skip, Cartography.SeaNodeId, "Chart the Waters", 40, 5.0, 27, Coins(3, 8));
+            chart.Survey = new SurveyDef { Terrain = Cartography.SeaTerrain, Surveys = Cartography.SurveysAt(40) };
             // Master (your ship): long voyages for late materials, and seeds from far-off gardens.
             var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.31));
             trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.42));

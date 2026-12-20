@@ -324,12 +324,12 @@ namespace Lemrov
             return new List<string>(SlotList(tab));
         }
 
-        /// <summary>The bank's Skilling filter: gear and finds that help a skill (outfits, skill gloves, skilling
+        /// <summary>The bank's Skilling filter: gear and finds that help a skill (outfits, skill gloves, held tools, skilling
         /// jewellery, Thieving stealth items, Devotion relics).</summary>
         public bool IsSkillingItem(string itemId)
         {
             var it = Content.Item(itemId);
-            return it != null && (it.Outfit != null || it.Glove != null || it.Jewel != null || it.Stealth > 0 || Content.GodOfRelic(itemId) != null);
+            return it != null && (it.Outfit != null || it.Glove != null || it.HeldTool != null || it.Jewel != null || it.Stealth > 0 || Content.GodOfRelic(itemId) != null);
         }
 
         /// <summary>The All view: every custom tab's slots in tab order, then the untabbed ones.</summary>

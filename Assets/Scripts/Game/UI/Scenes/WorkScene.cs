@@ -285,7 +285,7 @@ namespace Lemrov.Unity.UI
 
         void SyncLanes(SkillBoosts b)
         {
-            string mat = b.Tool != null ? b.Tool.Material : null;
+            string mat = b.ToolMaterial;
             string care = CareVerb();
             if (lanes.Count == b.Crew && lanesWorkers == b.Crew && lanesNode == node && lanesForeman == foremanMode
                 && lanesMaterial == mat && lanesCare == care) return;

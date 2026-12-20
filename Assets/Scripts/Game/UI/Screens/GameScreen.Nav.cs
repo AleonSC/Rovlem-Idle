@@ -212,13 +212,13 @@ namespace Lemrov.Unity.UI
             return tile;
         }
 
-        /// <summary>Skill sections of the sidebar and the portrait sheet, in order. Display only: Cartography is a
-        /// gathering skill in the rules but sits under Exploration with Questing.</summary>
+        /// <summary>Skill sections of the sidebar and the portrait sheet, in order. Display only: Cartography and Sailing
+        /// are gathering skills in the rules but sit under Exploration with Questing.</summary>
         static readonly string[] NavSections = { "Exploration", "Gathering", "Processing", "Combat skills" };
 
         static string NavSectionOf(SkillDef sk)
         {
-            if (sk.Kind == SkillKind.Quest || sk.Id == Cartography.SkillId) return "Exploration";
+            if (sk.Kind == SkillKind.Quest || sk.Id == Cartography.SkillId || sk.Id == Cartography.SeaSkillId) return "Exploration";
             return sk.Kind == SkillKind.Gathering ? "Gathering" : sk.Kind == SkillKind.Processing ? "Processing" : "Combat skills";
         }
 
