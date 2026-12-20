@@ -153,6 +153,10 @@ static partial class Tests
         Run("Herblore: potion belt, doses, auto-drink, save", PotionBelt);
         Run("Herblore: skilling and combat potion effects", PotionEffects);
         Run("Herblore: vials from the shop, brewing, gloves", HerbloreBrewing);
+        Run("Arcana: wells fill, stop when full, save, gloves", ArcanaWellsFill);
+        Run("Arcana: speed wells help their skill and drain an action at a time", ArcanaWellsSpeed);
+        Run("Arcana: Hydrate Plots waters the farm", ArcanaWellsWater);
+        Run("Arcana: content (wells, alchemy, groups)", ArcanaContent);
         Run("Home: place, move, take down, rows, doors open rooms", HomePlacing);
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
         Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);

@@ -531,7 +531,20 @@ namespace Lemrov
                     need(n.ActionSeconds > 0, n.Id + ": ActionSeconds must be > 0");
                     need(n.Xp > 0, n.Id + ": Xp must be > 0");
                     need(n.LevelRequired >= 1 && n.LevelRequired <= XpTable.MaxLevel, n.Id + ": LevelRequired must be 1.." + XpTable.MaxLevel);
-                    need(n.Outputs.Count > 0 || n.Repair > 0, n.Id + ": node gives nothing (only the shack's repairs may: Shack.cs)");
+                    need(n.Outputs.Count > 0 || n.Repair > 0 || n.Well != null, n.Id + ": node gives nothing (only the shack's repairs and Arcana's wells may: Shack.cs, Wells.cs)");
+                    if (n.Well != null)
+                    {
+                        var w = n.Well;
+                        need(n.Outputs.Count == 0 && n.Inputs.Count > 0, n.Id + ": a well takes inputs and gives no items (its store fills instead)");
+                        need(w.PerCast > 0 && w.Cap >= w.PerCast * 50, n.Id + ": a well needs PerCast > 0 and a Cap of at least 50 casts");
+                        need(w.Bonus > 0 && w.Bonus <= 0.5 && w.Harvest >= 0 && w.Harvest <= 0.5, n.Id + ": a well's Bonus is in (0, 50%], its Harvest in [0, 50%]");
+                        need(!string.IsNullOrEmpty(w.Store) && !string.IsNullOrEmpty(w.StoreName), n.Id + ": a well needs a store id and name");
+                        need(Skill(w.SkillId) != null && w.SkillId != s.Id, n.Id + ": a well serves another, real skill");
+                        need((w.Helps != WellHelp.Plots && w.Helps != WellHelp.Trees) || (Skill(w.SkillId) != null && Skill(w.SkillId).HasPlots), n.Id + ": a plot well serves the farm");
+                        need(w.Helps != WellHelp.Surveys || w.SkillId == Cartography.SkillId, n.Id + ": a survey well serves Cartography");
+                        foreach (var o in SkillList) foreach (var m in o.Nodes)
+                            if (m != n && m.Well != null) need(m.Well.Store != w.Store, n.Id + ": two wells share the store " + w.Store);
+                    }
                     if (n.LevelRequired == 1) startable = true;
                     bool chest = n.Theft != null && n.Theft.Kind == TheftKind.Chest;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");

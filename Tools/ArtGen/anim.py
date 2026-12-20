@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
+from art import arcana, care_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -928,6 +928,9 @@ def target_clips(skill, node_id):
         return incense_clips(node_id[len("make_"):]) if node_id.startswith("make_incense_") else pyre_clips(node_id)
     if skill == "herblore":
         return cauldron_clips(node_id[len("brew_"):])
+    if skill == "arcana":  # the rune circle: a well's spell, or alchemy's in and out (art/arcana.py)
+        two = arcana.ALCHEMY.get(node_id)
+        return arcana.circle_clips(frame, burst, PIVOT, item_small(two[1] if two else node_id, 14 if two else 16), arcana.SPELL_GLOW.get(node_id, arcana.RUNE), item_small(two[0], 14) if two else None)
     if skill == "construction":
         return sawhorse_clips(node_id if node_id in artgen.REPAIRS else node_id[len("build_"):])
     if skill == "sailing":
@@ -959,7 +962,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_hay_rack", "craft_carpenters_bench"]
+                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench"]
                + ["craft_cooking_dish", "craft_molten_glass", "craft_vial"])
 CRAFT_SHOW = {}
 
@@ -986,7 +989,7 @@ SCENE_NODES = {
     "sailing": list(artgen.DOCK_CHORES) + list(VOYAGES),
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS] + ["make_" + i for i in artgen.INCENSE],
-    "herblore": ["brew_" + p for p in artgen.POTIONS],
+    "herblore": ["brew_" + p for p in artgen.POTIONS], "arcana": list(arcana.SPELLS) + list(arcana.ALCHEMY),
     "construction": list(artgen.REPAIRS) + ["build_" + i for i in artgen.BUILD_IDS if i not in SMITH_NAILS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
@@ -1159,7 +1162,7 @@ VERB_POSES = {
 }
 VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "steal": -75, "forage": -55, "harvest": -55, "survey": -20, "tend": -50, "build": -55}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build", "arcana": "cast"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -2735,7 +2738,7 @@ BACKGROUNDS = {
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
     "sailing": background_sailing, "farming": background_farming, "cartography": background_cartography,
-    "devotion": background_devotion, "herblore": background_herblore, "husbandry": background_husbandry,
+    "devotion": background_devotion, "herblore": background_herblore, "husbandry": background_husbandry, "arcana": lambda w=128, h=48: arcana.bar(w, h, _sky),
     "construction": background_construction,
 }
 

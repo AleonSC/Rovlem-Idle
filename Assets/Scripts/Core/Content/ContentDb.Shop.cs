@@ -25,6 +25,7 @@ namespace Lemrov
             Pet(c, "pet_farming", "Clover the Rabbit", "farming", "Guards the cabbages. Eats the cabbages.");
             Pet(c, "pet_husbandry", "Patch the Sheepdog", "husbandry", "Herds the hens into a neat line. Loses count at three.");
             Pet(c, "pet_herblore", "Bubbles the Toad", "herblore", "Sits in the cauldron and calls it a bath. Every potion tastes faintly of toad.");
+            Pet(c, "pet_arcana", "Glimmer the Moon Moth", Wells.SkillId, "Drawn to every spell you cast. Leaves glitter on the spellbook.");
             Pet(c, "pet_construction", "Mortar the Badger", Home.SkillId, "Digs a cellar under every room. Nobody asked for a cellar.");
             Pet(c, "pet_devotion", "Cinder the Ember Sprite", Devotion.SkillId, "Dances on every pyre. Takes the credit for every blessing.");
             Pet(c, SkillIds.Melee, "Fang the Wolf Pup", SkillIds.Melee, "Bites first, asks questions never.");
@@ -56,6 +57,7 @@ namespace Lemrov
             CartographyShop(c);
             Upgrades(c, Devotion.SkillId, "Censer", "acolyte");
             Upgrades(c, "herblore", "Pestle", "herbalist");
+            Upgrades(c, Wells.SkillId, "Wand", "adept");
             Upgrades(c, Home.SkillId, "Saw", "builder");
             Training(c);
             SkillingOutfits(c);
@@ -276,6 +278,7 @@ namespace Lemrov
                 new { Skill = "inscription", N = "Scribe" }, new { Skill = "farming", N = "Farmer" },
                 new { Skill = "cartography", N = "Explorer" }, new { Skill = Devotion.SkillId, N = "Acolyte" },
                 new { Skill = "herblore", N = "Herbalist" }, new { Skill = "husbandry", N = "Herdsman" },
+                new { Skill = Wells.SkillId, N = "Arcanist" },
                 new { Skill = Home.SkillId, N = "Carpenter" } })
             {
                 const long cost = 25000;
@@ -305,6 +308,7 @@ namespace Lemrov
                 new { Skill = "cartography", N = "Explorer's Gloves", P = GlovePerk.Pathfinder, V = 0.25 },
                 new { Skill = Devotion.SkillId, N = "Acolyte's Gloves", P = GlovePerk.Devout, V = 0.25 },
                 new { Skill = "herblore", N = "Herbalist's Gloves", P = GlovePerk.Spare, V = 0.25 },
+                new { Skill = Wells.SkillId, N = "Arcanist's Gloves", P = GlovePerk.Wellspring, V = 0.25 },
                 new { Skill = "husbandry", N = "Herdsman's Gloves", P = GlovePerk.Calm, V = 0.25 },
                 new { Skill = Home.SkillId, N = "Carpenter's Gloves", P = GlovePerk.Proud, V = 0.5 } })
             {
@@ -391,6 +395,8 @@ namespace Lemrov
                 null, new[] { "Acolyte", "Priest", "High Priest" });
             Career(c, c.Skill("herblore"), "apothecary_table", "Grind weeds and berries for the village apothecary.",
                 "Set up an apothecary table of your own and brew the strong potions.", "Run an apothecary: hire herbalists to keep the cauldrons bubbling.");
+            Career(c, c.Skill(Wells.SkillId), ArcanaWorkplace, "Cast the simple spells for the village wise woman.",
+                "Study at an arcane lectern of your own: the stronger wells and transmutations.", "Run a circle of your own: hire adepts to keep the spells going.");
             Career(c, c.Skill(Home.SkillId), ConstructionWorkplace, "Knock together stools and shelves in a borrowed yard.",
                 "Work at a carpenter's bench of your own: the finer furniture, beds and staircases.",
                 "Run a building firm: hire builders to keep the saws going.", null, new[] { "Apprentice", "Carpenter", "Master Builder" });

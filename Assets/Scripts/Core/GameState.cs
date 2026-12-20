@@ -175,6 +175,8 @@ namespace Lemrov
         public readonly SoulState Hall = new SoulState();
         /// <summary>The Trading Post: what was bought from its stalls today (TradingPost.cs).</summary>
         public readonly TradeState Trade = new TradeState();
+        /// <summary>Arcana's well stores (Wells.cs): store id ("water") -> amount held. No entry = empty.</summary>
+        public readonly Dictionary<string, double> Wells = new Dictionary<string, double>();
         /// <summary>The house: furniture placed in each room and ribbons hung (Home.cs).</summary>
         public readonly HomeState Home = new HomeState();
         /// <summary>Home decor bought with coins and where it's used (Decor.cs).</summary>

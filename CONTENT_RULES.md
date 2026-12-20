@@ -74,6 +74,10 @@ pass. Finish the content instead.
       effects for combat potions; `Potions.IsCombat`). Add it as a row in `PotionRows` (`ContentDb.Herblore.cs`: its
       recipe, value and group follow), a description in `Descriptions`, and its colour and flask shape in `POTIONS`
       (`art/herblore.py`). `Validate()` and the `HerbloreBrewing` test check (it must sell above its vial and inputs).
+- [ ] A well (an Arcana spell, `NodeDef.Well`) is a row in `WellRows` (`ContentDb.Arcana.cs`): glyph inputs, no
+      outputs, its own store id and name, a real skill other than Arcana to serve (plot wells serve Farming, survey wells
+      Cartography), bonus up to 50%, and a cap of at least 50 casts. Add its sprite in `SPELLS` (`art/arcana.py`) and a
+      description. `Validate()` and the `ArcanaContent` test check.
 - [ ] A shop supply (`ItemDef.ShopPrice` > 0) names the skill whose shop page sells it (`ShopSkill`) and costs more
       than it sells for. It counts as obtainable (`Completion`), and gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per

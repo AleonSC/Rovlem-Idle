@@ -1,6 +1,6 @@
 # Arcana (non-combat magic) mockup
 
-Proposal, awaiting owner review. Arcana is the utility magic skill (Sorcery is the combat one). Spells cost glyphs
+Approved 2026-12-20 and built (`ContentDb.Arcana.cs`, `Core/Skills/Wells.cs`). Arcana is the utility magic skill (Sorcery is the combat one). Spells cost glyphs
 from Inscription and come in two groups:
 
 - **Wells** (`arcana-1-wells.png`): each cast adds to a big store (cap) for another skill, which drinks from it while

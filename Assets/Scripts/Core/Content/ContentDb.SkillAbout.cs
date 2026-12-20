@@ -12,11 +12,11 @@ namespace Lemrov
             About(c, "woodcutting",
                 "Fell the trees of the realm for timber and bark. Almost everything carved or written begins here: bows and staves start life as logs, and magic glyphs are inked onto bark.",
                 "Deeper forests hold rarer woods, and now and then a bird's nest tumbles from the branches.")
-                .Feed("crafting", "logs").Feed("fletching", "logs").Feed("inscription", "bark").Feed("devotion", "logs").Feed("herblore", "bark").Feed("construction", "logs");
+                .Feed("crafting", "logs").Feed("fletching", "logs").Feed("inscription", "bark").Feed("devotion", "logs").Feed("herblore", "bark").Feed("construction", "logs").Feed(Wells.SkillId, "logs");
             About(c, "mining",
                 "Break open the rocks of the land for ore, coal and the odd gem. Every bar the smith pours, and so every piece of metal gear, begins in the mine.",
                 "The deeper seams hold stranger metals, harder to cut and worth far more.")
-                .Feed("smithing", "ore, coal").Feed("crafting", "gems, clay, sand").Feed("construction", "clay");
+                .Feed("smithing", "ore, coal").Feed("crafting", "gems, clay, sand").Feed("construction", "clay").Feed(Wells.SkillId, "ore, coal, sand");
             About(c, "fishing",
                 "Work the rivers, lakes and coasts for fish. Cooked into meals, your catch is what keeps you standing in a fight.",
                 "Patient anglers find stranger things in deeper water.")
@@ -39,7 +39,7 @@ namespace Lemrov
             About(c, "farming",
                 "Work the land: start on other people's farms, then tend beds, herb planters and orchards of your own. Crops grow by themselves while you do anything else.",
                 "Seeds turn up everywhere: in loot, in nests, in strangers' pockets.")
-                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones").Feed("herblore", "herbs, fruit").Feed("devotion", "herbs for incense").Feed("construction", "weeds");
+                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones").Feed("herblore", "herbs, fruit").Feed("devotion", "herbs for incense").Feed("construction", "weeds").Feed(Wells.SkillId, "bones");
             About(c, "husbandry",
                 "Raise animals: start mucking out other people's barns, then keep pens of your own. Fed, played with and groomed, your animals give eggs, feathers, wool and milk all by themselves.",
                 "A happy pen gives everything it has; a neglected one, next to nothing.")
@@ -63,7 +63,7 @@ namespace Lemrov
             About(c, "inscription",
                 "Write magic glyphs onto bark, bind them into stronger ones and inscribe staves. Every spell a mage casts burns glyphs made here.",
                 "Rarer barks hold greater power.")
-                .Feed("magic", "glyphs, staves").Feed("crafting", "glyphs").Feed("cartography", "parchment");
+                .Feed("magic", "glyphs, staves").Feed("crafting", "glyphs").Feed("cartography", "parchment").Feed(Wells.SkillId, "glyphs");
             About(c, "devotion",
                 "Serve the gods of the realm. Choose one as your patron (more open up as you level), each with their own domain: harvest, trade, the sea, the forge, luck, war or death. Burn logs on the pyres with the offerings they favour to win their favour; the more favour, the stronger their blessing on your skills or in battle.\n\nIncense: roll the pyres' Ash, mixed with a herb for the better kinds, into incense sticks and light one in the censer. A lit stick helps every burn for a number of Devotion actions (making incense doesn't count), and each kind helps differently: more favour, spared offerings, faster burns, more relics, or favour shared with the other gods. Turn on Auto-light and the next stick is lit from your bank when one burns out.\n\nLater, dedicate Husbandry animals on the Altar for a Rite: your patron's full blessing for hours, whatever your favour.",
                 "Favour fades with time, so keep the fires burning.")
@@ -72,6 +72,10 @@ namespace Lemrov
                 "Brew herbs, weeds and the odd monster part into potions. A combat potion sharpens every swing; a skilling potion speeds the work of every trade.",
                 "Rare herbs from the farm and the wild make the strongest brews.")
                 .Feed("melee", "combat potions").Feed("ranged", "combat potions").Feed("magic", "combat potions");
+            About(c, Wells.SkillId,
+                "Magic for everything but fighting. Cast wells that keep another trade going for hours, watering the farm, heating the forge, filling the sails, and transmute one material into another in the alchemy circle.",
+                "A full well hums. An empty one only sulks.")
+                .Feed("smithing", "ore, coal").Feed("crafting", "molten glass");
             About(c, "construction",
                 "Saw planks and fire bricks, then build furniture for a house of your own. Arrange it room by room, and open new rooms with doors.",
                 "Most of it is just for show, but a ribbon board full of trophies makes the monsters they came from a little easier to beat.");
