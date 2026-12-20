@@ -19,6 +19,7 @@ namespace Lemrov.Unity.UI
         readonly Button next;
         readonly Func<string, List<VisualElement>> targets;
         readonly Action closed;
+        readonly Action<string> entered;
         readonly List<Rect> holes = new List<Rect>();
         readonly List<VisualElement> ringPool = new List<VisualElement>();
         int step;
@@ -26,10 +27,11 @@ namespace Lemrov.Unity.UI
         const float Pad = 6, Gap = 14;
         static readonly Color Veil = new Color(0.02f, 0.016f, 0.012f, 0.74f);
 
-        public UiTourOverlay(Game game, Func<string, List<VisualElement>> targets, Action closed)
+        public UiTourOverlay(Game game, Func<string, List<VisualElement>> targets, Action<string> entered, Action closed)
         {
             this.targets = targets;
             this.closed = closed;
+            this.entered = entered;
             Root = Ui.Div("tour-layer");
             dim = Ui.Div("tour-dim");
             dim.pickingMode = PickingMode.Ignore;
@@ -74,6 +76,7 @@ namespace Lemrov.Unity.UI
             int k = 0;
             foreach (var p in pips.Children()) p.EnableInClassList("on", k++ == i);
             AudioManager.Sfx("open", 0.35f);
+            if (entered != null) entered(UiTour.Steps[i].Target);
         }
 
         void Next()
@@ -102,6 +105,14 @@ namespace Lemrov.Unity.UI
                 if (e == null || !TutorialGuide.OnScreen(e, out r)) continue;
                 var at = Root.WorldToLocal(r.position);
                 holes.Add(new Rect(at.x - Pad, at.y - Pad, r.width + 2 * Pad, r.height + 2 * Pad));
+            }
+            if (stop.Target == UiTour.Nodes && holes.Count > 1)
+            {
+                // The cards as one block.
+                var all = holes[0];
+                foreach (var h in holes) all = Rect.MinMaxRect(Mathf.Min(all.xMin, h.xMin), Mathf.Min(all.yMin, h.yMin), Mathf.Max(all.xMax, h.xMax), Mathf.Max(all.yMax, h.yMax));
+                holes.Clear();
+                holes.Add(all);
             }
             while (ringPool.Count < holes.Count)
             {

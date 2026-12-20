@@ -30,7 +30,7 @@ namespace Lemrov.Unity.UI
             string key = TourSkill();
             if (key == null) return;
             if (shownKey != key) Select(key);
-            tour = new UiTourOverlay(game, TourTargets, () => tour = null);
+            tour = new UiTourOverlay(game, TourTargets, TourEntered, () => tour = null);
             var host = Root;
             while (host.parent != null && !host.ClassListContains("app")) host = host.parent;
             host.Add(tour.Root);
@@ -58,37 +58,25 @@ namespace Lemrov.Unity.UI
         {
             var list = new List<VisualElement>();
             if (shown == null) return list;
+            var sp = shown as SkillPanel;
             VisualElement scene = null;
             shown.Root.Query(className: "scene-card").ForEach(e => { if (scene == null) scene = e; });
             if (target == UiTour.Scene) list.Add(scene);
-            else if (target == UiTour.Nodes) list.Add(NodeBlock());
+            else if (target == UiTour.Nodes) { if (sp != null) list.AddRange(sp.TourCards()); }
             else if (target == UiTour.Click)
             {
                 list.Add(actionBox);
                 list.Add(scene);
-                shown.Root.Query(className: "node-card").ForEach(e => { if (e.ClassListContains("active")) list.Add(e); });
+                if (sp != null) foreach (var e in sp.TourCards()) if (e.ClassListContains("active")) list.Add(e);
             }
             return list;
         }
 
-        /// <summary>The node cards as one block: the nearest parent that holds every card on show.</summary>
-        VisualElement NodeBlock()
+        /// <summary>A stop that shows node cards opens their group first (the list then keeps it in view).</summary>
+        void TourEntered(string target)
         {
-            var cards = new List<VisualElement>();
-            shown.Root.Query(className: "node-card").ForEach(e =>
-            {
-                UnityEngine.Rect r;
-                if (TutorialGuide.OnScreen(e, out r)) cards.Add(e);
-            });
-            if (cards.Count == 0) return null;
-            if (cards.Count == 1) return cards[0];
-            for (var p = cards[0].parent; p != null; p = p.parent)
-            {
-                bool all = true;
-                foreach (var c in cards) if (!p.Contains(c)) { all = false; break; }
-                if (all) return p;
-            }
-            return cards[0];
+            var sp = shown as SkillPanel;
+            if (sp != null && (target == UiTour.Nodes || target == UiTour.Click)) sp.TourOpenNodes();
         }
     }
 }

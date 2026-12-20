@@ -23,6 +23,10 @@ Entry format:
 - Why: "Build it as is", then "merge after".
 - Rejected: a closer view with a bigger deckhand (offered as the alternative).
 
+## 2026-12-20: The UI tour is offered after a skipped First Day too
+- Decision: skipping or declining First Day also queues Hale's tour offer (it was only for finishing it).
+- Why: the owner skipped the tutorial and expected the offer ("it didnt pop up for me when i skipped the beginner tutorial").
+
 ## 2026-12-20: A quick UI tour after First Day
 - Decision: build `mockups/ui-tour`: Hale offers a tour once First Day is finished ("Want a tour? I'll make it quick,
   I promise."), three spotlight stops (animation bar, nodes, click to speed up), replayable from Settings → General.

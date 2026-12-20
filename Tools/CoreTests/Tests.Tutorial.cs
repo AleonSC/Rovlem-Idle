@@ -371,10 +371,10 @@ static partial class Tests
 
         var skip = TutorialGame();
         skip.SkipTutorial();
-        Check(!UiTour.OfferDue(skip.State), "skipping First Day: no tour offer");
+        Check(UiTour.OfferDue(skip.State), "skipping First Day: the tour is offered too");
         var declined = TutorialGame(1, false);
         declined.SkipTutorial();
-        Check(!UiTour.OfferDue(declined.State), "declining First Day: no tour offer");
+        Check(UiTour.OfferDue(declined.State), "declining First Day: the tour is offered too");
         Check(UiTour.Steps.Count == 3, "three stops");
     }
 }
