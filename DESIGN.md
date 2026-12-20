@@ -112,6 +112,8 @@ and, at 99, gloves with a perk of their own.
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar; never regenerates: only tea or a knock-out refills it). The coin skill.
   The tea you drink is chosen from a cup icon top right of the scene (like the censer and compost bin): it shows your
   Stature as a bar along its bottom and the tea's count, and pulses "!" when you drink none but hold tea.
+  The first time you get caught, the cup glows bright gold with a bobbing arrow pointing at it; that stays (across
+  sessions) until you click the cup once.
   Marks that carry metal drop its ore (at about 62% of Mining's rate) and only rarely a finished bar.
   Stealth needed follows a curve: level and proficiency alone master the early and mid jobs (only ever doing the
   Farmer reaches 100% around level 55), while the top jobs need nearly a full set of stealth gear even at 99.

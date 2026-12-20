@@ -184,6 +184,8 @@ namespace Lemrov
         public List<double> WorkerStature = new List<double>();
         /// <summary>Tea auto-drunk while thieving; null = none.</summary>
         public string TeaItemId;
+        /// <summary>The tea button's hint (arrow and highlight, once you've been caught thieving) was clicked: it never shows again.</summary>
+        public bool TeaHintDone;
         /// <summary>The potion belt (Potions.cs): one combat and one skilling slot. Missing = empty.</summary>
         public readonly Dictionary<PotionKind, PotionSlot> Potions = new Dictionary<PotionKind, PotionSlot>();
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>

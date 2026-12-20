@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Teach the tea button with a highlight and an arrow
+- Decision: when the player is first stunned (caught) thieving, highlight the tea button and point an arrow at it;
+  it never goes away until they click the button.
+- Why: "add a highlight to the tea bar and an arrow when the player first gets stunned and it never goes away until
+  they click the tea button".
+
 ## 2026-12-20: Thieving's tea becomes a scene icon
 - Decision: move the Tea card off the Thieving page into a slot icon on the scene (top right), opening a Tea window,
   like the censer and the compost bin.

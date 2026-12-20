@@ -8,6 +8,7 @@ namespace Lemrov.Unity.UI
     /// the compost bin). Full colour with the tea's stack count while you drink one, a bar along its bottom for your
     /// Stature, grey when not; "ready" (gold pulse and "!") while you drink none but your bank holds tea. It opens the Tea
     /// window: the tea card (<see cref="FoodBox"/> in its window mode: the slot, Stature bar and the picker).
+    /// Once you've been caught (<see cref="Game.TeaHintDue"/>) it is highlighted with an arrow until you click it.
     /// </summary>
     public sealed class TeaBar
     {
@@ -18,6 +19,7 @@ namespace Lemrov.Unity.UI
         VisualElement layer;
         long stamp, bankStamp;
         bool any; // your bank holds a tea
+        bool shownHint;
 
         static UnityEngine.Texture2D Icon { get { return Art.Load("Ui", "icon_tea"); } }
 
@@ -31,6 +33,7 @@ namespace Lemrov.Unity.UI
 
         void Open()
         {
+            if (game.TeaHintDue) { game.SeeTeaHint(); slot.SetHint(false); }
             if (layer != null && layer.parent != null) Popup.Dismiss(layer);
             box.Root.RemoveFromHierarchy();
             layer = Popup.Open(Root, Icon, "Tea", Ui.Text("Getting caught costs Stature; at 0 you're knocked out. Tea is drunk below "
@@ -41,6 +44,8 @@ namespace Lemrov.Unity.UI
         public void Refresh()
         {
             var st = game.State;
+            bool hint = game.TeaHintDue;
+            if (hint != shownHint) { shownHint = hint; slot.SetHint(hint); }
             slot.Tick(game);
             if (layer != null && layer.parent != null) box.Refresh();
             var chosen = game.Content.Item(st.TeaItemId);

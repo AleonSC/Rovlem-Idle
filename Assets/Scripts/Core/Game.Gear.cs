@@ -50,6 +50,12 @@ namespace Lemrov
             return list;
         }
 
+        /// <summary>The tea button's hint shows: you've been caught (stunned) thieving and haven't clicked it since.</summary>
+        public bool TeaHintDue { get { return !State.TeaHintDone && State.Stats.Get(Stat.TheftDamage) > 0; } }
+
+        /// <summary>The tea button was clicked: its hint never shows again.</summary>
+        public void SeeTeaHint() { State.TeaHintDone = true; }
+
         /// <summary>Choose the tea auto-drunk while thieving (null = none). False if it isn't a tea.</summary>
         public bool SetTea(string itemId)
         {
