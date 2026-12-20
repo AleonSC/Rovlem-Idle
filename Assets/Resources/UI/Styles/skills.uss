@@ -1330,6 +1330,11 @@
 .censer-side { align-items: center; flex-shrink: 0; margin: 0 14px 0 12px; }
 .censer-side > .btn { margin-left: 8px; }
 .popup.censer-popup { width: 560px; max-width: 96%; }
+/* The Tea window (TeaBar: a .slot-btn on a theft skill's scene): the tea card (FoodBox window mode) without its header. */
+.popup.tea-popup { width: 520px; max-width: 96%; }
+.portrait .popup.tea-popup { width: 96%; padding: 14px; }
+.food-box.food-box-window { margin: 0; }
+.food-window-status { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
 .censer-controls { align-items: center; margin-bottom: 12px; }
 .censer-auto-label { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 10px; }
 .btn.censer-put-out { margin-left: auto; }

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Thieving: the Tea card moved off the page into a cup icon top right of the scene, like the censer and compost bin. Click it to choose your tea; it shows your Stature as a bar along its bottom and how many teas are left, and pulses with a "!" when you drink none but have tea in the bank
 - Wiki: results show as a grid of tiles that fills the screen, with chips to show only items, skills, nodes, monsters, pets, upgrades, quests or topics. The page is now a slim card on the right, only as tall as what it says, with its numbers (action time, extra resource chance, times done...) as tiles, the base value under each. With no page open the card hides and the grid takes the space. The panel's subtitle line is gone
 - Crafting: the scene behind the node list is a new, more detailed workshop that follows the time of day. The sun and moon rise behind the window sill, arc across the window and set behind the other side; light shafts from the window panes lean away from them, fade as they sink, and turn pale blue under the moon; at night the room dims and the lantern and candles glow. A cat lives there: it naps by the barrel with z's drifting up, wakes and stretches, wanders off sniffing the bench leg and the rug, hops onto the workbench, jumps to the window sill to watch outside, naps there a while, then heads back to its spot
 - Skills: group headers are darker behind their titles so they read more easily over the scene, and locked node cards show a little darker

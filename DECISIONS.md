@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Thieving's tea becomes a scene icon
+- Decision: move the Tea card off the Thieving page into a slot icon on the scene (top right), opening a Tea window,
+  like the censer and the compost bin.
+- Why: "move the tea header into a button on the animation bar, similar to the compost bin and censor".
+
 ## 2026-12-20: Wiki gets a results grid and a slim page card
 - Decision: build mockup A (`mockups/wiki-compact`): results as a 3-column grid with kind filter chips, the page as a
   slim card only as tall as its content, plain facts as tiles.

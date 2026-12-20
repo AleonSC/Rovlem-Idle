@@ -365,6 +365,7 @@ SUBJECTS = {
     "compost": ("Items", compost()),
     "smoke_ring": ("Items", smoke_ring()),
     "icon_compost_bin": ("Ui", icon_compost_bin()),
+    "icon_tea": ("Ui", tea("#a8642a", garnish="#4f8a3a")),  # the Tea window's button on theft skills' scenes
     **{name: ("Ui", fn) for name, fn in WEAPON_ICONS.items()},  # Appearance -> Weapon picker  # the compost strip on Farming's field
     "sunfruit": ("Items", sunfruit()),
     "glowcap": ("Items", mushroom(cap="#3a5aa8", stalk="#c8d8f0", glow="#7fe3e0")),
