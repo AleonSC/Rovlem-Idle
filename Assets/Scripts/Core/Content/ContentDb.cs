@@ -139,30 +139,85 @@ namespace Lemrov
         /// the best base node open at its level (or the lowest one, if none is open yet) needs to gather them, summed
         /// over its gathered inputs (other inputs, like bars, don't count). XP per action and an explicit proficiency XP
         /// scale with the time, so XP per hour stays as written. Quest nodes, plots, jewellery, totems (Totems.CraftSeconds) and Smithing's smelting (a gentle tier curve, written in
-        /// ProcessingSkills) keep their times.
+        /// ProcessingSkills) keep their times. Recipes from farm and pen goods take at least FishPaceSeconds; Fletching's
+        /// bow stringing takes GameRules.StringSeconds (StringPace).
         /// </summary>
         static void RecipePace(GameContent c)
         {
+            var farm = FarmGoods(c);
             foreach (var s in c.SkillList)
             {
                 if (Array.IndexOf(GatherYieldSkills, s.Id) >= 0) continue;
+                bool farmSkill = s.Id == "farming" || s.Id == "husbandry";
                 foreach (var n in s.Nodes)
                 {
                     if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null || IsSmelt(n) || IsJewellery(n) || IsTotem(n)) continue;
                     double gather = 0;
+                    bool fromFarm = n.Butchers != null;
                     foreach (var i in n.Inputs)
                     {
                         double per = GatherSecondsPerItem(c, i.ItemId, n.LevelRequired);
                         if (per > 0) gather += i.Count * per;
+                        if (farm.Contains(i.ItemId)) fromFarm = true;
                     }
-                    if (gather <= 0) continue;
                     double seconds = Math.Round(gather * GameRules.GatherAhead, 1);
-                    double f = seconds / n.ActionSeconds;
-                    if (n.ProficiencyXp > 0) n.ProficiencyXp *= f;
-                    n.Xp = Math.Round(n.Xp * f, 1);
-                    n.ActionSeconds = seconds;
+                    // Farm and pen goods come slowly (a plot or pen at a time): their recipes take at least as long as
+                    // cooking the fish of their level, so a harvest lasts.
+                    if (fromFarm && !farmSkill) seconds = Math.Max(seconds, FishPaceSeconds(c, n.LevelRequired));
+                    if (seconds <= 0) continue;
+                    Repace(n, seconds);
                 }
             }
+            StringPace(c);
+        }
+
+        /// <summary>Sets a recipe's time, scaling its XP (and an explicit proficiency XP) so XP per hour stays as written.</summary>
+        static void Repace(NodeDef n, double seconds)
+        {
+            double f = seconds / n.ActionSeconds;
+            if (n.ProficiencyXp > 0) n.ProficiencyXp *= f;
+            n.Xp = Math.Round(n.Xp * f, 1);
+            n.ActionSeconds = seconds;
+        }
+
+        /// <summary>Items that come only from Farming and Husbandry (crops, herbs, eggs, milk, wool...) and the meat
+        /// butchered from their animals. Items a gathering node also makes (feathers, foraged mint) don't count.</summary>
+        static HashSet<string> FarmGoods(GameContent c)
+        {
+            var farm = new HashSet<string>();
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    bool source = s.Id == "farming" || s.Id == "husbandry" ? n.Inputs.Count == 0 : n.Butchers != null;
+                    if (!source) continue;
+                    foreach (var d in n.Outputs)
+                        if (d.Chance >= 1 && d.OneOf == null && d.ItemId != "coins" && GatherSecondsPerItem(c, d.ItemId, 99) <= 0)
+                            farm.Add(d.ItemId);
+                }
+            return farm;
+        }
+
+        /// <summary>Seconds to cook the fish of this level: GatherAhead times the slowest plain fishing spot open (one fish
+        /// a cast, not charted), so the curve only rises. Farm and pen recipes take at least this long.</summary>
+        static double FishPaceSeconds(GameContent c, int level)
+        {
+            double slowest = 0;
+            foreach (var n in c.Skill("fishing").Nodes)
+            {
+                if (n.LevelRequired > level || n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.RequiresCharted != '\0' || n.Outputs.Count == 0) continue;
+                var d = n.Outputs[0];
+                if (d.Chance < 1 || d.OneOf != null || d.Min != 1 || d.Max != 1) continue;
+                slowest = Math.Max(slowest, n.ActionSeconds);
+            }
+            return Math.Round(slowest * GameRules.GatherAhead, 1);
+        }
+
+        /// <summary>Fletching strings every bow in GameRules.StringSeconds, whatever its wood; XP per hour stays as written.</summary>
+        static void StringPace(GameContent c)
+        {
+            foreach (var n in c.Skill("fletching").Nodes)
+                foreach (var i in n.Inputs)
+                    if (i.ItemId.StartsWith("unstrung_", StringComparison.Ordinal)) { Repace(n, GameRules.StringSeconds); break; }
         }
 
         /// <summary>Crafting's totems keep their written time (Totems.CraftSeconds: 30s for plain wood up to 10 minutes for elderwood).</summary>
@@ -204,8 +259,15 @@ namespace Lemrov
         }
 
         /// <summary>Seconds per item at the best base gathering node (no inputs, no quest) open at this level, else at the
-        /// lowest one; 0 if no gathering node makes it for sure.</summary>
+        /// lowest one; 0 if no gathering node makes it for sure. Charted-land nodes (Royal Oak, Old-Growth Yew...) are a
+        /// bonus for charting, so they only count for an item no other node makes (Marsh Herb Beds' mint).</summary>
         static double GatherSecondsPerItem(GameContent c, string itemId, int level)
+        {
+            double per = GatherSecondsPerItem(c, itemId, level, false);
+            return per > 0 ? per : GatherSecondsPerItem(c, itemId, level, true);
+        }
+
+        static double GatherSecondsPerItem(GameContent c, string itemId, int level, bool charted)
         {
             double open = 0, lowest = 0;
             int lowestLevel = int.MaxValue;
@@ -213,6 +275,7 @@ namespace Lemrov
                 foreach (var n in c.Skill(skillId).Nodes)
                 {
                     if (n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.Outputs.Count == 0) continue;
+                    if (!charted && n.RequiresCharted != '\0') continue;
                     var d = n.Outputs[0];
                     if (d.ItemId != itemId || d.OneOf != null || d.Chance < 1) continue;
                     double per = n.ActionSeconds / ((d.Min + d.Max) / 2.0);

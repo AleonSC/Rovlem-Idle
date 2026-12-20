@@ -36,16 +36,17 @@ namespace Lemrov
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
             wc.HowTo = "Chop trees for logs and bark. Logs feed Crafting (bows, staves, totems, boats), Fletching (arrows) and Devotion's pyres; bark feeds Inscription. Trees sometimes drop bird nests.";
             wc.Depletes = true;
+            // Log trees step evenly (2.25 / 3.5 / 4.5 / 5.5 / 6.5 / 7.25 / 8s), each keeping its old XP per second.
             Node(wc, "tree_normal", "Normal Tree", 1, 2.25, 8, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
             Node(wc, "tree_birch", "Birch Tree", 5, 3.75, 13, "bark_birch"); // only birch bark: the low tier for Inscription
-            Node(wc, "tree_oak", "Oak Tree", 15, 4.25, 16, "log_oak");
-            Node(wc, "tree_willow", "Willow Tree", 30, 5.25, 23, "log_willow");
+            Node(wc, "tree_oak", "Oak Tree", 15, 3.5, 13.2, "log_oak");
+            Node(wc, "tree_willow", "Willow Tree", 30, 4.5, 19.7, "log_willow");
             Node(wc, "tree_silverbark", "Silverbark Tree", 35, 6.5, 32, "bark_silver"); // only silverbark: for combination glyphs
-            Node(wc, "tree_maple", "Maple Tree", 45, 5.75, 31, "log_maple");
-            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.75, 47, "log_yew");
+            Node(wc, "tree_maple", "Maple Tree", 45, 5.5, 29.7, "log_maple");
+            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.5, 45.3, "log_yew");
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
             Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.25, 60, "log_ironwood");
-            var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 7.75, 78, "log_elderwood");
+            var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 8.0, 80.5, "log_elderwood");
             elder.Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
             // Every log tree, whatever its level, sometimes drops Basic Bark.
             foreach (var n in wc.Nodes)

@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Node times: bonus nodes, trees, stringing, farm recipes
+- Decision: from Claude's audit of gather -> process times, the owner picked: (1) charted-land nodes don't set recipe
+  times; (2) even tree steps 2.25 / 3.5 / 4.5 / 5.5 / 6.5 / 7.25 / 8s; (3) bow stringing a flat 3s (first
+  scaled to a plank of its wood's time, 2.8-10s; owner then: "make stringing a flat 3s"); (4) recipes from farm and pen goods take at least the fish-cooking time of their level.
+  XP per hour kept everywhere.
+- Why: not given ("1, 2, make stringing scale, do 4"). The audit found yew bows quicker than maple, a flat 2.5s
+  stringing against up to 100s carving, and farm recipes at 2-6s next to 8-28s foraged ones.
+- Rejected: moving bow carving from Crafting to Fletching (option 3's other half).
+
 ## 2026-12-20: Totems: one per wood, wood + gem, no tiers
 - Decision: drop totem tiers I-V. Each wood makes one skilling and one bone totem in one step from logs, feathers/bones
   and one gem paired with the wood (normal none, oak/willow amethyst, maple sapphire, yew emerald, ironwood ruby,
