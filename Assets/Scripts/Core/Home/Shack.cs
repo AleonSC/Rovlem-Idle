@@ -3,7 +3,7 @@ namespace Lemrov
     /// <summary>
     /// How Construction is learned: exploring the Abandoned Shack, a Cartography point of interest near camp
     /// (<see cref="PoiId"/>), claims it as your house and teaches the skill. Until then every Construction recipe is
-    /// locked and the Home button is shut. The shack starts in ruins: Construction's first recipes are four one-time
+    /// locked and Home is hidden. The shack starts in ruins: Construction's first recipes are four one-time
     /// repairs (<see cref="NodeDef.Repair"/> 1..<see cref="RepairCount"/>, done in order). Materials (planks) can be
     /// made meanwhile; furniture opens, and the shack becomes the Hall, once all four are done.
     /// </summary>
@@ -15,7 +15,7 @@ namespace Lemrov
         /// <summary>The repair recipes in order (node ids; Repair = index + 1).</summary>
         public static readonly string[] RepairIds = { "repair_floor", "repair_walls", "repair_roof", "repair_door" };
 
-        /// <summary>The shack is claimed: Construction is learned and the Home button opens.</summary>
+        /// <summary>The shack is claimed: Construction is learned and Home shows in the sidebar.</summary>
         public static bool Learned(GameState s) { return s.PoisExplored.Contains(PoiId); }
 
         /// <summary>All repairs done: the shack is the Hall, furniture can be built and placed.</summary>

@@ -30,7 +30,7 @@
 
 .search-btn, .stats-btn { display: none; }
 .portrait .search-btn, .portrait .stats-btn { display: flex; }
-.portrait .top-icons-left, .portrait .top-search, .portrait .home-btn { display: none; } /* Food, Gear: More tiles; search: .search-btn */
+.portrait .top-icons-left, .portrait .top-search { display: none; } /* Food, Gear: More tiles; search: .search-btn */
 
 /* Dropdowns (GameScreen.Dropdown): the ☰ menu hangs from the top bar, More rises from its tab. Neither covers
    its bar, and a pointer marks the button that opened it. */

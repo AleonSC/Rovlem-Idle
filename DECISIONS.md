@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Home moves into the sidebar's Activity section
+- Decision: Home leaves the top bar and becomes a sidebar entry under Activity, after Trading Post, hidden until the
+  Abandoned Shack is found (portrait: the More tile, hidden the same way).
+- Why: asked "should i move the player home to activity?", agreed with the suggestion ("yes do that and merge it").
+
 ## 2026-12-20: Sidebar: Queue as a button, one Combat section
 - Decision: mockup B (`mockups/sidebar-combat`): Queue becomes a button under the profile; Combat gets its own section
   (the Combat page, then the four combat skills) near the top. With a change: "Town" is renamed "Activity" and holds

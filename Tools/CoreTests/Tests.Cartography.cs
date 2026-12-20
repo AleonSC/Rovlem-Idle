@@ -152,6 +152,7 @@ static partial class Tests
         s.PoisExplored.Remove(Shack.PoiId); // NewGame claims the shack
         s.ShackRepairs = 0;
         Check(!Shack.Learned(s), "Construction isn't learned before the shack");
+        Check(!Tutorial.Reached(content, s, Tutorial.Home), "Home hides from the sidebar before the shack");
         Check(!Cartography.PoiFound(s, barn) && !g.SetSurveyTarget(grass.Id, barn.Tile), "unfound until its tile is charted");
         s.MapCharted.Add(barn.Tile);
         Check(Cartography.PoiFound(s, barn) && Cartography.PoiLock(content, s, barn).Contains("level " + barn.Level), "found, but needs its level");
@@ -177,6 +178,7 @@ static partial class Tests
         Check(s.Skill(Cartography.SkillId).Xp >= xp + barn.Xp + grass.Xp - 0.01, "bonus XP");
         Check(s.Bank.Count(ItemIds.Coins) >= coins + 300 && s.Bank.Count("plank") >= 20, "its reward");
         Check(Shack.Learned(s), "exploring the shack teaches Construction");
+        Check(Tutorial.Reached(content, s, Tutorial.Home), "Home shows in the sidebar once the shack is found");
         Check(s.Stats.Get(Stat.PoisExplored) == 1, "stat");
         Check(g.SurveyTarget(grass) != barn.Tile && !g.SetSurveyTarget(grass.Id, barn.Tile), "explored once only");
         back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
