@@ -228,6 +228,12 @@ namespace UnityEngine.UIElements
     public interface IEventHandler { }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { }
+    public class ChangeEvent<T> : EventBase<ChangeEvent<T>> { public T previousValue, newValue; }
+    public interface INotifyValueChanged<T> { T value { get; set; } }
+    public static class INotifyValueChangedExtensions
+    {
+        public static bool RegisterValueChangedCallback<T>(this INotifyValueChanged<T> control, EventCallback<ChangeEvent<T>> callback) { return true; }
+    }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; public Vector2 localMousePosition; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position, localPosition; public string pointerType; public int button; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position, localPosition; public int pressedButtons; }
@@ -320,7 +326,7 @@ namespace UnityEngine.UIElements
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
     public interface ITextEdition { string placeholder { get; set; } bool hidePlaceholderOnFocus { get; set; } }
-    public class TextField : VisualElement { public string value; public int maxLength; public bool multiline; public ITextEdition textEdition; }
+    public class TextField : VisualElement, INotifyValueChanged<string> { public string value { get; set; } public int maxLength; public bool multiline; public ITextEdition textEdition; }
     // No ScrollView on purpose: scrolling lists use Carousel (no scrollbars), so using one fails this check.
     public class PanelSettings : ScriptableObject
     {
