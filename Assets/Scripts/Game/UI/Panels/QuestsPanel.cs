@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The Questing page: the quest list on the left, the picked quest on the right. A quest shows its requirements
+    /// The Questing page: the quest list; a click opens that quest in a popup (Popup.Open). A quest shows its requirements
     /// (with ticks) and rewards until started; then the journal so far and the current step, told as dialogue with
     /// what it needs: a button to talk, a node to idle, items to hand in, a boss to fight or a choice to make.
     /// The detail rebuilds when the quest moves on; progress, bank counts and ticks update in place.
@@ -22,11 +22,12 @@ namespace Lemrov.Unity.UI
         readonly Bar xpBar;
         readonly Label summary;
         readonly VisualElement list;
-        readonly VisualElement detail;
+        /// <summary>The open quest's popup body (rebuilt when the quest moves on), and its popup layer; null when closed.</summary>
+        VisualElement detail;
+        VisualElement layer;
         readonly Dictionary<QuestDef, VisualElement> rows = new Dictionary<QuestDef, VisualElement>();
         readonly Dictionary<QuestDef, Label> rowStatus = new Dictionary<QuestDef, Label>();
-        /// <summary>The detail's banner card (the detail holds just this).</summary>
-        VisualElement card;
+        /// <summary>The quest whose popup is open, or null.</summary>
         QuestDef picked;
         long detailStamp, listStamp, headStamp;
         int doneCount;
@@ -54,17 +55,11 @@ namespace Lemrov.Unity.UI
             Root.Add(header);
             Root.Add(Ui.Text("Quests are stories told step by step. Idle steps run offline like any skill; talking, handing in and choosing wait for you.", "hint"));
 
-            var body = Ui.Div("quest-body");
             var listScroll = new Carousel("quest-list-scroll");
             list = Ui.Div("quest-list");
             list.Add(Banner.Section("Quest log", game.Content.QuestList.Count.ToString(), "quest-list-head"));
             listScroll.Add(list);
-            body.Add(listScroll);
-            var detailScroll = new Carousel("quest-detail-scroll");
-            detail = Ui.Div("quest-detail");
-            detailScroll.Add(detail);
-            body.Add(detailScroll);
-            Root.Add(body);
+            Root.Add(listScroll);
 
             foreach (var q in game.Content.QuestList)
             {
@@ -80,7 +75,7 @@ namespace Lemrov.Unity.UI
                 statusRow.Add(status);
                 rc.Add(statusRow);
                 row.Add(rc);
-                Ui.OnClick(row, e => { picked = quest; detailStamp = 0; listStamp = 0; });
+                Ui.OnClick(row, e => Pick(quest));
                 rows[q] = row;
                 rowStatus[q] = status;
                 list.Add(row);
@@ -89,17 +84,42 @@ namespace Lemrov.Unity.UI
         }
 
         public override void OnShow() { detailStamp = 0; listStamp = 0; headStamp = 0; }
+        public override void OnHide() { ClosePopup(); }
 
-        /// <summary>Open the panel on this quest (from a toast or the wiki).</summary>
-        public void Pick(QuestDef q) { picked = q; detailStamp = 0; listStamp = 0; }
-
-        QuestDef DefaultPick()
+        /// <summary>Open this quest in a popup: the quest's art and name in the head, giver ◆ area under it, then the
+        /// story (BuildDetail). The panel keeps refreshing it while it's open.</summary>
+        public void Pick(QuestDef q)
         {
-            // The quest in progress, else the first you can start, else the first.
+            ClosePopup();
+            picked = q;
+            listStamp = 0;
             var c = game.Content;
-            foreach (var q in c.QuestList) if (Quests.Status(c, game.State, q) == QuestStatus.InProgress) return q;
-            foreach (var q in c.QuestList) if (Quests.Status(c, game.State, q) == QuestStatus.Ready) return q;
-            return c.QuestList.Count > 0 ? c.QuestList[0] : null;
+            var giver = c.Npc(q.Giver);
+            var area = c.Area(q.AreaId);
+            var meta = Ui.Div("quest-meta");
+            meta.Add(Ui.Text(giver != null ? giver.Name + (giver.Title != null ? ", " + giver.Title : "") : q.Giver, "dim", "small"));
+            meta.Add(Banner.Gem());
+            meta.Add(Ui.Text(area != null ? area.Name : q.AreaId, "dim", "small"));
+            detail = Ui.Div("quest-detail");
+            DetailStamp().Changed(ref detailStamp);
+            BuildDetail();
+            foreach (var a in live) a();
+            layer = Popup.Open(Root, Art.Load("Quests", q.Id), q.Name, meta, detail, "quest-popup");
+        }
+
+        void ClosePopup()
+        {
+            if (layer != null) Popup.Dismiss(layer);
+            layer = null;
+            picked = null;
+            live.Clear();
+            listStamp = 0;
+        }
+
+        Stamp DetailStamp()
+        {
+            var p = Quests.Progress(game.State, picked.Id);
+            return new Stamp().Add(picked.Id).Add((long)Quests.Status(game.Content, game.State, picked)).Add(p != null ? p.Step : -1).Add(p != null ? p.Choice : null);
         }
 
         static string StatusText(QuestStatus s)
@@ -119,7 +139,8 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var ss = st.Skill(SkillIds.Questing);
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
-            if (picked == null) picked = DefaultPick();
+            // Closed by its close box or the backdrop.
+            if (layer != null && (layer.parent == null || layer.ClassListContains("ui-closing"))) ClosePopup();
             // A quest's status (and so the done count) moves only with a level, a quest step (both move StatVersion)
             // or an area opening: the list is looked at again only then.
             bool listChanged = new Stamp().Add(picked).Add((long)game.StatVersion).Add((long)st.Areas.Count).Changed(ref listStamp);
@@ -129,8 +150,6 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(levelText, "LV " + ss.Level);
                 Ui.SetText(summary, doneCount + " / " + c.QuestList.Count + " quests done  ·  " + Format.Whole(ss.Xp) + " Questing xp");
             }
-            if (picked == null) return;
-
             if (listChanged)
                 foreach (var q in c.QuestList)
                 {
@@ -143,10 +162,8 @@ namespace Lemrov.Unity.UI
                     rows[q].EnableInClassList("done", s == QuestStatus.Done);
                     rows[q].EnableInClassList("locked", s == QuestStatus.Locked);
                 }
-
-            var p = Quests.Progress(st, picked.Id);
-            var ds = new Stamp().Add(picked.Id).Add((long)Quests.Status(c, st, picked)).Add(p != null ? p.Step : -1).Add(p != null ? p.Choice : null);
-            if (ds.Changed(ref detailStamp)) BuildDetail();
+            if (picked == null) return;
+            if (DetailStamp().Changed(ref detailStamp)) BuildDetail();
             foreach (var a in live) a();
         }
 
@@ -160,21 +177,8 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var q = picked;
             var status = Quests.Status(c, st, q);
-            // Banner card: QUEST kicker, the name on a plank, giver ◆ area, a rule, then the story so far.
-            card = Banner.Card("quest-card");
-            detail.Add(card);
-            Label kickerText;
-            card.Add(Banner.Kicker("QUEST", out kickerText, "quest-kicker"));
-            var plankRow = Ui.Div("quest-plank-row");
-            plankRow.Add(HoverCard.Attach(Banner.Plank(q.Name.ToUpperInvariant(), false, "quest-plank"), WikiKind.Quest, q.Id));
-            card.Add(plankRow);
-            var giver = c.Npc(q.Giver);
-            var area = c.Area(q.AreaId);
-            var meta = Ui.Div("quest-meta");
-            meta.Add(Ui.Text(giver != null ? giver.Name + (giver.Title != null ? ", " + giver.Title : "") : q.Giver, "dim", "small"));
-            meta.Add(Banner.Gem());
-            meta.Add(Ui.Text(area != null ? area.Name : q.AreaId, "dim", "small"));
-            card.Add(meta);
+            // The popup's head holds the name, giver and area: a rule, then the story so far.
+            var card = detail;
             card.Add(Banner.Rule("quest-rule"));
             card.Add(Ui.Text(q.Summary, "quest-summary"));
 
@@ -353,7 +357,7 @@ namespace Lemrov.Unity.UI
             Button go;
             var goRibbon = MainAction("START", () => Answer(game.StartQuestNode(q.Id)), out go);
             buttons.Add(goRibbon);
-            buttons.Add(Ui.Btn("Open " + skill.Name, () => openSkill(skill.Id), "btn-ghost", "btn-small", "quest-action"));
+            buttons.Add(Ui.Btn("Open " + skill.Name, () => { ClosePopup(); openSkill(skill.Id); }, "btn-ghost", "btn-small", "quest-action"));
             box.Add(buttons);
             long stamp = 0;
             live.Add(() =>
@@ -422,7 +426,7 @@ namespace Lemrov.Unity.UI
             {
                 string why = game.StartQuestBoss(q.Id);
                 if (why != null) toasts.Show(why, "toast-danger");
-                else openCombat();
+                else { ClosePopup(); openCombat(); }
             }));
             box.Add(buttons);
             long oddsStamp = 0;

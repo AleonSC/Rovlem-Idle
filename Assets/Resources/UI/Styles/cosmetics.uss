@@ -805,9 +805,7 @@
 
 /* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */
 .btn.locked { opacity: 0.45; }
-.quest-body { flex-direction: row; flex-grow: 1; min-height: 0; }
-.quest-list-scroll { width: 280px; flex-grow: 0; flex-shrink: 0; margin-right: 16px; }
-.quest-detail-scroll { flex-grow: 1; }
+.quest-list-scroll { flex-grow: 1; min-height: 0; }
 .quest-list { padding-top: 6px; }
 /* List rows: dim banner cards; the picked one gets a gold edge and its ◆ (Banner.Diamond). */
 .quest-row { flex-direction: row; align-items: center; padding: 10px; margin-bottom: 8px; }
@@ -816,12 +814,11 @@
 .quest-row.locked .quest-row-name { color: var(--text-dim); }
 .quest-row-well { width: 44px; height: 44px; margin-right: 10px; }
 .quest-row-name { white-space: normal; margin-bottom: 4px; }
-/* Detail: one banner card. */
-.quest-card { padding: 18px 22px 22px 22px; margin-bottom: 16px; }
-.quest-plank-row { flex-direction: row; justify-content: center; margin: 8px 0 4px 0; }
-.quest-plank { min-width: 280px; }
-.quest-meta { flex-direction: row; align-items: center; justify-content: center; margin-bottom: 12px; }
-.quest-rule { margin-bottom: 12px; }
+/* Detail: a popup (Popup.Open) with the quest's art and name in its head, giver ◆ area under it. */
+.popup.quest-popup { width: 560px; max-width: 96%; }
+.portrait .popup.quest-popup { width: 96%; padding: 14px; }
+.quest-meta { flex-direction: row; align-items: center; justify-content: center; }
+.quest-rule { margin: 4px 0 12px 0; }
 .quest-summary { color: var(--text); white-space: normal; margin-bottom: 4px; }
 .quest-section { margin: 14px 0 8px 0; }
 .quest-req { align-items: center; margin-bottom: 3px; }
@@ -867,8 +864,6 @@
 .quest-choice > .btn.quest-action { align-self: flex-start; margin-bottom: 2px; }
 .quest-nodes > .node-group-head { border-color: var(--gold); background-color: var(--panel-3); }
 .quest-nodes .node-group-title { color: var(--gold-bright); }
-.portrait .quest-body { flex-direction: column; }
-.portrait .quest-list-scroll { width: auto; height: 180px; margin: 0 0 10px 0; }
 
 /* Potion belt (top bar, PotionWindow.cs): the loadout rows plus a doses bar and an Auto/Off seg + Choose ribbon / Clear diamond on the right. */
 .potion-doses { height: 6px; margin-top: 5px; }

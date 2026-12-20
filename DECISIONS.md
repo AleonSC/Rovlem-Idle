@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Quest details open in a pop-up
+- Decision: the Quests page shows only the quest list; clicking a quest opens its details in a pop-up that can be read or closed.
+- Why: the list plus the detail took up too much space in portrait mode.
+- Rejected: not given.
+
 ## 2026-12-20: A quick UI tour after First Day
 - Decision: build `mockups/ui-tour`: Hale offers a tour once First Day is finished ("Want a tour? I'll make it quick,
   I promise."), three spotlight stops (animation bar, nodes, click to speed up), replayable from Settings → General.
