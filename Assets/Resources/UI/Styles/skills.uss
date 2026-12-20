@@ -660,6 +660,10 @@
 }
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
 .backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+/* A scene built from layers (FarmBackdrop, SailingBackdrop): UI Toolkit fades each child by its parent's opacity on its
+   own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
+   veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
+.backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
 .node-blur {
     position: absolute; display: none;

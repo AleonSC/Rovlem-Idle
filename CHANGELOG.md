@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Farming and Sailing: their animated backdrops no longer look washed out (the sky showed through the land); they are now as dim as the other skills' scenes behind the node list
 - Farming: the scene behind the node list is now a living farm that follows the time of day. The sun and moon cross the sky, clouds drift, the windmill turns, wind rolls through the wheat and chimney smoke curls. By day hens potter about, birds fly over, a crow now and then lands on the scarecrow's shoulder and a cow ambles in to graze by the fence; mist lies on the fields at dawn; after dark the windows and the gate lantern light up, an owl sits on the scarecrow, fireflies blink and a star falls now and then
 - Cartography: the world map is three times as wide and tall. The old map (now "Homeland") sits in the middle; fog covers everything you haven't reached and lifts as you chart. Drag to move, scroll or pinch to zoom, and a button brings Homeland back; a minimap shows the whole world. Past Homeland the land keeps going, needing more levels the further out you go (40 + 2 per step). The header counts land ("171 / ?") and sea charted
 - Sidebar: Sailing moves into the Exploration section
