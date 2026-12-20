@@ -1,4 +1,4 @@
-# Combat style pages: abstract animated backdrops (mockup)
+# Combat style pages: abstract animated backdrops (built as is: Tools/ArtGen/art/backdrop_styles.py)
 
 The style pages (Melee, Sorcery, Archery) and Hitpoints aren't places you train, so instead of a scene (today's
 training yard, range and tower) each gets an abstract, looping backdrop built around the style's symbol.

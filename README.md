@@ -1107,13 +1107,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 
 ## Art
 - All sprites are drawn by `Tools/ArtGen/artgen.py` (draw functions in `art/`, one module per kind of subject) from shapes (no hand-made files), so they can be edited and remade.
-  `python3 Tools/ArtGen/artgen.py build` writes every `SUBJECTS` sprite to `Assets/Resources/Art/<folder>/<id>.png` (Items, Nodes, Monsters, Characters, Skills, Pets, Upgrades, Gods, Talents, Abilities, Quests, Ui)
+  `python3 Tools/ArtGen/artgen.py build` (Pillow and numpy) writes every `SUBJECTS` sprite to `Assets/Resources/Art/<folder>/<id>.png` (Items, Nodes, Monsters, Characters, Skills, Pets, Upgrades, Gods, Talents, Abilities, Quests, Ui)
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
-  `backdrop_workshops.py`, `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
+  `backdrop_workshops.py`, `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places: the
+  whole scene is one 48-frame `loop` over an empty still, so no pixel is drawn twice; portrait has its own tall loop,
+  `<skill id>_portrait.txt`, that SkillPanel plays on the tall backdrop; needs numpy), `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
   rising off the top edge; twice as wide, `SkillPanel.AlignLavaShaft` slides it (and the cards' blurs) so the shaft sits
-  under the first lane's furnace from `WorkScene.TargetWorldX`), `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
+  under the first lane's furnace from `WorkScene.TargetWorldX`), one per gathering, processing and combat-style skill, and Hitpoints) are the
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books;
   Smithing's rising embers (`embers`: sparks BackdropFx moves itself), flowing river, pouring lava falls, turning wheel

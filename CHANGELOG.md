@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Melee, Archery, Sorcery and Hitpoints pages: the scenes behind them (training yard, range, tower) are replaced by animated backdrops built round each style's symbol: crossed swords that clash in a burst of sparks, a turning magic circle of runes, arrows of light striking a target, and a beating heart over a heart-monitor line. Hitpoints had no backdrop before
 - Melee, Archery and Sorcery pages: the card around the abilities and skill tree is now slightly see-through, so the style's scene shows faintly behind it
 - Quests (phones, portrait): the Quests page now shows just the quest log; tap a quest to read it (requirements, rewards, story and the current step) in a pop-up you can close. Landscape keeps the list beside the quest
 - Skills on phones: a locked group's long note (e.g. "NEEDS GANG BOSS RANK · FROM LEVEL 62") wraps onto two lines so the fold buttons stay on the header

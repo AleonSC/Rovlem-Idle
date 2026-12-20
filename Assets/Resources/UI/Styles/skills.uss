@@ -645,6 +645,7 @@
     background-size: cover; background-repeat: no-repeat;
     background-position-x: center; background-position-y: bottom;
     opacity: 0.2; /* as .node-backdrop's */
+    overflow: hidden; /* BackdropFx sprites (the combat styles' tall loops) past the cropped sides */
 }
 .node-blur-tall {
     position: absolute; display: none;
