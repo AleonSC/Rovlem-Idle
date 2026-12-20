@@ -95,7 +95,7 @@ namespace Lemrov
             con.HowTo = "Learn it by exploring the Abandoned Shack on the Cartography map (Cartography " + ShackLevel + ", in the fields north-west of camp): it becomes your house. "
                 + "Its first four recipes repair the shack, once each and in order (floor, walls, roof, door); furniture opens when it's fixed up. "
                 + "Saw logs into planks, and turn clay into bricks and glass into panes. Then build furniture with them, and with nails from Smithing. "
-                + "Open your house from the Home button in the top bar: drag furniture onto the wall and floor of a room, and place a door to open the next room "
+                + "Open your house from Home in the sidebar (Activity): drag furniture onto the wall and floor of a room, and place a door to open the next room "
                 + "(Oak Door: the Workshop; Trapdoor: the Cellar; Staircase: Upstairs). Placing is free, and pieces go back to the bank when you take them down. "
                 + "Most furniture is for looks. A Ribbon Board (3 pegs) or Grand Ribbon Board (6 pegs) holds ribbons: every monster drops its own ribbon now and then "
                 + "(1 in " + Math.Round(1 / GameRules.RibbonChance) + " kills, one each), and while it hangs at home you deal "

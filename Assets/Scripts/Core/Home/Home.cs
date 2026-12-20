@@ -56,7 +56,7 @@ namespace Lemrov
     }
 
     /// <summary>
-    /// The house (Construction's furniture, placed from the Home button): rooms of <see cref="Columns"/> grid columns
+    /// The house (Construction's furniture, placed from Home in the sidebar): rooms of <see cref="Columns"/> grid columns
     /// with a wall row and a floor row. Most pieces are for looks; Displays hold ribbons, each a monster's rare drop
     /// that gives <see cref="GameRules.RibbonDamage"/> more damage against that monster while it hangs at home. Rules
     /// that change the state are in <c>Game.Home.cs</c>.

@@ -112,6 +112,8 @@ and, at 99, gloves with a perk of their own.
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar; never regenerates: only tea or a knock-out refills it). The coin skill.
   The tea you drink is chosen from a cup icon top right of the scene (like the censer and compost bin): it shows your
   Stature as a bar along its bottom and the tea's count, and pulses "!" when you drink none but hold tea.
+  The first time you get caught, the cup glows bright gold with a bobbing arrow pointing at it; that stays (across
+  sessions) until you click the cup once.
   Marks that carry metal drop its ore (at about 62% of Mining's rate) and only rarely a finished bar.
   Stealth needed follows a curve: level and proficiency alone master the early and mid jobs (only ever doing the
   Farmer reaches 100% around level 55), while the top jobs need nearly a full set of stealth gear even at 99.
@@ -177,8 +179,8 @@ and, at 99, gloves with a perk of their own.
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
-  LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and the Home button
-  is greyed with a padlock (it opens on the same steps). The shack is a Cartography point of interest on the fields
+  LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
+  hidden from the sidebar's Activity section until then. The shack is a Cartography point of interest on the fields
   north-west of camp (tile 7,10, Cartography 5; Hale mentions it at the end of the tutorial). Exploring it (reward:
   Learn Construction, a home, 300 coins, 20 Planks) plays the NEW SKILL moment and makes the shack your Home, in ruins
   (holes in the floor, gaps in the walls, a hole in the roof, an empty doorway). Its first four recipes are one-time
@@ -289,7 +291,7 @@ and, at 99, gloves with a perk of their own.
   pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
-- **Daily tasks**: 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
+- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
   double at 11 days.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the

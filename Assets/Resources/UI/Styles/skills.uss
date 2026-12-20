@@ -1301,6 +1301,20 @@
     transition-timing-function: ease-in-out;
 }
 .app .btn.slot-btn.ready.pulse { border-color: var(--gold-bright); background-color: var(--panel-3); }
+/* .hint (SlotButton.SetHint: teaching the button): a thick bright gold edge, breathing with .pulse, and a gold arrow
+   left of it pointing at it, bobbing towards it on the same beat. */
+.app .btn.slot-btn.hint {
+    border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3);
+    transition-property: border-color, background-color; transition-duration: 0.9s; transition-timing-function: ease-in-out;
+}
+.app .btn.slot-btn.hint.pulse { border-color: var(--gold-pale); background-color: var(--panel-active); }
+.slot-btn.hint > .slot-btn-icon { opacity: 1; }
+.slot-btn-arrow {
+    position: absolute; right: 100%; top: 50%; width: 32px; height: 32px; margin: -16px 6px 0 0;
+    -unity-background-image-tint-color: var(--gold-bright);
+    transition-property: translate; transition-duration: 0.9s; transition-timing-function: ease-in-out;
+}
+.slot-btn.pulse > .slot-btn-arrow { translate: 6px 0; }
 .slot-btn-ready {
     position: absolute; right: -6px; top: -6px; width: 14px; height: 14px; padding: 0; margin: 0; font-size: 11px;
     -unity-font-style: bold; -unity-text-align: middle-center; color: var(--on-gold); background-color: var(--gold-bright);

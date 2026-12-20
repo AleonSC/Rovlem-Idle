@@ -233,7 +233,8 @@ namespace Lemrov.Unity.UI
         {
             if (game.IsSimulating) return; // the badge shows it
             toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
-            Ui.Pulse(dailyButton, "pulse", 0.3f);
+            NavItem daily;
+            if (navByKey.TryGetValue(DailyKey, out daily)) Ui.Pulse(daily.Root, "pulse", 0.3f);
         }
 
         void OnQuestStepDone(QuestDef q, QuestStep step)

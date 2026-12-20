@@ -21,6 +21,23 @@ Entry format:
 - Why: the owner asked for menial level-1 jobs "before you can use the ships at all", then picked "push them back" and "build dock chores".
 - Rejected: keeping the ferry at 1 and the fishing boat at 10 with the chores as side options.
 
+## 2026-12-20: Daily tasks become a page in Activity
+- Decision: Daily tasks leave the top bar and become a full page (not a pop-up) under the sidebar's Activity section.
+- Why: asked what else belongs in Activity; Daily was the one suggested, and the owner chose a full page over keeping
+  the window ("make daily a full page in activity and merge it").
+- Rejected: a sidebar entry that opens the old pop-up window.
+
+## 2026-12-20: Teach the tea button with a highlight and an arrow
+- Decision: when the player is first stunned (caught) thieving, highlight the tea button and point an arrow at it;
+  it never goes away until they click the button.
+- Why: "add a highlight to the tea bar and an arrow when the player first gets stunned and it never goes away until
+  they click the tea button".
+
+## 2026-12-20: Home moves into the sidebar's Activity section
+- Decision: Home leaves the top bar and becomes a sidebar entry under Activity, after Trading Post, hidden until the
+  Abandoned Shack is found (portrait: the More tile, hidden the same way).
+- Why: asked "should i move the player home to activity?", agreed with the suggestion ("yes do that and merge it").
+
 ## 2026-12-20: Sidebar: Queue as a button, one Combat section
 - Decision: mockup B (`mockups/sidebar-combat`): Queue becomes a button under the profile; Combat gets its own section
   (the Combat page, then the four combat skills) near the top. With a change: "Town" is renamed "Activity" and holds
