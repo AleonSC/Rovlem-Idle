@@ -21,6 +21,7 @@ Entry format:
   node shows up on the right side when you click a plot of land to explore. the treasure map are a button that open a
   window"; approved with "Build this layout"; then "add an option to queue up tiles to explore. auto explore does what
   it normally does but the queue follows a line of tiles that you set".
+
 ## 2026-12-20: Leather and robes by the hide; charted nodes don't pace recipes
 - Decision: leather and robes take 4s per hide or cloth (coif 4s, chaps 8s, body 12s), like Smithing's per-bar rule,
   XP per piece kept. Charted-land nodes no longer count when a recipe's time is paced off its inputs, unless nothing
