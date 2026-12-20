@@ -16,7 +16,9 @@ Entry format:
 - Decision: drop totem tiers I-V. Each wood makes one skilling and one bone totem in one step from logs, feathers/bones
   and one gem paired with the wood (normal none, oak/willow amethyst, maple sapphire, yew emerald, ironwood ruby,
   elderwood diamond). Bonus is the old tier V's (+5% to +20%). Charges raised to 500-2,000 (proposed by Claude so
-  the craft pays for itself; awaiting the owner's confirmation). Old tiered totems become their wood's totem.
+  the craft pays for itself; owner confirmed). Max speed bonuses cut elderwood's 10 minutes to ~2 min solo, ~20s with
+  workers: kept (owner: "if you get to that level of quick crafting then you're already high enough level to where
+  these totems are important"). Old tiered totems become their wood's totem.
 - Why: 70 overlapping totems and a long upgrade chain; gems now come steadily. Owner picked "each wood pairs with one
   gem" for simplicity ("Do option 2").
 - Craft time: wooden 30s up to elderwood 10 minutes (owner: "I want the elder wood totem to take 10 minutes to craft
