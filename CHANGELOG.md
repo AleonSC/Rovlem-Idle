@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Cartography: the map is now the whole page and opens full size. Click a tile and its details slide in on the right (land, surveys, rewards, what charting it opens, and a big Survey / Explore button); the lists of lands are gone. Map table recipes open from a new MAP TABLE button in the header, and the "All land" and "Points of interest" progress sits beside your level
+- Cartography: new tile queue. Turn on QUEUE, click tiles to line them up (up to 40, numbered on the map), then press Start: the surveyor charts them in order, switching land as it goes. When the queue runs out, Auto explore carries on as before
 - Shop (portrait): on the Skills tab the Skill upgrades, Crew and Gear groups and their sections start open instead of closed. Ones you have folded stay folded
 - Smithing: forging anything takes 1.5x the time to smelt all its bars, so every piece of a metal gives the same XP per hour (Steel Sword 9s, Steel Platebody 45s, was 18s; workplaces take longer too: Mine Cart 60s). XP per piece is unchanged
 - Smithing: new Copper Lockpicks (level 4) and Copper Nails (level 5). Bronze Lockpicks move to level 13 and Bronze Nails to 15, so they open once you can smelt bronze. The Farmhouse Chest now takes copper lockpicks, and the Wall Shelf and Plain Table copper nails

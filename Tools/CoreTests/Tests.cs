@@ -159,6 +159,7 @@ static partial class Tests
         Run("Home: decor bought with coins, used in any room", HomeDecor);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
+        Run("Cartography: the tile queue", CartographyQueue);
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: stealth items", StealthItems);

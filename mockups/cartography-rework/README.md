@@ -1,5 +1,8 @@
 # Cartography: map-first rework (mockup)
 
+Approved 2026-12-20 and built (`MapScene*.cs`, see DECISIONS.md). Built without the zoom buttons; the tile queue
+(asked afterwards) is not in the mockup.
+
 Asked 2026-12-20: the map is the centrepiece and opens maximized; no node section headers (Home Lands, Wild Lands,
 Map table); a tile's node shows on the right when you click it; the Map table is a button that opens a window.
 
