@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Melee, Archery and Sorcery pages: the card around the abilities and skill tree is now slightly see-through, so the style's scene shows faintly behind it
 - Quests (phones, portrait): the Quests page now shows just the quest log; tap a quest to read it (requirements, rewards, story and the current step) in a pop-up you can close. Landscape keeps the list beside the quest
 - Skills on phones: a locked group's long note (e.g. "NEEDS GANG BOSS RANK · FROM LEVEL 62") wraps onto two lines so the fold buttons stay on the header
 - Sailing: while you do a dock chore, the scene behind the list shows a merchant ship moored at a busy pier (a gangplank, kegs and crates) and a deckhand in a red cap doing the chore: scrubbing the deck, coiling rope, pouring ale into a keg, hoisting crates aboard on the yard's tackle, or tarring the hull. It follows the time of day like the rest of the scene

@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Style page card slightly see-through
+- Decision: the combat style pages' card (abilities and skill tree, plus the tree's details card) gets a slightly
+  transparent background (`--panel-glass`, the panel colour at 82%) over the style's backdrop.
+- Why: "make the skill tree backgrounds SLIGHTLY transparent to see these [the new abstract style backdrops] better".
+- Rejected: clearing the background entirely (owner asked for slightly).
+
 ## 2026-12-20: Quest details open in a pop-up
 - Decision: in portrait, the Quests page shows only the quest list; clicking a quest opens its details in a pop-up that can be read or closed. Landscape keeps the list and the quest side by side.
 - Why: the list plus the detail took up too much space in portrait mode; landscape has room for both.

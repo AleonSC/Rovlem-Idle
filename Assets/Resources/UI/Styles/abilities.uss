@@ -29,6 +29,8 @@
 
 /* ---- Melee / Ranged / Magic page (StylePage): one card with Abilities / Skill tree tabs ---- */
 .skill-panel .style-page { padding: 12px; margin-bottom: 14px; }
+/* Over the style's backdrop (".themed", SkillPanel): slightly see-through so the scene shows behind the tree. */
+.themed .style-page, .themed .style-page .tree-detail { background-color: var(--panel-glass); }
 .style-page-tabs { flex-shrink: 0; margin-bottom: 12px; }
 .style-page-tabs > .tab.style-page-tab {
     flex-grow: 1; flex-basis: 0; height: 40px; margin: 0 6px 0 0; padding: 0 12px; border-radius: 0;
