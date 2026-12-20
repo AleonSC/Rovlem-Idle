@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Skills: group headers are darker behind their titles so they read more easily over the scene, and locked node cards show a little darker
 - Farming and Husbandry: the YOUR FIELD / pens bar shows the scene frosted behind it like the other group headers. The farm scene's "Next harvest in ..." note is a small gold-edged plank beside the compost bin instead of running under it
 - Farming and Sailing: their animated backdrops no longer look washed out (the sky showed through the land). Farming's shows a little brighter than most skills' scenes
 - Sailing: the scene behind the voyage list shows brighter (at a little under half strength). Setting sail, the harbour now slides out to the left as the open sea slides in from the right, instead of fading; switching voyage slides the next sea in, and stopping slides the harbour back in from the left

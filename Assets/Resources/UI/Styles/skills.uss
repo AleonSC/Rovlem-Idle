@@ -615,7 +615,7 @@
 .node-card.active { border-color: var(--gold); background-color: var(--panel-active); }
 .node-card.active > .banner-card-frame { border-color: var(--gold-dark); }
 .node-card.pulse { scale: 0.97 0.97; }
-.node-card.locked { opacity: 0.5; }
+.node-card.locked { opacity: 0.4; }
 .node-card.locked:hover { scale: 1 1; translate: 0 0; border-color: var(--gold-dark); }
 /* Just unlocked (SkillPanel.NodeCard.Refresh): glows for a few seconds after a bounce. */
 .node-card.just-unlocked { border-color: var(--gold-bright); background-color: var(--panel-active); }
@@ -682,6 +682,8 @@
     opacity: 0.2; /* as .node-backdrop's */
 }
 .themed .node-blur { display: flex; }
+/* Group headers: a dark veil over their blur so the title reads (SkillPanel.AddBlur). */
+.node-head-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg-deep); opacity: 0.6; }
 /* The eye (SkillPanel.EyeButton): bottom right over the scene; "nodes-hidden" hides the list (kept in place, so
    nothing reflows) and the fold strip. */
 .app .skill-panel .btn.node-eye-btn { position: absolute; right: 6px; bottom: 20px; width: 30px; height: 24px; min-width: 30px; }

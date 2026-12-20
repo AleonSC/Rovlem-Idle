@@ -782,6 +782,13 @@ namespace Lemrov.Unity.UI
                 tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 host.Insert(twin != null ? 2 : 1, tall);
             }
+            if (host.ClassListContains("node-group-head"))
+            {
+                // A dark veil over the header's blurred scene, so its title reads (.node-head-veil in skills.uss).
+                var veil = Ui.Div("node-head-veil");
+                veil.pickingMode = PickingMode.Ignore;
+                host.Insert(1 + (twin != null ? 1 : 0) + (tall != null ? 1 : 0), veil);
+            }
             blurs.Add(new Blur { El = el, Twin = twin, Tall = tall, Host = host });
             SizeLava(el); // Smithing: the scene as AlignLavaShaft last placed it (nothing until then)
             if (twin != null) SizeLava(twin);
