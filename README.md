@@ -73,10 +73,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   per animal in `ContentDb.MeatRows`; `Validate()` checks every plain animal has one.
 - **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, proficiency);
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
-  best base node open at its level needs to gather its inputs (bronze: 2.75 s copper + 2.75 s tin → 6.9 s), so an hour of
+  best base node open at its level needs to gather its inputs (cooking shrimp off the shrimp spot), so an hour of
   gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
-  Inputs that aren't gathered (bars, totems) don't count; quest nodes keep their times. Big crafts are long on purpose.
-  Test: `RecipePace`.
+  Inputs that aren't gathered (bars, totems) don't count, quest nodes keep their times. Big crafts are long on purpose.
+  Smithing's smelting is the exception: it keeps a written gentle curve (copper 2s, bronze and iron 4s, then steel 6s rising 0.5s a tier to astralite 9s, about the time to mine the bar's ore and coal), so Mining is
+  the bottleneck there. Test: `RecipePace`. Smithing recipes made from bars are timed off them (`ContentDb.ForgePace`):
+  `GameRules.ForgeTime` (1.5) times the slowest bar's smelt time, plus `ForgeExtraBar` (0.25) of that per extra bar (sword
+  1x, platebody 2x), paying
+  each bar's smelting XP; their written time and XP are placeholders. Test: `ForgePace`.
 - **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerProficiency` / `PreserveCap`):
   one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
   gathering nodes (no inputs, a farm plot or a pen animal) skill level and node proficiency each give up to +50% at 99; the shop's
@@ -387,8 +391,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Platter (99, 460). Fishing
     files its spots by water: Coast (shrimp, mackerel, sea bass, moonray), River (trout, salmon, catfish, sturgeon), Lake (perch, pike,
     glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin, moonray and anglerfish.
-  - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
-    duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
+  - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + coal → steel (30),
+    duskite ore + coal → duskite (50), skyshard ore (Mining 70) + coal → starforged (70), aurorite ore + coal → aurorite (80), astralite ore + coal → astralite (90). Wyverns also drop
     duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 25, iron 50, steel 100, duskite 200,
     starsteel 400 bars).
@@ -450,8 +454,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
   - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
     that only sometimes gives its gem, and a ring.
-  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
-    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
+  - **Jewellery**: amulets (1 bar + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
+    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring (1 gold bar) + 1 gem, Crafting 25-86) for the Ring slot. Every piece takes 4s.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Hay Rack, Altar, Apothecary Table, Raft, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
     Stove, Wheelbarrow, Crowbar (iron).

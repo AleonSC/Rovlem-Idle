@@ -641,6 +641,7 @@ item ore_duskite
 item ore_gold
 item ore_iron
 item ore_silver
+item ore_skyshard
 item ore_starsteel
 item ore_tin
 item ore_titanium
@@ -1421,6 +1422,7 @@ node rock_ruby
 node rock_sand
 node rock_sapphire
 node rock_silver
+node rock_skyshard
 node rock_starfall_seam
 node rock_starsteel
 node rock_starsteel_vein

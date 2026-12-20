@@ -42,6 +42,7 @@ namespace Lemrov
             TutorialContent(c); // after the skills, monsters and NPCs it points at
             GatherYields(c, gathered, gatherHome); // after quests: their gathering nodes (Royal Oak, Copper Seam...) scale too
             RecipePace(c); // after the yields: a recipe's time follows how fast its inputs are gathered
+            ForgePace(c); // after RecipePace: forging follows the (paced) smelting of its bars
 
             // Last, so every skill, monster, pet and quest above gets its achievements.
             Achievements.AddDefaults(c);
@@ -137,7 +138,8 @@ namespace Lemrov
         /// Times every recipe that uses gathered materials off its inputs: its action takes GatherAhead times the seconds
         /// the best base node open at its level (or the lowest one, if none is open yet) needs to gather them, summed
         /// over its gathered inputs (other inputs, like bars, don't count). XP per action and an explicit proficiency XP
-        /// scale with the time, so XP per hour stays as written. Quest nodes and plots keep their times.
+        /// scale with the time, so XP per hour stays as written. Quest nodes, plots, jewellery and Smithing's smelting (a gentle tier curve, written in
+        /// ProcessingSkills) keep their times.
         /// </summary>
         static void RecipePace(GameContent c)
         {
@@ -146,7 +148,7 @@ namespace Lemrov
                 if (Array.IndexOf(GatherYieldSkills, s.Id) >= 0) continue;
                 foreach (var n in s.Nodes)
                 {
-                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null) continue;
+                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null || IsSmelt(n) || IsJewellery(n)) continue;
                     double gather = 0;
                     foreach (var i in n.Inputs)
                     {
@@ -160,6 +162,42 @@ namespace Lemrov
                     n.Xp = Math.Round(n.Xp * f, 1);
                     n.ActionSeconds = seconds;
                 }
+            }
+        }
+
+        static bool IsSmelt(NodeDef n) { return n.Id.StartsWith("smelt_", StringComparison.Ordinal); }
+        /// <summary>Crafting's jewellery keeps its written 4s: one bar and one gem a piece, whatever the gem.</summary>
+        static bool IsJewellery(NodeDef n) { return n.Group == "Jewellery" || n.Group == "Skilling Jewellery"; }
+
+        /// <summary>
+        /// Times and pays every Smithing recipe made from bars (gear, lockpicks, nails, workplaces) off smelting those
+        /// bars: it takes GameRules.ForgeTime times the slowest bar's smelt time, plus GameRules.ForgeExtraBar of that per
+        /// bar after the first, and pays each bar's smelting XP, so every bar gives the same XP whatever it becomes. The times and XP written
+        /// on these recipes are placeholders. Quest nodes keep their own.
+        /// </summary>
+        static void ForgePace(GameContent c)
+        {
+            var smithing = c.Skill("smithing");
+            var smelt = new Dictionary<string, NodeDef>();
+            foreach (var n in smithing.Nodes)
+                if (IsSmelt(n)) smelt[n.Outputs[0].ItemId] = n;
+            foreach (var n in smithing.Nodes)
+            {
+                if (n.Inputs.Count == 0 || n.QuestId != null || IsSmelt(n)) continue;
+                double slowest = 0, xp = 0;
+                long bars = 0;
+                bool allBars = true;
+                foreach (var i in n.Inputs)
+                {
+                    NodeDef s;
+                    if (!smelt.TryGetValue(i.ItemId, out s)) { allBars = false; break; }
+                    slowest = Math.Max(slowest, s.ActionSeconds);
+                    bars += i.Count;
+                    xp += i.Count * s.Xp;
+                }
+                if (!allBars) continue;
+                n.ActionSeconds = Math.Round(slowest * GameRules.ForgeTime * (1 + GameRules.ForgeExtraBar * (bars - 1)), 1);
+                n.Xp = Math.Round(xp, 1);
             }
         }
 

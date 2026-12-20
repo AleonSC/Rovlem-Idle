@@ -1244,7 +1244,8 @@ static partial class Tests
                         Check(share <= 0.75, n.Id + ": " + id + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
                     }
                     // A pool ("Random fish") is one material: the whole pool against the best of its items' skills.
-                    if (bestHome > 0)
+                    // Gems are exempt from the minimum: their rocks give one every swing, other sources stay rare finds.
+                    if (bestHome > 0 && !IsGem(d.ItemId))
                         Check(perHour / bestHome >= 0.5, n.Id + ": " + (d.Label ?? d.ItemId) + " at " + Math.Round(perHour / bestHome * 100) + "% of its own skill's rate (min 50%)");
                 }
             }
@@ -1304,15 +1305,49 @@ static partial class Tests
     static void RecipePace()
     {
         Check(GameRules.GatherAhead > 1, "gathering stays ahead");
-        // Bronze: one copper and one tin, each 3 s at level 1.
-        var bronze = content.Node("smithing", "smelt_bronze");
-        double gather = 0;
-        foreach (var i in bronze.Inputs) gather += i.Count * content.Node("mining", i.ItemId == "ore_copper" ? "rock_copper" : "rock_tin").ActionSeconds;
-        Check(Math.Abs(bronze.ActionSeconds - gather * GameRules.GatherAhead) < 0.06, "bronze takes " + bronze.ActionSeconds + "s for " + gather + "s of mining");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
-        // A recipe with no gathered inputs (bars into gear) keeps its written time.
-        Check(content.Node("smithing", "smith_aurorite_platebody").ActionSeconds < 10, "gear from bars keeps its time");
+        // Smelting keeps its written times (2-9s), not paced off mining: copper 2s, bronze 4s, steel 6s, astralite 9s.
+        foreach (var m in new[] { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
+        {
+            double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
+            Check(t >= 2 && t <= 9, m + " bar takes " + t + "s");
+        }
+        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
+            && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
+    }
+
+    /// <summary>
+    /// Forge pace (GameRules.ForgeTime, ForgeExtraBar): a Smithing recipe made from bars takes ForgeTime times its bar's
+    /// smelt time, plus ForgeExtraBar of that per extra bar, and pays each bar's smelting XP. A sword is never quicker than its bar.
+    /// </summary>
+    static void ForgePace()
+    {
+        var smithing = content.Skill("smithing");
+        int forged = 0;
+        foreach (var n in smithing.Nodes)
+        {
+            if (n.Id.StartsWith("smelt_") || n.QuestId != null) continue;
+            double slowest = 0, xp = 0;
+            long bars = 0;
+            foreach (var i in n.Inputs)
+            {
+                NodeDef smelt = null;
+                foreach (var s in smithing.Nodes) if (s.Id.StartsWith("smelt_") && s.Outputs[0].ItemId == i.ItemId) smelt = s;
+                Check(smelt != null, n.Id + " is made from smelted bars");
+                if (smelt == null) continue;
+                slowest = Math.Max(slowest, smelt.ActionSeconds);
+                bars += i.Count;
+                xp += i.Count * smelt.Xp;
+            }
+            Check(n.ActionSeconds >= slowest, n.Id + " takes " + n.ActionSeconds + "s, its bar " + slowest + "s");
+            Check(GameRules.ForgeTime >= 1 && Math.Abs(n.ActionSeconds - slowest * GameRules.ForgeTime * (1 + GameRules.ForgeExtraBar * (bars - 1))) < 0.06 && Math.Abs(n.Xp - xp) < 0.06,
+                n.Id + ": " + n.ActionSeconds + "s, " + n.Xp + " xp");
+            forged++;
+        }
+        Check(forged > 50, "gear, lockpicks, nails and workplaces are paced: " + forged);
+        // A platebody (5 bars) takes twice a sword, not five times.
+        Check(Math.Abs(content.Node("smithing", "smith_steel_platebody").ActionSeconds - 2 * content.Node("smithing", "smith_steel_sword").ActionSeconds) < 0.11, "platebody is 2x a sword");
     }
 
     /// <summary>
@@ -1338,6 +1373,8 @@ static partial class Tests
     /// signature materials at 50-75%. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
     /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
+    static bool IsGem(string itemId) { return Array.Exists(ContentDb.Gems, g => g.Id == itemId); }
+
     static void CombatSideRates()
     {
         bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
@@ -1346,6 +1383,7 @@ static partial class Tests
             int level = Math.Max(1, m.CombatLevel);
             double kills = KillsPerHour(m);
             int materials = 0, signature = 0;
+            bool gems = false;
             foreach (var d in m.Drops)
             {
                 if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
@@ -1353,12 +1391,16 @@ static partial class Tests
                 if (home <= 0) continue;
                 double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
                 if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", m.Id, d.ItemId, share));
-                materials++;
-                if (share >= 0.5) signature++;
+                if (IsGem(d.ItemId)) gems = true; // gems: rare finds, not counted as a signature material
+                else
+                {
+                    materials++;
+                    if (share >= 0.5) signature++;
+                }
                 Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
                 Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
             }
-            Check(materials == 0 || (signature >= 1 && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+            Check(materials == 0 || (signature >= (gems ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
     }
 

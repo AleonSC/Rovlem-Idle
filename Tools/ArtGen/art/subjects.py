@@ -72,6 +72,7 @@ SUBJECTS = {
     "ore_titanium": ("Items", ore("#5e5a58", "#e4e0d8")),
     "ore_duskite": ("Items", ore("#4f4a55", "#8a68c0")),
     "ore_starsteel": ("Items", ore("#3f4650", "#7fe3e0")),
+    "ore_skyshard": ("Items", ore("#353e52", "#3f9fd8")),
     "ore_aurorite": ("Items", ore("#3d4a48", "#8ff0b0")),
     "bar_titanium": ("Items", bar("#b8b2a6")),
     "bar_duskite": ("Items", bar("#6e52a0")),

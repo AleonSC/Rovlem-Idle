@@ -722,7 +722,7 @@ static partial class Tests
         g.Tick(content.Node("smithing", "smelt_aurorite").ActionSeconds * ore + 1);
         Check(g.State.Bank.Count("bar_aurorite") >= 5, "aurorite bars smelted: " + g.State.Bank.Count("bar_aurorite"));
         Check(g.StartSkill("smithing", "smith_aurorite_platebody", out why), "smith an aurorite platebody: " + why);
-        g.Tick(5);
+        g.Tick(content.Node("smithing", "smith_aurorite_platebody").ActionSeconds + 1);
         Check(g.Equip("aurorite_platebody", out why), "wear it: " + why);
     }
 
@@ -767,7 +767,7 @@ static partial class Tests
         g.Tick(content.Node("smithing", "smelt_starsteel").ActionSeconds * ore + 1);
         Check(g.State.Bank.Count("bar_starsteel") >= ore, "bars smelted: " + g.State.Bank.Count("bar_starsteel"));
         Check(g.StartSkill("smithing", "smith_starsteel_sword", out why), "smith a starsteel sword: " + why);
-        g.Tick(3);
+        g.Tick(content.Node("smithing", "smith_starsteel_sword").ActionSeconds + 1);
         Check(g.Equip("starsteel_sword", out why), "wear it: " + why);
         // Steel gear still loses to the new tiers: a duskite or starsteel set beats steel.
         Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");
@@ -928,8 +928,9 @@ static partial class Tests
         // Offline (one big tick) spends the same as many small ones, across totems in the stack.
         var big = NewGame(); var small = NewGame();
         foreach (var x in new[] { big, small }) { x.State.Bank.Add("totem_willow", 2); x.Equip("totem_willow"); x.StartSkill("mining", "rock_copper", out why); }
-        big.Tick(600); // 200 actions: the first willow totem (150) and 50 of the second
-        for (int i = 0; i < 600; i++) small.Tick(1);
+        double actions = 200 * content.Node("mining", "rock_copper").ActionSeconds; // 200 actions: the first willow totem (150) and 50 of the second
+        big.Tick(actions);
+        for (int i = 0; i < actions; i++) small.Tick(1);
         Check(Totems.Stack(big.State, P1).Count == 1 && Totems.Stack(big.State, P1).Charges == Totems.Stack(small.State, P1).Charges
               && Math.Abs(big.State.Skill("mining").Xp - small.State.Skill("mining").Xp) < 1e-6, "offline path matches");
     }

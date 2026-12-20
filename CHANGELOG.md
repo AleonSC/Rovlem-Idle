@@ -2,6 +2,19 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-20
+
+- Mining: gem rocks give a gem every swing instead of now and then: Amethyst 3s, Sapphire 3.5s, Emerald 4s, Ruby 4.5s, Diamond 5s (were 4.5s to 7.75s at a 6-18% chance). Gems are 8-26x as plentiful from their rocks, so they sell for less (Amethyst 5, Sapphire 7, Emerald 11, Ruby 18, Diamond 27; were 40 to 700). XP and coins per hour from the rocks are kept. Gem drops from monsters, Thieving, Sailing and nests are unchanged. Jewellery sells for less with the cheaper gems; tier IV-V totems take a little longer
+- Mining and Smithing: Silver and Gold Rocks take 4s (were 5.75s and 7.75s), and Silver and Gold Bars smelt in 4s. XP and coins per hour are kept (Silver Ore sells for 6, Gold Ore 15), and Sailing and Cartography bring back silver and gold ore more often
+- Crafting: every piece of jewellery takes 4s and one bar plus one gem. Amulets use 1 bar and 1 gem (was 2 bars and 1-2 gems), pendants 1 bar (was 2), the Gold Ring 1 gold bar (was 5), and gem rings a gold ring and 1 gem (was 2 gems, 5s). XP per piece is unchanged; Gold Rings now sell for 115 (was 500), and amulets, pendants and gem rings for a bit less
+- Mining: new Skyshard Rock (level 70, 6s) gives Skyshard Ore, which Starforged Bars now use instead of Starsteel Ore (still with one coal), so mining a Starforged Bar takes 8s like smelting it
+- Mining: the Titanium Rock takes 6.5s (was 6s), Duskite 5s (was 6.5s), Starsteel 7.5s (was 8.25s), Aurorite 7s (was 9.75s) and the Rift Vein 7.5s (was 12.5s), so mining a bar's ore and coal takes about as long as smelting it. XP per hour and coins per hour are kept (those ores sell for less). Thieving, Sailing and monsters drop duskite and astralite ore more often to keep up
+- Mining: Copper and Tin Rocks take 2s (was 2.75s), so the ore for a bronze bar takes 4s, and the Iron Rock takes 4s (was 5.25s). Iron Bars smelt in 4s. Copper Bars smelt in 2s. Goblins and the Armoured Dummy drop copper and tin ore, and Thieving and Bandits iron ore, a little more often to keep up
+- Smithing: bars need less coal. Steel, Duskite and Starforged take 1 coal (was 2, 2 and 3), Aurorite and Astralite 1 (was 4 and 5), so the coal alloys no longer stand out in mining time
+- Mining: coal is quick to dig, since it isn't an ore. The Coal Rock takes 2s (was 5.5s) and gives 5 XP (was 22), the least XP per hour at its level; the Deep Coal Seam takes 6s (was 7.5s) for 18 XP (was 52). Coal sells for 3 coins (was 8), and Thieving and Sailing give more of it. Steel and the other coal alloys no longer wait so long on coal
+- Smithing: smelting follows a curve: Copper 2s, Bronze and Iron 4s, then Steel 6s rising 0.5s a tier (Titanium 6.5s, Duskite 7s, Starsteel 7.5s, Starforged 8s, Aurorite 8.5s, Astralite 9s); Silver and Gold 4s (was 3.4s to 30.9s, with steel and the coal alloys far slower). XP per hour about the same
+- Smithing: forging takes 1.5x its bar's smelt time, plus a quarter of that per extra bar: sword and helmet 1x, shield 1.25x, platelegs 1.5x, platebody 2x (Steel Sword 2.5s → 5.8s, Steel Platebody 4.5s → 11.7s). Each bar gives its smelting XP whatever you make. Lockpicks, nails and workplaces follow the same rule
+
 ## 2026-12-19
 
 - Shop: the "Buy items" tab is now "Skills". Training gear (the Training Sword and each style's training armour) moved from Supplies into the Gear column of Melee, Archery and Sorcery, so all gear sits with its skill and Supplies only sells things you use up (rations, arrows, glyphs, seeds, vials, animals)

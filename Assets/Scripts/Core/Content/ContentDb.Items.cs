@@ -41,20 +41,21 @@ namespace Lemrov
             Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
-            Item(c, "coal", "Coal", ItemCategory.Resource, 8);
+            Item(c, "coal", "Coal", ItemCategory.Resource, 3); // quick to mine, so cheap: about the coins per hour it had at 5.5s and 8
             // Clay and sand: Crafting's pottery (the cooking dish) and glass (vials).
             Item(c, "clay", "Clay", ItemCategory.Resource, 1);
             Item(c, "sand", "Sand", ItemCategory.Resource, 2);
             Item(c, "cooking_dish", "Cooking Dish", ItemCategory.Misc, 3);
             Item(c, "molten_glass", "Molten Glass", ItemCategory.Resource, 4);
-            Item(c, "ore_silver", "Silver Ore", ItemCategory.Resource, 8);
-            Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 30);
-            Item(c, "ore_titanium", "Titanium Ore", ItemCategory.Resource, 12);
-            Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
-            Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
-            Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 55);
+            Item(c, "ore_silver", "Silver Ore", ItemCategory.Resource, 6);
+            Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 15);
+            Item(c, "ore_titanium", "Titanium Ore", ItemCategory.Resource, 13);
+            Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 12);
+            Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 27);
+            Item(c, "ore_skyshard", "Skyshard Ore", ItemCategory.Resource, 28); // the Starforged bar's own ore
+            Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 39);
             // Only the Astral Rift's monsters drop it: the endgame metal (gear worn at 90).
-            Item(c, "ore_astralite", "Astralite Ore", ItemCategory.Resource, 90);
+            Item(c, "ore_astralite", "Astralite Ore", ItemCategory.Resource, 54);
             Item(c, "bar_copper", "Copper Bar", ItemCategory.Bar, 4);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
             Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
@@ -102,7 +103,7 @@ namespace Lemrov
             Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 30;
             // Gems: one rock each in Mining (GemRocks), worst first. Crafting sets them in amulets and rings.
             foreach (var g in Gems) Item(c, g.Id, g.N, ItemCategory.Misc, g.Value);
-            Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
+            Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 115); // one gold bar (90), worked
             // Foraging: flax (Crafting spins it into bowstrings for every bow), wild food and feathers.
             Item(c, "flax", "Flax", ItemCategory.Resource, 2);
             Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);
@@ -171,18 +172,18 @@ namespace Lemrov
             public double Sec, Xp, Chance, RingXp;
         }
 
-        /// <summary>Every gem, worst first. Sapphire keeps its old ring stats. Each rock earns about what the ore of its level
-        /// does (Tools/Balance); the ring needs the rock's level in Crafting (sapphire's stays at 40).</summary>
+        /// <summary>Every gem, worst first. Sapphire keeps its old ring stats. Each rock gives a gem every swing and earns about
+        /// what it did when gems were a chance per swing (gem prices dropped to match); the ring needs the rock's level in Crafting (sapphire's stays at 40).</summary>
         public static readonly GemDef[] Gems = {
-            new GemDef { Id = "amethyst", N = "Amethyst", Value = 40, Rock = "rock_amethyst", RockName = "Amethyst Rock", Lvl = 20, Sec = 4.5, Xp = 17, Chance = 0.18,
+            new GemDef { Id = "amethyst", N = "Amethyst", Value = 5, Rock = "rock_amethyst", RockName = "Amethyst Rock", Lvl = 20, Sec = 3.0, Xp = 11.3, Chance = 1,
                 RingLvl = 25, RingXp = 90, RingWear = 10, RingAcc = 2, RingStr = 1, RingDef = 4 },
-            new GemDef { Id = "sapphire", N = "Sapphire", Value = 150, Rock = "rock_sapphire", RockName = "Sapphire Rock", Lvl = 40, Sec = 5.5, Xp = 26, Chance = 0.075,
+            new GemDef { Id = "sapphire", N = "Sapphire", Value = 7, Rock = "rock_sapphire", RockName = "Sapphire Rock", Lvl = 40, Sec = 3.5, Xp = 16.5, Chance = 1,
                 RingLvl = 40, RingXp = 150, RingWear = 30, RingAcc = 0, RingStr = 2, RingDef = 8 },
-            new GemDef { Id = "emerald", N = "Emerald", Value = 250, Rock = "rock_emerald", RockName = "Emerald Rock", Lvl = 55, Sec = 6.25, Xp = 34, Chance = 0.07,
+            new GemDef { Id = "emerald", N = "Emerald", Value = 11, Rock = "rock_emerald", RockName = "Emerald Rock", Lvl = 55, Sec = 4.0, Xp = 21.8, Chance = 1,
                 RingLvl = 58, RingXp = 200, RingWear = 45, RingAcc = 6, RingStr = 3, RingDef = 6 },
-            new GemDef { Id = "ruby", N = "Ruby", Value = 400, Rock = "rock_ruby", RockName = "Ruby Rock", Lvl = 70, Sec = 7.0, Xp = 43, Chance = 0.07,
+            new GemDef { Id = "ruby", N = "Ruby", Value = 18, Rock = "rock_ruby", RockName = "Ruby Rock", Lvl = 70, Sec = 4.5, Xp = 27.6, Chance = 1,
                 RingLvl = 72, RingXp = 260, RingWear = 60, RingAcc = 4, RingStr = 7, RingDef = 8 },
-            new GemDef { Id = "diamond", N = "Diamond", Value = 700, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 7.75, Xp = 56, Chance = 0.06,
+            new GemDef { Id = "diamond", N = "Diamond", Value = 27, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 5.0, Xp = 36.1, Chance = 1,
                 RingLvl = 86, RingXp = 340, RingWear = 80, RingAcc = 8, RingStr = 8, RingDef = 14 } };
 
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver
@@ -234,7 +235,7 @@ namespace Lemrov
             new RobeTier { Id = "void", Tier = 9, N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75, DefMult = 1.6 },
             new RobeTier { Id = "astral", Tier = 10, N = "Astral", Glyph = "soul", Wear = 90, Craft = 95, Mult = 9.5, Xp = 94, DefMult = 1.6 } };
 
-        sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; public double XpPerBar; }
+        sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; }
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
@@ -247,17 +248,17 @@ namespace Lemrov
             foreach (var t in new[] {
                 // Ten tiers, one every 10 levels, alternating a pure metal (one ore) and an alloy (two inputs, or ore + coal).
                 // Mult follows the wear level, the same as leather and robes worn there.
-                new { M = "copper", Tier = 1, N = "Copper", Wear = 1, Smith = 1, BarValue = 4, Xp = 6.0, Mult = 1.0, Step = 2 },
-                new { M = "bronze", Tier = 2, N = "Bronze", Wear = 10, Smith = 12, BarValue = 8, Xp = 10.0, Mult = 1.75, Step = 2 },
-                new { M = "iron", Tier = 3, N = "Iron", Wear = 20, Smith = 22, BarValue = 18, Xp = 16.0, Mult = 2.75, Step = 2 },
-                new { M = "steel", Tier = 4, N = "Steel", Wear = 30, Smith = 32, BarValue = 40, Xp = 22.0, Mult = 3.4, Step = 2 },
-                new { M = "titanium", Tier = 5, N = "Titanium", Wear = 40, Smith = 42, BarValue = 60, Xp = 28.0, Mult = 4.0, Step = 2 },
-                new { M = "duskite", Tier = 6, N = "Duskite", Wear = 50, Smith = 52, BarValue = 80, Xp = 32.0, Mult = 4.75, Step = 2 },
-                new { M = "starsteel", Tier = 7, N = "Starsteel", Wear = 60, Smith = 62, BarValue = 150, Xp = 38.0, Mult = 5.5, Step = 2 },
-                new { M = "starforged", Tier = 8, N = "Starforged", Wear = 70, Smith = 72, BarValue = 210, Xp = 44.0, Mult = 6.25, Step = 2 },
-                new { M = "aurorite", Tier = 9, N = "Aurorite", Wear = 80, Smith = 82, BarValue = 280, Xp = 50.0, Mult = 7.0, Step = 2 },
+                new { M = "copper", Tier = 1, N = "Copper", Wear = 1, Smith = 1, BarValue = 4, Mult = 1.0, Step = 2 },
+                new { M = "bronze", Tier = 2, N = "Bronze", Wear = 10, Smith = 12, BarValue = 8, Mult = 1.75, Step = 2 },
+                new { M = "iron", Tier = 3, N = "Iron", Wear = 20, Smith = 22, BarValue = 18, Mult = 2.75, Step = 2 },
+                new { M = "steel", Tier = 4, N = "Steel", Wear = 30, Smith = 32, BarValue = 40, Mult = 3.4, Step = 2 },
+                new { M = "titanium", Tier = 5, N = "Titanium", Wear = 40, Smith = 42, BarValue = 60, Mult = 4.0, Step = 2 },
+                new { M = "duskite", Tier = 6, N = "Duskite", Wear = 50, Smith = 52, BarValue = 80, Mult = 4.75, Step = 2 },
+                new { M = "starsteel", Tier = 7, N = "Starsteel", Wear = 60, Smith = 62, BarValue = 150, Mult = 5.5, Step = 2 },
+                new { M = "starforged", Tier = 8, N = "Starforged", Wear = 70, Smith = 72, BarValue = 210, Mult = 6.25, Step = 2 },
+                new { M = "aurorite", Tier = 9, N = "Aurorite", Wear = 80, Smith = 82, BarValue = 280, Mult = 7.0, Step = 2 },
                 // The endgame tier, from the Astral Rift's ore: worn at 90, Smithing 95-99 (one level a piece).
-                new { M = "astralite", Tier = 10, N = "Astralite", Wear = 90, Smith = 95, BarValue = 450, Xp = 56.0, Mult = 9.5, Step = 1 } })
+                new { M = "astralite", Tier = 10, N = "Astralite", Wear = 90, Smith = 95, BarValue = 450, Mult = 9.5, Step = 1 } })
             {
                 // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {
@@ -271,7 +272,7 @@ namespace Lemrov
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
                         p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear, ArmourTiers.Counts(p.Slot) ? t.Tier : 0);
-                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * t.Step, XpPerBar = t.Xp });
+                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * t.Step });
                 }
             }
             return recipes;

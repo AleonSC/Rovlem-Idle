@@ -12,6 +12,45 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Gem rocks give a gem every swing
+- Decision: each gem rock gives its gem every action, at amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.
+  XP and coins per hour kept: gem prices drop by the same factor (8-26x). Gem drops elsewhere stay as they were (owner:
+  "I don't want gem drops from elsewhere to be adjusted"), so gems are exempt from the side sources' 50-75% minimum
+  and never a monster's signature material. Jewellery stays at a flat 4s (not paced off the gem).
+- Why: owner asked whether to keep a gem chance or give a gem every action; picked every action with those times.
+- Rejected: faster rocks with a higher gem chance; 8s to 20s per gem.
+
+## 2026-12-20: Jewellery: one bar and one gem, 4s
+- Decision: every piece of jewellery is one bar plus one gem and takes 4s: amulets 1 bar + 1 gem, pendants 1 bar (like
+  bands), the Gold Ring 1 gold bar, gem rings a gold ring + 1 gem (was 5s). XP per piece unchanged.
+- Why: owner: "I just want one bar for each piece of jewelry plus the gem. So make all jewelry the same craft time of 4s"
+  (over giving jewellery the forging time rule).
+- Also: silver and gold take 4s each to mine and to smelt ("I want gold and silver to take 4s each for mining and
+  Smithing").
+
+## 2026-12-20: Smithing times: a gentle tier curve, forging never quicker than its bar
+- Decision: smelting gets a written curve, a little slower each tier (copper 3.0s up to astralite 6.0s), instead of
+  following how long the ore takes to mine. Forging takes 1.5x its bar's smelt time, plus a quarter of that per extra bar
+  (sword 1x, platebody 2x), paying each bar's smelting XP. Owner first asked for "50% slower than the bar no matter
+  what item it is", then picked this "middle ground" so multi-bar items don't give 5x a sword's XP per hour. Covers gear, lockpicks, nails and workplaces.
+- Why: owner asked "Does it make sense that a sword takes less time to make than the bar it's made from?"; then "I
+  don't want steel to take that long in general" and "I like the idea of higher levelled stuff taking a bit longer but
+  I don't think it should be that much of a disparity".
+- Coal: "I want coal to be fast since it's not an ore. I just want it to have less exp than most options." Coal Rock
+  2.0s and 5 XP (2.5 XP/s, below the ores at its level), Deep Coal Seam 6.0s and 18 XP; coal sells for 3.
+- Coal per bar: 1 for every coal bar (steel, duskite, starforged, aurorite, astralite; was 2/2/3/4/5; aurorite and
+  astralite went 2 → 1 on the owner's "Give aurite and astralite one coal"), to smooth mining time per bar.
+  Owner: "I don't like how the time for steel jumps up so much"; asked to change the amount per bar, not remove coal
+  or change mine times.
+- Copper and tin ore mine in 2s each (bronze's ore 4s), and copper bars smelt in 2s; bronze bars smelt in 4s; iron ore mines and iron bars smelt in 4s (owner's call).
+- Steel takes 6s to mine (ore + coal) and 6s to smelt, and each tier after adds 0.5s to both, up to astralite at 9s
+  ("Make steel 6 to mine and smelt. Then scale the rest up from there, up until 9 seconds"). Ore rock times were set to
+  hit those totals with the coal counts as they are; starforged couldn't (it shared starsteel's ore
+  and added a coal), so it got its own ore: Skyshard Ore from a level 70 Skyshard Rock (6s + 2s coal = 8s). Owner:
+  "Give its own ore" (over removing its coal).
+- Rejected: forging = bars × smelt time (a platebody 5x a sword); smelt times paced off mining (steel 20s, coal alloys
+  2-3x their neighbours); Melvor's flat 2s for everything.
+
 ## 2026-12-19: Shop tabs: "Buy items" becomes "Skills", gear sits with its skill
 - Decision: the shop's Buy items tab is renamed Skills. All gear lives under its skill: the combat training sword and
   armour sets move from Supplies into the Gear column of Melee, Archery and Sorcery on the Skills tab, beside where
