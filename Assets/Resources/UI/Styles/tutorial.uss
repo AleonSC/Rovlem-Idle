@@ -207,3 +207,34 @@
 .portrait .popup.tutorial-window, .portrait .popup.tip-window, .portrait .popup.tutorial-offer, .portrait .popup.tutorial-decline { width: 96%; }
 .portrait .tutorial-objective-row { flex-direction: column; }
 .portrait .tutorial-reward { width: auto; margin: 0 0 6px 0; }
+
+/* UI tour (UiTourOffer, UiTourOverlay): Hale's offer, then the screen veiled (painted in code around the holes) with a
+   gold ring on each thing a stop is about, and his callout beside them. The layer takes every click while open. */
+.popup.tour-offer { width: 440px; }
+.portrait .popup.tour-offer { width: 96%; }
+.tour-offer-foot > .spacer, .tour-call-foot > .spacer { flex-grow: 1; }
+.tour-ribbon { width: 130px; }
+.tour-offer-body { padding: 4px 4px 2px; }
+.tour-offer-foot { align-items: center; margin-top: 14px; }
+.tour-offer-note { -unity-text-align: middle-center; margin-top: 10px; }
+.tour-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.tour-dim, .tour-rings { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.tour-ring { position: absolute; border-width: 2px; border-color: var(--gold-bright); }
+.tour-tap {
+    display: none; position: absolute; top: -11px; right: -8px; padding: 1px 6px; margin: 0;
+    background-color: var(--gold); border-width: 1px; border-color: var(--gold-bright);
+    color: var(--on-gold); font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold;
+}
+.tour-ring.clicks .tour-tap { display: flex; }
+.tour-ring.low .tour-tap { top: auto; bottom: -11px; }
+.tour-call { position: absolute; width: 400px; max-width: 94%; padding: 14px 16px 12px; }
+.tour-call-head { align-items: center; }
+.tour-portrait-well { width: 46px; height: 46px; flex-shrink: 0; margin-right: 12px; }
+.tour-portrait { width: 40px; height: 40px; }
+.tour-text { font-size: 15px; color: var(--text); white-space: normal; flex-grow: 1; flex-shrink: 1; }
+.tour-call-foot { align-items: center; margin-top: 12px; }
+.tour-pips { align-items: center; margin-left: 2px; }
+.tour-pip { width: 7px; height: 7px; rotate: 45deg; margin-right: 7px; background-color: var(--border); }
+.tour-pip.on { background-color: var(--gold-bright); }
+.tour-count { margin-left: 4px; }
+.tour-skip { margin-right: 10px; }

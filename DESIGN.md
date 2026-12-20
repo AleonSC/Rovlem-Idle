@@ -324,6 +324,11 @@ and, at 99, gloves with a perk of their own.
   You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
   again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
+- **UI tour**: after finishing First Day (not after skipping or declining it), Hale asks "Want a tour? I'll make it
+  quick, I promise." (No thanks / Sure). Three quick stops, each lighting up part of a skill page with the rest dimmed
+  and a line from Hale (Skip, Next, Got it): the animation bar ("This animation bar. Character do thing here."), the
+  nodes ("These are nodes. Player click to do thing."), then every spot a click speeds up: the animation bar, the node
+  being worked and the action bar ("Player click to speed up node tasks."). Settings → General → UI tour takes it again.
 - **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
   phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
   **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never

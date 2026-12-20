@@ -256,6 +256,7 @@ namespace UnityEngine.UIElements
         public int childCount;
         public Rect layout;
         public void Add(VisualElement child) { }
+        public bool Contains(VisualElement child) { return false; }
         public event System.Action<MeshGenerationContext> generateVisualContent;
         public void MarkDirtyRepaint() { if (generateVisualContent != null) { } }
         public Rect contentRect;

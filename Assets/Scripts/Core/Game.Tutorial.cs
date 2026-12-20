@@ -98,7 +98,7 @@ namespace Lemrov
             }
             foreach (var k in step.Reveals) t.Revealed.Add(k);
             t.Step++;
-            if (t.Step >= def.Steps.Count) { t.Done = true; t.Baselines.Clear(); }
+            if (t.Step >= def.Steps.Count) { t.Done = true; t.Baselines.Clear(); UiTour.Queue(State); }
             else Tutorial.SetBaselines(Content, State);
             if (TutorialStepDone != null) TutorialStepDone(step);
         }
