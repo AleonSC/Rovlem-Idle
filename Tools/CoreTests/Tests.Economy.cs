@@ -1244,7 +1244,8 @@ static partial class Tests
                         Check(share <= 0.75, n.Id + ": " + id + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
                     }
                     // A pool ("Random fish") is one material: the whole pool against the best of its items' skills.
-                    if (bestHome > 0)
+                    // Gems are exempt from the minimum: their rocks give one every swing, other sources stay rare finds.
+                    if (bestHome > 0 && !IsGem(d.ItemId))
                         Check(perHour / bestHome >= 0.5, n.Id + ": " + (d.Label ?? d.ItemId) + " at " + Math.Round(perHour / bestHome * 100) + "% of its own skill's rate (min 50%)");
                 }
             }
@@ -1372,6 +1373,8 @@ static partial class Tests
     /// signature materials at 50-75%. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
     /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
+    static bool IsGem(string itemId) { return Array.Exists(ContentDb.Gems, g => g.Id == itemId); }
+
     static void CombatSideRates()
     {
         bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
@@ -1380,6 +1383,7 @@ static partial class Tests
             int level = Math.Max(1, m.CombatLevel);
             double kills = KillsPerHour(m);
             int materials = 0, signature = 0;
+            bool gems = false;
             foreach (var d in m.Drops)
             {
                 if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
@@ -1387,12 +1391,16 @@ static partial class Tests
                 if (home <= 0) continue;
                 double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
                 if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", m.Id, d.ItemId, share));
-                materials++;
-                if (share >= 0.5) signature++;
+                if (IsGem(d.ItemId)) gems = true; // gems: rare finds, not counted as a signature material
+                else
+                {
+                    materials++;
+                    if (share >= 0.5) signature++;
+                }
                 Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
                 Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
             }
-            Check(materials == 0 || (signature >= 1 && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+            Check(materials == 0 || (signature >= (gems ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
     }
 

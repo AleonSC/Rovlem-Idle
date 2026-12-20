@@ -20,7 +20,7 @@ namespace Lemrov
             // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems), or seeds.
             // Worth less than searching it.
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
-                new Drop("feather", 5, 10), new Drop("sapphire", 21, 21, 0.074), new Drop("gold_ring", 1, 1, 0.02),
+                new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.074), new Drop("gold_ring", 1, 1, 0.02),
                 new Drop("potato_seed", 1, 3, 0.25), new Drop("onion_seed", 1, 2, 0.15), new Drop("wheat_seed", 1, 2, 0.10), new Drop("pumpkin_seed", 1, 1, 0.05),
                 new Drop("mint_seed", 1, 2, 0.06), new Drop("sage_seed", 1, 1, 0.03), new Drop("apple_sapling", 1, 1, 0.005) };
             // Bark: what Inscription writes glyphs on. Birch Bark has its own tree; every other log tree sometimes drops

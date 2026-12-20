@@ -526,8 +526,8 @@ static partial class Tests
         foreach (var sk in content.SkillList) foreach (var n in sk.Nodes) Check(n.Inputs.TrueForAll(i => i.ItemId != "bird_nest"), "no skill node uses nests: " + n.Id);
         var got = new List<ItemStack>();
         Check(g.SearchItem("bird_nest", 2, got) == 2 && g.State.Bank.Count("bird_nest") == 1, "two searched, one left");
-        Check(g.State.Bank.Count("feather") >= 10 && g.State.Bank.Count("sapphire") == 2 * 21 && g.State.Bank.Count("gold_ring") == 2, "feathers and gems");
-        Check(got.Count == content.Item("bird_nest").Contents.Count && got.Find(x => x.ItemId == "sapphire").Count == 2 * 21 && got.Exists(x => x.ItemId == "potato_seed"),
+        Check(g.State.Bank.Count("feather") >= 10 && g.State.Bank.Count("sapphire") == 2 && g.State.Bank.Count("gold_ring") == 2, "feathers and gems");
+        Check(got.Count == content.Item("bird_nest").Contents.Count && got.Find(x => x.ItemId == "sapphire").Count == 2 && got.Exists(x => x.ItemId == "potato_seed"),
             "what came out (seeds too), one entry per item");
         Check(g.State.Stats.Get(Stat.ItemSearched("bird_nest")) == 2 && g.State.Skill("crafting").Xp == 0, "counted, no XP");
         Check(g.SearchItem("bird_nest", 99) == 1 && g.SearchItem("bird_nest", 1) == 0 && g.CanSearchItem("bird_nest") != null, "stops when out");

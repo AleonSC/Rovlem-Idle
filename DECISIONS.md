@@ -14,8 +14,9 @@ Entry format:
 
 ## 2026-12-20: Gem rocks give a gem every swing
 - Decision: each gem rock gives its gem every action, at amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.
-  XP and coins per hour kept: gem prices drop by the same factor (8-26x) and every other gem drop gives that many more
-  at the same chance. Jewellery stays at a flat 4s (not paced off the gem).
+  XP and coins per hour kept: gem prices drop by the same factor (8-26x). Gem drops elsewhere stay as they were (owner:
+  "I don't want gem drops from elsewhere to be adjusted"), so gems are exempt from the side sources' 50-75% minimum
+  and never a monster's signature material. Jewellery stays at a flat 4s (not paced off the gem).
 - Why: owner asked whether to keep a gem chance or give a gem every action; picked every action with those times.
 - Rejected: faster rocks with a higher gem chance; 8s to 20s per gem.
 
