@@ -10,7 +10,8 @@ namespace Lemrov.Unity.UI
     /// The Home (Home.cs), opened from the top bar's house icon: the rooms as tabs, the open room drawn as a strip
     /// (backdrop plus the placed furniture), what the house gives, and Edit mode: tap a piece in the tray, then a spot
     /// in the room (green fits, red doesn't); tap a placed piece to move or take it down. Tapping a Ribbon Board opens
-    /// its popup to hang ribbons. Tray pieces can also be dragged into the room (HomePanel.Drag.cs). mockups/homestead.
+    /// its popup to hang ribbons. Tray pieces can also be dragged into the room (HomePanel.Drag.cs). Your character walks
+    /// about the room and steps out of the way while you place things (HomePanel.Hero.cs). mockups/homestead.
     /// </summary>
     public sealed partial class HomePanel : Panel
     {
@@ -65,6 +66,7 @@ namespace Lemrov.Unity.UI
             AddDecorLayers();
             pieces = Layer(Ui.Div("home-pieces"));
             room.Add(pieces);
+            BuildHero();
             grid = Layer(Ui.Div("home-grid"));
             grid.pickingMode = PickingMode.Ignore;
             for (int i = 0; i < Home.Columns; i++) { var cell = Ui.Div("home-cell"); cell.pickingMode = PickingMode.Ignore; grid.Add(cell); }
@@ -108,7 +110,7 @@ namespace Lemrov.Unity.UI
             BindDrag();
         }
 
-        public override void OnShow() { dirty = true; }
+        public override void OnShow() { dirty = true; heroMode = HeroMode.Away; } // the character walks in again
 
         public override void OnHide()
         {
@@ -118,6 +120,7 @@ namespace Lemrov.Unity.UI
 
         public override void Refresh()
         {
+            TickHero(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
             var s = new Stamp().Add(game.HomeVersion).Add(game.State.Bank.Version).Add(game.State.PoisExplored.Count)
                 .Add(game.State.MapCharted.Count).Add(game.State.Skill(Cartography.SkillId).Level); // the shack card's steps
             if (s.Changed(ref stamp)) dirty = true;
@@ -186,7 +189,7 @@ namespace Lemrov.Unity.UI
             {
                 var id = r.Id;
                 bool isOpen = open.Contains(id);
-                var t = Ui.Btn(isOpen ? r.Name : r.Name + " (locked)", () => { roomId = id; moving = -1; dirty = true; }, "tab", "home-tab");
+                var t = Ui.Btn(isOpen ? r.Name : r.Name + " (locked)", () => { if (roomId != id) heroMode = HeroMode.Away; roomId = id; moving = -1; dirty = true; }, "tab", "home-tab");
                 t.EnableInClassList("selected", id == roomId);
                 t.EnableInClassList("locked", !isOpen);
                 t.SetEnabled(isOpen);

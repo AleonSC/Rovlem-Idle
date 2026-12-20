@@ -95,3 +95,7 @@
 .home-shack-col { flex-grow: 1; flex-shrink: 1; }
 .home-shack-title { font-size: 13px; white-space: normal; }
 .home-shack-ribbon { align-self: center; margin-top: 10px; width: 260px; }
+
+/* Your character in the room (HomePanel.Hero.cs): sized and placed in pixels from the room's width, mirrored to face
+   left; never takes a tap. */
+.home-hero { position: absolute; -unity-background-scale-mode: stretch-to-fill; }

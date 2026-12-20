@@ -14,6 +14,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages, each rock's wall)
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
   bglight_<skill>_<nn> (1)                     a scene every half hour of the day (Inscription's and Cooking's windows: 00..47, BAR_LIGHT), WindowLight.cs
+  player_look_<weapon> (2), player_walk (4)    the Appearance preview, the Home's hero walking (empty-handed, facing right)
   player_fight_body/_<style>_arm, gear_<item>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
@@ -1836,8 +1837,27 @@ def look_pose(weapon, bob):
 
 
 def look_clips():
-    """player_look_<weapon> (2 frames, bob): the Appearance preview per look weapon."""
-    return {"player_look_" + w: [render48(look_pose(w, bob)) for bob in (0, 1)] for w in wardrobe.WEAPONS}
+    """player_look_<weapon> (2 frames, bob): the Appearance preview per look weapon. Also player_walk (walk_clips)."""
+    clips = {"player_look_" + w: [render48(look_pose(w, bob)) for bob in (0, 1)] for w in wardrobe.WEAPONS}
+    clips.update(walk_clips())
+    return clips
+
+
+# The walk, empty-handed (the Home's hero, HomePanel.Hero.cs): stride (wardrobe.STRIDE), bob, arm angle per frame. The
+# arm swings against the front leg; the body dips as the feet spread.
+WALK = ((0.08, 1, -94), (0.0, 0, -80), (-0.08, 1, -66), (0.0, 0, -80))
+
+
+def walk_clips():
+    """player_walk (4 frames, facing right; the game mirrors it to walk left)."""
+    frames = []
+    try:
+        for stride, bob, arm in WALK:
+            wardrobe.STRIDE[0] = stride
+            frames.append(render48(player_pose(arm, bob, "player", None, "steal")))
+    finally:
+        wardrobe.STRIDE[0] = 0.0
+    return {"player_walk": frames}
 
 
 OUTFITS = os.path.join(artgen.ART, "Outfits")
