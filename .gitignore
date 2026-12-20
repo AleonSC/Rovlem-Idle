@@ -22,3 +22,7 @@ Tools/**/out/
 
 # Python
 __pycache__/
+
+# Discord webhook for the in-game Feedback button (Game/Feedback.cs). Never commit it: the repo is public.
+/Assets/Resources/feedback_webhook.txt
+/Assets/Resources/feedback_webhook.txt.meta

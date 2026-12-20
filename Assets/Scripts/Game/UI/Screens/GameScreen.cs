@@ -69,6 +69,8 @@ namespace Lemrov.Unity.UI
         VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox;
         /// <summary>The magnifier's top-bar icon (phones in landscape) and More tile (portrait, phone or desktop).</summary>
         VisualElement magnifierButton, magnifierTile;
+        /// <summary>The Feedback icon right of Settings (☰ menu in portrait): builds with a webhook, while Settings shows it.</summary>
+        VisualElement feedbackButton;
         VisualElement sidebarHead, sidebarExpand, queueButton;
         Label queueStatus;
         VisualElement queueFill;
@@ -165,6 +167,7 @@ namespace Lemrov.Unity.UI
             topIconsRight = Ui.Div("row", "top-icons", "top-icons-right");
             PanelIcon(topIconsRight, AppearanceKey, "Appearance");
             PanelIcon(topIconsRight, SettingsKey, "Settings");
+            if (Feedback.Available) feedbackButton = TopIcon(topIconsRight, Art.Skill("feedback"), "Feedback", OpenFeedback);
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
             if (Magnifier.InLandscape) magnifierButton = TopIcon(top, Art.Skill("magnifier"), "Magnifier", Magnifier.Toggle);
             if (magnifierButton != null) magnifierButton.AddToClassList("top-magnifier");
@@ -416,6 +419,18 @@ namespace Lemrov.Unity.UI
             menu.Add(row);
             box.Add(menu);
             return box;
+        }
+
+        /// <summary>The Feedback icon: closes the menus (so the screenshot shows the page), then opens the popup.</summary>
+        void OpenFeedback()
+        {
+            if (game == null) return;
+            menuWindow.Close();
+            moreSheet.Close();
+            skillsSheet.Close();
+            var st = game.State;
+            string context = "Profile: " + st.ProfileName + " · total level " + st.TotalLevel(game.Content) + " · page: " + shownKey;
+            FeedbackWindow.Open(Root, toasts, context);
         }
 
         /// <summary>A top-bar icon that opens a panel (Appearance, Settings, Statistics) instead of a window; lit while shown.</summary>
@@ -750,6 +765,7 @@ namespace Lemrov.Unity.UI
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them
             if (magnifierButton != null) magnifierButton.EnableInClassList("selected", Magnifier.IsOn);
             if (magnifierTile != null) magnifierTile.EnableInClassList("selected", Magnifier.IsOn);
+            if (feedbackButton != null) Ui.Show(feedbackButton, Settings.ShowFeedback);
             if (game == null) return;
             var st = game.State;
             Ui.SetText(profileName, st.ProfileName);

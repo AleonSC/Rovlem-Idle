@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: In-game feedback goes to a Discord webhook
+- Decision: a Feedback button (note + screenshot + error log) that posts to a Discord channel through a webhook, with
+  a Settings → General switch to hide it. The webhook URL lives in a git-ignored Resources file, so only builds made
+  with it have the button.
+- Why: for sending the APK to a trusted friend; "it doesn't need to be super secure", so the quickest setup won.
+- Rejected: a Google Apps Script relay into Google Drive; GitHub Issues with a token in the build.
+
 ## 2026-12-20: Build Arcana, the non-combat magic skill (mockups/arcana)
 - Decision: build the Arcana mockup: Wells (casts fill a big store another skill drinks from: Hydrate Plots, Kindle
   the Forge, Quicken Roots, Fair Winds, Scrying) and Alchemy (pick a recipe and idle it). Sorcery stays the combat magic.

@@ -175,6 +175,21 @@ def icon_magnifier():
     return draw
 
 
+def icon_feedback():
+    """Feedback button: a parchment speech bubble with three ink dots."""
+    paper, edge, ink = hexc("#e8d6a8"), hexc("#7a5130"), hexc("#34507a")
+
+    def draw(c):
+        c.poly([(0.26, 0.70), (0.20, 0.92), (0.46, 0.72)], shade(edge, 0.9))  # tail
+        c.ellipse(0.06, 0.14, 0.94, 0.78, edge)
+        c.ellipse(0.10, 0.18, 0.90, 0.74, paper)
+        c.poly([(0.28, 0.68), (0.25, 0.84), (0.42, 0.70)], paper)
+        c.ellipse(0.18, 0.24, 0.62, 0.40, shade(paper, 1.12))  # sheen
+        for x in (0.32, 0.50, 0.68):
+            c.circle(x, 0.47, 0.065, ink)
+    return draw
+
+
 def icon_palette():
     """Painter's palette with paint blobs and a brush (Appearance menu)."""
     wood = hexc("#b0824e")

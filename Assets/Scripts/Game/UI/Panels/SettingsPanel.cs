@@ -71,6 +71,9 @@ namespace Lemrov.Unity.UI
             skipTutorial = Link(general, "Skip tutorial", "First Day", SkipTutorial);
             // Hidden while First Day runs (Refresh): Hale's guide does the showing then.
             uiTour = Link(general, "UI tour", "take it again", () => { if (TakeTour != null) TakeTour(); });
+            if (Feedback.Available)
+                Switch(general, "Feedback button", "A speech-bubble button next to Settings: write a note and send it to the developer with a screenshot of the page.",
+                    () => Settings.ShowFeedback, v => Settings.ShowFeedback = v);
 
             var popups = Section(scroll, "Pop-ups");
             Switch(popups, "Tips", "A short tip the first time something new turns up (proficiency, pets, quests...). Each shows once.", () => Settings.Tips, v => Settings.Tips = v);
