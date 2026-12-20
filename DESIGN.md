@@ -52,7 +52,11 @@ and, at 99, gloves with a perk of their own.
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
-  processing at level 1, and about 2 hours at level and proficiency 99. Smelting is the exception: bars take 2s (copper), 4s (bronze and iron), then 6s (steel) rising
+  processing at level 1, and about 2 hours at level and proficiency 99. Charted-land nodes (Royal Oak, Old-Growth Yew)
+  are a bonus and don't speed recipes up. Recipes made from farm or pen goods (crops, herbs, eggs, milk, wool, meat)
+  take at least as long as cooking the fish of their level (3.4s at 1 to 10.3s at 80+), so a harvest lasts.
+  Fletching strings a bow in a plank of its wood's time (2.8s normal to 10s elderwood). Log trees step evenly: 2.25s,
+  3.5s, 4.5s, 5.5s, 6.5s, 7.25s, 8s (Normal to Elderwood). Smelting is the exception: bars take 2s (copper), 4s (bronze and iron), then 6s (steel) rising
   0.5s a tier to 9s (astralite), about as long as mining the bar's ore and coal, a
   little longer each tier. Forging takes 1.5x its bar's smelt time, plus a quarter of that per extra bar (sword
   1x, shield 1.25x, platelegs 1.5x, platebody 2x), and pays each bar's smelting XP, so a sword is never quicker than its bar.

@@ -1315,6 +1315,26 @@ static partial class Tests
         }
         Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
             && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
+
+        // Charted land is a bonus: Old-Growth Yew doesn't make yew bows and staves quicker than maple ones.
+        string[] woods = { "oak", "willow", "maple", "yew", "ironwood", "elderwood" };
+        for (int w = 1; w < woods.Length; w++)
+            foreach (var kind in new[] { "craft_unstrung_bow_", "craft_blank_staff_", "fletch_bow_" })
+            {
+                string skill = kind.StartsWith("fletch") ? "fletching" : "crafting";
+                double prev = content.Node(skill, kind + woods[w - 1]).ActionSeconds, cur = content.Node(skill, kind + woods[w]).ActionSeconds;
+                Check(cur > prev, kind + woods[w] + " (" + cur + "s) takes longer than " + woods[w - 1] + " (" + prev + "s)");
+            }
+        // Stringing a bow takes as long as a plank of its wood.
+        Check(content.Node("fletching", "fletch_bow_yew").ActionSeconds == content.Node("construction", "build_plank_yew").ActionSeconds,
+            "yew bow strings in a yew plank's time");
+        // Farm and pen recipes take at least as long as cooking the fish of their level.
+        Check(content.Node("cooking", "cook_beef_steak").ActionSeconds >= content.Node("cooking", "cook_glimmerfin").ActionSeconds,
+            "beef steak (60) is no quicker than glimmerfin (60)");
+        Check(content.Node("herblore", "brew_starfruit_swiftness").ActionSeconds >= content.Node("cooking", "cook_anglerfish").ActionSeconds,
+            "starfruit swiftness (88) is no quicker than anglerfish (90)");
+        Check(content.Node("cooking", "brew_sage_tea").ActionSeconds >= content.Node("cooking", "brew_mushroom_brew").ActionSeconds * 0.9,
+            "sage tea (40) is about as slow as mushroom brew (30)");
     }
 
     /// <summary>
