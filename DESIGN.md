@@ -103,7 +103,11 @@ and, at 99, gloves with a perk of their own.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
   10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
-- **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland). Start a voyage and it casts off, unfurls its sails and heads out; the harbour fades into that voyage's open sea (the harbour's far side, a fishing fleet, a sea lane, cliffs, palm islets, river banks, misty peaks, a storm at the Edge of the Map) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the sailing scene above both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster).
+  Behind the pens is the inside of a barn: cows at a hay rack, pigs in the mud, sheep, hens on a roost, all moving; hay
+  lofts, the big door open on the yard (a dirt path, trees) and a ginger cat that dozes on one loft, crosses the shelf
+  over the door to its bowl on the other (looks around, eats, licks a paw) and goes back; a swallow darts under the
+  rafters. It follows the time of day: the sky in the door and windows, the light through them, the lanterns lit at night.
+- **Sailing**: crew other ships for a wage, then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland). Start a voyage and it casts off, unfurls its sails and heads out; the harbour slides out as that voyage's open sea slides in (the harbour's far side, a fishing fleet, a sea lane, cliffs, palm islets, river banks, misty peaks, a storm at the Edge of the Map) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the sailing scene above both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster).
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Getting caught hurts Stature (thieving's own health bar; never regenerates: only tea or a knock-out refills it). The coin skill.
   Marks that carry metal drop its ore (at about 62% of Mining's rate) and only rarely a finished bar.
@@ -118,7 +122,8 @@ and, at 99, gloves with a perk of their own.
   level), so it takes more surveys too. The map opens fitted to Homeland: drag to move, scroll or pinch to zoom, a
   button brings Homeland back; a minimap (bottom right) shows the whole world. The header counts land charted ("171 / ?":
   how much there is stays a mystery) and sea charted. Charted land opens richer nodes in other skills; points of
-  interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
+  interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
+  camp, Homeland tile 12,11, Cartography 10). Draws treasure maps, scouting reports and sea charts.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
   it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting
@@ -169,8 +174,18 @@ and, at 99, gloves with a perk of their own.
   patron; then it takes their colours and light, the window shows their sky, the statue becomes them (glowing softly
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
-- **Construction** (work in progress): mostly cosmetic. Builds planks (from logs), bricks, glass
-  panes and then furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
+- **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
+  LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and the Home button
+  is greyed with a padlock (it opens on the same steps). The shack is a Cartography point of interest on the fields
+  north-west of camp (tile 7,10, Cartography 5; Hale mentions it at the end of the tutorial). Exploring it (reward:
+  Learn Construction, a home, 300 coins, 20 Planks) plays the NEW SKILL moment and makes the shack your Home, in ruins
+  (holes in the floor, gaps in the walls, a hole in the roof, an empty doorway). Its first four recipes are one-time
+  repairs, in order: Mend the floor (Lv 1, 6 Planks), Patch the walls (3, 10 Planks), Fix the roof (6, 8 Planks + 15
+  Bronze Nails), Hang a new door (9, 12 Planks + 6 Bronze Nails); each shows on the shack when done, and the action
+  stops after it. Planks can be sawn meanwhile; furniture recipes, Edit and placing wait for all four, then the shack
+  is the Hall. Saves that already had Construction XP or furniture placed keep their house (claimed and repaired).
+  Then it builds planks (from logs), bricks, glass
+  panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
   a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed

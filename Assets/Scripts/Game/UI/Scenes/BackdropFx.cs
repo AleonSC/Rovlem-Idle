@@ -8,8 +8,11 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Ambient animations on a skill backdrop (SkillPanel's ".node-backdrop"): ore specks that twinkle now and then and
     /// an ore cart that rolls along the rails, books that flap across a library (Inscription), moving parts cut from the
-    /// scene that loop in place (Smithing's river, lava falls, wheel and bucket lift) and embers rising off the lava. Where they play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with
-    /// the strips by Tools/ArtGen (art/backdrop_fx.py). Display only: it reads no game state and runs on UI time.
+    /// scene that loop in place (Smithing's river, lava falls, wheel and bucket lift; Husbandry's animals in their pens),
+    /// embers rising off the lava, and walkers that go round a set path (Husbandry's barn cat and a swallow). Where they
+    /// play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with the strips by Tools/ArtGen (art/backdrop_fx.py). A
+    /// "daytint" line tints the loops and walkers with the time of day's light (<see cref="DayLight"/>). Display only:
+    /// it reads no game state and runs on UI time.
     /// </summary>
     public sealed class BackdropFx
     {
@@ -31,6 +34,16 @@ namespace Lemrov.Unity.UI
         const float EmberSpeedMin = 5f, EmberSpeedMax = 11f, EmberSway = 2f; // scene px/s, px
         /// <summary>A flying book: flaps along its lane at height Y now and then, bobbing as it goes.</summary>
         sealed class Book { public AnimSprite El; public Clip Clip; public int Y; public float X, Wait, Time; public bool On; public int ShownX = int.MinValue, ShownY; }
+        /// <summary>One leg of a walker's round, up to Until (0..1): from (X0, Y0) to (X1, Y1), a jump Arc px above the
+        /// higher end when Arc &gt; 0, playing frames First..First+N-1 at Fps (0: the first only); N 0: hidden.</summary>
+        sealed class Step { public float Until, X0, Y0, X1, Y1, Arc, Fps; public int First, N; }
+        /// <summary>A sprite going round its Steps every Seconds, its feet at (AX, AY) in each Px-square frame.</summary>
+        sealed class Walker
+        {
+            public AnimSprite El; public Clip Clip; public int Px, AX, AY; public float Seconds, Time;
+            public readonly List<Step> Steps = new List<Step>();
+            public int ShownX = int.MinValue, ShownY, ShownFrame = -1; public bool Shown = true;
+        }
 
         readonly VisualElement host;
         readonly List<Twinkle> twinkles = new List<Twinkle>();
@@ -38,6 +51,10 @@ namespace Lemrov.Unity.UI
         readonly List<Book> books = new List<Book>();
         readonly List<Loop> loops = new List<Loop>();
         readonly List<Ember> embers = new List<Ember>();
+        readonly List<Walker> walkers = new List<Walker>();
+        /// <summary>The daytint line's colours per look (DayLight.Night .. Dusk), or null; and the tint shown.</summary>
+        Color[] dayTint;
+        Color tintShown = new Color(-1, -1, -1, -1);
         int emberX0, emberX1, emberFrom, emberTo;
         /// <summary>Set by <see cref="Place"/>: the scene drawn at this scale and left edge instead of USS cover.</summary>
         float placedScale = -1, placedX;
@@ -56,7 +73,8 @@ namespace Lemrov.Unity.UI
             var spec = Resources.Load<TextAsset>("Art/BackdropFx/" + skillId);
             if (spec == null) return null;
             var fx = new BackdropFx(backdrop, spec.text);
-            return fx.twinkles.Count > 0 || fx.cart != null || fx.books.Count > 0 || fx.loops.Count > 0 || fx.embers.Count > 0 ? fx : null;
+            return fx.twinkles.Count > 0 || fx.cart != null || fx.books.Count > 0 || fx.loops.Count > 0 || fx.embers.Count > 0
+                || fx.walkers.Count > 0 ? fx : null;
         }
 
         BackdropFx(VisualElement backdrop, string spec)
@@ -116,6 +134,29 @@ namespace Lemrov.Unity.UI
                     host.Add(l.El);
                     loops.Add(l);
                 }
+                else if (p[0] == "walker" && p.Length >= 6)
+                {
+                    var clip = Clip.Load("BackdropFx", p[1]);
+                    if (clip == null) continue;
+                    var w = new Walker { Clip = clip, Px = int.Parse(p[2]), Seconds = F(p[3]), AX = int.Parse(p[4]), AY = int.Parse(p[5]) };
+                    w.Time = Rand(0f, w.Seconds); // somewhere along its round when the panel opens
+                    w.El = new AnimSprite(w.Px, "backdrop-fx");
+                    host.Add(w.El);
+                    walkers.Add(w);
+                }
+                else if (p[0] == "step" && p.Length >= 10 && walkers.Count > 0)
+                {
+                    walkers[walkers.Count - 1].Steps.Add(new Step
+                    {
+                        Until = F(p[1]), X0 = F(p[2]), Y0 = F(p[3]), X1 = F(p[4]), Y1 = F(p[5]), Arc = F(p[6]),
+                        First = int.Parse(p[7]), N = int.Parse(p[8]), Fps = F(p[9]),
+                    });
+                }
+                else if (p[0] == "daytint" && p.Length >= 5)
+                {
+                    dayTint = new Color[4];
+                    for (int i = 0; i < 4; i++) if (!ColorUtility.TryParseHtmlString(p[1 + i], out dayTint[i])) dayTint[i] = Color.white;
+                }
                 else if (p[0] == "book" && p.Length >= 3)
                 {
                     var clip = Clip.Load("BackdropFx", "flybook_" + p[2]);
@@ -130,6 +171,8 @@ namespace Lemrov.Unity.UI
         }
 
         float Rand(float a, float b) { return a + (float)rand.NextDouble() * (b - a); }
+
+        static float F(string v) { return float.Parse(v, System.Globalization.CultureInfo.InvariantCulture); }
 
         /// <summary>Called by SkillPanel.Refresh while the backdrop shows.</summary>
         public void Tick(float dt)
@@ -155,6 +198,67 @@ namespace Lemrov.Unity.UI
             foreach (var b in books) TickBook(b, dt);
             foreach (var l in loops) l.El.Tick(dt);
             foreach (var e in embers) TickEmber(e, dt);
+            foreach (var w in walkers) TickWalker(w, dt);
+            if (dayTint != null) TintByHour();
+        }
+
+        /// <summary>The loops and walkers in the hour's light: the daytint colours blended at DayLight's key hours (day and
+        /// night off: the day look), in 1/64 steps so they are restyled only when it changes.</summary>
+        void TintByHour()
+        {
+            var tint = dayTint[DayLight.Day];
+            int mode = Settings.DayNight;
+            if (mode != Settings.DayNightOff)
+            {
+                int a, b;
+                float t;
+                DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
+                tint = Color.Lerp(dayTint[a], dayTint[b], t);
+            }
+            tint = new Color(Mathf.Round(tint.r * 64f) / 64f, Mathf.Round(tint.g * 64f) / 64f, Mathf.Round(tint.b * 64f) / 64f, 1f);
+            if (tint == tintShown) return;
+            tintShown = tint;
+            foreach (var l in loops) l.El.style.unityBackgroundImageTintColor = tint;
+            foreach (var w in walkers) w.El.style.unityBackgroundImageTintColor = tint;
+        }
+
+        /// <summary>Moves a walker along its round: the leg it is on, where it is on it (straight, or an arc for a jump,
+        /// eased so it leaps off and lands), and that leg's frame. Restyled only when its pixel or frame changes.</summary>
+        void TickWalker(Walker w, float dt)
+        {
+            if (w.Steps.Count == 0) return;
+            w.Time = (w.Time + dt) % w.Seconds;
+            float u = w.Time / w.Seconds, start = 0f;
+            Step s = w.Steps[w.Steps.Count - 1];
+            foreach (var st in w.Steps)
+            {
+                if (u < st.Until) { s = st; break; }
+                start = st.Until;
+            }
+            bool show = s.N > 0;
+            if (show != w.Shown) { w.Shown = show; Ui.Show(w.El, show); }
+            if (!show) return;
+            float q = s.Until > start ? Mathf.Clamp01((u - start) / (s.Until - start)) : 1f, x, y;
+            if (s.Arc > 0f)
+            {
+                float e = q * q * (3f - 2f * q) * 0.3f + q * 0.7f;
+                float peak = Math.Min(s.Y0, s.Y1) - s.Arc;
+                x = s.X0 + (s.X1 - s.X0) * e;
+                y = (1 - q) * (1 - q) * s.Y0 + 2 * (1 - q) * q * peak + q * q * s.Y1;
+            }
+            else
+            {
+                x = s.X0 + (s.X1 - s.X0) * q;
+                y = s.Y0;
+            }
+            int frame = s.First + (s.Fps > 0f ? (int)((u - start) * w.Seconds * s.Fps) % s.N : 0);
+            if (frame != w.ShownFrame) { w.ShownFrame = frame; w.El.Show(w.Clip, frame); }
+            int px = Mathf.RoundToInt(x), py = Mathf.RoundToInt(y);
+            if (px == w.ShownX && py == w.ShownY) return;
+            w.ShownX = px;
+            w.ShownY = py;
+            w.El.style.left = offX + (px - w.AX) * scale;
+            w.El.style.top = offY + (py - w.AY) * scale;
         }
 
         void SpawnEmber(Ember e)
@@ -296,6 +400,12 @@ namespace Lemrov.Unity.UI
                 e.El.style.width = scale;
                 e.El.style.height = scale;
                 e.ShownX = int.MinValue; // re-place at the new scale
+            }
+            foreach (var wk in walkers)
+            {
+                wk.El.style.width = wk.Px * s;
+                wk.El.style.height = wk.Px * s;
+                wk.ShownX = int.MinValue; // re-place at the new scale
             }
             foreach (var l in loops)
             {

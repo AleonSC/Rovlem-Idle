@@ -34,6 +34,9 @@ namespace Lemrov.Unity.UI
         long summaryStamp;
         int shown = -1; // the tab picked (GameRules.FarmPlotTier); -1 until the first refresh picks your best open tier
 
+        /// <summary>The banner strip at the top; SkillPanel puts the scene's blur behind it, as behind the node groups' heads.</summary>
+        public VisualElement Head { get; private set; }
+
         public FarmField(Game game, SkillDef skill, Toasts toasts)
         {
             this.game = game;
@@ -43,7 +46,7 @@ namespace Lemrov.Unity.UI
             // banner strip: chevron, framed crop, YOUR FIELD, "▬ 3 / 15 PLOTS OPEN", a "1 RIPE" tag, a fading rule,
             // then Plant all and the Harvest all ribbon (the field's main action).
             Root = Ui.Div("node-group", "farm-field");
-            var head = Banner.DimCard("row", "node-group-head", "farm-field-bar");
+            var head = Head = Banner.DimCard("row", "node-group-head", "farm-field-bar");
             head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
             var firstCrop = FirstCrop(skill);
             if (firstCrop != null && firstCrop.Outputs.Count > 0)

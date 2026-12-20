@@ -82,11 +82,14 @@
 }
 .scene-streak.scene-streak-out { translate: 0 -50%; opacity: 1; }
 .scene-streak.scene-streak-pop { scale: 1.12 1.12; }
+/* The farm scene's status ("Next harvest in 4h 5m"): a small banner plank left of the slot icon (.slot-btn: 36px at
+   top 10px, right 10px), centred on it. */
 .scene-caption {
-    position: absolute; right: 12px; top: 8px;
-    padding: 3px 10px; border-radius: 8px;
-    background-color: var(--scrim-panel);
-    font-size: 12px; color: var(--text);
+    position: absolute; right: 54px; top: 16px; height: 24px; max-width: 70%;
+    padding: 0 10px; border-radius: 0; border-width: 1px; border-color: var(--gold-dark);
+    background-color: var(--bg-deep);
+    font-size: 12px; color: var(--text); -unity-text-align: middle-left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .work-scene:hover { border-color: var(--gold-dark); }
 /* Level-up burst on the player (WorkScene.OnLevelUp). The player's centre is (72, 72) in the main lane. */
@@ -267,6 +270,7 @@
 .map-info-reward-slots { flex-wrap: wrap; }
 .map-info-reward { width: 72px; align-items: center; margin: 0 6px 4px 0; }
 .map-info-reward-well { width: 48px; height: 48px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); align-items: center; justify-content: center; }
+.map-info-reward-skill > .map-info-reward-well { border-color: var(--gold-bright); } /* the Abandoned Shack teaches Construction */
 .map-info-reward-well > .banner-well-sprite { width: 32px; height: 32px; }
 .map-info-reward-amount {
     position: absolute; right: -4px; bottom: -6px; padding: 0 4px; margin: 0; font-size: 11px; -unity-font-style: bold;
@@ -611,7 +615,7 @@
 .node-card.active { border-color: var(--gold); background-color: var(--panel-active); }
 .node-card.active > .banner-card-frame { border-color: var(--gold-dark); }
 .node-card.pulse { scale: 0.97 0.97; }
-.node-card.locked { opacity: 0.5; }
+.node-card.locked { opacity: 0.4; }
 .node-card.locked:hover { scale: 1 1; translate: 0 0; border-color: var(--gold-dark); }
 /* Just unlocked (SkillPanel.NodeCard.Refresh): glows for a few seconds after a bounce. */
 .node-card.just-unlocked { border-color: var(--gold-bright); background-color: var(--panel-active); }
@@ -660,6 +664,16 @@
 }
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
 .backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+/* A scene built from layers (FarmBackdrop, SailingBackdrop): UI Toolkit fades each child by its parent's opacity on its
+   own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
+   veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
+.backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
+/* Sailing's scene shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
+.bright-backdrop .backdrop-veil { opacity: 0.55; }
+.bright-backdrop .node-blur { opacity: 0.45; }
+/* Farming's living farm: a little brighter than most (28%), under a stronger veil than Sailing's. */
+.farm-backdrop .backdrop-veil { opacity: 0.72; }
+.farm-backdrop .node-blur { opacity: 0.28; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
 .node-blur {
     position: absolute; display: none;
@@ -668,6 +682,8 @@
     opacity: 0.2; /* as .node-backdrop's */
 }
 .themed .node-blur { display: flex; }
+/* Group headers: a dark veil over their blur so the title reads (SkillPanel.AddBlur). */
+.node-head-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg-deep); opacity: 0.6; }
 /* The eye (SkillPanel.EyeButton): bottom right over the scene; "nodes-hidden" hides the list (kept in place, so
    nothing reflows) and the fold strip. */
 .app .skill-panel .btn.node-eye-btn { position: absolute; right: 6px; bottom: 20px; width: 30px; height: 24px; min-width: 30px; }

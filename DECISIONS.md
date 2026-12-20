@@ -23,6 +23,42 @@ Entry format:
 - Why: asked for "a fancy skill background behind the nodes for the crafting skill ... very detailed ... a night/day
   cycle through the window with a light ray", commented the changes on the mockup, then "build, merge".
 - Rejected: the old plain workshop; the mockup's first sun and moon (a circle round the window) and its sweeping ray.
+## 2026-12-20: Sailing's scene slides from the dock to the sea
+- Decision: leaving port, the harbour slides out of the scene as the open sea slides in (the sea comes from the right;
+  back to port the harbour comes from the left), in place of the cross-fade. Sailing's scene shows brighter, as
+  Farming's (45%; its cards' blurs too), where other skills' scenes show at 20%.
+- Why: "the sailing background is too washed out and the transition from the dock to the sea is not smooth".
+- Rejected: the cross-fade; Sailing as dim as the other scenes.
+
+## 2026-12-20: Construction is learned at the Abandoned Shack
+- Decision: Construction is an unlock skill. Cartography finds the Abandoned Shack (a point of interest); exploring it
+  teaches Construction and makes the shack your home, in ruins. The first four Construction recipes repair it once each,
+  in order (floor, walls, roof, door); furniture and placing open after the last, when the shack becomes the Hall. The
+  shack goes where the Old Barn was (7,10, Cartography 5); the barn moves to the forest east of camp. Approved the
+  mockup (`mockups/construction-unlock`). Builders from old saves keep their house.
+- Why: the house should be claimed, not given or bought; it gives Cartography an early payoff and the house a story.
+  Placement: "put it where the old barn is and move the old barn into the forest spot".
+- Rejected: buying the house with coins; the shack near camp (11,12) or in the forest (12,10). The forest spot (12,10)
+  holds the Ruined Watchtower, so the barn went one tile south, 12,11.
+
+## 2026-12-20: Husbandry's backdrop is the inside of a barn
+- Decision: build `mockups/husbandry-barn` as Husbandry's skill backdrop: a barn with pens of cows, pigs, sheep and hens
+  (all moving), hay lofts, the big door open on the yard with a dirt path and trees, a shelf over the door, pots on the
+  right loft, a ginger barn cat with a daily round (doze, cross the door shelf, at its bowl: look around, eat, look
+  around, lick a paw, go back and lie down), a swallow, and a day/night cycle (the yard, the light shafts, the barn's
+  light, lanterns lit at night).
+- Why: owner asked for "a fancy animated skill background for the husbandry skill... the inside of a barn, with a few
+  pens of animals", then by comments: the cat walking the shelves and jumping to a new shelf over the doorway, its food
+  bowl routine, hens with necks, a day/night cycle, a dirt path and trees, pots instead of sacks, no lone bale, no
+  "weird circles"; then "build the barn backdrop into the game, merge".
+- Rejected: the old pasture at dusk.
+
+## 2026-12-20: Farming's backdrop shows brighter than the others
+- Decision: Farming's living farm shows at 28% strength behind the node list (its cards' blurs too), where the other
+  skills' scenes show at 20%.
+- Why: in game it looked "way too washed out"; after the fix made it as dim as the other scenes, the owner picked
+  "Make farm brighter"; at 45% it was "a little too bright now, it needs that opaque solid color over it", and at 35% "a bit darker still".
+- Rejected: keeping it as dim as the other backdrops.
 
 ## 2026-12-20: Farming's backdrop becomes a living farm
 - Decision: build `mockups/farm-day-night` into the game as Farming's backdrop: an animated farm with the day/night

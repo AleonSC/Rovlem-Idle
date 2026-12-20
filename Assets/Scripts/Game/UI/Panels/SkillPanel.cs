@@ -161,6 +161,16 @@ namespace Lemrov.Unity.UI
                 wip.Add(Banner.Tag("WORK IN PROGRESS", "wip-tag"));
                 wip.Add(Ui.Text("Construction and the Home are new and still changing. Pieces, rooms and numbers may move.", "dim", "small"));
                 Root.Add(wip);
+                // Not learned until the Abandoned Shack is explored (Shack.cs): say where it is.
+                shackLock = Banner.DimCard("skill-shack-lock");
+                var top = Ui.Div("row", "skill-shack-top");
+                top.Add(Banner.Tag("NOT LEARNED", "skill-shack-tag"));
+                top.Add(Ui.Text("Find a place of your own to build in first.", "skill-shack-head"));
+                shackLock.Add(top);
+                shackLock.Add(Ui.Text("An empty shack waits in the fields north-west of camp. Reach Cartography " + ContentDb.ShackLevel
+                    + ", chart the land there and explore the Abandoned Shack: it becomes your home, and you learn Construction.", "dim", "small", "skill-shack-text"));
+                shackLock.Add(Banner.Ribbon(Ui.Btn("Open Cartography", () => { if (Open != null) Open(Cartography.SkillId); }, "btn-primary"), "skill-shack-ribbon"));
+                Root.Add(shackLock);
             }
             BuildHeader(style);
             BuildScene();
@@ -522,8 +532,16 @@ namespace Lemrov.Unity.UI
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
-                if (skill.Id == "sailing") sailing = new SailingBackdrop(backdrop);
-                if (skill.Id == "farming") farm = new FarmBackdrop(backdrop);
+                if (skill.Id == "sailing")
+                {
+                    sailing = new SailingBackdrop(backdrop);
+                    nodeArea.AddToClassList("bright-backdrop"); // the owner wants the sea brighter too
+                }
+                if (skill.Id == "farming")
+                {
+                    farm = new FarmBackdrop(backdrop);
+                    nodeArea.AddToClassList("farm-backdrop"); // the owner wants the farm a little brighter than other scenes
+                }
                 windowLight = WindowLight.Load("BackdropLight", skill.Id);
                 if (windowLight != null)
                 {
@@ -591,6 +609,8 @@ namespace Lemrov.Unity.UI
                     foreach (var c in cards) AddBlur(c.Root, blurTex);
                     foreach (var g in groups) AddBlur(g.Head, blurTex);
                     if (questHead != null) AddBlur(questHead, blurTex);
+                    if (farmField != null) AddBlur(farmField.Head, blurTex);
+                    if (penField != null) AddBlur(penField.Head, blurTex);
                 }
             }
             nodeArea.Add(scroll);
@@ -764,6 +784,13 @@ namespace Lemrov.Unity.UI
                 tall.pickingMode = PickingMode.Ignore;
                 tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 host.Insert(twin != null ? 2 : 1, tall);
+            }
+            if (host.ClassListContains("node-group-head"))
+            {
+                // A dark veil over the header's blurred scene, so its title reads (.node-head-veil in skills.uss).
+                var veil = Ui.Div("node-head-veil");
+                veil.pickingMode = PickingMode.Ignore;
+                host.Insert(1 + (twin != null ? 1 : 0) + (tall != null ? 1 : 0), veil);
             }
             blurs.Add(new Blur { El = el, Twin = twin, Tall = tall, Host = host });
             SizeLava(el); // Smithing: the scene as AlignLavaShaft last placed it (nothing until then)
@@ -1076,8 +1103,14 @@ namespace Lemrov.Unity.UI
             e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, lavaX);
         }
 
+        /// <summary>Opens a sidebar panel by key (the Construction lock card's Open Cartography).</summary>
+        public Action<string> Open;
+        /// <summary>Construction: the "not learned" card, shown until the Abandoned Shack is explored.</summary>
+        VisualElement shackLock;
+
         public override void Refresh()
         {
+            if (shackLock != null) Ui.Show(shackLock, !Shack.Learned(game.State));
             RefreshBackdrop();
             RefreshPatronBackdrop();
             AlignLavaShaft();

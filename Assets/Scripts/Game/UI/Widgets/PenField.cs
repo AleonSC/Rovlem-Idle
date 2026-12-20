@@ -34,6 +34,9 @@ namespace Lemrov.Unity.UI
         long summaryStamp, penStamp;
         int shown = -1;
 
+        /// <summary>The banner strip at the top; SkillPanel puts the scene's blur behind it, as behind the node groups' heads.</summary>
+        public VisualElement Head { get; private set; }
+
         public PenField(Game game, SkillDef skill, Toasts toasts)
         {
             this.game = game;
@@ -42,7 +45,7 @@ namespace Lemrov.Unity.UI
             // The head, like Farming's field: chevron, framed first animal, YOUR PENS, "▬ 2 / 12 SLOTS OPEN", the
             // next-harvest tag and a fading rule. It folds the pens (saved).
             Root = Ui.Div("node-group", "farm-field", "pen-field");
-            var head = Banner.DimCard("row", "node-group-head", "farm-field-bar");
+            var head = Head = Banner.DimCard("row", "node-group-head", "farm-field-bar");
             head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
             foreach (var n in skill.Nodes)
                 if (n.Animal) { head.Add(Banner.Frame(Art.Sprite(Art.Node(n), 0, n.Name, "icon-small"), "node-group-frame")); break; }

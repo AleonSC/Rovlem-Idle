@@ -111,6 +111,11 @@ namespace Lemrov.Unity.UI
                 flies.Add(new Fly { S = Add("firefly"), X = r.Next(10, SceneW - 10), Y = r.Next(100, 133), Phase = (float)r.NextDouble() * 6.28f });
             mist[0] = Add("mist_0"); mist[1] = Add("mist_1");
             vignette = Add("vignette");
+            // The layers at full strength under one veil, not each faded by the backdrop's opacity (.backdrop-veil).
+            host.style.opacity = 1f;
+            var veil = Ui.Div("backdrop-veil");
+            veil.pickingMode = PickingMode.Ignore;
+            host.Add(veil);
         }
 
         void LoadSpec()
