@@ -308,7 +308,8 @@ def cartography(rng):
 
 
 def farming(rng):
-    """Farmland at sunrise: a red barn and silo, crop rows, a fence, a scarecrow, a round hay bale and pumpkins."""
+    """Farmland at sunrise: a red barn and silo, crop rows, a fence, a scarecrow, a round hay bale and pumpkins. No longer
+    the game's (farm_backdrop.py is): mockups/farm-day-night shows it beside the new one."""
     img = Image.new("RGBA", (W, H))
     vgrad(img, "#26324a", "#5a4a3a")
     d = ImageDraw.Draw(img)
