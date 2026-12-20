@@ -242,7 +242,25 @@ namespace Lemrov.Save
                 [22] = SpyglassesToGear,
                 // v23 -> v24: the world map grows to 60x45 with the old map (Homeland) in its middle: tile numbers move.
                 [23] = BigWorldMap,
+                // v24 -> v25: Construction is learned at the Abandoned Shack (Shack.cs). Anyone who already trained it or
+                // furnished a house keeps it: the shack counts as explored and fully repaired.
+                [24] = ShackForBuilders,
             };
+
+        /// <summary>v24 -> v25: a save with Construction XP or a furnished house gets the Abandoned Shack explored and repaired.</summary>
+        static void ShackForBuilders(Dictionary<string, object> d)
+        {
+            var skills = Json.GetObject(d, "skills");
+            var con = skills != null ? Json.GetObject(skills, Home.SkillId) : null;
+            bool built = (con != null && Json.GetDouble(con, "xp") > 0) || Json.GetObject(d, "home") != null;
+            if (!built) return;
+            var map = Json.GetObject(d, "map");
+            if (map == null) d["map"] = map = new Dictionary<string, object>();
+            var pois = Json.GetArray(map, "pois");
+            if (pois == null) map["pois"] = pois = new List<object>();
+            if (!pois.Contains(Shack.PoiId)) pois.Add(Shack.PoiId);
+            d["shackRepairs"] = (long)Shack.RepairCount;
+        }
 
         /// <summary>v22 -> v23: each Cartography tool upgrade owned (cartography_tool_X) becomes the item spyglass_X. The
         /// best goes in the weapon slot of the Cartography gear set (worn if you wear that set, else its active loadout),

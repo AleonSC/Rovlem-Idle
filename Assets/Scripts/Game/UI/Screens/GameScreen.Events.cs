@@ -116,6 +116,25 @@ namespace Lemrov.Unity.UI
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, tex, 8f);
         }
 
+        /// <summary>The Abandoned Shack (Shack.cs): exploring it teaches Construction (the rare-find moment); each repair a toast.</summary>
+        void OnShack(ActionCompletedInfo info)
+        {
+            if (game.IsSimulating) return; // the welcome-back window covers time away
+            var icon = Art.Skill(Home.SkillId);
+            if (info.PoiExplored && info.Poi != null && info.Poi.Id == Shack.PoiId)
+            {
+                const string sub = "The Abandoned Shack is yours  ·  open Home to fix it up";
+                if (Settings.RareMoments) rareFindFx.Play(new RareFindFx.Find { Icon = icon, Heading = "NEW SKILL!", Name = "Construction", Tone = "rare-orb", Sub = sub });
+                else toasts.Show("New skill: Construction! " + sub, "toast-accent", null, icon, 8f);
+            }
+            if (!info.Repaired) return;
+            var node = game.Content.Node(Home.SkillId, info.NodeId);
+            string name = node != null ? node.Name : info.NodeId;
+            if (Shack.Repaired(game.State))
+                toasts.Show(name + ": the shack is fixed up. It's your Hall now: furnish it from Home", "toast-accent", null, Art.Skill("home"), 8f);
+            else toasts.Show(name + ": done (" + game.State.ShackRepairs + "/" + Shack.RepairCount + " repairs)", "toast-info", null, icon);
+        }
+
         /// <summary>Sailing charted water that reaches land across the sea: the fog lifts off it (Cartography.Landfall).</summary>
         void OnLandfall(ActionCompletedInfo info)
         {

@@ -286,6 +286,14 @@ namespace Lemrov.Unity.UI
             infoRewardSlots.Clear();
             if (poi == null) return;
             Ui.SetText(infoRewardNote, explored ? "found" : "one-time");
+            if (poi.Id == Shack.PoiId) // the shack teaches Construction and becomes your home (Shack.cs)
+            {
+                var learn = RewardSlot(Art.Skill(Home.SkillId), "", "Learn Construction");
+                learn.AddToClassList("map-info-reward-skill");
+                HoverCard.Attach(learn, WikiKind.Skill, Home.SkillId);
+                infoRewardSlots.Add(learn);
+                infoRewardSlots.Add(RewardSlot(Art.Skill("home"), "", "A home"));
+            }
             foreach (var d in poi.Reward)
             {
                 var item = game.Content.Item(d.ItemId);

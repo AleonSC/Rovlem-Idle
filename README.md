@@ -693,6 +693,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
+  The Abandoned Shack (`Core/Home/Shack.cs`, `HomePanel.Shack.cs`): Construction is learned by exploring its point of
+  interest (`Shack.PoiId`; `Shack.Learned`). `Shack.CheckLock` (called from `Ranks.CheckNode`) locks every Construction
+  recipe before that, the repairs out of order or once done, and furniture until `Shack.Repaired`. Repairs are nodes
+  with `NodeDef.Repair` 1..4 and no outputs; `SkillAction` calls `Game.RepairShack`, which moves `GameState.ShackRepairs`
+  (saved as `shackRepairs`) and stops the action. The Hall shows `Art/Home/room_shack_<repairs>` until repaired.
 
 ### Goals and collection
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)` with the real time it took
@@ -1026,8 +1031,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Sailing's bars (`DayLight.Seas`: the harbour and each voyage's `bg_<node>`) are drawn in daylight colours, so they
     grade by `LandGrade`/`WaterGrade` (as drawn by day) instead; `anim.py` `check_sea_daylight` fails the build if a
     bar's sky drifts from its spec.
-  - Window light (`WindowLight.cs`; Inscription, Cooking): an indoor scene where only the windows follow the time of day (their
+  - Window light (`WindowLight.cs`; Inscription, Cooking, Husbandry): an indoor scene where only the windows follow the time of day (their
     sky, the sun or moon arcing across them, and the light rays they cast, swinging with it; `Tools/ArtGen/art/library.py`; Cooking's pantry has one round window and one ray, `art/pantry.py`).
+    Husbandry's barn (`art/barn.py`) changes all over (the yard through the door, the shafts, the lanterns, the barn's
+    light), so it is in `LIGHT_ONLY` (`art/backdrops.py`): its still keeps only what never changes and both leave out
+    the pens' loops, so no pixel is drawn twice under the backdrop's opacity.
     A new one: add its scene to `WINDOW_LIGHT` (`art/backdrops.py`) and its bar to `BAR_LIGHT` (anim.py).
     Drawn whole every half hour: `Anim/bglight_<skill>_<00..47>` (`WorkScene.TickWindowLight` puts the hour's frame on
     the tiles and fades the next in on the glow tiles) and `Art/BackdropLight/<skill>_<00..47>` (the skill backdrop's
@@ -1090,7 +1098,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books;
   Smithing's rising embers (`embers`: sparks BackdropFx moves itself), flowing river, pouring lava falls, turning wheel
-  and climbing buckets: `loop` grids (`Clip.LoadGrid`, kept
+  and climbing buckets; Husbandry's animals, one loop per pen, with walkers (`walker`/`step`: a sprite BackdropFx moves
+  round a path, the barn cat and a swallow) and a `daytint` that tints loops and walkers by the hour: `loop` grids (`Clip.LoadGrid`, kept
   within Unity's 2048 px import size) cut from the scene drawn frame by frame, all on one clock. Each loop holds only
   the pixels that move (where boxes overlap, the one drawn last) and the still has those pixels cut out: the backdrop's
   opacity applies to every layer, so a pixel drawn twice would show a ghost,
@@ -1120,7 +1129,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the `owl`, `firefly` sprites and a falling star (`shooting`). The cards' blur (`BackdropBlur/farming`) is the farm by day
   without the hens, tinted for the hour. Both layered scenes (Sailing, Farming) set their backdrop to full opacity and end
   with a `.backdrop-veil` (80% of `--bg`): UI Toolkit fades each child by its parent's opacity on its own, so layers at
-  the backdrop's 0.2 would show through each other and wash the scene out. Farming's shows brighter (`.bright-backdrop`
+  the backdrop's 0.2 would show through each other and wash the scene out. Farming's shows brighter (`.farm-backdrop`
   on the node area: a lighter veil and stronger card blurs).
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
@@ -1140,7 +1149,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 - Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a
-  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`) and `Skills/home`.
+  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`; the shack's stages
+  `room_shack_0..3` by `room_shack`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
 
 ## Adding things
 **New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,

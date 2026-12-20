@@ -270,6 +270,7 @@
 .map-info-reward-slots { flex-wrap: wrap; }
 .map-info-reward { width: 72px; align-items: center; margin: 0 6px 4px 0; }
 .map-info-reward-well { width: 48px; height: 48px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); align-items: center; justify-content: center; }
+.map-info-reward-skill > .map-info-reward-well { border-color: var(--gold-bright); } /* the Abandoned Shack teaches Construction */
 .map-info-reward-well > .banner-well-sprite { width: 32px; height: 32px; }
 .map-info-reward-amount {
     position: absolute; right: -4px; bottom: -6px; padding: 0 4px; margin: 0; font-size: 11px; -unity-font-style: bold;
@@ -667,9 +668,12 @@
    own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
    veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
 .backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
-/* Farming's living farm shows brighter than the other scenes (35%), its cards' blurs to match (SkillPanel). */
-.bright-backdrop .backdrop-veil { opacity: 0.65; }
-.bright-backdrop .node-blur { opacity: 0.35; }
+/* Sailing's scene shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
+.bright-backdrop .backdrop-veil { opacity: 0.55; }
+.bright-backdrop .node-blur { opacity: 0.45; }
+/* Farming's living farm: brighter than most (35%), under a stronger veil than Sailing's. */
+.farm-backdrop .backdrop-veil { opacity: 0.65; }
+.farm-backdrop .node-blur { opacity: 0.35; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
 .node-blur {
     position: absolute; display: none;

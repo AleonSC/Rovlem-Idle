@@ -30,7 +30,7 @@ from art.farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, orcha
 from art.foraging import TEAS  # noqa: F401 (used by anim.py)
 from art.devotion import INCENSE, PYRE_WOODS  # noqa: F401 (used by anim.py)
 from art.herblore import POTIONS  # noqa: F401 (used by anim.py)
-from art.construction import BUILD_IDS  # noqa: F401 (used by anim.py)
+from art.construction import BUILD_IDS, REPAIRS  # noqa: F401 (used by anim.py)
 from art.inscription import GLYPHS  # noqa: F401 (used by anim.py)
 from art.ranged_magic import ARROWS  # noqa: F401 (used by anim.py)
 from art.style_armour import LEATHER, ROBES  # noqa: F401 (used by anim.py)

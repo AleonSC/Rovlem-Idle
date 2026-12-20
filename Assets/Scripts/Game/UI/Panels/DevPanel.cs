@@ -223,6 +223,7 @@ namespace Lemrov.Unity.UI
             prog.Add(Shortcut(Art.Skill("statistics"), "Master every skill", "Top level and rank in all.", "Master", () => game.DevMasterAll()));
             prog.Add(Shortcut(Art.Skill("hall"), "Open the Reaper's Hall", "Skips Beyond the Tear.", "Open", () => game.DevOpenHall()));
             prog.Add(Shortcut(Art.Skill("trading"), "Open the Trading Post", "Charts and explores its site on the map (no reward).", "Open", () => game.DevOpenTradingPost()));
+            prog.Add(Shortcut(Art.Skill("home"), "Claim the shack", "Explores the Abandoned Shack and does its repairs (no reward).", "Claim", () => { game.State.MapCharted.Add(game.Content.Poi(Shack.PoiId).Tile); game.DevClaimShack(); }));
             cards.Add(prog);
 
             var tut = Group("Tutorial", "guide steps", false);

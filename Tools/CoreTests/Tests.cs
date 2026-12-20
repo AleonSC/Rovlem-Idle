@@ -157,6 +157,7 @@ static partial class Tests
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
         Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);
         Run("Home: decor bought with coins, used in any room", HomeDecor);
+        Run("Home: the Abandoned Shack teaches Construction; repairs in order, then furniture", HomeShack);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Cartography: the tile queue", CartographyQueue);
@@ -372,6 +373,7 @@ static partial class Tests
         // AreasOpenInOrder and the Ranks tests cover the locks (pass masters: false).
         var g = new Game(content, GameState.CreateNew("p1", "Test", T0), new SystemRng(seed));
         g.DevOpenAllAreas();
+        g.DevClaimShack(); // Construction learned and the house repaired; the Shack tests cover the locks
         if (masters) AllMasters(g);
         return g;
     }

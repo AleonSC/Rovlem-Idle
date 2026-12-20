@@ -16,9 +16,28 @@ namespace Lemrov
             InvalidateStats(); // ribbons change damage
         }
 
+        /// <summary>Construction: a repair of the Abandoned Shack is done (Shack.cs). The last one makes it the Hall.</summary>
+        internal void RepairShack(NodeDef node, ActionCompletedInfo info)
+        {
+            if (node.Repair != State.ShackRepairs + 1) return;
+            State.ShackRepairs = node.Repair;
+            info.Repaired = true;
+            HomeChanged();
+        }
+
+        /// <summary>Dev tool: the Abandoned Shack explored (Construction learned) and fully repaired.</summary>
+        public void DevClaimShack()
+        {
+            State.PoisExplored.Add(Shack.PoiId);
+            State.PoiProgress.Remove(Shack.PoiId);
+            State.ShackRepairs = Shack.RepairCount;
+            HomeChanged();
+        }
+
         /// <summary>Puts one piece from the bank into a room at a column. Returns why not, or null when placed.</summary>
         public string PlaceFurniture(string roomId, string itemId, int col)
         {
+            if (!Shack.Repaired(State)) return "Repair the shack first.";
             if (State.Bank.Count(itemId) <= 0) return "You have none in the bank.";
             var why = Home.PlaceProblem(Content, State, roomId, itemId, col);
             if (why != null) return why;
