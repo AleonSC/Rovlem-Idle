@@ -21,7 +21,6 @@ namespace Lemrov.Unity.UI
         readonly FoodBox foodBox;
         readonly ReaperCard reaper;
         readonly List<FightView> fightViews = new List<FightView>();
-        readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         readonly List<MonsterOdds> oddsViews = new List<MonsterOdds>();
 
         /// <summary>A monster card's fight controls: the card (gold and glowing while you fight it, dim otherwise), the Fight
@@ -33,35 +32,64 @@ namespace Lemrov.Unity.UI
             public Button Fight, Retreat;
         }
 
-        /// <summary>A monster card's live parts: the LV tag, and your odds over its odds.</summary>
+        /// <summary>A monster card's live parts: the LV tag, the tale of the tape (you left, it right: hit chance, damage,
+        /// speed; a gem marks the side with the edge) and the monster's HP while you fight it.</summary>
         sealed class MonsterOdds
         {
             public MonsterDef Monster;
-            public Label Level, YouHit, YouSub, ItHit, ItSub;
+            public Label Level;
+            public TapeRow Hit, Damage, Speed;
             /// <summary>The armour tier tag on the portrait's bottom edge (null if the monster needs none) and its text.</summary>
             public VisualElement Armour;
             public Label ArmourText;
-            public Bar YouBar, ItBar;
+            public Bar Hp;
+            public Label HpText;
+        }
+
+        /// <summary>One line of the tale of the tape: your value, the label in the middle, its value.</summary>
+        sealed class TapeRow
+        {
+            public VisualElement Root, YouSide, ItSide;
+            public Label You, It;
+
+            /// <summary>Sets both values; <paramref name="edge"/> &gt; 0 marks you, &lt; 0 it, 0 neither.</summary>
+            public void Set(string you, string it, int edge, string hint)
+            {
+                Ui.SetText(You, you);
+                Ui.SetText(It, it);
+                YouSide.EnableInClassList("edge", edge > 0);
+                ItSide.EnableInClassList("edge", edge < 0);
+                HoverCard.Hint(Root, hint);
+            }
         }
 
         /// <summary>By <see cref="Matchup"/>: the monster's level against your combat level.</summary>
         static readonly string[] MatchupClasses = { "matchup-within", "matchup-stretch", "matchup-beyond" };
 
-        /// <summary>One row of a monster card's odds box: icon, "You hit" / "It hits", a bar of the hit chance, the chance
-        /// in bold, and a dim line at the end ("every 2.4s" / "max 3 dmg").</summary>
-        static VisualElement VersusSide(string who, string side, UnityEngine.Texture2D icon, string tone, out Label hit, out Bar bar, out Label sub)
+        /// <summary>A line of the tale of the tape: "[gem] 61%   [icon] HIT CHANCE   50% [gem]".</summary>
+        static TapeRow Tape(VisualElement tape, UnityEngine.Texture2D icon, string label)
         {
-            var row = Ui.Div("versus-side", "versus-" + side);
-            row.Add(Art.Sprite(icon, 0, who, "versus-icon"));
-            row.Add(Ui.Text(who, "versus-who"));
-            bar = new Bar("versus-bar", tone);
-            row.Add(bar);
-            hit = Ui.Text("", "versus-hit");
-            row.Add(hit);
-            sub = Ui.Text("", "versus-sub");
-            row.Add(sub);
-            return row;
+            var r = new TapeRow { Root = Ui.Div("row", "tape-row") };
+            r.YouSide = Ui.Div("row", "tape-side", "tape-you");
+            r.You = Ui.Text("", "tape-value");
+            r.YouSide.Add(r.You);
+            r.YouSide.Add(Banner.Gem("tape-gem"));
+            r.Root.Add(r.YouSide);
+            var mid = Ui.Div("row", "tape-label");
+            mid.Add(Art.Sprite(icon, 0, label, "tape-icon"));
+            mid.Add(Ui.Text(label.ToUpperInvariant(), "tape-label-text"));
+            r.Root.Add(mid);
+            r.ItSide = Ui.Div("row", "tape-side", "tape-it");
+            r.ItSide.Add(Banner.Gem("tape-gem"));
+            r.It = Ui.Text("", "tape-value");
+            r.ItSide.Add(r.It);
+            r.Root.Add(r.ItSide);
+            tape.Add(r.Root);
+            return r;
         }
+
+        /// <summary>"1-11", or "4" when both ends match.</summary>
+        static string Range(int min, int max) { return min == max ? min.ToString() : min + "-" + max; }
 
         /// <summary>A monster stat chip: icon, the number in bold, a dim label ("HP").</summary>
         static VisualElement StatChip(UnityEngine.Texture2D icon, string value, string label, string kind, string hint)
@@ -420,6 +448,7 @@ namespace Lemrov.Unity.UI
             stats.Add(StatChip(Art.Skill(SkillIds.Hitpoints), Format.Whole(m.Hitpoints), "HP", "hp", "Its hitpoints"));
             stats.Add(StatChip(Art.Skill(SkillIds.Melee), m.AttackLevel.ToString(), "ATK", "atk", "Its attack level: how often it hits you"));
             stats.Add(StatChip(Art.Load("Talents", "evasion"), m.DefenceLevel.ToString(), "DEF", "def", "Its defence level: how often you miss it"));
+            stats.Add(StatChip(Art.Load("Ui", "icon_xp"), "+" + Format.Whole(CombatFormulas.XpPerKill(m)), "XP", "xp", "XP for each kill"));
             headCol.Add(stats);
             head.Add(headCol);
             head.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
@@ -447,17 +476,27 @@ namespace Lemrov.Unity.UI
             applyFold(!Settings.IsOpen(foldKey, true));
             card.Add(head);
 
-            var versus = Ui.Div("monster-versus");
-            versus.Add(VersusSide("You hit", "you", Art.Skill(SkillIds.Melee), "tone-good", out odds.YouHit, out odds.YouBar, out odds.YouSub));
-            versus.Add(VersusSide("It hits", "it", Art.Skill(SkillIds.Hitpoints), "tone-danger", out odds.ItHit, out odds.ItBar, out odds.ItSub));
-            card.Add(versus);
+            // Tale of the tape: YOU · VS · IT, then hit chance, damage and speed for both sides (values in Refresh).
+            var tape = Ui.Div("monster-tape");
+            var tapeHead = Ui.Div("row", "tape-head");
+            tapeHead.Add(Ui.Text("YOU", "tape-head-you"));
+            tapeHead.Add(Ui.Text("VS", "tape-head-vs"));
+            tapeHead.Add(Ui.Text("IT", "tape-head-it"));
+            tape.Add(tapeHead);
+            odds.Hit = Tape(tape, Art.Load("Talents", "accuracy"), "Hit chance");
+            odds.Damage = Tape(tape, Art.Load("Talents", "maxhit"), "Damage");
+            odds.Speed = Tape(tape, Art.Load("Talents", "speed"), "Speed");
+            card.Add(tape);
 
-            var timer = new ActionTimer("tone-gold", "monster-kill-timer");
-            card.Add(timer);
-            monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
+            // While you fight it: its HP.
+            odds.Hp = new Bar("monster-hp-bar").Ease(true);
+            odds.HpText = Ui.Text("", "monster-hp-text");
+            odds.Hp.Add(odds.HpText);
+            Ui.Show(odds.Hp, false);
+            card.Add(odds.Hp);
             oddsViews.Add(odds);
 
-            // Foot: the Loot box left, Fight (the main action) or Retreat (plain, while fighting) right.
+            // Foot, as on a skill node: the Loot box across the card, Fight (the main action) or Retreat (while fighting) under it.
             var info = Ui.Div("monster-foot");
             if (m.Drops.Count > 0) info.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops));
             var view = new FightView { Monster = m, Card = card };
@@ -510,24 +549,19 @@ namespace Lemrov.Unity.UI
             gearBarDefence = lo.Gear.Defence;
             // The popup shows the loadout tab picked (the monsters below, the one you fight in).
             game.PreviewLoadout(game.CombatSet, ViewPreset, fillLoadout, 0);
-            foreach (var kv in monsterTimers)
-            {
-                // Time / xp per kill; a kill you can't make shows no time (the threat tag says Deadly).
-                double kill = CombatFormulas.SecondsPerKill(c, st, kv.Key, lo);
-                kv.Value.SetStats(double.IsInfinity(kill) ? 0 : Math.Round(kill, 1), CombatFormulas.XpPerKill(kv.Key));
-            }
             foreach (var o in oddsViews)
             {
                 var m = o.Monster;
                 double hit = CombatFormulas.PlayerHitChance(c, st, m, lo), taken = CombatFormulas.MonsterHitChance(c, st, m, lo);
-                Ui.SetText(o.YouHit, Format.Percent(hit));
-                o.YouBar.Set(hit);
-                Ui.SetText(o.YouSub, "every " + Format.Seconds(CombatFormulas.AttackSecondsVs(c, st, m, lo)));
-                Ui.SetText(o.ItHit, Format.Percent(taken));
-                o.ItBar.Set(taken);
+                o.Hit.Set(Format.Percent(hit), Format.Percent(taken), Math.Sign(Math.Round(hit - taken, 3)),
+                    "You land " + Format.Percent(hit) + " of your swings; it lands " + Format.Percent(taken) + " of its");
+                int youMax = CombatFormulas.PlayerMaxHit(c, st, lo, m);
                 int itMin = CombatFormulas.MonsterMinHit(m, lo), itMax = CombatFormulas.MonsterMaxHit(m, lo);
-                Ui.SetText(o.ItSub, itMin + "-" + itMax + " dmg");
-                HoverCard.Hint(o.ItSub, "It hits for " + itMin + " to " + itMax + " every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo))
+                o.Damage.Set(Range(1, youMax), Range(itMin, itMax), Math.Sign(youMax - itMax),
+                    "A hit of yours does 1 to " + youMax + "; one of its does " + itMin + " to " + itMax);
+                double youSec = CombatFormulas.AttackSecondsVs(c, st, m, lo), itSec = CombatFormulas.MonsterAttackSeconds(m, lo);
+                o.Speed.Set("every " + Format.Seconds(youSec), "every " + Format.Seconds(itSec), Math.Sign(Math.Round(itSec - youSec, 2)),
+                    "You swing every " + Format.Seconds(youSec) + ", it swings every " + Format.Seconds(itSec)
                     + ". You can eat once every " + Format.Seconds(GameRules.EatSeconds) + ".");
                 if (o.Armour != null)
                 {
@@ -537,7 +571,7 @@ namespace Lemrov.Unity.UI
                     o.Armour.EnableInClassList("armour-far", behind >= 2);
                     HoverCard.Hint(o.Armour, ArmourTiers.Hint(m, lo.ArmourTier));
                 }
-                o.ItHit.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m, lo));
+                o.Damage.It.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m, lo));
                 var match = CombatFormulas.MatchupOf(st, m);
                 for (int i = 0; i < MatchupClasses.Length; i++) o.Level.EnableInClassList(MatchupClasses[i], i == (int)match);
             }
@@ -739,10 +773,14 @@ namespace Lemrov.Unity.UI
             RefreshRotation(ca);
             RefreshVitals(ca);
             RefreshLoadoutBar();
-            foreach (var kv in monsterTimers)
+            foreach (var o in oddsViews)
             {
-                bool fighting = ca != null && ca.Monster == kv.Key && ca.MonsterAlive;
-                kv.Value.Set(fighting ? 1 - ca.MonsterHp / kv.Key.Hitpoints : 0);
+                bool fighting = ca != null && ca.Monster == o.Monster;
+                Ui.Show(o.Hp, fighting);
+                if (!fighting) continue;
+                double hp = ca.MonsterAlive ? ca.MonsterHp : 0;
+                o.Hp.Set(hp / o.Monster.Hitpoints);
+                Ui.SetText(o.HpText, ca.MonsterAlive ? Format.Whole(Math.Ceiling(hp)) + " / " + Format.Whole(o.Monster.Hitpoints) + " HP" : "Respawning");
             }
             RefreshRoute(ca);
             scene.IdleArea = selectedArea;
