@@ -340,7 +340,9 @@ namespace Lemrov
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 3.2, 34, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
             Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 3.5, 42, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starforged";
             Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
-            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 4.5, 64, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
+            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 14.5, 206, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
+            // RecipePace times bars off mining their ore (coal is fuel and doesn't count). Astralite ore comes only from
+            // the Rift Vein, behind a quest, so pacing skips it and its bar keeps the time written here.
             foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil
             // Gear, ordered by level, after the bars they need. Time and XP come from smelting the bars (ForgePace).
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 0, 0, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;

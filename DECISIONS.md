@@ -18,6 +18,8 @@ Entry format:
   lockpicks, nails and workplaces.
 - Why: owner asked "Does it make sense that a sword takes less time to make than the bar it's made from?" and said yes
   to rebalancing so forged items take at least as long as the bars they use.
+- Follow-up: coal no longer counts toward a bar's smelt time (it's fuel), so steel and the other coal alloys stop
+  being 2-3x slower than the tiers around them. Owner: "I don't want steel to take that long in general".
 
 ## 2026-12-19: Shop tabs: "Buy items" becomes "Skills", gear sits with its skill
 - Decision: the shop's Buy items tab is renamed Skills. All gear lives under its skill: the combat training sword and

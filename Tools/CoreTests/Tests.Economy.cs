@@ -1311,6 +1311,15 @@ static partial class Tests
         Check(Math.Abs(bronze.ActionSeconds - gather * GameRules.GatherAhead) < 0.06, "bronze takes " + bronze.ActionSeconds + "s for " + gather + "s of mining");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
+        // Coal is fuel: steel (iron + coal) smelts as fast as iron, and each armour metal's bar takes no less time than the one before.
+        Check(content.Node("smithing", "smelt_steel").ActionSeconds == content.Node("smithing", "smelt_iron").ActionSeconds, "coal adds no time to steel");
+        double prev = 0;
+        foreach (var m in new[] { "copper", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
+        {
+            double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
+            Check(t >= prev, m + " bar takes " + t + "s, the one before " + prev + "s");
+            prev = t;
+        }
     }
 
     /// <summary>

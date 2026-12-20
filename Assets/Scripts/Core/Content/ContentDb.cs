@@ -137,7 +137,7 @@ namespace Lemrov
         /// <summary>
         /// Times every recipe that uses gathered materials off its inputs: its action takes GatherAhead times the seconds
         /// the best base node open at its level (or the lowest one, if none is open yet) needs to gather them, summed
-        /// over its gathered inputs (other inputs, like bars, don't count). XP per action and an explicit proficiency XP
+        /// over its gathered inputs (other inputs, like bars, and coal, the furnace's fuel, don't count). XP per action and an explicit proficiency XP
         /// scale with the time, so XP per hour stays as written. Quest nodes and plots keep their times.
         /// </summary>
         static void RecipePace(GameContent c)
@@ -151,6 +151,7 @@ namespace Lemrov
                     double gather = 0;
                     foreach (var i in n.Inputs)
                     {
+                        if (i.ItemId == "coal") continue; // fuel: burnt in the furnace, it doesn't add to a bar's time
                         double per = GatherSecondsPerItem(c, i.ItemId, n.LevelRequired);
                         if (per > 0) gather += i.Count * per;
                     }

@@ -75,7 +75,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
   best base node open at its level needs to gather its inputs (bronze: 2.75 s copper + 2.75 s tin → 6.9 s), so an hour of
   gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
-  Inputs that aren't gathered (bars, totems) don't count; quest nodes keep their times. Big crafts are long on purpose.
+  Inputs that aren't gathered (bars, totems) don't count, nor does coal (furnace fuel, so alloys smelt like their ore); quest nodes keep their times. Big crafts are long on purpose.
   Test: `RecipePace`. Smithing recipes made from bars are paced after it (`GameRules.ForgePace`, `ContentDb.ForgePace`):
   they take ForgePace times the seconds of smelting their bars and pay ForgePace times the bars' smelting XP; their
   written time and XP are placeholders. Test: `ForgePace`.

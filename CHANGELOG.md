@@ -4,7 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
-- Smithing: forging now takes as long as smelting the bars it uses, and pays the same XP per bar as smelting them. A sword takes as long as one bar (a Steel Sword was 2.5s, now 20.3s), a platebody as long as five (Steel Platebody 4.5s → 101.5s). Lockpicks, nails and the workplaces (Tool Chest, Mine Cart...) follow the same rule. Mining, smelting and forging a piece earns about the same XP per hour as before; forging bars you already have is slower than it was
+- Smithing: coal no longer slows smelting, so Steel, Duskite, Starforged and Aurorite bars smelt about as fast as the bars around them (Steel 20.3s → 6.6s, Duskite 21.9s → 8.1s, Starforged 30.9s → 10.3s, Aurorite 21.6s → 12.2s; XP per hour unchanged, so less XP per bar). Astralite Bars take 14.5s (was 11.7s) so they stay the slowest
+- Smithing: forging now takes as long as smelting the bars it uses, and pays the same XP per bar as smelting them. A sword takes as long as one bar (a Steel Sword was 2.5s, now 6.6s), a platebody as long as five (Steel Platebody 4.5s → 33s). Lockpicks, nails and the workplaces (Tool Chest, Mine Cart...) follow the same rule. Mining, smelting and forging a piece earns about the same XP per hour as before; forging bars you already have is slower than it was
 
 ## 2026-12-19
 
