@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Cartography reward slots
+- Decision: the drawer's point-of-interest rewards become a REWARD section title ("one-time", "found" once explored)
+  over item slots: the icon in a well, the amount on a gold badge, the name under it, the XP as the last slot.
+- Why: owner: "make the 'rewards' section look better".
+
 ## 2026-12-20: Cartography drawer clicks work faster
 - Decision: while the drawer's tile is the one being surveyed or explored, a click anywhere on the drawer works faster,
   like its Survey Faster ribbon.
