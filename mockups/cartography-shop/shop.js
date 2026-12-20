@@ -1,4 +1,4 @@
-/* Shop · Skills tab · Cartography, with a new MAP ROOM column of cartography-only upgrades (landscape boxes, as built). */
+/* Shop · Skills tab · Cartography, with cartography-only upgrades added under Upgrades (landscape boxes, as built). */
 const ACT=['cartography','Cartography · Survey Grassland','#c2a05a',48];
 const G='#d9ad55',GB='#f3cd75',RED='#ff7a6e',OK='#79a85a';
 gather.find(s=>s[0]=='cartography')[2]=42; gather.find(s=>s[0]=='cartography')[3]=35;
@@ -30,24 +30,21 @@ const box=(o)=>{
  </div>`;};
 const col=(c,hl)=>`<div class="bc dim" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:5px;${hl?'border-color:'+G:''}"><div style="display:contents">${c}</div></div>`;
 
-const UP=colHead('UPGRADES','1 NEW')
- +box({head:['Tools','2 / 5 owned'],kick:'NEXT',ic:'cartography_tool_steel',n:'Steel Spyglass',d:'+10% Cartography speed, stacking with your other tools',lv:40,lvOk:1,nw:1,mat:['bar_steel','120 / 100','1',''],buy:'BUY 10Kg',ok:1,
+const UP=colHead('UPGRADES','3 NEW')
+ +box({head:['Tools','2 / 5 owned'],kick:'NEXT',ic:'cartography_tool_steel',n:'Steel Spyglass',d:'+10% Cartography speed and tiles need 3% fewer surveys to chart, stacking with your other spyglasses',lv:40,lvOk:1,nw:1,mat:['bar_steel','120 / 100','1',''],buy:'BUY 10Kg',ok:1,
    strip:[['cartography_tool_bronze','Bronze','o'],['cartography_tool_iron','Iron','o'],['cartography_tool_steel','Steel','n'],['cartography_tool_duskite','Duskite','l'],['cartography_tool_starsteel','Starsteel','l']]})
- +box({ic:'knowhow',n:'Cartography Encyclopedia',d:'+5% Cartography speed per level',track:[8,20],buy:'BUY 5.5Kg',ok:1});
+ +box({ic:'knowhow',n:'Cartography Encyclopedia',d:'+5% Cartography speed per level',track:[8,20],buy:'BUY 5.5Kg',ok:1})
+ +box({ic:'signal_flags',n:'Signal Flags',d:'Points of interest need 8% fewer surveys to explore per level',lv:20,lvOk:1,track:[2,5],buy:'BUY 20.5Kg',ok:1})
+ +box({ic:'drafting_table',n:'Drafting Table',d:'+2.5% chance per level that a Map table draw makes two',lv:25,lvOk:1,nw:1,track:[0,10],buy:'BUY 6Kg',ok:1})
+ +box({ic:'fixative_ink',n:'Fixative Ink',d:'+2% chance per level to keep a Map table draw\'s materials',lv:25,lvOk:1,nw:1,track:[0,10],buy:'BUY 5Kg',ok:1});
 const CREW=colHead('CREW','')
  +box({head:['Workers','0 / 4 hired'],kick:'NEXT',ic:'worker2',n:'Hire a second scout',d:'Second scout works alongside you: 2x Cartography items. Workers give no XP',lv:60,lock:'Needs Cartography 60',
    strip:[['worker2','2×','n'],['worker3','3×','l'],['worker4','4×','l'],['worker5','5×','l']]})
  +box({ic:'foreman',n:'Head Surveyor',d:'Keeps your scouts surveying a land you pick while you train something else. No XP',lv:75,lock:'Needs a second scout'});
-const MAP=colHead('MAP ROOM','3 NEW')
- +box({head:['Surveyor\'s Chain','1 / 3 owned'],kick:'NEXT',ic:'chain_brass',n:'Brass Chain',d:'Tiles need 5% fewer surveys to chart, stacking with your other chains',lv:35,lvOk:1,nw:1,mat:['bar_bronze','80 / 50','1',''],buy:'BUY 40Kg',ok:1,
-   strip:[['chain_hemp','Hemp','o'],['chain_brass','Brass','n'],['chain_duskite','Duskite','l']]})
- +box({ic:'signal_flags',n:'Signal Flags',d:'Points of interest need 8% fewer surveys to explore per level',lv:20,lvOk:1,track:[2,5],buy:'BUY 20.5Kg',ok:1})
- +box({ic:'drafting_table',n:'Drafting Table',d:'+2.5% chance per level that a Map table draw makes two',lv:25,lvOk:1,nw:1,track:[0,10],buy:'BUY 6Kg',ok:1})
- +box({ic:'fixative_ink',n:'Fixative Ink',d:'+2% chance per level to keep a Map table draw\'s materials',lv:25,lvOk:1,nw:1,track:[0,10],buy:'BUY 5Kg',ok:1});
 const GEAR=colHead('GEAR','')
  +box({ic:'outfit_cartography',n:'Explorer Outfit',d:'+5% Cartography XP while worn. Fills the body, legs and feet',owned:1})
  +box({ic:'gloves_cartography',n:'Explorer\'s Gloves',d:'25% chance a survey counts twice towards charting',lv:99,lock:'Needs Cartography 99'});
-const cols=`<div style="flex:1;min-height:0;display:flex;gap:12px">${col(UP)}${col(CREW)}${col(MAP,1)}${col(GEAR)}</div>`;
+const cols=`<div style="flex:1;min-height:0;display:flex;gap:12px">${col(UP)}${col(CREW)}${col(GEAR)}</div>`;
 S.push(chrome('shop',ACT,`${header}${cols}`));
-/* close-up: the whole Map room column */
-S.push(`<div class="screen" style="width:360px;height:auto;padding:16px;background:#12100e">${col(MAP,1).replace('overflow:hidden;padding:5px','padding:5px')}</div>`);
+/* close-up: the whole Upgrades column */
+S.push(`<div class="screen" style="width:420px;height:auto;padding:16px;background:#12100e">${col(UP).replace('overflow:hidden;padding:5px','padding:5px')}</div>`);
