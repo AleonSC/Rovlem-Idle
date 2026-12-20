@@ -65,7 +65,7 @@ namespace Lemrov
             Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 13.7, "ore_iron");
             Node(mining, "rock_sand", "Sand Pit", 10, 3.0, 9, "sand");
             Node(mining, "rock_silver", "Silver Rock", 20, 5.75, 22, "ore_silver");
-            // Coal isn't an ore: quick to dig (smelting eats 1-2 a bar) and the least XP per hour at its level.
+            // Coal isn't an ore: quick to dig (smelting eats 1 a bar) and the least XP per hour at its level.
             Node(mining, "rock_coal", "Coal Rock", 30, 2.0, 5, "coal");
             Node(mining, "rock_titanium", "Titanium Rock", 40, 6.5, 29, "ore_titanium");
             Node(mining, "rock_gold", "Gold Rock", 45, 7.75, 37, "ore_gold");
@@ -73,9 +73,9 @@ namespace Lemrov
             // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
             var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 7.5, 42, "ore_starsteel");
             starsteel.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
-            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 5.5, 37, "ore_aurorite");
+            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 7.0, 47, "ore_aurorite");
             // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
-            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 6.0, 44, "ore_astralite");
+            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 7.5, 55, "ore_astralite");
             riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
             riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
@@ -340,8 +340,8 @@ namespace Lemrov
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 7.0, 65, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 1)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 7.5, 80, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
             Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 8.0, 96, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 1)).Group = "Starforged";
-            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 8.5, 111, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 2)).Group = "Aurorite";
-            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 9.0, 128, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 2)).Group = "Astralite";
+            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 8.5, 111, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 1)).Group = "Aurorite";
+            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 9.0, 128, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 1)).Group = "Astralite";
             // Smelting keeps these times (RecipePace skips it): copper 2s, bronze and iron 4s, then steel 6s rising 0.5s a
             // tier to astralite 9s, each about as long as mining the bar's ore and coal. XP keeps each tier's XP per hour.
             foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil

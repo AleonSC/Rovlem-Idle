@@ -22,7 +22,8 @@ Entry format:
   I don't think it should be that much of a disparity".
 - Coal: "I want coal to be fast since it's not an ore. I just want it to have less exp than most options." Coal Rock
   2.0s and 5 XP (2.5 XP/s, below the ores at its level), Deep Coal Seam 6.0s and 18 XP; coal sells for 3.
-- Coal per bar: steel, duskite and starforged 1, aurorite and astralite 2 (was 2/2/3/4/5), to smooth mining time per bar.
+- Coal per bar: 1 for every coal bar (steel, duskite, starforged, aurorite, astralite; was 2/2/3/4/5; aurorite and
+  astralite went 2 → 1 on the owner's "Give aurite and astralite one coal"), to smooth mining time per bar.
   Owner: "I don't like how the time for steel jumps up so much"; asked to change the amount per bar, not remove coal
   or change mine times.
 - Copper and tin ore mine in 2s each (bronze's ore 4s), and copper bars smelt in 2s; bronze bars smelt in 4s; iron ore mines and iron bars smelt in 4s (owner's call).

@@ -392,7 +392,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     files its spots by water: Coast (shrimp, mackerel, sea bass, moonray), River (trout, salmon, catfish, sturgeon), Lake (perch, pike,
     glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin, moonray and anglerfish.
   - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + coal → steel (30),
-    duskite ore + coal → duskite (50), starsteel ore + coal → starforged (70), aurorite ore + 2 coal → aurorite (80), astralite ore + 2 coal → astralite (90). Wyverns also drop
+    duskite ore + coal → duskite (50), starsteel ore + coal → starforged (70), aurorite ore + coal → aurorite (80), astralite ore + coal → astralite (90). Wyverns also drop
     duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 25, iron 50, steel 100, duskite 200,
     starsteel 400 bars).
