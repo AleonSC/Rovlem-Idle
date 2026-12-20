@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Cooking: every dish takes the same time for its level, whatever goes in it: 3.4s at level 1 up to 10.5s at 99 (Beef Steak now 8.9s like Glimmerfin, was 3.5s; Starfeast 10.5s, was 20s). Meat and farm dishes take longer, fish about the same. XP per hour is kept
+- Cooking: teas go up a step each tier, from Nettle Tea 2s to Moonleaf Tonic 4.4s (foraged teas were 5.9s to 12.2s, between farmed ones at 3s to 4.4s). XP per hour is kept
+- Herblore: potions take 10s at level 1 rising evenly to 30s for the Starbloom Elixir (were 3s to 28s, jumping around). XP per hour is kept
 - Shop (portrait): on the Skills tab the Skill upgrades, Crew and Gear groups and their sections start open instead of closed. Ones you have folded stay folded
 - Smithing: forging anything takes 1.5x the time to smelt all its bars, so every piece of a metal gives the same XP per hour (Steel Sword 9s, Steel Platebody 45s, was 18s; workplaces take longer too: Mine Cart 60s). XP per piece is unchanged
 - Smithing: new Copper Lockpicks (level 4) and Copper Nails (level 5). Bronze Lockpicks move to level 13 and Bronze Nails to 15, so they open once you can smelt bronze. The Farmhouse Chest now takes copper lockpicks, and the Wall Shelf and Plain Table copper nails

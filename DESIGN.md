@@ -56,6 +56,9 @@ and, at 99, gloves with a perk of their own.
   0.5s a tier to 9s (astralite), about as long as mining the bar's ore and coal, a
   little longer each tier. Forging anything takes 1.5x the time to smelt all its bars (a 5-bar platebody 5x a
   sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.
+  Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (3.4s at
+  level 1, like shrimp, up to 10.5s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
+  (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. XP per hour is kept.
 - **Gathering times**: a node's time follows what its item is worth for its level, not just the level. Cheap bulk
   (clay, shrimp, normal logs, sand) is quick; valuable finds (gold, mint, mushrooms, astralite) are slow. XP per action
   scales with the time, so XP per hour is unchanged. Nodes that give several items per action keep their times.
