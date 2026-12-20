@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Crafting: leather and robes take 4s per hide or cloth: coifs and hats 4s, chaps and robe bottoms 8s, bodies and robe tops 12s (were all 4s). XP per piece is unchanged, so every piece of a tier gives the same XP per hour
+- Crafting: the Unstrung Yew Bow takes 80.8s (was 60s) and the Blank Yew Staff 67.5s (was 46.7s), so they no longer take less time than the maple ones. The Old-Growth Yew on charted land no longer counts as yew's usual source
 - Cooking: every dish takes the same time for its level, whatever goes in it: 3.4s at level 1 up to 10.5s at 99 (Beef Steak now 8.9s like Glimmerfin, was 3.5s; Starfeast 10.5s, was 20s). Meat and farm dishes take longer, fish about the same. XP per hour is kept
 - Cooking: teas go up a step each tier, from Nettle Tea 2s to Moonleaf Tonic 4.4s (foraged teas were 5.9s to 12.2s, between farmed ones at 3s to 4.4s). XP per hour is kept
 - Herblore: potions take 10s at level 1 rising evenly to 30s for the Starbloom Elixir (were 3s to 28s, jumping around). XP per hour is kept

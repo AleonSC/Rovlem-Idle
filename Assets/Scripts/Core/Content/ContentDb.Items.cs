@@ -208,6 +208,9 @@ namespace Lemrov
 
         /// <summary>Archery leather: one hide per tier, dropped by monsters (goblins, bandits, then skeletons, trolls,
         /// trolls, wyverns, frost giants, elder drakes and rift stalkers). One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
+        /// <summary>Leather and robes take this long per hide or cloth (coif 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.</summary>
+        const double LeatherSecondsPer = 4.0;
+
         static readonly LeatherTier[] LeatherTiers = {
             new LeatherTier { Id = "leather", Tier = 1, N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
             new LeatherTier { Id = "studded", Tier = 2, N = "Studded Leather", Hide = "hide_tanned", HideName = "Tanned Hide", HideValue = 10, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16 },
