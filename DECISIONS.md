@@ -21,6 +21,20 @@ Entry format:
   node shows up on the right side when you click a plot of land to explore. the treasure map are a button that open a
   window"; approved with "Build this layout"; then "add an option to queue up tiles to explore. auto explore does what
   it normally does but the queue follows a line of tiles that you set".
+## 2026-12-20: Leather and robes by the hide; charted nodes don't pace recipes
+- Decision: leather and robes take 4s per hide or cloth (coif 4s, chaps 8s, body 12s), like Smithing's per-bar rule,
+  XP per piece kept. Charted-land nodes no longer count when a recipe's time is paced off its inputs, unless nothing
+  else gathers the item (mint), so yew bows and staves take longer than maple ones.
+- Why: owner: "also do 2 and 3" (the audit's leather/robes and yew-vs-maple items).
+
+## 2026-12-20: Processing audit: dishes on one curve, teas tiered, potions 10-30s
+- Decision: Cooking's dishes (fish, meat, meals) all follow one level curve, 3.4s at 1 to 10.5s at 99 (rising fastest
+  early, like the fish), instead of following their ingredients, which left farm and pen dishes 3x quicker than fish.
+  Teas keep their written times, 2s rising each tier to 4.4s. Potions take 10s at level 1 rising evenly to 30s at 95.
+  XP per hour kept everywhere. Butchering keeps its times (Claude's call; not raised).
+- Why: owner: "i want potions to take between 10 and 30 seconds to brew"; "i want teas tiered better"; "fix the cooking
+  issue" (dishes from farm and pen produce weren't paced, so at level 60 fish took 9.4s and beef 3.5s).
+- Not taken up from the audit: flat 6.9s combination glyphs (leather/robes and yew followed in the next entry).
 
 ## 2026-12-20: Shop Skills tab starts expanded in portrait
 - Decision: in portrait, the Skills tab's groups (Skill upgrades, Crew, Gear) and their sections start open instead of

@@ -1315,6 +1315,33 @@ static partial class Tests
         }
         Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
             && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
+        // Kitchen pace: every dish follows one level curve whatever its ingredients (farm and pen produce too), potions
+        // take 10-30s, and teas keep their written 2-4.4s, each tier a little longer than the last.
+        double lastTea = 0;
+        foreach (var n in content.Skill("cooking").Nodes)
+        {
+            if (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")
+                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 3.4 && n.ActionSeconds <= 10.5, n.Id + " takes " + n.ActionSeconds + "s");
+            if (n.Group == "Teas")
+            {
+                Check(n.ActionSeconds > lastTea && n.ActionSeconds <= 4.4, n.Id + " is a tier above the last tea: " + n.ActionSeconds + "s");
+                lastTea = n.ActionSeconds;
+            }
+        }
+        Check(content.Node("cooking", "cook_beef_steak").ActionSeconds == content.Node("cooking", "cook_glimmerfin").ActionSeconds, "beef cooks as long as fish of its level");
+        foreach (var n in content.Skill("herblore").Nodes)
+            if (n.Inputs.Count > 0) Check(n.ActionSeconds >= 10 && n.ActionSeconds <= 30, n.Id + " brews in " + n.ActionSeconds + "s");
+        // Leather and robes: 4s per hide or cloth, so a body gives the same XP per hour as a coif.
+        foreach (var n in content.Skill("crafting").Nodes)
+            if ((n.Group == "Leather" || n.Group == "Robes") && content.Item(n.Outputs[0].ItemId).Equip != null)
+            {
+                long per = n.Inputs[0].Count; // hides, or cloth
+                Check(Math.Abs(n.ActionSeconds - 4.0 * per) < 0.01, n.Id + ": " + n.ActionSeconds + "s for " + per);
+            }
+        // Charted-land nodes don't speed up recipes: yew recipes take longer than maple ones (Old-Growth Yew is a bonus).
+        Check(content.Node("crafting", "craft_unstrung_bow_yew").ActionSeconds > content.Node("crafting", "craft_unstrung_bow_maple").ActionSeconds
+            && content.Node("crafting", "craft_blank_staff_yew").ActionSeconds > content.Node("crafting", "craft_blank_staff_maple").ActionSeconds, "yew recipes outlast maple ones");
+        Check(content.Node("herblore", "brew_nettle_draught").ActionSeconds == 10 && content.Node("herblore", "brew_starbloom_elixir").ActionSeconds == 30, "potions 10s to 30s");
     }
 
     /// <summary>
