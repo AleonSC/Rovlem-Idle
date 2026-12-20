@@ -78,7 +78,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Inputs that aren't gathered (bars, totems) don't count, quest nodes keep their times. Big crafts are long on purpose.
   Smithing's smelting is the exception: it keeps a written gentle curve (copper 3s up to astralite 6s), so Mining is
   the bottleneck there. Test: `RecipePace`. Smithing recipes made from bars are timed off them (`ContentDb.ForgePace`):
-  `GameRules.ForgeTime` (1.5) times the slowest bar's smelt time, whatever the item or bar count, paying
+  `GameRules.ForgeTime` (1.5) times the slowest bar's smelt time, plus `ForgeExtraBar` (0.25) of that per extra bar (sword
+  1x, platebody 2x), paying
   each bar's smelting XP; their written time and XP are placeholders. Test: `ForgePace`.
 - **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerProficiency` / `PreserveCap`):
   one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
