@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Exploration section in the sidebar
+- Decision: a new "Exploration" skill section holds Cartography and Questing, placed above Gathering. Sidebar only:
+  Cartography stays a gathering skill in the rules.
+- Why: not given.
+
 ## 2026-12-20: Cartography drawer clicks work faster
 - Decision: while the drawer's tile is the one being surveyed or explored, a click anywhere on the drawer works faster,
   like its Survey Faster ribbon.
