@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Cartography drawer clicks work faster
+- Decision: while the drawer's tile is the one being surveyed or explored, a click anywhere on the drawer works faster,
+  like its Survey Faster ribbon.
+- Why: owner: "make it so you can click the entire node window to 'survey faster'".
+
 ## 2026-12-20: Cartography map-first layout and tile queue
 - Decision: built the approved mockup (`mockups/cartography-rework`). The map is the centrepiece and opens maximized;
   the node section headers (Home Lands, Wild Lands, Far Lands) are gone; clicking a tile shows its node in a drawer on

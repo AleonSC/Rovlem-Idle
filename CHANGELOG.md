@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Cartography: while you survey or explore the tile shown in the side panel, clicking anywhere on the panel works faster (not just the Survey Faster button)
 - Cartography: the map is now the whole page and opens full size. Click a tile and its details slide in on the right (land, surveys, rewards, what charting it opens, and a big Survey / Explore button); the lists of lands are gone. Map table recipes open from a new MAP TABLE button in the header, and the "All land" and "Points of interest" progress sits beside your level
 - Cartography: new tile queue. Turn on QUEUE, click tiles to line them up (up to 40, numbered on the map), then press Start: the surveyor charts them in order, switching land as it goes. When the queue runs out, Auto explore carries on as before
 - Crafting: leather and robes take 4s per hide or cloth: coifs and hats 4s, chaps and robe bottoms 8s, bodies and robe tops 12s (were all 4s). XP per piece is unchanged, so every piece of a tier gives the same XP per hour

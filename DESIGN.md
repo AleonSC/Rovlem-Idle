@@ -115,7 +115,8 @@ and, at 99, gloves with a perk of their own.
 - **Cartography**: survey a 20×15 world map tile by tile. Charted land opens richer nodes in other skills; points of
   interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
-  it opens and a big Survey / Explore button; click it again to survey. The Map table (treasure maps, scouting
+  it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
+  anywhere on the drawer works faster. The Map table (treasure maps, scouting
   reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
   across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).
 

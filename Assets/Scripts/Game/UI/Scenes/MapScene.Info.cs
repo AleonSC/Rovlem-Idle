@@ -30,6 +30,14 @@ namespace Lemrov.Unity.UI
         VisualElement BuildInfo()
         {
             var box = Banner.Card("map-drawer");
+            // While the shown tile is the one being surveyed, a click anywhere on the drawer works faster, like the
+            // ribbon (its buttons keep their own clicks).
+            Ui.OnClick(box, e =>
+            {
+                for (var el = e.target as VisualElement; el != null && el != box; el = el.parent) if (el is Button) return;
+                int target = Target();
+                if (picked != Cartography.NoTile && picked == target) Act();
+            });
             box.Add(Ui.CloseBtn(Unpick, "Close", "map-drawer-close"));
             var head = Ui.Div("row", "map-info-head");
             infoStatus = Banner.Tag("", "map-info-status");
@@ -201,7 +209,7 @@ namespace Lemrov.Unity.UI
             {
                 canAct = poiLock == null && !game.NodeLocked(n);
                 act = t == target ? "Explore faster" : "Explore";
-                hint = canAct ? (t == target ? "Each click adds a little progress" : "Or click the sign again") : "Once explored, the sign fades";
+                hint = canAct ? (t == target ? "Click anywhere here to work faster" : "Or click the sign again") : "Once explored, the sign fades";
             }
             else
             {
@@ -211,13 +219,14 @@ namespace Lemrov.Unity.UI
                 act = locked && s != TileState.Charted ? "Level " + n.LevelRequired
                     : s == TileState.Charted ? (patrolling ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
                     : t == target ? "Survey faster" : "Survey here";
-                if (canAct && s == TileState.Reach) hint = t == target ? "Each click adds a little progress" : "Or click the tile again";
+                if (canAct && s == TileState.Reach) hint = t == target ? "Click anywhere here to work faster" : "Or click the tile again";
                 else if (locked && s != TileState.Charted)
                 {
                     int left = n.LevelRequired - st.Level(skill.Id);
                     if (left > 0) hint = left == 1 ? "1 level to go" : left + " levels to go";
                 }
             }
+            info.EnableInClassList("working", t == target && target != Cartography.NoTile);
             Ui.SetText(infoAct, act.ToUpperInvariant());
             infoAct.SetEnabled(canAct);
             infoAct.EnableInClassList("btn-primary", canAct);

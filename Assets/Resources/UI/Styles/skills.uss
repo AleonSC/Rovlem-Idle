@@ -221,6 +221,7 @@
     border-width: 0 0 0 1px; background-color: var(--panel);
 }
 .app .btn.map-drawer-close { position: absolute; top: 10px; right: 10px; margin: 0; }
+.map-drawer.working:hover { border-color: var(--gold-bright); } /* a click anywhere works faster (MapScene.Info.cs) */
 .map-info-head { align-items: center; margin: 0 36px 6px 0; }
 .map-info-status { font-size: 11px; padding: 1px 9px; }
 .map-info-status.good { border-color: var(--good); color: var(--good); }
