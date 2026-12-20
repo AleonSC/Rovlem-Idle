@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Cartography: the map is now the whole page and opens full size. Click a tile and its details slide in on the right (land, surveys, rewards, what charting it opens, and a big Survey / Explore button); the lists of lands are gone. Map table recipes open from a new MAP TABLE button in the header, and the "All land" and "Points of interest" progress sits beside your level
+- Cartography: new tile queue. Turn on QUEUE, click tiles to line them up (up to 40, numbered on the map), then press Start: the surveyor charts them in order, switching land as it goes. When the queue runs out, Auto explore carries on as before
 - Crafting: leather and robes take 4s per hide or cloth: coifs and hats 4s, chaps and robe bottoms 8s, bodies and robe tops 12s (were all 4s). XP per piece is unchanged, so every piece of a tier gives the same XP per hour
 - Crafting: the Unstrung Yew Bow takes 80.8s (was 60s) and the Blank Yew Staff 67.5s (was 46.7s), so they no longer take less time than the maple ones. The Old-Growth Yew on charted land no longer counts as yew's usual source
 - Cooking: every dish takes the same time for its level, whatever goes in it: 3.4s at level 1 up to 10.5s at 99 (Beef Steak now 8.9s like Glimmerfin, was 3.5s; Starfeast 10.5s, was 20s). Meat and farm dishes take longer, fish about the same. XP per hour is kept

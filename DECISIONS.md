@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Cartography map-first layout and tile queue
+- Decision: built the approved mockup (`mockups/cartography-rework`). The map is the centrepiece and opens maximized;
+  the node section headers (Home Lands, Wild Lands, Far Lands) are gone; clicking a tile shows its node in a drawer on
+  the right; the Map table is a header button that opens a window. Added a tile queue: a line of tiles set on the map,
+  worked in order across lands; Auto explore keeps doing what it did, taking over once the queue is empty.
+- Why: owner: "make it so the map is the main centerpiece and starts maximized. there are no more node headers, the
+  node shows up on the right side when you click a plot of land to explore. the treasure map are a button that open a
+  window"; approved with "Build this layout"; then "add an option to queue up tiles to explore. auto explore does what
+  it normally does but the queue follows a line of tiles that you set".
+
 ## 2026-12-20: Leather and robes by the hide; charted nodes don't pace recipes
 - Decision: leather and robes take 4s per hide or cloth (coif 4s, chaps 8s, body 12s), like Smithing's per-bar rule,
   XP per piece kept. Charted-land nodes no longer count when a recipe's time is paced off its inputs, unless nothing

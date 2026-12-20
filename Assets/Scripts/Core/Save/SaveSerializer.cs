@@ -154,8 +154,10 @@ namespace Lemrov.Save
             foreach (var id in poiIds) pois.Add(id);
             var poiSurveys = new Dictionary<string, object>();
             foreach (var kv in s.PoiProgress) poiSurveys[kv.Key] = (long)kv.Value;
+            var mapQueue = new List<object>();
+            foreach (int t in s.MapQueue) mapQueue.Add((long)t);
             d["map"] = new Dictionary<string, object> { { "charted", charted }, { "surveys", surveys }, { "targets", targets },
-                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore } };
+                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue } };
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -639,6 +641,11 @@ namespace Lemrov.Save
                 var targets = Json.GetObject(map, "targets");
                 if (targets != null) foreach (var kv in targets) if (kv.Value is long) s.SurveyTargets[kv.Key] = Json.GetInt(targets, kv.Key);
                 s.MapAutoExplore = Json.GetBool(map, "auto");
+                var mapQueue = Json.GetArray(map, "queue"); // added 2026-12-20; older saves have none (an empty queue)
+                if (mapQueue != null)
+                    foreach (var o in mapQueue)
+                        if (o is long && WorldMap.InRange((int)(long)o) && WorldMap.Chartable((int)(long)o) && !s.MapQueue.Contains((int)(long)o))
+                            s.MapQueue.Add((int)(long)o);
                 var pois = Json.GetArray(map, "pois");
                 if (pois != null) foreach (var o in pois) if (o is string) s.PoisExplored.Add((string)o);
                 var poiSurveys = Json.GetObject(map, "poiSurveys");
