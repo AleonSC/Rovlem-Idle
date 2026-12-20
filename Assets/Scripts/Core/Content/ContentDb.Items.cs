@@ -257,8 +257,8 @@ namespace Lemrov
                 new { M = "starsteel", Tier = 7, N = "Starsteel", Wear = 60, Smith = 62, BarValue = 150, Mult = 5.5, Step = 2 },
                 new { M = "starforged", Tier = 8, N = "Starforged", Wear = 70, Smith = 72, BarValue = 210, Mult = 6.25, Step = 2 },
                 new { M = "aurorite", Tier = 9, N = "Aurorite", Wear = 80, Smith = 82, BarValue = 280, Mult = 7.0, Step = 2 },
-                // The endgame tier, from the Astral Rift's ore: worn at 90, Smithing 95-99 (one level a piece).
-                new { M = "astralite", Tier = 10, N = "Astralite", Wear = 90, Smith = 95, BarValue = 450, Mult = 9.5, Step = 1 } })
+                // The endgame tier, from the Astral Rift's ore: worn at 90, Smithing 92-98 like every tier, the platebody at 99.
+                new { M = "astralite", Tier = 10, N = "Astralite", Wear = 90, Smith = 92, BarValue = 450, Mult = 9.5, Step = 2 } })
             {
                 // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {
@@ -272,7 +272,7 @@ namespace Lemrov
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
                         p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear, ArmourTiers.Counts(p.Slot) ? t.Tier : 0);
-                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * t.Step });
+                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = Math.Min(XpTable.MaxLevel, t.Smith + recipes.Count % 5 * t.Step) });
                 }
             }
             return recipes;

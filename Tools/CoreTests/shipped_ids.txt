@@ -557,6 +557,7 @@ item lavender_tea
 item leather_body
 item leather_chaps
 item leather_coif
+item lockpick_copper
 item lockpick_duskite
 item lockpick_iron
 item lockpick_starsteel
@@ -596,6 +597,7 @@ item mystic_hat
 item mystic_robe_bottom
 item mystic_robe_top
 item nails_bronze
+item nails_copper
 item nails_iron
 item nails_steel
 item nettle_draught
@@ -1373,6 +1375,7 @@ node smith_iron_platelegs
 node smith_iron_shield
 node smith_iron_stove
 node smith_iron_sword
+node smith_lockpick_copper
 node smith_lockpick_duskite
 node smith_lockpick_iron
 node smith_lockpick_starsteel
@@ -1380,6 +1383,7 @@ node smith_lockpick_steel
 node smith_lockpicks
 node smith_mine_cart
 node smith_nails_bronze
+node smith_nails_copper
 node smith_nails_iron
 node smith_nails_steel
 node smith_starforged_helmet

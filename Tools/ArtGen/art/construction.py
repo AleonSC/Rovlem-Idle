@@ -47,7 +47,7 @@ WOODS = {
     "maple": ("#7a4a2a", "#e0b070"), "yew": ("#5a3a28", "#c88a5a"), "ironwood": ("#4f5560", "#a8aeb8"),
     "elderwood": ("#4a3a5a", "#c8a8e0"),
 }
-METAL = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
+METAL = {"copper": "#d06a3c", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
 
 
 def _wood(name):
@@ -721,7 +721,7 @@ FURNITURE = {
 
 MATERIALS = {
     "plank": plank("normal"), **{"plank_" + w: plank(w) for w in WOODS if w != "normal"},
-    "nails_bronze": nails("bronze"), "nails_iron": nails("iron"), "nails_steel": nails("steel"),
+    "nails_copper": nails("copper"), "nails_bronze": nails("bronze"), "nails_iron": nails("iron"), "nails_steel": nails("steel"),
     "brick": brick(), "window_pane": window_pane(),
 }
 

@@ -944,9 +944,9 @@ MAP_TABLE = ["draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
 GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
 SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
 # Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
-SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
+SMITH_PICKS = ["lockpick_copper", "lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
 # Construction's nails (ContentDb.Nails), smithed from one bar: smith_<item> makes <item>.
-SMITH_NAILS = ["nails_bronze", "nails_iron", "nails_steel"]
+SMITH_NAILS = ["nails_copper", "nails_bronze", "nails_iron", "nails_steel"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]

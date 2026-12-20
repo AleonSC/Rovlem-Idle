@@ -17,6 +17,22 @@ Entry format:
   closed (a fold the player closed stays closed).
 - Why: not given.
 
+## 2026-12-20: Gathering and Smithing time audit fixes
+- Decision: from an audit of node times. Forging anything takes 1.5x the time to smelt all its bars (a platebody 5x a
+  sword), replacing the "quarter per extra bar" middle ground. Copper Lockpicks (4) and Copper Nails (5) are added and
+  the bronze ones move to 13 and 15; the Farmhouse Chest takes copper picks, the Wall Shelf and Plain Table copper
+  nails. Iron items keep iron bars and move past iron smelting (Wheelbarrow 21, Iron Lockpick 23, Mine Cart 25, Iron
+  Stove 27). Astralite gear 92/94/96/98, platebody 99. Tree XP smoothed (Oak, Willow, Maple, Yew, Old-Growth Yew,
+  Ironwood) and the Silverbark Tree made 5.5s so it isn't slower than Maple (Silverbark Thicket 8.9s to stay ~62% of
+  it). Copper Hills Seam 15 XP, above the Iron Rock's rate.
+- Why: owner: "smithing should have consistent times" ("the time to smith anything from any bar is 1.5x the amount of
+  the time it took to smelt all the bars for that recipe"); "move bronze lockpicks and nails up"; picked copper picks
+  and nails at 4/5; for iron items "Keep iron, move to 20+"; "fix astralite"; "fix the other tree issues"; "fix copper seam".
+- Kept as they are (owner): totem times ("very good exp sources and you can craft a bunch and have them for a long
+  time"); the mining time zigzag ("gold and silver are jewelry metals and the other ones take into account the coal");
+  Birch ("gives bark for scripts"); the 2s to 4s Mining jump at level 10.
+- Rejected: copper picks only, bronze moved up; iron workplaces on bronze bars.
+
 ## 2026-12-20: Totems: one per wood, wood + gem, no tiers
 - Decision: drop totem tiers I-V. Each wood makes one skilling and one bone totem in one step from logs, feathers/bones
   and one gem paired with the wood (normal none, oak/willow amethyst, maple sapphire, yew emerald, ironwood ruby,
