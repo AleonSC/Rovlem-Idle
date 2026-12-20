@@ -32,7 +32,7 @@ namespace Lemrov
             int step = twice > 0 && Rng.NextDouble() < twice ? 2 : 1; // the Pathfinder gloves
             if (Cartography.Charted(State, tile)) { Explore(node, Content.PoiAt(tile), step, info); return; }
             int done = Cartography.Surveys(State, tile) + step;
-            if (done < Cartography.SurveysToChart(Content, tile)) { State.MapSurveys[tile] = done; return; }
+            if (done < Cartography.SurveysNeeded(Content, State, tile)) { State.MapSurveys[tile] = done; return; }
             State.MapSurveys.Remove(tile);
             State.MapCharted.Add(tile);
             State.SurveyTargets.Remove(node.Id); // the next survey picks the nearest again
@@ -50,7 +50,7 @@ namespace Lemrov
             if (poi == null) return;
             info.Poi = poi;
             int done = Cartography.PoiProgress(State, poi) + step;
-            if (done < Cartography.PoiSurveys(Content, poi)) { State.PoiProgress[poi.Id] = done; return; }
+            if (done < Cartography.PoiSurveysNeeded(Content, State, poi)) { State.PoiProgress[poi.Id] = done; return; }
             State.PoiProgress.Remove(poi.Id);
             State.PoisExplored.Add(poi.Id);
             State.SurveyTargets.Remove(node.Id);

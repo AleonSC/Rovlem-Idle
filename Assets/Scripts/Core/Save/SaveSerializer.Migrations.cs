@@ -238,7 +238,48 @@ namespace Lemrov.Save
                 [20] = NailsToSmithing,
                 // v21 -> v22: totems lose their tiers: one totem per wood (totem_oak_3 becomes totem_oak).
                 [21] = OneTotemPerWood,
+                // v22 -> v23: Cartography's spyglass tool upgrades become spyglass items worn in its gear set.
+                [22] = SpyglassesToGear,
             };
+
+        /// <summary>v22 -> v23: each Cartography tool upgrade owned (cartography_tool_X) becomes the item spyglass_X. The
+        /// best goes in the weapon slot of the Cartography gear set (worn if you wear that set, else its active loadout),
+        /// if that slot is empty; the rest go to the bank. Speed is kept: the best spyglass alone gives what the
+        /// stacked tools gave.</summary>
+        static void SpyglassesToGear(Dictionary<string, object> d)
+        {
+            var ups = Json.GetObject(d, "upgrades");
+            if (ups == null) return;
+            var owned = new List<string>();
+            foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" })
+            {
+                string id = "cartography_tool_" + m;
+                object v;
+                if (!ups.TryGetValue(id, out v)) continue;
+                ups.Remove(id);
+                if (v is long && (long)v > 0) owned.Add("spyglass_" + m);
+            }
+            if (owned.Count == 0) return;
+            string best = owned[owned.Count - 1];
+            Dictionary<string, object> slots = null;
+            var gs = Json.GetObject(d, "gearSets");
+            if (gs != null && Json.GetString(gs, "worn") == "cartography")
+                slots = Json.GetObject(d, "equipment");
+            else if (gs != null)
+            {
+                var sets = Json.GetObject(gs, "sets");
+                if (sets == null) gs["sets"] = sets = new Dictionary<string, object>();
+                var set = Json.GetObject(sets, "cartography");
+                if (set == null) sets["cartography"] = set = new Dictionary<string, object> { { "active", 0L }, { "presets", new List<object> { new Dictionary<string, object>(), new Dictionary<string, object>(), new Dictionary<string, object>() } } };
+                var presets = Json.GetArray(set, "presets");
+                int active = (int)Json.GetLong(set, "active");
+                if (presets != null && active >= 0 && active < presets.Count) slots = presets[active] as Dictionary<string, object>;
+            }
+            if (slots != null && Json.GetString(slots, "Weapon") == null) { slots["Weapon"] = best; owned.Remove(best); }
+            var bank = Json.GetArray(d, "bank");
+            if (bank == null) d["bank"] = bank = new List<object>();
+            foreach (var id in owned) bank.Add(new Dictionary<string, object> { { "id", id }, { "n", 1L } });
+        }
 
         /// <summary>v21 -> v22: a totem of tier II-V becomes its wood's one totem, wherever the save names it (bank, pockets,
         /// loadouts, actions, queue, proficiency, statistics); counts that land on the same id add up. Two pockets that

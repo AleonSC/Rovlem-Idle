@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Cartography shop: the Spyglass is gear, plus three upgrades
+- Decision: build `mockups/cartography-shop` v3. Cartography's Spyglass stops being a stacking tool upgrade and becomes
+  an item worn in the weapon slot of its gear set, sold in the Gear column (only the worn one counts, so each tier
+  holds the full bonus: +10% speed and 3% fewer surveys a tile per tier). Signal Flags, Drafting Table and Fixative
+  Ink go under Upgrades. Spyglasses already bought become items (the best put in the Cartography set).
+- Why: asked to "mockup some cartography upgrades in the shop"; then "turn the surveyor chain into a spyglass", "these
+  all can go under 'upgrades', they dont need a new section", "make the spyglass an equipable 'weapon' slot, and move
+  it to gear", then "Build it". Numbers are Claude's proposal.
+- Rejected: a separate MAP ROOM column; a Surveyor's Chain line (its survey cut moved onto the spyglass).
+
 ## 2026-12-20: Cartography map-first layout and tile queue
 - Decision: built the approved mockup (`mockups/cartography-rework`). The map is the centrepiece and opens maximized;
   the node section headers (Home Lands, Wild Lands, Far Lands) are gone; clicking a tile shows its node in a drawer on

@@ -148,7 +148,10 @@ pass. Finish the content instead.
 - [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
-      `Upgrades/<upgradeId>`.
+      `Upgrades/<upgradeId>`. A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
+      and gets held tools (`ItemDef.HeldTool`, one per metal, `EquipStats` weapon slot with SkillId = the skill;
+      `Validate` checks each tier is faster), sprites at `Items/<id>`. A gathering skill with recipes may have Thrift
+      and Surplus too (both or neither; they only help recipes).
 - [ ] Skill icon: `Skills/<id>`.
 - [ ] Skill backdrop: a scene in `BACKDROPS` (`Tools/ArtGen/art/backdrops.py`; draw it in `backdrop_gathering.py` or
       `backdrop_workshops.py`) that makes `Backdrops/<id>`, shown behind the skill's node list. Keep it dark (it is

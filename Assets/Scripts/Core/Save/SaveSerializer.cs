@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 22;
+        public const int CurrentVersion = 23;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 

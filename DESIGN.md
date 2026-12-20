@@ -40,7 +40,7 @@ and, at 99, gloves with a perk of their own.
     naming the rank) and on its wiki page.
   - Master (60 + a 25K fee; Sailing: a ship instead): hire workers and a foreman (Thieving has no foreman).
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
-  Thrift and Surplus for processing skills.
+  Thrift and Surplus for processing skills. Cartography's tool is a Spyglass you wear instead (see Cartography).
 - **Late game (no level cap)**: once a line is finished, an endless one opens to spend late coins on. Treatise
   (after Encyclopedia or Training 20): +2% speed a level, from 1M, ×1.18 a level. Crew drills (after the fifth
   worker; not Farming): each hired worker makes +5% items a level (no XP), from 2M, ×1.25. Abundance (processing,
@@ -118,6 +118,13 @@ and, at 99, gloves with a perk of their own.
   it opens and a big Survey / Explore button; click it again to survey. The Map table (treasure maps, scouting
   reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
   across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).
+  **Shop**: the Spyglass is gear, not a tool upgrade: five tiers (Bronze 10, Iron 20, Steel 40, Duskite 60, Starsteel
+  80; the tools' coins and bars), sold in the Gear column and worn in the weapon slot of the Cartography gear set.
+  Only the worn one counts: Bronze +10% speed and 3% fewer surveys to chart a tile, up to Starsteel +50% and 15%
+  fewer. Buying a better one puts it straight on. Under Upgrades: Signal Flags (level 20, 5 levels, from 8K ×1.6:
+  points of interest need 8% fewer surveys a level), Drafting Table (25, 10 levels, from 6K ×1.6: +2.5% a level that
+  a Map table draw makes two) and Fixative Ink (25, 10 levels, from 5K ×1.6: +2% a level to keep a draw's materials).
+  XP per survey and per draw is unchanged.
 
 ## Processing skills
 - **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.

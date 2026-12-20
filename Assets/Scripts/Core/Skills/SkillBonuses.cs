@@ -41,7 +41,7 @@ namespace Lemrov
             int prof = g.SkillProficiency(skillId);
             var def = c.Skill(skillId);
 
-            Add(r.Speed, "Tools", b.ToolBonus);
+            Add(r.Speed, b.HeldTool != null ? b.HeldTool.Name : "Tools", b.ToolBonus);
             Add(r.Speed, "Encyclopedia", b.EfficiencyBonus);
             Add(r.Speed, b.Temp ? "Temp worker" : "Hired workers", b.WorkerPower - 1);
             Add(r.Speed, "Proficiency", Proficiency.SkillBonus(prof, SkillUnlockKind.Speed));

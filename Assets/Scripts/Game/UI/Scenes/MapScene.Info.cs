@@ -185,7 +185,7 @@ namespace Lemrov.Unity.UI
             {
                 Art.Set(infoNodeArt, Art.Node(n));
                 Ui.SetText(infoLevel, "LV " + (poi != null ? poi.Level : n.LevelRequired));
-                int of = poi != null ? Cartography.PoiSurveys(game.Content, poi) : Cartography.SurveysToChart(game.Content, t);
+                int of = poi != null ? Cartography.PoiSurveysNeeded(game.Content, game.State, poi) : Cartography.SurveysNeeded(game.Content, game.State, t);
                 bool full = explored || (poi == null && s == TileState.Charted);
                 Ui.SetText(infoCount, poi != null ? (explored ? "EXPLORED" : "EXPLORE " + done + " / " + of)
                     : s == TileState.Charted ? "CHARTED" : "SURVEYS " + done + " / " + of);

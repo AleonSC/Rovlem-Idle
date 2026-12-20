@@ -22,7 +22,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. `PetTraining`: coins raise an owned pet's bonus (`GameRules.PetTrainingCosts`, saved on the record; rules in `Game.PetTraining.cs`). |
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
-| `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed). |
+| `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed, with a worn held tool). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). `Dialogue.cs`: `{combat}` and `{maxhit}` in a line become your real stats (`Dialogue.Fill`, used by the quest and tutorial windows). Rules in `Core/Game.Quests.cs`. |
@@ -416,8 +416,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Every survey pays a few coins (more on higher land). Some tiles turn up coins or a bird nest when charted (fixed per tile, `Cartography.Find`). A node with nothing in reach
   is locked (`Ranks.NodeLock`); with everything charted it still trains (patrol). Career: Wanderer, Surveyor (40, a
   Raft from Crafting: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
-  head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; tools: spyglasses; Explorer's
-  Gloves (25% chance a survey counts twice).
+  head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; Explorer's
+  Gloves (25% chance a survey counts twice). Its tool is gear, not an upgrade: **held tools** (`Items/HeldTools.cs`,
+  `ItemDef.HeldTool`, `ContentDb.Spyglasses`): spyglass_<metal>, worn in the Cartography set's weapon slot
+  (`Outfits.SkillOf` keeps it there), bought with `Game.BuyHeldTool` (shop Gear column, `ShopPanel.Tools.cs`; a
+  better one goes straight into the set). Only the worn one counts (`SkillBoosts.HeldTool`, its speed in `ToolBonus`,
+  `ToolMaterial` for the scene), and it cuts the surveys a tile needs (`Cartography.SurveysNeeded`; points of interest
+  `PoiSurveysNeeded`, with Signal Flags, `UpgradeKind.Explore`). Its Drafting Table and Fixative Ink are Surplus and
+  Thrift with their own art (`UpgradeDef.Art`), for the Map table only (`Game.ExtraChance` gives a gathering skill's
+  Surplus to recipes alone). Saves before v23 turn owned `cartography_tool_X` into `spyglass_X`.
   **Points of interest** (`PoiDef`, `GameContent.PoiList`, 15 in `CartographySkill`; the Trading Post's opens it): a site on one tile, found when
   the tile is charted. At its level, that terrain's node explores it (`State.PoiProgress`) for a one-time
   reward and bonus XP (10 of the node's surveys); exploring takes as many surveys as charting a tile of its land; then it's in `State.PoisExplored`. The player picks it on the map
@@ -1025,7 +1032,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
     shows a banner across the top of the scene (`.scene-banner`). Not during offline catch-up.
-  - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
+  - Tool heads show the best tool tier bought (Cartography: the worn spyglass, `SkillBoosts.ToolMaterial`). Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
   backdrop (`Anim/bg_area_<area>`, anim.py `AREA_BACKGROUNDS`) with you on the left and the monster on the right,

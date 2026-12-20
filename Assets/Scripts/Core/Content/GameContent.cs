@@ -397,6 +397,9 @@ namespace Lemrov
                         it.Id + ": skilling jewellery is gear with no combat bonus, bands in the ring slot and pendants in the amulet slot (ContentDb.JewelGems)");
                 }
                 else if (it.Stealth > 0) { } // stealth gear: ValidateStealth
+                else if (it.HeldTool != null)
+                    need(it.Category == ItemCategory.Equipment && it.Equip != null && Gear.Score(it.Equip) == 0 && it.HeldTool.Cost > 0 && it.HeldTool.Bars > 0,
+                        it.Id + ": a held tool is Equipment with no combat bonus, a cost and bars (ContentDb.Spyglasses); the rest: per skill below");
                 else if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
@@ -501,11 +504,22 @@ namespace Lemrov
                 need(foremen == (Game.ForemanSkill(s) ? 1 : 0), s.Id + (Game.ForemanSkill(s)
                     ? ": gathering skill needs one Foreman upgrade (ContentDb.Upgrades)"
                     : ": only gathering skills with a node a foreman can work (no inputs, no theft) sell a Foreman"));
-                need(hasTool && hasKnowhow && hasWorker, s.Id + ": skill needs shop upgrades: tools, encyclopedia and workers (ContentDb.Upgrades)");
-                bool processing = s.Kind == SkillKind.Processing;
-                need(hasThrift == processing && hasSurplus == processing, s.Id + (processing
+                var held = HeldTools.For(this, s.Id);
+                need(!(hasTool && held.Count > 0), s.Id + ": a skill has tool upgrades or held tools (its spyglass), not both");
+                need((hasTool || held.Count > 0) && hasKnowhow && hasWorker, s.Id + ": skill needs shop upgrades: tools (or held tools), encyclopedia and workers (ContentDb.Upgrades)");
+                double lastSpeed = 0;
+                foreach (var h in held)
+                {
+                    need(h.Equip != null && h.Equip.Slot == HeldTools.Slot && h.Equip.SkillId == s.Id, h.Id + ": a held tool is worn in its skill's weapon slot (EquipStats SkillId = the skill)");
+                    need(!string.IsNullOrEmpty(h.HeldTool.Material) && Item("bar_" + h.HeldTool.Material) != null, h.Id + ": a held tool needs a Material with a bar (cost and scene art)");
+                    need(h.HeldTool.Speed > lastSpeed && h.HeldTool.Speed <= 1, h.Id + ": each held tool tier is faster than the one before, at most +100%");
+                    lastSpeed = h.HeldTool.Speed;
+                }
+                bool processing = s.Kind == SkillKind.Processing, recipes = false;
+                foreach (var n in s.Nodes) if (n.Inputs.Count > 0 && n.QuestId == null) recipes = true;
+                need(hasThrift == hasSurplus && (processing ? hasThrift : !hasThrift || recipes), s.Id + (processing
                     ? ": processing skill needs Thrift and Surplus upgrades (ContentDb.Upgrades)"
-                    : ": only processing skills have Thrift and Surplus"));
+                    : ": only processing skills, and gathering skills with recipes (Cartography's Map table), have Thrift and Surplus, both or neither"));
                 bool startable = false;
                 foreach (var n in s.Nodes)
                 {

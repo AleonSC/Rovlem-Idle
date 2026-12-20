@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Cartography: the Spyglass is now gear. Buy it in the shop's Gear column and wear it in the weapon slot of your Cartography gear set (a better one goes straight on). Only the one you wear counts, so each tier holds the whole bonus: Bronze +10% speed and tiles need 3% fewer surveys, up to Starsteel +50% and 15% fewer. Spyglasses you already bought become items: the best is put in your Cartography gear set, the rest go to your bank
+- Cartography: three new shop upgrades: Signal Flags (points of interest need 8% fewer surveys a level, from level 20), Drafting Table (+2.5% a level that a Map table draw makes two) and Fixative Ink (+2% a level to keep a draw's materials), both from level 25
 - Cartography: the map is now the whole page and opens full size. Click a tile and its details slide in on the right (land, surveys, rewards, what charting it opens, and a big Survey / Explore button); the lists of lands are gone. Map table recipes open from a new MAP TABLE button in the header, and the "All land" and "Points of interest" progress sits beside your level
 - Cartography: new tile queue. Turn on QUEUE, click tiles to line them up (up to 40, numbered on the map), then press Start: the surveyor charts them in order, switching land as it goes. When the queue runs out, Auto explore carries on as before
 - Crafting: leather and robes take 4s per hide or cloth: coifs and hats 4s, chaps and robe bottoms 8s, bodies and robe tops 12s (were all 4s). XP per piece is unchanged, so every piece of a tier gives the same XP per hour

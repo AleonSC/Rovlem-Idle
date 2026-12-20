@@ -573,4 +573,5 @@
 .shop-tier-label { margin-top: 6px; font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
 .shop-tier-pip.owned > .shop-tier-label { color: var(--good); }
 .shop-tier-pip.next > .shop-tier-label { color: var(--gold-bright); }
+.shop-tier-worn { margin-top: 4px; font-size: 9px; padding: 0 4px; }
 .shop-tier-line { flex-grow: 1; height: 2px; min-width: 6px; margin-top: 19px; background-color: var(--border); }

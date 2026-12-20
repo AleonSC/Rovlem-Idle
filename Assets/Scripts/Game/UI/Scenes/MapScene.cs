@@ -395,7 +395,7 @@ namespace Lemrov.Unity.UI
                 el.EnableInClassList("poi-open", poi != null && Cartography.PoiOpen(game.Content, st, poi));
                 el.EnableInClassList("surveyed", done > 0 || t == target);
                 if (bars[t] != null)
-                    bars[t].style.width = Length.Percent(100f * done / Cartography.SurveysToChart(game.Content, t));
+                    bars[t].style.width = Length.Percent(Mathf.Min(100f, 100f * done / Cartography.SurveysNeeded(game.Content, game.State, t)));
                 string hint = Hint(t, s);
                 if (hint != hints[t]) { hints[t] = hint; HoverCard.Hint(el, hint); }
             }
@@ -440,9 +440,9 @@ namespace Lemrov.Unity.UI
             if (queueMode)
                 text = "Click tiles to queue them, in order · click a queued tile to take it out";
             else if (active != null && exploring != null)
-                text = exploring.Verb + " (" + Coord(target) + ") · " + done + " / " + Cartography.PoiSurveys(game.Content, exploring);
+                text = exploring.Verb + " (" + Coord(target) + ") · " + done + " / " + Cartography.PoiSurveysNeeded(game.Content, game.State, exploring);
             else if (active != null && target != Cartography.NoTile)
-                text = "Surveying " + active.Name + " (" + Coord(target) + ") · " + done + " / " + Cartography.SurveysToChart(game.Content, target);
+                text = "Surveying " + active.Name + " (" + Coord(target) + ") · " + done + " / " + Cartography.SurveysNeeded(game.Content, game.State, target);
             else if (active != null)
                 text = "Patrolling the " + active.Name + ": nothing left in reach to chart";
             else

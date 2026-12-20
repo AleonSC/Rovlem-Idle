@@ -1,6 +1,7 @@
 # Cartography: shop upgrades (mockup)
 
-Asked 2026-12-20: "mockup some cartography upgrades in the shop". Not approved yet.
+Asked 2026-12-20: "mockup some cartography upgrades in the shop". v3 approved and built the same day (see DECISIONS.md):
+the Spyglass box got no NEW tag (like the outfit and gloves).
 
 v2 (owner, same day): the Surveyor's Chain became the Spyglass, and everything goes under UPGRADES (no Map room
 column). v3: the Spyglass is gear, worn in the weapon slot of the Cartography gear set, and moves to the GEAR column.

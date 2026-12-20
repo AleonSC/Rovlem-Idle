@@ -389,6 +389,13 @@ static class Balance
                         if (!u.Repeatable || g.State.UpgradeLevel(u.Id) == 1) firsts[t / 3600 + bought.Count * 1e-9] = u.Name;
                     }
                 }
+                // Held tools (Cartography's spyglass) are gear bought in the shop: the bots buy them like tool tiers.
+                foreach (var it in c.ItemList)
+                {
+                    if (it.HeldTool == null || (specialist && Array.IndexOf(buySkills, it.HeldTool.SkillId) < 0)) continue;
+                    string why;
+                    if (g.CanBuyHeldToolNow(it.Id) && g.BuyHeldTool(it.Id, out why)) firsts[t / 3600 + (bought.Count + 1) * 1e-9] = it.Name;
+                }
                 g.StopAction();
                 pick(g);
                 nextDecision = t + decideEvery;

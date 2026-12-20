@@ -375,3 +375,71 @@ static partial class Tests
         Check(k.State.MapQueue.Count == 0, "clear");
     }
 }
+
+static partial class Tests
+{
+    static void CartographySpyglass()
+    {
+        var g = NewGame();
+        var s = g.State;
+        string why;
+        Check(content.Upgrade("cartography_tool_bronze") == null && HeldTools.For(content, Cartography.SkillId).Count == 5, "Cartography's spyglass is gear: five tiers, no tool upgrades");
+        Check(!g.BuyHeldTool("spyglass_bronze", out why) && why.Contains("level 10"), "needs its level: " + why);
+        s.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(45);
+        Check(!g.BuyHeldTool("spyglass_bronze", out why) && why.StartsWith("Need"), "needs coins: " + why);
+        s.Bank.Add(ItemIds.Coins, 100000);
+        Check(!g.BuyHeldTool("spyglass_bronze", out why) && why.Contains("Bronze Bar"), "and bars: " + why);
+        s.Bank.Add("bar_bronze", 25);
+        s.Bank.Add("bar_steel", 100);
+        double before = g.Boosts(Cartography.SkillId).SpeedMultiplier;
+        Check(g.BuyHeldTool("spyglass_bronze", out why), "buy bronze: " + why);
+        Check(s.Bank.Count("bar_bronze") == 0 && s.Bank.Count(ItemIds.Coins) == 100000 - 500, "coins and bars spent");
+        Check(g.GearSetItem(Cartography.SkillId, HeldTools.Slot) == "spyglass_bronze" && s.Bank.Count("spyglass_bronze") == 0, "it goes straight into the Cartography gear set");
+        Check(!g.BuyHeldTool("spyglass_bronze", out why) && why.Contains("already"), "one each: " + why);
+        // Its speed and survey cut count while you wear the Cartography set, i.e. while surveying.
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start: " + why);
+        var b = g.Boosts(Cartography.SkillId);
+        Check(Math.Abs(b.SpeedMultiplier - before * 1.1) < 1e-9 && b.ToolMaterial == "bronze", "bronze: +10% speed, its metal in the scene");
+        int t = g.SurveyTarget(grass);
+        Check(Cartography.SurveysNeeded(content, s, t) == (int)Math.Round(Cartography.SurveysToChart(content, t) * 0.97), "bronze: 3% fewer surveys a tile");
+        Check(g.BuyHeldTool("spyglass_steel", out why) && Gear.Worn(s, EquipSlot.Weapon) == "spyglass_steel" && s.Bank.Count("spyglass_bronze") == 1,
+            "a better one goes on; the old one to the bank: " + why);
+        b = g.Boosts(Cartography.SkillId);
+        Check(Math.Abs(b.SpeedMultiplier - before * 1.3) < 1e-9 && b.HeldTool.Id == "spyglass_steel", "steel alone: +30%, no stacking");
+        Check(Cartography.SurveysNeeded(content, s, t) == (int)Math.Round(Cartography.SurveysToChart(content, t) * 0.91), "steel: 9% fewer");
+        // A tile charts at the lower count.
+        for (int i = 0; i < Cartography.SurveysNeeded(content, s, t); i++) OneAction(g, grass);
+        Check(Cartography.Charted(s, t), "charted after the spyglass's count");
+        // Only in the Cartography set: no other set takes it, and it does nothing for another skill.
+        Check(Outfits.WrongSet(content, "spyglass_bronze", "woodcutting") != null && Outfits.WrongSet(content, "spyglass_bronze", SkillIds.Melee) != null, "Cartography's set only");
+        Check(g.Boosts("woodcutting").HeldTool == null, "no other skill's speed");
+        Check(g.BestFor(EquipSlot.Weapon) == null || g.BestFor(EquipSlot.Weapon).HeldTool == null, "Equip best leaves it alone");
+        Check(Completion.Sources(content, "spyglass_iron").Count > 0, "the shop is its source");
+    }
+
+    static void CartographyShopUpgrades()
+    {
+        var g = NewGame();
+        var s = g.State;
+        s.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(30);
+        s.Bank.Add(ItemIds.Coins, 1000000);
+        string why;
+        // Signal Flags: points of interest need 8% fewer surveys a level; tiles don't.
+        var barn = content.Poi("poi_old_barn");
+        int full = Cartography.PoiSurveysNeeded(content, s, barn);
+        Check(full == Cartography.PoiSurveys(content, barn), "no flags: a site's full count");
+        Check(g.Buy("cartography_flags", out why) && g.Buy("cartography_flags", out why), "two levels of flags: " + why);
+        Check(Cartography.PoiSurveysNeeded(content, s, barn) == (int)Math.Round(full * 0.84), "-16% on a site");
+        Check(Cartography.SurveysNeeded(content, s, barn.Tile) == full, "tiles unchanged");
+        // Drafting Table and Fixative Ink: the Map table's Surplus and Thrift; surveys get neither.
+        var draw = content.Node(Cartography.SkillId, "draw_treasure_map");
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        double extra = g.ExtraChance(draw), keep = g.KeepChance(draw), survey = g.ExtraChance(grass);
+        Check(g.Buy("cartography_surplus", out why) && g.Buy("cartography_thrift", out why), "table and ink: " + why);
+        Check(Math.Abs(g.ExtraChance(draw) - extra - 0.025) < 1e-9, "the table: +2.5% double draws");
+        Check(Math.Abs(g.KeepChance(draw) - keep - 0.02) < 1e-9, "the ink: +2% keep");
+        Check(g.ExtraChance(grass) == survey && g.KeepChance(grass) == 0, "surveys aren't helped");
+        Check(content.Upgrade("cartography_surplus").Name == "Drafting Table" && UpgradeDef.SharedArt(content.Upgrade("cartography_thrift")) == "fixative_ink", "their own names and art");
+    }
+}

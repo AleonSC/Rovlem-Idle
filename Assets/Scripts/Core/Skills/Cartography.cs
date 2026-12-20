@@ -155,6 +155,16 @@ namespace Lemrov
             var node = WorldMap.InRange(tile) ? NodeFor(c, WorldMap.At(tile)) : null;
             return node != null ? node.Survey.Surveys : BaseSurveys;
         }
+        /// <summary>Surveys to chart this tile now: <see cref="SurveysToChart"/> less what the worn spyglass takes off
+        /// (<see cref="HeldToolDef.SurveyCut"/>). At least one.</summary>
+        public static int SurveysNeeded(GameContent c, GameState s, int tile)
+        {
+            var t = HeldTools.Worn(c, s, SkillId);
+            return Cut(SurveysToChart(c, tile), t != null ? t.SurveyCut : 0);
+        }
+
+        static int Cut(int n, double cut) { return System.Math.Max(1, (int)System.Math.Round(n * (1 - System.Math.Min(0.9, cut)))); }
+
         /// <summary>No tile (a node with nothing left in reach to chart).</summary>
         public const int NoTile = -1;
 
@@ -263,6 +273,13 @@ namespace Lemrov
 
         /// <summary>Surveys to explore a point of interest: as many as charting a tile of its land.</summary>
         public static int PoiSurveys(GameContent c, PoiDef p) { return SurveysToChart(c, p.Tile); }
+
+        /// <summary>Surveys to explore a point of interest now: <see cref="SurveysNeeded"/> for its tile, less Signal
+        /// Flags' cut (<see cref="SkillBoosts.ExploreCut"/>). At least one.</summary>
+        public static int PoiSurveysNeeded(GameContent c, GameState s, PoiDef p)
+        {
+            return Cut(SurveysNeeded(c, s, p.Tile), SkillBoosts.Of(c, s, SkillId).ExploreCut);
+        }
 
         /// <summary>Its tile is charted, so the player knows it's there.</summary>
         public static bool PoiFound(GameState s, PoiDef p) { return p != null && Charted(s, p.Tile); }

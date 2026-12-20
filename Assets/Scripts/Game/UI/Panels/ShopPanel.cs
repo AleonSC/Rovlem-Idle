@@ -324,11 +324,13 @@ namespace Lemrov.Unity.UI
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId)).Add(game.Rank(skillId)); // a new rank can open hiring (Ranks.cs)
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
             sig = sig.Add(st.OvertimeLeft(skillId) > 0).Add(st.TempWorkerLeft(skillId) > 0); // the Know-how speed line changes when overtime starts or ends
+            sig = HeldToolSig(sig); // a spyglass bought, sold or put on
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
             bool due = coinCheck.Due(0.2f);
             if (!rebuilt && !due) return;
+            RefreshHeldTool();
             RefreshOutfit();
             RefreshGloves();
             RefreshSupplyOffers(gearSupplies, ref gearStamp);
@@ -387,6 +389,7 @@ namespace Lemrov.Unity.UI
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
                 Strip("Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
                 SpeedLine(Strip("Encyclopedia", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b, BoostBreakdown(b));
+                Strip("Signal flags", "Points of interest need fewer surveys", UpgradeKind.Explore);
                 Strip("Yield", "Chance to keep materials or make extra", UpgradeKind.Thrift, UpgradeKind.Surplus);
                 Group("Crew", "People who work " + skill.Name + " for you");
                 Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
@@ -396,6 +399,7 @@ namespace Lemrov.Unity.UI
             if (!columns)
             {
                 Group("Gear", "Clothing worn for " + skill.Name);
+                BuildHeldTool();
                 BuildOutfit();
                 BuildGloves();
                 BuildShopGear();
@@ -620,7 +624,8 @@ namespace Lemrov.Unity.UI
         {
             var parts = new List<string>();
             parts.Add(b.Temp ? "You + a temp worker" : b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : b.DrillBonus > 0 ? " drilled (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
-            parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
+            parts.Add(b.HeldTool != null ? b.HeldTool.Name + " (+" + Format.Percent(b.ToolBonus) + ")"
+                : b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
             parts.Add("Encyclopedia " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
             if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");
             if (b.ExtraChance > 0) parts.Add(Format.Percent(b.ExtraChance) + " extra");
