@@ -263,29 +263,81 @@ def wheat(d, t, lamps):
             d.point((top[0] - 1, top[1] - 1), fill=hexc("#b88a30"))
 
 
-def scarecrow(d, t, owl):
+def scarecrow(d, t, owl, day=0.0):
+    """A dapper scarecrow: patched plaid tailcoat with brass buttons, a red neckerchief, a stitched burlap face, a
+    battered top hat with a sunflower, straw tufts at the cuffs and hem; a crow on the hat by day, an owl at night."""
     sx, base = 244, 132
+    c = lambda h: hexc(h)
     lean = math.sin(t * 1.1) * 0.8  # the coat flaps a little
-    d.line([sx, 96, sx, base], fill=hexc("#5a3e24"), width=2)
-    d.line([sx - 12, 104, sx + 12, 104], fill=hexc("#5a3e24"), width=2)
-    d.polygon([(sx - 6, 102), (sx + 6, 102), (sx + 5 + lean, 117), (sx - 5 + lean, 117)], fill=hexc("#4a6a9a"))
-    d.line([(sx - 6 + lean, 117), (sx - 7 + lean, 119)], fill=hexc("#d8b860"))
-    d.line([(sx + 4 + lean, 117), (sx + 5 + lean, 119)], fill=hexc("#d8b860"))
-    d.line([sx - 12, 103, sx - 6, 103], fill=hexc("#4a6a9a"))
-    d.line([sx + 6, 103, sx + 12, 103], fill=hexc("#4a6a9a"))
-    d.point((sx - 13, 105 + int(lean > 0.4)), fill=hexc("#d8b860"))
-    d.point((sx + 13, 105 + int(lean < -0.4)), fill=hexc("#d8b860"))
-    d.ellipse([sx - 4, 92, sx + 4, 100], fill=hexc("#d8c090"))
-    d.point((sx - 2, 95), fill=hexc("#2a1a10"))
-    d.point((sx + 2, 95), fill=hexc("#2a1a10"))
-    d.line([sx - 2, 98, sx + 2, 98], fill=hexc("#8a5a30"))
-    d.polygon([(sx - 9, 93), (sx + 9, 93), (sx + 3, 86), (sx - 3, 86)], fill=hexc("#6a4a28"))
+    flut = int(round(math.sin(t * 3.1) * 1))  # straw fluttering
+    # post and crossbar
+    d.line([sx, 96, sx, base], fill=c("#5a3e24"), width=2)
+    d.line([sx - 14, 104, sx + 14, 104], fill=c("#5a3e24"), width=2)
+    # sleeves along the bar, straw spilling from the cuffs
+    for side in (-1, 1):
+        x0, x1 = sx + side * 5, sx + side * 13
+        d.rectangle([min(x0, x1), 102, max(x0, x1), 106], fill=c("#7a2e2a"))
+        d.line([min(x0, x1), 104, max(x0, x1), 104], fill=c("#5a1e1a"))
+        cx = sx + side * 14
+        for k, dy in enumerate((-1, 1, 3)):
+            d.line([(cx, 104 + dy - 1), (cx + side * (2 + k % 2), 104 + dy + (flut if k == 1 else 0))], fill=c("#e0c060"))
+    # tailcoat: plaid, tails swinging
+    d.polygon([(sx - 6, 101), (sx + 6, 101), (sx + 6, 114), (sx + 6 + lean, 121), (sx + 1 + lean, 117),
+               (sx - 1 + lean, 117), (sx - 6 + lean, 121), (sx - 6, 114)], fill=c("#8a3a2e"))
+    for x in range(sx - 5, sx + 6, 3):  # plaid
+        d.line([x, 102, x + lean * 0.5, 118], fill=c("#6a2a22"))
+    for y in (105, 109, 113):
+        d.line([sx - 6, y, sx + 6, y], fill=c("#a85a3a"))
+    d.rectangle([sx + 2, 109, sx + 5, 112], fill=c("#4a6a9a"))  # a blue patch
+    d.point((sx + 3, 110), fill=c("#e8d8b0"))
+    d.point((sx + 4, 111), fill=c("#e8d8b0"))
+    d.line([sx - 1, 102, sx - 1, 116], fill=c("#5a1e1a"))  # the front
+    for y in (106, 110, 114):
+        d.point((sx, y), fill=c("#f0c850"))  # brass buttons
+    # straw at the hem
+    for k, x in enumerate((sx - 5, sx - 2, sx + 2, sx + 5)):
+        d.line([(x + lean, 118), (x + lean + (flut if k % 2 else -flut) * 0.5, 121 + k % 2)], fill=c("#e0c060"))
+    # red neckerchief
+    d.polygon([(sx - 4, 100), (sx + 4, 100), (sx, 104)], fill=c("#c83a2a"))
+    d.line([(sx + 2, 101), (sx + 4 + flut, 103)], fill=c("#a82a1e"))
+    # burlap head: stitched smile, button eyes, straw poking out
+    d.ellipse([sx - 5, 90, sx + 5, 100], fill=c("#c8a870"))
+    d.line([sx - 5, 95, sx + 5, 95], fill=c("#b8985e"))
+    d.rectangle([sx - 3, 93, sx - 2, 94], fill=c("#1a1410"))
+    d.rectangle([sx + 2, 93, sx + 3, 94], fill=c("#1a1410"))
+    for x in range(sx - 3, sx + 4, 2):
+        d.point((x, 97 + (1 if abs(x - sx) < 2 else 0)), fill=c("#4a2a18"))
+    d.line([sx - 1, 99, sx - 1, 100], fill=c("#e0c060"))
+    for side in (-1, 1):
+        d.line([(sx + side * 5, 93), (sx + side * 7, 94 + flut)], fill=c("#e0c060"))
+    # battered top hat, tipped a little, with a gold band and a sunflower
+    d.line([sx - 9, 90, sx + 8, 89], fill=c("#2a2230"), width=2)
+    d.polygon([(sx - 5, 90), (sx + 5, 89), (sx + 6, 80), (sx - 3, 80)], fill=c("#2e2636"))
+    d.line([sx - 3, 80, sx + 6, 80], fill=c("#4a405a"))
+    d.line([sx - 5, 87, sx + 5, 86], fill=c("#c9a13a"))
+    d.line([sx - 4, 86, sx + 5, 85], fill=c("#c9a13a"))
+    fx, fy = sx + 5, 85
+    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (1, -1), (-1, 1)):
+        d.point((fx + dx * 1.5, fy + dy * 1.5), fill=c("#f0c020"))
+    d.point((fx, fy), fill=c("#5a3010"))
+    if day > 0.5:  # a crow on the hat by day, bobbing and looking about
+        hop = int(math.sin(t * 0.9) > 0.85)
+        look = 1 if math.sin(t * 0.37) > 0 else -1
+        bx, by = sx + 1, 79 - hop
+        d.ellipse([bx - 3, by - 4, bx + 3, by], fill=c("#1e1e28"))
+        d.line([(bx - 3 * look, by - 2), (bx - 6 * look, by - 1)], fill=c("#1e1e28"))
+        d.rectangle([bx + 2 * look - 1, by - 6, bx + 2 * look + 1, by - 4], fill=c("#1e1e28"))
+        d.point((bx + 4 * look, by - 5), fill=c("#d8a040"))
+        d.point((bx + 2 * look, by - 5), fill=c("#e8e0c0"))
     if owl > 0.5:  # an owl perched on the right arm after dark
-        ox, oy = sx + 9, 103
-        d.ellipse([ox - 3, oy - 8, ox + 3, oy], fill=hexc("#6a5038"))
-        d.polygon([(ox - 3, oy - 7), (ox - 2, oy - 10), (ox - 1, oy - 7)], fill=hexc("#6a5038"))
-        d.polygon([(ox + 1, oy - 7), (ox + 2, oy - 10), (ox + 3, oy - 7)], fill=hexc("#6a5038"))
-        d.point((ox, oy - 3), fill=hexc("#c8a060"))
+        ox, oy = sx + 10, 102
+        d.ellipse([ox - 3, oy - 8, ox + 3, oy], fill=c("#6a5038"))
+        d.polygon([(ox - 3, oy - 7), (ox - 2, oy - 10), (ox - 1, oy - 7)], fill=c("#6a5038"))
+        d.polygon([(ox + 1, oy - 7), (ox + 2, oy - 10), (ox + 3, oy - 7)], fill=c("#6a5038"))
+        blink = math.sin(t * 0.8) > 0.95
+        for ex in (ox - 1, ox + 1):
+            d.point((ex, oy - 5), fill=c("#6a5038" if blink else "#f0d060"))
+        d.point((ox, oy - 3), fill=c("#c8a060"))
 
 
 def chicken(d, x, t, ph):
@@ -421,7 +473,7 @@ def frame(hour, t):
         for x, ph in CHICKENS:
             chicken(d, x, t, ph)
     wheat(d, t, tod.lamps)
-    scarecrow(d, t, tod.night)
+    scarecrow(d, t, tod.night, tod.day)
     pumpkins(d)
     fence(d)
     # the lantern post by the gate

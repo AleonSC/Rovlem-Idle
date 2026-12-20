@@ -14,12 +14,13 @@ What moves:
 - Sky: sun rises on the right and sets on the left, then the moon; clouds drift; stars twinkle, with a shooting star now
   and then.
 - The windmill on the hill turns; the barn's weathervane swings in the gusts.
-- The wheat sways in waves of wind rolling across the field; the scarecrow's coat flaps.
+- The wheat sways in waves of wind rolling across the field. The scarecrow (plaid tailcoat, top hat with a sunflower,
+  burlap face) flutters its straw; a crow sits on its hat by day.
 - Smoke curls from the farmhouse chimney.
 - By day: a flock of birds crosses, hens potter about by the barn and peck.
 - At dawn: mist drifts low over the fields.
 - At night: barn, farmhouse and windmill windows light up, the gate lantern flickers, fireflies blink over the wheat,
-  and an owl sits on the scarecrow's arm.
+  and a blinking owl sits on the scarecrow's arm.
 
 In the game it would be layers (sky, hills, buildings, wheat, fence) moved in C# like `BackdropFx`, with the colours
 from `DayLight`, rather than baked frames.
