@@ -1203,6 +1203,11 @@
 .portrait .skill-panel .node-group.locked .node-group-count-bar { display: none; }
 .portrait .skill-panel .node-group-count-nums { margin-right: 0; }
 .portrait .skill-panel .node-group.locked .node-group-count-nums { margin-right: 8px; }
+/* A long lock note ("NEEDS GANG BOSS RANK · FROM LEVEL 62") shrinks and wraps so the fold buttons stay on the row. */
+.portrait .skill-panel .node-group-title { flex-shrink: 0; }
+.portrait .skill-panel .node-group-count { margin-left: 8px; padding: 3px 6px; flex-shrink: 1; min-width: 0; }
+.portrait .skill-panel .node-group-count-word { white-space: normal; flex-shrink: 1; min-width: 0; -unity-text-align: middle-center; letter-spacing: 1px; }
+.portrait .skill-panel .group-fold-btns { margin-left: auto; padding-left: 6px; }
 .portrait .skill-panel .group-fold-btns { margin-left: 6px; flex-grow: 1; justify-content: flex-end; } /* the rule is hidden here: fill its space so the pair sits at the right end */
 .app.portrait .skill-panel .btn.group-fold-btn { width: 36px; height: 32px; margin-left: 6px; }
 .app.portrait .skill-panel .skill-header > .btn.header-fold-btn { width: 36px; height: 28px; }
