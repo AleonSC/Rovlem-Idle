@@ -769,7 +769,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **UI tour** (`Core/Tutorial/UiTour.cs`, `UiTourOffer`, `UiTourOverlay`, `GameScreen.Tour.cs`): ending First Day
   (finishing, skipping or declining it) puts `UiTour.Pending` in the tutorial's saved tip set; once nothing else is up, Hale offers the tour
   and the key is removed. The tour opens a skill page (the one being trained, else Woodcutting) and walks `UiTour.Steps`:
-  each lights its targets (`scene-card`, the node cards' block, then the scene, the active `node-card` and the action
+  each lights its targets (`scene-card`, the node cards as one block (`SkillPanel.TourOpenNodes` unfolds the worked or first group, unsaved; `TourCards` keeps it scrolled into view), then the scene, the active `node-card` and the action
   box) through holes in a veil painted in code, with Hale's callout beside them. Settings → General → UI tour replays it.
 - **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time you start a skill action (click to speed it up), or
   proficiency (a node at 5), a pet, a wish orb, a knockout or a startable quest turns up; the proficiency and knockout
