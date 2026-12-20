@@ -1,5 +1,6 @@
 """Skill backdrops: a pixel scene behind a skill's node list (SkillPanel, .node-backdrop). The scenes live in
-backdrop_gathering.py, backdrop_workshops.py, backdrop_lava.py (Smithing) and backdrop_combat.py; shared pieces in backdrop_kit.py."""
+backdrop_gathering.py, backdrop_workshops.py and backdrop_lava.py (Smithing); the combat styles' and Hitpoints' are
+abstract loops (backdrop_styles.py); shared pieces in backdrop_kit.py."""
 
 import os
 import random
@@ -7,11 +8,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from .core import ART, OUT, font, hexc
 from .backdrop_kit import H, W, finish
-from . import backdrop_combat as combat
 from . import backdrop_devotion as devotion
 from . import backdrop_gathering as gathering
 from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
+from . import backdrop_styles as styles
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
@@ -43,9 +44,6 @@ BACKDROPS = {
     "herblore": workshops.herblore,
     "arcana": workshops.arcana,
     "construction": workshops.construction,
-    "melee": combat.melee,
-    "ranged": combat.ranged,
-    "magic": combat.magic,
 }
 # Indoor scenes whose windows (and, in the barn, the light) follow the time of day: skill id -> draw(hour, W, H) before finish.
 WINDOW_LIGHT = {"inscription": library.backdrop, "cooking": pantry.backdrop, "husbandry": barn.backdrop,
@@ -73,6 +71,15 @@ def backdrops():
         (lava.still(img) if sid == "smithing" else img).save(os.path.join(d, sid + ".png"))  # loops fill the gaps
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
+    # Combat styles and Hitpoints: an abstract loop (backdrop_styles.py), all of it moving, so the still is empty and
+    # the frames play as one BackdropFx loop over it; the cards' blur is its first frame.
+    style_fx = {}
+    for sid in styles.STYLES:
+        frames = styles.frames(sid)
+        Image.new("RGBA", (W, H), (0, 0, 0, 0)).save(os.path.join(d, sid + ".png"))
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
+        imgs.append((sid, frames[0]))
+        style_fx[sid] = {"loops": [("style_" + sid, 0, 0, styles.FPS, frames)]}
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))
@@ -92,6 +99,13 @@ def backdrops():
         img = finish(fn(random.Random(sid)))
         img.save(os.path.join(pd, sid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
+    for sid in styles.STYLES:  # the abstract loops drawn tall: an empty still, played by its own BackdropFx ("_portrait")
+        frames = styles.frames(sid, tall=True)
+        tw, th = frames[0].size
+        Image.new("RGBA", (tw, th), (0, 0, 0, 0)).save(os.path.join(pd, sid + ".png"))
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
+        style_fx[sid + "_portrait"] = {"scene_w": tw, "scene_h": th,
+                                      "loops": [("style_" + sid + "_tall", 0, 0, styles.FPS, frames)]}
     # Each tree's own forest (shown behind the node list while you chop it, SkillPanel): Art/TreeBackdrops + blur.
     td, tdb = os.path.join(ART, "TreeBackdrops"), os.path.join(ART, "TreeBackdropBlur")
     os.makedirs(td, exist_ok=True)
@@ -133,6 +147,7 @@ def backdrops():
     fx = dict(gathering.FX)
     fx["husbandry"] = barn.fx()  # the pens' animals, the cat and a swallow
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
+    fx.update(style_fx)
     fx["smithing"] = {"scene_w": lava.W, "loops": lava.fx(), "embers": lava.EMBERS}  # the lava works moves
     backdrop_fx.build(fx)  # the twinkles and cart on the mine (Art/BackdropFx)
     dg = os.path.join(ART, "BackdropGlow")  # Devotion: the patron's statue, lit, pulsed over the temple (SkillPanel)

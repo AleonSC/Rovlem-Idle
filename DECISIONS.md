@@ -12,6 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Abstract animated backdrops for the combat styles and Hitpoints
+- Decision: Melee, Archery, Sorcery and Hitpoints get abstract looping backdrops (clashing swords, magic circle,
+  target and arrows, beating heart with an ECG trace; mockups/style-backdrops) instead of scenery, built into the game.
+- Why: "since theyre not actual skills in the window itself, i want the backgrounds to be animated and not actual
+  scenery"; approved the mockup with "Build backdrops in game".
+- Rejected: keeping the training yard, archery range and wizard tower scenes.
+
+## 2026-12-20: Style page card slightly see-through
+- Decision: the combat style pages' card (abilities and skill tree, plus the tree's details card) gets a slightly
+  transparent background (`--panel-glass`, the panel colour at 82%) over the style's backdrop.
+- Why: "make the skill tree backgrounds SLIGHTLY transparent to see these [the new abstract style backdrops] better".
+- Rejected: clearing the background entirely (owner asked for slightly).
 ## 2026-12-20: Build Arcana, the non-combat magic skill (mockups/arcana)
 - Decision: build the Arcana mockup: Wells (casts fill a big store another skill drinks from: Hydrate Plots, Kindle
   the Forge, Quicken Roots, Fair Winds, Scrying) and Alchemy (pick a recipe and idle it). Sorcery stays the combat magic.

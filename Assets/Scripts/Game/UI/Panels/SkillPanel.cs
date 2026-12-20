@@ -103,7 +103,7 @@ namespace Lemrov.Unity.UI
         UnityEngine.Texture2D tallBlurTex;
         int backdropShown = -1;
         /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
-        BackdropFx backdropFx;
+        BackdropFx backdropFx, tallFx;
         /// <summary>Sailing: the vessel you're working, moored or at sea, as layers over the backdrop (null otherwise).</summary>
         SailingBackdrop sailing;
         string sailedVessel, sailBlurShown;
@@ -627,6 +627,7 @@ namespace Lemrov.Unity.UI
                     tallBackdrop = Ui.Div("node-backdrop-tall");
                     tallBackdrop.pickingMode = PickingMode.Ignore;
                     tallBackdrop.style.backgroundImage = new StyleBackground(tallTex);
+                    tallFx = BackdropFx.For(tallBackdrop, skill.Id + "_portrait"); // the combat styles' tall loops
                     nodeArea.Add(tallBackdrop);
                     nodeArea.AddToClassList("has-tall-backdrop");
                 }
@@ -1151,6 +1152,10 @@ namespace Lemrov.Unity.UI
             if (backdropFx != null && backdropShown == 1)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
+            }
+            if (tallFx != null && backdropShown == 1)
+            {
+                try { tallFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
             if (sailing != null && backdropShown == 1)
             {

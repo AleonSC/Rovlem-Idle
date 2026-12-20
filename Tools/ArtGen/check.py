@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fails when the committed sprites don't match what artgen.py draws (someone hand-edited a PNG, or changed a
 draw function without rebuilding). Rebuilds the art, then compares pixels with the committed files, so a
-different Pillow or zlib version (different bytes, same picture) doesn't count. Needs Pillow and git."""
+different Pillow or zlib version (different bytes, same picture) doesn't count. Needs Pillow, numpy and git."""
 import io
 import os
 import subprocess
