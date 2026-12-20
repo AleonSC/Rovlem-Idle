@@ -12,6 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Crafting's backdrop becomes a workshop with day and night and a cat
+- Decision: build the "Crafting skill background mockup" (a Claude artifact) into the game as Crafting's backdrop: a
+  detailed workshop (pegboard of tools, shelves of pots, glass and cloth, a hide on a frame, spinning wheel, workbench
+  with a half-carved bow and totem, barrel of staves, lantern, rug) with the changes asked for on the mockup: no game
+  UI on it; the sun and moon move as on the other backgrounds (rise behind the sill, arc over, set behind the other
+  side, as the library's windows) and the light shafts follow them with no jump when a day ends; and a cat that naps
+  with z's, wakes, stretches, walks round sniffing, jumps on the bench, then to the window to look out and nap, and goes
+  back to its napping spot.
+- Why: asked for "a fancy skill background behind the nodes for the crafting skill ... very detailed ... a night/day
+  cycle through the window with a light ray", commented the changes on the mockup, then "build, merge".
+- Rejected: the old plain workshop; the mockup's first sun and moon (a circle round the window) and its sweeping ray.
+
 ## 2026-12-20: Farming's backdrop becomes a living farm
 - Decision: build `mockups/farm-day-night` into the game as Farming's backdrop: an animated farm with the day/night
   cycle (sun and moon, varied drifting clouds, turning windmill, wheat in the wind, chimney smoke, hens, birds, dawn

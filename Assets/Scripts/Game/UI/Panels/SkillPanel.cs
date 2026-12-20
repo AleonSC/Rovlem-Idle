@@ -107,6 +107,8 @@ namespace Lemrov.Unity.UI
         string sailedVessel, sailBlurShown;
         /// <summary>Farming: a living farm through the day, as layers over the backdrop (null otherwise).</summary>
         FarmBackdrop farm;
+        /// <summary>Crafting: the workshop cat wandering its routine over the backdrop (null otherwise).</summary>
+        CraftingCat craftCat;
         /// <summary>The hour's tint last given the cards' blurs (Sailing, Farming) and to how many (change-only).</summary>
         UnityEngine.Color blurTint = UnityEngine.Color.white;
         int blurTintCount = -1;
@@ -533,6 +535,7 @@ namespace Lemrov.Unity.UI
                         backdrop.Insert(i, windowLayers[i]); // under BackdropFx's flying books
                     }
                 }
+                if (skill.Id == "crafting") craftCat = new CraftingCat(backdrop); // over the window light
                 nodeArea.Add(backdrop);
                 if (NodeScenes(skill.Id) || skill.Id == Devotion.SkillId)
                 {
@@ -1091,6 +1094,10 @@ namespace Lemrov.Unity.UI
             if (farm != null && backdropShown == 1)
             {
                 try { farm.Tick(UnityEngine.Time.unscaledDeltaTime); TintBlurs(farm.Tint); } catch (Exception e) { UiRoot.Report(e); }
+            }
+            if (craftCat != null && backdropShown == 1)
+            {
+                try { craftCat.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
             if (sceneLayers != null && backdropShown == 1)
             {

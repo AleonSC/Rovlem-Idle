@@ -1026,8 +1026,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Sailing's bars (`DayLight.Seas`: the harbour and each voyage's `bg_<node>`) are drawn in daylight colours, so they
     grade by `LandGrade`/`WaterGrade` (as drawn by day) instead; `anim.py` `check_sea_daylight` fails the build if a
     bar's sky drifts from its spec.
-  - Window light (`WindowLight.cs`; Inscription, Cooking): an indoor scene where only the windows follow the time of day (their
-    sky, the sun or moon arcing across them, and the light rays they cast, swinging with it; `Tools/ArtGen/art/library.py`; Cooking's pantry has one round window and one ray, `art/pantry.py`).
+  - Window light (`WindowLight.cs`; Inscription, Cooking, Crafting): an indoor scene where only the windows follow the time of day (their
+    sky, the sun or moon arcing across them, and the light rays they cast, swinging with it; `Tools/ArtGen/art/library.py`; Cooking's pantry has one round window and one ray, `art/pantry.py`;
+    Crafting's workshop one shaft per pane, fading out as the sun or moon sinks behind the sill, and lamps that glow brighter at night, `art/workshop.py`; its backdrop only, no bar).
     A new one: add its scene to `WINDOW_LIGHT` (`art/backdrops.py`) and its bar to `BAR_LIGHT` (anim.py).
     Drawn whole every half hour: `Anim/bglight_<skill>_<00..47>` (`WorkScene.TickWindowLight` puts the hour's frame on
     the tiles and fades the next in on the glow tiles) and `Art/BackdropLight/<skill>_<00..47>` (the skill backdrop's
@@ -1119,6 +1120,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   fence and leaves (`cow_*`); chimney smoke (`puff`); dawn mist (`mist_<n>`); after dark `windows`, the flickering `lantern`,
   the `owl`, `firefly` sprites and a falling star (`shooting`). The cards' blur (`BackdropBlur/farming`) is the farm by day
   without the hens, tinted for the hour.
+  Crafting's backdrop is a workshop with window light (above) and a cat (`Scenes/CraftingCat`, over the light layers;
+  `Art/Workshop/cat_<pose>_<l|r>` and `z` from `art/workshop.py`, its props traced from the approved mockup into
+  `art/workshop_props.py`): `CraftingCat.Routine` is its walk round the room (nap by the barrel with z's, stretch, sniff
+  the bench leg and the rug, the bench, the window sill to look out and nap, and back), tinted for the hour.
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
   `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes
