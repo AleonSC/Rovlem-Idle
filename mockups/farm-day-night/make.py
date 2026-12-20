@@ -189,15 +189,6 @@ def land_static():
     return img
 
 
-def hay(d):
-    for hx, r in ((40, 12), (64, 9)):
-        d.ellipse([hx - r, 136 - 2 * r, hx + r, 136], fill=hexc("#b8903c"))
-        for rr in (r - 3, r - 6):
-            if rr > 1:
-                d.arc([hx - rr, 136 - r - rr, hx + rr, 136 - r + rr], 20, 340, fill=hexc("#8a6a28"))
-        d.arc([hx - r, 136 - 2 * r, hx + r, 136], 200, 300, fill=hexc("#d8b060"))
-
-
 def fence(d):
     for x in range(4, W, 18):
         d.rectangle([x, 124, x + 2, 140], fill=hexc("#5a3e24"))
@@ -428,7 +419,6 @@ def frame(hour, t):
     wheat(d, t, tod.lamps)
     scarecrow(d, t, tod.night)
     fence(d)
-    hay(d)
     # the lantern post by the gate
     d.rectangle([196, 112, 197, 140], fill=hexc("#4a3420"))
     d.line([196, 112, 202, 112], fill=hexc("#4a3420"))
