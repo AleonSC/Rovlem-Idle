@@ -48,7 +48,7 @@ namespace Lemrov
             Item(c, "cooking_dish", "Cooking Dish", ItemCategory.Misc, 3);
             Item(c, "molten_glass", "Molten Glass", ItemCategory.Resource, 4);
             Item(c, "ore_silver", "Silver Ore", ItemCategory.Resource, 6);
-            Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 27);
+            Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 15);
             Item(c, "ore_titanium", "Titanium Ore", ItemCategory.Resource, 13);
             Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 12);
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 27);

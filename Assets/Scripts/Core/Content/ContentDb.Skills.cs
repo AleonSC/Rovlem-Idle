@@ -68,7 +68,7 @@ namespace Lemrov
             // Coal isn't an ore: quick to dig (smelting eats 1 a bar) and the least XP per hour at its level.
             Node(mining, "rock_coal", "Coal Rock", 30, 2.0, 5, "coal");
             Node(mining, "rock_titanium", "Titanium Rock", 40, 6.5, 29, "ore_titanium");
-            Node(mining, "rock_gold", "Gold Rock", 45, 7.0, 33.4, "ore_gold");
+            Node(mining, "rock_gold", "Gold Rock", 45, 4.0, 19.1, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 5.0, 25, "ore_duskite");
             // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
             var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 7.5, 42, "ore_starsteel");
@@ -337,7 +337,7 @@ namespace Lemrov
             Recipe(smithing, "smelt_silver", "Silver Bar", 20, 4.0, 30, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 6.0, 43, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 1)).Group = "Steel";
             Recipe(smithing, "smelt_titanium", "Titanium Bar", 40, 6.5, 57, "bar_titanium", new ItemStack("ore_titanium", 1)).Group = "Titanium";
-            Recipe(smithing, "smelt_gold", "Gold Bar", 45, 7.0, 67, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
+            Recipe(smithing, "smelt_gold", "Gold Bar", 45, 4.0, 38, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 7.0, 65, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 1)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 7.5, 80, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
             Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 8.0, 96, "bar_starforged", new ItemStack("ore_skyshard", 1), new ItemStack("coal", 1)).Group = "Starforged";
@@ -529,7 +529,7 @@ namespace Lemrov
             river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));
             // Master (your ship): long voyages for late materials, and seeds from far-off gardens.
             var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.31));
-            trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.24));
+            trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.42));
             trade.Outputs.Add(Coins(8, 18));
             trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.027));
             trade.Outputs.Add(new Drop("sage_seed", 1, 1, 0.015));
