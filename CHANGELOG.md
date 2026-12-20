@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Shop (portrait): on the Skills tab the Skill upgrades, Crew and Gear groups and their sections start open instead of closed. Ones you have folded stay folded
 - Smithing: forging anything takes 1.5x the time to smelt all its bars, so every piece of a metal gives the same XP per hour (Steel Sword 9s, Steel Platebody 45s, was 18s; workplaces take longer too: Mine Cart 60s). XP per piece is unchanged
 - Smithing: new Copper Lockpicks (level 4) and Copper Nails (level 5). Bronze Lockpicks move to level 13 and Bronze Nails to 15, so they open once you can smelt bronze. The Farmhouse Chest now takes copper lockpicks, and the Wall Shelf and Plain Table copper nails
 - Smithing: the iron workplaces and lockpick open after iron bars: Wheelbarrow 21 (was 12), Iron Lockpick 23 (was 15), Mine Cart 25 (was 15), Iron Stove 27 (was 18)

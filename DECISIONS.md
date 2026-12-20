@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Shop Skills tab starts expanded in portrait
+- Decision: in portrait, the Skills tab's groups (Skill upgrades, Crew, Gear) and their sections start open instead of
+  closed (a fold the player closed stays closed).
+- Why: not given.
+
 ## 2026-12-20: Gathering and Smithing time audit fixes
 - Decision: from an audit of node times. Forging anything takes 1.5x the time to smelt all its bars (a platebody 5x a
   sword), replacing the "quarter per extra bar" middle ground. Copper Lockpicks (4) and Copper Nails (5) are added and
