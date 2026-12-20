@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Daily tasks become a page in Activity
+- Decision: Daily tasks leave the top bar and become a full page (not a pop-up) under the sidebar's Activity section.
+- Why: asked what else belongs in Activity; Daily was the one suggested, and the owner chose a full page over keeping
+  the window ("make daily a full page in activity and merge it").
+- Rejected: a sidebar entry that opens the old pop-up window.
+
 ## 2026-12-20: Teach the tea button with a highlight and an arrow
 - Decision: when the player is first stunned (caught) thieving, highlight the tea button and point an arrow at it;
   it never goes away until they click the button.

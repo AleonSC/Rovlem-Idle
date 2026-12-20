@@ -101,7 +101,7 @@ namespace Lemrov
         public const string Achievements = "achievements";
         public const string Statistics = "statistics";
         public const string Wiki = "wiki";
-        /// <summary>Top-bar buttons: Gear comes with Combat; Daily tasks and the potion belt once it's over.</summary>
+        /// <summary>Gear (top bar) comes with Combat; Daily tasks (sidebar) and the potion belt once it's over.</summary>
         public const string Gear = "gear";
         public const string Daily = "daily";
         public const string Potions = "potions";
