@@ -72,7 +72,7 @@ namespace Lemrov
             bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
             bandit.Drops.Add(Drop.AsCargo("raw_trout", 1, 2, 0.2));
             bandit.Drops.Add(Drop.AsCargo("raw_rabbit", 1, 2, 0.15)); // poached on the road
-            bandit.Drops.Add(Drop.AsCargo("ore_iron", 4, 8, 0.51));
+            bandit.Drops.Add(Drop.AsCargo("ore_iron", 4, 8, 0.669));
             bandit.Drops.Add(new Drop("bar_iron", 1, 2, 0.08));
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));

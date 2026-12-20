@@ -62,7 +62,7 @@ namespace Lemrov
             Node(mining, "rock_copper", "Copper Rock", 1, 2.0, 4.4, "ore_copper");
             Node(mining, "rock_tin", "Tin Rock", 1, 2.0, 4.4, "ore_tin");
             Node(mining, "rock_clay", "Clay Rock", 1, 2.0, 4, "clay");
-            Node(mining, "rock_iron", "Iron Rock", 10, 5.25, 18, "ore_iron");
+            Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 13.7, "ore_iron");
             Node(mining, "rock_sand", "Sand Pit", 10, 3.0, 9, "sand");
             Node(mining, "rock_silver", "Silver Rock", 20, 5.75, 22, "ore_silver");
             // Coal isn't an ore: quick to dig (smelting eats 1-2 a bar) and the least XP per hour at its level.
@@ -209,38 +209,38 @@ namespace Lemrov
             Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 8),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.038), new Drop("bar_iron", 1, 1, 0.025),
                 new Drop("bar_steel", 1, 1, 0.01), new Drop("wheat_seed", 1, 2, 0.08),
-                new Drop("ore_copper", 1, 3, 0.465), new Drop("ore_iron", 1, 3, 0.177));
+                new Drop("ore_copper", 1, 3, 0.465), new Drop("ore_iron", 1, 3, 0.232));
             Chest(thieving, "chest_guardhouse", "Guardhouse Chest", 28, 3.5, 20, 7, 35, 4, "lockpick_iron", Coins(7, 17),
                 new Drop("bread", 2, 3, 0.25), new Drop("bar_iron", 1, 3, 0.05), new Drop("wheat_seed", 1, 3, 0.10),
                 new Drop("bar_steel", 1, 2, 0.015), new Drop("amethyst", 1, 3, 0.044),
-                new Drop("ore_iron", 1, 3, 0.207));
+                new Drop("ore_iron", 1, 3, 0.272));
             Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(7, 20),
                 new Drop("coal", 2, 5, 0.30), new Drop("bar_iron", 1, 3, 0.03), new Drop("bar_steel", 1, 2, 0.012),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06),
-                new Drop("ore_iron", 1, 3, 0.207));
+                new Drop("ore_iron", 1, 3, 0.272));
             Job(thieving, TheftKind.BreakIn, "breakin_townhouse", "Townhouse", 40, 8.0, 58, 15, 60, 5, Coins(27, 54),
                 new Drop("cloth", 2, 4, 0.30), new Drop("thread", 3, 6, 0.25), new Drop("bar_steel", 1, 2, 0.03),
                 new Drop("pumpkin_seed", 1, 3, 0.08), new Drop("sapphire", 1, 1, 0.068), new Drop("gold_ring", 1, 1, 0.01),
-                new Drop("ore_iron", 1, 3, 0.472));
+                new Drop("ore_iron", 1, 3, 0.619));
             Mark(thieving, "npc_courier", "Courier", 43, 3.5, 26, 9, 45, 4, Coins(11, 28),
                 new Drop("bread", 1, 2, 0.25), new Drop("cloth", 1, 2, 0.15), new Drop("pumpkin_seed", 1, 2, 0.06),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.008));
             Chest(thieving, "chest_strongbox", "Merchant's Strongbox", 45, 4.0, 31, 10, 50, 4, "lockpick_steel", Coins(23, 57),
                 new Drop("bar_iron", 2, 4, 0.062), new Drop("bar_steel", 1, 3, 0.038), new Drop("pumpkin_seed", 1, 3, 0.10),
                 new Drop("sapphire", 1, 1, 0.034), new Drop("gold_ring", 1, 1, 0.02),
-                new Drop("ore_iron", 1, 3, 0.236));
+                new Drop("ore_iron", 1, 3, 0.31));
             Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(25, 47),
-                new Drop("coal", 5, 10, 0.38), new Drop("ore_iron", 4, 8, 0.18), new Drop("log_willow", 4, 8, 0.19),
+                new Drop("coal", 5, 10, 0.38), new Drop("ore_iron", 4, 8, 0.236), new Drop("log_willow", 4, 8, 0.19),
                 new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.01),
                 new Drop("ore_duskite", 1, 3, 0.429));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(12, 31),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.025), new Drop("sapphire", 1, 1, 0.034),
                 new Drop("gold_ring", 1, 1, 0.02), new Drop("moonmelon_seed", 1, 1, 0.05),
-                new Drop("ore_iron", 1, 3, 0.236));
+                new Drop("ore_iron", 1, 3, 0.31));
             Chest(thieving, "chest_noble_coffer", "Noble's Coffer", 54, 4.0, 36, 12, 62, 5, "lockpick_steel", Coins(24, 52),
                 new Drop("bar_steel", 1, 3, 0.038), new Drop("sapphire", 1, 1, 0.034), new Drop("moonmelon_seed", 1, 2, 0.08),
                 new Drop("emerald", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.03),
-                new Drop("ore_iron", 1, 3, 0.236));
+                new Drop("ore_iron", 1, 3, 0.31));
             Job(thieving, TheftKind.BreakIn, "breakin_jeweller", "Jeweller's Shop", 55, 10.0, 90, 22, 90, 6, Coins(42, 94),
                 new Drop("amethyst", 1, 3, 0.12), new Drop("sapphire", 1, 2, 0.056), new Drop("emerald", 1, 1, 0.06),
                 new Drop("gold_ring", 1, 1, 0.05), new Drop("ruby", 1, 1, 0.01));
@@ -252,11 +252,11 @@ namespace Lemrov
             Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(20, 46),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.038), new Drop("bar_duskite", 1, 2, 0.025),
                 new Drop("sapphire", 1, 1, 0.041), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04),
-                new Drop("ore_iron", 1, 3, 0.266), new Drop("ore_duskite", 1, 3, 0.215)).Rank = gangBoss;
+                new Drop("ore_iron", 1, 3, 0.349), new Drop("ore_duskite", 1, 3, 0.215)).Rank = gangBoss;
             Job(thieving, TheftKind.BreakIn, "breakin_barracks", "Barracks Armoury", 68, 10.0, 106, 30, 130, 6, Coins(73, 135),
                 new Drop("bar_steel", 2, 4, 0.075), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emberpepper_seed", 1, 2, 0.05),
                 new Drop("steel_sword", 1, 1, 0.04), new Drop("duskite_helmet", 1, 1, 0.01),
-                new Drop("ore_iron", 1, 3, 0.59), new Drop("ore_duskite", 1, 3, 0.477)).Rank = gangBoss;
+                new Drop("ore_iron", 1, 3, 0.774), new Drop("ore_duskite", 1, 3, 0.477)).Rank = gangBoss;
             Chest(thieving, "chest_footlocker", "Knight's Footlocker", 70, 4.5, 49, 20, 100, 5, "lockpick_duskite", Coins(28, 65),
                 new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emerald", 1, 1, 0.031),
                 new Drop("emberpepper_seed", 1, 2, 0.06), new Drop("gold_ring", 1, 1, 0.02),
@@ -332,7 +332,7 @@ namespace Lemrov
             // A bar per armour tier, one every 10 levels (pure metal, then an alloy), plus silver and gold for jewellery.
             Recipe(smithing, "smelt_copper", "Copper Bar", 1, 2.0, 5, "bar_copper", new ItemStack("ore_copper", 1)).Group = "Copper";
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 10, 4.0, 16, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
-            Recipe(smithing, "smelt_iron", "Iron Bar", 20, 3.6, 22, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            Recipe(smithing, "smelt_iron", "Iron Bar", 20, 4.0, 24, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
             Recipe(smithing, "smelt_silver", "Silver Bar", 20, 3.6, 27, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 3.9, 28, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 1)).Group = "Steel";
             Recipe(smithing, "smelt_titanium", "Titanium Bar", 40, 4.2, 37, "bar_titanium", new ItemStack("ore_titanium", 1)).Group = "Titanium";
@@ -342,7 +342,7 @@ namespace Lemrov
             Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 5.1, 61, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 1)).Group = "Starforged";
             Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 5.5, 72, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 2)).Group = "Aurorite";
             Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 6.0, 85, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 2)).Group = "Astralite";
-            // Smelting keeps these times (RecipePace skips it): a gentle curve, 2s for copper, 4s for bronze (two ores), then 3.6s for iron up to 6s for astralite, with
+            // Smelting keeps these times (RecipePace skips it): a gentle curve, 2s for copper, 4s for bronze (two ores), iron 4s, then 3.9s for steel up to 6s for astralite, with
             // XP written for about the XP per hour each tier had when it was paced off mining.
             foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil
             // Gear, ordered by level, after the bars they need. Time and XP come from the bars (ForgePace).
