@@ -1,6 +1,7 @@
 # Mockup: Husbandry backdrop as the inside of a barn
 
-Replaces today's pasture-at-dusk scene behind the Husbandry node list. Not approved yet.
+Approved and built (`Tools/ArtGen/art/barn.py`, `BackdropFx` walkers and daytint). Replaced the pasture-at-dusk scene
+behind Husbandry's pens.
 Commentable version: https://claude.ai/artifact/5FvAydCwsSbarTF6uQ1jyu
 
 `python3 mockups/husbandry-barn/barn.py` (repo root) writes `scene.png` (noon still), `phases.png` (dawn, day, dusk, night) and `barn.webp` (a whole day in 24 s, 12 fps).
@@ -13,6 +14,3 @@ Commentable version: https://claude.ai/artifact/5FvAydCwsSbarTF6uQ1jyu
   around, licks a paw) and goes back to lie down.
 - **Day and night:** the four looks and key hours of `DayLight.cs`: sky in the door and windows with sun/moon arcs and
   stars, shaft colour and strength, the barn's light, lanterns lit dusk to dawn.
-
-If approved: the still goes into `Tools/ArtGen/art/backdrop_gathering.py` (`husbandry`), and the moving bits become
-BackdropFx loops/strips (`art/backdrop_fx.py`, `Art/BackdropFx/husbandry.txt`) like Smithing's.

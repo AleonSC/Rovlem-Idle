@@ -3,7 +3,7 @@ backdrop_gathering.py, backdrop_workshops.py, backdrop_lava.py (Smithing) and ba
 
 import os
 import random
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from .core import ART, OUT, font, hexc
 from .backdrop_kit import H, W, finish
@@ -14,6 +14,7 @@ from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
+from . import barn
 from . import forage_scenes
 from . import library
 from . import pantry
@@ -31,7 +32,7 @@ BACKDROPS = {
     "thieving": gathering.thieving,
     "cartography": gathering.cartography,
     "farming": gathering.farming,
-    "husbandry": gathering.husbandry,
+    "husbandry": lambda rng: barn.backdrop(12),  # noon; barn.py draws it every half hour (WINDOW_LIGHT)
     "smithing": lava.smithing,
     "cooking": workshops.cooking,
     "crafting": workshops.crafting,
@@ -44,8 +45,11 @@ BACKDROPS = {
     "ranged": combat.ranged,
     "magic": combat.magic,
 }
-# Indoor scenes whose windows alone follow the time of day: skill id -> draw(hour, W, H) before finish.
-WINDOW_LIGHT = {"inscription": library.backdrop, "cooking": pantry.backdrop}
+# Indoor scenes whose windows (and, in the barn, the light) follow the time of day: skill id -> draw(hour, W, H) before finish.
+WINDOW_LIGHT = {"inscription": library.backdrop, "cooking": pantry.backdrop, "husbandry": barn.backdrop}
+# Scenes whose light frames cover (almost) all of them: the still keeps only what never changes, so no pixel is drawn
+# twice under the backdrop's opacity, and both leave out what the scene's loops draw (skill id -> cut(img)).
+LIGHT_ONLY = {"husbandry": barn.cut}
 # Devotion's temple dressed for each patron god (backdrop_devotion.py): Backdrops/devotion_<god id>.
 BACKDROPS.update({"devotion_" + g: fn for g, fn in devotion.PATRONS.items()})
 
@@ -105,9 +109,19 @@ def backdrops():
         os.remove(os.path.join(dl, old))
     for sid, scene in WINDOW_LIGHT.items():
         frames = [finish(scene(library.frame_hour(i), W, H)) for i in range(library.FRAMES)]
-        for i, img in enumerate(library.light_overlays(frames)):
+        overlays = library.light_overlays(frames)
+        if sid in LIGHT_ONLY:
+            overlays = [LIGHT_ONLY[sid](o) for o in overlays]
+            still = Image.open(os.path.join(d, sid + ".png")).convert("RGBA")
+            changed = overlays[0].getchannel("A").point(lambda v: 255 if v else 0)
+            for o in overlays[1:]:
+                changed = ImageChops.lighter(changed, o.getchannel("A").point(lambda v: 255 if v else 0))
+            still.putalpha(ImageChops.multiply(still.getchannel("A"), ImageChops.invert(changed)))
+            LIGHT_ONLY[sid](still).save(os.path.join(d, sid + ".png"))
+        for i, img in enumerate(overlays):
             img.save(os.path.join(dl, "%s_%02d.png" % (sid, i)))
     fx = dict(gathering.FX)
+    fx["husbandry"] = barn.fx()  # the pens' animals, the cat and a swallow
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
     fx["smithing"] = {"scene_w": lava.W, "loops": lava.fx(), "embers": lava.EMBERS}  # the lava works moves
     backdrop_fx.build(fx)  # the twinkles and cart on the mine (Art/BackdropFx)

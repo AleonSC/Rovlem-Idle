@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Husbandry: the scene behind the pens is now the inside of a barn instead of a pasture: cows eating at a hay rack, pigs rooting in the mud, sheep grazing, hens on a roost, all moving. A ginger barn cat dozes on a hay loft, jumps across the shelf over the door to its bowl, eats and washes, then goes back; a swallow darts under the rafters. It follows the time of day like the others: the sky through the big door and windows, sunbeams or moonlight, the lanterns lit from dusk to dawn
 - Cartography: the world map is three times as wide and tall. The old map (now "Homeland") sits in the middle; fog covers everything you haven't reached and lifts as you chart. Drag to move, scroll or pinch to zoom, and a button brings Homeland back; a minimap shows the whole world. Past Homeland the land keeps going, needing more levels the further out you go (40 + 2 per step). The header counts land ("171 / ?") and sea charted
 - Sidebar: Sailing moves into the Exploration section
 - Sailing: new Skipper voyage, Chart the Waters (level 40). Click blue-edged sea on the Cartography map to chart it tile by tile; a Captain's ship (Sailing 60) reaches the deep sea. Reaching land you can't walk to is a landfall, and Cartography can then survey that island
