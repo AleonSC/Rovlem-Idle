@@ -16,7 +16,8 @@ What moves:
   and then.
 - The windmill on the hill turns; the barn's weathervane swings in the gusts.
 - The wheat sways in waves of wind rolling across the field. The scarecrow (plaid tailcoat, top hat with a sunflower,
-  burlap face) flutters its straw; a crow sits on its hat by day.
+  burlap face) flutters its straw; by day a crow now and then lands on its shoulder, sits a while, then flies off.
+  A dirt path winds down from the windmill through the wheat.
 - Smoke curls from the farmhouse chimney.
 - By day: a flock of birds crosses, hens potter about by the barn and peck.
 - At dawn: mist drifts low over the fields.

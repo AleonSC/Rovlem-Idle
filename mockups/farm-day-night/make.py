@@ -193,6 +193,12 @@ def tree(d, x, base, r, col, hi):
     d.ellipse([x - r + 2, base - 2 * r - 1, x + r - 2, base - r - 1], fill=hexc(hi))
 
 
+def path_at(y):
+    """The windmill path's centre and half-width at a row: narrow at the door, wider as it comes forward."""
+    k = y - 90
+    return 72 + 5 * math.sin(k * 0.22) + k * 0.9, 1 + k * 0.09
+
+
 def land_static():
     """Hills, trees, barn, silo, farmhouse, field soil, path: everything that never moves (tinted by the hour)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -214,6 +220,14 @@ def land_static():
         d.line([0, y, W, y], fill=hexc("#2a3e1a" if i % 2 else "#3c5624"))
         for x in range((i * 3) % 4, W, 4 + i // 2):
             d.point((x, y - 1), fill=hexc("#5a7a34"))
+    # a dirt path winding down from the windmill's door through the field
+    for y in range(90, 126):
+        cx, hw = path_at(y)
+        d.line([cx - hw, y, cx + hw, y], fill=hexc("#6a5034"))
+        d.point((cx - hw, y), fill=hexc("#4a3822"))
+        d.point((cx + hw, y), fill=hexc("#4a3822"))
+        if y % 3 == 0:
+            d.point((cx + rng.randint(-int(hw), int(hw)), y), fill=hexc("#8a6a44"))
     # the barn and silo (right of centre)
     bx, bb = 300, 108
     d.rectangle([bx + 46, bb - 40, bx + 58, bb], fill=hexc("#7a7a72"))
@@ -313,6 +327,9 @@ def wheat(d, t, lamps):
             x = x0 + band
             if band == 2 and 210 < x < 280:
                 continue  # the scarecrow's patch
+            px_, hw = path_at(base)
+            if abs(x - px_) <= hw + 1:
+                continue  # the windmill path
             sway = (wind(x, t) - 0.35) * amp + math.sin(t * 5 + r * 6) * 0.4
             hh = h + jitter
             top = (x + sway, base - hh)
@@ -381,15 +398,8 @@ def scarecrow(d, t, owl, day=0.0):
     for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (1, -1), (-1, 1)):
         d.point((fx + dx * 1.5, fy + dy * 1.5), fill=c("#f0c020"))
     d.point((fx, fy), fill=c("#5a3010"))
-    if day > 0.5:  # a crow on the hat by day, bobbing and looking about
-        hop = int(math.sin(t * 0.9) > 0.85)
-        look = 1 if math.sin(t * 0.37) > 0 else -1
-        bx, by = sx + 1, 79 - hop
-        d.ellipse([bx - 3, by - 4, bx + 3, by], fill=c("#1e1e28"))
-        d.line([(bx - 3 * look, by - 2), (bx - 6 * look, by - 1)], fill=c("#1e1e28"))
-        d.rectangle([bx + 2 * look - 1, by - 6, bx + 2 * look + 1, by - 4], fill=c("#1e1e28"))
-        d.point((bx + 4 * look, by - 5), fill=c("#d8a040"))
-        d.point((bx + 2 * look, by - 5), fill=c("#e8e0c0"))
+    if day > 0.3:
+        crow(d, sx, t)
     if owl > 0.5:  # an owl perched on the right arm after dark
         ox, oy = sx + 10, 102
         d.ellipse([ox - 3, oy - 8, ox + 3, oy], fill=c("#6a5038"))
@@ -399,6 +409,62 @@ def scarecrow(d, t, owl, day=0.0):
         for ex in (ox - 1, ox + 1):
             d.point((ex, oy - 5), fill=c("#6a5038" if blink else "#f0d060"))
         d.point((ox, oy - 3), fill=c("#c8a060"))
+
+
+CROW_P = 7.0  # one visit: flies in, sits a while, flies off, gone a while
+
+
+def crow(d, sx, t):
+    """Now and then a crow flies in, lands on the scarecrow's left shoulder, sits looking about and preening, then
+    flies off over the field."""
+    c = hexc
+    ph = (t + 0.4) % CROW_P
+    perch = (sx - 9, 101)
+    if ph < 1.0:  # flying in from the upper left, gliding down
+        k = ph
+        e = 1 - (1 - k) ** 2
+        x = lerp(sx - 70, perch[0], e)
+        y = lerp(58, perch[1], e) - math.sin(k * math.pi) * 6
+        fly(d, x, y, t, 1, k > 0.8)
+    elif ph < 4.5:  # sitting
+        k = ph - 1.0
+        look = 1 if math.sin(k * 1.7) > -0.3 else -1  # looks about now and then
+        preen = 1.6 < k < 2.2  # dips its head into its feathers
+        hop = int(k < 0.15)  # settles
+        x, y = perch[0], perch[1] - hop
+        d.ellipse([x - 3, y - 5, x + 3, y], fill=c("#1e1e28"))  # body
+        d.line([(x - 3 * look, y - 2), (x - 6 * look, y + 1)], fill=c("#1e1e28"), width=2)  # tail
+        d.line([(x - 1, y - 3), (x + 2 * look, y - 4)], fill=c("#34344a"))  # wing sheen
+        if preen:
+            d.rectangle([x - 1, y - 5, x + 1, y - 3], fill=c("#1e1e28"))
+            d.point((x - 1 * look, y - 3), fill=c("#d8a040"))
+        else:
+            hx = x + 2 * look
+            d.rectangle([hx - 1, y - 7, hx + 1, y - 5], fill=c("#1e1e28"))
+            d.point((hx + 2 * look, y - 6), fill=c("#d8a040"))
+            if math.sin(k * 5.3) < 0.9:  # blinks
+                d.point((hx + look, y - 7), fill=c("#e8e0c0"))
+        d.point((x - 1, y + 1), fill=c("#d8a040"))  # feet on the bar
+        d.point((x + 1, y + 1), fill=c("#d8a040"))
+    elif ph < 5.6:  # flying off to the upper right
+        k = ph - 4.5
+        e = k * k
+        x = lerp(perch[0], sx + 90, e)
+        y = lerp(perch[1], 40, e) - math.sin(k * math.pi) * 4
+        fly(d, x, y, t, 1, k < 0.2)
+
+
+def fly(d, x, y, t, face, low):
+    """A crow in flight: wings beat (spread wide when about to land or just taking off)."""
+    c = hexc
+    up = (t * 14) % 2 < 1
+    d.ellipse([x - 3, y - 2, x + 3, y + 1], fill=c("#1e1e28"))
+    d.rectangle([x + 3 * face - 1, y - 3, x + 3 * face + 1, y - 1], fill=c("#1e1e28"))
+    d.point((x + 5 * face, y - 2), fill=c("#d8a040"))
+    d.line([(x - 3 * face, y), (x - 6 * face, y + 1)], fill=c("#1e1e28"), width=2)
+    wy = y - 5 if (up and not low) else y + (1 if low else 3)
+    d.polygon([(x - 2, y - 1), (x + 1, y - 1), (x - 4, wy)], fill=c("#26263a"))
+    d.polygon([(x - 1, y - 1), (x + 2, y - 1), (x + 2, wy - 1)], fill=c("#1e1e28"))
 
 
 def chicken(d, x, t, ph):
