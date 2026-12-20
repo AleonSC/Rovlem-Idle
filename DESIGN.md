@@ -335,7 +335,7 @@ training supplies (rations, training ammo and gear), cosmetics, pet training, ac
 
 ## Trading Post
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end
-of the tutorial. Exploring it adds a Trading Post entry under Town. One stall per gathering or processing skill (an item
+of the tutorial. Exploring it adds a Trading Post entry under Activity. One stall per gathering or processing skill (an item
 belongs to the skill whose lowest-level node makes it):
 - **Buy**: each stall sells every tier of its skill's goods at 2× their value, the same price for everyone, but not
   all at once: every 4 hours (midnight, 4 AM, 8 AM... local time) each stall restocks with a new pick of a third of its

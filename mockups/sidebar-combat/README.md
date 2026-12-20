@@ -7,3 +7,6 @@ under the profile box (fill = queue progress, time left, steps done). Dashed out
 - **B**: one COMBAT section after Town: Combat, Reaper's Hall, then Melee/Archery/Sorcery/Hitpoints (moved up).
 
 Render: `node shot.js 2`.
+
+**Approved**: B, with "Town" renamed "Activity" and the Reaper's Hall in it (4th column, "BUILT"). The queue fill bar
+was left out of the game: the button shows the time left (running) or the steps waiting.

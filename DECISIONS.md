@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Sidebar: Queue as a button, one Combat section
+- Decision: mockup B (`mockups/sidebar-combat`): Queue becomes a button under the profile; Combat gets its own section
+  (the Combat page, then the four combat skills) near the top. With a change: "Town" is renamed "Activity" and holds
+  the Reaper's Hall (once unlocked) with Bank, Shop and Trading Post.
+- Why: the owner asked whether Combat belonged in Exploration with Queue as a button; picked B ("do B, but rename
+  town to activity and put the reapers hall there for when its unlocked").
+- Rejected: A (Combat and Reaper's Hall inside Exploration, combat skills left at the bottom).
+
 ## 2026-12-20: Wiki gets a results grid and a slim page card
 - Decision: build mockup A (`mockups/wiki-compact`): results as a 3-column grid with kind filter chips, the page as a
   slim card only as tall as its content, plain facts as tiles.

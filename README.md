@@ -189,7 +189,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Game.SellsWithAll`); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Trading Post** (`Core/Shop/TradingPost.cs`, `Game.TradingPost.cs`, `TradingPostPanel`, `trading.uss`;
   mockups/trading-post): opened by exploring the Cartography point of interest `TradingPost.PoiId` (`Tutorial.Trading`
-  shows its sidebar entry under Town and its More tile). `TradingPost.Build` makes one stall per gathering/processing
+  shows its sidebar entry under Activity and its More tile). `TradingPost.Build` makes one stall per gathering/processing
   skill from the content: an item goes to the skill of the lowest-level node whose main output it is (cargo, `OneOf`,
   quest nodes, coins aside), if it's a Resource, Bar or Food with a value and not unique. Every good can be sold, at
   `TradeBuyMarkup` (2×) its value, rounded up, but only while it's in the stall's rotating pick: every
@@ -867,7 +867,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Layout: PC landscape uses a sidebar and a content panel. The top bar: wordmark, Gear/Potions, the coin counter (click = Shop), the
   action box (fills the space), totem chips, Daily/Appearance/Settings, then the wiki search (as wide as the bank's item
   panel). The sidebar opens with the profile (name, total level; click for Save and Profiles) and a chevron that
-  collapses it to a thin rail (saved). On a portrait screen the root gets the `.portrait` class
+  collapses it to a thin rail (saved), then the Queue button (`BuildQueueButton`: time left while it runs, else steps
+  waiting; the icon alone when collapsed). Sections: Activity (Bank, Shop, Trading Post, Reaper's Hall; fold key
+  `nav.town`), Combat (the Combat panel, then the combat skills), Exploration, Gathering, Processing, Collection. On a portrait screen the root gets the `.portrait` class
   and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu
   holds a 3x2 grid (Daily, Appearance, Settings / Achievements, Pets, Completion) and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
