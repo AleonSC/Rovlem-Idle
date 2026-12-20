@@ -157,6 +157,7 @@ SUBJECTS = {
     "heist_wizard_tower": ("Nodes", tower()),
     "heist_royal_treasury": ("Nodes", treasury()),
     **{("lockpicks" if m == "bronze" else "lockpick_" + m): ("Items", lockpick(METALS[m])) for m in ("bronze", "iron", "steel", "duskite", "starsteel")},
+    "lockpick_copper": ("Items", lockpick("#d06a3c")),
     "crowbar": ("Items", crowbar()),
     **{k: ("Items", f()) for k, f in STEALTH_ITEMS.items()},
     "thieving": ("Skills", icon_mask()),

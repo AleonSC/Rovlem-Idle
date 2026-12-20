@@ -38,13 +38,13 @@ namespace Lemrov
             wc.Depletes = true;
             Node(wc, "tree_normal", "Normal Tree", 1, 2.25, 8, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
             Node(wc, "tree_birch", "Birch Tree", 5, 3.75, 13, "bark_birch"); // only birch bark: the low tier for Inscription
-            Node(wc, "tree_oak", "Oak Tree", 15, 4.25, 16, "log_oak");
-            Node(wc, "tree_willow", "Willow Tree", 30, 5.25, 23, "log_willow");
-            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 6.5, 32, "bark_silver"); // only silverbark: for combination glyphs
-            Node(wc, "tree_maple", "Maple Tree", 45, 5.75, 31, "log_maple");
-            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.75, 47, "log_yew");
+            Node(wc, "tree_oak", "Oak Tree", 15, 4.25, 17, "log_oak");
+            Node(wc, "tree_willow", "Willow Tree", 30, 5.25, 26, "log_willow");
+            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 5.5, 29, "bark_silver"); // only silverbark: for combination glyphs
+            Node(wc, "tree_maple", "Maple Tree", 45, 5.75, 34, "log_maple");
+            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.75, 48, "log_yew");
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
-            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.25, 60, "log_ironwood");
+            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.25, 62, "log_ironwood");
             var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 7.75, 78, "log_elderwood");
             elder.Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
             // Every log tree, whatever its level, sometimes drops Basic Bark.
@@ -161,7 +161,7 @@ namespace Lemrov
             cliff.Outputs.Add(new Drop("feather", 4, 8));
             Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 8.25, 71, "glowcap");
             // Woodcutting's silverbark, gathered wild: one a pick, ~67% of a woodcutter's rate (CONTENT_RULES side sources).
-            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 10.5, 98, "bark_silver");
+            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 8.9, 83, "bark_silver");
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 9.75, 98, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
@@ -198,7 +198,7 @@ namespace Lemrov
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.44), new Drop("log_normal", 1, 3, 0.34),
                 new Drop("bird_nest", 1, 1, 0.0052), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
                 new Drop("cabbage_seed", 1, 1, 0.03));
-            Chest(thieving, "chest_farmhouse", "Farmhouse Chest", 5, 3.0, 9, 3, 12, 3, "lockpicks", Coins(3, 8),
+            Chest(thieving, "chest_farmhouse", "Farmhouse Chest", 5, 3.0, 9, 3, 12, 3, "lockpick_copper", Coins(3, 8),
                 new Drop("bread", 1, 2, 0.30), new Drop("potato_seed", 1, 3, 0.20), new Drop("onion_seed", 1, 3, 0.10),
                 new Drop("cabbage_seed", 1, 2, 0.05), new Drop("bird_nest", 1, 1, 0.0062));
             Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 5),
@@ -870,9 +870,9 @@ namespace Lemrov
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
                 new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
             Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 0, 0, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
-            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 0, 0, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
-            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 0, 0, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
-            Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 0, 0, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
+            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 25, 0, 0, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
+            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 27, 0, 0, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
+            Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 21, 0, 0, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
             Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 0, 0, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
             // Workplaces, lockpicks and nails take their time and XP from their bars too (ForgePace).
             Lockpicks(c, smithing);
@@ -884,7 +884,8 @@ namespace Lemrov
         static void Nails(GameContent c, SkillDef smithing)
         {
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 5 },
+                new { M = "copper", N = "Copper", Lvl = 5 },
+                new { M = "bronze", N = "Bronze", Lvl = 15 },
                 new { M = "iron", N = "Iron", Lvl = 20 },
                 new { M = "steel", N = "Steel", Lvl = 35 } })
             {
@@ -904,8 +905,9 @@ namespace Lemrov
         static void Lockpicks(GameContent c, SkillDef smithing)
         {
             foreach (var t in new[] {
-                new { Id = "lockpicks", M = "bronze", N = "Bronze", Lvl = 4, Value = 2 },
-                new { Id = "lockpick_iron", M = "iron", N = "Iron", Lvl = 15, Value = 4 },
+                new { Id = "lockpick_copper", M = "copper", N = "Copper", Lvl = 4, Value = 1 },
+                new { Id = "lockpicks", M = "bronze", N = "Bronze", Lvl = 13, Value = 2 },
+                new { Id = "lockpick_iron", M = "iron", N = "Iron", Lvl = 23, Value = 4 },
                 new { Id = "lockpick_steel", M = "steel", N = "Steel", Lvl = 33, Value = 8 },
                 new { Id = "lockpick_duskite", M = "duskite", N = "Duskite", Lvl = 53, Value = 16 },
                 new { Id = "lockpick_starsteel", M = "starsteel", N = "Starsteel", Lvl = 73, Value = 30 } })

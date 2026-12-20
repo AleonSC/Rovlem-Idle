@@ -54,8 +54,8 @@ and, at 99, gloves with a perk of their own.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
   processing at level 1, and about 2 hours at level and proficiency 99. Smelting is the exception: bars take 2s (copper), 4s (bronze and iron), then 6s (steel) rising
   0.5s a tier to 9s (astralite), about as long as mining the bar's ore and coal, a
-  little longer each tier. Forging takes 1.5x its bar's smelt time, plus a quarter of that per extra bar (sword
-  1x, shield 1.25x, platelegs 1.5x, platebody 2x), and pays each bar's smelting XP, so a sword is never quicker than its bar.
+  little longer each tier. Forging anything takes 1.5x the time to smelt all its bars (a 5-bar platebody 5x a
+  sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.
 - **Gathering times**: a node's time follows what its item is worth for its level, not just the level. Cheap bulk
   (clay, shrimp, normal logs, sand) is quick; valuable finds (gold, mint, mushrooms, astralite) are slow. XP per action
   scales with the time, so XP per hour is unchanged. Nodes that give several items per action keep their times.
@@ -111,7 +111,7 @@ and, at 99, gloves with a perk of their own.
   interest give one-time rewards. Draws treasure maps, scouting reports and sea charts.
 
 ## Processing skills
-- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Bronze 5, Iron 20, Steel 35; five from a bar) and workplaces. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.
+- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.
 - **Cooking**: fish, crops, eggs and milk into food; herbs into teas. Meals (dishes of more than one thing) sell for
   about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52; the Pig's truffles bake into Truffle Pie 57. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
