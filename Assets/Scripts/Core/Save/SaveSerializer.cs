@@ -238,7 +238,7 @@ namespace Lemrov.Save
             // Additive: saves without it fight with Melee's set (old saves pick it when their Combat set is split).
             if (s.CombatStyle != null) ((Dictionary<string, object>)d["combat"])["style"] = s.CombatStyle;
             // Additive: saves without it load at full Stature with no tea, so no version bump.
-            d["thieving"] = new Dictionary<string, object> { { "tea", s.TeaItemId }, { "stature", s.PlayerStature } };
+            d["thieving"] = new Dictionary<string, object> { { "tea", s.TeaItemId }, { "stature", s.PlayerStature }, { "teaHintDone", s.TeaHintDone } };
             if (s.WorkerStature.Exists(v => v >= 0))
             {
                 var workers = new List<object>();
@@ -739,6 +739,7 @@ namespace Lemrov.Save
             {
                 s.TeaItemId = Json.GetString(th, "tea");
                 s.PlayerStature = Json.GetDouble(th, "stature", -1);
+                s.TeaHintDone = Json.GetBool(th, "teaHintDone"); // additive: older saves show the hint once if you've been caught
                 // Additive: each worker's hidden Stature; older saves have them all full.
                 s.WorkerStature = ReadDoubles(Json.GetArray(th, "workers")) ?? new List<double>();
             }

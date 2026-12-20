@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-20
 
 - Daily tasks are now a full page in the sidebar's Activity section (after Shop) instead of a pop-up from the top bar. The entry says how many are ready to claim; on phones Daily is a tile in More, and the More tab shows the count
+- Thieving: the first time you get caught, the tea cup on the scene glows gold with a bobbing arrow pointing at it, and stays that way until you click it
 - Sidebar: Home moved from the top bar into Activity (after Trading Post). It shows once you've found the Abandoned Shack
 - Sidebar: the Queue is now a button under your profile, showing the time left and which step you're on (e.g. "2h 14m · 3/5") while it runs, filling up as the queue goes (or how many steps wait). "Town" is renamed Activity and holds Bank, Shop, Trading Post and the Reaper's Hall (once unlocked). Combat has its own section near the top: the Combat page, then Melee, Archery, Sorcery and Hitpoints
 - Thieving: the Tea card moved off the page into a cup icon top right of the scene, like the censer and compost bin. Click it to choose your tea; it shows your Stature as a bar along its bottom and how many teas are left, and pulses with a "!" when you drink none but have tea in the bank

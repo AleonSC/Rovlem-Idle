@@ -18,6 +18,12 @@ Entry format:
   the window ("make daily a full page in activity and merge it").
 - Rejected: a sidebar entry that opens the old pop-up window.
 
+## 2026-12-20: Teach the tea button with a highlight and an arrow
+- Decision: when the player is first stunned (caught) thieving, highlight the tea button and point an arrow at it;
+  it never goes away until they click the button.
+- Why: "add a highlight to the tea bar and an arrow when the player first gets stunned and it never goes away until
+  they click the tea button".
+
 ## 2026-12-20: Home moves into the sidebar's Activity section
 - Decision: Home leaves the top bar and becomes a sidebar entry under Activity, after Trading Post, hidden until the
   Abandoned Shack is found (portrait: the More tile, hidden the same way).

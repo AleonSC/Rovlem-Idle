@@ -344,6 +344,15 @@ static partial class Tests
         }
         Check(teas == 11, "eleven teas (six from foraged plants, five from farmed herbs): " + teas);
 
+        // The tea button's hint: due once you've been caught, gone for good once clicked (and saved).
+        var h = NewGame();
+        Check(!h.TeaHintDue, "hint: not before being caught");
+        h.State.Stats.Add(Stat.TheftDamage, 5);
+        Check(h.TeaHintDue, "hint: due once caught");
+        h.SeeTeaHint();
+        Check(!h.TeaHintDue, "hint: gone once clicked");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(h.State)).TeaHintDone, "hint: clicked survives a save");
+
         // A tea can't be both; Validate says so.
         var c = ContentDb.CreateDefault();
         c.Item("nettle_tea").Heal = 10;

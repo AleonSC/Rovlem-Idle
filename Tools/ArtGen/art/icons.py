@@ -188,6 +188,19 @@ def icon_crossed_swords():
     return draw
 
 
+def hint_arrow():
+    """The hint arrow (Kit/SlotButton.SetHint): a fat arrow pointing right with a dark outline. Drawn near-white so
+    USS tints it to the theme's gold."""
+    def draw(c):
+        pts = [(0.06, 0.38), (0.52, 0.38), (0.52, 0.16), (0.94, 0.50), (0.52, 0.84), (0.52, 0.62), (0.06, 0.62)]
+        c.poly([(x + 0.03, y + 0.04) for x, y in pts], (0, 0, 0, 90))  # shadow
+        c.poly(pts, (40, 30, 20, 255))  # outline
+        inner = [(0.11, 0.43), (0.57, 0.43), (0.57, 0.27), (0.86, 0.50), (0.57, 0.73), (0.57, 0.57), (0.11, 0.57)]
+        c.poly(inner, (255, 255, 255, 255))
+        c.poly([(0.11, 0.43), (0.57, 0.43), (0.57, 0.27), (0.72, 0.39), (0.11, 0.49)], (255, 250, 235, 255))  # top shine
+    return draw
+
+
 def icon_bell():
     """Notifications (Settings tab, the first-launch question): a brass hand bell, its clapper showing under the lip,
     a shine down its left side and two ring marks either side."""
