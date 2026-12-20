@@ -65,7 +65,8 @@ namespace Lemrov
             Node(mining, "rock_iron", "Iron Rock", 10, 5.25, 18, "ore_iron");
             Node(mining, "rock_sand", "Sand Pit", 10, 3.0, 9, "sand");
             Node(mining, "rock_silver", "Silver Rock", 20, 5.75, 22, "ore_silver");
-            Node(mining, "rock_coal", "Coal Rock", 30, 5.5, 22, "coal");
+            // Coal isn't an ore: quick to dig (smelting eats 2-5 a bar) and the least XP per hour at its level.
+            Node(mining, "rock_coal", "Coal Rock", 30, 2.0, 5, "coal");
             Node(mining, "rock_titanium", "Titanium Rock", 40, 6.0, 27, "ore_titanium");
             Node(mining, "rock_gold", "Gold Rock", 45, 7.75, 37, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.5, 32, "ore_duskite");
@@ -78,9 +79,9 @@ namespace Lemrov
             riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
             riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
-            var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 7.5, 52, "coal");
+            var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 6.0, 18, "coal");
             seam.Outputs[0] = new Drop("coal", 3, 5);
-            seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
+            seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.016));
             var vein = Node(mining, "rock_starsteel_vein", "Rich Starsteel Vein", 90, 8.0, 60, "ore_starsteel");
             vein.Outputs[0] = new Drop("ore_starsteel", 1, 2);
             vein.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
@@ -214,7 +215,7 @@ namespace Lemrov
                 new Drop("bar_steel", 1, 2, 0.015), new Drop("amethyst", 1, 3, 0.044),
                 new Drop("ore_iron", 1, 3, 0.207));
             Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(7, 20),
-                new Drop("coal", 2, 5, 0.12), new Drop("bar_iron", 1, 3, 0.03), new Drop("bar_steel", 1, 2, 0.012),
+                new Drop("coal", 2, 5, 0.30), new Drop("bar_iron", 1, 3, 0.03), new Drop("bar_steel", 1, 2, 0.012),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06),
                 new Drop("ore_iron", 1, 3, 0.207));
             Job(thieving, TheftKind.BreakIn, "breakin_townhouse", "Townhouse", 40, 8.0, 58, 15, 60, 5, Coins(27, 54),
@@ -229,7 +230,7 @@ namespace Lemrov
                 new Drop("sapphire", 1, 1, 0.034), new Drop("gold_ring", 1, 1, 0.02),
                 new Drop("ore_iron", 1, 3, 0.236));
             Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(25, 47),
-                new Drop("coal", 5, 10, 0.15), new Drop("ore_iron", 4, 8, 0.18), new Drop("log_willow", 4, 8, 0.19),
+                new Drop("coal", 5, 10, 0.38), new Drop("ore_iron", 4, 8, 0.18), new Drop("log_willow", 4, 8, 0.19),
                 new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.01),
                 new Drop("ore_duskite", 1, 3, 0.429));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(12, 31),
@@ -521,7 +522,7 @@ namespace Lemrov
             islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
             var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.31));
-            river.Outputs.Add(Drop.AsCargo("coal", 1, 3, 0.34));
+            river.Outputs.Add(Drop.AsCargo("coal", 2, 5, 0.53));
             river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.30));
             river.Outputs.Add(Coins(3, 8));
             river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));

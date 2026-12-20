@@ -19,6 +19,8 @@ Entry format:
 - Why: owner asked "Does it make sense that a sword takes less time to make than the bar it's made from?"; then "I
   don't want steel to take that long in general" and "I like the idea of higher levelled stuff taking a bit longer but
   I don't think it should be that much of a disparity".
+- Coal: "I want coal to be fast since it's not an ore. I just want it to have less exp than most options." Coal Rock
+  2.0s and 5 XP (2.5 XP/s, below the ores at its level), Deep Coal Seam 6.0s and 18 XP; coal sells for 3.
 - Rejected: forging = bars × smelt time (a platebody 5x a sword); smelt times paced off mining (steel 20s, coal alloys
   2-3x their neighbours); Melvor's flat 2s for everything.
 

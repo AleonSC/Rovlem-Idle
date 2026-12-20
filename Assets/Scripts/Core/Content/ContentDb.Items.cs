@@ -41,7 +41,7 @@ namespace Lemrov
             Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
-            Item(c, "coal", "Coal", ItemCategory.Resource, 8);
+            Item(c, "coal", "Coal", ItemCategory.Resource, 3); // quick to mine, so cheap: about the coins per hour it had at 5.5s and 8
             // Clay and sand: Crafting's pottery (the cooking dish) and glass (vials).
             Item(c, "clay", "Clay", ItemCategory.Resource, 1);
             Item(c, "sand", "Sand", ItemCategory.Resource, 2);
