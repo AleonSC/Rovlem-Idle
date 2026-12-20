@@ -76,7 +76,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   best base node open at its level needs to gather its inputs (cooking shrimp off the shrimp spot), so an hour of
   gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
   Inputs that aren't gathered (bars, totems) don't count, quest nodes keep their times. Big crafts are long on purpose.
-  Smithing's smelting is the exception: it keeps a written gentle curve (copper 2s, bronze and iron 4s, then steel 3.9s up to astralite 6s), so Mining is
+  Smithing's smelting is the exception: it keeps a written gentle curve (copper 2s, bronze and iron 4s, then steel 6s rising 0.5s a tier to astralite 9s, about the time to mine the bar's ore and coal), so Mining is
   the bottleneck there. Test: `RecipePace`. Smithing recipes made from bars are timed off them (`ContentDb.ForgePace`):
   `GameRules.ForgeTime` (1.5) times the slowest bar's smelt time, plus `ForgeExtraBar` (0.25) of that per extra bar (sword
   1x, platebody 2x), paying

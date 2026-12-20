@@ -1306,13 +1306,14 @@ static partial class Tests
         Check(GameRules.GatherAhead > 1, "gathering stays ahead");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
-        // Smelting keeps its written times (2-6s), not paced off mining: copper 2s, bronze 4s (two ores), astralite 6s.
+        // Smelting keeps its written times (2-9s), not paced off mining: copper 2s, bronze 4s, steel 6s, astralite 9s.
         foreach (var m in new[] { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
         {
             double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
-            Check(t >= 2 && t <= 6, m + " bar takes " + t + "s");
+            Check(t >= 2 && t <= 9, m + " bar takes " + t + "s");
         }
-        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_astralite").ActionSeconds == 6.0, "bronze 4s, astralite 6s");
+        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
+            && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
     }
 
     /// <summary>

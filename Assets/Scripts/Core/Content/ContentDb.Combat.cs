@@ -115,7 +115,7 @@ namespace Lemrov
             wyvern.Drops.Add(Drop.AsCargo("raw_mutton", 1, 2, 0.15)); // sheep carried off the hills
             wyvern.Drops.Add(new Drop("coins", 73, 183, 0.9));
             wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
-            wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.12));
+            wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.156));
             wyvern.Drops.Add(Drop.AsCargo("sapphire", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
@@ -130,7 +130,7 @@ namespace Lemrov
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 223, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 308, 748, 0.8));
             golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.61));
-            golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.55));
+            golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.715));
             golem.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 2, 0.06));
             golem.Drops.Add(Drop.AsCargo("sand", 2, 6, 0.2)); // it crumbles
             golem.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.05));
@@ -182,7 +182,7 @@ namespace Lemrov
             var stalker = c.AddMonster(new MonsterDef { Id = "rift_stalker", ArmourTier = 10, Weakness = SkillIds.Ranged, Name = "Rift Stalker", Hitpoints = 3400, MaxHit = 319, AttackLevel = 94, DefenceLevel = 92, AttackSeconds = 2.6 });
             stalker.Drops.Add(new Drop("bones", 3, 6));
             stalker.Drops.Add(new Drop("coins", 1018, 2374, 0.9));
-            stalker.Drops.Add(Drop.AsCargo("ore_astralite", 1, 2, 0.25));
+            stalker.Drops.Add(Drop.AsCargo("ore_astralite", 1, 2, 0.521));
             stalker.Drops.Add(new Drop("hide_rift", 1, 2, 0.3));
             stalker.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.1));
             stalker.Drops.Add(Drop.AsCargo("raw_anglerfish", 2, 4, 0.2));
@@ -193,7 +193,7 @@ namespace Lemrov
             var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 330, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
             titan.Drops.Add(new Drop("bones", 5, 10));
             titan.Drops.Add(new Drop("coins", 1839, 4179, 0.9));
-            titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.40));
+            titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.833));
             titan.Drops.Add(new Drop("bar_astralite", 1, 2, 0.06));
             titan.Drops.Add(Drop.AsCargo("ore_aurorite", 2, 5, 0.2));
             titan.Drops.Add(Drop.AsCargo("feather", 20, 40, 0.4));

@@ -49,12 +49,12 @@ namespace Lemrov
             Item(c, "molten_glass", "Molten Glass", ItemCategory.Resource, 4);
             Item(c, "ore_silver", "Silver Ore", ItemCategory.Resource, 8);
             Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 30);
-            Item(c, "ore_titanium", "Titanium Ore", ItemCategory.Resource, 12);
-            Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
-            Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
-            Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 55);
+            Item(c, "ore_titanium", "Titanium Ore", ItemCategory.Resource, 13);
+            Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 12);
+            Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 27);
+            Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 31);
             // Only the Astral Rift's monsters drop it: the endgame metal (gear worn at 90).
-            Item(c, "ore_astralite", "Astralite Ore", ItemCategory.Resource, 90);
+            Item(c, "ore_astralite", "Astralite Ore", ItemCategory.Resource, 43);
             Item(c, "bar_copper", "Copper Bar", ItemCategory.Bar, 4);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
             Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
