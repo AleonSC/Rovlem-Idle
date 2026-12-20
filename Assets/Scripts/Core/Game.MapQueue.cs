@@ -87,8 +87,9 @@ namespace Lemrov
         /// </summary>
         internal void MapMoveOn(NodeDef node, bool charted)
         {
-            if (MapQueueHead() == Cartography.NoTile)
+            if (node.Survey != null && node.Survey.Terrain == Cartography.SeaTerrain || MapQueueHead() == Cartography.NoTile)
             {
+                // The queue is land for Cartography; Sailing's sea charting only goes on by auto explore.
                 if (!State.MapAutoExplore) StopAction(charted ? "Tile charted" : "Explored");
                 return;
             }

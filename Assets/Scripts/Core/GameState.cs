@@ -107,6 +107,8 @@ namespace Lemrov
 
         /// <summary>Cartography (Cartography.cs): map tiles charted (town is always charted and isn't stored).</summary>
         public readonly HashSet<int> MapCharted = new HashSet<int>();
+        /// <summary>Sailing: sea tiles charted (Cartography.SeaTerrain); kept apart from the land count.</summary>
+        public readonly HashSet<int> SeaCharted = new HashSet<int>();
         /// <summary>Cartography: surveys done on tiles not yet charted, by tile.</summary>
         public readonly Dictionary<int, int> MapSurveys = new Dictionary<int, int>();
         /// <summary>Cartography: the tile each survey node was told to work (node id -> tile). No entry = nearest in reach.</summary>

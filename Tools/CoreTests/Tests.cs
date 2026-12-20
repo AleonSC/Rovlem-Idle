@@ -163,6 +163,9 @@ static partial class Tests
         Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
         Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
+        Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);
+        Run("World map: Sailing charts the sea; landfalls", WorldMapSea);
+        Run("Save: v23 map tiles move into the big world", MigrateV23BigMap);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: stealth items", StealthItems);
         Run("Thieving: loot rarity", TheftLoot);

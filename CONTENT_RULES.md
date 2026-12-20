@@ -282,7 +282,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       Every plain animal has a rare variant from `Rare(...)` (`RareOf`/`Rare` link both ways, same pen and feed, twice
       the produce, not sold: `Validate()` checks); its art is an entry in `RARES` in `art/husbandry.py` (a recolour).
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
-      `WorldMap`, in the `cartography` skill only. A new terrain is a new letter in the grid plus its survey node; land
+      `WorldMap`, in the `cartography` skill only (the sea, `W`/`I`, is Sailing's `sail_chart_waters`: the one exception). A new terrain is a new letter in the grid plus its survey node; land
       you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks
       go through `Ranks.NodeLock`, so the queue, foreman and dailies respect them. Art: a row in `TERRAINS` in
       `art/cartography.py` (sprite and scene clips).

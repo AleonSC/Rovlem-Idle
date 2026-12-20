@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: A bigger world map; Sailing charts the sea
+- Decision: the Cartography map becomes one 60x45 world with the old map ("Homeland") in the middle, scrolled and zoomed,
+  with fog over what you haven't reached (mockup `mockups/big-map`, approved). Past Homeland, levels climb with distance.
+  Sailing charts the sea from its Skipper rank (tier 2), the deep sea from Captain; reaching new land is a landfall.
+- Why: the owner wants Sailing in the new Exploration section and wants it to really explore, and wants a map that can
+  keep expanding. They asked whether to switch scenes at the border or make one bigger map to scroll and zoom, and
+  picked the bigger map; sea exploring should come later in Sailing, after its second rank.
+- Rejected: regions joined at the edges with a scene switch (needs content on every side, or sides that don't line
+  up); regions unlocked in a fixed order whatever the direction.
+
 ## 2026-12-20: Cartography shop: the Spyglass is gear, plus three upgrades
 - Decision: build `mockups/cartography-shop` v3. Cartography's Spyglass stops being a stacking tool upgrade and becomes
   an item worn in the weapon slot of its gear set, sold in the Gear column (only the worn one counts, so each tier

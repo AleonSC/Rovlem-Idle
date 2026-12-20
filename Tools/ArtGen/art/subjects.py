@@ -460,6 +460,7 @@ SUBJECTS = {
     "sail_coastal_run": ("Nodes", boat("skiff", water="#3a7fa0", extra="rocks")),
     "sail_island_hop": ("Nodes", boat("skiff", water="#2f9aa8", extra="island")),
     "sail_river_trade": ("Nodes", boat("skiff", water="#4a7a6a", extra="reeds")),
+    "sail_chart_waters": ("Nodes", boat("skiff", water="#2a6390", extra="buoy")),
     "sail_trade_route": ("Nodes", boat("ship", hull="#7a5130", water="#2a6390")),
     "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
     "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),

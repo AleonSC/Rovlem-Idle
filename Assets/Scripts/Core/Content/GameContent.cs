@@ -618,9 +618,11 @@ namespace Lemrov
                 foreach (var n in s.Nodes)
                 {
                     if (n.Survey == null) continue;
-                    need(s.Id == Cartography.SkillId && s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && !n.Plot,
-                        n.Id + ": survey nodes are plain gathering nodes of the " + Cartography.SkillId + " skill");
-                    need(terrains.Add(n.Survey.Terrain) && WorldMap.TilesOf(n.Survey.Terrain).Count > 0,
+                    bool sea = n.Survey.Terrain == Cartography.SeaTerrain;
+                    need((sea ? s.Id == Cartography.SeaSkillId && n.Id == Cartography.SeaNodeId : s.Id == Cartography.SkillId)
+                        && s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && !n.Plot,
+                        n.Id + ": survey nodes are plain gathering nodes of the " + Cartography.SkillId + " skill (the sea: " + Cartography.SeaNodeId + " in " + Cartography.SeaSkillId + ")");
+                    need(terrains.Add(n.Survey.Terrain) && Cartography.TilesFor(n.Survey).Count > 0,
                         n.Id + ": a survey node needs its own terrain letter that is on WorldMap");
                     var sv = n.Survey;
                     var reach = sv.NeedsSkill == null ? null : Skill(sv.NeedsSkill);
@@ -628,7 +630,7 @@ namespace Lemrov
                         n.Id + ": NeedsSkill must name a skill with that rank, and NeedsWhat what it takes");
                     bool byFoot = false;
                     foreach (int t in WorldMap.TilesOf(sv.Terrain)) if (WorldMap.Distance[t] != WorldMap.Unreachable) byFoot = true;
-                    need(byFoot || sv.NeedsSkill != null, n.Id + ": land you can't walk to needs NeedsSkill (how you get there)");
+                    need(sea || byFoot || sv.NeedsSkill != null, n.Id + ": land you can't walk to needs NeedsSkill (how you get there)");
                 }
             var poiIds = new HashSet<string>();
             var poiTiles = new HashSet<int>();

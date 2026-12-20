@@ -1325,6 +1325,7 @@ node rock_tin
 node rock_titanium
 node rose_pig
 node sage_planter
+node sail_chart_waters
 node sail_coastal_run
 node sail_edge_of_map
 node sail_far_isles

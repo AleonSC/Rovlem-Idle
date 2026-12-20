@@ -762,7 +762,7 @@ def plot_clips(plot_id):
 
 # Sailing voyages (ContentDb.Sailing): what comes aboard on each trip (a wage for deckhands, cargo after).
 VOYAGES = {"crew_ferry": "coins", "crew_fishing_boat": "coins", "crew_merchant_ship": "coins",
-           "sail_coastal_run": "raw_trout", "sail_island_hop": "feather", "sail_river_trade": "log_maple",
+           "sail_coastal_run": "raw_trout", "sail_island_hop": "feather", "sail_river_trade": "log_maple", "sail_chart_waters": "coins",
            "sail_trade_route": "raw_salmon", "sail_far_isles": "ore_duskite", "sail_edge_of_map": "ore_starsteel"}
 
 
@@ -857,7 +857,7 @@ def boat_clips(node_id):
 SMELT_ORE = {"smelt_copper": "#d0844a", "smelt_bronze": "#c9ccd2", "smelt_iron": "#a5624d", "smelt_silver": "#d4dae2", "smelt_steel": "#a5624d",
              "smelt_titanium": "#e4e0d8", "smelt_gold": "#f0c848", "smelt_duskite": "#8a68c0", "smelt_starsteel": "#7fe3e0",
              "smelt_starforged": "#7fe3e0", "smelt_aurorite": "#8ff0b0", "smelt_astralite": "#c9c4ff"}
-NODE_VERBS = {"sail_coastal_run": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer", **{n: "smelt" for n in SMELT_ORE}}
+NODE_VERBS = {"sail_coastal_run": "steer", "sail_chart_waters": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer", **{n: "smelt" for n in SMELT_ORE}}
 SW = 48 - 26 + 48  # one lane: the worker frame plus the target TREE_OFFSET in (WorkScene.LaneUnits)
 BOW = (42, 31)  # where the bow meets the water, in the node's frame (TREE_OFFSET right of the boat's frame)
 
@@ -2692,6 +2692,7 @@ NODE_BACKGROUNDS = {
     "sail_coastal_run": background_voyage("coastal"),
     "sail_island_hop": background_voyage("island"),
     "sail_river_trade": background_voyage("river"),
+    "sail_chart_waters": background_voyage("coastal"),
     "sail_trade_route": background_open_sea("trade"),
     "sail_far_isles": background_open_sea("isles"),
     "sail_edge_of_map": background_open_sea("edge"),

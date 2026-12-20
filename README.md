@@ -405,7 +405,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.
 - **Cartography** (gathering, `ContentDb.CartographySkill`, `Core/Skills/Cartography.cs`, `Core/Game.Cartography.cs`):
-  chart the world map (`WorldMap`: a 20x15 grid of terrain letters, town in the south). One survey node per terrain
+  chart the world map (`WorldMap`: a 60x45 grid of terrain letters; the first 20x15 map, Homeland, sits at
+  `HomeCol`/`HomeRow` = 20,15 and content names its tiles with `WorldMap.Home(col, row)`; town in its south). Past
+  Homeland a tile needs `Cartography.TileLevel` = 40 + 2 per step from its edge (`HomeDistance`), at least its node's,
+  and the surveys for that level; `InReach` checks it (`TileLock` says why). Tiles next to charted sea count as in reach
+  too (islands). Fog: `Cartography.Revealed` (Homeland, and 3 tiles around anything charted). **The sea**
+  (`Cartography.SeaTerrain`, `W` and `I` tiles) is charted by Sailing's `sail_chart_waters` (Skipper; the one survey
+  node outside Cartography) into `State.SeaCharted` (saved as "map.sea"); near waters (`WorldMap.NearWaters` = 2 of
+  land) by skiff, deep sea (`DeepSea`) needs Captain and Sailing 60. Charting water beside a landmass nothing charted
+  touched (`WorldMap.Landmass`) is a landfall (`ActionCompletedInfo.Landfall`, a toast in `GameScreen.Events`). Save v24
+  moved old tile numbers into the big world (`BigWorldMap` migration). One survey node per terrain
   (`NodeDef.Survey`): Grassland (1), Farmland (5), Kingswood (10), River Valley (15), Copper Hills (20), Hollow Marsh (25),
   Troll Hills (30), Old-Growth Pines (35), Mirror Lake (40), Sunken Coast (45), Lake Isle (50), Starfall Crater (60),
   Whitepeaks (70), Tower Isle (85). Each action surveys the node's target tile (the player's pick, `Game.SetSurveyTarget`,
@@ -436,7 +445,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   click surveys it. An Off / On seg toggles Auto explore. **Tile queue** (`Game.MapQueue.cs`, `State.MapQueue`, UI
   `MapScene.Queue.cs`): QUEUE mode makes clicks line tiles up (up to 40); START surveys them in order, switching
   survey node when the land changes (`MapMoveOn`, after each chart or explore); once the queue is empty, Auto explore
-  decides as before. A queued tile that can't be worked stops the survey with the reason. Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
+  decides as before. A queued tile that can't be worked stops the survey with the reason. The camera, fog and minimap
+  (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
+  fog is a soft texture (8 px a tile, bilinear, cloud noise). Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
   **Links to other skills** (`ContentDb.CartographyLinks`):
   - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
     tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper

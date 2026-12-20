@@ -743,6 +743,7 @@ namespace Lemrov
             { "crew_fishing_boat", "Mending nets and gutting the catch for a captain with no sense of smell." },
             { "crew_merchant_ship", "Shifting cargo on a merchant vessel. Mostly crates, occasionally logs." },
             { "sail_coastal_run", "A gentle trip along the coast, never out of sight of land." },
+            { "sail_chart_waters", "Sound the depths buoy by buoy, and see what lies past the horizon." },
             { "sail_island_hop", "A breezy tour of sunny islands where the fruit grows on its own." },
             { "sail_river_trade", "Barging cargo upriver, past mills, mines and very slow cows." },
             { "sail_trade_route", "The long merchant lanes, where fortunes are made and cargo goes missing." },

@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Cartography: the world map is three times as wide and tall. The old map (now "Homeland") sits in the middle; fog covers everything you haven't reached and lifts as you chart. Drag to move, scroll or pinch to zoom, and a button brings Homeland back; a minimap shows the whole world. Past Homeland the land keeps going, needing more levels the further out you go (40 + 2 per step). The header counts land ("171 / ?") and sea charted
+- Sidebar: Sailing moves into the Exploration section
+- Sailing: new Skipper voyage, Chart the Waters (level 40). Click blue-edged sea on the Cartography map to chart it tile by tile; a Captain's ship (Sailing 60) reaches the deep sea. Reaching land you can't walk to is a landfall, and Cartography can then survey that island
 - Cartography: the Spyglass is now gear. Buy it in the shop's Gear column and wear it in the weapon slot of your Cartography gear set (a better one goes straight on). Only the one you wear counts, so each tier holds the whole bonus: Bronze +10% speed and tiles need 3% fewer surveys, up to Starsteel +50% and 15% fewer. Spyglasses you already bought become items: the best is put in your Cartography gear set, the rest go to your bank
 - Cartography: three new shop upgrades: Signal Flags (points of interest need 8% fewer surveys a level, from level 20), Drafting Table (+2.5% a level that a Map table draw makes two) and Fixative Ink (+2% a level to keep a draw's materials), both from level 25
 - Cartography: a point of interest's rewards show as item slots under a REWARD heading (icon, amount badge, name; the XP last), instead of a row of small tags. Once explored they fade and the heading says "found"

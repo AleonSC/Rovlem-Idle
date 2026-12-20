@@ -240,6 +240,8 @@ namespace Lemrov.Save
                 [21] = OneTotemPerWood,
                 // v22 -> v23: Cartography's spyglass tool upgrades become spyglass items worn in its gear set.
                 [22] = SpyglassesToGear,
+                // v23 -> v24: the world map grows to 60x45 with the old map (Homeland) in its middle: tile numbers move.
+                [23] = BigWorldMap,
             };
 
         /// <summary>v22 -> v23: each Cartography tool upgrade owned (cartography_tool_X) becomes the item spyglass_X. The
@@ -279,6 +281,42 @@ namespace Lemrov.Save
             var bank = Json.GetArray(d, "bank");
             if (bank == null) d["bank"] = bank = new List<object>();
             foreach (var id in owned) bank.Add(new Dictionary<string, object> { { "id", id }, { "n", 1L } });
+        }
+
+        /// <summary>v23 -> v24: every saved map tile (charted, surveys, survey targets, the tile queue) is renumbered from the
+        /// old 20-wide map to its place on the 60x45 world (<see cref="WorldMap.Home"/>).</summary>
+        static void BigWorldMap(Dictionary<string, object> d)
+        {
+            var map = Json.GetObject(d, "map");
+            if (map == null) return;
+            Func<long, long> move = t => t >= 0 && t < 20 * 15 ? WorldMap.Home((int)(t % 20), (int)(t / 20)) : -1;
+            foreach (var key in new[] { "charted", "queue" })
+            {
+                var list = Json.GetArray(map, key);
+                if (list == null) continue;
+                var moved = new List<object>();
+                foreach (var o in list) if (o is long && move((long)o) >= 0) moved.Add(move((long)o));
+                map[key] = moved;
+            }
+            var surveys = Json.GetObject(map, "surveys");
+            if (surveys != null)
+            {
+                var moved = new Dictionary<string, object>();
+                foreach (var kv in surveys)
+                {
+                    long t;
+                    if (long.TryParse(kv.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out t) && move(t) >= 0)
+                        moved[move(t).ToString(CultureInfo.InvariantCulture)] = kv.Value;
+                }
+                map["surveys"] = moved;
+            }
+            var targets = Json.GetObject(map, "targets");
+            if (targets != null)
+            {
+                var moved = new Dictionary<string, object>();
+                foreach (var kv in targets) if (kv.Value is long && move((long)kv.Value) >= 0) moved[kv.Key] = move((long)kv.Value);
+                map["targets"] = moved;
+            }
         }
 
         /// <summary>v21 -> v22: a totem of tier II-V becomes its wood's one totem, wherever the save names it (bank, pockets,
