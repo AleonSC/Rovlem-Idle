@@ -255,6 +255,18 @@ namespace Lemrov
         // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
         public const double GatherAhead = 1.25;
 
+        // Kitchen pace (ContentDb.KitchenPace): a Cooking dish takes DishSeconds at its level (3.4s at 1, like shrimp,
+        // up to 10.5s at 99, rising fastest early like the fish), a Herblore potion PotionSeconds (10s at 1 up to 30s at 95).
+        public static double DishSeconds(int level)
+        {
+            return System.Math.Round(3.4 + 7.1 * System.Math.Sqrt(System.Math.Max(0, level - 1) / 98.0), 1);
+        }
+
+        public static double PotionSeconds(int level)
+        {
+            return System.Math.Round(10 + 20 * System.Math.Min(1.0, System.Math.Max(0, level - 1) / 94.0), 1);
+        }
+
         // Forge pace (ContentDb.ForgePace): a Smithing recipe made from bars takes ForgeTime times the time to smelt all
         // its bars (a 5-bar platebody 5x a sword), so every piece of a metal gives the same XP per hour.
         public const double ForgeTime = 1.5;

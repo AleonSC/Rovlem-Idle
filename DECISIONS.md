@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-20: Processing audit: dishes on one curve, teas tiered, potions 10-30s
+- Decision: Cooking's dishes (fish, meat, meals) all follow one level curve, 3.4s at 1 to 10.5s at 99 (rising fastest
+  early, like the fish), instead of following their ingredients, which left farm and pen dishes 3x quicker than fish.
+  Teas keep their written times, 2s rising each tier to 4.4s. Potions take 10s at level 1 rising evenly to 30s at 95.
+  XP per hour kept everywhere. Butchering keeps its times (Claude's call; not raised).
+- Why: owner: "i want potions to take between 10 and 30 seconds to brew"; "i want teas tiered better"; "fix the cooking
+  issue" (dishes from farm and pen produce weren't paced, so at level 60 fish took 9.4s and beef 3.5s).
+- Not taken up from the audit: leather and robes at a flat 4s, yew recipes quicker than maple (charted Old-Growth Yew),
+  flat 6.9s combination glyphs.
+
 ## 2026-12-20: Shop Skills tab starts expanded in portrait
 - Decision: in portrait, the Skills tab's groups (Skill upgrades, Crew, Gear) and their sections start open instead of
   closed (a fold the player closed stays closed).

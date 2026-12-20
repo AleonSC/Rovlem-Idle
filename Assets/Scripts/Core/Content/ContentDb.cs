@@ -43,6 +43,7 @@ namespace Lemrov
             GatherYields(c, gathered, gatherHome); // after quests: their gathering nodes (Royal Oak, Copper Seam...) scale too
             RecipePace(c); // after the yields: a recipe's time follows how fast its inputs are gathered
             ForgePace(c); // after RecipePace: forging follows the (paced) smelting of its bars
+            KitchenPace(c); // after RecipePace: dishes and potions follow a level curve instead
 
             // Last, so every skill, monster, pet and quest above gets its achievements.
             Achievements.AddDefaults(c);
@@ -148,7 +149,7 @@ namespace Lemrov
                 if (Array.IndexOf(GatherYieldSkills, s.Id) >= 0) continue;
                 foreach (var n in s.Nodes)
                 {
-                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null || IsSmelt(n) || IsJewellery(n) || IsTotem(n)) continue;
+                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null || IsSmelt(n) || IsJewellery(n) || IsTotem(n) || IsTea(n)) continue;
                     double gather = 0;
                     foreach (var i in n.Inputs)
                     {
@@ -167,9 +168,32 @@ namespace Lemrov
 
         /// <summary>Crafting's totems keep their written time (Totems.CraftSeconds: 30s for plain wood up to 10 minutes for elderwood).</summary>
         static bool IsTotem(NodeDef n) { return n.Group == "Totems" || n.Group == "Bone Totems"; }
+        /// <summary>Cooking's teas keep their written times (Teas: 2s for Nettle Tea up to 4.4s for Moonleaf Tonic).</summary>
+        static bool IsTea(NodeDef n) { return n.SkillId == "cooking" && n.Group == "Teas"; }
         static bool IsSmelt(NodeDef n) { return n.Id.StartsWith("smelt_", StringComparison.Ordinal); }
         /// <summary>Crafting's jewellery keeps its written 4s: one bar and one gem a piece, whatever the gem.</summary>
         static bool IsJewellery(NodeDef n) { return n.Group == "Jewellery" || n.Group == "Skilling Jewellery"; }
+
+        /// <summary>
+        /// Cooking's dishes (Fish, Meat, Meals) take GameRules.DishSeconds(level) and Herblore's potions
+        /// GameRules.PotionSeconds(level), whatever their ingredients (farm and pen produce isn't gathered, so pacing off
+        /// inputs left those 3x quicker than fish). XP per action and proficiency XP scale with the time: XP per hour is kept.
+        /// </summary>
+        static void KitchenPace(GameContent c)
+        {
+            foreach (var n in c.Skill("cooking").Nodes)
+                if (n.QuestId == null && (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")) Repace(n, GameRules.DishSeconds(n.LevelRequired));
+            foreach (var n in c.Skill("herblore").Nodes)
+                if (n.QuestId == null && n.Inputs.Count > 0) Repace(n, GameRules.PotionSeconds(n.LevelRequired));
+        }
+
+        static void Repace(NodeDef n, double seconds)
+        {
+            double f = seconds / n.ActionSeconds;
+            if (n.ProficiencyXp > 0) n.ProficiencyXp *= f;
+            n.Xp = Math.Round(n.Xp * f, 1);
+            n.ActionSeconds = seconds;
+        }
 
         /// <summary>
         /// Times and pays every Smithing recipe made from bars (gear, lockpicks, nails, workplaces) off smelting those
