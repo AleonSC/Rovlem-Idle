@@ -1319,15 +1319,15 @@ static partial class Tests
         // Charted land is a bonus: Old-Growth Yew doesn't make yew bows and staves quicker than maple ones.
         string[] woods = { "oak", "willow", "maple", "yew", "ironwood", "elderwood" };
         for (int w = 1; w < woods.Length; w++)
-            foreach (var kind in new[] { "craft_unstrung_bow_", "craft_blank_staff_", "fletch_bow_" })
+            foreach (var kind in new[] { "craft_unstrung_bow_", "craft_blank_staff_" })
             {
-                string skill = kind.StartsWith("fletch") ? "fletching" : "crafting";
+                string skill = "crafting";
                 double prev = content.Node(skill, kind + woods[w - 1]).ActionSeconds, cur = content.Node(skill, kind + woods[w]).ActionSeconds;
                 Check(cur > prev, kind + woods[w] + " (" + cur + "s) takes longer than " + woods[w - 1] + " (" + prev + "s)");
             }
-        // Stringing a bow takes as long as a plank of its wood.
-        Check(content.Node("fletching", "fletch_bow_yew").ActionSeconds == content.Node("construction", "build_plank_yew").ActionSeconds,
-            "yew bow strings in a yew plank's time");
+        // Stringing takes the same time for every bow.
+        foreach (var n in content.Skill("fletching").Nodes)
+            if (n.Group == "Bows") Check(n.ActionSeconds == GameRules.StringSeconds, n.Id + " strings in " + n.ActionSeconds + "s");
         // Farm and pen recipes take at least as long as cooking the fish of their level.
         Check(content.Node("cooking", "cook_beef_steak").ActionSeconds >= content.Node("cooking", "cook_glimmerfin").ActionSeconds,
             "beef steak (60) is no quicker than glimmerfin (60)");

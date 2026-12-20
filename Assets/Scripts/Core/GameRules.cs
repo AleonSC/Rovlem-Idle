@@ -254,6 +254,8 @@ namespace Lemrov
         // gathering its inputs at the best base node open at its level, so at base an hour of gathering feeds this many
         // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
         public const double GatherAhead = 1.25;
+        /// <summary>Fletching strings any bow in this many seconds (ContentDb.StringPace).</summary>
+        public const double StringSeconds = 3.0;
 
         // Forge pace (ContentDb.ForgePace): a Smithing recipe made from bars takes ForgeTime times its bar's smelt time,
         // plus ForgeExtraBar of that for every bar after the first (sword 1x, shield 1.25x, platelegs 1.5x, platebody 2x),

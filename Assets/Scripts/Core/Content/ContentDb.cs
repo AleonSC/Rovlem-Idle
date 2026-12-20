@@ -140,7 +140,7 @@ namespace Lemrov
         /// over its gathered inputs (other inputs, like bars, don't count). XP per action and an explicit proficiency XP
         /// scale with the time, so XP per hour stays as written. Quest nodes, plots, jewellery, totems (Totems.CraftSeconds) and Smithing's smelting (a gentle tier curve, written in
         /// ProcessingSkills) keep their times. Recipes from farm and pen goods take at least FishPaceSeconds; Fletching's
-        /// bow stringing is set by StringPace.
+        /// bow stringing takes GameRules.StringSeconds (StringPace).
         /// </summary>
         static void RecipePace(GameContent c)
         {
@@ -212,22 +212,12 @@ namespace Lemrov
             return Math.Round(slowest * GameRules.GatherAhead, 1);
         }
 
-        /// <summary>Fletching strings a bow in as long as it takes to make a plank of the bow's wood (GatherAhead times one
-        /// of its logs), so better bows take longer to string; XP per hour stays as written.</summary>
+        /// <summary>Fletching strings every bow in GameRules.StringSeconds, whatever its wood; XP per hour stays as written.</summary>
         static void StringPace(GameContent c)
         {
-            var carvedFrom = new Dictionary<string, string>(); // unstrung bow -> its log
-            foreach (var n in c.Skill("crafting").Nodes)
-                foreach (var i in n.Inputs)
-                    if (n.Outputs.Count > 0 && n.Outputs[0].ItemId.StartsWith("unstrung_", StringComparison.Ordinal) && i.ItemId.StartsWith("log_", StringComparison.Ordinal))
-                        carvedFrom[n.Outputs[0].ItemId] = i.ItemId;
             foreach (var n in c.Skill("fletching").Nodes)
                 foreach (var i in n.Inputs)
-                {
-                    string log;
-                    if (!carvedFrom.TryGetValue(i.ItemId, out log)) continue;
-                    Repace(n, Math.Round(GatherSecondsPerItem(c, log, n.LevelRequired) * GameRules.GatherAhead, 1));
-                }
+                    if (i.ItemId.StartsWith("unstrung_", StringComparison.Ordinal)) { Repace(n, GameRules.StringSeconds); break; }
         }
 
         /// <summary>Crafting's totems keep their written time (Totems.CraftSeconds: 30s for plain wood up to 10 minutes for elderwood).</summary>
