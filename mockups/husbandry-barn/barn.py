@@ -16,13 +16,30 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "Tools", "ArtGen"))
 from art.core import hexc  # noqa: E402
-from art.backdrop_kit import W, H, mix, finish, glow, planks  # noqa: E402
+from art.backdrop_kit import W, H, mix, finish, planks  # noqa: E402
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 FPS, FRAMES = 12, 288  # 24 s: a whole day; small motions loop every 4 s, the cat's round trip takes the day
 START_HOUR = 12
 FLOOR = 134  # where the animals' hooves stand
 RAIL = (123, 129)  # the two front rails of the pens
+
+
+def glow(img, cx, cy, rgb, scale=1.0, strength=70):
+    """A soft round light with a smooth falloff (the kit's stacked discs show hard rings when this large)."""
+    r = max(2, int(40 * scale))
+    g = Image.radial_gradient("L").resize((2 * r, 2 * r), Image.BILINEAR)
+    a = g.point(lambda v: int(strength * max(0.0, 1 - v / 181) ** 2))  # 181: the gradient's value at radius r
+    layer = Image.new("RGBA", (2 * r, 2 * r), rgb + (0,))
+    layer.putalpha(a)
+    img.alpha_composite(layer, (cx - r, cy - r)) if 0 <= cx - r and cx + r <= img.width and 0 <= cy - r and cy + r <= img.height \
+        else _paste_clipped(img, layer, cx - r, cy - r)
+
+
+def _paste_clipped(img, layer, x, y):
+    full = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    full.paste(layer, (x, y))
+    img.alpha_composite(full)
 
 
 def c(h, a=255):
@@ -92,9 +109,19 @@ def back(rng):
     d.line([330, 62, W, 62], fill=c("#6a4428"))
     for bx in (386, 408):
         bale(d, bx, 50)
-    for sx in (340, 352):
-        d.ellipse([sx, 50, sx + 10, 62], fill=c("#a89070"))
-        d.line([sx + 3, 51, sx + 7, 51], fill=c("#6a5640"))
+    # crocks and jugs on the loft: a big clay crock with a lid, a jug with a handle, a small dark pot
+    d.rectangle([337, 52, 347, 61], fill=c("#9a5a34"))  # crock
+    d.rectangle([336, 54, 348, 59], fill=c("#9a5a34"))
+    d.line([337, 52, 347, 52], fill=c("#b8744a"))
+    d.line([338, 56, 346, 56], fill=c("#6a3a20"))
+    d.rectangle([339, 50, 345, 51], fill=c("#6a4428"))  # wooden lid
+    d.point((342, 49), fill=c("#6a4428"))
+    d.polygon([(351, 61), (350, 56), (352, 53), (352, 50), (356, 50), (356, 53), (358, 56), (357, 61)], fill=c("#c8a070"))  # jug
+    d.line([351, 59, 357, 59], fill=c("#8a6a44"))
+    d.line([351, 50, 357, 50], fill=c("#8a6a44"))
+    d.arc([356, 51, 361, 57], 270, 90, fill=c("#a8805a"))  # handle
+    d.ellipse([360, 56, 366, 62], fill=c("#4a3a30"))  # small pot
+    d.line([361, 56, 365, 56], fill=c("#6a5a4a"))
     # tools on the wall
     d.line([150, 70, 150, 104], fill=c("#8a6a40"))  # pitchfork
     for k in (147, 150, 153):
@@ -102,7 +129,11 @@ def back(rng):
     d.line([147, 70, 153, 70], fill=c("#9a9aa0"))
     d.line([160, 72, 160, 104], fill=c("#8a6a40"))  # rake
     d.line([156, 72, 164, 72], fill=c("#9a9aa0"))
-    d.arc([276, 74, 294, 92], 0, 360, fill=c("#6a4a2c"), width=2)  # coiled rope
+    d.rectangle([284, 72, 286, 74], fill=c("#3a2414"))  # peg
+    for k, (w_, h_) in enumerate(((12, 18), (11, 17), (10, 16))):  # a coil of rope hung on it: loose oval loops
+        x0 = 285 - w_ // 2 + k - 1
+        d.arc([x0, 73, x0 + w_, 73 + h_], 0, 360, fill=c(["#7a5a34", "#8a6a40", "#6a4a2c"][k]))
+    d.line([288, 86, 289, 95], fill=c("#7a5a34"))  # the loose end
     d.arc([254, 72, 268, 86], 200, 340, fill=c("#9a9aa0"), width=2)  # horseshoe
     # floor: packed earth, straw scattered
     d.rectangle([0, FLOOR - 6, W, H], fill=c("#4a3420"))
@@ -110,6 +141,11 @@ def back(rng):
         x, y = rng.randrange(W), rng.randrange(FLOOR - 6, H)
         col = rng.choice(["#8a7030", "#7a6028", "#a8883a", "#5a3e24"])
         d.line([x, y, x + rng.randint(1, 3), y + rng.randint(-1, 1)], fill=c(col))
+    # the path carries on inside: packed earth down the aisle, worn clear of straw
+    d.polygon([(196, FLOOR - 6), (236, FLOOR - 6), (246, H), (186, H)], fill=c("#4e3a22"))
+    for _ in range(25):
+        x, y = rng.randint(190, 242), rng.randint(FLOOR - 5, H - 1)
+        d.point((x, y), fill=c(rng.choice(["#5e4630", "#3e2c18", "#8a7030"])))
     # pig pen mud
     d.ellipse([140, FLOOR - 6, 196, FLOOR + 4], fill=c("#3a2614"))
     d.ellipse([148, FLOOR - 4, 186, FLOOR + 2], fill=c("#2e1e10"))
@@ -579,9 +615,35 @@ def outside(img, hour, w):
                 d = ImageDraw.Draw(img)
             d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=c(col))
     lk = blend(w, LAND)
+
+    def lit(rgb):
+        return tuple(min(255, int(v * lk[j])) for j, v in enumerate(rgb)) + (255,)
+
+    # trees along the far edge of the yard: a pine, round trees, another pine
+    for tx, kind, th in ((x0 + 3, "pine", 16), (x0 + 11, "round", 12), (x0 + 30, "round", 14), (x1 - 2, "pine", 13)):
+        if kind == "pine":
+            for k in range(4):
+                ty = 104 - th + k * th // 5
+                ww = (k + 2) * th // 10
+                d.polygon([(tx, ty), (tx - ww, ty + th // 3), (tx + ww, ty + th // 3)], fill=lit((0x1e, 0x30, 0x22)))
+        else:
+            d.line([tx, 104 - th // 2, tx, 104], fill=lit((0x3a, 0x2a, 0x1a)))
+            r = th // 3
+            for ox, oy in ((-2, 0), (2, 0), (0, -2), (0, 1)):
+                d.ellipse([tx + ox - r, 104 - th + r + oy - r, tx + ox + r, 104 - th + r + oy + r], fill=lit((0x24, 0x3a, 0x24)))
     for x in range(x0, x1 + 1):
-        d.point((x, 104 + int(2 * math.sin(x / 5))), fill=tuple(min(255, int(v * lk[j])) for j, v in enumerate((0x2a, 0x3a, 0x2a))) + (255,))
-    d.rectangle([x0, 106, x1, y1], fill=tuple(min(255, int(v * lk[j])) for j, v in enumerate((0x2a, 0x3a, 0x2a))) + (255,))
+        d.point((x, 104 + int(2 * math.sin(x / 5))), fill=lit((0x2a, 0x3a, 0x2a)))
+    d.rectangle([x0, 106, x1, y1], fill=lit((0x2a, 0x3a, 0x2a)))
+    # a dirt path from the door out across the yard, winding off towards the trees
+    mid = (x0 + x1) // 2
+    for y in range(105, y1 + 1):
+        f = (y - 105) / (y1 - 105)
+        half = 1 + f * 13
+        cx = mid + 6 * (1 - f) * math.sin(f * 3)
+        d.line([int(cx - half), y, int(cx + half), y], fill=lit((0x6a, 0x4e, 0x30)))
+        if y % 3 == 0:
+            d.point((int(cx - half * 0.4), y), fill=lit((0x5a, 0x40, 0x26)))
+            d.point((int(cx + half * 0.5), y), fill=lit((0x7a, 0x5c, 0x3a)))
     for wx0, wy0 in WINDOWS:
         d.rectangle([wx0, wy0, wx0 + 11, wy0 + 10], fill=bands[1])
         d.line([wx0 + 6, wy0, wx0 + 6, wy0 + 10], fill=c("#2a1a10"))
