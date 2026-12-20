@@ -792,6 +792,7 @@ static partial class Tests
                 Check(node != null && node.Outputs[0].ItemId == id, id + " has a recipe");
                 if (node == null) continue;
                 Check(node.LevelRequired >= lastLvl, id + " level " + node.LevelRequired);
+                Check(node.ActionSeconds == Totems.CraftSeconds[Array.IndexOf(Totems.Woods, wood)], id + " takes " + node.ActionSeconds + "s");
                 bool log = false, gem = false, totem = false;
                 foreach (var inp in node.Inputs)
                 {
@@ -806,6 +807,7 @@ static partial class Tests
         }
         Check(content.Item("totem_normal").Totem.XpBonus == 0.05 && content.Item("totem_elderwood").Totem.XpBonus == 0.2, "+5% to +20%");
         Check(content.Item("totem_elderwood").Totem.Charges == 2000 && content.Item("bone_totem_elderwood").Totem.Gem == "diamond", "elderwood: 2,000, diamond");
+        Check(content.Node("crafting", "craft_totem_normal").ActionSeconds == 30 && content.Node("crafting", "craft_totem_elderwood").ActionSeconds == 600, "30s to 10 minutes");
         Check(content.Item("totem_oak_3") == null, "no tiers");
     }
 

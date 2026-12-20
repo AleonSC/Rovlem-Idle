@@ -35,6 +35,9 @@ namespace Lemrov
     {
         public static readonly TotemKind[] Kinds = { TotemKind.Skilling, TotemKind.Combat };
 
+        /// <summary>Seconds to carve each wood's totem (<see cref="Woods"/> order): 30s up to 10 minutes, about x1.65 a wood.</summary>
+        public static readonly double[] CraftSeconds = { 30, 50, 80, 135, 220, 365, 600 };
+
         /// <summary>Logs one totem takes.</summary>
         public const int Logs = 15;
 

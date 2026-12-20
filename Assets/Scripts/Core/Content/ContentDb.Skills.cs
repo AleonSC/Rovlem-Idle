@@ -571,7 +571,7 @@ namespace Lemrov
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
 
-            // Totems: one per wood and kind, carved in one step from 15 logs, feathers (skilling) or bones (combat) and the
+            // Totems: one per wood and kind, carved in one step (30s for plain wood up to 10 minutes for elderwood; XP per second kept) from 15 logs, feathers (skilling) or bones (combat) and the
             // wood's gem (none for plain wood). Better wood: bigger bonus (+5% to +20%) and more charges (500 to 2,000).
             // Ids from Totems.ItemId (totem_oak, bone_totem_oak); the old tiers II-V (totem_oak_3) load as these.
             var logs = new[] {
@@ -582,8 +582,10 @@ namespace Lemrov
                 new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.15, Charges = 1500, Xp = 68.0, Extra = 12, Gem = "emerald" },
                 new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.175, Charges = 1750, Xp = 90.0, Extra = 15, Gem = "ruby" },
                 new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.20, Charges = 2000, Xp = 120.0, Extra = 20, Gem = "diamond" } };
-            foreach (var t in logs)
+            for (int w = 0; w < logs.Length; w++)
             {
+                var t = logs[w];
+                double sec = Totems.CraftSeconds[w];
                 int logValue = c.Item(t.Log).SellValue;
                 int gemValue = t.Gem != null ? c.Item(t.Gem).SellValue : 0;
                 foreach (var kind in Totems.Kinds)
@@ -599,7 +601,7 @@ namespace Lemrov
                     int lvl = Math.Min(90, t.Lvl + (combat ? 3 : 0));
                     var inputs = new List<ItemStack> { new ItemStack(t.Log, Totems.Logs), new ItemStack(extra, nExtra) };
                     if (t.Gem != null) inputs.Add(new ItemStack(t.Gem, 1));
-                    Recipe(crafting, "craft_" + id, it.Name, lvl, 5.0, t.Xp * 3, id, inputs.ToArray()).Group = combat ? "Bone Totems" : "Totems";
+                    Recipe(crafting, "craft_" + id, it.Name, lvl, sec, Math.Round(t.Xp * 0.6 * sec), id, inputs.ToArray()).Group = combat ? "Bone Totems" : "Totems";
                 }
             }
 

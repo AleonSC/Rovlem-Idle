@@ -438,7 +438,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`NodeDef.Supply`). A kill uses a scouting report for a second drop roll (cargo again excepted: monsters' ores,
     logs, fish, feathers and gems are `Drop.AsCargo`) unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
 - **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
-  - **Totems** (one step: 15 logs + feathers or bones + the wood's gem, one recipe pair per wood): a feather totem
+  - **Totems** (one step: 15 logs + feathers or bones + the wood's gem, one recipe pair per wood; 30s up to 10 minutes, `Totems.CraftSeconds`, kept by `RecipePace`; XP per second the same): a feather totem
     boosts all skilling XP, a bone totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 500 to 2,000
     successful actions or kills. Gems: none (normal), amethyst (oak, willow), sapphire (maple), emerald (yew), ruby
     (ironwood), diamond (elderwood) (`TotemDef.Gem`). The old tiers II-V (`totem_oak_3`) load as their wood's totem
