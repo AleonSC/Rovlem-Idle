@@ -42,6 +42,7 @@ BACKDROPS = {
     "inscription": workshops.inscription,
     "devotion": devotion.bare,
     "herblore": workshops.herblore,
+    "arcana": workshops.arcana,
     "construction": workshops.construction,
 }
 # Indoor scenes whose windows (and, in the barn, the light) follow the time of day: skill id -> draw(hour, W, H) before finish.

@@ -24,6 +24,12 @@ Entry format:
   transparent background (`--panel-glass`, the panel colour at 82%) over the style's backdrop.
 - Why: "make the skill tree backgrounds SLIGHTLY transparent to see these [the new abstract style backdrops] better".
 - Rejected: clearing the background entirely (owner asked for slightly).
+## 2026-12-20: Build Arcana, the non-combat magic skill (mockups/arcana)
+- Decision: build the Arcana mockup: Wells (casts fill a big store another skill drinks from: Hydrate Plots, Kindle
+  the Forge, Quicken Roots, Fair Winds, Scrying) and Alchemy (pick a recipe and idle it). Sorcery stays the combat magic.
+- Why: the owner wanted non-combat magic training, e.g. an alchemy spell idled in a node and "hydrate plots" that
+  builds a high-cap water supply that buffs farming plots; approved by asking to "build this and then merge it".
+- Rejected: not given.
 
 ## 2026-12-20: Quest details open in a pop-up
 - Decision: in portrait, the Quests page shows only the quest list; clicking a quest opens its details in a pop-up that can be read or closed. Landscape keeps the list and the quest side by side.
@@ -67,6 +73,12 @@ Entry format:
   it never goes away until they click the button.
 - Why: "add a highlight to the tea bar and an arrow when the player first gets stunned and it never goes away until
   they click the tea button".
+
+## 2026-12-20: Your character walks around the Home
+- Decision: the player's character appears in the open Home room: walks in, wanders, watches the pointer, and in Edit
+  mode moves out of the way of the piece being placed (it never blocks a tap).
+- Why: "make it so the players can see their character in their home... when the player wants to place something,
+  the character will intentionally move out of the mouse pointers way".
 
 ## 2026-12-20: Home moves into the sidebar's Activity section
 - Decision: Home leaves the top bar and becomes a sidebar entry under Activity, after Trading Post, hidden until the

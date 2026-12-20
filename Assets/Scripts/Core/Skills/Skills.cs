@@ -290,6 +290,8 @@ namespace Lemrov
         public PyreDef Pyre;
         /// <summary>Construction: a one-time repair of the Abandoned Shack (1..Shack.RepairCount, done in order; Shack.cs). 0 for most nodes.</summary>
         public int Repair;
+        /// <summary>Arcana: a well (Wells.cs): each cast fills its store instead of giving items. Null for most nodes.</summary>
+        public WellDef Well;
 
         public NodeDef()
         {

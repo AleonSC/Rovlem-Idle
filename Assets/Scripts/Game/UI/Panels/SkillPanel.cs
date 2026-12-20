@@ -71,6 +71,7 @@ namespace Lemrov.Unity.UI
         readonly bool hasTheft;
         FoodBox teaBox; // only when there's no scene to hold the tea icon
         TeaBar tea; // the tea icon top right of the scene (opens the Tea window)
+        List<WellSlot> wells; // Arcana's stores serving this skill: icons top left of the scene (Wells.cs)
         FarmField farmField; // Farming only: the plots
         PenField penField; // Husbandry only: the pens
         ShrineBar shrine; // Devotion only: patron and gods
@@ -382,6 +383,8 @@ namespace Lemrov.Unity.UI
                 // Overtime: a small worker button in the scene's corner (shown once a worker is hired, or a temp worker can be booked).
                 var ot = new OvertimeWindow(game, skill, toasts);
                 if (ot.Available) { overtime = ot; box.Add(ot.Root); }
+                wells = WellSlot.For(game, skill);
+                foreach (var w in wells) box.Add(w.Root);
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
@@ -1210,6 +1213,7 @@ namespace Lemrov.Unity.UI
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
             if (tea != null) tea.Refresh();
+            if (wells != null) foreach (var w in wells) w.Refresh();
             // Farming: your field shows in the scene, unless you're doing a chore on someone else's farm.
             var doing = game.CurrentAction as SkillAction;
             // Where the skill's foreman gathers while you're elsewhere (read once for every card).
@@ -1498,6 +1502,9 @@ namespace Lemrov.Unity.UI
             Label odds; // thieving only
             readonly RankItemMark rankMark; // a recipe that makes a rank item (a workplace), else null
             readonly Label doubleMeat; // Cooking's Butchery only
+            readonly Bar wellBar; // Arcana's wells only: how full the store is
+            readonly Label wellText;
+            long wellStamp;
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
             VisualElement lootBox; // Sift Weeds: rebuilt when the seeds you can plant change
             readonly Label lockText;
@@ -1585,6 +1592,16 @@ namespace Lemrov.Unity.UI
                 if (brewed != null && brewed.Potion != null)
                     body.Add(Ui.Text(Potions.Describe(brewed.Potion), "node-potion", brewed.Potion.Kind == PotionKind.Combat ? "potion-combat" : "potion-skilling"));
                 if (brewed != null && brewed.Incense != null) body.Add(Ui.Text(Incense.Describe(brewed.Incense), "node-potion", "node-incense")); // Devotion: what the stick does
+                if (node.Well != null)
+                {
+                    // Arcana's well: what its store does, and how full it is ("3,420 / 6,000 water"), filling as you cast.
+                    body.Add(Ui.Text(Wells.Describe(node.Well), "node-potion", "potion-skilling"));
+                    wellBar = new Bar("well-bar").Ease();
+                    wellText = Ui.Text("", "well-bar-text");
+                    wellBar.Add(wellText);
+                    HoverCard.Hint(wellBar, node.Well.StoreName + ": +" + Format.Whole(node.Well.PerCast) + " " + node.Well.Store + " a cast; " + Wells.DrainText(node.Well));
+                    body.Add(wellBar);
+                }
                 if (node.Theft != null) body.Add(BuildTheft(node));
                 if (node.Butchers != null)
                 {
@@ -1814,6 +1831,18 @@ namespace Lemrov.Unity.UI
 
                 RefreshProficiency(ss, statsChanged);
                 RefreshHave();
+                if (wellBar != null) RefreshWell();
+            }
+
+            /// <summary>Arcana: the well's store bar and amount, when it changes.</summary>
+            void RefreshWell()
+            {
+                var w = Node.Well;
+                double held = panel.game.WellHeld(w);
+                if (!new Stamp().Add((long)held).Changed(ref wellStamp)) return;
+                wellBar.Set(held / w.Cap);
+                wellBar.EnableInClassList("full", held >= w.Cap);
+                Ui.SetText(wellText, Format.Whole((long)held) + " / " + Format.Whole((long)w.Cap) + " " + w.Store);
             }
 
             /// <summary>"◆ WORKING" on the art; hidden when <paramref name="text"/> is empty.</summary>

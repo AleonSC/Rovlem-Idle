@@ -135,10 +135,12 @@ namespace Lemrov
             return grow <= 0 ? 1 : Math.Min(1, PlotGrown(plot) / grow);
         }
 
-        /// <summary>Seconds until the plot is ripe (0 once it is, or when empty).</summary>
+        /// <summary>Seconds until the plot is ripe at today's pace, water included (0 once it is, or when empty).</summary>
         public double PlotSecondsLeft(int plot)
         {
-            return PlotPlanted(plot) ? Math.Max(0, ActionSeconds(PlotCrop(plot)) - PlotGrown(plot)) : 0;
+            if (!PlotPlanted(plot)) return 0;
+            var crop = PlotCrop(plot);
+            return Math.Max(0, ActionSeconds(crop) - PlotGrown(plot)) / PlotGrowthRate(crop); // watered plots grow faster (Game.Wells.cs)
         }
 
         public bool PlotRipe(int plot)
@@ -378,6 +380,8 @@ namespace Lemrov
             info.Extra = RollExtra(node, Rng);
             RollDrops(node.Outputs, (1 + info.Extra) * Yield(node), info.Gained);
             var p = State.FarmPlots[plot];
+            double water = WellHarvestBonus(node); // Arcana: a watered crop comes in bigger (rolled on what it gave, before compost)
+            if (water > 0) MoreCrop(node, info, water);
             if (p.Composted) CompostBonus(node, info);
             p.Composted = false; // used up by this harvest
             CountAction(node, info.Doubled, false);
@@ -394,6 +398,12 @@ namespace Lemrov
         void CompostBonus(NodeDef node, ActionCompletedInfo info)
         {
             info.Composted = true;
+            MoreCrop(node, info, GameRules.CompostBonus);
+        }
+
+        /// <summary>share more of each crop the harvest gave (the fraction rolled).</summary>
+        void MoreCrop(NodeDef node, ActionCompletedInfo info, double share)
+        {
             int n = info.Gained.Count;
             for (int i = 0; i < n; i++)
             {
@@ -401,7 +411,7 @@ namespace Lemrov
                 bool crop = false;
                 foreach (var d in node.Outputs) if (d.ItemId == g.ItemId) crop = true;
                 if (!crop) continue;
-                double more = g.Count * GameRules.CompostBonus;
+                double more = g.Count * share;
                 long whole = (long)Math.Floor(more);
                 if (Rng.NextDouble() < more - whole) whole++;
                 if (whole <= 0) continue;
@@ -419,6 +429,11 @@ namespace Lemrov
             var skill = FarmSkill;
             if (skill == null) return;
             bool growing = false;
+            // Arcana's wells: growing plots drink and grow faster while there's water (Game.Wells.cs).
+            var perTier = new int[3];
+            for (int i = 0; i < PlotCount; i++)
+                if (PlotPlanted(i) && !PlotRipe(i)) perTier[Math.Min(2, Math.Max(0, PlotCrop(i).PlotTier))]++;
+            var watered = WaterPlots(dt, perTier);
             // Farmhands work the last open plots (FarmhandAt), worked out once for the whole field.
             int hired = Boosts(skill.Id).Hired, open = PlotsOpen, seen = 0;
             for (int i = 0; i < PlotCount; i++)
@@ -431,7 +446,7 @@ namespace Lemrov
                 bool planted = p.Planted && crop != null;
                 if (!planted && (!hand || p.CropId == null || !Replant(i, 0))) continue;
                 growing = true;
-                double grow = ActionSeconds(crop), t = p.Grown + dt;
+                double grow = ActionSeconds(crop), t = p.Grown + watered[Math.Min(2, Math.Max(0, crop.PlotTier))];
                 if (!hand)
                 {
                     p.Grown = Math.Min(grow, t); // waits ripe for you

@@ -63,7 +63,8 @@ namespace Lemrov
             if (node.Pyre != null) blessed *= 1 + LitIncense().Speed; // Devotion: Thyme incense
             double skillProf = 1 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Speed);
             if (!node.Plot && !node.Animal) skillProf *= 1 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Speed); // a skilling potion (crops grow on their own)
-            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
+            double wells = 1 + Wells.SpeedBonus(Content, State, node); // Arcana: a well holding some (Kindle the Forge, Fair Winds...)
+            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * wells * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
         /// <summary>

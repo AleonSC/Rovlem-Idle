@@ -1443,6 +1443,22 @@
 .node-potion.potion-combat { color: var(--danger); }
 .node-potion.potion-skilling { color: var(--good); }
 .node-potion.node-incense { color: var(--gold-bright); }
+/* Arcana's wells (Wells.cs): the store bar on a well's card ("3,420 / 6,000 water", blue like water and magic), and
+   the store's icons on the scene of the skill it serves (WellSlot: a .slot-btn top left; left is set per icon). */
+.well-bar {
+    height: 18px; margin-top: 4px; border-radius: 0; border-width: 1px; border-color: var(--steel); background-color: var(--bg-deep);
+    justify-content: center; align-items: center;
+}
+.well-bar > .bar-fill { border-radius: 0; background-color: var(--steel); opacity: 0.6; }
+.well-bar.full { border-color: var(--gold); }
+.well-bar-text { position: absolute; left: 0; right: 0; font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center; color: var(--text); }
+.app .btn.slot-btn.well-btn { right: auto; }
+.slot-btn.well-btn .slot-btn-bar > .bar-fill { background-color: var(--steel-light); }
+.map-scene .btn.slot-btn.well-btn { top: auto; bottom: 12px; }
+.well-popup-body { min-width: 300px; max-width: 380px; }
+.well-popup-body > .well-bar { height: 22px; margin-top: 8px; }
+.well-info { font-size: 13px; margin-top: 6px; color: var(--text); white-space: normal; }
+.well-hint { font-size: 12px; margin-top: 6px; color: var(--text-dim); white-space: normal; }
 .node-double-meat { font-size: 11px; margin-top: 2px; white-space: normal; color: var(--gold-bright); }
 
 /* Overtime (OvertimeWindow): a small worker button in the scene's bottom-left corner (shown once a worker is hired;

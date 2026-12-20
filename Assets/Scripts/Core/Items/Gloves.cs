@@ -39,6 +39,8 @@ namespace Lemrov
         Spare,
         /// <summary>Construction: ribbons hung at home give 1 + Value times their bonus.</summary>
         Proud,
+        /// <summary>Arcana: each well cast fills its store Value more (0.25 = a quarter more).</summary>
+        Wellspring,
     }
 
     /// <summary>A pair of skill gloves: the skill it is for, its perk, and its shop price.</summary>
@@ -147,6 +149,7 @@ namespace Lemrov
                 case GlovePerk.Devout: return p + " chance a burn spares its offering";
                 case GlovePerk.Spare: return p + " chance a brew gives back its vial";
                 case GlovePerk.Proud: return "Ribbons hung at home give " + p + " more damage";
+                case GlovePerk.Wellspring: return "Each well cast fills its store " + p + " more";
             }
             return g.Perk.ToString();
         }

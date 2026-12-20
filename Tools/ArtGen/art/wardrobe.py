@@ -74,30 +74,45 @@ INK, GOLD, SHIRT, FEATHER, MASK = (20, 14, 10, 255), hexc("#c9a13a"), hexc("#e8e
 
 # ---- side view (anim.player_pose geometry: 48 px frame, head at (0.31, 0.46) r 0.10, facing right)
 
+STRIDE = [0.0]  # the walk's step (anim.walk_clips sets it): the front foot this far forward, the back foot as far back
+
+
+def _leg(c, x0, y0, x1, y1, col):
+    """A leg (or boot) from the hip down, its foot shifted by the stride: the back leg (left of 0.31) the other way.
+    Standing (STRIDE 0) it is the plain rectangle."""
+    d = STRIDE[0] * (-1 if (x0 + x1) / 2 < 0.31 else 1) * (y1 - 0.80) / 0.14
+    if d == 0:
+        c.rect(x0, y0, x1, y1, col)
+        return
+    t = STRIDE[0] * (-1 if (x0 + x1) / 2 < 0.31 else 1) * (y0 - 0.80) / 0.14
+    c.poly([(x0 + t, y0), (x1 + t, y0), (x1 + d, y1), (x0 + d, y1)], col)
+
+
 def side_legs(c, legs, b):
-    """Trousers, or under a robe just the boot toes at the hem; the knight wears greaves, the pirate tall boots."""
+    """Trousers, or under a robe just the boot toes at the hem; the knight wears greaves, the pirate tall boots.
+    Mid-step (STRIDE) the back leg swings back and the front one forward (_leg)."""
     o = CURRENT[0]
     if circuit():
-        c.rect(0.22, 0.80, 0.29, 0.94, SUIT)
-        c.rect(0.33, 0.80, 0.40, 0.94, SUIT2)
+        _leg(c, 0.22, 0.80, 0.29, 0.94, SUIT)
+        _leg(c, 0.33, 0.80, 0.40, 0.94, SUIT2)
         c.line([(0.38, 0.81), (0.38, 0.93)], GLOW, 0.02)
         return
     if o == "knight":
-        c.rect(0.22, 0.80, 0.29, 0.94, shade(HAT, 0.85))
-        c.rect(0.33, 0.80, 0.40, 0.94, shade(HAT, 0.7))
+        _leg(c, 0.22, 0.80, 0.29, 0.94, shade(HAT, 0.85))
+        _leg(c, 0.33, 0.80, 0.40, 0.94, shade(HAT, 0.7))
         return
     if o == "pirate":
-        c.rect(0.22, 0.80, 0.29, 0.94, legs)
-        c.rect(0.33, 0.80, 0.40, 0.94, shade(legs, 0.8))
-        c.rect(0.21, 0.87, 0.30, 0.95, MASK)  # boots
-        c.rect(0.32, 0.87, 0.41, 0.95, shade(MASK, 0.8))
+        _leg(c, 0.22, 0.80, 0.29, 0.94, legs)
+        _leg(c, 0.33, 0.80, 0.40, 0.94, shade(legs, 0.8))
+        _leg(c, 0.21, 0.87, 0.30, 0.95, MASK)  # boots
+        _leg(c, 0.32, 0.87, 0.41, 0.95, shade(MASK, 0.8))
         return
     if robed():
-        c.rect(0.22, 0.92, 0.30, 0.95, legs)
-        c.rect(0.33, 0.92, 0.41, 0.95, shade(legs, 0.8))
+        _leg(c, 0.22, 0.92, 0.30, 0.95, legs)
+        _leg(c, 0.33, 0.92, 0.41, 0.95, shade(legs, 0.8))
     else:
-        c.rect(0.22, 0.80, 0.29, 0.94, legs)
-        c.rect(0.33, 0.80, 0.40, 0.94, shade(legs, 0.8))
+        _leg(c, 0.22, 0.80, 0.29, 0.94, legs)
+        _leg(c, 0.33, 0.80, 0.40, 0.94, shade(legs, 0.8))
 
 
 def side_body(c, cloth, b):

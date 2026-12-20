@@ -186,3 +186,11 @@
 .narrow .brand-glyph.title-g5 { width: 52px; }
 .narrow .brand-glyph.title-g6 { width: 36px; }
 .narrow .hero-stage { left: 48%; }
+
+/* Changelog: a small button top right of the title screen; the popup lists CHANGELOG.md by date (ChangelogPopup). */
+.changelog-btn { position: absolute; top: 20px; right: 24px; }
+.popup.changelog-popup { width: 720px; max-width: 96%; max-height: 86%; }
+.changelog-date { margin-top: 14px; }
+.changelog-entry { flex-direction: row; align-items: flex-start; margin: 0 0 8px 2px; }
+.changelog-diamond { width: 6px; height: 6px; margin: 7px 10px 0 2px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
+.changelog-text { flex-shrink: 1; white-space: normal; font-size: 14px; color: var(--text); }

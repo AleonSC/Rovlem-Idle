@@ -6,6 +6,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 - Melee, Archery, Sorcery and Hitpoints pages: the scenes behind them (training yard, range, tower) are replaced by animated backdrops built round each style's symbol: crossed swords that clash in a burst of sparks, a turning magic circle of runes, arrows of light striking a target, and a beating heart over a heart-monitor line. Hitpoints had no backdrop before
 - Melee, Archery and Sorcery pages: the card around the abilities and skill tree is now slightly see-through, so the style's scene shows faintly behind it
+- Title screen: a Changelog button at the top right opens this list of changes, newest first
+- Home: your character now lives in your house. They walk in when you open a room, wander about and stop to look around, and turn to watch your pointer while it's over the room. In Edit mode they stop wandering and hurry out of the way of whatever you're placing or moving
+- New skill, Arcana (non-combat magic): cast Wells with glyphs to fill stores other skills drink from (Hydrate Plots makes crops grow 20% faster and give 10% more; also the Forge, Roots, Winds and Scrying), and idle Alchemy recipes (copper to tin, sand to glass, logs to coal, bones to compost, iron to silver, silver to gold). New pet, outfit, gloves, wand upgrades and an Arcane Lectern workplace
 - UI tour: Hale now offers it when you skip or decline First Day too, not only when you finish it
 - UI tour: the nodes stop now unfolds the node group (the one you're working, else the first), scrolls it into view and lights its cards; before, a folded group meant nothing lit up
 - Quests (phones, portrait): the Quests page now shows just the quest log; tap a quest to read it (requirements, rewards, story and the current step) in a pop-up you can close. Landscape keeps the list beside the quest

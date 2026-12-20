@@ -372,6 +372,7 @@ namespace Lemrov.Save
             WriteTutorial(s, d);
             WriteHall(s, d);
             WriteTrading(s, d);
+            WriteWells(s, d);
             WriteHome(s, d);
             WriteNotify(s, d);
         }
@@ -845,6 +846,7 @@ namespace Lemrov.Save
             ReadTutorial(d, s);
             ReadHall(d, s);
             ReadTrading(d, s);
+            ReadWells(d, s);
             ReadHome(d, s);
             ReadNotify(d, s);
             var rp = Json.GetObject(d, "reaper");

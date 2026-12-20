@@ -127,6 +127,9 @@ namespace Lemrov.Unity.UI
             fx.SetSwitchLayers(sceneOld);
             Root.Insert(Root.IndexOf(scrim), fx.Motes); // over the backdrop, under the scrim, the adventurer and the column
             Root.Add(left);
+
+            // Top right: what changed in the game.
+            Root.Add(Ui.Btn("Changelog", () => ChangelogPopup.Open(Root), "btn-small", "changelog-btn"));
         }
 
         public override void OnShow() { selectedId = null; confirmDeleteId = null; creating = false; fx.Show(); Rebuild(); }

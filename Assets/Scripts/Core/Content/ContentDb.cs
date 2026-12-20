@@ -28,6 +28,7 @@ namespace Lemrov
             ProcessingSkills(c, gearRecipes);
             DevotionSkill(c); // after the skills whose goods it burns
             HerbloreSkill(c); // after Devotion: it brews its ash
+            ArcanaSkill(c); // after the skills whose goods it casts and transmutes
             ConstructionSkill(c); // after the skills whose goods it builds with
             Combat(c);
             TrainingSupplies(c); // after the combat skills whose shop sections sell them

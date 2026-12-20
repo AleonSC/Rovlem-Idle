@@ -16,6 +16,26 @@ namespace Lemrov.Save
             d["trading"] = new Dictionary<string, object> { { "window", (long)t.Window }, { "bought", bought } };
         }
 
+        // wells: Arcana's stores (Wells.cs), store id -> amount. Additive: absent = all empty. Amounts are capped by
+        // the content when a well next fills or drains.
+        static void WriteWells(GameState s, Dictionary<string, object> d)
+        {
+            var w = new Dictionary<string, object>();
+            foreach (var kv in s.Wells) if (kv.Value > 0) w[kv.Key] = kv.Value;
+            if (w.Count > 0) d["wells"] = w;
+        }
+
+        static void ReadWells(Dictionary<string, object> d, GameState s)
+        {
+            var w = Json.GetObject(d, "wells");
+            if (w == null) return;
+            foreach (var kv in w)
+            {
+                double v = Json.GetDouble(w, kv.Key);
+                if (v > 0 && !double.IsNaN(v) && !double.IsInfinity(v)) s.Wells[kv.Key] = v;
+            }
+        }
+
         static void ReadTrading(Dictionary<string, object> d, GameState s)
         {
             var e = Json.GetObject(d, "trading");
