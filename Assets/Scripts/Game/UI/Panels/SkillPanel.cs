@@ -69,7 +69,8 @@ namespace Lemrov.Unity.UI
         VisualElement sceneCard;
         // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
-        FoodBox teaBox;
+        FoodBox teaBox; // only when there's no scene to hold the tea icon
+        TeaBar tea; // the tea icon top right of the scene (opens the Tea window)
         FarmField farmField; // Farming only: the plots
         PenField penField; // Husbandry only: the pens
         ShrineBar shrine; // Devotion only: patron and gods
@@ -390,8 +391,9 @@ namespace Lemrov.Unity.UI
 
             if (hasTheft)
             {
-                teaBox = new FoodBox(game, true);
-                Root.Add(teaBox.Root);
+                // Tea: an icon top right of the scene, like the censer and the compost bin (a card above the list if there's no scene).
+                if (sceneCard != null) { tea = new TeaBar(game); sceneCard.Add(tea.Root); }
+                else { teaBox = new FoodBox(game, true); Root.Add(teaBox.Root); }
             }
         }
 
@@ -1175,6 +1177,7 @@ namespace Lemrov.Unity.UI
             }
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
+            if (tea != null) tea.Refresh();
             // Farming: your field shows in the scene, unless you're doing a chore on someone else's farm.
             var doing = game.CurrentAction as SkillAction;
             // Where the skill's foreman gathers while you're elsewhere (read once for every card).
