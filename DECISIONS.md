@@ -12,12 +12,26 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+<<<<<<< HEAD
 ## 2026-12-20: Sailing's scene slides from the dock to the sea
 - Decision: leaving port, the harbour slides out of the scene as the open sea slides in (the sea comes from the right;
   back to port the harbour comes from the left), in place of the cross-fade. Sailing's scene shows brighter, as
   Farming's (45%; its cards' blurs too), where other skills' scenes show at 20%.
 - Why: "the sailing background is too washed out and the transition from the dock to the sea is not smooth".
 - Rejected: the cross-fade; Sailing as dim as the other scenes.
+=======
+## 2026-12-20: Husbandry's backdrop is the inside of a barn
+- Decision: build `mockups/husbandry-barn` as Husbandry's skill backdrop: a barn with pens of cows, pigs, sheep and hens
+  (all moving), hay lofts, the big door open on the yard with a dirt path and trees, a shelf over the door, pots on the
+  right loft, a ginger barn cat with a daily round (doze, cross the door shelf, at its bowl: look around, eat, look
+  around, lick a paw, go back and lie down), a swallow, and a day/night cycle (the yard, the light shafts, the barn's
+  light, lanterns lit at night).
+- Why: owner asked for "a fancy animated skill background for the husbandry skill... the inside of a barn, with a few
+  pens of animals", then by comments: the cat walking the shelves and jumping to a new shelf over the doorway, its food
+  bowl routine, hens with necks, a day/night cycle, a dirt path and trees, pots instead of sacks, no lone bale, no
+  "weird circles"; then "build the barn backdrop into the game, merge".
+- Rejected: the old pasture at dusk.
+>>>>>>> origin/main
 
 ## 2026-12-20: Farming's backdrop shows brighter than the others
 - Decision: Farming's living farm shows at 45% strength behind the node list (its cards' blurs too), where the other

@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .backdrop_kit import mix, pine
 from .core import hexc
-from . import forage_tent
+from . import barn, forage_tent
 
 W, H = 144, 256  # tall: one art px is about 2.7 screen px on a 390-wide phone, like the landscape scenes
 
@@ -184,20 +184,6 @@ def farming(rng):
     grad(d, 126, H, "#6a5430", "#3a2c18")
     for i in range(-8, 9):  # furrows converging on the horizon
         d.line([W // 2 + i * 3, 126, W // 2 + i * 26, H], fill=hexc("#4a7a2c"), width=2)
-    return img
-
-
-def husbandry(rng):
-    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
-    grad(d, 0, 150, "#80b0d0", "#d8e0b0")
-    hills(d, 150, 12, "#5a8a40", rng)
-    d.polygon([(20, 150), (20, 112), (44, 96), (68, 112), (68, 150)], fill=hexc("#7a2a20"))  # barn
-    d.rectangle([36, 128, 52, 150], fill=hexc("#3a1410"))
-    grad(d, 160, H, "#4a7a30", "#2e5020")
-    for x in range(0, W, 18):  # fence
-        d.rectangle([x, 196, x + 2, 216], fill=hexc("#6a4a2a"))
-    d.line([0, 201, W, 201], fill=hexc("#7a5a34"), width=2)
-    d.line([0, 209, W, 209], fill=hexc("#7a5a34"), width=2)
     return img
 
 
@@ -386,7 +372,7 @@ def magic(rng):
 SCENES = {
     "woodcutting": woodcutting, "mining": mining, "fishing": fishing, "foraging": foraging,
     "thieving": thieving, "sailing": sailing, "cartography": cartography, "farming": farming,
-    "husbandry": husbandry, "smithing": smithing, "cooking": cooking, "crafting": crafting,
+    "husbandry": barn.portrait, "smithing": smithing, "cooking": cooking, "crafting": crafting,
     "fletching": fletching, "inscription": inscription, "devotion": devotion, "herblore": herblore,
     "construction": construction, "melee": melee, "ranged": ranged, "magic": magic,
 }
