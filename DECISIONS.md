@@ -43,6 +43,7 @@ Entry format:
   that change speed come later. Drop rates stay as they are (owner: "no keep the drop rates").
   The Training Yard dummies are exempt from the 50% signature-material floor (owner: "Exempt the dummy"; the slower
   level-1 swings left the Armoured Dummy's ore at 48%).
+  The Astral Titan's max hit goes 330 → 350 so it still kills a level-99 player without armour (owner: "Titan max hit 350").
 - Why: owner: "combat attack times should be based on your respective combat skill level"; picked Claude's suggested
   numbers ("Build attack speed").
 
