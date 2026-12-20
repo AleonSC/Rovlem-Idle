@@ -17,6 +17,12 @@ Entry format:
 - Why: the list plus the detail took up too much space in portrait mode; landscape has room for both.
 - Rejected: not given.
 
+## 2026-12-20: A dock-chores backdrop (mockups/dock-chores-backdrop)
+- Decision: build the mockup as is: while a dock chore runs, the merchant ship stays moored at a busy pier (gangplank,
+  kegs, crates) and a small deckhand in a red cap loops the chore, following the time of day.
+- Why: "Build it as is", then "merge after".
+- Rejected: a closer view with a bigger deckhand (offered as the alternative).
+
 ## 2026-12-20: A quick UI tour after First Day
 - Decision: build `mockups/ui-tour`: Hale offers a tour once First Day is finished ("Want a tour? I'll make it quick,
   I promise."), three spotlight stops (animation bar, nodes, click to speed up), replayable from Settings → General.

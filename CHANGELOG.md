@@ -5,6 +5,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-20
 
 - Quests (phones, portrait): the Quests page now shows just the quest log; tap a quest to read it (requirements, rewards, story and the current step) in a pop-up you can close. Landscape keeps the list beside the quest
+- Skills on phones: a locked group's long note (e.g. "NEEDS GANG BOSS RANK · FROM LEVEL 62") wraps onto two lines so the fold buttons stay on the header
+- Sailing: while you do a dock chore, the scene behind the list shows a merchant ship moored at a busy pier (a gangplank, kegs and crates) and a deckhand in a red cap doing the chore: scrubbing the deck, coiling rope, pouring ale into a keg, hoisting crates aboard on the yard's tackle, or tarring the hull. It follows the time of day like the rest of the scene
 - UI tour: finishing First Day, Hale offers a quick tour ("Want a tour? I'll make it quick, I promise."): three stops that light up the animation bar, the nodes, and the places you can click to speed up a task, with the rest of the screen dimmed. Take it again any time from Settings → General → UI tour
 - Sailing: you now start on the quay with five dock chores (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4, Loading the Ship 6, Tarring the Hull 8) that pay a small wage; the kegs now and then earn a tip. The ship stays moored at the pier while you work them. The Harbour Ferry now needs Sailing 10 (was 1; a little slower, more XP, 2-4 coins) and the Fishing Boat 15 (was 10)
 - Daily tasks are now a full page in the sidebar's Activity section (after Shop) instead of a pop-up from the top bar. The entry says how many are ready to claim; on phones Daily is a tile in More, and the More tab shows the count
