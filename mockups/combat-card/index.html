@@ -1,0 +1,95 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;color:#e8e2d4;background:#171512}
+img{image-rendering:pixelated}
+:root{--panel:#1f1c18;--well:#15130f;--edge:#8a6a2c;--gold:#d9ad55;--gb:#f3cd75;--dim:#a89f8c;--line:#3a3328;--good:#79b85a;--bad:#d04a3f}
+.screen{width:1240px;padding:26px 34px 34px}
+h1{font-size:20px;letter-spacing:3px;color:var(--gb);text-align:center}
+.sub{color:var(--dim);font-size:13px;text-align:center;margin:6px 0 10px}
+.rowhead{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.rowhead i{flex:1;height:1px;background:linear-gradient(90deg,var(--edge),transparent)}
+.rowhead small{font-weight:400;letter-spacing:0;color:var(--dim);font-size:12px}
+.row{display:flex;gap:16px;align-items:flex-start;justify-content:center}
+.lbl{font-size:11px;color:var(--dim);text-align:center;margin-top:6px;letter-spacing:1px}
+.card{width:350px;background:var(--panel);border:1px solid var(--edge);outline:1px solid #000;padding:8px;position:relative}
+.card::before{content:'';position:absolute;inset:3px;border:1px solid var(--line);pointer-events:none}
+.head{display:flex;gap:10px;align-items:flex-start;position:relative}
+.well{width:52px;height:56px;background:var(--well);border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;position:relative;margin-top:8px}
+.well img{width:44px;height:44px}
+.lv{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);color:var(--gb);font:700 9px Inter,Arial;letter-spacing:1px;padding:0 5px;white-space:nowrap}
+.col{flex:1}
+.name{font-weight:700;font-size:15px;margin:2px 0 6px;line-height:17px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--well);padding:1px 5px;font:700 10px Inter,Arial}
+.chip img{width:12px;height:12px}.chip small{font-size:9px;color:var(--dim)}
+.chip.hp b{color:#e06a6a}
+.chip.xp{border-color:var(--edge)}.chip.xp b{color:var(--gb)}
+.q{border:1px solid var(--line);background:#26221c;font:700 10px Inter,Arial;padding:3px 8px;white-space:nowrap}
+.fold{width:16px;height:16px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.fold img{width:10px}
+.versus{margin-top:9px;border:1px solid var(--line);background:var(--well);padding:5px 8px;display:flex;flex-direction:column;gap:5px}
+.vs{display:grid;grid-template-columns:70px 1fr 46px 96px;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.vs .t.you{color:var(--good)}.vs .t.it{color:var(--bad)}
+.bar{height:6px;background:#0b0a08;border:1px solid var(--line)}.bar i{display:block;height:100%}
+.vs .p.you{color:var(--good)}.vs .p.it{color:var(--bad)}
+.vs .s{color:var(--dim);font-weight:400;font-size:10.5px;text-align:right;white-space:nowrap}
+.vs .s b{color:#e8e2d4;font-weight:700}
+.timer{margin-top:7px;display:flex;justify-content:space-between;border:1px solid var(--edge);background:var(--well);padding:3px 8px;font:700 12px Inter,Arial}
+.timer span{display:flex;align-items:center;gap:5px}.timer img{width:12px}
+.foot{margin-top:8px;display:flex;gap:10px}
+.loot{border:1px solid var(--line);background:var(--well);font:700 12px Inter,Arial}
+.loot .lh{display:flex;justify-content:space-between;padding:4px 10px}.loot .lh small{color:var(--dim)}
+.loot .lr{display:flex;align-items:center;gap:6px;padding:2px 10px;font-weight:400;font-size:11.5px}
+.loot .lr img{width:16px;height:16px}.loot .lr span{margin-left:auto;color:var(--dim)}
+.loot .list{border-top:1px solid var(--line);padding:3px 0 4px}
+.fight{background:var(--gold);color:#2a1d08;font:800 12px Inter,Arial;letter-spacing:1px;text-align:center;padding:6px;border:1px solid #f0c46a;box-shadow:inset 0 -2px 0 #a8843c}
+.retreat{background:#2b2620;color:#e8e2d4;border:1px solid var(--line);font:700 12px Inter,Arial;text-align:center;padding:6px}
+.old .foot .loot{flex:1}.old .foot .fight{flex:1}
+.new .loot{margin-top:8px}.new .fight,.new .retreat{margin-top:7px}
+.fighting{border-color:var(--gold);box-shadow:0 0 14px rgba(217,173,85,.25)}
+.hpbar{margin-top:7px;height:16px;border:1px solid var(--line);background:#0b0a08;position:relative;font:700 10px Inter,Arial;text-align:center;line-height:14px}
+.hpbar i{position:absolute;left:0;top:0;bottom:0;background:#8e2f2a}.hpbar span{position:relative}
+.note{max-width:1150px;margin:22px auto 0;color:var(--dim);font-size:13px;line-height:20px}
+.note b{color:var(--gb)}
+</style></head><body><div class="screen">
+<h1>◆ COMBAT CARDS ◆</h1>
+<div class="sub">Training Yard, Melee level 1. Top: as now. Bottom: no average kill time, the monster's attack speed shown, Loot above a full-width Fight like a skill node.</div>
+
+<div class="rowhead">NOW <small>— the hourglass bar is the average time per kill; you see your speed but not the monster's</small><i></i></div>
+<div class="row" id="old"></div>
+
+<div class="rowhead">NEW <small>— XP per kill moves up into the stat chips; both sides show "every Xs"; the Loot box spans the card with Fight under it</small><i></i></div>
+<div class="row" id="new"></div>
+
+<div class="note"><b>What changes:</b> the time-per-kill bar is gone (it was an estimate). "It hits" now reads <b>every 4.0s · 1 dmg</b>, so you can compare
+its speed with yours at a glance. XP per kill sits in a gold chip beside HP / ATK / DEF. The Loot box is full width (closed by default, opens
+in place like a skill node's), and FIGHT is the full-width button at the bottom; while you fight it becomes <b>Retreat</b> and a thin bar shows the
+monster's HP. Folded cards stay one row (header and Fight).</div>
+</div>
+<script>
+const M=[
+ {id:'straw_dummy',n:'Straw Dummy',lv:1,hp:8,atk:1,def:1,xp:4,you:61.3,it:49.9,spd:'4.0s',dmg:'1 dmg',kill:'6.8s',
+  loot:[['coins','Coins','x 1 - 50%'],['log_normal','Normal Logs','x 2 - 94%'],['wooden_sword','Wooden Sword','x 1 - 2%']]},
+ {id:'wooden_dummy',n:'Wooden Dummy',lv:2,hp:12,atk:1,def:3,xp:7,you:46,it:49.9,spd:'3.6s',dmg:'1-2 dmg',kill:'11.6s',
+  loot:[['coins','Coins','x 1 - 60%'],['log_normal','Normal Logs','x 2–4 - 85%'],['slingshot','Slingshot','x 1 - 2%']]},
+ {id:'armoured_dummy',n:'Armoured Dummy',lv:4,hp:16,atk:1,def:6,xp:9,you:36.1,it:49.9,spd:'3.2s',dmg:'1-3 dmg',kill:'16.4s',
+  loot:[['coins','Coins','x 1 - 70%'],['ore_copper','Copper Ore','x 2–4 - 87%'],['ore_tin','Tin Ore','x 2–4 - 87%'],['bar_bronze','Bronze Bar','x 1 - 4%'],['simple_wand','Simple Wand','x 1 - 2%']]}];
+function head(m,nw){return `<div class="head"><div class="well"><img src="${m.id}.png"><div class="lv">LV ${m.lv}</div></div>
+ <div class="col"><div class="name">${m.n}</div><div class="chips">
+ <div class="chip hp"><img src="hitpoints.png"><b>${m.hp}</b><small>HP</small></div>
+ <div class="chip"><img src="melee.png"><b>${m.atk}</b><small>ATK</small></div>
+ <div class="chip"><img src="evasion.png"><b>${m.def}</b><small>DEF</small></div>
+ ${nw?`<div class="chip xp"><img src="icon_xp.png"><b>+${m.xp}</b><small>XP</small></div>`:''}</div></div>
+ <div class="q">+ Queue</div><div class="fold"><img src="chevron_up.png"></div></div>`}
+function versus(m,nw){return `<div class="versus">
+ <div class="vs"><span class="t you">⟋ You hit</span><div class="bar"><i style="width:${m.you}%;background:var(--good)"></i></div><span class="p you">${m.you}%</span><span class="s">every <b>2.4s</b></span></div>
+ <div class="vs"><span class="t it">♦ It hits</span><div class="bar"><i style="width:${m.it}%;background:var(--bad)"></i></div><span class="p it">${m.it}%</span><span class="s">${nw?`every <b>${m.spd}</b> · ${m.dmg}`:m.dmg}</span></div></div>`}
+function loot(m,open){return `<div class="loot"><div class="lh">Loot <small>${open?'▾':'▸'}</small></div>${open?`<div class="list">${m.loot.map(l=>`<div class="lr"><img src="${l[0]}.png">${l[1]}<span>${l[2]}</span></div>`).join('')}</div>`:''}</div>`}
+document.getElementById('old').innerHTML=M.map(m=>`<div><div class="card old">${head(m,0)}${versus(m,0)}
+ <div class="timer"><span><img src="icon_time.png">${m.kill}</span><span><img src="icon_xp.png">+${m.xp} xp</span></div>
+ <div class="foot">${loot(m,0)}<div class="fight">FIGHT</div></div></div></div>`).join('');
+const st=[['open',0],['closed',0],['closed',1]];
+document.getElementById('new').innerHTML=M.map((m,i)=>`<div><div class="card new ${st[i][1]?'fighting':''}">${head(m,1)}${versus(m,1)}
+ ${st[i][1]?`<div class="hpbar"><i style="width:56%"></i><span>9 / 16 HP</span></div>`:''}
+ ${loot(m,st[i][0]=='open')}${st[i][1]?'<div class="retreat">Retreat</div>':'<div class="fight">FIGHT</div>'}</div>
+ <div class="lbl">${['LOOT OPENED','LOOT CLOSED','WHILE FIGHTING'][i]}</div></div>`).join('');
+</script></body></html>
