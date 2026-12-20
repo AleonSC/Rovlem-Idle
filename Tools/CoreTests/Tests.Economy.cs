@@ -1304,54 +1304,49 @@ static partial class Tests
     static void RecipePace()
     {
         Check(GameRules.GatherAhead > 1, "gathering stays ahead");
-        // Bronze: one copper and one tin, each 3 s at level 1.
-        var bronze = content.Node("smithing", "smelt_bronze");
-        double gather = 0;
-        foreach (var i in bronze.Inputs) gather += i.Count * content.Node("mining", i.ItemId == "ore_copper" ? "rock_copper" : "rock_tin").ActionSeconds;
-        Check(Math.Abs(bronze.ActionSeconds - gather * GameRules.GatherAhead) < 0.06, "bronze takes " + bronze.ActionSeconds + "s for " + gather + "s of mining");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
-        // Coal is fuel: steel (iron + coal) smelts as fast as iron, and each armour metal's bar takes no less time than the one before.
-        Check(content.Node("smithing", "smelt_steel").ActionSeconds == content.Node("smithing", "smelt_iron").ActionSeconds, "coal adds no time to steel");
+        // Smelting keeps its written curve: a little slower each armour tier, copper 3s to astralite 6s.
         double prev = 0;
-        foreach (var m in new[] { "copper", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
+        foreach (var m in new[] { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
         {
             double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
-            Check(t >= prev, m + " bar takes " + t + "s, the one before " + prev + "s");
+            Check(t > prev && t >= 3 && t <= 6, m + " bar takes " + t + "s, the one before " + prev + "s");
             prev = t;
         }
     }
 
     /// <summary>
-    /// Forge pace (GameRules.ForgePace): a Smithing recipe made from bars takes ForgePace times as long as smelting them
-    /// and pays ForgePace times their smelting XP, so nothing forges faster than its bars smelt.
+    /// Forge pace (GameRules.ForgeExtraBar): a Smithing recipe made from bars takes its bar's smelt time plus
+    /// ForgeExtraBar of it per extra bar, and pays each bar's smelting XP. A sword is never quicker than its bar.
     /// </summary>
     static void ForgePace()
     {
-        Check(GameRules.ForgePace >= 1, "forging is never quicker than smelting");
         var smithing = content.Skill("smithing");
         int forged = 0;
         foreach (var n in smithing.Nodes)
         {
             if (n.Id.StartsWith("smelt_") || n.QuestId != null) continue;
-            double seconds = 0, xp = 0;
+            double slowest = 0, xp = 0;
+            long bars = 0;
             foreach (var i in n.Inputs)
             {
                 NodeDef smelt = null;
                 foreach (var s in smithing.Nodes) if (s.Id.StartsWith("smelt_") && s.Outputs[0].ItemId == i.ItemId) smelt = s;
                 Check(smelt != null, n.Id + " is made from smelted bars");
                 if (smelt == null) continue;
-                seconds += i.Count * smelt.ActionSeconds;
+                slowest = Math.Max(slowest, smelt.ActionSeconds);
+                bars += i.Count;
                 xp += i.Count * smelt.Xp;
             }
-            Check(n.ActionSeconds >= seconds - 0.06, n.Id + " takes " + n.ActionSeconds + "s, its bars " + seconds + "s");
-            Check(Math.Abs(n.ActionSeconds - seconds * GameRules.ForgePace) < 0.06 && Math.Abs(n.Xp - xp * GameRules.ForgePace) < 0.06,
+            Check(n.ActionSeconds >= slowest, n.Id + " takes " + n.ActionSeconds + "s, its bar " + slowest + "s");
+            Check(Math.Abs(n.ActionSeconds - slowest * (1 + GameRules.ForgeExtraBar * (bars - 1))) < 0.06 && Math.Abs(n.Xp - xp) < 0.06,
                 n.Id + ": " + n.ActionSeconds + "s, " + n.Xp + " xp");
             forged++;
         }
         Check(forged > 50, "gear, lockpicks, nails and workplaces are paced: " + forged);
-        // The question that set the rule: a sword is not quicker than the bar it is made from.
-        Check(content.Node("smithing", "smith_steel_sword").ActionSeconds >= content.Node("smithing", "smelt_steel").ActionSeconds, "steel sword vs bar");
+        // A platebody (5 bars) takes twice a sword, not five times.
+        Check(Math.Abs(content.Node("smithing", "smith_steel_platebody").ActionSeconds - 2 * content.Node("smithing", "smith_steel_sword").ActionSeconds) < 0.06, "platebody is 2x a sword");
     }
 
     /// <summary>

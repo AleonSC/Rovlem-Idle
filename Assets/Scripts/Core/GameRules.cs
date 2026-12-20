@@ -255,9 +255,10 @@ namespace Lemrov
         // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
         public const double GatherAhead = 1.25;
 
-        // Forge pace (ContentDb.ForgePace): a Smithing recipe made from bars takes this many times as long as smelting
-        // them, and pays this many times their smelting XP, so a sword never forges faster than its bar smelts.
-        public const double ForgePace = 1.0;
+        // Forge pace (ContentDb.ForgePace): a Smithing recipe made from bars takes its bar's smelt time, plus this share of
+        // it for every bar after the first (sword 1x, shield 1.25x, platelegs 1.5x, platebody 2x), so a piece never forges
+        // faster than its bar smelts but big pieces aren't five times as long.
+        public const double ForgeExtraBar = 0.25;
 
         // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
         /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>

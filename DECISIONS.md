@@ -12,14 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-20: Forging takes at least as long as smelting its bars
-- Decision: every Smithing recipe made from bars takes as long as smelting those bars (bars × smelt time, factor
-  `GameRules.ForgePace` = 1.0) and pays their smelting XP, so it earns the bar's smelting XP per hour. Covers gear,
-  lockpicks, nails and workplaces.
-- Why: owner asked "Does it make sense that a sword takes less time to make than the bar it's made from?" and said yes
-  to rebalancing so forged items take at least as long as the bars they use.
-- Follow-up: coal no longer counts toward a bar's smelt time (it's fuel), so steel and the other coal alloys stop
-  being 2-3x slower than the tiers around them. Owner: "I don't want steel to take that long in general".
+## 2026-12-20: Smithing times: a gentle tier curve, forging never quicker than its bar
+- Decision: smelting gets a written curve, a little slower each tier (copper 3.0s up to astralite 6.0s), instead of
+  following how long the ore takes to mine. Forging takes the bar's smelt time plus a quarter per extra bar (sword 1x,
+  platebody 2x), paying each bar's smelting XP. Covers gear, lockpicks, nails and workplaces.
+- Why: owner asked "Does it make sense that a sword takes less time to make than the bar it's made from?"; then "I
+  don't want steel to take that long in general" and "I like the idea of higher levelled stuff taking a bit longer but
+  I don't think it should be that much of a disparity".
+- Rejected: forging = bars × smelt time (a platebody 5x a sword); smelt times paced off mining (steel 20s, coal alloys
+  2-3x their neighbours); Melvor's flat 2s for everything.
 
 ## 2026-12-19: Shop tabs: "Buy items" becomes "Skills", gear sits with its skill
 - Decision: the shop's Buy items tab is renamed Skills. All gear lives under its skill: the combat training sword and

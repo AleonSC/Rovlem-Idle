@@ -75,10 +75,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
   best base node open at its level needs to gather its inputs (bronze: 2.75 s copper + 2.75 s tin → 6.9 s), so an hour of
   gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
-  Inputs that aren't gathered (bars, totems) don't count, nor does coal (furnace fuel, so alloys smelt like their ore); quest nodes keep their times. Big crafts are long on purpose.
-  Test: `RecipePace`. Smithing recipes made from bars are paced after it (`GameRules.ForgePace`, `ContentDb.ForgePace`):
-  they take ForgePace times the seconds of smelting their bars and pay ForgePace times the bars' smelting XP; their
-  written time and XP are placeholders. Test: `ForgePace`.
+  Inputs that aren't gathered (bars, totems) don't count, quest nodes keep their times. Big crafts are long on purpose.
+  Smithing's smelting is the exception: it keeps a written gentle curve (copper 3s up to astralite 6s), so Mining is
+  the bottleneck there. Test: `RecipePace`. Smithing recipes made from bars are timed off them (`ContentDb.ForgePace`):
+  the slowest bar's smelt time plus `GameRules.ForgeExtraBar` (0.25) of it per extra bar (sword 1x, platebody 2x), paying
+  each bar's smelting XP; their written time and XP are placeholders. Test: `ForgePace`.
 - **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerProficiency` / `PreserveCap`):
   one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
   gathering nodes (no inputs, a farm plot or a pen animal) skill level and node proficiency each give up to +50% at 99; the shop's

@@ -329,22 +329,22 @@ namespace Lemrov
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             smithing.HowTo = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             // A bar per armour tier, one every 10 levels (pure metal, then an alloy), plus silver and gold for jewellery.
-            Recipe(smithing, "smelt_copper", "Copper Bar", 1, 2.0, 5, "bar_copper", new ItemStack("ore_copper", 1)).Group = "Copper";
-            Recipe(smithing, "smelt_bronze", "Bronze Bar", 10, 2.0, 8, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
-            Recipe(smithing, "smelt_iron", "Iron Bar", 20, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
-            Recipe(smithing, "smelt_silver", "Silver Bar", 20, 2.0, 15, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
-            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
-            Recipe(smithing, "smelt_titanium", "Titanium Bar", 40, 2.5, 22, "bar_titanium", new ItemStack("ore_titanium", 1)).Group = "Titanium";
-            Recipe(smithing, "smelt_gold", "Gold Bar", 45, 2.5, 24, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
-            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
-            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 3.2, 34, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
-            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 3.5, 42, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starforged";
-            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
-            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 14.5, 206, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
-            // RecipePace times bars off mining their ore (coal is fuel and doesn't count). Astralite ore comes only from
-            // the Rift Vein, behind a quest, so pacing skips it and its bar keeps the time written here.
+            Recipe(smithing, "smelt_copper", "Copper Bar", 1, 3.0, 7.5, "bar_copper", new ItemStack("ore_copper", 1)).Group = "Copper";
+            Recipe(smithing, "smelt_bronze", "Bronze Bar", 10, 3.3, 13, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
+            Recipe(smithing, "smelt_iron", "Iron Bar", 20, 3.6, 22, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            Recipe(smithing, "smelt_silver", "Silver Bar", 20, 3.6, 27, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
+            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 3.9, 28, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
+            Recipe(smithing, "smelt_titanium", "Titanium Bar", 40, 4.2, 37, "bar_titanium", new ItemStack("ore_titanium", 1)).Group = "Titanium";
+            Recipe(smithing, "smelt_gold", "Gold Bar", 45, 4.5, 43, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
+            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 4.5, 42, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
+            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 60, 4.8, 51, "bar_starsteel", new ItemStack("ore_starsteel", 1)).Group = "Starsteel";
+            Recipe(smithing, "smelt_starforged", "Starforged Bar", 70, 5.1, 61, "bar_starforged", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starforged";
+            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 80, 5.5, 72, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
+            Recipe(smithing, "smelt_astralite", "Astralite Bar", 90, 6.0, 85, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
+            // Smelting keeps these times (RecipePace skips it): a gentle curve, 3s for copper up to 6s for astralite, with
+            // XP written for about the XP per hour each tier had when it was paced off mining.
             foreach (var n in smithing.Nodes) if (n.Id.StartsWith("smelt_", StringComparison.Ordinal)) n.SceneVerb = "smelt"; // the furnace and crucible, not the anvil
-            // Gear, ordered by level, after the bars they need. Time and XP come from smelting the bars (ForgePace).
+            // Gear, ordered by level, after the bars they need. Time and XP come from the bars (ForgePace).
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 0, 0, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
@@ -885,7 +885,7 @@ namespace Lemrov
             Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 0, 0, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
             Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 0, 0, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
             Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 0, 0, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
-            // Workplaces, lockpicks and nails take their time and XP from smelting their bars too (ForgePace).
+            // Workplaces, lockpicks and nails take their time and XP from their bars too (ForgePace).
             Lockpicks(c, smithing);
             Nails(c, smithing);
         }
