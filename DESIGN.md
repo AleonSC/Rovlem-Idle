@@ -52,8 +52,8 @@ and, at 99, gloves with a perk of their own.
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
-  processing at level 1, and about 1.4 hours with every node at proficiency 99. Smelting is the exception: bars take 2s (copper), 4s (bronze and iron), then 6s (steel) rising
-  0.5s a tier to 9s (astralite), about as long as mining the bar's ore and coal, a
+  processing at level 1, and about 1.4 hours with every node at proficiency 99. Smelting is the exception: bars take 2.9s (copper), 5.8s (bronze and iron), then 8.65s (steel)
+  rising to 13s (astralite), about as long as mining the bar's ore and coal, a
   little longer each tier. Forging anything takes 1.5x the time to smelt all its bars (a 5-bar platebody 5x a
   sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.
   Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (3.4s at
@@ -87,10 +87,10 @@ and, at 99, gloves with a perk of their own.
 
 ## Gathering skills
 - **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there and in the scene (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day.
-- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks. Each metal's rock opens at its bar's level
+- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks; a swing takes 2.9s (Copper) to 13s (Fallen Star). Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
-  Gem rocks give a gem every swing: amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.
-  Coal isn't an ore: the Coal Rock is quick (2s) and cheap (3 coins) and gives the least XP per hour at its level.
+  Gem rocks give a gem every swing: amethyst 4.35s, sapphire 5.05s, emerald 5.8s, ruby 6.5s, diamond 7.2s.
+  Coal isn't an ore: the Coal Rock is quick (2.9s) and cheap (3 coins) and gives the least XP per hour at its level.
 - **Fishing**: 12 fish by water (coast, river, lake). Its scene follows the time of day like Woodcutting's, the sun or moon leaving a path on the water. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day.
 - **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows. In its scene you kneel at the plant with a basket on your back, cut with a sickle and toss each pick over your shoulder; the basket fills as you go. Its meadow scene follows the time of day like Woodcutting's (Mining doesn't: it's underground). Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, which fades in while you forage it: a flax meadow, a country lane of berry, cotton or sunfruit bushes, a blossoming hedge, the henhouse yard, a mushroom ring in old woods, a sea of flax, a sea cliff of nests, a reedy marsh of herbs, a glowing hollow at night, a misty silver thicket and a starlit glade. You kneel in that same place in the work scene above. Both follow the time of day.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
