@@ -55,12 +55,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
   so nobody loses their crew. Ranks claimed before they moved to 40/60 stay claimed.
 - **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
-  (up to +50% at 99, see "Extra resources"); recipes: up to 20% chance to keep inputs from proficiency 50.
+  (+0.1% a level, +9.8% at 99, see "Extra resources"); recipes: keep inputs from proficiency 50 (+0.1% a level, 5% at 99).
   The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
   every step from `Proficiency.Tree(node)`, reached ones lit and the next one highlighted.
   A skill's overall proficiency is a percent (`Proficiency.SkillPercent`, cached as `Game.SkillProficiency`): how far its
   nodes are toward 99 on average, 100% only with every node at 99. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
-  speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`). The skill header shows it under the xp bar; its button
+  speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`: +2% / +3% / +5% at 50 / 75 / 100%; two steps can
+  share a percent). The skill header shows it under the xp bar; its button
   opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
 - **Burning** (`Skills/Burning.cs`, `Game.RollBurn`, `GameRules.Burn*`): Cooking dishes (`NodeDef.Burns`, every
   Cooking node but the `brew_` teas and the `butcher_` recipes) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
@@ -81,12 +82,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `GameRules.ForgeTime` (1.5) times the slowest bar's smelt time, plus `ForgeExtraBar` (0.25) of that per extra bar (sword
   1x, platebody 2x), paying
   each bar's smelting XP; their written time and XP are placeholders. Test: `ForgePace`.
-- **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerProficiency` / `PreserveCap`):
-  one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
-  gathering nodes (no inputs, a farm plot or a pen animal) skill level and node proficiency each give up to +50% at 99; the shop's
-  Surplus, gloves, devotion and thieving stealth add on any node. Recipes get keep-materials instead (proficiency up to 20%,
-  plus Thrift and gloves), capped at 80%. So at base gathering pulls ahead as you level: an hour of it feeds 1.25 hours
-  of processing at level 1, 2 at level and proficiency 99. A new source (skill proficiency, a perk) adds in `ExtraChance`, so the
+- **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerProficiency` / `PreservePerProficiency` / `PreserveCap`):
+  one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. Skill
+  level gives none. On gathering nodes (no inputs, a farm plot or a pen animal) node proficiency gives +0.1% a level
+  (+9.8% at 99); the skill's proficiency unlocks (+10% at 100%), Surplus, gloves, potions, devotion and thieving stealth
+  add on any node. Recipes get keep-materials instead (proficiency +0.1% a level from 50, 5% at 99, plus Thrift and
+  gloves), capped at 80%. So at base gathering stays ahead: an hour of it feeds 1.25 hours of processing at level 1,
+  about 1.4 with every node at proficiency 99. A new source (skill proficiency, a perk) adds in `ExtraChance`, so the
   `ExtraResources` test sees it.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the whole time since the last save runs through `Game.Tick` in 60s chunks (600 s while idle with no foreman working), the

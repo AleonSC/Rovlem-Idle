@@ -30,9 +30,9 @@ and, at 99, gloves with a perk of their own.
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
 - **Proficiency**: each node levels up on its own (1-99). It makes that node faster (up to −20%) and gives extra
-  items on gathering nodes (up to +50%) or a chance to keep the materials on recipes (up to 20%). On gathering nodes
-  the skill's level adds its own extra-item chance too (up to +50% at 99). A skill's average proficiency (0-100%)
-  unlocks bonuses for the whole skill: more XP, extra items and speed.
+  items on gathering nodes (+0.1% a level, +9.8% at 99) or a chance to keep the materials on recipes (+0.1% a level
+  from 50, 5% at 99). The skill's level gives no extra items. A skill's average proficiency (0-100%) unlocks bonuses
+  for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
   - Practitioner (40): claim it with a workplace another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
@@ -52,7 +52,7 @@ and, at 99, gloves with a perk of their own.
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
-  processing at level 1, and about 2 hours at level and proficiency 99. Smelting is the exception: bars take 2s (copper), 4s (bronze and iron), then 6s (steel) rising
+  processing at level 1, and about 1.4 hours with every node at proficiency 99. Smelting is the exception: bars take 2s (copper), 4s (bronze and iron), then 6s (steel) rising
   0.5s a tier to 9s (astralite), about as long as mining the bar's ore and coal, a
   little longer each tier. Forging anything takes 1.5x the time to smelt all its bars (a 5-bar platebody 5x a
   sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.

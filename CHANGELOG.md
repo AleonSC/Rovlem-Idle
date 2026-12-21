@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-21
+
+- Extra resources: your skill level no longer gives a chance of extra items (it gave up to +50% at 99). Gathering nodes now get +0.1% a proficiency level (9.8% at 99, was 50%), and a skill's overall proficiency gives +2% at 50%, +3% at 75% and +5% at 100% (was +1% at 10%, +2% at 50%, +3% at 90%). Recipes keep their materials +0.1% a proficiency level from 50 (5% at 99, was 20%), so gathering still keeps ahead of the processing that uses it
+
 ## 2026-12-20
 
 - Feedback (test builds): a speech-bubble button next to Settings takes a screenshot of the page, lets you write a note, and sends both (plus the error log, if there are errors) to the developer's Discord. Settings → General → Feedback button hides it

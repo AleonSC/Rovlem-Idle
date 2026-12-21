@@ -1260,50 +1260,51 @@ static partial class Tests
     }
 
     /// <summary>
-    /// Extra resources (Game.ExtraChance): gathering gets them from skill level and proficiency, with no cap; recipes get
-    /// keep-materials instead, capped at GameRules.PreserveCap. At base, gathering's lead grows from GatherAhead at
-    /// level 1 to 2 at level and proficiency 99.
+    /// Extra resources (Game.ExtraChance): gathering gets them from node and skill proficiency (not skill level), with no
+    /// cap; recipes get keep-materials instead, capped at GameRules.PreserveCap. At base, gathering's lead grows from
+    /// GatherAhead at level 1 to about 1.4 with every node at proficiency 99.
     /// </summary>
     static void ExtraResources()
     {
         var tree = content.Node("woodcutting", "tree_normal");
         var bronze = content.Node("smithing", "smelt_bronze");
-        Func<int, double> lead = lvl =>
+        Func<int, bool, double> lead = (lvl, allNodes) =>
         {
             var g = NewGame();
             g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(lvl);
-            g.State.Skill("woodcutting").ProficiencyXp[tree.Id] = XpTable.XpForLevel(lvl);
             g.State.Skill("smithing").Xp = XpTable.XpForLevel(lvl);
-            g.State.Skill("smithing").ProficiencyXp[bronze.Id] = XpTable.XpForLevel(lvl);
+            foreach (var n in content.Skill("woodcutting").Nodes)
+                if (allNodes || n == tree) g.AddProficiencyXp("woodcutting", n.Id, XpTable.XpForLevel(lvl));
+            foreach (var n in content.Skill("smithing").Nodes)
+                if (allNodes || n == bronze) g.AddProficiencyXp("smithing", n.Id, XpTable.XpForLevel(lvl));
             // Logs per hour of chopping over logs an hour of a recipe would burn, with the recipe paced like bronze.
             return GameRules.GatherAhead * (1 + g.ExtraChance(tree)) * (1 - g.KeepChance(bronze));
         };
-        double l1 = lead(1), l50 = lead(50), l99 = lead(99);
+        double l1 = lead(1, false), l50 = lead(50, false), l99 = lead(99, false), all99 = lead(99, true);
         Check(Math.Abs(l1 - GameRules.GatherAhead) < 1e-9, "level 1: lead is GatherAhead: " + l1);
-        Check(l50 > l1 && l99 > l50, "the lead grows: " + Math.Round(l1, 2) + " -> " + Math.Round(l50, 2) + " -> " + Math.Round(l99, 2));
-        Check(Math.Abs(l99 - 2) < 0.01, "level 99: an hour of gathering feeds 2 of processing: " + l99);
+        Check(l50 > l1 && l99 > l1 && all99 > l99, "the lead grows: " + Math.Round(l1, 2) + " -> " + Math.Round(l50, 2) + " -> " + Math.Round(l99, 2) + " -> " + Math.Round(all99, 2));
+        Check(Math.Abs(all99 - 1.42) < 0.01, "every node at 99: an hour of gathering feeds about 1.4 of processing: " + all99);
+
+        // Skill level alone gives no extra: only proficiency does.
+        var lv = NewGame();
+        lv.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
+        Check(lv.ExtraChance(tree) == 0, "level 99, proficiency 1: no extra");
 
         // Recipes get no extra from level or proficiency: they keep materials instead.
         var r = NewGame();
         r.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
         r.State.Skill("smithing").ProficiencyXp[bronze.Id] = XpTable.XpForLevel(99);
-        Check(r.ExtraChance(bronze) == 0 && Math.Abs(r.KeepChance(bronze) - 0.2) < 1e-9, "recipes: no extra, 20% keep at 99");
+        Check(r.ExtraChance(bronze) == 0 && Math.Abs(r.KeepChance(bronze) - 0.05) < 1e-9, "recipes: no extra, 5% keep at 99");
         // Keep-materials stops at the cap however much is stacked.
         foreach (var u in content.UpgradeList)
             if (u.SkillId == "smithing" && u.Kind == UpgradeKind.Thrift) r.State.Upgrades[u.Id] = u.MaxLevel;
         Check(r.KeepChance(bronze) <= GameRules.PreserveCap + 1e-9, "keep is capped: " + r.KeepChance(bronze));
 
-        // Past 100%: one more lot for sure, then a roll for the rest.
+        // Node proficiency 99: +9.8%, one roll for one more lot.
         var x = NewGame();
-        x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
         x.State.Skill("woodcutting").ProficiencyXp[tree.Id] = XpTable.XpForLevel(99);
-        Check(Math.Abs(x.ExtraChance(tree) - 1) < 1e-9, "level and proficiency 99: +100%");
-        Check(x.RollExtra(tree, new FixedRng { Value = 0.99 }) == 1 && x.RollExtra(tree, new FixedRng { Value = 0 }) == 1, "100%: always exactly one more");
-        // A chop at 99 really gives two logs.
-        string why;
-        Check(x.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
-        x.Tick(x.ActionSeconds(tree) + 0.01);
-        Check(x.State.Bank.Count("log_normal") >= 2, "a chop at 99 gives two logs: " + x.State.Bank.Count("log_normal"));
+        Check(Math.Abs(x.ExtraChance(tree) - 0.098) < 1e-9, "proficiency 99: +9.8%: " + x.ExtraChance(tree));
+        Check(x.RollExtra(tree, new FixedRng { Value = 0.99 }) == 0 && x.RollExtra(tree, new FixedRng { Value = 0 }) == 1, "a roll for one more");
     }
 
     /// <summary>
