@@ -479,7 +479,7 @@ namespace Lemrov.Unity.UI
                 // Husbandry's animals live in the pens (PenField), not as cards.
                 if (n.Animal) continue;
                 // Cartography: surveys are worked from the map; everything else goes in the Map table popup.
-                if (mapFirst && n.Survey != null) continue;
+                if (mapFirst && (n.Survey != null || n.Edge != EdgeSite.None)) continue; // (the ice wall too: its rim on the map)
                 var card = new NodeCard(this, n);
                 cards.Add(card);
                 if (mapFirst) { tableGrid.Add(card.Root); continue; }

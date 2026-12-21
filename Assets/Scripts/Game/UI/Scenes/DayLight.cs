@@ -128,6 +128,7 @@ namespace Lemrov.Unity.UI
             { "sail_trade_route", Sea(new[] { "#3a6aa8", "#5a8ac0", "#8ab0d0", "#d8e4e8" }, new[] { "#2a6390", "#4a88b0", "#1f5078" }, 24, 44) },
             { "sail_far_isles", Sea(new[] { "#4a5a8a", "#7a7aa8", "#b89ab8", "#e8c8c0" }, new[] { "#2f8a98", "#5ab0b8", "#22707e" }, 24, 44) },
             { "sail_edge_of_map", Sea(new[] { "#1a1e2a", "#252a38", "#30364a", "#3c4258" }, new[] { "#1f3a52", "#3a5a78", "#152a3e" }, 24, 44) },
+            { "sail_firmament", Sea(new[] { "#070b1c", "#0c1630", "#16244a", "#243a6a" }, new[] { "#16324c", "#2c5c7c", "#0f2438" }, 24, 44) },
         };
 
         /// <summary>A scene drawn in daylight colours: by day as drawn, cooler and darker at night, warm at dawn and dusk (as <see cref="Tint"/>).</summary>

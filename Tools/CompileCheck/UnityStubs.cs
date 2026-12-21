@@ -229,7 +229,7 @@ namespace UnityEngine.UIElements
     public class EventBase { public void StopPropagation() { } public void StopImmediatePropagation() { } public IEventHandler target; }
     public interface IEventHandler { }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
-    public class ClickEvent : EventBase<ClickEvent> { }
+    public class ClickEvent : EventBase<ClickEvent> { public Vector3 position, localPosition; }
     public class ChangeEvent<T> : EventBase<ChangeEvent<T>> { public T previousValue, newValue; }
     public interface INotifyValueChanged<T> { T value { get; set; } }
     public static class INotifyValueChangedExtensions

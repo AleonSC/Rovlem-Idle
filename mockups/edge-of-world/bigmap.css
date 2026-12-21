@@ -1,0 +1,31 @@
+/* Big map: the world is 60x45 tiles, Homeland (today's map) in the middle; pan and zoom, fog over the unknown */
+.stage{background:#16324c}
+.world{position:absolute;left:0;top:0;width:2400px;height:1800px;transform-origin:0 0}
+.world .img{position:absolute;inset:0;background:url(big_world.png) 0 0/100% 100%;image-rendering:pixelated}
+.world canvas.fog{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;pointer-events:none;z-index:2}
+.world .t{z-index:1}
+.world .t.sea{border-color:#5fc0dc;background:rgba(95,192,220,.12)}
+.world .t.sealock{border-color:rgba(95,192,220,.35)}
+.world .t.seadone{background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 4px,transparent 4px 8px)}
+.world .t.landfall{border:2px solid var(--gb);background:rgba(243,205,117,.22)}
+.world .mk{z-index:3}
+.rlabel{position:absolute;z-index:3;transform:translate(-50%,-50%);font-size:34px;font-weight:800;letter-spacing:8px;color:#f3cd75;text-shadow:0 2px 0 #000,0 0 12px #000;white-space:nowrap}
+.rlabel.dim{color:#a99a7c;font-size:28px}
+.minimap{position:absolute;right:14px;bottom:14px;z-index:4;width:200px;height:150px;border:1px solid var(--gold);box-shadow:0 0 0 3px rgba(13,11,9,.9);background:#16324c;overflow:hidden}
+.minimap canvas{width:100%;height:100%;image-rendering:auto}
+.minimap .vp{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px #000}
+.minimap .mt{position:absolute;left:0;right:0;top:0;height:18px;background:rgba(13,11,9,.85);font-size:9px;font-weight:700;letter-spacing:2px;color:var(--gold);display:flex;align-items:center;justify-content:center}
+.zoom{right:14px;top:14px}
+.zoom div.home img{width:18px;height:18px}
+.zoom .lvl{height:22px!important;font-size:10px!important;color:var(--dim)!important;letter-spacing:1px}
+.ov.bc2{left:50%;transform:translateX(-50%);bottom:14px}
+.ov.bl2{left:14px;bottom:52px}
+.legend i.sea{border-color:#5fc0dc;background:rgba(95,192,220,.15)}
+.toast{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;background:rgba(13,11,9,.95);border:1px solid var(--gold);box-shadow:inset 0 0 0 3px #0d0b09,inset 0 0 0 4px var(--gd),0 6px 20px rgba(0,0,0,.6)}
+.toast img{width:44px;height:44px;image-rendering:pixelated}
+.toast b{display:block;font-size:15px;color:var(--gb);letter-spacing:1px}
+.toast span{font-size:12px;color:var(--text)}
+.drawer .frame img{image-rendering:pixelated}
+.tag.sea{background:#1d4a5c;border-color:#5fc0dc;color:#bfeaf6}
+.chipp.sea b{color:#bfeaf6}
+.strip .who{width:330px}

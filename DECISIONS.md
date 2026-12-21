@@ -18,6 +18,14 @@ Entry format:
   space as tall as their tab row keeps it lined up exactly.
 - Rejected: Vitals as a card above the tree (pushed the tree down and cut it off).
 
+## 2026-12-21: The edge of the world (mockups/edge-of-world)
+- Decision: build the mockup as shown: an ice wall rings the world map with the firmament past it; the wall is tried
+  from the map and never charts; The Crack in the east wall lets a Captain's ship sail into the firmament; each try
+  gives a remark in a speech bubble, and the first try gives a joke item and an achievement.
+- Why: the owner pitched it ("a 'flat earth' joke in cartography where we make ice walls and the firmament and the
+  player tries to pass them and says something quippy"), then "Build it as shown".
+- Rejected: none offered. Built with XP and coins like a node of its level (the mockup's 250 XP was a placeholder).
+
 ## 2026-12-21: Tap the Fishing water for bubbles (mockups/tap-bubbles)
 - Decision: a tap on the water behind the node cards lets out 4-6 pixel bubbles that wobble up and pop at the surface; display only.
 - Why: the owner asked for it, then approved the mockup ("Build tap bubbles").

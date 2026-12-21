@@ -256,6 +256,7 @@ namespace Lemrov
             }
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
             if (Node.Repair > 0) Game.RepairShack(Node, info); // Construction: one of the shack's repairs
+            if (Node.Edge != EdgeSite.None) Game.EdgeTry(Node, info); // the ice wall or the firmament: a remark (before CountAction)
             if (Node.Well != null) Game.FillWell(Node); // Arcana: the cast fills its store
             else Game.DrinkWells(Node); // a well helping this action gives up a unit
 
