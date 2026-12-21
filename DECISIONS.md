@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Tap the Fishing water for bubbles (mockups/tap-bubbles)
+- Decision: a tap on the water behind the node cards lets out 4-6 pixel bubbles that wobble up and pop at the surface; display only.
+- Why: the owner asked for it, then approved the mockup ("Build tap bubbles").
+- Rejected: none offered.
+
 ## 2026-12-21: Buy cards for shop supplies and the Trading Post (canvas mockup "Compost shop card mockup")
 - Decision: one card for buying by the amount: name on a plank at the top; picture with the price (coin) and bank count (chest) in boxes joined to its sides; ×1/×10/×50/×100/×500 with the picked one highlighted; a full-width Custom bar that turns into the number box; Buy at the bottom reading "Buy - <price>" (no amount: the highlighted button shows it). Used for every shop supply and the Trading Post's goods.
 - Why: the owner shaped it comment by comment on the mockup, then asked to build it ("Build it in game"), for the shop to follow that design, and for the Trading Post to follow it too.

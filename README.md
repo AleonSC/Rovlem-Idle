@@ -1150,6 +1150,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   in `FX`. Fishing's backdrop is empty water while you aren't fishing (`Art/Underwater/empty`), and swaps while you fish a spot: the water under it (`Art/Underwater/<node id>` or
   `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's
   raw fish swimming about in it (`Scenes/UnderwaterFish`); a change of water cross-fades (`SkillPanel.RefreshUnderwater`).
+  A tap on the water (not a card) lets out bubbles (`Scenes/TapBubbles`, wired in `SkillPanel.Bubbles`; `Art/Bubbles` from
+  `art/underwater.py`), on their own layer between the scene and the node list.
   Sailing's backdrop is built from layers (`Scenes/SailingBackdrop`, inside the backdrop element; `Art/Voyage` from
   `art/voyage.py`): each voyage's vessel (`vessel_<kind>_<0..3>` furled to full sail, `lights_<kind>`, `wake_<kind>_<n>`)
   moored at the harbour (`harbour_`, `pier_`) or on that voyage's open sea (`sea_<scenery>_`, the scrolled `crests`),

@@ -637,6 +637,11 @@
     opacity: 0.2; /* the scene through an 80% "filter" of the background colour */
     overflow: hidden; /* BackdropFx sprites past the scene's cropped sides */
 }
+/* Fishing: bubbles from a tap on the water (Scenes/TapBubbles.cs), over the scene and under the cards. Brighter than
+   the scene (.node-backdrop's 0.2) so they read; shown only with the scene (a themed area). */
+.tap-bubbles { position: absolute; left: 0; right: 0; top: 0; bottom: 14px; overflow: hidden; opacity: 0.6; display: none; }
+.themed > .tap-bubbles { display: flex; }
+.tap-bubble { position: absolute; background-size: 100% 100%; }
 /* Portrait (SkillPanel, Art/BackdropsPortrait): a simple tall scene in place of the wide one, which would crop to a
    narrow zoomed sliver; the cards' blurs swap the same way. The wide layers (and their fx, fish, glows) stay laid out,
    so the blurs keep their rectangle, but are hidden. */
