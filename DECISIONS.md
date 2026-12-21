@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Mining and smelting slowed by the same 13/9 as the trees
+- Decision: every rock and gem rock's time ×13/9 (Copper 2s → 2.9s), and every smelting recipe's too, with XP per
+  action scaled so XP per hour is unchanged. Ore, coal and sand drops from Sailing, Thieving and monsters that
+  depended on mining's old rate are cut by 9/13 to keep their old share.
+- Why: match the tree change; smelting moves with mining so "the mining and smithing stay proportional", as they
+  were balanced before.
+- Rejected: slowing mining alone (smithing would eat ore 1.44x faster than it is mined).
+
 ## 2026-12-21: Trees cut about 1.44x slower, XP per hour unchanged
 - Decision: every tree's time is ×13/9 (Normal 2.25s → 3.25s) with XP per cut scaled to match. Side sources of logs
   and silverbark (Sailing, Thieving, monsters, the Silverbark Thicket) are cut by the same factor to stay under 75%.

@@ -321,9 +321,9 @@ static partial class Tests
         g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
         string why;
         Check(g.StartSkill("mining", "rock_fallen_star", out why), "mine the fallen star: " + why);
-        g.Tick(90);
+        g.Tick(130);
         long ore = g.State.Bank.Count("ore_starsteel");
-        Check(ore >= 15, "fallen star ore in 90s: " + ore);
+        Check(ore >= 15, "fallen star ore in 130s: " + ore);
         Check(g.State.Level("mining") == 99, "still level 99");
     }
 

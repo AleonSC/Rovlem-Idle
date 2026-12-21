@@ -1316,14 +1316,14 @@ static partial class Tests
         Check(GameRules.GatherAhead > 1, "gathering stays ahead");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
-        // Smelting keeps its written times (2-9s), not paced off mining: copper 2s, bronze 4s, steel 6s, astralite 9s.
+        // Smelting keeps its written times (2.9-13s), not paced off mining: copper 2.9s, bronze 5.8s, steel 8.65s, astralite 13s.
         foreach (var m in new[] { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
         {
             double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
-            Check(t >= 2 && t <= 9, m + " bar takes " + t + "s");
+            Check(t >= 2.9 && t <= 13, m + " bar takes " + t + "s");
         }
-        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
-            && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
+        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 5.8 && content.Node("smithing", "smelt_steel").ActionSeconds == 8.65
+            && content.Node("smithing", "smelt_astralite").ActionSeconds == 13.0, "bronze 5.8s, steel 8.65s, astralite 13s");
         // Kitchen pace: every dish follows one level curve whatever its ingredients (farm and pen produce too), potions
         // take 10-30s, and teas keep their written 2-4.4s, each tier a little longer than the last.
         double lastTea = 0;
