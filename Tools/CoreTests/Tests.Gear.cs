@@ -765,7 +765,7 @@ static partial class Tests
         g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(60);
         string why;
         Check(g.StartSkill("mining", "rock_starsteel", out why), "mine starsteel: " + why);
-        g.Tick(85);
+        g.Tick(125);
         long ore = g.State.Bank.Count("ore_starsteel");
         Check(ore >= 10, "starsteel ore mined: " + ore);
         g.State.Bank.Add("coal", ore * 3);

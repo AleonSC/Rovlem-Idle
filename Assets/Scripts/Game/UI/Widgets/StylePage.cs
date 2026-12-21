@@ -6,7 +6,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The body of a combat style's skill page (Melee, Archery, Sorcery): one full-width card with Abilities / Skill tree
     /// tabs (<see cref="AbilitiesCard"/>, <see cref="SkillTreeView"/>). A style without abilities shows only its tree.
-    /// The open tab is remembered per style for the session.
+    /// The open tab is remembered per style for the session. Hitpoints (no abilities): only its Survival tree, with a
+    /// Vitals button at the head's left that opens <see cref="VitalsCard"/> in a popup.
     /// </summary>
     public sealed class StylePage
     {
@@ -17,6 +18,7 @@ namespace Lemrov.Unity.UI
         readonly SkillTreeView tree;
         readonly Button abTab, treeTab;
         readonly Label abNote, treeNote;
+        VitalsCard vitals;
         static readonly Dictionary<string, bool> treeOpen = new Dictionary<string, bool>();
 
         public StylePage(Game game, SkillDef skill, System.Action cancelScroll)
@@ -24,7 +26,15 @@ namespace Lemrov.Unity.UI
             this.game = game;
             this.skill = skill;
             Root = Banner.Card("card", "style-page");
-            tree = new SkillTreeView(game, skill);
+            System.Func<VisualElement> lead = null;
+            if (skill.Id == SkillIds.Hitpoints)
+                lead = () =>
+                {
+                    Button b = null;
+                    b = Ui.IconBtn("icon_graph", () => vitals = VitalsCard.Open(game, b), "Vitals: " + VitalsCard.Subtitle.ToLowerInvariant(), "tree-vitals-btn");
+                    return b;
+                };
+            tree = new SkillTreeView(game, skill, lead);
             if (game.Content.AbilitiesFor(skill.Id).Count > 0)
             {
                 abilities = new AbilitiesCard(game, skill, cancelScroll);
@@ -36,6 +46,18 @@ namespace Lemrov.Unity.UI
                 Ui.MarkEnds(tabs);
                 Root.Add(tabs);
                 Root.Add(abilities.Root);
+            }
+            else
+            {
+                // No tabs (Hitpoints): an invisible copy of the tab row keeps the tree exactly where the style trees sit.
+                var spacer = Ui.Div("row", "style-page-tabs", "style-page-tabs-spacer");
+                spacer.pickingMode = PickingMode.Ignore;
+                Label unused;
+                var ghost = Tab("Skill tree", out unused, true);
+                ghost.pickingMode = PickingMode.Ignore;
+                ghost.focusable = false;
+                spacer.Add(ghost);
+                Root.Add(spacer);
             }
             Root.Add(tree.Root);
             bool t;
@@ -66,6 +88,11 @@ namespace Lemrov.Unity.UI
         /// <summary>Per frame from the skill panel: the abilities tab and the tabs' counts.</summary>
         public void Refresh()
         {
+            if (vitals != null)
+            {
+                if (vitals.Root.panel == null) vitals = null; // the popup closed
+                else vitals.Refresh();
+            }
             if (abilities == null) return;
             abilities.Refresh();
             var c = game.Content;

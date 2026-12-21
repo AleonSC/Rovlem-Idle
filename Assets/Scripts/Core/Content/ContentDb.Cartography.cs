@@ -26,7 +26,7 @@ namespace Lemrov
             Item(c, "treasure_map", "Treasure Map", ItemCategory.Misc, 15).Contents = new List<Drop> {
                 Coins(11, 41), new Drop("ore_gold", 1, 2, 0.175), new Drop("amethyst", 1, 1, 0.06), new Drop("sapphire", 1, 1, 0.02),
                 new Drop("emerald", 1, 1, 0.01), new Drop("ruby", 1, 1, 0.004), new Drop("diamond", 1, 1, 0.001),
-                new Drop("bird_nest", 1, 1, 0.02), new Drop("apple_sapling", 1, 1, 0.01) };
+                new Drop("bird_nest", 1, 1, 0.0138), new Drop("apple_sapling", 1, 1, 0.01) };
             Item(c, ItemIds.ScoutingReport, "Scouting Report", ItemCategory.Misc, 7);
             Item(c, "sea_chart", "Sea Chart", ItemCategory.Misc, 19);
             Recipe(carto, "draw_treasure_map", "Treasure Map", 25, 10.0, 30, "treasure_map",
@@ -49,7 +49,7 @@ namespace Lemrov
             seam.Outputs.Add(new Drop("ore_tin", 2, 2));
             var royal = Charted(Node(wc, "tree_royal_oak", "Royal Oak", 25, 5.0, 24, "log_oak"), 'F', 12, "Charted Land");
             royal.Outputs[0] = new Drop("log_oak", 2, 3);
-            royal.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
+            royal.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0069));
             royal.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
             var herbs = Charted(Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 6.75, 38, "mint"), 'M', 10, "Charted Land");
             herbs.Outputs[0] = new Drop("mint", 1, 1);
@@ -59,7 +59,7 @@ namespace Lemrov
             deeps.Outputs.Add(new Drop("raw_glimmerfin", 1, 1, 0.10));
             var yew = Charted(Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 54, "log_yew"), 'P', 10, "Charted Land");
             yew.Outputs[0] = new Drop("log_yew", 1, 2);
-            yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.015));
+            yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0104));
             yew.Outputs.Add(new Drop("bark_silver", 1, 1, 0.05));
             yew.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
             var star = Charted(Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 48, "ore_starsteel"), 'X', 2, "Charted Land");
@@ -76,6 +76,32 @@ namespace Lemrov
                 list.Insert(at < 0 ? list.Count : at, n);
                 if (n.Rank == 0 && n.LevelRequired >= Ranks.PractitionerLevel) n.Rank = Ranks.Practitioner;
             }
+            WorldEdgeContent(c, carto, c.Skill(Cartography.SeaSkillId));
+        }
+
+        /// <summary>
+        /// The edge of the world (WorldEdge, mockups/edge-of-world): the ice wall round the map (Cartography, tried from the
+        /// map) and the firmament past The Crack (a Sailing Captain voyage). Never charted: XP like a node of their level,
+        /// a few coins, a remark each try; the first try gives the item, which also turns up now and then after.
+        /// </summary>
+        static void WorldEdgeContent(GameContent c, SkillDef carto, SkillDef sailing)
+        {
+            Item(c, WorldEdge.WallItem, "Suspiciously Flat Pebble", ItemCategory.Misc, 1);
+            Item(c, WorldEdge.SkyItem, "Chip of Firmament", ItemCategory.Misc, 250);
+            var wall = carto.AddNode(new NodeDef { Id = WorldEdge.WallNodeId, Name = "The Ice Wall", LevelRequired = 70, ActionSeconds = 8.0, Xp = 64,
+                Edge = EdgeSite.Wall, Group = "The Edge", Rank = Ranks.Practitioner });
+            wall.Outputs.Add(Coins(10, 18));
+            wall.Outputs.Add(new Drop(WorldEdge.WallItem, 1, 1, 0.005));
+            var capt = sailing.Ranks[Ranks.Master];
+            var sky = sailing.AddNode(new NodeDef { Id = WorldEdge.SkyNodeId, Name = "The Firmament", LevelRequired = 60, ActionSeconds = 8.0, Xp = 60,
+                Edge = EdgeSite.Sky, Group = capt.Name, Rank = capt.Index, SceneVerb = "ship" });
+            sky.Outputs.Add(Coins(8, 18));
+            sky.Outputs.Add(new Drop(WorldEdge.SkyItem, 1, 1, 0.005));
+            // In level order among the Captain voyages.
+            var list = sailing.Nodes;
+            list.Remove(sky);
+            int at = list.FindIndex(o => o.Rank == capt.Index && o.LevelRequired > sky.LevelRequired);
+            list.Insert(at < 0 ? list.Count : at, sky);
         }
 
         static NodeDef Charted(NodeDef n, char terrain, int tiles, string group)

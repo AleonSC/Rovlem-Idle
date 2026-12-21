@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/cooking_living_day.
+loop living_cooking_day 0 0 12 48 4

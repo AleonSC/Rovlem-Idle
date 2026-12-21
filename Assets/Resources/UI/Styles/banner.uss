@@ -173,3 +173,34 @@
 .portrait .banner-head-side { flex-grow: 0; flex-basis: auto; }
 .portrait .wood-plank.banner-head-plank { min-width: 0; flex-grow: 1; height: 44px; margin: 0 10px; padding: 0 14px; }
 .portrait .banner-head-plank > .wood-plank-text { font-size: 20px; }
+
+/* Buy card (Widgets/BuyCard: shop supplies, Trading Post goods): the name on a small plank; the picture's well with the
+   price (coin) and bank count (chest) in boxes joined to its sides; the screen's extra line; the amounts (a square seg,
+   ×1 to ×500); a Custom bar that becomes a number box when picked; Buy for the picked amount at the bottom. */
+.buy-card {
+    width: 168px; margin: 0 10px 10px 0; padding: 10px; align-items: stretch;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
+}
+.wood-plank.small.buy-card-plank { min-width: 0; align-self: stretch; }
+.buy-card-art { flex-direction: row; align-items: center; justify-content: center; margin-top: 8px; }
+.banner-well.buy-card-well { width: 60px; height: 60px; }
+.buy-card-well > .banner-well-sprite { width: 48px; height: 48px; }
+.buy-card-side {
+    flex-direction: row; align-items: center; justify-content: center; width: 44px; height: 30px; flex-shrink: 1;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
+}
+.buy-card-side.left { border-right-width: 0; }
+.buy-card-side.right { border-left-width: 0; }
+.buy-card-side-icon { width: 16px; height: 16px; margin-right: 3px; flex-shrink: 0; }
+.buy-card-side-text { font-size: 12px; -unity-font-style: bold; color: var(--text); }
+.buy-card-extra { margin-top: 6px; }
+.seg.buy-card-lots { margin-top: 6px; }
+.buy-card-lots > .buy-card-lot { flex-grow: 1; margin: 0 1px; padding: 5px 0; font-size: 12px; -unity-text-align: middle-center; }
+.btn.buy-card-custom { margin: 4px 0 0 0; border-radius: 0; -unity-text-align: middle-center; }
+.buy-card-amount { margin: 4px 0 0 0; height: 24px; }
+.buy-card-amount .unity-base-text-field__input, .buy-card-amount .unity-text-field__input {
+    padding: 0 6px; border-width: 1px; border-color: var(--gold); border-radius: 0; background-color: var(--bg-deep);
+    color: var(--on-gold-dark); font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.buy-card-spacer { flex-grow: 1; min-height: 8px; }
+.ribbon.small.buy-card-buy { width: auto; align-self: stretch; }

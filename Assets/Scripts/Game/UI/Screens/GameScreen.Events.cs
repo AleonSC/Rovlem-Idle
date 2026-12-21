@@ -145,6 +145,20 @@ namespace Lemrov.Unity.UI
                 "toast-accent", null, Art.Skill(Cartography.SeaSkillId), 8f);
         }
 
+        /// <summary>A try at the ice wall or the firmament (WorldEdge): the first one's item, and what you said, unless
+        /// the map is on screen to show it in its bubble (MapScene.Edge.cs).</summary>
+        void OnEdgeTry(ActionCompletedInfo info)
+        {
+            if (game.IsSimulating || !(info.EdgeFirst || info.Remark != null)) return;
+            var node = game.Content.Node(info.SkillId, info.NodeId);
+            if (info.EdgeFirst && node != null)
+            {
+                string id = WorldEdge.FirstItem(node.Edge);
+                toasts.Show("You found a " + game.Content.ItemName(id) + "!", "toast-accent", null, Art.Item(id), 8f);
+            }
+            if (info.Remark != null && !MapScene.ShowingRemarks) toasts.Show("\"" + info.Remark + "\"", "toast-info", null, node != null ? Art.Node(node) : null, 6f);
+        }
+
         static string Direction(int from, int to)
         {
             int dc = WorldMap.Col(to) - WorldMap.Col(from), dr = WorldMap.Row(to) - WorldMap.Row(from);
@@ -155,6 +169,7 @@ namespace Lemrov.Unity.UI
         void OnAnimalBorn(ActionCompletedInfo info)
         {
             OnLandfall(info);
+            OnEdgeTry(info);
             if (!info.Bred || game.IsSimulating) return; // the welcome-back window lists offline babies with the loot
             var item = game.Content.Item(info.NodeId);
             string name = item != null ? item.Name : info.NodeId;

@@ -33,8 +33,8 @@ namespace Lemrov
             wooden.Drops.Add(new Drop("slingshot", 1, 1, 0.02));
             var armoured = c.AddMonster(new MonsterDef { Id = "armoured_dummy", Weakness = SkillIds.Magic, Name = "Armoured Dummy", Hitpoints = 16, MaxHit = 3, AttackLevel = 1, DefenceLevel = 6, AttackSeconds = 3.2 });
             armoured.Drops.Add(new Drop("coins", 1, 1, 0.7));
-            armoured.Drops.Add(Drop.AsCargo("ore_copper", 2, 4, 0.87));
-            armoured.Drops.Add(Drop.AsCargo("ore_tin", 2, 4, 0.87));
+            armoured.Drops.Add(Drop.AsCargo("ore_copper", 2, 4, 0.602));
+            armoured.Drops.Add(Drop.AsCargo("ore_tin", 2, 4, 0.602));
             armoured.Drops.Add(new Drop("bar_bronze", 1, 1, 0.04));
             armoured.Drops.Add(new Drop("simple_wand", 1, 1, 0.02));
 
@@ -51,12 +51,12 @@ namespace Lemrov
             var goblin = c.AddMonster(new MonsterDef { Id = "goblin", ArmourTier = 1, Weakness = SkillIds.Melee, Name = "Goblin", Hitpoints = 70, MaxHit = 22, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
             goblin.Drops.Add(new Drop("bones"));
             goblin.Drops.Add(new Drop("coins", 4, 15, 0.8));
-            goblin.Drops.Add(Drop.AsCargo("ore_copper", 4, 10, 0.96));
-            goblin.Drops.Add(Drop.AsCargo("ore_tin", 2, 5, 0.41));
+            goblin.Drops.Add(Drop.AsCargo("ore_copper", 4, 10, 0.665));
+            goblin.Drops.Add(Drop.AsCargo("ore_tin", 2, 5, 0.284));
             goblin.Drops.Add(Drop.AsCargo("raw_perch", 1, 2, 0.2)); // the hens weren't all they took
             goblin.Drops.Add(Drop.AsCargo("raw_chicken", 1, 2, 0.15)); // the stolen hens
             goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));
-            goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
+            goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.055));
             goblin.Drops.Add(new Drop("bow_normal", 1, 1, 0.04));
             goblin.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
             goblin.Drops.Add(new Drop("onion_seed", 1, 2, 0.10));
@@ -72,7 +72,7 @@ namespace Lemrov
             bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
             bandit.Drops.Add(Drop.AsCargo("raw_trout", 1, 2, 0.2));
             bandit.Drops.Add(Drop.AsCargo("raw_rabbit", 1, 2, 0.15)); // poached on the road
-            bandit.Drops.Add(Drop.AsCargo("ore_iron", 4, 8, 0.669));
+            bandit.Drops.Add(Drop.AsCargo("ore_iron", 4, 8, 0.463));
             bandit.Drops.Add(new Drop("bar_iron", 1, 2, 0.08));
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
@@ -85,7 +85,7 @@ namespace Lemrov
             var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", ArmourTier = 3, Weakness = SkillIds.Melee, Name = "Skeleton", Hitpoints = 220, MaxHit = 135, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
             skeleton.Drops.Add(new Drop("coins", 24, 71, 0.6));
-            skeleton.Drops.Add(new Drop("coal", 2, 5, 0.3));
+            skeleton.Drops.Add(new Drop("coal", 2, 5, 0.208));
             skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
             skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
@@ -115,7 +115,7 @@ namespace Lemrov
             wyvern.Drops.Add(Drop.AsCargo("raw_mutton", 1, 2, 0.15)); // sheep carried off the hills
             wyvern.Drops.Add(new Drop("coins", 73, 183, 0.9));
             wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
-            wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.156));
+            wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.108));
             wyvern.Drops.Add(Drop.AsCargo("sapphire", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
@@ -129,10 +129,10 @@ namespace Lemrov
             // Late monsters (combat 60-90): need starsteel/aurorite gear and good food. Each has one rare piece of gear.
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 223, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 308, 748, 0.8));
-            golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.61));
-            golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.715));
-            golem.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 2, 0.06));
-            golem.Drops.Add(Drop.AsCargo("sand", 2, 6, 0.2)); // it crumbles
+            golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.422));
+            golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.495));
+            golem.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 2, 0.042));
+            golem.Drops.Add(Drop.AsCargo("sand", 2, 6, 0.138)); // it crumbles
             golem.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
             golem.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));
@@ -142,7 +142,7 @@ namespace Lemrov
             var wraith = c.AddMonster(new MonsterDef { Id = "wraith", ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Wraith", Hitpoints = 1100, MaxHit = 224, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
             wraith.Drops.Add(new Drop("coins", 412, 964, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
-            wraith.Drops.Add(Drop.AsCargo("raw_glimmerfin", 4, 10, 0.84));
+            wraith.Drops.Add(Drop.AsCargo("raw_glimmerfin", 4, 10, 0.582));
             wraith.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
             wraith.Drops.Add(new Drop("wraith_blade", 1, 1, 0.007));
             wraith.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));
@@ -153,14 +153,14 @@ namespace Lemrov
             var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 237, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 574, 1361, 0.85));
-            giant.Drops.Add(Drop.AsCargo("ore_starsteel", 8, 16, 0.59));
+            giant.Drops.Add(Drop.AsCargo("ore_starsteel", 8, 16, 0.408));
             giant.Drops.Add(new Drop("starwheat_seed", 1, 1, 0.04));
             giant.Drops.Add(new Drop("moonleaf_seed", 1, 1, 0.05));
             giant.Drops.Add(new Drop("cherry_sapling", 1, 1, 0.008));
-            giant.Drops.Add(Drop.AsCargo("raw_moonray", 2, 4, 0.13));
+            giant.Drops.Add(Drop.AsCargo("raw_moonray", 2, 4, 0.09));
             giant.Drops.Add(Drop.AsCargo("raw_yak", 1, 2, 0.15)); // snowfield herds
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
-            giant.Drops.Add(new Drop("ore_aurorite", 1, 2, 0.08));
+            giant.Drops.Add(new Drop("ore_aurorite", 1, 2, 0.055));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
             giant.Drops.Add(new Drop("hide_frost", 1, 2, 0.3));
 
@@ -182,7 +182,7 @@ namespace Lemrov
             var stalker = c.AddMonster(new MonsterDef { Id = "rift_stalker", ArmourTier = 10, Weakness = SkillIds.Ranged, Name = "Rift Stalker", Hitpoints = 3400, MaxHit = 319, AttackLevel = 94, DefenceLevel = 92, AttackSeconds = 2.6 });
             stalker.Drops.Add(new Drop("bones", 3, 6));
             stalker.Drops.Add(new Drop("coins", 1018, 2374, 0.9));
-            stalker.Drops.Add(Drop.AsCargo("ore_astralite", 1, 2, 0.417));
+            stalker.Drops.Add(Drop.AsCargo("ore_astralite", 1, 2, 0.289));
             stalker.Drops.Add(new Drop("hide_rift", 1, 2, 0.3));
             stalker.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.1));
             stalker.Drops.Add(Drop.AsCargo("raw_anglerfish", 2, 4, 0.2));
@@ -193,9 +193,9 @@ namespace Lemrov
             var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 350, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
             titan.Drops.Add(new Drop("bones", 5, 10));
             titan.Drops.Add(new Drop("coins", 1839, 4179, 0.9));
-            titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.667));
+            titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.462));
             titan.Drops.Add(new Drop("bar_astralite", 1, 2, 0.06));
-            titan.Drops.Add(Drop.AsCargo("ore_aurorite", 2, 5, 0.2));
+            titan.Drops.Add(Drop.AsCargo("ore_aurorite", 2, 5, 0.138));
             titan.Drops.Add(Drop.AsCargo("feather", 20, 40, 0.4));
             titan.Drops.Add(Drop.AsCargo("diamond", 1, 2, 0.05));
             titan.Drops.Add(new Drop("starfruit_sapling", 1, 1, 0.008));
@@ -232,7 +232,7 @@ namespace Lemrov
                       G = new[] { new Drop("glyph_air", 3, 8, 0.25), new Drop("glyph_water", 2, 5, 0.15) } },
                 new { M = "bandit", R = new[] { new Drop("arrow_iron", 4, 10, 0.15), new Drop("log_oak", 2, 4, 0.20) },
                       G = new[] { new Drop("glyph_earth", 2, 6, 0.20), new Drop("cotton", 2, 5, 0.15) } },
-                new { M = "skeleton", R = new[] { new Drop("arrow_steel", 4, 10, 0.15), Drop.AsCargo("feather", 10, 30, 0.83) },
+                new { M = "skeleton", R = new[] { new Drop("arrow_steel", 4, 10, 0.15), Drop.AsCargo("feather", 10, 30, 0.5746) },
                       G = new[] { new Drop("glyph_fire", 3, 8, 0.20), Drop.AsCargo("bark_birch", 1, 3, 0.2) } },
                 new { M = "troll", R = new[] { new Drop("arrow_steel", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_dust", 2, 5, 0.15), new Drop("glyph_mud", 2, 5, 0.10) } },

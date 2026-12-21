@@ -284,7 +284,7 @@
     display: none; position: absolute; left: 40px; top: 2px; width: 7px; height: 7px; rotate: 45deg;
     background-color: var(--gold); border-width: 1px; border-color: var(--bg-deep);
 }
-.fresh > .nav-new-dot { display: flex; }
+.fresh > .nav-new-dot, .rank-ready > .nav-new-dot { display: flex; }
 .nav-item > .nav-new-dot { position: relative; left: auto; top: auto; width: 6px; height: 6px; margin-left: 8px; flex-shrink: 0; border-width: 0; }
 .tab-item > .nav-new-dot { left: 50%; margin-left: 10px; top: 4px; }
 

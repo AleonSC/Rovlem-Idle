@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/fishing_living_spot_anglerfish.
+loop living_fishing_deep 0 0 12 48 4

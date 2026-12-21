@@ -745,7 +745,8 @@ static partial class Tests
         foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : n.Rank == 2 ? "ship" : null), n.Id + " scene verb: " + n.SceneVerb);
         // Apprentice jobs pay a wage: coins first. Later voyages bring cargo.
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
-        foreach (var n in sk.Nodes) if (n.Rank > 0 && n.Survey == null) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
+        // (Not the firmament, WorldEdge: there's no cargo past the edge of the world, only a chip of sky.)
+        foreach (var n in sk.Nodes) if (n.Rank > 0 && n.Survey == null && n.Edge == EdgeSite.None) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
         Check(content.Node("crafting", "craft_skiff") != null && content.Node("crafting", "craft_ship") != null, "boats are crafted");
         Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
         Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
@@ -796,8 +797,8 @@ static partial class Tests
 
         // Level alone doesn't open a practitioner's voyage.
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
-        Check(!g.StartSkill("sailing", "sail_coastal_run", out why) && why == "Requires Skipper rank", "voyage needs the rank: " + why);
-        Check(g.NodeLockReason(content.Node("sailing", "sail_trade_route")) == "Requires Captain rank", "captain's voyage");
+        Check(!g.StartSkill("sailing", "sail_coastal_run", out why) && why.StartsWith("Needs Skipper rank: claim it with "), "voyage needs the rank: " + why);
+        Check(g.NodeLockReason(content.Node("sailing", "sail_trade_route")).StartsWith("Needs Captain rank: claim it with "), "captain's voyage");
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(39);
         Check(g.CanClaimRank("sailing") == "Requires Sailing level 40", "level first: " + g.CanClaimRank("sailing"));
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(40);
@@ -888,8 +889,14 @@ static partial class Tests
         var g = NewGame(1, false);
         string why;
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(65);
-        Check(!g.StartSkill("woodcutting", "tree_maple", out why) && why == "Requires Practitioner rank", "a maple needs a practitioner: " + why);
+        Check(!g.StartSkill("woodcutting", "tree_maple", out why) && why.StartsWith("Needs Practitioner rank: claim it with "), "a maple needs a practitioner: " + why);
+        // The lock says how to claim it: the rank item and the skill and level that make it.
+        Check(why.Contains("a Logging Camp (Crafting "), "the lock names the rank item and its maker: " + why);
+        var camp = Ranks.Maker(content, "logging_camp");
+        Check(camp != null && camp.SkillId == "crafting" && why.EndsWith("(Crafting " + camp.LevelRequired + ")"), "Maker finds the recipe: " + why);
+        Check(!Ranks.Claimable(content, g.State, "woodcutting"), "no camp: not claimable");
         g.DevGive("logging_camp", 1);
+        Check(Ranks.Claimable(content, g.State, "woodcutting") && g.CanClaimRank("woodcutting") == null, "a camp: claimable (sidebar ◆)");
         Check(g.ClaimRank("woodcutting", out why) && g.Rank("woodcutting") == 1 && g.State.Bank.Count("logging_camp") == 0, "practitioner with a logging camp: " + why);
         Check(g.StartSkill("woodcutting", "tree_maple", out why), "maples now: " + why);
         g.StopAction();
@@ -1316,21 +1323,21 @@ static partial class Tests
         Check(GameRules.GatherAhead > 1, "gathering stays ahead");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
-        // Smelting keeps its written times (2-9s), not paced off mining: copper 2s, bronze 4s, steel 6s, astralite 9s.
+        // Smelting keeps its written times (2.9-13s), not paced off mining: copper 2.9s, bronze 5.8s, steel 8.65s, astralite 13s.
         foreach (var m in new[] { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
         {
             double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
-            Check(t >= 2 && t <= 9, m + " bar takes " + t + "s");
+            Check(t >= 2.9 && t <= 13, m + " bar takes " + t + "s");
         }
-        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
-            && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
+        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 5.8 && content.Node("smithing", "smelt_steel").ActionSeconds == 8.65
+            && content.Node("smithing", "smelt_astralite").ActionSeconds == 13.0, "bronze 5.8s, steel 8.65s, astralite 13s");
         // Kitchen pace: every dish follows one level curve whatever its ingredients (farm and pen produce too), potions
         // take 10-30s, and teas keep their written 2-4.4s, each tier a little longer than the last.
         double lastTea = 0;
         foreach (var n in content.Skill("cooking").Nodes)
         {
             if (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")
-                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 3.4 && n.ActionSeconds <= 10.5, n.Id + " takes " + n.ActionSeconds + "s");
+                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 4.9 && n.ActionSeconds <= 15.2, n.Id + " takes " + n.ActionSeconds + "s");
             if (n.Group == "Teas")
             {
                 Check(n.ActionSeconds > lastTea && n.ActionSeconds <= 4.4, n.Id + " is a tier above the last tea: " + n.ActionSeconds + "s");

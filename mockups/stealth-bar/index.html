@@ -1,0 +1,107 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#efe3cc;background:#000}
+img{image-rendering:pixelated}
+:root{--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--border:#3e342b;--bl:#5a4b3c;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;
+  --text:#efe3cc;--dim:#a8977e;--good:#79a85a;--goodb:#92c46e;--danger:#c2483f;--dl:#e0675e;--db:#ff7a6e;--steel:#9fb0c4;--purple:#9a72c4}
+.shot{width:1060px;padding:22px 24px 26px;background:var(--bg);position:relative}
+.title{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.plank{display:inline-flex;align-items:center;justify-content:center;border-style:solid;border-image:url(plank_wood.png) 4 4 3 4 fill/8px 8px 6px 8px;border-width:8px 8px 6px;height:28px;padding:0 10px}
+.plank span{margin:-8px 0 -6px;font-size:14px;font-weight:800;letter-spacing:1.5px;color:var(--gb);text-shadow:0 1px 0 rgba(0,0,0,.8)}
+.note{font-size:13px;color:var(--dim);line-height:1.45;margin:0 0 18px;max-width:1000px}
+.note b{color:var(--gb)}
+.you{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text);background:var(--p2);border:1px solid var(--border);padding:3px 8px}
+.cards{display:flex;align-items:flex-start;gap:10px}
+/* ---- node card, as built (skills.uss) ---- */
+.card{position:relative;width:240px;background:var(--panel);border:1px solid var(--gd)}
+.card::before{content:'';position:absolute;inset:3px;border:1px solid var(--bl);pointer-events:none;z-index:2}
+.card.active{border-color:var(--gold);background:#231d16}
+.art{position:relative;height:112px;margin:5px 5px 0;background:var(--deep);border-bottom:3px solid var(--gd);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.art .sc{position:absolute;inset:0;width:100%;height:100%;opacity:.55;filter:sepia(1) hue-rotate(220deg) saturate(1.4) brightness(.6)}
+.art .so{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.art .spr{position:relative;width:64px;height:64px;margin-top:14px}
+.corner{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:3px}
+.lvb{width:64px;height:20px;border:1px solid var(--gold);color:var(--gb);font-size:11px;font-weight:700;letter-spacing:1.4px;display:flex;align-items:center;justify-content:center;background:rgba(13,11,9,.85)}
+.qb{width:64px;height:20px;border:1px solid var(--bl);font-size:10px;display:flex;align-items:center;justify-content:center;background:rgba(38,32,27,.9)}
+.fold{position:absolute;right:8px;top:8px;width:22px;height:22px;border:1px solid var(--bl);background:rgba(38,32,27,.9);display:flex;align-items:center;justify-content:center}
+.fold img{width:10px;height:7px}
+.status{position:absolute;right:8px;bottom:6px;font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--gb)}
+.body{padding:10px 12px 14px;position:relative}
+.name{font-size:16px;font-weight:700;text-align:center;margin-bottom:4px}
+.timer{height:22px;border:1px solid var(--gd);background:var(--deep);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;gap:5px;position:relative;overflow:hidden}
+.timer img{width:13px;height:13px}.timer .sep{color:var(--dim);margin:0 3px}
+.timer i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);opacity:.3}
+.box{height:20px;margin-top:6px;border:1px solid var(--gd);background:var(--deep);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.box img{width:14px;height:14px;margin-right:4px}
+.ok{color:var(--goodb)}.hitc{color:var(--db)}.sl{color:#6d6050;margin:0 5px;font-weight:400}
+.loot{height:24px;margin-top:6px;border:1px solid var(--border);background:var(--p2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.prof{position:relative;height:22px;margin-top:6px;border:1px solid var(--border);background:var(--deep);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--steel);gap:4px;overflow:hidden}
+.prof i{position:absolute;left:0;top:0;bottom:0;background:#3c5a86;opacity:.6}.prof span,.prof img{position:relative}
+.prof img{width:14px;height:14px}
+/* ---- the stealth bar ---- */
+.st{position:relative;height:22px;margin-top:6px;border:1px solid var(--gd);background:var(--deep);overflow:hidden;display:flex;align-items:center;padding:0 6px;font-size:11px;font-weight:700}
+.st>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7c5aa6,#5d4382)}
+.st>*:not(i){position:relative}
+.st .eye{width:13px;height:7px;margin-right:5px}
+.st .lab{color:var(--text)}.st .lab small{font-size:9px;color:var(--dim);letter-spacing:1px;margin-right:4px}
+.st .pct{margin-left:auto}
+.st.lo .pct{color:var(--dl)}.st.mid .pct{color:var(--gb)}.st.hi .pct{color:var(--goodb)}
+.st.max{border-color:var(--gold)}
+.st.max>i{background:linear-gradient(#b8893a,#8a6a2c)}
+.st.max .lab,.st.max .pct{color:#fff3d6;text-shadow:0 1px 0 rgba(0,0,0,.7)}
+/* B: two lines in one box (bar + success / stature row) */
+.duo{margin-top:6px;border:1px solid var(--gd);background:var(--deep)}
+.duo .st{margin:0;border:0;border-bottom:1px solid var(--border)}
+.duo .row{height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.duo .row img{width:14px;height:14px;margin-right:4px}
+.duo.max{border-color:var(--gold)}
+/* hover */
+.hover{position:absolute;z-index:9;width:260px;background:var(--panel);border:1px solid var(--gold);padding:9px 11px;font-size:12px;line-height:1.5;color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.hover h4{font-size:12px;letter-spacing:1px;color:var(--gb);margin-bottom:4px}
+.hover table{width:100%;border-collapse:collapse;margin:2px 0 4px}.hover td{padding:0}.hover td:last-child{text-align:right;font-weight:700}
+.hover tr.tot td{border-top:1px solid var(--border);padding-top:2px}
+.hover .dimt{color:var(--dim)}.hover .g{color:var(--goodb)}
+.legend{display:flex;gap:16px;white-space:nowrap;margin-top:18px;font-size:12px;color:var(--dim);align-items:center}
+.legend .st{width:180px;margin:0;flex-shrink:0}
+</style></head><body><div id="out"></div><script>
+// You: Thieving 52, stealth gear +6 worn. Numbers from Stealth.Of / TheftDef.Chance (rounded).
+const LV=52,GEAR=6;
+const J=[
+ {id:'npc_farmer',n:'Farmer',lv:1,per:111,prof:99,hit:'2–10',t:'2.5s',xp:6,active:true},
+ {id:'npc_merchant',n:'Merchant',lv:35,per:150,prof:60,hit:'8–40',t:'3.5s',xp:22},
+ {id:'npc_courier',n:'Courier',lv:43,per:161,prof:30,hit:'9–45',t:'3.5s',xp:26},
+ {id:'npc_noble',n:'Noble',lv:50,per:171,prof:5,hit:'12–60',t:'4.0s',xp:32}];
+J.forEach(j=>{j.s=LV+j.prof+GEAR;j.pct=Math.min(100,Math.round((100+j.s)/(100+j.per)*100));j.fill=Math.min(100,j.s/j.per*100);
+  j.dbl=Math.max(0,Math.min(20,(j.s-j.per)*0.2));j.cls=j.s>=j.per?'max':j.pct>=85?'hi':j.pct>=70?'mid':'lo';});
+const bar=(j,opt)=>{
+  if(j.s>=j.per) return `<div class="st max"><i style="width:100%"></i><img class="eye" src="icon_eye_closed.png"><span class="lab">UNSEEN</span><span class="pct">+${j.dbl.toFixed(0)}% double</span></div>`;
+  return `<div class="st ${j.cls}"><i style="width:${j.fill}%"></i><img class="eye" src="icon_eye.png"><span class="lab"><small>STEALTH</small>${j.s} / ${j.per}</span><span class="pct">${opt=='A'?j.pct+'%':''}</span></div>`;};
+const theftRow=j=>`<img src="icon_success.png"><span class="ok">${j.pct}% success</span><span class="sl">/</span><img src="icon_hit.png"><span class="hitc">−${j.hit} Stature</span>`;
+function card(j,opt){
+  let mid;
+  if(opt=='now') mid=`<div class="box">${theftRow(j)}</div>`;
+  else if(opt=='A') mid=`${bar(j,'A')}<div class="box"><img src="icon_hit.png"><span class="hitc">−${j.hit} Stature</span><span style="color:var(--dim);font-weight:400;margin-left:4px">if caught</span></div>`;
+  else mid=`<div class="duo ${j.s>=j.per?'max':''}">${bar(j,'B')}<div class="row">${theftRow(j)}</div></div>`;
+  return `<div class="card ${j.active?'active':''}"><div class="art"><img class="sc" src="node_scene.png"><img class="so" src="node_soil.png"><img class="spr" src="${j.id}.png">
+   <div class="corner"><div class="lvb">LV ${j.lv}</div><div class="qb">+ Queue</div></div><div class="fold"><img src="chevron_up.png"></div>${j.active?'<div class="status">◆ WORKING</div>':''}</div>
+   <div class="body"><div class="name">${j.n}</div>
+   <div class="timer">${j.active?'<i style="width:46%"></i>':''}<img src="icon_time.png">${j.t}<span class="sep">/</span><img src="icon_xp.png">+${j.xp} xp</div>
+   ${mid}<div class="loot">Loot ▸</div>
+   <div class="prof"><i style="width:${j.prof}%"></i><span>Proficiency ${j.prof}</span><img src="icon_proficiency.png"></div></div></div>`;
+}
+const hover=(j,x,y)=>`<div class="hover" style="left:${x}px;top:${y}px"><h4>STEALTH ${j.s} / PERCEPTION ${j.per}</h4>
+ <table><tr><td class="dimt">Thieving level</td><td>${LV}</td></tr><tr><td class="dimt">Proficiency on ${j.n}</td><td>${j.prof}</td></tr><tr><td class="dimt">Stealth gear worn</td><td>${GEAR}</td></tr>
+ <tr class="tot"><td>Stealth</td><td>${j.s}</td></tr></table>
+ <span class="g">${j.pct}% success.</span> ${j.per-j.s} more stealth and you're never caught; stealth past ${j.per} adds a chance of double loot (up to +20%).</div>`;
+const you=`<span class="you">You: Thieving 52, stealth gear +6 worn</span>`;
+const OPT={
+ now:['TODAY','The odds sit in one line; stealth and perception only appear in its hover text.'],
+ A:['A · STEALTH BAR REPLACES THE ODDS LINE','The bar fills with your stealth toward the mark\'s perception, "142 / 171" on it and the success chance at the right (red / gold / green). At perception it turns gold: <b>UNSEEN</b> (closed eye) with the double-loot bonus. Stature lost moves to its own line under it. Hover shows the sum.'],
+ B:['B · BAR ON TOP OF TODAY\'S LINE','Same bar, without the %, joined onto the existing "success / Stature" line in one box. Keeps today\'s line as it is; one row taller than today, like A.']};
+document.getElementById('out').innerHTML=['now','A','B'].map((o,i)=>`<div class="shot" id="s${i}">
+ <div class="title"><span class="plank"><span>◆ ${OPT[o][0]} ◆</span></span>${you}</div>
+ <p class="note">${OPT[o][1]}</p>
+ <div class="cards">${J.map(j=>card(j,o)).join('')}</div>${o=='A'?hover(J[2],560,365):''}
+ ${o=='now'?'':`<div class="legend" style="margin-top:${o=="A"?150:18}px">${bar({s:110,per:171,pct:66,fill:64,cls:'lo'},'A')}under 70%${bar({s:140,per:171,pct:80,fill:82,cls:'mid'},'A')}70-84%${bar({s:158,per:171,pct:95,fill:92,cls:'hi'},'A')}85%+${bar({s:157,per:111,dbl:9},'A')}stealth ≥ perception: 100%</div>`}</div>`).join('');
+</script></body></html>

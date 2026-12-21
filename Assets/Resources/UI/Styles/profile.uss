@@ -194,3 +194,6 @@
 .changelog-entry { flex-direction: row; align-items: flex-start; margin: 0 0 8px 2px; }
 .changelog-diamond { width: 6px; height: 6px; margin: 7px 10px 0 2px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
 .changelog-text { flex-shrink: 1; white-space: normal; font-size: 14px; color: var(--text); }
+/* The search box sits in the popup's subtitle slot, under the head and outside the scroll; the wiki's box look. */
+.changelog-search { width: 100%; margin: 10px 0 4px 0; padding-left: 4px; }
+.changelog-none { margin-top: 12px; -unity-text-align: middle-center; }

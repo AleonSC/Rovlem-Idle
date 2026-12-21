@@ -170,6 +170,7 @@ static partial class Tests
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
         Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);
         Run("World map: Sailing charts the sea; landfalls", WorldMapSea);
+        Run("World map: the ice wall and the firmament at the edge", WorldMapEdge);
         Run("Save: v23 map tiles move into the big world", MigrateV23BigMap);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: stealth items", StealthItems);

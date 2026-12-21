@@ -17,6 +17,135 @@ Entry format:
 - Why: owner: "tapping to speed up the processes is the same speed no matter what. I could make a 2 minute crafting item really fast by tapping".
 - Rejected: 15% capped at 0.5s; a flat 0.3s per click.
 
+## 2026-12-21: Thieving in living light, with a scene per job (mockups/thieving-living)
+- Decision: build the alley redrawn at night in living light, and a living scene for each job: 10 places (farmstead, docks, guardhouse, market, warehouses, estate, bank, barracks, tower, palace) shared by the 25 jobs, fading in while you work a job. They exist only in living light: with the setting off the jobs keep the alley.
+- Why: the owner asked for Thieving "and do per node as well", then approved the mockup ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Hitpoints Vitals move to a popup
+- Decision: the Vitals card leaves the Hitpoints page; a button at the top left of the Survival tree opens it as a popup.
+- Why: so the Survival tree is the same size and in the same place as the other combat skills' trees; an empty
+  space as tall as their tab row keeps it lined up exactly.
+- Rejected: Vitals as a card above the tree (pushed the tree down and cut it off).
+
+## 2026-12-21: The edge of the world (mockups/edge-of-world)
+- Decision: build the mockup as shown: an ice wall rings the world map with the firmament past it; the wall is tried
+  from the map and never charts; The Crack in the east wall lets a Captain's ship sail into the firmament; each try
+  gives a remark in a speech bubble, and the first try gives a joke item and an achievement.
+- Why: the owner pitched it ("a 'flat earth' joke in cartography where we make ice walls and the firmament and the
+  player tries to pass them and says something quippy"), then "Build it as shown".
+- Rejected: none offered. Built with XP and coins like a node of its level (the mockup's 250 XP was a placeholder).
+
+## 2026-12-21: Tap the Fishing water for bubbles (mockups/tap-bubbles)
+- Decision: a tap on the water behind the node cards lets out 4-6 pixel bubbles that wobble up and pop at the surface; display only.
+- Why: the owner asked for it, then approved the mockup ("Build tap bubbles").
+- Rejected: none offered.
+
+## 2026-12-21: Buy cards for shop supplies and the Trading Post (canvas mockup "Compost shop card mockup")
+- Decision: one card for buying by the amount: name on a plank at the top; picture with the price (coin) and bank count (chest) in boxes joined to its sides; ×1/×10/×50/×100/×500 with the picked one highlighted; a full-width Custom bar that turns into the number box; Buy at the bottom reading "Buy - <price>" (no amount: the highlighted button shows it). Used for every shop supply and the Trading Post's goods.
+- Why: the owner shaped it comment by comment on the mockup, then asked to build it ("Build it in game"), for the shop to follow that design, and for the Trading Post to follow it too.
+- Rejected: the old card ("BUY ×10 · 150g" with a ×100 button; "15g each" and "In your bank: 0" lines); Custom as a sixth button in the row.
+
+## 2026-12-21: Combat Abilities tab: one-screen ability chain and an animated drag and drop (Design canvas mockup)
+- Decision: the Abilities tab fits the screen; the abilities and rotation-slot unlocks are one sideways carousel chain in proficiency order, joined by a gold line that fills with proficiency. Dragging onto the rotation slots gets the mocked-up animation: lifting tile with a lean and ◆ trail, pulsing open slots, a magnet pull with a glowing, ring-spinning slot, a slam with flash and spark burst on drop, a puff when removed, a spring back on a miss, a shake on locked icons.
+- Why: the owner asked for the combat skill windows to fit the screen with the abilities in a sideways carousel chain, then for "a fancy drag and drop animation for the ability slots", and approved both mockups ("Build both in game").
+- Rejected: none offered.
+
+## 2026-12-21: Woodcutting's tree scenes get living light (mockups/tree-scenes-living)
+- Decision: build every tree's forest as a living light loop, shown in place of its still while the setting is on; in Birch and Silverbark every trunk goes under the crowns.
+- Why: the owner asked for the tree scenes, asked for the birch and silverbark trunks to be "UNDER the leaves", then approved ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Thieving job cards get a stealth bar (mockups/stealth-bar, option A)
+- Decision: a bar filling with stealth toward the job's perception replaces the "% success" line; gold "UNSEEN" at 100%; Stature lost moves to its own line.
+- Why: the owner asked for a stealth indicator on the job cards, then picked A ("Build option A").
+- Rejected: B, the same bar on top of today's success / Stature line.
+
+## 2026-12-21: Cooking's pantry gets living light (mockups/cooking-living)
+- Decision: build the pantry as a living light redraw per time of day, keeping today's layout and adding candles, a herb rail, a counter and a mouse.
+- Why: the owner approved the mockup ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Fishing's spot scenes get living light (mockups/fishing-spots-living)
+- Decision: build the four spot waters (coast, lake, river, deep) as living light loops, shown in place of the still spot scenes while the setting is on.
+- Why: the owner asked for the individual node scenes after the open water, then approved the mockup ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Fletching's living light is a redrawn, more detailed workshop (mockups/fletching-detailed)
+- Decision: build the mockup as Fletching's living light backdrop (wide and upright), replacing the still workshop while the setting is on.
+- Why: the owner asked for a detailed redo of the current scene, then approved it ("Build and merge").
+- Rejected: relighting the old, sparse workshop as it is.
+
+## 2026-12-21: Farming and Husbandry get living light as full redraws (mockups/farming-full, husbandry-full)
+- Decision: keep the farm's and barn's exact art, but redraw it unlit and light every pixel (the living light style),
+  with a loop per time of day blended by the hour. This replaces the first Farming build (light laid on top of
+  today's farm), and the light-on-top Husbandry mockup isn't built.
+- Why: "keep the exact farming design we have, just make it the true light visual"; then, of the light-on-top
+  versions: "I feel like we strayed somehow. Why does only part of husbandrys background look like the true one?";
+  "Build full redraws".
+- Rejected: light layers over today's art (mockups/farming-detailed, husbandry-detailed).
+
+## 2026-12-21: Mining gets a "living light" backdrop (mockups/mining-detailed)
+- Decision: build the Mining mockup into the Living light backdrops setting (lantern-lit tunnel with timber props,
+  glinting ore, smoke, dust and a drip); the ore cart keeps rolling past in front of it.
+- Why: not given ("Build and merge").
+
+## 2026-12-21: Fishing gets a "living light" backdrop (mockups/fishing-detailed)
+- Decision: build the Fishing mockup into the Living light backdrops setting: the open water (shown while you aren't
+  fishing) as a whole-scene loop; each spot's water and its fish still fade in over it.
+- Why: not given ("Build it into the game").
+
+## 2026-12-21: "Living light" backdrops for Woodcutting and Foraging, as a setting
+- Decision: build the detailed Woodcutting and Foraging backdrops (mockups/woodcutting-detailed, foraging-detailed)
+  as a setting, "Living light backdrops", off by default, that swaps them in for today's still scenes. The style is
+  called "living light" (dithered light from a clear source, the whole scene looping, always moving); today's is
+  "flat diorama". Woodcutting's forest is pines only with no foreground trunks; Foraging keeps today's tent layout.
+- Why: rather than tone the combat loops down, "maybe we can bring the style up to match"; "I don't want the
+  foreground trees"; "I don't like the round trees"; build them "but make it a setting ... as long as you can do it
+  cleanly so it doesn't mess anything up".
+- Rejected: replacing the still scenes outright; round trees and foreground trunks.
+
+## 2026-12-21: Rank-locked card and "Make in Smithing" (mockups/rank-clarity)
+- Decision: a card waiting for a rank gets design B, the claim strip: only its art and stats dim, and a wooden plank
+  (lock + rank) over a gold "Claim with [icon] Mine Cart · Smithing 25" line stays bright; gold edge on hover, a click
+  opens the Ranks popup. The rank item's row gets button B: "Make in Smithing" with the skill's icon, turning to
+  "Train Smithing" with a bar toward the recipe's level while that skill is too low.
+- Why: not given ("Go with the claim strip card and Make in Smithing button").
+- Rejected: A (two text lines on a 40% card, as first built), C (seal and one plank) for the card; a plain "Make it"
+  button.
+
+## 2026-12-21: Make ranks and their rank items clearer
+- Decision: of the proposed fixes, do these: (1) a rank-locked card says what claiming takes (the rank item and the
+  skill and level that make it, or the fee) and opens the Ranks popup on click; (4) a "Make it" button on the rank
+  item's row that jumps to its recipe in the other skill, with your level there when it's too low; (5) a gold ◆ in the
+  sidebar on a skill whose rank can be claimed; (6) one word for it: "rank" (not "tier"), and "rank item" (not
+  "workplace"), so Crafting's group is "Rank Items".
+- Why: the owner felt the skill ranks, and that you must make an item to open the next set of nodes, weren't clear
+  enough to players.
+- Rejected: for now, a claim banner above the first locked group (2) and early warning toasts at level 35 and 40 (3).
+
+## 2026-12-21: Foraging slowed by the same 13/9
+- Decision: every Foraging plant's time ×13/9 (Flax Patch 3.25s → 4.7s, Starbloom Glade 9.75s → 14.1s), XP per
+  pick scaled so XP per hour is unchanged. Silverbark Thicket is left as it is (already slowed with the trees).
+  Feathers, cotton, sunfruit and bird nests from other skills that went over 75% of Foraging's rate are cut by 9/13.
+- Why: match trees, mining and fishing. Teas and potions keep their times: they mostly use farmed herbs.
+
+## 2026-12-21: Fishing and cooking slowed by the same 13/9
+- Decision: every fishing spot's time ×13/9 (Shrimp 2.75s → 3.95s) and Cooking's dish time curve ×13/9 (4.9s at 1
+  to 15.2s at 99), XP per action scaled so XP per hour is unchanged. Fish from Sailing, Thieving and monsters that
+  went over 75% of Fishing's rate are cut by 9/13.
+- Why: match trees and mining; cooking moves with fishing so the cook doesn't outrun the catch. Meat and farm dishes
+  share the curve, so they slow too (accepted with the proposal).
+- Rejected: slowing fishing alone.
+
+## 2026-12-21: Mining and smelting slowed by the same 13/9 as the trees
+- Decision: every rock and gem rock's time ×13/9 (Copper 2s → 2.9s), and every smelting recipe's too, with XP per
+  action scaled so XP per hour is unchanged. Ore, coal and sand drops from Sailing, Thieving and monsters that
+  depended on mining's old rate are cut by 9/13 to keep their old share.
+- Why: match the tree change; smelting moves with mining so "the mining and smithing stay proportional", as they
+  were balanced before.
+- Rejected: slowing mining alone (smithing would eat ore 1.44x faster than it is mined).
+
 ## 2026-12-21: Trees cut about 1.44x slower, XP per hour unchanged
 - Decision: every tree's time is ×13/9 (Normal 2.25s → 3.25s) with XP per cut scaled to match. Side sources of logs
   and silverbark (Sailing, Thieving, monsters, the Silverbark Thicket) are cut by the same factor to stay under 75%.

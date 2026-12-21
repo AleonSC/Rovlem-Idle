@@ -263,11 +263,11 @@ namespace Lemrov
         // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
         public const double GatherAhead = 1.25;
 
-        // Kitchen pace (ContentDb.KitchenPace): a Cooking dish takes DishSeconds at its level (3.4s at 1, like shrimp,
-        // up to 10.5s at 99, rising fastest early like the fish), a Herblore potion PotionSeconds (10s at 1 up to 30s at 95).
+        // Kitchen pace (ContentDb.KitchenPace): a Cooking dish takes DishSeconds at its level (4.9s at 1, like shrimp,
+        // up to 15.2s at 99, rising fastest early like the fish; 13/9 of its first curve, with the fish), a Herblore potion PotionSeconds (10s at 1 up to 30s at 95).
         public static double DishSeconds(int level)
         {
-            return System.Math.Round(3.4 + 7.1 * System.Math.Sqrt(System.Math.Max(0, level - 1) / 98.0), 1);
+            return System.Math.Round(4.9 + 10.3 * System.Math.Sqrt(System.Math.Max(0, level - 1) / 98.0), 1);
         }
 
         public static double PotionSeconds(int level)

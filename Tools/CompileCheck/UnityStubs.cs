@@ -142,7 +142,7 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Field)] public class SerializeField : Attribute { }
     [AttributeUsage(AttributeTargets.Class)] public class CreateAssetMenuAttribute : Attribute { public string fileName, menuName; public int order; }
     [AttributeUsage(AttributeTargets.Field)] public class TooltipAttribute : Attribute { public TooltipAttribute(string t) { } }
-    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; public static Vector2 one; public static Vector2 operator *(Vector2 v, float f) { return v; } public static Vector2 operator -(Vector2 a, Vector2 b) { return new Vector2(a.x - b.x, a.y - b.y); } public static Vector2 operator +(Vector2 a, Vector2 b) { return new Vector2(a.x + b.x, a.y + b.y); } public static Vector2 operator /(Vector2 v, float f) { return new Vector2(v.x / f, v.y / f); } public float magnitude { get { return (float)Math.Sqrt(x * x + y * y); } } }
+    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; public static Vector2 one; public static Vector2 operator *(Vector2 v, float f) { return v; } public static Vector2 operator -(Vector2 a, Vector2 b) { return new Vector2(a.x - b.x, a.y - b.y); } public static Vector2 operator +(Vector2 a, Vector2 b) { return new Vector2(a.x + b.x, a.y + b.y); } public static Vector2 operator /(Vector2 v, float f) { return new Vector2(v.x / f, v.y / f); } public float magnitude { get { return (float)Math.Sqrt(x * x + y * y); } } public static float Distance(Vector2 a, Vector2 b) { return (a - b).magnitude; } public static Vector2 Lerp(Vector2 a, Vector2 b, float t) { return a; } public static Vector2 LerpUnclamped(Vector2 a, Vector2 b, float t) { return a; } }
     public enum CursorMode { Auto, ForceSoftware }
     public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
     public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMin { get { return x; } } public float yMin { get { return y; } } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } public Vector2 position { get { return new Vector2(x, y); } } public Vector2 center { get { return new Vector2(x + width / 2, y + height / 2); } } public static Rect MinMaxRect(float x0, float y0, float x1, float y1) { return new Rect(x0, y0, x1 - x0, y1 - y0); } public static bool operator ==(Rect a, Rect b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; } public static bool operator !=(Rect a, Rect b) { return !(a == b); } public override bool Equals(object o) { return o is Rect && this == (Rect)o; } public override int GetHashCode() { return 0; } }
@@ -175,6 +175,7 @@ namespace UnityEngine.UIElements
 {
     public struct Cursor { }
     public enum DisplayStyle { Flex, None }
+    public enum Visibility { Visible, Hidden }
     public enum PickingMode { Position, Ignore }
     public enum ScrollViewMode { Vertical, Horizontal, VerticalAndHorizontal }
     public enum PanelScaleMode { ConstantPixelSize, ConstantPhysicalSize, ScaleWithScreenSize }
@@ -207,6 +208,7 @@ namespace UnityEngine.UIElements
         public StyleScale scale;
         public StyleRotate rotate;
         public StyleEnum<DisplayStyle> display;
+        public StyleEnum<Visibility> visibility;
         public StyleEnum<Position> position;
         public StyleBackground backgroundImage;
         public StyleBackgroundSize backgroundSize;
@@ -227,7 +229,13 @@ namespace UnityEngine.UIElements
     public class EventBase { public void StopPropagation() { } public void StopImmediatePropagation() { } public IEventHandler target; }
     public interface IEventHandler { }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
-    public class ClickEvent : EventBase<ClickEvent> { }
+    public class ClickEvent : EventBase<ClickEvent> { public Vector3 position, localPosition; }
+    public class ChangeEvent<T> : EventBase<ChangeEvent<T>> { public T previousValue, newValue; }
+    public interface INotifyValueChanged<T> { T value { get; set; } }
+    public static class INotifyValueChangedExtensions
+    {
+        public static bool RegisterValueChangedCallback<T>(this INotifyValueChanged<T> control, EventCallback<ChangeEvent<T>> callback) { return true; }
+    }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; public Vector2 localMousePosition; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position, localPosition; public string pointerType; public int button; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position, localPosition; public int pressedButtons; }
@@ -275,6 +283,7 @@ namespace UnityEngine.UIElements
         public IResolvedStyle resolvedStyle = new IResolvedStyle();
         public VisualElementStyleSheetSet styleSheets = new VisualElementStyleSheetSet();
         public PickingMode pickingMode;
+        public bool focusable;
         public IPanel panel;
         public VisualElement parent;
         public int childCount;
@@ -320,7 +329,7 @@ namespace UnityEngine.UIElements
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
     public interface ITextEdition { string placeholder { get; set; } bool hidePlaceholderOnFocus { get; set; } }
-    public class TextField : VisualElement { public string value; public int maxLength; public bool multiline; public ITextEdition textEdition; }
+    public class TextField : VisualElement, INotifyValueChanged<string> { public string value { get; set; } public int maxLength; public bool multiline; public ITextEdition textEdition; }
     // No ScrollView on purpose: scrolling lists use Carousel (no scrollbars), so using one fails this check.
     public class PanelSettings : ScriptableObject
     {

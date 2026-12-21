@@ -137,3 +137,72 @@ static partial class Tests
         Check(back.SeaCharted.Contains(WorldMap.Tile(0, 0)), "charted sea saved");
     }
 }
+
+static partial class Tests
+{
+    /// <summary>The edge of the world (WorldEdge): the ice wall round the map and the firmament past The Crack. Never
+    /// charted: each try is XP, coins and a remark (never the same twice running); the first gives its item.</summary>
+    static void WorldMapEdge()
+    {
+        // Where things are on the rim.
+        Check(WorldEdge.SiteAt(0, 0) == EdgeSite.None && WorldEdge.SiteAt(-1, 10) == EdgeSite.Wall && WorldEdge.SiteAt(25, -1) == EdgeSite.Wall
+            && WorldEdge.SiteAt(-1, -1) == EdgeSite.Wall && WorldEdge.SiteAt(WorldMap.Cols, WorldMap.Rows) == EdgeSite.Wall, "the wall rings the map");
+        Check(WorldEdge.SiteAt(WorldMap.Cols, WorldEdge.CrackFrom) == EdgeSite.Sky && WorldEdge.SiteAt(WorldMap.Cols + 2, WorldEdge.CrackTo) == EdgeSite.Sky
+            && WorldEdge.SiteAt(WorldMap.Cols, WorldEdge.CrackTo + 1) == EdgeSite.Wall, "The Crack breaks the east wall");
+        Check(WorldEdge.SiteAt(-3, 10) == EdgeSite.None, "open firmament past the wall is just sky");
+        for (int r = WorldEdge.CrackFrom; r <= WorldEdge.CrackTo; r++)
+            Check(WorldMap.IsSea(WorldMap.Tile(WorldMap.Cols - 1, r)), "the sea runs up to The Crack (row " + r + ")");
+        Check(WorldEdge.BorderTile(-1, -1) == WorldMap.Tile(0, 0) && WorldEdge.BorderTile(70, 22) == WorldMap.Tile(WorldMap.Cols - 1, 22), "the rim's nearest tile");
+
+        var wall = content.Node(Cartography.SkillId, WorldEdge.WallNodeId);
+        var sky = content.Node(Cartography.SeaSkillId, WorldEdge.SkyNodeId);
+        Check(wall != null && wall.Edge == EdgeSite.Wall && wall.Survey == null, "the wall: a Cartography node");
+        Check(sky != null && sky.Edge == EdgeSite.Sky && sky.Rank == Ranks.Master && sky.SceneVerb == "ship", "the firmament: a Captain's voyage");
+
+        // The wall: locked until something on the map's border is charted.
+        var g = NewGame();
+        g.DevSetLevel(Cartography.SkillId, 70);
+        g.State.Ranks[Cartography.SkillId] = Ranks.Practitioner;
+        Check(g.NodeLocked(wall) && g.NodeLockReason(wall) == WorldEdge.Lock(g.State, EdgeSite.Wall), "the wall is out of reach: " + g.NodeLockReason(wall));
+        g.State.MapCharted.Add(WorldMap.Tile(25, 0));
+        Check(WorldEdge.WallReached(g.State) && !g.NodeLocked(wall), "charted land on the border reaches the wall");
+        var done = new List<ActionCompletedInfo>();
+        g.ActionCompleted += i => done.Add(i);
+        string why;
+        Check(g.StartSkill(Cartography.SkillId, wall.Id, out why), "try the wall: " + why);
+        int charted = g.State.MapCharted.Count;
+        double xp = g.State.Skill(Cartography.SkillId).Xp;
+        for (int i = 0; i < 12; i++) OneAction(g, wall);
+        Check(done.Count >= 12 && done[0].EdgeFirst && done[0].Remark != null, "the first try: a remark and the first-try flag");
+        Check(g.State.Bank.Count(WorldEdge.WallItem) >= 1, "the first try gives a Suspiciously Flat Pebble");
+        bool again = false, repeat = false;
+        for (int i = 1; i < done.Count; i++)
+        {
+            again |= done[i].EdgeFirst;
+            repeat |= done[i].Remark == done[i - 1].Remark;
+            Check(done[i].Remark != null, "every try says something");
+        }
+        Check(!again && !repeat, "only the first try is first; never the same remark twice running");
+        Check(g.State.MapCharted.Count == charted && g.State.Skill(Cartography.SkillId).Xp > xp, "the wall never charts, but trains");
+        g.CheckAchievements();
+        Check(g.State.Achievements.ContainsKey("edge_of_world"), "Edge of the World achievement");
+
+        // The firmament: a Captain's voyage, once the sea at The Crack is charted.
+        var h = NewGame();
+        h.DevSetLevel(Cartography.SeaSkillId, 60);
+        h.State.Ranks[Cartography.SeaSkillId] = Ranks.Master;
+        Check(h.NodeLocked(sky), "the firmament is out of reach before The Crack");
+        h.State.SeaCharted.Add(WorldMap.Tile(WorldMap.Cols - 2, 22));
+        Check(h.NodeLocked(sky), "sea near The Crack isn't enough");
+        h.State.SeaCharted.Add(WorldMap.Tile(WorldMap.Cols - 1, 22));
+        Check(WorldEdge.CrackReached(h.State) && !h.NodeLocked(sky), "charting the sea at The Crack opens the firmament");
+        var tries = new List<ActionCompletedInfo>();
+        h.ActionCompleted += i => tries.Add(i);
+        Check(h.StartSkill(Cartography.SeaSkillId, sky.Id, out why), "sail into it: " + why);
+        OneAction(h, sky);
+        Check(tries.Count == 1 && tries[0].EdgeFirst && h.State.Bank.Count(WorldEdge.SkyItem) == 1, "the first voyage gives a Chip of Firmament");
+        Check(WorldEdge.Remarks(EdgeSite.Sky).Contains(tries[0].Remark), "a remark about the sky");
+        h.CheckAchievements();
+        Check(h.State.Achievements.ContainsKey("solid_rude"), "Solid, Rude achievement");
+    }
+}
