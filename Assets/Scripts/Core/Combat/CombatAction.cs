@@ -491,8 +491,9 @@ namespace Lemrov
         {
             if (!MonsterAlive || Countering) return; // Cautious waits for the enemy
             double swing = AttackSeconds;
-            playerTimer = Math.Min(playerTimer, swing) - swing * GameRules.ActiveClickFraction;
-            clicked += swing * GameRules.ActiveClickFraction;
+            double push = GameRules.ClickPush(swing);
+            playerTimer = Math.Min(playerTimer, swing) - push;
+            clicked += push;
             if (playerTimer <= 0) { playerTimer += swing; PlayerAttack(true); Hasten(swing); }
         }
 

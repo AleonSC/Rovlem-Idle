@@ -63,6 +63,10 @@ namespace Lemrov
 
         // Active play: one click on the current node/monster advances its timer by this share.
         public const double ActiveClickFraction = 0.15;
+        /// <summary>...but never more than this many seconds, so long actions can't be tapped through in a few clicks.</summary>
+        public const double ActiveClickMaxSeconds = 1;
+        /// <summary>Seconds one click skips on a swing of this length (before gloves).</summary>
+        public static double ClickPush(double swingSeconds) { return System.Math.Min(swingSeconds * ActiveClickFraction, ActiveClickMaxSeconds); }
 
         // Combat
         /// <summary>Seconds between Melee attacks (also bare hands) at about level 50. Archery and Sorcery have their own.

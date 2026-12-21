@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: A click skips at most 1 second
+- Decision: a click on the current action still pushes it 15%, but never more than 1 second (Nimble gloves still double it).
+- Why: owner: "tapping to speed up the processes is the same speed no matter what. I could make a 2 minute crafting item really fast by tapping".
+- Rejected: 15% capped at 0.5s; a flat 0.3s per click.
+
 ## 2026-12-21: Trees cut about 1.44x slower, XP per hour unchanged
 - Decision: every tree's time is ×13/9 (Normal 2.25s → 3.25s) with XP per cut scaled to match. Side sources of logs
   and silverbark (Sailing, Thieving, monsters, the Silverbark Thicket) are cut by the same factor to stay under 75%.

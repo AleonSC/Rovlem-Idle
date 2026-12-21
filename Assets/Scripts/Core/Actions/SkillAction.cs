@@ -173,7 +173,7 @@ namespace Lemrov
             SyncCrew(b);
             // A click pushes your own swing only: the workers keep their pace.
             double own = MemberSeconds(b, 0);
-            double push = own * GameRules.ActiveClickFraction * (1 + PerkValue(WornGloves(), GlovePerk.Nimble));
+            double push = GameRules.ClickPush(own) * (1 + PerkValue(WornGloves(), GlovePerk.Nimble));
             timers[0] += push;
             clicked += push * Duration / own; // in the crew's time, as the pet roll counts it
             while (Game.CurrentAction == this && timers[0] >= own)

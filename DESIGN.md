@@ -334,7 +334,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
   24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
   cap, and estimates: time to the goal, or for a find the chance per action and within the cap.
-- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15% (the icon square at the bar's left instead opens the skill being trained, or Combat); hired and temp workers keep their own pace. When idle, the bar reads "Idle: Click to resume last activity" and clicking it starts the last action again. In the work scene each worker
+- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15%, at most 1 second, so a 2-minute craft takes about 120 clicks, not 7 (the icon square at the bar's left instead opens the skill being trained, or Combat); hired and temp workers keep their own pace. When idle, the bar reads "Idle: Click to resume last activity" and clicking it starts the last action again. In the work scene each worker
   stands over a thin bar of their own swing (red while stunned, purple while knocked out). A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 9 steps with Foreman Hale, who welcomes you to Lemrov, the starting town; sidebar entries open as you go.
