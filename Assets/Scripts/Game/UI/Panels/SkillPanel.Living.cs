@@ -57,7 +57,7 @@ namespace Lemrov.Unity.UI
             livingLayer = layer;
             BuildLivingSpots(); // Fishing's spots and Woodcutting's trees as loops too (SkillPanel.LivingSpots)
             // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
-            // A skill without node scenes (Mining, Fletching, Farming, Husbandry, Cooking): just over the still backdrop, which hides while the loop shows.
+            // A skill without node scenes (Mining, Fletching, Farming, Husbandry, Cooking, Crafting): just over the still backdrop, which hides while the loop shows.
             int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
                 : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
             nodeArea.Insert(at, livingLayer);
@@ -101,6 +101,7 @@ namespace Lemrov.Unity.UI
                 if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's cart, the farm, the barn's) hide
                 {
                     backdrop.style.visibility = on == 1 ? Visibility.Hidden : Visibility.Visible;
+                    if (craftCat != null) craftCat.MoveTo(on == 1 ? livingLayer : backdrop); // Crafting's cat walks on over the loop
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
                 }
                 else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
