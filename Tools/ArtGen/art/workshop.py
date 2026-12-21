@@ -34,11 +34,13 @@ PLACE = {
 LIGHTS = [(272, 21, 1.6), (280, 76, 0.9), (108, 60, 0.75)]  # lantern, bench candle, sill candle: x, y, size
 
 
-def _prop(img, name):
+def _prop(img, name, still=True):
     dx, dy = PLACE[name]
     d = ImageDraw.Draw(img)
     for sh in PROPS[name]:
         kind = sh[0]
+        if not still and name == "wheel" and (kind == "line" or sh[1:3] == (28, 124)):
+            continue  # the spokes and hub turn (living_crafting.py)
         if kind == "rect":
             x, y, w, h, col = sh[1:6]
             a = sh[6] if len(sh) > 6 else 1
@@ -75,8 +77,9 @@ def _fill(img, box, col, a=1):
     img.alpha_composite(layer)
 
 
-def _room(W, H):
-    """Everything that doesn't change with the hour, at the mockup's colours."""
+def _room(W, H, still=True):
+    """Everything that doesn't change with the hour, at the mockup's colours (still=False: without what moves in
+    living_crafting.py, the lantern and the wheel's spokes)."""
     img = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(img)
     rng = random.Random(5)
@@ -109,7 +112,8 @@ def _room(W, H):
         for x in range((row * 37) % 50, W, 50):
             d.line([x + 6, y + 2, x + 16, y + 2], fill=hexc("#4a2f1a"))
     for name in ("herbs", "hide", "pegboard", "shelves", "wheel", "barrel", "bench", "frame", "sill", "lantern"):
-        _prop(img, name)
+        if still or name != "lantern":
+            _prop(img, name, still)
     d = ImageDraw.Draw(img)
     d.rectangle([190, 133, 290, 145], fill=hexc("#7a2c2c"))  # the rug, flat on the boards
     d.rectangle([192, 135, 288, 143], outline=hexc("#c9965c"))

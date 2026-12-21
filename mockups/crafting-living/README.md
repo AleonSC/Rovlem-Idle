@@ -11,3 +11,5 @@ after dark. The cat stays the game's own, walking on top.
 
 Files: `0-today-vs-living.png` (today left, new right; rows day, dusk, night, dawn), `crafting-<look>.gif`,
 `preview.html` (animated), `crafting-closeup.png`. Run: `python3 mockups/crafting-living/make.py`.
+
+Built into the game (Tools/ArtGen/art/living_crafting.py, played by LivingLooks).

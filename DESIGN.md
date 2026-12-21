@@ -189,7 +189,10 @@ and, at 99, gloves with a perk of their own.
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
-  Thread spins from flax, or two from each of Husbandry's wool.
+  Thread spins from flax, or two from each of Husbandry's wool. With Settings → Effects → Living light backdrops on, the
+  workshop is relit through the day: the lantern swings on its chain with its warm light, the candles flicker, the
+  spinning wheel turns, the windmill turns and clouds drift past the window, dust drifts in the window's light and a
+  moth circles the lantern after dark; the cat still wanders about.
 - **Fletching**: strings bows, makes 8 tiers of arrows. With Settings → Effects → Living light backdrops on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves. Its scene is a scriptorium where magic happens at the desk: rune rings turn round the tablet, light
