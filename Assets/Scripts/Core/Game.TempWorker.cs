@@ -144,11 +144,11 @@ namespace Lemrov
         }
 
         /// <summary>Timed crew time that runs down while this node is worked: overtime with hired workers, else a temp
-        /// worker's time (not on farm plots or pens, where workers don't help).</summary>
+        /// worker's time (neither on farm plots or pens, where workers don't help).</summary>
         internal double CrewTimeLeft(string skillId, NodeDef node)
         {
-            if (Boosts(skillId).Hired > 0) return State.OvertimeLeft(skillId);
             if (node.Plot || node.Animal) return 0;
+            if (Boosts(skillId).Hired > 0) return State.OvertimeLeft(skillId);
             return State.TempWorkerLeft(skillId);
         }
 

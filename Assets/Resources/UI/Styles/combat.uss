@@ -2,14 +2,14 @@
 /* Combat fight scene (CombatScene.cs): a work scene with you on the left and the monster on the right. */
 .combat-stage { left: 0; right: 0; }
 /* 48px clips at 3x, feet on the backdrop's ground like the work scene. */
-.combat-fighter { position: absolute; bottom: 0; width: 144px; height: 144px; }
+.combat-fighter { position: absolute; left: 0; bottom: 0; width: 144px; height: 144px; }
 .combat-sprite { -unity-background-scale-mode: stretch-to-fill; }
 /* You are drawn in stacked layers (body, worn gear, weapon arm): each fills the fighter's box. */
 .combat-layer { position: absolute; left: 0; top: 0; }
 .combat-fighter > .splats { top: 24px; }
 .combat-monster.pulse { scale: 0.95 0.95; }
 .combat-shot {
-    position: absolute; top: 84px; width: 30px; height: 4px; border-radius: 2px;
+    position: absolute; left: 0; top: 84px; width: 30px; height: 4px; border-radius: 2px;
     background-color: var(--arrow-shaft); border-right-width: 6px; border-color: var(--arrow-head);
 }
 .combat-shot-magic {

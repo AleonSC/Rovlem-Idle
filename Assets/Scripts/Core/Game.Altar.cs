@@ -43,7 +43,7 @@ namespace Lemrov
             ChangeFavor(g, it.Dedication.Favor);
             State.Stats.Add(Stat.FavorGained, it.Dedication.Favor);
             State.Stats.Add(Stat.AnimalsDedicated, 1);
-            AddXp(Devotion.SkillId, it.Dedication.Favor * Devotion.DedicationXpPerFavor);
+            AddXp(Devotion.SkillId, it.Dedication.Favor * Devotion.DedicationXpPerFavor, XpCharges.None);
             State.RiteGod = g.Id;
             State.RiteSeconds = rite;
             InvalidateStats();

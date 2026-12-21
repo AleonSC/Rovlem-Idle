@@ -370,7 +370,7 @@ namespace Lemrov
             return false;
         }
 
-        /// <summary>One harvest: the crop (doubled on a proficiency proc), XP, proficiency, pet and wish-orb rolls. Returns the
+        /// <summary>One harvest: the crop (doubled on a proficiency proc), XP, proficiency. Returns the
         /// seconds a farmhand's replanted plot starts on (the Farmer's Gloves give it a head start).</summary>
         double HarvestPlot(int plot, bool farmhand)
         {
@@ -385,11 +385,9 @@ namespace Lemrov
             if (p.Composted) CompostBonus(node, info);
             p.Composted = false; // used up by this harvest
             CountAction(node, info.Doubled, false);
-            AddXp(node.SkillId, node.Xp);
+            AddXp(node.SkillId, node.Xp, XpCharges.Totem); // a harvest spends a totem charge, not a potion dose
             SpendTotem(TotemKind.Skilling);
             AddProficiencyXp(node.SkillId, node.Id, node.ProficiencyXpPerAction);
-            // The plot grew for a whole grow time: that's the "action" pets and wish orbs are rolled for.
-            RollFinds(node.SkillId, null, grow);
             if (ActionCompleted != null) ActionCompleted(info);
             return grow * Gloves.Value(Content, State, node.SkillId, GlovePerk.Regrow);
         }
@@ -462,8 +460,13 @@ namespace Lemrov
                 }
                 if (p.Planted) p.Grown = Math.Min(grow, t);
             }
-            // "Time trained" for Farming is the time its field has been growing.
-            if (growing) State.Stats.Add(Stat.SkillSeconds(skill.Id), dt);
+            // "Time trained" for Farming is the time its field has been growing, and the pet rolls on that time once,
+            // however many plots grow (wish orbs come from what you're doing, not from the field).
+            if (growing)
+            {
+                State.Stats.Add(Stat.SkillSeconds(skill.Id), dt);
+                RollPet(skill.Id, dt);
+            }
         }
 
         /// <summary>Safety net: harvests one plot may make in a single tick.</summary>

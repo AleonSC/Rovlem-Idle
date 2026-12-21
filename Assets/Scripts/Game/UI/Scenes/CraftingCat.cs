@@ -89,6 +89,11 @@ namespace Lemrov.Unity.UI
         readonly float[] zAlpha = { -1f, -1f, -1f }, zX = new float[Zs], zY = new float[Zs], zS = new float[Zs], zScale = new float[Zs];
         float time;
         string shown;
+        /// <summary>The sprite name for the pose, frame and facing it was made for (<see cref="Tick"/>).</summary>
+        string texName;
+        Pose texPose = (Pose)(-1);
+        int texFrame = -1, texFace;
+        static readonly int[] LookSwing = { 0, 1, 2, 3, 2, 1 };
         float shownX = float.NaN, shownY, shownScale;
         Color tintShown = new Color(0f, 0f, 0f, 0f);
         float scale = -1f, offX, offY;
@@ -142,18 +147,29 @@ namespace Lemrov.Unity.UI
             }
             float u = Mathf.Clamp01(t / step.Seconds);
             float x = Mathf.Lerp(step.X0, step.X1, u), y = Mathf.Lerp(step.Y0, step.Y1, u) - step.Hop * 4f * u * (1f - u);
-            string dir = face > 0 ? "_r" : "_l";
-            string tex;
+            // The sprite: picked by pose, frame and facing, its name made only when one of them changes (no strings
+            // built per frame).
+            int frame;
             switch (step.Pose)
             {
-                case Pose.Sleep: tex = "cat_sleep_" + (Mathf.FloorToInt(time / 1.6f) % 2) + dir; break;
-                case Pose.Walk: tex = "cat_walk_" + (Mathf.FloorToInt(time * 6f) % 2) + dir; break;
-                case Pose.Look:
-                    int[] swing = { 0, 1, 2, 3, 2, 1 };
-                    tex = "cat_look_" + swing[Mathf.FloorToInt(time * 2.5f) % swing.Length];
-                    break;
-                default: tex = "cat_" + step.Pose.ToString().ToLowerInvariant() + dir; break;
+                case Pose.Sleep: frame = Mathf.FloorToInt(time / 1.6f) % 2; break;
+                case Pose.Walk: frame = Mathf.FloorToInt(time * 6f) % 2; break;
+                case Pose.Look: frame = LookSwing[Mathf.FloorToInt(time * 2.5f) % LookSwing.Length]; break;
+                default: frame = 0; break;
             }
+            if (step.Pose != texPose || frame != texFrame || face != texFace)
+            {
+                texPose = step.Pose; texFrame = frame; texFace = face;
+                string dir = face > 0 ? "_r" : "_l";
+                switch (step.Pose)
+                {
+                    case Pose.Sleep: texName = "cat_sleep_" + frame + dir; break;
+                    case Pose.Walk: texName = "cat_walk_" + frame + dir; break;
+                    case Pose.Look: texName = "cat_look_" + frame; break;
+                    default: texName = "cat_" + step.Pose.ToString().ToLowerInvariant() + dir; break;
+                }
+            }
+            string tex = texName;
             Show(tex, x, y);
             Tint();
             Snore(step.Pose == Pose.Sleep, x, y, face);
@@ -163,20 +179,13 @@ namespace Lemrov.Unity.UI
         /// until it has a size.</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            scale = Mathf.Max(w / SceneW, h / SceneH);
-            offX = (w - SceneW * scale) / 2f;
-            offY = h - SceneH * scale;
-            return true;
+            return SceneKit.Fit(host, SceneW, SceneH, out scale, out offX, out offY);
         }
 
         void Place(VisualElement e, float x, float y, float w, float h)
         {
-            e.style.left = offX + x * scale;
-            e.style.top = offY + y * scale;
-            e.style.width = w * scale;
-            e.style.height = h * scale;
+            SceneKit.Move(e, offX + x * scale, offY + y * scale);
+            SceneKit.Size(e, w * scale, h * scale);
         }
 
         /// <summary>The pose's texture with its feet at (x, y), on whole scene px (change-only).</summary>
@@ -197,9 +206,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The hour's light on its fur (DayLight.Tint; noon while day and night are off).</summary>
         void Tint()
         {
-            int mode = Settings.DayNight, a = DayLight.Day, b = DayLight.Day;
-            float t = 0f;
-            if (mode != Settings.DayNightOff) DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
             var c = Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], Mathf.Round(t * 32f) / 32f);
             if (c == tintShown) return;
             tintShown = c;

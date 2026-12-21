@@ -227,7 +227,6 @@
 .portrait .foreman-bar { padding-top: 0; padding-bottom: 0; }
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
-.portrait .side-fold-tab { width: 36px; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .monster-head > .queue-add { right: auto; } /* in the monster header it sits in the row, not the corner */
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
@@ -332,7 +331,7 @@
 .lane-bar-ko > .lane-bar-fill { background-color: var(--stature); border-color: rgb(184, 166, 240); }
 /* Farming (FarmScene.cs): plots in a row, farmhands at theirs, you walking between them. */
 .farm-plot:hover { opacity: 0.85; }
-.farm-player { position: absolute; bottom: 0; }
+.farm-player { position: absolute; left: 0; bottom: 0; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 /* Square and dark with a --border-light edge; the text field inside drops its own box. */

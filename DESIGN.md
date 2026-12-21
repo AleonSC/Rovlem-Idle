@@ -29,10 +29,14 @@ and, at 99, gloves with a perk of their own.
 
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
-- **Proficiency**: each node levels up on its own (1-99). It makes that node faster (up to −20%) and gives extra
+- **Proficiency**: each node levels up on its own (1-99), from the time you spend working it: 99 takes 100 hours of
+  work on that node (at base speed; the same on every node, quick actions or slow). Its curve is gentler than a
+  skill's: 10 takes about 3 hours, 25 about 12, 50 about 35, 75 about 66 and 92 about 90. It makes that node faster (up to −20%) and gives extra
   items on gathering nodes (+0.1% a level, +9.8% at 99) or a chance to keep the materials on recipes (+0.1% a level
-  from 50, 5% at 99). The skill's level gives no extra items. A skill's average proficiency (0-100%) unlocks bonuses
-  for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
+  from 50, 5% at 99). The skill's level gives no extra items. A skill's overall proficiency (0-100%) is the
+  proficiency earned on its nodes, each counting up to an even share of 400 hours of work, so 100% takes about 400 hours
+  (less with speed boosts) in every skill, however many nodes it has, and needs every node; a node's own level goes on
+  to 99 past its share. It unlocks bonuses for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
   - Practitioner (40): claim it with a rank item another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
@@ -53,7 +57,7 @@ and, at 99, gloves with a perk of their own.
   after Surplus 10): +1% double output a level, from 2M, ×1.2. A first level costs about 1-5 hours of late earnings.
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP; each swings on their own, so a thieving worker who
   gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
-  keeps gathering at 25% speed on one node while you do something else.
+  keeps gathering at 25% speed on one node while you do something else (wells and skilling potions don't help a foreman: a trip uses none).
 - **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
@@ -86,34 +90,37 @@ and, at 99, gloves with a perk of their own.
 - **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
 - **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Archery), robes from cloth and glyphs
   (Crafting, Sorcery).
-- **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets.
+- **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
 - **Arcana**: glyphs (Inscription) → wells that other skills drink from, and alchemy that turns cheap materials into rarer ones. With Settings → Effects → Living light backdrops on, the sanctum is redrawn and comes alive: a rose window pours a pillar of light onto a turning rune circle with a golden orrery floating over it, glyph stones orbit the light and sparks spiral up it, stained glass throws moonlight across the floor, floating candles bob, a grimoire's page turns, a great crystal pulses and violet fire dances in a brazier.
 
 ## Gathering skills
+The scenes described for each skill are the landscape view. On a phone held upright, each skill page shows a simple
+tall picture behind its list instead, on purpose: the layered, animated scenes (Farming's farm, Sailing's harbour and
+the rest) stay landscape-only.
 - **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there and in the scene (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day. With Settings → Effects → Living light backdrops on, each tree's forest comes alive too: the trees and grass sway with gusts, light beams breathe over dappled ground, specks glint in the light, and the tree's own touches move (mist in the willow and yews, fireflies in the royal oak, silverbark, old growth yew and elderwood, falling leaves in the oak and maple); the birch and silverbark trunks sit under their leaves.
-- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks; a swing takes 2.9s (Copper) to 13s (Fallen Star). Each metal's rock opens at its bar's level With Settings → Effects → Living light backdrops on, the tunnel comes alive: each lantern's warm light flickers and sways, timber props frame the rock, ore glints in the light, smoke curls from the lanterns, dust drifts, water drips into a rippling puddle; the ore cart still rolls past.
+- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks; a swing takes 2.9s (Copper) to 13s (Fallen Star). Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
   Gem rocks give a gem every swing: amethyst 4.35s, sapphire 5.05s, emerald 5.8s, ruby 6.5s, diamond 7.2s.
-  Coal isn't an ore: the Coal Rock is quick (2.9s) and cheap (3 coins) and gives the least XP per hour at its level.
+  Coal isn't an ore: the Coal Rock is quick (2.9s) and cheap (3 coins) and gives the least XP per hour at its level. With Settings → Effects → Living light backdrops on, the tunnel comes alive: each lantern's warm light flickers and sways, timber props frame the rock, ore glints in the light, smoke curls from the lanterns, dust drifts, water drips into a rippling puddle; the ore cart still rolls past.
 - **Fishing**: 12 fish by water (coast, river, lake); a cast takes 3.95s (Shrimp) to 13.7s (Leviathan's Pool). Its scene follows the time of day like Woodcutting's, the sun or moon leaving a path on the water. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day. With Settings → Effects → Living light backdrops on, the open water comes alive: the surface ripples, sun rays sway, light plays over the bed, bubbles rise, a far shoal circles and seagrass sways. Each spot's own water then fades in, alive too: the coast's kelp and rippling light on the sand, the lake's swaying reeds and light round the lily pads, the river's current and fluttering weed, the deep's glowing life, jellyfish and marine snow; its fish swim over it. Tap the water (not a card) and bubbles come out there, wobble up and pop at the surface.
 - **Foraging**: flax, cotton, feathers, raw food; a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its scene you kneel at the plant with a basket on your back, cut with a sickle and toss each pick over your shoulder; the basket fills as you go. Its meadow scene follows the time of day like Woodcutting's (Mining doesn't: it's underground). Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, which fades in while you forage it: a flax meadow, a country lane of berry, cotton or sunfruit bushes, a blossoming hedge, the henhouse yard, a mushroom ring in old woods, a sea of flax, a sea cliff of nests, a reedy marsh of herbs, a glowing hollow at night, a misty silver thicket and a starlit glade. You kneel in that same place in the work scene above. Both follow the time of day. Settings → Effects → Living light backdrops makes Woodcutting's forest and this tent come alive (light and fog, wind in the pines and grass, a swinging lantern, drifting dust and fireflies); off by default. It brings each plant's place alive too: flax and grass ripple in the wind, hedges stir, butterflies flutter, birds flap and glide, fireflies blink, mist drifts, the sun's light breathes with a gust of light over the ground; hens peck about the henhouse yard, motes drift down the mushroom ring's shaft of light, the sea glints below the cliff, glowcaps pulse as their spores rise, silver leaves fall through the thicket's fog and a shooting star crosses the starbloom glade.
-- **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself, With Settings → Effects → Living light backdrops on, the farm is redrawn in living light: lit by the sun or moon where it stands, cloud shadows sliding over the fields by day, a gust of light through the wheat, dawn mist, the windows and gate lantern lighting the land after dusk, pollen and butterflies by day and fireflies at night; it follows the time of day by blending dawn, day, dusk and night. The cow, crow and passing birds visit only the still farm.
+- **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
   other farms (weeds, a wage or vegetables). The compost bin (an icon top right of the farm scene) turns
   5 Weeds or 3 Burnt Food into 1 compost (the shop also sells it under Supplies, 15 coins each); with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
-  1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring.
-- **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every With Settings → Effects → Living light backdrops on, the barn is redrawn in living light: lit by the doorway, by window shafts that pool on the straw and by the lanterns from dusk to dawn, with dust glinting in the light and flies round the animals; it follows the time of day by blending dawn, day, dusk and night, and the cat and swallow carry on as before.
+  1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring. With Settings → Effects → Living light backdrops on, the farm is redrawn in living light: lit by the sun or moon where it stands, cloud shadows sliding over the fields by day, a gust of light through the wheat, dawn mist, the windows and gate lantern lighting the land after dusk, pollen and butterflies by day and fireflies at night; it follows the time of day by blending dawn, day, dusk and night. The cow, crow and passing birds visit only the still farm.
+- **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
   10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
   Behind the pens is the inside of a barn: cows at a hay rack, pigs in the mud, sheep, hens on a roost, all moving; hay
   lofts, the big door open on the yard (a dirt path, trees) and a ginger cat that dozes on one loft, crosses the shelf
   over the door to its bowl on the other (looks around, eats, licks a paw) and goes back; a swallow darts under the
-  rafters. It follows the time of day: the sky in the door and windows, the light through them, the lanterns lit at night.
+  rafters. It follows the time of day: the sky in the door and windows, the light through them, the lanterns lit at night. With Settings → Effects → Living light backdrops on, the barn is redrawn in living light: lit by the doorway, by window shafts that pool on the straw and by the lanterns from dusk to dawn, with dust glinting in the light and flies round the animals; it follows the time of day by blending dawn, day, dusk and night, and the cat and swallow carry on as before.
 - **Sailing**: start on the quay with dock chores for a wage (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4 (now and then a tip), Loading the Ship 6, Tarring the Hull 8; behind the list a merchant ship stays moored at a busy pier, a gangplank up to its deck, kegs and crates stacked, while a deckhand in a red cap does the chore: scrubbing on deck, coiling rope by a bollard, pouring ale into a keg, hauling a crate up on the yard's tackle, brushing tar along the hull), then crew other ships for a wage (Harbour Ferry 10, Fishing Boat 15, Merchant Ship 25), then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland). Start a voyage and it casts off, unfurls its sails and heads out; the harbour slides out as that voyage's open sea slides in (the harbour's far side, a fishing fleet, a sea lane, cliffs, palm islets, river banks, misty peaks, a storm at the Edge of the Map) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the sailing scene above both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster).
 - **Thieving**: pickpockets, chests, break-ins, heists. With Settings → Effects → Living light backdrops on, the alley
   behind the job list is redrawn at night and comes alive (laundry swaying, a creaking sign, a flickering lantern, rippling
@@ -343,12 +350,12 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   Souls sell for 40 coins each.
 
 ## Goals and collection
-- **Pets**: one per skill, about one per 30 hours of training it; +3% XP in that skill. On the Pets panel, a found pet
+- **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet
   can be trained with coins: three levels (10,000, 50,000, 250,000), each +1% XP, up to +6%. Training never makes
   pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
-- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
+- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. A login streak raises rewards up to
   double at 11 days.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the

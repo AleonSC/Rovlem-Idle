@@ -245,7 +245,29 @@ namespace Lemrov.Save
                 // v24 -> v25: Construction is learned at the Abandoned Shack (Shack.cs). Anyone who already trained it or
                 // furnished a house keeps it: the shack counts as explored and fully repaired.
                 [24] = ShackForBuilders,
+                // v25 -> v26: node proficiency is earned faster (99 in GameRules.NodeProficiencyHours). Old XP scales by
+                // the same factor, as if it had been earned at the new rate: node levels rise, the skill's percent stays.
+                [25] = FasterNodeProficiency,
             };
+
+        /// <summary>v25 -> v26: every node's proficiency XP times the new rate over the old one.</summary>
+        static void FasterNodeProficiency(Dictionary<string, object> d)
+        {
+            double k = GameRules.ProficiencyXpPerSecond / GameRules.OldProficiencyXpPerSecond;
+            var skills = Json.GetObject(d, "skills");
+            if (skills == null) return;
+            foreach (var kv in skills)
+            {
+                var prof = Json.GetObject(kv.Value as Dictionary<string, object>, "proficiency");
+                if (prof == null) continue;
+                foreach (var key in new List<string>(prof.Keys))
+                {
+                    var v = prof[key];
+                    double xp = v is long ? (long)v : v is double ? (double)v : 0;
+                    prof[key] = xp * k;
+                }
+            }
+        }
 
         /// <summary>v24 -> v25: a save with Construction XP or a furnished house gets the Abandoned Shack explored and repaired.</summary>
         static void ShackForBuilders(Dictionary<string, object> d)

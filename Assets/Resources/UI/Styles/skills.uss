@@ -55,10 +55,8 @@
 .scene-popup-rise { translate: 0 -44px; opacity: 0; }
 .scene-popup-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
 .scene-popup-doubled .scene-popup-text { font-size: 22px; }
-.scene-popup-x2 {
-    margin-left: 4px; padding: 0 5px; border-radius: 4px;
-    background-color: var(--gold); color: var(--bg-deep);
-    font-size: 14px; -unity-font-style: bold;
+.scene-popup-x2 { /* Banner.Tag: a square gold tag */
+    margin-left: 5px; height: 18px; padding: 0 6px; font-size: 12px; letter-spacing: 1.5px; -unity-text-align: middle-center;
 }
 /* A gold burst behind a doubled loot pop-up (WorkScene.Popup): grows and fades. */
 .scene-popup-spark {
@@ -119,23 +117,30 @@
 /* The skill's pet beside the player (WorkScene.SyncPet): a 32px sprite at 2x, turned to face the work, in the empty
    space left of the player frame. Its hop is set in code (translate). */
 .scene-pet { position: absolute; left: -34px; bottom: 2px; width: 64px; height: 64px; scale: -1 1; }
-/* Pet found / skill achievement banner across the top of the scene (WorkScene.Banner). */
+/* Pet found / achievement / proficiency banner across the top of the scene (WorkScene.ShowBanner, mockups/scene-banner):
+   a banner card (square, tone edge) with the icon in a frame, "◆ HEADING ◆" in small caps, the name on a small plank
+   and a detail line. The tone (gold, pet, steel) colours the edge, the frame and the heading. */
 .scene-banner {
-    position: absolute; left: 50%; top: 10px; translate: -50% 0;
-    flex-direction: row; align-items: center; padding: 6px 14px 6px 8px; border-radius: 10px; border-width: 2px;
+    position: absolute; left: 50%; top: 8px; translate: -50% 0;
+    flex-direction: row; align-items: center; padding: 7px 14px 7px 7px;
     background-color: var(--scrim-panel); border-color: var(--gold);
     transition-property: translate, opacity; transition-duration: 1.2s, 0.8s; transition-delay: 1.8s, 2.2s; transition-timing-function: ease-in;
 }
 .scene-banner-rise { translate: -50% -30px; opacity: 0; }
-.scene-banner-pet { border-color: var(--pet); }
-.scene-banner-icon { width: 40px; height: 40px; margin-right: 8px; }
-.scene-banner-text { flex-direction: column; }
-.scene-banner-head { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); }
-.scene-banner-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
-.scene-banner-pet .scene-banner-name { color: var(--pet); }
+.scene-banner-frame { width: 48px; height: 48px; margin-right: 10px; }
+.scene-banner-text { align-items: center; }
+.scene-banner-head { align-items: center; margin-bottom: 3px; }
+.scene-banner-gem { margin: 0 6px; }
+.scene-banner-head-text { margin: 0; padding: 0; font-size: 10px; -unity-font-style: bold; letter-spacing: 2.5px; color: var(--gold); }
+.scene-banner-plank { min-width: 140px; }
+.scene-banner-detail { margin: 3px 0 0 0; padding: 0; font-size: 11px; color: var(--text); white-space: nowrap; }
+.scene-banner-pet, .scene-banner-pet > .scene-banner-frame { border-color: var(--pet); }
+.scene-banner-pet .scene-banner-head-text { color: var(--pet); }
+.scene-banner-pet .scene-banner-gem { background-color: var(--pet); }
 /* A proficiency milestone (WorkScene.OnProficiency): steel, like the proficiency bar. */
-.scene-banner-proficiency { border-color: var(--steel); }
-.scene-banner-proficiency .scene-banner-name { color: var(--steel-light); }
+.scene-banner-proficiency, .scene-banner-proficiency > .scene-banner-frame { border-color: var(--steel); }
+.scene-banner-proficiency .scene-banner-head-text { color: var(--steel-light); }
+.scene-banner-proficiency .scene-banner-gem { background-color: var(--steel); }
 
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
@@ -296,7 +301,7 @@
 .map-info-gives-text { font-size: 12px; white-space: normal; color: var(--text-dim); margin: 0; padding: 0; }
 .map-info-gap { flex-grow: 1; }
 .ribbon.map-info-ribbon { width: auto; height: 54px; margin: 0 6px 4px 6px; flex-shrink: 0; }
-.ribbon.map-info-ribbon > .btn { font-size: 17px; letter-spacing: 4px; }
+.ribbon.map-info-ribbon > .btn { font-size: 16px; letter-spacing: 4px; }
 .ribbon.map-info-ribbon.long > .btn { font-size: 15px; letter-spacing: 2px; }
 .map-info-hint { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; margin-bottom: 6px; }
 .app .btn.map-info-queue { align-self: center; margin: 2px 0 0 0; }
@@ -347,7 +352,7 @@
    (SkillPanel.Lend; the folds stay hidden), Proficiency its unlocks (SkillProficiencyWindow). */
 .skill-header { align-items: stretch; margin-bottom: 14px; }
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.skill-header > .side-fold { display: none; }
+.skill-header > .rank-bar { display: none; } /* holds the Ranks popup's body while it is shut */
 /* Minimize (SkillPanel.HeaderFoldButton, top right; a square fold box like the group headers'): the header shrinks
    to the skill name, level and xp bar. */
 .app .skill-panel .skill-header > .btn.header-fold-btn { position: absolute; top: 0; right: 0; width: 30px; height: 22px; margin: 0; }
@@ -474,27 +479,6 @@
 }
 .header-rank-btn.ready > .header-ready-glow, .header-rank-btn.ready > .header-ready-mark { display: flex; }
 /* A fold's contents lent to a popup (SkillPanel.Lend): always shown, the popup title replaces the fold's. */
-.fold-popup .side-fold-body { display: flex; padding: 0; }
-.fold-popup .side-fold-title { display: none; }
-
-/* Ui.SideFold (ranks): a tab on the left edge folds the box sideways to just the tab (caret points back out). */
-.side-fold {
-    flex-direction: row; flex-shrink: 0; min-height: 80px; overflow: hidden;
-    border-width: 1px; border-color: var(--border); border-radius: 6px; background-color: var(--panel);
-}
-.side-fold.open { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
-.side-fold-tab { width: 24px; flex-shrink: 0; align-items: center; padding-top: 6px; background-color: var(--panel-2); }
-.side-fold-tab:hover { background-color: var(--panel-hover); }
-.side-fold.open > .side-fold-tab { border-right-width: 1px; border-color: var(--border); }
-.side-fold-caret { rotate: 180deg; transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic; }
-.side-fold.open .side-fold-caret { rotate: 0deg; }
-.side-fold-label {
-    position: absolute; left: 50%; top: 58%; translate: -50% -50%; rotate: 270deg;
-    font-size: 10px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; white-space: nowrap;
-}
-.side-fold-body { display: none; flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 6px 10px; }
-.side-fold.open > .side-fold-body { display: flex; }
-.side-fold-title { font-size: 13px; color: var(--gold); -unity-font-style: bold; margin-bottom: 2px; flex-grow: 1; }
 
 /* The About window (Widgets/SkillAbout.cs): the skill in broad strokes, its Uses / Feeds into chips, then
    "Your bonuses" tiles (total on the right, a bar split by source, the sources under it). */
@@ -542,7 +526,6 @@
 .about-stat-source-value { font-size: 12px; -unity-font-style: bold; color: var(--text); padding: 0; margin: 0; }
 .about-stat-note { font-size: 12px; color: var(--text-faint); -unity-font-style: italic; white-space: normal; padding: 0; margin: 7px 0 0 0; }
 .src-shop { background-color: var(--gold); }
-.src-level { background-color: var(--good); }
 .src-prof { background-color: var(--steel); }
 .src-gear { background-color: var(--gold-pale); }
 .src-blessing { background-color: var(--stature); }
@@ -1033,7 +1016,11 @@
 .loot-head { align-items: center; justify-content: center; padding: 4px 6px; }
 .loot-head:hover { background-color: var(--panel-hover); }
 .loot-title { font-size: 13px; color: var(--text); -unity-font-style: bold; margin-right: 5px; }
-.loot-caret { font-size: 12px; color: var(--gold); transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic; }
+/* The fold caret: Art/Ui/chevron_right (8x12), tinted gold; turns down when open. */
+.loot-caret {
+    width: 8px; height: 12px; flex-shrink: 0; -unity-background-image-tint-color: var(--gold);
+    transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
+}
 .loot-table.open .loot-caret { rotate: 90deg; }
 .loot-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
 .loot-table.open .loot-list, .loot-table.folding .loot-list { display: flex; } /* folding: FoldMotion closing */
@@ -1512,9 +1499,11 @@
 .well-bar > .bar-fill { border-radius: 0; background-color: var(--steel); opacity: 0.6; }
 .well-bar.full { border-color: var(--gold); }
 .well-bar-text { position: absolute; left: 0; right: 0; font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center; color: var(--text); }
-.app .btn.slot-btn.well-btn { right: auto; }
+/* Wells' slot icons: a row top left of the scene (bottom left on the map), 8px apart. */
+.well-slots { position: absolute; top: 10px; left: 10px; flex-direction: row; }
+.map-scene .well-slots { top: auto; bottom: 12px; }
+.app .well-slots .btn.slot-btn.well-btn { position: relative; top: auto; right: auto; margin: 0 8px 0 0; }
 .slot-btn.well-btn .slot-btn-bar > .bar-fill { background-color: var(--steel-light); }
-.map-scene .btn.slot-btn.well-btn { top: auto; bottom: 12px; }
 .well-popup-body { min-width: 300px; max-width: 380px; }
 .well-popup-body > .well-bar { height: 22px; margin-top: 8px; }
 .well-info { font-size: 13px; margin-top: 6px; color: var(--text); white-space: normal; }
@@ -1577,7 +1566,7 @@
 .ribbon.small.rank-item-ribbon > .ribbon-tail { top: 5px; width: 16px; height: 18px; }
 .ribbon.small.rank-item-ribbon > .ribbon-tail.left { left: -4px; }
 .ribbon.small.rank-item-ribbon > .ribbon-tail.right { right: -4px; }
-.app .ribbon.small.rank-item-ribbon > .btn { left: 8px; right: 8px; bottom: 5px; font-size: 10px; letter-spacing: 2px; }
+.app .ribbon.small.rank-item-ribbon > .ribbon-face { left: 8px; right: 8px; bottom: 5px; font-size: 10px; letter-spacing: 2px; }
 .node-card.rank-item .node-status { bottom: 28px; }
 .rank-item-seal {
     position: absolute; right: 9px; top: 40px; width: 28px; height: 28px; rotate: 45deg;
@@ -1592,3 +1581,10 @@
 .node-card.rank-claimed .rank-item-plank, .node-card.rank-claimed .rank-item-seal { opacity: 0.55; }
 .node-card.rank-claimed .rank-item-seal { background-color: var(--panel-3); }
 .node-card.folded .rank-item-ribbon, .node-card.folded .rank-item-seal, .node-card.folded .rank-item-plank { display: none; }
+
+/* Square buttons on skill pages and the popups they open (the banner kit is square, like .combat-panel .btn). Rules
+   that shape a button on purpose (.app .btn.slot-btn) are more specific and still win. */
+.skill-panel .btn,
+.overtime-popup .btn, .compost-popup .btn, .choose-popup .btn, .censer-popup .btn, .tea-popup .btn, .well-popup .btn,
+.devotion-popup .btn, .skilltree-popup .btn, .about-popup .btn, .rank-popup .btn, .skill-prof-popup .btn,
+.node-prof-popup .btn, .food-popup .btn, .fold-popup .btn { border-radius: 0; }

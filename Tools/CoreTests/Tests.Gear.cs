@@ -958,11 +958,14 @@ static partial class Tests
         // Offline (one big tick) spends the same as many small ones, across totems in the stack.
         var big = NewGame(); var small = NewGame();
         foreach (var x in new[] { big, small }) { x.State.Bank.Add("totem_willow", 2); x.Equip("totem_willow"); x.StartSkill("mining", "rock_copper", out why); }
-        double actions = 1200 * content.Node("mining", "rock_copper").ActionSeconds; // 1200 actions: the first willow totem (1000) and 200 of the second
+        // 1200 actions (the first willow totem's 1000 and 200 of the second), ending mid-action so float rounding can't
+        // decide whether the last one lands; both games get exactly the same total time.
+        double actions = 1200.5 * content.Node("mining", "rock_copper").ActionSeconds;
         big.Tick(actions);
-        for (int i = 0; i < actions; i++) small.Tick(1);
+        double left = actions;
+        while (left > 0) { double dt = Math.Min(1, left); small.Tick(dt); left -= dt; }
         Check(Totems.Stack(big.State, P1).Count == 1 && Totems.Stack(big.State, P1).Charges == Totems.Stack(small.State, P1).Charges
-              && Math.Abs(big.State.Skill("mining").Xp - small.State.Skill("mining").Xp) < 1e-6, "offline path matches");
+              && Math.Abs(big.State.Skill("mining").Xp - small.State.Skill("mining").Xp) < 1e-6, "offline path matches: " + Totems.Stack(big.State, P1).Charges + " vs " + Totems.Stack(small.State, P1).Charges);
     }
 
     static void PocketMigration()

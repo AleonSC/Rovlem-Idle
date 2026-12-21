@@ -212,7 +212,7 @@ namespace Lemrov
         public static int ClaimState(Game g, SkillDef skill, RankDef rank)
         {
             if (Of(g.State, skill.Id) >= rank.Index) return 2;
-            return Next(g.Content, g.State, skill.Id) == rank && g.CanClaimRank(skill.Id) == null ? 1 : 0;
+            return Next(g.Content, g.State, skill.Id) == rank && Claimable(g.Content, g.State, skill.Id) ? 1 : 0; // no reason text: this runs every frame
         }
     }
 }

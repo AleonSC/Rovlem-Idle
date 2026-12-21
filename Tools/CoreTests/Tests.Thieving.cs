@@ -72,7 +72,7 @@ static partial class Tests
         // Stealth on a mark: level + proficiency of that mark + the stealth gear you wear.
         var g = NewGame();
         g.State.Skill("thieving").Xp = XpTable.XpForLevel(30);
-        g.State.Skill("thieving").ProficiencyXp["npc_farmer"] = XpTable.XpForLevel(20);
+        g.State.Skill("thieving").ProficiencyXp["npc_farmer"] = ProficiencyCurve.XpForLevel(20);
         Check(g.StealthOn(farmer) == 50 && g.StealthOn(noble) == 31, "level + this mark's proficiency: " + g.StealthOn(farmer) + ", " + g.StealthOn(noble));
         g.State.Bank.Add("burlap_hood", 1);
         g.State.Bank.Add("eelskin_gloves", 1);
@@ -161,7 +161,7 @@ static partial class Tests
 
         // A farmer run with a mastered mark: finds the hood once, never a second.
         g.State.Skill("thieving").Xp = XpTable.XpForLevel(99);
-        g.State.Skill("thieving").ProficiencyXp["npc_farmer"] = XpTable.XpForLevel(99);
+        g.State.Skill("thieving").ProficiencyXp["npc_farmer"] = ProficiencyCurve.XpForLevel(99);
         string why;
         Check(g.StartSkill("thieving", "npc_farmer", out why), "start: " + why);
         Check(g.TheftChance(farmer) == 1.0, "mastered farmer never fails");

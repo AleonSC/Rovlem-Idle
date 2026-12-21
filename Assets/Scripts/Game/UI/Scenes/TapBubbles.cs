@@ -147,8 +147,7 @@ namespace Lemrov.Unity.UI
                     b.ShownR = r;
                 }
                 b.ShownX = sx; b.ShownY = sy;
-                b.El.style.left = offX + sx * scale;
-                b.El.style.top = offY + sy * scale;
+                SceneKit.Move(b.El, offX + sx * scale, offY + sy * scale); // by translate: no layout pass
                 Ui.Show(b.El, true);
             }
         }

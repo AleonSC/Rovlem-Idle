@@ -91,7 +91,7 @@ namespace Lemrov.Unity.UI
             stage = Ui.Div("scene-stage", "combat-stage");
             Root.Add(stage);
 
-            player = Ui.Div("combat-fighter");
+            player = Motion.Dynamic(Ui.Div("combat-fighter"));
             playerSprite = new AnimSprite(FramePx, "combat-sprite", "combat-layer");
             player.Add(playerSprite);
             for (int i = 0; i < gearSprites.Length; i++)
@@ -107,7 +107,7 @@ namespace Lemrov.Unity.UI
             player.Add(playerSplats);
             stage.Add(player);
 
-            monster = Ui.Div("combat-fighter", "combat-monster");
+            monster = Motion.Dynamic(Ui.Div("combat-fighter", "combat-monster"));
             monsterSprite = new AnimSprite(FramePx, "combat-sprite");
             monsterSprite.pickingMode = PickingMode.Position; // for its hover card
             HoverCard.Attach(monsterSprite, () =>
@@ -121,7 +121,7 @@ namespace Lemrov.Unity.UI
             monster.Add(monsterSplats);
             stage.Add(monster);
 
-            shot = Ui.Div("combat-shot");
+            shot = Motion.Dynamic(Ui.Div("combat-shot"));
             shot.pickingMode = PickingMode.Ignore;
             stage.Add(shot);
             popups = Ui.Div("scene-popups");
@@ -426,8 +426,7 @@ namespace Lemrov.Unity.UI
             else if (ca == null) ShowPlayer(7 + (int)(idleT * 2f) % 2);
             else ShowPlayer(AttackFrame(pAtk, pTravel, alive ? ca.PlayerSwing01 : 0));
             float pOff = (pDashes ? Lunge(pAtk, reach) : 0) - Knock(pKnock, 10f);
-            player.style.left = px;
-            player.style.translate = new Translate(pOff, 0);
+            Motion.Move(player, px + pOff, 0); // by translate (USS left 0): no layout pass
 
             // Monster: idle, wind up with its swing and lunge, hit, death, then fade back in on respawn.
             LoadMonster(ca != null ? ca.Monster.Id : IdleArea != null && IdleArea.MonsterIds.Count > 0 ? IdleArea.MonsterIds[0] : null);
@@ -444,8 +443,7 @@ namespace Lemrov.Unity.UI
                 monsterSprite.Play(mIdle, 3f, true);
             monsterSprite.Tick(dt);
             float mOff = -Lunge(mAtk, reach) + Knock(mKnock, 12f);
-            monster.style.left = mx;
-            monster.style.translate = new Translate(mOff, 0);
+            Motion.Move(monster, mx + mOff, 0);
             monster.style.opacity = ca == null ? 0.35f
                 : mState == MonsterState.Gone && !alive ? Smooth(((float)ca.Respawn01 - 0.6f) / 0.4f) * 0.6f : 1f;
 
@@ -456,7 +454,7 @@ namespace Lemrov.Unity.UI
             {
                 shot.EnableInClassList("combat-shot-magic", shotMagic);
                 float from = px + PlayerBody + 50f, to = mx + MonsterBody - 20f;
-                shot.style.left = from + (to - from) * (shotT / ShotSeconds);
+                Motion.Move(shot, from + (to - from) * (shotT / ShotSeconds), 0);
             }
 
             // The enemy's nameplate (yours is the Combat panel's bar).

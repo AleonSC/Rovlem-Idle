@@ -126,10 +126,10 @@ namespace Lemrov.Unity.UI
                 words.Add(Ui.Text(Format.Compact(n) + " in bank  ·  makes up to " + Format.Compact(batches), "small", "compost-pick-have"));
                 pick.Add(words);
                 var id2 = picked;
-                var one = Ui.Btn("ADD 1", () => { Made(game.MakeCompost(id2, 1)); build(); }, "btn-small");
+                var one = Ui.Btn("Add 1", () => { Made(game.MakeCompost(id2, 1)); build(); }, "btn-small");
                 one.SetEnabled(batches > 0);
                 pick.Add(one);
-                var max = Ui.Btn("ADD ALL", () => { Made(game.MakeCompost(id2, batches)); build(); }, "btn-small", batches > 0 ? "btn-primary" : "btn-secondary");
+                var max = Ui.Btn("Add all", () => { Made(game.MakeCompost(id2, batches)); build(); }, "btn-small", batches > 0 ? "btn-primary" : "btn-secondary");
                 max.SetEnabled(batches > 0);
                 pick.Add(max);
             };

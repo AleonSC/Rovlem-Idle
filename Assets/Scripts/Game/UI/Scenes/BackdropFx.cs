@@ -64,7 +64,7 @@ namespace Lemrov.Unity.UI
         float cartX, cartWait;
         bool cartOn;
         float scale = -1, offX, offY;
-        float cartWarmShown = -1;
+        float cartWarmShown = -1, cartTop;
 
         /// <summary>Null when the skill's scene has no animations (or its strips are missing).</summary>
         public static BackdropFx For(VisualElement backdrop, string skillId)
@@ -212,15 +212,10 @@ namespace Lemrov.Unity.UI
         /// night off: the day look), in 1/64 steps so they are restyled only when it changes.</summary>
         void TintByHour()
         {
-            var tint = dayTint[DayLight.Day];
-            int mode = Settings.DayNight;
-            if (mode != Settings.DayNightOff)
-            {
-                int a, b;
-                float t;
-                DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
-                tint = Color.Lerp(dayTint[a], dayTint[b], t);
-            }
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
+            var tint = Color.Lerp(dayTint[a], dayTint[b], t);
             tint = new Color(Mathf.Round(tint.r * 64f) / 64f, Mathf.Round(tint.g * 64f) / 64f, Mathf.Round(tint.b * 64f) / 64f, 1f);
             if (tint == tintShown) return;
             tintShown = tint;
@@ -263,8 +258,7 @@ namespace Lemrov.Unity.UI
             if (px == w.ShownX && py == w.ShownY) return;
             w.ShownX = px;
             w.ShownY = py;
-            w.El.style.left = offX + (px - w.AX) * scale;
-            w.El.style.top = offY + (py - w.AY) * scale;
+            SceneKit.Move(w.El, offX + (px - w.AX) * scale, offY + (py - w.AY) * scale);
         }
 
         void SpawnEmber(Ember e)
@@ -291,12 +285,9 @@ namespace Lemrov.Unity.UI
             if (px == e.ShownX && py == e.ShownY) return;
             e.ShownX = px;
             e.ShownY = py;
-            e.El.style.left = offX + px * scale;
-            e.El.style.top = offY + py * scale;
+            SceneKit.Move(e.El, offX + px * scale, offY + py * scale);
         }
 
-        /// <summary>The backdrop draws its scene at <paramref name="scale"/> with its left edge at <paramref name="left"/>
-        /// (element px), still bottom-aligned: SkillPanel.AlignLavaShaft. Until called, USS cover is assumed.</summary>
         /// <summary>Tints the loops and walkers with a colour from outside (SkillPanel.LightWater gives the living light
         /// loops the hour's tint, as the still scene behind them gets). Change-only; a spec's daytint, if any, wins.</summary>
         public void Tint(Color tint)
@@ -307,6 +298,8 @@ namespace Lemrov.Unity.UI
             foreach (var w in walkers) w.El.style.unityBackgroundImageTintColor = tint;
         }
 
+        /// <summary>The backdrop draws its scene at <paramref name="scale"/> with its left edge at <paramref name="left"/>
+        /// (element px), still bottom-aligned: SkillPanel.AlignLavaShaft. Until called, USS cover is assumed.</summary>
         public void Place(float scale, float left)
         {
             placedScale = scale;
@@ -341,8 +334,7 @@ namespace Lemrov.Unity.UI
             if (x == b.ShownX && y == b.ShownY) return;
             b.ShownX = x;
             b.ShownY = y;
-            b.El.style.left = offX + x * scale;
-            b.El.style.top = offY + (y - BookPx / 2) * scale;
+            SceneKit.Move(b.El, offX + x * scale, offY + (y - BookPx / 2) * scale);
         }
 
         void TickCart(float dt)
@@ -367,7 +359,7 @@ namespace Lemrov.Unity.UI
             }
             if (x == cartShown) return;
             cartShown = x;
-            cart.style.left = offX + x * scale;
+            SceneKit.Move(cart, offX + x * scale, cartTop);
             int frame = ((x + 300) / 3) % 2; // the wheels turn every 3 px
             if (frame != cartFrame) { cartFrame = frame; cart.Show(cartClip, frame); }
             // Lantern light warms the cart as it passes under (the scene's lamps are baked into the backdrop).
@@ -385,10 +377,14 @@ namespace Lemrov.Unity.UI
         /// centred, bottom-aligned). False until the backdrop has a size.</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            float s = placedScale > 0 ? placedScale : Math.Max(w / SceneW, h / SceneH);
-            float ox = placedScale > 0 ? placedX : (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            float s, ox, oy;
+            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return false;
+            if (placedScale > 0) // drawn at a set scale and left edge (Place), still bottom-aligned
+            {
+                oy += SceneH * (s - placedScale);
+                s = placedScale;
+                ox = placedX;
+            }
             if (s == scale && ox == offX && oy == offY) return true;
             scale = s; offX = ox; offY = oy;
             foreach (var t in twinkles)
@@ -402,7 +398,7 @@ namespace Lemrov.Unity.UI
             {
                 cart.style.width = CartPx * s;
                 cart.style.height = CartPx * s;
-                cart.style.top = oy + (cartBottom - CartPx + 1) * s;
+                cartTop = oy + (cartBottom - CartPx + 1) * s;
                 cartShown = int.MinValue; // re-place it at the new scale
             }
             foreach (var b in books)

@@ -17,6 +17,52 @@ Entry format:
 - Why: the owner asked for one for Arcana that reworks the existing scene "to be more detailed and fancy", then approved the mockup ("Build and merge").
 - Rejected: none offered.
 
+## 2026-12-21: Node proficiency gets its own flatter curve
+- Decision: node proficiency levels on ProficiencyCurve, not the skill curve: the work to a level is
+  ((level − 1) / 98)^1.5 of the work to 99 (25 ~12h, 50 ~35h, 75 ~66h, 99 100h). 99 needs the same XP as before, so
+  saves need no further change. Combat styles' proficiency keeps the skill curve.
+- Why: with 99 at 100 hours the skill curve put 50 under an hour and 75 at ~9 hours, so the milestones (Cooking's burns
+  gone at 51, the speed steps) came almost at once; the owner chose "use a flatter curve for node proficiency".
+  Steepness 1.5 picked by Claude (1 = every level equal); easy to change (ProficiencyCurve.Steepness).
+
+## 2026-12-21: Node proficiency 99 takes 100 hours on any node
+- Decision: one node's proficiency reaches 99 after 100 hours of work on it (at base speed), the same on every node:
+  proficiency XP per second of action time goes up about 12x (3 to ~36.2). Old saves scale their node proficiency XP by
+  the same factor (save v26), as if earned at the new rate, so node levels rise and the skill's percent stays.
+- Why: 99 took ~1,200 hours per node; the owner chose "make node 99 take 100 hours". The skill's 100% stays 400 hours
+  (its node shares scale with the rate).
+- Consequence: on the skill curve early levels came too fast (50 in under an hour), so node proficiency got its own
+  flatter curve (next entry).
+
+## 2026-12-21: Phones (portrait) keep simple skill backdrops
+- Decision: in portrait each skill page shows its simple tall picture; the layered, animated landscape scenes
+  (Farming, Sailing, the work-scene loops) get no phone versions.
+- Why: "i wanted the portrait mode to have very simple images for simplicity sake".
+- Rejected: mocking up animated phone versions of Farming's and Sailing's scenes.
+
+## 2026-12-21: Work-scene banner and x2 tag in the banner kit (mockups/scene-banner)
+- Decision: build the mockup: the pet / achievement / proficiency banner becomes a banner card (framed icon, heading
+  in small caps between ◆ gems, the name on a small plank, a proficiency step's gain under it; tones kept), and the
+  loot pop-up's x2 a square gold tag.
+- Why: not given ("yes, build it").
+
+## 2026-12-21: Skill proficiency 100% takes 400 hours in every skill
+- Decision: a skill's overall proficiency reaches 100% after about 400 hours of work (at base speed), the same in every
+  skill. Built as an even share of that time per node: each node counts up to its share, so 100% needs every node but
+  not every node at 99 (node levels still go to 99 for their own bonuses).
+- Why: it took ~1,200 hours per node (13,000h for Woodcutting, 175,000h for Crafting), out of reach; the owner chose
+  "400h, same for every skill".
+- Rejected: scaling proficiency XP per node (would make node levels near-instant in big skills); a separate, flatter
+  proficiency curve.
+
+## 2026-12-21: Fix the skill rules the audit found
+- Decision: fix the audit's seven rule findings: overtime spent while tending, Husbandry time counted twice and its
+  Train daily filling itself, totem/potion XP without a charge, Construction proficiency capped by the shack repairs,
+  pets and wish orbs from every plot and animal, foremen getting wells' and potions' boosts, and the About window
+  missing potions. Tending now spends a totem charge and a potion dose like any action; the field and pens roll their
+  skill's pet on their time once and roll no wish orbs.
+- Why: not given ("fix rules 1-7").
+
 ## 2026-12-21: Foraging's plant scenes in living light (mockups/forage-scenes-living)
 - Decision: build all 13 plant scenes as living loops, each kept exactly as its still (same layout), with its pieces moving, per-pixel light and its own touches, played in place of the still while the setting is on (as the trees and fishing spots).
 - Why: the owner asked to "Do all foraging scenes as a mockup", then approved it ("Build and merge").

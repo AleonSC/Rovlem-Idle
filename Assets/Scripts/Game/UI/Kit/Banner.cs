@@ -113,8 +113,9 @@ namespace Lemrov.Unity.UI
         public static VisualElement Plank(string text, bool small, params string[] classes) { Label _; return Plank(text, small, out _, classes); }
 
         /// <summary>The main action as a gold ribbon: <paramref name="button"/> on two tails. Size the returned
-        /// element (class "ribbon" plus <paramref name="classes"/>).</summary>
-        public static VisualElement Ribbon(Button button, params string[] classes)
+        /// element (class "ribbon" plus <paramref name="classes"/>). A ribbon that is only a label (no action) takes a
+        /// Label with class "ribbon-face" instead, so the card keeps one gold main action.</summary>
+        public static VisualElement Ribbon(VisualElement button, params string[] classes)
         {
             var ribbon = Ui.Div(classes);
             ribbon.AddToClassList("ribbon");

@@ -257,6 +257,18 @@ namespace Lemrov
         public const double PreservePerProficiency = 0.001;
         /// <summary>Most a recipe's keep-materials chance can reach: at 100% materials would never run out.</summary>
         public const double PreserveCap = 0.8;
+        /// <summary>Hours of work (at base speed) that take a skill's overall proficiency to 100%, the same in every skill:
+        /// split evenly over its nodes, each counting up to its share (Proficiency.SkillPercent).</summary>
+        public const double SkillProficiencyHours = 400;
+        /// <summary>Hours of work (at base speed) on one node that take its proficiency from 1 to 99, the same on every
+        /// node: proficiency XP comes per second of action time (NodeDef.ProficiencyXpPerAction), so slow and fast
+        /// actions earn it alike.</summary>
+        public const double NodeProficiencyHours = 100;
+        /// <summary>Proficiency XP per second of action time before <see cref="NodeProficiencyHours"/> (save v25 and
+        /// older): the save migration scales old XP by the new rate over this.</summary>
+        public const double OldProficiencyXpPerSecond = 3;
+        /// <summary>Proficiency XP per second of action time: level 99 in <see cref="NodeProficiencyHours"/>.</summary>
+        public static double ProficiencyXpPerSecond { get { return ProficiencyCurve.XpForLevel(ProficiencyCurve.MaxLevel) / (NodeProficiencyHours * 3600.0); } }
 
         // Recipe pace (ContentDb.RecipePace): a recipe that uses gathered materials takes this many times as long as
         // gathering its inputs at the best base node open at its level, so at base an hour of gathering feeds this many

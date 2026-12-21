@@ -342,7 +342,7 @@ static partial class Tests
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
-        Run("Skills: overall proficiency is a percent of every node at 99", SkillProficiency);
+        Run("Skills: overall proficiency: 400h of work spread over every node, the same in every skill", SkillProficiency);
         Run("Skills: overall proficiency unlocks add xp, speed and extra resource", SkillProficiencyUnlocks);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
         Run("Farming: a tier of plots per rank; choose a crop your level allows, plant its seed, harvest by hand; unlock plots; trees regrow", FarmPlotsGrow);
@@ -353,6 +353,7 @@ static partial class Tests
         Run("Husbandry: needs fall, harvests every 10 minutes at the pen's happiness, empty slots don't count", PensHarvest);
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
         Run("Husbandry: the breeding pen: a pair of one kind may have a baby each harvest (free), now and then a rare", PensBreeding);
+        Run("Husbandry: tending spends no overtime, pen time counts once, no Train daily, pen harvests get no totem bonus", PensFairShare);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");

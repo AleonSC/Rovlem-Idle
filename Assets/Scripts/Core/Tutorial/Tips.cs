@@ -60,7 +60,7 @@ namespace Lemrov
                 case Proficiency:
                     foreach (var sk in s.Skills.Values)
                         foreach (var kv in sk.ProficiencyXp)
-                            if (XpTable.LevelForXp(kv.Value) >= ProficiencyAt) return true;
+                            if (ProficiencyCurve.LevelForXp(kv.Value) >= ProficiencyAt) return true;
                     return false;
                 case ClickSpeed: return s.CurrentAction != null && s.CurrentAction.Kind == ActionSave.KindSkill;
                 case Pets: return s.Pets.Count > 0;

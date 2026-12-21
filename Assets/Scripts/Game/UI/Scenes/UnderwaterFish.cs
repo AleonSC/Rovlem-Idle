@@ -145,8 +145,7 @@ namespace Lemrov.Unity.UI
                 int x = Mathf.RoundToInt(f.X), y = Mathf.RoundToInt(f.Y + 1.5f * Mathf.Sin(time * 2f + f.Phase));
                 if (!relaid && x == f.ShownX && y == f.ShownY && f.Right == f.ShownRight) continue;
                 f.ShownX = x; f.ShownY = y;
-                f.El.style.left = offX + x * scale;
-                f.El.style.top = offY + y * scale;
+                SceneKit.Move(f.El, offX + x * scale, offY + y * scale);
                 if (relaid || f.Right != f.ShownRight)
                 {
                     f.ShownRight = f.Right;
@@ -160,9 +159,8 @@ namespace Lemrov.Unity.UI
         /// bottom-aligned), as BackdropFx does. True when it changed (every fish is placed again).</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            float s = Math.Max(w / SceneW, h / SceneH), ox = (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            float s, ox, oy;
+            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return false;
             if (s == scale && ox == offX && oy == offY) return false;
             scale = s; offX = ox; offY = oy;
             foreach (var f in fish)

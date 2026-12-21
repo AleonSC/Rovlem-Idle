@@ -284,6 +284,8 @@ namespace Lemrov
             if (p.Needs[k] >= 100 - 1e-9) { p.Needs[k] = 100; p.Maxed[k] = true; }
             info.Xp = node.Xp * GameRules.TendXpShare;
             AddXp(node.SkillId, info.Xp);
+            SpendTotem(TotemKind.Skilling); // tending is an action like any other: it uses what boosts it
+            SpendPotion(PotionKind.Skilling);
             AddProficiencyXp(node.SkillId, node.Id, node.ProficiencyXpPerAction * GameRules.TendXpShare);
             State.Stats.Add(Stat.AnimalCare, 1);
         }
@@ -330,7 +332,14 @@ namespace Lemrov
             bool any = false;
             for (int i = 0; i < PenSlotCount && !any; i++) if (PenAnimal(i) != null) any = true;
             if (!any) { State.PenClock = Math.Min(State.PenClock + dt, GameRules.PenHarvestSeconds); return; }
-            State.Stats.Add(Stat.SkillSeconds(skill.Id), dt);
+            // "Time trained" counts the pens' time, and the pet rolls on it once however many animals there are, but not
+            // twice while you work this skill (the action counts and rolls it). Wish orbs come from what you're doing.
+            var working = current as SkillAction;
+            if (working == null || working.Skill != skill)
+            {
+                State.Stats.Add(Stat.SkillSeconds(skill.Id), dt);
+                RollPet(skill.Id, dt);
+            }
             double left = dt;
             for (int guard = 0; left > 1e-12 && guard < MaxHarvestsPerTick; guard++)
             {
@@ -390,7 +399,7 @@ namespace Lemrov
             var info = new ActionCompletedInfo { SkillId = baby.SkillId, NodeId = baby.Id, Xp = baby.Xp, Pen = GameRules.BreedTier * GameRules.PenSlotsPerTier, Bred = true, RareBirth = rare };
             GainItem(baby.Stock, 1);
             info.Gained.Add(new ItemStack(baby.Stock, 1));
-            AddXp(baby.SkillId, info.Xp);
+            AddXp(baby.SkillId, info.Xp, XpCharges.None);
             State.Stats.Add(Stat.AnimalsBred, 1);
             if (rare) State.Stats.Add(Stat.RaresBred, 1);
             if (ActionCompleted != null) ActionCompleted(info);
@@ -413,7 +422,7 @@ namespace Lemrov
         }
 
         /// <summary>One animal's harvest: its outputs' Min times share (rounded down; doubled on a proficiency proc), XP,
-        /// proficiency, pet and wish-orb rolls.</summary>
+        /// proficiency.</summary>
         void HarvestAnimal(int slot, NodeDef node, double share)
         {
             var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id, Xp = node.Xp * share, Pen = slot };
@@ -427,9 +436,8 @@ namespace Lemrov
                 info.Gained.Add(new ItemStack(d.ItemId, n));
             }
             CountAction(node, info.Doubled, false);
-            AddXp(node.SkillId, info.Xp);
+            AddXp(node.SkillId, info.Xp, XpCharges.None); // the pens' own clock: no totem or potion is used
             AddProficiencyXp(node.SkillId, node.Id, node.ProficiencyXpPerAction * share);
-            RollFinds(node.SkillId, null, GameRules.PenHarvestSeconds);
             if (ActionCompleted != null) ActionCompleted(info);
         }
     }

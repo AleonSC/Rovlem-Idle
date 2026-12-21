@@ -123,7 +123,7 @@ namespace Lemrov
         {
             var step = q.Steps[p.Step];
             InvalidateStats(); // quest steps open nodes and bosses; finished quests speed skills up
-            AddXp(SkillIds.Questing, step.Xp);
+            AddXp(SkillIds.Questing, step.Xp, XpCharges.None);
             State.Stats.Add(Stat.QuestSteps, 1);
             p.Step++;
             if (p.Step >= q.Steps.Count) Complete(q, p);
@@ -136,7 +136,7 @@ namespace Lemrov
         {
             p.Done = true;
             p.DoneUtc = Now();
-            AddXp(SkillIds.Questing, q.Xp);
+            AddXp(SkillIds.Questing, q.Xp, XpCharges.None);
             State.Stats.Add(Stat.QuestsDone, 1);
             Pay(q.Reward);
             var ch = Quests.Choice(q, p.Choice);
