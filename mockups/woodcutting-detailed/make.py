@@ -1,6 +1,6 @@
 """Mockup: the Woodcutting backdrop brought up to the detail of the combat style loops (mockups/style-backdrops).
 
-Same forest as today (art/tree_scenes.py: two layers of pines and round trees, light shafts, grass, mushrooms,
+Today's forest (art/tree_scenes.py) as pines only (the owner didn't like the round trees), light shafts, grass, mushrooms,
 fireflies), redrawn as a 4 s loop: light and fog summed in RGB and ordered-dithered onto a forest palette, depth in
 three layers (hazy far pines, mid trees with lit edges, ferns at the corners), and things that move: the canopy
 and grass sway in a passing gust, light shafts breathe with dust motes drifting in them, fog creeps along, leaves
@@ -73,8 +73,9 @@ def rgrad(top, bot):
 
 rng = random.Random("woodcutting-detailed")
 FAR = [(rng.randint(-10, W + 10), rng.randint(70, 84), rng.randint(40, 62)) for _ in range(34)]
-MID_PINES = [(rng.randint(0, W), rng.randint(112, 118), rng.randint(62, 92), rng.uniform(0, TAU)) for _ in range(12)]
-MID_ROUND = [(rng.randint(10, W - 10), rng.randint(110, 116), rng.randint(30, 40), rng.uniform(0, TAU)) for _ in range(6)]
+MID_PINES = [(i * W // 15 + rng.randint(-10, 10), rng.randint(112, 118), rng.randint(62, 92), rng.uniform(0, TAU))
+             for i in range(16)]  # spread evenly with a little jitter, so no gaps open
+MID_ROUND = []  # the owner didn't like the round trees: pines only
 SHAFTS = [(60, 26, 0.0), (150, 20, 0.3), (232, 30, 0.55), (318, 22, 0.15), (392, 18, 0.75)]  # top x, width, phase
 MUSHROOMS = [rng.randint(20, W - 20) for _ in range(9)]
 GRASS = [(x, rng.randint(2, 5), rng.choice(["#446a44", "#527c4c", "#64904e"])) for x in range(4, W - 4, 3)]
