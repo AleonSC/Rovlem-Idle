@@ -17,6 +17,11 @@ Entry format:
 - Why: the owner asked for it, then approved the mockup ("Build tap bubbles").
 - Rejected: none offered.
 
+## 2026-12-21: Buy cards for shop supplies and the Trading Post (canvas mockup "Compost shop card mockup")
+- Decision: one card for buying by the amount: name on a plank at the top; picture with the price (coin) and bank count (chest) in boxes joined to its sides; ×1/×10/×50/×100/×500 with the picked one highlighted; a full-width Custom bar that turns into the number box; Buy at the bottom reading "Buy - <price>" (no amount: the highlighted button shows it). Used for every shop supply and the Trading Post's goods.
+- Why: the owner shaped it comment by comment on the mockup, then asked to build it ("Build it in game"), for the shop to follow that design, and for the Trading Post to follow it too.
+- Rejected: the old card ("BUY ×10 · 150g" with a ×100 button; "15g each" and "In your bank: 0" lines); Custom as a sixth button in the row.
+
 ## 2026-12-21: Combat Abilities tab: one-screen ability chain and an animated drag and drop (Design canvas mockup)
 - Decision: the Abilities tab fits the screen; the abilities and rotation-slot unlocks are one sideways carousel chain in proficiency order, joined by a gold line that fills with proficiency. Dragging onto the rotation slots gets the mocked-up animation: lifting tile with a lean and ◆ trail, pulsing open slots, a magnet pull with a glowing, ring-spinning slot, a slam with flash and spark burst on drop, a puff when removed, a spring back on a miss, a shake on locked icons.
 - Why: the owner asked for the combat skill windows to fit the screen with the abilities in a sideways carousel chain, then for "a fancy drag and drop animation for the ability slots", and approved both mockups ("Build both in game").
