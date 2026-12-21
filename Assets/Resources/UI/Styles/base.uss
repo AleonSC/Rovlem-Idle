@@ -47,7 +47,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 
 /* Frame cosmetics (see "Cosmetics" at the end). Here, before the card variants, so their states
-   (active, hover, found) still win. ".frame-swatch.<id>" is the Appearance preview. */
+   (active, hover, found) still win. ".frame-swatch.<id>" is the Appearance preview. A new frame also needs its
+   ".frame_<id> .banner-card" line in banner.uss, so its radius never rounds a banner card. */
 .frame_gilded .card, .frame-swatch.frame_gilded {
     border-width: 2px; border-color: var(--gold-dark); border-top-color: var(--gold); border-radius: 12px;
 }

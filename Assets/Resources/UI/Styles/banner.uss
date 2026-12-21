@@ -5,6 +5,23 @@
 
 /* Card: square, gold edge, an inner line 4 px in (Banner.Card adds the line as .banner-card-frame). */
 .banner-card { border-width: 1px; border-radius: 0; border-color: var(--gold); background-color: var(--panel); }
+/* Frame cosmetics (".frame_x .card", base.uss) recolour cards but never round a banner card: it stays square (node
+   cards, the foreman bar, talent details...). Every frame needs its line here (the UssColours test checks). */
+.frame_aurora .banner-card,
+.frame_back_glow .banner-card,
+.frame_circuit .banner-card,
+.frame_double_tube .banner-card,
+.frame_flicker .banner-card,
+.frame_gilded .banner-card,
+.frame_gilded_trail .banner-card,
+.frame_grave .banner-card,
+.frame_iron .banner-card,
+.frame_marquee .banner-card,
+.frame_neon_trail .banner-card,
+.frame_prism .banner-card,
+.frame_pulse_ring .banner-card,
+.frame_scanline .banner-card,
+.frame_twin_comets .banner-card { border-radius: 0; }
 .banner-card-frame {
     position: absolute; left: 4px; top: 4px; right: 4px; bottom: 4px;
     border-width: 1px; border-color: var(--border-light);
