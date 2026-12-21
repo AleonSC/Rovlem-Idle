@@ -599,7 +599,7 @@ static partial class Tests
                 if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
                 if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
                 if (n.Repair > 0) ng.State.ShackRepairs = n.Repair - 1; // the shack's repairs go in order (Shack.cs)
-                if (n.Survey != null || n.RequiresCharted != '\0') ng.DevChartMap(); // Cartography: its terrain in reach; charted land opens nodes
+                if (n.Survey != null || n.RequiresCharted != '\0' || n.Edge != EdgeSite.None) ng.DevChartMap(); // Cartography: its terrain in reach; charted land opens nodes; the map's edge reached
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 if (n.Pyre != null) // Devotion: a pyre burns for a patron, with one of their offerings
                 {

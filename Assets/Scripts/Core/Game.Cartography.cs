@@ -68,6 +68,20 @@ namespace Lemrov
             AddXp(Cartography.SkillId, poi.Xp);
         }
 
+        /// <summary>The last remark said at each edge site (an index into WorldEdge.Remarks; not saved).</summary>
+        readonly int[] lastRemark = { -1, -1, -1 };
+
+        /// <summary>One try at the ice wall or the firmament (WorldEdge): it never charts, but the player says something
+        /// (on their own tries; hired crew stay quiet), and the first try there gives its item. Call before the action is counted.</summary>
+        internal void EdgeTry(NodeDef node, ActionCompletedInfo info)
+        {
+            int k = (int)node.Edge;
+            if (info.Member == 0) info.Remark = WorldEdge.Remark(node.Edge, Rng, ref lastRemark[k]); // you say it, not your crew
+            if (State.Stats.Get(Stat.NodeActions(node.Id)) > 0) return;
+            info.EdgeFirst = true;
+            GainDrop(WorldEdge.FirstItem(node.Edge), 1, info.Gained, Rng);
+        }
+
         /// <summary>Cartography: go on to the next tile after charting one (else the survey stops there).</summary>
         public void SetAutoExplore(bool on) { State.MapAutoExplore = on; }
         /// <summary>Kills use scouting reports (on, the default) or keep them in the bank.</summary>

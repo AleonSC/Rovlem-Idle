@@ -22,6 +22,7 @@ static partial class Tests
                 Check(Cartography.NodeFor(content, WorldMap.At(i)) != null, "survey node for terrain " + WorldMap.At(i));
         foreach (var n in content.Skill(Cartography.SkillId).Nodes)
             if (n.Group == "Map table") Check(n.Survey == null && n.Inputs.Count > 0, n.Id + ": a Map table recipe");
+            else if (n.Edge != EdgeSite.None) Check(n.Survey == null && n.Inputs.Count == 0, n.Id + ": the ice wall (WorldEdge), never charted");
             else Check(n.Survey != null && WorldMap.TilesOf(n.Survey.Terrain).Count > 0, n.Id + " has land to chart");
 
         var g = NewGame();
@@ -249,7 +250,8 @@ static partial class Tests
         Check(content.Item("treasure_map").Contents != null && content.Item("treasure_map").Contents.Count > 0, "a treasure map is searched from the bank");
 
         // Sea charts: your own boat's voyages use one per trip for a second cargo roll; without, the voyage still sails.
-        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.Rank > 0 && n.Survey == null), n.Id + ": sea charts on your own boat's voyages");
+        // (Not the firmament, WorldEdge: nothing out there to roll again.)
+        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.Rank > 0 && n.Survey == null && n.Edge == EdgeSite.None), n.Id + ": sea charts on your own boat's voyages");
         var v = NewGame(2);
         var trade = content.Node("sailing", "sail_trade_route");
         v.State.Skill("sailing").Xp = XpTable.XpForLevel(trade.LevelRequired);

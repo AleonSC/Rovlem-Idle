@@ -159,6 +159,16 @@ and, at 99, gloves with a perk of their own.
   next to charted land or water gets a blue edge on the map; click it to set sail. A skiff works the near waters (2 tiles
   of land); the deep sea needs a Captain's ship and Sailing 60. Reaching land you can't walk to is a **landfall** ("Land
   sighted to the south!"): Cartography can then survey that island.
+  **The edge of the world** (a flat-earth joke): an ice wall rings the whole map, just outside it, and past it lies the
+  firmament, a starry glass dome. Fog hides both until the map's border near them is charted; the camera can pan out
+  over them. Click the wall: the drawer shows The Ice Wall (THE EDGE, LV ?, SURVEYS 0 / ?) and SURVEY ANYWAY tries it
+  (Cartography 70, Surveyor; open once anything on the map's border is charted; 8s, 64 XP, 10-18 coins). It never
+  charts. Each try you say something in a speech bubble over the pennant (a new line each time, never the same twice
+  running; a toast when the map isn't on screen). The first try gives a Suspiciously Flat Pebble and the Edge of the
+  World achievement. One gap, The Crack (east wall, rows 20-23), lets the sea run through into the sky: once the sea
+  there is charted, a Captain's ship can sail into The Firmament (Sailing 60, a Captain voyage that also shows in
+  Sailing's list; 8s, 60 XP, 8-18 coins, no cargo or sea charts). The first voyage gives a Chip of Firmament and the
+  Solid, Rude achievement. Either item also turns up now and then (1 in 200) on later tries.
 
 ## Processing skills
 - **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.
@@ -355,7 +365,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
   24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
   cap, and estimates: time to the goal, or for a find the chance per action and within the cap.
-- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15% (the icon square at the bar's left instead opens the skill being trained, or Combat); hired and temp workers keep their own pace. When idle, the bar reads "Idle: Click to resume last activity" and clicking it starts the last action again. In the work scene each worker
+- **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15%, at most 1 second, so a 2-minute craft takes about 120 clicks, not 7 (the icon square at the bar's left instead opens the skill being trained, or Combat); hired and temp workers keep their own pace. When idle, the bar reads "Idle: Click to resume last activity" and clicking it starts the last action again. In the work scene each worker
   stands over a thin bar of their own swing (red while stunned, purple while knocked out). A one-time tip says so once
   the first job starts (in the tutorial: the first tree).
 - **Tutorial**: "First Day", 9 steps with Foreman Hale, who welcomes you to Lemrov, the starting town; sidebar entries open as you go.

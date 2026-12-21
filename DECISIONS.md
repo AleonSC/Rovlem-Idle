@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: A click skips at most 1 second
+- Decision: a click on the current action still pushes it 15%, but never more than 1 second (Nimble gloves still double it).
+- Why: owner: "tapping to speed up the processes is the same speed no matter what. I could make a 2 minute crafting item really fast by tapping".
+- Rejected: 15% capped at 0.5s; a flat 0.3s per click.
+
 ## 2026-12-21: Thieving in living light, with a scene per job (mockups/thieving-living)
 - Decision: build the alley redrawn at night in living light, and a living scene for each job: 10 places (farmstead, docks, guardhouse, market, warehouses, estate, bank, barracks, tower, palace) shared by the 25 jobs, fading in while you work a job. They exist only in living light: with the setting off the jobs keep the alley.
 - Why: the owner asked for Thieving "and do per node as well", then approved the mockup ("Build and merge").
@@ -22,6 +27,14 @@ Entry format:
 - Why: so the Survival tree is the same size and in the same place as the other combat skills' trees; an empty
   space as tall as their tab row keeps it lined up exactly.
 - Rejected: Vitals as a card above the tree (pushed the tree down and cut it off).
+
+## 2026-12-21: The edge of the world (mockups/edge-of-world)
+- Decision: build the mockup as shown: an ice wall rings the world map with the firmament past it; the wall is tried
+  from the map and never charts; The Crack in the east wall lets a Captain's ship sail into the firmament; each try
+  gives a remark in a speech bubble, and the first try gives a joke item and an achievement.
+- Why: the owner pitched it ("a 'flat earth' joke in cartography where we make ice walls and the firmament and the
+  player tries to pass them and says something quippy"), then "Build it as shown".
+- Rejected: none offered. Built with XP and coins like a node of its level (the mockup's 250 XP was a placeholder).
 
 ## 2026-12-21: Tap the Fishing water for bubbles (mockups/tap-bubbles)
 - Decision: a tap on the water behind the node cards lets out 4-6 pixel bubbles that wobble up and pop at the surface; display only.
