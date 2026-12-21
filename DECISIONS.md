@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Rank-locked card and "Make in Smithing" (mockups/rank-clarity)
+- Decision: a card waiting for a rank gets design B, the claim strip: only its art and stats dim, and a wooden plank
+  (lock + rank) over a gold "Claim with [icon] Mine Cart · Smithing 25" line stays bright; gold edge on hover, a click
+  opens the Ranks popup. The rank item's row gets button B: "Make in Smithing" with the skill's icon, turning to
+  "Train Smithing" with a bar toward the recipe's level while that skill is too low.
+- Why: not given ("Go with the claim strip card and Make in Smithing button").
+- Rejected: A (two text lines on a 40% card, as first built), C (seal and one plank) for the card; a plain "Make it"
+  button.
+
 ## 2026-12-21: Make ranks and their rank items clearer
 - Decision: of the proposed fixes, do these: (1) a rank-locked card says what claiming takes (the rank item and the
   skill and level that make it, or the fee) and opens the Ranks popup on click; (4) a "Make it" button on the rank

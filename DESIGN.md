@@ -39,9 +39,11 @@ and, at 99, gloves with a perk of their own.
     The recipe that makes a rank item is marked on its card (gold edge, RANK ITEM ribbon, the skill's seal, a plank
     naming the rank) and on its wiki page; Crafting files them under "Rank Items".
   - Master (60 + a 25K fee; Sailing: a ship instead): hire workers and a foreman (Thieving has no foreman).
-  - Telling the player: a card waiting for a rank says so and how to claim it ("Needs Practitioner rank / Claim with a
-    Mine Cart (Smithing 25)"); clicking it opens the skill's Ranks popup. There the rank item's row says which skill
-    makes it (and your level there when it's too low) and has "Make it", which goes to that recipe and flashes it. A
+  - Telling the player: a card waiting for a rank keeps its strength (only its art and stats dim) and shows a claim
+    strip on its art: a plank "🔒 PRACTITIONER RANK" over "Claim with [icon] Mine Cart · Smithing 25" (or the fee);
+    clicking it opens the skill's Ranks popup. There the rank item's row says which skill makes it (your level there
+    in red when it's too low) and has "Make in Smithing" (that skill's icon), which goes to the recipe and flashes it;
+    while that skill is too low it reads "Train Smithing" with a bar toward the recipe's level. A
     skill whose next rank can be claimed has a gold ◆ in the sidebar until it's claimed.
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills. Cartography's tool is a Spyglass you wear instead (see Cartography).

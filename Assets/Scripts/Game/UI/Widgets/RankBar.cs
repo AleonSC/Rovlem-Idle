@@ -10,7 +10,8 @@ namespace Lemrov.Unity.UI
     /// Banner look: the ranks as a track of portraits (level tag on top, name on a plank, what the rank does under it),
     /// joined by a gold line that lights up to the ranks you hold; then a "NEXT · PRACTITIONER" checklist (the level with
     /// an XP bar, the workplace from another skill, the guild fee), each row with have / need and a check or a lock;
-    /// then a hint and the Claim ribbon. The item row has "Make it", which goes to the recipe in the skill that makes it. Portrait stacks the track as a ladder (portrait.uss). Hidden for skills
+    /// then a hint and the Claim ribbon. The item row has "Make in Smithing" (the maker's icon; "Train Smithing" and a bar toward the recipe's
+    /// level while that skill is too low), which goes to the recipe (mockups/rank-clarity B). Portrait stacks the track as a ladder (portrait.uss). Hidden for skills
     /// without ranks (combat).
     /// </summary>
     public sealed class RankBar
@@ -24,9 +25,11 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly SkillDef skill;
         readonly Toasts toasts;
-        /// <summary>"Make it": go to the recipe of the next rank's item (SkillPanel closes the popup and jumps).</summary>
+        /// <summary>"Make in Smithing": go to the recipe of the next rank's item (SkillPanel closes the popup and jumps).</summary>
         readonly System.Action<NodeDef, VisualElement> makeIt;
         readonly Button makeBtn;
+        readonly VisualElement makeIcon;
+        readonly Label makeLabel;
         NodeDef maker;
 
         /// <summary>One rank on the track.</summary>
@@ -77,8 +80,13 @@ namespace Lemrov.Unity.UI
 
             reqs = Ui.Div("rank-reqs");
             levelReq = BuildReq(Art.Skill(skill.Id), true);
-            itemReq = BuildReq(null, false);
-            makeBtn = Ui.Btn("Make it", () => { if (maker != null && this.makeIt != null) this.makeIt(maker, makeBtn); }, "btn-small", "rank-make-btn");
+            itemReq = BuildReq(null, true);
+            // Ui.IconTextBtn's layout, with the maker skill's icon (set in Refresh) in place of a Ui icon.
+            makeBtn = Ui.Btn("", () => { if (maker != null && this.makeIt != null) this.makeIt(maker, makeBtn); }, "btn-small", "btn-icon-text", "rank-make-btn");
+            makeIcon = Art.Sprite(Art.Skill(skill.Id), 0, "Make", "btn-icon-img");
+            makeBtn.Add(makeIcon);
+            makeLabel = Ui.Text("", "btn-icon-label");
+            makeBtn.Add(makeLabel);
             itemReq.Row.Insert(itemReq.Row.IndexOf(itemReq.Count), makeBtn);
             feeReq = BuildReq(Art.Item(ItemIds.Coins), false);
             Ui.SetText(feeReq.Title, "Guild fee");
@@ -171,7 +179,7 @@ namespace Lemrov.Unity.UI
             {
                 sig = sig.Add(st.Bank.Count(nextRank.WorkplaceId));
                 var m = Ranks.Maker(game.Content, nextRank.WorkplaceId);
-                if (m != null) sig = sig.Add(st.Level(m.SkillId));
+                if (m != null) sig = sig.Add((long)st.Skill(m.SkillId).Xp);
             }
             if (nextRank != null && nextRank.Fee > 0) sig = sig.Add(System.Math.Min(st.Coins, nextRank.Fee));
             if (!sig.Changed(ref stamp)) return;
@@ -239,14 +247,26 @@ namespace Lemrov.Unity.UI
                 maker = Ranks.Maker(game.Content, nextRank.WorkplaceId);
                 var makerSkill = maker != null ? game.Content.Skill(maker.SkillId) : null;
                 string made = "another skill makes it";
+                bool tooLow = false;
                 if (makerSkill != null)
                 {
                     int at = st.Level(makerSkill.Id);
-                    made = "Made with " + makerSkill.Name + " " + maker.LevelRequired + (at < maker.LevelRequired ? " (you: " + at + ")" : "");
+                    tooLow = at < maker.LevelRequired;
+                    made = "Made with " + makerSkill.Name + " " + maker.LevelRequired + (tooLow ? " <color=#E07A64><b>(you: " + at + ")</b></color>" : "");
+                    // "Make in Smithing", or "Train Smithing" with a bar toward the recipe's level while it's out of reach.
+                    Art.Set(makeIcon, Art.Skill(makerSkill.Id));
+                    Ui.SetText(makeLabel, (tooLow ? "Train " : "Make in ") + makerSkill.Name);
+                    HoverCard.Hint(makeBtn, (tooLow ? "Go to " : "Make it: go to ") + "the " + name + " recipe in " + makerSkill.Name
+                        + (tooLow ? " (opens at level " + maker.LevelRequired + ")" : ""));
+                    if (tooLow && have == 0)
+                    {
+                        double need = XpTable.XpForLevel(maker.LevelRequired);
+                        itemReq.Bar.Set(need > 0 ? st.Skill(makerSkill.Id).Xp / need : 0);
+                    }
                 }
+                Ui.Show(itemReq.Bar, tooLow && have == 0);
                 Ui.SetText(itemReq.Note, (have > 0 ? "In your bank" : made) + "  ·  used up when you claim");
-                Ui.Show(makeBtn, have == 0 && maker != null);
-                if (makerSkill != null) HoverCard.Hint(makeBtn, "Go to the " + game.Content.ItemName(nextRank.WorkplaceId) + " recipe in " + makerSkill.Name);
+                Ui.Show(makeBtn, have == 0 && makerSkill != null);
                 SetCount(itemReq, Format.Compact(have) + " / 1", have > 0);
                 total++; if (have > 0) met++; else todo.Add("bring " + Format.Article(name));
             }

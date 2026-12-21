@@ -50,9 +50,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (code: `WorkplaceId`) another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
   workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
   Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
-  as a track of portraits, then a checklist of what the next one needs, with have / need, "Make it" to jump to the rank item's recipe, and the
+  as a track of portraits, then a checklist of what the next one needs, with have / need, "Make in Smithing" to jump to the rank item's recipe, and the
   Claim ribbon; a ladder in portrait). A node locked by rank says how to claim it (`Ranks.Lock`: "Needs Practitioner
-  rank: claim it with a Mine Cart (Smithing 25)") and a click on its card opens the popup; a skill whose rank can be
+  rank: claim it with a Mine Cart (Smithing 25)"); its card shows `RankClaimStrip` and a click opens the popup; a skill whose rank can be
   claimed wears the gold ◆ in the sidebar (`Ranks.Claimable`). Saved as `"ranks"` (the index,
   so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
   so nobody loses their crew. Ranks claimed before they moved to 40/60 stay claimed.

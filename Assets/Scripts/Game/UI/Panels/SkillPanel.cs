@@ -1594,6 +1594,7 @@ namespace Lemrov.Unity.UI
                 statusBox.Add(status);
                 art.Add(statusBox);
                 rankMark = RankItemMark.For(panel.game, node, Root, art);
+                RankClaimStrip.For(panel.game, node, art); // shown while the card is "rank-locked" (USS)
                 Root.Add(art);
 
                 var body = Ui.Div("node-body");
@@ -1840,10 +1841,9 @@ namespace Lemrov.Unity.UI
                     }
                     var needRank = Ranks.Needed(game.Content, Node);
                     RankLocked = lockReason != null && needRank != null && lockReason == Ranks.Lock(game.Content, needRank);
-                    lockText.EnableInClassList("rank-lock", RankLocked);
-                    // A rank lock says how to claim it, on two lines: "Needs Practitioner rank / Claim with a Mine Cart (Crafting 25)".
-                    if (RankLocked) Ui.SetText(lockText, "Needs " + needRank.Name + " rank\nClaim with " + Ranks.Cost(game.Content, needRank));
-                    else if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
+                    // A rank lock shows the claim strip (RankClaimStrip) in place of the lock text.
+                    Root.EnableInClassList("rank-locked", RankLocked);
+                    if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;
                 if (rankMark != null) rankMark.Refresh();

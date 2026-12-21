@@ -1,4 +1,4 @@
-# Rank clarity: the rank-locked card and "Make it" (mockup)
+# Rank clarity: the rank-locked card and "Make it" (built: card B, button B)
 
 What the owner picked to build (DECISIONS 2026-12-21): a rank-locked card says how to claim the rank, and the Ranks
 popup's rank item row has "Make it". The first build went in without a mockup; this page compares it with options:
