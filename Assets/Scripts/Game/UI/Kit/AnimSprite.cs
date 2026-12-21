@@ -119,7 +119,13 @@ namespace Lemrov.Unity.UI
             int i = (int)(time * fps);
             if (i >= clip.Count)
             {
-                if (loop) i %= clip.Count;
+                if (loop)
+                {
+                    // Wrap the clock too: a loop left running for days would otherwise grow it until float steps
+                    // were coarser than a frame and the timing stuttered.
+                    time %= clip.Count / fps;
+                    i = Math.Min(clip.Count - 1, (int)(time * fps));
+                }
                 else
                 {
                     var done = onDone;
