@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Phones (portrait) keep simple skill backdrops
+- Decision: in portrait each skill page shows its simple tall picture; the layered, animated landscape scenes
+  (Farming, Sailing, the work-scene loops) get no phone versions.
+- Why: "i wanted the portrait mode to have very simple images for simplicity sake".
+- Rejected: mocking up animated phone versions of Farming's and Sailing's scenes.
+
 ## 2026-12-21: Work-scene banner and x2 tag in the banner kit (mockups/scene-banner)
 - Decision: build the mockup: the pet / achievement / proficiency banner becomes a banner card (framed icon, heading
   in small caps between ◆ gems, the name on a small plank, a proficiency step's gain under it; tones kept), and the
