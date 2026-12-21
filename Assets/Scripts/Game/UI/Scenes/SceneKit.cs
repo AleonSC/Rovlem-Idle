@@ -12,6 +12,68 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public static class SceneKit
     {
+        /// <summary>What a scene element last showed (kept in its userData, made once): change-only restyling without
+        /// boxing a float or colour into userData every frame.</summary>
+        sealed class Shown { public float Opacity = float.NaN; public Color Colour; public bool HasColour; }
+
+        static Shown Of(VisualElement e)
+        {
+            var s = e.userData as Shown;
+            if (s == null) e.userData = s = new Shown();
+            return s;
+        }
+
+        /// <summary>Opacity in 1/64 steps, restyled (and shown or hidden) only when it changes.</summary>
+        public static void Opacity(VisualElement e, float a)
+        {
+            a = Mathf.Round(Mathf.Clamp01(a) * 64f) / 64f;
+            var s = Of(e);
+            if (s.Opacity == a) return;
+            s.Opacity = a;
+            e.style.opacity = a;
+            Ui.Show(e, a > 0f);
+        }
+
+        /// <summary>The image tint, restyled only when it changes.</summary>
+        public static void Tint(VisualElement e, Color c)
+        {
+            var s = Of(e);
+            if (s.HasColour && s.Colour == c) return;
+            s.HasColour = true;
+            s.Colour = c;
+            e.style.unityBackgroundImageTintColor = c;
+        }
+
+        /// <summary>The background colour, restyled only when it changes.</summary>
+        public static void Fill(VisualElement e, Color c)
+        {
+            var s = Of(e);
+            if (s.HasColour && s.Colour == c) return;
+            s.HasColour = true;
+            s.Colour = c;
+            e.style.backgroundColor = c;
+        }
+
+        /// <summary>Frame names ("rays_00", "birds_1"...) made once per prefix and kept: animated scenes ask for one every
+        /// frame, and building it each time ("rays_" + n.ToString("00")) made garbage. <paramref name="twoDigits"/>
+        /// pads to two ("00".."99").</summary>
+        public static string FrameName(string prefix, int n, bool twoDigits = false)
+        {
+            if (n < 0) n = 0;
+            string[] names;
+            var table = twoDigits ? paddedNames : frameNames; // one table per padding: the prefix alone is the key
+            if (!table.TryGetValue(prefix, out names) || n >= names.Length)
+            {
+                var grown = new string[Math.Max(n + 1, names != null ? names.Length * 2 : 8)];
+                for (int i = 0; i < grown.Length; i++) grown[i] = names != null && i < names.Length ? names[i] : prefix + (twoDigits ? i.ToString("00") : i.ToString());
+                table[prefix] = names = grown;
+            }
+            return names[n];
+        }
+
+        static readonly Dictionary<string, string[]> frameNames = new Dictionary<string, string[]>();
+        static readonly Dictionary<string, string[]> paddedNames = new Dictionary<string, string[]>();
+
         /// <summary>Enough tiles for wide screens; overflow is clipped.</summary>
         const int Tiles = 6;
 

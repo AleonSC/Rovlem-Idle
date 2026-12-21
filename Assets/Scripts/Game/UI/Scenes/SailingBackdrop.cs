@@ -128,7 +128,8 @@ namespace Lemrov.Unity.UI
         float shownX = float.NaN, shownWl, shownPitch, vesselPlaced, crestShown = float.NaN, crestScale;
         Color tintShown = new Color(0f, 0f, 0f, 0f);
         int sail;
-        string vesselShown, wakeShown, slotShown0, slotShown1;
+        string vesselKind, wakeKind, slotShown0, slotShown1;
+        int vesselSail = -1, wakeFrame = -1, choreFrame = -1;
 
         /// <summary>The blurred scene the cards should show behind them (Art/BackdropBlur): the harbour's or the sea's.</summary>
         public string BlurId { get; private set; }
@@ -521,11 +522,11 @@ namespace Lemrov.Unity.UI
             Beam(harbourW);
             Gulls(slots[on].Scene == "edge" ? 0f : 1f - lamps);
             // The vessel and its wake.
-            string tex = kind + "_" + sail;
-            if (tex != vesselShown)
+            if (kind != vesselKind || sail != vesselSail) // change-only, without building the name every frame
             {
-                vesselShown = tex;
-                Tex(vessel, Art.Load("Voyage", "vessel_" + tex));
+                vesselKind = kind;
+                vesselSail = sail;
+                Tex(vessel, Art.Load("Voyage", "vessel_" + kind + "_" + sail));
                 Tex(lights, Art.Load("Voyage", "lights_" + kind));
             }
             float px = Mathf.Round(vx), pw = Mathf.Round(vwl), pr = Mathf.Round(vpitch * 2f) / 2f;
@@ -540,8 +541,7 @@ namespace Lemrov.Unity.UI
             Opacity(lights, lamps * Flicker(0f));
             for (int i = 0; i < pierLamps.Length; i++) Opacity(pierLamps[i], lamps * harbourW * Flicker(3.1f + i * 4.7f)); // each its own flame
             int wf = Mathf.FloorToInt(wakeTime * WakeFps) % 3;
-            string wt = kind + "_" + wf;
-            if (wt != wakeShown) { wakeShown = wt; Tex(wake, Art.Load("Voyage", "wake_" + wt)); }
+            if (kind != wakeKind || wf != wakeFrame) { wakeKind = kind; wakeFrame = wf; Tex(wake, Art.Load("Voyage", "wake_" + kind + "_" + wf)); }
             Opacity(wake, vwake * valpha);
             DrawChore(harbourW);
         }
@@ -553,10 +553,11 @@ namespace Lemrov.Unity.UI
             Opacity(quay, a);
             Opacity(choreLayer, a);
             if (a <= 0f || choreId == null) return;
-            string tex = choreId + "_" + Mathf.FloorToInt(time * ChoreFps) % ChoreFrames;
-            if (tex == choreShown) return;
-            choreShown = tex;
-            Tex(choreLayer, Art.Load("Voyage", "chore_" + tex));
+            int frame = Mathf.FloorToInt(time * ChoreFps) % ChoreFrames;
+            if (choreId == choreShown && frame == choreFrame) return;
+            choreShown = choreId;
+            choreFrame = frame;
+            Tex(choreLayer, Art.Load("Voyage", "chore_" + choreId + "_" + frame));
         }
 
         /// <summary>Shifts a slot's layers <paramref name="x"/> scene px sideways (change-only).</summary>
@@ -654,14 +655,7 @@ namespace Lemrov.Unity.UI
             Opacity(e[1], lookA == lookB ? 0f : weight * lookT);
         }
 
-        static void Opacity(VisualElement e, float a)
-        {
-            a = Mathf.Round(Mathf.Clamp01(a) * 64f) / 64f;
-            if (e.userData is float && (float)e.userData == a) return;
-            e.userData = a;
-            e.style.opacity = a;
-            Ui.Show(e, a > 0f);
-        }
+        static void Opacity(VisualElement e, float a) { SceneKit.Opacity(e, a); }
 
         /// <summary>The sun and moon on their arcs, behind the far shore and the sea (Day only while off: noon).</summary>
         void Orbs()
