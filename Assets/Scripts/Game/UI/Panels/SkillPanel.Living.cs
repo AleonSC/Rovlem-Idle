@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// "Living light" backdrops (Settings.LivingBackdrops; Tools/ArtGen living_backdrops.py): a skill's own scene drawn
     /// as one whole-scene loop (Art/BackdropFx "&lt;skill&gt;_living", tall "&lt;skill&gt;_living_portrait"; card blurs
-    /// in Art/LivingBackdrops). Woodcutting, Foraging, Fishing, Mining and Fletching have one; Farming and Husbandry have one per
+    /// in Art/LivingBackdrops). Woodcutting, Foraging, Fishing, Mining and Fletching have one (and each fishing spot's water, SkillPanel.LivingSpots); Farming and Husbandry have one per
     /// time of day instead (living_looks.py), cross-faded by the hour (LivingLooks). The loop plays on its own layer over the
     /// scene layers (Fishing's under them, under the fish); while it is on, the base scene layer is clear (so no pixel is drawn twice under the backdrop's opacity),
     /// a node's own scene still cross-fades in while you work it and the loop fades out with the same timing. The
@@ -55,6 +55,7 @@ namespace Lemrov.Unity.UI
             if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry: one per look
             if (!HasLiving) return;
             livingLayer = layer;
+            BuildLivingSpots(); // Fishing: each spot's water as a loop too (SkillPanel.LivingSpots)
             // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
             // A skill without node scenes (Mining, Fletching, Farming, Husbandry): just over the still backdrop, which hides while the loop shows.
             int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
@@ -108,6 +109,8 @@ namespace Lemrov.Unity.UI
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
+                ShowSpotLoop(sceneOn, sceneNode);
+                ShowSpotLoop(1 - sceneOn, null);
                 livingVis = sceneNode == null ? 1f : 0f;
                 livingOpacity = -1f;
             }
@@ -127,6 +130,7 @@ namespace Lemrov.Unity.UI
                 if (k > 0f && livingFx != null) livingFx.Tick(dt);
                 if (livingLooks != null) livingLooks.Tick(dt);
                 if (livingTallFx != null) livingTallFx.Tick(dt);
+                TickSpotLoops(dt);
             }
             catch (Exception e) { UiRoot.Report(e); }
         }
@@ -136,6 +140,7 @@ namespace Lemrov.Unity.UI
         {
             if (livingFx != null) livingFx.Tint(tint);
             if (livingTallFx != null) livingTallFx.Tint(tint);
+            TintSpotLoops(tint);
         }
     }
 }

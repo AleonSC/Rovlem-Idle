@@ -289,6 +289,16 @@ static partial class Tests
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + ".txt")) missing.Add("BackdropFx/" + id + "_living_" + look + ".txt");
                 if (!File.Exists(art + "LivingBackdrops/" + id + "_blur.png")) missing.Add("LivingBackdrops/" + id + "_blur.png");
             }
+        // Fishing's spot scenes in living light (living_spots.py, SkillPanel.LivingSpots): every spot water but the idle
+        // one has its loop and the cards' blur.
+        if (Directory.Exists(art + "Underwater") && File.Exists(art + "BackdropFx/fishing_living.txt"))
+            foreach (var f in Directory.GetFiles(art + "Underwater", "*.png"))
+            {
+                string scene = Path.GetFileNameWithoutExtension(f);
+                if (scene == "empty") continue;
+                foreach (var need in new[] { "BackdropFx/fishing_living_" + scene + ".txt", "LivingBackdrops/fishing_" + scene + "_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+            }
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {
