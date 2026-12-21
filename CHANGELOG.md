@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Hitpoints page: the Vitals card is now a popup, opened by a button at the top left of the Survival tree, so the tree sits in exactly the same place and at the same size as on Melee, Archery and Sorcery
 - Fishing: tap the water behind the spot cards and a handful of bubbles come out where you tapped, wobble up and pop at the surface (just for fun; tap as often as you like)
 - Node cards waiting for a rank: the rank plank and the "Claim with ..." line now fit inside the card, wrapping the maker skill or fee onto a second line on narrow cards
 - Shop supplies and Trading Post goods have a new card: the name on a wooden plank, the picture with its price (coin) on the left and how many you have (chest) on the right, ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a Custom bar that turns into a box to type any amount, and Buy at the bottom showing the cost ("Buy - 150g"). The Trading Post's −/+ and Max buttons are replaced by the same picker, with the stock shown under the picture

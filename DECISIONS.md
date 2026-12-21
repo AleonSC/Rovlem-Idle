@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Hitpoints Vitals move to a popup
+- Decision: the Vitals card leaves the Hitpoints page; a button at the top left of the Survival tree opens it as a popup.
+- Why: so the Survival tree is the same size and in the same place as the other combat skills' trees; an empty
+  space as tall as their tab row keeps it lined up exactly.
+- Rejected: Vitals as a card above the tree (pushed the tree down and cut it off).
+
 ## 2026-12-21: Tap the Fishing water for bubbles (mockups/tap-bubbles)
 - Decision: a tap on the water behind the node cards lets out 4-6 pixel bubbles that wobble up and pop at the surface; display only.
 - Why: the owner asked for it, then approved the mockup ("Build tap bubbles").

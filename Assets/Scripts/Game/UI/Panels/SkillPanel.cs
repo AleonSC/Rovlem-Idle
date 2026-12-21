@@ -502,13 +502,8 @@ namespace Lemrov.Unity.UI
             }
             if (style)
             {
-                // Combat styles have no nodes: their page is one card with Abilities / Skill tree tabs. Hitpoints: its
-                // Vitals above the Survival tree.
-                if (skill.Id == SkillIds.Hitpoints)
-                {
-                    vitals = new VitalsCard(game);
-                    scroll.Add(vitals.Root);
-                }
+                // Combat styles have no nodes: their page is one card with Abilities / Skill tree tabs. Hitpoints: only
+                // its Survival tree (Vitals open from the tree's head), in the same place.
                 stylePage = new StylePage(game, skill, () => nodeScroll.CancelPress());
                 scroll.Add(stylePage.Root);
                 game.EquipmentChanged += RedrawTree;
@@ -772,8 +767,6 @@ namespace Lemrov.Unity.UI
         int treeLevel = -1;
         /// <summary>A combat style's Abilities card and proficiency line (null / false for other skills).</summary>
         StylePage stylePage;
-        /// <summary>Hitpoints' Vitals card above its tree (null for other skills).</summary>
-        VitalsCard vitals;
         bool styleProf;
         Label profNote;
         long styleProfStamp;
@@ -1189,7 +1182,6 @@ namespace Lemrov.Unity.UI
             int lvl = ss.Level;
             if (styleProf) RefreshStyleProficiency();
             if (stylePage != null) stylePage.Refresh();
-            if (vitals != null) vitals.Refresh();
             if (stylePage != null && lvl != treeLevel)
             {
                 if (treeLevel >= 0) RedrawTree(); // a level-up may bring a skill point

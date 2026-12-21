@@ -5,7 +5,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The Hitpoints page's Vitals card, above its Survival tree: your HP (with the auto-eat line) and what Hitpoints
+    /// The Hitpoints page's Vitals popup, opened by the icon at the top left of its Survival tree: your HP (with the auto-eat line) and what Hitpoints
     /// does for you now: the after-kill eat line, damage taken, food healing, the auto-eat line, the knock-out and the share of combat
     /// level. Each box shows its base, and in green what the tree adds (rules in Core <see cref="PlayerHealth"/>).
     /// </summary>
@@ -61,8 +61,7 @@ namespace Lemrov.Unity.UI
         public VitalsCard(Game game)
         {
             this.game = game;
-            Root = Banner.Card("card", "vitals-card");
-            Root.Add(Banner.Section("Vitals", "what Hitpoints and its Survival tree do for you now"));
+            Root = Ui.Div("vitals-body");
             var row = Ui.Div("row", "vitals-row");
 
             // HP: "HP 3,379 / 3,379" over a bar with the auto-eat line.
@@ -101,7 +100,18 @@ namespace Lemrov.Unity.UI
             return b;
         }
 
-        /// <summary>Per frame from the skill panel: the HP bar always, the numbers only when they change.</summary>
+        public const string Subtitle = "What Hitpoints and its Survival tree do for you now";
+
+        /// <summary>The Vitals popup, opened from <paramref name="from"/>; refresh the card it returns while it is open.</summary>
+        public static VitalsCard Open(Game game, VisualElement from)
+        {
+            var v = new VitalsCard(game);
+            v.Refresh();
+            Popup.Open(from, Art.Load("Ui", "icon_graph"), "Vitals", Ui.Text(Subtitle), v.Root, "vitals-popup");
+            return v;
+        }
+
+        /// <summary>Per frame from the style page while the popup is open: the HP bar always, the numbers only when they change.</summary>
         public void Refresh()
         {
             var c = game.Content;
