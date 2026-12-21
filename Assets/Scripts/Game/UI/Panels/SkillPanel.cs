@@ -511,8 +511,8 @@ namespace Lemrov.Unity.UI
                 }
                 stylePage = new StylePage(game, skill, () => nodeScroll.CancelPress());
                 scroll.Add(stylePage.Root);
-                game.EquipmentChanged += RedrawTree;
-                game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
+                game.EquipmentChanged += TreeChanged;
+                game.TalentsChanged += TreeChanged; // points spent or reset elsewhere (the Combat style popup)
             }
         }
 
@@ -762,7 +762,7 @@ namespace Lemrov.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
-            if (stylePage != null) { game.EquipmentChanged -= RedrawTree; game.TalentsChanged -= RedrawTree; }
+            if (stylePage != null) { game.EquipmentChanged -= TreeChanged; game.TalentsChanged -= TreeChanged; }
             if (stylePage != null) stylePage.Unbind();
             scene.Unbind();
             if (pickScene != null) pickScene.Unbind();
@@ -791,7 +791,12 @@ namespace Lemrov.Unity.UI
             Ui.SetText(profNote, "from landing " + skill.Name.ToLowerInvariant() + " hits" + (next != null ? "  ·  next ability at " + next.Proficiency + ": " + next.Name : ""));
         }
 
-        void RedrawTree() { if (stylePage != null) stylePage.RedrawTree(); }
+        void RedrawTree() { treeDirty = false; if (stylePage != null) stylePage.RedrawTree(); }
+
+        /// <summary>Gear or talents changed: the tree is redrawn on the next Refresh (only the shown panel refreshes), never
+        /// from the event itself, so offline catch-up (a totem running out mid-fight) and hidden panels don't rebuild it.</summary>
+        void TreeChanged() { treeDirty = true; }
+        bool treeDirty;
 
         void AddBlur(VisualElement host, UnityEngine.Texture2D tex)
         {
@@ -1188,9 +1193,10 @@ namespace Lemrov.Unity.UI
             if (vitals != null) vitals.Refresh();
             if (stylePage != null && lvl != treeLevel)
             {
-                if (treeLevel >= 0) RedrawTree(); // a level-up may bring a skill point
+                if (treeLevel >= 0) treeDirty = true; // a level-up may bring a skill point
                 treeLevel = lvl;
             }
+            if (treeDirty && !game.IsSimulating) RedrawTree();
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
             miniXpBar.Set(XpTable.ProgressToNext(ss.Xp));
             RefreshTier(lvl);
