@@ -22,11 +22,13 @@ namespace Lemrov.Unity.UI
         public readonly Button Buy;
         readonly VisualElement wrap;
         readonly Label priceText, bank;
+        readonly VisualElement priceBox, bankBox;
         readonly List<Button> lots = new List<Button>();
         readonly Button customBtn;
         readonly TextField field;
         readonly Action changed;
         int pick;
+        long shownPrice = -1, shownBank = -1;
 
         /// <summary><paramref name="startLot"/>: the index in <see cref="Lots"/> picked at first.</summary>
         public BuyCard(string itemId, string name, int startLot, Action<long> onBuy, Action changed, params string[] classes)
@@ -36,18 +38,16 @@ namespace Lemrov.Unity.UI
             Root.AddToClassList("buy-card");
             Root.Add(Banner.Plank(name, true, "buy-card-plank"));
             var art = Ui.Div("buy-card-art");
-            var price = Ui.Div("buy-card-side", "left");
+            var price = priceBox = Ui.Div("buy-card-side", "left");
             price.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "buy-card-side-icon"));
             priceText = Ui.Text("", "buy-card-side-text", "gold-text");
             price.Add(priceText);
-            HoverCard.Hint(price, "Price each");
             art.Add(price);
             art.Add(Banner.Well(HoverCard.Attach(Art.Sprite(Art.Item(itemId), 0, name), WikiKind.Item, itemId), "buy-card-well"));
-            var bankBox = Ui.Div("buy-card-side", "right");
+            bankBox = Ui.Div("buy-card-side", "right");
             bankBox.Add(Art.Sprite(Art.Skill("bank"), 0, "Bank", "buy-card-side-icon"));
             bank = Ui.Text("", "buy-card-side-text");
             bankBox.Add(bank);
-            HoverCard.Hint(bankBox, "In your bank");
             art.Add(bankBox);
             Root.Add(art);
             Extra = Ui.Div("buy-card-extra");
@@ -91,8 +91,9 @@ namespace Lemrov.Unity.UI
         /// it can't be bought, <paramref name="label"/> in place of the text when given, such as "Sold out").</summary>
         public void Set(long priceEach, long inBank, string why, string label = null)
         {
-            Ui.SetText(priceText, Format.Compact(priceEach));
-            Ui.SetText(bank, Format.Compact(inBank));
+            // The boxes are narrow: a short number in them, the full one on hover.
+            if (priceEach != shownPrice) { shownPrice = priceEach; Ui.SetText(priceText, Format.Short(priceEach)); HoverCard.Hint(priceBox, Format.Whole(priceEach) + "g each"); }
+            if (inBank != shownBank) { shownBank = inBank; Ui.SetText(bank, Format.Short(inBank)); HoverCard.Hint(bankBox, "In your bank: " + Format.Whole(inBank)); }
             long n = Amount;
             if (n <= 0 && why == null) why = "Type how many to buy";
             Ui.SetText(Buy, label ?? "Buy - " + Format.Compact(priceEach * n) + "g");
