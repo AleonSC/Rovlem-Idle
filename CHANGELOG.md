@@ -17,6 +17,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-20
 
+- Changelog: a search box at the top shows only the changes that contain the words you type (dates match too)
 - Feedback (test builds): a speech-bubble button next to Settings takes a screenshot of the page, lets you write a note, and sends both (plus the error log, if there are errors) to the developer's Discord. Settings → General → Feedback button hides it
 - Melee, Archery, Sorcery and Hitpoints pages: the scenes behind them (training yard, range, tower) are replaced by animated backdrops built round each style's symbol: crossed swords that clash in a burst of sparks, a turning magic circle of runes, arrows of light striking a target, and a beating heart over a heart-monitor line. Hitpoints had no backdrop before
 - Melee, Archery and Sorcery pages: the card around the abilities and skill tree is now slightly see-through, so the style's scene shows faintly behind it
