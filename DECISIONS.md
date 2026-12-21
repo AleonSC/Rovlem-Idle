@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Fishing gets a "living light" backdrop (mockups/fishing-detailed)
+- Decision: build the Fishing mockup into the Living light backdrops setting: the open water (shown while you aren't
+  fishing) as a whole-scene loop; each spot's water and its fish still fade in over it.
+- Why: not given ("Build it into the game").
+
 ## 2026-12-21: "Living light" backdrops for Woodcutting and Foraging, as a setting
 - Decision: build the detailed Woodcutting and Foraging backdrops (mockups/woodcutting-detailed, foraging-detailed)
   as a setting, "Living light backdrops", off by default, that swaps them in for today's still scenes. The style is
