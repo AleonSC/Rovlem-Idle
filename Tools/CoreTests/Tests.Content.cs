@@ -266,6 +266,17 @@ static partial class Tests
                 bool patron = id.StartsWith(Devotion.SkillId + "_") && content.God(id.Substring(Devotion.SkillId.Length + 1)) != null;
                 Check(patron || content.Skill(id) != null, "backdrop for unknown skill or god " + Path.GetFileName(f));
             }
+        // "Living light" backdrops (ArtGen living_backdrops.py, SkillPanel.Living): a skill's loop comes with its tall
+        // portrait loop and both card blurs, and belongs to a skill that has a still backdrop to fall back on.
+        if (Directory.Exists(art + "BackdropFx"))
+            foreach (var f in Directory.GetFiles(art + "BackdropFx", "*_living.txt"))
+            {
+                string id = Path.GetFileNameWithoutExtension(f);
+                id = id.Substring(0, id.Length - "_living".Length);
+                Check(File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
+                foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+            }
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {

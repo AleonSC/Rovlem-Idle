@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// One skill: header with level and XP, then a card per node. Click a card to start it; click the
     /// active card to work faster (active play). Locked nodes show their level requirement.
     /// </summary>
-    public sealed class SkillPanel : Panel
+    public sealed partial class SkillPanel : Panel
     {
         readonly Game game;
         readonly SkillDef skill;
@@ -641,6 +641,7 @@ namespace Lemrov.Unity.UI
                     if (farmField != null) AddBlur(farmField.Head, blurTex);
                     if (penField != null) AddBlur(penField.Head, blurTex);
                 }
+                BuildLiving(tallTex); // Settings.LivingBackdrops: the whole-scene loop (SkillPanel.Living.cs)
             }
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
@@ -918,6 +919,7 @@ namespace Lemrov.Unity.UI
             DayLight.Underwater(out tint, out glow);
             tint = Step(tint);
             glow = Step(glow);
+            TintLiving(tint);
             if (tint == waterTint && glow == waterGlow && blurs.Count == waterLitBlurs) return;
             waterTint = tint;
             waterGlow = glow;
@@ -1167,6 +1169,7 @@ namespace Lemrov.Unity.UI
             {
                 try { craftCat.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
+            RefreshLiving(); // before the node scene's fade: it may swap the base scene
             if (sceneLayers != null && backdropShown == 1)
             {
                 try

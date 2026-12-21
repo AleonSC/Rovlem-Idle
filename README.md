@@ -1124,7 +1124,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
-  `backdrop_workshops.py`, `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
+  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest and Foraging's tent as
+  whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
+  `SkillPanel.Living.cs` plays them on their own layer over the per-node scenes, clears the still while it's on and
+  tints them by the hour with `BackdropFx.Tint`), `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
   whole scene is one 48-frame `loop` over an empty still, so no pixel is drawn twice; portrait has its own tall loop,
   `<skill id>_portrait.txt`, that SkillPanel plays on the tall backdrop; needs numpy), `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
   rising off the top edge; twice as wide, `SkillPanel.AlignLavaShaft` slides it (and the cards' blurs) so the shaft sits
