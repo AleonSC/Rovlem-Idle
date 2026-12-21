@@ -14,3 +14,5 @@ mushrooms, fireflies), redrawn as a 4 s loop:
 
 `0-current-vs-detailed.png`: today's (top) and this (bottom). `woodcutting.gif`: the loop at 2x.
 `woodcutting-closeup.png`: one frame at 3x. Remake: `python3 mockups/woodcutting-detailed/make.py`.
+
+Built in game (2026-12-21) as the "Living light backdrops" setting (`Tools/ArtGen/art/living_backdrops.py`).

@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: "Living light" backdrops for Woodcutting and Foraging, as a setting
+- Decision: build the detailed Woodcutting and Foraging backdrops (mockups/woodcutting-detailed, foraging-detailed)
+  as a setting, "Living light backdrops", off by default, that swaps them in for today's still scenes. The style is
+  called "living light" (dithered light from a clear source, the whole scene looping, always moving); today's is
+  "flat diorama". Woodcutting's forest is pines only with no foreground trunks; Foraging keeps today's tent layout.
+- Why: rather than tone the combat loops down, "maybe we can bring the style up to match"; "I don't want the
+  foreground trees"; "I don't like the round trees"; build them "but make it a setting ... as long as you can do it
+  cleanly so it doesn't mess anything up".
+- Rejected: replacing the still scenes outright; round trees and foreground trunks.
+
 ## 2026-12-21: Rank-locked card and "Make in Smithing" (mockups/rank-clarity)
 - Decision: a card waiting for a rank gets design B, the claim strip: only its art and stats dim, and a wooden plank
   (lock + rank) over a gold "Claim with [icon] Mine Cart · Smithing 25" line stays bright; gold edge on hover, a click

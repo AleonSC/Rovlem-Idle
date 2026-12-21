@@ -14,3 +14,5 @@ drying on the ridge rope, a lantern, baskets heaped with the skill's finds), as 
 
 `0-current-vs-detailed.png`: today's (top) and this (bottom). `foraging.gif`: the loop at 2x.
 `foraging-closeup.png`: one frame at 3x. Remake: `python3 mockups/foraging-detailed/make.py`.
+
+Built in game (2026-12-21) as the "Living light backdrops" setting (`Tools/ArtGen/art/living_backdrops.py`).
