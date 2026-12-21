@@ -93,6 +93,11 @@ namespace Lemrov.Unity.UI
                 livingShown = on;
                 backdropTex = on == 1 ? ClearTex : stillTex;
                 blurTex = on == 1 && livingBlurTex != null ? livingBlurTex : stillBlurTex;
+                if (on == 0 && sceneNode != null && NodeScene(sceneNode) == null) // a job with only a loop (Thieving): back to the skill's scene
+                {
+                    sceneNode = null;
+                    FadeTo(backdropTex, blurTex);
+                }
                 if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's cart, the farm, the barn's) hide
                 {
                     backdrop.style.visibility = on == 1 ? Visibility.Hidden : Visibility.Visible;

@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/thieving_living_breakin_estate.
+loop living_thieving_estate 0 0 12 48 4

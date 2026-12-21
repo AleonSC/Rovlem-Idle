@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/thieving_living_npc_guard.
+loop living_thieving_guardhouse 0 0 12 48 4

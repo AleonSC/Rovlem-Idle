@@ -583,7 +583,7 @@ namespace Lemrov.Unity.UI
                 }
                 if (skill.Id == "crafting") craftCat = new CraftingCat(backdrop); // over the window light
                 nodeArea.Add(backdrop);
-                if (NodeScenes(skill.Id) || skill.Id == Devotion.SkillId)
+                if (NodeScenes(skill.Id) || LivingNodeScenes(skill.Id) || skill.Id == Devotion.SkillId)
                 {
                     var twin = Ui.Div("node-backdrop");
                     twin.pickingMode = PickingMode.Ignore;
@@ -856,6 +856,10 @@ namespace Lemrov.Unity.UI
         /// forage_scenes.py).</summary>
         static bool NodeScenes(string skillId) { return skillId == "fishing" || ArtScenes(skillId) != null; }
 
+        /// <summary>Skills whose nodes have scenes only in living light (SkillPanel.LivingSpots): Thieving's jobs. With the
+        /// setting off, they keep the skill's own backdrop.</summary>
+        static bool LivingNodeScenes(string skillId) { return skillId == "thieving"; }
+
         /// <summary>The art folder of a skill's drawn node scenes (the blurs are in "&lt;folder&gt;Blur" with "Backdrops"
         /// shortened to "Backdrop"), or null for Fishing's water and skills without node scenes.</summary>
         static string ArtScenes(string skillId)
@@ -869,6 +873,7 @@ namespace Lemrov.Unity.UI
         static UnityEngine.Texture2D NodeScene(NodeDef n)
         {
             string dir = ArtScenes(n.SkillId);
+            if (dir == null && n.SkillId != "fishing") return null; // living light only (LivingNodeScenes)
             return dir != null ? Art.Load(dir, n.Id) : UnderwaterFish.Scene(n);
         }
 
@@ -876,6 +881,7 @@ namespace Lemrov.Unity.UI
         static UnityEngine.Texture2D NodeBlur(NodeDef n)
         {
             string dir = ArtScenes(n.SkillId);
+            if (dir == null && n.SkillId != "fishing") return null;
             if (dir == null) return UnderwaterFish.Blur(n);
             var t = Art.Load(dir.Replace("Backdrops", "BackdropBlur"), n.Id);
             if (t != null) t.filterMode = UnityEngine.FilterMode.Bilinear;
@@ -888,12 +894,13 @@ namespace Lemrov.Unity.UI
         {
             var doing = game.CurrentAction as SkillAction;
             var n = doing != null && doing.Skill == skill ? doing.Node : null;
-            if (n != null && NodeScene(n) == null) n = null;
+            if (n != null && NodeScene(n) == null && !HasSpotLoop(n)) n = null;
             if (n != sceneNode)
             {
                 sceneNode = n;
                 var nodeBlur = n != null ? NodeBlur(n) : null;
-                FadeTo(n != null ? NodeScene(n) : backdropTex, nodeBlur != null ? nodeBlur : blurTex); // not ??: Unity's null check
+                var nodeTex = n != null ? NodeScene(n) : null;
+                FadeTo(n == null ? backdropTex : nodeTex != null ? nodeTex : ClearTex, nodeBlur != null ? nodeBlur : blurTex); // not ??: Unity's null check
                 ShowSpotLoop(sceneOn, n); // living light: the spot's water as a loop in place of the still
                 if (swimmers != null) swimmers[sceneOn].SetNode(n);
             }
@@ -905,7 +912,7 @@ namespace Lemrov.Unity.UI
                 swimmers[sceneOn].Tick(dt);
                 if (sceneFade < 1f) swimmers[1 - sceneOn].Tick(dt);
             }
-            LightWater();
+            if (waterLights != null) LightWater(); // Thieving's night scenes keep their own light
         }
 
         VisualElement[] waterLights;
@@ -1175,7 +1182,7 @@ namespace Lemrov.Unity.UI
             {
                 try
                 {
-                    if (NodeScenes(skill.Id)) RefreshNodeScene();
+                    if (NodeScenes(skill.Id) || LivingNodeScenes(skill.Id)) RefreshNodeScene();
                     else StepFade(UnityEngine.Time.unscaledDeltaTime);
                     if (statueGlows != null) PulseStatue();
                 }

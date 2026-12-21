@@ -16,6 +16,7 @@ from . import backdrop_styles as styles
 from . import living_backdrops as living
 from . import living_looks
 from . import living_spots
+from . import living_thieving
 from . import living_trees
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
@@ -124,6 +125,12 @@ def backdrops():
         frames = living_trees.frames(key)
         style_fx["woodcutting_living_" + key] = {"loops": [("living_" + key, 0, 0, living_trees.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "woodcutting_" + key + "_blur.png"))
+    # Thieving's job scenes in living light (living_thieving.py): one loop per place, shared by its jobs, played the
+    # same way while you work a job (Thieving has no still job scenes), and each job's blur.
+    for job, place in living_thieving.SCENES.items():
+        frames = living_thieving.frames(place)
+        style_fx["thieving_living_" + job] = {"loops": [("living_thieving_" + place, 0, 0, living_thieving.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "thieving_" + job + "_blur.png"))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))

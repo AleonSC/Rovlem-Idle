@@ -19,6 +19,8 @@ the light comes from a source you can point to, and something always moves.
   puddle, haze along the floor. The ore cart still rolls past (fx(): BackdropFx's cart, in front of the loop).
 - fletching: the bowyer's workshop redrawn in full (living_workshop.py; mockups/fletching-detailed): sun through the
   window, a brazier under the glue pot, a swinging lantern, feathers drying on a line, dust in the light.
+- thieving: the alley at night (living_thieving.py; mockups/thieving-living): moonlight, a flickering lantern, lit
+  windows coming and going, laundry swaying, a creaking sign, a cat on the wall. Each job's place has its own loop.
 
 Each is drawn wide (432x150) and tall for portrait (144x256). backdrops.py writes the frames as BackdropFx loops
 ("<skill>_living", "<skill>_living_portrait") and the cards' blurs (Art/LivingBackdrops); the still scenes stay as
@@ -33,6 +35,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import forage_tent as ft
+from . import living_thieving
 from . import living_workshop
 from .backdrop_styles import BAYER, dsin
 from .core import hexc
@@ -40,7 +43,7 @@ from .core import hexc
 N, FPS = 48, 12
 TAU = math.tau
 WIDE, TALL = (432, 150), (144, 256)
-SKILLS = ("woodcutting", "foraging", "fishing", "mining", "fletching")
+SKILLS = ("woodcutting", "foraging", "fishing", "mining", "fletching", "thieving")
 
 
 def _rgb(c):
@@ -705,6 +708,8 @@ def frames(sid, tall=False):
         scene = _Mine(w, h)
     elif sid == "fletching":
         scene = living_workshop.Workshop(_Grid(w, h))
+    elif sid == "thieving":
+        return living_thieving.alley(w, h)  # feathered already
     else:
         raise KeyError(sid)
     return [scene.g.feather(scene.frame(i / N)) for i in range(N)]
