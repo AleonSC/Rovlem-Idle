@@ -14,7 +14,8 @@ Entry format:
 
 ## 2026-12-21: Hitpoints Vitals move to a popup
 - Decision: the Vitals card leaves the Hitpoints page; a button at the top left of the Survival tree opens it as a popup.
-- Why: so the Survival tree is the same size and in the same place as the other combat skills' trees.
+- Why: so the Survival tree is the same size and in the same place as the other combat skills' trees; an empty
+  space as tall as their tab row keeps it lined up exactly.
 - Rejected: Vitals as a card above the tree (pushed the tree down and cut it off).
 
 ## 2026-12-21: Buy cards for shop supplies and the Trading Post (canvas mockup "Compost shop card mockup")

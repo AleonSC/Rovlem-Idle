@@ -47,6 +47,18 @@ namespace Lemrov.Unity.UI
                 Root.Add(tabs);
                 Root.Add(abilities.Root);
             }
+            else
+            {
+                // No tabs (Hitpoints): an invisible copy of the tab row keeps the tree exactly where the style trees sit.
+                var spacer = Ui.Div("row", "style-page-tabs", "style-page-tabs-spacer");
+                spacer.pickingMode = PickingMode.Ignore;
+                Label unused;
+                var ghost = Tab("Skill tree", out unused, true);
+                ghost.pickingMode = PickingMode.Ignore;
+                ghost.focusable = false;
+                spacer.Add(ghost);
+                Root.Add(spacer);
+            }
             Root.Add(tree.Root);
             bool t;
             Show(abilities == null || (treeOpen.TryGetValue(skill.Id, out t) && t));
