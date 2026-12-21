@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Thieving job cards get a stealth bar (mockups/stealth-bar, option A)
+- Decision: a bar filling with stealth toward the job's perception replaces the "% success" line; gold "UNSEEN" at 100%; Stature lost moves to its own line.
+- Why: the owner asked for a stealth indicator on the job cards, then picked A ("Build option A").
+- Rejected: B, the same bar on top of today's success / Stature line.
+
 ## 2026-12-21: Cooking's pantry gets living light (mockups/cooking-living)
 - Decision: build the pantry as a living light redraw per time of day, keeping today's layout and adding candles, a herb rail, a counter and a mouse.
 - Why: the owner approved the mockup ("Build and merge").

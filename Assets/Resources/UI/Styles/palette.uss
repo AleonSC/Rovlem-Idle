@@ -48,6 +48,7 @@
     --good-bright: #92c46e; /* hovered green buttons (a plot's Harvest) */
     --good-wash: #222a1c; /* behind good news (away report achievements) */
     --stature: #8a72d0;
+    --stealth: #6c4f94; /* Thieving's stealth bar fill (SkillPanel.NodeCard) */
     --steel: #6489b3;
     --steel-light: #a9c3e0;
     --silhouette: rgba(8, 6, 5, 0.92);

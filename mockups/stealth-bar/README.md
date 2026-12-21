@@ -1,4 +1,6 @@
-# Stealth bar on Thieving job cards (mockup)
+# Stealth bar on Thieving job cards (mockup, option A approved and built)
+
+Approved 2026-12-21 (see DECISIONS.md): option A, built in `SkillPanel.NodeCard.BuildTheft` (`.stealth-bar` in skills.uss).
 
 Owner asked 2026-12-21 for a stealth indicator on the job cards. Each job has a fixed perception; stealth (Thieving
 level + proficiency on that job + stealth gear worn) at or above it means 100% success (never caught), and stealth past
