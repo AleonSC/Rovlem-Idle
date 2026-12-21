@@ -547,6 +547,9 @@ _made = {}
 
 def frames(sid, look):
     """The portrait loop's N frames at a look (edges feathered), for a skill of living_looks.SKILLS."""
+    if sid == "inscription":
+        from . import living_inscription  # drawn upright there
+        return living_inscription.frames(look, tall=True)
     if sid not in _made:
         _made[sid] = SCENES[sid]()
     s = _made[sid]
