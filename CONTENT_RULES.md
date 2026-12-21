@@ -312,7 +312,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - Automatic: skill panel card, "+ Queue", wiki page and hover card, proficiency, statistics, pets.
 
 ## Monster
-- [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
+- [ ] `c.AddMonster(...)` (`ContentDb.Monsters.cs`, in its tier's method): `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
 - [ ] `Weakness`: the style it is weak to (`SkillIds.Melee`, `Ranged` or `Magic`; `Validate` checks). Fit the flavour
       (flyers → Archery, bones and stone → Melee, spirits and beasts that fear fire → Sorcery) and keep each area mixed.
 - [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`).

@@ -299,7 +299,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `pet_lantern_shade` (`Pet.AllCombat`: no skill, adds to every combat style). Saved as `"hall"` (additive). Tuning
     in `GameRules.Hall*`. Dev panel (F1): "Open the Reaper's Hall" (`Game.DevOpenHall`, finishes the quest) and
     "+10,000 souls" (`Game.DevGiveSouls`, not counted as earned).
-  - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
+  - **Areas** (`Combat/Areas.cs`, `ContentDb.CombatAreas` in `ContentDb.Monsters.cs`, after the monsters): you start in town and travel outward. Each area
     opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
