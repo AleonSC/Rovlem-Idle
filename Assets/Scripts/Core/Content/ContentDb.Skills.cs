@@ -108,34 +108,34 @@ namespace Lemrov
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.HowTo = "Catch raw fish. Cooking turns them into food, which heals you in Combat.";
             // Spots are filed under the water they're in (NodeDef.Group): Coast, River, Lake, three each.
-            Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 2.75, 7, "raw_shrimp").Group = "Coast";
-            Node(fishing, "spot_perch", "Perch Pond", 10, 4.25, 14, "raw_perch").Group = "Lake";
-            Node(fishing, "spot_trout", "Trout Stream", 20, 5.5, 22, "raw_trout").Group = "River";
+            Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 3.95, 10.1, "raw_shrimp").Group = "Coast";
+            Node(fishing, "spot_perch", "Perch Pond", 10, 6.15, 20.3, "raw_perch").Group = "Lake";
+            Node(fishing, "spot_trout", "Trout Stream", 20, 7.95, 31.8, "raw_trout").Group = "River";
             // The coast spots wash up a little sand (Mining's Sand Pit is its home).
-            var mackerel = Node(fishing, "spot_mackerel", "Mackerel Shoal", 30, 6.0, 28, "raw_mackerel");
+            var mackerel = Node(fishing, "spot_mackerel", "Mackerel Shoal", 30, 8.65, 40.4, "raw_mackerel");
             mackerel.Group = "Coast";
             mackerel.Outputs.Add(new Drop("sand", 1, 2, 0.08));
-            Node(fishing, "spot_salmon", "Salmon Run", 40, 6.5, 35, "raw_salmon").Group = "River";
-            Node(fishing, "spot_pike", "Pike Reeds", 45, 7.0, 39, "raw_pike").Group = "Lake";
-            var seaBass = Node(fishing, "spot_sea_bass", "Sea Bass Rocks", 50, 7.25, 42, "raw_sea_bass");
+            Node(fishing, "spot_salmon", "Salmon Run", 40, 9.4, 50.6, "raw_salmon").Group = "River";
+            Node(fishing, "spot_pike", "Pike Reeds", 45, 10.1, 56.3, "raw_pike").Group = "Lake";
+            var seaBass = Node(fishing, "spot_sea_bass", "Sea Bass Rocks", 50, 10.45, 60.5, "raw_sea_bass");
             seaBass.Group = "Coast";
             seaBass.Outputs.Add(new Drop("sand", 1, 2, 0.08));
-            Node(fishing, "spot_catfish", "Catfish Hole", 55, 7.5, 45, "raw_catfish").Group = "River";
-            Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.5, 48, "raw_glimmerfin").Group = "Lake";
-            Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 8.0, 58, "raw_sturgeon").Group = "River";
-            Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.25, 62, "raw_moonray").Group = "Coast";
+            Node(fishing, "spot_catfish", "Catfish Hole", 55, 10.85, 65.1, "raw_catfish").Group = "River";
+            Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 10.85, 69.4, "raw_glimmerfin").Group = "Lake";
+            Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 11.55, 83.7, "raw_sturgeon").Group = "River";
+            Node(fishing, "spot_moonray", "Moonray Shallows", 80, 11.9, 89.4, "raw_moonray").Group = "Coast";
             // Late spots, one per water: a richer sturgeon run, the anglerfish's trench, and a deep pool with a bit of everything.
-            var falls = Node(fishing, "spot_sturgeon_falls", "Sturgeon Falls", 85, 8.0, 64, "raw_sturgeon");
+            var falls = Node(fishing, "spot_sturgeon_falls", "Sturgeon Falls", 85, 11.55, 92.4, "raw_sturgeon");
             falls.Outputs[0] = new Drop("raw_sturgeon", 2, 3);
             falls.Group = "River";
-            Node(fishing, "spot_anglerfish", "Abyssal Trench", 90, 8.25, 68, "raw_anglerfish").Group = "Coast";
-            var pool = Node(fishing, "spot_leviathan_pool", "Leviathan's Pool", 99, 9.5, 80, "raw_anglerfish");
+            Node(fishing, "spot_anglerfish", "Abyssal Trench", 90, 11.9, 98.1, "raw_anglerfish").Group = "Coast";
+            var pool = Node(fishing, "spot_leviathan_pool", "Leviathan's Pool", 99, 13.7, 115.4, "raw_anglerfish");
             pool.Outputs[0] = new Drop("raw_anglerfish", 1, 2);
             pool.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.30));
             pool.Outputs.Add(new Drop("sapphire", 1, 1, 0.05));
             pool.Group = "Lake";
             // Maren's ferry landing: opens after The Lantern in the Reeds. More glimmerfin a cast, and now and then a moonray.
-            var ferry = Node(fishing, "spot_ferry_landing", "Ferry Landing", 65, 7.5, 52, "raw_glimmerfin");
+            var ferry = Node(fishing, "spot_ferry_landing", "Ferry Landing", 65, 10.85, 75.2, "raw_glimmerfin");
             ferry.Outputs[0] = new Drop("raw_glimmerfin", 1, 2);
             ferry.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.08));
             ferry.RequiresQuest = "lantern_in_the_reeds";
@@ -150,25 +150,25 @@ namespace Lemrov
             // A new plant's picks often turn up weeds instead; that fades out by proficiency 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
             foraging.HowTo = "Pick plants by hand: flax for bowstrings and thread, cotton for Sorcery robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds instead; that fades with proficiency and stops at " + GameRules.ForageCleanProficiency + ".";
-            Node(foraging, "flax_patch", "Flax Patch", 1, 3.25, 9, "flax");
-            Node(foraging, "berry_bush", "Berry Bush", 10, 4.75, 19, "wild_berries");
-            Node(foraging, "cotton_bush", "Cotton Bush", 15, 3.75, 17, "cotton").Outputs[0] = new Drop("cotton", 1, 2);
-            var hedge = Node(foraging, "nesting_hedge", "Nesting Hedge", 20, 4.0, 20, "feather");
+            Node(foraging, "flax_patch", "Flax Patch", 1, 4.7, 13.0, "flax");
+            Node(foraging, "berry_bush", "Berry Bush", 10, 6.85, 27.4, "wild_berries");
+            Node(foraging, "cotton_bush", "Cotton Bush", 15, 5.4, 24.5, "cotton").Outputs[0] = new Drop("cotton", 1, 2);
+            var hedge = Node(foraging, "nesting_hedge", "Nesting Hedge", 20, 5.8, 29.0, "feather");
             hedge.Outputs[0] = new Drop("feather", 3, 6);
             hedge.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
-            Node(foraging, "mushroom_ring", "Mushroom Ring", 35, 7.0, 42, "mushroom");
-            Node(foraging, "flax_field", "Flax Field", 50, 5.5, 42, "flax").Outputs[0] = new Drop("flax", 3, 5);
-            Node(foraging, "sunfruit_bush", "Sunfruit Bush", 60, 7.75, 60, "sunfruit");
-            var cliff = Node(foraging, "cliffside_nests", "Cliffside Nests", 70, 7.0, 56, "bird_nest"); // a nest every pick
+            Node(foraging, "mushroom_ring", "Mushroom Ring", 35, 10.1, 60.6, "mushroom");
+            Node(foraging, "flax_field", "Flax Field", 50, 7.95, 60.7, "flax").Outputs[0] = new Drop("flax", 3, 5);
+            Node(foraging, "sunfruit_bush", "Sunfruit Bush", 60, 11.2, 86.7, "sunfruit");
+            var cliff = Node(foraging, "cliffside_nests", "Cliffside Nests", 70, 10.1, 80.8, "bird_nest"); // a nest every pick
             cliff.Outputs.Add(new Drop("feather", 4, 8));
-            Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 8.25, 71, "glowcap");
+            Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 11.9, 102.4, "glowcap");
             // Woodcutting's silverbark, gathered wild: one a pick, ~62% of a woodcutter's rate (slowed with the trees) (CONTENT_RULES side sources).
             Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 12.85, 119.9, "bark_silver");
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
-            var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 9.75, 98, "starbloom");
+            var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 14.1, 141.7, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
             // Odda's henhouse: opens after The Hen Thief. Feathers from level 1, and now and then a nest in the straw.
-            var henhouse = Node(foraging, "henhouse", "Henhouse", 1, 3.0, 8, "feather");
+            var henhouse = Node(foraging, "henhouse", "Henhouse", 1, 4.35, 11.6, "feather");
             henhouse.Outputs[0] = new Drop("feather", 2, 4);
             henhouse.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
             henhouse.RequiresQuest = "hen_thief";
@@ -197,18 +197,18 @@ namespace Lemrov
             // hits, for the biggest payout. XP per second follows the marks' curve (about 2.4 + 0.12 per level).
             var gangBoss = Ranks.Master;
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 1),
-                new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.44), new Drop("log_normal", 1, 3, 0.235),
-                new Drop("bird_nest", 1, 1, 0.0052), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
+                new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.3046), new Drop("log_normal", 1, 3, 0.235),
+                new Drop("bird_nest", 1, 1, 0.0036), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
                 new Drop("cabbage_seed", 1, 1, 0.03));
             Chest(thieving, "chest_farmhouse", "Farmhouse Chest", 5, 3.0, 9, 3, 12, 3, "lockpick_copper", Coins(3, 8),
                 new Drop("bread", 1, 2, 0.30), new Drop("potato_seed", 1, 3, 0.20), new Drop("onion_seed", 1, 3, 0.10),
-                new Drop("cabbage_seed", 1, 2, 0.05), new Drop("bird_nest", 1, 1, 0.0062));
+                new Drop("cabbage_seed", 1, 2, 0.05), new Drop("bird_nest", 1, 1, 0.0043));
             Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 5),
-                new Drop("raw_shrimp", 2, 4, 0.23), new Drop("feather", 3, 8, 0.34), new Drop("shrimp", 1, 2, 0.08),
-                new Drop("bird_nest", 1, 1, 0.0062));
+                new Drop("raw_shrimp", 2, 4, 0.159), new Drop("feather", 3, 8, 0.2354), new Drop("shrimp", 1, 2, 0.08),
+                new Drop("bird_nest", 1, 1, 0.0043));
             Chest(thieving, "chest_tackle_box", "Tackle Box", 15, 3.0, 13, 5, 22, 3, "lockpicks", Coins(3, 9),
-                new Drop("raw_perch", 2, 4, 0.14), new Drop("feather", 5, 12, 0.25), new Drop("raw_trout", 1, 3, 0.15),
-                new Drop("bird_nest", 1, 1, 0.0062));
+                new Drop("raw_perch", 2, 4, 0.097), new Drop("feather", 5, 12, 0.1731), new Drop("raw_trout", 1, 3, 0.15),
+                new Drop("bird_nest", 1, 1, 0.0043));
             Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 8),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.038), new Drop("bar_iron", 1, 1, 0.025),
                 new Drop("bar_steel", 1, 1, 0.01), new Drop("wheat_seed", 1, 2, 0.08),
@@ -526,11 +526,11 @@ namespace Lemrov
             voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 25, 4.0, 18, Coins(3, 6))
                 .Outputs.Add(Cargo(Drop.Random(null, 1, 2, 0.83, "log_normal", "ore_copper", "ore_tin", "flax")));
             // Practitioner (your skiff): your own cargo, worth more than the wage.
-            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 40, 4.5, 24, Drop.AsCargo("raw_trout", 1, 3, 0.28));
-            coast.Outputs.Add(Drop.AsCargo("cotton", 2, 4, 0.37));
+            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 40, 4.5, 24, Drop.AsCargo("raw_trout", 1, 3, 0.194));
+            coast.Outputs.Add(Drop.AsCargo("cotton", 2, 4, 0.2562));
             coast.Outputs.Add(Coins(2, 6));
-            var islands = voyage(skip, "sail_island_hop", "Island Hop", 45, 5.0, 30, Drop.AsCargo("feather", 4, 10, 0.5));
-            islands.Outputs.Add(Drop.AsCargo("sunfruit", 1, 2, 0.27));
+            var islands = voyage(skip, "sail_island_hop", "Island Hop", 45, 5.0, 30, Drop.AsCargo("feather", 4, 10, 0.3462));
+            islands.Outputs.Add(Drop.AsCargo("sunfruit", 1, 2, 0.1869));
             islands.Outputs.Add(Coins(3, 8));
             islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
@@ -545,18 +545,18 @@ namespace Lemrov
             var chart = voyage(skip, Cartography.SeaNodeId, "Chart the Waters", 40, 5.0, 27, Coins(3, 8));
             chart.Survey = new SurveyDef { Terrain = Cartography.SeaTerrain, Surveys = Cartography.SurveysAt(40) };
             // Master (your ship): long voyages for late materials, and seeds from far-off gardens.
-            var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.31));
+            var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.215));
             trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.291));
             trade.Outputs.Add(Coins(8, 18));
             trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.027));
             trade.Outputs.Add(new Drop("sage_seed", 1, 1, 0.015));
             var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, Drop.AsCargo("ore_duskite", 1, 3, 0.324));
-            isles.Outputs.Add(Drop.AsCargo("raw_glimmerfin", 1, 3, 0.43));
+            isles.Outputs.Add(Drop.AsCargo("raw_glimmerfin", 1, 3, 0.298));
             isles.Outputs.Add(Coins(15, 35));
             isles.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
             isles.Outputs.Add(new Drop("thyme_seed", 1, 1, 0.015));
             var edge = voyage(capt, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, Drop.AsCargo("ore_starsteel", 1, 3, 0.5));
-            edge.Outputs.Add(Drop.AsCargo("raw_moonray", 1, 2, 0.41));
+            edge.Outputs.Add(Drop.AsCargo("raw_moonray", 1, 2, 0.284));
             edge.Outputs.Add(Coins(25, 55));
             edge.Outputs.Add(new Drop("sapphire", 1, 2, 0.024));
             edge.Outputs.Add(new Drop("gold_ring", 1, 1, 0.03));
