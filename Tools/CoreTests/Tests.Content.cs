@@ -299,6 +299,14 @@ static partial class Tests
                 foreach (var need in new[] { "BackdropFx/fishing_living_" + scene + ".txt", "LivingBackdrops/fishing_" + scene + "_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
             }
+        // Woodcutting's tree scenes in living light (living_trees.py): every tree scene has its loop and blur.
+        if (Directory.Exists(art + "TreeBackdrops") && File.Exists(art + "BackdropFx/woodcutting_living.txt"))
+            foreach (var f in Directory.GetFiles(art + "TreeBackdrops", "*.png"))
+            {
+                string tree = Path.GetFileNameWithoutExtension(f);
+                foreach (var need in new[] { "BackdropFx/woodcutting_living_" + tree + ".txt", "LivingBackdrops/woodcutting_" + tree + "_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+            }
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {

@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Woodcutting's tree scenes get living light (mockups/tree-scenes-living)
+- Decision: build every tree's forest as a living light loop, shown in place of its still while the setting is on; in Birch and Silverbark every trunk goes under the crowns.
+- Why: the owner asked for the tree scenes, asked for the birch and silverbark trunks to be "UNDER the leaves", then approved ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: Thieving job cards get a stealth bar (mockups/stealth-bar, option A)
 - Decision: a bar filling with stealth toward the job's perception replaces the "% success" line; gold "UNSEEN" at 100%; Stature lost moves to its own line.
 - Why: the owner asked for a stealth indicator on the job cards, then picked A ("Build option A").

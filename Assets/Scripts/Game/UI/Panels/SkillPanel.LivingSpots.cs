@@ -4,10 +4,12 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Fishing's spot scenes in "living light" (Settings.LivingBackdrops; Tools/ArtGen living_spots.py): while the
-    /// setting is on, the water of the spot you fish plays as a loop (Art/BackdropFx "fishing_living_&lt;scene&gt;", the
-    /// scene named as Art/Underwater names it: the node's own, else its water) on the scene layer in place of its still,
-    /// under the fish, with its blur from Art/LivingBackdrops. It cross-fades with the layer like the still does.
+    /// Node scenes in "living light" (Settings.LivingBackdrops): Fishing's spot waters (Tools/ArtGen living_spots.py) and
+    /// Woodcutting's trees (living_trees.py). While the setting is on, the scene of the node you work plays as a loop
+    /// (Art/BackdropFx "&lt;skill&gt;_living_&lt;scene&gt;", the scene named as its still is: the node's own, else its
+    /// group's, as Art/Underwater names a water) on the scene layer in place of its still, under the light from above
+    /// and the fish, with its blur from Art/LivingBackdrops ("&lt;skill&gt;_&lt;scene&gt;_blur"). It cross-fades with the
+    /// layer like the still does. A skill whose nodes have no loops (Foraging) keeps its stills.
     /// </summary>
     public sealed partial class SkillPanel
     {
@@ -22,10 +24,10 @@ namespace Lemrov.Unity.UI
         Dictionary<string, SpotLoop>[] spotLoops;
         readonly SpotLoop[] spotOn = new SpotLoop[2];
 
-        /// <summary>From BuildLiving: Fishing with living art gets spot loops.</summary>
+        /// <summary>From BuildLiving: a skill with node scenes and living art can have node loops.</summary>
         void BuildLivingSpots()
         {
-            if (skill.Id != "fishing" || sceneLayers == null) return;
+            if (sceneLayers == null) return;
             spotLoops = new[] { new Dictionary<string, SpotLoop>(), new Dictionary<string, SpotLoop>() };
         }
 
@@ -44,12 +46,12 @@ namespace Lemrov.Unity.UI
             if (spotLoops[i].TryGetValue(scene, out s)) return s;
             var host = Ui.Div("living-look");
             host.pickingMode = PickingMode.Ignore;
-            var fx = BackdropFx.For(host, "fishing_living_" + scene);
+            var fx = BackdropFx.For(host, skill.Id + "_living_" + scene);
             if (fx != null)
             {
-                sceneLayers[i].Insert(0, host); // under the light from above and the fish
+                sceneLayers[i].Insert(0, host); // under the light from above (and Fishing's fish)
                 Ui.Show(host, false);
-                s = new SpotLoop { Host = host, Fx = fx, Blur = Art.Load("LivingBackdrops", "fishing_" + scene + "_blur") };
+                s = new SpotLoop { Host = host, Fx = fx, Blur = Art.Load("LivingBackdrops", skill.Id + "_" + scene + "_blur") };
                 if (s.Blur != null) s.Blur.filterMode = UnityEngine.FilterMode.Bilinear;
             }
             spotLoops[i][scene] = s;
