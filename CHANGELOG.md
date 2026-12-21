@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Skill pages: the last rounded buttons are square like the rest of the page (Send home, Compost all, Add 1 / Add all, Max in Overtime and Temp Worker, Make in…, Put out, Dedicate, Reset), and so are the buttons in the popups a skill page opens
 - Card frames (Appearance) no longer round the square cards on skill pages and elsewhere (node cards, the foreman bar, talent details): the frame's colours still show, the corners stay square
 - Phones: Mining no longer draws its wide tunnel (with the cart and twinkles) under the tall one when Living light backdrops are off
 - Skill proficiency: every skill now reaches 100% after about 400 hours of work (less with speed boosts), whatever its number of nodes. Each node counts up to an even share of that time, so you still need to work every node, but no longer to proficiency 99 (that took about 1,200 hours a node: 13,000+ hours for Woodcutting and 175,000 for Crafting). The percent now rises steadily as you work, not in jumps at the end, and the proficiency window shows how much of its share each node has filled

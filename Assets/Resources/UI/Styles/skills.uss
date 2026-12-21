@@ -1558,3 +1558,10 @@
 .node-card.rank-claimed .rank-item-plank, .node-card.rank-claimed .rank-item-seal { opacity: 0.55; }
 .node-card.rank-claimed .rank-item-seal { background-color: var(--panel-3); }
 .node-card.folded .rank-item-ribbon, .node-card.folded .rank-item-seal, .node-card.folded .rank-item-plank { display: none; }
+
+/* Square buttons on skill pages and the popups they open (the banner kit is square, like .combat-panel .btn). Rules
+   that shape a button on purpose (.app .btn.slot-btn) are more specific and still win. */
+.skill-panel .btn,
+.overtime-popup .btn, .compost-popup .btn, .choose-popup .btn, .censer-popup .btn, .tea-popup .btn, .well-popup .btn,
+.devotion-popup .btn, .skilltree-popup .btn, .about-popup .btn, .rank-popup .btn, .skill-prof-popup .btn,
+.node-prof-popup .btn, .food-popup .btn, .fold-popup .btn { border-radius: 0; }
