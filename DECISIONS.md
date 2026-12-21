@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Foraging's plant scenes in living light (mockups/forage-scenes-living)
+- Decision: build all 13 plant scenes as living loops, each kept exactly as its still (same layout), with its pieces moving, per-pixel light and its own touches, played in place of the still while the setting is on (as the trees and fishing spots).
+- Why: the owner asked to "Do all foraging scenes as a mockup", then approved it ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: Welcome back shows proficiency as one strip (mockups/away-proficiency)
 - Decision: a strip under the level-up card with a chip per node that gained proficiency while away (P before → after, bar); nothing else.
 - Why: owner: "i just want it simpler, just have a strip under the level up one that shows only prof progress on anything you gained it on".

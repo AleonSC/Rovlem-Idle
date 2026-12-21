@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Living light backdrops now include every Foraging plant's place: flax and grass ripple in waves of wind, hedges stir, butterflies flutter, birds flap and glide, fireflies blink and mist drifts, with the sun's light breathing and a gust of light running over the ground. Each place has its own touches too: hens pecking in the henhouse yard, motes in the mushroom ring's shaft of light, the sea glinting below the cliff, glowcaps pulsing as spores rise, silver leaves falling in the thicket and a shooting star over the starbloom glade
 - Welcome back report: a new strip under the level-up cards shows every node (and combat style) that gained proficiency while you were away, with its level before → after and a bar to the next level
 - Living light backdrops now include Crafting: the workshop is relit through the day by its window, the swinging lantern and two flickering candles. The spinning wheel turns, the windmill's sails turn and clouds drift past the window, dust drifts in the light and a moth circles the lantern after dark. The cat still wanders about on top
 - Clicking to speed up: a click still skips 15% of the action, but never more than 1 second. Actions up to about 6.7s feel the same; long ones (a 2-minute craft) now take about 120 clicks instead of 7
