@@ -30,8 +30,8 @@ and, at 99, gloves with a perk of their own.
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
 - **Proficiency**: each node levels up on its own (1-99), from the time you spend working it: 99 takes 100 hours of
-  work on that node (at base speed; the same on every node, quick actions or slow), 50 under an hour, 75 about 9
-  hours, 92 about 50 (the curve doubles every 7 levels). It makes that node faster (up to −20%) and gives extra
+  work on that node (at base speed; the same on every node, quick actions or slow). Its curve is gentler than a
+  skill's: 10 takes about 3 hours, 25 about 12, 50 about 35, 75 about 66 and 92 about 90. It makes that node faster (up to −20%) and gives extra
   items on gathering nodes (+0.1% a level, +9.8% at 99) or a chance to keep the materials on recipes (+0.1% a level
   from 50, 5% at 99). The skill's level gives no extra items. A skill's overall proficiency (0-100%) is the
   proficiency earned on its nodes, each counting up to an even share of 400 hours of work, so 100% takes about 400 hours

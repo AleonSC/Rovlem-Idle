@@ -264,7 +264,7 @@ namespace Lemrov
         /// older): the save migration scales old XP by the new rate over this.</summary>
         public const double OldProficiencyXpPerSecond = 3;
         /// <summary>Proficiency XP per second of action time: level 99 in <see cref="NodeProficiencyHours"/>.</summary>
-        public static double ProficiencyXpPerSecond { get { return XpTable.XpForLevel(XpTable.MaxLevel) / (NodeProficiencyHours * 3600.0); } }
+        public static double ProficiencyXpPerSecond { get { return ProficiencyCurve.XpForLevel(ProficiencyCurve.MaxLevel) / (NodeProficiencyHours * 3600.0); } }
 
         // Recipe pace (ContentDb.RecipePace): a recipe that uses gathered materials takes this many times as long as
         // gathering its inputs at the best base node open at its level, so at base an hour of gathering feeds this many

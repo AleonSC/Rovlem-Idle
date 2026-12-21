@@ -221,7 +221,7 @@ static partial class Tests
         int n = def.Nodes.Count;
         var st = new SkillState("woodcutting");
         Check(Proficiency.SkillPercent(def, st) == 0, "fresh skill: proficiency 0%");
-        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = XpTable.XpForLevel(99);
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = ProficiencyCurve.XpForLevel(99);
         Check(Proficiency.SkillPercent(def, st) == 100, "every node 99: 100%");
         foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
         Check(Proficiency.SkillPercent(def, st) == 100, "every node at its share: 100%");
@@ -244,7 +244,7 @@ static partial class Tests
             foreach (var x in sk.Nodes)
             {
                 if (x.ActionSeconds <= 0 || x.ProficiencyXpPerAction <= 1) continue;
-                double h99 = XpTable.XpForLevel(99) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
+                double h99 = ProficiencyCurve.XpForLevel(99) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
                 Check(Math.Abs(h99 - GameRules.NodeProficiencyHours) < 1e-6, x.Id + ": proficiency 99 takes " + GameRules.NodeProficiencyHours + "h: " + h99);
             }
         // Saves from before (v25) keep their skill percent: node XP scales by the new rate over the old.
@@ -263,7 +263,7 @@ static partial class Tests
         var con = content.Skill(Home.SkillId);
         var cs = new SkillState(con.Id);
         int repairs = 0;
-        foreach (var x in con.Nodes) if (x.Repair > 0) repairs++; else cs.ProficiencyXp[x.Id] = XpTable.XpForLevel(99);
+        foreach (var x in con.Nodes) if (x.Repair > 0) repairs++; else cs.ProficiencyXp[x.Id] = ProficiencyCurve.XpForLevel(99);
         Check(repairs > 0 && Proficiency.SkillPercent(con, cs) == 100, "Construction: every repeatable node 99 is 100% (" + repairs + " repairs left out): " + Proficiency.SkillPercent(con, cs) + "%");
         // In play the percent (and its unlocks) moves with proficiency XP, not only on a node's level-up.
         var g = NewGame();
@@ -295,7 +295,7 @@ static partial class Tests
         var node = def.Nodes[0];
         double secs = g.ActionSeconds(node), dbl = g.ExtraChance(node);
         Check(g.SkillProficiency("woodcutting") == 0, "fresh game: 0%");
-        foreach (var x in def.Nodes) g.AddProficiencyXp("woodcutting", x.Id, XpTable.XpForLevel(99));
+        foreach (var x in def.Nodes) g.AddProficiencyXp("woodcutting", x.Id, ProficiencyCurve.XpForLevel(99));
         Check(g.SkillProficiency("woodcutting") == 100, "all 99: 100% (cache refreshed)");
         Check(g.ActionSeconds(node) < secs * Proficiency.ActionTimeMultiplier(99) / 1.09, "speed unlocks apply: " + g.ActionSeconds(node) + " vs " + secs);
         Check(Math.Abs(g.ExtraChance(node) - (dbl + Proficiency.ExtraChance(99) + 0.10)) < 1e-9, "yield unlocks apply: " + g.ExtraChance(node));
@@ -328,7 +328,7 @@ static partial class Tests
         g.State.Bank.Add("moonray", 3);
         g.State.Bank.Add("glowcap", 3);
         g.State.Bank.Add("sunfruit", 2);
-        g.State.Skill("cooking").ProficiencyXp["cook_starfeast"] = XpTable.XpForLevel(GameRules.BurnCleanProficiency); // never burns
+        g.State.Skill("cooking").ProficiencyXp["cook_starfeast"] = ProficiencyCurve.XpForLevel(GameRules.BurnCleanProficiency); // never burns
         string why;
         Check(g.StartSkill("cooking", "cook_starfeast", out why), "cook a starfeast: " + why);
         g.Tick(60);
@@ -522,9 +522,9 @@ static partial class Tests
         var a = (SkillAction)g.CurrentAction;
         double baseSecs = content.Node("woodcutting", "tree_normal").ActionSeconds;
         Check(Math.Abs(a.Duration - baseSecs) < 1e-9, "base time");
-        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(50);
+        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = ProficiencyCurve.XpForLevel(50);
         Check(Math.Abs(a.Duration - baseSecs * 0.9) < 1e-9, "proficiency 50 = -10%");
-        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(99);
+        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = ProficiencyCurve.XpForLevel(99);
         Check(Math.Abs(a.Duration - baseSecs * 0.8) < 1e-9, "proficiency 99 = -20%");
 
         Check(Proficiency.NextMilestone(0) == 25 && Proficiency.NextMilestone(25) == 50 && Proficiency.NextMilestone(98) == 99
@@ -669,7 +669,7 @@ static partial class Tests
         string why;
         Check(g.XpRates.PerHour("woodcutting") == 0 && g.XpRates.SecondsToLevel(g.State.Skill("woodcutting")) < 0, "no rate before any XP");
         // Proficiency 30: the next speed step (50) stays out of reach while it chops, so its speed doesn't change.
-        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(30);
+        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = ProficiencyCurve.XpForLevel(30);
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
         for (int i = 0; i < 2400; i++) g.Tick(0.1);
         double perAction = content.Node("woodcutting", "tree_normal").Xp, secs = g.ActionSeconds(content.Node("woodcutting", "tree_normal"));
@@ -824,7 +824,7 @@ static partial class Tests
 
         // Forage flax, spin it, string a bow: the whole chain, through Game.Tick.
         var g = NewGame(3);
-        g.State.Skill("foraging").ProficiencyXp["flax_patch"] = XpTable.XpForLevel(GameRules.ForageCleanProficiency); // clean picks only
+        g.State.Skill("foraging").ProficiencyXp["flax_patch"] = ProficiencyCurve.XpForLevel(GameRules.ForageCleanProficiency); // clean picks only
         string why;
         Check(g.StartSkill("foraging", "flax_patch", out why), "forage flax: " + why);
         g.Tick(g.ActionSeconds(patch) * 2 + 0.01);
@@ -1112,7 +1112,7 @@ static partial class Tests
         var old = GameState.CreateNew("r", "T", T0);
         old.Skill("cooking").Xp = XpTable.XpForLevel(99);
         foreach (var n in content.Skill("cooking").Nodes)
-            if (n.Burns) old.Skill("cooking").ProficiencyXp[n.Id] = XpTable.XpForLevel(GameRules.BurnCleanProficiency);
+            if (n.Burns) old.Skill("cooking").ProficiencyXp[n.Id] = ProficiencyCurve.XpForLevel(GameRules.BurnCleanProficiency);
         Check(Burning.AllMastered(content, old), "level 99 with every dish at proficiency 51: nothing burns");
         new Game(content, old);
         new Game(content, old);
@@ -1170,7 +1170,7 @@ static partial class Tests
         Check(stats.Get(Stat.SkillJunk("foraging")) == 1 && stats.Get(Stat.SkillFails("foraging")) == 0 && stats.Get(Stat.SkillActions("foraging")) == 2, "counted");
 
         // Mastered: the same low roll gives the plant.
-        g.State.Skill("foraging").ProficiencyXp[patch.Id] = XpTable.XpForLevel(clean);
+        g.State.Skill("foraging").ProficiencyXp[patch.Id] = ProficiencyCurve.XpForLevel(clean);
         rng.Value = 0.0001;
         g.Tick(g.ActionSeconds(patch) + 1e-6);
         Check(bank.Count("flax") >= 2 && bank.Count("weeds") == 1, "mastered: no junk");
@@ -1206,7 +1206,7 @@ static partial class Tests
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(30);
         var node = content.Skill("woodcutting").Nodes[0];
         // Every other tree at proficiency 99: the skill's proficiency unlocks give extra resources skill-wide.
-        foreach (var x in content.Skill("woodcutting").Nodes) if (x != node) g.AddProficiencyXp("woodcutting", x.Id, XpTable.XpForLevel(99));
+        foreach (var x in content.Skill("woodcutting").Nodes) if (x != node) g.AddProficiencyXp("woodcutting", x.Id, ProficiencyCurve.XpForLevel(99));
         g.InvalidateStats();
         var b = SkillBonuses.Of(g, "woodcutting");
         Check(b.Speed.Count >= 2 && b.SpeedTotal > 0, "know-how and a worker show as speed: " + b.SpeedTotal);

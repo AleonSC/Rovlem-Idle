@@ -327,7 +327,57 @@ namespace Lemrov
             return ProficiencyXp.TryGetValue(nodeId, out xp) ? xp : 0;
         }
 
-        public int ProficiencyLevel(string nodeId) { return XpTable.LevelForXp(GetProficiencyXp(nodeId)); }
+        public int ProficiencyLevel(string nodeId) { return ProficiencyCurve.LevelForXp(GetProficiencyXp(nodeId)); }
+    }
+
+    /// <summary>
+    /// Node proficiency's own curve, flatter than skills' (<see cref="XpTable"/>): the work to reach a level grows as
+    /// ((level − 1) / 98)^<see cref="Steepness"/> of the work to 99, so 25 takes about 12% of it, 50 about 35%, 75 about
+    /// 64%. 99 needs the same XP as a skill's 99, so <see cref="GameRules.ProficiencyXpPerSecond"/> reaches it in
+    /// <see cref="GameRules.NodeProficiencyHours"/>. Combat styles' proficiency (Abilities) keeps the skill curve.
+    /// </summary>
+    public static class ProficiencyCurve
+    {
+        public const int MaxLevel = XpTable.MaxLevel;
+        /// <summary>1 would be a straight line (every level the same work); the skill curve doubles every 7 levels.</summary>
+        public const double Steepness = 1.5;
+        static readonly double[] xpAtLevel = Build();
+
+        static double[] Build()
+        {
+            var t = new double[MaxLevel + 2];
+            double max = XpTable.XpForLevel(MaxLevel);
+            for (int lvl = 2; lvl <= MaxLevel; lvl++) t[lvl] = Math.Floor(max * Math.Pow((lvl - 1) / (double)(MaxLevel - 1), Steepness));
+            t[MaxLevel + 1] = t[MaxLevel];
+            return t;
+        }
+
+        public static double XpForLevel(int level)
+        {
+            if (level <= 1) return 0;
+            if (level > MaxLevel) level = MaxLevel;
+            return xpAtLevel[level];
+        }
+
+        public static int LevelForXp(double xp)
+        {
+            int lo = 1, hi = MaxLevel;
+            while (lo < hi)
+            {
+                int mid = (lo + hi + 1) / 2;
+                if (xpAtLevel[mid] <= xp) lo = mid; else hi = mid - 1;
+            }
+            return lo;
+        }
+
+        /// <summary>0..1 progress from the current level to the next (1 at max level).</summary>
+        public static double ProgressToNext(double xp)
+        {
+            int lvl = LevelForXp(xp);
+            if (lvl >= MaxLevel) return 1;
+            double a = XpForLevel(lvl), b = XpForLevel(lvl + 1);
+            return (xp - a) / (b - a);
+        }
     }
 
     /// <summary>XP curve shared by skills and proficiency (classic idle-MMO curve, 99 max).</summary>

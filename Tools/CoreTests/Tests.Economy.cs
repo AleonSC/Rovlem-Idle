@@ -1149,7 +1149,7 @@ static partial class Tests
 
         // A proficiency level.
         g.ActionSeconds(node);
-        g.AddProficiencyXp(skill, node.Id, XpTable.XpForLevel(25));
+        g.AddProficiencyXp(skill, node.Id, ProficiencyCurve.XpForLevel(25));
         double t2 = same("after proficiency 25");
         Check(t2 < t1, "proficiency 25 speeds it up at once");
 
@@ -1280,9 +1280,9 @@ static partial class Tests
             g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(lvl);
             g.State.Skill("smithing").Xp = XpTable.XpForLevel(lvl);
             foreach (var n in content.Skill("woodcutting").Nodes)
-                if (allNodes || n == tree) g.AddProficiencyXp("woodcutting", n.Id, XpTable.XpForLevel(lvl));
+                if (allNodes || n == tree) g.AddProficiencyXp("woodcutting", n.Id, ProficiencyCurve.XpForLevel(lvl));
             foreach (var n in content.Skill("smithing").Nodes)
-                if (allNodes || n == bronze) g.AddProficiencyXp("smithing", n.Id, XpTable.XpForLevel(lvl));
+                if (allNodes || n == bronze) g.AddProficiencyXp("smithing", n.Id, ProficiencyCurve.XpForLevel(lvl));
             // Logs per hour of chopping over logs an hour of a recipe would burn, with the recipe paced like bronze.
             return GameRules.GatherAhead * (1 + g.ExtraChance(tree)) * (1 - g.KeepChance(bronze));
         };
@@ -1299,7 +1299,7 @@ static partial class Tests
         // Recipes get no extra from level or proficiency: they keep materials instead.
         var r = NewGame();
         r.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
-        r.State.Skill("smithing").ProficiencyXp[bronze.Id] = XpTable.XpForLevel(99);
+        r.State.Skill("smithing").ProficiencyXp[bronze.Id] = ProficiencyCurve.XpForLevel(99);
         Check(r.ExtraChance(bronze) == 0 && Math.Abs(r.KeepChance(bronze) - 0.05) < 1e-9, "recipes: no extra, 5% keep at 99");
         // Keep-materials stops at the cap however much is stacked.
         foreach (var u in content.UpgradeList)
@@ -1308,7 +1308,7 @@ static partial class Tests
 
         // Node proficiency 99: +9.8%, one roll for one more lot.
         var x = NewGame();
-        x.State.Skill("woodcutting").ProficiencyXp[tree.Id] = XpTable.XpForLevel(99);
+        x.State.Skill("woodcutting").ProficiencyXp[tree.Id] = ProficiencyCurve.XpForLevel(99);
         Check(Math.Abs(x.ExtraChance(tree) - 0.098) < 1e-9, "proficiency 99: +9.8%: " + x.ExtraChance(tree));
         Check(x.RollExtra(tree, new FixedRng { Value = 0.99 }) == 0 && x.RollExtra(tree, new FixedRng { Value = 0 }) == 1, "a roll for one more");
     }

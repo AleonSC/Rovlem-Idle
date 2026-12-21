@@ -2003,7 +2003,7 @@ namespace Lemrov.Unity.UI
                     }
                     Ui.SetText(proficiencyText, "Proficiency " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 }
-                proficiencyBar.Set(XpTable.ProgressToNext(ss.GetProficiencyXp(Node.Id)));
+                proficiencyBar.Set(ProficiencyCurve.ProgressToNext(ss.GetProficiencyXp(Node.Id)));
             }
 
             /// <summary>A crop (Game.Farm.cs): how many plots grow it; "+ Plant" while a plot is empty and you could plant

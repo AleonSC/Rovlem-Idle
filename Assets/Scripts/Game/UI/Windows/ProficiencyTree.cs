@@ -18,7 +18,7 @@ namespace Lemrov.Unity.UI
             Popup.Live(layer, body, () =>
             {
                 var s = game.State.Skill(node.SkillId);
-                return s.ProficiencyLevel(node.Id) * 1000L + (int)(XpTable.ProgressToNext(s.GetProficiencyXp(node.Id)) * 100);
+                return s.ProficiencyLevel(node.Id) * 1000L + (int)(ProficiencyCurve.ProgressToNext(s.GetProficiencyXp(node.Id)) * 100);
             }, b => Fill(b, game, node));
         }
 
@@ -40,7 +40,7 @@ namespace Lemrov.Unity.UI
             top.Add(Ui.Text(level.ToString(), "skill-prof-big"));
             var topCol = Ui.Div("skill-prof-top-col");
             var bar = new Bar("skill-prof-bar");
-            bar.Set(maxed ? 1 : XpTable.ProgressToNext(ss.GetProficiencyXp(node.Id)));
+            bar.Set(maxed ? 1 : ProficiencyCurve.ProgressToNext(ss.GetProficiencyXp(node.Id)));
             topCol.Add(bar);
             var line = Ui.Div("row", "skill-prof-line");
             line.Add(Ui.Text(Proficiency.Benefits(level, node.Inputs.Count > 0), "skill-prof-count"));
