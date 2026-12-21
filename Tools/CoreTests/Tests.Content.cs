@@ -298,6 +298,13 @@ static partial class Tests
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/" + id + "_living_" + look + "_portrait.txt");
                 if (!File.Exists(art + "LivingBackdrops/" + id + "_tall_blur.png")) missing.Add("LivingBackdrops/" + id + "_tall_blur.png");
             }
+        // Construction's site in living light, a loop per stage of the build (living_construction.py): every stage has
+        // its tall loop and both blurs, and all eight stages are there (SkillPanel.Living ConstructionStages).
+        if (File.Exists(art + "BackdropFx/construction_living_s0.txt"))
+            for (int k = 0; k < 8; k++)
+                foreach (var need in new[] { "BackdropFx/construction_living_s" + k + ".txt", "BackdropFx/construction_living_s" + k + "_portrait.txt",
+                    "LivingBackdrops/construction_s" + k + "_blur.png", "LivingBackdrops/construction_s" + k + "_tall_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
         // Fishing's spot scenes in living light (living_spots.py, SkillPanel.LivingSpots): every spot water but the idle
         // one has its loop and the cards' blur.
         if (Directory.Exists(art + "Underwater") && File.Exists(art + "BackdropFx/fishing_living.txt"))

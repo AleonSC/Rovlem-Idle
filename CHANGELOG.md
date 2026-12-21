@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Living light backdrops now include Construction: a building site that grows with your level, from the ruined shack at level 1 through the foundation, frame, walls and roof to a finished cottage at 65, a new wing at 80 and a manor with a flagged tower at 99, with builders at work, a swinging hoist, drifting clouds, chimney smoke and glowing windows; portrait too
 - Living light backdrops now include Inscription: the library is lit by its own light through the day, with window shafts leaning with the sun or moon, books flapping across the room, a floating grimoire turning its pages, a turning rune rug, bobbing candles that light the room at night and twinkling rune-marked spines; portrait too
 - Living light backdrops now include Smithing: the lava works under the forge are lit by the lava itself, with crust drifting and bubbles popping on the river, splashing, steaming falls, light rippling up the walls, throbbing veins in the rock, glowing buckets climbing to your furnace, rising embers and heat shimmer; in portrait the lava works stand upright
 - Living light backdrops now include Herblore: the apothecary cellar is redrawn with a cauldron bubbling green over a crackling fire, swaying herbs, glowing potions, a dripping alembic and Bubbles the toad; while you brew, the potion swirls from green to violet to gold with turning runes, spiralling sparkles and a herb splashing in

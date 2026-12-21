@@ -227,6 +227,11 @@ the rest) stay landscape-only.
   Bronze Nails), Hang a new door (9, 12 Planks + 6 Bronze Nails); each shows on the shack when done, and the action
   stops after it. Planks can be sawn meanwhile; furniture recipes, Edit and placing wait for all four, then the shack
   is the Hall. Saves that already had Construction XP or furniture placed keep their house (claimed and repaired).
+  With Settings → Effects → Living light backdrops on, the backdrop is a building site that grows with your level, lit
+  by a low evening sun: ruins at 1, cleared with the foundation laid at 10, the timber frame at 20, walls at 35, the
+  roof timbers at 50, a finished cottage at 65, a new wing, fence and well at 80 and a manor with a flagged tower at 99.
+  Builders hammer and carry planks and the hoist swings while it's going up; then the chimney smokes, the flag waves
+  and the windows glow. Clouds and their shadows drift over it all.
   Then it builds planks (from logs), bricks, glass
   panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and

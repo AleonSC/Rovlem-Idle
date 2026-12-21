@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Construction in living light, built up as you level (mockups/construction-living)
+- Decision: Construction's living backdrop is an outdoor building site that grows in 8 stages with your Construction level (ruins at 1, foundation 10, frame 20, walls 35, roof timbers 50, cottage 65, wing 80, manor 99), lit by a low evening sun; it replaces the indoor workshop when the setting is on. Only the current stage loads.
+- Why: the owner asked for one that "builds the background as your level grows", then approved the mockup ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-21: Inscription in living light (mockups/inscription-living)
 - Decision: the library kept as it is (shelves, three arched windows, ladder, rune rug) and lit per look through the day like Cooking and Crafting, adding a floating grimoire, floating candles and a turning rune rug; wide and tall.
 - Why: the owner asked for an Inscription mockup, then approved it ("Build and merge").
