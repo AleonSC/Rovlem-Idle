@@ -89,7 +89,7 @@ namespace Lemrov
         {
             // The Practitioner's workplace (Careers): Crafting builds it.
             Recipe(c.Skill("crafting"), "craft_" + ConstructionWorkplace, Item(c, ConstructionWorkplace, "Carpenter's Bench", ItemCategory.Misc, 200).Name, 20, 10.0, 90,
-                ConstructionWorkplace, new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
+                ConstructionWorkplace, new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
 
             var con = Skill(c, Home.SkillId, "Construction", SkillKind.Processing, "#c2804a", "build", "build ", "build");
             con.HowTo = "Learn it by exploring the Abandoned Shack on the Cartography map (Cartography " + ShackLevel + ", in the fields north-west of camp): it becomes your house. "

@@ -392,7 +392,7 @@ static partial class Tests
         string why;
         // Opens at the Practitioner rank, not before; never for combat or farm plots.
         var early = make(39, Ranks.Apprentice);
-        Check(!early.TempWorkerOpen("woodcutting") && early.CanBuyTempWorker("woodcutting").StartsWith("Requires"), "apprentices can't: " + early.CanBuyTempWorker("woodcutting"));
+        Check(!early.TempWorkerOpen("woodcutting") && early.CanBuyTempWorker("woodcutting").StartsWith("Needs Practitioner rank"), "apprentices can't: " + early.CanBuyTempWorker("woodcutting"));
         Check(!early.TempWorkerSkill("melee") && !early.TempWorkerSkill("farming") && early.TempWorkerSkill("smithing"), "skills that hire workers, not plots");
         var g = make(45, Ranks.Practitioner);
         Check(g.TempWorkerOpen("woodcutting"), "practitioners can");
