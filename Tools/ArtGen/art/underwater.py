@@ -6,6 +6,9 @@ scene while you fish (SkillPanel, Scenes/UnderwaterFish.cs). One scene per water
   Art/Underwater/empty.png        plain water, shown while you aren't fishing (the spot's water fades in when you start)
   Art/UnderwaterBlur/<same>.png   the blurred copy
 The fish are not drawn here: UnderwaterFish.cs swims the node's own catch (its raw fish item sprites) over the scene.
+Also the bubbles a tap on the water lets out (Scenes/TapBubbles.cs; mockups/tap-bubbles):
+  Art/Bubbles/bubble_<r>.png      r = 1..4 scene px: a light rim, a faint fill and (r > 1) one highlight pixel
+  Art/Bubbles/pop_<k>.png         k = 0, 1: four specks flying out where a bubble bursts at the surface (9x9)
 """
 
 import math
@@ -199,8 +202,50 @@ SCENES = {
 }
 
 
+BUBBLE_RIM, BUBBLE_FILL, BUBBLE_HI = (205, 240, 255, 210), (190, 235, 255, 45), (255, 255, 255, 255)
+
+
+def bubble(r):
+    """A round bubble of radius r scene px: rim, faint fill, a highlight up and left of the centre."""
+    s = 2 * r + 1
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(s):
+        for x in range(s):
+            d = math.hypot(x - r, y - r)
+            if d <= r + 0.35:
+                px[x, y] = BUBBLE_RIM if d > r - 0.75 else BUBBLE_FILL
+    if r == 1:  # a plus sign: too small for a ring
+        for x, y in ((0, 0), (2, 0), (0, 2), (2, 2)):
+            px[x, y] = (0, 0, 0, 0)
+        px[1, 1] = BUBBLE_FILL
+    else:
+        px[r - r // 2, r - r // 2] = BUBBLE_HI
+    return img
+
+
+def bubble_pop(k):
+    """Frame k (0, 1) of a bubble bursting: four specks flying out from the middle of a 9x9."""
+    img = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
+    px, d = img.load(), 2 + 2 * k
+    for dx, dy in ((-d, 0), (d, 0), (0, -d), (0, d)):
+        px[4 + dx, 4 + dy] = (225, 248, 255, 200 - 90 * k)
+    return img
+
+
+def bubbles():
+    """Art/Bubbles/bubble_<r> and pop_<k> (see the module notes); returns them for the sheet."""
+    d = os.path.join(ART, "Bubbles")
+    os.makedirs(d, exist_ok=True)
+    out = [("bubble_%d" % r, bubble(r)) for r in (1, 2, 3, 4)] + [("pop_%d" % k, bubble_pop(k)) for k in (0, 1)]
+    for name, img in out:
+        img.save(os.path.join(d, name + ".png"))
+    return out
+
+
 def underwater():
-    """Art/Underwater/<name>, its blurred copy Art/UnderwaterBlur/<name>, and out/underwater_sheet.png (each at 2x)."""
+    """Art/Underwater/<name>, its blurred copy Art/UnderwaterBlur/<name>, Art/Bubbles, and out/underwater_sheet.png
+    (each at 2x, the bubbles at 6x)."""
     d, db = os.path.join(ART, "Underwater"), os.path.join(ART, "UnderwaterBlur")
     os.makedirs(d, exist_ok=True)
     os.makedirs(db, exist_ok=True)
@@ -211,13 +256,21 @@ def underwater():
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, name + ".png"))
         imgs.append((name, img))
     pad = 18
-    sheet = Image.new("RGBA", (pad + 2 * (W * 2 + pad), 60 + 3 * (H * 2 + 30)), hexc("#12100e"))
+    bubs = bubbles()
+    sheet = Image.new("RGBA", (pad + 2 * (W * 2 + pad), 60 + 3 * (H * 2 + 30) + 90), hexc("#12100e"))
     dr = ImageDraw.Draw(sheet)
     dr.text((pad, 16), "Fishing underwater backdrops (at 2x)", font=font(22, True), fill=hexc("#d9ad55"))
     for i, (name, img) in enumerate(imgs):
         x, y = pad + (i % 2) * (W * 2 + pad), 60 + (i // 2) * (H * 2 + 30)
         sheet.alpha_composite(img.resize((W * 2, H * 2), Image.NEAREST), (x, y))
         dr.text((x, y + H * 2 + 6), name, font=font(13), fill=hexc("#a8977e"))
+    bx, by = pad, 60 + 3 * (H * 2 + 30)
+    for name, img in bubs:  # on the coast water, so the light rims show
+        cell = Image.new("RGBA", (11, 11), hexc("#1f6f8f"))
+        cell.alpha_composite(img, ((11 - img.width) // 2, (11 - img.height) // 2))
+        sheet.alpha_composite(cell.resize((66, 66), Image.NEAREST), (bx, by))
+        dr.text((bx, by + 70), name, font=font(13), fill=hexc("#a8977e"))
+        bx += 90
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, "underwater_sheet.png")
     sheet.save(path)

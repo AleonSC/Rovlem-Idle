@@ -502,13 +502,8 @@ namespace Lemrov.Unity.UI
             }
             if (style)
             {
-                // Combat styles have no nodes: their page is one card with Abilities / Skill tree tabs. Hitpoints: its
-                // Vitals above the Survival tree.
-                if (skill.Id == SkillIds.Hitpoints)
-                {
-                    vitals = new VitalsCard(game);
-                    scroll.Add(vitals.Root);
-                }
+                // Combat styles have no nodes: their page is one card with Abilities / Skill tree tabs. Hitpoints: only
+                // its Survival tree (Vitals open from the tree's head), in the same place.
                 stylePage = new StylePage(game, skill, () => nodeScroll.CancelPress());
                 scroll.Add(stylePage.Root);
                 game.EquipmentChanged += RedrawTree;
@@ -643,6 +638,7 @@ namespace Lemrov.Unity.UI
                 }
                 BuildLiving(tallTex); // Settings.LivingBackdrops: the whole-scene loop (SkillPanel.Living.cs)
             }
+            BuildBubbles(); // Fishing: tap the water for bubbles (SkillPanel.Bubbles.cs)
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
             if (groups.Count == 0 && cards.Count > 0) nodeArea.Add(FoldAllStrip());
@@ -771,8 +767,6 @@ namespace Lemrov.Unity.UI
         int treeLevel = -1;
         /// <summary>A combat style's Abilities card and proficiency line (null / false for other skills).</summary>
         StylePage stylePage;
-        /// <summary>Hitpoints' Vitals card above its tree (null for other skills).</summary>
-        VitalsCard vitals;
         bool styleProf;
         Label profNote;
         long styleProfStamp;
@@ -912,6 +906,7 @@ namespace Lemrov.Unity.UI
                 swimmers[sceneOn].Tick(dt);
                 if (sceneFade < 1f) swimmers[1 - sceneOn].Tick(dt);
             }
+            if (bubbles != null) bubbles.Tick(dt);
             if (waterLights != null) LightWater(); // Thieving's night scenes keep their own light
         }
 
@@ -932,6 +927,7 @@ namespace Lemrov.Unity.UI
             waterTint = tint;
             waterGlow = glow;
             waterLitBlurs = blurs.Count;
+            if (bubbles != null) bubbles.SetLight(tint);
             for (int i = 0; i < sceneLayers.Length; i++)
             {
                 sceneLayers[i].style.unityBackgroundImageTintColor = tint;
@@ -1193,7 +1189,6 @@ namespace Lemrov.Unity.UI
             int lvl = ss.Level;
             if (styleProf) RefreshStyleProficiency();
             if (stylePage != null) stylePage.Refresh();
-            if (vitals != null) vitals.Refresh();
             if (stylePage != null && lvl != treeLevel)
             {
                 if (treeLevel >= 0) RedrawTree(); // a level-up may bring a skill point
