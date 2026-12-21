@@ -7,16 +7,19 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// A combat style page's Abilities tab (<see cref="StylePage"/>): the rotation strip (numbered slots in firing order,
-    /// shut ones with the proficiency that opens them, then the plain attack), and every ability of the style as a tall
-    /// tile: big icon, name, kind, description, cooldown/ammo and an On/Off switch. Drag an ability's icon onto a slot
-    /// to put it there (AbilitiesCard.Drag.cs). Rules in Core <see cref="Abilities"/> and Game.Abilities.cs.
+    /// shut ones with the proficiency that opens them, then the plain attack), then the ability chain: one sideways
+    /// carousel of every unlock in proficiency order (the style's abilities and the rotation slots that open), joined by
+    /// a gold line that fills as proficiency grows (AbilitiesCard.Chain.cs). An ability's tile: big icon, name, kind,
+    /// description, cooldown/ammo and an On/Off switch. Drag an ability's icon onto a slot to put it there
+    /// (AbilitiesCard.Drag.cs, its animation in AbilitiesCard.Fx.cs). Rules in Core <see cref="Abilities"/> and Game.Abilities.cs.
     /// </summary>
     public sealed partial class AbilitiesCard
     {
         public readonly VisualElement Root;
         readonly Game game;
         readonly SkillDef skill;
-        readonly VisualElement strip, grid;
+        readonly VisualElement strip;
+        readonly Carousel chain;
         readonly Label slotsText, status;
         readonly List<VisualElement> slotCells = new List<VisualElement>();
         string message;
@@ -40,20 +43,28 @@ namespace Lemrov.Unity.UI
             strip = Ui.Div("row", "ability-strip");
             rot.Add(strip);
             Root.Add(rot);
-            grid = Ui.Div("row", "ability-grid");
-            Root.Add(grid);
+            chain = new Carousel("ability-chain");
+            chain.SetHorizontal(true);
+            Root.Add(chain);
             status = Ui.Text("", "small", "ability-status");
             Root.Add(status);
+            fxLayer = Ui.Div("ability-fx-layer");
+            fxLayer.pickingMode = PickingMode.Ignore;
+            Root.Add(fxLayer);
             game.AbilitiesChanged += Redraw;
             HookDrag();
         }
 
-        public void Unbind() { game.AbilitiesChanged -= Redraw; CancelDrag(); }
+        public void Unbind() { game.AbilitiesChanged -= Redraw; CancelDrag(); ClearFx(); }
 
         void Redraw() { stamp = 0; }
 
         public void Refresh()
         {
+            float dt = UnityEngine.Time.unscaledDeltaTime;
+            TickFx(dt);
+            DragTick(dt);
+            if (scrollTo != null && chain.ScrollToChild(scrollTo)) scrollTo = null;
             if (dragging) return; // don't rebuild the tiles out from under a drag
             var st = game.State;
             int level = Abilities.Level(st, skill.Id);
@@ -73,6 +84,7 @@ namespace Lemrov.Unity.UI
 
             strip.Clear();
             slotCells.Clear();
+            slotWells.Clear();
             for (int i = 0; i < Abilities.SlotLevels.Length; i++)
             {
                 if (i > 0) strip.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "ability-strip-arrow"));
@@ -90,6 +102,7 @@ namespace Lemrov.Unity.UI
                     well.Add(Ui.Text(Format.Seconds(ab.Cooldown), "ability-slot-cd"));
                     well.AddToClassList("ability-drag");
                     well.userData = new DragFrom(ab, i);
+                    if (ab.Id == burstId) Slam(well, icon);
                 }
                 else if (!open) well.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "ability-slot-lock"));
                 cell.Add(well);
@@ -97,7 +110,7 @@ namespace Lemrov.Unity.UI
                 cell.Add(Ui.Text(ab != null ? ab.Name : open ? "Empty" : "Opens at " + Abilities.SlotLevels[i], "ability-slot-name"));
                 if (ab != null) HoverCard.Hint(cell, ab.Name + ": " + ab.Description + "\nDrag onto another slot to swap, or off the strip to remove");
                 else HoverCard.Hint(cell, open ? "An empty slot: drag an ability here, or switch one on" : "Opens at " + skill.Name + " proficiency " + Abilities.SlotLevels[i]);
-                if (open) slotCells.Add(cell);
+                if (open) { slotCells.Add(cell); slotWells.Add(well); }
                 strip.Add(cell);
             }
             strip.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "ability-strip-arrow"));
@@ -108,35 +121,23 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(plain, "When nothing in the rotation is ready, you make a " + plainName.ToLowerInvariant());
             strip.Add(plain);
 
-            grid.Clear();
-            string full = null;
-            AbilityDef next = null;
-            var all = new List<AbilityDef>(c.AbilitiesFor(skill.Id));
-            all.Sort((a, b) => a.Proficiency.CompareTo(b.Proficiency));
-            foreach (var a in all) if (!Abilities.Unlocked(st, a) && next == null) next = a;
-            foreach (var a in all)
-            {
-                string why = Abilities.Unlocked(st, a) && !Abilities.IsOn(st, a) ? Abilities.CanSwitchOn(c, st, a) : null;
-                if (why != null && full == null) full = a.Name + " is unlocked but " + char.ToLowerInvariant(why[0]) + why.Substring(1) + ".";
-                grid.Add(Cell(Tile(a, rotation.IndexOf(a), a == next, why, level)));
-            }
-            int nextSlot = Abilities.NextSlotLevel(level);
-            if (nextSlot > 0)
-            {
-                var more = Ui.Div("ability-tile", "ability-tile-more");
-                more.Add(Banner.Well(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "ability-more-lock"), "ability-more-well"));
-                more.Add(Ui.Text("Slot " + (slots + 1) + " at " + nextSlot, "ability-tile-name"));
-                more.Add(Ui.Text(skill.Name + " proficiency " + nextSlot + " opens rotation slot " + (slots + 1), "ability-tile-desc"));
-                grid.Add(Cell(more));
-            }
-            string text = message ?? full ?? (all.Count > 0 && next != null && rotation.Count == 0 && level < all[0].Proficiency
-                ? "Land " + skill.Name + " hits to raise proficiency: " + all[0].Name + " unlocks at " + all[0].Proficiency + "." : null);
+            string full;
+            BuildChain(level, rotation, out full);
+            var all = c.AbilitiesFor(skill.Id);
+            burstId = null;
+            var first = FirstAbility(all);
+            string text = message ?? full ?? (first != null && rotation.Count == 0 && level < first.Proficiency
+                ? "Land " + skill.Name + " hits to raise proficiency: " + first.Name + " unlocks at " + first.Proficiency + "." : null);
             Ui.SetText(status, text ?? "");
             Ui.Show(status, text != null);
         }
 
-        /// <summary>A grid cell (a quarter of the row, with the gap) around a tile.</summary>
-        static VisualElement Cell(VisualElement tile) { var cell = Ui.Div("ability-cell"); cell.Add(tile); return cell; }
+        static AbilityDef FirstAbility(List<AbilityDef> all)
+        {
+            AbilityDef first = null;
+            foreach (var a in all) if (first == null || a.Proficiency < first.Proficiency) first = a;
+            return first;
+        }
 
         VisualElement Tile(AbilityDef a, int at, bool isNext, string why, int level)
         {
@@ -151,6 +152,7 @@ namespace Lemrov.Unity.UI
             tile.Add(prof);
             var frame = Banner.Frame(Art.Sprite(Art.Ability(a.Id), 0, a.Name, "ability-tile-icon"), "ability-tile-frame");
             if (!unlocked && !isNext) frame.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "ability-tile-lock"));
+            if (!unlocked) frame.AddToClassList("ability-locked-frame");
             if (unlocked)
             {
                 frame.AddToClassList("ability-drag");

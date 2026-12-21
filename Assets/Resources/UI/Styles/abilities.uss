@@ -45,7 +45,8 @@
 .style-page-tab.has-points .style-page-tab-note { color: var(--gold); }
 .skill-prof-note { font-size: 12px; color: var(--text-dim); }
 
-/* Abilities tab (AbilitiesCard): the rotation strip, then tall tiles, 4 a row. */
+/* Abilities tab (AbilitiesCard): the rotation strip, then the ability chain (one sideways carousel of tiles in
+   proficiency order, joined by a gold line), so the whole tab fits one screen. */
 .ability-rotation { padding: 10px 12px; margin-bottom: 10px; }
 .ability-rotation-head { align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .ability-rotation-title { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold-bright); margin-right: 10px; }
@@ -55,10 +56,14 @@
 .ability-strip-arrow { width: 12px; height: 12px; margin: 26px 6px 0 6px; opacity: 0.7; flex-shrink: 0; }
 .ability-slot { width: 84px; align-items: center; flex-shrink: 1; }
 .ability-slot:hover .ability-slot-well { border-color: var(--gold); }
-.ability-slot-well { width: 52px; height: 52px; margin-top: 8px; align-items: center; justify-content: center; border-color: var(--gold); }
+.ability-slot-well {
+    width: 52px; height: 52px; margin-top: 8px; align-items: center; justify-content: center; border-color: var(--gold);
+    transition-property: scale; transition-duration: 0.12s;
+}
 .ability-slot.empty .ability-slot-well, .ability-slot.locked .ability-slot-well { border-color: var(--border); background-color: var(--panel-2); }
 .ability-slot.locked { opacity: 0.55; }
-.ability-slot.drop-target .ability-slot-well { border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
+.ability-slot.drop-target .ability-slot-well { scale: 1.14 1.14; border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
+.ability-slot.drop-target .ability-slot-name { color: var(--gold-bright); }
 .ability-slot-icon { width: 40px; height: 40px; }
 .ability-slot-lock { width: 18px; height: 18px; }
 .ability-slot-cd {
@@ -70,14 +75,41 @@
 .ability-slot-name { margin-top: 4px; font-size: 11px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
 .ability-slot.empty .ability-slot-name, .ability-slot.locked .ability-slot-name, .ability-slot.plain .ability-slot-name { color: var(--text-dim); -unity-font-style: normal; }
 .ability-slot.plain .ability-slot-well { border-color: var(--border-light); }
-.ability-drag.drag-source { opacity: 0.35; }
-.ability-ghost { position: absolute; width: 52px; height: 52px; opacity: 0.92; rotate: -6deg; }
-.ability-ghost-icon { width: 42px; height: 42px; }
+.ability-drag.drag-source { opacity: 0.3; }
 
-.ability-grid { flex-wrap: wrap; flex-shrink: 0; margin: 0 -4px; }
-.ability-cell { width: 25%; padding: 0 4px 8px 4px; }
+/* Drag and drop (AbilitiesCard.Drag/.Fx): everything that flies sits in a layer over the tab, moved by translate. */
+.ability-fx-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ability-ghost { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+.ability-ghost-shadow { position: absolute; left: -6px; top: 50px; width: 76px; height: 28px; opacity: 0.75; }
+.ability-ghost-glow { position: absolute; left: -32px; top: -32px; width: 128px; height: 128px; opacity: 0.55; -unity-background-image-tint-color: var(--gold-bright); }
+.ability-ghost-frame { width: 64px; height: 64px; border-color: var(--gold-bright); background-color: var(--panel-3); }
+.ability-ghost-frame > .ability-ghost-icon { width: 52px; height: 52px; }
+.ability-trail { position: absolute; left: 0; top: 0; width: 8px; height: 8px; rotate: 45deg; background-color: var(--gold-bright); }
+.ability-slot-pulse { position: absolute; left: -2px; top: -2px; right: -2px; bottom: -2px; border-width: 2px; border-color: var(--gold-bright); }
+.ability-drop-glow { position: absolute; left: -18px; top: -26px; width: 120px; height: 120px; opacity: 0.6; -unity-background-image-tint-color: var(--gold-bright); }
+.ability-drop-ring { position: absolute; left: 4px; top: -4px; width: 76px; height: 76px; border-width: 1px; border-color: var(--gold-bright); }
+.ability-slot-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(255, 243, 207); }
+.ability-spark { position: absolute; left: 0; top: 0; width: 8px; height: 8px; rotate: 45deg; background-color: var(--gold-bright); }
+.ability-spark.pale { background-color: rgb(255, 243, 207); }
+.ability-spark.dust { background-color: var(--text-faint); }
+.ability-burst-ring { position: absolute; left: 0; top: 0; width: 60px; height: 60px; border-width: 2px; border-color: var(--gold-bright); }
+
+/* The chain: links of a fixed width that touch, so each one's two half-lines join into one line through the nodes. */
+.ability-chain { height: 304px; flex-shrink: 0; margin: 0 -6px; }
+.ability-link { width: 212px; height: 300px; padding: 0 6px; flex-shrink: 0; }
+.ability-link-head { height: 34px; align-items: center; flex-shrink: 0; }
+.ability-link-line { position: absolute; top: 8px; height: 3px; background-color: var(--border); }
+.ability-link-line.left { left: 0; right: 50%; }
+.ability-link-line.right { left: 50%; right: 0; }
+.ability-link-fill { height: 3px; background-color: var(--gold); }
+.ability-link-gem { width: 14px; height: 14px; margin-top: 2px; rotate: 45deg; border-width: 2px; border-color: var(--border-light); background-color: var(--bg-deep); }
+.ability-link.done .ability-link-gem { background-color: var(--gold); border-color: var(--gold-bright); }
+.ability-link.next .ability-link-gem { border-color: var(--steel-light); }
+.ability-link-req { margin-top: 3px; font-size: 10px; -unity-font-style: bold; color: var(--text-faint); }
+.ability-link.done .ability-link-req { color: var(--gold-bright); }
+.ability-link.next .ability-link-req { color: var(--text); }
 .ability-tile {
-    flex-grow: 1; min-height: 236px; padding: 14px 10px 10px 10px; border-width: 1px; border-color: var(--gold-dark);
+    flex-grow: 1; padding: 12px 10px 10px 10px; border-width: 1px; border-color: var(--gold-dark);
     background-color: var(--panel-2); align-items: center;
 }
 .ability-tile.on { border-color: var(--gold); background-color: var(--panel-3); }
@@ -86,17 +118,17 @@
 .ability-tile-order { position: absolute; left: 6px; top: 6px; padding: 0 6px; font-size: 11px; }
 .ability-tile-prof { position: absolute; right: 6px; top: 6px; padding: 0 6px; font-size: 10px; color: var(--steel-light); border-color: var(--steel); background-color: var(--bg-deep); }
 .ability-tile-prof.off { color: var(--text-faint); border-color: var(--border); }
-.ability-tile-frame { width: 84px; height: 84px; margin-top: 8px; border-color: var(--gold-dark); }
+.ability-tile-frame { width: 72px; height: 72px; margin-top: 8px; border-color: var(--gold-dark); flex-shrink: 0; }
 .ability-tile.on .ability-tile-frame { border-color: var(--gold); }
 .ability-tile.locked .ability-tile-frame, .ability-tile.next .ability-tile-frame { border-color: var(--border); }
-.ability-tile-frame > .ability-tile-icon { width: 72px; height: 72px; }
+.ability-tile-frame > .ability-tile-icon { width: 60px; height: 60px; }
 .ability-tile.locked .ability-tile-icon, .ability-tile.next .ability-tile-icon { opacity: 0.4; }
-.ability-tile-lock { position: absolute; width: 26px; height: 26px; }
+.ability-tile-lock { position: absolute; width: 24px; height: 24px; }
 .ability-drag:hover { border-color: var(--gold-bright); }
 .ability-tile-name { margin-top: 8px; font-size: 16px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
 .ability-tile.locked .ability-tile-name { color: var(--text-dim); }
 .ability-tile-kind { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-top: 1px; }
-.ability-tile-desc { margin-top: 6px; font-size: 13px; color: var(--text); -unity-text-align: upper-center; white-space: normal; flex-grow: 1; }
+.ability-tile-desc { margin-top: 5px; font-size: 13px; color: var(--text); -unity-text-align: upper-center; white-space: normal; flex-grow: 1; }
 .ability-tile.locked .ability-tile-desc { color: var(--text-dim); }
 .ability-tile-foot { align-self: stretch; align-items: center; margin-top: 8px; }
 .ability-tile-chips { justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
@@ -110,11 +142,11 @@
 .ability-next-bar { align-self: stretch; height: 6px; }
 .ability-locked-line { align-items: center; }
 .ability-locked-text { font-size: 11px; -unity-font-style: bold; color: var(--text-faint); }
-.ability-tile-more { border-color: var(--border); background-color: var(--panel); justify-content: center; }
-.ability-more-well { width: 64px; height: 64px; align-items: center; justify-content: center; border-color: var(--border); }
+.ability-slot-tile-well { width: 72px; height: 72px; margin-top: 8px; align-items: center; justify-content: center; border-color: var(--border); flex-shrink: 0; }
+.ability-tile-slot.on .ability-slot-tile-well { border-color: var(--gold); }
 .ability-more-lock { width: 24px; height: 24px; }
-.ability-tile-more .ability-tile-name { font-size: 14px; color: var(--text-dim); }
-.ability-tile-more .ability-tile-desc { font-size: 11px; color: var(--text-dim); flex-grow: 0; }
+.ability-slot-tile-num { font-size: 26px; -unity-font-style: bold; color: var(--gold-bright); }
+.ability-slot-open-text { font-size: 11px; -unity-font-style: bold; color: var(--good-bright); }
 .ability-status { margin-top: 4px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
 
 /* Skill tree tab (SkillTreeView): the style's icon, branches down from a bar, links, side-node sockets, a details card. */
