@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A living light backdrop that follows the time of day (Farming, Husbandry; Tools/ArtGen living_looks.py): the
+    /// A living light backdrop that follows the time of day (Farming, Husbandry, Cooking; Tools/ArtGen living_looks.py, living_pantry.py): the
     /// scene redrawn and lit at each look, a whole-scene loop per look (BackdropFx "&lt;skill&gt;_living_&lt;look&gt;"),
     /// and the two the hour falls between cross-faded (DayLight.Blend; day and night off: the day look). All play on
     /// one clock so their animals line up. A look's loop loads only when the hour first needs it. Extras over them

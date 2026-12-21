@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Cooking's pantry gets living light (mockups/cooking-living)
+- Decision: build the pantry as a living light redraw per time of day, keeping today's layout and adding candles, a herb rail, a counter and a mouse.
+- Why: the owner approved the mockup ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: Fishing's spot scenes get living light (mockups/fishing-spots-living)
 - Decision: build the four spot waters (coast, lake, river, deep) as living light loops, shown in place of the still spot scenes while the setting is on.
 - Why: the owner asked for the individual node scenes after the open water, then approved the mockup ("Build and merge").

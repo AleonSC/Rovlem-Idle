@@ -1,4 +1,4 @@
-"""The "living light" redraws of Farming and Husbandry (Settings → Living light backdrops; mockups/farming-full and
+"""The "living light" redraws of Farming and Husbandry (and Cooking, living_pantry.py) (Settings → Living light backdrops; mockups/farming-full and
 mockups/husbandry-full): the scene redrawn whole, keeping today's art exactly (farm_backdrop.py's layers, barn.py's
 barn and animals), but drawn unlit and lit per pixel by its own light sources for the hour, then ordered-dithered per
 channel, like the other living light backdrops.
@@ -29,7 +29,7 @@ N, FPS = 48, 12
 TAU = math.tau
 W, H, HZ, FLOOR = 432, 150, fb.HZ, barn.FLOOR
 LOOK_NAMES = ("night", "dawn", "day", "dusk")  # DayLight.Night .. Dusk
-SKILLS = ("husbandry", "farming")
+SKILLS = ("husbandry", "farming", "cooking")
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float64)
 D = np.tile(BAYER - 0.5, (H // 4 + 1, W // 4 + 1))[:H, :W][..., None]
 CHIMNEY = (406, 74)
@@ -273,13 +273,16 @@ class _Farm:
 
 
 def frames(sid, look):
-    """The loop's N frames for "husbandry" or "farming" at a look (edges feathered)."""
+    """The loop's N frames for "husbandry", "farming" or "cooking" (living_pantry.py) at a look (edges feathered)."""
     if sid == "husbandry":
         o = _barn_outside(look)
         return [_barn_frame(look, i, o) for i in range(N)]
     if sid == "farming":
         farm = _FARM[0] if _FARM else _FARM.append(_Farm()) or _FARM[0]
         return [farm.frame(look, i) for i in range(N)]
+    if sid == "cooking":
+        from . import living_pantry  # drawn on first use (its base is drawn at import)
+        return living_pantry.frames(look)
     raise KeyError(sid)
 
 
