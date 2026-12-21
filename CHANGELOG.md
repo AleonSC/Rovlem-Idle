@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Living light backdrops now include Fletching: a new, fuller bowyer's workshop (bows and quivers on the wall, a workbench with a vise, tools, shafts and a fletching jig, a barrel of arrows, a target) lit by the sun through the window, a brazier under the steaming glue pot and a swinging lantern. Feathers sway on a drying line and one now and then drifts down; dust drifts in the light
 - Living light backdrops now include Farming and Husbandry, fully redrawn: the farm and the barn look the same but every pixel is lit by its own light (the sun or moon, the barn's doorway and windows, the lanterns), with cloud shadows, a gust of light in the wheat, dust in the barn's light shafts, pollen, butterflies and fireflies. Both follow the time of day, blending dawn, day, dusk and night
 - Living light backdrops now include Mining: each lantern throws its own flickering, swaying pool of light over the rock, timber props frame the tunnel, ore glints where the light catches it, smoke curls from the lanterns, dust drifts and water drips into a rippling puddle. The ore cart still rolls past
 - Living light backdrops now include Fishing: the open water behind the spot list ripples and glints at the surface, sun rays sway, light plays over the bed, bubbles rise, a far shoal circles and seagrass sways. Each spot's own water and fish still fade in over it while you fish

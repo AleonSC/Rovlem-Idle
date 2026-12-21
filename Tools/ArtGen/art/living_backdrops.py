@@ -17,6 +17,8 @@ the light comes from a source you can point to, and something always moves.
 - mining: the mine tunnel (mockups/mining-detailed): each lantern's own warm pool, flickering and swaying on its hook,
   timber props and a roof beam, ore glinting in the light, smoke from the lanterns, dust, a drip into a rippling
   puddle, haze along the floor. The ore cart still rolls past (fx(): BackdropFx's cart, in front of the loop).
+- fletching: the bowyer's workshop redrawn in full (living_workshop.py; mockups/fletching-detailed): sun through the
+  window, a brazier under the glue pot, a swinging lantern, feathers drying on a line, dust in the light.
 
 Each is drawn wide (432x150) and tall for portrait (144x256). backdrops.py writes the frames as BackdropFx loops
 ("<skill>_living", "<skill>_living_portrait") and the cards' blurs (Art/LivingBackdrops); the still scenes stay as
@@ -31,13 +33,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import forage_tent as ft
+from . import living_workshop
 from .backdrop_styles import BAYER, dsin
 from .core import hexc
 
 N, FPS = 48, 12
 TAU = math.tau
 WIDE, TALL = (432, 150), (144, 256)
-SKILLS = ("woodcutting", "foraging", "fishing", "mining")
+SKILLS = ("woodcutting", "foraging", "fishing", "mining", "fletching")
 
 
 def _rgb(c):
@@ -700,6 +703,8 @@ def frames(sid, tall=False):
         scene = _Water(w, h)
     elif sid == "mining":
         scene = _Mine(w, h)
+    elif sid == "fletching":
+        scene = living_workshop.Workshop(_Grid(w, h))
     else:
         raise KeyError(sid)
     return [scene.g.feather(scene.frame(i / N)) for i in range(N)]
