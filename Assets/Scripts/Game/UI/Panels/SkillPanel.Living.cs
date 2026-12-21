@@ -121,8 +121,8 @@ namespace Lemrov.Unity.UI
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             try
             {
-                if (k > 0f) livingFx.Tick(dt);
-                if (livingTallFx != null) livingTallFx.Tick(dt);
+                if (k > 0f && WideShown) livingFx.Tick(dt); // only the shown one of wide and tall animates
+                if (livingTallFx != null && TallShown) livingTallFx.Tick(dt);
             }
             catch (Exception e) { UiRoot.Report(e); }
         }

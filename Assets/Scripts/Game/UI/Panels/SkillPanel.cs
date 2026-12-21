@@ -102,6 +102,13 @@ namespace Lemrov.Unity.UI
         VisualElement tallBackdrop;
         UnityEngine.Texture2D tallBlurTex;
         int backdropShown = -1;
+        /// <summary>The panel is laid out for a phone (SetPortrait).</summary>
+        bool portraitNow;
+        /// <summary>The wide scene and its animations show: the backdrop is on and, on a phone, there's no tall scene
+        /// in its place (".portrait .has-tall-backdrop" hides the wide one). Hidden layers aren't animated.</summary>
+        bool WideShown { get { return backdropShown == 1 && !(portraitNow && tallBackdrop != null); } }
+        /// <summary>The tall phone scene shows (portrait with tall art, backdrop on).</summary>
+        bool TallShown { get { return backdropShown == 1 && portraitNow && tallBackdrop != null; } }
         /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
         BackdropFx backdropFx, tallFx;
         /// <summary>Sailing: the vessel you're working, moored or at sea, as layers over the backdrop (null otherwise).</summary>
@@ -741,6 +748,7 @@ namespace Lemrov.Unity.UI
         /// its room under the header and the scene. Landscape puts them back above the list.</summary>
         public override void SetPortrait(bool portrait)
         {
+            portraitNow = portrait;
             scene.SetPortrait(portrait);
             if (pickScene != null) pickScene.SetPortrait(portrait);
             if (farmField != null) farmField.SetPortrait(portrait);
@@ -906,8 +914,11 @@ namespace Lemrov.Unity.UI
             if (swimmers != null)
             {
                 if (settled) swimmers[1 - sceneOn].SetNode(null); // the old water's fish leave with it
-                swimmers[sceneOn].Tick(dt);
-                if (sceneFade < 1f) swimmers[1 - sceneOn].Tick(dt);
+                if (WideShown) // the fish swim in the wide water only
+                {
+                    swimmers[sceneOn].Tick(dt);
+                    if (sceneFade < 1f) swimmers[1 - sceneOn].Tick(dt);
+                }
             }
             LightWater();
         }
@@ -1153,24 +1164,24 @@ namespace Lemrov.Unity.UI
             RefreshPatronBackdrop();
             AlignLavaShaft();
             PlaceBlurs();
-            if (windowLight != null && backdropShown == 1) LightWindows();
-            if (backdropFx != null && backdropShown == 1 && !LivingHidesStill)
+            if (windowLight != null && WideShown) LightWindows();
+            if (backdropFx != null && WideShown && !LivingHidesStill)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (tallFx != null && backdropShown == 1)
+            if (tallFx != null && TallShown)
             {
                 try { tallFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (sailing != null && backdropShown == 1)
+            if (sailing != null && WideShown)
             {
                 try { RefreshSailing(); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (farm != null && backdropShown == 1)
+            if (farm != null && WideShown)
             {
                 try { farm.Tick(UnityEngine.Time.unscaledDeltaTime); TintBlurs(farm.Tint); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (craftCat != null && backdropShown == 1)
+            if (craftCat != null && WideShown)
             {
                 try { craftCat.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }

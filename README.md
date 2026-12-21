@@ -1188,6 +1188,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Art/BackdropsPortrait/<skill id>` + `Art/BackdropPortraitBlur`, 144x256, `art/backdrop_portrait.py`). `SkillPanel`
   adds it as `.node-backdrop-tall` (and a `.node-blur-tall` per card); in portrait the USS hides the wide layers
   (kept laid out, so blurs keep their rectangle) with their fx, fish, glows and node scenes, and shows the tall ones.
+  Only the shown side animates (`SkillPanel.WideShown` / `TallShown`): in portrait the wide fx, farm, sailing, crafting
+  cat, fish, window light and wide living loop stop; in landscape the tall loops do.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
