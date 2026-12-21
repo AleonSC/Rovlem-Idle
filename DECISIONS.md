@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Tap the Fishing water for bubbles (mockups/tap-bubbles)
+- Decision: a tap on the water behind the node cards lets out 4-6 pixel bubbles that wobble up and pop at the surface; display only.
+- Why: the owner asked for it, then approved the mockup ("Build tap bubbles").
+- Rejected: none offered.
+
 ## 2026-12-21: Combat Abilities tab: one-screen ability chain and an animated drag and drop (Design canvas mockup)
 - Decision: the Abilities tab fits the screen; the abilities and rotation-slot unlocks are one sideways carousel chain in proficiency order, joined by a gold line that fills with proficiency. Dragging onto the rotation slots gets the mocked-up animation: lifting tile with a lean and ◆ trail, pulsing open slots, a magnet pull with a glowing, ring-spinning slot, a slam with flash and spark burst on drop, a puff when removed, a spring back on a miss, a shake on locked icons.
 - Why: the owner asked for the combat skill windows to fit the screen with the abilities in a sideways carousel chain, then for "a fancy drag and drop animation for the ability slots", and approved both mockups ("Build both in game").

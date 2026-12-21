@@ -1,4 +1,6 @@
-# Tap the water: bubbles (mockup)
+# Tap the water: bubbles (mockup, approved and built)
+
+Approved 2026-12-21 (see DECISIONS.md); built in `Scenes/TapBubbles.cs` (art: `Art/Bubbles`, Tools/ArtGen underwater.py).
 
 Owner asked 2026-12-21: tapping the Fishing backdrop behind the node cards makes bubbles that float up.
 

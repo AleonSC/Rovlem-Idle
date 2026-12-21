@@ -643,6 +643,7 @@ namespace Lemrov.Unity.UI
                 }
                 BuildLiving(tallTex); // Settings.LivingBackdrops: the whole-scene loop (SkillPanel.Living.cs)
             }
+            BuildBubbles(); // Fishing: tap the water for bubbles (SkillPanel.Bubbles.cs)
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
             if (groups.Count == 0 && cards.Count > 0) nodeArea.Add(FoldAllStrip());
@@ -905,6 +906,7 @@ namespace Lemrov.Unity.UI
                 swimmers[sceneOn].Tick(dt);
                 if (sceneFade < 1f) swimmers[1 - sceneOn].Tick(dt);
             }
+            if (bubbles != null) bubbles.Tick(dt);
             LightWater();
         }
 
@@ -925,6 +927,7 @@ namespace Lemrov.Unity.UI
             waterTint = tint;
             waterGlow = glow;
             waterLitBlurs = blurs.Count;
+            if (bubbles != null) bubbles.SetLight(tint);
             for (int i = 0; i < sceneLayers.Length; i++)
             {
                 sceneLayers[i].style.unityBackgroundImageTintColor = tint;
