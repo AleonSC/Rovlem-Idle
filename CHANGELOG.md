@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Living light backdrops now include Mining: each lantern throws its own flickering, swaying pool of light over the rock, timber props frame the tunnel, ore glints where the light catches it, smoke curls from the lanterns, dust drifts and water drips into a rippling puddle. The ore cart still rolls past
 - Living light backdrops now include Fishing: the open water behind the spot list ripples and glints at the surface, sun rays sway, light plays over the bed, bubbles rise, a far shoal circles and seagrass sways. Each spot's own water and fish still fade in over it while you fish
 - Settings → Effects → Living light backdrops (off by default): Woodcutting's forest and Foraging's tent come alive, with light and fog, wind in the pines and grass, a swinging lantern, drifting dust and fireflies. Each tree's and plant's own place still fades in while you work there
 - Ranks are easier to follow: a card waiting for a rank is no longer greyed out: it shows the rank on a plank and what claims it ("Claim with [icon] Mine Cart · Smithing 25"), and clicking it opens the skill's Ranks window. There, the rank item's row says which skill makes it (your level there in red if it's too low) and has a "Make in Smithing" button that takes you to the recipe ("Train Smithing" with a progress bar while you can't make it yet). A skill whose next rank you can claim shows a gold ◆ in the sidebar until you claim it. Crafting's "Workplaces" group is now called "Rank Items"

@@ -1149,7 +1149,7 @@ namespace Lemrov.Unity.UI
             AlignLavaShaft();
             PlaceBlurs();
             if (windowLight != null && backdropShown == 1) LightWindows();
-            if (backdropFx != null && backdropShown == 1)
+            if (backdropFx != null && backdropShown == 1 && !LivingHidesStill)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
