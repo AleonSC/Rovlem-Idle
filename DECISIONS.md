@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Woodcutting's tree scenes get living light (mockups/tree-scenes-living)
+- Decision: build every tree's forest as a living light loop, shown in place of its still while the setting is on; in Birch and Silverbark every trunk goes under the crowns.
+- Why: the owner asked for the tree scenes, asked for the birch and silverbark trunks to be "UNDER the leaves", then approved ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: Cooking's pantry gets living light (mockups/cooking-living)
 - Decision: build the pantry as a living light redraw per time of day, keeping today's layout and adding candles, a herb rail, a counter and a mouse.
 - Why: the owner approved the mockup ("Build and merge").

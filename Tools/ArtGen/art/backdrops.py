@@ -16,6 +16,7 @@ from . import backdrop_styles as styles
 from . import living_backdrops as living
 from . import living_looks
 from . import living_spots
+from . import living_trees
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
@@ -118,6 +119,11 @@ def backdrops():
         frames = living_spots.frames(look)
         style_fx["fishing_living_" + name] = {"loops": [("living_fishing_" + look, 0, 0, living_spots.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "fishing_" + name + "_blur.png"))
+    # Woodcutting's tree scenes in living light (living_trees.py): one loop per tree, played the same way, and its blur.
+    for key in living_trees.ts.TREE_IDS:
+        frames = living_trees.frames(key)
+        style_fx["woodcutting_living_" + key] = {"loops": [("living_" + key, 0, 0, living_trees.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "woodcutting_" + key + "_blur.png"))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))

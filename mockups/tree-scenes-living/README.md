@@ -12,3 +12,5 @@ layers and lit per pixel, dithered (11 levels), as a 4 s loop:
 The game already tints node scenes by the hour, so one loop per tree. Files: `0-today-vs-living.png` (today left, new
 right; trees in the order of tree_scenes.TREE_IDS), `<tree>.gif`, `preview.html` (all 11 animated).
 Run: `python3 mockups/tree-scenes-living/make.py`.
+
+Built into the game (Tools/ArtGen/art/living_trees.py, played by SkillPanel.LivingSpots).
