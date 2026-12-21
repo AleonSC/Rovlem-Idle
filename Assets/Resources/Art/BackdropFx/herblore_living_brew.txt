@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/herblore_living_brew.
+loop living_herblore_brew 0 0 12 48 4

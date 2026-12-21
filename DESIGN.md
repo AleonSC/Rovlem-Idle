@@ -206,7 +206,7 @@ the rest) stay landscape-only.
   rises off it and sparks spiral up in the glyph's colour, with a flash when it's done. Behind the list is a mystical
   library: bookshelves floor to ceiling, tall windows, books flying across. In both, only the windows follow the time of
   day: their sky, the sun or moon arcing across them, and the light rays they cast, which swing with it.
-- **Herblore**: 14 potions; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out.
+- **Herblore**: 14 potions; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out. With Settings → Effects → Living light backdrops on, the apothecary cellar is redrawn and comes alive: the cauldron bubbles green over a crackling fire under a stone hearth, steam curls, herbs sway on the beam, potions glow on the shelves, the alembic drips, dust drifts in the moonbeam and Bubbles the toad blinks. While you brew, the brew comes alive: it swirls from green to violet to gold, a ring of runes turns round the cauldron, sparkles spiral up, a herb drops in with a splash and the brew's light rises and tints the room.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense (one stick in the censer, lasting 25-30 Devotion actions; making incense doesn't count), and an altar where Husbandry animals start a Rite
   (full blessing for hours). The temple behind the pyres is bare grey stone with a blank statue until you choose a
