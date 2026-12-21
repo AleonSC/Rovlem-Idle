@@ -55,10 +55,8 @@
 .scene-popup-rise { translate: 0 -44px; opacity: 0; }
 .scene-popup-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
 .scene-popup-doubled .scene-popup-text { font-size: 22px; }
-.scene-popup-x2 {
-    margin-left: 4px; padding: 0 5px; border-radius: 4px;
-    background-color: var(--gold); color: var(--bg-deep);
-    font-size: 14px; -unity-font-style: bold;
+.scene-popup-x2 { /* Banner.Tag: a square gold tag */
+    margin-left: 5px; height: 18px; padding: 0 6px; font-size: 12px; letter-spacing: 1.5px; -unity-text-align: middle-center;
 }
 /* A gold burst behind a doubled loot pop-up (WorkScene.Popup): grows and fades. */
 .scene-popup-spark {
@@ -119,23 +117,30 @@
 /* The skill's pet beside the player (WorkScene.SyncPet): a 32px sprite at 2x, turned to face the work, in the empty
    space left of the player frame. Its hop is set in code (translate). */
 .scene-pet { position: absolute; left: -34px; bottom: 2px; width: 64px; height: 64px; scale: -1 1; }
-/* Pet found / skill achievement banner across the top of the scene (WorkScene.Banner). */
+/* Pet found / achievement / proficiency banner across the top of the scene (WorkScene.ShowBanner, mockups/scene-banner):
+   a banner card (square, tone edge) with the icon in a frame, "◆ HEADING ◆" in small caps, the name on a small plank
+   and a detail line. The tone (gold, pet, steel) colours the edge, the frame and the heading. */
 .scene-banner {
-    position: absolute; left: 50%; top: 10px; translate: -50% 0;
-    flex-direction: row; align-items: center; padding: 6px 14px 6px 8px; border-radius: 10px; border-width: 2px;
+    position: absolute; left: 50%; top: 8px; translate: -50% 0;
+    flex-direction: row; align-items: center; padding: 7px 14px 7px 7px;
     background-color: var(--scrim-panel); border-color: var(--gold);
     transition-property: translate, opacity; transition-duration: 1.2s, 0.8s; transition-delay: 1.8s, 2.2s; transition-timing-function: ease-in;
 }
 .scene-banner-rise { translate: -50% -30px; opacity: 0; }
-.scene-banner-pet { border-color: var(--pet); }
-.scene-banner-icon { width: 40px; height: 40px; margin-right: 8px; }
-.scene-banner-text { flex-direction: column; }
-.scene-banner-head { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); }
-.scene-banner-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
-.scene-banner-pet .scene-banner-name { color: var(--pet); }
+.scene-banner-frame { width: 48px; height: 48px; margin-right: 10px; }
+.scene-banner-text { align-items: center; }
+.scene-banner-head { align-items: center; margin-bottom: 3px; }
+.scene-banner-gem { margin: 0 6px; }
+.scene-banner-head-text { margin: 0; padding: 0; font-size: 10px; -unity-font-style: bold; letter-spacing: 2.5px; color: var(--gold); }
+.scene-banner-plank { min-width: 140px; }
+.scene-banner-detail { margin: 3px 0 0 0; padding: 0; font-size: 11px; color: var(--text); white-space: nowrap; }
+.scene-banner-pet, .scene-banner-pet > .scene-banner-frame { border-color: var(--pet); }
+.scene-banner-pet .scene-banner-head-text { color: var(--pet); }
+.scene-banner-pet .scene-banner-gem { background-color: var(--pet); }
 /* A proficiency milestone (WorkScene.OnProficiency): steel, like the proficiency bar. */
-.scene-banner-proficiency { border-color: var(--steel); }
-.scene-banner-proficiency .scene-banner-name { color: var(--steel-light); }
+.scene-banner-proficiency, .scene-banner-proficiency > .scene-banner-frame { border-color: var(--steel); }
+.scene-banner-proficiency .scene-banner-head-text { color: var(--steel-light); }
+.scene-banner-proficiency .scene-banner-gem { background-color: var(--steel); }
 
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }

@@ -1081,10 +1081,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses the pick over the shoulder; the plant's hit squashes and springs back. The picks
     fill the basket: `forage_basket_<1..4>` over the worker's frame, a level every 3 picks (`WorkScene.SyncBasket`).
-  - Pet and achievements (`WorkScene.SyncPet` / `Banner`): once the skill's pet is found it sits left of the player
+  - Pet and achievements (`WorkScene.SyncPet` / `Announce`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
-    shows a banner across the top of the scene (`.scene-banner`). Not during offline catch-up.
+    shows a banner across the top of the scene (`.scene-banner`, banner kit: framed icon, "◆ HEADING ◆", the name on a
+    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up.
   - Tool heads show the best tool tier bought (Cartography: the worn spyglass, `SkillBoosts.ToolMaterial`). Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's

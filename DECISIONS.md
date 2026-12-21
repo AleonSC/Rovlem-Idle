@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Work-scene banner and x2 tag in the banner kit (mockups/scene-banner)
+- Decision: build the mockup: the pet / achievement / proficiency banner becomes a banner card (framed icon, heading
+  in small caps between ◆ gems, the name on a small plank, a proficiency step's gain under it; tones kept), and the
+  loot pop-up's x2 a square gold tag.
+- Why: not given ("yes, build it").
+
 ## 2026-12-21: Skill proficiency 100% takes 400 hours in every skill
 - Decision: a skill's overall proficiency reaches 100% after about 400 hours of work (at base speed), the same in every
   skill. Built as an even share of that time per node: each node counts up to its share, so 100% needs every node but

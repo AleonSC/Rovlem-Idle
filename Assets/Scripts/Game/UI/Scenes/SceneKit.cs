@@ -151,7 +151,7 @@ namespace Lemrov.Unity.UI
                 p.Root.Add(p.Spark);
                 p.Text = Ui.Text("");
                 p.Root.Add(p.Text);
-                p.X2 = Ui.Text("x2", "scene-popup-x2");
+                p.X2 = Banner.Tag("X2", "scene-popup-x2");
                 p.Root.Add(p.X2);
             }
             Ui.NoPicking(p.Root); // a pop-up over the tree/monster must never take the tap meant for it

@@ -566,7 +566,7 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || found.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
             SyncPet();
             petHop = 0;
-            Banner(Art.Load("Pets", found.Id), found.Name, "Pet found!", "scene-banner-pet");
+            Announce(Art.Load("Pets", found.Id), found.Name, "Pet found", null, "scene-banner-pet");
         }
 
         /// <summary>A proficiency milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives.</summary>
@@ -578,13 +578,13 @@ namespace Lemrov.Unity.UI
             if (n == null) return;
             string gives = null;
             foreach (var step in Proficiency.Tree(n)) if (step.Level == level && step.Lines.Count > 0) gives = step.Lines[0];
-            Banner(Art.Node(n), n.Name, "Proficiency " + level + (gives != null ? "  ·  " + gives : ""), "scene-banner-proficiency");
+            Announce(Art.Node(n), n.Name, "Proficiency " + level, gives, "scene-banner-proficiency");
         }
 
         void OnAchievement(AchievementDef a)
         {
             if (game.IsSimulating || a.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
-            Banner(Art.Skill(a.SkillId), a.Name, "Achievement unlocked", "scene-banner-achievement");
+            Announce(Art.Skill(a.SkillId), a.Name, "Achievement", null, "scene-banner-achievement");
         }
 
         /// <summary>When the banner showing now has risen out of the way: the next one waits until then, so they
@@ -592,26 +592,33 @@ namespace Lemrov.Unity.UI
         float bannerFreeAt;
         const float BannerTurn = 2.9f, MaxBannerWait = 4 * BannerTurn;
 
-        /// <summary>A banner across the top of the scene: icon, a small heading and the name; rises and fades.
-        /// Several at once (achievement + proficiency + pet) play one after another.</summary>
-        void Banner(Texture2D icon, string name, string heading, string tone)
+        /// <summary>A banner across the top of the scene, in the banner kit: the icon in a frame, the heading in small caps
+        /// between ◆ gems, the name on a small plank and an optional detail line (what a proficiency step gives); rises and
+        /// fades. Several at once (achievement + proficiency + pet) play one after another.</summary>
+        void Announce(Texture2D icon, string name, string heading, string detail, string tone)
         {
             float now = Time.unscaledTime;
             float wait = Mathf.Max(0f, bannerFreeAt - now);
             if (wait > MaxBannerWait) return; // a flood: the toasts and the achievements list still have them
             bannerFreeAt = now + wait + BannerTurn;
-            if (wait <= 0f) ShowBanner(icon, name, heading, tone);
-            else UiRoot.After(wait, () => { if (Root.panel != null) ShowBanner(icon, name, heading, tone); });
+            if (wait <= 0f) ShowBanner(icon, name, heading, detail, tone);
+            else UiRoot.After(wait, () => { if (Root.panel != null) ShowBanner(icon, name, heading, detail, tone); });
         }
 
-        void ShowBanner(Texture2D icon, string name, string heading, string tone)
+        void ShowBanner(Texture2D icon, string name, string heading, string detail, string tone)
         {
-            var b = Ui.Div("scene-banner", tone);
-            b.Add(Art.Sprite(icon, 0, name, "scene-banner-icon"));
+            var b = Banner.Card("scene-banner", tone);
+            b.Add(Banner.Frame(Art.Sprite(icon, 0, name), "scene-banner-frame"));
             var text = Ui.Div("scene-banner-text");
-            text.Add(Ui.Text(heading, "scene-banner-head"));
-            text.Add(Ui.Text(name, "scene-banner-name"));
+            var head = Ui.Div("row", "scene-banner-head");
+            head.Add(Banner.Gem("scene-banner-gem"));
+            head.Add(Ui.Text(heading.ToUpperInvariant(), "scene-banner-head-text"));
+            head.Add(Banner.Gem("scene-banner-gem"));
+            text.Add(head);
+            text.Add(Banner.Plank(name.ToUpperInvariant(), true, "scene-banner-plank"));
+            if (detail != null) text.Add(Ui.Text(detail, "scene-banner-detail"));
             b.Add(text);
+            Ui.NoPicking(b);
             Ui.FloatUp(Root, b, "scene-banner-rise", 3.2f);
         }
 
