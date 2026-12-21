@@ -82,7 +82,6 @@
 .action-timer-icon.icon-xp { width: 14px; }
 .action-timer-time { font-size: 11px; -unity-font-style: bold; color: var(--text); }
 .action-timer-xp { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
-.action-timer-extra { font-size: 10px; color: var(--text-dim); }
 .action-timer-sep { display: none; font-size: 11px; color: var(--text-faint); margin: 0 5px; }
 /* Inline: a compact "time / xp" box under a card title. */
 .action-timer-inline { height: 20px; margin-top: 0; flex-shrink: 0; align-self: stretch; } /* full card width, like the Loot header */

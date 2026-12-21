@@ -837,7 +837,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   return a reason string. Move animated elements with `style.translate`, not `left`/`top`.
   Show/hide with `Ui.Show` (the USS `hidden` class). Panel headers use `Banner.Head`, rising popups `Ui.FloatUp`.
 - Action cards (default style): time and xp sit in an `ActionTimer` (`Kit/Bar.cs`), a bar that fills with the
-  action's progress (hourglass + the action's time, star + "+N xp" right, optional middle text such as theft odds). The level
+  action's progress (hourglass + the action's time, star + "+N xp" right; Thieving's odds and Stature loss sit in their own
+  `theft-stats` box under it). The level
   requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are
   `Art/Ui/icon_time` and `icon_xp` (ArtGen `ui_assets`).
   Monster cards don't: they show XP per kill as a stat chip and no time estimate (the owner's call).

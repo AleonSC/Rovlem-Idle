@@ -15,7 +15,7 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class ActionTimer : Bar
     {
-        readonly Label time, xp, extra;
+        readonly Label time, xp;
 
         public ActionTimer(params string[] classes) : base(classes)
         {
@@ -26,9 +26,6 @@ namespace Lemrov.Unity.UI
             time = Ui.Text("", "action-timer-time");
             left.Add(time);
             row.Add(left);
-            extra = Ui.Text("", "action-timer-extra");
-            Ui.Show(extra, false);
-            row.Add(extra);
             row.Add(Ui.Text("/", "action-timer-sep"));
             var right = Ui.Div("action-timer-stat");
             right.Add(Art.Sprite(Art.Load("Ui", "icon_xp"), 0, "Xp", "action-timer-icon", "icon-xp"));
@@ -38,13 +35,10 @@ namespace Lemrov.Unity.UI
             Add(row);
         }
 
-        /// <summary><paramref name="extraText"/>: optional short middle text (e.g. "72%" success); null hides it.</summary>
-        public void SetStats(double seconds, double xpGain, string extraText = null)
+        public void SetStats(double seconds, double xpGain)
         {
             Ui.SetText(time, Format.Seconds(seconds));
             Ui.SetText(xp, "+" + Format.Whole(xpGain) + " xp");
-            Ui.Show(extra, !string.IsNullOrEmpty(extraText));
-            if (!string.IsNullOrEmpty(extraText)) Ui.SetText(extra, extraText);
         }
     }
 
