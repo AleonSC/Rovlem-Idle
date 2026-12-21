@@ -115,6 +115,8 @@ static partial class Tests
         Check(Format.Compact(999999) == "999K", "999K: " + Format.Compact(999999));
         Check(Format.Compact(4567000) == "4.56M", "4.56M: " + Format.Compact(4567000));
         Check(Format.Compact(-20000) == "-20K", "-20K: " + Format.Compact(-20000));
+        Check(Format.Short(999) == "999" && Format.Short(1500) == "1.5K" && Format.Short(8000) == "8K" && Format.Short(14999) == "14K"
+            && Format.Short(125000) == "125K" && Format.Short(4567000) == "4.5M", "short: " + Format.Short(1500) + " " + Format.Short(14999));
         Check(Format.Duration(11520) == "3h 12m" && Format.Duration(303) == "5m 3s" && Format.Duration(183600) == "2d 3h", "durations");
         Check(Format.Ago(T0, T0.AddMinutes(5)) == "5m ago" && Format.Ago(T0, T0) == "just now", "ago");
         Check(Format.Seconds(2.7) == "2.7s" && Format.Seconds(3) == "3.0s", "seconds: " + Format.Seconds(3));
