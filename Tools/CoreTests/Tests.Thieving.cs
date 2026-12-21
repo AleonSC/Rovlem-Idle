@@ -402,7 +402,7 @@ static partial class Tests
         g.DevSetLevel("thieving", 99);
         g.State.Ranks["thieving"] = Ranks.Practitioner;
         var knight = content.Node("thieving", "npc_knight");
-        Check(Ranks.NodeLock(content, g.State, knight) == "Requires Gang Boss rank", "knight needs Gang Boss: " + Ranks.NodeLock(content, g.State, knight));
+        Check(Ranks.NodeLock(content, g.State, knight).StartsWith("Needs Gang Boss rank: claim it with "), "knight needs Gang Boss: " + Ranks.NodeLock(content, g.State, knight));
         Check(Ranks.NodeLock(content, g.State, content.Node("thieving", "breakin_jeweller")) == null, "a Thief can break in");
         g.State.Ranks["thieving"] = Ranks.Master;
         Check(Ranks.NodeLock(content, g.State, knight) == null, "a Gang Boss can");

@@ -42,25 +42,28 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 ### Core rules
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Pottery & Glass, Workplaces).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Pottery & Glass, Rank Items).
   Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
-  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a workplace
-  another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
+  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a rank item
+  (code: `WorkplaceId`) another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
   workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
   Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
-  as a track of portraits, then a checklist of what the next one needs, with have / need, and the Claim ribbon; a ladder
-  in portrait). Saved as `"ranks"` (the index,
+  as a track of portraits, then a checklist of what the next one needs, with have / need, "Make in Smithing" to jump to the rank item's recipe, and the
+  Claim ribbon; a ladder in portrait). A node locked by rank says how to claim it (`Ranks.Lock`: "Needs Practitioner
+  rank: claim it with a Mine Cart (Smithing 25)"); its card shows `RankClaimStrip` and a click opens the popup; a skill whose rank can be
+  claimed wears the gold ◆ in the sidebar (`Ranks.Claimable`). Saved as `"ranks"` (the index,
   so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
   so nobody loses their crew. Ranks claimed before they moved to 40/60 stay claimed.
 - **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
-  (up to +50% at 99, see "Extra resources"); recipes: up to 20% chance to keep inputs from proficiency 50.
+  (+0.1% a level, +9.8% at 99, see "Extra resources"); recipes: keep inputs from proficiency 50 (+0.1% a level, 5% at 99).
   The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
   every step from `Proficiency.Tree(node)`, reached ones lit and the next one highlighted.
   A skill's overall proficiency is a percent (`Proficiency.SkillPercent`, cached as `Game.SkillProficiency`): how far its
   nodes are toward 99 on average, 100% only with every node at 99. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
-  speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`). The skill header shows it under the xp bar; its button
+  speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`: +2% / +3% / +5% at 50 / 75 / 100%; two steps can
+  share a percent). The skill header shows it under the xp bar; its button
   opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
 - **Burning** (`Skills/Burning.cs`, `Game.RollBurn`, `GameRules.Burn*`): Cooking dishes (`NodeDef.Burns`, every
   Cooking node but the `brew_` teas and the `butcher_` recipes) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
@@ -76,17 +79,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   best base node open at its level needs to gather its inputs (cooking shrimp off the shrimp spot), so an hour of
   gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
   Inputs that aren't gathered (bars, totems) don't count, quest nodes keep their times. Big crafts are long on purpose.
-  Smithing's smelting is the exception: it keeps a written gentle curve (copper 2s, bronze and iron 4s, then steel 6s rising 0.5s a tier to astralite 9s, about the time to mine the bar's ore and coal), so Mining is
+  Smithing's smelting is the exception: it keeps a written gentle curve (copper 2.9s, bronze and iron 5.8s, then steel 8.65s rising to astralite 13s, about the time to mine the bar's ore and coal), so Mining is
   the bottleneck there. Test: `RecipePace`. Smithing recipes made from bars are timed off them (`ContentDb.ForgePace`):
   `GameRules.ForgeTime` (1.5) times the slowest bar's smelt time, plus `ForgeExtraBar` (0.25) of that per extra bar (sword
   1x, platebody 2x), paying
   each bar's smelting XP; their written time and XP are placeholders. Test: `ForgePace`.
-- **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerProficiency` / `PreserveCap`):
-  one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
-  gathering nodes (no inputs, a farm plot or a pen animal) skill level and node proficiency each give up to +50% at 99; the shop's
-  Surplus, gloves, devotion and thieving stealth add on any node. Recipes get keep-materials instead (proficiency up to 20%,
-  plus Thrift and gloves), capped at 80%. So at base gathering pulls ahead as you level: an hour of it feeds 1.25 hours
-  of processing at level 1, 2 at level and proficiency 99. A new source (skill proficiency, a perk) adds in `ExtraChance`, so the
+- **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerProficiency` / `PreservePerProficiency` / `PreserveCap`):
+  one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. Skill
+  level gives none. On gathering nodes (no inputs, a farm plot or a pen animal) node proficiency gives +0.1% a level
+  (+9.8% at 99); the skill's proficiency unlocks (+10% at 100%), Surplus, gloves, potions, devotion and thieving stealth
+  add on any node. Recipes get keep-materials instead (proficiency +0.1% a level from 50, 5% at 99, plus Thrift and
+  gloves), capped at 80%. So at base gathering stays ahead: an hour of it feeds 1.25 hours of processing at level 1,
+  about 1.4 with every node at proficiency 99. A new source (skill proficiency, a perk) adds in `ExtraChance`, so the
   `ExtraResources` test sees it.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the whole time since the last save runs through `Game.Tick` in 60s chunks (600 s while idle with no foreman working), the
@@ -480,7 +484,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     that only sometimes gives its gem, and a ring.
   - **Jewellery**: amulets (1 bar + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
     diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring (1 gold bar) + 1 gem, Crafting 25-86) for the Ring slot. Every piece takes 4s.
-  - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
+  - **Rank Items** (`ContentDb.Workplaces`, the "Rank Items" group): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Hay Rack, Altar, Apothecary Table, Raft, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
     Stove, Wheelbarrow, Crowbar (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
@@ -1120,7 +1124,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
-  `backdrop_workshops.py`, `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
+  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water and Mining's tunnel as
+  whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
+  `SkillPanel.Living.cs` plays them on their own layer over the per-node scenes, clears the still while it's on and
+  tints them by the hour with `BackdropFx.Tint`; a skill without node scenes, Mining, hides its still and the still's fx instead, and its living spec carries the cart, after the loop so it rolls in front), `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
   whole scene is one 48-frame `loop` over an empty still, so no pixel is drawn twice; portrait has its own tall loop,
   `<skill id>_portrait.txt`, that SkillPanel plays on the tall backdrop; needs numpy), `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
   rising off the top edge; twice as wide, `SkillPanel.AlignLavaShaft` slides it (and the cards' blurs) so the shaft sits
@@ -1150,7 +1157,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
   the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
   `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
-  Farming's backdrop is a living farm built from layers the same way (`Scenes/FarmBackdrop`; `Art/Farm` from
+  Farming's backdrop is a living farm built from layers the same way (with Living light backdrops on, `FarmBackdrop.Living.cs`
+  adds `art/farm_light.py`'s light layers over it: sun rays round the sun, sliding cloud shadows, the wheat's gust of
+  light, lamplight pools, pollen and butterflies; `Scenes/FarmBackdrop`; `Art/Farm` from
   `art/farm_backdrop.py`, `farm.txt` saying where each sits and the clouds' and smoke's colours per look): the sky at
   the four looks blended for the hour, the land tinted, DayNight's sun and moon behind drifting clouds (`cloud_<n>_hi/body/shade`).
   Looping frames: the windmill's `sail_<nn>`, `wheat_<nn>` (gusts), `scarecrow_<nn>`, `vane_<n>`. By day hens, a flock

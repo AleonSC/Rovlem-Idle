@@ -39,7 +39,6 @@ namespace Lemrov
             var r = new SkillBonuses();
             var b = g.Boosts(skillId);
             int prof = g.SkillProficiency(skillId);
-            var def = c.Skill(skillId);
 
             Add(r.Speed, b.HeldTool != null ? b.HeldTool.Name : "Tools", b.ToolBonus);
             Add(r.Speed, "Encyclopedia", b.EfficiencyBonus);
@@ -50,8 +49,6 @@ namespace Lemrov
             Add(r.Speed, "Blessing", Devotion.Bonus(c, s, BlessingKind.Speed, skillId));
             Add(r.Speed, "Quests", Quests.SpeedBonus(c, s, skillId));
 
-            if (def != null && def.Kind != SkillKind.Processing)
-                Add(r.Extra, "Level " + s.Level(skillId), Math.Max(0, s.Level(skillId) - 1) * GameRules.ExtraPerLevel);
             Add(r.Extra, "Surplus", b.ExtraChance);
             Add(r.Extra, "Proficiency", Proficiency.SkillBonus(prof, SkillUnlockKind.Yield));
             Add(r.Extra, "Gloves", Gloves.Value(c, s, skillId, GlovePerk.Double));

@@ -12,6 +12,89 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Farming gets "living light", keeping its design (mockups/farming-detailed)
+- Decision: Farming keeps its exact farm (layers, day and night, visitors); the Living light backdrops setting adds
+  light over it: sun rays, cloud shadows, a gust of light in the wheat, lamplight pools, pollen and butterflies.
+- Why: "keep the exact farming design we have, just make it the true light visual"; then "Build and merge".
+- Rejected: redrawing the farm as one whole-scene loop (would lose its day and night and its visitors).
+
+## 2026-12-21: Mining gets a "living light" backdrop (mockups/mining-detailed)
+- Decision: build the Mining mockup into the Living light backdrops setting (lantern-lit tunnel with timber props,
+  glinting ore, smoke, dust and a drip); the ore cart keeps rolling past in front of it.
+- Why: not given ("Build and merge").
+
+## 2026-12-21: Fishing gets a "living light" backdrop (mockups/fishing-detailed)
+- Decision: build the Fishing mockup into the Living light backdrops setting: the open water (shown while you aren't
+  fishing) as a whole-scene loop; each spot's water and its fish still fade in over it.
+- Why: not given ("Build it into the game").
+
+## 2026-12-21: "Living light" backdrops for Woodcutting and Foraging, as a setting
+- Decision: build the detailed Woodcutting and Foraging backdrops (mockups/woodcutting-detailed, foraging-detailed)
+  as a setting, "Living light backdrops", off by default, that swaps them in for today's still scenes. The style is
+  called "living light" (dithered light from a clear source, the whole scene looping, always moving); today's is
+  "flat diorama". Woodcutting's forest is pines only with no foreground trunks; Foraging keeps today's tent layout.
+- Why: rather than tone the combat loops down, "maybe we can bring the style up to match"; "I don't want the
+  foreground trees"; "I don't like the round trees"; build them "but make it a setting ... as long as you can do it
+  cleanly so it doesn't mess anything up".
+- Rejected: replacing the still scenes outright; round trees and foreground trunks.
+
+## 2026-12-21: Rank-locked card and "Make in Smithing" (mockups/rank-clarity)
+- Decision: a card waiting for a rank gets design B, the claim strip: only its art and stats dim, and a wooden plank
+  (lock + rank) over a gold "Claim with [icon] Mine Cart · Smithing 25" line stays bright; gold edge on hover, a click
+  opens the Ranks popup. The rank item's row gets button B: "Make in Smithing" with the skill's icon, turning to
+  "Train Smithing" with a bar toward the recipe's level while that skill is too low.
+- Why: not given ("Go with the claim strip card and Make in Smithing button").
+- Rejected: A (two text lines on a 40% card, as first built), C (seal and one plank) for the card; a plain "Make it"
+  button.
+
+## 2026-12-21: Make ranks and their rank items clearer
+- Decision: of the proposed fixes, do these: (1) a rank-locked card says what claiming takes (the rank item and the
+  skill and level that make it, or the fee) and opens the Ranks popup on click; (4) a "Make it" button on the rank
+  item's row that jumps to its recipe in the other skill, with your level there when it's too low; (5) a gold ◆ in the
+  sidebar on a skill whose rank can be claimed; (6) one word for it: "rank" (not "tier"), and "rank item" (not
+  "workplace"), so Crafting's group is "Rank Items".
+- Why: the owner felt the skill ranks, and that you must make an item to open the next set of nodes, weren't clear
+  enough to players.
+- Rejected: for now, a claim banner above the first locked group (2) and early warning toasts at level 35 and 40 (3).
+
+## 2026-12-21: Foraging slowed by the same 13/9
+- Decision: every Foraging plant's time ×13/9 (Flax Patch 3.25s → 4.7s, Starbloom Glade 9.75s → 14.1s), XP per
+  pick scaled so XP per hour is unchanged. Silverbark Thicket is left as it is (already slowed with the trees).
+  Feathers, cotton, sunfruit and bird nests from other skills that went over 75% of Foraging's rate are cut by 9/13.
+- Why: match trees, mining and fishing. Teas and potions keep their times: they mostly use farmed herbs.
+
+## 2026-12-21: Fishing and cooking slowed by the same 13/9
+- Decision: every fishing spot's time ×13/9 (Shrimp 2.75s → 3.95s) and Cooking's dish time curve ×13/9 (4.9s at 1
+  to 15.2s at 99), XP per action scaled so XP per hour is unchanged. Fish from Sailing, Thieving and monsters that
+  went over 75% of Fishing's rate are cut by 9/13.
+- Why: match trees and mining; cooking moves with fishing so the cook doesn't outrun the catch. Meat and farm dishes
+  share the curve, so they slow too (accepted with the proposal).
+- Rejected: slowing fishing alone.
+
+## 2026-12-21: Mining and smelting slowed by the same 13/9 as the trees
+- Decision: every rock and gem rock's time ×13/9 (Copper 2s → 2.9s), and every smelting recipe's too, with XP per
+  action scaled so XP per hour is unchanged. Ore, coal and sand drops from Sailing, Thieving and monsters that
+  depended on mining's old rate are cut by 9/13 to keep their old share.
+- Why: match the tree change; smelting moves with mining so "the mining and smithing stay proportional", as they
+  were balanced before.
+- Rejected: slowing mining alone (smithing would eat ore 1.44x faster than it is mined).
+
+## 2026-12-21: Trees cut about 1.44x slower, XP per hour unchanged
+- Decision: every tree's time is ×13/9 (Normal 2.25s → 3.25s) with XP per cut scaled to match. Side sources of logs
+  and silverbark (Sailing, Thieving, monsters, the Silverbark Thicket) are cut by the same factor to stay under 75%.
+- Why: bring log output to a Melvor-like rate (a Normal Tree cut about every 3s) while keeping XP per hour, which
+  already roughly matched Melvor.
+- Rejected: a flat +1s on every tree (squashes the ladder: low trees hit hardest); slowing without scaling XP.
+
+## 2026-12-21: Extra resources come from proficiency only, not skill level
+- Decision: skill level gives no extra-resource chance. Node proficiency gives +0.1% a level (9.8% at 99); skill
+  proficiency gives +2% / +3% / +5% at 50% / 75% / 100%. To keep gathering ahead of processing, recipes' keep chance
+  from proficiency drops to +0.1% a level from 50 (5% at 99, was 20%).
+- Why: "I don't want skill levels to give a chance for double loot. I want proficiency in the skill and nodes." A
+  level 78 player got about 60% extra logs, far more than Melvor. The keep-chance retune was Claude's, approved as
+  "retune the balance".
+- Rejected: keeping the level bonus; leaving recipes at 20% keep (late processing would outrun gathering).
+
 ## 2026-12-20: In-game feedback goes to a Discord webhook
 - Decision: a Feedback button (note + screenshot + error log) that posts to a Discord channel through a webhook, with
   a Settings → General switch to hide it. The webhook URL lives in a git-ignored Resources file, so only builds made

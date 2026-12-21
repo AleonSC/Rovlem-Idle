@@ -39,7 +39,7 @@ namespace Lemrov
         {
             // The Practitioner's workplace (Careers): Crafting builds it.
             Recipe(c.Skill("crafting"), "craft_" + ArcanaWorkplace, Item(c, ArcanaWorkplace, "Arcane Lectern", ItemCategory.Misc, 210).Name, 22, 10.0, 95,
-                ArcanaWorkplace, new ItemStack("log_oak", 20), new ItemStack("glyph_earth", 10)).Group = "Workplaces";
+                ArcanaWorkplace, new ItemStack("log_oak", 20), new ItemStack("glyph_earth", 10)).Group = "Rank Items";
 
             var arc = Skill(c, Wells.SkillId, "Arcana", SkillKind.Processing, "#a98be8", "cast", "cast ", "cast");
             arc.HowTo = "Cast spells with glyphs from Inscription. Wells fill a store for another skill, which drinks from it while it works, "

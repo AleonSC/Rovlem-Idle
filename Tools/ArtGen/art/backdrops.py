@@ -13,6 +13,7 @@ from . import backdrop_gathering as gathering
 from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
+from . import living_backdrops as living
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
@@ -80,6 +81,24 @@ def backdrops():
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, frames[0]))
         style_fx[sid] = {"loops": [("style_" + sid, 0, 0, styles.FPS, frames)]}
+    # "Living light" (Settings): Woodcutting's, Foraging's, Fishing's and Mining's scenes as whole-scene loops, wide and tall
+    # (living_backdrops.py), played by BackdropFx ("<skill>_living", "<skill>_living_portrait") over an empty layer;
+    # the cards' blurs in Art/LivingBackdrops. The still scenes above stay as they are.
+    dl_ = os.path.join(ART, "LivingBackdrops")
+    os.makedirs(dl_, exist_ok=True)
+    for sid in living.SKILLS:
+        for tall in (False, True):
+            frames = living.frames(sid, tall)
+            tw, th = frames[0].size
+            suffix = "_tall" if tall else ""
+            frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + suffix + "_blur.png"))
+            spec = {"loops": [("living_" + sid + suffix, 0, 0, living.FPS, frames)]}
+            spec.update(living.fx(sid, tall))
+            if tall:
+                spec.update({"scene_w": tw, "scene_h": th})
+            style_fx[sid + ("_living_portrait" if tall else "_living")] = spec
+            if not tall:
+                imgs.append((sid + " (living)", frames[0]))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))

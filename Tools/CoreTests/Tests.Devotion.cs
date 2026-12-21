@@ -54,7 +54,9 @@ static partial class Tests
         OneAction(g, pyre);
         Check(g.State.Bank.Count("apple") == 0 && g.State.Bank.Count("ash") >= 1, "the apple burnt, ash left");
         double expect = 5 * pyre.Pyre.Scale;
-        Check(Math.Abs(Devotion.Favor(g.State, "solenne") - expect) < 0.2, "favor (less a moment's fading) = offering × scale: " + Devotion.Favor(g.State, "solenne"));
+        double fade = Devotion.DecayPerHour * pyre.ActionSeconds / 3600 + 1e-6; // at most one burn's worth of fading
+        double got = Devotion.Favor(g.State, "solenne");
+        Check(got <= expect + 1e-6 && got >= expect - fade, "favor (less a moment's fading) = offering × scale: " + got + " vs " + expect);
         Check(g.State.Stats.Get(Stat.FavorGained) > 0, "favor counted");
         Check(g.Offering(god).ItemId == "wheat", "the apple's gone: wheat next");
 
@@ -70,7 +72,7 @@ static partial class Tests
         double sol = Devotion.Favor(g.State, "solenne");
         g.StartSkill(Devotion.SkillId, "pyre_oak", out why);
         OneAction(g, pyre);
-        Check(Devotion.Favor(g.State, "meridane") > 0 && Math.Abs(Devotion.Favor(g.State, "solenne") - sol) < 0.2, "favor goes to the new patron; the old one keeps theirs");
+        Check(Devotion.Favor(g.State, "meridane") > 0 && Math.Abs(Devotion.Favor(g.State, "solenne") - sol) < fade + 0.01, "favor goes to the new patron; the old one keeps theirs");
     }
 
     static void DevotionBlessings()
@@ -189,7 +191,7 @@ static partial class Tests
         b.State.Bank.Add("log_normal", 1000000);
         string why;
         Check(b.StartSkill(Devotion.SkillId, "pyre_normal", out why), "burn: " + why);
-        OfflineProgress.Apply(b, 200 * 3600);
+        OfflineProgress.Apply(b, 200 * 3600, 200 * 3600); // past the usual 24h cap
         Check(b.State.Bank.Count("relic_sun_disc") == 1, "200 hours of burning finds the relic");
     }
 
