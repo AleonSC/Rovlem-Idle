@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Thieving in living light, with a scene per job (mockups/thieving-living)
+- Decision: build the alley redrawn at night in living light, and a living scene for each job: 10 places (farmstead, docks, guardhouse, market, warehouses, estate, bank, barracks, tower, palace) shared by the 25 jobs, fading in while you work a job. They exist only in living light: with the setting off the jobs keep the alley.
+- Why: the owner asked for Thieving "and do per node as well", then approved the mockup ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: Hitpoints Vitals move to a popup
 - Decision: the Vitals card leaves the Hitpoints page; a button at the top left of the Survival tree opens it as a popup.
 - Why: so the Survival tree is the same size and in the same place as the other combat skills' trees; an empty

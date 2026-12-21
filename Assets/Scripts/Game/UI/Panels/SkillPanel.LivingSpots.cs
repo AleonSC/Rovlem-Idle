@@ -4,8 +4,9 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Node scenes in "living light" (Settings.LivingBackdrops): Fishing's spot waters (Tools/ArtGen living_spots.py) and
-    /// Woodcutting's trees (living_trees.py). While the setting is on, the scene of the node you work plays as a loop
+    /// Node scenes in "living light" (Settings.LivingBackdrops): Fishing's spot waters (Tools/ArtGen living_spots.py),
+    /// Woodcutting's trees (living_trees.py) and Thieving's jobs (living_thieving.py; these have no stills, so with the
+    /// setting off a job keeps the alley). While the setting is on, the scene of the node you work plays as a loop
     /// (Art/BackdropFx "&lt;skill&gt;_living_&lt;scene&gt;", the scene named as its still is: the node's own, else its
     /// group's, as Art/Underwater names a water) on the scene layer in place of its still, under the light from above
     /// and the fish, with its blur from Art/LivingBackdrops ("&lt;skill&gt;_&lt;scene&gt;_blur"). It cross-fades with the
@@ -58,6 +59,12 @@ namespace Lemrov.Unity.UI
             return s;
         }
 
+        /// <summary>With the setting on, whether node n has a loop (made on the layer it would fade into).</summary>
+        bool HasSpotLoop(NodeDef n)
+        {
+            return livingShown == 1 && spotLoops != null && SpotFor(1 - sceneOn, n) != null;
+        }
+
         /// <summary>Scene layer i now shows node n's scene (null: the base scene): with the setting on, its loop plays
         /// there in place of the still (and its blur on the cards); otherwise the still, as FadeTo set it.</summary>
         void ShowSpotLoop(int i, NodeDef n)
@@ -69,7 +76,7 @@ namespace Lemrov.Unity.UI
             spotOn[i] = s;
             if (s == null)
             {
-                if (n != null) // the setting went off: back to the still
+                if (n != null && NodeScene(n) != null) // the setting went off: back to the still
                 {
                     sceneLayers[i].style.backgroundImage = new StyleBackground(NodeScene(n));
                     var still = NodeBlur(n);

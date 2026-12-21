@@ -307,6 +307,12 @@ static partial class Tests
                 foreach (var need in new[] { "BackdropFx/woodcutting_living_" + tree + ".txt", "LivingBackdrops/woodcutting_" + tree + "_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
             }
+        // Thieving's jobs in living light (living_thieving.py JOBS): every job but a quest's has its place's loop and blur.
+        if (File.Exists(art + "BackdropFx/thieving_living.txt"))
+            foreach (var n in content.Skill("thieving").Nodes)
+                if (!n.Id.StartsWith("quest_"))
+                    foreach (var need in new[] { "BackdropFx/thieving_living_" + n.Id + ".txt", "LivingBackdrops/thieving_" + n.Id + "_blur.png" })
+                        if (!File.Exists(art + need)) missing.Add(need);
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {
