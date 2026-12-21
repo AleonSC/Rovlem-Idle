@@ -68,6 +68,7 @@ namespace Lemrov.Unity.UI
             canvas.Add(marker);
             Root.Add(view);
             BuildView(); // zoom, fog and minimap (MapScene.View.cs); tile overlays come as the fog lifts (MakeTile)
+            BuildEdge(); // the rim past the map: the ice wall and the firmament (MapScene.Edge.cs)
 
             // The hint: a dark plate at the top of the map.
             var capRow = Ui.Div("row", "map-caption");
@@ -109,6 +110,7 @@ namespace Lemrov.Unity.UI
                     toasts.Show("Explored the " + info2.Poi.Name + "! " + RewardText(info2.Poi), "toast-accent");
                 if ((info2.Charted || info2.PoiExplored) && WorldMap.InRange(info2.SurveyedTile) && tiles[info2.SurveyedTile] != null)
                     Ui.Pulse(tiles[info2.SurveyedTile], "map-tile-flash", 0.5f);
+                if (info2.Remark != null) ShowRemark(info2); // the ice wall or the firmament: what you said
             };
             game.ActionCompleted += onCompleted;
         }
@@ -179,6 +181,7 @@ namespace Lemrov.Unity.UI
         void Unpick()
         {
             picked = Cartography.NoTile;
+            edgePick = EdgeSite.None;
             mapStamp = 0;
             infoStamp = 0;
         }
@@ -266,6 +269,7 @@ namespace Lemrov.Unity.UI
         {
             bool again = picked == tile;
             picked = tile;
+            edgePick = EdgeSite.None;
             infoStamp = 0;
             mapStamp = 0;
             if (!act || !Mappable(tile)) return;
@@ -305,6 +309,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The drawer's button: survey the picked tile, or patrol its charted terrain.</summary>
         void Act()
         {
+            if (edgePick != EdgeSite.None) { EdgeAct(); return; }
             int t = picked;
             if (t == Cartography.NoTile) return;
             var n = Mappable(t) ? NodeAt(t) : null;
@@ -359,7 +364,9 @@ namespace Lemrov.Unity.UI
                 if (picked == lastTarget && picked != Cartography.NoTile && target != Cartography.NoTile) picked = target;
                 lastTarget = target;
             }
-            if ((picked != Cartography.NoTile) != drawerOpen) SetDrawer(picked != Cartography.NoTile);
+            bool shown = picked != Cartography.NoTile || edgePick != EdgeSite.None;
+            if (shown != drawerOpen) SetDrawer(shown);
+            RefreshEdge();
             int surveyed = 0;
             foreach (var kv in st.MapSurveys) surveyed += kv.Value * (kv.Key + 1);
             foreach (var kv in st.PoiProgress) surveyed += kv.Value * 7;
@@ -374,7 +381,7 @@ namespace Lemrov.Unity.UI
             }
             RefreshFog();
             if (new Stamp().Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)openNodes)
-                .Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Changed(ref mapStamp))
+                .Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Add((long)edgePick).Add(wallCol).Add(wallRow).Add(skyCol).Add(skyRow).Add(ActiveEdge()).Add(Active()).Changed(ref mapStamp))
                 RedrawTiles(target);
             RefreshCaption(target);
             RefreshProgress();
@@ -384,8 +391,12 @@ namespace Lemrov.Unity.UI
                 autoOn.EnableInClassList("selected", st.MapAutoExplore);
                 autoOff.EnableInClassList("selected", !st.MapAutoExplore);
             }
-            if (drawerOpen) RefreshInfo(picked, target);
-            if (drawerOpen) RefreshTimer(picked, target);
+            if (drawerOpen && edgePick != EdgeSite.None) RefreshEdgeInfo();
+            else if (drawerOpen)
+            {
+                RefreshInfo(picked, target);
+                RefreshTimer(picked, target);
+            }
         }
 
         void RedrawTiles(int target)
@@ -426,6 +437,7 @@ namespace Lemrov.Unity.UI
             marker.style.left = Length.Percent(100f * (WorldMap.Col(at) + 0.5f) / WorldMap.Cols);
             marker.style.top = Length.Percent(100f * (WorldMap.Row(at) + 0.6f) / WorldMap.Rows);
             marker.EnableInClassList("idle", target == Cartography.NoTile);
+            RedrawEdge(); // the pennant goes to the rim while the wall or the sky is picked or tried
         }
 
         string Hint(int t, TileState s)
@@ -458,10 +470,13 @@ namespace Lemrov.Unity.UI
             int done = target == Cartography.NoTile ? 0 : Cartography.Surveys(game.State, target);
             var exploring = target != Cartography.NoTile && Cartography.Charted(game.State, target) ? game.Content.PoiAt(target) : null;
             if (exploring != null) done = Cartography.PoiProgress(game.State, exploring);
-            if (!new Stamp().Add(active).Add(target).Add(done).Add(picked).Add(queueMode).Changed(ref captionStamp)) return;
+            string edge = EdgeCaption();
+            if (!new Stamp().Add(active).Add(target).Add(done).Add(picked).Add(queueMode).Add((long)(edge != null ? edge.GetHashCode() : 0)).Changed(ref captionStamp)) return;
             string text;
             if (queueMode)
                 text = "Click tiles to queue them, in order · click a queued tile to take it out";
+            else if (edge != null)
+                text = edge;
             else if (active != null && exploring != null)
                 text = exploring.Verb + " (" + Coord(target) + ") · " + done + " / " + Cartography.PoiSurveysNeeded(game.Content, game.State, exploring);
             else if (active != null && target != Cartography.NoTile && WorldMap.IsSea(target))

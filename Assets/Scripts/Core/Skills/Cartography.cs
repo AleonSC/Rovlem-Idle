@@ -401,6 +401,11 @@ namespace Lemrov
                     return false;
                 }
             }
+            if (node.Edge != EdgeSite.None && !WorldEdge.Reached(s, node.Edge))
+            {
+                if (explain) reason = WorldEdge.Lock(s, node.Edge);
+                return false;
+            }
             var sv = node.Survey;
             if (sv == null) return true;
             if (!CanReach(s, sv))

@@ -763,7 +763,8 @@ def plot_clips(plot_id):
 # Sailing voyages (ContentDb.Sailing): what comes aboard on each trip (a wage for deckhands, cargo after).
 VOYAGES = {"crew_ferry": "coins", "crew_fishing_boat": "coins", "crew_merchant_ship": "coins",
            "sail_coastal_run": "raw_trout", "sail_island_hop": "feather", "sail_river_trade": "log_maple", "sail_chart_waters": "coins",
-           "sail_trade_route": "raw_salmon", "sail_far_isles": "ore_duskite", "sail_edge_of_map": "ore_starsteel"}
+           "sail_trade_route": "raw_salmon", "sail_far_isles": "ore_duskite", "sail_edge_of_map": "ore_starsteel",
+           "sail_firmament": "coins"}
 
 
 # Apprentice crew jobs happen aboard someone else's ship: the scene is its deck (NODE_BACKGROUNDS) and the target
@@ -866,7 +867,8 @@ BOW = (42, 31)  # where the bow meets the water, in the node's frame (TREE_OFFSE
 # One clip per crew count: <node>_ship<k> (k sailors, 0-4) and <node>_mate<k> (the First Mate in your place, 1-4),
 # SHIP_W x SHIP_W frames with the scene in the bottom 48 rows. The node's own clips are the spray at the bow; WorkScene
 # puts that frame at the right end of the ship's (so SHIP_BOW is SHIP_W - 48 left of the bow in ship coordinates).
-SHIPS = {"sail_trade_route": ("#7a5130", "#efe8da"), "sail_far_isles": ("#6b4426", "#f4ead2"), "sail_edge_of_map": ("#3e3a44", "#c8c0b0")}
+SHIPS = {"sail_trade_route": ("#7a5130", "#efe8da"), "sail_far_isles": ("#6b4426", "#f4ead2"), "sail_edge_of_map": ("#3e3a44", "#c8c0b0"),
+         "sail_firmament": ("#2e3a54", "#dfe8f2")}
 SHIP_W = 160
 SHIP_CREW = 4  # stations: helm, mainmast brace, cargo hatch, crow's nest
 SHIP_BOW = (31, 31)
@@ -2650,7 +2652,8 @@ def background_voyage(kind):
 
 def background_open_sea(kind):
     """Out on the open sea in your ship (Sailing's Captain voyages), seamless left-right.
-    kind: trade (a busy sea lane), isles (misty island peaks at dusk), edge (a storm at the edge of the map)."""
+    kind: trade (a busy sea lane), isles (misty island peaks at dusk), edge (a storm at the edge of the map),
+    firmament (past The Crack: a starry glass sky that comes down to the water, WorldEdge)."""
     def draw(w=128, h=48):
         img = Image.new("RGBA", (w, h))
         if kind == "trade":
@@ -2667,6 +2670,16 @@ def background_open_sea(kind):
             for x, sz in ((6, 30), (60, 44), (104, 20)):
                 d.polygon([(x, 22), (x + sz // 3, 12), (x + sz // 2, 9), (x + sz * 2 // 3, 13), (x + sz, 22)], fill=hexc("#6a7a9a"))
                 d.polygon([(x + sz // 2, 9), (x + sz * 2 // 3, 13), (x + sz, 22), (x + sz // 2, 22)], fill=hexc("#5a6a8a"))
+        elif kind == "firmament":
+            d = _sky(img, ["#070b1c", "#0c1630", "#16244a", "#243a6a"])
+            sea = ("#16324c", "#2c5c7c", "#0f2438")
+            d.rectangle([0, 22, w, h], fill=hexc(sea[0]))
+            for i in range(26):  # stars, painted on (nicely, to be fair)
+                x, y = (i * 37 + 11) % w, (i * 13 + 3) % 19
+                d.point([(x, y)], fill=hexc("#fff6d8" if i % 3 else "#9db4e8"))
+            for x in range(0, w, 24):  # glass glints on the dome
+                d.line([(x, 18), (x + 5, 13)], fill=hexc("#3e5c96"))
+            d.line([(0, 21), (w, 21)], fill=hexc("#9fe0ff"))  # where the sea meets the sky
         else:
             d = _sky(img, ["#1a1e2a", "#252a38", "#30364a", "#3c4258"])
             sea = ("#1f3a52", "#3a5a78", "#152a3e")
@@ -2698,6 +2711,7 @@ NODE_BACKGROUNDS = {
     "sail_trade_route": background_open_sea("trade"),
     "sail_far_isles": background_open_sea("isles"),
     "sail_edge_of_map": background_open_sea("edge"),
+    "sail_firmament": background_open_sea("firmament"),
     # Each tree stands in its own forest (tree_scenes.py; day and night: DayLight.SpecFor).
     **{tree: (lambda t=tree: tree_scenes.bar(t)) for tree in tree_scenes.TREE_IDS},
     # Each Foraging plant in its own place (forage_bars.py; day and night: DayLight.Plants).

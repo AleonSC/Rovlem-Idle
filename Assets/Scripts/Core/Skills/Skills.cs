@@ -288,6 +288,8 @@ namespace Lemrov
         /// their favor (Game.Devotion.cs). Read its inputs through Game.Inputs. Null for normal nodes.
         /// </summary>
         public PyreDef Pyre;
+        /// <summary>The edge of the world (WorldEdge): this node tries the ice wall or the firmament. None for most nodes.</summary>
+        public EdgeSite Edge;
         /// <summary>Construction: a one-time repair of the Abandoned Shack (1..Shack.RepairCount, done in order; Shack.cs). 0 for most nodes.</summary>
         public int Repair;
 

@@ -54,6 +54,10 @@ namespace Lemrov
         public bool Charted;
         /// <summary>Sailing: charting this sea tile reached land across the water (a landfall): that land tile, else NoTile.</summary>
         public int Landfall = Cartography.NoTile;
+        /// <summary>The edge of the world (WorldEdge): what the player said on trying the wall or the firmament (else
+        /// null), and whether this was the first try there (its item came with it).</summary>
+        public string Remark;
+        public bool EdgeFirst;
     }
 
     public sealed class CombatHitInfo

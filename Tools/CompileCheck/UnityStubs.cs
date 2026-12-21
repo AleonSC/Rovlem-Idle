@@ -203,7 +203,7 @@ namespace UnityEngine.UIElements
     public class EventBase { public void StopPropagation() { } public void StopImmediatePropagation() { } public IEventHandler target; }
     public interface IEventHandler { }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
-    public class ClickEvent : EventBase<ClickEvent> { }
+    public class ClickEvent : EventBase<ClickEvent> { public Vector3 position, localPosition; }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; public Vector2 localMousePosition; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position, localPosition; public string pointerType; public int button; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position, localPosition; public int pressedButtons; }

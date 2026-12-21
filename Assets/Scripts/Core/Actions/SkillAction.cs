@@ -254,6 +254,7 @@ namespace Lemrov
             }
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
             if (Node.Repair > 0) Game.RepairShack(Node, info); // Construction: one of the shack's repairs
+            if (Node.Edge != EdgeSite.None) Game.EdgeTry(Node, info); // the ice wall or the firmament: a remark (before CountAction)
 
             Game.CountAction(Node, info.Doubled, info.Junk);
             Game.AddXp(Skill.Id, info.Xp);

@@ -43,7 +43,7 @@ def _water(c, water):
 def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
     """Sailing node (on water) or boat item (water=None).
     kind: ferry, fishing, merchant (other people's boats), skiff (yours), ship (a captain's).
-    extra: island, reeds, rocks, storm: what's around it."""
+    extra: island, reeds, rocks, storm, firmament: what's around it."""
     hull, cloth, trim = hexc(hull), hexc(cloth), hexc("#c9a13a")
 
     def draw(c):
@@ -51,6 +51,13 @@ def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
             c.ellipse(0.04, 0.04, 0.50, 0.22, hexc("#4a4a5a"))
             c.ellipse(0.40, 0.02, 0.96, 0.20, hexc("#3e3e4c"))
             c.poly([(0.80, 0.18), (0.74, 0.32), (0.80, 0.32), (0.74, 0.46)], hexc("#f3e27a"))
+        if extra == "firmament":  # the sky past The Crack: a dome of night glass, stars, a crack where the bow hit it
+            c.ellipse(-0.10, -0.30, 1.10, 0.70, hexc("#9fe0ff"))
+            c.ellipse(-0.08, -0.28, 1.08, 0.68, hexc("#16244a"))
+            for x, y in ((0.14, 0.20), (0.30, 0.08), (0.62, 0.14), (0.84, 0.26), (0.46, 0.30), (0.74, 0.06)):
+                c.circle(x, y, 0.02, hexc("#fff6d8"))
+            c.line([(0.86, 0.40), (0.80, 0.32), (0.84, 0.24)], hexc("#e8f4ff"), 0.02)
+            c.line([(0.80, 0.32), (0.74, 0.30)], hexc("#e8f4ff"), 0.02)
         if extra == "island":
             c.ellipse(0.62, 0.56, 0.98, 0.78, hexc("#d9c38a"))
             c.line([(0.80, 0.62), (0.84, 0.36)], hexc("#7a5130"), 0.03)

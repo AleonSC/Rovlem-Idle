@@ -413,7 +413,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Cartography.SeaTerrain`, `W` and `I` tiles) is charted by Sailing's `sail_chart_waters` (Skipper; the one survey
   node outside Cartography) into `State.SeaCharted` (saved as "map.sea"); near waters (`WorldMap.NearWaters` = 2 of
   land) by skiff, deep sea (`DeepSea`) needs Captain and Sailing 60. Charting water beside a landmass nothing charted
-  touched (`WorldMap.Landmass`) is a landfall (`ActionCompletedInfo.Landfall`, a toast in `GameScreen.Events`). Save v24
+  touched (`WorldMap.Landmass`) is a landfall (`ActionCompletedInfo.Landfall`, a toast in `GameScreen.Events`). **The edge of the world**
+  (`Core/Skills/WorldEdge.cs`, `MapScene.Edge.cs`, mockups/edge-of-world): the ice wall rings the map (rim places are
+  map columns and rows past the grid, `WorldEdge.SiteAt`), the firmament lies past it, and The Crack (east, rows
+  `CrackFrom`-`CrackTo`) is open sea into the sky. Two nodes with `NodeDef.Edge`: Cartography's `survey_ice_wall`
+  (worked from the map; hidden from the Map table) and Sailing's Captain voyage `sail_firmament`; `Cartography.CheckLock`
+  keeps them shut until `WorldEdge.Reached` (charted border / charted sea at The Crack). `Game.EdgeTry` gives each of
+  your own tries a remark (`ActionCompletedInfo.Remark`, never the same twice running) and the first try its item
+  (`EdgeFirst`). The map draws `Ui/world_rim` (`worldmap.py world_rim`, `WorldEdge.Rim` = 4 tiles a side) off the
+  canvas's edges, under fog that now covers the rim too, and the camera's bounds take it in; four click strips pick a
+  site, the remark shows in a bubble over the pennant (`GameScreen.Events` toasts it when no map is on screen). Save v24
   moved old tile numbers into the big world (`BigWorldMap` migration). One survey node per terrain
   (`NodeDef.Survey`): Grassland (1), Farmland (5), Kingswood (10), River Valley (15), Copper Hills (20), Hollow Marsh (25),
   Troll Hills (30), Old-Growth Pines (35), Mirror Lake (40), Sunken Coast (45), Lake Isle (50), Starfall Crater (60),

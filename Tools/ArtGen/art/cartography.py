@@ -22,6 +22,8 @@ TERRAINS = {
     "survey_crater": ("#5a4a5a", "#9ad8e8", "crater"),
     "survey_whitepeaks": ("#8a94a0", "#f0f4f8", "peaks"),
     "survey_tower_isle": ("#2a6390", "#b8ac98", "tower"),
+    # The edge of the world (WorldEdge): the ice wall round the map. Tried, never charted.
+    "survey_ice_wall": ("#c6d6e2", "#bcd8e8", "icewall"),
 }
 
 
@@ -103,6 +105,15 @@ def terrain(node_id):
             c.poly([(0.36, 0.84), (0.66, 0.14), (0.96, 0.84)], g)
             c.poly([(0.27, 0.42), (0.36, 0.22), (0.45, 0.42), (0.36, 0.38)], f)
             c.poly([(0.55, 0.40), (0.66, 0.14), (0.77, 0.40), (0.66, 0.34)], f)
+        elif kind == "icewall":  # a cliff of ice across the patch, jagged on top, cracks running down it
+            top = [(0.06, 0.30), (0.14, 0.16), (0.22, 0.26), (0.30, 0.10), (0.40, 0.22), (0.50, 0.12), (0.58, 0.24),
+                   (0.68, 0.08), (0.78, 0.22), (0.86, 0.14), (0.94, 0.28)]
+            c.poly(top + [(0.94, 0.78), (0.06, 0.78)], shade(f, 0.82))
+            c.poly(top[:6] + [(0.50, 0.78), (0.06, 0.78)], f)
+            c.poly([(0.14, 0.16), (0.22, 0.26), (0.30, 0.10), (0.30, 0.20), (0.22, 0.32), (0.14, 0.22)], hexc("#f4fbff"))
+            for x in (0.20, 0.44, 0.62, 0.84):
+                c.line([(x, 0.30), (x + 0.02, 0.50), (x - 0.01, 0.72)], hexc("#5d86a6"), 0.025)
+            c.line([(0.06, 0.78), (0.94, 0.78)], hexc("#8fb4cc"), 0.03)
         else:  # tower: a tall stone tower on a rock in the sea
             c.ellipse(0.26, 0.60, 0.86, 0.84, hexc("#d9c38a"))
             c.rect(0.46, 0.12, 0.66, 0.74, f)
@@ -111,6 +122,32 @@ def terrain(node_id):
                 c.rect(x, 0.06, x + 0.05, 0.14, f)
             c.rect(0.53, 0.30, 0.58, 0.38, hexc("#f3cd75"))  # a lit window
         _pennant(c, 0.18 if kind not in ("tower", "peaks") else 0.20, 0.88)
+    return draw
+
+
+def flat_pebble():
+    """The ice wall's first-try gift (WorldEdge.WallItem): a pebble with a dead-level top and a ruler-straight edge."""
+    def draw(c):
+        c.ellipse(0.08, 0.48, 0.92, 0.74, hexc("#5e5a52"))  # its edge, seen below the top
+        c.rect(0.08, 0.52, 0.92, 0.62, hexc("#5e5a52"))
+        c.ellipse(0.08, 0.36, 0.92, 0.62, hexc("#9a9488"))
+        c.ellipse(0.16, 0.40, 0.84, 0.58, hexc("#b4ad9e"))
+        c.line([(0.24, 0.44), (0.40, 0.42)], hexc("#d6d0c2"), 0.04)  # a glint on the flat
+    return draw
+
+
+def firmament_chip():
+    """The firmament's first-try gift (WorldEdge.SkyItem): a shard of night-blue sky glass, stars still in it."""
+    sky, deep, edge, star = hexc("#16244a"), hexc("#0c1630"), hexc("#9fe0ff"), hexc("#fff6d8")
+
+    def draw(c):
+        pts = [(0.50, 0.08), (0.84, 0.36), (0.64, 0.90), (0.24, 0.70), (0.18, 0.32)]
+        c.poly(pts, edge)
+        c.poly([(0.50, 0.14), (0.78, 0.37), (0.62, 0.83), (0.28, 0.66), (0.23, 0.35)], sky)
+        c.poly([(0.50, 0.14), (0.78, 0.37), (0.62, 0.83)], deep)
+        c.line([(0.32, 0.40), (0.46, 0.28)], hexc("#5a78b0"), 0.03)  # a glint
+        for x, y in ((0.40, 0.50), (0.58, 0.36), (0.52, 0.66), (0.66, 0.56)):
+            c.circle(x, y, 0.025, star)
     return draw
 
 

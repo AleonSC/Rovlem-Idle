@@ -1,5 +1,8 @@
 # Cartography: the edge of the world (mockup)
 
+Approved 2026-12-21 ("Build it as shown") and built (`WorldEdge.cs`, `MapScene.Edge.cs`; see DECISIONS.md). Built with
+XP like a node of its level (wall: Cartography 70, 8s, 64 XP; firmament: Sailing 60, 8s, 60 XP), not the 250 XP shown.
+
 Asked 2026-12-20: a flat-earth joke at the world's edge. An ice wall and the firmament stop the player, who says
 something quippy on each try.
 

@@ -25,7 +25,7 @@ from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse,
 from .training import TRAINING_ITEMS
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, tool_compass, workplace
-from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
+from .cartography import TERRAINS, firmament_chip, flat_pebble, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
 from .butchery import MEAT_DISHES, RAW_MEAT
@@ -466,6 +466,7 @@ SUBJECTS = {
     "sail_trade_route": ("Nodes", boat("ship", hull="#7a5130", water="#2a6390")),
     "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
     "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),
+    "sail_firmament": ("Nodes", boat("ship", hull="#2e3a54", cloth="#dfe8f2", water="#16324c", extra="firmament")),
     **{w: ("Items", workplace(w)) for w in ("logging_camp", "mine_cart", "rowboat", "foragers_basket",
                                                "bellows", "iron_stove", "tool_chest", "scribes_desk", "fletchers_bench")},
     "skiff": ("Items", boat("skiff", water=None)),
@@ -526,6 +527,8 @@ SUBJECTS = {
     **{d: ("Items", fn) for d, fn in MEAT_DISHES.items()},
     # Cartography: a survey node per terrain, icon, pet, spyglasses and the raft (Surveyor's workplace)
     **{n: ("Nodes", terrain(n)) for n in TERRAINS},
+    "flat_pebble": ("Items", flat_pebble()),
+    "firmament_chip": ("Items", firmament_chip()),
     "cartography": ("Skills", icon_map()),
     "pet_cartography": ("Pets", pet_tortoise()),
     **{"spyglass_%s" % m: ("Items", tool_spyglass(METALS[m])) for m in METALS},  # held tools, worn in its weapon slot

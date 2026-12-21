@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-21
+
+- Cartography: the edge of the world. An ice wall now rings the whole map, and past it lies the firmament, a starry glass sky. Pan out past the map's edge to see them, once you've charted that far. Click the wall and SURVEY ANYWAY: it never charts, but you get XP and coins and say something about it in a speech bubble (Cartography 70, once anything on the map's border is charted). One gap in the east wall, The Crack, lets the sea through: chart the water there and a Captain's ship can sail into The Firmament (a new Sailing voyage, Sailing 60). The first try at each gives a joke item (a Suspiciously Flat Pebble, a Chip of Firmament) and an achievement (Edge of the World, Solid, Rude)
+
 ## 2026-12-20
 
 - Sailing: while you do a dock chore, the scene behind the list shows a merchant ship moored at a busy pier (a gangplank, kegs and crates) and a deckhand in a red cap doing the chore: scrubbing the deck, coiling rope, pouring ale into a keg, hoisting crates aboard on the yard's tackle, or tarring the hull. It follows the time of day like the rest of the scene

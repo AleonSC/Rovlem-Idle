@@ -195,6 +195,20 @@
 .map-mini-view { position: absolute; border-width: 2px; border-color: var(--text); }
 .map-legend-sea { background-color: var(--map-sea-tint); border-color: var(--map-sea-edge); }
 .map-info-status.sea { border-color: var(--map-sea-edge); color: var(--map-sea-text); background-color: var(--map-sea-tag); }
+.map-info-status.ice { border-color: var(--map-ice-edge); color: var(--map-ice-text); background-color: var(--map-ice-tag); }
+/* The edge of the world (MapScene.Edge.cs): the rim art past the map, its click strips, the picked spot, and the
+   speech bubble over the pennant (above it; below it on the north rim). */
+.map-rim { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.map-rim-strip { position: absolute; }
+.map-tile.map-rim-picked { position: absolute; }
+.map-bubble {
+    position: absolute; translate: -50% -100%; max-width: 320px; padding: 8px 14px 10px;
+    background-color: var(--map-plate);
+}
+.map-bubble.below { translate: -50% 0; }
+.map-bubble-who { margin-bottom: 2px; }
+.map-bubble-who .kicker-text { font-size: 10px; }
+.map-bubble-text { font-size: 14px; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
 .map-marker.idle { opacity: 0.6; }
 /* The hint: a dark plate centred at the top of the room the map has. */
 .map-caption {

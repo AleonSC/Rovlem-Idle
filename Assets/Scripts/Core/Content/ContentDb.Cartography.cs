@@ -76,6 +76,32 @@ namespace Lemrov
                 list.Insert(at < 0 ? list.Count : at, n);
                 if (n.Rank == 0 && n.LevelRequired >= Ranks.PractitionerLevel) n.Rank = Ranks.Practitioner;
             }
+            WorldEdgeContent(c, carto, c.Skill(Cartography.SeaSkillId));
+        }
+
+        /// <summary>
+        /// The edge of the world (WorldEdge, mockups/edge-of-world): the ice wall round the map (Cartography, tried from the
+        /// map) and the firmament past The Crack (a Sailing Captain voyage). Never charted: XP like a node of their level,
+        /// a few coins, a remark each try; the first try gives the item, which also turns up now and then after.
+        /// </summary>
+        static void WorldEdgeContent(GameContent c, SkillDef carto, SkillDef sailing)
+        {
+            Item(c, WorldEdge.WallItem, "Suspiciously Flat Pebble", ItemCategory.Misc, 1);
+            Item(c, WorldEdge.SkyItem, "Chip of Firmament", ItemCategory.Misc, 250);
+            var wall = carto.AddNode(new NodeDef { Id = WorldEdge.WallNodeId, Name = "The Ice Wall", LevelRequired = 70, ActionSeconds = 8.0, Xp = 64,
+                Edge = EdgeSite.Wall, Group = "The Edge", Rank = Ranks.Practitioner });
+            wall.Outputs.Add(Coins(10, 18));
+            wall.Outputs.Add(new Drop(WorldEdge.WallItem, 1, 1, 0.005));
+            var capt = sailing.Ranks[Ranks.Master];
+            var sky = sailing.AddNode(new NodeDef { Id = WorldEdge.SkyNodeId, Name = "The Firmament", LevelRequired = 60, ActionSeconds = 8.0, Xp = 60,
+                Edge = EdgeSite.Sky, Group = capt.Name, Rank = capt.Index, SceneVerb = "ship" });
+            sky.Outputs.Add(Coins(8, 18));
+            sky.Outputs.Add(new Drop(WorldEdge.SkyItem, 1, 1, 0.005));
+            // In level order among the Captain voyages.
+            var list = sailing.Nodes;
+            list.Remove(sky);
+            int at = list.FindIndex(o => o.Rank == capt.Index && o.LevelRequired > sky.LevelRequired);
+            list.Insert(at < 0 ? list.Count : at, sky);
         }
 
         static NodeDef Charted(NodeDef n, char terrain, int tiles, string group)
