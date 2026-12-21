@@ -1,9 +1,10 @@
 /* Combat style proficiency and abilities (Core Abilities), and the Combat panel's Equipment and Attack style cards
    (CombatPanel.Cards.cs). Square banner look; the proficiency colour is --steel, as the skill pages' proficiency bars. */
 
-/* ---- Hitpoints page: the Vitals card (VitalsCard.cs) above the Survival tree (a StylePage without tabs) ---- */
-.skill-panel .vitals-card { padding: 12px 14px; margin-bottom: 12px; }
-.vitals-row { align-items: stretch; flex-wrap: wrap; margin-top: 8px; }
+/* ---- Hitpoints page: the Vitals popup (VitalsCard.cs), opened from the Survival tree's head ---- */
+.popup.vitals-popup { width: 640px; max-width: 96%; }
+.tree-vitals-btn { margin-right: 10px; }
+.vitals-row { align-items: stretch; flex-wrap: wrap; }
 .vitals-box {
     flex-grow: 1; flex-basis: 0; min-width: 150px; margin: 0 8px 8px 0; padding: 6px 8px; align-items: center;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
@@ -32,6 +33,7 @@
 /* Over the style's backdrop (".themed", SkillPanel): slightly see-through so the scene shows behind the tree. */
 .themed .style-page, .themed .style-page .tree-detail { background-color: var(--panel-glass); }
 .style-page-tabs { flex-shrink: 0; margin-bottom: 12px; }
+.style-page-tabs-spacer { visibility: hidden; } /* Hitpoints: holds the tab row's height so its tree lines up */
 .style-page-tabs > .tab.style-page-tab {
     flex-grow: 1; flex-basis: 0; height: 40px; margin: 0 6px 0 0; padding: 0 12px; border-radius: 0;
     flex-direction: row; align-items: center; justify-content: center; background-color: var(--panel);

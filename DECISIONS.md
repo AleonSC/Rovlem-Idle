@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Hitpoints Vitals move to a popup
+- Decision: the Vitals card leaves the Hitpoints page; a button at the top left of the Survival tree opens it as a popup.
+- Why: so the Survival tree is the same size and in the same place as the other combat skills' trees; an empty
+  space as tall as their tab row keeps it lined up exactly.
+- Rejected: Vitals as a card above the tree (pushed the tree down and cut it off).
+
 ## 2026-12-21: The edge of the world (mockups/edge-of-world)
 - Decision: build the mockup as shown: an ice wall rings the world map with the firmament past it; the wall is tried
   from the map and never charts; The Crack in the east wall lets a Captain's ship sail into the firmament; each try

@@ -283,6 +283,7 @@ namespace UnityEngine.UIElements
         public IResolvedStyle resolvedStyle = new IResolvedStyle();
         public VisualElementStyleSheetSet styleSheets = new VisualElementStyleSheetSet();
         public PickingMode pickingMode;
+        public bool focusable;
         public IPanel panel;
         public VisualElement parent;
         public int childCount;

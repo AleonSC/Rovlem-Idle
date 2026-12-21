@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Hitpoints page: the Vitals card is now a popup, opened by a button at the top left of the Survival tree, so the tree sits in exactly the same place and at the same size as on Melee, Archery and Sorcery
 - Cartography: the edge of the world. An ice wall now rings the whole map, and past it lies the firmament, a starry glass sky. Pan out past the map's edge to see them, once you've charted that far. Click the wall and SURVEY ANYWAY: it never charts, but you get XP and coins and say something about it in a speech bubble (Cartography 70, once anything on the map's border is charted). One gap in the east wall, The Crack, lets the sea through: chart the water there and a Captain's ship can sail into The Firmament (a new Sailing voyage, Sailing 60). The first try at each gives a joke item (a Suspiciously Flat Pebble, a Chip of Firmament) and an achievement (Edge of the World, Solid, Rude)
 - Fishing: tap the water behind the spot cards and a handful of bubbles come out where you tapped, wobble up and pop at the surface (just for fun; tap as often as you like)
 - Node cards waiting for a rank: the rank plank and the "Claim with ..." line now fit inside the card, wrapping the maker skill or fee onto a second line on narrow cards

@@ -287,8 +287,9 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   trace (blood cells). 4 s loops.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
-- **Hitpoints page**: a Vitals card (HP with the auto-eat line, the after-kill eat line, damage taken, food healing, auto-eat line,
-  knock-out time, share of combat level; base values, the tree's bonus in green) above its **Survival tree**: same
+- **Hitpoints page**: its **Survival tree**, in the same place and size as the style trees. A Vitals button at the tree's
+  top left opens a popup (HP with the auto-eat line, the after-kill eat line, damage taken, food healing, auto-eat line,
+  knock-out time, share of combat level; base values, the tree's bonus in green). The tree has the same
   look and rules as the style trees (a point every 3 Hitpoints levels), but always on, whatever style you fight with.
   Endurance: Thick Hide (+3% max HP), Hardy (−2% damage taken), Last Stand (−6% damage taken under 25% HP). Recovery:
   Steady Breath (after each kill, eat up to 8% above the auto-eat line, whole bites only, at most 90%), Hearty Appetite (+6% food healing), Light Eater
