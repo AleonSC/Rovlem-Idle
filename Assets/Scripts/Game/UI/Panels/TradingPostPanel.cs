@@ -17,7 +17,6 @@ namespace Lemrov.Unity.UI
         readonly Toasts toasts;
         readonly Label coins, restock, restockLine;
         readonly VisualElement closed, body, stallRows, stallCard;
-        readonly Dictionary<string, long> amounts = new Dictionary<string, long>();
         /// <summary>Per-frame updates for the stall card's numbers (change-only setters).</summary>
         readonly List<Action> live = new List<Action>();
         readonly List<Action> listLive = new List<Action>();
@@ -216,50 +215,41 @@ namespace Lemrov.Unity.UI
             return box;
         }
 
+        /// <summary>A good on sale (<see cref="BuyCard"/>), with this restock's stock under its picture.</summary>
         VisualElement BuyTile(StallGood g)
         {
             var item = game.Content.Item(g.ItemId);
             var id = g.ItemId;
-            var tile = Ui.Div("trade-buy");
-            tile.Add(Banner.Well(ItemIcon.Make(item, id, "icon-large"), "trade-buy-well"));
-            tile.Add(Ui.Text(item.Name, "trade-buy-name"));
-            var price = Ui.Div("row", "trade-buy-price");
-            price.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "trade-coin-small"));
-            price.Add(Ui.Text(Format.Whole(g.Price) + "g", "gold-text"));
-            price.Add(Ui.Text(" each", "dim", "small"));
-            tile.Add(price);
+            BuyCard card = null;
+            card = new BuyCard(id, item.Name, 1, n => Buy(id, n), () => RefreshBuy(card, g), "trade-buy");
             var stockRow = Ui.Div("row", "trade-buy-stock");
             stockRow.Add(Ui.Text("IN STOCK", "trade-buy-label"));
             var stock = Ui.Text("", "small", "trade-buy-left");
             stockRow.Add(stock);
-            tile.Add(stockRow);
+            card.Extra.Add(stockRow);
             var bar = new Bar("bar-thin", "trade-stock-bar");
-            tile.Add(bar);
-
-            var amountRow = Ui.Div("row", "trade-amount-row");
-            var amount = Ui.Text("", "trade-amount");
-            amountRow.Add(Ui.IconBtn("icon_minus", () => SetAmount(id, Amount(id) - Step(Amount(id) - 1)), "Fewer", "btn-ghost", "trade-step"));
-            amountRow.Add(amount);
-            amountRow.Add(Ui.IconBtn("icon_plus", () => SetAmount(id, Amount(id) + Step(Amount(id))), "More", "btn-ghost", "trade-step"));
-            amountRow.Add(Ui.Btn("Max", () => SetAmount(id, game.TradeMaxBuy(id)), "btn-ghost", "btn-small", "trade-max"));
-            tile.Add(amountRow);
-            var buy = Ui.Btn("", () => Buy(id), "btn-primary", "btn-small", "trade-buy-go");
-            tile.Add(buy);
+            card.Extra.Add(bar);
             live.Add(() =>
             {
                 long left = game.TradeStockLeft(id);
-                long n = Amount(id);
                 Ui.SetText(stock, Format.Whole(left) + " / " + Format.Whole(g.Stock));
                 bar.Set(g.Stock > 0 ? (double)left / g.Stock : 0);
-                Ui.SetText(amount, Format.Whole(n));
-                bool can = left > 0 && n <= left && game.State.Coins >= n * g.Price;
-                Ui.SetText(buy, left <= 0 ? "SOLD OUT" : "BUY " + Format.Whole(n) + " · " + Format.Whole(n * g.Price) + "g");
-                buy.EnableInClassList("btn-primary", can);
-                buy.EnableInClassList("btn-secondary", !can);
-                buy.SetEnabled(can);
-                tile.EnableInClassList("sold-out", left <= 0);
+                card.Root.EnableInClassList("sold-out", left <= 0);
+                RefreshBuy(card, g);
             });
-            return tile;
+            return card.Root;
+        }
+
+        /// <summary>Buy's state: sold out, more than the stock left, or short of coins.</summary>
+        void RefreshBuy(BuyCard card, StallGood g)
+        {
+            long left = game.TradeStockLeft(g.ItemId);
+            long n = card.Amount;
+            string why = left <= 0 ? "Sold out until the next restock"
+                : n > left ? "Only " + Format.Whole(left) + " left in stock"
+                : n > 0 && game.State.Coins < n * g.Price ? "Need " + Format.Compact(n * g.Price - game.State.Coins) + " more coins"
+                : null;
+            card.Set(g.Price, game.State.Bank.Count(g.ItemId), why, left <= 0 ? "Sold out" : null);
         }
 
         VisualElement SellRow(StallGood g, double bonus)
@@ -312,22 +302,8 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Amounts and actions ----------------
 
-        long Amount(string id)
+        void Buy(string id, long n)
         {
-            long n;
-            if (!amounts.TryGetValue(id, out n)) n = Math.Min(100, Math.Max(1, game.TradeStockLeft(id)));
-            long left = Math.Max(1, game.TradeStockLeft(id));
-            return Math.Max(1, Math.Min(n, left));
-        }
-
-        void SetAmount(string id, long n) { amounts[id] = Math.Max(1, n); }
-
-        /// <summary>The −/+ step: 1 under 10, 10 under 100, then 100.</summary>
-        static long Step(long n) { return n < 10 ? 1 : n < 100 ? 10 : 100; }
-
-        void Buy(string id)
-        {
-            long n = Amount(id);
             var why = game.TradeBuy(id, n);
             if (why != null) { toasts.Show(why, "toast-danger"); return; }
             toasts.Show("Bought " + Format.Whole(n) + " " + game.Content.ItemName(id), "toast-info", null, Art.Item(id));
