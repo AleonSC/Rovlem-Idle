@@ -61,7 +61,7 @@ namespace Lemrov.Unity.UI
             livingLayer = layer;
             BuildLivingSpots(); // Fishing's spots and Woodcutting's trees as loops too (SkillPanel.LivingSpots)
             // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
-            // A skill without node scenes (Mining, Fletching, Farming, Husbandry, Cooking, Crafting): just over the still backdrop, which hides while the loop shows.
+            // A skill without node scenes (Mining, Fletching, Arcana, Farming, Husbandry, Cooking, Crafting): just over the still backdrop, which hides while the loop shows.
             int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
                 : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
             nodeArea.Insert(at, livingLayer);

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Living light backdrops now include Arcana, with the sanctum redrawn in more detail: a great rose window pours a pillar of light onto a turning rune circle with a golden orrery floating over it, glyph stones orbit the light and sparks spiral up it, stained-glass windows throw moonlight across the floor, floating candles bob, a grimoire's page turns, a crystal pulses and sparkles, violet fire dances in a brazier and a scrying basin ripples, among a towering bookcase and shelves of potions
 - Node proficiency is about 12 times faster and on a gentler curve: level 99 takes 100 hours of work on any node (was about 1,200), 25 about 12 hours, 50 about 35 and 75 about 66. Your existing node proficiency is scaled up to match, as if you had earned it at the new rate, so your nodes jump up in level; the skill's overall proficiency % stays where it was
 - The proficiency popups (a skill's, a combat style's and a node's) and the Combat skill tree popup now update while open: levels, bars, node shares, unlocks and skill points move as you work, instead of staying as they were when you opened them
 - Cartography: the map info ribbon's label is 16px (was 17, off the font-size scale)
