@@ -47,6 +47,21 @@ def _arr(img):
     return np.asarray(_enh(img)).astype(np.float64)
 
 
+def _birch(td, cd, x, base, h, col, rng, bark):
+    """tree_scenes.birch split in two (same rng use): the trunk onto td, the crown onto cd, so the crowns of every
+    birch in a layer can go over all the trunks (the owner wants the trunks under the leaves)."""
+    r = max(3, h // 4)
+    cy = base - h + r
+    for _ in range(4):
+        cx = x + rng.randint(-r // 2, r // 2)
+        yy = cy + rng.randint(-r // 3, r // 2)
+        cd.ellipse([cx - r + 1, yy - r, cx + r - 1, yy + r], fill=col)
+    wd = 1 if h < 40 else 2
+    td.rectangle([x, base - h + r, x + wd - 1, base], fill=hexc(bark))
+    for y in range(base - h + r + 3, base - 1, 7 + (x % 3)):
+        td.line([x, y, x + wd - 1, y], fill=hexc("#2a2620"))
+
+
 class Scene:
     def __init__(self, key):
         t = self.t = ts.THEMES[key]
@@ -66,11 +81,20 @@ class Scene:
             h = h + (30 if tall else 0)
             lay = Image.new("RGBA", (W, H))
             d = ImageDraw.Draw(lay)
+            crowns = Image.new("RGBA", (W, H))
+            cd = ImageDraw.Draw(crowns)
             n = wn(n)
             for i in range(n):
                 x = int((i + rng.random() * 0.6) * W / (n - 1)) - 10
                 hh, bb = h + rng.randint(-12, 12), base + rng.randint(-3, 3)
-                ts.draw_shape(d, t, x, bb, hh, col, lit, rng)
+                if t.shapes == ("birch",):  # as draw_shape, but every trunk under every crown
+                    bark = t.birch_bark or "#d8d4c8"
+                    _birch(d, cd, x - 1, bb, hh, hexc(lit), rng, bark)
+                    _birch(d, cd, x, bb, hh, hexc(col), random.Random(x), bark)
+                else:
+                    ts.draw_shape(d, t, x, bb, hh, col, lit, rng)
+            lay.alpha_composite(crowns)
+            d = ImageDraw.Draw(lay)
             d.rectangle([0, base, W, H], fill=hexc(col))
             self.layers.append((_arr(lay), base, h + 12, amp))
         self.mists = [104, 118] if t.mist else []

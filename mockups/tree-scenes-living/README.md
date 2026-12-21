@@ -5,6 +5,7 @@ layers and lit per pixel, dithered (11 levels), as a 4 s loop:
 
 - the far and near trees and the grass sway, more at their tops, with a gust rolling across;
 - the theme's light shafts slant down and breathe, haze glowing in them, dappled light moving on the ground;
+- Birch and Silverbark: every trunk is drawn under the crowns (the owner's call), not over them as today;
 - the theme's own life: motes glinting in the shafts, drifting mist (willow, yews), blinking fireflies (royal oak,
   silverbark, old growth yew, elderwood), falling leaves (oak, maple).
 
