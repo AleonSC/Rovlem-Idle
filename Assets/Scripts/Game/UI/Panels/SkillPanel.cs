@@ -389,7 +389,13 @@ namespace Lemrov.Unity.UI
                 var ot = new OvertimeWindow(game, skill, toasts);
                 if (ot.Available) { overtime = ot; box.Add(ot.Root); }
                 wells = WellSlot.For(game, skill);
-                foreach (var w in wells) box.Add(w.Root);
+                if (wells.Count > 0)
+                {
+                    var wellRow = Ui.Div("well-slots"); // top left of the scene, side by side (skills.uss)
+                    wellRow.pickingMode = PickingMode.Ignore; // clicks between the icons reach the scene
+                    foreach (var w in wells) wellRow.Add(w.Root);
+                    box.Add(wellRow);
+                }
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);

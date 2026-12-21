@@ -1486,9 +1486,11 @@
 .well-bar > .bar-fill { border-radius: 0; background-color: var(--steel); opacity: 0.6; }
 .well-bar.full { border-color: var(--gold); }
 .well-bar-text { position: absolute; left: 0; right: 0; font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center; color: var(--text); }
-.app .btn.slot-btn.well-btn { right: auto; }
+/* Wells' slot icons: a row top left of the scene (bottom left on the map), 8px apart. */
+.well-slots { position: absolute; top: 10px; left: 10px; flex-direction: row; }
+.map-scene .well-slots { top: auto; bottom: 12px; }
+.app .well-slots .btn.slot-btn.well-btn { position: relative; top: auto; right: auto; margin: 0 8px 0 0; }
 .slot-btn.well-btn .slot-btn-bar > .bar-fill { background-color: var(--steel-light); }
-.map-scene .btn.slot-btn.well-btn { top: auto; bottom: 12px; }
 .well-popup-body { min-width: 300px; max-width: 380px; }
 .well-popup-body > .well-bar { height: 22px; margin-top: 8px; }
 .well-info { font-size: 13px; margin-top: 6px; color: var(--text); white-space: normal; }
