@@ -307,6 +307,14 @@ static partial class Tests
                 foreach (var need in new[] { "BackdropFx/woodcutting_living_" + tree + ".txt", "LivingBackdrops/woodcutting_" + tree + "_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
             }
+        // Foraging's plant scenes in living light (living_forage.py): every plant scene has its loop and blur.
+        if (Directory.Exists(art + "ForageBackdrops") && File.Exists(art + "BackdropFx/foraging_living.txt"))
+            foreach (var f in Directory.GetFiles(art + "ForageBackdrops", "*.png"))
+            {
+                string plant = Path.GetFileNameWithoutExtension(f);
+                foreach (var need in new[] { "BackdropFx/foraging_living_" + plant + ".txt", "LivingBackdrops/foraging_" + plant + "_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+            }
         // Thieving's jobs in living light (living_thieving.py JOBS): every job but a quest's has its place's loop and blur.
         if (File.Exists(art + "BackdropFx/thieving_living.txt"))
             foreach (var n in content.Skill("thieving").Nodes)

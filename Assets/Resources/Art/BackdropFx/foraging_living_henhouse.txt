@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/foraging_living_henhouse.
+loop living_forage_henhouse 0 0 12 48 4

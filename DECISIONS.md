@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Foraging's plant scenes in living light (mockups/forage-scenes-living)
+- Decision: build all 13 plant scenes as living loops, each kept exactly as its still (same layout), with its pieces moving, per-pixel light and its own touches, played in place of the still while the setting is on (as the trees and fishing spots).
+- Why: the owner asked to "Do all foraging scenes as a mockup", then approved it ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: Crafting in living light (mockups/crafting-living)
 - Decision: build the workshop relit per pixel with a loop per time of day (as Cooking): swinging lantern, flickering candles, turning spinning wheel and windmill, drifting clouds and dust, a moth at night; the cat stays the game's own, over the loop.
 - Why: the owner asked for one for Crafting and approved the mockup ("Build and merge").

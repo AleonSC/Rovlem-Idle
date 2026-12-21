@@ -14,6 +14,7 @@ from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import living_backdrops as living
+from . import living_forage
 from . import living_looks
 from . import living_spots
 from . import living_thieving
@@ -125,6 +126,11 @@ def backdrops():
         frames = living_trees.frames(key)
         style_fx["woodcutting_living_" + key] = {"loops": [("living_" + key, 0, 0, living_trees.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "woodcutting_" + key + "_blur.png"))
+    # Foraging's plant scenes in living light (living_forage.py): one loop per plant, played the same way, and its blur.
+    for node in forage_scenes.NODES:
+        frames = living_forage.frames(node)
+        style_fx["foraging_living_" + node] = {"loops": [("living_forage_" + node, 0, 0, living_forage.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "foraging_" + node + "_blur.png"))
     # Thieving's job scenes in living light (living_thieving.py): one loop per place, shared by its jobs, played the
     # same way while you work a job (Thieving has no still job scenes), and each job's blur.
     for job, place in living_thieving.SCENES.items():

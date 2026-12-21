@@ -5,12 +5,12 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Node scenes in "living light" (Settings.LivingBackdrops): Fishing's spot waters (Tools/ArtGen living_spots.py),
-    /// Woodcutting's trees (living_trees.py) and Thieving's jobs (living_thieving.py; these have no stills, so with the
+    /// Woodcutting's trees (living_trees.py), Foraging's plants (living_forage.py) and Thieving's jobs (living_thieving.py; these have no stills, so with the
     /// setting off a job keeps the alley). While the setting is on, the scene of the node you work plays as a loop
     /// (Art/BackdropFx "&lt;skill&gt;_living_&lt;scene&gt;", the scene named as its still is: the node's own, else its
     /// group's, as Art/Underwater names a water) on the scene layer in place of its still, under the light from above
     /// and the fish, with its blur from Art/LivingBackdrops ("&lt;skill&gt;_&lt;scene&gt;_blur"). It cross-fades with the
-    /// layer like the still does. A skill whose nodes have no loops (Foraging) keeps its stills.
+    /// layer like the still does. A node without a loop keeps its still.
     /// </summary>
     public sealed partial class SkillPanel
     {
