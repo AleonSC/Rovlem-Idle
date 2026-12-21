@@ -802,6 +802,22 @@ static partial class Tests
         Check(c.State.Stats.Get(Stat.SkillActions("woodcutting")) >= 1 && !c.State.Pets.ContainsKey(content.PetForSkill("woodcutting").Id), "an all-clicks action earns no pet time");
     }
 
+    static void ClickSkipsAtMostOneSecond()
+    {
+        Check(Math.Abs(GameRules.ClickPush(2) - 0.3) < 1e-12, "a 2s action: a click skips 15% (0.3s)");
+        Check(GameRules.ClickPush(120) == GameRules.ActiveClickMaxSeconds, "a 2-minute action: a click skips only 1s");
+        // In play: the slowest tree moves at most 1s a click.
+        var g = NewGame();
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
+        NodeDef slow = null;
+        foreach (var n in g.Content.Skill("woodcutting").Nodes) if (slow == null || n.ActionSeconds > slow.ActionSeconds) slow = n;
+        string why;
+        Check(g.StartSkill("woodcutting", slow.Id, out why), "start: " + why);
+        double secs = g.ActionSeconds(slow);
+        g.ActiveClick();
+        Check(Math.Abs(g.CurrentAction.Progress01 * secs - Math.Min(1, secs * GameRules.ActiveClickFraction)) < 1e-6, "a click on a long action skips at most 1s");
+    }
+
     static void DailiesIgnoreOvertime()
     {
         var a = NewGame(); var b = NewGame();

@@ -38,6 +38,7 @@ namespace Lemrov.Unity.UI
                 for (var el = e.target as VisualElement; el != null && el != box; el = el.parent) if (el is Button) return;
                 int target = Target();
                 if (picked != Cartography.NoTile && picked == target) Act();
+                else if (edgePick != EdgeSite.None && ActiveEdge() != null && ActiveEdge() == EdgeNode(edgePick)) EdgeAct();
             });
             box.Add(Ui.CloseBtn(Unpick, "Close", "map-drawer-close"));
             var head = Ui.Div("row", "map-info-head");
@@ -184,6 +185,7 @@ namespace Lemrov.Unity.UI
             infoStatus.EnableInClassList("good", (s == TileState.Charted && (poi == null || explored)) || town);
             infoStatus.EnableInClassList("off", !town && (n == null || s == TileState.Fog || s == TileState.ReachLocked || s == TileState.Plain));
             infoStatus.EnableInClassList("sea", sea);
+            infoStatus.EnableInClassList("ice", false);
             Ui.SetText(infoCoord, "TILE " + Coord(t));
             Ui.SetText(infoTitle, poi != null ? poi.Name : PlaceName(t));
             // Under the name: the land (a point of interest's terrain, else the terrain's group: Home Lands ...).

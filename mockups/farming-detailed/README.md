@@ -15,4 +15,4 @@ the rest keep working as they do today.
 `0-current-vs-detailed.png`: today's (top) and this (bottom), day and dusk. `preview.html`: both loops playing.
 `farming-day.gif`, `farming-dusk.gif`: the loops at 2x. Remake: `python3 mockups/farming-detailed/make.py`.
 
-Built in game (2026-12-21) as part of the "Living light backdrops" setting (`Tools/ArtGen/art/farm_light.py`, `FarmBackdrop.Living.cs`).
+Not used: replaced by the full redraw (`mockups/farming-full`), which relights every pixel.

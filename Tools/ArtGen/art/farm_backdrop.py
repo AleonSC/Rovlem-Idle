@@ -24,7 +24,6 @@ drawn here (Art/Farm), all graded as backdrop_kit.finish; those it tints with th
   firefly                           one firefly
   mist_<0..1>                       dawn mist on the fields (cross-faded and drifted)
   vignette                          the darkened edges
-  rays_*, shade, wheatlight_*, pools, mote, butterfly_*   the living light layers (farm_light.py), while that setting is on
 farm.txt says where each sits: "place <name> <x> <y> <w> <h>" (scene px; a moving sprite's x y are from its anchor),
 the clouds' colours and drift, and the smoke's colours. Keep the numbers in step with FarmBackdrop.cs."""
 
@@ -34,7 +33,6 @@ import random
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
-from . import farm_light
 from .backdrop_kit import FEATHER, H, W
 from .core import ART, hexc
 
@@ -759,7 +757,6 @@ def build(blur_px):
         if old.endswith(".png") or old.endswith(".txt"):
             os.remove(os.path.join(d, old))
     lay = layers()
-    lay.update(farm_light.layers(lay, WINDOWS, LANTERN))  # the living light layers (Settings), over the farm
     for name, (img, _) in lay.items():
         img.save(os.path.join(d, name + ".png"))
     cl = clouds()

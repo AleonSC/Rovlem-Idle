@@ -37,8 +37,20 @@ namespace Lemrov
         public bool ReaperAwaits;
         /// <summary>Deaths with no gear on: each left the Reaper's Mark.</summary>
         public int ReaperMarks;
+        /// <summary>Every node (and combat style) that gained proficiency while away, most gained first.</summary>
+        public readonly List<ProficiencyGain> Proficiency = new List<ProficiencyGain>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
+    }
+
+    /// <summary>Proficiency gained on one node (or one combat style, when <see cref="NodeId"/> is null) while away.</summary>
+    public sealed class ProficiencyGain
+    {
+        public string SkillId, NodeId;
+        public int LevelBefore, LevelAfter;
+        public double XpGained;
+        /// <summary>0-1 toward the next level, after.</summary>
+        public double Progress;
     }
 
     /// <summary>
@@ -117,6 +129,7 @@ namespace Lemrov
                 xpBefore[s.Id] = st.Xp;
                 levelBefore[s.Id] = st.Level;
             }
+            var profBefore = ProficiencySnapshot(game.State);
 
             Action<string> onKill = id => report.Kills++;
             Action<ActionCompletedInfo> onForeman = info =>
@@ -196,8 +209,42 @@ namespace Lemrov
                 if (gained > 0) report.Xp[s.Id] = gained;
                 if (st.Level > levelBefore[s.Id]) report.Levels[s.Id] = new[] { levelBefore[s.Id], st.Level };
             }
+            DiffProficiency(report, profBefore, ProficiencySnapshot(game.State));
             game.SyncState();
             return report;
+        }
+
+        /// <summary>Proficiency xp keyed "skill|node" (nodes) or "skill|" (combat styles).</summary>
+        static Dictionary<string, double> ProficiencySnapshot(GameState s)
+        {
+            var d = new Dictionary<string, double>();
+            foreach (var st in s.Skills.Values)
+                foreach (var kv in st.ProficiencyXp) d[st.SkillId + "|" + kv.Key] = kv.Value;
+            foreach (var kv in s.StyleProficiency) d[kv.Key + "|"] = kv.Value;
+            return d;
+        }
+
+        static void DiffProficiency(OfflineReport report, Dictionary<string, double> before, Dictionary<string, double> after)
+        {
+            foreach (var kv in after)
+            {
+                double was;
+                before.TryGetValue(kv.Key, out was);
+                if (kv.Value <= was) continue;
+                int bar = kv.Key.IndexOf('|');
+                string node = kv.Key.Substring(bar + 1);
+                bool isNode = node.Length > 0; // a node's proficiency (its own curve) or a combat style's (the skill curve)
+                report.Proficiency.Add(new ProficiencyGain
+                {
+                    SkillId = kv.Key.Substring(0, bar),
+                    NodeId = isNode ? node : null,
+                    LevelBefore = isNode ? ProficiencyCurve.LevelForXp(was) : XpTable.LevelForXp(was),
+                    LevelAfter = isNode ? ProficiencyCurve.LevelForXp(kv.Value) : XpTable.LevelForXp(kv.Value),
+                    XpGained = kv.Value - was,
+                    Progress = isNode ? ProficiencyCurve.ProgressToNext(kv.Value) : XpTable.ProgressToNext(kv.Value),
+                });
+            }
+            report.Proficiency.Sort((a, b) => b.XpGained.CompareTo(a.XpGained));
         }
     }
 }

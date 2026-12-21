@@ -75,6 +75,7 @@ static partial class Tests
         Run("Offline: clock forward-then-back can't be repeated", ClockTamper);
         Run("Offline progress via save/load", OfflineViaSave);
         Run("Offline time is capped and clamped", OfflineCap);
+        Run("Offline: the report lists proficiency gained per node", OfflineProficiency);
         Run("Notifications: choices are per profile and saved", NotifyPrefsSaved);
         Run("Notifications: queue, death, offline limit and crops are planned", NotifyPlans);
         Run("Notifications: planning stays quick", NotifyPlanSpeed);
@@ -170,6 +171,7 @@ static partial class Tests
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
         Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);
         Run("World map: Sailing charts the sea; landfalls", WorldMapSea);
+        Run("World map: the ice wall and the firmament at the edge", WorldMapEdge);
         Run("Save: v23 map tiles move into the big world", MigrateV23BigMap);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: stealth items", StealthItems);
@@ -308,6 +310,7 @@ static partial class Tests
         Run("Validate: talent tree layout and speed upgrade values", ValidateTreesAndSpeed);
         Run("Pets: chance follows real time per action, not the node's base time", PetRealTime);
         Run("Daily task sizes ignore overtime", DailiesIgnoreOvertime);
+        Run("A click skips at most 1 second", ClickSkipsAtMostOneSecond);
         Run("Quest nodes ignore the shop's keep and double chances, and give a little loot", QuestNodesNoShopChances);
         Run("Infinite dev resources can't equip (and so duplicate) an unowned item", DevEquipNoDupe);
         Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);

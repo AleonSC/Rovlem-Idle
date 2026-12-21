@@ -64,6 +64,7 @@ namespace Lemrov.Unity.UI
             { "sail_trade_route", new[] { "ship", "lane" } },
             { "sail_far_isles", new[] { "ship", "isles" } },
             { "sail_edge_of_map", new[] { "ship", "edge" } },
+            { "sail_firmament", new[] { "ship", "edge" } },
         };
 
         public static string VesselOf(NodeDef n)

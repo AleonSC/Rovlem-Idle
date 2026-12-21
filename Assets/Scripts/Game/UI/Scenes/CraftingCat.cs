@@ -83,7 +83,8 @@ namespace Lemrov.Unity.UI
             return t;
         }
 
-        readonly VisualElement host, cat;
+        VisualElement host;
+        readonly VisualElement cat;
         readonly VisualElement[] zs = new VisualElement[Zs];
         readonly float[] zAlpha = { -1f, -1f, -1f }, zX = new float[Zs], zY = new float[Zs], zS = new float[Zs], zScale = new float[Zs];
         float time;
@@ -108,6 +109,16 @@ namespace Lemrov.Unity.UI
                 if (t != null) zs[i].style.backgroundImage = new StyleBackground(t);
             }
             time = (float)new System.Random().NextDouble() * 30f; // somewhere in its first nap
+        }
+
+        /// <summary>Moves the cat (and its snores) onto another layer of the same size: the living light loop while
+        /// it shows over the hidden still (SkillPanel.Living), the still otherwise.</summary>
+        public void MoveTo(VisualElement to)
+        {
+            if (to == null || to == host) return;
+            host = to;
+            to.Add(cat); // re-parents it, on top
+            foreach (var z in zs) to.Add(z);
         }
 
         VisualElement Layer()

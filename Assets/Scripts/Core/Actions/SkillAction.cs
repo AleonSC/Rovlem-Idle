@@ -174,7 +174,7 @@ namespace Lemrov
             SyncCrew(b);
             // A click pushes your own swing only: the workers keep their pace.
             double own = MemberSeconds(b, 0);
-            double push = own * GameRules.ActiveClickFraction * (1 + PerkValue(WornGloves(), GlovePerk.Nimble));
+            double push = GameRules.ClickPush(own) * (1 + PerkValue(WornGloves(), GlovePerk.Nimble));
             timers[0] += push;
             clicked += push * Duration / own; // in the crew's time, as the pet roll counts it
             while (Game.CurrentAction == this && timers[0] >= own)
@@ -257,6 +257,7 @@ namespace Lemrov
             }
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
             if (Node.Repair > 0) Game.RepairShack(Node, info); // Construction: one of the shack's repairs
+            if (Node.Edge != EdgeSite.None) Game.EdgeTry(Node, info); // the ice wall or the firmament: a remark (before CountAction)
             if (Node.Well != null) Game.FillWell(Node); // Arcana: the cast fills its store
             else Game.DrinkWells(Node); // a well helping this action gives up a unit
 

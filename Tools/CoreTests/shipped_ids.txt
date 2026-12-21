@@ -57,6 +57,7 @@ achievement act_woodcutting_10000
 achievement caught_100
 achievement completion_100
 achievement deaths_1
+achievement edge_of_world
 achievement foreman_1000
 achievement items_100
 achievement items_25
@@ -208,6 +209,7 @@ achievement quest_the_hollow_star
 achievement sales_1000
 achievement sales_100000
 achievement sales_10000000
+achievement solid_rude
 achievement spent_10000
 achievement spent_1000000
 achievement total_100
@@ -452,8 +454,10 @@ item emerald_ring
 item feather
 item felt_slippers
 item field_ration
+item firmament_chip
 item fish_pie
 item fish_stew
+item flat_pebble
 item flax
 item fletchers_bench
 item foragers_basket
@@ -1355,6 +1359,7 @@ node sail_chart_waters
 node sail_coastal_run
 node sail_edge_of_map
 node sail_far_isles
+node sail_firmament
 node sail_island_hop
 node sail_river_trade
 node sail_trade_route
@@ -1465,6 +1470,7 @@ node survey_copper_hills
 node survey_crater
 node survey_farmland
 node survey_grassland
+node survey_ice_wall
 node survey_kingswood
 node survey_lake
 node survey_lake_isle

@@ -9,7 +9,9 @@ namespace Lemrov.Unity.UI
     /// or a pinch to zoom (around the pointer), + / - and a button that brings Homeland back in view. It opens fitted to
     /// Homeland. Fog (a soft texture over the canvas, from Cartography.Revealed) hides what the player hasn't reached;
     /// tile overlays are made only for revealed tiles, as the fog lifts. The minimap (bottom right) shows the world, the
-    /// fog and the view; a click on it centres the view there.
+    /// fog and the view; a click on it centres the view there. Past the map's edges lies the rim (WorldEdge: the ice wall
+    /// and the firmament, Art/Ui/world_rim, <see cref="WorldEdge.Rim"/> tiles a side): the camera can look out over it,
+    /// and the fog covers it too until the map's border is charted (MapScene.Edge.cs).
     /// </summary>
     public sealed partial class MapScene
     {
@@ -32,6 +34,7 @@ namespace Lemrov.Unity.UI
         {
             fog = Ui.Div("map-fog");
             Ui.NoPicking(fog);
+            OverRim(fog); // the fog covers the rim too
             canvas.Add(fog);
             view.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
             view.RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
@@ -54,6 +57,7 @@ namespace Lemrov.Unity.UI
             miniMap.style.backgroundImage = canvas.style.backgroundImage;
             mini.Add(miniMap);
             miniFog = Ui.Div("map-mini-fog");
+            OverRim(miniFog); // its texture runs over the rim; the minimap shows the map alone
             mini.Add(miniFog);
             miniView = Ui.Div("map-mini-view");
             mini.Add(miniView);
@@ -71,16 +75,29 @@ namespace Lemrov.Unity.UI
 
         static float WorldW { get { return WorldMap.Cols * TilePx; } }
         static float WorldH { get { return WorldMap.Rows * TilePx; } }
+        /// <summary>The map and its rim (the camera's bounds), and the rim's width, in map pixels.</summary>
+        static float ExtW { get { return (WorldMap.Cols + 2 * WorldEdge.Rim) * TilePx; } }
+        static float ExtH { get { return (WorldMap.Rows + 2 * WorldEdge.Rim) * TilePx; } }
+        static float RimPx { get { return WorldEdge.Rim * TilePx; } }
+
+        /// <summary>Sizes a child of the canvas (or the minimap) to cover the map and its rim.</summary>
+        static void OverRim(VisualElement el)
+        {
+            el.style.left = Length.Percent(-100f * WorldEdge.Rim / WorldMap.Cols);
+            el.style.top = Length.Percent(-100f * WorldEdge.Rim / WorldMap.Rows);
+            el.style.width = Length.Percent(100f * (WorldMap.Cols + 2 * WorldEdge.Rim) / WorldMap.Cols);
+            el.style.height = Length.Percent(100f * (WorldMap.Rows + 2 * WorldEdge.Rim) / WorldMap.Rows);
+        }
         float ViewW { get { return view.resolvedStyle.width; } }
         float ViewH { get { return view.resolvedStyle.height; } }
         Vector2 ViewCentre() { return new Vector2(ViewW / 2, ViewH / 2); }
 
-        /// <summary>The whole world fits the view at this scale (the furthest out you can zoom).</summary>
+        /// <summary>The whole world and its rim fit the view at this scale (the furthest out you can zoom).</summary>
         float MinScale()
         {
             float w = ViewW, h = ViewH;
             if (float.IsNaN(w) || w <= 0 || float.IsNaN(h) || h <= 0) return 0.5f;
-            return Mathf.Min(w / WorldW, h / WorldH);
+            return Mathf.Min(w / ExtW, h / ExtH);
         }
 
         /// <summary>Homeland fills the view, as the map did before the world grew.</summary>
@@ -114,16 +131,16 @@ namespace Lemrov.Unity.UI
             ApplyView();
         }
 
-        /// <summary>Sizes and places the canvas: the world never leaves a gap at an edge (centred when it's smaller
-        /// than the view), and the minimap's box follows.</summary>
+        /// <summary>Sizes and places the canvas (the map; the rim hangs off its edges): the world and its rim never
+        /// leave a gap at an edge (centred when they're smaller than the view), and the minimap's box follows.</summary>
         void ApplyView()
         {
             float w = ViewW, h = ViewH;
             if (float.IsNaN(w) || w <= 0 || float.IsNaN(h) || h <= 0) return;
             scale = Mathf.Clamp(scale, MinScale(), MaxScale);
-            float cw = WorldW * scale, ch = WorldH * scale;
-            panX = cw <= w ? (w - cw) / 2 : Mathf.Clamp(panX, w - cw, 0);
-            panY = ch <= h ? (h - ch) / 2 : Mathf.Clamp(panY, h - ch, 0);
+            float cw = WorldW * scale, ch = WorldH * scale, ew = ExtW * scale, eh = ExtH * scale, rim = RimPx * scale;
+            panX = (ew <= w ? (w - ew) / 2 : Mathf.Clamp(panX - rim, w - ew, 0)) + rim;
+            panY = (eh <= h ? (h - eh) / 2 : Mathf.Clamp(panY - rim, h - eh, 0)) + rim;
             canvas.style.left = Mathf.Round(panX);
             canvas.style.top = Mathf.Round(panY);
             canvas.style.width = Mathf.Round(cw);
@@ -200,9 +217,11 @@ namespace Lemrov.Unity.UI
             queueStamp = 0;
         }
 
+        /// <summary>The fog texture covers the map and its rim (<see cref="OverRim"/>): the rim clears where the map's
+        /// border next to it is revealed.</summary>
         void PaintFog()
         {
-            int w = WorldMap.Cols * FogPx, h = WorldMap.Rows * FogPx;
+            int w = (WorldMap.Cols + 2 * WorldEdge.Rim) * FogPx, h = (WorldMap.Rows + 2 * WorldEdge.Rim) * FogPx;
             if (fogTex == null)
             {
                 fogTex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
@@ -229,10 +248,14 @@ namespace Lemrov.Unity.UI
             fogTex.Apply(false);
         }
 
+        /// <summary>1 for fog at a tile of the fog texture (its columns and rows start <see cref="WorldEdge.Rim"/> out
+        /// from the map's corner); the rim takes the map's nearest border tile.</summary>
         float Fog(int c, int r)
         {
-            if (c < 0 || r < 0 || c >= WorldMap.Cols || r >= WorldMap.Rows) return 1;
-            return revealed[WorldMap.Tile(c, r)] ? 0 : 1;
+            c -= WorldEdge.Rim;
+            r -= WorldEdge.Rim;
+            if (c < -WorldEdge.Rim || r < -WorldEdge.Rim || c >= WorldMap.Cols + WorldEdge.Rim || r >= WorldMap.Rows + WorldEdge.Rim) return 1;
+            return revealed[WorldEdge.BorderTile(c, r)] ? 0 : 1;
         }
 
         static float[] Noise(int w, int h)

@@ -82,6 +82,23 @@ static partial class Tests
         Check(!r3.HasAnything, "idle = nothing");
     }
 
+    static void OfflineProficiency()
+    {
+        var g = NewGame();
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        int before = g.State.Skill("woodcutting").ProficiencyLevel("tree_normal");
+        var r = OfflineProgress.Apply(g, 4 * 3600);
+        Check(r.Proficiency.Count == 1, "one node gained proficiency: " + r.Proficiency.Count);
+        var p = r.Proficiency[0];
+        Check(p.SkillId == "woodcutting" && p.NodeId == "tree_normal", "it is the tree you cut");
+        Check(p.LevelBefore == before && p.LevelAfter == g.State.Skill("woodcutting").ProficiencyLevel("tree_normal") && p.LevelAfter > p.LevelBefore,
+            "levels before → after: " + p.LevelBefore + " → " + p.LevelAfter);
+        Check(p.XpGained > 0 && p.Progress >= 0 && p.Progress < 1, "xp gained and progress to the next level");
+        var r2 = OfflineProgress.Apply(NewGame(), 3600);
+        Check(r2.Proficiency.Count == 0, "idle: no proficiency");
+    }
+
     static void OfflineRunsOut()
     {
         var g = NewGame();

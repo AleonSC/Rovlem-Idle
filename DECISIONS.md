@@ -12,18 +12,6 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-21: Phones (portrait) keep simple skill backdrops
-- Decision: in portrait each skill page shows its simple tall picture; the layered, animated landscape scenes
-  (Farming, Sailing, the work-scene loops) get no phone versions.
-- Why: "i wanted the portrait mode to have very simple images for simplicity sake".
-- Rejected: mocking up animated phone versions of Farming's and Sailing's scenes.
-
-## 2026-12-21: Work-scene banner and x2 tag in the banner kit (mockups/scene-banner)
-- Decision: build the mockup: the pet / achievement / proficiency banner becomes a banner card (framed icon, heading
-  in small caps between ◆ gems, the name on a small plank, a proficiency step's gain under it; tones kept), and the
-  loot pop-up's x2 a square gold tag.
-- Why: not given ("yes, build it").
-
 ## 2026-12-21: Node proficiency gets its own flatter curve
 - Decision: node proficiency levels on ProficiencyCurve, not the skill curve: the work to a level is
   ((level − 1) / 98)^1.5 of the work to 99 (25 ~12h, 50 ~35h, 75 ~66h, 99 100h). 99 needs the same XP as before, so
@@ -40,6 +28,18 @@ Entry format:
   (its node shares scale with the rate).
 - Consequence: on the skill curve early levels came too fast (50 in under an hour), so node proficiency got its own
   flatter curve (next entry).
+
+## 2026-12-21: Phones (portrait) keep simple skill backdrops
+- Decision: in portrait each skill page shows its simple tall picture; the layered, animated landscape scenes
+  (Farming, Sailing, the work-scene loops) get no phone versions.
+- Why: "i wanted the portrait mode to have very simple images for simplicity sake".
+- Rejected: mocking up animated phone versions of Farming's and Sailing's scenes.
+
+## 2026-12-21: Work-scene banner and x2 tag in the banner kit (mockups/scene-banner)
+- Decision: build the mockup: the pet / achievement / proficiency banner becomes a banner card (framed icon, heading
+  in small caps between ◆ gems, the name on a small plank, a proficiency step's gain under it; tones kept), and the
+  loot pop-up's x2 a square gold tag.
+- Why: not given ("yes, build it").
 
 ## 2026-12-21: Skill proficiency 100% takes 400 hours in every skill
 - Decision: a skill's overall proficiency reaches 100% after about 400 hours of work (at base speed), the same in every
@@ -58,11 +58,94 @@ Entry format:
   skill's pet on their time once and roll no wish orbs.
 - Why: not given ("fix rules 1-7").
 
-## 2026-12-21: Farming gets "living light", keeping its design (mockups/farming-detailed)
-- Decision: Farming keeps its exact farm (layers, day and night, visitors); the Living light backdrops setting adds
-  light over it: sun rays, cloud shadows, a gust of light in the wheat, lamplight pools, pollen and butterflies.
-- Why: "keep the exact farming design we have, just make it the true light visual"; then "Build and merge".
-- Rejected: redrawing the farm as one whole-scene loop (would lose its day and night and its visitors).
+## 2026-12-21: Foraging's plant scenes in living light (mockups/forage-scenes-living)
+- Decision: build all 13 plant scenes as living loops, each kept exactly as its still (same layout), with its pieces moving, per-pixel light and its own touches, played in place of the still while the setting is on (as the trees and fishing spots).
+- Why: the owner asked to "Do all foraging scenes as a mockup", then approved it ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Welcome back shows proficiency as one strip (mockups/away-proficiency)
+- Decision: a strip under the level-up card with a chip per node that gained proficiency while away (P before → after, bar); nothing else.
+- Why: owner: "i just want it simpler, just have a strip under the level up one that shows only prof progress on anything you gained it on".
+- Why (build): owner approved it ("Build the strip", then "merge").
+- Rejected: inline in "Your action" (A), its own section with the skill average meter (B), a total + unlock highlight (C).
+
+## 2026-12-21: Crafting in living light (mockups/crafting-living)
+- Decision: build the workshop relit per pixel with a loop per time of day (as Cooking): swinging lantern, flickering candles, turning spinning wheel and windmill, drifting clouds and dust, a moth at night; the cat stays the game's own, over the loop.
+- Why: the owner asked for one for Crafting and approved the mockup ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: A click skips at most 1 second
+- Decision: a click on the current action still pushes it 15%, but never more than 1 second (Nimble gloves still double it).
+- Why: owner: "tapping to speed up the processes is the same speed no matter what. I could make a 2 minute crafting item really fast by tapping".
+- Rejected: 15% capped at 0.5s; a flat 0.3s per click.
+
+## 2026-12-21: Thieving in living light, with a scene per job (mockups/thieving-living)
+- Decision: build the alley redrawn at night in living light, and a living scene for each job: 10 places (farmstead, docks, guardhouse, market, warehouses, estate, bank, barracks, tower, palace) shared by the 25 jobs, fading in while you work a job. They exist only in living light: with the setting off the jobs keep the alley.
+- Why: the owner asked for Thieving "and do per node as well", then approved the mockup ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Hitpoints Vitals move to a popup
+- Decision: the Vitals card leaves the Hitpoints page; a button at the top left of the Survival tree opens it as a popup.
+- Why: so the Survival tree is the same size and in the same place as the other combat skills' trees; an empty
+  space as tall as their tab row keeps it lined up exactly.
+- Rejected: Vitals as a card above the tree (pushed the tree down and cut it off).
+
+## 2026-12-21: The edge of the world (mockups/edge-of-world)
+- Decision: build the mockup as shown: an ice wall rings the world map with the firmament past it; the wall is tried
+  from the map and never charts; The Crack in the east wall lets a Captain's ship sail into the firmament; each try
+  gives a remark in a speech bubble, and the first try gives a joke item and an achievement.
+- Why: the owner pitched it ("a 'flat earth' joke in cartography where we make ice walls and the firmament and the
+  player tries to pass them and says something quippy"), then "Build it as shown".
+- Rejected: none offered. Built with XP and coins like a node of its level (the mockup's 250 XP was a placeholder).
+
+## 2026-12-21: Tap the Fishing water for bubbles (mockups/tap-bubbles)
+- Decision: a tap on the water behind the node cards lets out 4-6 pixel bubbles that wobble up and pop at the surface; display only.
+- Why: the owner asked for it, then approved the mockup ("Build tap bubbles").
+- Rejected: none offered.
+
+## 2026-12-21: Buy cards for shop supplies and the Trading Post (canvas mockup "Compost shop card mockup")
+- Decision: one card for buying by the amount: name on a plank at the top; picture with the price (coin) and bank count (chest) in boxes joined to its sides; ×1/×10/×50/×100/×500 with the picked one highlighted; a full-width Custom bar that turns into the number box; Buy at the bottom reading "Buy - <price>" (no amount: the highlighted button shows it). Used for every shop supply and the Trading Post's goods.
+- Why: the owner shaped it comment by comment on the mockup, then asked to build it ("Build it in game"), for the shop to follow that design, and for the Trading Post to follow it too.
+- Rejected: the old card ("BUY ×10 · 150g" with a ×100 button; "15g each" and "In your bank: 0" lines); Custom as a sixth button in the row.
+
+## 2026-12-21: Combat Abilities tab: one-screen ability chain and an animated drag and drop (Design canvas mockup)
+- Decision: the Abilities tab fits the screen; the abilities and rotation-slot unlocks are one sideways carousel chain in proficiency order, joined by a gold line that fills with proficiency. Dragging onto the rotation slots gets the mocked-up animation: lifting tile with a lean and ◆ trail, pulsing open slots, a magnet pull with a glowing, ring-spinning slot, a slam with flash and spark burst on drop, a puff when removed, a spring back on a miss, a shake on locked icons.
+- Why: the owner asked for the combat skill windows to fit the screen with the abilities in a sideways carousel chain, then for "a fancy drag and drop animation for the ability slots", and approved both mockups ("Build both in game").
+- Rejected: none offered.
+
+## 2026-12-21: Woodcutting's tree scenes get living light (mockups/tree-scenes-living)
+- Decision: build every tree's forest as a living light loop, shown in place of its still while the setting is on; in Birch and Silverbark every trunk goes under the crowns.
+- Why: the owner asked for the tree scenes, asked for the birch and silverbark trunks to be "UNDER the leaves", then approved ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Thieving job cards get a stealth bar (mockups/stealth-bar, option A)
+- Decision: a bar filling with stealth toward the job's perception replaces the "% success" line; gold "UNSEEN" at 100%; Stature lost moves to its own line.
+- Why: the owner asked for a stealth indicator on the job cards, then picked A ("Build option A").
+- Rejected: B, the same bar on top of today's success / Stature line.
+
+## 2026-12-21: Cooking's pantry gets living light (mockups/cooking-living)
+- Decision: build the pantry as a living light redraw per time of day, keeping today's layout and adding candles, a herb rail, a counter and a mouse.
+- Why: the owner approved the mockup ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Fishing's spot scenes get living light (mockups/fishing-spots-living)
+- Decision: build the four spot waters (coast, lake, river, deep) as living light loops, shown in place of the still spot scenes while the setting is on.
+- Why: the owner asked for the individual node scenes after the open water, then approved the mockup ("Build and merge").
+- Rejected: none offered.
+
+## 2026-12-21: Fletching's living light is a redrawn, more detailed workshop (mockups/fletching-detailed)
+- Decision: build the mockup as Fletching's living light backdrop (wide and upright), replacing the still workshop while the setting is on.
+- Why: the owner asked for a detailed redo of the current scene, then approved it ("Build and merge").
+- Rejected: relighting the old, sparse workshop as it is.
+
+## 2026-12-21: Farming and Husbandry get living light as full redraws (mockups/farming-full, husbandry-full)
+- Decision: keep the farm's and barn's exact art, but redraw it unlit and light every pixel (the living light style),
+  with a loop per time of day blended by the hour. This replaces the first Farming build (light laid on top of
+  today's farm), and the light-on-top Husbandry mockup isn't built.
+- Why: "keep the exact farming design we have, just make it the true light visual"; then, of the light-on-top
+  versions: "I feel like we strayed somehow. Why does only part of husbandrys background look like the true one?";
+  "Build full redraws".
+- Rejected: light layers over today's art (mockups/farming-detailed, husbandry-detailed).
 
 ## 2026-12-21: Mining gets a "living light" backdrop (mockups/mining-detailed)
 - Decision: build the Mining mockup into the Living light backdrops setting (lantern-lit tunnel with timber props,

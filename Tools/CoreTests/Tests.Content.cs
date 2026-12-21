@@ -115,6 +115,8 @@ static partial class Tests
         Check(Format.Compact(999999) == "999K", "999K: " + Format.Compact(999999));
         Check(Format.Compact(4567000) == "4.56M", "4.56M: " + Format.Compact(4567000));
         Check(Format.Compact(-20000) == "-20K", "-20K: " + Format.Compact(-20000));
+        Check(Format.Short(999) == "999" && Format.Short(1500) == "1.5K" && Format.Short(8000) == "8K" && Format.Short(14999) == "14K"
+            && Format.Short(125000) == "125K" && Format.Short(4567000) == "4.5M", "short: " + Format.Short(1500) + " " + Format.Short(14999));
         Check(Format.Duration(11520) == "3h 12m" && Format.Duration(303) == "5m 3s" && Format.Duration(183600) == "2d 3h", "durations");
         Check(Format.Ago(T0, T0.AddMinutes(5)) == "5m ago" && Format.Ago(T0, T0) == "just now", "ago");
         Check(Format.Seconds(2.7) == "2.7s" && Format.Seconds(3) == "3.0s", "seconds: " + Format.Seconds(3));
@@ -277,6 +279,50 @@ static partial class Tests
                 foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
             }
+        // Farming's and Husbandry's living light (living_looks.py, LivingLooks.cs): a loop for every look, and the
+        // cards' blur, over a still backdrop to fall back on.
+        if (Directory.Exists(art + "BackdropFx"))
+            foreach (var f in Directory.GetFiles(art + "BackdropFx", "*_living_day.txt"))
+            {
+                string id = Path.GetFileNameWithoutExtension(f);
+                id = id.Substring(0, id.Length - "_living_day".Length);
+                Check(File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
+                foreach (var look in new[] { "night", "dawn", "dusk" })
+                    if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + ".txt")) missing.Add("BackdropFx/" + id + "_living_" + look + ".txt");
+                if (!File.Exists(art + "LivingBackdrops/" + id + "_blur.png")) missing.Add("LivingBackdrops/" + id + "_blur.png");
+            }
+        // Fishing's spot scenes in living light (living_spots.py, SkillPanel.LivingSpots): every spot water but the idle
+        // one has its loop and the cards' blur.
+        if (Directory.Exists(art + "Underwater") && File.Exists(art + "BackdropFx/fishing_living.txt"))
+            foreach (var f in Directory.GetFiles(art + "Underwater", "*.png"))
+            {
+                string scene = Path.GetFileNameWithoutExtension(f);
+                if (scene == "empty") continue;
+                foreach (var need in new[] { "BackdropFx/fishing_living_" + scene + ".txt", "LivingBackdrops/fishing_" + scene + "_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+            }
+        // Woodcutting's tree scenes in living light (living_trees.py): every tree scene has its loop and blur.
+        if (Directory.Exists(art + "TreeBackdrops") && File.Exists(art + "BackdropFx/woodcutting_living.txt"))
+            foreach (var f in Directory.GetFiles(art + "TreeBackdrops", "*.png"))
+            {
+                string tree = Path.GetFileNameWithoutExtension(f);
+                foreach (var need in new[] { "BackdropFx/woodcutting_living_" + tree + ".txt", "LivingBackdrops/woodcutting_" + tree + "_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+            }
+        // Foraging's plant scenes in living light (living_forage.py): every plant scene has its loop and blur.
+        if (Directory.Exists(art + "ForageBackdrops") && File.Exists(art + "BackdropFx/foraging_living.txt"))
+            foreach (var f in Directory.GetFiles(art + "ForageBackdrops", "*.png"))
+            {
+                string plant = Path.GetFileNameWithoutExtension(f);
+                foreach (var need in new[] { "BackdropFx/foraging_living_" + plant + ".txt", "LivingBackdrops/foraging_" + plant + "_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+            }
+        // Thieving's jobs in living light (living_thieving.py JOBS): every job but a quest's has its place's loop and blur.
+        if (File.Exists(art + "BackdropFx/thieving_living.txt"))
+            foreach (var n in content.Skill("thieving").Nodes)
+                if (!n.Id.StartsWith("quest_"))
+                    foreach (var need in new[] { "BackdropFx/thieving_living_" + n.Id + ".txt", "LivingBackdrops/thieving_" + n.Id + "_blur.png" })
+                        if (!File.Exists(art + need)) missing.Add(need);
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {
@@ -564,7 +610,7 @@ static partial class Tests
                 if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
                 if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
                 if (n.Repair > 0) ng.State.ShackRepairs = n.Repair - 1; // the shack's repairs go in order (Shack.cs)
-                if (n.Survey != null || n.RequiresCharted != '\0') ng.DevChartMap(); // Cartography: its terrain in reach; charted land opens nodes
+                if (n.Survey != null || n.RequiresCharted != '\0' || n.Edge != EdgeSite.None) ng.DevChartMap(); // Cartography: its terrain in reach; charted land opens nodes; the map's edge reached
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 if (n.Pyre != null) // Devotion: a pyre burns for a patron, with one of their offerings
                 {

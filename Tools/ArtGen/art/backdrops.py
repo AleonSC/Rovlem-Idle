@@ -14,6 +14,11 @@ from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import living_backdrops as living
+from . import living_forage
+from . import living_looks
+from . import living_spots
+from . import living_thieving
+from . import living_trees
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
@@ -81,7 +86,7 @@ def backdrops():
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, frames[0]))
         style_fx[sid] = {"loops": [("style_" + sid, 0, 0, styles.FPS, frames)]}
-    # "Living light" (Settings): Woodcutting's, Foraging's, Fishing's and Mining's scenes as whole-scene loops, wide and tall
+    # "Living light" (Settings): Woodcutting's, Foraging's, Fishing's, Mining's and Fletching's scenes as whole-scene loops, wide and tall
     # (living_backdrops.py), played by BackdropFx ("<skill>_living", "<skill>_living_portrait") over an empty layer;
     # the cards' blurs in Art/LivingBackdrops. The still scenes above stay as they are.
     dl_ = os.path.join(ART, "LivingBackdrops")
@@ -99,6 +104,39 @@ def backdrops():
             style_fx[sid + ("_living_portrait" if tall else "_living")] = spec
             if not tall:
                 imgs.append((sid + " (living)", frames[0]))
+    # Farming's and Husbandry's living light: the scene redrawn and relit at each look (living_looks.py), cross-faded
+    # by the hour (LivingLooks.cs); the cards' blur from the day look.
+    for sid in living_looks.SKILLS:
+        for look in living_looks.LOOK_NAMES:
+            frames = living_looks.frames(sid, look)
+            style_fx["%s_living_%s" % (sid, look)] = {"loops": [("living_%s_%s" % (sid, look), 0, 0, living_looks.FPS, frames)]}
+            if look == "day":
+                frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + "_blur.png"))
+                imgs.append((sid + " (living)", frames[0]))
+        if living_looks.extra(sid):
+            style_fx[sid + "_living_extra"] = living_looks.extra(sid)
+    # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
+    # layer in place of its still (SkillPanel.Living), and its blur.
+    for name, look in living_spots.SCENES.items():
+        frames = living_spots.frames(look)
+        style_fx["fishing_living_" + name] = {"loops": [("living_fishing_" + look, 0, 0, living_spots.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "fishing_" + name + "_blur.png"))
+    # Woodcutting's tree scenes in living light (living_trees.py): one loop per tree, played the same way, and its blur.
+    for key in living_trees.ts.TREE_IDS:
+        frames = living_trees.frames(key)
+        style_fx["woodcutting_living_" + key] = {"loops": [("living_" + key, 0, 0, living_trees.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "woodcutting_" + key + "_blur.png"))
+    # Foraging's plant scenes in living light (living_forage.py): one loop per plant, played the same way, and its blur.
+    for node in forage_scenes.NODES:
+        frames = living_forage.frames(node)
+        style_fx["foraging_living_" + node] = {"loops": [("living_forage_" + node, 0, 0, living_forage.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "foraging_" + node + "_blur.png"))
+    # Thieving's job scenes in living light (living_thieving.py): one loop per place, shared by its jobs, played the
+    # same way while you work a job (Thieving has no still job scenes), and each job's blur.
+    for job, place in living_thieving.SCENES.items():
+        frames = living_thieving.frames(place)
+        style_fx["thieving_living_" + job] = {"loops": [("living_thieving_" + place, 0, 0, living_thieving.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "thieving_" + job + "_blur.png"))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))

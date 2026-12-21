@@ -66,6 +66,11 @@ namespace Lemrov
                 Add(c, "kill_" + m.Id + "_100", m.Name + " hunter", "Defeat 100 " + m.Name + "s", "Combat", null, "combat",
                     100, st => st.Stats.Get(Stat.Kills(mon.Id)), 500);
             }
+            // The edge of the world (WorldEdge): a try at the ice wall, and at the firmament.
+            Add(c, "edge_of_world", "Edge of the World", "Try to survey the Ice Wall", "Skills", Cartography.SkillId, null,
+                1, st => st.Stats.Get(Stat.NodeActions(WorldEdge.WallNodeId)), 5000);
+            Add(c, "solid_rude", "Solid, Rude", "Sail into the Firmament", "Skills", Cartography.SeaSkillId, null,
+                1, st => st.Stats.Get(Stat.NodeActions(WorldEdge.SkyNodeId)), 5000);
             Add(c, "deaths_1", "Not today", "Get defeated in combat", "Combat", null, "combat", 1, st => st.Stats.Get(Stat.Deaths), 50);
             Add(c, "caught_100", "Butterfingers", "Get caught pickpocketing 100 times", "Combat", "thieving", null,
                 100, st => st.Stats.Get(Stat.SkillFails("thieving")), 1000);

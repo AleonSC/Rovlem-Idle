@@ -481,11 +481,10 @@
 .app.portrait .shop-panel .btn.chip.sell-sort-chip { height: 34px; }
 .portrait .sell-sort-scroll { flex-basis: 100%; }
 
-/* Supplies (ShopPanel.Cards BuildSupplies): cards wrap into a grid, ×10/×100 under the Buy ribbon. */
+/* Supplies (ShopPanel.Cards SupplyOffer): BuyCards (banner.uss) wrap into a grid. */
 .shop-section-body.shop-supply-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
-.shop-supply-grid > .shop-tile { width: 168px; margin: 0 10px 10px 0; }
-.portrait .shop-supply-grid > .shop-tile { width: 48.4%; margin: 0 1.5% 10px 0; }
-.shop-supply-more { margin-top: 4px; align-self: center; }
+.shop-columns .shop-section-body.shop-supply-grid { flex-direction: row; }
+.portrait .shop-supply-grid > .buy-card { width: 48.4%; margin: 0 1.5% 10px 0; }
 
 /* Landscape Upgrades: the groups are open columns side by side (ShopPanel.GroupColumn; upgrade-body gets .shop-columns,
    portrait never does). Equal widths, stretched to the same height; they wrap to a new line when the panel is narrow.
@@ -541,7 +540,6 @@
 .shop-columns .shop-tile-lock { flex-shrink: 1; max-width: 200px; margin-left: auto; font-size: 12px; -unity-text-align: middle-right; }
 .shop-columns .shop-tile .shop-tile-buy-wrap { flex-shrink: 0; width: 140px; margin-left: auto; }
 .shop-columns .shop-tile-new { top: -8px; right: -6px; left: auto; }
-.shop-columns .shop-supply-more { margin: 0 0 0 6px; }
 
 /* A repeatable upgrade's levels (the encyclopedia, thrift, surplus): a gold bar and "4 / 20". */
 .shop-level-track { flex-direction: row; align-items: center; margin-top: 8px; }

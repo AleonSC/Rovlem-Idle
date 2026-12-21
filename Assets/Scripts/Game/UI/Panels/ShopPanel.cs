@@ -306,7 +306,7 @@ namespace Lemrov.Unity.UI
             foreach (var sup in supplies)
             {
                 bool on = sup.Item.Id == buy && view == ShopView.Supplies;
-                TutorialGuide.Mark(sup.Offer.Buy, on, on ? "BUY A " + sup.Item.Name.ToUpperInvariant() : null);
+                TutorialGuide.Mark(sup.Card.Buy, on, on ? "BUY A " + sup.Item.Name.ToUpperInvariant() : null);
             }
         }
 

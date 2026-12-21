@@ -112,6 +112,14 @@ namespace Lemrov.Unity.UI
             ShowFrame(Math.Max(0, Math.Min(c.Count - 1, frame)));
         }
 
+        /// <summary>Jumps playback to this many seconds in (a looping clip wraps), so loops can share a clock.</summary>
+        public void Seek(float seconds)
+        {
+            if (clip == null || fps <= 0) return;
+            time = 0;
+            Tick(seconds);
+        }
+
         public void Tick(float dt)
         {
             if (clip == null || fps <= 0) return;

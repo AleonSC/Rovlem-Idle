@@ -15,14 +15,17 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly SkillDef skill;
         string selected, message;
+        readonly System.Func<VisualElement> headLead;
 
         /// <summary>Where the side-node sockets go: (row, column, side) with side -1 left, 1 right. Look only for now.</summary>
         static readonly int[,] Sockets = { { 0, 0, -1 }, { 1, 1, 1 }, { 1, 2, 1 }, { 2, 0, -1 }, { 2, 2, -1 } };
 
-        public SkillTreeView(Game game, SkillDef skill)
+        /// <param name="headLead">Optional: builds an element for the head's left end (Hitpoints' Vitals button).</param>
+        public SkillTreeView(Game game, SkillDef skill, System.Func<VisualElement> headLead = null)
         {
             this.game = game;
             this.skill = skill;
+            this.headLead = headLead;
             Root = Ui.Div("skilltree-tab");
             Redraw();
         }
@@ -46,6 +49,7 @@ namespace Lemrov.Unity.UI
             }
 
             var head = Ui.Div("row", "tree-head");
+            if (headLead != null) head.Add(headLead());
             var points = Banner.Tag((free == 0 ? "NO" : free.ToString()) + (free == 1 ? " POINT" : " POINTS") + " TO SPEND", "skilltree-points");
             points.EnableInClassList("off", free == 0);
             head.Add(points);

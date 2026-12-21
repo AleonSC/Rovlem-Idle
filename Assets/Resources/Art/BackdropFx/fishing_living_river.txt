@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/fishing_living_river.
+loop living_fishing_river 0 0 12 48 4

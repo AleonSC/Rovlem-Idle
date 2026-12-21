@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/foraging_living_cotton_bush.
+loop living_forage_cotton_bush 0 0 12 48 4
