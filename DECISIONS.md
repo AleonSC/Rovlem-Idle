@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Farming gets "living light", keeping its design (mockups/farming-detailed)
+- Decision: Farming keeps its exact farm (layers, day and night, visitors); the Living light backdrops setting adds
+  light over it: sun rays, cloud shadows, a gust of light in the wheat, lamplight pools, pollen and butterflies.
+- Why: "keep the exact farming design we have, just make it the true light visual"; then "Build and merge".
+- Rejected: redrawing the farm as one whole-scene loop (would lose its day and night and its visitors).
+
 ## 2026-12-21: Mining gets a "living light" backdrop (mockups/mining-detailed)
 - Decision: build the Mining mockup into the Living light backdrops setting (lantern-lit tunnel with timber props,
   glinting ore, smoke, dust and a drip); the ore cart keeps rolling past in front of it.
