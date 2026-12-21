@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Fix the skill rules the audit found
+- Decision: fix the audit's seven rule findings: overtime spent while tending, Husbandry time counted twice and its
+  Train daily filling itself, totem/potion XP without a charge, Construction proficiency capped by the shack repairs,
+  pets and wish orbs from every plot and animal, foremen getting wells' and potions' boosts, and the About window
+  missing potions. Tending now spends a totem charge and a potion dose like any action; the field and pens roll their
+  skill's pet on their time once and roll no wish orbs.
+- Why: not given ("fix rules 1-7").
+
 ## 2026-12-21: Farming gets "living light", keeping its design (mockups/farming-detailed)
 - Decision: Farming keeps its exact farm (layers, day and night, visitors); the Living light backdrops setting adds
   light over it: sun rays, cloud shadows, a gust of light in the wheat, lamplight pools, pollen and butterflies.

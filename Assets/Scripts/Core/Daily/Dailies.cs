@@ -246,6 +246,7 @@ namespace Lemrov
                     var kind = best.Inputs.Count > 0 ? DailyKind.Make : DailyKind.Gather;
                     pool.Add(new DailyTask { Kind = kind, SkillId = skill.Id, TargetId = best.Outputs[0].ItemId, Amount = Nice(perMinute * Minutes(rnd)), RewardCoins = reward });
                 }
+                if (skill.HasPens) continue; // pens count as training on their own: a Train goal would fill itself
                 pool.Add(new DailyTask { Kind = DailyKind.Train, SkillId = skill.Id, Amount = 60L * (rnd.Next(3) == 0 ? 30 : rnd.Next(2) == 0 ? 20 : 15), RewardCoins = reward });
             }
             pool.Add(new DailyTask { Kind = DailyKind.Sell, Amount = Nice(300 + 40.0 * s.TotalLevel(c)), RewardCoins = reward });

@@ -152,14 +152,14 @@ namespace Lemrov.Unity.UI
                 }
             }
 
-            /// <summary>Colour group of a source: level (green), proficiency (blue), blessing (violet), gear (pale),
+            /// <summary>Colour group of a source: level (green), proficiency (blue), blessing (violet), gear and potions (pale),
             /// the shop and quests (gold).</summary>
             static string Tone(string source)
             {
                 if (source.StartsWith("Level")) return "src-level";
                 if (source == "Proficiency") return "src-prof";
                 if (source == "Blessing") return "src-blessing";
-                if (source == "Gloves" || source == "Jewellery") return "src-gear";
+                if (source == "Gloves" || source == "Jewellery" || source == "Potion") return "src-gear";
                 return "src-shop";
             }
         }

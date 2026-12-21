@@ -137,7 +137,11 @@ namespace Lemrov
         /// (GameRules.ExtraPerProficiency; skill level gives none), then for any node the shop's Surplus, the skill's proficiency unlocks, gloves, devotion and
         /// thieving stealth. A new source of extra resources adds here, so the balance tests see it.
         /// </summary>
-        public double ExtraChance(NodeDef node)
+        public double ExtraChance(NodeDef node) { return ExtraChance(node, true); }
+
+        /// <summary>As <see cref="ExtraChance(NodeDef)"/>; withPotion false leaves out the skilling potion (a foreman
+        /// drinks no dose).</summary>
+        public double ExtraChance(NodeDef node, bool withPotion)
         {
             if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no proficiency)
             double e = 0;
@@ -147,15 +151,18 @@ namespace Lemrov
             return e + surplus + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
                 + Devotion.Bonus(Content, State, BlessingKind.Yield, node.SkillId)
                 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Yield)
-                + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Extra)
+                + (withPotion ? Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Extra) : 0)
                 + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0);
         }
 
         /// <summary>How many extra lots one action gives: the whole part of <see cref="ExtraChance"/> for sure, plus one
         /// more on a roll of the rest (130%: 1, or 2 three times in ten).</summary>
-        public int RollExtra(NodeDef node, IRng rng)
+        public int RollExtra(NodeDef node, IRng rng) { return RollExtra(node, rng, true); }
+
+        /// <summary>As <see cref="RollExtra(NodeDef, IRng)"/>; withPotion false leaves out the skilling potion.</summary>
+        public int RollExtra(NodeDef node, IRng rng, bool withPotion)
         {
-            double e = ExtraChance(node);
+            double e = ExtraChance(node, withPotion);
             int n = (int)Math.Floor(e + 1e-9); // 98 × (0.5 / 98) is a hair under 0.5
             if (rng.NextDouble() < e - n) n++;
             return n;

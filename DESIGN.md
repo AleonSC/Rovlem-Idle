@@ -53,7 +53,7 @@ and, at 99, gloves with a perk of their own.
   after Surplus 10): +1% double output a level, from 2M, ×1.2. A first level costs about 1-5 hours of late earnings.
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP; each swings on their own, so a thieving worker who
   gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
-  keeps gathering at 25% speed on one node while you do something else.
+  keeps gathering at 25% speed on one node while you do something else (wells and skilling potions don't help a foreman: a trip uses none).
 - **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
@@ -86,7 +86,7 @@ and, at 99, gloves with a perk of their own.
 - **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
 - **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Archery), robes from cloth and glyphs
   (Crafting, Sorcery).
-- **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets.
+- **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
 - **Arcana**: glyphs (Inscription) → wells that other skills drink from, and alchemy that turns cheap materials into rarer ones.
@@ -315,12 +315,12 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   Souls sell for 40 coins each.
 
 ## Goals and collection
-- **Pets**: one per skill, about one per 30 hours of training it; +3% XP in that skill. On the Pets panel, a found pet
+- **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet
   can be trained with coins: three levels (10,000, 50,000, 250,000), each +1% XP, up to +6%. Training never makes
   pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
-- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each), plus a bonus for all three. A login streak raises rewards up to
+- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. A login streak raises rewards up to
   double at 11 days.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the

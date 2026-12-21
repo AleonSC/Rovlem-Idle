@@ -126,7 +126,8 @@ namespace Lemrov
             // Overtime and a temp worker change the speed when they run out, so run up to that moment first: one big
             // offline tick then gives the same result as many small live ones.
             double timed = Game.CrewTimeLeft(Skill.Id, Node);
-            if (timed <= 0 || Node.QuestId != null) return TickAtSpeed(dt); // quest nodes ignore shop speed
+            // Only crewed work spends it: quest nodes ignore shop speed, and tending gets no workers or overtime.
+            if (timed <= 0 || !Crewed) return TickAtSpeed(dt);
             double first = System.Math.Min(dt, timed);
             double unused = TickAtSpeed(first);
             Game.SpendCrewTime(Skill.Id, first - unused);
@@ -260,7 +261,7 @@ namespace Lemrov
             else Game.DrinkWells(Node); // a well helping this action gives up a unit
 
             Game.CountAction(Node, info.Doubled, info.Junk);
-            Game.AddXp(Skill.Id, info.Xp);
+            Game.AddXp(Skill.Id, info.Xp, Node.QuestId == null ? XpCharges.Both : XpCharges.Totem); // quest work spends no potion
             Game.SpendTotem(TotemKind.Skilling, share);
             if (Node.QuestId == null) Game.SpendPotion(PotionKind.Skilling, share);
             if (Node.QuestId == null) Game.AddProficiencyXp(Skill.Id, Node.Id, Node.ProficiencyXpPerAction * share * (1 + PerkValue(gloves, GlovePerk.Proficiency)));

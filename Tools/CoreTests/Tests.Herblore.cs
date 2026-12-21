@@ -116,10 +116,12 @@ static partial class Tests
         string why;
         var tree = content.Node("woodcutting", "tree_normal");
         var bars = content.Skill("smithing").Nodes[0];
-        double baseSecs = g.ActionSeconds(tree), baseKeep = g.KeepChance(bars), baseExtra = g.ExtraChance(tree);
+        double baseSecs = g.ActionSeconds(tree), baseKeep = g.KeepChance(bars), baseExtra = g.ExtraChance(tree), baseTrip = g.ForemanSeconds(tree);
         g.State.Bank.Add("thyme_haste", 1);
         g.UsePotion("thyme_haste", out why);
         Check(Math.Abs(g.ActionSeconds(tree) - baseSecs / 1.08) < 1e-9, "haste: 8% faster: " + g.ActionSeconds(tree) + " vs " + baseSecs);
+        Check(Math.Abs(g.ForemanSeconds(tree) - baseTrip) < 1e-9, "a foreman drinks no dose: the potion doesn't speed their trips");
+        Check(SkillBonuses.Of(g, "woodcutting").Speed.Exists(p => p.Source == "Potion" && Math.Abs(p.Value - 0.08) < 1e-9), "the About window lists the potion's speed");
         g.State.Bank.Add("ashen_draught", 1);
         g.UsePotion("ashen_draught", out why);
         Check(Math.Abs(g.ActionSeconds(tree) - baseSecs) < 1e-9, "speed bonus gone with the swap");
@@ -127,6 +129,8 @@ static partial class Tests
         g.State.Bank.Add("moonleaf_fortune", 1);
         g.UsePotion("moonleaf_fortune", out why);
         Check(Math.Abs(g.ExtraChance(tree) - baseExtra - 0.10) < 1e-9, "fortune: +10% extra");
+        Check(Math.Abs(g.ExtraChance(tree, false) - baseExtra) < 1e-9, "a foreman's trips get no potion extra");
+        Check(SkillBonuses.Of(g, "woodcutting").Extra.Exists(p => p.Source == "Potion"), "the About window lists the potion's extra");
 
         // Combat.
         var m = content.Monster("chicken");

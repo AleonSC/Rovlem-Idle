@@ -417,7 +417,7 @@ namespace Lemrov
         public static readonly int[] Milestones = { 25, 50, 75, 99 };
 
         /// <summary>A skill's overall proficiency in percent: how far its nodes' proficiency levels are, on average, from 1
-        /// toward 99, rounded down (quest nodes don't count). 0 when fresh, 100 only once every node is 99. Separate from the
+        /// toward 99, rounded down (quest nodes and shack repairs don't count). 0 when fresh, 100 only once every node is 99. Separate from the
         /// skill's own level.</summary>
         public static int SkillPercent(SkillDef def, SkillState st)
         {
@@ -425,6 +425,7 @@ namespace Lemrov
             int n = 0;
             foreach (var node in def.Nodes)
             {
+                if (node.Repair > 0) continue; // a shack repair is done once: it can never reach 99
                 gained += (st != null ? st.ProficiencyLevel(node.Id) : 1) - 1;
                 n++;
             }

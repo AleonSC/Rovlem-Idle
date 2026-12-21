@@ -65,7 +65,7 @@ namespace Lemrov
             InvalidateStats();
             info.PoiExplored = true;
             RollDrops(poi.Reward, 1, info.Gained);
-            AddXp(Cartography.SkillId, poi.Xp);
+            AddXp(Cartography.SkillId, poi.Xp, XpCharges.None);
         }
 
         /// <summary>Cartography: go on to the next tile after charting one (else the survey stops there).</summary>

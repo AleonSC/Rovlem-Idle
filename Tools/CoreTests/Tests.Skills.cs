@@ -227,6 +227,12 @@ static partial class Tests
         foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = 0;
         st.ProficiencyXp[def.Nodes[0].Id] = XpTable.XpForLevel(99);
         Check(Proficiency.SkillPercent(def, st) == 100 / n, "one node at 99 of " + n + ": " + Proficiency.SkillPercent(def, st) + "%");
+        // Construction's shack repairs are done once: they can't hold the skill below 100%.
+        var con = content.Skill(Home.SkillId);
+        var cs = new SkillState(con.Id);
+        int repairs = 0;
+        foreach (var x in con.Nodes) if (x.Repair > 0) repairs++; else cs.ProficiencyXp[x.Id] = XpTable.XpForLevel(99);
+        Check(repairs > 0 && Proficiency.SkillPercent(con, cs) == 100, "Construction: every repeatable node 99 is 100% (" + repairs + " repairs left out): " + Proficiency.SkillPercent(con, cs) + "%");
     }
 
     static void SkillProficiencyUnlocks()

@@ -14,8 +14,8 @@ namespace Lemrov
     /// <summary>
     /// A skill's bonuses that hold for every node, split by source, for the About window: speed (each part a factor,
     /// +0.2 = ×1.2, multiplied together as in Game.ComputeActionSeconds), extra resource chance and keep-materials
-    /// chance (parts added, as in Game.ExtraChance / KeepChance). Each node's own proficiency comes on top; parts that
-    /// are 0 are left out.
+    /// chance (parts added, as in Game.ExtraChance / KeepChance). Each node's own proficiency comes on top, and so do
+    /// bonuses that depend on the node (wells, Thieving's stealth); parts that are 0 are left out.
     /// </summary>
     public sealed class SkillBonuses
     {
@@ -48,14 +48,18 @@ namespace Lemrov
             Add(r.Speed, "Jewellery", Jewellery.Bonus(c, s, skillId, JewelKind.Speed));
             Add(r.Speed, "Blessing", Devotion.Bonus(c, s, BlessingKind.Speed, skillId));
             Add(r.Speed, "Quests", Quests.SpeedBonus(c, s, skillId));
+            var def = c.Skill(skillId);
+            if (def == null || !def.HasPlots) Add(r.Speed, "Potion", Potions.SkillBonus(c, s, skillId, PotionEffect.Speed)); // crops grow on their own
 
             Add(r.Extra, "Surplus", b.ExtraChance);
             Add(r.Extra, "Proficiency", Proficiency.SkillBonus(prof, SkillUnlockKind.Yield));
             Add(r.Extra, "Gloves", Gloves.Value(c, s, skillId, GlovePerk.Double));
             Add(r.Extra, "Blessing", Devotion.Bonus(c, s, BlessingKind.Yield, skillId));
+            Add(r.Extra, "Potion", Potions.SkillBonus(c, s, skillId, PotionEffect.Extra));
 
             Add(r.Keep, "Thrift", b.KeepChance);
             Add(r.Keep, "Gloves", Gloves.Value(c, s, skillId, GlovePerk.Keep));
+            Add(r.Keep, "Potion", Potions.SkillBonus(c, s, skillId, PotionEffect.Keep));
             return r;
         }
     }
