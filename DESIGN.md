@@ -245,7 +245,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   and a training armour set per style (plate for Melee, leather for Archery, robes for Sorcery: head 10, body 25, legs 15
   coins), each piece about half its tier 1 piece's bonuses, with no armour tier (it counts as none). Each set has its
   own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Archery), and a
-  novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear comes ×1/×10.
+  novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear starts at ×1, other supplies at ×10 (any amount can be picked).
 - **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
   90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
   as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
@@ -383,6 +383,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
+
+## Buying by the amount
+Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
+price (coin) at its left and how many you have (chest) at its right, ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
+Custom bar that turns into a box to type any amount, and Buy at the bottom ("Buy - 150g") for the picked amount.
 
 ## Trading Post
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end
