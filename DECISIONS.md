@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Crafting in living light (mockups/crafting-living)
+- Decision: build the workshop relit per pixel with a loop per time of day (as Cooking): swinging lantern, flickering candles, turning spinning wheel and windmill, drifting clouds and dust, a moth at night; the cat stays the game's own, over the loop.
+- Why: the owner asked for one for Crafting and approved the mockup ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: A click skips at most 1 second
 - Decision: a click on the current action still pushes it 15%, but never more than 1 second (Nimble gloves still double it).
 - Why: owner: "tapping to speed up the processes is the same speed no matter what. I could make a 2 minute crafting item really fast by tapping".

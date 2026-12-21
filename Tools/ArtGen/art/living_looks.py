@@ -1,4 +1,4 @@
-"""The "living light" redraws of Farming and Husbandry (and Cooking, living_pantry.py) (Settings → Living light backdrops; mockups/farming-full and
+"""The "living light" redraws of Farming and Husbandry (and Cooking, living_pantry.py, and Crafting, living_crafting.py) (Settings → Living light backdrops; mockups/farming-full and
 mockups/husbandry-full): the scene redrawn whole, keeping today's art exactly (farm_backdrop.py's layers, barn.py's
 barn and animals), but drawn unlit and lit per pixel by its own light sources for the hour, then ordered-dithered per
 channel, like the other living light backdrops.
@@ -29,7 +29,7 @@ N, FPS = 48, 12
 TAU = math.tau
 W, H, HZ, FLOOR = 432, 150, fb.HZ, barn.FLOOR
 LOOK_NAMES = ("night", "dawn", "day", "dusk")  # DayLight.Night .. Dusk
-SKILLS = ("husbandry", "farming", "cooking")
+SKILLS = ("husbandry", "farming", "cooking", "crafting")
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float64)
 D = np.tile(BAYER - 0.5, (H // 4 + 1, W // 4 + 1))[:H, :W][..., None]
 CHIMNEY = (406, 74)
@@ -283,6 +283,9 @@ def frames(sid, look):
     if sid == "cooking":
         from . import living_pantry  # drawn on first use (its base is drawn at import)
         return living_pantry.frames(look)
+    if sid == "crafting":
+        from . import living_crafting  # the same, workshop.py's workshop
+        return living_crafting.frames(look)
     raise KeyError(sid)
 
 
