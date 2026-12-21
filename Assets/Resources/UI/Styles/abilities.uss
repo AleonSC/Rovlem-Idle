@@ -1,9 +1,10 @@
 /* Combat style proficiency and abilities (Core Abilities), and the Combat panel's Equipment and Attack style cards
    (CombatPanel.Cards.cs). Square banner look; the proficiency colour is --steel, as the skill pages' proficiency bars. */
 
-/* ---- Hitpoints page: the Vitals card (VitalsCard.cs) above the Survival tree (a StylePage without tabs) ---- */
-.skill-panel .vitals-card { padding: 12px 14px; margin-bottom: 12px; }
-.vitals-row { align-items: stretch; flex-wrap: wrap; margin-top: 8px; }
+/* ---- Hitpoints page: the Vitals popup (VitalsCard.cs), opened from the Survival tree's head ---- */
+.popup.vitals-popup { width: 640px; max-width: 96%; }
+.tree-vitals-btn { margin-right: 10px; }
+.vitals-row { align-items: stretch; flex-wrap: wrap; }
 .vitals-box {
     flex-grow: 1; flex-basis: 0; min-width: 150px; margin: 0 8px 8px 0; padding: 6px 8px; align-items: center;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
