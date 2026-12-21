@@ -1136,19 +1136,26 @@ namespace Lemrov.Unity.UI
         /// it is drawn a little larger. Null size: not placed yet.</summary>
         const float LavaShaftX = 432.5f;
         float lavaX = float.NaN, lavaS;
+        bool livingLavaPlaced;
+
+        /// <summary>The still lava works (its size sets the slide), also while living light clears the scene layer.</summary>
+        UnityEngine.Texture2D LavaTex { get { return stillTex != null ? stillTex : backdropTex; } }
 
         void AlignLavaShaft()
         {
             var work = scene as WorkScene;
-            if (skill.Id != "smithing" || backdropShown != 1 || work == null || backdropTex == null) return;
+            var tex = LavaTex;
+            if (skill.Id != "smithing" || backdropShown != 1 || work == null || tex == null) return;
             float target = work.TargetWorldX();
             var b = backdrop.worldBound;
             if (float.IsNaN(target) || float.IsNaN(b.width) || b.width <= 0) return;
-            float tw = backdropTex.width, th = backdropTex.height, at = target - b.xMin;
+            float tw = tex.width, th = tex.height, at = target - b.xMin;
             float s = Math.Max(Math.Max(b.width / tw, b.height / th), // cover, as .node-backdrop
                 Math.Max(at / LavaShaftX, (b.width - at) / (tw - LavaShaftX))); // no bare side
             float x = at - LavaShaftX * s;
-            if (Math.Abs(x - lavaX) < 0.5f && Math.Abs(s - lavaS) < 0.001f) return;
+            bool same = Math.Abs(x - lavaX) < 0.5f && Math.Abs(s - lavaS) < 0.001f;
+            if (livingFx != null && (!same || !livingLavaPlaced)) { livingFx.Place(s, x); livingLavaPlaced = true; } // the living loop slides with it
+            if (same) return;
             lavaX = x;
             lavaS = s;
             SizeLava(backdrop);
@@ -1159,7 +1166,8 @@ namespace Lemrov.Unity.UI
         void SizeLava(VisualElement e)
         {
             if (float.IsNaN(lavaX)) return;
-            e.style.backgroundSize = new BackgroundSize(backdropTex.width * lavaS, backdropTex.height * lavaS);
+            var tex = LavaTex;
+            e.style.backgroundSize = new BackgroundSize(tex.width * lavaS, tex.height * lavaS);
             e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, lavaX);
         }
 

@@ -99,7 +99,11 @@ def backdrops():
             tw, th = frames[0].size
             suffix = "_tall" if tall else ""
             frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + suffix + "_blur.png"))
-            spec = {"loops": [("living_" + sid + suffix, 0, 0, living.FPS, frames)]}
+            if tw > 432:  # Smithing's 864: in 432 px pieces, so each loop's texture stays within MAX_TEX
+                spec = {"loops": [("living_%s%s_%d" % (sid, suffix, k), x, 0, living.FPS, [f.crop((x, 0, min(tw, x + 432), th)) for f in frames])
+                                  for k, x in enumerate(range(0, tw, 432))], "scene_w": tw}
+            else:
+                spec = {"loops": [("living_" + sid + suffix, 0, 0, living.FPS, frames)]}
             spec.update(living.fx(sid, tall))
             if tall:
                 spec.update({"scene_w": tw, "scene_h": th})
