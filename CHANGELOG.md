@@ -2,6 +2,15 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-21
+
+- Ranks are easier to follow: a card waiting for a rank is no longer greyed out: it shows the rank on a plank and what claims it ("Claim with [icon] Mine Cart · Smithing 25"), and clicking it opens the skill's Ranks window. There, the rank item's row says which skill makes it (your level there in red if it's too low) and has a "Make in Smithing" button that takes you to the recipe ("Train Smithing" with a progress bar while you can't make it yet). A skill whose next rank you can claim shows a gold ◆ in the sidebar until you claim it. Crafting's "Workplaces" group is now called "Rank Items"
+- Foraging: every plant takes about 44% longer to pick (Flax Patch 3.25s → 4.7s, Starbloom Glade 9.75s → 14.1s) and gives that much more XP per pick, so XP per hour is unchanged and you get about 31% fewer plants an hour. Teas and potions keep their times. Feathers, cotton, sunfruit and bird nests from Sailing, Thieving, monsters, trees and treasure maps drop less often to match
+- Fishing and Cooking: every fishing spot and every dish takes about 44% longer (Shrimp Spot 2.75s → 3.95s, Leviathan's Pool 9.5s → 13.7s; dishes 3.4-10.5s → 4.9-15.2s by level) and gives that much more XP per action, so XP per hour is unchanged and you get about 31% fewer fish and dishes an hour. Meat and farm dishes slow too, since every dish shares one time curve. Fish from Sailing, Thieving and monsters drop less often to match
+- Mining and smelting: every rock (gem rocks too) and every bar takes about 44% longer (Copper Rock 2s → 2.9s, Fallen Star 9s → 13s; Copper Bar 2s → 2.9s, Astralite Bar 9s → 13s) and gives that much more XP per action, so XP per hour is unchanged and you get about 31% fewer ores and bars an hour. Smithing gear and other recipes that use ore follow the new times. Ore and coal from Sailing, Thieving and monsters drop less often to match
+- Woodcutting: every tree takes about 44% longer to cut (Normal Tree 2.25s → 3.25s, Elderwood 7.75s → 11.2s) and gives that much more XP per cut, so XP per hour is unchanged and you get about 31% fewer logs an hour. Recipes that use logs are timed off the new rates. Logs from Sailing, Thieving and monsters drop less often to match, and the Silverbark Thicket (Foraging) takes 12.85s a pick with more XP
+- Extra resources: your skill level no longer gives a chance of extra items (it gave up to +50% at 99). Gathering nodes now get +0.1% a proficiency level (9.8% at 99, was 50%), and a skill's overall proficiency gives +2% at 50%, +3% at 75% and +5% at 100% (was +1% at 10%, +2% at 50%, +3% at 90%). Recipes keep their materials +0.1% a proficiency level from 50 (5% at 99, was 20%), so gathering still keeps ahead of the processing that uses it
+
 ## 2026-12-20
 
 - Feedback (test builds): a speech-bubble button next to Settings takes a screenshot of the page, lets you write a note, and sends both (plus the error log, if there are errors) to the developer's Discord. Settings → General → Feedback button hides it

@@ -5,9 +5,9 @@ using Lemrov.Util;
 
 static partial class Tests
 {
-    static Game ArcanaGame(int level = 99)
+    static Game ArcanaGame(int level = 99, int seed = 1)
     {
-        var g = NewGame();
+        var g = NewGame(seed);
         g.State.Skill(Wells.SkillId).Xp = XpTable.XpForLevel(level);
         return g;
     }
@@ -71,9 +71,9 @@ static partial class Tests
     /// <summary>Hydrate Plots: watered plots grow faster and drink by the minute, and a watered harvest gives more.</summary>
     static void ArcanaWellsWater()
     {
-        Func<bool, Game> make = water =>
+        Func<bool, int, Game> make = (water, seed) =>
         {
-            var g = ArcanaGame();
+            var g = ArcanaGame(99, seed);
             g.State.Skill("farming").Xp = XpTable.XpForLevel(99);
             foreach (var n in content.Skill("farming").Nodes) g.DevGive(n.Seed, 10);
             string why;
@@ -83,8 +83,8 @@ static partial class Tests
         };
         var w = content.Node(Wells.SkillId, "cast_hydrate_plots").Well;
         var potato = content.Node("farming", "potato_patch");
-        var dry = make(false);
-        var wet = make(true);
+        var dry = make(false, 1);
+        var wet = make(true, 1);
         double grow = dry.ActionSeconds(potato);
         Check(wet.ActionSeconds(potato) == grow, "the crop's own grow time is unchanged");
         Check(Math.Abs(wet.PlotSecondsLeft(0) - grow / (1 + w.Bonus)) < 1e-6 && wet.PlotWatered(0) && !dry.PlotWatered(0), "watered: ripe sooner");
@@ -96,7 +96,7 @@ static partial class Tests
         double growing = grow / (1 + w.Bonus); // it stops drinking once ripe
         Check(drunk > 0 && drunk <= (growing + 61) / 60.0 * Wells.PlotDrinkPerMinute + 1e-6, "one unit a minute while growing: " + drunk);
         // Running dry part-way: it grows faster only for as long as the water lasts.
-        var part = make(false);
+        var part = make(false, 1);
         part.State.Wells["water"] = grow / 10 / 60; // water for a tenth of the grow time
         part.Tick(grow / 2);
         Check(Math.Abs(part.PlotGrown(0) - (grow / 2 + grow / 10 * w.Bonus)) < 1e-6 && part.WellHeld(w) == 0, "dry part-way: " + part.PlotGrown(0) + " of " + grow);
@@ -106,7 +106,7 @@ static partial class Tests
         {
             foreach (var water in new[] { false, true })
             {
-                var g = make(water);
+                var g = make(water, i + 1); // a seed each: a harvest is a handful of crops, so one seed would roll the same every time
                 g.State.FarmPlots[0].Grown = grow;
                 string why;
                 long before = g.State.Bank.Count("potato");

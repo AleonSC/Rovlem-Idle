@@ -1075,6 +1075,28 @@
     -unity-text-align: middle-center;
     font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
 }
+/* Waiting for a rank (RankClaimStrip, mockups/rank-clarity B): the card stays at full strength with its art and
+   stats dimmed, so the claim strip (plank + "Claim with ...") reads; gold edge on hover, a click opens the ranks. */
+.node-card.locked.rank-locked { opacity: 1; }
+.node-card.locked.rank-locked:hover { border-color: var(--gold); }
+.node-card.rank-locked .node-sprite, .node-card.rank-locked .node-scene, .node-card.rank-locked .node-soil { opacity: 0.45; }
+.node-card.rank-locked .node-body { opacity: 0.45; }
+.node-card.rank-locked .lock-text { display: none; }
+.rank-claim-strip {
+    display: none; position: absolute; left: 0; right: 0; bottom: 6px; align-items: center;
+}
+.node-card.rank-locked .rank-claim-strip { display: flex; }
+.wood-plank.small.rank-claim-plank { flex-direction: row; min-width: 0; height: 22px; padding: 0 12px; }
+.wood-plank.small.rank-claim-plank .wood-plank-text { align-self: center; font-size: 11px; letter-spacing: 2px; overflow: visible; }
+.rank-claim-lock { width: 9px; height: 11px; margin-right: 6px; }
+.rank-claim-line { align-items: center; justify-content: center; margin-top: 4px; }
+.rank-claim-word, .rank-claim-item { font-size: 12px; -unity-font-style: bold; color: var(--gold-bright); }
+.rank-claim-icon { width: 20px; height: 20px; margin: 0 3px 0 5px; }
+.rank-claim-maker { margin-left: 4px; font-size: 12px; color: var(--text-dim); }
+/* Folded: a plain locked row (the strip needs the full art). */
+.node-card.folded .rank-claim-strip { display: none; }
+.node-card.folded.locked.rank-locked { opacity: 0.4; }
+.node-card.folded.rank-locked .node-body, .node-card.folded.rank-locked .node-sprite { opacity: 1; }
 
 /* Scene particles (SceneParticles.cs moves them): what flies off when the tool lands. One class per colour. */
 .scene-particle { position: absolute; left: 0; top: 0; width: 8px; height: 8px; }
@@ -1167,6 +1189,8 @@
 .rank-req-bar > .bar-fill { border-radius: 0; }
 .rank-req-count { flex-shrink: 0; margin: 0 12px; font-size: 14px; -unity-font-style: bold; color: var(--text-dim); }
 .rank-req.met .rank-req-count { color: var(--good); }
+/* "Make it": go to the recipe of the rank item (RankBar). */
+.rank-make-btn { flex-shrink: 0; margin-left: 8px; }
 .rank-req-mark {
     width: 24px; height: 24px; flex-shrink: 0; align-items: center; justify-content: center;
     border-width: 1px; border-color: var(--border-light);
