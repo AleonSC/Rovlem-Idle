@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Foraging slowed by the same 13/9
+- Decision: every Foraging plant's time ×13/9 (Flax Patch 3.25s → 4.7s, Starbloom Glade 9.75s → 14.1s), XP per
+  pick scaled so XP per hour is unchanged. Silverbark Thicket is left as it is (already slowed with the trees).
+  Feathers, cotton, sunfruit and bird nests from other skills that went over 75% of Foraging's rate are cut by 9/13.
+- Why: match trees, mining and fishing. Teas and potions keep their times: they mostly use farmed herbs.
+
 ## 2026-12-21: Fishing and cooking slowed by the same 13/9
 - Decision: every fishing spot's time ×13/9 (Shrimp 2.75s → 3.95s) and Cooking's dish time curve ×13/9 (4.9s at 1
   to 15.2s at 99), XP per action scaled so XP per hour is unchanged. Fish from Sailing, Thieving and monsters that
