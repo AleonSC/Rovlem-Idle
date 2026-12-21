@@ -1551,7 +1551,7 @@
 .ribbon.small.rank-item-ribbon > .ribbon-tail { top: 5px; width: 16px; height: 18px; }
 .ribbon.small.rank-item-ribbon > .ribbon-tail.left { left: -4px; }
 .ribbon.small.rank-item-ribbon > .ribbon-tail.right { right: -4px; }
-.app .ribbon.small.rank-item-ribbon > .btn { left: 8px; right: 8px; bottom: 5px; font-size: 10px; letter-spacing: 2px; }
+.app .ribbon.small.rank-item-ribbon > .ribbon-face { left: 8px; right: 8px; bottom: 5px; font-size: 10px; letter-spacing: 2px; }
 .node-card.rank-item .node-status { bottom: 28px; }
 .rank-item-seal {
     position: absolute; right: 9px; top: 40px; width: 28px; height: 28px; rotate: 45deg;

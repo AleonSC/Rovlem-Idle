@@ -33,7 +33,8 @@ namespace Lemrov.Unity.UI
             this.card = card;
             card.AddToClassList("rank-item");
 
-            var ribbonText = Ui.Btn("RANK ITEM", null, "btn-primary");
+            // A label, not a button: it marks the card, it isn't an action (the card's own button is).
+            var ribbonText = Ui.Text("RANK ITEM", "ribbon-face");
             ribbonText.pickingMode = PickingMode.Ignore;
             var ribbon = Banner.Ribbon(ribbonText, "small", "rank-item-ribbon");
             ribbon.pickingMode = PickingMode.Ignore;

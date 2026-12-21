@@ -83,6 +83,12 @@
 }
 /* Pressed: the ribbon dips onto its tails. */
 .ribbon > .btn:active { translate: 0 2px; }
+/* A ribbon that only labels (RANK ITEM): the gold face of a primary button, without being one. */
+.ribbon > .ribbon-face {
+    position: absolute; left: 16px; right: 16px; top: 0; bottom: 8px; margin: 0;
+    border-width: 1px; background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold);
+    -unity-font-style: bold; -unity-text-align: middle-center; font-size: 18px; letter-spacing: 4px;
+}
 
 /* Kicker: a small gold heading between two fading lines ("── WELCOME BACK ──"). */
 .kicker { flex-direction: row; align-items: center; justify-content: center; }
@@ -146,7 +152,7 @@
 .ribbon.small > .ribbon-tail { top: 6px; width: 22px; height: 28px; }
 .ribbon.small > .ribbon-tail.left { left: -5px; }
 .ribbon.small > .ribbon-tail.right { right: -5px; }
-.ribbon.small > .btn { left: 9px; right: 9px; bottom: 6px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
+.ribbon.small > .btn, .ribbon.small > .ribbon-face { left: 9px; right: 9px; bottom: 6px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
 .ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
 .gold-tag.soft { border-color: var(--gold-dark); color: var(--gold); }
 /* Gem (Banner.Gem): an inline gold ◆, as the font has none. */
