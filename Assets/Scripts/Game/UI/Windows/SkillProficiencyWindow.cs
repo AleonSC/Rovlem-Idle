@@ -95,7 +95,7 @@ namespace Lemrov.Unity.UI
                 grid.Add(tile);
             }
             body.Add(grid);
-            Popup.Open(from, skill.Name + " proficiency", body, "skill-prof-popup");
+            Popup.Open(from, Art.Skill(skill.Id), skill.Name + " proficiency", null, body, "skill-prof-popup");
         }
     }
 }

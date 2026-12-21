@@ -212,7 +212,7 @@ namespace Lemrov.Unity.UI
                 row.Add(go);
                 body.Add(row);
                 body.Add(Ui.Text("+" + Format.Whole(animal.Dedication.Favor * Devotion.DedicationXpPerFavor) + " Devotion XP", "devotion-note", "altar-popup-xp"));
-                Layer = Popup.Open(from, "Dedicate to " + (patron != null ? patron.Name : "your patron"), body, "devotion-popup");
+                Layer = Popup.Open(from, Art.Item(animal.Id), "Dedicate to " + (patron != null ? patron.Name : "your patron"), null, body, "devotion-popup");
                 Refresh();
             }
 

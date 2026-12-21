@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- The proficiency, node proficiency, skill tree and Dedicate popups now show an icon in their head (the skill, the node or the animal), like Ranks, Overtime and About
 - Loot lists remember whether you left them open or folded, per profile, after you close the game (they used to fold back up on every launch), like the Needs boxes
 - The gold numbers in ability descriptions and the red "(you: N)" on a rank item now follow your colour scheme (they were fixed colours, and the red wasn't the game's usual one)
 - Buttons: the foreman's Send home no longer looks like a greyed-out main action; the RANK ITEM ribbon on rank items is now a plain label, not a gold button; Compost reads Add 1 / Add all and Overtime and temp workers read +1h, matching the rest of each popup

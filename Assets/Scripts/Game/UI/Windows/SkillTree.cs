@@ -12,7 +12,7 @@ namespace Lemrov.Unity.UI
         {
             var skill = game.Content.Skill(skillId);
             if (skill == null) return;
-            Popup.Open(from, skill.Name + " skill tree", new SkillTreeView(game, skill).Root, "skilltree-popup");
+            Popup.Open(from, Art.Skill(skill.Id), skill.Name + " skill tree", null, new SkillTreeView(game, skill).Root, "skilltree-popup");
         }
     }
 }
