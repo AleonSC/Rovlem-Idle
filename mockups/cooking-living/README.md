@@ -9,3 +9,5 @@ pie, dust in the window's shaft (which swings with the sun or moon as today), an
 
 Files: `0-today-vs-living.png` (today left, new right; rows day, dusk, night, dawn), `cooking-<look>.gif`,
 `preview.html` (animated), `cooking-closeup.png`. Run: `python3 mockups/cooking-living/make.py`.
+
+Built into the game (Tools/ArtGen/art/living_pantry.py, played by LivingLooks).
