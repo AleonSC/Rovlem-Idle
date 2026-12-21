@@ -4,7 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
-- The proficiency popups (a skill's, a combat style's and a node's) now update while open: levels, bars, node shares and unlocks move as you work, instead of staying as they were when you opened them
+- The proficiency popups (a skill's, a combat style's and a node's) and the Combat skill tree popup now update while open: levels, bars, node shares, unlocks and skill points move as you work, instead of staying as they were when you opened them
 - Cartography: the map info ribbon's label is 16px (was 17, off the font-size scale)
 - The proficiency, node proficiency, skill tree and Dedicate popups now show an icon in their head (the skill, the node or the animal), like Ranks, Overtime and About
 - Loot lists remember whether you left them open or folded, per profile, after you close the game (they used to fold back up on every launch), like the Needs boxes
