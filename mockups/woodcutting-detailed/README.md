@@ -5,8 +5,8 @@ backdrop brought up to match them. Same forest as today (two layers of pines and
 mushrooms, fireflies), redrawn as a 4 s loop:
 
 - Light and fog are summed in colour and ordered-dithered onto a forest palette (like the combat loops' ramps).
-- Depth in four layers: hazy far pines, mid round trees and pines with lit edges, foreground trunks (bark, moss, a
-  knot) and ferns at the corners, and a forest floor with moss, stones and roots.
+- Depth in layers: hazy far pines, mid round trees and pines with lit edges, ferns at the corners, and a forest
+  floor with moss, stones and roots. (No foreground trunks: the owner didn't want them.)
 - Moving: a gust rolls across twice a loop (pine tops, crowns and grass lean as it passes); light shafts breathe with
   dust motes drifting down in them; fog creeps along behind the trees; leaves fall and tumble; fireflies wander and
   blink; a bird crosses the canopy.

@@ -2,7 +2,7 @@
 
 Same forest as today (art/tree_scenes.py: two layers of pines and round trees, light shafts, grass, mushrooms,
 fireflies), redrawn as a 4 s loop: light and fog summed in RGB and ordered-dithered onto a forest palette, depth in
-four layers (hazy far pines, mid trees with lit edges, foreground trunks and ferns), and things that move: the canopy
+three layers (hazy far pines, mid trees with lit edges, ferns at the corners), and things that move: the canopy
 and grass sway in a passing gust, light shafts breathe with dust motes drifting in them, fog creeps along, leaves
 fall and tumble, fireflies wander and blink, a bird crosses the canopy gap.
 
@@ -158,20 +158,7 @@ def frame(t):
         d.line([x, 127, x, 130], fill="#e8dcc0")
         d.rectangle([x - 2, 125, x + 2, 126], fill="#c83a2a")
         d.point((x - 1, 125), fill="#ffffff")
-    # foreground: two dark trunks at the edges and ferns at the bottom corners, swaying
-    br = random.Random(3)
-    for tx, tw in ((22, 13), (W - 38, 15)):  # bark: dark body, lit side toward the sun, ridges, roots, moss
-        d.polygon([(tx, 0), (tx + tw, 0), (tx + tw + 3, 136), (tx + tw + 7, 141), (tx - 7, 141), (tx - 3, 136)],
-                  fill="#1a120c")
-        d.rectangle([tx + tw - 4, 0, tx + tw - 1, 136], fill="#2a1c12")
-        d.line([tx + tw - 1, 0, tx + tw - 1, 136], fill="#3c2a1a")
-        for _ in range(26):
-            x, y, l = tx + br.randint(1, tw - 3), br.randint(0, 130), br.randint(3, 8)
-            d.line([x, y, x, y + l], fill="#0c120c" if x < tx + tw - 5 else "#1a120c")
-        for y in range(96, 136, 2):
-            d.point((tx + br.randint(0, 3), y), fill="#38583a")
-        d.ellipse([tx + 4, 60, tx + 8, 66], fill="#0c120c")  # a knot
-        d.point((tx + 7, 61), fill="#2a1c12")
+    # ferns at the bottom corners, swaying
     for fx, sgn in ((8, 1), (W - 8, -1)):
         for k in range(5):
             a = -math.pi / 2 + sgn * (0.25 + k * 0.28) + 0.06 * math.sin(TAU * t * 2 + k)
