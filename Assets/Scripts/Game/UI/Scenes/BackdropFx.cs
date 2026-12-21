@@ -64,7 +64,7 @@ namespace Lemrov.Unity.UI
         float cartX, cartWait;
         bool cartOn;
         float scale = -1, offX, offY;
-        float cartWarmShown = -1;
+        float cartWarmShown = -1, cartTop;
 
         /// <summary>Null when the skill's scene has no animations (or its strips are missing).</summary>
         public static BackdropFx For(VisualElement backdrop, string skillId)
@@ -256,8 +256,7 @@ namespace Lemrov.Unity.UI
             if (px == w.ShownX && py == w.ShownY) return;
             w.ShownX = px;
             w.ShownY = py;
-            w.El.style.left = offX + (px - w.AX) * scale;
-            w.El.style.top = offY + (py - w.AY) * scale;
+            SceneKit.Move(w.El, offX + (px - w.AX) * scale, offY + (py - w.AY) * scale);
         }
 
         void SpawnEmber(Ember e)
@@ -284,8 +283,7 @@ namespace Lemrov.Unity.UI
             if (px == e.ShownX && py == e.ShownY) return;
             e.ShownX = px;
             e.ShownY = py;
-            e.El.style.left = offX + px * scale;
-            e.El.style.top = offY + py * scale;
+            SceneKit.Move(e.El, offX + px * scale, offY + py * scale);
         }
 
         /// <summary>The backdrop draws its scene at <paramref name="scale"/> with its left edge at <paramref name="left"/>
@@ -334,8 +332,7 @@ namespace Lemrov.Unity.UI
             if (x == b.ShownX && y == b.ShownY) return;
             b.ShownX = x;
             b.ShownY = y;
-            b.El.style.left = offX + x * scale;
-            b.El.style.top = offY + (y - BookPx / 2) * scale;
+            SceneKit.Move(b.El, offX + x * scale, offY + (y - BookPx / 2) * scale);
         }
 
         void TickCart(float dt)
@@ -360,7 +357,7 @@ namespace Lemrov.Unity.UI
             }
             if (x == cartShown) return;
             cartShown = x;
-            cart.style.left = offX + x * scale;
+            SceneKit.Move(cart, offX + x * scale, cartTop);
             int frame = ((x + 300) / 3) % 2; // the wheels turn every 3 px
             if (frame != cartFrame) { cartFrame = frame; cart.Show(cartClip, frame); }
             // Lantern light warms the cart as it passes under (the scene's lamps are baked into the backdrop).
@@ -395,7 +392,7 @@ namespace Lemrov.Unity.UI
             {
                 cart.style.width = CartPx * s;
                 cart.style.height = CartPx * s;
-                cart.style.top = oy + (cartBottom - CartPx + 1) * s;
+                cartTop = oy + (cartBottom - CartPx + 1) * s;
                 cartShown = int.MinValue; // re-place it at the new scale
             }
             foreach (var b in books)

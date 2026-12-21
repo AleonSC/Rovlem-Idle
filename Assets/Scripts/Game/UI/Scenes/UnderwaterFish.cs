@@ -145,8 +145,7 @@ namespace Lemrov.Unity.UI
                 int x = Mathf.RoundToInt(f.X), y = Mathf.RoundToInt(f.Y + 1.5f * Mathf.Sin(time * 2f + f.Phase));
                 if (!relaid && x == f.ShownX && y == f.ShownY && f.Right == f.ShownRight) continue;
                 f.ShownX = x; f.ShownY = y;
-                f.El.style.left = offX + x * scale;
-                f.El.style.top = offY + y * scale;
+                SceneKit.Move(f.El, offX + x * scale, offY + y * scale);
                 if (relaid || f.Right != f.ShownRight)
                 {
                     f.ShownRight = f.Right;

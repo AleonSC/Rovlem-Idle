@@ -97,7 +97,7 @@ namespace Lemrov.Unity.UI
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlacePlots());
             Root.Add(stage);
-            player = new AnimSprite(Frame48, "scene-player", "farm-player");
+            player = Motion.Dynamic(new AnimSprite(Frame48, "scene-player", "farm-player"));
             popups = Ui.Div("scene-popups");
             popups.pickingMode = PickingMode.Ignore;
             pops = new PopLayer(popups, game);
@@ -208,7 +208,7 @@ namespace Lemrov.Unity.UI
             {
                 // Rest left of the first plot you work yourself (or at the left edge).
                 playerX = targetX = Mathf.Max(-TargetAt * 0.5f, FirstOwnPlotX() - TargetAt - Frame48 * 0.5f);
-                player.style.left = playerX;
+                Motion.Move(player, playerX, 0); // by translate (USS left 0): no layout pass
             }
         }
 
@@ -349,7 +349,7 @@ namespace Lemrov.Unity.UI
             }
             float step = WalkPxPerSecond * dt;
             playerX = Math.Abs(targetX - playerX) <= step ? targetX : playerX + Math.Sign(targetX - playerX) * step;
-            player.style.left = playerX;
+            Motion.Move(player, playerX, 0); // by translate (USS left 0): no layout pass
             if (playerX != targetX) return;
             var h = walkingTo;
             var p = PlotOf(h.Plot);

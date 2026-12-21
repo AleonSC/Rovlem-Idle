@@ -14,7 +14,11 @@ namespace Lemrov.Unity.UI
     {
         /// <summary>What a scene element last showed (kept in its userData, made once): change-only restyling without
         /// boxing a float or colour into userData every frame.</summary>
-        sealed class Shown { public float Opacity = float.NaN; public Color Colour; public bool HasColour; }
+        sealed class Shown
+        {
+            public float Opacity = float.NaN; public Color Colour; public bool HasColour;
+            public bool Pinned; public float X = float.NaN, Y = float.NaN, W = float.NaN, H = float.NaN;
+        }
 
         static Shown Of(VisualElement e)
         {
@@ -42,6 +46,35 @@ namespace Lemrov.Unity.UI
             s.HasColour = true;
             s.Colour = c;
             e.style.unityBackgroundImageTintColor = c;
+        }
+
+        /// <summary>Puts a sprite that moves every frame at (x, y) px from its parent's corner. It moves by
+        /// <c>style.translate</c> (left/top pinned to 0 once), so no layout pass runs; restyled only when it changes.</summary>
+        public static void Move(VisualElement e, float x, float y)
+        {
+            var s = Of(e);
+            if (!s.Pinned)
+            {
+                s.Pinned = true;
+                e.style.left = 0f;
+                e.style.top = 0f;
+                Motion.Dynamic(e);
+            }
+            if (s.X == x && s.Y == y) return;
+            s.X = x;
+            s.Y = y;
+            Motion.Move(e, x, y);
+        }
+
+        /// <summary>Width and height in px, restyled only when they change.</summary>
+        public static void Size(VisualElement e, float w, float h)
+        {
+            var s = Of(e);
+            if (s.W == w && s.H == h) return;
+            s.W = w;
+            s.H = h;
+            e.style.width = w;
+            e.style.height = h;
         }
 
         /// <summary>The background colour, restyled only when it changes.</summary>

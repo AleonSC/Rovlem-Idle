@@ -178,10 +178,8 @@ namespace Lemrov.Unity.UI
 
         void Place(VisualElement e, float x, float y, float w, float h)
         {
-            e.style.left = offX + x * scale;
-            e.style.top = offY + y * scale;
-            e.style.width = w * scale;
-            e.style.height = h * scale;
+            SceneKit.Move(e, offX + x * scale, offY + y * scale);
+            SceneKit.Size(e, w * scale, h * scale);
         }
 
         /// <summary>The pose's texture with its feet at (x, y), on whole scene px (change-only).</summary>

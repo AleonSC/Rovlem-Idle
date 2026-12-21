@@ -338,8 +338,7 @@ namespace Lemrov.Unity.UI
 
         static void Place(VisualElement e, float artX, float artY)
         {
-            e.style.left = artX * Scale;
-            e.style.top = artY * Scale;
+            SceneKit.Move(e, artX * Scale, artY * Scale);
         }
 
         static void Colour(VisualElement e, Color c) { SceneKit.Tint(e, c); }

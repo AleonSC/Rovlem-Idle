@@ -330,7 +330,7 @@
 .lane-bar-ko > .lane-bar-fill { background-color: var(--stature); border-color: rgb(184, 166, 240); }
 /* Farming (FarmScene.cs): plots in a row, farmhands at theirs, you walking between them. */
 .farm-plot:hover { opacity: 0.85; }
-.farm-player { position: absolute; bottom: 0; }
+.farm-player { position: absolute; left: 0; bottom: 0; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 /* Square and dark with a --border-light edge; the text field inside drops its own box. */

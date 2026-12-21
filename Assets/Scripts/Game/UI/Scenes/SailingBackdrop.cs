@@ -410,6 +410,14 @@ namespace Lemrov.Unity.UI
             e.style.height = h * scale;
         }
 
+        /// <summary>Places a sprite that moves every frame (vessel, gulls, clouds, sun): by translate, not left/top, so no
+        /// layout pass runs. The layers placed only in Layout keep <see cref="Place"/> (some slide by translate).</summary>
+        void Move(VisualElement e, float x, float y, float w, float h)
+        {
+            SceneKit.Move(e, offX + x * scale, offY + y * scale);
+            SceneKit.Size(e, w * scale, h * scale);
+        }
+
         static float Ease(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
 
         /// <summary>Where the vessel is, how full its sails, how it rides, and its wake, for the phase.</summary>
@@ -533,8 +541,8 @@ namespace Lemrov.Unity.UI
             if (px != shownX || pw != shownWl || pr != shownPitch || vesselPlaced != scale)
             {
                 shownX = px; shownWl = pw; shownPitch = pr; vesselPlaced = scale;
-                Place(vessel, px - VesselCx, pw - VesselWl, VesselW, VesselH);
-                Place(wake, px - VesselCx, pw - VesselWl, VesselW, VesselH); // on the water: not pitched
+                Move(vessel, px - VesselCx, pw - VesselWl, VesselW, VesselH);
+                Move(wake, px - VesselCx, pw - VesselWl, VesselW, VesselH); // on the water: not pitched
                 vessel.style.rotate = new Rotate(Angle.Degrees(pr));
             }
             Opacity(vessel, valpha);
@@ -609,7 +617,7 @@ namespace Lemrov.Unity.UI
                 float y = g.Y + Mathf.Sin(time * 0.8f + g.Phase) * 3f;
                 int frame = Mathf.Sin(time * 5f + g.Phase) > 0.2f ? 0 : 1; // flaps, then glides
                 if (frame != g.Frame) { g.Frame = frame; g.El.style.backgroundImage = new StyleBackground(gullTex[frame]); }
-                Place(g.El, Mathf.Round(g.X), Mathf.Round(y), GullW, GullH);
+                Move(g.El, Mathf.Round(g.X), Mathf.Round(y), GullW, GullH);
             }
         }
 
@@ -643,8 +651,8 @@ namespace Lemrov.Unity.UI
                 x = Mathf.Round(x);
                 if (x == cl.Shown && !rescaled) continue;
                 cl.Shown = x;
-                Place(cl.Body, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
-                if (cl.Rim != null) Place(cl.Rim, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
+                Move(cl.Body, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
+                if (cl.Rim != null) Move(cl.Rim, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
             }
         }
 
@@ -676,8 +684,8 @@ namespace Lemrov.Unity.UI
             if (!visible) return;
             float x = Mathf.Round(Mathf.Lerp(SceneW - 40f, 40f, t)); // rises on the right, sets on the left
             float y = Mathf.Round(Horizon + 4 - Mathf.Sin(Mathf.PI * t) * (Horizon - 14));
-            Place(disc, x - size / 2f, y - size / 2f, size, size);
-            Place(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
+            Move(disc, x - size / 2f, y - size / 2f, size, size);
+            Move(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
         }
     }
 }
