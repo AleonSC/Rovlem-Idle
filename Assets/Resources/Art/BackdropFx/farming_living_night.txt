@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farming_living_night.
+loop living_farming_night 0 0 12 48 4

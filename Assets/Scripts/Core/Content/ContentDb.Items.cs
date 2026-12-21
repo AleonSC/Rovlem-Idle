@@ -175,15 +175,15 @@ namespace Lemrov
         /// <summary>Every gem, worst first. Sapphire keeps its old ring stats. Each rock gives a gem every swing and earns about
         /// what it did when gems were a chance per swing (gem prices dropped to match); the ring needs the rock's level in Crafting (sapphire's stays at 40).</summary>
         public static readonly GemDef[] Gems = {
-            new GemDef { Id = "amethyst", N = "Amethyst", Value = 5, Rock = "rock_amethyst", RockName = "Amethyst Rock", Lvl = 20, Sec = 3.0, Xp = 11.3, Chance = 1,
+            new GemDef { Id = "amethyst", N = "Amethyst", Value = 5, Rock = "rock_amethyst", RockName = "Amethyst Rock", Lvl = 20, Sec = 4.35, Xp = 16.4, Chance = 1,
                 RingLvl = 25, RingXp = 90, RingWear = 10, RingAcc = 2, RingStr = 1, RingDef = 4 },
-            new GemDef { Id = "sapphire", N = "Sapphire", Value = 7, Rock = "rock_sapphire", RockName = "Sapphire Rock", Lvl = 40, Sec = 3.5, Xp = 16.5, Chance = 1,
+            new GemDef { Id = "sapphire", N = "Sapphire", Value = 7, Rock = "rock_sapphire", RockName = "Sapphire Rock", Lvl = 40, Sec = 5.05, Xp = 23.8, Chance = 1,
                 RingLvl = 40, RingXp = 150, RingWear = 30, RingAcc = 0, RingStr = 2, RingDef = 8 },
-            new GemDef { Id = "emerald", N = "Emerald", Value = 11, Rock = "rock_emerald", RockName = "Emerald Rock", Lvl = 55, Sec = 4.0, Xp = 21.8, Chance = 1,
+            new GemDef { Id = "emerald", N = "Emerald", Value = 11, Rock = "rock_emerald", RockName = "Emerald Rock", Lvl = 55, Sec = 5.8, Xp = 31.6, Chance = 1,
                 RingLvl = 58, RingXp = 200, RingWear = 45, RingAcc = 6, RingStr = 3, RingDef = 6 },
-            new GemDef { Id = "ruby", N = "Ruby", Value = 18, Rock = "rock_ruby", RockName = "Ruby Rock", Lvl = 70, Sec = 4.5, Xp = 27.6, Chance = 1,
+            new GemDef { Id = "ruby", N = "Ruby", Value = 18, Rock = "rock_ruby", RockName = "Ruby Rock", Lvl = 70, Sec = 6.5, Xp = 39.9, Chance = 1,
                 RingLvl = 72, RingXp = 260, RingWear = 60, RingAcc = 4, RingStr = 7, RingDef = 8 },
-            new GemDef { Id = "diamond", N = "Diamond", Value = 27, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 5.0, Xp = 36.1, Chance = 1,
+            new GemDef { Id = "diamond", N = "Diamond", Value = 27, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 7.2, Xp = 52.0, Chance = 1,
                 RingLvl = 86, RingXp = 340, RingWear = 80, RingAcc = 8, RingStr = 8, RingDef = 14 } };
 
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver
@@ -193,7 +193,7 @@ namespace Lemrov
             new JewelGem { Gem = "sapphire", Silver = 35, Gold = 60, Skills = new[] { "fishing", "cooking", "sailing", "cartography" } },
             new JewelGem { Gem = "emerald", Silver = 50, Gold = 70, Skills = new[] { "foraging", "farming", "herblore", "husbandry" } },
             new JewelGem { Gem = "ruby", Silver = 65, Gold = 80, Skills = new[] { "mining", "smithing", Home.SkillId } },
-            new JewelGem { Gem = "diamond", Silver = 80, Gold = 90, Skills = new[] { "crafting", "inscription", "thieving" } } };
+            new JewelGem { Gem = "diamond", Silver = 80, Gold = 90, Skills = new[] { "crafting", "inscription", "thieving", Wells.SkillId } } };
 
         public sealed class JewelGem { public string Gem; public int Silver, Gold; public string[] Skills; }
 

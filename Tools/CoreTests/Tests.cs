@@ -101,7 +101,7 @@ static partial class Tests
         Run("Gathering yield: off, one item per gathering action", GatherYield);
         Run("Recipe pace: at base, gathering stays a bit ahead of processing", RecipePace);
         Run("Forge pace: a smithed piece takes at least as long as smelting its bars", ForgePace);
-        Run("Extra resources: gathering pulls ahead with level and proficiency, keep is capped", ExtraResources);
+        Run("Extra resources: gathering stays ahead with proficiency (not level), keep is capped", ExtraResources);
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);
         Run("All content has art", ContentArt);
@@ -153,6 +153,10 @@ static partial class Tests
         Run("Herblore: potion belt, doses, auto-drink, save", PotionBelt);
         Run("Herblore: skilling and combat potion effects", PotionEffects);
         Run("Herblore: vials from the shop, brewing, gloves", HerbloreBrewing);
+        Run("Arcana: wells fill, stop when full, save, gloves", ArcanaWellsFill);
+        Run("Arcana: speed wells help their skill and drain an action at a time", ArcanaWellsSpeed);
+        Run("Arcana: Hydrate Plots waters the farm", ArcanaWellsWater);
+        Run("Arcana: content (wells, alchemy, groups)", ArcanaContent);
         Run("Home: place, move, take down, rows, doors open rooms", HomePlacing);
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
         Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);
@@ -282,7 +286,7 @@ static partial class Tests
         Run("Tutorial: save round trip, offline steps, old saves load finished", TutorialSaveAndOffline);
         Run("Tutorial: one-time tips are due once, saved, and quiet during the tutorial", TutorialTips);
         Run("Tutorial: the guide points at the next open goal, one at a time", TutorialGuide);
-        Run("UI tour: offered once after First Day is finished, never after a skip", UiTourOffer);
+        Run("UI tour: offered once when First Day ends, finished or skipped", UiTourOffer);
         Run("ItemGained fires for gains, not moves", ItemGainedEvent);
         Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
         Run("Ranks: every trade has a career; workplace, guild fee, old saves seeded", Careers);

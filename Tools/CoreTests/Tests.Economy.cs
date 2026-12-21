@@ -226,11 +226,11 @@ static partial class Tests
         Check(Math.Abs(g.Boosts("woodcutting").SpeedMultiplier - 3 * 1.05 * 1.2) < 1e-9, "multiplier = workers x know-how x tools");
         Check(g.Boosts("mining").SpeedMultiplier == 1, "other skills untouched");
 
-        // 30 s of 2.25 s chops at 3.78x: each of the 3 swings on their own at 1.26x (1.79 s), so 16 each, 48 in all
+        // 3.25 s chops at 3.78x: each of the 3 swings on their own at 1.26x (2.58 s), so 16 each in 41.27 s, 48 in all
         int done = 0;
         g.ActionCompleted += info => done++;
-        g.Tick(30.001); // float slack on the last chop
-        Check(done == 48, "48 chops in 30 s at 3.78x, got " + done);
+        g.Tick(16 * 3.25 / 1.26 + 0.001); // float slack on the last chop
+        Check(done == 48, "48 chops at 3.78x, got " + done);
     }
 
     static void ShopToolsAndWorkersMax()
@@ -797,8 +797,8 @@ static partial class Tests
 
         // Level alone doesn't open a practitioner's voyage.
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
-        Check(!g.StartSkill("sailing", "sail_coastal_run", out why) && why == "Requires Skipper rank", "voyage needs the rank: " + why);
-        Check(g.NodeLockReason(content.Node("sailing", "sail_trade_route")) == "Requires Captain rank", "captain's voyage");
+        Check(!g.StartSkill("sailing", "sail_coastal_run", out why) && why.StartsWith("Needs Skipper rank: claim it with "), "voyage needs the rank: " + why);
+        Check(g.NodeLockReason(content.Node("sailing", "sail_trade_route")).StartsWith("Needs Captain rank: claim it with "), "captain's voyage");
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(39);
         Check(g.CanClaimRank("sailing") == "Requires Sailing level 40", "level first: " + g.CanClaimRank("sailing"));
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(40);
@@ -889,8 +889,14 @@ static partial class Tests
         var g = NewGame(1, false);
         string why;
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(65);
-        Check(!g.StartSkill("woodcutting", "tree_maple", out why) && why == "Requires Practitioner rank", "a maple needs a practitioner: " + why);
+        Check(!g.StartSkill("woodcutting", "tree_maple", out why) && why.StartsWith("Needs Practitioner rank: claim it with "), "a maple needs a practitioner: " + why);
+        // The lock says how to claim it: the rank item and the skill and level that make it.
+        Check(why.Contains("a Logging Camp (Crafting "), "the lock names the rank item and its maker: " + why);
+        var camp = Ranks.Maker(content, "logging_camp");
+        Check(camp != null && camp.SkillId == "crafting" && why.EndsWith("(Crafting " + camp.LevelRequired + ")"), "Maker finds the recipe: " + why);
+        Check(!Ranks.Claimable(content, g.State, "woodcutting"), "no camp: not claimable");
         g.DevGive("logging_camp", 1);
+        Check(Ranks.Claimable(content, g.State, "woodcutting") && g.CanClaimRank("woodcutting") == null, "a camp: claimable (sidebar ◆)");
         Check(g.ClaimRank("woodcutting", out why) && g.Rank("woodcutting") == 1 && g.State.Bank.Count("logging_camp") == 0, "practitioner with a logging camp: " + why);
         Check(g.StartSkill("woodcutting", "tree_maple", out why), "maples now: " + why);
         g.StopAction();
@@ -1261,50 +1267,51 @@ static partial class Tests
     }
 
     /// <summary>
-    /// Extra resources (Game.ExtraChance): gathering gets them from skill level and proficiency, with no cap; recipes get
-    /// keep-materials instead, capped at GameRules.PreserveCap. At base, gathering's lead grows from GatherAhead at
-    /// level 1 to 2 at level and proficiency 99.
+    /// Extra resources (Game.ExtraChance): gathering gets them from node and skill proficiency (not skill level), with no
+    /// cap; recipes get keep-materials instead, capped at GameRules.PreserveCap. At base, gathering's lead grows from
+    /// GatherAhead at level 1 to about 1.4 with every node at proficiency 99.
     /// </summary>
     static void ExtraResources()
     {
         var tree = content.Node("woodcutting", "tree_normal");
         var bronze = content.Node("smithing", "smelt_bronze");
-        Func<int, double> lead = lvl =>
+        Func<int, bool, double> lead = (lvl, allNodes) =>
         {
             var g = NewGame();
             g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(lvl);
-            g.State.Skill("woodcutting").ProficiencyXp[tree.Id] = XpTable.XpForLevel(lvl);
             g.State.Skill("smithing").Xp = XpTable.XpForLevel(lvl);
-            g.State.Skill("smithing").ProficiencyXp[bronze.Id] = XpTable.XpForLevel(lvl);
+            foreach (var n in content.Skill("woodcutting").Nodes)
+                if (allNodes || n == tree) g.AddProficiencyXp("woodcutting", n.Id, XpTable.XpForLevel(lvl));
+            foreach (var n in content.Skill("smithing").Nodes)
+                if (allNodes || n == bronze) g.AddProficiencyXp("smithing", n.Id, XpTable.XpForLevel(lvl));
             // Logs per hour of chopping over logs an hour of a recipe would burn, with the recipe paced like bronze.
             return GameRules.GatherAhead * (1 + g.ExtraChance(tree)) * (1 - g.KeepChance(bronze));
         };
-        double l1 = lead(1), l50 = lead(50), l99 = lead(99);
+        double l1 = lead(1, false), l50 = lead(50, false), l99 = lead(99, false), all99 = lead(99, true);
         Check(Math.Abs(l1 - GameRules.GatherAhead) < 1e-9, "level 1: lead is GatherAhead: " + l1);
-        Check(l50 > l1 && l99 > l50, "the lead grows: " + Math.Round(l1, 2) + " -> " + Math.Round(l50, 2) + " -> " + Math.Round(l99, 2));
-        Check(Math.Abs(l99 - 2) < 0.01, "level 99: an hour of gathering feeds 2 of processing: " + l99);
+        Check(l50 > l1 && l99 > l1 && all99 > l99, "the lead grows: " + Math.Round(l1, 2) + " -> " + Math.Round(l50, 2) + " -> " + Math.Round(l99, 2) + " -> " + Math.Round(all99, 2));
+        Check(Math.Abs(all99 - 1.42) < 0.01, "every node at 99: an hour of gathering feeds about 1.4 of processing: " + all99);
+
+        // Skill level alone gives no extra: only proficiency does.
+        var lv = NewGame();
+        lv.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
+        Check(lv.ExtraChance(tree) == 0, "level 99, proficiency 1: no extra");
 
         // Recipes get no extra from level or proficiency: they keep materials instead.
         var r = NewGame();
         r.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
         r.State.Skill("smithing").ProficiencyXp[bronze.Id] = XpTable.XpForLevel(99);
-        Check(r.ExtraChance(bronze) == 0 && Math.Abs(r.KeepChance(bronze) - 0.2) < 1e-9, "recipes: no extra, 20% keep at 99");
+        Check(r.ExtraChance(bronze) == 0 && Math.Abs(r.KeepChance(bronze) - 0.05) < 1e-9, "recipes: no extra, 5% keep at 99");
         // Keep-materials stops at the cap however much is stacked.
         foreach (var u in content.UpgradeList)
             if (u.SkillId == "smithing" && u.Kind == UpgradeKind.Thrift) r.State.Upgrades[u.Id] = u.MaxLevel;
         Check(r.KeepChance(bronze) <= GameRules.PreserveCap + 1e-9, "keep is capped: " + r.KeepChance(bronze));
 
-        // Past 100%: one more lot for sure, then a roll for the rest.
+        // Node proficiency 99: +9.8%, one roll for one more lot.
         var x = NewGame();
-        x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
         x.State.Skill("woodcutting").ProficiencyXp[tree.Id] = XpTable.XpForLevel(99);
-        Check(Math.Abs(x.ExtraChance(tree) - 1) < 1e-9, "level and proficiency 99: +100%");
-        Check(x.RollExtra(tree, new FixedRng { Value = 0.99 }) == 1 && x.RollExtra(tree, new FixedRng { Value = 0 }) == 1, "100%: always exactly one more");
-        // A chop at 99 really gives two logs.
-        string why;
-        Check(x.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
-        x.Tick(x.ActionSeconds(tree) + 0.01);
-        Check(x.State.Bank.Count("log_normal") >= 2, "a chop at 99 gives two logs: " + x.State.Bank.Count("log_normal"));
+        Check(Math.Abs(x.ExtraChance(tree) - 0.098) < 1e-9, "proficiency 99: +9.8%: " + x.ExtraChance(tree));
+        Check(x.RollExtra(tree, new FixedRng { Value = 0.99 }) == 0 && x.RollExtra(tree, new FixedRng { Value = 0 }) == 1, "a roll for one more");
     }
 
     /// <summary>
@@ -1316,21 +1323,21 @@ static partial class Tests
         Check(GameRules.GatherAhead > 1, "gathering stays ahead");
         var shrimp = content.Node("cooking", "cook_shrimp");
         Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
-        // Smelting keeps its written times (2-9s), not paced off mining: copper 2s, bronze 4s, steel 6s, astralite 9s.
+        // Smelting keeps its written times (2.9-13s), not paced off mining: copper 2.9s, bronze 5.8s, steel 8.65s, astralite 13s.
         foreach (var m in new[] { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" })
         {
             double t = content.Node("smithing", "smelt_" + m).ActionSeconds;
-            Check(t >= 2 && t <= 9, m + " bar takes " + t + "s");
+            Check(t >= 2.9 && t <= 13, m + " bar takes " + t + "s");
         }
-        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 4.0 && content.Node("smithing", "smelt_steel").ActionSeconds == 6.0
-            && content.Node("smithing", "smelt_astralite").ActionSeconds == 9.0, "bronze 4s, steel 6s, astralite 9s");
+        Check(content.Node("smithing", "smelt_bronze").ActionSeconds == 5.8 && content.Node("smithing", "smelt_steel").ActionSeconds == 8.65
+            && content.Node("smithing", "smelt_astralite").ActionSeconds == 13.0, "bronze 5.8s, steel 8.65s, astralite 13s");
         // Kitchen pace: every dish follows one level curve whatever its ingredients (farm and pen produce too), potions
         // take 10-30s, and teas keep their written 2-4.4s, each tier a little longer than the last.
         double lastTea = 0;
         foreach (var n in content.Skill("cooking").Nodes)
         {
             if (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")
-                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 3.4 && n.ActionSeconds <= 10.5, n.Id + " takes " + n.ActionSeconds + "s");
+                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 4.9 && n.ActionSeconds <= 15.2, n.Id + " takes " + n.ActionSeconds + "s");
             if (n.Group == "Teas")
             {
                 Check(n.ActionSeconds > lastTea && n.ActionSeconds <= 4.4, n.Id + " is a tier above the last tea: " + n.ActionSeconds + "s");

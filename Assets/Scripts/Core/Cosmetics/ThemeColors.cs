@@ -149,6 +149,8 @@ namespace Lemrov
             new Var("--scene-sky", .18, 1), new Var("--hero-wall-tint", .21, .6),
             // A node card's art area over its blurred backdrop (".themed" in skills.uss).
             new Var("--well-glass", .084, 1, .35),
+            // A card over a skill backdrop that should let it show through a little (the combat style pages).
+            new Var("--panel-glass", .096, 1, .82),
         };
         static readonly Var[] borders =
         {

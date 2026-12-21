@@ -330,49 +330,15 @@ def construction(rng):
     return img
 
 
-def melee(rng):
-    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
-    grad(d, 0, 120, "#506a88", "#a89880")
-    d.rectangle([0, 90, W, 190], fill=hexc("#4a4038"))  # arena wall
-    for x in range(0, W, 12):
-        d.rectangle([x, 84, x + 6, 90], fill=hexc("#4a4038"))
-    for x in (20, 66, 112):  # banners
-        d.rectangle([x, 96, x + 12, 136], fill=hexc("#8a2a20"))
-        d.polygon([(x, 136), (x + 12, 136), (x + 6, 142)], fill=hexc("#8a2a20"))
-    grad(d, 190, H, "#9a8060", "#6a5438")
-    return img
-
-
-def ranged(rng):
-    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
-    grad(d, 0, 160, "#80a8b8", "#c8c898")
-    hills(d, 150, 16, "#5a7a48", rng)
-    for i in range(5):
-        pine(d, rng.randint(0, W), 172, rng.randint(36, 50), hexc("#3a5a30"))
-    grad(d, 172, H, "#5a7a38", "#34501e")
-    for cx, cy, r in ((36, 190, 8), (108, 200, 10)):  # far targets
-        for k, c in ((r, "#e8dcc0"), (r * 2 // 3, "#b83a2a"), (r // 3, "#e8dcc0")):
-            d.ellipse([cx - k, cy - k, cx + k, cy + k], fill=hexc(c))
-    return img
-
-
-def magic(rng):
-    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
-    grad(d, 0, H, "#1a1640", "#2a1a3a")
-    stars(d, rng, 60, 200, "#c8c0f0")
-    glow(img, 72, 70, 30, "#8a6af0", 70)
-    d = ImageDraw.Draw(img)
-    d.rectangle([60, 80, 84, H], fill=hexc("#120e22"))  # tower
-    d.polygon([(54, 82), (90, 82), (72, 48)], fill=hexc("#120e22"))
-    d.rectangle([69, 110, 75, 118], fill=hexc("#b89af8"))
-    hills(d, 230, 10, "#100c1c", rng)
-    return img
+def arcana(rng):
+    from . import arcana as arcana_art
+    return arcana_art.portrait(rng, W, H, grad, glow, stars)
 
 
 SCENES = {
     "woodcutting": woodcutting, "mining": mining, "fishing": fishing, "foraging": foraging,
     "thieving": thieving, "sailing": sailing, "cartography": cartography, "farming": farming,
     "husbandry": barn.portrait, "smithing": smithing, "cooking": cooking, "crafting": crafting,
-    "fletching": fletching, "inscription": inscription, "devotion": devotion, "herblore": herblore,
-    "construction": construction, "melee": melee, "ranged": ranged, "magic": magic,
+    "fletching": fletching, "inscription": inscription, "devotion": devotion, "herblore": herblore, "arcana": arcana,
+    "construction": construction,
 }

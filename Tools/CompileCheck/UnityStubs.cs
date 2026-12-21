@@ -63,7 +63,13 @@ namespace UnityEngine
     public class Behaviour : Component { public bool enabled; }
     public enum CameraClearFlags { Skybox, SolidColor, Depth, Nothing }
     public class Camera : Behaviour { public CameraClearFlags clearFlags; public Color backgroundColor; }
-    public class MonoBehaviour : Behaviour { }
+    public class MonoBehaviour : Behaviour { public Coroutine StartCoroutine(System.Collections.IEnumerator r) { return null; } }
+    public class YieldInstruction { }
+    public sealed class Coroutine : YieldInstruction { }
+    public sealed class WaitForEndOfFrame : YieldInstruction { }
+    public class AsyncOperation : YieldInstruction { public bool isDone; public event Action<AsyncOperation> completed { add { } remove { } } }
+    public static class ScreenCapture { public static Texture2D CaptureScreenshotAsTexture() { return null; } }
+    public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D tex) { return null; } }
     public static class QualitySettings { public static int vSyncCount; }
     public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isEditor; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform; public static void OpenURL(string url) { }
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
@@ -136,11 +142,29 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Field)] public class SerializeField : Attribute { }
     [AttributeUsage(AttributeTargets.Class)] public class CreateAssetMenuAttribute : Attribute { public string fileName, menuName; public int order; }
     [AttributeUsage(AttributeTargets.Field)] public class TooltipAttribute : Attribute { public TooltipAttribute(string t) { } }
-    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; public static Vector2 one; public static Vector2 operator *(Vector2 v, float f) { return v; } public static Vector2 operator -(Vector2 a, Vector2 b) { return new Vector2(a.x - b.x, a.y - b.y); } public static Vector2 operator +(Vector2 a, Vector2 b) { return new Vector2(a.x + b.x, a.y + b.y); } public static Vector2 operator /(Vector2 v, float f) { return new Vector2(v.x / f, v.y / f); } public float magnitude { get { return (float)Math.Sqrt(x * x + y * y); } } }
+    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; public static Vector2 one; public static Vector2 operator *(Vector2 v, float f) { return v; } public static Vector2 operator -(Vector2 a, Vector2 b) { return new Vector2(a.x - b.x, a.y - b.y); } public static Vector2 operator +(Vector2 a, Vector2 b) { return new Vector2(a.x + b.x, a.y + b.y); } public static Vector2 operator /(Vector2 v, float f) { return new Vector2(v.x / f, v.y / f); } public float magnitude { get { return (float)Math.Sqrt(x * x + y * y); } } public static float Distance(Vector2 a, Vector2 b) { return (a - b).magnitude; } public static Vector2 Lerp(Vector2 a, Vector2 b, float t) { return a; } public static Vector2 LerpUnclamped(Vector2 a, Vector2 b, float t) { return a; } }
     public enum CursorMode { Auto, ForceSoftware }
     public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
-    public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMin { get { return x; } } public float yMin { get { return y; } } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } public Vector2 position { get { return new Vector2(x, y); } } public Vector2 center { get { return new Vector2(x + width / 2, y + height / 2); } } public static bool operator ==(Rect a, Rect b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; } public static bool operator !=(Rect a, Rect b) { return !(a == b); } public override bool Equals(object o) { return o is Rect && this == (Rect)o; } public override int GetHashCode() { return 0; } }
+    public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMin { get { return x; } } public float yMin { get { return y; } } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } public Vector2 position { get { return new Vector2(x, y); } } public Vector2 center { get { return new Vector2(x + width / 2, y + height / 2); } } public static Rect MinMaxRect(float x0, float y0, float x1, float y1) { return new Rect(x0, y0, x1 - x0, y1 - y0); } public static bool operator ==(Rect a, Rect b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; } public static bool operator !=(Rect a, Rect b) { return !(a == b); } public override bool Equals(object o) { return o is Rect && this == (Rect)o; } public override int GetHashCode() { return 0; } }
     public struct Vector3 { public float x, y, z; public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; } public static Vector3 Lerp(Vector3 a, Vector3 b, float t) { return a; } public static bool operator ==(Vector3 a, Vector3 b) { return a.x == b.x && a.y == b.y && a.z == b.z; } public static bool operator !=(Vector3 a, Vector3 b) { return !(a == b); } public override bool Equals(object o) { return false; } public override int GetHashCode() { return 0; } public static Vector3 operator *(Vector3 a, float d) { return new Vector3(a.x * d, a.y * d, a.z * d); } public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
+}
+namespace UnityEngine.Networking
+{
+    public interface IMultipartFormSection { }
+    public class MultipartFormDataSection : IMultipartFormSection { public MultipartFormDataSection(string name, string data) { } }
+    public class MultipartFormFileSection : IMultipartFormSection { public MultipartFormFileSection(string name, byte[] data, string fileName, string contentType) { } }
+    public class UnityWebRequestAsyncOperation : AsyncOperation { }
+    public class UnityWebRequest : IDisposable
+    {
+        public enum Result { InProgress, Success, ConnectionError, ProtocolError, DataProcessingError }
+        public static UnityWebRequest Post(string uri, System.Collections.Generic.List<IMultipartFormSection> form) { return new UnityWebRequest(); }
+        public int timeout;
+        public Result result;
+        public long responseCode;
+        public string error;
+        public UnityWebRequestAsyncOperation SendWebRequest() { return new UnityWebRequestAsyncOperation(); }
+        public void Dispose() { }
+    }
 }
 namespace UnityEngine.Events
 {
@@ -151,6 +175,7 @@ namespace UnityEngine.UIElements
 {
     public struct Cursor { }
     public enum DisplayStyle { Flex, None }
+    public enum Visibility { Visible, Hidden }
     public enum PickingMode { Position, Ignore }
     public enum ScrollViewMode { Vertical, Horizontal, VerticalAndHorizontal }
     public enum PanelScaleMode { ConstantPixelSize, ConstantPhysicalSize, ScaleWithScreenSize }
@@ -183,6 +208,7 @@ namespace UnityEngine.UIElements
         public StyleScale scale;
         public StyleRotate rotate;
         public StyleEnum<DisplayStyle> display;
+        public StyleEnum<Visibility> visibility;
         public StyleEnum<Position> position;
         public StyleBackground backgroundImage;
         public StyleBackgroundSize backgroundSize;
@@ -204,6 +230,12 @@ namespace UnityEngine.UIElements
     public interface IEventHandler { }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { public Vector3 position, localPosition; }
+    public class ChangeEvent<T> : EventBase<ChangeEvent<T>> { public T previousValue, newValue; }
+    public interface INotifyValueChanged<T> { T value { get; set; } }
+    public static class INotifyValueChangedExtensions
+    {
+        public static bool RegisterValueChangedCallback<T>(this INotifyValueChanged<T> control, EventCallback<ChangeEvent<T>> callback) { return true; }
+    }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; public Vector2 localMousePosition; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position, localPosition; public string pointerType; public int button; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position, localPosition; public int pressedButtons; }
@@ -286,7 +318,7 @@ namespace UnityEngine.UIElements
         public Rect worldBound;
         public Vector2 WorldToLocal(Vector2 p) { return p; }
     }
-    public class TextElement : VisualElement { public string text; }
+    public class TextElement : VisualElement { public string text; public bool enableRichText; }
     public struct UQueryState<T> where T : VisualElement { public void ForEach(Action<T> f) { } }
     public class UQueryBuilder<T> where T : VisualElement { public void ForEach(Action<T> f) { } public UQueryState<T> Build() { return new UQueryState<T>(); } }
     public static class UQueryExtensions
@@ -296,7 +328,7 @@ namespace UnityEngine.UIElements
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
     public interface ITextEdition { string placeholder { get; set; } bool hidePlaceholderOnFocus { get; set; } }
-    public class TextField : VisualElement { public string value; public int maxLength; public ITextEdition textEdition; }
+    public class TextField : VisualElement, INotifyValueChanged<string> { public string value { get; set; } public int maxLength; public bool multiline; public ITextEdition textEdition; }
     // No ScrollView on purpose: scrolling lists use Carousel (no scrollbars), so using one fails this check.
     public class PanelSettings : ScriptableObject
     {
@@ -350,7 +382,8 @@ namespace UnityEditor
 {
     public sealed class MenuItem : System.Attribute { public MenuItem(string path) { } }
     public static class EditorApplication { public static void Exit(int code) { } public static System.Action delayCall; }
-    public static class AssetDatabase { public static bool DeleteAsset(string path) { return false; } }
+    public static class AssetDatabase { public static bool DeleteAsset(string path) { return false; } public static void ImportAsset(string path) { } }
+    [System.AttributeUsage(System.AttributeTargets.Class)] public sealed class InitializeOnLoadAttribute : System.Attribute { }
     public enum BuildTarget { WebGL, Android, iOS }
     [System.Flags] public enum BuildOptions { None = 0 }
     public struct BuildPlayerOptions
@@ -379,6 +412,12 @@ namespace UnityEditor.Build.Reporting
     public enum BuildResult { Unknown, Succeeded, Failed, Cancelled }
     public struct BuildSummary { public BuildResult result; public int totalErrors; }
     public class BuildReport { public BuildSummary summary; }
+}
+
+namespace UnityEditor.Build
+{
+    public interface IOrderedCallback { int callbackOrder { get; } }
+    public interface IPreprocessBuildWithReport : IOrderedCallback { void OnPreprocessBuild(Reporting.BuildReport report); }
 }
 
 namespace UnityEditor.SceneManagement

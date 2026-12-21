@@ -292,6 +292,8 @@ namespace Lemrov
         public EdgeSite Edge;
         /// <summary>Construction: a one-time repair of the Abandoned Shack (1..Shack.RepairCount, done in order; Shack.cs). 0 for most nodes.</summary>
         public int Repair;
+        /// <summary>Arcana: a well (Wells.cs): each cast fills its store instead of giving items. Null for most nodes.</summary>
+        public WellDef Well;
 
         public NodeDef()
         {
@@ -403,13 +405,14 @@ namespace Lemrov
         }
 
         /// <summary>Gathering only: extra resource chance from node proficiency (GameRules.ExtraPerProficiency a level above 1,
-        /// +50% at 99). Recipes get <see cref="PreserveChance"/> instead.</summary>
+        /// +9.8% at 99). Recipes get <see cref="PreserveChance"/> instead.</summary>
         public static double ExtraChance(int proficiencyLevel) { return Math.Max(0, proficiencyLevel - 1) * GameRules.ExtraPerProficiency; }
 
-        /// <summary>Processing only: chance to keep the inputs, from proficiency 50 (up to 20% at 99).</summary>
+        /// <summary>Processing only: chance to keep the inputs, from proficiency 50 (GameRules.PreservePerProficiency a
+        /// level, 5% at 99).</summary>
         public static double PreserveChance(int proficiencyLevel)
         {
-            return proficiencyLevel < 50 ? 0 : (proficiencyLevel - 49) * 0.004;
+            return proficiencyLevel < 50 ? 0 : (proficiencyLevel - 49) * GameRules.PreservePerProficiency;
         }
 
         /// <summary>Levels where a step bonus unlocks (action time; keeping materials starts at 50).</summary>
@@ -430,18 +433,18 @@ namespace Lemrov
             return n == 0 ? 0 : (int)(gained * 100 / (98L * n));
         }
 
-        /// <summary>Unlocks from a skill's overall proficiency (<see cref="SkillPercent"/>), lowest first. Each adds to the
-        /// whole skill once reached; same kinds stack.</summary>
+        /// <summary>Unlocks from a skill's overall proficiency (<see cref="SkillPercent"/>), lowest first (two can share a
+        /// percent). Each adds to the whole skill once reached; same kinds stack.</summary>
         public static readonly SkillUnlock[] SkillUnlocks =
         {
             new SkillUnlock(5, SkillUnlockKind.Xp, 0.02),
-            new SkillUnlock(10, SkillUnlockKind.Yield, 0.01),
             new SkillUnlock(25, SkillUnlockKind.Speed, 0.05),
             new SkillUnlock(40, SkillUnlockKind.Xp, 0.05),
             new SkillUnlock(50, SkillUnlockKind.Yield, 0.02),
             new SkillUnlock(75, SkillUnlockKind.Speed, 0.05),
-            new SkillUnlock(90, SkillUnlockKind.Yield, 0.03),
+            new SkillUnlock(75, SkillUnlockKind.Yield, 0.03),
             new SkillUnlock(100, SkillUnlockKind.Xp, 0.10),
+            new SkillUnlock(100, SkillUnlockKind.Yield, 0.05),
         };
 
         /// <summary>The total bonus of one kind a skill at <paramref name="percent"/> proficiency has unlocked (0.07 = +7%).</summary>
@@ -472,7 +475,7 @@ namespace Lemrov
             return 0;
         }
 
-        /// <summary>What you have now: "−5% time · 17.5% extra" (gathering) or "−5% time · 2% keep" (recipes), or "No bonus yet".</summary>
+        /// <summary>What you have now: "−5% time · 3.4% extra" (gathering) or "−10% time · 0.5% keep" (recipes), or "No bonus yet".</summary>
         public static string Benefits(int proficiencyLevel, bool processing)
         {
             var parts = new List<string>();

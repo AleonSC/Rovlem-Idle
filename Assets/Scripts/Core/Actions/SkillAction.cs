@@ -204,6 +204,8 @@ namespace Lemrov
         {
             if (PenSlot >= 0) { CompleteTend(fromClick); return; }
             if (!Game.HasInputs(Node)) { Game.StopAction("Out of materials"); return; }
+            string full = Game.WellFullReason(Node); // Arcana: no room left in the store
+            if (full != null) { Game.StopAction(full); return; }
 
             int proficiency = ProficiencyLevel;
             double share = Game.XpShare(Node); // workers add items, not XP
@@ -255,6 +257,8 @@ namespace Lemrov
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
             if (Node.Repair > 0) Game.RepairShack(Node, info); // Construction: one of the shack's repairs
             if (Node.Edge != EdgeSite.None) Game.EdgeTry(Node, info); // the ice wall or the firmament: a remark (before CountAction)
+            if (Node.Well != null) Game.FillWell(Node); // Arcana: the cast fills its store
+            else Game.DrinkWells(Node); // a well helping this action gives up a unit
 
             Game.CountAction(Node, info.Doubled, info.Junk);
             Game.AddXp(Skill.Id, info.Xp);
@@ -269,6 +273,7 @@ namespace Lemrov
 
             if (info.Repaired) Game.StopAction("Repaired"); // a repair is done once
             else if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
+            else if (Game.WellFullReason(Node) != null) Game.StopAction(Game.WellFullReason(Node));
             else if (info.Charted || info.PoiExplored)
                 Game.MapMoveOn(Node, info.Charted); // Cartography: the tile queue, else auto explore (off: stop)
         }

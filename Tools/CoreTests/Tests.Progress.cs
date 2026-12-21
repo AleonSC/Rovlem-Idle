@@ -247,7 +247,7 @@ static partial class Tests
         var w = h.Window(g.State, content, 3600);
         int wc = h.SkillIndex("woodcutting");
         double xph = History.PerHour(w, smp => smp.Xp[wc]);
-        Check(xph > 9000 && xph < 13000, "woodcutting xp/h about 12K: " + xph);
+        Check(xph > 10000 && xph < 14000, "woodcutting xp/h about 12-13K: " + xph);
         Check(w[w.Count - 1].Xp[wc] == g.State.Skill("woodcutting").Xp, "window ends at the live value");
         // Offline time counts and the cap keeps a week.
         OfflineProgress.Apply(g, 3 * 3600);
@@ -274,14 +274,14 @@ static partial class Tests
         var g = NewGame();
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
-        g.Tick(22.5);
+        g.Tick(content.Node("woodcutting", "tree_normal").ActionSeconds * 10); // 10 chops
         g.ActiveClick();
         var st = g.State.Stats;
         Check(st.Get(Stat.SkillActions("woodcutting")) == 10, "10 actions: " + st.Get(Stat.SkillActions("woodcutting")));
         Check(st.Get(Stat.NodeActions("tree_normal")) == 10, "node actions");
-        Check(Math.Abs(st.Get(Stat.SkillSeconds("woodcutting")) - 22.5) < 1e-9, "22.5s trained");
+        Check(Math.Abs(st.Get(Stat.SkillSeconds("woodcutting")) - content.Node("woodcutting", "tree_normal").ActionSeconds * 10) < 1e-9, "10 chops' time trained");
         Check(st.Get(Stat.ItemGained("log_normal")) == g.State.Bank.Count("log_normal"), "logs gained = bank");
-        Check(st.Get(Stat.SkillXp("woodcutting")) == 80, "xp stat");
+        Check(Math.Abs(st.Get(Stat.SkillXp("woodcutting")) - content.Node("woodcutting", "tree_normal").Xp * 10) < 1e-6, "xp stat");
         Check(st.Get(Stat.SkillClicks("woodcutting")) == 1, "click counted");
         g.SellItem("log_normal", 2);
         Check(st.Get(Stat.ItemSold("log_normal")) == 2 && st.Get(Stat.CoinsFromSales) == 2, "sales");
@@ -304,7 +304,7 @@ static partial class Tests
         Check(c0.Pets.Total == content.PetList.Count && c0.Monsters.Total == content.MonsterList.Count, "totals");
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
-        g.Tick(3);
+        g.Tick(4); // one chop
         g.SellItem("log_normal", 100);
         var c1 = Completion.Of(content, g.State);
         Check(Completion.HasItem(g.State, "log_normal") && !g.State.Bank.Has("log_normal"), "found stays after selling");
@@ -345,16 +345,16 @@ static partial class Tests
         g.PetFound += p => found = p;
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
-        g.Tick(3);
+        g.Tick(4); // one chop
         Check(found != null && found.Id == "pet_woodcutting", "woodcutting drops the woodcutting pet");
         var rec = g.State.Pets["pet_woodcutting"];
-        Check(rec.FoundUtc == T0 && rec.SkillActions == 1 && Math.Abs(rec.SkillSeconds - 3) < 1e-9 && !rec.FoundOffline, "record");
+        Check(rec.FoundUtc == T0 && rec.SkillActions == 1 && Math.Abs(rec.SkillSeconds - 4) < 1e-9 && !rec.FoundOffline, "record");
         Check(g.State.Stats.Get(Stat.PetsFound) == 1, "pets stat");
         double xp = g.State.Skill("woodcutting").Xp;
         found = null;
         g.Tick(3);
         Check(found == null, "never drops twice");
-        Check(Math.Abs(g.State.Skill("woodcutting").Xp - xp - 8 * 1.03) < 1e-9, "+3% woodcutting xp after");
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - xp - content.Node("woodcutting", "tree_normal").Xp * 1.03) < 1e-9, "+3% woodcutting xp after");
         Check(g.State.Pets.Count == 1, "only its own skill's pet");
     }
 

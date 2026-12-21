@@ -48,7 +48,7 @@ namespace Lemrov
                 if (explain)
                 {
                     var sk = Content.Skill(skillId);
-                    reason = sk.HasRanks ? "Requires " + sk.Ranks[Ranks.Practitioner].Name + " rank" : "Requires " + sk.Name + " level " + Ranks.PractitionerLevel;
+                    reason = sk.HasRanks ? Ranks.Lock(Content, sk.Ranks[Ranks.Practitioner]) : "Requires " + sk.Name + " level " + Ranks.PractitionerLevel;
                 }
                 return false;
             }

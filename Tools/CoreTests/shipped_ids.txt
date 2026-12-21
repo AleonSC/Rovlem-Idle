@@ -1,5 +1,8 @@
 # Every id saves can store. Tools/CoreTests/run.sh fails if one disappears (CONTENT_RULES.md).
 # New content: run Tools/CoreTests/run.sh --update-shipped and commit this file.
+achievement act_arcana_100
+achievement act_arcana_1000
+achievement act_arcana_10000
 achievement act_cartography_100
 achievement act_cartography_1000
 achievement act_cartography_10000
@@ -79,6 +82,11 @@ achievement kills_10
 achievement kills_100
 achievement kills_1000
 achievement kills_10000
+achievement lvl_arcana_10
+achievement lvl_arcana_25
+achievement lvl_arcana_50
+achievement lvl_arcana_75
+achievement lvl_arcana_99
 achievement lvl_cartography_10
 achievement lvl_cartography_25
 achievement lvl_cartography_50
@@ -297,6 +305,7 @@ item apprentice_hat
 item apprentice_robe_bottom
 item apprentice_robe_top
 item arcane_hat
+item arcane_lectern
 item arcane_robe_bottom
 item arcane_robe_top
 item archmage_hat
@@ -461,6 +470,7 @@ item frostfur_coif
 item frostplate
 item glazed_moonray
 item glimmerfin
+item gloves_arcana
 item gloves_cartography
 item gloves_construction
 item gloves_cooking
@@ -623,6 +633,7 @@ item ore_skyshard
 item ore_starsteel
 item ore_tin
 item ore_titanium
+item outfit_arcana
 item outfit_cartography
 item outfit_construction
 item outfit_cooking
@@ -998,6 +1009,11 @@ node butcher_sheep
 node butcher_yak
 node cabbage_patch
 node carry_hay
+node cast_fair_winds
+node cast_hydrate_plots
+node cast_kindle_forge
+node cast_quicken_roots
+node cast_scrying
 node charcoal_patch
 node cherry_tree
 node chest_farmhouse
@@ -1055,6 +1071,7 @@ node craft_apprentice_hat
 node craft_apprentice_robe_bottom
 node craft_apprentice_robe_top
 node craft_arcane_hat
+node craft_arcane_lectern
 node craft_arcane_robe_bottom
 node craft_arcane_robe_top
 node craft_archmage_hat
@@ -1466,6 +1483,12 @@ node survey_troll_hills
 node survey_whitepeaks
 node thyme_planter
 node till_soil
+node transmute_bones_compost
+node transmute_copper_tin
+node transmute_iron_silver
+node transmute_logs_coal
+node transmute_sand_glass
+node transmute_silver_gold
 node tree_birch
 node tree_elderwood
 node tree_ironwood
@@ -1480,6 +1503,7 @@ node tree_yew
 node wheat_field
 node white_bison
 node yak
+pet pet_arcana
 pet pet_cartography
 pet pet_construction
 pet pet_cooking
@@ -1507,6 +1531,7 @@ quest beyond_the_tear
 quest hen_thief
 quest lantern_in_the_reeds
 quest the_hollow_star
+skill arcana
 skill cartography
 skill construction
 skill cooking
@@ -1578,6 +1603,21 @@ talent ranged_piercing_shots
 talent ranged_rapid_fire
 talent ranged_scavenger
 talent ranged_steady_aim
+upgrade arcana_abundance
+upgrade arcana_drill
+upgrade arcana_knowhow
+upgrade arcana_surplus
+upgrade arcana_thrift
+upgrade arcana_tool_bronze
+upgrade arcana_tool_duskite
+upgrade arcana_tool_iron
+upgrade arcana_tool_starsteel
+upgrade arcana_tool_steel
+upgrade arcana_treatise
+upgrade arcana_worker2
+upgrade arcana_worker3
+upgrade arcana_worker4
+upgrade arcana_worker5
 upgrade cartography_drill
 upgrade cartography_flags
 upgrade cartography_foreman

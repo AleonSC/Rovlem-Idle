@@ -1,0 +1,146 @@
+using System;
+using UnityEngine.UIElements;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// "Living light" backdrops (Settings.LivingBackdrops; Tools/ArtGen living_backdrops.py): a skill's own scene drawn
+    /// as one whole-scene loop (Art/BackdropFx "&lt;skill&gt;_living", tall "&lt;skill&gt;_living_portrait"; card blurs
+    /// in Art/LivingBackdrops). Woodcutting, Foraging, Fishing, Mining and Fletching have one (and each fishing spot's water and each tree's forest, SkillPanel.LivingSpots); Farming and Husbandry have one per
+    /// time of day instead (living_looks.py), cross-faded by the hour (LivingLooks). The loop plays on its own layer over the
+    /// scene layers (Fishing's under them, under the fish); while it is on, the base scene layer is clear (so no pixel is drawn twice under the backdrop's opacity),
+    /// a node's own scene still cross-fades in while you work it and the loop fades out with the same timing. The
+    /// setting swaps live, change-only, and the still art stays as it is.
+    /// </summary>
+    public sealed partial class SkillPanel
+    {
+        VisualElement livingLayer, livingTallHost;
+        BackdropFx livingFx, livingTallFx;
+        LivingLooks livingLooks;
+        const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
+        UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
+        int livingShown = -1;
+        float livingVis = 1f, livingOpacity = -1f;
+        static UnityEngine.Texture2D clearTex;
+
+        /// <summary>A skill without node scenes is showing its living loop: its still backdrop (and the still's own fx,
+        /// which then don't tick) is hidden.</summary>
+        bool LivingHidesStill { get { return HasLiving && sceneLayers == null && livingShown == 1; } }
+
+        bool HasLiving { get { return livingFx != null || livingLooks != null; } }
+
+        /// <summary>A 1x1 clear texture: the base scene layer while the living loop shows over it.</summary>
+        static UnityEngine.Texture2D ClearTex
+        {
+            get
+            {
+                if (clearTex == null)
+                {
+                    clearTex = new UnityEngine.Texture2D(1, 1, UnityEngine.TextureFormat.RGBA32, false);
+                    clearTex.SetPixels32(new[] { new UnityEngine.Color32(0, 0, 0, 0) });
+                    clearTex.Apply(false);
+                }
+                return clearTex;
+            }
+        }
+
+        /// <summary>From BuildNodeArea once the scene layers, the tall scene and the blurs exist: adds the loop's layers
+        /// when the skill has living art (nothing otherwise).</summary>
+        void BuildLiving(UnityEngine.Texture2D tallTex)
+        {
+            if (backdrop == null) return;
+            var layer = Ui.Div("node-backdrop", "living-backdrop");
+            layer.pickingMode = PickingMode.Ignore;
+            livingFx = BackdropFx.For(layer, skill.Id + "_living");
+            if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry, Cooking: one per look
+            if (!HasLiving) return;
+            livingLayer = layer;
+            BuildLivingSpots(); // Fishing's spots and Woodcutting's trees as loops too (SkillPanel.LivingSpots)
+            // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
+            // A skill without node scenes (Mining, Fletching, Farming, Husbandry, Cooking): just over the still backdrop, which hides while the loop shows.
+            int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
+                : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
+            nodeArea.Insert(at, livingLayer);
+            stillTex = backdropTex;
+            stillBlurTex = blurTex;
+            livingBlurTex = Art.Load("LivingBackdrops", skill.Id + "_blur");
+            if (livingBlurTex != null) livingBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
+            if (tallBackdrop != null)
+            {
+                var host = Ui.Div("living-tall-host");
+                host.pickingMode = PickingMode.Ignore;
+                livingTallFx = BackdropFx.For(host, skill.Id + "_living_portrait");
+                if (livingTallFx != null)
+                {
+                    livingTallHost = host;
+                    tallBackdrop.Add(host);
+                    stillTallTex = tallTex;
+                    stillTallBlurTex = tallBlurTex;
+                    livingTallBlurTex = Art.Load("LivingBackdrops", skill.Id + "_tall_blur");
+                    if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
+                }
+            }
+        }
+
+        /// <summary>Per frame, before the node scene's fade: swaps between the still and the living scene when the
+        /// setting changes, fades the loop out while a node's own scene shows (and back), and plays it.</summary>
+        void RefreshLiving()
+        {
+            if (!HasLiving) return;
+            int on = Settings.LivingBackdrops ? 1 : 0;
+            if (on != livingShown)
+            {
+                livingShown = on;
+                backdropTex = on == 1 ? ClearTex : stillTex;
+                blurTex = on == 1 && livingBlurTex != null ? livingBlurTex : stillBlurTex;
+                if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's cart, the farm, the barn's) hide
+                {
+                    backdrop.style.visibility = on == 1 ? Visibility.Hidden : Visibility.Visible;
+                    foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
+                }
+                else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
+                {
+                    sceneLayers[sceneOn].style.backgroundImage = new StyleBackground(backdropTex);
+                    foreach (var b in blurs) Layer(b, sceneOn).style.backgroundImage = new StyleBackground(blurTex);
+                }
+                if (livingTallHost != null)
+                {
+                    tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
+                    tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
+                    foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
+                }
+                ShowSpotLoop(sceneOn, sceneNode);
+                ShowSpotLoop(1 - sceneOn, null);
+                livingVis = sceneNode == null ? 1f : 0f;
+                livingOpacity = -1f;
+            }
+            bool shown = on == 1 && backdropShown == 1;
+            Ui.Show(livingLayer, shown);
+            if (livingTallHost != null) Ui.Show(livingTallHost, shown);
+            if (!shown) return;
+            float dt = UnityEngine.Time.unscaledDeltaTime;
+            float target = sceneNode == null ? 1f : 0f;
+            float step = Math.Min(dt, 0.1f) / SceneFadeSeconds;
+            livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
+            float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
+            float a = (farm != null ? FarmOpacity : BackdropOpacity) * k;
+            if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
+            try
+            {
+                if (k > 0f && livingFx != null) livingFx.Tick(dt);
+                if (livingLooks != null) livingLooks.Tick(dt);
+                if (livingTallFx != null) livingTallFx.Tick(dt);
+                TickSpotLoops(dt);
+            }
+            catch (Exception e) { UiRoot.Report(e); }
+        }
+
+        /// <summary>The hour's light on the loops, as on the scene layers (LightWater).</summary>
+        void TintLiving(UnityEngine.Color tint)
+        {
+            if (livingFx != null) livingFx.Tint(tint);
+            if (livingTallFx != null) livingTallFx.Tint(tint);
+            TintSpotLoops(tint);
+        }
+    }
+}

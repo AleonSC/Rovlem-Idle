@@ -63,7 +63,8 @@ namespace Lemrov
             if (node.Pyre != null) blessed *= 1 + LitIncense().Speed; // Devotion: Thyme incense
             double skillProf = 1 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Speed);
             if (!node.Plot && !node.Animal) skillProf *= 1 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Speed); // a skilling potion (crops grow on their own)
-            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
+            double wells = 1 + Wells.SpeedBonus(Content, State, node); // Arcana: a well holding some (Kindle the Forge, Fair Winds...)
+            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * wells * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
         /// <summary>
@@ -127,24 +128,20 @@ namespace Lemrov
                 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Keep));
         }
 
-        /// <summary>True for a node that gathers (no inputs, or a farm plot): skill level and proficiency give it extra
+        /// <summary>True for a node that gathers (no inputs, or a farm plot): its proficiency gives it extra
         /// resources. Recipes get keep-materials from proficiency instead.</summary>
         public static bool Gathers(NodeDef node) { return node.Inputs.Count == 0 || node.Plot || node.Animal; }
 
         /// <summary>
-        /// Extra resource chance, with no cap (<see cref="RollExtra"/>): on gathering nodes skill level and proficiency
-        /// (GameRules.ExtraPerLevel / ExtraPerProficiency), then for any node the shop's Surplus, the skill's proficiency unlocks, gloves, devotion and
+        /// Extra resource chance, with no cap (<see cref="RollExtra"/>): on gathering nodes the node's proficiency
+        /// (GameRules.ExtraPerProficiency; skill level gives none), then for any node the shop's Surplus, the skill's proficiency unlocks, gloves, devotion and
         /// thieving stealth. A new source of extra resources adds here, so the balance tests see it.
         /// </summary>
         public double ExtraChance(NodeDef node)
         {
             if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no proficiency)
             double e = 0;
-            if (Gathers(node))
-            {
-                e += Math.Max(0, State.Level(node.SkillId) - 1) * GameRules.ExtraPerLevel;
-                e += Proficiency.ExtraChance(State.Skill(node.SkillId).ProficiencyLevel(node.Id));
-            }
+            if (Gathers(node)) e += Proficiency.ExtraChance(State.Skill(node.SkillId).ProficiencyLevel(node.Id));
             // The shop's Surplus is for recipes: Cartography's Drafting Table helps the Map table, not its surveys.
             double surplus = node.Inputs.Count > 0 || Content.Skill(node.SkillId).Kind == SkillKind.Processing ? Boosts(node.SkillId).ExtraChance : 0;
             return e + surplus + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)

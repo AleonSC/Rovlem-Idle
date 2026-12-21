@@ -16,8 +16,7 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class BackdropFx
     {
-        const int SceneH = 150; // Tools/ArtGen backdrop_kit H
-        int SceneW = 432; // backdrop_kit W, or the spec's "scene" line (Smithing's is wider)
+        int SceneW = 432, SceneH = 150; // backdrop_kit W, H, or the spec's "scene" line (Smithing's is wider; the style loops' portrait ones tall)
         const int TwinklePx = 5, CartPx = 26; // frame sizes of the twinkle and minecart strips
         const float TwinkleFps = 12f, TwinkleWaitMin = 3f, TwinkleWaitMax = 12f;
         const float CartPxPerSec = 14f, CartWaitMin = 25f, CartWaitMax = 60f, CartFirstMin = 4f, CartFirstMax = 15f;
@@ -105,7 +104,7 @@ namespace Lemrov.Unity.UI
                     cartWait = Rand(CartFirstMin, CartFirstMax);
                 }
                 else if (p[0] == "lamp") lamps.Add(int.Parse(p[1]));
-                else if (p[0] == "scene") SceneW = int.Parse(p[1]);
+                else if (p[0] == "scene") { SceneW = int.Parse(p[1]); if (p.Length >= 3) SceneH = int.Parse(p[2]); }
                 else if (p[0] == "embers" && p.Length >= 7)
                 {
                     emberX0 = int.Parse(p[2]); emberX1 = int.Parse(p[3]); emberFrom = int.Parse(p[4]); emberTo = int.Parse(p[5]);
@@ -202,6 +201,13 @@ namespace Lemrov.Unity.UI
             if (dayTint != null) TintByHour();
         }
 
+        /// <summary>Puts every loop at this many seconds into its round (LivingLooks: the looks it cross-fades between
+        /// play on one clock, so their animals line up).</summary>
+        public void SeekLoops(float seconds)
+        {
+            foreach (var l in loops) l.El.Seek(seconds);
+        }
+
         /// <summary>The loops and walkers in the hour's light: the daytint colours blended at DayLight's key hours (day and
         /// night off: the day look), in 1/64 steps so they are restyled only when it changes.</summary>
         void TintByHour()
@@ -291,6 +297,16 @@ namespace Lemrov.Unity.UI
 
         /// <summary>The backdrop draws its scene at <paramref name="scale"/> with its left edge at <paramref name="left"/>
         /// (element px), still bottom-aligned: SkillPanel.AlignLavaShaft. Until called, USS cover is assumed.</summary>
+        /// <summary>Tints the loops and walkers with a colour from outside (SkillPanel.LightWater gives the living light
+        /// loops the hour's tint, as the still scene behind them gets). Change-only; a spec's daytint, if any, wins.</summary>
+        public void Tint(Color tint)
+        {
+            if (dayTint != null || tint == tintShown) return;
+            tintShown = tint;
+            foreach (var l in loops) l.El.style.unityBackgroundImageTintColor = tint;
+            foreach (var w in walkers) w.El.style.unityBackgroundImageTintColor = tint;
+        }
+
         public void Place(float scale, float left)
         {
             placedScale = scale;

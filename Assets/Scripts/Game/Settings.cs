@@ -13,7 +13,7 @@ namespace Lemrov.Unity
         public static event Action Changed;
 
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
-        static bool tips, fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, seeThroughPopups, muted, allowPortrait, gainTrayDocked, gainTrayMin;
+        static bool tips, fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, livingBackdrops, seeThroughPopups, muted, allowPortrait, gainTrayDocked, gainTrayMin, showFeedback;
         static float gainTrayX, gainTrayY;
         static float magnifierX, magnifierY, magnifierW, magnifierH, magnifierZoom;
         static float masterVolume, musicVolume, sfxVolume;
@@ -27,6 +27,8 @@ namespace Lemrov.Unity
         public static bool QueueToasts { get { return queueToasts; } set { queueToasts = value; Set("queueToasts", value); } }
         /// <summary>Toasts are faded and click-through instead of tap/swipe-to-dismiss.</summary>
         public static bool SeeThroughPopups { get { return seeThroughPopups; } set { seeThroughPopups = value; Set("seeThroughPopups", value); } }
+        /// <summary>The Feedback button by Settings (only in builds with a webhook, <see cref="Feedback.Available"/>; on by default).</summary>
+        public static bool ShowFeedback { get { return showFeedback; } set { showFeedback = value; Set("showFeedback", value); } }
         public static bool LootPopups { get { return lootPopups; } set { lootPopups = value; Set("lootPopups", value); } }
         /// <summary>"+7 xp" rising over a skill's scene on each action (on by default).</summary>
         public static bool XpPopups { get { return xpPopups; } set { xpPopups = value; Set("xpPopups", value); } }
@@ -40,6 +42,9 @@ namespace Lemrov.Unity
         public static bool LevelTiers { get { return levelTiers; } set { levelTiers = value; Set("levelTiers", value); } }
         /// <summary>A themed scene behind each skill's node list, with see-through cards (on by default). Off: a plain panel.</summary>
         public static bool SkillBackdrops { get { return skillBackdrops; } set { skillBackdrops = value; Set("skillBackdrops", value); } }
+        /// <summary>"Living light" backdrops where a skill has one (Woodcutting, Foraging): the whole scene lit and moving
+        /// (SkillPanel, Art/LivingBackdrops). Off by default: the usual still scene.</summary>
+        public static bool LivingBackdrops { get { return livingBackdrops; } set { livingBackdrops = value; Set("livingBackdrops", value); } }
         /// <summary>Portrait only (landscape uses the Gains tray). Corner for item pop-ups (default 4): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
         public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, GainPopupCorners.Length - 1); PlayerPrefs.SetInt(Key("gainPopupPos"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
         /// <summary>Day and night on the work scenes (DayNight): 0 the device's clock (default), 1 a game day of 24 minutes, 2 off (always as drawn).</summary>
@@ -114,7 +119,7 @@ namespace Lemrov.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "dayNight", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "livingBackdrops", "dayNight", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "showFeedback", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -130,6 +135,7 @@ namespace Lemrov.Unity
             sceneParticles = Get("sceneParticles", true);
             levelTiers = Get("levelTiers", true);
             skillBackdrops = Get("skillBackdrops", true);
+            livingBackdrops = Get("livingBackdrops", false);
             dayNight = Mathf.Clamp(PlayerPrefs.GetInt(Key("dayNight"), DayNightRealClock), 0, DayNightModes.Length - 1);
             lootPopups = Get("lootPopups", true);
             seeThroughPopups = Get("seeThroughPopups", false);
@@ -147,6 +153,7 @@ namespace Lemrov.Unity
             gainTrayY = GetF("gainTrayY", 1f);
             muted = Get("muted", false);
             allowPortrait = Get("allowPortrait", false);
+            showFeedback = Get("showFeedback", true);
             PlayerPrefs.DeleteKey(Key("lockPortrait")); // replaced by allowPortrait (landscape is now the default)
             masterVolume = GetF("masterVolume", 0.8f);
             musicVolume = GetF("musicVolume", 0.5f);

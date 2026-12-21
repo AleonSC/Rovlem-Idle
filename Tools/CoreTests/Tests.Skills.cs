@@ -64,11 +64,11 @@ static partial class Tests
         long before = g.State.Bank.Count("coins");
         Check(g.UnlockPlot(1, out why) && g.PlotUnlocked(1) && g.State.Bank.Count("coins") == before - GameRules.FarmPlotCosts[1], "unlock the second: " + why);
         g.State.Skill("farming").Xp = XpTable.XpForLevel(60);
-        Check(g.CanUnlockPlot(5) == "Requires Farmer rank", "a farmhand has no herb planters: " + g.CanUnlockPlot(5));
+        Check(g.CanUnlockPlot(5).StartsWith("Needs Farmer rank: claim it with "), "a farmhand has no herb planters: " + g.CanUnlockPlot(5));
         Check(g.CanUnlockPlot(6) != null, "nor the second before the first");
         g.State.Ranks["farming"] = Ranks.Practitioner;
         Check(g.UnlockPlot(5, out why) && g.State.Bank.Count("coins") == before - GameRules.FarmPlotCosts[1], "a Farmer opens the first planter, free: " + why);
-        Check(g.CanUnlockPlot(10) == "Requires Farm Owner rank", "a Farmer has no orchard: " + g.CanUnlockPlot(10));
+        Check(g.CanUnlockPlot(10).StartsWith("Needs Farm Owner rank: claim it with "), "a Farmer has no orchard: " + g.CanUnlockPlot(10));
         g.DevGive("mint_seed", 2);
         Check(!g.Plant(0, mint.Id, out why) && why.Contains("herb planter"), "herbs don't grow in a vegetable bed: " + why);
         Check(!g.Plant(5, potato.Id, out why) && why.Contains("vegetable bed"), "nor potatoes in a planter: " + why);
@@ -234,10 +234,10 @@ static partial class Tests
         Check(Proficiency.SkillBonus(0, SkillUnlockKind.Xp) == 0, "no unlock at 0%");
         Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Xp) - 0.17) < 1e-9, "100%: +17% xp");
         Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Speed) - 0.10) < 1e-9, "100%: +10% speed");
-        Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Yield) - 0.06) < 1e-9, "100%: +6% extra resource");
+        Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Yield) - 0.10) < 1e-9, "100%: +10% extra resource");
         Check(Proficiency.NextSkillUnlock(0).Percent == 5 && Proficiency.NextSkillUnlock(100) == null, "next unlock");
         int last = 0;
-        foreach (var u in Proficiency.SkillUnlocks) { Check(u.Percent > last && u.Percent <= 100, "unlocks ascend"); last = u.Percent; }
+        foreach (var u in Proficiency.SkillUnlocks) { Check(u.Percent >= last && u.Percent <= 100, "unlocks ascend"); last = u.Percent; }
 
         // In play: every woodcutting node at 99 makes the skill faster, doubles more and gives more XP.
         var g = NewGame();
@@ -248,7 +248,7 @@ static partial class Tests
         foreach (var x in def.Nodes) g.AddProficiencyXp("woodcutting", x.Id, XpTable.XpForLevel(99));
         Check(g.SkillProficiency("woodcutting") == 100, "all 99: 100% (cache refreshed)");
         Check(g.ActionSeconds(node) < secs * Proficiency.ActionTimeMultiplier(99) / 1.09, "speed unlocks apply: " + g.ActionSeconds(node) + " vs " + secs);
-        Check(Math.Abs(g.ExtraChance(node) - (dbl + Proficiency.ExtraChance(99) + 0.06)) < 1e-9, "yield unlocks apply: " + g.ExtraChance(node));
+        Check(Math.Abs(g.ExtraChance(node) - (dbl + Proficiency.ExtraChance(99) + 0.10)) < 1e-9, "yield unlocks apply: " + g.ExtraChance(node));
         double before = g.State.Skill("woodcutting").Xp;
         g.AddXp("woodcutting", 100);
         double gained = g.State.Skill("woodcutting").Xp - before;
@@ -321,9 +321,9 @@ static partial class Tests
         g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
         string why;
         Check(g.StartSkill("mining", "rock_fallen_star", out why), "mine the fallen star: " + why);
-        g.Tick(90);
+        g.Tick(130);
         long ore = g.State.Bank.Count("ore_starsteel");
-        Check(ore >= 15, "fallen star ore in 90s: " + ore);
+        Check(ore >= 15, "fallen star ore in 130s: " + ore);
         Check(g.State.Level("mining") == 99, "still level 99");
     }
 
@@ -334,10 +334,11 @@ static partial class Tests
         g.ActionCompleted += i => completions++;
         string why;
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
-        g.Tick(22.5); // 2.25s per log
-        Check(completions == 10, "10 chops in 22.5s, got " + completions);
+        var tree = content.Node("woodcutting", "tree_normal");
+        g.Tick(tree.ActionSeconds * 10);
+        Check(completions == 10, "10 chops in " + tree.ActionSeconds * 10 + "s, got " + completions);
         Check(g.State.Bank.Count("log_normal") >= 10, "logs in bank");
-        Check(g.State.Skill("woodcutting").Xp == 80, "80 xp");
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - tree.Xp * 10) < 1e-6, "10 chops' xp");
         Check(g.State.Skill("woodcutting").GetProficiencyXp("tree_normal") > 0, "proficiency xp");
         Check(!g.IsIdle && Math.Abs(g.CurrentAction.Progress01) < 1e-9, "still running, fresh progress");
     }
@@ -359,7 +360,7 @@ static partial class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id.StartsWith("blank_staff_") ? "Staves" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+            string want = c.IsRankWorkplace(it.Id) ? "Rank Items" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id.StartsWith("blank_staff_") ? "Staves" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
                 : it.Id == "cooking_dish" || it.Id == "molten_glass" || it.Id == ContentDb.VialId ? "Pottery & Glass"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Id == "gold_ring" ? "Jewellery" : it.Jewel != null ? "Skilling Jewellery"
@@ -367,7 +368,7 @@ static partial class Tests
                 : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
             Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
         }
-        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Skilling Jewellery,Bark,Leather,Robes,Pottery & Glass,Workplaces", "crafting header order: " + string.Join(",", order.ToArray()));
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Skilling Jewellery,Bark,Leather,Robes,Pottery & Glass,Rank Items", "crafting header order: " + string.Join(",", order.ToArray()));
 
         // A new player can craft a crude staff, or carve a crude bow (Crafting) and string it (Fletching), from plain
         // logs and fight with it straight away.
@@ -469,17 +470,18 @@ static partial class Tests
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         var a = (SkillAction)g.CurrentAction;
-        Check(Math.Abs(a.Duration - 2.25) < 1e-9, "base 2.25s");
+        double baseSecs = content.Node("woodcutting", "tree_normal").ActionSeconds;
+        Check(Math.Abs(a.Duration - baseSecs) < 1e-9, "base time");
         g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(50);
-        Check(Math.Abs(a.Duration - 2.025) < 1e-9, "proficiency 50 = -10%");
+        Check(Math.Abs(a.Duration - baseSecs * 0.9) < 1e-9, "proficiency 50 = -10%");
         g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(99);
-        Check(Math.Abs(a.Duration - 1.8) < 1e-9, "proficiency 99 = -20%");
+        Check(Math.Abs(a.Duration - baseSecs * 0.8) < 1e-9, "proficiency 99 = -20%");
 
         Check(Proficiency.NextMilestone(0) == 25 && Proficiency.NextMilestone(25) == 50 && Proficiency.NextMilestone(98) == 99
               && Proficiency.NextMilestone(99) == 0, "next milestone");
         Check(Proficiency.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Proficiency.Benefits(0, true));
-        Check(Proficiency.Benefits(35, false) == "−5% time · 17.3% extra", "benefits at 35: " + Proficiency.Benefits(35, false));
-        Check(Proficiency.Benefits(54, true) == "−10% time · 2% keep", "benefits at 54: " + Proficiency.Benefits(54, true));
+        Check(Proficiency.Benefits(35, false) == "−5% time · 3.4% extra", "benefits at 35: " + Proficiency.Benefits(35, false));
+        Check(Proficiency.Benefits(54, true) == "−10% time · 0.5% keep", "benefits at 54: " + Proficiency.Benefits(54, true));
         var c = ContentDb.CreateDefault();
         foreach (var s in c.SkillList)
             foreach (var n in s.Nodes)
@@ -500,7 +502,7 @@ static partial class Tests
         bool fromClick = false;
         g.ActionCompleted += i => fromClick = i.FromClick;
         for (int i = 0; i < 7; i++) g.ActiveClick(); // 7 * 15% = 105%
-        Check(g.State.Skill("woodcutting").Xp == 8 && fromClick, "7 clicks chop one log");
+        Check(g.State.Skill("woodcutting").Xp == content.Node("woodcutting", "tree_normal").Xp && fromClick, "7 clicks chop one log");
         Check(!NewGame().ActiveClick(), "click while idle does nothing");
     }
 
@@ -617,7 +619,7 @@ static partial class Tests
         string why;
         Check(g.XpRates.PerHour("woodcutting") == 0 && g.XpRates.SecondsToLevel(g.State.Skill("woodcutting")) < 0, "no rate before any XP");
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
-        for (int i = 0; i < 1200; i++) g.Tick(0.1);
+        for (int i = 0; i < 2400; i++) g.Tick(0.1);
         double perAction = content.Node("woodcutting", "tree_normal").Xp, secs = g.ActionSeconds(content.Node("woodcutting", "tree_normal"));
         double expect = perAction * 3600 / secs, rate = g.XpRates.PerHour("woodcutting");
         Check(Math.Abs(rate - expect) < expect * 0.02, "steady chopping reads its rate: " + rate + " vs " + expect);
@@ -1150,8 +1152,10 @@ static partial class Tests
         g.State.Upgrades["woodcutting_knowhow"] = 5;
         g.State.Upgrades["woodcutting_worker2"] = 1;
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(30);
-        g.InvalidateStats();
         var node = content.Skill("woodcutting").Nodes[0];
+        // Every other tree at proficiency 99: the skill's proficiency unlocks give extra resources skill-wide.
+        foreach (var x in content.Skill("woodcutting").Nodes) if (x != node) g.AddProficiencyXp("woodcutting", x.Id, XpTable.XpForLevel(99));
+        g.InvalidateStats();
         var b = SkillBonuses.Of(g, "woodcutting");
         Check(b.Speed.Count >= 2 && b.SpeedTotal > 0, "know-how and a worker show as speed: " + b.SpeedTotal);
         Check(Math.Abs(g.ActionSeconds(node, false) - node.ActionSeconds / (1 + b.SpeedTotal)) < 1e-6,

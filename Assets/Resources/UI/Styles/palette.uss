@@ -14,6 +14,8 @@
     --well: #191511;
     /* A node card's art area over its blurred backdrop (.themed in skills.uss) */
     --well-glass: rgba(25, 21, 17, 0.35);
+    /* A card over a skill backdrop that lets it show through a little (the combat style pages, abilities.uss) */
+    --panel-glass: rgba(28, 24, 21, 0.82);
     --border: #3e342b;
     --border-dark: #2a231d;
     --border-light: #5a4b3c;
@@ -46,6 +48,7 @@
     --good-bright: #92c46e; /* hovered green buttons (a plot's Harvest) */
     --good-wash: #222a1c; /* behind good news (away report achievements) */
     --stature: #8a72d0;
+    --stealth: #6c4f94; /* Thieving's stealth bar fill (SkillPanel.NodeCard) */
     --steel: #6489b3;
     --steel-light: #a9c3e0;
     --silhouette: rgba(8, 6, 5, 0.92);

@@ -14,6 +14,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages, each rock's wall)
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
   bglight_<skill>_<nn> (1)                     a scene every half hour of the day (Inscription's and Cooking's windows: 00..47, BAR_LIGHT), WindowLight.cs
+  player_look_<weapon> (2), player_walk (4)    the Appearance preview, the Home's hero walking (empty-handed, facing right)
   player_fight_body/_<style>_arm, gear_<item>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
@@ -28,7 +29,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import care_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
+from art import arcana, care_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -930,6 +931,9 @@ def target_clips(skill, node_id):
         return incense_clips(node_id[len("make_"):]) if node_id.startswith("make_incense_") else pyre_clips(node_id)
     if skill == "herblore":
         return cauldron_clips(node_id[len("brew_"):])
+    if skill == "arcana":  # the rune circle: a well's spell, or alchemy's in and out (art/arcana.py)
+        two = arcana.ALCHEMY.get(node_id)
+        return arcana.circle_clips(frame, burst, PIVOT, item_small(two[1] if two else node_id, 14 if two else 16), arcana.SPELL_GLOW.get(node_id, arcana.RUNE), item_small(two[0], 14) if two else None)
     if skill == "construction":
         return sawhorse_clips(node_id if node_id in artgen.REPAIRS else node_id[len("build_"):])
     if skill == "sailing":
@@ -961,7 +965,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_hay_rack", "craft_carpenters_bench"]
+                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench"]
                + ["craft_cooking_dish", "craft_molten_glass", "craft_vial"])
 CRAFT_SHOW = {}
 
@@ -988,7 +992,7 @@ SCENE_NODES = {
     "sailing": list(artgen.DOCK_CHORES) + list(VOYAGES),
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS] + ["make_" + i for i in artgen.INCENSE],
-    "herblore": ["brew_" + p for p in artgen.POTIONS],
+    "herblore": ["brew_" + p for p in artgen.POTIONS], "arcana": list(arcana.SPELLS) + list(arcana.ALCHEMY),
     "construction": list(artgen.REPAIRS) + ["build_" + i for i in artgen.BUILD_IDS if i not in SMITH_NAILS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
@@ -1161,7 +1165,7 @@ VERB_POSES = {
 }
 VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "steal": -75, "forage": -55, "harvest": -55, "survey": -20, "tend": -50, "build": -55}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build", "arcana": "cast"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -1838,8 +1842,27 @@ def look_pose(weapon, bob):
 
 
 def look_clips():
-    """player_look_<weapon> (2 frames, bob): the Appearance preview per look weapon."""
-    return {"player_look_" + w: [render48(look_pose(w, bob)) for bob in (0, 1)] for w in wardrobe.WEAPONS}
+    """player_look_<weapon> (2 frames, bob): the Appearance preview per look weapon. Also player_walk (walk_clips)."""
+    clips = {"player_look_" + w: [render48(look_pose(w, bob)) for bob in (0, 1)] for w in wardrobe.WEAPONS}
+    clips.update(walk_clips())
+    return clips
+
+
+# The walk, empty-handed (the Home's hero, HomePanel.Hero.cs): stride (wardrobe.STRIDE), bob, arm angle per frame. The
+# arm swings against the front leg; the body dips as the feet spread.
+WALK = ((0.08, 1, -94), (0.0, 0, -80), (-0.08, 1, -66), (0.0, 0, -80))
+
+
+def walk_clips():
+    """player_walk (4 frames, facing right; the game mirrors it to walk left)."""
+    frames = []
+    try:
+        for stride, bob, arm in WALK:
+            wardrobe.STRIDE[0] = stride
+            frames.append(render48(player_pose(arm, bob, "player", None, "steal")))
+    finally:
+        wardrobe.STRIDE[0] = 0.0
+    return {"player_walk": frames}
 
 
 OUTFITS = os.path.join(artgen.ART, "Outfits")
@@ -2749,7 +2772,7 @@ BACKGROUNDS = {
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
     "sailing": background_sailing, "farming": background_farming, "cartography": background_cartography,
-    "devotion": background_devotion, "herblore": background_herblore, "husbandry": background_husbandry,
+    "devotion": background_devotion, "herblore": background_herblore, "husbandry": background_husbandry, "arcana": lambda w=128, h=48: arcana.bar(w, h, _sky),
     "construction": background_construction,
 }
 

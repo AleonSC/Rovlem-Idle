@@ -1,5 +1,6 @@
 """Skill backdrops: a pixel scene behind a skill's node list (SkillPanel, .node-backdrop). The scenes live in
-backdrop_gathering.py, backdrop_workshops.py, backdrop_lava.py (Smithing) and backdrop_combat.py; shared pieces in backdrop_kit.py."""
+backdrop_gathering.py, backdrop_workshops.py and backdrop_lava.py (Smithing); the combat styles' and Hitpoints' are
+abstract loops (backdrop_styles.py); shared pieces in backdrop_kit.py."""
 
 import os
 import random
@@ -7,11 +8,15 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from .core import ART, OUT, font, hexc
 from .backdrop_kit import H, W, finish
-from . import backdrop_combat as combat
 from . import backdrop_devotion as devotion
 from . import backdrop_gathering as gathering
 from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
+from . import backdrop_styles as styles
+from . import living_backdrops as living
+from . import living_looks
+from . import living_spots
+from . import living_trees
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
@@ -41,10 +46,8 @@ BACKDROPS = {
     "inscription": workshops.inscription,
     "devotion": devotion.bare,
     "herblore": workshops.herblore,
+    "arcana": workshops.arcana,
     "construction": workshops.construction,
-    "melee": combat.melee,
-    "ranged": combat.ranged,
-    "magic": combat.magic,
 }
 # Indoor scenes whose windows (and, in the barn, the light) follow the time of day: skill id -> draw(hour, W, H) before finish.
 WINDOW_LIGHT = {"inscription": library.backdrop, "cooking": pantry.backdrop, "husbandry": barn.backdrop,
@@ -72,6 +75,55 @@ def backdrops():
         (lava.still(img) if sid == "smithing" else img).save(os.path.join(d, sid + ".png"))  # loops fill the gaps
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
+    # Combat styles and Hitpoints: an abstract loop (backdrop_styles.py), all of it moving, so the still is empty and
+    # the frames play as one BackdropFx loop over it; the cards' blur is its first frame.
+    style_fx = {}
+    for sid in styles.STYLES:
+        frames = styles.frames(sid)
+        Image.new("RGBA", (W, H), (0, 0, 0, 0)).save(os.path.join(d, sid + ".png"))
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
+        imgs.append((sid, frames[0]))
+        style_fx[sid] = {"loops": [("style_" + sid, 0, 0, styles.FPS, frames)]}
+    # "Living light" (Settings): Woodcutting's, Foraging's, Fishing's, Mining's and Fletching's scenes as whole-scene loops, wide and tall
+    # (living_backdrops.py), played by BackdropFx ("<skill>_living", "<skill>_living_portrait") over an empty layer;
+    # the cards' blurs in Art/LivingBackdrops. The still scenes above stay as they are.
+    dl_ = os.path.join(ART, "LivingBackdrops")
+    os.makedirs(dl_, exist_ok=True)
+    for sid in living.SKILLS:
+        for tall in (False, True):
+            frames = living.frames(sid, tall)
+            tw, th = frames[0].size
+            suffix = "_tall" if tall else ""
+            frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + suffix + "_blur.png"))
+            spec = {"loops": [("living_" + sid + suffix, 0, 0, living.FPS, frames)]}
+            spec.update(living.fx(sid, tall))
+            if tall:
+                spec.update({"scene_w": tw, "scene_h": th})
+            style_fx[sid + ("_living_portrait" if tall else "_living")] = spec
+            if not tall:
+                imgs.append((sid + " (living)", frames[0]))
+    # Farming's and Husbandry's living light: the scene redrawn and relit at each look (living_looks.py), cross-faded
+    # by the hour (LivingLooks.cs); the cards' blur from the day look.
+    for sid in living_looks.SKILLS:
+        for look in living_looks.LOOK_NAMES:
+            frames = living_looks.frames(sid, look)
+            style_fx["%s_living_%s" % (sid, look)] = {"loops": [("living_%s_%s" % (sid, look), 0, 0, living_looks.FPS, frames)]}
+            if look == "day":
+                frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + "_blur.png"))
+                imgs.append((sid + " (living)", frames[0]))
+        if living_looks.extra(sid):
+            style_fx[sid + "_living_extra"] = living_looks.extra(sid)
+    # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
+    # layer in place of its still (SkillPanel.Living), and its blur.
+    for name, look in living_spots.SCENES.items():
+        frames = living_spots.frames(look)
+        style_fx["fishing_living_" + name] = {"loops": [("living_fishing_" + look, 0, 0, living_spots.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "fishing_" + name + "_blur.png"))
+    # Woodcutting's tree scenes in living light (living_trees.py): one loop per tree, played the same way, and its blur.
+    for key in living_trees.ts.TREE_IDS:
+        frames = living_trees.frames(key)
+        style_fx["woodcutting_living_" + key] = {"loops": [("living_" + key, 0, 0, living_trees.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "woodcutting_" + key + "_blur.png"))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))
@@ -91,6 +143,13 @@ def backdrops():
         img = finish(fn(random.Random(sid)))
         img.save(os.path.join(pd, sid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
+    for sid in styles.STYLES:  # the abstract loops drawn tall: an empty still, played by its own BackdropFx ("_portrait")
+        frames = styles.frames(sid, tall=True)
+        tw, th = frames[0].size
+        Image.new("RGBA", (tw, th), (0, 0, 0, 0)).save(os.path.join(pd, sid + ".png"))
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
+        style_fx[sid + "_portrait"] = {"scene_w": tw, "scene_h": th,
+                                      "loops": [("style_" + sid + "_tall", 0, 0, styles.FPS, frames)]}
     # Each tree's own forest (shown behind the node list while you chop it, SkillPanel): Art/TreeBackdrops + blur.
     td, tdb = os.path.join(ART, "TreeBackdrops"), os.path.join(ART, "TreeBackdropBlur")
     os.makedirs(td, exist_ok=True)
@@ -132,6 +191,7 @@ def backdrops():
     fx = dict(gathering.FX)
     fx["husbandry"] = barn.fx()  # the pens' animals, the cat and a swallow
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
+    fx.update(style_fx)
     fx["smithing"] = {"scene_w": lava.W, "loops": lava.fx(), "embers": lava.EMBERS}  # the lava works moves
     backdrop_fx.build(fx)  # the twinkles and cart on the mine (Art/BackdropFx)
     dg = os.path.join(ART, "BackdropGlow")  # Devotion: the patron's statue, lit, pulsed over the temple (SkillPanel)

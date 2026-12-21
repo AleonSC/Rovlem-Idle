@@ -16,11 +16,11 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
   own skill's rate: enough to get by, slower than training it.
 
-## Skills (22)
+## Skills (23)
 | Kind | Skills |
 |---|---|
 | Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
-| Processing (8) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction |
+| Processing (9) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction, Arcana |
 | Combat (4) | Melee, Archery, Sorcery, Hitpoints |
 | Other (1) | Questing (quests only) |
 
@@ -30,15 +30,21 @@ and, at 99, gloves with a perk of their own.
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
 - **Proficiency**: each node levels up on its own (1-99). It makes that node faster (up to −20%) and gives extra
-  items on gathering nodes (up to +50%) or a chance to keep the materials on recipes (up to 20%). On gathering nodes
-  the skill's level adds its own extra-item chance too (up to +50% at 99). A skill's average proficiency (0-100%)
-  unlocks bonuses for the whole skill: more XP, extra items and speed.
+  items on gathering nodes (+0.1% a level, +9.8% at 99) or a chance to keep the materials on recipes (+0.1% a level
+  from 50, 5% at 99). The skill's level gives no extra items. A skill's average proficiency (0-100%) unlocks bonuses
+  for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
-  - Practitioner (40): claim it with a workplace another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
-    The recipe that makes a workplace is marked on its card (gold edge, RANK ITEM ribbon, the skill's seal, a plank
-    naming the rank) and on its wiki page.
+  - Practitioner (40): claim it with a rank item another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
+    The recipe that makes a rank item is marked on its card (gold edge, RANK ITEM ribbon, the skill's seal, a plank
+    naming the rank) and on its wiki page; Crafting files them under "Rank Items".
   - Master (60 + a 25K fee; Sailing: a ship instead): hire workers and a foreman (Thieving has no foreman).
+  - Telling the player: a card waiting for a rank keeps its strength (only its art and stats dim) and shows a claim
+    strip on its art: a plank "🔒 PRACTITIONER RANK" over "Claim with [icon] Mine Cart · Smithing 25" (or the fee);
+    clicking it opens the skill's Ranks popup. There the rank item's row says which skill makes it (your level there
+    in red when it's too low) and has "Make in Smithing" (that skill's icon), which goes to the recipe and flashes it;
+    while that skill is too low it reads "Train Smithing" with a bar toward the recipe's level. A
+    skill whose next rank can be claimed has a gold ◆ in the sidebar until it's claimed.
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills. Cartography's tool is a Spyglass you wear instead (see Cartography).
 - **Late game (no level cap)**: once a line is finished, an endless one opens to spend late coins on. Treatise
@@ -52,12 +58,12 @@ and, at 99, gloves with a perk of their own.
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
-  processing at level 1, and about 2 hours at level and proficiency 99. Smelting is the exception: bars take 2s (copper), 4s (bronze and iron), then 6s (steel) rising
-  0.5s a tier to 9s (astralite), about as long as mining the bar's ore and coal, a
+  processing at level 1, and about 1.4 hours with every node at proficiency 99. Smelting is the exception: bars take 2.9s (copper), 5.8s (bronze and iron), then 8.65s (steel)
+  rising to 13s (astralite), about as long as mining the bar's ore and coal, a
   little longer each tier. Forging anything takes 1.5x the time to smelt all its bars (a 5-bar platebody 5x a
   sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.
-  Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (3.4s at
-  level 1, like shrimp, up to 10.5s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
+  Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (4.9s at
+  level 1, like shrimp, up to 15.2s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
   (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. XP per hour is kept.
   Leather and robes take 4s per hide or cloth (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
   nodes don't count when pacing a recipe (they're a bonus for exploring), unless nothing else gathers the item (mint).
@@ -83,16 +89,17 @@ and, at 99, gloves with a perk of their own.
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
+- **Arcana**: glyphs (Inscription) → wells that other skills drink from, and alchemy that turns cheap materials into rarer ones.
 
 ## Gathering skills
-- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there and in the scene (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day.
-- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks. Each metal's rock opens at its bar's level
+- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there and in the scene (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day. With Settings → Effects → Living light backdrops on, each tree's forest comes alive too: the trees and grass sway with gusts, light beams breathe over dappled ground, specks glint in the light, and the tree's own touches move (mist in the willow and yews, fireflies in the royal oak, silverbark, old growth yew and elderwood, falling leaves in the oak and maple); the birch and silverbark trunks sit under their leaves.
+- **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks; a swing takes 2.9s (Copper) to 13s (Fallen Star). Each metal's rock opens at its bar's level With Settings → Effects → Living light backdrops on, the tunnel comes alive: each lantern's warm light flickers and sways, timber props frame the rock, ore glints in the light, smoke curls from the lanterns, dust drifts, water drips into a rippling puddle; the ore cart still rolls past.
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
-  Gem rocks give a gem every swing: amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.
-  Coal isn't an ore: the Coal Rock is quick (2s) and cheap (3 coins) and gives the least XP per hour at its level.
-- **Fishing**: 12 fish by water (coast, river, lake). Its scene follows the time of day like Woodcutting's, the sun or moon leaving a path on the water. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day.
-- **Foraging**: flax, cotton, feathers, raw food. New plants sometimes give weeds instead, less as proficiency grows. In its scene you kneel at the plant with a basket on your back, cut with a sickle and toss each pick over your shoulder; the basket fills as you go. Its meadow scene follows the time of day like Woodcutting's (Mining doesn't: it's underground). Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, which fades in while you forage it: a flax meadow, a country lane of berry, cotton or sunfruit bushes, a blossoming hedge, the henhouse yard, a mushroom ring in old woods, a sea of flax, a sea cliff of nests, a reedy marsh of herbs, a glowing hollow at night, a misty silver thicket and a starlit glade. You kneel in that same place in the work scene above. Both follow the time of day.
-- **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
+  Gem rocks give a gem every swing: amethyst 4.35s, sapphire 5.05s, emerald 5.8s, ruby 6.5s, diamond 7.2s.
+  Coal isn't an ore: the Coal Rock is quick (2.9s) and cheap (3 coins) and gives the least XP per hour at its level.
+- **Fishing**: 12 fish by water (coast, river, lake); a cast takes 3.95s (Shrimp) to 13.7s (Leviathan's Pool). Its scene follows the time of day like Woodcutting's, the sun or moon leaving a path on the water. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day. With Settings → Effects → Living light backdrops on, the open water comes alive: the surface ripples, sun rays sway, light plays over the bed, bubbles rise, a far shoal circles and seagrass sways. Each spot's own water then fades in, alive too: the coast's kelp and rippling light on the sand, the lake's swaying reeds and light round the lily pads, the river's current and fluttering weed, the deep's glowing life, jellyfish and marine snow; its fish swim over it. Tap the water (not a card) and bubbles come out there, wobble up and pop at the surface.
+- **Foraging**: flax, cotton, feathers, raw food; a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its scene you kneel at the plant with a basket on your back, cut with a sickle and toss each pick over your shoulder; the basket fills as you go. Its meadow scene follows the time of day like Woodcutting's (Mining doesn't: it's underground). Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, which fades in while you forage it: a flax meadow, a country lane of berry, cotton or sunfruit bushes, a blossoming hedge, the henhouse yard, a mushroom ring in old woods, a sea of flax, a sea cliff of nests, a reedy marsh of herbs, a glowing hollow at night, a misty silver thicket and a starlit glade. You kneel in that same place in the work scene above. Both follow the time of day. Settings → Effects → Living light backdrops makes Woodcutting's forest and this tent come alive (light and fog, wind in the pines and grass, a swinging lantern, drifting dust and fireflies); off by default.
+- **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself, With Settings → Effects → Living light backdrops on, the farm is redrawn in living light: lit by the sun or moon where it stands, cloud shadows sliding over the fields by day, a gust of light through the wheat, dawn mist, the windows and gate lantern lighting the land after dusk, pollen and butterflies by day and fireflies at night; it follows the time of day by blending dawn, day, dusk and night. The cow, crow and passing birds visit only the still farm.
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
   other farms (weeds, a wage or vegetables). The compost bin (an icon top right of the farm scene) turns
@@ -100,7 +107,7 @@ and, at 99, gloves with a perk of their own.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring.
-- **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
+- **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every With Settings → Effects → Living light backdrops on, the barn is redrawn in living light: lit by the doorway, by window shafts that pool on the straw and by the lanterns from dusk to dawn, with dust glinting in the light and flies round the animals; it follows the time of day by blending dawn, day, dusk and night, and the cat and swallow carry on as before.
   10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. In the work scene the character feeds (flings
   grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
   Behind the pens is the inside of a barn: cows at a hay rack, pigs in the mud, sheep, hens on a roost, all moving; hay
@@ -109,7 +116,10 @@ and, at 99, gloves with a perk of their own.
   rafters. It follows the time of day: the sky in the door and windows, the light through them, the lanterns lit at night.
 - **Sailing**: start on the quay with dock chores for a wage (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4 (now and then a tip), Loading the Ship 6, Tarring the Hull 8; behind the list a merchant ship stays moored at a busy pier, a gangplank up to its deck, kegs and crates stacked, while a deckhand in a red cap does the chore: scrubbing on deck, coiling rope by a bollard, pouring ale into a keg, hauling a crate up on the yard's tackle, brushing tar along the hull), then crew other ships for a wage (Harbour Ferry 10, Fishing Boat 15, Merchant Ship 25), then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland). Start a voyage and it casts off, unfurls its sails and heads out; the harbour slides out as that voyage's open sea slides in (the harbour's far side, a fishing fleet, a sea lane, cliffs, palm islets, river banks, misty peaks, a storm at the Edge of the Map) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the sailing scene above both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster).
 - **Thieving**: pickpockets, chests, break-ins, heists. Success is stealth against the mark's perception; mastering a
-  mark makes it never fail. Getting caught hurts Stature (thieving's own health bar; never regenerates: only tea or a knock-out refills it). The coin skill.
+  mark makes it never fail. Each job card has a stealth bar: it fills with your stealth toward the job's perception
+  ("STEALTH 88 / 161", the success chance at the right in red under 70%, gold under 85%, green above) and turns gold
+  ("UNSEEN" with a closed eye and the double-loot bonus) once stealth reaches it; hovering it shows the sum. Under it,
+  the Stature lost if caught. Getting caught hurts Stature (thieving's own health bar; never regenerates: only tea or a knock-out refills it). The coin skill.
   The tea you drink is chosen from a cup icon top right of the scene (like the censer and compost bin): it shows your
   Stature as a bar along its bottom and the tea's count, and pulses "!" when you drink none but hold tea.
   The first time you get caught, the cup glows bright gold with a bobbing arrow pointing at it; that stays (across
@@ -157,7 +167,7 @@ and, at 99, gloves with a perk of their own.
 
 ## Processing skills
 - **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace.
-- **Cooking**: fish, crops, eggs and milk into food; herbs into teas. Meals (dishes of more than one thing) sell for
+- **Cooking**: fish, crops, eggs and milk into food; herbs into teas. With Settings → Effects → Living light backdrops on, the pantry is relit through the day: candles flicker beside the round window, herbs, garlic and a ham sway on a rail, a pie steams on the counter under the window's beam (dust drifting in it) and a mouse scurries along a shelf. Meals (dishes of more than one thing) sell for
   about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52; the Pig's truffles bake into Truffle Pie 57. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
   add up). Teas never burn. Burnt Food is a small offering to Morvaine and goes in Farming's compost bin. The Smoke
@@ -175,7 +185,7 @@ and, at 99, gloves with a perk of their own.
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
   Thread spins from flax, or two from each of Husbandry's wool.
-- **Fletching**: strings bows, makes 8 tiers of arrows.
+- **Fletching**: strings bows, makes 8 tiers of arrows. With Settings → Effects → Living light backdrops on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves. Its scene is a scriptorium where magic happens at the desk: rune rings turn round the tablet, light
   rises off it and sparks spiral up in the glyph's colour, with a flash when it's done. Behind the list is a mystical
@@ -201,7 +211,8 @@ and, at 99, gloves with a perk of their own.
   Then it builds planks (from logs), bricks, glass
   panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
-  a rug row. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
+  a rug row. Your character lives there: they walk in when you open a room, wander about, and stop to watch the
+  pointer while it's over the room; in Edit mode they hurry out of the way of the piece you're placing. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
   Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
   piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;
   Grand Ribbon Board 60, 6 pegs) holds monster ribbons. Every monster drops its own ribbon (1 in 500 kills, once);
@@ -210,6 +221,23 @@ and, at 99, gloves with a perk of their own.
   15,000, Red Damask 40,000, Oak Panelling 80,000, Marble 200,000, Gilded 500,000) and floors (Flagstones 5,000,
   Checker Tiles 20,000, Parquet 60,000, Marble 150,000, Royal Carpet 300,000), bought once with coins, then used in any
   room for free (or the room's own put back). Looks only.
+
+### Arcana (utility magic)
+Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
+- **Wells**: each cast adds to a big store for another skill (shown as a small well button on that skill's scene).
+  The skill drinks from it while it works, offline too.
+  | Spell | Lv | Glyphs | Per cast | Cap | Effect while it holds |
+  |---|---|---|---|---|---|
+  | Hydrate Plots | 1 | 1 Water | 20 | 6,000 | crops grow 20% faster, +10% harvest; each growing plot drinks 1 a minute |
+  | Kindle the Forge | 12 | Fire + coal | 10 | 3,000 | Smithing 10% faster; 1 per action |
+  | Quicken Roots | 22 | Mud | 8 | 2,000 | herbs and trees grow 15% faster |
+  | Fair Winds | 30 | 2 Air | 5 | 1,500 | Sailing 15% faster; 1 per action |
+  | Scrying | 45 | Storm | 6 | 1,200 | surveys 15% faster; 1 per survey |
+  A full store stops the cast.
+- **Alchemy**: pick a recipe and idle it: Copper → Tin (20), Sand → Glass (22), Logs → Coal (25), Bones → Compost (28),
+  Iron → Silver (40), Silver → Gold (55). Each costs more than it gives in coins: it trades coins for time.
+- Pet: Glimmer the Moon Moth. Outfit: Arcanist. Gloves: Arcanist's Gloves (each cast fills 25% more). Workplace: Arcane
+  Lectern (Crafting 22).
 
 ## Combat
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
@@ -227,7 +255,7 @@ and, at 99, gloves with a perk of their own.
   and a training armour set per style (plate for Melee, leather for Archery, robes for Sorcery: head 10, body 25, legs 15
   coins), each piece about half its tier 1 piece's bonuses, with no armour tier (it counts as none). Each set has its
   own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Archery), and a
-  novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear comes ×1/×10.
+  novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear starts at ×1, other supplies at ×10 (any amount can be picked).
 - **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
   90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
   as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
@@ -246,7 +274,17 @@ and, at 99, gloves with a perk of their own.
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
   then, as on a skill node, the Loot box across the card and a full-width Fight (Retreat while fighting). No time-per-kill estimate.
-- **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs.
+- **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs, on a slightly
+  see-through card. The Abilities tab fits one screen: the rotation strip, then the **ability chain**, one sideways row
+  (‹ › to slide it) of every unlock in proficiency order, the style's abilities and the rotation slots that open at 20,
+  50 and 90, joined by a gold line through ◆ nodes ("P 25") that fills as proficiency climbs. It opens slid to the next
+  unlock, which has a blue edge and a progress bar. Dragging an ability: its icon lifts as a gold tile that leans as it
+  moves with a ◆ trail; open slots pulse; near a slot the tile is pulled in and the slot grows, glows and spins a ring;
+  dropped in, the icon slams into place with a flash, a ring and a burst of ◆ sparks. Dragged off the strip it puffs
+  to dust; dropped anywhere else it springs back. A locked ability's icon shakes. Behind it (and behind the Hitpoints page) an abstract looping backdrop, not a place: Melee's
+  crossed swords clash (sparks, shockwaves, slashes, embers); Sorcery's magic circle of runes turns (stars, orbiting
+  motes); Archery's arrows of light strike a target (wind, leaves); Hitpoints' pixel heart beats over a heart-monitor
+  trace (blood cells). 4 s loops.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
   icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
 - **Hitpoints page**: a Vitals card (HP with the auto-eat line, the after-kill eat line, damage taken, food healing, auto-eat line,
@@ -334,11 +372,15 @@ and, at 99, gloves with a perk of their own.
   You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
   again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
-- **UI tour**: after finishing First Day (not after skipping or declining it), Hale asks "Want a tour? I'll make it
+- **UI tour**: once First Day is over (finished, skipped or declined), Hale asks "Want a tour? I'll make it
   quick, I promise." (No thanks / Sure). Three quick stops, each lighting up part of a skill page with the rest dimmed
   and a line from Hale (Skip, Next, Got it): the animation bar ("This animation bar. Character do thing here."), the
   nodes ("These are nodes. Player click to do thing."), then every spot a click speeds up: the animation bar, the node
   being worked and the action bar ("Player click to speed up node tasks."). Settings → General → UI tour takes it again.
+- **Feedback** (test builds only): a speech-bubble button right of Settings (in the ☰ menu on phones in portrait)
+  screenshots the page you're on and opens a box for a note. Send posts the note, the screenshot (its Attach chip
+  turns it off) and the error log, if it has any errors, to the developer's Discord. Settings → General → Feedback
+  button hides or shows it. Builds made without a webhook file have neither the button nor the setting.
 - **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
   phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
   **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never
@@ -351,6 +393,11 @@ and, at 99, gloves with a perk of their own.
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
+
+## Buying by the amount
+Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
+price (coin) at its left and how many you have (chest) at its right, ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
+Custom bar that turns into a box to type any amount, and Buy at the bottom ("Buy - 150g") for the picked amount.
 
 ## Trading Post
 Found on the Cartography map: a site on the grassland west of camp (level 3, 100 coins), which Hale mentions at the end

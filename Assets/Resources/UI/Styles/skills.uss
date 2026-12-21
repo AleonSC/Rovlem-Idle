@@ -651,6 +651,11 @@
     opacity: 0.2; /* the scene through an 80% "filter" of the background colour */
     overflow: hidden; /* BackdropFx sprites past the scene's cropped sides */
 }
+/* Fishing: bubbles from a tap on the water (Scenes/TapBubbles.cs), over the scene and under the cards. Brighter than
+   the scene (.node-backdrop's 0.2) so they read; shown only with the scene (a themed area). */
+.tap-bubbles { position: absolute; left: 0; right: 0; top: 0; bottom: 14px; overflow: hidden; opacity: 0.6; display: none; }
+.themed > .tap-bubbles { display: flex; }
+.tap-bubble { position: absolute; background-size: 100% 100%; }
 /* Portrait (SkillPanel, Art/BackdropsPortrait): a simple tall scene in place of the wide one, which would crop to a
    narrow zoomed sliver; the cards' blurs swap the same way. The wide layers (and their fx, fish, glows) stay laid out,
    so the blurs keep their rectangle, but are hidden. */
@@ -659,6 +664,7 @@
     background-size: cover; background-repeat: no-repeat;
     background-position-x: center; background-position-y: bottom;
     opacity: 0.2; /* as .node-backdrop's */
+    overflow: hidden; /* BackdropFx sprites (the combat styles' tall loops) past the cropped sides */
 }
 .node-blur-tall {
     position: absolute; display: none;
@@ -676,6 +682,9 @@
     background-size: cover; background-repeat: no-repeat;
     background-position-x: center; background-position-y: bottom;
 }
+/* Living light (SkillPanel.Living): the tall loop's host inside the tall backdrop, filling it. */
+.living-tall-host { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.living-look { position: absolute; left: 0; right: 0; top: 0; bottom: 0; } /* LivingLooks: one per time of day */
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
 .backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 /* A scene built from layers (FarmBackdrop, SailingBackdrop): UI Toolkit fades each child by its parent's opacity on its
@@ -1047,10 +1056,23 @@
     height: 20px; margin-top: 6px; align-self: stretch; justify-content: center; align-items: center;
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
 }
-.theft-stat { flex-direction: row; align-items: center; }
-.theft-sep { font-size: 11px; color: var(--text-faint); margin: 0 5px; }
 .theft-icon { width: 14px; height: 14px; margin-right: 4px; }
-.theft-success { font-size: 11px; -unity-font-style: bold; color: var(--good); }
+.theft-hit-note { font-size: 11px; color: var(--text-dim); margin-left: 4px; }
+/* Thieving's stealth bar (SkillPanel.NodeCard.BuildTheft): purple fill toward the mark's perception, the success
+   chance at the right in red / gold / green; gold with a closed eye ("UNSEEN") once stealth reaches perception. */
+.stealth-bar { height: 22px; margin-top: 6px; border-width: 1px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--bg-deep); }
+.stealth-bar > .bar-fill { border-radius: 0; background-color: var(--stealth); }
+.stealth-bar.unseen { border-color: var(--gold); }
+.stealth-bar.unseen > .bar-fill { background-color: var(--gold-dark); }
+.stealth-row { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; padding: 0 6px; }
+.stealth-eye { width: 13px; height: 7px; margin-right: 5px; }
+.stealth-kicker { font-size: 9px; color: var(--text-dim); letter-spacing: 1px; margin-right: 4px; -unity-font-style: bold; }
+.stealth-value { font-size: 11px; color: var(--text); -unity-font-style: bold; }
+.stealth-odds { font-size: 11px; -unity-font-style: bold; margin-left: auto; }
+.stealth-bar.odds-low .stealth-odds { color: var(--danger-light); }
+.stealth-bar.odds-mid .stealth-odds { color: var(--gold-bright); }
+.stealth-bar.odds-high .stealth-odds { color: var(--good-bright); }
+.stealth-bar.unseen .stealth-value, .stealth-bar.unseen .stealth-odds { color: var(--gold-pale); }
 .theft-hit { font-size: 11px; -unity-font-style: bold; color: var(--danger-bright); }
 .proficiency-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
 .proficiency-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
@@ -1079,7 +1101,7 @@
 .node-card.folded .node-body { flex-grow: 1; flex-shrink: 1; padding: 6px 8px 6px 0; }
 .node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }
 .node-card.folded .queue-add, .node-card.folded .node-status, .node-card.folded .lock-text,
-.node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
+.node-card.folded .theft-stats, .node-card.folded .stealth-bar, .node-card.folded .node-needs, .node-card.folded .loot-table,
 .node-card.folded .proficiency-bar, .node-card.folded .plot-hint { display: none; }
 
 /* Low on the art (it spans 5-117 px), under the level badge and "+ Queue" stack (8-56 px, 8-72 in portrait). */
@@ -1088,6 +1110,29 @@
     -unity-text-align: middle-center;
     font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
 }
+/* Waiting for a rank (RankClaimStrip, mockups/rank-clarity B): the card stays at full strength with its art and
+   stats dimmed, so the claim strip (plank + "Claim with ...") reads; gold edge on hover, a click opens the ranks. */
+.node-card.locked.rank-locked { opacity: 1; }
+.node-card.locked.rank-locked:hover { border-color: var(--gold); }
+.node-card.rank-locked .node-sprite, .node-card.rank-locked .node-scene, .node-card.rank-locked .node-soil { opacity: 0.45; }
+.node-card.rank-locked .node-body { opacity: 0.45; }
+.node-card.rank-locked .lock-text { display: none; }
+.rank-claim-strip {
+    display: none; position: absolute; left: 0; right: 0; bottom: 6px; align-items: center;
+}
+.node-card.rank-locked .rank-claim-strip { display: flex; }
+.wood-plank.small.rank-claim-plank { flex-direction: row; min-width: 0; max-width: 100%; height: 22px; padding: 0 8px; }
+.wood-plank.small.rank-claim-plank .wood-plank-text { align-self: center; font-size: 11px; letter-spacing: 1px; overflow: visible; }
+.rank-claim-lock { width: 9px; height: 11px; margin-right: 6px; }
+/* Wraps onto a second row on narrow cards (long workplace names, maker level, fee). */
+.rank-claim-line { align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 4px; padding: 0 6px; }
+.rank-claim-word, .rank-claim-item { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
+.rank-claim-icon { width: 18px; height: 18px; margin: 0 3px 0 4px; }
+.rank-claim-maker { margin-left: 4px; font-size: 11px; color: var(--text-dim); }
+/* Folded: a plain locked row (the strip needs the full art). */
+.node-card.folded .rank-claim-strip { display: none; }
+.node-card.folded.locked.rank-locked { opacity: 0.4; }
+.node-card.folded.rank-locked .node-body, .node-card.folded.rank-locked .node-sprite { opacity: 1; }
 
 /* Scene particles (SceneParticles.cs moves them): what flies off when the tool lands. One class per colour. */
 .scene-particle { position: absolute; left: 0; top: 0; width: 8px; height: 8px; }
@@ -1180,6 +1225,8 @@
 .rank-req-bar > .bar-fill { border-radius: 0; }
 .rank-req-count { flex-shrink: 0; margin: 0 12px; font-size: 14px; -unity-font-style: bold; color: var(--text-dim); }
 .rank-req.met .rank-req-count { color: var(--good); }
+/* "Make it": go to the recipe of the rank item (RankBar). */
+.rank-make-btn { flex-shrink: 0; margin-left: 8px; }
 .rank-req-mark {
     width: 24px; height: 24px; flex-shrink: 0; align-items: center; justify-content: center;
     border-width: 1px; border-color: var(--border-light);
@@ -1217,6 +1264,11 @@
 .portrait .skill-panel .node-group.locked .node-group-count-bar { display: none; }
 .portrait .skill-panel .node-group-count-nums { margin-right: 0; }
 .portrait .skill-panel .node-group.locked .node-group-count-nums { margin-right: 8px; }
+/* A long lock note ("NEEDS GANG BOSS RANK · FROM LEVEL 62") shrinks and wraps so the fold buttons stay on the row. */
+.portrait .skill-panel .node-group-title { flex-shrink: 0; }
+.portrait .skill-panel .node-group-count { margin-left: 8px; padding: 3px 6px; flex-shrink: 1; min-width: 0; }
+.portrait .skill-panel .node-group-count-word { white-space: normal; flex-shrink: 1; min-width: 0; -unity-text-align: middle-center; letter-spacing: 1px; }
+.portrait .skill-panel .group-fold-btns { margin-left: auto; padding-left: 6px; }
 .portrait .skill-panel .group-fold-btns { margin-left: 6px; flex-grow: 1; justify-content: flex-end; } /* the rule is hidden here: fill its space so the pair sits at the right end */
 .app.portrait .skill-panel .btn.group-fold-btn { width: 36px; height: 32px; margin-left: 6px; }
 .app.portrait .skill-panel .skill-header > .btn.header-fold-btn { width: 36px; height: 28px; }
@@ -1451,6 +1503,22 @@
 .node-potion.potion-combat { color: var(--danger); }
 .node-potion.potion-skilling { color: var(--good); }
 .node-potion.node-incense { color: var(--gold-bright); }
+/* Arcana's wells (Wells.cs): the store bar on a well's card ("3,420 / 6,000 water", blue like water and magic), and
+   the store's icons on the scene of the skill it serves (WellSlot: a .slot-btn top left; left is set per icon). */
+.well-bar {
+    height: 18px; margin-top: 4px; border-radius: 0; border-width: 1px; border-color: var(--steel); background-color: var(--bg-deep);
+    justify-content: center; align-items: center;
+}
+.well-bar > .bar-fill { border-radius: 0; background-color: var(--steel); opacity: 0.6; }
+.well-bar.full { border-color: var(--gold); }
+.well-bar-text { position: absolute; left: 0; right: 0; font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center; color: var(--text); }
+.app .btn.slot-btn.well-btn { right: auto; }
+.slot-btn.well-btn .slot-btn-bar > .bar-fill { background-color: var(--steel-light); }
+.map-scene .btn.slot-btn.well-btn { top: auto; bottom: 12px; }
+.well-popup-body { min-width: 300px; max-width: 380px; }
+.well-popup-body > .well-bar { height: 22px; margin-top: 8px; }
+.well-info { font-size: 13px; margin-top: 6px; color: var(--text); white-space: normal; }
+.well-hint { font-size: 12px; margin-top: 6px; color: var(--text-dim); white-space: normal; }
 .node-double-meat { font-size: 11px; margin-top: 2px; white-space: normal; color: var(--gold-bright); }
 
 /* Overtime (OvertimeWindow): a small worker button in the scene's bottom-left corner (shown once a worker is hired;

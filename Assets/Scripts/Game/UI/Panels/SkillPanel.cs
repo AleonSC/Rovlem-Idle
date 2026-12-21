@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// One skill: header with level and XP, then a card per node. Click a card to start it; click the
     /// active card to work faster (active play). Locked nodes show their level requirement.
     /// </summary>
-    public sealed class SkillPanel : Panel
+    public sealed partial class SkillPanel : Panel
     {
         readonly Game game;
         readonly SkillDef skill;
@@ -71,6 +71,7 @@ namespace Lemrov.Unity.UI
         readonly bool hasTheft;
         FoodBox teaBox; // only when there's no scene to hold the tea icon
         TeaBar tea; // the tea icon top right of the scene (opens the Tea window)
+        List<WellSlot> wells; // Arcana's stores serving this skill: icons top left of the scene (Wells.cs)
         FarmField farmField; // Farming only: the plots
         PenField penField; // Husbandry only: the pens
         ShrineBar shrine; // Devotion only: patron and gods
@@ -102,7 +103,7 @@ namespace Lemrov.Unity.UI
         UnityEngine.Texture2D tallBlurTex;
         int backdropShown = -1;
         /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
-        BackdropFx backdropFx;
+        BackdropFx backdropFx, tallFx;
         /// <summary>Sailing: the vessel you're working, moored or at sea, as layers over the backdrop (null otherwise).</summary>
         SailingBackdrop sailing;
         string sailedVessel, sailBlurShown;
@@ -283,7 +284,7 @@ namespace Lemrov.Unity.UI
             Root.Add(header);
 
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
-            ranks = new RankBar(game, skill, toasts);
+            ranks = new RankBar(game, skill, toasts, MakeRankItem);
             if (ranks.Available) { ranks.Root.AddToClassList("min-body"); header.Add(ranks.Root); }
             header.Add(HeaderFoldButton(header, "min.skill.header/" + skill.Id));
             aboutWindow = new SkillAbout(game, skill);
@@ -307,9 +308,7 @@ namespace Lemrov.Unity.UI
             icons.Add(aboutBtn);
             if (ranks.Available)
             {
-                Button mBtn = null;
-                var rankBody = ranks.Body;
-                mBtn = rankBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " ranks", rankBody, Art.Skill(skill.Id), ranks.Subtitle, "rank-popup"), "btn-ghost", "header-icon-btn", "header-rank-btn");
+                rankBtn = Ui.Btn("", () => OpenRanks(rankBtn), "btn-ghost", "header-icon-btn", "header-rank-btn");
                 // A claim is ready: the box glows gold and wears a "!" (USS, ".ready").
                 var glow = Ui.Div("header-ready-glow");
                 glow.pickingMode = PickingMode.Ignore;
@@ -317,7 +316,7 @@ namespace Lemrov.Unity.UI
                 rankIcon = Art.Sprite(ranks.Icon(skill.Ranks[0]), 0, "Ranks", "header-icon", "header-rank-icon");
                 rankBtn.Add(rankIcon);
                 rankBtn.Add(Ui.Text("!", "header-ready-mark"));
-                HoverCard.Hint(rankBtn, skill.Name + " ranks: your tier and the next claim");
+                HoverCard.Hint(rankBtn, skill.Name + " ranks: your rank and what the next one takes");
                 icons.Add(rankBtn);
             }
             if (styleProf)
@@ -382,6 +381,8 @@ namespace Lemrov.Unity.UI
                 // Overtime: a small worker button in the scene's corner (shown once a worker is hired, or a temp worker can be booked).
                 var ot = new OvertimeWindow(game, skill, toasts);
                 if (ot.Available) { overtime = ot; box.Add(ot.Root); }
+                wells = WellSlot.For(game, skill);
+                foreach (var w in wells) box.Add(w.Root);
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
@@ -515,6 +516,31 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>UI tour: the node group being worked (else the first group), or null for a plain list.</summary>
+        NodeGroup TourGroup()
+        {
+            var sa = game.CurrentAction as SkillAction;
+            foreach (var g in groups) if (sa != null && g.Has(sa.Node)) return g;
+            return groups.Count > 0 ? groups[0] : null;
+        }
+
+        /// <summary>UI tour, when its nodes stop begins: unfold that group (not saved: the player's folds stay as they were).</summary>
+        public void TourOpenNodes()
+        {
+            var g = TourGroup();
+            if (g != null) g.SetOpen(true, false);
+        }
+
+        /// <summary>UI tour, each frame of a nodes stop: keep the group at the top of the list; its cards.</summary>
+        public List<VisualElement> TourCards()
+        {
+            var g = TourGroup();
+            var list = new List<VisualElement>();
+            foreach (var c in cards) if (g == null || g.Has(c.Node)) list.Add(c.Root);
+            if (nodeScroll != null && list.Count > 0) nodeScroll.ScrollToChild(g != null ? g.Root : list[0]);
+            return list;
+        }
+
         /// <summary>The node area: the list with the skill's themed backdrop (and blurs) behind it, and the fold strip.</summary>
         void BuildNodeArea()
         {
@@ -599,6 +625,7 @@ namespace Lemrov.Unity.UI
                     tallBackdrop = Ui.Div("node-backdrop-tall");
                     tallBackdrop.pickingMode = PickingMode.Ignore;
                     tallBackdrop.style.backgroundImage = new StyleBackground(tallTex);
+                    tallFx = BackdropFx.For(tallBackdrop, skill.Id + "_portrait"); // the combat styles' tall loops
                     nodeArea.Add(tallBackdrop);
                     nodeArea.AddToClassList("has-tall-backdrop");
                 }
@@ -614,7 +641,9 @@ namespace Lemrov.Unity.UI
                     if (farmField != null) AddBlur(farmField.Head, blurTex);
                     if (penField != null) AddBlur(penField.Head, blurTex);
                 }
+                BuildLiving(tallTex); // Settings.LivingBackdrops: the whole-scene loop (SkillPanel.Living.cs)
             }
+            BuildBubbles(); // Fishing: tap the water for bubbles (SkillPanel.Bubbles.cs)
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
             if (groups.Count == 0 && cards.Count > 0) nodeArea.Add(FoldAllStrip());
@@ -866,6 +895,7 @@ namespace Lemrov.Unity.UI
                 sceneNode = n;
                 var nodeBlur = n != null ? NodeBlur(n) : null;
                 FadeTo(n != null ? NodeScene(n) : backdropTex, nodeBlur != null ? nodeBlur : blurTex); // not ??: Unity's null check
+                ShowSpotLoop(sceneOn, n); // living light: the spot's water as a loop in place of the still
                 if (swimmers != null) swimmers[sceneOn].SetNode(n);
             }
             float dt = UnityEngine.Time.unscaledDeltaTime;
@@ -876,6 +906,7 @@ namespace Lemrov.Unity.UI
                 swimmers[sceneOn].Tick(dt);
                 if (sceneFade < 1f) swimmers[1 - sceneOn].Tick(dt);
             }
+            if (bubbles != null) bubbles.Tick(dt);
             LightWater();
         }
 
@@ -891,10 +922,12 @@ namespace Lemrov.Unity.UI
             DayLight.Underwater(out tint, out glow);
             tint = Step(tint);
             glow = Step(glow);
+            TintLiving(tint);
             if (tint == waterTint && glow == waterGlow && blurs.Count == waterLitBlurs) return;
             waterTint = tint;
             waterGlow = glow;
             waterLitBlurs = blurs.Count;
+            if (bubbles != null) bubbles.SetLight(tint);
             for (int i = 0; i < sceneLayers.Length; i++)
             {
                 sceneLayers[i].style.unityBackgroundImageTintColor = tint;
@@ -1119,16 +1152,20 @@ namespace Lemrov.Unity.UI
             RefreshPatronBackdrop();
             AlignLavaShaft();
             PlaceBlurs();
-            if (windowLight != null && backdropShown == 1) LightWindows();
-            if (backdropFx != null && backdropShown == 1)
+            if (windowLight != null && backdropShown == 1 && !LivingHidesStill) LightWindows();
+            if (backdropFx != null && backdropShown == 1 && !LivingHidesStill)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
+            }
+            if (tallFx != null && backdropShown == 1)
+            {
+                try { tallFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
             if (sailing != null && backdropShown == 1)
             {
                 try { RefreshSailing(); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (farm != null && backdropShown == 1)
+            if (farm != null && backdropShown == 1 && !LivingHidesStill)
             {
                 try { farm.Tick(UnityEngine.Time.unscaledDeltaTime); TintBlurs(farm.Tint); } catch (Exception e) { UiRoot.Report(e); }
             }
@@ -1136,6 +1173,7 @@ namespace Lemrov.Unity.UI
             {
                 try { craftCat.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
+            RefreshLiving(); // before the node scene's fade: it may swap the base scene
             if (sceneLayers != null && backdropShown == 1)
             {
                 try
@@ -1180,6 +1218,7 @@ namespace Lemrov.Unity.UI
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
             if (tea != null) tea.Refresh();
+            if (wells != null) foreach (var w in wells) w.Refresh();
             // Farming: your field shows in the scene, unless you're doing a chore on someone else's farm.
             var doing = game.CurrentAction as SkillAction;
             // Where the skill's foreman gathers while you're elsewhere (read once for every card).
@@ -1321,10 +1360,52 @@ namespace Lemrov.Unity.UI
             return game.Plant(plot, crop.Id, out reason);
         }
 
+        /// <summary>The ranks popup (the header's Ranks icon, a rank-locked card).</summary>
+        void OpenRanks(VisualElement from)
+        {
+            if (!ranks.Available) return;
+            Lend(from, skill.Name + " ranks", ranks.Body, Art.Skill(skill.Id), ranks.Subtitle, "rank-popup");
+        }
+
+        /// <summary>The recipe a SkillPanel should show and flash when it next opens (the ranks popup's "Make it").</summary>
+        static string focusNodeId;
+
+        /// <summary>"Make it" on the next rank's item: close the popup and go to the recipe in the skill that makes it.</summary>
+        void MakeRankItem(NodeDef maker, VisualElement from)
+        {
+            for (var e = from; e != null; e = e.parent)
+                if (e.ClassListContains("popup-layer")) { Popup.Dismiss(e); break; }
+            focusNodeId = maker.Id;
+            if (maker.SkillId == skill.Id) FocusPending();
+            else if (Open != null) Open(maker.SkillId);
+        }
+
+        public override void OnShow()
+        {
+            base.OnShow();
+            if (focusNodeId != null) UiRoot.After(0.05f, FocusPending); // after layout, so the scroll lands
+        }
+
+        /// <summary>Unfolds the waiting recipe's group and card, scrolls to it and flashes it once.</summary>
+        void FocusPending()
+        {
+            if (focusNodeId == null) return;
+            NodeCard card = null;
+            foreach (var c in cards) if (c.Node.Id == focusNodeId) card = c;
+            if (card == null) return; // another skill's: it waits for that panel
+            focusNodeId = null;
+            foreach (var g in groups) if (g.Has(card.Node)) g.SetOpen(true, false);
+            card.Unfold();
+            if (nodeScroll != null) nodeScroll.ScrollToChild(card.Root);
+            card.Flash();
+        }
+
         void OnCardClicked(NodeCard card)
         {
             var n = card.Node;
             string reason;
+            // Waiting for a rank: show what claiming it takes instead of a red toast.
+            if (card.RankLocked && rankBtn != null) { OpenRanks(card.Root); return; }
             if (n.Plot) // a crop: a click plants it in the first empty plot (Game.Farm.cs)
             {
                 if (!PlantInFirstEmpty(n, out reason)) toasts.Show(reason, "toast-danger");
@@ -1404,6 +1485,8 @@ namespace Lemrov.Unity.UI
 
             public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
 
+            public bool Has(NodeDef n) { foreach (var c in cards) if (c.Node == n) return true; return false; }
+
             /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
             public void SetOpen(bool open, bool save)
             {
@@ -1463,9 +1546,14 @@ namespace Lemrov.Unity.UI
             readonly ActionTimer timer;
             readonly Label status;
             readonly VisualElement statusBox;
-            Label odds; // thieving only
+            Bar stealthBar; // thieving only: stealth filling toward the mark's perception
+            VisualElement stealthEye;
+            Label stealthKicker, stealthValue, stealthOdds;
             readonly RankItemMark rankMark; // a recipe that makes a rank item (a workplace), else null
             readonly Label doubleMeat; // Cooking's Butchery only
+            readonly Bar wellBar; // Arcana's wells only: how full the store is
+            readonly Label wellText;
+            long wellStamp;
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
             VisualElement lootBox; // Sift Weeds: rebuilt when the seeds you can plant change
             readonly Label lockText;
@@ -1477,6 +1565,8 @@ namespace Lemrov.Unity.UI
             readonly string foldKey;
             string lockReason; // null = unlocked (Game.NodeLockReason: level, and rank for skills with ranks)
             bool lockKnown;
+            /// <summary>Locked only by the skill's rank (the level is reached): a click opens the ranks popup.</summary>
+            public bool RankLocked { get; private set; }
 
             public NodeCard(SkillPanel panel, NodeDef node)
             {
@@ -1513,6 +1603,7 @@ namespace Lemrov.Unity.UI
                 statusBox.Add(status);
                 art.Add(statusBox);
                 rankMark = RankItemMark.For(panel.game, node, Root, art);
+                RankClaimStrip.For(panel.game, node, art); // shown while the card is "rank-locked" (USS)
                 Root.Add(art);
 
                 var body = Ui.Div("node-body");
@@ -1553,7 +1644,17 @@ namespace Lemrov.Unity.UI
                 if (brewed != null && brewed.Potion != null)
                     body.Add(Ui.Text(Potions.Describe(brewed.Potion), "node-potion", brewed.Potion.Kind == PotionKind.Combat ? "potion-combat" : "potion-skilling"));
                 if (brewed != null && brewed.Incense != null) body.Add(Ui.Text(Incense.Describe(brewed.Incense), "node-potion", "node-incense")); // Devotion: what the stick does
-                if (node.Theft != null) body.Add(BuildTheft(node));
+                if (node.Well != null)
+                {
+                    // Arcana's well: what its store does, and how full it is ("3,420 / 6,000 water"), filling as you cast.
+                    body.Add(Ui.Text(Wells.Describe(node.Well), "node-potion", "potion-skilling"));
+                    wellBar = new Bar("well-bar").Ease();
+                    wellText = Ui.Text("", "well-bar-text");
+                    wellBar.Add(wellText);
+                    HoverCard.Hint(wellBar, node.Well.StoreName + ": +" + Format.Whole(node.Well.PerCast) + " " + node.Well.Store + " a cast; " + Wells.DrainText(node.Well));
+                    body.Add(wellBar);
+                }
+                if (node.Theft != null) BuildTheft(body, node);
                 if (node.Butchers != null)
                 {
                     // Butchery: "25% chance of double meat", rising with Cooking level (Butchery.cs).
@@ -1606,23 +1707,52 @@ namespace Lemrov.Unity.UI
                 ApplyFolded(!Settings.IsOpen(foldKey, true));
             }
 
-            /// <summary>Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.</summary>
-            VisualElement BuildTheft(NodeDef node)
+            /// <summary>Thieving: the stealth bar ("[eye] STEALTH 88 / 161 ... 72%", gold "UNSEEN +9% double" once
+            /// stealth reaches perception) and under it "[shield] -2-10 Stature if caught".</summary>
+            void BuildTheft(VisualElement body, NodeDef node)
             {
-                // Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.
-                var theft = Ui.Div("row", "theft-stats");
-                var ok = Ui.Div("theft-stat");
-                ok.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Success", "theft-icon"));
-                odds = Ui.Text("", "theft-success");
-                ok.Add(odds);
-                theft.Add(ok);
-                theft.Add(Ui.Text("/", "theft-sep"));
-                var hit = Ui.Div("theft-stat");
+                stealthBar = new Bar("bar-stealth", "stealth-bar").Ease();
+                var row = Ui.Div("row", "stealth-row");
+                stealthEye = Art.Sprite(Art.Load("Ui", "icon_eye"), 0, "o", "stealth-eye");
+                row.Add(stealthEye);
+                stealthKicker = Ui.Text("STEALTH", "stealth-kicker");
+                row.Add(stealthKicker);
+                stealthValue = Ui.Text("", "stealth-value");
+                row.Add(stealthValue);
+                stealthOdds = Ui.Text("", "stealth-odds");
+                row.Add(stealthOdds);
+                stealthBar.Add(row);
+                body.Add(stealthBar);
+
+                var hit = Ui.Div("row", "theft-stats");
                 hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Stature", "theft-icon"));
-                hit.Add(Ui.Text("−" + node.Theft.MinHit + "–" + node.Theft.MaxHit + " Stature", "theft-hit"));
+                hit.Add(Ui.Text("\u2212" + node.Theft.MinHit + "\u2013" + node.Theft.MaxHit + " Stature", "theft-hit"));
+                hit.Add(Ui.Text("if caught", "theft-hit-note"));
                 HoverCard.Hint(hit, "Stature lost when caught (less once mastered). At 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s");
-                theft.Add(hit);
-                return theft;
+                body.Add(hit);
+            }
+
+            /// <summary>The stealth bar's fill, texts and hover for your stealth now.</summary>
+            void RefreshStealth(SkillState ss, int proficiency)
+            {
+                var game = panel.game;
+                int stealth = game.StealthOn(Node), perception = Node.Theft.Perception, gear = Stealth.FromItems(game.Content, game.State);
+                double chance = game.TheftChance(Node);
+                bool unseen = stealth >= perception;
+                stealthBar.Set(unseen ? 1 : (double)stealth / perception);
+                stealthBar.EnableInClassList("unseen", unseen);
+                stealthBar.EnableInClassList("odds-low", !unseen && chance < 0.70);
+                stealthBar.EnableInClassList("odds-mid", !unseen && chance >= 0.70 && chance < 0.85);
+                stealthBar.EnableInClassList("odds-high", !unseen && chance >= 0.85);
+                Art.Set(stealthEye, Art.Load("Ui", unseen ? "icon_eye_closed" : "icon_eye"));
+                Ui.Show(stealthKicker, !unseen);
+                Ui.SetText(stealthValue, unseen ? "UNSEEN" : stealth + " / " + perception);
+                Ui.SetText(stealthOdds, unseen ? "+" + Math.Round(Stealth.DoubleBonus(Node, stealth) * 100) + "% double" : Math.Round(chance * 100) + "%");
+                HoverCard.Hint(stealthBar, "Stealth " + stealth + " vs perception " + perception + "\n"
+                    + "Thieving level " + ss.Level + " + proficiency " + proficiency + " + stealth gear " + gear + "\n"
+                    + (unseen
+                        ? "100% success: you're never caught. Stealth past " + perception + " adds a chance of double loot (up to " + Format.Percent(GameRules.StealthDoubleMax) + ")."
+                        : Math.Round(chance * 100) + "% success. " + (perception - stealth) + " more stealth and you're never caught."));
             }
 
             /// <summary>The recipe's Needs box (inputs, material picker, a pyre's offering).</summary>
@@ -1708,6 +1838,18 @@ namespace Lemrov.Unity.UI
             /// <summary>Chop/strike wobble, on every completed action and click.</summary>
             public void Hit() { Ui.Pulse(sprite, "chop", 0.09f); }
 
+            /// <summary>Shown open for a jump to it (not saved: the player's fold stays as it was next time).</summary>
+            public void Unfold() { if (Root.ClassListContains("folded")) ApplyFolded(false); }
+
+            /// <summary>The "just opened" glow and bounce, for a jump to this card.</summary>
+            public void Flash()
+            {
+                Root.AddToClassList("just-unlocked");
+                Ui.Pulse(Root, "unlock-bounce", 0.18f);
+                var r = Root;
+                UiRoot.After(2.5f, () => r.RemoveFromClassList("just-unlocked"));
+            }
+
             /// <summary>Thieving fail: red flash and a "-N" (Stature lost) that floats up from the card.</summary>
             public void Caught(int damage)
             {
@@ -1735,6 +1877,10 @@ namespace Lemrov.Unity.UI
                         var r = Root;
                         UiRoot.After(2.5f, () => r.RemoveFromClassList("just-unlocked"));
                     }
+                    var needRank = Ranks.Needed(game.Content, Node);
+                    RankLocked = lockReason != null && needRank != null && lockReason == Ranks.Lock(game.Content, needRank);
+                    // A rank lock shows the claim strip (RankClaimStrip) in place of the lock text.
+                    Root.EnableInClassList("rank-locked", RankLocked);
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;
@@ -1782,6 +1928,18 @@ namespace Lemrov.Unity.UI
 
                 RefreshProficiency(ss, statsChanged);
                 RefreshHave();
+                if (wellBar != null) RefreshWell();
+            }
+
+            /// <summary>Arcana: the well's store bar and amount, when it changes.</summary>
+            void RefreshWell()
+            {
+                var w = Node.Well;
+                double held = panel.game.WellHeld(w);
+                if (!new Stamp().Add((long)held).Changed(ref wellStamp)) return;
+                wellBar.Set(held / w.Cap);
+                wellBar.EnableInClassList("full", held >= w.Cap);
+                Ui.SetText(wellText, Format.Whole((long)held) + " / " + Format.Whole((long)w.Cap) + " " + w.Store);
             }
 
             /// <summary>"◆ WORKING" on the art; hidden when <paramref name="text"/> is empty.</summary>
@@ -1824,15 +1982,10 @@ namespace Lemrov.Unity.UI
             {
                 var game = panel.game;
                 int m = ss.ProficiencyLevel(Node.Id);
-                if (new Stamp().Add(m).Changed(ref proficiencyStamp) | statsChanged)
+                if (new Stamp().Add(m).Add(Node.Theft != null ? game.StealthOn(Node) : 0).Changed(ref proficiencyStamp) | statsChanged)
                 {
                     timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
-                    if (Node.Theft != null)
-                    {
-                        Ui.SetText(odds, Math.Round(game.TheftChance(Node) * 100) + "% success");
-                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + gear " + Stealth.FromItems(game.Content, game.State)
-                            + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
-                    }
+                    if (Node.Theft != null) RefreshStealth(ss, m);
                     if (doubleMeat != null)
                     {
                         Ui.SetText(doubleMeat, Format.Percent(Butchery.DoubleChance(game.State, Node)) + " chance of double meat");

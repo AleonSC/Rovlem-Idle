@@ -244,13 +244,13 @@ namespace Lemrov
         }
 
         // Extra resources (Game.ExtraChance): gathering's chance of more items per action. It has no cap: 130% is one
-        // more item for sure and a 30% chance of a second. At base, skill level and node proficiency each give up to +50% at
-        // 99, so with recipes preserving 20% at proficiency 99 an hour of gathering feeds 2 hours of processing (1.25 at
-        // level 1). Upgrades, gear and devotion stack on top.
-        /// <summary>Extra chance per skill level above 1 on gathering nodes (+50% at 99).</summary>
-        public const double ExtraPerLevel = 0.5 / 98;
-        /// <summary>Extra chance per node proficiency level above 1 on gathering nodes (+50% at 99).</summary>
-        public const double ExtraPerProficiency = 0.5 / 98;
+        // more item for sure and a 30% chance of a second. Skill level gives none: at base it comes from node proficiency
+        // (+9.8% at 99) and the skill's proficiency unlocks (+10% at 100%), so with recipes keeping 5% at proficiency 99 an
+        // hour of gathering feeds about 1.4 hours of processing (1.25 at level 1). Upgrades, gear and devotion stack on top.
+        /// <summary>Extra chance per node proficiency level above 1 on gathering nodes (+9.8% at 99).</summary>
+        public const double ExtraPerProficiency = 0.001;
+        /// <summary>Recipes' keep-materials chance per node proficiency level from 50 (+5% at 99).</summary>
+        public const double PreservePerProficiency = 0.001;
         /// <summary>Most a recipe's keep-materials chance can reach: at 100% materials would never run out.</summary>
         public const double PreserveCap = 0.8;
 
@@ -259,11 +259,11 @@ namespace Lemrov
         // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
         public const double GatherAhead = 1.25;
 
-        // Kitchen pace (ContentDb.KitchenPace): a Cooking dish takes DishSeconds at its level (3.4s at 1, like shrimp,
-        // up to 10.5s at 99, rising fastest early like the fish), a Herblore potion PotionSeconds (10s at 1 up to 30s at 95).
+        // Kitchen pace (ContentDb.KitchenPace): a Cooking dish takes DishSeconds at its level (4.9s at 1, like shrimp,
+        // up to 15.2s at 99, rising fastest early like the fish; 13/9 of its first curve, with the fish), a Herblore potion PotionSeconds (10s at 1 up to 30s at 95).
         public static double DishSeconds(int level)
         {
-            return System.Math.Round(3.4 + 7.1 * System.Math.Sqrt(System.Math.Max(0, level - 1) / 98.0), 1);
+            return System.Math.Round(4.9 + 10.3 * System.Math.Sqrt(System.Math.Max(0, level - 1) / 98.0), 1);
         }
 
         public static double PotionSeconds(int level)

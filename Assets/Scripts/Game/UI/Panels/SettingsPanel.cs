@@ -71,6 +71,9 @@ namespace Lemrov.Unity.UI
             skipTutorial = Link(general, "Skip tutorial", "First Day", SkipTutorial);
             // Hidden while First Day runs (Refresh): Hale's guide does the showing then.
             uiTour = Link(general, "UI tour", "take it again", () => { if (TakeTour != null) TakeTour(); });
+            if (Feedback.Available)
+                Switch(general, "Feedback button", "A speech-bubble button next to Settings: write a note and send it to the developer with a screenshot of the page.",
+                    () => Settings.ShowFeedback, v => Settings.ShowFeedback = v);
 
             var popups = Section(scroll, "Pop-ups");
             Switch(popups, "Tips", "A short tip the first time something new turns up (proficiency, pets, quests...). Each shows once.", () => Settings.Tips, v => Settings.Tips = v);
@@ -90,6 +93,8 @@ namespace Lemrov.Unity.UI
             Switch(effects, "Level tiers", "Skill pages turn bronze at level 40 and gold at 80. Off: always plain.", () => Settings.LevelTiers, v => Settings.LevelTiers = v);
             Switch(effects, "Skill backdrops", "A themed scene behind each skill's list (a forest, a forge...). Off: a plain background.",
                 () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
+            Switch(effects, "Living light backdrops", "Woodcutting's forest and every tree's, Foraging's tent, Fishing's open water and every spot's water, Mining's tunnel, the fletcher's workshop, the pantry, the farm and the barn come alive, lit by their own light through the day: light and fog, wind in the trees and grass, sun rays and bubbles under the water, flickering lanterns, drifting dust and fireflies. Off: the still scenes.",
+                () => Settings.LivingBackdrops, v => Settings.LivingBackdrops = v);
             Choice(effects, "Day and night", "The woodcutting, foraging and fishing scenes follow the time of day: dawn, a sunny day, dusk, then stars and fireflies. Real clock: your device's time. Game cycle: a day every 24 minutes. Off: always as drawn.",
                 Settings.DayNightModes, () => Settings.DayNight, v => Settings.DayNight = v);
 

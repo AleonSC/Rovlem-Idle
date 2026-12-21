@@ -2,9 +2,11 @@
 side, like Art/Anim) and Art/BackdropFx/<skill id>.txt, which says where they play on that scene.
 
 Spec lines (coordinates are backdrop pixels, 432x150 unless a scene line says otherwise):
-  scene <width>             the backdrop's width when it isn't 432 (Smithing's, backdrop_lava.py)
+  scene <width> [<height>]  the backdrop's size when it isn't 432x150 (Smithing's is wider, backdrop_lava.py; the
+                            combat styles' portrait loops are tall, "<skill id>_portrait", backdrop_styles.py)
   twinkle <x> <y> <#tint>   an ore speck that sparkles now and then (the white "twinkle" strip, tinted)
-  cart <bottom y>           an ore cart ("minecart" strip) that rolls along the rails now and then
+  cart <bottom y>           an ore cart ("minecart" strip) that rolls along the rails now and then (after the loops
+                            when there are any, so it rolls in front of them)
   lamp <x> <y>              a light that warms the cart as it passes
   book <y> <n>              a book ("flybook_<n>" strip) that flaps across the scene at height y now and then
   embers <n> <x0> <x1> <y from> <y to> <#tint>...  n sparks in the air at once, each rising from a random x in
@@ -129,16 +131,18 @@ def build(fx):
     for sid, f in sorted(fx.items()):
         lines = ["# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/%s." % sid]
         lines += ["twinkle %d %d %s" % (x, y, _tint(c)) for x, y, c in _sites(sid, f.get("twinkles", []))]
-        if "cart_bottom" in f:
-            lines.append("cart %d" % f["cart_bottom"])
-        lines += ["lamp %d %d" % l for l in f.get("lamps", [])]
+        cart = (["cart %d" % f["cart_bottom"]] if "cart_bottom" in f else []) + ["lamp %d %d" % l for l in f.get("lamps", [])]
+        if not f.get("loops"):
+            lines += cart
         lines += ["book %d %d" % b for b in f.get("books", [])]
         if "scene_w" in f:
-            lines.append("scene %d" % f["scene_w"])
+            lines.append("scene %d" % f["scene_w"] + (" %d" % f["scene_h"] if "scene_h" in f else ""))
         for name, x, y, fps, frames in f.get("loops", []):  # in drawing order
             cols = min(len(frames), MAX_TEX // frames[0].width)
             _grid(frames, cols).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
             lines.append("loop %s %d %d %d %d %d" % (name, x, y, fps, len(frames), cols))
+        if f.get("loops"):  # a cart on a whole-scene loop (Mining's living light) rolls in front of it
+            lines += cart
         for name, frames, secs, (ax, ay), steps in f.get("walkers", []):
             _strip([_enhance(fr) for fr in frames]).save(os.path.join(FXDIR, name + ".png"))
             lines.append("walker %s %d %d %d %d" % (name, frames[0].width, secs, ax, ay))

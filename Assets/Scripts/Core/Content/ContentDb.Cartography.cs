@@ -26,7 +26,7 @@ namespace Lemrov
             Item(c, "treasure_map", "Treasure Map", ItemCategory.Misc, 15).Contents = new List<Drop> {
                 Coins(11, 41), new Drop("ore_gold", 1, 2, 0.175), new Drop("amethyst", 1, 1, 0.06), new Drop("sapphire", 1, 1, 0.02),
                 new Drop("emerald", 1, 1, 0.01), new Drop("ruby", 1, 1, 0.004), new Drop("diamond", 1, 1, 0.001),
-                new Drop("bird_nest", 1, 1, 0.02), new Drop("apple_sapling", 1, 1, 0.01) };
+                new Drop("bird_nest", 1, 1, 0.0138), new Drop("apple_sapling", 1, 1, 0.01) };
             Item(c, ItemIds.ScoutingReport, "Scouting Report", ItemCategory.Misc, 7);
             Item(c, "sea_chart", "Sea Chart", ItemCategory.Misc, 19);
             Recipe(carto, "draw_treasure_map", "Treasure Map", 25, 10.0, 30, "treasure_map",
@@ -49,7 +49,7 @@ namespace Lemrov
             seam.Outputs.Add(new Drop("ore_tin", 2, 2));
             var royal = Charted(Node(wc, "tree_royal_oak", "Royal Oak", 25, 5.0, 24, "log_oak"), 'F', 12, "Charted Land");
             royal.Outputs[0] = new Drop("log_oak", 2, 3);
-            royal.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
+            royal.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0069));
             royal.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
             var herbs = Charted(Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 6.75, 38, "mint"), 'M', 10, "Charted Land");
             herbs.Outputs[0] = new Drop("mint", 1, 1);
@@ -59,7 +59,7 @@ namespace Lemrov
             deeps.Outputs.Add(new Drop("raw_glimmerfin", 1, 1, 0.10));
             var yew = Charted(Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 54, "log_yew"), 'P', 10, "Charted Land");
             yew.Outputs[0] = new Drop("log_yew", 1, 2);
-            yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.015));
+            yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0104));
             yew.Outputs.Add(new Drop("bark_silver", 1, 1, 0.05));
             yew.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
             var star = Charted(Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 48, "ore_starsteel"), 'X', 2, "Charted Land");

@@ -182,7 +182,7 @@ namespace Lemrov.Unity.UI
         // skill order, one card each, bought by the lot (Buy ×10 on the ribbon, ×100 beside it), straight into the
         // bank. Husbandry animals go one at a time (Buy ×1, ×10 beside it). Shop items you wear (Equip, e.g. the combat
         // training sets) aren't supplies: they sit in their skill's Gear column on the Skills tab (BuildShopGear).
-        sealed class Supply { public ItemDef Item; public Offer Offer; public Button Hundred; public int Lot, BigLot; }
+        sealed class Supply { public ItemDef Item; public BuyCard Card; }
         readonly List<Supply> supplies = new List<Supply>();
         /// <summary>The picked skill's shop gear on the Skills tab (rebuilt with it).</summary>
         readonly List<Supply> gearSupplies = new List<Supply>();
@@ -232,15 +232,15 @@ namespace Lemrov.Unity.UI
             columns = wasColumns;
         }
 
-        /// <summary>A supply's card in <paramref name="sec"/>: Buy ×10 on the ribbon and ×100 beside it (×1 and ×10 when
-        /// <paramref name="single"/>).</summary>
+        /// <summary>A supply's card in <paramref name="sec"/> (<see cref="BuyCard"/>): ×1 starts picked when
+        /// <paramref name="single"/>, else ×10.</summary>
         Supply SupplyOffer(Section sec, ItemDef item, bool single)
         {
-            var sup = new Supply { Item = item, Lot = single ? 1 : 10, BigLot = single ? 10 : 100 };
-            sup.Offer = MakeOffer(sec, OfferArt(Art.Item(item.Id), item.Name, WikiKind.Item, item.Id), item.Name, Format.Whole(item.ShopPrice) + "g each",
-                null, () => BuySupply(item, sup.Lot));
-            sup.Hundred = Ui.Btn("×" + sup.BigLot, () => BuySupply(item, sup.BigLot), "btn-ghost", "btn-small", "shop-supply-more");
-            sup.Offer.Root.Add(sup.Hundred);
+            var sup = new Supply { Item = item };
+            sup.Card = new BuyCard(item.Id, item.Name, single ? 0 : 1, n => BuySupply(item, (int)Math.Min(n, int.MaxValue)),
+                () => RefreshSupply(sup), "shop-supply-card");
+            sec.Body.Add(sup.Card.Root);
+            RefreshSupply(sup);
             return sup;
         }
 
@@ -264,7 +264,7 @@ namespace Lemrov.Unity.UI
                 if (sec == null)
                 {
                     sec = MakeSection("TrainingGear", Art.Item(it.Id), "Training gear", "Starter gear, weaker than tier 1", true);
-                    if (!columns) sec.Body.AddToClassList("shop-supply-grid");
+                    sec.Body.AddToClassList("shop-supply-grid");
                 }
                 gearSupplies.Add(SupplyOffer(sec, it, true));
             }
@@ -287,16 +287,14 @@ namespace Lemrov.Unity.UI
             var s = new Stamp().Add(game.State.Coins);
             foreach (var sup in list) s = s.Add(game.State.Bank.Count(sup.Item.Id));
             if (!s.Changed(ref stamp)) return;
-            foreach (var sup in list)
-            {
-                Ui.SetText(sup.Offer.State, "In your bank: " + Format.Whole(game.State.Bank.Count(sup.Item.Id)));
-                string why = game.CanBuySupply(sup.Item.Id, sup.Lot);
-                SetOffer(sup.Offer, "BUY ×" + sup.Lot + " · " + Format.Compact((long)sup.Item.ShopPrice * sup.Lot) + "g", null, why);
-                sup.Offer.Root.EnableInClassList("can-buy", why == null);
-                string why100 = game.CanBuySupply(sup.Item.Id, sup.BigLot);
-                sup.Hundred.SetEnabled(why100 == null);
-                HoverCard.Hint(sup.Hundred, why100 ?? "Buy " + sup.BigLot + " for " + Format.Compact((long)sup.Item.ShopPrice * sup.BigLot) + "g");
-            }
+            foreach (var sup in list) RefreshSupply(sup);
+        }
+
+        void RefreshSupply(Supply sup)
+        {
+            long n = sup.Card.Amount;
+            string why = n > 0 ? game.CanBuySupply(sup.Item.Id, (int)Math.Min(n, int.MaxValue)) : null;
+            sup.Card.Set(sup.Item.ShopPrice, game.State.Bank.Count(sup.Item.Id), why);
         }
 
         void BuySupply(ItemDef item, int count)

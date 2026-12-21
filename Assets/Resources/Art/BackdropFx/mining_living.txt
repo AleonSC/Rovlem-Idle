@@ -1,0 +1,6 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/mining_living.
+loop living_mining 0 0 12 48 4
+cart 143
+lamp 72 98
+lamp 216 98
+lamp 360 98

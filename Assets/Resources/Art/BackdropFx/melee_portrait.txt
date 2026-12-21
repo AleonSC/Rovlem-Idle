@@ -1,0 +1,3 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/melee_portrait.
+scene 200 356
+loop style_melee_tall 0 0 12 48 10

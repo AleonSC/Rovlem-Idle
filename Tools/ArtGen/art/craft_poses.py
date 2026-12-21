@@ -6,6 +6,8 @@ the action's progress, 5 lands on completion, 6 recovers. Idle: frame 0, nothing
 - fletch: shave a stave held upright, press a feather on (a glint), then sight along the arrow at the eye.
 - inscribe: dip the quill in the ink pot (desk_frame's near end), write across the tablet (the stroke stays), flourish.
 - brew: the paddle stirs inside the cauldron (a swirl on the brew), the other hand drops a herb in, a splash.
+- cast (Arcana): the wand is raised over the rune circle with the other hand open, then swept down onto it; sparks
+  gather at the tip and burst as the spell lands.
 Positions are scene px of the 48x48 worker frame's lane (the frame sits at X0; the target at X0 + TREE_OFFSET).
 The knife, the quill's nib and the paddle's band are the tool tier."""
 import math
@@ -15,7 +17,7 @@ from PIL import ImageDraw
 from artgen import hexc, shade
 from art import wardrobe
 
-VERBS = ["carve", "fletch", "inscribe", "brew"]
+VERBS = ["carve", "fletch", "inscribe", "brew", "cast"]
 X0 = 8  # the worker frame's x in the lane (mockups/craft-anims): every position below is lane px
 WOOD, CURL, CURL2 = hexc("#7a5130"), hexc("#f4e2b8"), hexc("#d9b77c")
 QUILL, INK, HERB = hexc("#efe8da"), hexc("#1c2340"), hexc("#5fa84a")
@@ -57,6 +59,17 @@ STROKE = [(42, 28), (45, 27), (44, 30)]
 # brew: the paddle's tip in the brew (offset from POT, bob), or "herb" (lifted over the pot) / "splash" (dropped in)
 POT = (47, 26)
 STIR = [(-4, 0, 0), (0, 1, 1), (4, 0, 0), (0, -1, 1), "herb", "splash", (-3, 0, 0)]
+
+# cast: (wand hand, open hand, bob, sparks at the tip: 0 none, 1 a few, 2 the burst)
+CAST = [((36, 30), (33, 31), 0, 0),
+        ((37, 25), (33, 27), 0, 0),
+        ((38, 20), (34, 23), 0, 1),
+        ((39, 15), (35, 19), 0, 1),
+        ((44, 21), (36, 22), 1, 1),
+        ((46, 25), (37, 24), 1, 2),
+        ((39, 26), (34, 28), 0, 0)]
+WAND_TIP = (4, -4)
+SPARK, SPARK2 = hexc("#d6c4ff"), hexc("#fff3c8")
 
 
 def _n(p):
@@ -146,6 +159,16 @@ def pose(verb, i, body, look, steel, bob=0, idle=False):
             arm(c, h)
             quill(c, h, t)
             hand(c, h)
+        elif verb == "cast":
+            h, o = CAST[i][0], CAST[i][1]
+            arm(c, o, True)
+            hand(c, o, True)
+            body(c)
+            arm(c, h)
+            tip = (h[0] + WAND_TIP[0], h[1] + WAND_TIP[1])
+            seg(c, (h[0] - 1, h[1] + 1), tip, WOOD, 0.035)
+            seg(c, (tip[0] - 1, tip[1] + 1), tip, steel, 0.045)
+            hand(c, h)
         else:  # brew
             s = STIR[i]
             if isinstance(s, tuple):
@@ -169,7 +192,7 @@ def pose(verb, i, body, look, steel, bob=0, idle=False):
 def bob(verb, i):
     """The body's dip (px) in frame i: down on each stroke."""
     table = {"carve": [r[2] for r in CARVE], "fletch": [r[1] for r in FLETCH], "inscribe": [r[2] for r in INSCRIBE],
-             "brew": [s[2] if isinstance(s, tuple) else (1 if s == "splash" else 0) for s in STIR]}
+             "brew": [s[2] if isinstance(s, tuple) else (1 if s == "splash" else 0) for s in STIR], "cast": [r[2] for r in CAST]}
     return table[verb][i]
 
 
@@ -207,6 +230,14 @@ def fx(img, verb, i):
             pt([(38, 27)], INK)  # a drop falls back into the pot
         if i == 5:
             pt([(49, 15), (50, 14), (47, 14)], (255, 255, 255, 255))
+    elif verb == "cast":
+        h, _, _, sp = CAST[i]
+        tx, ty = h[0] + WAND_TIP[0] + 1, h[1] + WAND_TIP[1] - 1
+        if sp == 1:
+            pt([(tx, ty), (tx + 1, ty - 1)], SPARK)
+        elif sp == 2:
+            pt([(tx + dx, ty + dy) for dx, dy in ((-2, -2), (2, -2), (0, -3), (3, 0), (-3, 0), (0, 2))], SPARK)
+            pt([(tx, ty)], SPARK2)
     elif verb == "brew":
         s = STIR[i]
         if isinstance(s, tuple):  # a swirl round the paddle
