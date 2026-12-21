@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Fletching's living light is a redrawn, more detailed workshop (mockups/fletching-detailed)
+- Decision: build the mockup as Fletching's living light backdrop (wide and upright), replacing the still workshop while the setting is on.
+- Why: the owner asked for a detailed redo of the current scene, then approved it ("Build and merge").
+- Rejected: relighting the old, sparse workshop as it is.
+
 ## 2026-12-21: Farming and Husbandry get living light as full redraws (mockups/farming-full, husbandry-full)
 - Decision: keep the farm's and barn's exact art, but redraw it unlit and light every pixel (the living light style),
   with a loop per time of day blended by the hour. This replaces the first Farming build (light laid on top of

@@ -172,7 +172,7 @@ and, at 99, gloves with a perk of their own.
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
   Thread spins from flax, or two from each of Husbandry's wool.
-- **Fletching**: strings bows, makes 8 tiers of arrows.
+- **Fletching**: strings bows, makes 8 tiers of arrows. With Settings → Effects → Living light backdrops on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves. Its scene is a scriptorium where magic happens at the desk: rune rings turn round the tablet, light
   rises off it and sparks spiral up in the glyph's colour, with a flash when it's done. Behind the list is a mystical
