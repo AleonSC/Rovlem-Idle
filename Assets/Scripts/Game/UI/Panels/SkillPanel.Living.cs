@@ -6,8 +6,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// "Living light" backdrops (Settings.LivingBackdrops; Tools/ArtGen living_backdrops.py): a skill's own scene drawn
     /// as one whole-scene loop (Art/BackdropFx "&lt;skill&gt;_living", tall "&lt;skill&gt;_living_portrait"; card blurs
-    /// in Art/LivingBackdrops). Woodcutting and Foraging have one. The loop plays on its own layer over the scene
-    /// layers; while it is on, the base scene layer is clear (so no pixel is drawn twice under the backdrop's opacity),
+    /// in Art/LivingBackdrops). Woodcutting, Foraging and Fishing have one. The loop plays on its own layer over the
+    /// scene layers (Fishing's under them, under the fish); while it is on, the base scene layer is clear (so no pixel is drawn twice under the backdrop's opacity),
     /// a node's own scene still cross-fades in while you work it and the loop fades out with the same timing. The
     /// setting swaps live, change-only, and the still art stays as it is.
     /// </summary>
@@ -45,7 +45,9 @@ namespace Lemrov.Unity.UI
             livingFx = BackdropFx.For(layer, skill.Id + "_living");
             if (livingFx == null) return;
             livingLayer = layer;
-            nodeArea.Insert(nodeArea.IndexOf(sceneLayers[1]) + 1, livingLayer); // over both scene layers, under the list
+            // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
+            int at = swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
+            nodeArea.Insert(at, livingLayer);
             stillTex = backdropTex;
             stillBlurTex = blurTex;
             livingBlurTex = Art.Load("LivingBackdrops", skill.Id + "_blur");

@@ -13,3 +13,5 @@ Each spot's own water (coast, lake, river, deep) still fades in with its fish wh
 
 `0-current-vs-detailed.png`: today's (top) and this (bottom). `fishing.gif`: the loop at 2x. `fishing-portrait.gif`:
 the tall version. `fishing-closeup.png`: one frame at 3x. Remake: `python3 mockups/fishing-detailed/make.py`.
+
+Built in game (2026-12-21) as part of the "Living light backdrops" setting (`Tools/ArtGen/art/living_backdrops.py`).
