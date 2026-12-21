@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Living light backdrops now include Inscription: the library is lit by its own light through the day, with window shafts leaning with the sun or moon, books flapping across the room, a floating grimoire turning its pages, a turning rune rug, bobbing candles that light the room at night and twinkling rune-marked spines; portrait too
 - Living light backdrops now include Smithing: the lava works under the forge are lit by the lava itself, with crust drifting and bubbles popping on the river, splashing, steaming falls, light rippling up the walls, throbbing veins in the rock, glowing buckets climbing to your furnace, rising embers and heat shimmer; in portrait the lava works stand upright
 - Living light backdrops now include Herblore: the apothecary cellar is redrawn with a cauldron bubbling green over a crackling fire, swaying herbs, glowing potions, a dripping alembic and Bubbles the toad; while you brew, the potion swirls from green to violet to gold with turning runes, spiralling sparkles and a herb splashing in
 - Living light backdrops now show in portrait for Cooking, Crafting, Farming and Husbandry too, each with its own upright scene through the day: the pantry's window beam, swaying herbs and steaming pie; the workshop's window on the hills, swinging lantern and tool wall; the barn door open on the yard with its lantern lit after dusk; and the farm with its turning windmill, swaying wheat, smoking chimney and lit windows at night

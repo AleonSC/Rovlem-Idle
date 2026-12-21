@@ -29,7 +29,7 @@ N, FPS = 48, 12
 TAU = math.tau
 W, H, HZ, FLOOR = 432, 150, fb.HZ, barn.FLOOR
 LOOK_NAMES = ("night", "dawn", "day", "dusk")  # DayLight.Night .. Dusk
-SKILLS = ("husbandry", "farming", "cooking", "crafting")
+SKILLS = ("husbandry", "farming", "cooking", "crafting", "inscription")
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float64)
 D = np.tile(BAYER - 0.5, (H // 4 + 1, W // 4 + 1))[:H, :W][..., None]
 CHIMNEY = (406, 74)
@@ -286,6 +286,9 @@ def frames(sid, look):
     if sid == "crafting":
         from . import living_crafting  # the same, workshop.py's workshop
         return living_crafting.frames(look)
+    if sid == "inscription":
+        from . import living_inscription  # library.py's library
+        return living_inscription.frames(look)
     raise KeyError(sid)
 
 

@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Inscription in living light (mockups/inscription-living)
+- Decision: the library kept as it is (shelves, three arched windows, ladder, rune rug) and lit per look through the day like Cooking and Crafting, adding a floating grimoire, floating candles and a turning rune rug; wide and tall.
+- Why: the owner asked for an Inscription mockup, then approved it ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-21: Smithing in living light (mockups/smithing-living)
 - Decision: the lava works keep their layout (falls, river, wheel, bucket shaft at the same spot, 864 wide so it still slides under the furnace) and are redrawn lit by the lava as a living light loop; portrait shows the lava works upright in place of the forge wall.
 - Why: the owner asked for a Smithing mockup, then approved it ("Build and merge").
