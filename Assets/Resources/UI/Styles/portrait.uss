@@ -225,7 +225,6 @@
 .portrait .foreman-bar { padding-top: 0; padding-bottom: 0; }
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
-.portrait .side-fold-tab { width: 36px; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .monster-head > .queue-add { right: auto; } /* in the monster header it sits in the row, not the corner */
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }

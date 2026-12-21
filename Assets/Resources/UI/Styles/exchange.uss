@@ -128,16 +128,11 @@
 .nav-tile .bar-thin { width: 80%; margin-top: 3px; border-radius: 0; }
 .nav-tile .bar-thin > .bar-fill { border-radius: 0; }
 
-/* ---- Skill panel: the foreman folds to one line (click the head); ranks fold sideways (Ui.SideFold) ---- */
+/* ---- Skill panel: the foreman folds to one line (click the head) ---- */
 .fold-caret { margin-right: 6px; }
 .foreman-bar.open .fold-caret { rotate: 90deg; }
 .foreman-bar .fold-caret { transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic; }
 .foreman-col:hover .card-title { color: var(--gold-bright); }
-.rank-bar.ready { border-color: var(--gold); }
-.rank-bar.ready > .side-fold-tab { background-color: var(--gold-dark); }
-.rank-bar.ready .side-fold-label { color: var(--on-gold-dark); }
-.rank-bar.ready .side-fold-caret { -unity-background-image-tint-color: var(--on-gold-dark); }
-.rank-bar { margin-bottom: 8px; }
 .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; flex-shrink: 0; }
 .foreman-head { align-items: center; flex-grow: 1; flex-shrink: 1; }
 .foreman-bar.open .foreman-head { flex-grow: 0; }

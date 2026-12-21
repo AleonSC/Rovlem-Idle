@@ -338,7 +338,7 @@
    (SkillPanel.Lend; the folds stay hidden), Proficiency its unlocks (SkillProficiencyWindow). */
 .skill-header { align-items: stretch; margin-bottom: 14px; }
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.skill-header > .side-fold { display: none; }
+.skill-header > .rank-bar { display: none; } /* holds the Ranks popup's body while it is shut */
 /* Minimize (SkillPanel.HeaderFoldButton, top right; a square fold box like the group headers'): the header shrinks
    to the skill name, level and xp bar. */
 .app .skill-panel .skill-header > .btn.header-fold-btn { position: absolute; top: 0; right: 0; width: 30px; height: 22px; margin: 0; }
@@ -465,27 +465,6 @@
 }
 .header-rank-btn.ready > .header-ready-glow, .header-rank-btn.ready > .header-ready-mark { display: flex; }
 /* A fold's contents lent to a popup (SkillPanel.Lend): always shown, the popup title replaces the fold's. */
-.fold-popup .side-fold-body { display: flex; padding: 0; }
-.fold-popup .side-fold-title { display: none; }
-
-/* Ui.SideFold (ranks): a tab on the left edge folds the box sideways to just the tab (caret points back out). */
-.side-fold {
-    flex-direction: row; flex-shrink: 0; min-height: 80px; overflow: hidden;
-    border-width: 1px; border-color: var(--border); border-radius: 6px; background-color: var(--panel);
-}
-.side-fold.open { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
-.side-fold-tab { width: 24px; flex-shrink: 0; align-items: center; padding-top: 6px; background-color: var(--panel-2); }
-.side-fold-tab:hover { background-color: var(--panel-hover); }
-.side-fold.open > .side-fold-tab { border-right-width: 1px; border-color: var(--border); }
-.side-fold-caret { rotate: 180deg; transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic; }
-.side-fold.open .side-fold-caret { rotate: 0deg; }
-.side-fold-label {
-    position: absolute; left: 50%; top: 58%; translate: -50% -50%; rotate: 270deg;
-    font-size: 10px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; white-space: nowrap;
-}
-.side-fold-body { display: none; flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 6px 10px; }
-.side-fold.open > .side-fold-body { display: flex; }
-.side-fold-title { font-size: 13px; color: var(--gold); -unity-font-style: bold; margin-bottom: 2px; flex-grow: 1; }
 
 /* The About window (Widgets/SkillAbout.cs): the skill in broad strokes, its Uses / Feeds into chips, then
    "Your bonuses" tiles (total on the right, a bar split by source, the sources under it). */

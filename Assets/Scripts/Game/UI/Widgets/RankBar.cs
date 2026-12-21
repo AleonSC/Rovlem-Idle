@@ -76,8 +76,9 @@ namespace Lemrov.Unity.UI
             Available = skill.HasRanks;
             if (!Available) return;
 
-            var body = Body = Ui.SideFold(Root, "RANKS", skill.Name + " ranks", "fold.ranks/" + skill.Id);
-            body.AddToClassList("rank-body");
+            // Root is a hidden holder in the skill header; the Ranks icon lends Body to its popup (SkillPanel.Lend).
+            var body = Body = Ui.Div("rank-body");
+            Root.Add(body);
             Subtitle = Ui.Text("", "rank-subtitle");
 
             var track = Ui.Div("rank-track");
