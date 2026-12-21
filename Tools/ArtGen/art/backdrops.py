@@ -14,6 +14,7 @@ from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import living_backdrops as living
+from . import living_construction
 from . import living_forage
 from . import living_herblore
 from . import living_looks
@@ -110,6 +111,20 @@ def backdrops():
             style_fx[sid + ("_living_portrait" if tall else "_living")] = spec
             if not tall:
                 imgs.append((sid + " (living)", frames[0]))
+    # Construction's site, a loop per stage of the build (living_construction.py): "construction_living_s<k>", tall
+    # "..._portrait", blurs "construction_s<k>_blur" and "..._tall_blur"; SkillPanel.Living picks the stage by level.
+    for k in range(len(living_construction.STAGES)):
+        for tall in (False, True):
+            frames = living_construction.frames(k, tall)
+            tw, th = frames[0].size
+            suffix = "_tall" if tall else ""
+            frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "construction_s%d%s_blur.png" % (k, suffix)))
+            spec = {"loops": [("living_construction_s%d%s" % (k, suffix), 0, 0, living_construction.FPS, frames)]}
+            if tall:
+                spec.update({"scene_w": tw, "scene_h": th})
+            style_fx["construction_living_s%d%s" % (k, "_portrait" if tall else "")] = spec
+            if not tall and k in (0, 7):
+                imgs.append(("construction lv%d (living)" % living_construction.STAGES[k], frames[0]))
     # Herblore's brewing loop (living_herblore.py): the same cellar with the brew alive, cross-faded in while you brew.
     for tall in (False, True):
         frames = living_herblore.frames(tall, brew=True)

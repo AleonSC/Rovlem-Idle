@@ -61,7 +61,8 @@ namespace Lemrov.Unity.UI
             if (backdrop == null) return;
             var layer = Ui.Div("node-backdrop", "living-backdrop");
             layer.pickingMode = PickingMode.Ignore;
-            livingFx = BackdropFx.For(layer, skill.Id + "_living");
+            livingStage = LivingStageNow();
+            livingFx = BackdropFx.For(layer, LivingKey);
             if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry, Cooking: one per look
             if (!HasLiving) return;
             livingLayer = layer;
@@ -77,13 +78,13 @@ namespace Lemrov.Unity.UI
             nodeArea.Insert(at, livingLayer);
             stillTex = backdropTex;
             stillBlurTex = blurTex;
-            livingBlurTex = Art.Load("LivingBackdrops", skill.Id + "_blur");
+            livingBlurTex = Art.Load("LivingBackdrops", LivingBlurKey + "_blur");
             if (livingBlurTex != null) livingBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
             if (tallBackdrop != null)
             {
                 var host = Ui.Div("living-tall-host");
                 host.pickingMode = PickingMode.Ignore;
-                livingTallFx = BackdropFx.For(host, skill.Id + "_living_portrait");
+                livingTallFx = BackdropFx.For(host, LivingKey + "_portrait");
                 if (livingTallFx == null && livingLooks != null) livingTallLooks = LivingLooks.For(host, skill.Id, "_portrait"); // upright, per look
                 if (livingTallFx != null || livingTallLooks != null)
                 {
@@ -95,7 +96,7 @@ namespace Lemrov.Unity.UI
                     tallBackdrop.Add(host);
                     stillTallTex = tallTex;
                     stillTallBlurTex = tallBlurTex;
-                    livingTallBlurTex = Art.Load("LivingBackdrops", skill.Id + "_tall_blur");
+                    livingTallBlurTex = Art.Load("LivingBackdrops", LivingBlurKey + "_tall_blur");
                     if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
                 }
             }
@@ -105,6 +106,7 @@ namespace Lemrov.Unity.UI
         /// setting changes, fades the loop out while a node's own scene shows (and back), and plays it.</summary>
         void RefreshLiving()
         {
+            if (livingStage >= 0 && HasLiving && LivingStageNow() != livingStage) TearDownLiving(); // Construction built a stage further
             if (livingCanBuild && Settings.LivingBackdrops)
             {
                 livingCanBuild = false;
@@ -186,6 +188,51 @@ namespace Lemrov.Unity.UI
             brewOpacity = k;
             if (brewEl != null) { brewEl.style.opacity = k; Ui.Show(brewEl, k > 0f); }
             if (brewTallEl != null) { brewTallEl.style.opacity = k; Ui.Show(brewTallEl, k > 0f); }
+        }
+
+        /// <summary>Construction's site is built up as you level (ArtGen living_construction.py STAGES: keep the same):
+        /// a loop per stage, "construction_living_s&lt;k&gt;".</summary>
+        static readonly int[] ConstructionStages = { 1, 10, 20, 35, 50, 65, 80, 99 };
+        int livingStage = -1;
+
+        /// <summary>The stage of Construction's build your level has reached, or -1 for a skill without stages.</summary>
+        int LivingStageNow()
+        {
+            if (skill.Id != "construction") return -1;
+            int level = game.State.Level(skill.Id), k = 0;
+            for (int i = 0; i < ConstructionStages.Length; i++) if (level >= ConstructionStages[i]) k = i;
+            return k;
+        }
+
+        string LivingKey { get { return skill.Id + "_living" + (livingStage >= 0 ? "_s" + livingStage : ""); } }
+        string LivingBlurKey { get { return skill.Id + (livingStage >= 0 ? "_s" + livingStage : ""); } }
+
+        /// <summary>Takes the living layers away and puts the still scene back as it was, so RefreshLiving builds them
+        /// again (Construction's next stage).</summary>
+        void TearDownLiving()
+        {
+            if (livingLayer != null) livingLayer.RemoveFromHierarchy();
+            if (livingTallHost != null)
+            {
+                livingTallHost.RemoveFromHierarchy();
+                tallBackdrop.style.backgroundImage = new StyleBackground(stillTallTex);
+                tallBlurTex = stillTallBlurTex;
+                foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
+            }
+            backdropTex = stillTex;
+            blurTex = stillBlurTex;
+            if (sceneLayers == null)
+            {
+                backdrop.style.visibility = StyleKeyword.Null;
+                foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
+            }
+            livingLayer = livingTallHost = null;
+            livingFx = livingTallFx = null;
+            livingLooks = livingTallLooks = null;
+            livingTallArt = stillTallTex;
+            livingShown = -1;
+            livingOpacity = -1f;
+            livingCanBuild = true;
         }
 
         /// <summary>The hour's light on the loops, as on the scene layers (LightWater).</summary>

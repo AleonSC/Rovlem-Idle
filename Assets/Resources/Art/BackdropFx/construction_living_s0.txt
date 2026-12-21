@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/construction_living_s0.
+loop living_construction_s0 0 0 12 48 4
