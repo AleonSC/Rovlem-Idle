@@ -25,11 +25,11 @@ namespace Lemrov
             // Training Yard: dummies to practise on. They barely hit back, but with no HP regen a long fight still needs food.
             var straw = c.AddMonster(new MonsterDef { Id = "straw_dummy", Weakness = SkillIds.Melee, Name = "Straw Dummy", Hitpoints = 8, MaxHit = 1, AttackLevel = 1, DefenceLevel = 1, AttackSeconds = 4.0 });
             straw.Drops.Add(new Drop("coins", 1, 1, 0.5));
-            straw.Drops.Add(Drop.AsCargo("log_normal", 2, 2, 0.94));
+            straw.Drops.Add(Drop.AsCargo("log_normal", 2, 2, 0.65));
             straw.Drops.Add(new Drop("wooden_sword", 1, 1, 0.02)); // tier 0 weapons: one each, never crafted
             var wooden = c.AddMonster(new MonsterDef { Id = "wooden_dummy", Weakness = SkillIds.Ranged, Name = "Wooden Dummy", Hitpoints = 12, MaxHit = 2, AttackLevel = 1, DefenceLevel = 3, AttackSeconds = 3.6 });
             wooden.Drops.Add(new Drop("coins", 1, 1, 0.6));
-            wooden.Drops.Add(Drop.AsCargo("log_normal", 2, 4, 0.85));
+            wooden.Drops.Add(Drop.AsCargo("log_normal", 2, 4, 0.59));
             wooden.Drops.Add(new Drop("slingshot", 1, 1, 0.02));
             var armoured = c.AddMonster(new MonsterDef { Id = "armoured_dummy", Weakness = SkillIds.Magic, Name = "Armoured Dummy", Hitpoints = 16, MaxHit = 3, AttackLevel = 1, DefenceLevel = 6, AttackSeconds = 3.2 });
             armoured.Drops.Add(new Drop("coins", 1, 1, 0.7));
@@ -96,7 +96,7 @@ namespace Lemrov
             var troll = c.AddMonster(new MonsterDef { Id = "troll", ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Troll", Hitpoints = 400, MaxHit = 137, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
             troll.Drops.Add(new Drop("bones", 2, 3));
             troll.Drops.Add(new Drop("coins", 26, 77, 0.8));
-            troll.Drops.Add(Drop.AsCargo("log_willow", 3, 8, 0.86));
+            troll.Drops.Add(Drop.AsCargo("log_willow", 3, 8, 0.595));
             troll.Drops.Add(Drop.AsCargo("raw_pike", 1, 3, 0.2)); // fished from under the bridge
             troll.Drops.Add(Drop.AsCargo("raw_goat", 1, 2, 0.15)); // hill trolls eat the flocks
             troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
@@ -236,7 +236,7 @@ namespace Lemrov
                       G = new[] { new Drop("glyph_fire", 3, 8, 0.20), Drop.AsCargo("bark_birch", 1, 3, 0.2) } },
                 new { M = "troll", R = new[] { new Drop("arrow_steel", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_dust", 2, 5, 0.15), new Drop("glyph_mud", 2, 5, 0.10) } },
-                new { M = "wyvern", R = new[] { new Drop("arrow_duskite", 5, 12, 0.15), Drop.AsCargo("log_maple", 6, 12, 0.51) },
+                new { M = "wyvern", R = new[] { new Drop("arrow_duskite", 5, 12, 0.15), Drop.AsCargo("log_maple", 6, 12, 0.355) },
                       G = new[] { new Drop("glyph_storm", 2, 6, 0.15), new Drop("cloth", 1, 3, 0.10) } },
                 new { M = "stone_golem", R = new[] { new Drop("arrow_duskite", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_magma", 2, 5, 0.12), Drop.AsCargo("bark_silver", 1, 3, 0.15) } },
@@ -246,7 +246,7 @@ namespace Lemrov
                       G = new[] { new Drop("glyph_void", 2, 5, 0.12), Drop.AsCargo("bark_silver", 2, 4, 0.15) } },
                 new { M = "elder_drake", R = new[] { new Drop("arrow_elderwood", 5, 12, 0.15), new Drop("log_elderwood", 2, 4, 0.15) },
                       G = new[] { new Drop("glyph_soul", 2, 4, 0.10), new Drop("glyph_void", 3, 6, 0.12) } },
-                new { M = "rift_stalker", R = new[] { new Drop("arrow_elderwood", 8, 16, 0.20), Drop.AsCargo("log_elderwood", 6, 12, 0.77) },
+                new { M = "rift_stalker", R = new[] { new Drop("arrow_elderwood", 8, 16, 0.20), Drop.AsCargo("log_elderwood", 6, 12, 0.535) },
                       G = new[] { new Drop("glyph_soul", 3, 6, 0.15), new Drop("cloth", 2, 5, 0.12) } },
                 new { M = "astral_titan", R = new[] { new Drop("arrow_elderwood", 10, 20, 0.20) },
                       G = new[] { new Drop("glyph_soul", 4, 8, 0.18), new Drop("glyph_magma", 4, 8, 0.15), Drop.AsCargo("bark_silver", 3, 6, 0.2) } } };

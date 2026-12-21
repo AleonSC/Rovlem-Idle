@@ -866,10 +866,11 @@ static partial class Tests
         Check(Gear.Totals(content, g.State).Accuracy == 0, "a totem adds no combat stats");
         // Skilling XP gets the bonus; combat XP doesn't.
         g.StartSkill("woodcutting", "tree_normal", out why);
-        g.Tick(22.5); // 10 chops
-        Check(Math.Abs(g.State.Skill("woodcutting").Xp - 10 * 8 * (1 + def.XpBonus)) < 1e-6, "+7.5% woodcutting xp: " + g.State.Skill("woodcutting").Xp);
+        var tree = content.Node("woodcutting", "tree_normal");
+        g.Tick(tree.ActionSeconds * 10); // 10 chops
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - 10 * tree.Xp * (1 + def.XpBonus)) < 1e-6, "+7.5% woodcutting xp: " + g.State.Skill("woodcutting").Xp);
         Check(p.Charges == def.Charges - 10 && p.Count == 2, "a charge per action: " + p.Charges);
-        Check(Math.Abs(g.State.Stats.Get(Stat.TotemXp) - 10 * 8 * def.XpBonus) < 1e-6, "totem xp counted");
+        Check(Math.Abs(g.State.Stats.Get(Stat.TotemXp) - 10 * tree.Xp * def.XpBonus) < 1e-6, "totem xp counted");
         Check(g.State.Stats.Get(Stat.TotemsUsed) == 1, "one started");
         Check(Totems.Bonus(content, g.State, SkillIds.Melee) == 0, "skilling totem doesn't boost combat");
         // The same totem adds to its pocket, wherever no pocket is named.
@@ -879,7 +880,7 @@ static partial class Tests
         Check(g.Equip("totem_normal", P1, out why) && Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P1, "pocket 1 first");
         Check(Totems.Bonus(content, g.State, "mining") == 0.05, "its bonus counts");
         // A different totem swaps the old stack out; the started one is used up.
-        g.Tick(3); // one chop on the normal totem
+        g.Tick(tree.ActionSeconds); // one chop on the normal totem
         Check(g.Equip("bone_totem_normal", P1, out why) && g.State.Bank.Count("totem_normal") == 2 && Gear.Worn(g.State, P1) == "bone_totem_normal", "swap: 2 of 3 back");
         Check(Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P2 && Totems.ActiveSlot(content, g.State, TotemKind.Combat) == P1, "each kind finds its pocket");
         // Untouched stacks come back whole; Equip best leaves pocketed totems alone.
@@ -889,7 +890,7 @@ static partial class Tests
         Check(!g.Unequip(P1), "empty pocket: nothing");
         // A stack runs through, one totem after another, then the pocket frees up.
         changes = 0;
-        g.Tick(3 * (def.Charges - 10 + 2 * def.Charges) + 2);
+        g.Tick(tree.ActionSeconds * (def.Charges - 10 + 2 * def.Charges) + 2);
         Check(Gear.Worn(g.State, P2) == null && Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == null, "stack runs out");
         Check(changes == 3, "event per totem finished: " + changes);
         Check(g.State.Stats.Get(Stat.TotemsUsed) == 4, "every started totem counted: " + g.State.Stats.Get(Stat.TotemsUsed));

@@ -334,10 +334,11 @@ static partial class Tests
         g.ActionCompleted += i => completions++;
         string why;
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
-        g.Tick(22.5); // 2.25s per log
-        Check(completions == 10, "10 chops in 22.5s, got " + completions);
+        var tree = content.Node("woodcutting", "tree_normal");
+        g.Tick(tree.ActionSeconds * 10);
+        Check(completions == 10, "10 chops in " + tree.ActionSeconds * 10 + "s, got " + completions);
         Check(g.State.Bank.Count("log_normal") >= 10, "logs in bank");
-        Check(g.State.Skill("woodcutting").Xp == 80, "80 xp");
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - tree.Xp * 10) < 1e-6, "10 chops' xp");
         Check(g.State.Skill("woodcutting").GetProficiencyXp("tree_normal") > 0, "proficiency xp");
         Check(!g.IsIdle && Math.Abs(g.CurrentAction.Progress01) < 1e-9, "still running, fresh progress");
     }
@@ -469,11 +470,12 @@ static partial class Tests
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         var a = (SkillAction)g.CurrentAction;
-        Check(Math.Abs(a.Duration - 2.25) < 1e-9, "base 2.25s");
+        double baseSecs = content.Node("woodcutting", "tree_normal").ActionSeconds;
+        Check(Math.Abs(a.Duration - baseSecs) < 1e-9, "base time");
         g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(50);
-        Check(Math.Abs(a.Duration - 2.025) < 1e-9, "proficiency 50 = -10%");
+        Check(Math.Abs(a.Duration - baseSecs * 0.9) < 1e-9, "proficiency 50 = -10%");
         g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(99);
-        Check(Math.Abs(a.Duration - 1.8) < 1e-9, "proficiency 99 = -20%");
+        Check(Math.Abs(a.Duration - baseSecs * 0.8) < 1e-9, "proficiency 99 = -20%");
 
         Check(Proficiency.NextMilestone(0) == 25 && Proficiency.NextMilestone(25) == 50 && Proficiency.NextMilestone(98) == 99
               && Proficiency.NextMilestone(99) == 0, "next milestone");
@@ -500,7 +502,7 @@ static partial class Tests
         bool fromClick = false;
         g.ActionCompleted += i => fromClick = i.FromClick;
         for (int i = 0; i < 7; i++) g.ActiveClick(); // 7 * 15% = 105%
-        Check(g.State.Skill("woodcutting").Xp == 8 && fromClick, "7 clicks chop one log");
+        Check(g.State.Skill("woodcutting").Xp == content.Node("woodcutting", "tree_normal").Xp && fromClick, "7 clicks chop one log");
         Check(!NewGame().ActiveClick(), "click while idle does nothing");
     }
 
@@ -617,7 +619,7 @@ static partial class Tests
         string why;
         Check(g.XpRates.PerHour("woodcutting") == 0 && g.XpRates.SecondsToLevel(g.State.Skill("woodcutting")) < 0, "no rate before any XP");
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
-        for (int i = 0; i < 1200; i++) g.Tick(0.1);
+        for (int i = 0; i < 2400; i++) g.Tick(0.1);
         double perAction = content.Node("woodcutting", "tree_normal").Xp, secs = g.ActionSeconds(content.Node("woodcutting", "tree_normal"));
         double expect = perAction * 3600 / secs, rate = g.XpRates.PerHour("woodcutting");
         Check(Math.Abs(rate - expect) < expect * 0.02, "steady chopping reads its rate: " + rate + " vs " + expect);
