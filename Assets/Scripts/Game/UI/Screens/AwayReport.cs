@@ -276,6 +276,7 @@ namespace Lemrov.Unity.UI
             var totals = Totals(r);
             Add(totals);
             Add(Highlights(r, c));
+            Add(ProficiencyStrip(r, c));
 
             var left = Ui.Div("away-col");
             AddTo(left, Action(r, game));
@@ -371,6 +372,48 @@ namespace Lemrov.Unity.UI
                 sec.Add(h);
             }
             return sec.childCount > 0 ? sec : null;
+        }
+
+        /// <summary>A strip of chips under the highlights, one per node (or combat style) that gained proficiency:
+        /// its level before → after and a bar toward the next.</summary>
+        VisualElement ProficiencyStrip(OfflineReport r, GameContent c)
+        {
+            if (r.Proficiency.Count == 0) return null;
+            var sec = Ui.Div("away-prof");
+            var profIcon = Art.Load("Ui", "icon_proficiency");
+            foreach (var p in r.Proficiency)
+            {
+                var node = p.NodeId != null ? c.Node(p.SkillId, p.NodeId) : null;
+                var skill = c.Skill(p.SkillId);
+                string name = node != null ? node.Name : skill != null ? skill.Name : p.SkillId;
+                bool up = p.LevelAfter > p.LevelBefore;
+
+                var chip = Ui.Div("away-prof-chip");
+                var well = Ui.Div("away-well", "away-prof-well");
+                well.Add(Art.Sprite(node != null ? Art.Node(node) : Art.Skill(p.SkillId), 0, name, "away-icon-small"));
+                chip.Add(well);
+                var col = Ui.Div("away-grow");
+                var line = Ui.Div("away-row");
+                line.Add(Ui.Text(name, "away-prof-name"));
+                line.Add(Ui.Div("away-grow"));
+                line.Add(Art.Sprite(profIcon, 0, "Proficiency", "away-prof-icon"));
+                line.Add(Ui.Text(up ? p.LevelBefore + " → " + p.LevelAfter : p.LevelAfter.ToString(), "away-prof-lv", up ? "up" : "same"));
+                col.Add(line);
+                var bar = Ui.Div("away-prof-bar");
+                var fill = Ui.Div("away-bar-fill", "away-prof-fill");
+                float to = p.LevelAfter >= XpTable.MaxLevel ? 100f : (float)(p.Progress * 100);
+                fill.style.width = Length.Percent(to);
+                bar.Add(fill);
+                col.Add(bar);
+                chip.Add(col);
+                if (live) HoverCard.Hint(chip, up ? name + " proficiency " + p.LevelBefore + " → " + p.LevelAfter : name + " proficiency " + p.LevelAfter);
+                sec.Add(chip);
+                var beat = AddBeat(chip, "click", up ? 0.4f : 0.3f, 1f);
+                beat.Bar = fill;
+                beat.BarTo = to;
+                beat.Flash = up;
+            }
+            return sec;
         }
 
         static VisualElement Highlight(string tone, VisualElement icon, string kind, string text, string detail = null)

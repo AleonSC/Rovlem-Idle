@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Welcome back report: a new strip under the level-up cards shows every node (and combat style) that gained proficiency while you were away, with its level before → after and a bar to the next level
 - Clicking to speed up: a click still skips 15% of the action, but never more than 1 second. Actions up to about 6.7s feel the same; long ones (a 2-minute craft) now take about 120 clicks instead of 7
 - Living light backdrops now include Thieving: the alley is redrawn at night, lit by the moon and a flickering lantern, with laundry swaying, a creaking sign, rippling puddles, windows going dark now and then and a cat walking the wall. Each job now has its own place too, which fades in while you work it: the farmstead, docks, guardhouse, market, warehouses, a noble's estate, the bank, the barracks, the archmage's tower and the palace, each with its own lamps and life. With the setting off, jobs keep the alley as before
 - Hitpoints page: the Vitals card is now a popup, opened by a button at the top left of the Survival tree, so the tree sits in exactly the same place and at the same size as on Melee, Archery and Sorcery
