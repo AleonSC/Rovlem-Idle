@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Settings: the Day and night help no longer says only Woodcutting, Foraging and Fishing follow the time of day: every skill scene does except Mining
 - Looping animations no longer drift out of step after a page stays open for days: their clock now wraps each loop. Nothing else you see changes
 - Moving sprites in the skill scenes and the fight scene (walkers, carts, fish, the boat, gulls, clouds, the sun and moon, stars, the cat, your fighter, the monster, arrows, the farmer) now glide without making the page recompute its layout every frame, so busy scenes run smoother. Nothing you see changes
 - Animated skill scenes (the farm, the harbour, the crafting cat, the day and night sky) no longer make throwaway memory every frame, so there are fewer small hitches from clean-up. Nothing you see changes
