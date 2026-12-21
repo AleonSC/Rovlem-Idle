@@ -142,7 +142,7 @@ namespace Lemrov
             var wraith = c.AddMonster(new MonsterDef { Id = "wraith", ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Wraith", Hitpoints = 1100, MaxHit = 224, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
             wraith.Drops.Add(new Drop("coins", 412, 964, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
-            wraith.Drops.Add(Drop.AsCargo("raw_glimmerfin", 4, 10, 0.84));
+            wraith.Drops.Add(Drop.AsCargo("raw_glimmerfin", 4, 10, 0.582));
             wraith.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
             wraith.Drops.Add(new Drop("wraith_blade", 1, 1, 0.007));
             wraith.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));
@@ -157,7 +157,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("starwheat_seed", 1, 1, 0.04));
             giant.Drops.Add(new Drop("moonleaf_seed", 1, 1, 0.05));
             giant.Drops.Add(new Drop("cherry_sapling", 1, 1, 0.008));
-            giant.Drops.Add(Drop.AsCargo("raw_moonray", 2, 4, 0.13));
+            giant.Drops.Add(Drop.AsCargo("raw_moonray", 2, 4, 0.09));
             giant.Drops.Add(Drop.AsCargo("raw_yak", 1, 2, 0.15)); // snowfield herds
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
             giant.Drops.Add(new Drop("ore_aurorite", 1, 2, 0.055));
