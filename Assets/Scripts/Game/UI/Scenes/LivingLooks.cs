@@ -9,6 +9,7 @@ namespace Lemrov.Unity.UI
     /// and the two the hour falls between cross-faded (DayLight.Blend; day and night off: the day look). All play on
     /// one clock so their animals line up. A look's loop loads only when the hour first needs it. Extras over them
     /// ("&lt;skill&gt;_living_extra": Husbandry's cat and swallow) play on top. SkillPanel.Living owns the host layer.
+    /// Portrait has its own upright set ("&lt;skill&gt;_living_&lt;look&gt;_portrait", living_tall.py; no extras).
     /// </summary>
     public sealed class LivingLooks
     {
@@ -16,7 +17,7 @@ namespace Lemrov.Unity.UI
         const float LoopSeconds = 4f; // 48 frames at 12 fps (living_looks.py)
 
         readonly VisualElement host;
-        readonly string id;
+        readonly string id, suffix;
         readonly VisualElement[] els = new VisualElement[4];
         readonly BackdropFx[] fx = new BackdropFx[4];
         readonly VisualElement extraEl;
@@ -24,17 +25,19 @@ namespace Lemrov.Unity.UI
         int lookA = -1, lookB = -1;
         float clock, shownT = -1f;
 
-        /// <summary>Null when the skill has no looks (its day look's spec is missing).</summary>
-        public static LivingLooks For(VisualElement host, string skillId)
+        /// <summary>Null when the skill has no looks (its day look's spec is missing). suffix "_portrait": the upright set.</summary>
+        public static LivingLooks For(VisualElement host, string skillId, string suffix = "")
         {
-            if (Resources.Load<TextAsset>("Art/BackdropFx/" + skillId + "_living_day") == null) return null;
-            return new LivingLooks(host, skillId);
+            if (Resources.Load<TextAsset>("Art/BackdropFx/" + skillId + "_living_day" + suffix) == null) return null;
+            return new LivingLooks(host, skillId, suffix);
         }
 
-        LivingLooks(VisualElement host, string skillId)
+        LivingLooks(VisualElement host, string skillId, string suffix)
         {
             this.host = host;
             id = skillId;
+            this.suffix = suffix;
+            if (suffix.Length > 0) return; // the extras are drawn for the wide scene only
             var e = Ui.Div("living-look");
             e.pickingMode = PickingMode.Ignore;
             extra = BackdropFx.For(e, id + "_living_extra");
@@ -48,7 +51,7 @@ namespace Lemrov.Unity.UI
             els[i] = Ui.Div("living-look");
             els[i].pickingMode = PickingMode.Ignore;
             host.Add(els[i]);
-            fx[i] = BackdropFx.For(els[i], id + "_living_" + Looks[i]);
+            fx[i] = BackdropFx.For(els[i], id + "_living_" + Looks[i] + suffix);
             Ui.Show(els[i], false);
             return fx[i];
         }

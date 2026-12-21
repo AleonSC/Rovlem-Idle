@@ -279,8 +279,8 @@ static partial class Tests
                 foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
             }
-        // Farming's and Husbandry's living light (living_looks.py, LivingLooks.cs): a loop for every look, and the
-        // cards' blur, over a still backdrop to fall back on.
+        // Living light per look (living_looks.py, LivingLooks.cs: Farming, Husbandry, Cooking, Crafting): a loop for every
+        // look, wide and tall, and the cards' blurs, over a still backdrop to fall back on.
         if (Directory.Exists(art + "BackdropFx"))
             foreach (var f in Directory.GetFiles(art + "BackdropFx", "*_living_day.txt"))
             {
@@ -290,6 +290,10 @@ static partial class Tests
                 foreach (var look in new[] { "night", "dawn", "dusk" })
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + ".txt")) missing.Add("BackdropFx/" + id + "_living_" + look + ".txt");
                 if (!File.Exists(art + "LivingBackdrops/" + id + "_blur.png")) missing.Add("LivingBackdrops/" + id + "_blur.png");
+                // ...and the upright set for portrait (living_tall.py), with its blur.
+                foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                    if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/" + id + "_living_" + look + "_portrait.txt");
+                if (!File.Exists(art + "LivingBackdrops/" + id + "_tall_blur.png")) missing.Add("LivingBackdrops/" + id + "_tall_blur.png");
             }
         // Fishing's spot scenes in living light (living_spots.py, SkillPanel.LivingSpots): every spot water but the idle
         // one has its loop and the cards' blur.

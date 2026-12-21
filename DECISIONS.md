@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Living light in portrait for every living skill
+- Decision: every skill with a living light backdrop has one in portrait too; Cooking, Crafting, Farming and Husbandry get upright per-look scenes of their own.
+- Why: "some skills do in portrait and some dont like cooking"; the owner wants them all to.
+- Rejected: none given.
+
 ## 2026-12-21: Arcana in living light, redrawn in more detail (mockups/arcana-living)
 - Decision: the sanctum redrawn in full and fancier (rose window and pillar of light, turning rune circle, floating orrery, stained-glass lancets, bookcase, potions, crystal, violet brazier, scrying basin) as a living light loop, wide and tall.
 - Why: the owner asked for one for Arcana that reworks the existing scene "to be more detailed and fancy", then approved the mockup ("Build and merge").
