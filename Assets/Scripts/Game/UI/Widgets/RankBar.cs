@@ -25,6 +25,16 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly SkillDef skill;
         readonly Toasts toasts;
+
+        /// <summary>The recipe that makes the next rank's item: <see cref="Ranks.Maker"/> scans every node of every skill,
+        /// so it's looked up once per item, not every frame.</summary>
+        NodeDef MakerOf(string itemId)
+        {
+            if (itemId != makerItem) { makerItem = itemId; makerNode = Ranks.Maker(game.Content, itemId); }
+            return makerNode;
+        }
+        string makerItem;
+        NodeDef makerNode;
         /// <summary>"Make in Smithing": go to the recipe of the next rank's item (SkillPanel closes the popup and jumps).</summary>
         readonly System.Action<NodeDef, VisualElement> makeIt;
         readonly Button makeBtn;
@@ -178,7 +188,7 @@ namespace Lemrov.Unity.UI
             if (nextRank != null && nextRank.WorkplaceId != null)
             {
                 sig = sig.Add(st.Bank.Count(nextRank.WorkplaceId));
-                var m = Ranks.Maker(game.Content, nextRank.WorkplaceId);
+                var m = MakerOf(nextRank.WorkplaceId);
                 if (m != null) sig = sig.Add((long)st.Skill(m.SkillId).Xp);
             }
             if (nextRank != null && nextRank.Fee > 0) sig = sig.Add(System.Math.Min(st.Coins, nextRank.Fee));
@@ -244,7 +254,7 @@ namespace Lemrov.Unity.UI
                 string name = game.Content.ItemName(nextRank.WorkplaceId);
                 Art.Set(itemReq.Icon, Art.Item(nextRank.WorkplaceId));
                 Ui.SetText(itemReq.Title, name);
-                maker = Ranks.Maker(game.Content, nextRank.WorkplaceId);
+                maker = MakerOf(nextRank.WorkplaceId);
                 var makerSkill = maker != null ? game.Content.Skill(maker.SkillId) : null;
                 string made = "another skill makes it";
                 bool tooLow = false;

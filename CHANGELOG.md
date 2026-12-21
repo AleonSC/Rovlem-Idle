@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Skill pages do less work every frame: rank item cards and the Ranks window no longer rebuild their "why not" text or search every recipe in the game each frame
 - Skill scenes: the Pet found, Achievement and proficiency banners now match the rest of the game: a square card with the icon in a gold frame, "◆ PET FOUND ◆" in small caps, the name on a wooden plank and, for proficiency, what the step gives underneath. The x2 on doubled loot is a square gold tag
 - Skill pages: the last rounded buttons are square like the rest of the page (Send home, Compost all, Add 1 / Add all, Max in Overtime and Temp Worker, Make in…, Put out, Dedicate, Reset), and so are the buttons in the popups a skill page opens
 - Card frames (Appearance) no longer round the square cards on skill pages and elsewhere (node cards, the foreman bar, talent details): the frame's colours still show, the corners stay square
