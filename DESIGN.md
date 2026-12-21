@@ -265,7 +265,13 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
   then, as on a skill node, the Loot box across the card and a full-width Fight (Retreat while fighting). No time-per-kill estimate.
 - **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs, on a slightly
-  see-through card. Behind it (and behind the Hitpoints page) an abstract looping backdrop, not a place: Melee's
+  see-through card. The Abilities tab fits one screen: the rotation strip, then the **ability chain**, one sideways row
+  (‹ › to slide it) of every unlock in proficiency order, the style's abilities and the rotation slots that open at 20,
+  50 and 90, joined by a gold line through ◆ nodes ("P 25") that fills as proficiency climbs. It opens slid to the next
+  unlock, which has a blue edge and a progress bar. Dragging an ability: its icon lifts as a gold tile that leans as it
+  moves with a ◆ trail; open slots pulse; near a slot the tile is pulled in and the slot grows, glows and spins a ring;
+  dropped in, the icon slams into place with a flash, a ring and a burst of ◆ sparks. Dragged off the strip it puffs
+  to dust; dropped anywhere else it springs back. A locked ability's icon shakes. Behind it (and behind the Hitpoints page) an abstract looping backdrop, not a place: Melee's
   crossed swords clash (sparks, shockwaves, slashes, embers); Sorcery's magic circle of runes turns (stars, orbiting
   motes); Archery's arrows of light strike a target (wind, leaves); Hitpoints' pixel heart beats over a heart-monitor
   trace (blood cells). 4 s loops.

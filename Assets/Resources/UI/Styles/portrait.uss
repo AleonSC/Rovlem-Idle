@@ -170,7 +170,7 @@
 /* Stacked cards keep the full width when minimized, so the column stays even. */
 .portrait .combat-cell.minimized { align-self: stretch; }
 /* The Melee page: skill tree over the Abilities card. */
-.portrait .ability-cell { width: 50%; }
+.portrait .ability-link { width: 188px; }
 .portrait .tree-row { flex-direction: column; }
 .portrait .tree-area { margin-right: 0; }
 .portrait .tree-detail { width: auto; margin-top: 10px; }
@@ -180,6 +180,8 @@
 .portrait .tree-socket-gem { width: 14px; height: 14px; margin: 0 4px; }
 .portrait .ability-slot { width: 58px; }
 .portrait .ability-slot-well { width: 44px; height: 44px; }
+.portrait .ability-drop-glow { left: -31px; top: -30px; }
+.portrait .ability-drop-ring { left: -9px; top: -8px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }

@@ -272,8 +272,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Mark (no attack; more damage taken for a while), Haste (the next few attacks come sooner), Shield (a ward absorbs
     the next hits), Drain (heals `GameRules.DrainShare` of the damage). `AbilityDef.Ammo`: arrows or spell casts an
     ability uses (`CombatAction.UseAmmo`; Melee 0). Cooldowns, bleed, stun, mark, haste and ward aren't saved. Kill-time and food estimates add `Abilities.DamageBonus` and `SkipShare`. Saved as
-    `"abilities"` (proficiency per style, rotation per style; additive). Shown on each style's page (Abilities tab: tiles
-    with ammo chips for Archery and Sorcery, drag onto rotation slots, proficiency bar and popup), the Combat panel (rotation) and the fight
+    `"abilities"` (proficiency per style, rotation per style; additive). Shown on each style's page (Abilities tab, `AbilitiesCard`:
+    the rotation strip over the ability chain, a sideways `Carousel` of tiles in proficiency order with the slot unlocks
+    (`.Chain`); ammo chips for Archery and Sorcery; drag onto rotation slots (`.Drag`) with its animation (`.Fx`);
+    proficiency bar and popup), the Combat panel (rotation) and the fight
     scene (cooldowns under your nameplate; stunned/frozen, bleeding/burning and marked tags on the enemy; ward and
     Barrage on yours).
   - **The Reaper** (`Combat/Reaper.cs`, `Game.Reaper.cs`, `ReaperUi.cs`): a combat death brings him (thieving
