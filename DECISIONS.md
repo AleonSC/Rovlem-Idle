@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Fishing and cooking slowed by the same 13/9
+- Decision: every fishing spot's time ×13/9 (Shrimp 2.75s → 3.95s) and Cooking's dish time curve ×13/9 (4.9s at 1
+  to 15.2s at 99), XP per action scaled so XP per hour is unchanged. Fish from Sailing, Thieving and monsters that
+  went over 75% of Fishing's rate are cut by 9/13.
+- Why: match trees and mining; cooking moves with fishing so the cook doesn't outrun the catch. Meat and farm dishes
+  share the curve, so they slow too (accepted with the proposal).
+- Rejected: slowing fishing alone.
+
 ## 2026-12-21: Mining and smelting slowed by the same 13/9 as the trees
 - Decision: every rock and gem rock's time ×13/9 (Copper 2s → 2.9s), and every smelting recipe's too, with XP per
   action scaled so XP per hour is unchanged. Ore, coal and sand drops from Sailing, Thieving and monsters that

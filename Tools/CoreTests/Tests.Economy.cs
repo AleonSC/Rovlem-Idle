@@ -1330,7 +1330,7 @@ static partial class Tests
         foreach (var n in content.Skill("cooking").Nodes)
         {
             if (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")
-                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 3.4 && n.ActionSeconds <= 10.5, n.Id + " takes " + n.ActionSeconds + "s");
+                Check(n.ActionSeconds == GameRules.DishSeconds(n.LevelRequired) && n.ActionSeconds >= 4.9 && n.ActionSeconds <= 15.2, n.Id + " takes " + n.ActionSeconds + "s");
             if (n.Group == "Teas")
             {
                 Check(n.ActionSeconds > lastTea && n.ActionSeconds <= 4.4, n.Id + " is a tier above the last tea: " + n.ActionSeconds + "s");
