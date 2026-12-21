@@ -37,7 +37,7 @@ namespace UnityEngine
         public override bool Equals(object o) { return false; }
         public override int GetHashCode() { return 0; }
     }
-    public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = new Color(); return false; } }
+    public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = new Color(); return false; } public static string ToHtmlStringRGB(Color c) { return ""; } }
     public struct Vector2Int { public Vector2Int(int x, int y) { } public static bool operator ==(Vector2Int a, Vector2Int b) { return true; } public static bool operator !=(Vector2Int a, Vector2Int b) { return false; } public override bool Equals(object o) { return false; } public override int GetHashCode() { return 0; } }
     public enum FilterMode { Point, Bilinear, Trilinear }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
@@ -261,6 +261,9 @@ namespace UnityEngine.UIElements
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
     public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
+    public class CustomStyleResolvedEvent : EventBase<CustomStyleResolvedEvent> { public ICustomStyle customStyle; }
+    public struct CustomStyleProperty<T> { public CustomStyleProperty(string name) { } }
+    public interface ICustomStyle { bool TryGetValue(CustomStyleProperty<Color> p, out Color c); }
     [System.Flags] public enum UsageHints { None = 0, DynamicTransform = 1, GroupTransform = 2 }
     public class FocusOutEvent : EventBase<FocusOutEvent> { }
     public interface IVisualElementScheduledItem { IVisualElementScheduledItem Every(long intervalMs); IVisualElementScheduledItem Until(System.Func<bool> stop); IVisualElementScheduledItem StartingIn(long delayMs); }
@@ -269,6 +272,7 @@ namespace UnityEngine.UIElements
     {
         public IVisualElementScheduler schedule;
         public UsageHints usageHints;
+        public ICustomStyle customStyle;
         public string name; // no "tooltip": Unity only shows it in the editor, so the UI uses HoverCard.Hint
         public void Focus() { }
         public bool enabledSelf;

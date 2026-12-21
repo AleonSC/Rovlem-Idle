@@ -262,7 +262,7 @@ namespace Lemrov.Unity.UI
                 {
                     int at = st.Level(makerSkill.Id);
                     tooLow = at < maker.LevelRequired;
-                    made = "Made with " + makerSkill.Name + " " + maker.LevelRequired + (tooLow ? " <color=#E07A64><b>(you: " + at + ")</b></color>" : "");
+                    made = "Made with " + makerSkill.Name + " " + maker.LevelRequired + (tooLow ? " <color=#{c}><b>(you: " + at + ")</b></color>" : "");
                     // "Make in Smithing", or "Train Smithing" with a bar toward the recipe's level while it's out of reach.
                     Art.Set(makeIcon, Art.Skill(makerSkill.Id));
                     Ui.SetText(makeLabel, (tooLow ? "Train " : "Make in ") + makerSkill.Name);
@@ -275,7 +275,7 @@ namespace Lemrov.Unity.UI
                     }
                 }
                 Ui.Show(itemReq.Bar, tooLow && have == 0);
-                Ui.SetText(itemReq.Note, (have > 0 ? "In your bank" : made) + "  ·  used up when you claim");
+                RichColour.Set(itemReq.Note, (have > 0 ? "In your bank" : made) + "  ·  used up when you claim", RichColour.Bad);
                 Ui.Show(makeBtn, have == 0 && makerSkill != null);
                 SetCount(itemReq, Format.Compact(have) + " / 1", have > 0);
                 total++; if (have > 0) met++; else todo.Add("bring " + Format.Article(name));

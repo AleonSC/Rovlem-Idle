@@ -161,7 +161,9 @@ namespace Lemrov.Unity.UI
             tile.Add(frame);
             tile.Add(Ui.Text(a.Name, "ability-tile-name"));
             tile.Add(Ui.Text(KindText(a), "ability-tile-kind"));
-            tile.Add(Ui.Text(Numbers.Replace(a.Description, "<color=#F3CD75><b>$0</b></color>"), "ability-tile-desc"));
+            var desc = Ui.Text("", "ability-tile-desc");
+            RichColour.Set(desc, Numbers.Replace(a.Description, "<color=#{c}><b>$0</b></color>"), RichColour.Gold);
+            tile.Add(desc);
             var foot = Ui.Div("ability-tile-foot");
             if (unlocked)
             {
