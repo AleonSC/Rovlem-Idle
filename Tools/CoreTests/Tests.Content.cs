@@ -277,6 +277,18 @@ static partial class Tests
                 foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
             }
+        // Farming's and Husbandry's living light (living_looks.py, LivingLooks.cs): a loop for every look, and the
+        // cards' blur, over a still backdrop to fall back on.
+        if (Directory.Exists(art + "BackdropFx"))
+            foreach (var f in Directory.GetFiles(art + "BackdropFx", "*_living_day.txt"))
+            {
+                string id = Path.GetFileNameWithoutExtension(f);
+                id = id.Substring(0, id.Length - "_living_day".Length);
+                Check(File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
+                foreach (var look in new[] { "night", "dawn", "dusk" })
+                    if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + ".txt")) missing.Add("BackdropFx/" + id + "_living_" + look + ".txt");
+                if (!File.Exists(art + "LivingBackdrops/" + id + "_blur.png")) missing.Add("LivingBackdrops/" + id + "_blur.png");
+            }
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {

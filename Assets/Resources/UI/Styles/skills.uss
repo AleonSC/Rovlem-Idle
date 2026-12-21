@@ -665,6 +665,7 @@
 }
 /* Living light (SkillPanel.Living): the tall loop's host inside the tall backdrop, filling it. */
 .living-tall-host { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.living-look { position: absolute; left: 0; right: 0; top: 0; bottom: 0; } /* LivingLooks: one per time of day */
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
 .backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 /* A scene built from layers (FarmBackdrop, SailingBackdrop): UI Toolkit fades each child by its parent's opacity on its

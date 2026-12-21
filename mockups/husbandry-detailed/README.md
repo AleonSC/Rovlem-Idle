@@ -9,3 +9,5 @@ only light is added, as layers over it (how Farming's was built):
 
 `0-current-vs-detailed.png`: today's (top) and this (bottom), day and dusk. `preview.html`: both loops playing.
 Remake: `python3 mockups/husbandry-detailed/make.py`.
+
+Not used: replaced by the full redraw (`mockups/husbandry-full`), which relights every pixel.

@@ -6,7 +6,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// "Living light" backdrops (Settings.LivingBackdrops; Tools/ArtGen living_backdrops.py): a skill's own scene drawn
     /// as one whole-scene loop (Art/BackdropFx "&lt;skill&gt;_living", tall "&lt;skill&gt;_living_portrait"; card blurs
-    /// in Art/LivingBackdrops). Woodcutting, Foraging, Fishing and Mining have one. The loop plays on its own layer over the
+    /// in Art/LivingBackdrops). Woodcutting, Foraging, Fishing and Mining have one; Farming and Husbandry have one per
+    /// time of day instead (living_looks.py), cross-faded by the hour (LivingLooks). The loop plays on its own layer over the
     /// scene layers (Fishing's under them, under the fish); while it is on, the base scene layer is clear (so no pixel is drawn twice under the backdrop's opacity),
     /// a node's own scene still cross-fades in while you work it and the loop fades out with the same timing. The
     /// setting swaps live, change-only, and the still art stays as it is.
@@ -15,6 +16,8 @@ namespace Lemrov.Unity.UI
     {
         VisualElement livingLayer, livingTallHost;
         BackdropFx livingFx, livingTallFx;
+        LivingLooks livingLooks;
+        const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         float livingVis = 1f, livingOpacity = -1f;
@@ -22,7 +25,9 @@ namespace Lemrov.Unity.UI
 
         /// <summary>A skill without node scenes is showing its living loop: its still backdrop (and the still's own fx,
         /// which then don't tick) is hidden.</summary>
-        bool LivingHidesStill { get { return livingFx != null && sceneLayers == null && livingShown == 1; } }
+        bool LivingHidesStill { get { return HasLiving && sceneLayers == null && livingShown == 1; } }
+
+        bool HasLiving { get { return livingFx != null || livingLooks != null; } }
 
         /// <summary>A 1x1 clear texture: the base scene layer while the living loop shows over it.</summary>
         static UnityEngine.Texture2D ClearTex
@@ -47,10 +52,11 @@ namespace Lemrov.Unity.UI
             var layer = Ui.Div("node-backdrop", "living-backdrop");
             layer.pickingMode = PickingMode.Ignore;
             livingFx = BackdropFx.For(layer, skill.Id + "_living");
-            if (livingFx == null) return;
+            if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry: one per look
+            if (!HasLiving) return;
             livingLayer = layer;
             // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
-            // A skill without node scenes (Mining): just over the still backdrop, which hides while the loop shows.
+            // A skill without node scenes (Mining, Farming, Husbandry): just over the still backdrop, which hides while the loop shows.
             int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
                 : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
             nodeArea.Insert(at, livingLayer);
@@ -79,14 +85,14 @@ namespace Lemrov.Unity.UI
         /// setting changes, fades the loop out while a node's own scene shows (and back), and plays it.</summary>
         void RefreshLiving()
         {
-            if (livingFx == null) return;
+            if (!HasLiving) return;
             int on = Settings.LivingBackdrops ? 1 : 0;
             if (on != livingShown)
             {
                 livingShown = on;
                 backdropTex = on == 1 ? ClearTex : stillTex;
                 blurTex = on == 1 && livingBlurTex != null ? livingBlurTex : stillBlurTex;
-                if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's twinkles, cart) hide
+                if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's cart, the farm, the barn's) hide
                 {
                     backdrop.style.visibility = on == 1 ? Visibility.Hidden : Visibility.Visible;
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
@@ -114,11 +120,12 @@ namespace Lemrov.Unity.UI
             float step = Math.Min(dt, 0.1f) / SceneFadeSeconds;
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
-            float a = BackdropOpacity * k;
+            float a = (farm != null ? FarmOpacity : BackdropOpacity) * k;
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             try
             {
-                if (k > 0f) livingFx.Tick(dt);
+                if (k > 0f && livingFx != null) livingFx.Tick(dt);
+                if (livingLooks != null) livingLooks.Tick(dt);
                 if (livingTallFx != null) livingTallFx.Tick(dt);
             }
             catch (Exception e) { UiRoot.Report(e); }

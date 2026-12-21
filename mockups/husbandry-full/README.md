@@ -7,3 +7,5 @@ Woodcutting, Foraging, Fishing and Mining. Shown at three looks: day, dusk and n
 
 `0-today-vs-full-redraw.png`: today's (left) and this (right) for each look. `preview.html`: all three loops playing.
 Details in `make.py`'s docstring. Remake: `python3 mockups/husbandry-full/make.py`.
+
+Built in game (2026-12-21) as part of the "Living light backdrops" setting (`Tools/ArtGen/art/living_looks.py`, `LivingLooks.cs`), with a dawn look added.

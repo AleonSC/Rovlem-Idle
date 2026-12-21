@@ -201,6 +201,13 @@ namespace Lemrov.Unity.UI
             if (dayTint != null) TintByHour();
         }
 
+        /// <summary>Puts every loop at this many seconds into its round (LivingLooks: the looks it cross-fades between
+        /// play on one clock, so their animals line up).</summary>
+        public void SeekLoops(float seconds)
+        {
+            foreach (var l in loops) l.El.Seek(seconds);
+        }
+
         /// <summary>The loops and walkers in the hour's light: the daytint colours blended at DayLight's key hours (day and
         /// night off: the day look), in 1/64 steps so they are restyled only when it changes.</summary>
         void TintByHour()

@@ -15,7 +15,7 @@ namespace Lemrov.Unity.UI
     /// art/farm_backdrop.py, farm.txt). Built inside SkillPanel's backdrop element, so its opacity and cropping apply.
     /// Display only, on UI time.
     /// </summary>
-    public sealed partial class FarmBackdrop
+    public sealed class FarmBackdrop
     {
         // Sizes and places in scene px (farm_backdrop.py: W, H, HZ, SX, COW_Y, HEN_Y, CHIMNEY, SHOOT_AT).
         const int SceneW = 432, SceneH = 150, Horizon = 96;
@@ -102,12 +102,10 @@ namespace Lemrov.Unity.UI
             crow = Add("crow_r_sit", true);
             pumpkins = Add("pumpkins", true);
             cow = Add("cow_r_0", true);
-            AddLivingUnder(); // the living light's cloud shadows and the wheat's gust of light, under the fence
             front = Add("front", true);
             for (int i = 0; i < puffs.Length; i++) puffs[i] = Add("puff");
             windows = Add("windows");
             lantern = Add("lantern");
-            AddLivingOver(); // its sun rays, lamplight pools, pollen and butterflies
             var r = new System.Random(11);
             for (int i = 0; i < FireflyCount; i++)
                 flies.Add(new Fly { S = Add("firefly"), X = r.Next(10, SceneW - 10), Y = r.Next(100, 133), Phase = (float)r.NextDouble() * 6.28f });
@@ -206,7 +204,6 @@ namespace Lemrov.Unity.UI
             Land();
             Visitors();
             Lights();
-            Living();
         }
 
         /// <summary>The two looks the hour falls between (Day only while day and night are off), the tint, the lamps,
@@ -342,14 +339,12 @@ namespace Lemrov.Unity.UI
             float h = hour < up ? hour + 24f : hour;
             float t = (h - up) / (down - up);
             bool visible = t >= 0f && t <= 1f;
-            if (disc == sun) sunUp = visible;
             Opacity(disc, visible ? 1f : 0f);
             Opacity(halo, visible ? 1f : 0f);
             if (!visible) return;
             float x = Mathf.Round(Mathf.Lerp(SceneW - 40f, 40f, t)); // rises on the right, sets on the left
             float y = Mathf.Round(Horizon + 4 - Mathf.Sin(Mathf.PI * t) * (Horizon - 14));
             PutSized(disc, x - size / 2f, y - size / 2f, size, size);
-            if (disc == sun) { sunX = x; sunY = y; }
             PutSized(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
         }
 
