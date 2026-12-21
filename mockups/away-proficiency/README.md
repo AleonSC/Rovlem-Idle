@@ -9,3 +9,5 @@ Open `index.html`; `node shot.js 2` renders the screenshots.
   then the skill's average on a meter with the unlock ◆ marks and what the next unlock gives.
 - **C · Headline** (`away-c-headline.png`): a blue "+3 PROFICIENCY" total, a highlight card when a skill unlock is
   crossed (like a level-up), and a one-line chip in the action card.
+- **D · Strip** (`away-d-strip.png`, the owner's pick): one row under the level-up card, a chip for each node that gained
+  proficiency (level before → after, bar to the next). Nothing else in the report changes.

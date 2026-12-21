@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Welcome back shows proficiency as one strip (mockups/away-proficiency)
+- Decision: a strip under the level-up card with a chip per node that gained proficiency while away (P before → after, bar); nothing else.
+- Why: owner: "i just want it simpler, just have a strip under the level up one that shows only prof progress on anything you gained it on".
+- Rejected: inline in "Your action" (A), its own section with the skill average meter (B), a total + unlock highlight (C).
+
 ## 2026-12-21: A click skips at most 1 second
 - Decision: a click on the current action still pushes it 15%, but never more than 1 second (Nimble gloves still double it).
 - Why: owner: "tapping to speed up the processes is the same speed no matter what. I could make a 2 minute crafting item really fast by tapping".
