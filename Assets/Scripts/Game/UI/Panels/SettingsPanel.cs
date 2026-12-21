@@ -95,7 +95,7 @@ namespace Lemrov.Unity.UI
                 () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
             Switch(effects, "Living light backdrops", "Woodcutting's forest, Foraging's tent, Fishing's open water and Mining's tunnel come alive, and Farming's farm gets sun rays, cloud shadows and lamplight: light and fog, wind in the trees and grass, sun rays and bubbles under the water, flickering lanterns, drifting dust and fireflies. Off: the still scenes.",
                 () => Settings.LivingBackdrops, v => Settings.LivingBackdrops = v);
-            Choice(effects, "Day and night", "Skill scenes follow the time of day: dawn, a sunny day, dusk, then stars and fireflies; indoors the windows darken and the lamps glow (Mining is underground, so it stays as drawn). Real clock: your device's time. Game cycle: a day every 24 minutes. Off: always as drawn.",
+            Choice(effects, "Day and night", "Woodcutting, Foraging, Fishing, Farming and Sailing follow the time of day: dawn, a sunny day, dusk, then stars and fireflies. Husbandry, Cooking, Crafting and Inscription light their windows and lamps to match. Real clock: your device's time. Game cycle: a day every 24 minutes. Off: always as drawn.",
                 Settings.DayNightModes, () => Settings.DayNight, v => Settings.DayNight = v);
 
             var sound = Section(scroll, "Sound");
