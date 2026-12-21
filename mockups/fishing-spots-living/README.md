@@ -10,3 +10,5 @@ dithered (11 levels) and animated as 4 s loops. The fish still swim over them in
 
 Files: `0-current-vs-living.png` (today left, new right), `<water>.gif`, `preview.html` (all four animated).
 Run: `python3 mockups/fishing-spots-living/make.py`.
+
+Built into the game (Tools/ArtGen/art/living_spots.py, SkillPanel.LivingSpots.cs).

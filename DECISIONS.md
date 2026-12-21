@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Fishing's spot scenes get living light (mockups/fishing-spots-living)
+- Decision: build the four spot waters (coast, lake, river, deep) as living light loops, shown in place of the still spot scenes while the setting is on.
+- Why: the owner asked for the individual node scenes after the open water, then approved the mockup ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: Fletching's living light is a redrawn, more detailed workshop (mockups/fletching-detailed)
 - Decision: build the mockup as Fletching's living light backdrop (wide and upright), replacing the still workshop while the setting is on.
 - Why: the owner asked for a detailed redo of the current scene, then approved it ("Build and merge").

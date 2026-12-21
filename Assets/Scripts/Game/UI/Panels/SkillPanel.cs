@@ -894,6 +894,7 @@ namespace Lemrov.Unity.UI
                 sceneNode = n;
                 var nodeBlur = n != null ? NodeBlur(n) : null;
                 FadeTo(n != null ? NodeScene(n) : backdropTex, nodeBlur != null ? nodeBlur : blurTex); // not ??: Unity's null check
+                ShowSpotLoop(sceneOn, n); // living light: the spot's water as a loop in place of the still
                 if (swimmers != null) swimmers[sceneOn].SetNode(n);
             }
             float dt = UnityEngine.Time.unscaledDeltaTime;

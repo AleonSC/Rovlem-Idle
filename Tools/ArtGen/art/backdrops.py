@@ -15,6 +15,7 @@ from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import living_backdrops as living
 from . import living_looks
+from . import living_spots
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
@@ -111,6 +112,12 @@ def backdrops():
                 imgs.append((sid + " (living)", frames[0]))
         if living_looks.extra(sid):
             style_fx[sid + "_living_extra"] = living_looks.extra(sid)
+    # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
+    # layer in place of its still (SkillPanel.Living), and its blur.
+    for name, look in living_spots.SCENES.items():
+        frames = living_spots.frames(look)
+        style_fx["fishing_living_" + name] = {"loops": [("living_fishing_" + look, 0, 0, living_spots.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "fishing_" + name + "_blur.png"))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))
