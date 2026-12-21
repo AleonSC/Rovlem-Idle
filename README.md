@@ -1157,7 +1157,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
   the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
   `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
-  Farming's backdrop is a living farm built from layers the same way (`Scenes/FarmBackdrop`; `Art/Farm` from
+  Farming's backdrop is a living farm built from layers the same way (with Living light backdrops on, `FarmBackdrop.Living.cs`
+  adds `art/farm_light.py`'s light layers over it: sun rays round the sun, sliding cloud shadows, the wheat's gust of
+  light, lamplight pools, pollen and butterflies; `Scenes/FarmBackdrop`; `Art/Farm` from
   `art/farm_backdrop.py`, `farm.txt` saying where each sits and the clouds' and smoke's colours per look): the sky at
   the four looks blended for the hour, the land tinted, DayNight's sun and moon behind drifting clouds (`cloud_<n>_hi/body/shade`).
   Looping frames: the windmill's `sail_<nn>`, `wheat_<nn>` (gusts), `scarecrow_<nn>`, `vane_<n>`. By day hens, a flock
