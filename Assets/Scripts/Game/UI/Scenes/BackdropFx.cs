@@ -286,8 +286,6 @@ namespace Lemrov.Unity.UI
             SceneKit.Move(e.El, offX + px * scale, offY + py * scale);
         }
 
-        /// <summary>The backdrop draws its scene at <paramref name="scale"/> with its left edge at <paramref name="left"/>
-        /// (element px), still bottom-aligned: SkillPanel.AlignLavaShaft. Until called, USS cover is assumed.</summary>
         /// <summary>Tints the loops and walkers with a colour from outside (SkillPanel.LightWater gives the living light
         /// loops the hour's tint, as the still scene behind them gets). Change-only; a spec's daytint, if any, wins.</summary>
         public void Tint(Color tint)
@@ -298,6 +296,8 @@ namespace Lemrov.Unity.UI
             foreach (var w in walkers) w.El.style.unityBackgroundImageTintColor = tint;
         }
 
+        /// <summary>The backdrop draws its scene at <paramref name="scale"/> with its left edge at <paramref name="left"/>
+        /// (element px), still bottom-aligned: SkillPanel.AlignLavaShaft. Until called, USS cover is assumed.</summary>
         public void Place(float scale, float left)
         {
             placedScale = scale;
