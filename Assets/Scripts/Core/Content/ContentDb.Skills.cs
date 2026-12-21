@@ -378,7 +378,7 @@ namespace Lemrov
 
             // ---- Crafting: turns logs, hides, cloth, bones, bars and gems into totems, gear, jewellery and workplaces ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
-            crafting.HowTo = "Turn logs, flax, cotton, hides, feathers, bones, bars, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, leather and robes, jewellery, cooking dishes, vials and workplaces like boats and the altar. Totems boost XP in other skills.";
+            crafting.HowTo = "Turn logs, flax, cotton, hides, feathers, bones, bars, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, leather and robes, jewellery, cooking dishes, vials and rank items (what other skills claim a rank with) like boats and the altar. Totems boost XP in other skills.";
 
             // ---- Fletching: bows and arrows for the Archery style, from logs, flax, feathers and bars ----
             var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "fletch", "fletch ", "fletch");
@@ -861,31 +861,31 @@ namespace Lemrov
 
         /// <summary>
         /// The workplaces careers are claimed with (Careers), each made by another skill: Crafting builds the wooden
-        /// ones and boats ("Workplaces"), Smithing the metal ones (under their metal).
+        /// ones and boats ("Rank Items"), Smithing the metal ones (under their metal).
         /// </summary>
         static void Workplaces(GameContent c, SkillDef crafting, SkillDef smithing)
         {
             Func<string, string, int, ItemDef> place = (id, name, value) => Item(c, id, name, ItemCategory.Misc, value);
             Recipe(crafting, "craft_logging_camp", place("logging_camp", "Logging Camp", 150).Name, 12, 10.0, 60, "logging_camp",
-                new ItemStack("log_normal", 40), new ItemStack("thread", 10)).Group = "Workplaces";
+                new ItemStack("log_normal", 40), new ItemStack("thread", 10)).Group = "Rank Items";
             Recipe(crafting, "craft_hay_rack", place("hay_rack", "Hay Rack", 150).Name, 16, 10.0, 70, "hay_rack",
-                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
+                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
             Recipe(crafting, "craft_rowboat", place("rowboat", "Rowboat", 200).Name, 15, 10.0, 80, "rowboat",
-                new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Workplaces";
+                new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Rank Items";
             Recipe(crafting, "craft_foragers_basket", place("foragers_basket", "Forager's Basket", 60).Name, 5, 8.0, 40, "foragers_basket",
-                new ItemStack("log_normal", 20), new ItemStack("thread", 5)).Group = "Workplaces";
+                new ItemStack("log_normal", 20), new ItemStack("thread", 5)).Group = "Rank Items";
             Recipe(crafting, "craft_bellows", place("bellows", "Bellows", 120).Name, 15, 8.0, 70, "bellows",
-                new ItemStack("hide_leather", 3), new ItemStack("log_oak", 10)).Group = "Workplaces";
+                new ItemStack("hide_leather", 3), new ItemStack("log_oak", 10)).Group = "Rank Items";
             Recipe(crafting, "craft_scribes_desk", place("scribes_desk", "Scribe's Desk", 180).Name, 15, 10.0, 80, "scribes_desk",
-                new ItemStack("log_oak", 25), new ItemStack("cloth", 2)).Group = "Workplaces";
+                new ItemStack("log_oak", 25), new ItemStack("cloth", 2)).Group = "Rank Items";
             Recipe(crafting, "craft_fletchers_bench", place("fletchers_bench", "Fletcher's Bench", 160).Name, 14, 10.0, 75, "fletchers_bench",
-                new ItemStack("log_oak", 25), new ItemStack("feather", 30)).Group = "Workplaces";
+                new ItemStack("log_oak", 25), new ItemStack("feather", 30)).Group = "Rank Items";
             Recipe(crafting, "craft_skiff", place("skiff", "Skiff", 400).Name, 20, 20.0, 160, "skiff",
-                new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Workplaces";
+                new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Rank Items";
             Recipe(crafting, "craft_raft", place("raft", "Raft", 250).Name, 18, 12.0, 90, "raft",
-                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
+                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
-                new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
+                new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Rank Items";
             Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 0, 0, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
             Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 25, 0, 0, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
             Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 27, 0, 0, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";

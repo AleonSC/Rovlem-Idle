@@ -70,7 +70,7 @@ namespace Lemrov
         /// <summary>Null if your Husbandry rank works this slot's pen, else which rank it needs.</summary>
         public string PenRankLock(int slot)
         {
-            return PenRankBlocked(slot) ? "Requires " + PenSkill.Ranks[PenRankNeeded(slot)].Name + " rank" : null;
+            return PenRankBlocked(slot) ? Ranks.Lock(Content, PenSkill.Ranks[PenRankNeeded(slot)]) : null;
         }
 
         int PenRankNeeded(int slot)

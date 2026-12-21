@@ -1075,6 +1075,8 @@
     -unity-text-align: middle-center;
     font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
 }
+/* Waiting for a rank (SkillPanel): two lines, the rank and how to claim it; a click opens the ranks popup. */
+.node-card .lock-text.rank-lock { top: 80px; padding: 0 6px; white-space: normal; font-size: 12px; }
 
 /* Scene particles (SceneParticles.cs moves them): what flies off when the tool lands. One class per colour. */
 .scene-particle { position: absolute; left: 0; top: 0; width: 8px; height: 8px; }
@@ -1167,6 +1169,8 @@
 .rank-req-bar > .bar-fill { border-radius: 0; }
 .rank-req-count { flex-shrink: 0; margin: 0 12px; font-size: 14px; -unity-font-style: bold; color: var(--text-dim); }
 .rank-req.met .rank-req-count { color: var(--good); }
+/* "Make it": go to the recipe of the rank item (RankBar). */
+.rank-make-btn { flex-shrink: 0; margin-left: 8px; }
 .rank-req-mark {
     width: 24px; height: 24px; flex-shrink: 0; align-items: center; justify-content: center;
     border-width: 1px; border-color: var(--border-light);

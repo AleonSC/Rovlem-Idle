@@ -10,7 +10,7 @@ namespace Lemrov.Unity.UI
     /// Banner look: the ranks as a track of portraits (level tag on top, name on a plank, what the rank does under it),
     /// joined by a gold line that lights up to the ranks you hold; then a "NEXT · PRACTITIONER" checklist (the level with
     /// an XP bar, the workplace from another skill, the guild fee), each row with have / need and a check or a lock;
-    /// then a hint and the Claim ribbon. Portrait stacks the track as a ladder (portrait.uss). Hidden for skills
+    /// then a hint and the Claim ribbon. The item row has "Make it", which goes to the recipe in the skill that makes it. Portrait stacks the track as a ladder (portrait.uss). Hidden for skills
     /// without ranks (combat).
     /// </summary>
     public sealed class RankBar
@@ -24,6 +24,10 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly SkillDef skill;
         readonly Toasts toasts;
+        /// <summary>"Make it": go to the recipe of the next rank's item (SkillPanel closes the popup and jumps).</summary>
+        readonly System.Action<NodeDef, VisualElement> makeIt;
+        readonly Button makeBtn;
+        NodeDef maker;
 
         /// <summary>One rank on the track.</summary>
         sealed class Step
@@ -49,8 +53,9 @@ namespace Lemrov.Unity.UI
         readonly VisualElement claimRibbon;
         long stamp;
 
-        public RankBar(Game game, SkillDef skill, Toasts toasts)
+        public RankBar(Game game, SkillDef skill, Toasts toasts, System.Action<NodeDef, VisualElement> makeIt)
         {
+            this.makeIt = makeIt;
             this.game = game;
             this.skill = skill;
             this.toasts = toasts;
@@ -73,6 +78,8 @@ namespace Lemrov.Unity.UI
             reqs = Ui.Div("rank-reqs");
             levelReq = BuildReq(Art.Skill(skill.Id), true);
             itemReq = BuildReq(null, false);
+            makeBtn = Ui.Btn("Make it", () => { if (maker != null && this.makeIt != null) this.makeIt(maker, makeBtn); }, "btn-small", "rank-make-btn");
+            itemReq.Row.Insert(itemReq.Row.IndexOf(itemReq.Count), makeBtn);
             feeReq = BuildReq(Art.Item(ItemIds.Coins), false);
             Ui.SetText(feeReq.Title, "Guild fee");
             Ui.SetText(feeReq.Note, "Paid when you claim");
@@ -160,7 +167,12 @@ namespace Lemrov.Unity.UI
             var nextRank = Ranks.Next(game.Content, st, skill.Id);
             double xp = st.Skill(skill.Id).Xp;
             var sig = new Stamp().Add(rank).Add((long)xp);
-            if (nextRank != null && nextRank.WorkplaceId != null) sig = sig.Add(st.Bank.Count(nextRank.WorkplaceId));
+            if (nextRank != null && nextRank.WorkplaceId != null)
+            {
+                sig = sig.Add(st.Bank.Count(nextRank.WorkplaceId));
+                var m = Ranks.Maker(game.Content, nextRank.WorkplaceId);
+                if (m != null) sig = sig.Add(st.Level(m.SkillId));
+            }
             if (nextRank != null && nextRank.Fee > 0) sig = sig.Add(System.Math.Min(st.Coins, nextRank.Fee));
             if (!sig.Changed(ref stamp)) return;
 
@@ -224,7 +236,17 @@ namespace Lemrov.Unity.UI
                 string name = game.Content.ItemName(nextRank.WorkplaceId);
                 Art.Set(itemReq.Icon, Art.Item(nextRank.WorkplaceId));
                 Ui.SetText(itemReq.Title, name);
-                Ui.SetText(itemReq.Note, (have > 0 ? "In your bank" : "Made with " + MadeBy(nextRank.WorkplaceId)) + "  ·  used up when you claim");
+                maker = Ranks.Maker(game.Content, nextRank.WorkplaceId);
+                var makerSkill = maker != null ? game.Content.Skill(maker.SkillId) : null;
+                string made = "another skill makes it";
+                if (makerSkill != null)
+                {
+                    int at = st.Level(makerSkill.Id);
+                    made = "Made with " + makerSkill.Name + " " + maker.LevelRequired + (at < maker.LevelRequired ? " (you: " + at + ")" : "");
+                }
+                Ui.SetText(itemReq.Note, (have > 0 ? "In your bank" : made) + "  ·  used up when you claim");
+                Ui.Show(makeBtn, have == 0 && maker != null);
+                if (makerSkill != null) HoverCard.Hint(makeBtn, "Go to the " + game.Content.ItemName(nextRank.WorkplaceId) + " recipe in " + makerSkill.Name);
                 SetCount(itemReq, Format.Compact(have) + " / 1", have > 0);
                 total++; if (have > 0) met++; else todo.Add("bring " + Format.Article(name));
             }
@@ -286,15 +308,6 @@ namespace Lemrov.Unity.UI
             if (r.WorkplaceId != null) parts.Add(Format.Article(game.Content.ItemName(r.WorkplaceId)) + " (used up)");
             if (r.Fee > 0) parts.Add("a " + Format.Compact(r.Fee) + " coin guild fee");
             return string.Join(" and ", parts.ToArray());
-        }
-
-        /// <summary>"Crafting 25": the skill and level of the recipe that makes an item.</summary>
-        string MadeBy(string itemId)
-        {
-            foreach (var s in game.Content.SkillList)
-                foreach (var n in s.Nodes)
-                    if (n.Inputs.Count > 0 && n.Outputs.Count > 0 && n.Outputs[0].ItemId == itemId) return s.Name + " " + n.LevelRequired;
-            return "another skill";
         }
 
         void Claim()

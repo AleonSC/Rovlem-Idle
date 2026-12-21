@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Make ranks and their rank items clearer
+- Decision: of the proposed fixes, do these: (1) a rank-locked card says what claiming takes (the rank item and the
+  skill and level that make it, or the fee) and opens the Ranks popup on click; (4) a "Make it" button on the rank
+  item's row that jumps to its recipe in the other skill, with your level there when it's too low; (5) a gold ◆ in the
+  sidebar on a skill whose rank can be claimed; (6) one word for it: "rank" (not "tier"), and "rank item" (not
+  "workplace"), so Crafting's group is "Rank Items".
+- Why: the owner felt the skill ranks, and that you must make an item to open the next set of nodes, weren't clear
+  enough to players.
+- Rejected: for now, a claim banner above the first locked group (2) and early warning toasts at level 35 and 40 (3).
+
 ## 2026-12-21: Mining and smelting slowed by the same 13/9 as the trees
 - Decision: every rock and gem rock's time ×13/9 (Copper 2s → 2.9s), and every smelting recipe's too, with XP per
   action scaled so XP per hour is unchanged. Ore, coal and sand drops from Sailing, Thieving and monsters that

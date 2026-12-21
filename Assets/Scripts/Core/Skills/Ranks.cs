@@ -125,16 +125,58 @@ namespace Lemrov
             }
             if (s.Level(sk.Id) < node.LevelRequired) { if (explain) reason = "Requires " + sk.Name + " level " + node.LevelRequired; return false; }
             var need = Needed(c, node);
-            if (need != null && Of(s, sk.Id) < need.Index) { if (explain) reason = "Requires " + need.Name + " rank"; return false; }
+            if (need != null && Of(s, sk.Id) < need.Index) { if (explain) reason = Lock(c, need); return false; }
             if (!Shack.CheckLock(c, s, node, explain, out reason)) return false;
             return Cartography.CheckLock(c, s, node, explain, out reason);
+        }
+
+        /// <summary>"Needs Practitioner rank: claim it with a Mine Cart (Crafting 25)": what a rank lock says, so the
+        /// player learns what to do, not just what's missing.</summary>
+        public static string Lock(GameContent c, RankDef rank)
+        {
+            return "Needs " + rank.Name + " rank: claim it with " + Cost(c, rank);
+        }
+
+        /// <summary>"a Mine Cart (Crafting 25)", "25K coins", "a Ship (Crafting 50) and 25K coins": what claiming a rank
+        /// takes besides the level.</summary>
+        public static string Cost(GameContent c, RankDef rank)
+        {
+            var parts = new List<string>();
+            if (rank.WorkplaceId != null)
+            {
+                var maker = Maker(c, rank.WorkplaceId);
+                var ms = maker != null ? c.Skill(maker.SkillId) : null;
+                parts.Add(Util.Format.Article(c.ItemName(rank.WorkplaceId)) + (ms != null ? " (" + ms.Name + " " + maker.LevelRequired + ")" : ""));
+            }
+            if (rank.Fee > 0) parts.Add(Util.Format.Compact(rank.Fee) + " coins");
+            return parts.Count == 0 ? "nothing" : string.Join(" and ", parts.ToArray());
+        }
+
+        /// <summary>The recipe that makes an item (a rank item's maker: Crafting's Mine Cart), or null.</summary>
+        public static NodeDef Maker(GameContent c, string itemId)
+        {
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                    if (n.Inputs.Count > 0 && n.Outputs.Count > 0 && n.Outputs[0].ItemId == itemId) return n;
+            return null;
+        }
+
+        /// <summary>True when the skill's next rank can be claimed now (Game.CanClaimRank is null), without building
+        /// a reason: cheap enough for the sidebar to ask every skill.</summary>
+        public static bool Claimable(GameContent c, GameState s, string skillId)
+        {
+            var next = Next(c, s, skillId);
+            if (next == null || s.Level(skillId) < next.Level) return false;
+            if (next.WorkplaceId != null && !s.Bank.Has(next.WorkplaceId, 1)) return false;
+            return next.Fee <= 0 || s.Bank.Has(ItemIds.Coins, next.Fee);
         }
 
         /// <summary>Workers and foremen of a ranked skill wait for its last rank. Null when not locked by rank.</summary>
         public static string HireLock(GameContent c, GameState s, UpgradeDef u)
         {
             if (HireOpen(c, s, u)) return null;
-            return "Requires " + Top(c.Skill(u.SkillId)).Name + " rank: only a master hires workers";
+            var top = Top(c.Skill(u.SkillId));
+            return "Requires " + top.Name + " rank: only a master hires workers. Claim it with " + Cost(c, top);
         }
 
         /// <summary>True when <see cref="HireLock"/> is null (not locked by rank), without building a reason.</summary>

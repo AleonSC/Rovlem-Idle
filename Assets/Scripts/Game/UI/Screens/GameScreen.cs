@@ -829,6 +829,7 @@ namespace Lemrov.Unity.UI
 
             // Each label is rebuilt only when the number behind it changes.
             var skillAction = action as SkillAction;
+            bool anyRankReady = false;
             foreach (var n in navItems)
             {
                 bool active = false;
@@ -884,10 +885,17 @@ namespace Lemrov.Unity.UI
                     if (n.Changed(active ? 1 : 0)) n.SetLevel(active ? "fighting" : "");
                 }
                 n.SetClass("active", active);
-                if (n.SkillId != null) n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
+                if (n.SkillId != null)
+                {
+                    n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
+                    // A rank ready to claim keeps the gold ◆ until it's claimed.
+                    bool rankReady = Ranks.Claimable(game.Content, st, n.SkillId);
+                    n.SetClass("rank-ready", rankReady);
+                    anyRankReady |= rankReady;
+                }
             }
             RefreshQueueButton(st);
-            tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0);
+            tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0 || anyRankReady);
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);
 
