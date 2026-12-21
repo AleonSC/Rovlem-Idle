@@ -175,6 +175,7 @@ namespace UnityEngine.UIElements
 {
     public struct Cursor { }
     public enum DisplayStyle { Flex, None }
+    public enum Visibility { Visible, Hidden }
     public enum PickingMode { Position, Ignore }
     public enum ScrollViewMode { Vertical, Horizontal, VerticalAndHorizontal }
     public enum PanelScaleMode { ConstantPixelSize, ConstantPhysicalSize, ScaleWithScreenSize }
@@ -207,6 +208,7 @@ namespace UnityEngine.UIElements
         public StyleScale scale;
         public StyleRotate rotate;
         public StyleEnum<DisplayStyle> display;
+        public StyleEnum<Visibility> visibility;
         public StyleEnum<Position> position;
         public StyleBackground backgroundImage;
         public StyleBackgroundSize backgroundSize;

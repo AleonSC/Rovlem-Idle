@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Mining gets a "living light" backdrop (mockups/mining-detailed)
+- Decision: build the Mining mockup into the Living light backdrops setting (lantern-lit tunnel with timber props,
+  glinting ore, smoke, dust and a drip); the ore cart keeps rolling past in front of it.
+- Why: not given ("Build and merge").
+
 ## 2026-12-21: Fishing gets a "living light" backdrop (mockups/fishing-detailed)
 - Decision: build the Fishing mockup into the Living light backdrops setting: the open water (shown while you aren't
   fishing) as a whole-scene loop; each spot's water and its fish still fade in over it.

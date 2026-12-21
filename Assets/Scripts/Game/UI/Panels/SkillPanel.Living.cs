@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// "Living light" backdrops (Settings.LivingBackdrops; Tools/ArtGen living_backdrops.py): a skill's own scene drawn
     /// as one whole-scene loop (Art/BackdropFx "&lt;skill&gt;_living", tall "&lt;skill&gt;_living_portrait"; card blurs
-    /// in Art/LivingBackdrops). Woodcutting, Foraging and Fishing have one. The loop plays on its own layer over the
+    /// in Art/LivingBackdrops). Woodcutting, Foraging, Fishing and Mining have one. The loop plays on its own layer over the
     /// scene layers (Fishing's under them, under the fish); while it is on, the base scene layer is clear (so no pixel is drawn twice under the backdrop's opacity),
     /// a node's own scene still cross-fades in while you work it and the loop fades out with the same timing. The
     /// setting swaps live, change-only, and the still art stays as it is.
@@ -19,6 +19,10 @@ namespace Lemrov.Unity.UI
         int livingShown = -1;
         float livingVis = 1f, livingOpacity = -1f;
         static UnityEngine.Texture2D clearTex;
+
+        /// <summary>A skill without node scenes is showing its living loop: its still backdrop (and the still's own fx,
+        /// which then don't tick) is hidden.</summary>
+        bool LivingHidesStill { get { return livingFx != null && sceneLayers == null && livingShown == 1; } }
 
         /// <summary>A 1x1 clear texture: the base scene layer while the living loop shows over it.</summary>
         static UnityEngine.Texture2D ClearTex
@@ -39,14 +43,16 @@ namespace Lemrov.Unity.UI
         /// when the skill has living art (nothing otherwise).</summary>
         void BuildLiving(UnityEngine.Texture2D tallTex)
         {
-            if (backdrop == null || sceneLayers == null) return;
+            if (backdrop == null) return;
             var layer = Ui.Div("node-backdrop", "living-backdrop");
             layer.pickingMode = PickingMode.Ignore;
             livingFx = BackdropFx.For(layer, skill.Id + "_living");
             if (livingFx == null) return;
             livingLayer = layer;
             // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
-            int at = swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
+            // A skill without node scenes (Mining): just over the still backdrop, which hides while the loop shows.
+            int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
+                : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
             nodeArea.Insert(at, livingLayer);
             stillTex = backdropTex;
             stillBlurTex = blurTex;
@@ -80,7 +86,12 @@ namespace Lemrov.Unity.UI
                 livingShown = on;
                 backdropTex = on == 1 ? ClearTex : stillTex;
                 blurTex = on == 1 && livingBlurTex != null ? livingBlurTex : stillBlurTex;
-                if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
+                if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's twinkles, cart) hide
+                {
+                    backdrop.style.visibility = on == 1 ? Visibility.Hidden : Visibility.Visible;
+                    foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
+                }
+                else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
                 {
                     sceneLayers[sceneOn].style.backgroundImage = new StyleBackground(backdropTex);
                     foreach (var b in blurs) Layer(b, sceneOn).style.backgroundImage = new StyleBackground(blurTex);

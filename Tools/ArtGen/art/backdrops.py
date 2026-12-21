@@ -81,7 +81,7 @@ def backdrops():
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, frames[0]))
         style_fx[sid] = {"loops": [("style_" + sid, 0, 0, styles.FPS, frames)]}
-    # "Living light" (Settings): Woodcutting's, Foraging's and Fishing's scenes as whole-scene loops, wide and tall
+    # "Living light" (Settings): Woodcutting's, Foraging's, Fishing's and Mining's scenes as whole-scene loops, wide and tall
     # (living_backdrops.py), played by BackdropFx ("<skill>_living", "<skill>_living_portrait") over an empty layer;
     # the cards' blurs in Art/LivingBackdrops. The still scenes above stay as they are.
     dl_ = os.path.join(ART, "LivingBackdrops")
@@ -93,6 +93,7 @@ def backdrops():
             suffix = "_tall" if tall else ""
             frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + suffix + "_blur.png"))
             spec = {"loops": [("living_" + sid + suffix, 0, 0, living.FPS, frames)]}
+            spec.update(living.fx(sid, tall))
             if tall:
                 spec.update({"scene_w": tw, "scene_h": th})
             style_fx[sid + ("_living_portrait" if tall else "_living")] = spec
