@@ -48,6 +48,21 @@ namespace Lemrov.Util
             return sign + Trim(a / 1e9) + "B";
         }
 
+        /// <summary>At most four characters for a tiny box (a buy card's price and bank count): 999 / 1.5K / 14K / 125K /
+        /// 4.5M. Ignores <see cref="FullNumbers"/>: the box shows the full number on hover.</summary>
+        public static string Short(double n)
+        {
+            double a = Math.Abs(n);
+            string sign = n < 0 ? "-" : "";
+            if (a < 1000) return sign + Math.Floor(a).ToString("0", Inv);
+            if (a < 1e6) return sign + Brief(a / 1e3) + "K";
+            if (a < 1e9) return sign + Brief(a / 1e6) + "M";
+            return sign + Brief(a / 1e9) + "B";
+        }
+
+        /// <summary>One decimal under 10 (1.5), whole from 10 (14, 125); truncated.</summary>
+        static string Brief(double v) { return v >= 10 ? Math.Floor(v).ToString("0", Inv) : (Math.Floor(v * 10) / 10).ToString("0.#", Inv); }
+
         static string Trim(double v)
         {
             // 3 significant digits, truncated so 999.99K never shows as 1000K.

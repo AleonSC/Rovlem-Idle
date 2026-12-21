@@ -183,16 +183,16 @@
 }
 .wood-plank.small.buy-card-plank { min-width: 0; align-self: stretch; }
 .buy-card-art { flex-direction: row; align-items: center; justify-content: center; margin-top: 8px; }
-.banner-well.buy-card-well { width: 60px; height: 60px; }
+.banner-well.buy-card-well { width: 56px; height: 56px; flex-shrink: 0; }
 .buy-card-well > .banner-well-sprite { width: 48px; height: 48px; }
 .buy-card-side {
-    flex-direction: row; align-items: center; justify-content: center; width: 44px; height: 30px; flex-shrink: 1;
+    flex-direction: row; align-items: center; justify-content: center; flex-grow: 1; flex-basis: 0; height: 30px; overflow: hidden;
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
 }
 .buy-card-side.left { border-right-width: 0; }
 .buy-card-side.right { border-left-width: 0; }
-.buy-card-side-icon { width: 16px; height: 16px; margin-right: 3px; flex-shrink: 0; }
-.buy-card-side-text { font-size: 12px; -unity-font-style: bold; color: var(--text); }
+.buy-card-side-icon { width: 16px; height: 16px; margin-right: 2px; flex-shrink: 0; }
+.buy-card-side-text { font-size: 11px; -unity-font-style: bold; color: var(--text); }
 .buy-card-extra { margin-top: 6px; }
 .seg.buy-card-lots { margin-top: 6px; }
 .buy-card-lots > .buy-card-lot { flex-grow: 1; margin: 0 1px; padding: 5px 0; font-size: 12px; -unity-text-align: middle-center; }
