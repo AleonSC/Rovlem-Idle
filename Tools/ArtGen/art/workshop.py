@@ -34,8 +34,10 @@ PLACE = {
 LIGHTS = [(272, 21, 1.6), (280, 76, 0.9), (108, 60, 0.75)]  # lantern, bench candle, sill candle: x, y, size
 
 
-def _prop(img, name, still=True):
-    dx, dy = PLACE[name]
+def _prop(img, name, still=True, at=None, floor=FLOOR):
+    """Draws a prop where PLACE puts it, or moved by `at` (dx, dy) and cut at `floor` (living_tall.py's upright room)."""
+    dx, dy = PLACE[name] if at is None else at
+    FLOOR = floor  # noqa: N806
     d = ImageDraw.Draw(img)
     for sh in PROPS[name]:
         kind = sh[0]

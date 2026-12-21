@@ -5,7 +5,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// "Living light" backdrops (Settings.LivingBackdrops; Tools/ArtGen living_backdrops.py): a skill's own scene drawn
-    /// as one whole-scene loop (Art/BackdropFx "&lt;skill&gt;_living", tall "&lt;skill&gt;_living_portrait"; card blurs
+    /// as one whole-scene loop (Art/BackdropFx "&lt;skill&gt;_living", tall "&lt;skill&gt;_living_portrait", or per look and
+    /// "..._&lt;look&gt;_portrait" for the looks skills; card blurs
     /// in Art/LivingBackdrops). Woodcutting, Foraging, Fishing, Mining and Fletching have one (and each fishing spot's water and each tree's forest, SkillPanel.LivingSpots); Farming and Husbandry have one per
     /// time of day instead (living_looks.py), cross-faded by the hour (LivingLooks). The loop plays on its own layer over the
     /// scene layers (Fishing's under them, under the fish); while it is on, the base scene layer is clear (so no pixel is drawn twice under the backdrop's opacity),
@@ -16,7 +17,7 @@ namespace Lemrov.Unity.UI
     {
         VisualElement livingLayer, livingTallHost;
         BackdropFx livingFx, livingTallFx;
-        LivingLooks livingLooks;
+        LivingLooks livingLooks, livingTallLooks;
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
@@ -74,7 +75,8 @@ namespace Lemrov.Unity.UI
                 var host = Ui.Div("living-tall-host");
                 host.pickingMode = PickingMode.Ignore;
                 livingTallFx = BackdropFx.For(host, skill.Id + "_living_portrait");
-                if (livingTallFx != null)
+                if (livingTallFx == null && livingLooks != null) livingTallLooks = LivingLooks.For(host, skill.Id, "_portrait"); // upright, per look
+                if (livingTallFx != null || livingTallLooks != null)
                 {
                     livingTallHost = host;
                     tallBackdrop.Add(host);
@@ -146,10 +148,11 @@ namespace Lemrov.Unity.UI
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             try
             {
-                // Only the shown one of wide and tall animates (the spot loops and the looks are wide).
+                // Only the shown one of wide and tall animates (the spot loops are wide only).
                 if (k > 0f && livingFx != null && WideShown) livingFx.Tick(dt);
                 if (livingLooks != null && WideShown) livingLooks.Tick(dt);
                 if (livingTallFx != null && TallShown) livingTallFx.Tick(dt);
+                if (livingTallLooks != null && TallShown) livingTallLooks.Tick(dt);
                 if (WideShown) TickSpotLoops(dt);
             }
             catch (Exception e) { UiRoot.Report(e); }

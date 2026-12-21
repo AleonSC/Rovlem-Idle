@@ -1146,7 +1146,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   their textures) and plays them on their own layer over the per-node scenes, clears the still while it's on and
   tints them by the hour with `BackdropFx.Tint`; a skill without node scenes (Mining, Fletching) hides its still and the still's fx instead, and its living spec carries the cart, after the loop so it rolls in front), `living_looks.py` (the same setting for Farming, Husbandry, Cooking (`living_pantry.py`) and Crafting (`living_crafting.py`; `CraftingCat.MoveTo` puts the cat over the loop): the scene redrawn from its own art, unlit, and lit
   per pixel at each look, `<skill id>_living_<night|dawn|day|dusk>`, cross-faded by the hour by `Scenes/LivingLooks.cs` on
-  one clock; Husbandry's cat and swallow in `husbandry_living_extra`; the still scene, its fx and the farm's layers hide),
+  one clock; Husbandry's cat and swallow in `husbandry_living_extra`; the still scene, its fx and the farm's layers hide; portrait
+  has its own upright set, `living_tall.py`, `<skill id>_living_<look>_portrait`, played by a second `LivingLooks` on the tall backdrop),
   `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
   whole scene is one 48-frame `loop` over an empty still, so no pixel is drawn twice; portrait has its own tall loop,
   `<skill id>_portrait.txt`, that SkillPanel plays on the tall backdrop; needs numpy), `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift

@@ -16,6 +16,7 @@ from . import backdrop_styles as styles
 from . import living_backdrops as living
 from . import living_forage
 from . import living_looks
+from . import living_tall
 from . import living_spots
 from . import living_thieving
 from . import living_trees
@@ -115,6 +116,14 @@ def backdrops():
                 imgs.append((sid + " (living)", frames[0]))
         if living_looks.extra(sid):
             style_fx[sid + "_living_extra"] = living_looks.extra(sid)
+        # ...and upright for portrait (living_tall.py), "<skill>_living_<look>_portrait", its blur "<skill>_tall_blur".
+        for look in living_looks.LOOK_NAMES:
+            frames = living_tall.frames(sid, look)
+            tw, th = frames[0].size
+            style_fx["%s_living_%s_portrait" % (sid, look)] = {
+                "loops": [("living_%s_%s_tall" % (sid, look), 0, 0, living_tall.FPS, frames)], "scene_w": tw, "scene_h": th}
+            if look == "day":
+                frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + "_tall_blur.png"))
     # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
     # layer in place of its still (SkillPanel.Living), and its blur.
     for name, look in living_spots.SCENES.items():
