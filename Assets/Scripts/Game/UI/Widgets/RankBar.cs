@@ -25,6 +25,16 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly SkillDef skill;
         readonly Toasts toasts;
+
+        /// <summary>The recipe that makes the next rank's item: <see cref="Ranks.Maker"/> scans every node of every skill,
+        /// so it's looked up once per item, not every frame.</summary>
+        NodeDef MakerOf(string itemId)
+        {
+            if (itemId != makerItem) { makerItem = itemId; makerNode = Ranks.Maker(game.Content, itemId); }
+            return makerNode;
+        }
+        string makerItem;
+        NodeDef makerNode;
         /// <summary>"Make in Smithing": go to the recipe of the next rank's item (SkillPanel closes the popup and jumps).</summary>
         readonly System.Action<NodeDef, VisualElement> makeIt;
         readonly Button makeBtn;
@@ -66,8 +76,9 @@ namespace Lemrov.Unity.UI
             Available = skill.HasRanks;
             if (!Available) return;
 
-            var body = Body = Ui.SideFold(Root, "RANKS", skill.Name + " ranks", "fold.ranks/" + skill.Id);
-            body.AddToClassList("rank-body");
+            // Root is a hidden holder in the skill header; the Ranks icon lends Body to its popup (SkillPanel.Lend).
+            var body = Body = Ui.Div("rank-body");
+            Root.Add(body);
             Subtitle = Ui.Text("", "rank-subtitle");
 
             var track = Ui.Div("rank-track");
@@ -178,7 +189,7 @@ namespace Lemrov.Unity.UI
             if (nextRank != null && nextRank.WorkplaceId != null)
             {
                 sig = sig.Add(st.Bank.Count(nextRank.WorkplaceId));
-                var m = Ranks.Maker(game.Content, nextRank.WorkplaceId);
+                var m = MakerOf(nextRank.WorkplaceId);
                 if (m != null) sig = sig.Add((long)st.Skill(m.SkillId).Xp);
             }
             if (nextRank != null && nextRank.Fee > 0) sig = sig.Add(System.Math.Min(st.Coins, nextRank.Fee));
@@ -244,7 +255,7 @@ namespace Lemrov.Unity.UI
                 string name = game.Content.ItemName(nextRank.WorkplaceId);
                 Art.Set(itemReq.Icon, Art.Item(nextRank.WorkplaceId));
                 Ui.SetText(itemReq.Title, name);
-                maker = Ranks.Maker(game.Content, nextRank.WorkplaceId);
+                maker = MakerOf(nextRank.WorkplaceId);
                 var makerSkill = maker != null ? game.Content.Skill(maker.SkillId) : null;
                 string made = "another skill makes it";
                 bool tooLow = false;
@@ -252,7 +263,7 @@ namespace Lemrov.Unity.UI
                 {
                     int at = st.Level(makerSkill.Id);
                     tooLow = at < maker.LevelRequired;
-                    made = "Made with " + makerSkill.Name + " " + maker.LevelRequired + (tooLow ? " <color=#E07A64><b>(you: " + at + ")</b></color>" : "");
+                    made = "Made with " + makerSkill.Name + " " + maker.LevelRequired + (tooLow ? " <color=#{c}><b>(you: " + at + ")</b></color>" : "");
                     // "Make in Smithing", or "Train Smithing" with a bar toward the recipe's level while it's out of reach.
                     Art.Set(makeIcon, Art.Skill(makerSkill.Id));
                     Ui.SetText(makeLabel, (tooLow ? "Train " : "Make in ") + makerSkill.Name);
@@ -265,7 +276,7 @@ namespace Lemrov.Unity.UI
                     }
                 }
                 Ui.Show(itemReq.Bar, tooLow && have == 0);
-                Ui.SetText(itemReq.Note, (have > 0 ? "In your bank" : made) + "  ·  used up when you claim");
+                RichColour.Set(itemReq.Note, (have > 0 ? "In your bank" : made) + "  ·  used up when you claim", RichColour.Bad);
                 Ui.Show(makeBtn, have == 0 && makerSkill != null);
                 SetCount(itemReq, Format.Compact(have) + " / 1", have > 0);
                 total++; if (have > 0) met++; else todo.Add("bring " + Format.Article(name));

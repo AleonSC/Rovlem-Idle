@@ -19,7 +19,6 @@ namespace Lemrov.Unity.UI
     {
         // Sizes and places in scene px (farm_backdrop.py: W, H, HZ, SX, COW_Y, HEN_Y, CHIMNEY, SHOOT_AT).
         const int SceneW = 432, SceneH = 150, Horizon = 96;
-        const float SunUp = 5.5f, SunDown = 19.5f; // as DayNight
         const int SailFrames = 12, WheatFrames = 32, ScareFrames = 12;
         const float SailTurn = 0.9f, WheatLoop = 8f, ScareLoop = 6f; // radians a second; loop seconds
         const float PerchX = 235f, PerchY = 101f, CowY = 127f, HenY = 116f, ChimneyX = 406f, ChimneyY = 74f;
@@ -44,6 +43,10 @@ namespace Lemrov.Unity.UI
         }
 
         sealed class Cloud { public Sprite[] Parts; public float X0, Y, Speed, W; }
+
+        /// <summary>Sprite names picked every frame, made once (no string building per frame).</summary>
+        static readonly string[] HenTex = { "chicken_l_stand", "chicken_l_peck", "chicken_r_stand", "chicken_r_peck" };
+        static readonly string[] CrowTex = { "crow_l_preen", "crow_l_blink", "crow_l_sit", "crow_r_preen", "crow_r_blink", "crow_r_sit" };
 
         sealed class Fly { public Sprite S; public float X, Y, Phase; }
 
@@ -210,13 +213,9 @@ namespace Lemrov.Unity.UI
         /// how much of night and day it is, and the dawn mist.</summary>
         void Hour()
         {
-            int mode = Settings.DayNight, a = DayLight.Day, b = DayLight.Day;
-            float t = 0f, hour = 12f;
-            if (mode != Settings.DayNightOff)
-            {
-                hour = (float)DayLight.HourNow(mode);
-                DayLight.Blend(hour, out a, out b, out t);
-            }
+            int a, b;
+            float t;
+            float hour = DayLight.LookNow(out a, out b, out t);
             t = Mathf.Round(t * 32f) / 32f;
             tint = Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], t);
             lamps = Mathf.Lerp(Lamps[a], Lamps[b], t);
@@ -242,9 +241,8 @@ namespace Lemrov.Unity.UI
         /// until it has a size. Places the full-scene layers when it changes.</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            float s = Mathf.Max(w / SceneW, h / SceneH), ox = (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            float s, ox, oy;
+            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return false;
             if (s == scale && ox == offX && oy == offY) return true;
             scale = s; offX = ox; offY = oy;
             foreach (var l in new[] { sky[0], sky[1], stars[0], stars[1], vignette }) Place(l.El, 0, 0, SceneW, SceneH);
@@ -254,10 +252,8 @@ namespace Lemrov.Unity.UI
 
         void Place(VisualElement e, float x, float y, float w, float h)
         {
-            e.style.left = offX + x * scale;
-            e.style.top = offY + y * scale;
-            e.style.width = w * scale;
-            e.style.height = h * scale;
+            SceneKit.Move(e, offX + x * scale, offY + y * scale);
+            SceneKit.Size(e, w * scale, h * scale);
         }
 
         /// <summary>Puts a sprite with its anchor at (x, y), as farm.txt places its texture (change-only, whole px).</summary>
@@ -280,15 +276,7 @@ namespace Lemrov.Unity.UI
             Place(s.El, x, y, w, h);
         }
 
-        static void Opacity(Sprite s, float a)
-        {
-            var e = s.El;
-            a = Mathf.Round(Mathf.Clamp01(a) * 64f) / 64f;
-            if (e.userData is float && (float)e.userData == a) return;
-            e.userData = a;
-            e.style.opacity = a;
-            Ui.Show(e, a > 0f);
-        }
+        static void Opacity(Sprite s, float a) { SceneKit.Opacity(s.El, a); }
 
         static float Ease(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
 
@@ -320,7 +308,7 @@ namespace Lemrov.Unity.UI
             Clouds();
             // A flock crossing from right to left by day, now and then.
             float p = (time * 0.07f) % 1.4f - 0.2f, bx = SceneW * (1f - p);
-            Show(birds, "birds_" + (Mathf.FloorToInt(time * 6f) % 2));
+            Show(birds, SceneKit.FrameName("birds_", Mathf.FloorToInt(time * 6f) % 2));
             Put(birds, bx, 40f + Mathf.Sin(time * 0.8f) * 3f);
             Opacity(birds, Mathf.Clamp01((dayW - 0.2f) * 3f) * Edge(bx + 9f));
         }
@@ -328,22 +316,19 @@ namespace Lemrov.Unity.UI
         /// <summary>The sun and moon on their arcs, behind the hills (Day only while off: noon).</summary>
         void Orbs()
         {
-            int mode = Settings.DayNight;
-            float hour = mode == Settings.DayNightOff ? 12f : (float)DayLight.HourNow(mode);
-            Arc(sun, sunHalo, hour, SunUp, SunDown, 13, 56);
-            Arc(moon, moonHalo, hour, SunDown, SunUp + 24f, 11, 40);
+            int a, b; float t;
+            float hour = DayLight.LookNow(out a, out b, out t);
+            Arc(sun, sunHalo, hour, DayLight.SunUp, DayLight.SunDown, 13, 56);
+            Arc(moon, moonHalo, hour, DayLight.SunDown, DayLight.SunUp + 24f, 11, 40);
         }
 
         void Arc(Sprite disc, Sprite halo, float hour, float up, float down, int size, int haloSize)
         {
-            float h = hour < up ? hour + 24f : hour;
-            float t = (h - up) / (down - up);
-            bool visible = t >= 0f && t <= 1f;
+            float x, y;
+            bool visible = DayLight.OrbAt(hour, up, down, SceneW, Horizon, out x, out y);
             Opacity(disc, visible ? 1f : 0f);
             Opacity(halo, visible ? 1f : 0f);
             if (!visible) return;
-            float x = Mathf.Round(Mathf.Lerp(SceneW - 40f, 40f, t)); // rises on the right, sets on the left
-            float y = Mathf.Round(Horizon + 4 - Mathf.Sin(Mathf.PI * t) * (Horizon - 14));
             PutSized(disc, x - size / 2f, y - size / 2f, size, size);
             PutSized(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
         }
@@ -379,11 +364,11 @@ namespace Lemrov.Unity.UI
                 foreach (var s in tinted) s.El.style.unityBackgroundImageTintColor = tint;
             }
             int sf = Mathf.FloorToInt(time * SailTurn / (Mathf.PI / 2f) * SailFrames) % SailFrames;
-            Show(sails, "sail_" + sf.ToString("00"));
+            Show(sails, SceneKit.FrameName("sail_", sf, true));
             float swing = Mathf.Sin(time * 0.4f) * 0.8f + Mathf.Sin(time * 1.3f) * 0.2f; // the gusts swing it
-            Show(vane, "vane_" + Mathf.Clamp(Mathf.RoundToInt(5f * Mathf.Cos(swing * 0.9f)), 3, 5));
-            Show(wheat, "wheat_" + Frame(WheatLoop, WheatFrames).ToString("00"));
-            Show(scarecrow, "scarecrow_" + Frame(ScareLoop, ScareFrames).ToString("00"));
+            Show(vane, SceneKit.FrameName("vane_", Mathf.Clamp(Mathf.RoundToInt(5f * Mathf.Cos(swing * 0.9f)), 3, 5)));
+            Show(wheat, SceneKit.FrameName("wheat_", Frame(WheatLoop, WheatFrames), true));
+            Show(scarecrow, SceneKit.FrameName("scarecrow_", Frame(ScareLoop, ScareFrames), true));
             Show(owl, Mathf.Sin(time * 0.8f) > 0.95f ? "owl_1" : "owl_0");
             Opacity(owl, (nightW - 0.4f) * 4f);
             float henA = Mathf.Clamp01((dayW - 0.2f) * 3f);
@@ -391,7 +376,7 @@ namespace Lemrov.Unity.UI
             {
                 float ph = HenPhase[i];
                 bool right = Mathf.Cos(time * 0.5f + ph) > 0f, peck = Mathf.Sin(time * 3f + ph * 2f) > 0.7f;
-                Show(hens[i], "chicken_" + (right ? "r_" : "l_") + (peck ? "peck" : "stand"));
+                Show(hens[i], HenTex[(right ? 2 : 0) + (peck ? 1 : 0)]);
                 Put(hens[i], HenX[i] + Mathf.Sin(time * 0.5f + ph) * 8f, HenY);
                 Opacity(hens[i], henA);
             }
@@ -447,8 +432,8 @@ namespace Lemrov.Unity.UI
             {
                 float k = crowT - CrowIn, kp = k % 4f;
                 bool right = Mathf.Sin(k * 1.7f) > -0.3f;
-                string pose = kp > 1.6f && kp < 2.2f ? "preen" : Mathf.Sin(k * 5.3f) >= 0.9f ? "blink" : "sit";
-                Show(crow, "crow_" + (right ? "r_" : "l_") + pose);
+                int pose = kp > 1.6f && kp < 2.2f ? 0 : Mathf.Sin(k * 5.3f) >= 0.9f ? 1 : 2; // preen, blink, sit
+                Show(crow, CrowTex[(right ? 3 : 0) + pose]);
                 x = PerchX;
                 y = PerchY - (k < 0.15f ? 1f : 0f);
             }
@@ -473,18 +458,18 @@ namespace Lemrov.Unity.UI
             if (cowT < CowWalk)
             {
                 x = Mathf.Lerp(CowFrom, CowAt, cowT / CowWalk);
-                Show(cow, "cow_r_" + step);
+                Show(cow, SceneKit.FrameName("cow_r_", step));
             }
             else if (cowT < CowWalk + CowGraze)
             {
                 x = CowAt;
                 float k = (cowT - CowWalk) % 6f; // head down in the grass, up now and then to chew and look about
-                Show(cow, k > 3f && k < 4.5f ? "cow_look" : "cow_graze_" + (Mathf.FloorToInt(time * 3f) % 2));
+                Show(cow, k > 3f && k < 4.5f ? "cow_look" : SceneKit.FrameName("cow_graze_", Mathf.FloorToInt(time * 3f) % 2));
             }
             else
             {
                 x = Mathf.Lerp(CowAt, CowFrom, (cowT - CowWalk - CowGraze) / CowWalk);
-                Show(cow, "cow_l_" + step);
+                Show(cow, SceneKit.FrameName("cow_l_", step));
             }
             Put(cow, x, CowY);
             return Edge(x);

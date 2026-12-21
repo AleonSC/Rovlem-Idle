@@ -12,12 +12,23 @@ namespace Lemrov.Unity.UI
     {
         public static void Open(VisualElement from, Game game, NodeDef node)
         {
+            var body = Ui.Div("skill-prof", "node-prof");
+            Fill(body, game, node);
+            var layer = Popup.Open(from, Art.Node(node), node.Name + " proficiency", null, body, "skill-prof-popup", "node-prof-popup");
+            Popup.Live(layer, body, () =>
+            {
+                var s = game.State.Skill(node.SkillId);
+                return s.ProficiencyLevel(node.Id) * 1000L + (int)(ProficiencyCurve.ProgressToNext(s.GetProficiencyXp(node.Id)) * 100);
+            }, b => Fill(b, game, node));
+        }
+
+        static void Fill(VisualElement body, Game game, NodeDef node)
+        {
             var ss = game.State.Skill(node.SkillId);
             int level = ss.ProficiencyLevel(node.Id);
             int next = Proficiency.NextMilestone(level);
             bool maxed = level >= XpTable.MaxLevel;
 
-            var body = Ui.Div("skill-prof", "node-prof");
             // Intro: the framed node and what proficiency does.
             var intro = Ui.Div("row", "skill-prof-intro");
             intro.Add(Banner.Frame(Art.Sprite(Art.Node(node), 0, node.Name), "skill-prof-frame"));
@@ -29,7 +40,7 @@ namespace Lemrov.Unity.UI
             top.Add(Ui.Text(level.ToString(), "skill-prof-big"));
             var topCol = Ui.Div("skill-prof-top-col");
             var bar = new Bar("skill-prof-bar");
-            bar.Set(maxed ? 1 : XpTable.ProgressToNext(ss.GetProficiencyXp(node.Id)));
+            bar.Set(maxed ? 1 : ProficiencyCurve.ProgressToNext(ss.GetProficiencyXp(node.Id)));
             topCol.Add(bar);
             var line = Ui.Div("row", "skill-prof-line");
             line.Add(Ui.Text(Proficiency.Benefits(level, node.Inputs.Count > 0), "skill-prof-count"));
@@ -62,7 +73,6 @@ namespace Lemrov.Unity.UI
                 row.Add(state);
                 body.Add(row);
             }
-            Popup.Open(from, node.Name + " proficiency", body, "skill-prof-popup", "node-prof-popup");
         }
     }
 }

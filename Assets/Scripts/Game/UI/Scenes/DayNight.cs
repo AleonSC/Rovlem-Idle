@@ -17,7 +17,7 @@ namespace Lemrov.Unity.UI
     public sealed class DayNight
     {
         const int Scale = 3, Rows = 48, TileW = 128, MaxW = 128 * 6;
-        const float SunUp = 5.5f, SunDown = 19.5f;
+        const float SunUp = DayLight.SunUp, SunDown = DayLight.SunDown;
         /// <summary>Colours are recomputed when the hour moves by this much (a game minute, about a real second in the game cycle).</summary>
         const double HourStep = 1.0 / 60.0;
         // Pixel kinds: a sky band, a land colour with its own looks, graded land, graded water, see-through.
@@ -305,7 +305,7 @@ namespace Lemrov.Unity.UI
                 int shimmer = Mathf.RoundToInt(Mathf.Sin(time * 3f + i));
                 Place(e, x + (i % 2) * 2 - 2 + shimmer - 1 - i / 3, spec.GlintTop + i * 2);
                 var c = new Color(colour.r, colour.g, colour.b, Mathf.Round(alpha * (1f - i * 0.09f) * 16f) / 16f);
-                if (!(e.userData is Color) || (Color)e.userData != c) { e.userData = c; e.style.backgroundColor = c; }
+                SceneKit.Fill(e, c);
             }
         }
 
@@ -338,16 +338,10 @@ namespace Lemrov.Unity.UI
 
         static void Place(VisualElement e, float artX, float artY)
         {
-            e.style.left = artX * Scale;
-            e.style.top = artY * Scale;
+            SceneKit.Move(e, artX * Scale, artY * Scale);
         }
 
-        static void Colour(VisualElement e, Color c)
-        {
-            if (e.userData is Color && (Color)e.userData == c) return;
-            e.userData = c;
-            e.style.unityBackgroundImageTintColor = c;
-        }
+        static void Colour(VisualElement e, Color c) { SceneKit.Tint(e, c); }
 
         /// <summary>An absolutely placed square of <paramref name="artPx"/> art pixels showing <paramref name="tex"/> (none if null).</summary>
         static VisualElement Pixel(Func<Texture2D> tex, int artPx, string cls)

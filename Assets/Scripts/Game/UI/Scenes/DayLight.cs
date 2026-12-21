@@ -197,6 +197,37 @@ namespace Lemrov.Unity.UI
             return DateTime.Now.TimeOfDay.TotalHours;
         }
 
+        /// <summary>When the sun rises and sets (the moon the other way round), for every scene's sky.</summary>
+        public const float SunUp = 5.5f, SunDown = 19.5f;
+
+        /// <summary>The hour shown now and the two looks it falls between (<see cref="Blend"/>); day and night off:
+        /// noon, all Day. Every scene that follows the time of day asks this.</summary>
+        public static float LookNow(out int a, out int b, out float t)
+        {
+            a = b = Day;
+            t = 0f;
+            int mode = Settings.DayNight;
+            if (mode == Settings.DayNightOff) return 12f;
+            float hour = (float)HourNow(mode);
+            Blend(hour, out a, out b, out t);
+            return hour;
+        }
+
+        /// <summary>Where a sun or moon is on its arc at <paramref name="hour"/>: up at <paramref name="up"/>, down at
+        /// <paramref name="down"/> (may pass 24), rising on the right of a <paramref name="sceneW"/>-wide scene and
+        /// setting on the left, peaking <paramref name="horizon"/> − 14 above <paramref name="horizon"/> + 4. Whole scene
+        /// px. False while it is down.</summary>
+        public static bool OrbAt(float hour, float up, float down, float sceneW, float horizon, out float x, out float y)
+        {
+            float h = hour < up ? hour + 24f : hour;
+            float t = (h - up) / (down - up);
+            x = y = 0f;
+            if (t < 0f || t > 1f) return false;
+            x = Mathf.Round(Mathf.Lerp(sceneW - 40f, 40f, t));
+            y = Mathf.Round(horizon + 4 - Mathf.Sin(Mathf.PI * t) * (horizon - 14));
+            return true;
+        }
+
         /// <summary>The two looks <paramref name="hour"/> falls between, and how far it is from a to b (0..1).</summary>
         public static void Blend(float hour, out int a, out int b, out float t)
         {
@@ -212,10 +243,9 @@ namespace Lemrov.Unity.UI
         {
             tint = Color.white;
             glow = Color.clear;
-            int mode = Settings.DayNight;
-            if (mode == Settings.DayNightOff) return false;
+            if (Settings.DayNight == Settings.DayNightOff) return false;
             int a, b; float t;
-            Blend((float)HourNow(mode), out a, out b, out t);
+            LookNow(out a, out b, out t);
             tint = Color.Lerp(Under[a], Under[b], t);
             glow = Color.Lerp(Glow[a], Glow[b], t);
             return true;

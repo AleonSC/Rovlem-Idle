@@ -184,4 +184,39 @@ static partial class Tests
         var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
         Check(back.PenAnimal(a) == golden && back.PenAnimal(b) == golden && back.PenSlotUnlocked(b), "the breeding pen is saved");
     }
+
+    static void PensFairShare()
+    {
+        Game g; NodeDef hen;
+        PenHen(out g, out hen);
+        string why;
+        g.DevGive("coins", 1000000000);
+        g.DevSetLevel("husbandry", 99);
+        foreach (var u in content.UpgradesForSkill("husbandry")) if (u.Kind == UpgradeKind.Worker) { Check(g.Buy(u.Id, out why), "hire a stablehand: " + why); break; }
+        Check(g.BuyOvertime("husbandry", out why), "book overtime: " + why);
+        double overtime = g.State.OvertimeLeft("husbandry");
+        g.DevGive(hen.Feed, 1000);
+        Check(g.PlaceAnimal(0, hen.Id, out why), "place a hen: " + why);
+        var key = Stat.SkillSeconds("husbandry");
+        double trained = g.State.Stats.Get(key);
+        g.Tick(30);
+        Check(Math.Abs(g.State.Stats.Get(key) - trained - 30) < 1e-6, "pen time counts as training");
+        Check(g.StartTending(0, CareKind.Feed, out why), "tend: " + why);
+        trained = g.State.Stats.Get(key);
+        for (int i = 0; i < 30; i++) g.Tick(1);
+        Check(Math.Abs(g.State.Stats.Get(key) - trained - 30) < 1e-6, "while tending, pen time isn't counted twice: " + (g.State.Stats.Get(key) - trained));
+        Check(Math.Abs(g.State.OvertimeLeft("husbandry") - overtime) < 1e-9, "tending spends no overtime (it gets none)");
+        for (int day = 0; day < 60; day++)
+            foreach (var t in Dailies.Generate(g, day))
+                Check(!(t.Kind == DailyKind.Train && t.SkillId == "husbandry"), "no Train Husbandry daily: pens would fill it by themselves");
+        g.StopAction();
+        g.State.Bank.Add("totem_normal", 1);
+        Check(g.Equip("totem_normal", EquipSlot.Pocket, out why), "pocket a totem: " + why);
+        var stack = Totems.Stack(g.State, EquipSlot.Pocket);
+        int charges = stack.Charges;
+        double totemXp = g.State.Stats.Get(Stat.TotemXp), xp = g.State.Skill("husbandry").Xp;
+        g.Tick(GameRules.PenHarvestSeconds - g.State.PenClock + 1e-6);
+        Check(g.State.Skill("husbandry").Xp > xp, "the harvest gives XP");
+        Check(g.State.Stats.Get(Stat.TotemXp) == totemXp && stack.Charges == charges, "a pen harvest spends no totem charge, so gets no totem XP");
+    }
 }

@@ -20,6 +20,10 @@ namespace Lemrov.Unity.UI
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
+        /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
+        /// time the page shows with the setting on, so with it off (the default) none of it loads.</summary>
+        bool livingCanBuild;
+        UnityEngine.Texture2D livingTallArt;
         float livingVis = 1f, livingOpacity = -1f;
         static UnityEngine.Texture2D clearTex;
 
@@ -44,8 +48,8 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>From BuildNodeArea once the scene layers, the tall scene and the blurs exist: adds the loop's layers
-        /// when the skill has living art (nothing otherwise).</summary>
+        /// <summary>From RefreshLiving the first time the setting is on (the scene layers, the tall scene and the blurs
+        /// exist by then): adds the loop's layers when the skill has living art (nothing otherwise).</summary>
         void BuildLiving(UnityEngine.Texture2D tallTex)
         {
             if (backdrop == null) return;
@@ -86,6 +90,12 @@ namespace Lemrov.Unity.UI
         /// setting changes, fades the loop out while a node's own scene shows (and back), and plays it.</summary>
         void RefreshLiving()
         {
+            if (livingCanBuild && Settings.LivingBackdrops)
+            {
+                livingCanBuild = false;
+                BuildLiving(livingTallArt);
+                livingTallArt = null;
+            }
             if (!HasLiving) return;
             int on = Settings.LivingBackdrops ? 1 : 0;
             if (on != livingShown)
@@ -100,7 +110,10 @@ namespace Lemrov.Unity.UI
                 }
                 if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's cart, the farm, the barn's) hide
                 {
-                    backdrop.style.visibility = on == 1 ? Visibility.Hidden : Visibility.Visible;
+                    // Off: clear the inline value (not Visible), so the portrait rule that hides the wide still behind
+                    // the tall one (skills.uss, .has-tall-backdrop) still applies.
+                    if (on == 1) backdrop.style.visibility = Visibility.Hidden;
+                    else backdrop.style.visibility = StyleKeyword.Null;
                     if (craftCat != null) craftCat.MoveTo(on == 1 ? livingLayer : backdrop); // Crafting's cat walks on over the loop
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
                 }
@@ -133,10 +146,11 @@ namespace Lemrov.Unity.UI
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             try
             {
-                if (k > 0f && livingFx != null) livingFx.Tick(dt);
-                if (livingLooks != null) livingLooks.Tick(dt);
-                if (livingTallFx != null) livingTallFx.Tick(dt);
-                TickSpotLoops(dt);
+                // Only the shown one of wide and tall animates (the spot loops and the looks are wide).
+                if (k > 0f && livingFx != null && WideShown) livingFx.Tick(dt);
+                if (livingLooks != null && WideShown) livingLooks.Tick(dt);
+                if (livingTallFx != null && TallShown) livingTallFx.Tick(dt);
+                if (WideShown) TickSpotLoops(dt);
             }
             catch (Exception e) { UiRoot.Report(e); }
         }

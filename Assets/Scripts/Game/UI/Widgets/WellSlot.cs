@@ -21,13 +21,12 @@ namespace Lemrov.Unity.UI
         Bar fill;
         long stamp;
 
-        WellSlot(Game game, NodeDef node, int index)
+        WellSlot(Game game, NodeDef node)
         {
             this.game = game;
             this.node = node;
             slot = new SlotButton(Art.Node(node), node.Well.StoreName, Open, "well-btn");
-            Root = slot.Root;
-            Root.style.left = 10 + index * 44;
+            Root = slot.Root; // placed by its row (.well-slots in USS), not inline
         }
 
         /// <summary>One slot per well serving this skill (none for most skills).</summary>
@@ -35,7 +34,7 @@ namespace Lemrov.Unity.UI
         {
             var list = new List<WellSlot>();
             foreach (var n in Wells.All(game.Content))
-                if (n.Well.SkillId == skill.Id) list.Add(new WellSlot(game, n, list.Count));
+                if (n.Well.SkillId == skill.Id) list.Add(new WellSlot(game, n));
             return list;
         }
 

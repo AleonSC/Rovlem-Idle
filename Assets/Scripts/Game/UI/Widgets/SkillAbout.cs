@@ -37,7 +37,8 @@ namespace Lemrov.Unity.UI
             speed = new Tile(body, "icon_time", "Work speed", "How quickly each action finishes", "FASTER", "Base speed",
                 "Shop upgrades, proficiency and gear make you faster.", null);
             yield = new Tile(body, "icon_plus", "Bonus yield", recipes ? "Chance a recipe makes double" : "Chance of extra resources each action",
-                "CHANCE", "None yet", recipes ? "Surplus in the Shop raises it." : "Levels, proficiency and the Shop raise it.",
+                "CHANCE", "None yet", recipes ? "Surplus in the Shop, proficiency, gloves, blessings and potions raise it."
+                    : "Proficiency, gloves, blessings and potions raise it (your level doesn't).",
                 recipes ? null : "Each node's own proficiency adds more on top.");
             if (recipes)
                 keep = new Tile(body, "icon_success", "Material saver", "Chance a recipe uses no materials", "CHANCE", "None yet",
@@ -152,14 +153,13 @@ namespace Lemrov.Unity.UI
                 }
             }
 
-            /// <summary>Colour group of a source: level (green), proficiency (blue), blessing (violet), gear (pale),
+            /// <summary>Colour group of a source: proficiency (blue), blessing (violet), gear and potions (pale),
             /// the shop and quests (gold).</summary>
             static string Tone(string source)
             {
-                if (source.StartsWith("Level")) return "src-level";
                 if (source == "Proficiency") return "src-prof";
                 if (source == "Blessing") return "src-blessing";
-                if (source == "Gloves" || source == "Jewellery") return "src-gear";
+                if (source == "Gloves" || source == "Jewellery" || source == "Potion") return "src-gear";
                 return "src-shop";
             }
         }

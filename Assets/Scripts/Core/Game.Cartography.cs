@@ -65,7 +65,7 @@ namespace Lemrov
             InvalidateStats();
             info.PoiExplored = true;
             RollDrops(poi.Reward, 1, info.Gained);
-            AddXp(Cartography.SkillId, poi.Xp);
+            AddXp(Cartography.SkillId, poi.Xp, XpCharges.None);
         }
 
         /// <summary>The last remark said at each edge site (an index into WorldEdge.Remarks; not saved).</summary>

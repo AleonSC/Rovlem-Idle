@@ -420,6 +420,7 @@ static partial class Tests
         {
             string sel;
             if (!c.IsDefault && preview.TryGetValue(c.Slot, out sel)) Check(uss.Contains(sel + c.Id), "USS preview " + sel + c.Id);
+            if (!c.IsDefault && c.Slot == CosmeticSlot.Frame) Check(uss.Contains("." + c.Id + " .banner-card"), "banner cards stay square under " + c.Id + " (banner.uss)");
             if (!c.IsDefault && c.Slot == CosmeticSlot.Button)
                 foreach (var state in new[] { "", "_hover", "_pressed" })
                     Check(uss.Contains("resource(\"Art/Buttons/" + c.Id + "_primary" + state + "\")"), "USS sprite for " + c.Id + "_primary" + state);

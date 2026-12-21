@@ -68,7 +68,7 @@ namespace Lemrov.Unity.UI
                 picks.Add(chip);
             }
             Root.Add(picks);
-            home = Ui.Btn("Send home", () => Assign(null), "btn-secondary", "btn-small", "foreman-home");
+            home = Ui.Btn("Send home", () => Assign(null), "btn-small", "foreman-home");
             Root.Add(home);
         }
 

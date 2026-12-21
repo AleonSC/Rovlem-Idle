@@ -26,7 +26,6 @@ namespace Lemrov.Unity.UI
         const float DepartSeconds = 4.5f, SlideSeconds = 1.6f, SwapSeconds = 0.9f, CrestPxPerSec = 16f, WakeFps = 6f;
         // Scenes sliding past each other overlap by their feathered edges (backdrop_kit FEATHER), so no dark seam shows.
         const float SlideGap = SceneW - 18f;
-        const float SunUp = 5.5f, SunDown = 19.5f; // as DayNight
         // The lighthouse's beam (voyage.py BEAM, LIGHTHOUSE): swept to and fro round its lamp after dark.
         const int BeamR = 140, LampX = 372, LampY = Horizon - 51;
         const float BeamSweep = 40f, BeamPeriod = 14f;
@@ -129,7 +128,8 @@ namespace Lemrov.Unity.UI
         float shownX = float.NaN, shownWl, shownPitch, vesselPlaced, crestShown = float.NaN, crestScale;
         Color tintShown = new Color(0f, 0f, 0f, 0f);
         int sail;
-        string vesselShown, wakeShown, slotShown0, slotShown1;
+        string vesselKind, wakeKind, slotShown0, slotShown1;
+        int vesselSail = -1, wakeFrame = -1, choreFrame = -1;
 
         /// <summary>The blurred scene the cards should show behind them (Art/BackdropBlur): the harbour's or the sea's.</summary>
         public string BlurId { get; private set; }
@@ -339,9 +339,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The two looks the hour falls between (Day only while day and night are off), the tint and the lamps.</summary>
         void Hour()
         {
-            int mode = Settings.DayNight, a = DayLight.Day, b = DayLight.Day;
-            float t = 0f;
-            if (mode != Settings.DayNightOff) DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
             t = Mathf.Round(t * 32f) / 32f;
             tint = Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], t);
             lamps = Mathf.Round(Mathf.Lerp(Lamps[a], Lamps[b], t) * 16f) / 16f;
@@ -380,9 +380,8 @@ namespace Lemrov.Unity.UI
         /// until it has a size. Sizes the full-scene layers when it changes.</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            float s = Mathf.Max(w / SceneW, h / SceneH), ox = (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            float s, ox, oy;
+            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return false;
             if (s == scale && ox == offX && oy == offY) return true;
             scale = s; offX = ox; offY = oy;
             foreach (var sl in slots)
@@ -408,6 +407,14 @@ namespace Lemrov.Unity.UI
             e.style.top = offY + y * scale;
             e.style.width = w * scale;
             e.style.height = h * scale;
+        }
+
+        /// <summary>Places a sprite that moves every frame (vessel, gulls, clouds, sun): by translate, not left/top, so no
+        /// layout pass runs. The layers placed only in Layout keep <see cref="Place"/> (some slide by translate).</summary>
+        void Move(VisualElement e, float x, float y, float w, float h)
+        {
+            SceneKit.Move(e, offX + x * scale, offY + y * scale);
+            SceneKit.Size(e, w * scale, h * scale);
         }
 
         static float Ease(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
@@ -522,27 +529,26 @@ namespace Lemrov.Unity.UI
             Beam(harbourW);
             Gulls(slots[on].Scene == "edge" ? 0f : 1f - lamps);
             // The vessel and its wake.
-            string tex = kind + "_" + sail;
-            if (tex != vesselShown)
+            if (kind != vesselKind || sail != vesselSail) // change-only, without building the name every frame
             {
-                vesselShown = tex;
-                Tex(vessel, Art.Load("Voyage", "vessel_" + tex));
+                vesselKind = kind;
+                vesselSail = sail;
+                Tex(vessel, Art.Load("Voyage", "vessel_" + kind + "_" + sail));
                 Tex(lights, Art.Load("Voyage", "lights_" + kind));
             }
             float px = Mathf.Round(vx), pw = Mathf.Round(vwl), pr = Mathf.Round(vpitch * 2f) / 2f;
             if (px != shownX || pw != shownWl || pr != shownPitch || vesselPlaced != scale)
             {
                 shownX = px; shownWl = pw; shownPitch = pr; vesselPlaced = scale;
-                Place(vessel, px - VesselCx, pw - VesselWl, VesselW, VesselH);
-                Place(wake, px - VesselCx, pw - VesselWl, VesselW, VesselH); // on the water: not pitched
+                Move(vessel, px - VesselCx, pw - VesselWl, VesselW, VesselH);
+                Move(wake, px - VesselCx, pw - VesselWl, VesselW, VesselH); // on the water: not pitched
                 vessel.style.rotate = new Rotate(Angle.Degrees(pr));
             }
             Opacity(vessel, valpha);
             Opacity(lights, lamps * Flicker(0f));
             for (int i = 0; i < pierLamps.Length; i++) Opacity(pierLamps[i], lamps * harbourW * Flicker(3.1f + i * 4.7f)); // each its own flame
             int wf = Mathf.FloorToInt(wakeTime * WakeFps) % 3;
-            string wt = kind + "_" + wf;
-            if (wt != wakeShown) { wakeShown = wt; Tex(wake, Art.Load("Voyage", "wake_" + wt)); }
+            if (kind != wakeKind || wf != wakeFrame) { wakeKind = kind; wakeFrame = wf; Tex(wake, Art.Load("Voyage", "wake_" + kind + "_" + wf)); }
             Opacity(wake, vwake * valpha);
             DrawChore(harbourW);
         }
@@ -554,10 +560,11 @@ namespace Lemrov.Unity.UI
             Opacity(quay, a);
             Opacity(choreLayer, a);
             if (a <= 0f || choreId == null) return;
-            string tex = choreId + "_" + Mathf.FloorToInt(time * ChoreFps) % ChoreFrames;
-            if (tex == choreShown) return;
-            choreShown = tex;
-            Tex(choreLayer, Art.Load("Voyage", "chore_" + tex));
+            int frame = Mathf.FloorToInt(time * ChoreFps) % ChoreFrames;
+            if (choreId == choreShown && frame == choreFrame) return;
+            choreShown = choreId;
+            choreFrame = frame;
+            Tex(choreLayer, Art.Load("Voyage", "chore_" + choreId + "_" + frame));
         }
 
         /// <summary>Shifts a slot's layers <paramref name="x"/> scene px sideways (change-only).</summary>
@@ -609,7 +616,7 @@ namespace Lemrov.Unity.UI
                 float y = g.Y + Mathf.Sin(time * 0.8f + g.Phase) * 3f;
                 int frame = Mathf.Sin(time * 5f + g.Phase) > 0.2f ? 0 : 1; // flaps, then glides
                 if (frame != g.Frame) { g.Frame = frame; g.El.style.backgroundImage = new StyleBackground(gullTex[frame]); }
-                Place(g.El, Mathf.Round(g.X), Mathf.Round(y), GullW, GullH);
+                Move(g.El, Mathf.Round(g.X), Mathf.Round(y), GullW, GullH);
             }
         }
 
@@ -643,8 +650,8 @@ namespace Lemrov.Unity.UI
                 x = Mathf.Round(x);
                 if (x == cl.Shown && !rescaled) continue;
                 cl.Shown = x;
-                Place(cl.Body, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
-                if (cl.Rim != null) Place(cl.Rim, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
+                Move(cl.Body, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
+                if (cl.Rim != null) Move(cl.Rim, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
             }
         }
 
@@ -655,36 +662,26 @@ namespace Lemrov.Unity.UI
             Opacity(e[1], lookA == lookB ? 0f : weight * lookT);
         }
 
-        static void Opacity(VisualElement e, float a)
-        {
-            a = Mathf.Round(Mathf.Clamp01(a) * 64f) / 64f;
-            if (e.userData is float && (float)e.userData == a) return;
-            e.userData = a;
-            e.style.opacity = a;
-            Ui.Show(e, a > 0f);
-        }
+        static void Opacity(VisualElement e, float a) { SceneKit.Opacity(e, a); }
 
         /// <summary>The sun and moon on their arcs, behind the far shore and the sea (Day only while off: noon).</summary>
         void Orbs()
         {
-            int mode = Settings.DayNight;
-            float hour = mode == Settings.DayNightOff ? 12f : (float)DayLight.HourNow(mode);
-            Arc(sun, sunHalo, hour, SunUp, SunDown, 11, 44);
-            Arc(moon, moonHalo, hour, SunDown, SunUp + 24f, 9, 30);
+            int a, b; float t;
+            float hour = DayLight.LookNow(out a, out b, out t);
+            Arc(sun, sunHalo, hour, DayLight.SunUp, DayLight.SunDown, 11, 44);
+            Arc(moon, moonHalo, hour, DayLight.SunDown, DayLight.SunUp + 24f, 9, 30);
         }
 
         void Arc(VisualElement disc, VisualElement halo, float hour, float up, float down, int size, int haloSize)
         {
-            float h = hour < up ? hour + 24f : hour;
-            float t = (h - up) / (down - up);
-            bool visible = t >= 0f && t <= 1f;
+            float x, y;
+            bool visible = DayLight.OrbAt(hour, up, down, SceneW, Horizon, out x, out y);
             Ui.Show(disc, visible);
             Ui.Show(halo, visible);
             if (!visible) return;
-            float x = Mathf.Round(Mathf.Lerp(SceneW - 40f, 40f, t)); // rises on the right, sets on the left
-            float y = Mathf.Round(Horizon + 4 - Mathf.Sin(Mathf.PI * t) * (Horizon - 14));
-            Place(disc, x - size / 2f, y - size / 2f, size, size);
-            Place(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
+            Move(disc, x - size / 2f, y - size / 2f, size, size);
+            Move(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
         }
     }
 }

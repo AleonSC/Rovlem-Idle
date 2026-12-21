@@ -114,10 +114,12 @@ namespace Lemrov
             }
         }
 
-        /// <summary>Seconds per trip for the foreman on a node: your time there divided by GameRules.ForemanRate.</summary>
+        /// <summary>Seconds per trip for the foreman on a node: your time there divided by GameRules.ForemanRate, without
+        /// the wells' and skilling potion's speed (a trip drinks from neither, so they don't help it).</summary>
         public double ForemanSeconds(NodeDef node)
         {
-            return ActionSeconds(node) / GameRules.ForemanRate;
+            double unboost = (1 + Wells.SpeedBonus(Content, State, node)) * (1 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Speed));
+            return ActionSeconds(node) * unboost / GameRules.ForemanRate;
         }
 
         /// <summary>How far the foreman is into the current trip (0-1); 0 while not working. Drives the work scene.</summary>
@@ -247,7 +249,7 @@ namespace Lemrov
             info.Junk = RollJunk(node, proficiency, false, info.Gained, ForemanRng);
             if (!info.Junk)
             {
-                info.Extra = RollExtra(node, ForemanRng);
+                info.Extra = RollExtra(node, ForemanRng, false); // no potion dose is drunk on a trip
                 RollDrops(node.Outputs, (1 + info.Extra) * Yield(node), info.Gained, ForemanRng);
             }
             State.Stats.Add(Stat.ForemanTrips(node.SkillId), 1);

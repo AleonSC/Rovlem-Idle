@@ -6,13 +6,10 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// A drop list behind a clickable, centered "Loot ▸" header, used by skill and monster cards. Each row: icon, then
-    /// "Raw Shrimp x 1 - 100%" on one line. Collapsed by default.
+    /// "Raw Shrimp x 1 - 100%" on one line. Collapsed by default; the player's choice is saved per table.
     /// </summary>
     public static class LootTable
     {
-        /// <summary>Expanded tables by key ("node:id", "monster:id"). Kept across panel rebuilds.</summary>
-        static readonly HashSet<string> open = new HashSet<string>();
-
         /// <param name="infos">If given, gets each row's "x 1 - 100%" label (same order as drops), so the caller can
         /// update chances that change (foraging: <see cref="Info"/> with <c>ForageDef.Loot</c> at the new proficiency).</param>
         public static VisualElement Make(GameContent c, string key, IList<Drop> drops, List<Label> infos = null)
@@ -20,7 +17,7 @@ namespace Lemrov.Unity.UI
             var box = Ui.Div("loot-table");
             var head = Ui.Div("row", "loot-head");
             head.Add(Ui.Text("Loot", "loot-title"));
-            head.Add(Ui.Text("▸", "loot-caret"));
+            head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "loot-caret")); // art: the font has no ▸
             box.Add(head);
 
             var list = Ui.Div("loot-list");
@@ -37,12 +34,14 @@ namespace Lemrov.Unity.UI
             }
             box.Add(list);
 
-            box.EnableInClassList("open", open.Contains(key));
+            // Saved per profile like the Needs boxes and other folds (Settings.IsOpen), so it survives a restart.
+            string foldKey = "loot." + key;
+            box.EnableInClassList("open", Settings.IsOpen(foldKey));
             Ui.OnClick(head, e =>
             {
                 e.StopPropagation(); // a click on the header shouldn't start/stop the card's action
-                bool isOpen = !open.Remove(key);
-                if (isOpen) open.Add(key);
+                bool isOpen = !box.ClassListContains("open");
+                Settings.SetOpen(foldKey, isOpen);
                 FoldMotion.Set(box, list, isOpen); // slides (the owner's fold animation)
             });
             list.RegisterCallback<ClickEvent>(e => e.StopPropagation());

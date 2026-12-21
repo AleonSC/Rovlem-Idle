@@ -102,6 +102,13 @@ namespace Lemrov.Unity.UI
         VisualElement tallBackdrop;
         UnityEngine.Texture2D tallBlurTex;
         int backdropShown = -1;
+        /// <summary>The panel is laid out for a phone (SetPortrait).</summary>
+        bool portraitNow;
+        /// <summary>The wide scene and its animations show: the backdrop is on and, on a phone, there's no tall scene
+        /// in its place (".portrait .has-tall-backdrop" hides the wide one). Hidden layers aren't animated.</summary>
+        bool WideShown { get { return backdropShown == 1 && !(portraitNow && tallBackdrop != null); } }
+        /// <summary>The tall phone scene shows (portrait with tall art, backdrop on).</summary>
+        bool TallShown { get { return backdropShown == 1 && portraitNow && tallBackdrop != null; } }
         /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
         BackdropFx backdropFx, tallFx;
         /// <summary>Sailing: the vessel you're working, moored or at sea, as layers over the backdrop (null otherwise).</summary>
@@ -262,7 +269,7 @@ namespace Lemrov.Unity.UI
                 profRow.Add(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency", "skill-prof-icon"));
                 profText = Ui.Text("", "skill-prof-text");
                 profRow.Add(profText);
-                HoverCard.Hint(profRow, "How far every " + skill.Name + " node is toward proficiency 99 (100% = all at 99). Reaching a step unlocks a bonus for the whole skill.");
+                HoverCard.Hint(profRow, "Proficiency earned on your " + skill.Name + " nodes, each counting up to its share (100% = about " + GameRules.SkillProficiencyHours + " hours of work, spread over every node). Reaching a step unlocks a bonus for the whole skill.");
                 col.Add(profRow);
             }
             if (styleProf)
@@ -382,7 +389,13 @@ namespace Lemrov.Unity.UI
                 var ot = new OvertimeWindow(game, skill, toasts);
                 if (ot.Available) { overtime = ot; box.Add(ot.Root); }
                 wells = WellSlot.For(game, skill);
-                foreach (var w in wells) box.Add(w.Root);
+                if (wells.Count > 0)
+                {
+                    var wellRow = Ui.Div("well-slots"); // top left of the scene, side by side (skills.uss)
+                    wellRow.pickingMode = PickingMode.Ignore; // clicks between the icons reach the scene
+                    foreach (var w in wells) wellRow.Add(w.Root);
+                    box.Add(wellRow);
+                }
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
@@ -506,8 +519,8 @@ namespace Lemrov.Unity.UI
                 // its Survival tree (Vitals open from the tree's head), in the same place.
                 stylePage = new StylePage(game, skill, () => nodeScroll.CancelPress());
                 scroll.Add(stylePage.Root);
-                game.EquipmentChanged += RedrawTree;
-                game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
+                game.EquipmentChanged += TreeChanged;
+                game.TalentsChanged += TreeChanged; // points spent or reset elsewhere (the Combat style popup)
             }
         }
 
@@ -636,7 +649,8 @@ namespace Lemrov.Unity.UI
                     if (farmField != null) AddBlur(farmField.Head, blurTex);
                     if (penField != null) AddBlur(penField.Head, blurTex);
                 }
-                BuildLiving(tallTex); // Settings.LivingBackdrops: the whole-scene loop (SkillPanel.Living.cs)
+                livingCanBuild = true; // Settings.LivingBackdrops: the whole-scene loop, built once first on (SkillPanel.Living.cs)
+                livingTallArt = tallTex;
             }
             BuildBubbles(); // Fishing: tap the water for bubbles (SkillPanel.Bubbles.cs)
             nodeArea.Add(scroll);
@@ -737,6 +751,7 @@ namespace Lemrov.Unity.UI
         /// its room under the header and the scene. Landscape puts them back above the list.</summary>
         public override void SetPortrait(bool portrait)
         {
+            portraitNow = portrait;
             scene.SetPortrait(portrait);
             if (pickScene != null) pickScene.SetPortrait(portrait);
             if (farmField != null) farmField.SetPortrait(portrait);
@@ -758,7 +773,7 @@ namespace Lemrov.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
-            if (stylePage != null) { game.EquipmentChanged -= RedrawTree; game.TalentsChanged -= RedrawTree; }
+            if (stylePage != null) { game.EquipmentChanged -= TreeChanged; game.TalentsChanged -= TreeChanged; }
             if (stylePage != null) stylePage.Unbind();
             scene.Unbind();
             if (pickScene != null) pickScene.Unbind();
@@ -785,7 +800,12 @@ namespace Lemrov.Unity.UI
             Ui.SetText(profNote, "from landing " + skill.Name.ToLowerInvariant() + " hits" + (next != null ? "  ·  next ability at " + next.Proficiency + ": " + next.Name : ""));
         }
 
-        void RedrawTree() { if (stylePage != null) stylePage.RedrawTree(); }
+        void RedrawTree() { treeDirty = false; if (stylePage != null) stylePage.RedrawTree(); }
+
+        /// <summary>Gear or talents changed: the tree is redrawn on the next Refresh (only the shown panel refreshes), never
+        /// from the event itself, so offline catch-up (a totem running out mid-fight) and hidden panels don't rebuild it.</summary>
+        void TreeChanged() { treeDirty = true; }
+        bool treeDirty;
 
         void AddBlur(VisualElement host, UnityEngine.Texture2D tex)
         {
@@ -903,8 +923,11 @@ namespace Lemrov.Unity.UI
             if (swimmers != null)
             {
                 if (settled) swimmers[1 - sceneOn].SetNode(null); // the old water's fish leave with it
-                swimmers[sceneOn].Tick(dt);
-                if (sceneFade < 1f) swimmers[1 - sceneOn].Tick(dt);
+                if (WideShown) // the fish swim in the wide water only
+                {
+                    swimmers[sceneOn].Tick(dt);
+                    if (sceneFade < 1f) swimmers[1 - sceneOn].Tick(dt);
+                }
             }
             if (bubbles != null) bubbles.Tick(dt);
             if (waterLights != null) LightWater(); // Thieving's night scenes keep their own light
@@ -1152,24 +1175,24 @@ namespace Lemrov.Unity.UI
             RefreshPatronBackdrop();
             AlignLavaShaft();
             PlaceBlurs();
-            if (windowLight != null && backdropShown == 1 && !LivingHidesStill) LightWindows();
-            if (backdropFx != null && backdropShown == 1 && !LivingHidesStill)
+            if (windowLight != null && WideShown && !LivingHidesStill) LightWindows();
+            if (backdropFx != null && WideShown && !LivingHidesStill)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (tallFx != null && backdropShown == 1)
+            if (tallFx != null && TallShown)
             {
                 try { tallFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (sailing != null && backdropShown == 1)
+            if (sailing != null && WideShown)
             {
                 try { RefreshSailing(); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (farm != null && backdropShown == 1 && !LivingHidesStill)
+            if (farm != null && WideShown && !LivingHidesStill)
             {
                 try { farm.Tick(UnityEngine.Time.unscaledDeltaTime); TintBlurs(farm.Tint); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (craftCat != null && backdropShown == 1)
+            if (craftCat != null && WideShown)
             {
                 try { craftCat.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
@@ -1191,9 +1214,10 @@ namespace Lemrov.Unity.UI
             if (stylePage != null) stylePage.Refresh();
             if (stylePage != null && lvl != treeLevel)
             {
-                if (treeLevel >= 0) RedrawTree(); // a level-up may bring a skill point
+                if (treeLevel >= 0) treeDirty = true; // a level-up may bring a skill point
                 treeLevel = lvl;
             }
+            if (treeDirty && !game.IsSimulating) RedrawTree();
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
             miniXpBar.Set(XpTable.ProgressToNext(ss.Xp));
             RefreshTier(lvl);
@@ -1762,7 +1786,7 @@ namespace Lemrov.Unity.UI
                 var needs = Ui.Div("node-needs");
                 var head = Ui.Div("row", "loot-head", "node-needs-head");
                 head.Add(Ui.Text("Needs", "loot-title"));
-                head.Add(Ui.Text("▸", "loot-caret"));
+                head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "loot-caret")); // art: the font has no ▸
                 needs.Add(head);
                 var needList = Ui.Div("node-needs-list");
                 needs.Add(needList);
@@ -2008,7 +2032,7 @@ namespace Lemrov.Unity.UI
                     }
                     Ui.SetText(proficiencyText, "Proficiency " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 }
-                proficiencyBar.Set(XpTable.ProgressToNext(ss.GetProficiencyXp(Node.Id)));
+                proficiencyBar.Set(ProficiencyCurve.ProgressToNext(ss.GetProficiencyXp(Node.Id)));
             }
 
             /// <summary>A crop (Game.Farm.cs): how many plots grow it; "+ Plant" while a plot is empty and you could plant

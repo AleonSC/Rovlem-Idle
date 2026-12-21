@@ -445,16 +445,20 @@ namespace Lemrov
         /// <summary>Recent XP per hour per skill (not saved): the skill page's time to the next level.</summary>
         public readonly XpRate XpRates = new XpRate();
 
-        public void AddXp(string skillId, double amount)
+        public void AddXp(string skillId, double amount) { AddXp(skillId, amount, XpCharges.Both); }
+
+        /// <summary>XP with only the totem and potion bonuses whose charge the caller spends (<paramref name="charges"/>):
+        /// a pen harvest, the Altar or a point of interest uses none, so it gets neither.</summary>
+        public void AddXp(string skillId, double amount, XpCharges charges)
         {
             if (amount <= 0) return;
             amount *= PetXpMultiplier(skillId);
             // Each bonus counts the extra XP it gave (outfit, pendant, totem), in that order.
             amount = XpBonus(amount, Outfits.Bonus(Content, State, skillId), Stat.OutfitXp);
             amount = XpBonus(amount, Jewellery.Bonus(Content, State, skillId, JewelKind.Xp), Stat.JewelleryXp);
-            amount = XpBonus(amount, Totems.Bonus(Content, State, skillId), Stat.TotemXp);
+            if ((charges & XpCharges.Totem) != 0) amount = XpBonus(amount, Totems.Bonus(Content, State, skillId), Stat.TotemXp);
             amount = XpBonus(amount, Proficiency.SkillBonus(SkillProficiency(skillId), SkillUnlockKind.Xp), Stat.ProficiencyXp);
-            amount = XpBonus(amount, Potions.SkillBonus(Content, State, skillId, PotionEffect.Xp), Stat.PotionXp);
+            if ((charges & XpCharges.Potion) != 0) amount = XpBonus(amount, Potions.SkillBonus(Content, State, skillId, PotionEffect.Xp), Stat.PotionXp);
             amount = XpBonus(amount, ReaperHall.HungerBonus(Content, State, skillId), Stat.HungerXp);
             double mark = Reaper.XpMultiplier(Content, State, skillId);
             if (mark < 1)
@@ -486,7 +490,14 @@ namespace Lemrov
             if (amount <= 0) return;
             var s = State.Skill(skillId);
             int before = s.ProficiencyLevel(nodeId);
+            var def = Content.Skill(skillId);
+            var node = def != null ? def.Node(nodeId) : null;
+            // The skill's percent moves with XP, not only on a level-up: while this node is short of its share, a new
+            // percent may reach an unlock (cached speed and bonuses must see it).
+            bool counting = node != null && Proficiency.CountsForSkill(node) && Proficiency.NodeShareFilled(def, s, node) < 1;
+            int pct = counting ? SkillProficiency(skillId) : 0;
             s.ProficiencyXp[nodeId] = s.GetProficiencyXp(nodeId) + amount;
+            if (counting && Proficiency.SkillPercent(def, s) != pct) InvalidateStats();
             int after = s.ProficiencyLevel(nodeId);
             if (after <= before) return;
             InvalidateStats();
@@ -768,4 +779,8 @@ namespace Lemrov
             CountForQueue(q != null && q.IsCombat && q.MonsterId == monsterId);
         }
     }
+
+    /// <summary>Which charged XP bonuses a gain gets: only those whose totem charge or potion dose it spends.</summary>
+    [System.Flags]
+    public enum XpCharges { None = 0, Totem = 1, Potion = 2, Both = 3 }
 }

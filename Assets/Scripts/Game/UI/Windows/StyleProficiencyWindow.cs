@@ -14,12 +14,23 @@ namespace Lemrov.Unity.UI
 
         public static void Open(VisualElement from, Game game, SkillDef skill)
         {
+            var body = Ui.Div("skill-prof", "style-prof");
+            Fill(body, game, skill);
+            var layer = Popup.Open(from, Art.Skill(skill.Id), skill.Name + " proficiency", null, body, "skill-prof-popup");
+            Popup.Live(layer, body, () =>
+            {
+                double xp = Abilities.ProficiencyXp(game.State, skill.Id);
+                return Abilities.Level(game.State, skill.Id) * 1000L + (int)(XpTable.ProgressToNext(xp) * 100);
+            }, b => Fill(b, game, skill));
+        }
+
+        static void Fill(VisualElement body, Game game, SkillDef skill)
+        {
             var c = game.Content;
             var st = game.State;
             int level = Abilities.Level(st, skill.Id);
             double xp = Abilities.ProficiencyXp(st, skill.Id);
 
-            var body = Ui.Div("skill-prof", "style-prof");
             var intro = Ui.Div("row", "skill-prof-intro");
             intro.Add(Banner.Frame(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency"), "skill-prof-frame"));
             intro.Add(Ui.Text("Every " + skill.Name + " hit you land raises it. It unlocks abilities for your rotation and more rotation slots.", "skill-prof-sub"));
@@ -77,7 +88,6 @@ namespace Lemrov.Unity.UI
                 row.Add(state);
                 body.Add(row);
             }
-            Popup.Open(from, skill.Name + " proficiency", body, "skill-prof-popup");
         }
     }
 }

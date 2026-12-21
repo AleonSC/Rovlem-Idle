@@ -90,7 +90,7 @@ namespace Lemrov.Unity.UI
                 Ui.Show(max, n > 1);
                 Ui.SetText(max, "Max +" + n + "h · " + Format.Compact(cost * n));
                 bool can = game.CanBuyTempWorkerNow(skill.Id);
-                Ui.SetText(one, "+1H · " + Format.Compact(cost));
+                Ui.SetText(one, "+1h · " + Format.Compact(cost));
                 one.SetEnabled(can);
                 one.EnableInClassList("btn-primary", can);
                 one.EnableInClassList("btn-secondary", !can);

@@ -142,7 +142,7 @@ namespace Lemrov
             tip.Chips.Add(new WikiChip(WikiIcons.Proficiency, st.Skill(n.SkillId).ProficiencyLevel(n.Id).ToString()));
             top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : n.Animal ? Format.Duration(GameRules.PenHarvestSeconds) : Format.Seconds(game.ActionSeconds(n)), n.Plot ? "to grow" : n.Animal ? "per harvest" : "per action", ToneGood));
             top.Stats.Add(new WikiStat("+" + Format.Whole(game.XpPerAction(n)), n.Animal ? "xp at full happiness" : "xp", ToneGood)); // your share: workers add items, not XP
-            top.Stats.Add(new WikiStat("+" + Format.Whole(n.ProficiencyXpPerAction * game.XpShare(n)), "proficiency xp", ToneGood));
+            top.Stats.Add(new WikiStat("+" + Format.Compact(n.ProficiencyXpPerAction * game.XpShare(n)), "proficiency xp", ToneGood));
             var rank = Ranks.Needed(c, n);
             tip.Notice = new WikiLine("Requires " + (s != null ? s.Name : n.SkillId) + " " + n.LevelRequired + (rank != null ? " · " + rank.Name + " rank" : ""), "", null,
                 Ranks.NodeOpen(c, st, n) ? ToneGood : ToneBad);

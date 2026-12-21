@@ -233,14 +233,15 @@ namespace Lemrov
                 if (kv.Value <= was) continue;
                 int bar = kv.Key.IndexOf('|');
                 string node = kv.Key.Substring(bar + 1);
+                bool isNode = node.Length > 0; // a node's proficiency (its own curve) or a combat style's (the skill curve)
                 report.Proficiency.Add(new ProficiencyGain
                 {
                     SkillId = kv.Key.Substring(0, bar),
-                    NodeId = node.Length > 0 ? node : null,
-                    LevelBefore = XpTable.LevelForXp(was),
-                    LevelAfter = XpTable.LevelForXp(kv.Value),
+                    NodeId = isNode ? node : null,
+                    LevelBefore = isNode ? ProficiencyCurve.LevelForXp(was) : XpTable.LevelForXp(was),
+                    LevelAfter = isNode ? ProficiencyCurve.LevelForXp(kv.Value) : XpTable.LevelForXp(kv.Value),
                     XpGained = kv.Value - was,
-                    Progress = XpTable.ProgressToNext(kv.Value),
+                    Progress = isNode ? ProficiencyCurve.ProgressToNext(kv.Value) : XpTable.ProgressToNext(kv.Value),
                 });
             }
             report.Proficiency.Sort((a, b) => b.XpGained.CompareTo(a.XpGained));

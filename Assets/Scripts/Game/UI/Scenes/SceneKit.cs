@@ -12,6 +12,115 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public static class SceneKit
     {
+        /// <summary>What a scene element last showed (kept in its userData, made once): change-only restyling without
+        /// boxing a float or colour into userData every frame.</summary>
+        sealed class Shown
+        {
+            public float Opacity = float.NaN; public Color Colour; public bool HasColour;
+            public bool Pinned; public float X = float.NaN, Y = float.NaN, W = float.NaN, H = float.NaN;
+        }
+
+        static Shown Of(VisualElement e)
+        {
+            var s = e.userData as Shown;
+            if (s == null) e.userData = s = new Shown();
+            return s;
+        }
+
+        /// <summary>Opacity in 1/64 steps, restyled (and shown or hidden) only when it changes.</summary>
+        public static void Opacity(VisualElement e, float a)
+        {
+            a = Mathf.Round(Mathf.Clamp01(a) * 64f) / 64f;
+            var s = Of(e);
+            if (s.Opacity == a) return;
+            s.Opacity = a;
+            e.style.opacity = a;
+            Ui.Show(e, a > 0f);
+        }
+
+        /// <summary>The image tint, restyled only when it changes.</summary>
+        public static void Tint(VisualElement e, Color c)
+        {
+            var s = Of(e);
+            if (s.HasColour && s.Colour == c) return;
+            s.HasColour = true;
+            s.Colour = c;
+            e.style.unityBackgroundImageTintColor = c;
+        }
+
+        /// <summary>How a backdrop draws a <paramref name="sceneW"/> x <paramref name="sceneH"/> scene in
+        /// <paramref name="host"/> (USS background-size cover, centred, bottom-aligned): its scale and the scene's
+        /// top-left in element px. False until the host has a size.</summary>
+        public static bool Fit(VisualElement host, float sceneW, float sceneH, out float scale, out float offX, out float offY)
+        {
+            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
+            scale = offX = offY = 0f;
+            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
+            scale = Mathf.Max(w / sceneW, h / sceneH);
+            offX = (w - sceneW * scale) / 2f;
+            offY = h - sceneH * scale;
+            return true;
+        }
+
+        /// <summary>Puts a sprite that moves every frame at (x, y) px from its parent's corner. It moves by
+        /// <c>style.translate</c> (left/top pinned to 0 once), so no layout pass runs; restyled only when it changes.</summary>
+        public static void Move(VisualElement e, float x, float y)
+        {
+            var s = Of(e);
+            if (!s.Pinned)
+            {
+                s.Pinned = true;
+                e.style.left = 0f;
+                e.style.top = 0f;
+                Motion.Dynamic(e);
+            }
+            if (s.X == x && s.Y == y) return;
+            s.X = x;
+            s.Y = y;
+            Motion.Move(e, x, y);
+        }
+
+        /// <summary>Width and height in px, restyled only when they change.</summary>
+        public static void Size(VisualElement e, float w, float h)
+        {
+            var s = Of(e);
+            if (s.W == w && s.H == h) return;
+            s.W = w;
+            s.H = h;
+            e.style.width = w;
+            e.style.height = h;
+        }
+
+        /// <summary>The background colour, restyled only when it changes.</summary>
+        public static void Fill(VisualElement e, Color c)
+        {
+            var s = Of(e);
+            if (s.HasColour && s.Colour == c) return;
+            s.HasColour = true;
+            s.Colour = c;
+            e.style.backgroundColor = c;
+        }
+
+        /// <summary>Frame names ("rays_00", "birds_1"...) made once per prefix and kept: animated scenes ask for one every
+        /// frame, and building it each time ("rays_" + n.ToString("00")) made garbage. <paramref name="twoDigits"/>
+        /// pads to two ("00".."99").</summary>
+        public static string FrameName(string prefix, int n, bool twoDigits = false)
+        {
+            if (n < 0) n = 0;
+            string[] names;
+            var table = twoDigits ? paddedNames : frameNames; // one table per padding: the prefix alone is the key
+            if (!table.TryGetValue(prefix, out names) || n >= names.Length)
+            {
+                var grown = new string[Math.Max(n + 1, names != null ? names.Length * 2 : 8)];
+                for (int i = 0; i < grown.Length; i++) grown[i] = names != null && i < names.Length ? names[i] : prefix + (twoDigits ? i.ToString("00") : i.ToString());
+                table[prefix] = names = grown;
+            }
+            return names[n];
+        }
+
+        static readonly Dictionary<string, string[]> frameNames = new Dictionary<string, string[]>();
+        static readonly Dictionary<string, string[]> paddedNames = new Dictionary<string, string[]>();
+
         /// <summary>Enough tiles for wide screens; overflow is clipped.</summary>
         const int Tiles = 6;
 
@@ -151,7 +260,7 @@ namespace Lemrov.Unity.UI
                 p.Root.Add(p.Spark);
                 p.Text = Ui.Text("");
                 p.Root.Add(p.Text);
-                p.X2 = Ui.Text("x2", "scene-popup-x2");
+                p.X2 = Banner.Tag("X2", "scene-popup-x2");
                 p.Root.Add(p.X2);
             }
             Ui.NoPicking(p.Root); // a pop-up over the tree/monster must never take the tap meant for it

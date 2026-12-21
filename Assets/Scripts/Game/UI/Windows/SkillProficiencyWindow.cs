@@ -7,22 +7,41 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Popup from the proficiency button in a skill's header: the skill's overall proficiency (Core
     /// <see cref="Proficiency.SkillPercent"/>), its unlocks (<see cref="Proficiency.SkillUnlocks"/>: active, next, locked)
-    /// and every node's proficiency, lowest first.
+    /// and every node's proficiency and how much of its share it has filled, least first.
     /// </summary>
     public static class SkillProficiencyWindow
     {
         public static void Open(VisualElement from, Game game, SkillDef skill)
         {
+            var body = Ui.Div("skill-prof");
+            Fill(body, game, skill);
+            var layer = Popup.Open(from, Art.Skill(skill.Id), skill.Name + " proficiency", null, body, "skill-prof-popup");
+            Popup.Live(layer, body, () => Key(game, skill), b => Fill(b, game, skill));
+        }
+
+        /// <summary>What the popup shows, in short: the percent and each node's level and share (to 1%).</summary>
+        static long Key(Game game, SkillDef skill)
+        {
+            var ss = game.State.Skill(skill.Id);
+            long k = game.SkillProficiency(skill.Id);
+            foreach (var n in skill.Nodes)
+                if (Proficiency.CountsForSkill(n))
+                    k = k * 31 + ss.ProficiencyLevel(n.Id) * 1000 + (int)(Proficiency.NodeShareFilled(skill, ss, n) * 100);
+            return k;
+        }
+
+        static void Fill(VisualElement body, Game game, SkillDef skill)
+        {
             var ss = game.State.Skill(skill.Id);
             int pct = game.SkillProficiency(skill.Id);
             var next = Proficiency.NextSkillUnlock(pct);
-            var nodes = new List<NodeDef>(skill.Nodes);
+            var nodes = new List<NodeDef>();
+            foreach (var n in skill.Nodes) if (Proficiency.CountsForSkill(n)) nodes.Add(n);
 
-            var body = Ui.Div("skill-prof");
             // Intro: the framed medal and what the percent means.
             var intro = Ui.Div("row", "skill-prof-intro");
             intro.Add(Banner.Frame(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency"), "skill-prof-frame"));
-            intro.Add(Ui.Text("How far your " + nodes.Count + " " + skill.Name + " nodes are toward 99. 100% = every node at 99.", "skill-prof-sub"));
+            intro.Add(Ui.Text("Proficiency earned on your " + nodes.Count + " " + skill.Name + " nodes, each up to its share. 100% = about " + GameRules.SkillProficiencyHours + " hours of work, spread over every node.", "skill-prof-sub"));
             body.Add(intro);
 
             // The big percent box, its bar and the summary line.
@@ -32,10 +51,12 @@ namespace Lemrov.Unity.UI
             var bar = new Bar("skill-prof-bar");
             bar.Set(pct / 100.0);
             topCol.Add(bar);
-            int maxed = 0;
-            foreach (var n in nodes) if (ss.ProficiencyLevel(n.Id) >= XpTable.MaxLevel) maxed++;
+            var fill = new Dictionary<NodeDef, double>();
+            foreach (var n in nodes) fill[n] = Proficiency.NodeShareFilled(skill, ss, n);
+            int full = 0;
+            foreach (var n in nodes) if (fill[n] >= 1) full++;
             var line = Ui.Div("row", "skill-prof-line");
-            line.Add(Ui.Text(maxed + " of " + nodes.Count + " nodes at 99", "skill-prof-count"));
+            line.Add(Ui.Text(full + " of " + nodes.Count + " nodes at their share", "skill-prof-count"));
             line.Add(Ui.Text(next != null ? "Next unlock: " + next.Percent + "%" : "Every unlock reached", "skill-prof-next"));
             topCol.Add(line);
             top.Add(topCol);
@@ -64,19 +85,20 @@ namespace Lemrov.Unity.UI
                 body.Add(row);
             }
 
-            // Your nodes, lowest first: raising these lifts the average most.
-            body.Add(Banner.Section("Your nodes", "lowest first: raising these lifts the average most", "skill-prof-section"));
+            // Your nodes, least filled first: their shares are what's left to earn.
+            body.Add(Banner.Section("Your nodes", "least filled first: each counts up to its share", "skill-prof-section"));
             nodes.Sort((a, b) =>
             {
-                double xa = ss.GetProficiencyXp(a.Id), xb = ss.GetProficiencyXp(b.Id);
+                double xa = fill[a], xb = fill[b];
                 return xa != xb ? xa.CompareTo(xb) : a.LevelRequired.CompareTo(b.LevelRequired);
             });
             var grid = Ui.Div("row", "skill-prof-nodes");
             foreach (var n in nodes)
             {
                 int lvl = ss.ProficiencyLevel(n.Id);
+                double filled = fill[n];
                 var tile = Banner.DimCard("row", "skill-prof-node");
-                tile.EnableInClassList("maxed", lvl >= XpTable.MaxLevel);
+                tile.EnableInClassList("maxed", filled >= 1);
                 tile.Add(Banner.Well(Art.Sprite(Art.Node(n), 0, n.Name), "skill-prof-node-well"));
                 var col = Ui.Div("skill-prof-node-col");
                 var nameRow = Ui.Div("row", "skill-prof-node-row");
@@ -84,14 +106,13 @@ namespace Lemrov.Unity.UI
                 nameRow.Add(Ui.Text(lvl.ToString(), "skill-prof-node-lvl"));
                 col.Add(nameRow);
                 var nb = new Bar("skill-prof-node-bar");
-                nb.Set(lvl >= XpTable.MaxLevel ? 1 : (lvl - 1) / 98.0);
+                nb.Set(filled); // the bar is the node's share; the number is its own proficiency level
                 col.Add(nb);
                 tile.Add(col);
-                HoverCard.Hint(tile, n.Name + ": proficiency " + lvl + " · " + Proficiency.Benefits(lvl, n.Inputs.Count > 0));
+                HoverCard.Hint(tile, n.Name + ": proficiency " + lvl + " · " + (int)(filled * 100) + "% of its share · " + Proficiency.Benefits(lvl, n.Inputs.Count > 0));
                 grid.Add(tile);
             }
             body.Add(grid);
-            Popup.Open(from, skill.Name + " proficiency", body, "skill-prof-popup");
         }
     }
 }

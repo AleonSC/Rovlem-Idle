@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#efe3cc;background:#000}
+img{image-rendering:pixelated}
+:root{--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--border:#3e342b;--bl:#5a4b3c;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;
+  --text:#efe3cc;--dim:#a8977e;--pet:#e7a2a8;--steel:#6489b3;--steell:#a9c3e0;--ongold:#1c1408;--scrim:rgba(18,16,14,.78)}
+.shot{width:1420px;padding:22px 24px 26px;background:var(--bg)}
+h3{font-size:13px;letter-spacing:3px;color:var(--gold);margin:16px 0 8px}
+.note{font-size:13px;color:var(--dim);line-height:1.45;margin:0 0 6px;max-width:1300px}
+.note b{color:var(--gb)}
+.row{display:flex;gap:16px}
+.scene{position:relative;width:680px;height:144px;border:1px solid var(--gd);overflow:hidden;background:url(bg_tree_oak.png) center/cover;image-rendering:pixelated}
+.scene .player{position:absolute;left:300px;bottom:4px;width:64px;height:64px}
+.scene .tree{position:absolute;left:380px;bottom:4px;width:96px;height:96px}
+.cap{font-size:11px;color:var(--dim);margin-top:4px;letter-spacing:1px}
+/* ---- BEFORE (skills.uss today) ---- */
+.old{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;padding:6px 14px 6px 8px;border-radius:10px;border:2px solid var(--gold);background:rgba(18,16,14,.7)}
+.old img{width:40px;height:40px;margin-right:8px}
+.old .h{font-size:11px;letter-spacing:1px;color:var(--dim)}
+.old .n{font-size:16px;font-weight:700;color:var(--gb);text-shadow:0 2px 2px #000}
+.old.pet{border-color:var(--pet)}.old.pet .n{color:var(--pet)}
+.old.prof{border-color:var(--steel)}.old.prof .n{color:var(--steell)}
+.pop{position:absolute;top:40px;display:flex;align-items:center}
+.pop img{width:28px;height:28px}
+.pop .t{margin-left:4px;font-size:22px;font-weight:700;color:var(--gb);text-shadow:0 2px 2px #000}
+.oldx2{margin-left:4px;padding:0 5px;border-radius:4px;background:var(--gold);color:var(--deep);font-size:14px;font-weight:700}
+/* ---- AFTER (banner kit) ---- */
+.nb{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;padding:7px 14px 7px 7px;background:var(--scrim);border:1px solid var(--gold)}
+.nb::before{content:'';position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none}
+.nb>*{position:relative}
+.frame{width:48px;height:48px;background:var(--deep);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;margin-right:10px;flex-shrink:0}
+.frame img{width:32px;height:32px}
+.col{display:flex;flex-direction:column;align-items:center}
+.gem{width:6px;height:6px;transform:rotate(45deg);background:var(--gold);margin:0 6px;flex-shrink:0}
+.kick{display:flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:2.5px;color:var(--gold);margin-bottom:3px;white-space:nowrap}
+.plank{display:inline-flex;align-items:center;justify-content:center;min-width:140px;height:26px;padding:0 12px;border-style:solid;border-image:url(plank_wood.png) 4 4 3 4 fill/8px 8px 6px 8px;border-width:8px 8px 6px}
+.plank span{margin:-8px 0 -6px;font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--gb);text-shadow:0 1px 0 rgba(0,0,0,.8);white-space:nowrap}
+.det{font-size:11px;color:var(--text);margin-top:3px;white-space:nowrap}
+.nb.pet{border-color:var(--pet)}.nb.pet .frame{border-color:var(--pet)}.nb.pet .kick{color:var(--pet)}.nb.pet .gem{background:var(--pet)}
+.nb.prof{border-color:var(--steel)}.nb.prof .frame{border-color:var(--steel)}.nb.prof .kick{color:var(--steell)}.nb.prof .gem{background:var(--steel)}
+.newx2{margin-left:5px;display:inline-flex;align-items:center;height:18px;padding:0 6px;background:var(--panel);border:1px solid var(--gold);color:var(--gb);font-size:12px;font-weight:800;letter-spacing:1.5px}
+</style></head><body>
+<div class="shot" id="s0">
+<div class="note"><b>Work-scene banner and x2 tag, in the banner kit.</b> Left: today (rounded 10 px card, rounded x2). Right: rebuilt with
+<b>Banner.Card</b> (square, tone edge, inner line), the icon in a <b>Banner.Frame</b>, the heading as small caps between <b>◆ gems</b>, the name on a
+<b>small wooden plank</b>, and the proficiency's gain as a short line under it. Tones stay: gold (achievement), pet pink (pet), steel (proficiency).
+The x2 on a doubled loot pop-up becomes a square <b>gold tag</b> (X2).</div>
+<h3>ACHIEVEMENT</h3>
+<div class="row">
+ <div><div class="scene"><img class="player" src="player.png"><img class="tree" src="tree_oak.png">
+  <div class="old"><img src="woodcutting.png"><div><div class="h">Achievement unlocked</div><div class="n">Lumberjack</div></div></div></div><div class="cap">BEFORE</div></div>
+ <div><div class="scene"><img class="player" src="player.png"><img class="tree" src="tree_oak.png">
+  <div class="nb"><div class="frame"><img src="woodcutting.png"></div><div class="col"><div class="kick"><i class="gem"></i>ACHIEVEMENT<i class="gem"></i></div><div class="plank"><span>LUMBERJACK</span></div></div></div></div><div class="cap">AFTER</div></div>
+</div>
+<h3>PET FOUND</h3>
+<div class="row">
+ <div><div class="scene"><img class="player" src="player.png"><img class="tree" src="tree_oak.png">
+  <div class="old pet"><img src="pet_woodcutting.png"><div><div class="h">Pet found!</div><div class="n">Bark</div></div></div></div><div class="cap">BEFORE</div></div>
+ <div><div class="scene"><img class="player" src="player.png"><img class="tree" src="tree_oak.png">
+  <div class="nb pet"><div class="frame"><img src="pet_woodcutting.png"></div><div class="col"><div class="kick"><i class="gem"></i>PET FOUND<i class="gem"></i></div><div class="plank"><span>BARK</span></div></div></div></div><div class="cap">AFTER</div></div>
+</div>
+<h3>PROFICIENCY MILESTONE</h3>
+<div class="row">
+ <div><div class="scene"><img class="player" src="player.png"><img class="tree" src="tree_oak.png">
+  <div class="old prof"><img src="tree_oak.png"><div><div class="h">Proficiency 50  ·  −5% action time</div><div class="n">Oak Tree</div></div></div></div><div class="cap">BEFORE</div></div>
+ <div><div class="scene"><img class="player" src="player.png"><img class="tree" src="tree_oak.png">
+  <div class="nb prof"><div class="frame"><img src="tree_oak.png"></div><div class="col"><div class="kick"><i class="gem"></i>PROFICIENCY 50<i class="gem"></i></div><div class="plank"><span>OAK TREE</span></div><div class="det">−5% action time</div></div></div></div><div class="cap">AFTER</div></div>
+</div>
+<h3>DOUBLED LOOT (x2)</h3>
+<div class="row">
+ <div><div class="scene"><img class="player" src="player.png"><img class="tree" src="tree_oak.png">
+  <div class="pop" style="left:420px"><img src="log_oak.png"><span class="t">+2</span><span class="oldx2">x2</span></div></div><div class="cap">BEFORE</div></div>
+ <div><div class="scene"><img class="player" src="player.png"><img class="tree" src="tree_oak.png">
+  <div class="pop" style="left:420px"><img src="log_oak.png"><span class="t">+2</span><span class="newx2">X2</span></div></div><div class="cap">AFTER</div></div>
+</div>
+</div></body></html>

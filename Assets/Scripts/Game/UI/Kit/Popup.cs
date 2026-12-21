@@ -81,5 +81,21 @@ namespace Lemrov.Unity.UI
             AnimateIn(layer);
             return layer;
         }
+
+        /// <summary>Keeps a popup's body up to date while it is open: <paramref name="fill"/> builds it, and builds it again
+        /// (cleared first) whenever <paramref name="key"/> (a cheap summary of what it shows) changes, checked twice a
+        /// second. For popups whose numbers move while you work (the proficiency ones).</summary>
+        public static void Live(VisualElement layer, VisualElement body, Func<long> key, Action<VisualElement> fill)
+        {
+            long shown = key();
+            layer.schedule.Execute(() =>
+            {
+                long k = key();
+                if (k == shown) return;
+                shown = k;
+                body.Clear();
+                fill(body);
+            }).Every(500);
+        }
     }
 }
