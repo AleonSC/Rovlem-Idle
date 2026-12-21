@@ -1734,7 +1734,7 @@ namespace Lemrov.Unity.UI
                 var needs = Ui.Div("node-needs");
                 var head = Ui.Div("row", "loot-head", "node-needs-head");
                 head.Add(Ui.Text("Needs", "loot-title"));
-                head.Add(Ui.Text("▸", "loot-caret"));
+                head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "loot-caret")); // art: the font has no ▸
                 needs.Add(head);
                 var needList = Ui.Div("node-needs-list");
                 needs.Add(needList);

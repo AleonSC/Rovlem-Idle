@@ -228,7 +228,7 @@ namespace Lemrov.Unity.UI
         {
             box.AddToClassList("side-fold");
             var tab = Div("side-fold-tab");
-            tab.Add(Text("▸", "loot-caret", "side-fold-caret"));
+            tab.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "loot-caret", "side-fold-caret")); // art: the font has no ▸
             tab.Add(Text(label, "side-fold-label"));
             HoverCard.Hint(tab, hint);
             box.Add(tab);

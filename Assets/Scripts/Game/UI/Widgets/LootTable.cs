@@ -20,7 +20,7 @@ namespace Lemrov.Unity.UI
             var box = Ui.Div("loot-table");
             var head = Ui.Div("row", "loot-head");
             head.Add(Ui.Text("Loot", "loot-title"));
-            head.Add(Ui.Text("▸", "loot-caret"));
+            head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "loot-caret")); // art: the font has no ▸
             box.Add(head);
 
             var list = Ui.Div("loot-list");
