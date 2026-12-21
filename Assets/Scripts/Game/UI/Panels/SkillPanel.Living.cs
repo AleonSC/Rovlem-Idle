@@ -17,6 +17,10 @@ namespace Lemrov.Unity.UI
         BackdropFx livingFx, livingTallFx;
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
+        /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
+        /// time the page shows with the setting on, so with it off (the default) none of it loads.</summary>
+        bool livingCanBuild;
+        UnityEngine.Texture2D livingTallArt;
         float livingVis = 1f, livingOpacity = -1f;
         static UnityEngine.Texture2D clearTex;
 
@@ -39,8 +43,8 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>From BuildNodeArea once the scene layers, the tall scene and the blurs exist: adds the loop's layers
-        /// when the skill has living art (nothing otherwise).</summary>
+        /// <summary>From RefreshLiving the first time the setting is on (the scene layers, the tall scene and the blurs
+        /// exist by then): adds the loop's layers when the skill has living art (nothing otherwise).</summary>
         void BuildLiving(UnityEngine.Texture2D tallTex)
         {
             if (backdrop == null) return;
@@ -79,6 +83,12 @@ namespace Lemrov.Unity.UI
         /// setting changes, fades the loop out while a node's own scene shows (and back), and plays it.</summary>
         void RefreshLiving()
         {
+            if (livingCanBuild && Settings.LivingBackdrops)
+            {
+                livingCanBuild = false;
+                BuildLiving(livingTallArt);
+                livingTallArt = null;
+            }
             if (livingFx == null) return;
             int on = Settings.LivingBackdrops ? 1 : 0;
             if (on != livingShown)

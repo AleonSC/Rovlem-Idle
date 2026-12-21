@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Living light backdrops no longer load their animations while the setting is off (the default): about 20 MB of memory per skill page opened is saved. Turning it on loads them the first time you open each page
 - Phones: skill pages no longer animate the wide scenes hidden behind the tall phone backdrop (farm, harbour, crafting cat, fish, embers and the rest), and landscape no longer animates the hidden tall loops, so pages run lighter. Nothing you can see changes
 - The fold arrows on Loot lists, a recipe's Needs box and the Ranks side tab are now drawn as art: on some devices the font has no ▸, so they showed as an empty box
 - A skill's About window no longer says levels raise bonus yield (they don't): it now names what does: proficiency, gloves, blessings and potions, plus Surplus in the Shop for recipes

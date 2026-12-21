@@ -648,7 +648,8 @@ namespace Lemrov.Unity.UI
                     if (farmField != null) AddBlur(farmField.Head, blurTex);
                     if (penField != null) AddBlur(penField.Head, blurTex);
                 }
-                BuildLiving(tallTex); // Settings.LivingBackdrops: the whole-scene loop (SkillPanel.Living.cs)
+                livingCanBuild = true; // Settings.LivingBackdrops: the whole-scene loop, built once first on (SkillPanel.Living.cs)
+                livingTallArt = tallTex;
             }
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.

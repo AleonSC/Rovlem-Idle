@@ -1130,7 +1130,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
   `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water and Mining's tunnel as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
-  `SkillPanel.Living.cs` plays them on their own layer over the per-node scenes, clears the still while it's on and
+  `SkillPanel.Living.cs` builds them the first time a page shows with the setting on (off, the default, loads none of
+  their ~20 MB a skill) and plays them on their own layer over the per-node scenes, clears the still while it's on and
   tints them by the hour with `BackdropFx.Tint`; a skill without node scenes, Mining, hides its still and the still's fx instead, and its living spec carries the cart, after the loop so it rolls in front), `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
   whole scene is one 48-frame `loop` over an empty still, so no pixel is drawn twice; portrait has its own tall loop,
   `<skill id>_portrait.txt`, that SkillPanel plays on the tall backdrop; needs numpy), `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
