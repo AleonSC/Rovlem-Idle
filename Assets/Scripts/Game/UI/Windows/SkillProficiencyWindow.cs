@@ -13,13 +13,31 @@ namespace Lemrov.Unity.UI
     {
         public static void Open(VisualElement from, Game game, SkillDef skill)
         {
+            var body = Ui.Div("skill-prof");
+            Fill(body, game, skill);
+            var layer = Popup.Open(from, Art.Skill(skill.Id), skill.Name + " proficiency", null, body, "skill-prof-popup");
+            Popup.Live(layer, body, () => Key(game, skill), b => Fill(b, game, skill));
+        }
+
+        /// <summary>What the popup shows, in short: the percent and each node's level and share (to 1%).</summary>
+        static long Key(Game game, SkillDef skill)
+        {
+            var ss = game.State.Skill(skill.Id);
+            long k = game.SkillProficiency(skill.Id);
+            foreach (var n in skill.Nodes)
+                if (Proficiency.CountsForSkill(n))
+                    k = k * 31 + ss.ProficiencyLevel(n.Id) * 1000 + (int)(Proficiency.NodeShareFilled(skill, ss, n) * 100);
+            return k;
+        }
+
+        static void Fill(VisualElement body, Game game, SkillDef skill)
+        {
             var ss = game.State.Skill(skill.Id);
             int pct = game.SkillProficiency(skill.Id);
             var next = Proficiency.NextSkillUnlock(pct);
             var nodes = new List<NodeDef>();
             foreach (var n in skill.Nodes) if (Proficiency.CountsForSkill(n)) nodes.Add(n);
 
-            var body = Ui.Div("skill-prof");
             // Intro: the framed medal and what the percent means.
             var intro = Ui.Div("row", "skill-prof-intro");
             intro.Add(Banner.Frame(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency"), "skill-prof-frame"));
@@ -95,7 +113,6 @@ namespace Lemrov.Unity.UI
                 grid.Add(tile);
             }
             body.Add(grid);
-            Popup.Open(from, Art.Skill(skill.Id), skill.Name + " proficiency", null, body, "skill-prof-popup");
         }
     }
 }
