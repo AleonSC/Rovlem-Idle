@@ -22,6 +22,9 @@ the light comes from a source you can point to, and something always moves.
 - thieving: the alley at night (living_thieving.py; mockups/thieving-living): moonlight, a flickering lantern, lit
   windows coming and going, laundry swaying, a creaking sign, a cat on the wall. Each job's place has its own loop.
 
+- arcana: the sanctum redrawn in full (living_arcana.py; mockups/arcana-living): a rose window's pillar of light on a
+  turning rune circle, an orrery floating over it, stained-glass moonlight, books, potions, a crystal, violet fire.
+
 Each is drawn wide (432x150) and tall for portrait (144x256). backdrops.py writes the frames as BackdropFx loops
 ("<skill>_living", "<skill>_living_portrait") and the cards' blurs (Art/LivingBackdrops); the still scenes stay as
 they are. Drawn with only + - * / sqrt floor on numpy (backdrop_styles' dsin and friends), so the art check matches
@@ -35,6 +38,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import forage_tent as ft
+from . import living_arcana
 from . import living_thieving
 from . import living_workshop
 from .backdrop_styles import BAYER, dsin
@@ -43,7 +47,7 @@ from .core import hexc
 N, FPS = 48, 12
 TAU = math.tau
 WIDE, TALL = (432, 150), (144, 256)
-SKILLS = ("woodcutting", "foraging", "fishing", "mining", "fletching", "thieving")
+SKILLS = ("woodcutting", "foraging", "fishing", "mining", "fletching", "thieving", "arcana")
 
 
 def _rgb(c):
@@ -708,6 +712,8 @@ def frames(sid, tall=False):
         scene = _Mine(w, h)
     elif sid == "fletching":
         scene = living_workshop.Workshop(_Grid(w, h))
+    elif sid == "arcana":
+        return living_arcana.frames(tall)  # feathered already
     elif sid == "thieving":
         return living_thieving.alley(w, h)  # feathered already
     else:

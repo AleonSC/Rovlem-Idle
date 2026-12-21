@@ -17,3 +17,5 @@ windows.
 
 Files: `0-today-vs-new.png` (today above, new below), `arcana.gif`, `arcana-tall.gif`, `preview.html` (animated),
 `arcana-closeup.png`. Run: `python3 mockups/arcana-living/make.py`.
+
+Built into the game (Tools/ArtGen/art/living_arcana.py, via living_backdrops.py). The still (arcana.py) is unchanged for the setting off.

@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Arcana in living light, redrawn in more detail (mockups/arcana-living)
+- Decision: the sanctum redrawn in full and fancier (rose window and pillar of light, turning rune circle, floating orrery, stained-glass lancets, bookcase, potions, crystal, violet brazier, scrying basin) as a living light loop, wide and tall.
+- Why: the owner asked for one for Arcana that reworks the existing scene "to be more detailed and fancy", then approved the mockup ("Build and merge").
+- Rejected: none offered.
+
 ## 2026-12-21: Foraging's plant scenes in living light (mockups/forage-scenes-living)
 - Decision: build all 13 plant scenes as living loops, each kept exactly as its still (same layout), with its pieces moving, per-pixel light and its own touches, played in place of the still while the setting is on (as the trees and fishing spots).
 - Why: the owner asked to "Do all foraging scenes as a mockup", then approved it ("Build and merge").
