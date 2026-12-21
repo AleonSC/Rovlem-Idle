@@ -1148,7 +1148,7 @@ namespace Lemrov.Unity.UI
             RefreshPatronBackdrop();
             AlignLavaShaft();
             PlaceBlurs();
-            if (windowLight != null && backdropShown == 1) LightWindows();
+            if (windowLight != null && backdropShown == 1 && !LivingHidesStill) LightWindows();
             if (backdropFx != null && backdropShown == 1 && !LivingHidesStill)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
@@ -1161,7 +1161,7 @@ namespace Lemrov.Unity.UI
             {
                 try { RefreshSailing(); } catch (Exception e) { UiRoot.Report(e); }
             }
-            if (farm != null && backdropShown == 1)
+            if (farm != null && backdropShown == 1 && !LivingHidesStill)
             {
                 try { farm.Tick(UnityEngine.Time.unscaledDeltaTime); TintBlurs(farm.Tint); } catch (Exception e) { UiRoot.Report(e); }
             }

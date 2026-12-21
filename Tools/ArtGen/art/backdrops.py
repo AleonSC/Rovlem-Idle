@@ -14,6 +14,7 @@ from . import backdrop_lava as lava
 from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import living_backdrops as living
+from . import living_looks
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
@@ -99,6 +100,17 @@ def backdrops():
             style_fx[sid + ("_living_portrait" if tall else "_living")] = spec
             if not tall:
                 imgs.append((sid + " (living)", frames[0]))
+    # Farming's and Husbandry's living light: the scene redrawn and relit at each look (living_looks.py), cross-faded
+    # by the hour (LivingLooks.cs); the cards' blur from the day look.
+    for sid in living_looks.SKILLS:
+        for look in living_looks.LOOK_NAMES:
+            frames = living_looks.frames(sid, look)
+            style_fx["%s_living_%s" % (sid, look)] = {"loops": [("living_%s_%s" % (sid, look), 0, 0, living_looks.FPS, frames)]}
+            if look == "day":
+                frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + "_blur.png"))
+                imgs.append((sid + " (living)", frames[0]))
+        if living_looks.extra(sid):
+            style_fx[sid + "_living_extra"] = living_looks.extra(sid)
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.still("day")
     img.save(os.path.join(d, "sailing.png"))

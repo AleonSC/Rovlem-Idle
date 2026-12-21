@@ -12,11 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-21: Farming gets "living light", keeping its design (mockups/farming-detailed)
-- Decision: Farming keeps its exact farm (layers, day and night, visitors); the Living light backdrops setting adds
-  light over it: sun rays, cloud shadows, a gust of light in the wheat, lamplight pools, pollen and butterflies.
-- Why: "keep the exact farming design we have, just make it the true light visual"; then "Build and merge".
-- Rejected: redrawing the farm as one whole-scene loop (would lose its day and night and its visitors).
+## 2026-12-21: Farming and Husbandry get living light as full redraws (mockups/farming-full, husbandry-full)
+- Decision: keep the farm's and barn's exact art, but redraw it unlit and light every pixel (the living light style),
+  with a loop per time of day blended by the hour. This replaces the first Farming build (light laid on top of
+  today's farm), and the light-on-top Husbandry mockup isn't built.
+- Why: "keep the exact farming design we have, just make it the true light visual"; then, of the light-on-top
+  versions: "I feel like we strayed somehow. Why does only part of husbandrys background look like the true one?";
+  "Build full redraws".
+- Rejected: light layers over today's art (mockups/farming-detailed, husbandry-detailed).
 
 ## 2026-12-21: Mining gets a "living light" backdrop (mockups/mining-detailed)
 - Decision: build the Mining mockup into the Living light backdrops setting (lantern-lit tunnel with timber props,

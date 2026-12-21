@@ -1127,7 +1127,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water and Mining's tunnel as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
   `SkillPanel.Living.cs` plays them on their own layer over the per-node scenes, clears the still while it's on and
-  tints them by the hour with `BackdropFx.Tint`; a skill without node scenes, Mining, hides its still and the still's fx instead, and its living spec carries the cart, after the loop so it rolls in front), `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
+  tints them by the hour with `BackdropFx.Tint`; a skill without node scenes, Mining, hides its still and the still's fx instead, and its living spec carries the cart, after the loop so it rolls in front), `living_looks.py` (the same setting for Farming and Husbandry: the scene redrawn from its own art, unlit, and lit
+  per pixel at each look, `<skill id>_living_<night|dawn|day|dusk>`, cross-faded by the hour by `Scenes/LivingLooks.cs` on
+  one clock; Husbandry's cat and swallow in `husbandry_living_extra`; the still scene, its fx and the farm's layers hide),
+  `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
   whole scene is one 48-frame `loop` over an empty still, so no pixel is drawn twice; portrait has its own tall loop,
   `<skill id>_portrait.txt`, that SkillPanel plays on the tall backdrop; needs numpy), `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
   rising off the top edge; twice as wide, `SkillPanel.AlignLavaShaft` slides it (and the cards' blurs) so the shaft sits
@@ -1157,9 +1160,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
   the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
   `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
-  Farming's backdrop is a living farm built from layers the same way (with Living light backdrops on, `FarmBackdrop.Living.cs`
-  adds `art/farm_light.py`'s light layers over it: sun rays round the sun, sliding cloud shadows, the wheat's gust of
-  light, lamplight pools, pollen and butterflies; `Scenes/FarmBackdrop`; `Art/Farm` from
+  Farming's backdrop is a living farm built from layers the same way (`Scenes/FarmBackdrop`; `Art/Farm` from
   `art/farm_backdrop.py`, `farm.txt` saying where each sits and the clouds' and smoke's colours per look): the sky at
   the four looks blended for the hour, the land tinted, DayNight's sun and moon behind drifting clouds (`cloud_<n>_hi/body/shade`).
   Looping frames: the windmill's `sail_<nn>`, `wheat_<nn>` (gusts), `scarecrow_<nn>`, `vane_<n>`. By day hens, a flock
