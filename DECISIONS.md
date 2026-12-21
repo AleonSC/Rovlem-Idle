@@ -24,6 +24,14 @@ Entry format:
   loot pop-up's x2 a square gold tag.
 - Why: not given ("yes, build it").
 
+## 2026-12-21: Node proficiency 99 takes 100 hours on any node
+- Decision: one node's proficiency reaches 99 after 100 hours of work on it (at base speed), the same on every node:
+  proficiency XP per second of action time goes up about 12x (3 to ~36.2). Old saves scale their node proficiency XP by
+  the same factor (save v26), as if earned at the new rate, so node levels rise and the skill's percent stays.
+- Why: 99 took ~1,200 hours per node; the owner chose "make node 99 take 100 hours". The skill's 100% stays 400 hours
+  (its node shares scale with the rate).
+- Consequence: the curve is steep, so early levels come fast: 50 in under an hour, 75 in ~9 hours (were ~9h and ~112h).
+
 ## 2026-12-21: Skill proficiency 100% takes 400 hours in every skill
 - Decision: a skill's overall proficiency reaches 100% after about 400 hours of work (at base speed), the same in every
   skill. Built as an even share of that time per node: each node counts up to its share, so 100% needs every node but

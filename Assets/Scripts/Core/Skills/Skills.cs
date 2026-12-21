@@ -299,7 +299,7 @@ namespace Lemrov
             ActionSeconds = 3;
         }
 
-        public double ProficiencyXpPerAction { get { return ProficiencyXp > 0 ? ProficiencyXp : Math.Max(1, ActionSeconds * 3); } }
+        public double ProficiencyXpPerAction { get { return ProficiencyXp > 0 ? ProficiencyXp : Math.Max(1, ActionSeconds * GameRules.ProficiencyXpPerSecond); } }
     }
 
     /// <summary>One material a recipe can be made from (NodeDef.Materials), and how many outputs it gives per action.</summary>

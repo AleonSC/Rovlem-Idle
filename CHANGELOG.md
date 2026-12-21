@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Node proficiency is about 12 times faster: level 99 takes 100 hours of work on any node (was about 1,200), 50 under an hour and 75 about 9 hours. Your existing node proficiency is scaled up to match, as if you had earned it at the new rate, so your nodes jump up in level; the skill's overall proficiency % stays where it was
 - The proficiency popups (a skill's, a combat style's and a node's) and the Combat skill tree popup now update while open: levels, bars, node shares, unlocks and skill points move as you work, instead of staying as they were when you opened them
 - Cartography: the map info ribbon's label is 16px (was 17, off the font-size scale)
 - The proficiency, node proficiency, skill tree and Dedicate popups now show an icon in their head (the skill, the node or the animal), like Ranks, Overtime and About

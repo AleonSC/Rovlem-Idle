@@ -362,7 +362,7 @@ static partial class Tests
         var v1 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v1.json"));
         Check(v1.ProfileId == "v1sample" && v1.ProfileName == "Old Timer", "v1: profile");
         Check(v1.Bank.Count("coins") == 1234 && v1.Bank.Count("log_normal") == 101, "v1: bank");
-        Check(Math.Abs(v1.Skill("woodcutting").Xp - 1000) < 1e-9 && Math.Abs(v1.Skill("woodcutting").GetProficiencyXp("tree_normal") - 900) < 1e-9, "v1: skill xp and proficiency");
+        Check(Math.Abs(v1.Skill("woodcutting").Xp - 1000) < 1e-9 && Math.Abs(v1.Skill("woodcutting").GetProficiencyXp("tree_normal") - 900 * (GameRules.ProficiencyXpPerSecond / GameRules.OldProficiencyXpPerSecond)) < 1e-6, "v1: skill xp and proficiency (scaled by v26)");
         Check(v1.Stats.Get(Stat.ItemGained("log_normal")) == 101 && v1.Stats.Get(Stat.SkillXp("woodcutting")) == 1000, "v1: logs seeded from bank and skills");
         var a = v1.CurrentAction;
         Check(a != null && a.Kind == ActionSave.KindCombat && a.MonsterId == "chicken" && a.Timer == 1.5 && a.MonsterHp == 20, "v1: combat action");
@@ -502,7 +502,7 @@ static partial class Tests
         d["achievements"] = new Dictionary<string, object> { { "mastery_50", "2024-01-01T00:00:00Z" } };
         d["talents"] = new Dictionary<string, object> { { "melee_weapon_mastery", 3L } };
         var s = SaveSerializer.FromJson(Json.Write(d));
-        Check(Math.Abs(s.Skill("woodcutting").GetProficiencyXp("tree_normal") - 900) < 1e-9, "proficiency XP kept");
+        Check(Math.Abs(s.Skill("woodcutting").GetProficiencyXp("tree_normal") - 900 * (GameRules.ProficiencyXpPerSecond / GameRules.OldProficiencyXpPerSecond)) < 1e-6, "proficiency XP kept (scaled by v26)");
         Check(s.Achievements.ContainsKey("proficiency_50") && !s.Achievements.ContainsKey("mastery_50"), "achievement renamed");
         Check(s.Talents.ContainsKey("melee_weapon_proficiency") && s.Talents["melee_weapon_proficiency"] == 3 && !s.Talents.ContainsKey("melee_weapon_mastery"), "talent renamed");
     }

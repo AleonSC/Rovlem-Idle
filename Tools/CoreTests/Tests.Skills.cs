@@ -129,6 +129,7 @@ static partial class Tests
         g.Tick(grow);
         g.HarvestAll();
         Check(g.Plant(0, potato.Id, out why), "replant: " + why);
+        grow = g.ActionSeconds(potato); // the harvest raised proficiency, which can shorten the grow
         Check(Math.Abs(g.PlotGrown(0) - grow * 0.25) < 1e-6, "gloves: the plot starts 25% grown: " + g.PlotGrown(0) / grow);
         for (int seed = 0; seed < 30; seed++)
             foreach (var d in Dailies.Generate(g, seed))
@@ -175,7 +176,7 @@ static partial class Tests
             var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
             Check(v.PlotUnlocked(0) && v.PlotUnlocked(2) && !v.PlotUnlocked(3) && v.PlotsOpen == 3 && v.PlotCrop(0).Id == "onion_patch" && v.PlotPlanted(0),
                 "v15 save: the first three beds stay open, the crop keeps growing");
-            Check(v.State.Skill("farming").GetProficiencyXp("pull_weeds") == 500, "picking potatoes' proficiency moves to pulling weeds");
+            Check(v.State.Skill("farming").GetProficiencyXp("pull_weeds") - 500 * (GameRules.ProficiencyXpPerSecond / GameRules.OldProficiencyXpPerSecond) < 1e-6 && v.State.Skill("farming").GetProficiencyXp("pull_weeds") - 500 * (GameRules.ProficiencyXpPerSecond / GameRules.OldProficiencyXpPerSecond) > -1e-6, "picking potatoes' proficiency moves to pulling weeds");
             Check(v.State.Stats.Get(Stat.NodeActions("plant_seeds")) == 7, "and reaping wheat's actions to planting seeds");
             var sa = v.CurrentAction as SkillAction;
             Check(sa != null && sa.Node.Id == "till_soil", "an action picking onions becomes tilling soil");
@@ -237,6 +238,26 @@ static partial class Tests
             foreach (var x in sk.Nodes)
                 if (Proficiency.CountsForSkill(x)) hours += Proficiency.NodeShare(sk, x) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
             Check(Math.Abs(hours - GameRules.SkillProficiencyHours) < 1e-6, sk.Name + ": 100% takes " + GameRules.SkillProficiencyHours + "h of work: " + hours);
+        }
+        // One node to proficiency 99: the same 100h of its work on every node, quick actions or slow.
+        foreach (var sk in content.SkillList)
+            foreach (var x in sk.Nodes)
+            {
+                if (x.ActionSeconds <= 0 || x.ProficiencyXpPerAction <= 1) continue;
+                double h99 = XpTable.XpForLevel(99) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
+                Check(Math.Abs(h99 - GameRules.NodeProficiencyHours) < 1e-6, x.Id + ": proficiency 99 takes " + GameRules.NodeProficiencyHours + "h: " + h99);
+            }
+        // Saves from before (v25) keep their skill percent: node XP scales by the new rate over the old.
+        {
+            var old = NewGame();
+            var wc = content.Skill("woodcutting");
+            old.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = 900;
+            string json = SaveSerializer.ToJson(old.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 25");
+            var up = SaveSerializer.FromJson(json);
+            double k = GameRules.ProficiencyXpPerSecond / GameRules.OldProficiencyXpPerSecond;
+            Check(Math.Abs(up.Skill("woodcutting").GetProficiencyXp("tree_normal") - 900 * k) < 1e-6, "v25 save: node proficiency XP x" + k);
+            var oldShare = Proficiency.NodeShare(wc, wc.Node("tree_normal")) / k; // the share at the old rate
+            Check(Math.Abs(900 / oldShare - Proficiency.NodeShareFilled(wc, up.Skill("woodcutting"), wc.Node("tree_normal"))) < 1e-9, "v25 save: the node fills as much of its share as before");
         }
         // Construction's shack repairs are done once: they can't hold the skill below 100%.
         var con = content.Skill(Home.SkillId);
@@ -647,6 +668,8 @@ static partial class Tests
         var g = NewGame();
         string why;
         Check(g.XpRates.PerHour("woodcutting") == 0 && g.XpRates.SecondsToLevel(g.State.Skill("woodcutting")) < 0, "no rate before any XP");
+        // Proficiency 30: the next speed step (50) stays out of reach while it chops, so its speed doesn't change.
+        g.State.Skill("woodcutting").ProficiencyXp["tree_normal"] = XpTable.XpForLevel(30);
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
         for (int i = 0; i < 2400; i++) g.Tick(0.1);
         double perAction = content.Node("woodcutting", "tree_normal").Xp, secs = g.ActionSeconds(content.Node("woodcutting", "tree_normal"));
@@ -750,7 +773,7 @@ static partial class Tests
         ((Dictionary<string, object>)v7["combat"])["spell"] = "frost_blast";
         var v8 = SaveSerializer.FromJson(Json.Write(v7));
         Check(v8.Bank.Count("glyph_storm") == 5 && v8.Bank.Count("glyph_frost") == 0, "frost glyphs became storm");
-        Check(v8.CurrentAction == null && v8.Skill("inscription").ProficiencyXp["inscribe_storm"] == 75, "frost action dropped, proficiency added to storm");
+        Check(v8.CurrentAction == null && Math.Abs(v8.Skill("inscription").ProficiencyXp["inscribe_storm"] - 75 * (GameRules.ProficiencyXpPerSecond / GameRules.OldProficiencyXpPerSecond)) < 1e-6, "frost action dropped, proficiency added to storm");
         Check(v8.Stats.Get(Stat.ItemGained("glyph_storm")) == 3 && v8.Stats.Get(Stat.NodeActions("inscribe_storm")) == 4, "frost stats moved");
         Check(v8.SpellId == "storm_blast", "Frost Blast became Storm Blast");
 
