@@ -159,9 +159,8 @@ namespace Lemrov.Unity.UI
         /// bottom-aligned), as BackdropFx does. True when it changed (every fish is placed again).</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            float s = Math.Max(w / SceneW, h / SceneH), ox = (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            float s, ox, oy;
+            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return false;
             if (s == scale && ox == offX && oy == offY) return false;
             scale = s; offX = ox; offY = oy;
             foreach (var f in fish)

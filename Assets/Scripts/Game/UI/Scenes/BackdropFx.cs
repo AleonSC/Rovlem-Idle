@@ -205,15 +205,10 @@ namespace Lemrov.Unity.UI
         /// night off: the day look), in 1/64 steps so they are restyled only when it changes.</summary>
         void TintByHour()
         {
-            var tint = dayTint[DayLight.Day];
-            int mode = Settings.DayNight;
-            if (mode != Settings.DayNightOff)
-            {
-                int a, b;
-                float t;
-                DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
-                tint = Color.Lerp(dayTint[a], dayTint[b], t);
-            }
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
+            var tint = Color.Lerp(dayTint[a], dayTint[b], t);
             tint = new Color(Mathf.Round(tint.r * 64f) / 64f, Mathf.Round(tint.g * 64f) / 64f, Mathf.Round(tint.b * 64f) / 64f, 1f);
             if (tint == tintShown) return;
             tintShown = tint;
@@ -375,10 +370,14 @@ namespace Lemrov.Unity.UI
         /// centred, bottom-aligned). False until the backdrop has a size.</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            float s = placedScale > 0 ? placedScale : Math.Max(w / SceneW, h / SceneH);
-            float ox = placedScale > 0 ? placedX : (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            float s, ox, oy;
+            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return false;
+            if (placedScale > 0) // drawn at a set scale and left edge (Place), still bottom-aligned
+            {
+                oy += SceneH * (s - placedScale);
+                s = placedScale;
+                ox = placedX;
+            }
             if (s == scale && ox == offX && oy == offY) return true;
             scale = s; offX = ox; offY = oy;
             foreach (var t in twinkles)

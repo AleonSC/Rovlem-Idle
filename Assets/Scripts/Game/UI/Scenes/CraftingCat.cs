@@ -168,12 +168,7 @@ namespace Lemrov.Unity.UI
         /// until it has a size.</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            scale = Mathf.Max(w / SceneW, h / SceneH);
-            offX = (w - SceneW * scale) / 2f;
-            offY = h - SceneH * scale;
-            return true;
+            return SceneKit.Fit(host, SceneW, SceneH, out scale, out offX, out offY);
         }
 
         void Place(VisualElement e, float x, float y, float w, float h)
@@ -200,9 +195,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The hour's light on its fur (DayLight.Tint; noon while day and night are off).</summary>
         void Tint()
         {
-            int mode = Settings.DayNight, a = DayLight.Day, b = DayLight.Day;
-            float t = 0f;
-            if (mode != Settings.DayNightOff) DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
             var c = Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], Mathf.Round(t * 32f) / 32f);
             if (c == tintShown) return;
             tintShown = c;

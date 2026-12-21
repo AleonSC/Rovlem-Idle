@@ -17,7 +17,7 @@ namespace Lemrov.Unity.UI
     public sealed class DayNight
     {
         const int Scale = 3, Rows = 48, TileW = 128, MaxW = 128 * 6;
-        const float SunUp = 5.5f, SunDown = 19.5f;
+        const float SunUp = DayLight.SunUp, SunDown = DayLight.SunDown;
         /// <summary>Colours are recomputed when the hour moves by this much (a game minute, about a real second in the game cycle).</summary>
         const double HourStep = 1.0 / 60.0;
         // Pixel kinds: a sky band, a land colour with its own looks, graded land, graded water, see-through.

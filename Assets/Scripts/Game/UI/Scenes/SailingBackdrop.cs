@@ -26,7 +26,6 @@ namespace Lemrov.Unity.UI
         const float DepartSeconds = 4.5f, SlideSeconds = 1.6f, SwapSeconds = 0.9f, CrestPxPerSec = 16f, WakeFps = 6f;
         // Scenes sliding past each other overlap by their feathered edges (backdrop_kit FEATHER), so no dark seam shows.
         const float SlideGap = SceneW - 18f;
-        const float SunUp = 5.5f, SunDown = 19.5f; // as DayNight
         // The lighthouse's beam (voyage.py BEAM, LIGHTHOUSE): swept to and fro round its lamp after dark.
         const int BeamR = 140, LampX = 372, LampY = Horizon - 51;
         const float BeamSweep = 40f, BeamPeriod = 14f;
@@ -339,9 +338,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The two looks the hour falls between (Day only while day and night are off), the tint and the lamps.</summary>
         void Hour()
         {
-            int mode = Settings.DayNight, a = DayLight.Day, b = DayLight.Day;
-            float t = 0f;
-            if (mode != Settings.DayNightOff) DayLight.Blend((float)DayLight.HourNow(mode), out a, out b, out t);
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
             t = Mathf.Round(t * 32f) / 32f;
             tint = Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], t);
             lamps = Mathf.Round(Mathf.Lerp(Lamps[a], Lamps[b], t) * 16f) / 16f;
@@ -380,9 +379,8 @@ namespace Lemrov.Unity.UI
         /// until it has a size. Sizes the full-scene layers when it changes.</summary>
         bool Layout()
         {
-            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
-            float s = Mathf.Max(w / SceneW, h / SceneH), ox = (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            float s, ox, oy;
+            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return false;
             if (s == scale && ox == offX && oy == offY) return true;
             scale = s; offX = ox; offY = oy;
             foreach (var sl in slots)
@@ -668,22 +666,19 @@ namespace Lemrov.Unity.UI
         /// <summary>The sun and moon on their arcs, behind the far shore and the sea (Day only while off: noon).</summary>
         void Orbs()
         {
-            int mode = Settings.DayNight;
-            float hour = mode == Settings.DayNightOff ? 12f : (float)DayLight.HourNow(mode);
-            Arc(sun, sunHalo, hour, SunUp, SunDown, 11, 44);
-            Arc(moon, moonHalo, hour, SunDown, SunUp + 24f, 9, 30);
+            int a, b; float t;
+            float hour = DayLight.LookNow(out a, out b, out t);
+            Arc(sun, sunHalo, hour, DayLight.SunUp, DayLight.SunDown, 11, 44);
+            Arc(moon, moonHalo, hour, DayLight.SunDown, DayLight.SunUp + 24f, 9, 30);
         }
 
         void Arc(VisualElement disc, VisualElement halo, float hour, float up, float down, int size, int haloSize)
         {
-            float h = hour < up ? hour + 24f : hour;
-            float t = (h - up) / (down - up);
-            bool visible = t >= 0f && t <= 1f;
+            float x, y;
+            bool visible = DayLight.OrbAt(hour, up, down, SceneW, Horizon, out x, out y);
             Ui.Show(disc, visible);
             Ui.Show(halo, visible);
             if (!visible) return;
-            float x = Mathf.Round(Mathf.Lerp(SceneW - 40f, 40f, t)); // rises on the right, sets on the left
-            float y = Mathf.Round(Horizon + 4 - Mathf.Sin(Mathf.PI * t) * (Horizon - 14));
             Move(disc, x - size / 2f, y - size / 2f, size, size);
             Move(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
         }

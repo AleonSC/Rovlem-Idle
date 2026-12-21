@@ -48,6 +48,20 @@ namespace Lemrov.Unity.UI
             e.style.unityBackgroundImageTintColor = c;
         }
 
+        /// <summary>How a backdrop draws a <paramref name="sceneW"/> x <paramref name="sceneH"/> scene in
+        /// <paramref name="host"/> (USS background-size cover, centred, bottom-aligned): its scale and the scene's
+        /// top-left in element px. False until the host has a size.</summary>
+        public static bool Fit(VisualElement host, float sceneW, float sceneH, out float scale, out float offX, out float offY)
+        {
+            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
+            scale = offX = offY = 0f;
+            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
+            scale = Mathf.Max(w / sceneW, h / sceneH);
+            offX = (w - sceneW * scale) / 2f;
+            offY = h - sceneH * scale;
+            return true;
+        }
+
         /// <summary>Puts a sprite that moves every frame at (x, y) px from its parent's corner. It moves by
         /// <c>style.translate</c> (left/top pinned to 0 once), so no layout pass runs; restyled only when it changes.</summary>
         public static void Move(VisualElement e, float x, float y)
