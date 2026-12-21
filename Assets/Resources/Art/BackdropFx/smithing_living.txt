@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/smithing_living.
+scene 864
+loop living_smithing_0 0 0 12 48 4
+loop living_smithing_1 432 0 12 48 4

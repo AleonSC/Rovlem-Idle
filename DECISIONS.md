@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Smithing in living light (mockups/smithing-living)
+- Decision: the lava works keep their layout (falls, river, wheel, bucket shaft at the same spot, 864 wide so it still slides under the furnace) and are redrawn lit by the lava as a living light loop; portrait shows the lava works upright in place of the forge wall.
+- Why: the owner asked for a Smithing mockup, then approved it ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-21: Herblore in living light, idle and brewing (mockups/herblore-living)
 - Decision: the apothecary cellar redrawn fancier in living light: a bubbling cauldron while no recipe is active, and a magical brewing loop (swirling colour-shifting brew, rune ring, sparkles, a herb splashing in) faded in while you brew; wide and tall.
 - Why: the owner asked for it "fancy" with "a bubbling cauldron while no node is active and then a magical animation in the cauldron for a potion brewing", then approved the mockup ("Build and merge").
