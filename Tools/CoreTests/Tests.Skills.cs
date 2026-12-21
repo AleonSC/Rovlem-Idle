@@ -234,10 +234,10 @@ static partial class Tests
         Check(Proficiency.SkillBonus(0, SkillUnlockKind.Xp) == 0, "no unlock at 0%");
         Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Xp) - 0.17) < 1e-9, "100%: +17% xp");
         Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Speed) - 0.10) < 1e-9, "100%: +10% speed");
-        Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Yield) - 0.06) < 1e-9, "100%: +6% extra resource");
+        Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Yield) - 0.10) < 1e-9, "100%: +10% extra resource");
         Check(Proficiency.NextSkillUnlock(0).Percent == 5 && Proficiency.NextSkillUnlock(100) == null, "next unlock");
         int last = 0;
-        foreach (var u in Proficiency.SkillUnlocks) { Check(u.Percent > last && u.Percent <= 100, "unlocks ascend"); last = u.Percent; }
+        foreach (var u in Proficiency.SkillUnlocks) { Check(u.Percent >= last && u.Percent <= 100, "unlocks ascend"); last = u.Percent; }
 
         // In play: every woodcutting node at 99 makes the skill faster, doubles more and gives more XP.
         var g = NewGame();
@@ -248,7 +248,7 @@ static partial class Tests
         foreach (var x in def.Nodes) g.AddProficiencyXp("woodcutting", x.Id, XpTable.XpForLevel(99));
         Check(g.SkillProficiency("woodcutting") == 100, "all 99: 100% (cache refreshed)");
         Check(g.ActionSeconds(node) < secs * Proficiency.ActionTimeMultiplier(99) / 1.09, "speed unlocks apply: " + g.ActionSeconds(node) + " vs " + secs);
-        Check(Math.Abs(g.ExtraChance(node) - (dbl + Proficiency.ExtraChance(99) + 0.06)) < 1e-9, "yield unlocks apply: " + g.ExtraChance(node));
+        Check(Math.Abs(g.ExtraChance(node) - (dbl + Proficiency.ExtraChance(99) + 0.10)) < 1e-9, "yield unlocks apply: " + g.ExtraChance(node));
         double before = g.State.Skill("woodcutting").Xp;
         g.AddXp("woodcutting", 100);
         double gained = g.State.Skill("woodcutting").Xp - before;
@@ -478,8 +478,8 @@ static partial class Tests
         Check(Proficiency.NextMilestone(0) == 25 && Proficiency.NextMilestone(25) == 50 && Proficiency.NextMilestone(98) == 99
               && Proficiency.NextMilestone(99) == 0, "next milestone");
         Check(Proficiency.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Proficiency.Benefits(0, true));
-        Check(Proficiency.Benefits(35, false) == "−5% time · 17.3% extra", "benefits at 35: " + Proficiency.Benefits(35, false));
-        Check(Proficiency.Benefits(54, true) == "−10% time · 2% keep", "benefits at 54: " + Proficiency.Benefits(54, true));
+        Check(Proficiency.Benefits(35, false) == "−5% time · 3.4% extra", "benefits at 35: " + Proficiency.Benefits(35, false));
+        Check(Proficiency.Benefits(54, true) == "−10% time · 0.5% keep", "benefits at 54: " + Proficiency.Benefits(54, true));
         var c = ContentDb.CreateDefault();
         foreach (var s in c.SkillList)
             foreach (var n in s.Nodes)
@@ -1150,8 +1150,10 @@ static partial class Tests
         g.State.Upgrades["woodcutting_knowhow"] = 5;
         g.State.Upgrades["woodcutting_worker2"] = 1;
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(30);
-        g.InvalidateStats();
         var node = content.Skill("woodcutting").Nodes[0];
+        // Every other tree at proficiency 99: the skill's proficiency unlocks give extra resources skill-wide.
+        foreach (var x in content.Skill("woodcutting").Nodes) if (x != node) g.AddProficiencyXp("woodcutting", x.Id, XpTable.XpForLevel(99));
+        g.InvalidateStats();
         var b = SkillBonuses.Of(g, "woodcutting");
         Check(b.Speed.Count >= 2 && b.SpeedTotal > 0, "know-how and a worker show as speed: " + b.SpeedTotal);
         Check(Math.Abs(g.ActionSeconds(node, false) - node.ActionSeconds / (1 + b.SpeedTotal)) < 1e-6,

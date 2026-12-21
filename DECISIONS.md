@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Extra resources come from proficiency only, not skill level
+- Decision: skill level gives no extra-resource chance. Node proficiency gives +0.1% a level (9.8% at 99); skill
+  proficiency gives +2% / +3% / +5% at 50% / 75% / 100%. To keep gathering ahead of processing, recipes' keep chance
+  from proficiency drops to +0.1% a level from 50 (5% at 99, was 20%).
+- Why: "I don't want skill levels to give a chance for double loot. I want proficiency in the skill and nodes." A
+  level 78 player got about 60% extra logs, far more than Melvor. The keep-chance retune was Claude's, approved as
+  "retune the balance".
+- Rejected: keeping the level bonus; leaving recipes at 20% keep (late processing would outrun gathering).
+
 ## 2026-12-20: In-game feedback goes to a Discord webhook
 - Decision: a Feedback button (note + screenshot + error log) that posts to a Discord channel through a webhook, with
   a Settings → General switch to hide it. The webhook URL lives in a git-ignored Resources file, so only builds made

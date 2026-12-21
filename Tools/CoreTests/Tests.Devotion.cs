@@ -189,7 +189,7 @@ static partial class Tests
         b.State.Bank.Add("log_normal", 1000000);
         string why;
         Check(b.StartSkill(Devotion.SkillId, "pyre_normal", out why), "burn: " + why);
-        OfflineProgress.Apply(b, 200 * 3600);
+        OfflineProgress.Apply(b, 200 * 3600, 200 * 3600); // past the usual 24h cap
         Check(b.State.Bank.Count("relic_sun_disc") == 1, "200 hours of burning finds the relic");
     }
 

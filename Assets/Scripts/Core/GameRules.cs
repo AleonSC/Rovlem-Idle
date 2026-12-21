@@ -244,13 +244,13 @@ namespace Lemrov
         }
 
         // Extra resources (Game.ExtraChance): gathering's chance of more items per action. It has no cap: 130% is one
-        // more item for sure and a 30% chance of a second. At base, skill level and node proficiency each give up to +50% at
-        // 99, so with recipes preserving 20% at proficiency 99 an hour of gathering feeds 2 hours of processing (1.25 at
-        // level 1). Upgrades, gear and devotion stack on top.
-        /// <summary>Extra chance per skill level above 1 on gathering nodes (+50% at 99).</summary>
-        public const double ExtraPerLevel = 0.5 / 98;
-        /// <summary>Extra chance per node proficiency level above 1 on gathering nodes (+50% at 99).</summary>
-        public const double ExtraPerProficiency = 0.5 / 98;
+        // more item for sure and a 30% chance of a second. Skill level gives none: at base it comes from node proficiency
+        // (+9.8% at 99) and the skill's proficiency unlocks (+10% at 100%), so with recipes keeping 5% at proficiency 99 an
+        // hour of gathering feeds about 1.4 hours of processing (1.25 at level 1). Upgrades, gear and devotion stack on top.
+        /// <summary>Extra chance per node proficiency level above 1 on gathering nodes (+9.8% at 99).</summary>
+        public const double ExtraPerProficiency = 0.001;
+        /// <summary>Recipes' keep-materials chance per node proficiency level from 50 (+5% at 99).</summary>
+        public const double PreservePerProficiency = 0.001;
         /// <summary>Most a recipe's keep-materials chance can reach: at 100% materials would never run out.</summary>
         public const double PreserveCap = 0.8;
 
