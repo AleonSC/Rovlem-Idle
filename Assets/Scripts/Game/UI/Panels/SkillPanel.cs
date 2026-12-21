@@ -1543,7 +1543,9 @@ namespace Lemrov.Unity.UI
             readonly ActionTimer timer;
             readonly Label status;
             readonly VisualElement statusBox;
-            Label odds; // thieving only
+            Bar stealthBar; // thieving only: stealth filling toward the mark's perception
+            VisualElement stealthEye;
+            Label stealthKicker, stealthValue, stealthOdds;
             readonly RankItemMark rankMark; // a recipe that makes a rank item (a workplace), else null
             readonly Label doubleMeat; // Cooking's Butchery only
             readonly Bar wellBar; // Arcana's wells only: how full the store is
@@ -1649,7 +1651,7 @@ namespace Lemrov.Unity.UI
                     HoverCard.Hint(wellBar, node.Well.StoreName + ": +" + Format.Whole(node.Well.PerCast) + " " + node.Well.Store + " a cast; " + Wells.DrainText(node.Well));
                     body.Add(wellBar);
                 }
-                if (node.Theft != null) body.Add(BuildTheft(node));
+                if (node.Theft != null) BuildTheft(body, node);
                 if (node.Butchers != null)
                 {
                     // Butchery: "25% chance of double meat", rising with Cooking level (Butchery.cs).
@@ -1702,23 +1704,52 @@ namespace Lemrov.Unity.UI
                 ApplyFolded(!Settings.IsOpen(foldKey, true));
             }
 
-            /// <summary>Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.</summary>
-            VisualElement BuildTheft(NodeDef node)
+            /// <summary>Thieving: the stealth bar ("[eye] STEALTH 88 / 161 ... 72%", gold "UNSEEN +9% double" once
+            /// stealth reaches perception) and under it "[shield] -2-10 Stature if caught".</summary>
+            void BuildTheft(VisualElement body, NodeDef node)
             {
-                // Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.
-                var theft = Ui.Div("row", "theft-stats");
-                var ok = Ui.Div("theft-stat");
-                ok.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Success", "theft-icon"));
-                odds = Ui.Text("", "theft-success");
-                ok.Add(odds);
-                theft.Add(ok);
-                theft.Add(Ui.Text("/", "theft-sep"));
-                var hit = Ui.Div("theft-stat");
+                stealthBar = new Bar("bar-stealth", "stealth-bar").Ease();
+                var row = Ui.Div("row", "stealth-row");
+                stealthEye = Art.Sprite(Art.Load("Ui", "icon_eye"), 0, "o", "stealth-eye");
+                row.Add(stealthEye);
+                stealthKicker = Ui.Text("STEALTH", "stealth-kicker");
+                row.Add(stealthKicker);
+                stealthValue = Ui.Text("", "stealth-value");
+                row.Add(stealthValue);
+                stealthOdds = Ui.Text("", "stealth-odds");
+                row.Add(stealthOdds);
+                stealthBar.Add(row);
+                body.Add(stealthBar);
+
+                var hit = Ui.Div("row", "theft-stats");
                 hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Stature", "theft-icon"));
-                hit.Add(Ui.Text("−" + node.Theft.MinHit + "–" + node.Theft.MaxHit + " Stature", "theft-hit"));
+                hit.Add(Ui.Text("\u2212" + node.Theft.MinHit + "\u2013" + node.Theft.MaxHit + " Stature", "theft-hit"));
+                hit.Add(Ui.Text("if caught", "theft-hit-note"));
                 HoverCard.Hint(hit, "Stature lost when caught (less once mastered). At 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s");
-                theft.Add(hit);
-                return theft;
+                body.Add(hit);
+            }
+
+            /// <summary>The stealth bar's fill, texts and hover for your stealth now.</summary>
+            void RefreshStealth(SkillState ss, int proficiency)
+            {
+                var game = panel.game;
+                int stealth = game.StealthOn(Node), perception = Node.Theft.Perception, gear = Stealth.FromItems(game.Content, game.State);
+                double chance = game.TheftChance(Node);
+                bool unseen = stealth >= perception;
+                stealthBar.Set(unseen ? 1 : (double)stealth / perception);
+                stealthBar.EnableInClassList("unseen", unseen);
+                stealthBar.EnableInClassList("odds-low", !unseen && chance < 0.70);
+                stealthBar.EnableInClassList("odds-mid", !unseen && chance >= 0.70 && chance < 0.85);
+                stealthBar.EnableInClassList("odds-high", !unseen && chance >= 0.85);
+                Art.Set(stealthEye, Art.Load("Ui", unseen ? "icon_eye_closed" : "icon_eye"));
+                Ui.Show(stealthKicker, !unseen);
+                Ui.SetText(stealthValue, unseen ? "UNSEEN" : stealth + " / " + perception);
+                Ui.SetText(stealthOdds, unseen ? "+" + Math.Round(Stealth.DoubleBonus(Node, stealth) * 100) + "% double" : Math.Round(chance * 100) + "%");
+                HoverCard.Hint(stealthBar, "Stealth " + stealth + " vs perception " + perception + "\n"
+                    + "Thieving level " + ss.Level + " + proficiency " + proficiency + " + stealth gear " + gear + "\n"
+                    + (unseen
+                        ? "100% success: you're never caught. Stealth past " + perception + " adds a chance of double loot (up to " + Format.Percent(GameRules.StealthDoubleMax) + ")."
+                        : Math.Round(chance * 100) + "% success. " + (perception - stealth) + " more stealth and you're never caught."));
             }
 
             /// <summary>The recipe's Needs box (inputs, material picker, a pyre's offering).</summary>
@@ -1948,15 +1979,10 @@ namespace Lemrov.Unity.UI
             {
                 var game = panel.game;
                 int m = ss.ProficiencyLevel(Node.Id);
-                if (new Stamp().Add(m).Changed(ref proficiencyStamp) | statsChanged)
+                if (new Stamp().Add(m).Add(Node.Theft != null ? game.StealthOn(Node) : 0).Changed(ref proficiencyStamp) | statsChanged)
                 {
                     timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
-                    if (Node.Theft != null)
-                    {
-                        Ui.SetText(odds, Math.Round(game.TheftChance(Node) * 100) + "% success");
-                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + proficiency " + m + " + gear " + Stealth.FromItems(game.Content, game.State)
-                            + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
-                    }
+                    if (Node.Theft != null) RefreshStealth(ss, m);
                     if (doubleMeat != null)
                     {
                         Ui.SetText(doubleMeat, Format.Percent(Butchery.DoubleChance(game.State, Node)) + " chance of double meat");

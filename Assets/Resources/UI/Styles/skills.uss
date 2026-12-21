@@ -1037,10 +1037,23 @@
     height: 20px; margin-top: 6px; align-self: stretch; justify-content: center; align-items: center;
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
 }
-.theft-stat { flex-direction: row; align-items: center; }
-.theft-sep { font-size: 11px; color: var(--text-faint); margin: 0 5px; }
 .theft-icon { width: 14px; height: 14px; margin-right: 4px; }
-.theft-success { font-size: 11px; -unity-font-style: bold; color: var(--good); }
+.theft-hit-note { font-size: 11px; color: var(--text-dim); margin-left: 4px; }
+/* Thieving's stealth bar (SkillPanel.NodeCard.BuildTheft): purple fill toward the mark's perception, the success
+   chance at the right in red / gold / green; gold with a closed eye ("UNSEEN") once stealth reaches perception. */
+.stealth-bar { height: 22px; margin-top: 6px; border-width: 1px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--bg-deep); }
+.stealth-bar > .bar-fill { border-radius: 0; background-color: var(--stealth); }
+.stealth-bar.unseen { border-color: var(--gold); }
+.stealth-bar.unseen > .bar-fill { background-color: var(--gold-dark); }
+.stealth-row { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; padding: 0 6px; }
+.stealth-eye { width: 13px; height: 7px; margin-right: 5px; }
+.stealth-kicker { font-size: 9px; color: var(--text-dim); letter-spacing: 1px; margin-right: 4px; -unity-font-style: bold; }
+.stealth-value { font-size: 11px; color: var(--text); -unity-font-style: bold; }
+.stealth-odds { font-size: 11px; -unity-font-style: bold; margin-left: auto; }
+.stealth-bar.odds-low .stealth-odds { color: var(--danger-light); }
+.stealth-bar.odds-mid .stealth-odds { color: var(--gold-bright); }
+.stealth-bar.odds-high .stealth-odds { color: var(--good-bright); }
+.stealth-bar.unseen .stealth-value, .stealth-bar.unseen .stealth-odds { color: var(--gold-pale); }
 .theft-hit { font-size: 11px; -unity-font-style: bold; color: var(--danger-bright); }
 .proficiency-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
 .proficiency-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
@@ -1069,7 +1082,7 @@
 .node-card.folded .node-body { flex-grow: 1; flex-shrink: 1; padding: 6px 8px 6px 0; }
 .node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }
 .node-card.folded .queue-add, .node-card.folded .node-status, .node-card.folded .lock-text,
-.node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
+.node-card.folded .theft-stats, .node-card.folded .stealth-bar, .node-card.folded .node-needs, .node-card.folded .loot-table,
 .node-card.folded .proficiency-bar, .node-card.folded .plot-hint { display: none; }
 
 /* Low on the art (it spans 5-117 px), under the level badge and "+ Queue" stack (8-56 px, 8-72 in portrait). */
