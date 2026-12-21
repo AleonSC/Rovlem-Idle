@@ -88,7 +88,10 @@ namespace Lemrov.Unity.UI
                 blurTex = on == 1 && livingBlurTex != null ? livingBlurTex : stillBlurTex;
                 if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's twinkles, cart) hide
                 {
-                    backdrop.style.visibility = on == 1 ? Visibility.Hidden : Visibility.Visible;
+                    // Off: clear the inline value (not Visible), so the portrait rule that hides the wide still behind
+                    // the tall one (skills.uss, .has-tall-backdrop) still applies.
+                    if (on == 1) backdrop.style.visibility = Visibility.Hidden;
+                    else backdrop.style.visibility = StyleKeyword.Null;
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
                 }
                 else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
