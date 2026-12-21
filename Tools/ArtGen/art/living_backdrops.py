@@ -39,6 +39,7 @@ from PIL import Image, ImageDraw
 
 from . import forage_tent as ft
 from . import living_arcana
+from . import living_herblore
 from . import living_thieving
 from . import living_workshop
 from .backdrop_styles import BAYER, dsin
@@ -47,7 +48,7 @@ from .core import hexc
 N, FPS = 48, 12
 TAU = math.tau
 WIDE, TALL = (432, 150), (144, 256)
-SKILLS = ("woodcutting", "foraging", "fishing", "mining", "fletching", "thieving", "arcana")
+SKILLS = ("woodcutting", "foraging", "fishing", "mining", "fletching", "thieving", "arcana", "herblore")
 
 
 def _rgb(c):
@@ -716,6 +717,8 @@ def frames(sid, tall=False):
         return living_arcana.frames(tall)  # feathered already
     elif sid == "thieving":
         return living_thieving.alley(w, h)  # feathered already
+    elif sid == "herblore":
+        return living_herblore.frames(tall)  # idle; the brewing loop is backdrops.py's; feathered already
     else:
         raise KeyError(sid)
     return [scene.g.feather(scene.frame(i / N)) for i in range(N)]

@@ -278,6 +278,9 @@ static partial class Tests
                 Check(File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
                 foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
+                // Herblore's brewing loop (living_herblore.py) comes tall too.
+                if (File.Exists(art + "BackdropFx/" + id + "_living_brew.txt") && !File.Exists(art + "BackdropFx/" + id + "_living_brew_portrait.txt"))
+                    missing.Add("BackdropFx/" + id + "_living_brew_portrait.txt");
             }
         // Living light per look (living_looks.py, LivingLooks.cs: Farming, Husbandry, Cooking, Crafting): a loop for every
         // look, wide and tall, and the cards' blurs, over a still backdrop to fall back on.

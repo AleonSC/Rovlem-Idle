@@ -15,6 +15,7 @@ from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import living_backdrops as living
 from . import living_forage
+from . import living_herblore
 from . import living_looks
 from . import living_tall
 from . import living_spots
@@ -105,6 +106,16 @@ def backdrops():
             style_fx[sid + ("_living_portrait" if tall else "_living")] = spec
             if not tall:
                 imgs.append((sid + " (living)", frames[0]))
+    # Herblore's brewing loop (living_herblore.py): the same cellar with the brew alive, cross-faded in while you brew.
+    for tall in (False, True):
+        frames = living_herblore.frames(tall, brew=True)
+        tw, th = frames[0].size
+        spec = {"loops": [("living_herblore_brew" + ("_tall" if tall else ""), 0, 0, living.FPS, frames)]}
+        if tall:
+            spec.update({"scene_w": tw, "scene_h": th})
+        style_fx["herblore_living_brew" + ("_portrait" if tall else "")] = spec
+        if not tall:
+            imgs.append(("herblore (brewing)", frames[0]))
     # Farming's and Husbandry's living light: the scene redrawn and relit at each look (living_looks.py), cross-faded
     # by the hour (LivingLooks.cs); the cards' blur from the day look.
     for sid in living_looks.SKILLS:

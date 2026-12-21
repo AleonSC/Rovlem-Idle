@@ -17,6 +17,11 @@ namespace Lemrov.Unity.UI
     {
         VisualElement livingLayer, livingTallHost;
         BackdropFx livingFx, livingTallFx;
+        /// <summary>Herblore's brewing loop ("&lt;skill&gt;_living_brew", tall "..._portrait"): over the idle loop,
+        /// faded in while one of the skill's recipes is worked (brewVis), as a node's scene fades in.</summary>
+        VisualElement brewEl, brewTallEl;
+        BackdropFx brewFx, brewTallFx;
+        float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
@@ -60,6 +65,10 @@ namespace Lemrov.Unity.UI
             if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry, Cooking: one per look
             if (!HasLiving) return;
             livingLayer = layer;
+            var be = Ui.Div("living-look");
+            be.pickingMode = PickingMode.Ignore;
+            brewFx = BackdropFx.For(be, skill.Id + "_living_brew");
+            if (brewFx != null) { brewEl = be; layer.Add(be); Ui.Show(be, false); }
             BuildLivingSpots(); // Fishing's spots and Woodcutting's trees as loops too (SkillPanel.LivingSpots)
             // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
             // A skill without node scenes (Mining, Fletching, Arcana, Farming, Husbandry, Cooking, Crafting): just over the still backdrop, which hides while the loop shows.
@@ -79,6 +88,10 @@ namespace Lemrov.Unity.UI
                 if (livingTallFx != null || livingTallLooks != null)
                 {
                     livingTallHost = host;
+                    var bt = Ui.Div("living-look");
+                    bt.pickingMode = PickingMode.Ignore;
+                    brewTallFx = livingTallFx != null ? BackdropFx.For(bt, skill.Id + "_living_brew_portrait") : null;
+                    if (brewTallFx != null) { brewTallEl = bt; host.Add(bt); Ui.Show(bt, false); }
                     tallBackdrop.Add(host);
                     stillTallTex = tallTex;
                     stillTallBlurTex = tallBlurTex;
@@ -146,6 +159,7 @@ namespace Lemrov.Unity.UI
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
             float a = (farm != null ? FarmOpacity : BackdropOpacity) * k;
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
+            if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try
             {
                 // Only the shown one of wide and tall animates (the spot loops are wide only).
@@ -153,9 +167,25 @@ namespace Lemrov.Unity.UI
                 if (livingLooks != null && WideShown) livingLooks.Tick(dt);
                 if (livingTallFx != null && TallShown) livingTallFx.Tick(dt);
                 if (livingTallLooks != null && TallShown) livingTallLooks.Tick(dt);
+                if (brewFx != null && brewVis > 0f && WideShown) brewFx.Tick(dt);
+                if (brewTallFx != null && brewVis > 0f && TallShown) brewTallFx.Tick(dt);
                 if (WideShown) TickSpotLoops(dt);
             }
             catch (Exception e) { UiRoot.Report(e); }
+        }
+
+        /// <summary>Herblore: the brewing loop fades in over the idle one while a recipe of this skill is worked, and
+        /// out after (change-only opacity; hidden at 0, so it doesn't draw or tick).</summary>
+        void FadeBrew(float step)
+        {
+            var doing = game.CurrentAction as SkillAction;
+            float target = doing != null && doing.Skill == skill ? 1f : 0f;
+            brewVis = brewVis < target ? Math.Min(target, brewVis + step) : Math.Max(target, brewVis - step);
+            float k = brewVis * brewVis * (3f - 2f * brewVis);
+            if (k == brewOpacity) return;
+            brewOpacity = k;
+            if (brewEl != null) { brewEl.style.opacity = k; Ui.Show(brewEl, k > 0f); }
+            if (brewTallEl != null) { brewTallEl.style.opacity = k; Ui.Show(brewTallEl, k > 0f); }
         }
 
         /// <summary>The hour's light on the loops, as on the scene layers (LightWater).</summary>
@@ -163,6 +193,8 @@ namespace Lemrov.Unity.UI
         {
             if (livingFx != null) livingFx.Tint(tint);
             if (livingTallFx != null) livingTallFx.Tint(tint);
+            if (brewFx != null) brewFx.Tint(tint);
+            if (brewTallFx != null) brewTallFx.Tint(tint);
             TintSpotLoops(tint);
         }
     }

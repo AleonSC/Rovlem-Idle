@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Herblore in living light, idle and brewing (mockups/herblore-living)
+- Decision: the apothecary cellar redrawn fancier in living light: a bubbling cauldron while no recipe is active, and a magical brewing loop (swirling colour-shifting brew, rune ring, sparkles, a herb splashing in) faded in while you brew; wide and tall.
+- Why: the owner asked for it "fancy" with "a bubbling cauldron while no node is active and then a magical animation in the cauldron for a potion brewing", then approved the mockup ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-21: Living light in portrait for every living skill
 - Decision: every skill with a living light backdrop has one in portrait too; Cooking, Crafting, Farming and Husbandry get upright per-look scenes of their own.
 - Why: "some skills do in portrait and some dont like cooking"; the owner wants them all to.
