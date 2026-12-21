@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Trees cut about 1.44x slower, XP per hour unchanged
+- Decision: every tree's time is ×13/9 (Normal 2.25s → 3.25s) with XP per cut scaled to match. Side sources of logs
+  and silverbark (Sailing, Thieving, monsters, the Silverbark Thicket) are cut by the same factor to stay under 75%.
+- Why: bring log output to a Melvor-like rate (a Normal Tree cut about every 3s) while keeping XP per hour, which
+  already roughly matched Melvor.
+- Rejected: a flat +1s on every tree (squashes the ladder: low trees hit hardest); slowing without scaling XP.
+
 ## 2026-12-21: Extra resources come from proficiency only, not skill level
 - Decision: skill level gives no extra-resource chance. Node proficiency gives +0.1% a level (9.8% at 99); skill
   proficiency gives +2% / +3% / +5% at 50% / 75% / 100%. To keep gathering ahead of processing, recipes' keep chance

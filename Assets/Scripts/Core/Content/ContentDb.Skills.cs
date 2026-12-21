@@ -36,16 +36,18 @@ namespace Lemrov
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
             wc.HowTo = "Chop trees for logs and bark. Logs feed Crafting (bows, staves, totems, boats), Fletching (arrows) and Devotion's pyres; bark feeds Inscription. Trees sometimes drop bird nests.";
             wc.Depletes = true;
-            Node(wc, "tree_normal", "Normal Tree", 1, 2.25, 8, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
-            Node(wc, "tree_birch", "Birch Tree", 5, 3.75, 13, "bark_birch"); // only birch bark: the low tier for Inscription
-            Node(wc, "tree_oak", "Oak Tree", 15, 4.25, 17, "log_oak");
-            Node(wc, "tree_willow", "Willow Tree", 30, 5.25, 26, "log_willow");
-            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 5.5, 29, "bark_silver"); // only silverbark: for combination glyphs
-            Node(wc, "tree_maple", "Maple Tree", 45, 5.75, 34, "log_maple");
-            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.75, 48, "log_yew");
+            // Tree times are 13/9 (about 1.44x) of their first pass, XP per cut scaled to match: Melvor-like log rates
+            // (a Normal Tree cut every 3.25s), XP per hour as before.
+            Node(wc, "tree_normal", "Normal Tree", 1, 3.25, 11.6, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
+            Node(wc, "tree_birch", "Birch Tree", 5, 5.4, 18.7, "bark_birch"); // only birch bark: the low tier for Inscription
+            Node(wc, "tree_oak", "Oak Tree", 15, 6.15, 24.6, "log_oak");
+            Node(wc, "tree_willow", "Willow Tree", 30, 7.6, 37.6, "log_willow");
+            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 7.95, 41.9, "bark_silver"); // only silverbark: for combination glyphs
+            Node(wc, "tree_maple", "Maple Tree", 45, 8.3, 49.1, "log_maple");
+            var yew = Node(wc, "tree_yew", "Yew Tree", 60, 9.75, 69.3, "log_yew");
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
-            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.25, 62, "log_ironwood");
-            var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 7.75, 78, "log_elderwood");
+            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 10.45, 89.4, "log_ironwood");
+            var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 11.2, 112.7, "log_elderwood");
             elder.Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
             // Every log tree, whatever its level, sometimes drops Basic Bark.
             foreach (var n in wc.Nodes)
@@ -160,8 +162,8 @@ namespace Lemrov
             var cliff = Node(foraging, "cliffside_nests", "Cliffside Nests", 70, 7.0, 56, "bird_nest"); // a nest every pick
             cliff.Outputs.Add(new Drop("feather", 4, 8));
             Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 8.25, 71, "glowcap");
-            // Woodcutting's silverbark, gathered wild: one a pick, ~67% of a woodcutter's rate (CONTENT_RULES side sources).
-            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 8.9, 83, "bark_silver");
+            // Woodcutting's silverbark, gathered wild: one a pick, ~62% of a woodcutter's rate (slowed with the trees) (CONTENT_RULES side sources).
+            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 12.85, 119.9, "bark_silver");
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 9.75, 98, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
@@ -195,7 +197,7 @@ namespace Lemrov
             // hits, for the biggest payout. XP per second follows the marks' curve (about 2.4 + 0.12 per level).
             var gangBoss = Ranks.Master;
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 1),
-                new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.44), new Drop("log_normal", 1, 3, 0.34),
+                new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.44), new Drop("log_normal", 1, 3, 0.235),
                 new Drop("bird_nest", 1, 1, 0.0052), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
                 new Drop("cabbage_seed", 1, 1, 0.03));
             Chest(thieving, "chest_farmhouse", "Farmhouse Chest", 5, 3.0, 9, 3, 12, 3, "lockpick_copper", Coins(3, 8),
@@ -231,7 +233,7 @@ namespace Lemrov
                 new Drop("sapphire", 1, 1, 0.034), new Drop("gold_ring", 1, 1, 0.02),
                 new Drop("ore_iron", 1, 3, 0.31));
             Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(25, 47),
-                new Drop("coal", 5, 10, 0.38), new Drop("ore_iron", 4, 8, 0.236), new Drop("log_willow", 4, 8, 0.19),
+                new Drop("coal", 5, 10, 0.38), new Drop("ore_iron", 4, 8, 0.236), new Drop("log_willow", 4, 8, 0.13),
                 new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.01),
                 new Drop("ore_duskite", 1, 3, 0.558));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(12, 31),
@@ -532,7 +534,7 @@ namespace Lemrov
             islands.Outputs.Add(Coins(3, 8));
             islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
-            var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.31));
+            var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.215));
             river.Outputs.Add(Drop.AsCargo("coal", 2, 5, 0.53));
             river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.43));
             river.Outputs.Add(Coins(3, 8));

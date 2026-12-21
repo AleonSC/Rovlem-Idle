@@ -86,7 +86,7 @@ and, at 99, gloves with a perk of their own.
 - **Arcana**: glyphs (Inscription) → wells that other skills drink from, and alchemy that turns cheap materials into rarer ones.
 
 ## Gathering skills
-- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90). Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there and in the scene (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day.
+- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene follows the time of day (dawn, day, dusk, a starry night with fireflies): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there and in the scene (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day.
 - **Mining**: ores, coal, clay, sand, gem rocks and a few rich late rocks. Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
   Gem rocks give a gem every swing: amethyst 3s, sapphire 3.5s, emerald 4s, ruby 4.5s, diamond 5s.

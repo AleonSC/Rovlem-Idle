@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-21
 
+- Woodcutting: every tree takes about 44% longer to cut (Normal Tree 2.25s → 3.25s, Elderwood 7.75s → 11.2s) and gives that much more XP per cut, so XP per hour is unchanged and you get about 31% fewer logs an hour. Recipes that use logs are timed off the new rates. Logs from Sailing, Thieving and monsters drop less often to match, and the Silverbark Thicket (Foraging) takes 12.85s a pick with more XP
 - Extra resources: your skill level no longer gives a chance of extra items (it gave up to +50% at 99). Gathering nodes now get +0.1% a proficiency level (9.8% at 99, was 50%), and a skill's overall proficiency gives +2% at 50%, +3% at 75% and +5% at 100% (was +1% at 10%, +2% at 50%, +3% at 90%). Recipes keep their materials +0.1% a proficiency level from 50 (5% at 99, was 20%), so gathering still keeps ahead of the processing that uses it
 
 ## 2026-12-20
