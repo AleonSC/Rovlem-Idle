@@ -287,7 +287,7 @@
 .map-info-gives-text { font-size: 12px; white-space: normal; color: var(--text-dim); margin: 0; padding: 0; }
 .map-info-gap { flex-grow: 1; }
 .ribbon.map-info-ribbon { width: auto; height: 54px; margin: 0 6px 4px 6px; flex-shrink: 0; }
-.ribbon.map-info-ribbon > .btn { font-size: 17px; letter-spacing: 4px; }
+.ribbon.map-info-ribbon > .btn { font-size: 16px; letter-spacing: 4px; }
 .ribbon.map-info-ribbon.long > .btn { font-size: 15px; letter-spacing: 2px; }
 .map-info-hint { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; margin-bottom: 6px; }
 .app .btn.map-info-queue { align-self: center; margin: 2px 0 0 0; }
