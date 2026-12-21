@@ -222,17 +222,40 @@ static partial class Tests
         Check(Proficiency.SkillPercent(def, st) == 0, "fresh skill: proficiency 0%");
         foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = XpTable.XpForLevel(99);
         Check(Proficiency.SkillPercent(def, st) == 100, "every node 99: 100%");
-        st.ProficiencyXp[def.Nodes[0].Id] = XpTable.XpForLevel(98);
-        Check(Proficiency.SkillPercent(def, st) == 99, "one node a level short: 99%");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
+        Check(Proficiency.SkillPercent(def, st) == 100, "every node at its share: 100%");
+        st.ProficiencyXp[def.Nodes[0].Id] = Proficiency.NodeShare(def, def.Nodes[0]) / 2;
+        Check(Proficiency.SkillPercent(def, st) == (int)Math.Floor(100 - 50.0 / n), "one node half its share: " + Proficiency.SkillPercent(def, st) + "%");
         foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = 0;
         st.ProficiencyXp[def.Nodes[0].Id] = XpTable.XpForLevel(99);
-        Check(Proficiency.SkillPercent(def, st) == 100 / n, "one node at 99 of " + n + ": " + Proficiency.SkillPercent(def, st) + "%");
+        Check(Proficiency.SkillPercent(def, st) == 100 / n, "one node past its share counts only its share: " + Proficiency.SkillPercent(def, st) + "%");
+        // The same time to 100% in every skill, however many nodes it has.
+        foreach (var sk in content.SkillList)
+        {
+            if (Proficiency.CountingNodes(sk) == 0) continue;
+            double hours = 0;
+            foreach (var x in sk.Nodes)
+                if (Proficiency.CountsForSkill(x)) hours += Proficiency.NodeShare(sk, x) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
+            Check(Math.Abs(hours - GameRules.SkillProficiencyHours) < 1e-6, sk.Name + ": 100% takes " + GameRules.SkillProficiencyHours + "h of work: " + hours);
+        }
         // Construction's shack repairs are done once: they can't hold the skill below 100%.
         var con = content.Skill(Home.SkillId);
         var cs = new SkillState(con.Id);
         int repairs = 0;
         foreach (var x in con.Nodes) if (x.Repair > 0) repairs++; else cs.ProficiencyXp[x.Id] = XpTable.XpForLevel(99);
         Check(repairs > 0 && Proficiency.SkillPercent(con, cs) == 100, "Construction: every repeatable node 99 is 100% (" + repairs + " repairs left out): " + Proficiency.SkillPercent(con, cs) + "%");
+        // In play the percent (and its unlocks) moves with proficiency XP, not only on a node's level-up.
+        var g = NewGame();
+        var tree = content.Node("woodcutting", "tree_normal");
+        foreach (var x in def.Nodes) if (x != tree) g.State.Skill("woodcutting").ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x) * 0.5;
+        double share = Proficiency.NodeShare(def, tree);
+        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.4);
+        g.InvalidateStats();
+        int before = g.SkillProficiency("woodcutting");
+        double extra = g.ExtraChance(tree);
+        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.2);
+        Check(before == 49 && g.SkillProficiency("woodcutting") == 50, "the cached percent follows XP: " + before + "% -> " + g.SkillProficiency("woodcutting") + "%");
+        Check(g.ExtraChance(tree) > extra, "reaching an unlock by XP alone takes effect at once");
     }
 
     static void SkillProficiencyUnlocks()

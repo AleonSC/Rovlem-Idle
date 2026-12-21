@@ -31,8 +31,10 @@ and, at 99, gloves with a perk of their own.
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
 - **Proficiency**: each node levels up on its own (1-99). It makes that node faster (up to −20%) and gives extra
   items on gathering nodes (+0.1% a level, +9.8% at 99) or a chance to keep the materials on recipes (+0.1% a level
-  from 50, 5% at 99). The skill's level gives no extra items. A skill's average proficiency (0-100%) unlocks bonuses
-  for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
+  from 50, 5% at 99). The skill's level gives no extra items. A skill's overall proficiency (0-100%) is the
+  proficiency earned on its nodes, each counting up to an even share of 400 hours of work, so 100% takes about 400 hours
+  (less with speed boosts) in every skill, however many nodes it has, and needs every node; a node's own level goes on
+  to 99 past its share. It unlocks bonuses for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
   - Practitioner (40): claim it with a rank item another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.

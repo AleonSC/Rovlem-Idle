@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-21: Skill proficiency 100% takes 400 hours in every skill
+- Decision: a skill's overall proficiency reaches 100% after about 400 hours of work (at base speed), the same in every
+  skill. Built as an even share of that time per node: each node counts up to its share, so 100% needs every node but
+  not every node at 99 (node levels still go to 99 for their own bonuses).
+- Why: it took ~1,200 hours per node (13,000h for Woodcutting, 175,000h for Crafting), out of reach; the owner chose
+  "400h, same for every skill".
+- Rejected: scaling proficiency XP per node (would make node levels near-instant in big skills); a separate, flatter
+  proficiency curve.
+
 ## 2026-12-21: Fix the skill rules the audit found
 - Decision: fix the audit's seven rule findings: overtime spent while tending, Husbandry time counted twice and its
   Train daily filling itself, totem/potion XP without a charge, Construction proficiency capped by the shack repairs,

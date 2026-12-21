@@ -416,20 +416,47 @@ namespace Lemrov
         /// <summary>Levels where a step bonus unlocks (action time; keeping materials starts at 50).</summary>
         public static readonly int[] Milestones = { 25, 50, 75, 99 };
 
-        /// <summary>A skill's overall proficiency in percent: how far its nodes' proficiency levels are, on average, from 1
-        /// toward 99, rounded down (quest nodes and shack repairs don't count). 0 when fresh, 100 only once every node is 99. Separate from the
-        /// skill's own level.</summary>
+        /// <summary>Nodes that count toward a skill's overall proficiency (shack repairs are done once, so they don't).</summary>
+        public static bool CountsForSkill(NodeDef node) { return node.Repair == 0; }
+
+        /// <summary>Nodes of a skill that count toward its overall proficiency.</summary>
+        public static int CountingNodes(SkillDef def)
+        {
+            int n = 0;
+            foreach (var x in def.Nodes) if (CountsForSkill(x)) n++;
+            return n;
+        }
+
+        /// <summary>Proficiency XP one node adds to its skill's percent at most: its even share of
+        /// <see cref="GameRules.SkillProficiencyHours"/> of work, at the rate the node gives proficiency XP.</summary>
+        public static double NodeShare(SkillDef def, NodeDef node) { return NodeShare(node, CountingNodes(def)); }
+
+        static double NodeShare(NodeDef node, int counting)
+        {
+            if (counting == 0 || node.ActionSeconds <= 0) return 0;
+            return GameRules.SkillProficiencyHours * 3600.0 / counting * node.ProficiencyXpPerAction / node.ActionSeconds;
+        }
+
+        /// <summary>How much of its share a node has filled, 0-1.</summary>
+        public static double NodeShareFilled(SkillDef def, SkillState st, NodeDef node) { return Filled(st, node, CountingNodes(def)); }
+
+        static double Filled(SkillState st, NodeDef node, int counting)
+        {
+            double share = NodeShare(node, counting);
+            return share <= 0 || st == null ? 0 : Math.Min(1, st.GetProficiencyXp(node.Id) / share);
+        }
+
+        /// <summary>A skill's overall proficiency in percent, rounded down: the proficiency XP earned on its nodes, each
+        /// counting up to its share, over <see cref="GameRules.SkillProficiencyHours"/> of work spread over every node (the
+        /// same time in every skill, however many nodes it has). 0 when fresh, 100 once every node has its share. Separate
+        /// from the skill's own level and from each node's proficiency level.</summary>
         public static int SkillPercent(SkillDef def, SkillState st)
         {
-            long gained = 0;
-            int n = 0;
-            foreach (var node in def.Nodes)
-            {
-                if (node.Repair > 0) continue; // a shack repair is done once: it can never reach 99
-                gained += (st != null ? st.ProficiencyLevel(node.Id) : 1) - 1;
-                n++;
-            }
-            return n == 0 ? 0 : (int)(gained * 100 / (98L * n));
+            int n = CountingNodes(def);
+            if (n == 0) return 0;
+            double filled = 0;
+            foreach (var node in def.Nodes) if (CountsForSkill(node)) filled += Filled(st, node, n);
+            return (int)Math.Floor(filled * 100 / n + 1e-9);
         }
 
         /// <summary>Unlocks from a skill's overall proficiency (<see cref="SkillPercent"/>), lowest first (two can share a

@@ -486,7 +486,14 @@ namespace Lemrov
             if (amount <= 0) return;
             var s = State.Skill(skillId);
             int before = s.ProficiencyLevel(nodeId);
+            var def = Content.Skill(skillId);
+            var node = def != null ? def.Node(nodeId) : null;
+            // The skill's percent moves with XP, not only on a level-up: while this node is short of its share, a new
+            // percent may reach an unlock (cached speed and bonuses must see it).
+            bool counting = node != null && Proficiency.CountsForSkill(node) && Proficiency.NodeShareFilled(def, s, node) < 1;
+            int pct = counting ? SkillProficiency(skillId) : 0;
             s.ProficiencyXp[nodeId] = s.GetProficiencyXp(nodeId) + amount;
+            if (counting && Proficiency.SkillPercent(def, s) != pct) InvalidateStats();
             int after = s.ProficiencyLevel(nodeId);
             if (after <= before) return;
             InvalidateStats();

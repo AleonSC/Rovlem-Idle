@@ -262,7 +262,7 @@ namespace Lemrov.Unity.UI
                 profRow.Add(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency", "skill-prof-icon"));
                 profText = Ui.Text("", "skill-prof-text");
                 profRow.Add(profText);
-                HoverCard.Hint(profRow, "How far every " + skill.Name + " node is toward proficiency 99 (100% = all at 99). Reaching a step unlocks a bonus for the whole skill.");
+                HoverCard.Hint(profRow, "Proficiency earned on your " + skill.Name + " nodes, each counting up to its share (100% = about " + GameRules.SkillProficiencyHours + " hours of work, spread over every node). Reaching a step unlocks a bonus for the whole skill.");
                 col.Add(profRow);
             }
             if (styleProf)

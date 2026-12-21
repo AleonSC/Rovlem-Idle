@@ -253,6 +253,9 @@ namespace Lemrov
         public const double PreservePerProficiency = 0.001;
         /// <summary>Most a recipe's keep-materials chance can reach: at 100% materials would never run out.</summary>
         public const double PreserveCap = 0.8;
+        /// <summary>Hours of work (at base speed) that take a skill's overall proficiency to 100%, the same in every skill:
+        /// split evenly over its nodes, each counting up to its share (Proficiency.SkillPercent).</summary>
+        public const double SkillProficiencyHours = 400;
 
         // Recipe pace (ContentDb.RecipePace): a recipe that uses gathered materials takes this many times as long as
         // gathering its inputs at the best base node open at its level, so at base an hour of gathering feeds this many

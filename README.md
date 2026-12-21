@@ -60,8 +60,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (+0.1% a level, +9.8% at 99, see "Extra resources"); recipes: keep inputs from proficiency 50 (+0.1% a level, 5% at 99).
   The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
   every step from `Proficiency.Tree(node)`, reached ones lit and the next one highlighted.
-  A skill's overall proficiency is a percent (`Proficiency.SkillPercent`, cached as `Game.SkillProficiency`): how far its
-  nodes are toward 99 on average, 100% only with every node at 99. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
+  A skill's overall proficiency is a percent (`Proficiency.SkillPercent`, cached as `Game.SkillProficiency`): the
+  proficiency XP earned on its nodes, each counting up to its share (`Proficiency.NodeShare`: an even split of
+  `GameRules.SkillProficiencyHours`, 400 hours of work at base speed, so every skill takes the same time to 100% however
+  many nodes it has; shack repairs don't count). `Game.AddProficiencyXp` bumps `StatVersion` when the percent moves, so
+  the cached speed sees a new unlock at once. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
   speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`: +2% / +3% / +5% at 50 / 75 / 100%; two steps can
   share a percent). The skill header shows it under the xp bar; its button
   opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
