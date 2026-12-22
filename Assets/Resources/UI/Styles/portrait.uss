@@ -335,8 +335,10 @@
 .farm-scene .farm-plot:hover { opacity: 0.85; }
 .farm-scene .farm-plot.farm-plot-locked:hover { opacity: 1; }
 .farm-player { position: absolute; left: 0; bottom: 20px; }
-.farm-hand { position: absolute; bottom: 20px; }
-.farm-narrow > .farm-player, .farm-narrow .farm-hand { bottom: 34px; } /* phones: behind the plots */
+.farm-hand { position: absolute; bottom: 26px; } /* smaller than you, so a little further back */
+.farm-narrow > .farm-player { bottom: 28px; } /* phones: behind the plots */
+.farm-narrow .farm-hand { bottom: 34px; }
+.portrait .farm-scene > .scene-caption { left: auto; right: 54px; max-width: 60%; } /* clear of your head */
 .farm-ripe-fx { position: absolute; left: 0; top: 0; }
 .farm-plate {
     position: absolute; bottom: -16px; height: 20px; flex-direction: row; align-items: center; justify-content: center;
@@ -383,7 +385,7 @@
 .pen-caption > .farm-caption-text { font-size: 11px; -unity-font-style: bold; }
 .pen-caption > .pen-caption-gold { color: var(--gold-bright); }
 .pens-shown > .overtime-corner { display: none; }
-/* Farming's chores and Woodcutting (WorkScene.cs strip mode): everyone at 2x on the plots' ground line, each worker's swing on a plate under them (you have none). */
+/* Farming's chores, Woodcutting and Fishing (WorkScene.cs strip mode): on the plots' ground line, each worker's swing on a plate under them (you have none). */
 .chore-scene .scene-lane { bottom: 18px; }
 .chore-scene .scene-lane.lane-barred { padding-bottom: 0; }
 .chore-scene .scene-lane > .lane-bar { /* C# sets left and width */
@@ -400,7 +402,19 @@
 .chore-scene .level-ring { left: 48px; top: 48px; }
 .chore-scene .level-spark { left: 45px; top: 45px; }
 .chore-scene .level-pop { top: -30px; width: 96px; }
-/* Mining (WorkScene.cs, MineStrip.cs): the same, every plate with its ore and the seconds left. On a phone every other
+/* Woodcutting, Fishing, Foraging and Farming, close up: the 960x72 place at 3x (216px, its top and bottom cut off), you at 3x, workers at 2x further back. */
+.close-scene > .scene-daynight { top: auto; bottom: -21px; height: 216px; }
+.close-scene .scene-lane.lane-helper { bottom: 26px; }
+.close-scene .lane-main > .chore-target { width: 144px; }
+.close-scene .lane-main .scene-popup { top: 54px; } /* from the worker's frame: 144px for you, 96px for a worker */
+.close-scene .lane-main .scene-popup-xp { top: 74px; }
+.close-scene .lane-helper .scene-popup { top: 14px; }
+.close-scene .lane-helper .scene-popup-xp { top: 34px; }
+.close-scene .level-ring { left: 72px; top: 72px; }
+.close-scene .level-spark { left: 69px; top: 69px; }
+.close-scene .level-pop { top: 40px; width: 144px; }
+.portrait .chore-scene > .scene-caption { display: none; } /* it would cover your head */
+/* Mining (WorkScene.cs, MineStrip.cs): plates too, but everyone at 2x; every plate with its ore and the seconds left. On a phone every other
    miner stands a step back (C# "lane-back"), their plate still in line. */
 .mine-scene .scene-lane { bottom: 22px; }
 .mine-scene .scene-lane > .lane-bar { bottom: -18px; }

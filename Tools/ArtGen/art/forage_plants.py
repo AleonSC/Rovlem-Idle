@@ -248,7 +248,7 @@ def _toss(pid, k, item=None, weed=False):
     if k < 2:
         im.alpha_composite(item, (x0 + HAND[0] - 6, y0 + HAND[1] - 13))
         return im
-    end, n, up = (GROUND, 10, 40) if weed else (BACK, 9, 34)
+    end, n, up = (GROUND, 10, 24) if weed else (BACK, 9, 19)  # up: just clear of your head, or at 3x it leaves the scene
     u = min(1, (k - 1) / n)
     x = x0 + HAND[0] + (end[0] - HAND[0]) * u
     y = y0 + HAND[1] + (end[1] - HAND[1]) * u - up * math.sin(math.pi * min(1, u * .96))
