@@ -98,7 +98,7 @@ namespace Lemrov.Unity.UI
         VisualElement badge;
         /// <summary>The look shown: 0 plain (setting off), else a <see cref="LevelTier"/>; -1 before the first Refresh.</summary>
         int shownTier = -1;
-        /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
+        /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (<see cref="PageBackdrops"/>).</summary>
         VisualElement backdrop;
         /// <summary>Portrait's simple tall scene (Art/BackdropsPortrait), in place of the wide one (USS swaps them).</summary>
         VisualElement tallBackdrop;
@@ -570,7 +570,7 @@ namespace Lemrov.Unity.UI
             nodeArea = Ui.Div("row", "node-area");
             // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind the whole
             // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
-            // Settings.SkillBackdrops off: a plain panel (RefreshBackdrop).
+            // Settings.SkillBackdrops off, or a Background cosmetic worn (PageBackdrops): a plain panel (RefreshBackdrop).
             backdropPatron = game.State.Patron;
             backdropTex = Art.Load("Backdrops", BackdropId()) ?? Art.Load("Backdrops", skill.Id);
             // Fishing: empty water while you aren't fishing (Art/Underwater/empty); the spot's own water fades in when you start.
@@ -1145,10 +1145,10 @@ namespace Lemrov.Unity.UI
             return best != null ? SailingBackdrop.VesselOf(best) : "ferry";
         }
 
-        /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
+        /// <summary>Shows or hides the backdrop and the see-through cards as the setting or the worn background changes (change-only).</summary>
         void RefreshBackdrop()
         {
-            int on = backdrop != null && Settings.SkillBackdrops ? 1 : 0;
+            int on = backdrop != null && PageBackdrops.On ? 1 : 0;
             if (on == backdropShown) return;
             backdropShown = on;
             if (backdrop != null) Ui.Show(backdrop, on == 1);

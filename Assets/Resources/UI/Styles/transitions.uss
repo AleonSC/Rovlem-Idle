@@ -7,7 +7,7 @@
 .splash-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--bg-deep); }
 .splash-embers {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0.5;
-    background-color: var(--bg-ember); background-image: resource("Art/Backgrounds/bg_embers"); background-size: 128px 128px; background-repeat: repeat repeat;
+    background-color: var(--bg-ember); background-image: resource("Art/Ui/tile_embers"); background-size: 128px 128px; background-repeat: repeat repeat;
 }
 .splash-center { align-items: center; }
 .splash-title { flex-direction: row; }
@@ -32,7 +32,7 @@
 .door-right { right: 0; }
 .door-wall {
     position: absolute; top: 0; bottom: 0; width: 200%;
-    background-color: var(--bg-deep); background-image: resource("Art/Backgrounds/bg_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
+    background-color: var(--bg-deep); background-image: resource("Art/Ui/tile_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
     -unity-background-image-tint-color: var(--hero-wall-tint);
 }
 .door-left .door-wall { left: 0; }

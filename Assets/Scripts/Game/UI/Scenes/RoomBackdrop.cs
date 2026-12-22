@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A page's room in living light (Settings.LivingBackdrops with SkillBackdrops; Tools/ArtGen living_rooms.py): the
+    /// A page's room in living light (Settings.LivingBackdrops with <see cref="PageBackdrops"/>; Tools/ArtGen living_rooms.py): the
     /// Bank's vault and the Shop's general store, "&lt;id&gt;_living_&lt;look&gt;" and its upright "..._portrait" set,
     /// played by <see cref="LivingLooks"/> on a layer at the back of the page. While it shows, the page's root has the
     /// class "&lt;id&gt;-living" (looks in Styles/rooms.uss) and a strip left free at its foot, where the scene has its
@@ -60,7 +60,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Per frame while the page shows: shows and plays the room while its settings are on.</summary>
         public void Tick(bool portrait)
         {
-            bool want = Settings.LivingBackdrops && Settings.SkillBackdrops;
+            bool want = Settings.LivingBackdrops && PageBackdrops.On;
             var side = portrait ? tall : wide;
             if (want && !side.Tried) { side.Tried = true; side.Looks = LivingLooks.For(side.Host, id, side.Suffix); }
             want = want && side.Looks != null;

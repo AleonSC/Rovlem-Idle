@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A page's "living light" backdrop (Settings.LivingBackdrops with SkillBackdrops): the Reaper's Hall (Tools/ArtGen
+    /// A page's "living light" backdrop (Settings.LivingBackdrops with <see cref="PageBackdrops"/>): the Reaper's Hall (Tools/ArtGen
     /// living_hall.py, one loop) and the Trading Post (living_market.py, a loop per time of day through
     /// <see cref="LivingLooks"/>), upright in portrait. It shows at 60%, not a skill's 20%: the cards cover most of these
     /// pages. The page's cards (<see cref="Frost"/>) show it blurred, like frosted glass, lined up with the scene. With the
@@ -59,7 +59,7 @@ namespace Lemrov.Unity.UI
         public void Tick(bool open, bool portrait)
         {
             Side side = null;
-            if (open && Settings.LivingBackdrops && Settings.SkillBackdrops)
+            if (open && Settings.LivingBackdrops && PageBackdrops.On)
             {
                 side = portrait ? tall : wide;
                 if (!side.Tried) Load(side, portrait ? "_portrait" : "");

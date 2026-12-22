@@ -301,7 +301,7 @@ static partial class Tests
     }
 
     /// <summary>Samples are saved as what changed since the one before: nothing is lost, idle skills cost nothing, and
-    /// saves from before (v26, every skill in every sample) read the same.</summary>
+    /// saves from before (v27, every skill in every sample) read the same.</summary>
     static void HistoryPacked()
     {
         var g = new Game(content, GameState.CreateNew("h", "H", T0), new SystemRng(4));
@@ -331,7 +331,7 @@ static partial class Tests
         Check(((List<object>)rows[0]).Count == 4 + 2 * h.SkillIds.Count, "the first sample has every skill");
         Check(((List<object>)rows[5]).Count == 6 && ((List<object>)rows[20]).Count == 4, "then only the one trained, or none when idle");
 
-        // The same save as v26 wrote it.
+        // The same save as v27 wrote it.
         rows.Clear();
         foreach (var smp in h.Samples)
         {
@@ -339,9 +339,9 @@ static partial class Tests
             foreach (var x in smp.Xp) row.Add(Math.Round(x, 1));
             rows.Add(row);
         }
-        d["version"] = 26L;
+        d["version"] = 27L;
         var old = Json.Write(d);
-        Check(same(SaveSerializer.FromJson(old).History) == null, "a v26 save reads the same: " + same(SaveSerializer.FromJson(old).History));
+        Check(same(SaveSerializer.FromJson(old).History) == null, "a v27 save reads the same: " + same(SaveSerializer.FromJson(old).History));
         Check(SaveSerializer.ToJson(SaveSerializer.FromJson(old)).Length < old.Length, "and is written smaller");
     }
 

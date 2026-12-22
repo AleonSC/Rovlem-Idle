@@ -91,7 +91,7 @@ static partial class Tests
         Run("Fights left on food estimate", FoodFightsEstimate);
         Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
-        Run("Stats history: saved as changes, v26 saves read the same", HistoryPacked);
+        Run("Stats history: saved as changes, v27 saves read the same", HistoryPacked);
         Run("Combat: a fight that can't start leaves your gear on", FailedFightKeepsGear);
         Run("Cartography: the survey target is the nearest tile in reach", CartographyTargets);
         Run("Wiki: item tooltips", ItemTips);
@@ -222,6 +222,7 @@ static partial class Tests
         Run("Character look: pick, reset, save, bad data", CharacterLookRules);
         Run("Colour scheme: free wheel picks, presets, save, contrast", ThemeColorRules);
         Run("Colour scheme: v16 paid themes are refunded and become colours", FreeThemesMigration);
+        Run("Cosmetics: v26 button looks are refunded, the worn outfit and weapon kept", ButtonLooksMigration);
         Run("Colour scheme: generated USS is current", ThemeColorsUss);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);
