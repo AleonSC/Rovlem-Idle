@@ -16,6 +16,11 @@ Entry format:
 - Decision: Woodcutting's animation bar takes the farm strips' look: a place per tree at 2x pixels in the game's time of day, plates under the crew, and a tall tree with a deepening notch that falls on the 5th cut.
 - Why: the owner asked for "a similar style for the woodcutting animation bar" after the farm chores, then approved the mockup ("Build it in game").
 
+## 2026-12-22: Floating hands, new outfits and weapons (mockups/floating-hands)
+- Decision: the player loses the arms for big floating hands (thumb and fingers), with all eleven outfits and the six look weapons redrawn pixel by pixel. Workers and townsfolk keep their look for now.
+- Why: the owner asked "what if the characters didnt have arms and just had floating hands?", then for hands that look "more like hands", better weapons and redone outfits, and picked from the mockup ("Build with big hands").
+- Rejected: arms with new hands, floating hands with short wrists, small and round hands. Replaces the arms of the entry below on the same day.
+
 ## 2026-12-22: Each farm chore has its own bar (mockups/farm-chores)
 - Decision: the seven chores take the plot strip's look, each at its own place with its own motion, and a plate with their progress under you and each worker.
 - Why: the owner asked for "animation bars for the other farming actions" after approving the plot strip, then approved the mockup ("Build it in game").
@@ -54,6 +59,11 @@ Entry format:
 - Decision: the Questing page, which had no backdrop, shows a guild hall loop (mockups/questing-living) behind the quest list and quest with Living light backdrops on; off, the page stays as it was.
 - Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
 - Rejected: none given.
+
+## 2026-12-22: Equipment box gradient in Combat, Devotion, the altar and the Bank
+- Decision: monster cards, the loadout bar, ability tiles, god, offering and altar cards, bank slots and the bank's item card get the gradient; bank slots a step darker, as there are many.
+- Why: the owner asked where else it fits, then picked the first three groups offered ("do 1-3").
+- Rejected: none given (collections, tasks and quests, the Reaper's store, and Home, Statistics and Queue were offered for later).
 
 ## 2026-12-22: Equipment box gradient on skill nodes
 - Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.

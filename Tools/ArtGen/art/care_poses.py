@@ -19,6 +19,8 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
     idle: frame 0 with nothing flying."""
     skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
     wood = hexc("#7a5130")
+    if verb == "groom":
+        body = arms.nearer(body, cloth, 4)
 
     def arm_to(c, hx, hy):
         arms.arm(c, [(0.36, 0.60 + b), (hx, hy)], skin, cloth)
@@ -81,7 +83,7 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
         if idle:
             reach, fx = 0.16, 0
         hx, hy = 0.36 + reach, 0.70 + b
-        arm_to(c, hx, hy)
+        arm_to(c, hx, hy - 0.03 if arms.floats(cloth) else hy)
         c.rect(hx - 0.02, hy - 0.05, hx + 0.12, hy - 0.01, wood)  # brush back
         c.rect(hx - 0.02, hy - 0.05, hx + 0.12, hy - 0.035, shade(wood, 1.3))
         c.rect(hx + 0.03, hy - 0.05, hx + 0.05, hy - 0.01, steel)  # band

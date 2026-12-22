@@ -364,19 +364,91 @@ namespace Lemrov.Unity.UI
                 p.SetPortrait(portrait);
             }
             freshUnlocks.Remove(key); // its new nodes are seen now
-            if (shown != null && shown != p) shown.OnHide();
-            if (shown != null) shown.Root.RemoveFromHierarchy();
+            var old = shown;
+            if (old != null && old != p) old.OnHide();
             shown = p;
             shownKey = key;
             if (GearSetOf(key) != null) game.NoteGearSet(key == CombatKey ? game.CombatSet : key); // any combat set opens as the current style's
-            content.Add(p.Root);
-            p.OnShow();
+            SwapPage(old, p);
             foreach (var n in navItems) n.SetSelected(n.Key == key);
             queueButton.EnableInClassList("selected", key == QueueKey);
             foreach (var kv in panelIcons) kv.Value.EnableInClassList("selected", kv.Key == key);
             // The Skills tab shows the last skill opened.
             if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));
             foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(key));
+        }
+
+        // A page switch: the page still on screen while the new one gets ready unseen over it (null: none under way).
+        Panel leaving;
+        int swapFrame, swapTries;
+        const int SwapMaxTries = 5;
+
+        /// <summary>Puts <paramref name="p"/> on screen in place of <paramref name="old"/> without showing it half built: art
+        /// placed from its page's size (backdrop loops, card blurs, lanes) is only right one layout pass after the page is
+        /// added, and loading that art can hold a frame for a while. So the old page stays up while the new one loads and
+        /// is laid out over it, unseen; <see cref="FinishSwap"/> shows it on the next frame's Refresh.</summary>
+        void SwapPage(Panel old, Panel p)
+        {
+            if (old == p) // picked again (perhaps still getting ready): it stays where it is
+            {
+                p.OnShow();
+                return;
+            }
+            if (leaving != null) { ClearSwap(old.Root); old.Root.RemoveFromHierarchy(); old = leaving; } // switched twice in a frame
+            if (old == p) // and back to the page still on screen
+            {
+                leaving = null;
+                p.OnShow();
+                return;
+            }
+            var at = old != null ? old.Root.layout : new Rect();
+            if (old == null || !(at.width > 0) || !(at.height > 0)) // nothing on screen to hold
+            {
+                leaving = null;
+                if (old != null) old.Root.RemoveFromHierarchy();
+                content.Add(p.Root);
+                p.OnShow();
+                return;
+            }
+            leaving = old;
+            swapFrame = Time.frameCount;
+            swapTries = 0;
+            var s = p.Root.style; // exactly over the old page, so taking its place moves nothing
+            s.position = Position.Absolute;
+            s.left = at.x;
+            s.top = at.y;
+            s.width = at.width;
+            s.height = at.height;
+            s.opacity = 0f;
+            content.Add(p.Root);
+            p.OnShow();
+            try { p.Refresh(); } catch (System.Exception e) { UiRoot.Report(e); } // builds and loads what it shows, before the layout pass
+        }
+
+        /// <summary>After the shown page's Refresh: once that ran on a finished layout, it takes the old page's place.</summary>
+        void StepSwap()
+        {
+            if (leaving == null || Time.frameCount == swapFrame) return;
+            if (shown.Root.layout.width > 0 || ++swapTries >= SwapMaxTries) FinishSwap();
+        }
+
+        void FinishSwap()
+        {
+            if (leaving == null) return;
+            leaving.Root.RemoveFromHierarchy();
+            leaving = null;
+            ClearSwap(shown.Root);
+        }
+
+        static void ClearSwap(VisualElement root)
+        {
+            var s = root.style;
+            s.position = StyleKeyword.Null;
+            s.left = StyleKeyword.Null;
+            s.top = StyleKeyword.Null;
+            s.width = StyleKeyword.Null;
+            s.height = StyleKeyword.Null;
+            s.opacity = new StyleFloat(StyleKeyword.Null);
         }
 
         /// <summary>Atop the sidebar, under the profile: the action queue as a button (icon, "QUEUE", then the time left
