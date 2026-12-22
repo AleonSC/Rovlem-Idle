@@ -95,6 +95,9 @@ namespace Lemrov.Unity.UI
         bool loop;
         Action onDone;
         Sprite shown;
+        const int FadeRows = 8;
+        /// <summary><see cref="FadeTop"/>: hidden above this height (element px), then fading in over this many; 0: off.</summary>
+        float fadeCut, fadeOver;
 
         public Clip Current { get { return clip; } }
 
@@ -123,6 +126,7 @@ namespace Lemrov.Unity.UI
         {
             clip = null;
             shown = null;
+            if (fadeOver > 0f) MarkDirtyRepaint();
             onDone = null;
             fps = 0;
             style.backgroundImage = new StyleBackground(StyleKeyword.None);
@@ -171,11 +175,55 @@ namespace Lemrov.Unity.UI
             ShowFrame(i);
         }
 
+        /// <summary>Hides the frame above <paramref name="cut"/> (element px from its top) and fades it in over the next
+        /// <paramref name="over"/> px; 0 or less: no fade. For a scene whose host crops its top. A background image can't
+        /// fade along an edge, so while on, the frame is drawn as a mesh with see-through corners.</summary>
+        public void FadeTop(float cut, float over)
+        {
+            if (over < 1f) cut = over = 0f;
+            if (cut == fadeCut && over == fadeOver) return;
+            bool was = fadeOver > 0f, on = over > 0f;
+            fadeCut = cut;
+            fadeOver = over;
+            if (on != was)
+            {
+                if (on) generateVisualContent += DrawFaded; else generateVisualContent -= DrawFaded;
+                style.backgroundImage = on || shown == null ? new StyleBackground(StyleKeyword.None) : new StyleBackground(shown);
+            }
+            MarkDirtyRepaint();
+        }
+
+        void DrawFaded(MeshGenerationContext ctx)
+        {
+            float w = contentRect.width, h = contentRect.height;
+            if (shown == null || float.IsNaN(w) || float.IsNaN(h) || w <= 0f || h <= 0f || fadeCut >= h) return;
+            var tex = shown.texture;
+            var r = shown.rect;
+            var mesh = ctx.Allocate((FadeRows + 2) * 2, (FadeRows + 1) * 6, tex);
+            var uv = mesh.uvRegion;
+            for (int i = 0; i <= FadeRows + 1; i++) // rows down the fade, then the foot
+            {
+                float t = Mathf.Min(1f, (float)i / FadeRows);
+                float y = i > FadeRows ? h : Mathf.Clamp(fadeCut + fadeOver * t, 0f, h);
+                float v = uv.y + (r.yMax - r.height * y / h) / tex.height * uv.height; // textures count up from the bottom
+                var tint = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * t * t * (3f - 2f * t)));
+                mesh.SetNextVertex(new Vertex { position = new Vector3(0f, y, Vertex.nearZ), tint = tint, uv = new Vector2(uv.x + r.xMin / tex.width * uv.width, v) });
+                mesh.SetNextVertex(new Vertex { position = new Vector3(w, y, Vertex.nearZ), tint = tint, uv = new Vector2(uv.x + r.xMax / tex.width * uv.width, v) });
+            }
+            for (int i = 0; i <= FadeRows; i++)
+            {
+                int a = i * 2; // the row's left corner; its right one, then the next row's two, follow (clockwise)
+                mesh.SetNextIndex((ushort)a); mesh.SetNextIndex((ushort)(a + 1)); mesh.SetNextIndex((ushort)(a + 3));
+                mesh.SetNextIndex((ushort)a); mesh.SetNextIndex((ushort)(a + 3)); mesh.SetNextIndex((ushort)(a + 2));
+            }
+        }
+
         void ShowFrame(int i)
         {
             var s = clip.Frames[i];
             if (s == shown) return;
             shown = s;
+            if (fadeOver > 0f) { MarkDirtyRepaint(); return; }
             style.backgroundImage = new StyleBackground(s);
         }
     }

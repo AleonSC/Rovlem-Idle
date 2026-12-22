@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: The title screen shows the new skill scenes
+- Decision: the title screen plays the same scenes as the skill pages for Woodcutting, Fishing, Mining and farming chores, instead of the older small clips that were kept for it.
+- Why: the owner noticed "the main menu still uses the old action animations for skills with updated looks".
+
+## 2026-12-22: Faster art check
+- Decision: CI skips the art check when it already passed on the same art and generator, and the generator draws on every core when it does run.
+- Why: not given ("Build faster check", from the art efficiency audit). It took 4-8 minutes on every push, art changed or not.
+
+## 2026-12-22: Compress the dimmed animated backdrops, on phones only
+- Decision: on Android and iOS the living light and combat style backdrops shown at 20-45% strength are compressed to a quarter of the memory. Loops at full strength (fight bars, the Daily tasks hall) and everything on PC stay pixel-exact.
+- Why: not given; picked "Phones only" after an art efficiency audit and a side-by-side page. Phones are where memory is short, and the PC format showed the clearer flaws.
+- Rejected: compressing on PC too.
+
 ## 2026-12-22: Husbandry's scene in the farm strips' style (mockups/pen-strip)
 - Decision: the scene shows the open pen as paddocks with your animals living in them, a place per pen, and a plate per slot that says what the animal needs. Barn chores keep their scene.
 - Why: the owner asked for "a living plot strip for husbandry", then approved the mockup ("Build it in game").
@@ -40,6 +53,10 @@ Entry format:
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).
 - Rejected: the side-view preview and the character column beside the cosmetics.
+
+## 2026-12-22: Daily tasks' guild hall sits like a skill backdrop
+- Decision: the guild hall stops short of the page's sides and fades at the top and bottom, as the skill backdrops do. It stays at full strength (theirs are dimmed).
+- Why: the owner asked for it to "share the properties of skill backgrounds where the sides dont touch the edges and the top and bottom are faded".
 
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.

@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Title screen: an adventurer who was woodcutting, fishing, mining or doing farming chores now shows in the new scenes: the living place at the time of day, the tall tree that takes a notch a cut and falls on the 5th, the cast line, the creel that fills, and the living mine whose rock crumbles on the 5th hit
+- Phones: the dimmed animated (living light) backdrops now take a quarter of the memory, about 3 MB a scene instead of 12. Their colours shift very slightly; the fight bars, the Daily tasks hall and everything on PC look exactly as before
 - Husbandry: the scene above your pens is now the pen itself. Every animal lives in its own paddock at the pen's own place (a farmyard, a hill pasture, an open range, a nursery), wanders, eats at its trough, gets muddy and sleeps at night. The plate under each shows its happiness and three needs, and says FEED, PLAY or GROOM when one runs low: click to do it. Clicking an empty paddock picks an animal. At a harvest the produce pops off each animal, and a baby turns up in the nest. Barn chores keep their scene
 - Husbandry: starting to tend an animal opens its pen's tab
 - Shop: the title strips (Farming, Husbandry... and the Skills tab's columns) use only the dark end of the gradient, so they stand apart from the boxes under them
@@ -16,6 +18,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Farming: the plots and all seven chores are zoomed in the same way: you, the plots and the farm are larger, with farmhands smaller behind. During chores you start in the middle. On phones the five plots keep their size so they still fit side by side
 - Woodcutting: the "+n" logs and xp pop-ups show again (they were rising above the top of the scene)
 - Appearance is one big window with two tabs, Character and UI, and always opens on Character. Your character now faces you in a much larger preview that changes as you pick, with bigger colours, outfits and weapons beside it, all on screen without scrolling (phones still scroll). Colours, frames, backgrounds, buttons and cursors are under UI
+- Daily tasks with living light backdrops on: the guild hall behind the page now sits like the skill backdrops. It stops short of the sides instead of running to the edges, and fades out at the top and bottom, upright on a phone too
 - Woodcutting, Fishing and farming chores: the "YOU" bar under your character in the scene is gone. Hired workers keep theirs
 - Mining: the new mine is zoomed in like Woodcutting, Fishing and Farming: you stand large in the middle and shift over as workers join, who are smaller and a little further back. On phones a big crew stands in one row, and their plates show just the ore
 - Mining: the scene above the rocks is now a living mine in the style of the farm's plot strip: swaying, flickering lanterns, side tunnels, drips into puddles, dust and an ore cart rolling past behind the crew, with the ore you're mining in the wall (gems and the late ores glow). You're drawn at the workers' size, and a plate under each hired worker shows the ore, the seconds left and their own swing. On phones a big crew stands in two rows

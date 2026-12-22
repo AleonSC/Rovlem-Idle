@@ -35,6 +35,9 @@ namespace Lemrov.Unity.UI
             return Art.Load("MineStrip", "lamp") != null ? new MineStrip(host) : null;
         }
 
+        /// <summary>Whether a rock has its wall drawn.</summary>
+        public static bool Has(string rockId) { return Art.Load("MineStrip", rockId) != null; }
+
         MineStrip(VisualElement host)
         {
             this.host = host;
