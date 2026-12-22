@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Woodcutting's trees each get a fancy place, at 45%
+- Decision: build the 11 redrawn scenes behind the tree list (`mockups/tree-scenes-fancy`) as shown, at 45% strength
+  (option B: the cards' own frosted glass stays at 20%).
+- Why: the owner asked for the tree backgrounds to be made fancy; no reason given for the brightness (Claude had
+  recommended 45%, as 20% hid most of the new detail).
+- Rejected: keeping them at 20% (option A).
+
 ## 2026-12-22: The Bank is a vault and the Shop a general store (mockups/bank-shop-living)
 - Decision: build both mockups: living light rooms behind the two pages, which keep their layouts. The bank's grid stands in an iron rack with gold and chests below it; the shop's tabs hang from an awning, its sections sit on shelves, and a counter runs along the bottom. Shown only with living light backdrops on.
 - Why: the owner asked for "nice backgrounds" for the bank and shop that "make sense and mostly keep their forms", then approved the mockup ("Build both in game").

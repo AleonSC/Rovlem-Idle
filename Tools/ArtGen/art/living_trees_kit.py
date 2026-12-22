@@ -1,23 +1,21 @@
-"""Kit for scenes.py: trees big enough to have branches, bark and leaves, and the frame (light, bloom, water, dither).
-The canvas is the game's node backdrop, 432x150; noise, terrain and pens are the combat areas' (art/living_combat.py)."""
+"""Kit for living_trees.py: trees big enough to have branches, bark and leaves, and the frame (light, bloom, water, dither).
+The canvas is the node backdrop, 432x150; noise, terrain and pens are the combat areas' (living_combat.py), which draw on
+its V: living_trees.frames sets that to this canvas and puts it back.
+Only + - * / sqrt floor on numpy arrays, so the art check matches on any CPU (dsin, datan2, dexp for the rest)."""
 
 import math
-import os
 import random
-import sys
 from functools import lru_cache
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "Tools", "ArtGen"))
-from art import living_combat as lc  # noqa: E402
-from art.living_combat import V, Over, Pen, arr, c, fbm, flow, noise, peaks, ridge, sin, smooth  # noqa: E402,F401
-from art.living_combat_scenes import clouds, disc, mist  # noqa: E402,F401
+from . import living_combat as lc
+from .backdrop_kit import FEATHER
+from .living_combat import V, Over, Pen, arr, c, dexp, fbm, flow, noise, peaks, ridge, sin, smooth  # noqa: F401
+from .living_combat_scenes import clouds, disc, mist  # noqa: F401
 
 W, H, TAU, N, FPS, LEVELS = 432, 150, math.tau, 48, 12, 15
-V.use(1, W, H, 0, 0)
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float64)
 IY, IX = np.mgrid[0:H, 0:W]
 WATER = (1, 2, 3)  # painted where the water is: frame() puts the reflection there
@@ -367,7 +365,7 @@ class Scene:
 
 
 def feather(img):
-    e = np.clip(np.minimum(np.minimum(XX, YY), np.minimum(W - 1 - XX, H - 1 - YY)) / 18, 0, 1)
+    e = np.clip(np.minimum(np.minimum(XX, YY), np.minimum(W - 1 - XX, H - 1 - YY)) / FEATHER, 0, 1)
     img = img.convert("RGBA")
     img.putalpha(Image.fromarray(((e * e * (3 - 2 * e)) * 255).astype(np.uint8)))
     return img

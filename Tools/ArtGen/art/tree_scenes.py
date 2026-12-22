@@ -1,5 +1,5 @@
-"""Woodcutting's scenes: the forest behind the node list (backdrops.py) and, for every tree, its own forest behind the
-node list (Art/TreeBackdrops/<tree>, shown while you chop it) and behind the work scene (Anim/bg_<tree>, anim.py).
+"""Woodcutting's scenes: the forest behind the node list (backdrops.py, "woodcutting") and, for every tree, its own
+forest in the profile (Anim/bg_<tree>, anim.py). A tree's place behind the node list while you chop it is living_trees.py.
 Each tree's look is a theme in THEMES; a new tree needs one (CONTENT_RULES.md) and a DayLight.SpecFor entry for its
 bar's sky (DayLight.cs)."""
 

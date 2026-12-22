@@ -1,19 +1,21 @@
-"""Mockup: the trees' scenes behind the node list, redrawn as places (scenes.py, kit.py). Writes the sheet, a loop per
+"""Mockup: the trees' scenes behind the node list, redrawn as places (built since: art/living_trees.py). Writes the sheet, a loop per
 tree, preview.html and the pictures page.html needs. Run: python3 mockups/tree-scenes-fancy/make.py, then node shot.js."""
 
 import os
 import sys
 from multiprocessing import Pool
 
-from PIL import ImageDraw, ImageFont
-
-import scenes
-from kit import FPS, H, N, ROOT, W, Image, feather
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "Tools", "ArtGen"))
+from art import living_trees as scenes  # noqa: E402 (built: the scenes live there now)
+from art.living_trees_kit import FPS, H, N, W  # noqa: E402
+
 ART = os.path.join(ROOT, "Assets", "Resources", "Art")
 BG = (18, 16, 14)
-STILL = 18
+STILL = scenes.STILL
 
 
 def flat(im):
@@ -23,16 +25,15 @@ def flat(im):
 
 
 def one(key):
-    s = scenes.SCENES[key][1](key)
-    fr = [s.frame(i / N) for i in range(N)]
-    f = [flat(feather(a)) for a in fr]
+    fr = scenes.frames(key)
+    f = [flat(a) for a in fr]
     strip = Image.new("RGB", (W, H * 6))
     for i in range(6):
         strip.paste(f[i * 8], (0, H * i))
     pal = strip.quantize(200, dither=Image.Dither.NONE)
     q = [a.quantize(palette=pal, dither=Image.Dither.NONE) for a in f]
     q[0].save(os.path.join(HERE, key + ".gif"), save_all=True, append_images=q[1:], duration=1000 // FPS, loop=0, disposal=1)
-    feather(fr[STILL]).save(os.path.join(HERE, key + ".png"))
+    fr[STILL].save(os.path.join(HERE, key + ".png"))
     return key, fr[STILL]
 
 
@@ -49,7 +50,7 @@ def main():
         y = pad + row * (H * 2 + pad)
         old = Image.open(os.path.join(ART, "TreeBackdrops", key + ".png")).convert("RGBA")
         sheet.paste(flat(old).resize((W * 2, H * 2), 0), (pad, y))
-        sheet.paste(flat(feather(im)).resize((W * 2, H * 2), 0), (pad * 2 + W * 2, y))
+        sheet.paste(flat(im).resize((W * 2, H * 2), 0), (pad * 2 + W * 2, y))
         html.append('<h2>%s</h2><p>%s</p><img alt="" src="%s.gif">' % (scenes.SCENES[key][0].upper(), scenes.SCENES[key][1].__doc__.strip(), key))
     sheet.save(os.path.join(HERE, "0-today-vs-new.png"), optimize=True)
     with open(os.path.join(HERE, "preview.html"), "w") as f:
