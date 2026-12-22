@@ -455,6 +455,18 @@ static partial class Tests
             else if (File.Exists(mark)) // 56 px frames against the thief's 48
                 Check(PngWidth(mark) / 56 == PngWidth(thief) / 48, n.Id + ": its work clip has the thief clip's frames");
         }
+        // Husbandry's barn chores (barn_strip.py, barn_poses.py; WorkScene.cs strip mode): the place at every look, the worker's
+        // motion, and the job's five stages of 40 frames, 20 to a row of 90 x 48 px.
+        foreach (var n in content.Skill("husbandry").Nodes)
+        {
+            if (n.Animal) continue;
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt");
+            foreach (var clip in new[] { "player_" + n.Id + "_strip", "player_" + n.Id + "_strip_idle", n.Id + "_burst", n.Id + "_job" })
+                if (!File.Exists(art + "Anim/" + clip + ".png")) missing.Add("Anim/" + clip);
+            string job = art + "Anim/" + n.Id + "_job.png";
+            if (File.Exists(job)) Check(PngWidth(job) == 20 * 90, n.Id + ": its job sheet is 20 frames of 90 px wide");
+        }
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {

@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_shear_sheep_living_day.
+scene 960 72
+loop farmstrip_shear_sheep_day 0 0 12 1 1
+loop farmstrip_shear_sheep_day_0 271 38 12 24 24
+loop farmstrip_shear_sheep_day_1 291 41 12 24 24
+loop farmstrip_shear_sheep_day_2 311 38 12 24 24
+loop farmstrip_shear_sheep_day_3 326 41 12 24 24
+loop farmstrip_shear_sheep_day_4 346 38 12 24 24
+loop farmstrip_shear_sheep_day_5 361 25 12 24 24
+loop farmstrip_shear_sheep_day_6 535 38 12 24 24
+loop farmstrip_shear_sheep_day_7 556 41 12 24 24
+loop farmstrip_shear_sheep_day_8 577 25 12 24 24
+loop farmstrip_shear_sheep_day_9 672 41 12 24 24
+loop farmstrip_shear_sheep_day_10 688 38 12 24 24
