@@ -1072,6 +1072,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
     Per recipe, all made from the item's own sprite: `<recipe>_work` (the piece on the bench in 5 parts of the progress), `_find` (it hops into the crate) and
     `_creel` (the crate, 0-5 pieces). The title screen shows the same (`MenuScene`); `_idle`, `_hit` and `player_craft` are the fallback.
+    Devotion: strip mode too, as close up, at the patron god's shrine whatever is burned (`art/shrine_strip.py` on `thief_strip.py`'s kit, "farmstrip_shrine_<god>",
+    "none" before there is one; `WorkScene.SyncShrine` follows a change). `art/rite_poses.py`: the worker (`player_pyre`, the censer in the tool's metal; `player_incense`),
+    `<node>_job` (26 hand frames of 90 x 48 px, a row per go done, 0-5), and what `RiteFx.cs` lays over it for each worker: `<node>_fire` (by the clock, never tinted by
+    the hour), `answer_<god>` (the flare in their colour, and the sign on the fifth), `offer_<item>` (the offering burned next, `Devotion.Offering`: held, then thrown) and
+    `rite_light` (the fire's light, stronger after dark: `FarmStripSky.FireGlow`). A finished rite stands `RiteFx.Linger` seconds. `MenuScene` shows the same from
+    `ProfileSummary.ActivityGod` and `ActivityOffering`. `player_pray` and the small clips are the fallback.
     Foraging: strip mode too, as close up, each plant its own place (`art/forage_strip.py`, "farmstrip_<plant>"). The plant (`art/forage_plants.py`) is a tall
     target like a tree: `<plant>_tall` (0-4 picked), `_sway<n>` at rest, `_shake<n>`, every 5th pick `_fell` (bare), `_stump`, `_grow`. `_find` is the pick
     flying from the fist into the basket on the worker's back (`_creel`, 0-5 of the real item, drawn behind them), `_weed` a weed thrown past it,

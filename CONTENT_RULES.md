@@ -412,7 +412,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       light, flames, window sky, statue, hangings, floor props) that makes `Backdrops/devotion_<id>`. It shows behind
       the node list while the god is your patron. The same theme makes the statue's pulsing glow
       (`BackdropGlow/devotion_<id>`). `ContentWiredIn` checks both exist.
-- [ ] A new pyre: a row in `pyres` (log, `Scale`), a wood in `PYRE_WOODS` (sprite and scene clips).
+- [ ] Work scene: their shrine, a function in `PLACES` (`Tools/ArtGen/art/shrine_strip.py`); in `art/rite_poses.py` their colour in
+      `FLASH` (the same in `RiteFx.Flash`, `Game/UI/Scenes/RiteFx.cs`) and every item they take in `OFFERINGS`. A new offering
+      for an old god needs its line in `OFFERINGS` too. `ContentWiredIn` checks all of it.
+- [ ] A new pyre: a row in `pyres` (log, `Scale`), a wood in `PYRE_WOODS` (sprite and scene clips). A new incense: its colours in `INCENSE`
+      (both in `art/devotion.py`; the work scene is drawn from them).
 
 ## Tutorial
 - [ ] `ContentDb.TutorialContent`: steps via `TStep(...)` (id, objective, button, the sidebar key it opens, coins,

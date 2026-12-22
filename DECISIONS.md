@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Devotion's scene is a living shrine per god (mockups/devotion-strip)
+- Decision: build the mockup: the place follows the patron god, not the pyre. Laying a log, swinging the censer and throwing on the offering; the fire grows over five burns and the god answers on the fifth. Incense is made at a stone bench there. As close up as the other scenes.
+- Why: the owner asked for Devotion's bar "to match the recent upgrades", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Crafting's scene is one living workshop (mockups/craft-strip)
 - Decision: build the mockup: one workshop for every recipe, following the time of day, where only the bench work changes (wood, jewellery, leather, cloth, clay, glass). The piece takes shape on the bench and hops into a crate. As close up as the other scenes.
 - Why: the owner: "since its just crafting it can be in a single workshop and not need many area changes, if any", then approved the mockup ("build it and merge").

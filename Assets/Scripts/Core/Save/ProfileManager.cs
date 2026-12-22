@@ -23,6 +23,8 @@ namespace Lemrov.Save
         public int ActivityCare = -1;
         public string ActivityTool;
         public int ActivityCrew = 1;
+        /// <summary>Devotion: the patron (null: none), whose shrine the title screen shows, and what their pyre burns.</summary>
+        public string ActivityGod, ActivityOffering;
         /// <summary>Highest-levelled skills above their starting level, best first (at most <see cref="ProfileManager.TopSkillCount"/>).</summary>
         public List<SkillLevel> TopSkills = new List<SkillLevel>();
         /// <summary>The character's outfit, weapon and colours (the title screen draws each adventurer in them).</summary>
@@ -453,7 +455,7 @@ namespace Lemrov.Save
 
         ProfileSummary Summarize(GameState s)
         {
-            string activity = null, skillId = null, nodeId = null, tool = null;
+            string activity = null, skillId = null, nodeId = null, tool = null, god = null, offering = null;
             int care = -1, crew = 1;
             var a = s.CurrentAction;
             if (a != null && a.Kind == ActionSave.KindSkill)
@@ -467,6 +469,8 @@ namespace Lemrov.Save
                     var b = SkillBoosts.Of(content, s, a.SkillId);
                     tool = b.ToolMaterial;
                     crew = b.Crew;
+                    var patron = a.SkillId == Devotion.SkillId ? Devotion.Patron(content, s) : null;
+                    if (patron != null) { god = patron.Id; var o = Devotion.Offering(s, patron); offering = o != null ? o.ItemId : null; }
                 }
             }
             else if (a != null && a.Kind == ActionSave.KindCombat)
@@ -488,6 +492,8 @@ namespace Lemrov.Save
                 ActivityCare = care,
                 ActivityTool = tool,
                 ActivityCrew = crew,
+                ActivityGod = god,
+                ActivityOffering = offering,
                 TopSkills = TopSkills(s, content),
                 Look = s.Look.Clone(),
             };
@@ -535,9 +541,10 @@ namespace Lemrov.Save
                     var skills = Json.GetArray(e, "skills");
                     // Indexes from before top skills were stored: read them from the profile once.
                     // Indexes from before activity ids were stored: same, when there is an activity to place.
-                    // Indexes from before looks were stored: same. And from before the scene's care, tool and crew were.
+                    // Indexes from before looks were stored: same. And from before the scene's care, tool and crew were, or Devotion's god.
                     if (skills == null || (Json.GetString(e, "activity") != null && !e.ContainsKey("askill")) || !e.ContainsKey("look")
-                        || (Json.GetString(e, "askill") != null && !e.ContainsKey("acrew")))
+                        || (Json.GetString(e, "askill") != null && !e.ContainsKey("acrew"))
+                        || (Json.GetString(e, "askill") == Devotion.SkillId && !e.ContainsKey("agod")))
                     { AddFromFile(ProfilePrefix + id); continue; }
                     var sum = new ProfileSummary
                     {
@@ -553,6 +560,8 @@ namespace Lemrov.Save
                         ActivityCare = Json.GetInt(e, "acare", -1),
                         ActivityTool = Json.GetString(e, "atool"),
                         ActivityCrew = Json.GetInt(e, "acrew", 1),
+                        ActivityGod = Json.GetString(e, "agod"),
+                        ActivityOffering = Json.GetString(e, "aoffer"),
                         Look = CharacterLook.FromJson(Json.GetObject(e, "look")),
                     };
                     foreach (var so in skills)
@@ -607,7 +616,8 @@ namespace Lemrov.Save
                     { "id", s.Id }, { "name", s.Name }, { "created", s.CreatedUtc.Ticks }, { "saved", s.LastSavedUtc.Ticks },
                     { "play", s.PlayTimeSeconds }, { "total", (long)s.TotalLevel }, { "activity", s.Activity },
                     { "askill", s.ActivitySkillId }, { "anode", s.ActivityNodeId }, { "acare", (long)s.ActivityCare },
-                    { "atool", s.ActivityTool }, { "acrew", (long)s.ActivityCrew }, { "skills", skills },
+                    { "atool", s.ActivityTool }, { "acrew", (long)s.ActivityCrew },
+                    { "agod", s.ActivityGod }, { "aoffer", s.ActivityOffering }, { "skills", skills },
                     { "look", s.Look.ToJson() },
                 });
             }

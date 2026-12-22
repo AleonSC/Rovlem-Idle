@@ -53,6 +53,8 @@ namespace Lemrov.Unity.UI
     /// And Crafting (mockups/craft-strip, art/craft_strip.py, craft_bench.py), every recipe in the one workshop: the hands loop by the clock
     /// (a totem can take minutes) while the piece takes shape over the action ("&lt;recipe&gt;_work"), and done it hops ("_find")
     /// into the crate beside the bench ("_creel").
+    /// And Devotion (mockups/devotion-strip, art/shrine_strip.py, rite_poses.py), at your patron god's shrine whatever is burned: a rite of
+    /// five goes ("&lt;node&gt;_job", with the hands), its fire, offering and the god's answer on their own layers (<see cref="RiteFx"/>).
     ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
     /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
@@ -114,6 +116,8 @@ namespace Lemrov.Unity.UI
             public Action BurstDone; // built once per lane
             /// <summary>Fishing: the basket by the worker, over them. Foraging: what's in the one on their back, behind them.</summary>
             public AnimSprite Creel;
+            /// <summary>Devotion: the fire, the offering and the god's answer (null elsewhere).</summary>
+            public RiteFx Rite;
             /// <summary>Crafting: seconds into the hands' loop.</summary>
             public float Stroke;
             /// <summary>Thieving: no cover or sack (Crafting: no crate), there's no room for them (a crowded phone).</summary>
@@ -167,14 +171,23 @@ namespace Lemrov.Unity.UI
         internal const int JobAt = 8, JobWide = 90;
         const int JobRoom = 92;
         Clip jobClip; // the shown barn chore's job (null for everything else)
+        /// <summary>Devotion's strip: a pyre or an incense.</summary>
+        bool Rite { get { return strip != null && jobClip != null && RiteFx.Is(node); } }
+        string shrine; // the god whose shrine is shown
         /// <summary>A lane's width in units: a barn chore's job is wider than other targets, and gets the room when there is some.</summary>
         int laneUnits = LaneUnits;
 
-        internal static Clip JobClip(NodeDef node) { return Clip.LoadGrid("Anim", node.Id + "_job", JobFrames * FellEvery, JobCols); }
+        internal static Clip JobClip(NodeDef node) { return RiteFx.Is(node) ? RiteFx.JobClip(node) : Clip.LoadGrid("Anim", node.Id + "_job", JobFrames * FellEvery, JobCols); }
+
+        /// <summary><see cref="JobFrame(int, float, double)"/>, or a rite's: its frames all follow the hands.</summary>
+        internal static int JobFrame(NodeDef node, int goes, float sinceImpact, double progress)
+        {
+            return RiteFx.Is(node) ? RiteFx.JobFrame(goes, sinceImpact, Pose(HandFrames, sinceImpact, progress)) : JobFrame(goes, sinceImpact, progress);
+        }
 
         /// <summary>The job's frame after this many goes: with the hands while they wind up; from the impact on, by the clock, the
         /// go that landed as done.</summary>
-        internal static int JobFrame(int goes, float sinceImpact, double progress)
+        static int JobFrame(int goes, float sinceImpact, double progress)
         {
             int k = Pose(JobFrames, sinceImpact, progress);
             if (k >= HandFrames - 2) { if (goes > 0) goes--; else k = 0; }
@@ -226,7 +239,7 @@ namespace Lemrov.Unity.UI
             Available = bg != null && verb != null && Clip.Load("player_" + verb) != null && FirstNodeWithArt() != null;
             if (!Available) return;
 
-            if (skill.HasPlots || FarmStripSky.HasLand(LandId(FirstNodeWithArt())))
+            if (skill.HasPlots || FarmStripSky.HasLand(LandId(FirstNodeWithArt(), null)))
             {
                 var back = Ui.Div("scene-daynight");
                 back.pickingMode = PickingMode.Ignore;
@@ -302,8 +315,11 @@ namespace Lemrov.Unity.UI
             game.ActiveClicked -= OnActiveClicked;
         }
 
-        /// <summary>Strip mode: a node's own place behind the scene.</summary>
-        internal static string LandId(NodeDef n) { return IsCraft(n) ? FarmStripSky.Workshop : "farmstrip_" + n.Id; }
+        /// <summary>Strip mode: a node's own place behind the scene; Devotion's is the patron god's (null: no patron yet).</summary>
+        internal static string LandId(NodeDef n, string patron)
+        {
+            return IsCraft(n) ? FarmStripSky.Workshop : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none") : "farmstrip_" + n.Id;
+        }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
         bool HasArt(NodeDef n)
@@ -728,6 +744,12 @@ namespace Lemrov.Unity.UI
                 l.Creel.style.left = Plant ? 0 : l.TargetAt * scale;
                 if (Plant) l.Root.Insert(0, l.Creel); else l.Root.Add(l.Creel);
                 FillCreel(l);
+                if (Rite)
+                {
+                    l.Rite = new RiteFx(l.Root, "chore-burst");
+                    l.Rite.Place(scale);
+                    l.Rite.Show(node, shrine);
+                }
                 l.Root.Add(l.Burst);
                 if (l.Bar != null)
                 {
@@ -979,8 +1001,25 @@ namespace Lemrov.Unity.UI
             // A chest, break-in or heist can take a minute: its work goes round by the clock, not over the progress.
             bool round = Theft && node.Theft.Kind != TheftKind.Pickpocket;
             l.Worker.Show(l.Chop, round ? RoundPose(l.Chop, l.SinceImpact) : Frame(l, progress));
-            if (jobClip != null) l.Tree.Show(jobClip, JobFrame(l.Logs, l.SinceImpact, progress));
+            if (jobClip != null) l.Tree.Show(jobClip, JobFrame(node, l.Logs, l.SinceImpact, progress));
             else if (workClip != null) l.Tree.Show(workClip, round ? RoundPose(workClip, l.SinceImpact) : Pose(workClip, l.SinceImpact, progress));
+        }
+
+        /// <summary>Devotion: the fire and the offering, with the worker's hands (progress 0: at rest).</summary>
+        void TickRite(Lane l, float dt, double progress)
+        {
+            if (l.Rite == null) return;
+            var o = progress > 0 ? game.Offering(Devotion.Patron(game.Content, game.State)) : null;
+            l.Rite.Tick(dt, l.Logs, l.SinceImpact, progress > 0 ? Pose(HandFrames, l.SinceImpact, progress) : 0, o != null ? o.ItemId : null, strip.Tint, strip.FireGlow);
+        }
+
+        /// <summary>Devotion: another patron: their shrine, and a new rite for them.</summary>
+        void SyncShrine()
+        {
+            if (!RiteFx.Is(node) || game.State.Patron == shrine) return;
+            shrine = game.State.Patron;
+            strip.ShowLand(LandId(node, shrine));
+            foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); if (l.Rite != null) l.Rite.Show(node, shrine); }
         }
 
         /// <summary>Crafting: the hands' frame this many seconds into their loop.</summary>
@@ -1075,7 +1114,7 @@ namespace Lemrov.Unity.UI
             {
                 case TreeState.Idle:
                     if (Craft) l.Tree.Show(workClip, 0); // the raw piece, waiting on the bench
-                    else if (jobClip != null) l.Tree.Show(jobClip, JobFrame(l.Logs, 99f, 0));
+                    else if (jobClip != null) l.Tree.Show(jobClip, JobFrame(node, l.Logs, 99f, 0));
                     else if (Plant) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
                     else if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);
                     else if (creelClip != null && !Theft) l.Tree.Drop(); // nobody fishing: the line is reeled in
@@ -1133,12 +1172,14 @@ namespace Lemrov.Unity.UI
                     jobClip = JobClip(node);
                     tallClip = Clip.Load(node.Id + "_tall");
                     creelClip = Clip.Load(node.Id + "_creel");
-                    strip.ShowLand(LandId(node));
+                    shrine = game.State.Patron;
+                    strip.ShowLand(LandId(node, shrine));
                     Ui.SetText(caption, node.Name.ToUpperInvariant());
                 }
                 tintedSprites = -1; // a glowing plant takes less of the hour's tint
-                foreach (var l in lanes) { l.Logs = l.Kept = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); FillCreel(l); }
+                foreach (var l in lanes) { l.Logs = l.Kept = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); FillCreel(l); if (l.Rite != null) l.Rite.Show(node, shrine); }
             }
+            else if (strip != null) SyncShrine();
             if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
             if (working != (active != null || fm))
             {
@@ -1181,9 +1222,12 @@ namespace Lemrov.Unity.UI
                     var rest = down && l.Stunned != null ? l.Stunned : l.Idle;
                     if (l.Worker.Current != rest) l.Worker.Play(rest, down ? 6f : 2f, true);
                     l.Worker.Tick(dt);
+                    TickRite(l, dt, 0);
                     continue;
                 }
-                Swing(l, LaneProgress(sa, i));
+                double p = LaneProgress(sa, i);
+                Swing(l, p);
+                TickRite(l, dt, p);
             }
 
         }
@@ -1305,6 +1349,7 @@ namespace Lemrov.Unity.UI
                 if (l.Burst != null) l.Burst.Tick(dt);
                 double until = ((j - hits) % m + m) % m + (1 - (total - hits));
                 Swing(l, 1 - until / m);
+                TickRite(l, dt, 1 - until / m);
             }
         }
 

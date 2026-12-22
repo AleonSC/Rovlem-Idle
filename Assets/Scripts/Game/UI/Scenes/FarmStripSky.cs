@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
-    /// and of Woodcutting, Fishing, Foraging, Thieving and Crafting (<see cref="WorkScene"/>, each at its own place, Crafting's all in one workshop: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py,
+    /// and of Woodcutting, Fishing, Foraging, Thieving, Crafting and Devotion (<see cref="WorkScene"/>, each at its own place, Crafting's all in one workshop, Devotion's a shrine per god: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py, shrine_strip.py,
     /// <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows
@@ -27,6 +27,9 @@ namespace Lemrov.Unity.UI
         public const string Workshop = "farmstrip_workshop";
         static readonly Color[] IndoorTints = { Rgb(212, 200, 206), Rgb(246, 228, 220), Color.white, Rgb(238, 208, 192) };
 
+        /// <summary>Per look, how far a fire lights up what's round it (<see cref="FireGlow"/>).</summary>
+        static readonly float[] Fires = { 1f, 0.5f, 0.3f, 0.7f };
+
         readonly VisualElement host;
         readonly VisualElement[] sky = new VisualElement[2], stars = new VisualElement[2], light = new VisualElement[2], shade = new VisualElement[2];
         readonly VisualElement sun, sunHalo, moon, moonHalo;
@@ -39,6 +42,8 @@ namespace Lemrov.Unity.UI
 
         /// <summary>The hour's light, for the sprites standing in the strip.</summary>
         public Color Tint { get; private set; }
+        /// <summary>How far a fire in the strip lights up what's round it now: 1 at night.</summary>
+        public float FireGlow { get; private set; }
 
         static Color Rgb(int r, int g, int b) { return new Color(r / 255f, g / 255f, b / 255f, 1f); }
 
@@ -129,6 +134,7 @@ namespace Lemrov.Unity.UI
             SceneKit.Opacity(sky[1], a == b ? 0f : t); // the next look fades in over this one
             var tints = landId == Workshop ? IndoorTints : Tints;
             Tint = Color.Lerp(tints[a], tints[b], t);
+            FireGlow = Mathf.Lerp(Fires[a], Fires[b], t);
 
             // The arcs span what the strip shows, so a phone sees them too.
             float shownW = Mathf.Min(SceneW, host.resolvedStyle.width / s), left = ox + (SceneW - shownW) / 2f * s;

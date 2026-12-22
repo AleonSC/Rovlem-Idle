@@ -240,6 +240,7 @@ the rest) stay landscape-only.
   dust drifts in the light, the hangings sway, smoke curls up, and each god adds their own (Solenne's drifting chaff,
   Aurel's glinting coins, Meridane's rippling water light, Varkhul's glowing cracks and embers, Pellwick's lanterns
   and fireflies, Korrath's streaming banners and sparks, Morvaine's cold candles and falling ash).
+  The scene above the list is your patron's living shrine at the time of day (a forgotten one in the woods before you choose). Five burns finish a rite: each lays a log and throws on the offering, which flashes in the god's colour, the fire grows, and on the fifth their sign rises from it before it burns down. Incense is made at a bench there, five to a bowl.
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
   LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
   hidden from the sidebar's Activity section until then. The shack is a Cartography point of interest on the fields

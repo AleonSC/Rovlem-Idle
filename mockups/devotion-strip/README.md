@@ -1,4 +1,4 @@
-# Devotion's animation bar as living strips (mockup, waiting for the owner)
+# Devotion's animation bar as living strips (approved and built: `art/shrine_strip.py`, `art/rite_poses.py`, `RiteFx.cs`, `WorkScene.cs`)
 
 Devotion in the style of the farm, forest, mine, thieving and barn strips. Today every pyre shares one still temple wall
 (`Anim/bg_devotion`), whoever your patron is.
@@ -23,5 +23,6 @@ Devotion in the style of the farm, forest, mine, thieving and barn strips. Today
 - Look only: no times, xp, favor or loot change.
 
 `1-before-after.png`, `2-every-god.png`, `3-full-crew.png`, `4-phone.png`, `5-a-rite.png`, `6-moving.gif` (work at double
-speed). "Today" is laid out from the game's art, not a game capture. Remake from the repo's root:
+speed). "Today" is laid out from the game's art, not a game capture. `7-built.png` is the built art at
+WorkScene's numbers (`built.py`); it shows the offering really being burned. Remake from the repo's root:
 `python3 mockups/devotion-strip/make.py` (`places.py` draws the shrines).

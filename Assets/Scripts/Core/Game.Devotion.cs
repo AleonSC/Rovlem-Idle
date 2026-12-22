@@ -36,21 +36,8 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>The offering a god's pyres burn now: the player's pick, else the best one the bank holds, else the
-        /// worst (so the pyre shows what it needs). Null for an unknown god.</summary>
-        public OfferingDef Offering(GodDef g)
-        {
-            if (g == null || g.Offerings.Count == 0) return null;
-            string id;
-            if (State.Offerings.TryGetValue(g.Id, out id))
-            {
-                var picked = g.Offering(id);
-                if (picked != null) return picked;
-            }
-            for (int i = g.Offerings.Count - 1; i >= 0; i--)
-                if (State.Bank.Count(g.Offerings[i].ItemId) > 0) return g.Offerings[i];
-            return g.Offerings[0];
-        }
+        /// <summary><see cref="Devotion.Offering"/> for this save.</summary>
+        public OfferingDef Offering(GodDef g) { return Devotion.Offering(State, g); }
 
         /// <summary>True when the player picked this god's offering (false: the best one held is used).</summary>
         public bool OfferingPicked(GodDef g) { return g != null && State.Offerings.ContainsKey(g.Id) && g.Offering(State.Offerings[g.Id]) != null; }
