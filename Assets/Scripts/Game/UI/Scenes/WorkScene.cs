@@ -136,8 +136,8 @@ namespace Lemrov.Unity.UI
         const int TallTrunk = 32, TrunkAt = 43;
         /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
         readonly int mainScale = MainScale;
-        // The plates' widths (yours, a worker's), their middle in the lane, and where a strip counts as narrow (a phone).
-        const int PlateYou = 104, PlateHelper = 72, PlateMiddle = 64, PlateIconFrom = 66, NarrowUnder = 700;
+        // A worker's plate width, its middle in the lane, and where a strip counts as narrow (a phone).
+        const int PlateHelper = 72, PlateMiddle = 64, NarrowUnder = 700;
         // Mining: the plates' width, how wide a miner and their rock are (2x), and how far the frame's edge is empty.
         const int PlateMine = 92, MinerWidth = 116, MinerInset = 4;
 
@@ -557,22 +557,22 @@ namespace Lemrov.Unity.UI
                 var l = shown[i];
                 float left = Mathf.Round(x + i * step);
                 l.Root.EnableInClassList("lane-back", step < MinerWidth && i % 2 == 1);
-                if (l.Bar == null) { l.Root.style.left = left + PlateMiddle - 24 * l.Scale; continue; } // the foreman: no rock
+                if (l == foremanLane) { l.Root.style.left = left + PlateMiddle - 24 * l.Scale; continue; } // no rock
                 l.Root.style.left = left;
+                if (l.Bar == null) continue; // you have no plate
                 float width = Mathf.Floor(Mathf.Min(PlateMine, share - 6));
                 l.Bar.style.width = width;
                 l.Bar.style.left = Mathf.Round((i + 0.5f) * share - width / 2f) - left;
             }
         }
 
-        /// <summary>Strip mode: a lane's plate, as wide as the space to the next one allows.</summary>
+        /// <summary>Strip mode: a worker's plate (you have none), as wide as the space to the next one allows.</summary>
         void PlacePlate(Lane l, float step)
         {
             if (l.Bar == null) return;
-            float width = Mathf.Floor(Mathf.Min(l == lanes[0] ? PlateYou : PlateHelper, step - 4));
+            float width = Mathf.Floor(Mathf.Min(PlateHelper, step - 4));
             l.Bar.style.width = width;
             l.Bar.style.left = PlateMiddle - Mathf.Floor(width / 2f);
-            l.Bar.EnableInClassList("farm-plate-bare", l == lanes[0] && width < PlateIconFrom); // a phone: just "YOU"
         }
 
         /// <summary>A worker and target, or just the foreman (no target).</summary>
@@ -638,11 +638,15 @@ namespace Lemrov.Unity.UI
             l.Popups.Add(l.Streak);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Tree);
-            l.Bar = Ui.Div("lane-bar");
-            l.Bar.pickingMode = PickingMode.Ignore;
-            l.BarFill = Ui.Div("lane-bar-fill");
-            l.BarFill.pickingMode = PickingMode.Ignore;
-            l.Bar.Add(l.BarFill);
+            // In a strip or the mine only the workers have a plate: yours was removed (the page header shows your progress).
+            if (!Plates || who != "player")
+            {
+                l.Bar = Ui.Div("lane-bar");
+                l.Bar.pickingMode = PickingMode.Ignore;
+                l.BarFill = Ui.Div("lane-bar-fill");
+                l.BarFill.pickingMode = PickingMode.Ignore;
+                l.Bar.Add(l.BarFill);
+            }
             if (strip != null)
             {
                 l.Burst = new AnimSprite(frame, "chore-burst");
@@ -656,13 +660,15 @@ namespace Lemrov.Unity.UI
                 l.Root.Add(l.Creel);
                 FillCreel(l);
                 l.Root.Add(l.Burst);
-                l.BarIcon = Ui.Div("sprite", "farm-plate-icon");
-                l.Bar.Add(l.BarIcon);
-                if (who == "player") l.Bar.Add(Ui.Text("YOU", "farm-plate-text"));
-                Ui.NoPicking(l.Bar);
-                SetPlateIcon(l);
+                if (l.Bar != null)
+                {
+                    l.BarIcon = Ui.Div("sprite", "farm-plate-icon");
+                    l.Bar.Add(l.BarIcon);
+                    Ui.NoPicking(l.Bar);
+                    SetPlateIcon(l);
+                }
             }
-            else if (mine != null)
+            else if (mine != null && l.Bar != null)
             {
                 l.BarIcon = Ui.Div("sprite", "farm-plate-icon");
                 l.Bar.Add(l.BarIcon);
@@ -671,8 +677,11 @@ namespace Lemrov.Unity.UI
                 Ui.NoPicking(l.Bar);
                 SetPlateIcon(l);
             }
-            Ui.Show(l.Bar, false);
-            l.Root.Add(l.Bar);
+            if (l.Bar != null)
+            {
+                Ui.Show(l.Bar, false);
+                l.Root.Add(l.Bar);
+            }
             l.Root.AddToClassList("lane-barred"); // stands a little higher, over its bar
             l.Root.Add(l.Popups);
             return l;

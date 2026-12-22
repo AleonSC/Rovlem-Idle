@@ -355,14 +355,13 @@
 .farm-plate-locked > .farm-plate-text { color: var(--text-dim); }
 .farm-caption { flex-direction: row; align-items: center; }
 .farm-caption-text { margin: 0 0 0 8px; padding: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Farming's chores and Woodcutting (WorkScene.cs strip mode): everyone at 2x on the plots' ground line, the swing on a plate under each. */
+/* Farming's chores and Woodcutting (WorkScene.cs strip mode): everyone at 2x on the plots' ground line, each worker's swing on a plate under them (you have none). */
 .chore-scene .scene-lane { bottom: 18px; }
 .chore-scene .scene-lane.lane-barred { padding-bottom: 0; }
 .chore-scene .scene-lane > .lane-bar { /* C# sets left and width */
     bottom: -16px; height: 20px; flex-direction: row; align-items: center; justify-content: center;
     padding: 0 3px; overflow: hidden; border-color: var(--gold-dark); background-color: var(--bg-deep);
 }
-.chore-scene .lane-main > .lane-bar { border-color: var(--gold); }
 .chore-scene .lane-bar > .lane-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; height: auto; border-top-width: 0; opacity: 0.45; }
 .chore-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 0; }
 .chore-burst { position: absolute; bottom: 0; }

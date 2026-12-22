@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: No "YOU" bar under the player in the strips
+- Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
+- Why: not given ("remove the "you" bar under the player in the animation bars"). Mining, merged after, follows it too.
+
 ## 2026-12-22: Mining's scene is a living mine (mockups/mining-strip)
 - Decision: build the mockup: Mining's work scene takes the plot strip's look, with the mine moving in lantern light, the ore in the wall, an ore cart, and a plate under each miner with the ore, seconds left and swing. You're drawn at the workers' size, as in the mockup.
 - Why: the owner asked for "a living plot strip for mining", then approved the mockup ("Build it in game").
