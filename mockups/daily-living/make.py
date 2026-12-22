@@ -37,6 +37,7 @@ LOOKS = {"night": ((0.36, 0.38, 0.58), 0.9, 1.0, 0.75), "dawn": ((0.62, 0.55, 0.
 FLAME = np.array((1.0, 0.70, 0.38))
 WIN = (20, 44, 50, 150)
 BOARD = (66, 7, 414, 214)
+FLOOR = 212  # where the wall meets the floor
 DESK = 230  # the desk top's back edge
 CLOCK = (450, 66)  # the clock's face
 LAMPS = [(80, 30), (400, 30)]
@@ -79,6 +80,28 @@ class Hall:
             d.rectangle([x, 0, x + 8, H], fill=c("#5a3a22"))
             d.line([x + 1, 0, x + 1, H], fill=c("#7a5230"))
             d.line([x + 5, 0, x + 5, H], fill=c("#46301e"))
+        # the floor: a skirting board, then boards running towards us, darker under the wall
+        fy = FLOOR
+        d.rectangle([0, fy - 7, W, fy], fill=c("#6a4426"))
+        d.line([0, fy - 7, W, fy - 7], fill=c("#94643a"))
+        d.line([0, fy - 2, W, fy - 2], fill=c("#4e301a"))
+        d.rectangle([0, fy, W, H], fill=c("#7c5230"))
+        for k in range(-30, 31):
+            xa, xb = 240 + k * 15, 240 + k * 21
+            d.polygon([(xa, fy), (xa + 15, fy), (xb + 21, H), (xb, H)], fill=c(rng.choice(("#a87448", "#b47e50", "#9a6a40", "#ae784a"))))
+            d.line([xa, fy, xb, H], fill=c("#66432a"))
+            y = rng.randint(fy + 6, H - 4)  # a board's end
+            q = (y - fy) / (H - fy)
+            d.line([xa + (xb - xa) * q, y, xa + 15 + (xb - xa + 6) * q, y], fill=c("#66432a"))
+        d.rectangle([0, fy, W, fy + 1], fill=c("#3a2416"))
+        d.line([0, fy + 2, W, fy + 2], fill=c("#5a3a22"))
+        sh = Image.new("RGBA", (W, H))  # contact shadows, thrown a little away from the window
+        sd = ImageDraw.Draw(sh)
+        sd.ellipse([6, 237, 74, 251], fill=(14, 8, 8, 150))
+        sd.ellipse([12, 239, 60, 248], fill=(14, 8, 8, 200))
+        sd.ellipse([420, 240, 478, 254], fill=(14, 8, 8, 150))
+        sd.rectangle([427, 244, 473, 250], fill=(14, 8, 8, 210))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(1.5)))
         # the window's stone surround
         x0, y0, x1, y1 = WIN
         d.rounded_rectangle([x0 - 6, y0 - 7, x1 + 6, y1 + 4], 16, fill=c("#6e6068"))
@@ -88,20 +111,26 @@ class Hall:
         d.rectangle([x0 - 8, y1 + 3, x1 + 8, y1 + 7], fill=c("#85767c"))
         d.line([x0 - 8, y1 + 7, x1 + 8, y1 + 7], fill=c("#4a4048"))
         # barrel of rolled scrolls under the window
-        for x, y, col in ((22, 172, "#e6d6ae"), (28, 166, "#f0e2bc"), (35, 170, "#d8c698"), (42, 175, "#e6d6ae")):
-            d.rectangle([x, y, x + 5, 204], fill=c(col))
-            d.line([x + 5, y, x + 5, 204], fill=c("#a8926a"))
+        for x, y, col in ((22, 180, "#e6d6ae"), (28, 174, "#f0e2bc"), (35, 178, "#d8c698"), (42, 183, "#e6d6ae")):
+            d.rectangle([x, y, x + 5, 206], fill=c(col))
+            d.line([x + 5, y, x + 5, 206], fill=c("#a8926a"))
             d.ellipse([x, y - 2, x + 5, y + 2], fill=c("#c8b48a"))
             d.point((x + 2, y), fill=c("#7a6648"))
-        d.rectangle([30, 178, 33, 183], fill=c("#b0302c"))
-        d.polygon([(15, 192), (54, 192), (57, 212), (54, 234), (15, 234), (12, 212)], fill=c("#7a4e2c"))
-        for x in range(18, 54, 6):
-            d.line([x, 193, x, 233], fill=c("#5c391f"))
-            d.line([x + 1, 193, x + 1, 233], fill=c("#8e6038"))
-        for y in (198, 226):
-            d.rectangle([13, y, 56, y + 2], fill=c("#767a86"))
-            d.line([13, y, 56, y], fill=c("#a0a4b0"))
-        d.line([15, 192, 54, 192], fill=c("#a4744a"))
+        d.rectangle([30, 186, 33, 191], fill=c("#b0302c"))
+        for x in range(12, 58):  # its staves bulge; its foot is round, nearest us in the middle
+            u = (x - 34.5) / 23
+            bow = 1 - u * u
+            inner = abs(x - 34.5) <= 20.5
+            top, bot = (201 if inner else 211), (240 + 4 * bow if inner else 232)
+            tone = 1.12 - 0.5 * abs(u + 0.3)
+            col = c("#5c391f") if (x - 12) % 6 == 0 else tuple(int(v * tone) for v in c("#8a5a34"))
+            d.line([x, top, x, bot], fill=col)
+            for hy in (207, 232):  # iron hoops follow the round
+                if inner or hy == 232:
+                    m = tuple(int(v * tone) for v in c("#868a96"))
+                    d.line([x, hy + 3 * bow, x, hy + 2 + 3 * bow], fill=m)
+                    d.point((x, hy + 3 * bow), fill=tuple(min(255, v + 34) for v in m))
+        d.line([14, 201, 55, 201], fill=c("#b4825a"))
         # ceiling beam
         d.rectangle([0, 0, W, 9], fill=c("#5e3c22"))
         d.line([0, 9, W, 9], fill=c("#2e1c10"))
@@ -131,20 +160,25 @@ class Hall:
                       (311, 18, 22, 28, "sword"), (337, 20, 24, 26, "map"), (365, 17, 23, 32, "text")]
         # the clock's case
         cx, cy = CLOCK
-        d.rectangle([cx - 19, 48, cx + 22, 236], fill=c("#241c20"))
+        d.rectangle([cx - 19, 48, cx + 22, FLOOR - 8], fill=c("#241c20"))
         d.polygon([(cx - 20, 48), (cx, 34), (cx + 20, 48)], fill=c("#8a5226"))
         d.line([(cx - 20, 48), (cx, 34), (cx + 20, 48)], fill=c("#c08044"))
         d.ellipse([cx - 3, 28, cx + 3, 34], fill=c("#e0b050"))
         d.rectangle([cx - 19, 48, cx + 19, 86], fill=c("#7a4420"))
         d.rectangle([cx - 16, 86, cx + 16, 188], fill=c("#6a3a1c"))
-        d.rectangle([cx - 20, 188, cx + 20, 236], fill=c("#7a4420"))
+        d.rectangle([cx - 20, 188, cx + 20, 240], fill=c("#7a4420"))
+        d.rectangle([cx - 22, 239, cx + 22, 244], fill=c("#8a5226"))  # the plinth and its feet, on the floor
+        d.line([cx - 22, 239, cx + 22, 239], fill=c("#c88a4a"))
+        d.line([cx - 22, 244, cx + 22, 244], fill=c("#54300f"))
+        for x in (cx - 22, cx + 16):
+            d.rectangle([x, 245, x + 6, 247], fill=c("#6a3a1c"))
         for y in (48, 86, 188):
             d.rectangle([cx - 21, y, cx + 21, y + 2], fill=c("#a4642e"))
             d.line([cx - 21, y, cx + 21, y], fill=c("#c88a4a"))
         d.line([cx - 18, 51, cx - 18, 85], fill=c("#a4642e"))
         d.line([cx - 15, 90, cx - 15, 187], fill=c("#8e5228"))
-        d.rectangle([cx - 14, 196, cx + 14, 228], outline=c("#54300f"))
-        d.line([cx - 14, 228, cx + 14, 228], fill=c("#a4642e"))
+        d.rectangle([cx - 14, 196, cx + 14, 231], outline=c("#54300f"))
+        d.line([cx - 14, 231, cx + 14, 231], fill=c("#a4642e"))
         d.rectangle([cx - 11, 94, cx + 11, 182], fill=c("#201410"))
         d.rectangle([cx - 11, 94, cx + 11, 182], outline=c("#c89a48"))
         d.ellipse([cx - 15, cy - 15, cx + 15, cy + 15], fill=c("#d0a040"))
@@ -352,7 +386,7 @@ class Hall:
         li = lib.Light(HOURS[look])
         lamps = self.lamps(t)
         alb = np.asarray(self.unlit(look, t, li, lamps).convert("RGB")).astype(np.float64)
-        L = np.zeros((H, W, 3)) + np.array(amb) * (1 - 0.18 * np.clip((self.yy - 200) / 70, 0, 1))[..., None]
+        L = np.zeros((H, W, 3)) + np.array(amb) * (1 - 0.08 * np.clip((self.yy - 200) / 70, 0, 1))[..., None]
         ray = np.array(li.ray) / 255
         k = max(li.k, 0.45) * win
         sh = self.shaft(lean)
@@ -372,7 +406,7 @@ class Hall:
         q = np.clip(rgb, 0, 255) / 255 * LEVELS + self.D
         out = Image.fromarray((np.clip(np.floor(q + 0.5), 0, LEVELS) * 255 / LEVELS).astype(np.uint8), "RGB").convert("RGBA")
         self.post(out, look, t, sh, li, k, lamps)
-        e = np.clip(np.minimum(np.minimum(self.xx, self.yy), np.minimum(W - 1 - self.xx, H - 1 - self.yy)) / 14, 0, 1)
+        e = np.clip(np.minimum(np.minimum(self.xx, self.yy), np.minimum(W - 1 - self.xx, (H - 1 - self.yy) * 2.2)) / 14, 0, 1)
         out.putalpha(Image.fromarray(((e * e * (3 - 2 * e)) * 255).astype(np.uint8), "L"))
         bg = Image.new("RGBA", (W, H), c("#12100e"))
         bg.alpha_composite(out)
