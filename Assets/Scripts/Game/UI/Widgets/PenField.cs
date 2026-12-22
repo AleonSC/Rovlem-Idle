@@ -32,7 +32,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement countFill;
         readonly Bar clockBar;
         long summaryStamp, penStamp;
-        int shown = -1;
+        int shown = -1, tendedLast = -1;
 
         /// <summary>The banner strip at the top; SkillPanel puts the scene's blur behind it, as behind the node groups' heads.</summary>
         public VisualElement Head { get; private set; }
@@ -135,6 +135,15 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>The pen whose tab is open (0-3), or -1 before the first Refresh: PenScene shows it.</summary>
+        public int Shown { get { return shown; } }
+
+        /// <summary>Opens the Choose an animal popup of a slot (an empty paddock clicked in the scene).</summary>
+        public void OpenPicker(int slot)
+        {
+            foreach (var c in cards) if (c.Index == slot) c.OpenPicker();
+        }
+
         void Select(int tier)
         {
             shown = tier;
@@ -206,6 +215,13 @@ namespace Lemrov.Unity.UI
                 for (int i = 0; i < game.PenSlotCount; i++) if (game.PenSlotUnlocked(i) && !GameRules.IsBreedSlot(i)) best = GameRules.PenTier(i);
                 Select(best);
             }
+            // Tending an animal opens its pen, so you see yourself at it.
+            int tended = game.TendingSlot;
+            if (tended != tendedLast)
+            {
+                tendedLast = tended;
+                if (tended >= 0 && GameRules.PenTier(tended) != shown) Select(GameRules.PenTier(tended));
+            }
             foreach (var t in tabs) t.Refresh();
 
             clockBar.Set(game.PenClock01);
@@ -224,7 +240,8 @@ namespace Lemrov.Unity.UI
             foreach (var c in cards) if (GameRules.PenTier(c.Index) == shown) c.Refresh();
         }
 
-        void Show(string reason) { if (reason != null) toasts.Show(reason, "toast-danger"); }
+        /// <summary>Why something couldn't be done, as a toast (null: nothing).</summary>
+        public void Show(string reason) { if (reason != null) toasts.Show(reason, "toast-danger"); }
 
         static readonly string[] NeedNames = { "Fed", "Fun", "Clean" };
         static readonly string[] CareNames = { "Feed", "Play", "Groom" };
@@ -376,7 +393,7 @@ namespace Lemrov.Unity.UI
 
             /// <summary>The Choose popup: each animal of this slot's kind you have in your bank (a rare only once you have
             /// one), locked with its level while yours is too low; Buy in shop at the foot.</summary>
-            void OpenPicker()
+            public void OpenPicker()
             {
                 var game = field.game;
                 int level = game.State.Level(field.skill.Id);
