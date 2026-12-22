@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Questing gets a living light guild hall
+- Decision: the Questing page, which had no backdrop, shows a guild hall loop (mockups/questing-living) behind the quest list and quest with Living light backdrops on; off, the page stays as it was.
+- Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-22: Sailing's living light: no loop resets in the sky
 - Decision: the wide loops hold only the land and water (sky see-through, even in the storm), so the game's own clouds, sun and moon drift continuously on the day/night cycle; what stays in the loops rocks or wraps exactly once per loop. Portrait's clouds bob in place.
 - Why: the owner said "the clouds and sun reset, they should be on a day/night cycle".

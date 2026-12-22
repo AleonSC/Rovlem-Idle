@@ -372,7 +372,9 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 - **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. A login streak raises rewards up to
   double at 11 days.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
-  bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
+  bonuses and new nodes. With Settings → Effects → Living light backdrops on, a guild hall comes alive behind the
+  quest log: a fire crackles under a steaming kettle, a lantern sways on its chain, notices flutter on the quest board,
+  dust drifts in the window's light as clouds pass outside, and a hound sleeps by the hearth. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
   tutorial and waits in the log until the Astral Rift and combat 90: beat the Titan at the Threshold, meet the Reaper.
   Dialogue can quote your real combat level and max hit. Dialogue lines (quests and the tutorial) write themselves
   out letter by letter with a soft talking blip (lower for NPCs, higher for you) and a small bubble jiggle; a click
