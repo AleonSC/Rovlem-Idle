@@ -33,13 +33,12 @@ namespace Lemrov.Unity.UI
     /// the player lands an action or clicks. Finding the pet and unlocking one of the skill's achievements show a
     /// banner across the scene.
     ///
-    /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead (you at 3x, workers at 2x: <see cref="close"/>), at the chore's
+    /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead (you at 3x, workers at 2x), at the chore's
     /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
     /// right. What they work moves with their hands ("&lt;node&gt;_work", the worker clip's frames) and what flies off is
     /// drawn over both ("&lt;node&gt;_burst"; a sift that finds a seed: "_find").
     /// Woodcutting is a strip too (mockups/wood-strip, art/wood_strip.py), each tree in its own forest: the tree towers over
     /// the worker ("&lt;tree&gt;_tall", a notch deeper with every cut), shakes at a cut, and on the 5th falls and regrows.
-    /// Both are seen as close as Mining: you at 3x in the middle, hired workers at 2x further back.
     /// So is Fishing (mockups/fishing-strip, art/fish_strip.py, fish_poses.py), each spot its own water: the line and float
     /// are "&lt;spot&gt;_work", and the catch ("_find") flies into a creel by the worker that fills over five ("_creel").
     /// </summary>
@@ -117,7 +116,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement stage;
         readonly List<Lane> lanes = new List<Lane>();
         readonly SceneParticles particles = new SceneParticles();
-        // Strip mode: the farm behind (null for every other skill) and the chore's name.
+        // Strip mode: the farm behind (null for every other skill; ".close-scene" draws it at 3x) and the chore's name.
         readonly FarmStripSky strip;
         readonly Label caption;
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
@@ -126,12 +125,8 @@ namespace Lemrov.Unity.UI
         /// <summary>The trunk's middle: in a tall tree's frame (wood_strip.py TRUNK), and where it stands in the worker's (the
         /// axe's reach), in units.</summary>
         const int TallTrunk = 32, TrunkAt = 43;
-        /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
-        readonly int mainScale = MainScale;
-        /// <summary>Farming's chores and Woodcutting: the place and you at 3x like the scenes that aren't strips (".close-scene").</summary>
-        readonly bool close;
-        // The plates' widths (yours, a worker's), their middle in the lane (units), and where a strip counts as narrow (a phone).
-        const int PlateYou = 104, PlateHelper = 72, PlateMiddle = 32, PlateIconFrom = 66, NarrowUnder = 700;
+        // The plates' widths (yours, a worker's) and their middle in the lane (units).
+        const int PlateYou = 104, PlateHelper = 72, PlateMiddle = 32, PlateIconFrom = 66;
 
         // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
         const float HopSeconds = 0.35f, IdleHopEvery = 5f;
@@ -176,8 +171,7 @@ namespace Lemrov.Unity.UI
             if (strip != null)
             {
                 Root.AddToClassList("chore-scene");
-                close = skill.HasPlots || Clip.Load(FirstNodeWithArt().Id + "_tall") != null;
-                if (close) Root.AddToClassList("close-scene"); else mainScale = HelperScale;
+                Root.AddToClassList("close-scene");
             }
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
@@ -363,7 +357,7 @@ namespace Lemrov.Unity.UI
             while (lanes.Count < b.Crew)
             {
                 int i = lanes.Count;
-                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? mainScale : HelperScale);
+                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? MainScale : HelperScale);
                 lanes.Add(lane);
                 stage.Add(lane.Root);
                 if (node != null) SetTree(lane, TreeState.Idle);
@@ -500,7 +494,6 @@ namespace Lemrov.Unity.UI
             float x = fits ? gap : petRoom;
             if (strip != null)
             {
-                if (n == 1 && w >= NarrowUnder && !close) x = Mathf.Round(w * 0.36f - PlateMiddle * HelperScale); // left of the middle, as on your plots
                 foreach (var l in shown) // the way to the next worker's middle (they all stand at 2x)
                     PlacePlate(l, n == 1 ? w : LaneWidth(l) + gap - PlateMiddle * (l.Scale - HelperScale));
             }
@@ -534,8 +527,8 @@ namespace Lemrov.Unity.UI
         Lane ForemanLane()
         {
             if (foremanLane != null) return foremanLane;
-            int frame = 48 * mainScale;
-            var l = new Lane { Who = "foreman", Scale = mainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
+            int frame = 48 * MainScale;
+            var l = new Lane { Who = "foreman", Scale = MainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
             l.Worker = new AnimSprite(frame, "scene-player");
             var u = game.ForemanUpgrade(skill.Id);
             if (u != null) HoverCard.Attach(l.Worker, () => new HoverRef(WikiKind.Upgrade, u.Id));
@@ -898,7 +891,7 @@ namespace Lemrov.Unity.UI
         {
             if (!Settings.XpPopups) return;
             lane.Pops.Text("+" + Format.Whole(xp) + " xp", "scene-popup-xp-text", null, "scene-popup-xp",
-                Math.Max(0, PopAt(lane) + (close ? 8 : -18)) + (lane.Logs % 3) * 10, 1.0f);
+                Math.Max(0, PopAt(lane) + (strip != null ? 8 : -18)) + (lane.Logs % 3) * 10, 1.0f);
         }
 
         // ---------------- Tree state machine ----------------
