@@ -22,6 +22,16 @@ Entry format:
 - Why: not given (comments on the mockup: "remove the daily streak thing in general", then "Keep the base reward").
 - Rejected: raising the base reward to make up for the lost streak bonus.
 
+## 2026-12-22: Sailing's living light: no loop resets in the sky
+- Decision: the wide loops hold only the land and water (sky see-through, even in the storm), so the game's own clouds, sun and moon drift continuously on the day/night cycle; what stays in the loops rocks or wraps exactly once per loop. Portrait's clouds bob in place.
+- Why: the owner said "the clouds and sun reset, they should be on a day/night cycle".
+- Rejected: none given.
+
+## 2026-12-22: Herblore's living backdrop sits lower
+- Decision: the wide cellar's floor, hearth, cauldron, shelves, table and window move down 8-12 px, so the room reaches closer to the bottom of the panel; the hanging herbs stay at the top.
+- Why: the owner asked to "stretch herblore background vertically so it reaches closer to the bottom" (a dark floor band showed under it).
+- Rejected: stretching the image itself (it would distort the pixel art).
+
 ## 2026-12-22: Devotion in living light, with detailed statues (mockups/devotion-living)
 - Decision: Devotion's living backdrop is the temple lit per pixel, a loop per dressing (bare and each god) swapped with your patron; all 8 statues are redrawn in detail, in the still art too.
 - Why: the owner asked for a detailed living light Devotion, then "can you make the statues look more detailed?", then approved ("Build and merge").
@@ -1351,7 +1361,6 @@ Entry format:
   framed portrait with its ActionTimer and survey count, a PROGRESS section and the legend. The main action is a
   big gold ribbon across the panel.
 - Why: the owner asked for the map to match the new UI standard and for a bigger "Survey here" button for manual clicking.
-
 
 ## 2026-12-17: Temp worker mockup approved and built
 - Decision: build `mockups/temp-worker` as shown: from Practitioner until the first hire, the work scene's worker
