@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_cast_quicken_roots_living_night.
+scene 960 72
+loop farmstrip_grove_night 0 0 12 1 1
+loop farmstrip_grove_night_0 246 17 12 24 24
+loop farmstrip_grove_night_1 330 19 12 24 24
+loop farmstrip_grove_night_2 361 18 12 24 24
+loop farmstrip_grove_night_3 448 19 12 24 24
+loop farmstrip_grove_night_4 485 18 12 24 24
+loop farmstrip_grove_night_5 518 17 12 24 24
+loop farmstrip_grove_night_6 579 18 12 24 24
+loop farmstrip_grove_night_7 668 20 12 24 24
+loop farmstrip_grove_night_8 692 20 12 24 24

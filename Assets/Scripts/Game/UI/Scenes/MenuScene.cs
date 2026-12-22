@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The title screen's scene: what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/> shows
-    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Crafting, Devotion, farming and barn
+    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Crafting, Devotion, Arcana, farming and barn
     /// chores: a node with a living place, <see cref="WorkScene.LandId"/>) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
@@ -72,9 +72,9 @@ namespace Lemrov.Unity.UI
         // Crafting's strip: the hands loop by the clock, the crate stands right of the bench.
         bool craft;
         float stroke;
-        // A barn chore's or a rite's job of five goes (else null): WorkScene.JobClip. A rite has its fire and offering too.
+        // A barn chore's, a spell's or a rite's job of five goes (else null): WorkScene.JobClip. A rite has its fire and offering too.
         Clip job;
-        NodeDef jobNode;
+        NodeDef shown;
         readonly RiteFx rite;
         bool worship;
         string offering;
@@ -148,6 +148,7 @@ namespace Lemrov.Unity.UI
             if (skill != null && node != null && skill.Verb != null)
             {
                 nodeId = node.Id;
+                shown = node;
                 if (node.Animal && p.ActivityCare >= 0 && p.ActivityCare < WorkScene.CareVerbs.Length) beast = Clip.Load("PenStrip", node.Id);
                 beastCare = p.ActivityCare;
                 land = beast != null ? PenScene.PlaceOf(node.PenTier) : WorkScene.LandId(node, p.ActivityGod);
@@ -175,7 +176,6 @@ namespace Lemrov.Unity.UI
                     burstClip = (creelClip != null ? Clip.Load(node.Id + "_find") : null) ?? Clip.Load(node.Id + "_burst");
                 }
                 if (strip && beast == null) job = WorkScene.JobClip(node);
-                jobNode = node;
                 worship = job != null && RiteFx.Is(node);
                 offering = p.ActivityOffering;
                 if (worship) rite.Show(node, p.ActivityGod);
@@ -279,7 +279,7 @@ namespace Lemrov.Unity.UI
                 beastClock = (beastClock + dt) % 60f;
                 target.Show(beast, PenScene.TendedFrame(beastCare, progress, sinceImpact, beastClock));
             }
-            if (job != null) target.Show(job, WorkScene.JobFrame(jobNode, landed, sinceImpact, progress));
+            if (job != null) target.Show(job, WorkScene.JobFrame(shown, landed, sinceImpact, progress));
             if (worship) rite.Tick(dt, landed, sinceImpact, PoseOf(swing), offering, layers[front].Tint, layers[front].Strip.FireGlow);
             // Outside the strips what's worked shakes first, then follows the hands again.
             if (nodeWork != null && (strip || sinceImpact * WorkScene.TargetHitFps >= nodeHit.Count))
@@ -331,7 +331,7 @@ namespace Lemrov.Unity.UI
         void TargetRests()
         {
             if (beast != null) target.Show(beast, 0);
-            else if (job != null) target.Show(job, WorkScene.JobFrame(jobNode, landed, 99f, 0));
+            else if (job != null) target.Show(job, WorkScene.JobFrame(shown, landed, 99f, 0));
             else if (Plant) target.Play(Clip.Load(nodeId + "_sway" + landed % WorkScene.FellEvery) ?? tall, WorkScene.TargetIdleFps, true);
             else if (tall != null) target.Show(tall, landed % WorkScene.FellEvery);
             else if (strip && nodeWork != null) target.Show(nodeWork, 0);
@@ -349,7 +349,7 @@ namespace Lemrov.Unity.UI
             tintShown = c;
             foreach (var e in new[] { straw, worker, target, rack, glow, simmer, creel, burst }) e.style.unityBackgroundImageTintColor = c; // (a rite's fire keeps its own light)
             if (Brew) foreach (var e in new[] { glow, simmer, creel, burst }) e.style.unityBackgroundImageTintColor = Color.white;
-            if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(nodeId, c);
+            if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(shown, c);
         }
 
         /// <summary>Sizes the worker and node in whole-pixel scale, as large as the stage around them allows.</summary>
@@ -358,8 +358,8 @@ namespace Lemrov.Unity.UI
             if (Figure.parent == null) return;
             var r = Figure.parent.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
-            int at = theft ? SackRoom : 0; // where the worker stands in the figure
-            int wide = craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
+            int at = theft ? SackRoom : job != null ? Math.Max(0, -WorkScene.JobAt(shown)) : 0; // where the worker stands in the figure
+            int wide = craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
             int high = job != null || Brew ? Frame : units; // a stablehand's or brewer's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
@@ -369,9 +369,9 @@ namespace Lemrov.Unity.UI
             Put(worker, units, at);
             if (job != null)
             {
-                Put(target, Frame, WorkScene.JobAt);
-                target.style.width = WorkScene.JobWide * s;
-                rite.Place(s);
+                Put(target, Frame, at + WorkScene.JobAt(shown));
+                target.style.width = WorkScene.JobWide(shown) * s;
+                rite.Place(s, at);
                 return;
             }
             if (Brew)
