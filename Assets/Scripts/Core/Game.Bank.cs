@@ -285,8 +285,11 @@ namespace Lemrov
         {
             int tab = BankTabOf(ontoId);
             var slots = BankSlots(tab);
-            int at = slots.IndexOf(ontoId), from = slots.IndexOf(itemId);
-            MoveBankItem(itemId, tab, from >= 0 && from < at ? at + 1 : at);
+            // From an earlier slot (of this tab, or of a tab before it in the All list) the slot is just after that item,
+            // which has moved up one.
+            var all = BankAllSlots();
+            int at = slots.IndexOf(ontoId), from = all.IndexOf(itemId);
+            MoveBankItem(itemId, tab, from >= 0 && from < all.IndexOf(ontoId) ? at + 1 : at);
         }
 
         /// <summary>
