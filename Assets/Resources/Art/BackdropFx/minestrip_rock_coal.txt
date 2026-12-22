@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_coal.
+twinkle 95 33 #fff2cc
+twinkle 132 26 #fff2cc
+twinkle 203 25 #fff2cc
+twinkle 290 34 #fff2cc
+twinkle 393 38 #fff2cc
+twinkle 516 27 #fff2cc
+twinkle 545 35 #fff2cc
+twinkle 619 38 #fff2cc
+twinkle 688 25 #fff2cc
+twinkle 763 26 #fff2cc
+twinkle 866 39 #fff2cc
+scene 960 72

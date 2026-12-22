@@ -1,4 +1,4 @@
-# Mining's work scene as a "living plot strip" (mockup, awaiting the owner)
+# Mining's work scene as a "living plot strip" (approved and built)
 
 Farming's strip (`mockups/farm-strip`) applied to Mining's crew.
 
@@ -10,5 +10,6 @@ Farming's strip (`mockups/farm-strip`) applied to Mining's crew.
 - You're drawn at the workers' size (2x; today you're 3x), so the crew matches.
 
 `1-before-after.png`, `2-ores.png`, `3-phone.png`, `4-crew.gif`. "Today" is laid out from the code, not a game capture.
-Not drawn: the pet, the foreman, a temp worker, streaks.
+`5-built.png`: the built art (`art/mine_strip.py`), laid out with `WorkScene.PlaceMiners`' own numbers; not a game capture.
+Not drawn in 1-4: the pet, the foreman, a temp worker, streaks.
 Remake: `python3 make.py`, `node shot.js <frames folder>`, `python3 gif.py <frames folder>`.

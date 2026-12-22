@@ -54,6 +54,7 @@ async function scene(o,fr=0){
    const b=el(s,'bar',`<i style="width:${p*100}%"></i>`);b.style.cssText=`left:${x+(i?5:8)}px;top:${144-(i?21:9)}px;width:${i?46:68}px;height:${i?6:8}px`;
    popup(i,x+46*k,i?30:20);x+=W(i)+gap}
   return s}
+ if(o.built)return built(s,c,g,o,w,n,ore,id,metal,narrow,TINT,st,popup,fr);
  c.width=w/2;c.height=72;c.style.width=w+'px';c.style.height='144px';g.imageSmoothingEnabled=false;
  g.drawImage(await img('bg_'+ore+'.png'),(640-w/2)/2|0,(fr%24)*72,w/2,72,0,0,w/2,72);
  // the ore cart rolls past behind the crew (two, half a loop's run apart, so the loop has no seam)
@@ -68,13 +69,39 @@ async function scene(o,fr=0){
   el(s,'plate'+(i?'':' you'),`<i style="width:${p*100}%"></i><img src="${ART}Items/${ITEM[ore]}.png"><b>${left}</b>`).style.left=cx(i)+'px';
   popup(i,L(i)*2+88,narrow?26:34)}
  return s}
+// the built art as MineStrip.cs draws it and WorkScene.PlaceMiners' numbers (px: 2x). pet: beside you; foreman: in your place
+async function built(s,c,g,o,w,n,ore,id,metal,narrow,TINT,st,popup,fr){
+ c.width=w;c.height=144;g.imageSmoothingEnabled=false;const ox=(w-1920)/2,M=ART+'MineStrip/',X=ART+'BackdropFx/';
+ g.drawImage(await img(M+id+'.png'),ox,0,1920,144);
+ if(o.glow){g.globalAlpha=.8;g.drawImage(await img(M+id+'_glow.png'),ox,0,1920,144);g.globalAlpha=1}
+ const spec=(await new Promise(ok=>{const q=new XMLHttpRequest();q.onload=()=>ok(q.responseText);q.open('GET',X+'minestrip.txt');q.send()})).split('\n').map(l=>l.split(' ')),lamp=await img(M+'lamp.png');
+ for(const q of spec)if(q[0]=='lamp'){g.globalAlpha=.16;g.drawImage(lamp,ox+(q[1]-78)*2,(22-78)*2,312,312);g.globalAlpha=1}
+ for(const q of spec)if(q[0]=='loop'){const i=await img(X+q[1]+'.png'),N=+q[5],C=+q[6],W=i.width/C,H=i.height/Math.ceil(N/C),f=fr%N;
+  g.drawImage(i,f%C*W,(f/C|0)*H,W,H,ox+q[2]*2,q[3]*2,W*2,H*2)}
+ const bottom=+spec.find(q=>q[0]=='cart')[1];g.drawImage(await img(X+'minecart.png'),0,0,26,26,o.cart||300,(bottom-25)*2,52,52);
+ const pad=narrow?4:12,sw=w-pad*2,share=sw/n;let step=share,x=share/2-64;const least=o.pet?30:-4;
+ if(n>1&&x<least){x=least;step=(sw-124-least)/(n-1)}
+ const back=i=>step<116&&i%2==1,L=i=>Math.round(x+i*step),order=[3,1,0,2,4].filter(i=>i<n);
+ for(const i of order){const[a,p]=st(i),r=rock(id,fr,PH[i],i==1||i==3),X=pad+L(i),Y=back(i)?14:26;
+  if(!i&&o.foreman){await sprite(g,'foreman_idle',0,X+16,Y,2,TINT);continue}
+  if(!i&&o.pet){const im=await img(ART+'Pets/'+o.pet+'.png');g.save();g.translate(X-34+64,Y+96-66);g.scale(-1,1);g.drawImage(im,0,0,im.height,im.height,0,0,64,64);g.restore()}
+  await sprite(g,r[0],r[1],X+44,Y,2,TINT);await sprite(g,WHO[i]+'_mine'+metal,pose(a,p),X,Y,2,TINT)}
+ for(let i=0;i<n;i++){const[a,p]=st(i);if(o.foreman)continue;const pw=Math.floor(Math.min(92,share-6));
+  const e=el(s,'plate'+(i?'':' you'),`<i style="width:${p*100}%"></i><img src="${ART}Items/${ITEM[ore]}.png"><b>${((1-p)*SECS[ore]).toFixed(1)}s</b>`);
+  e.style.left=pad+(i+.5)*share+'px';e.style.minWidth=0;e.style.width=pw+'px';popup(i,pad+L(i)+88,narrow?26:34)}
+ return s}
 async function add(host,o,title,fr){if(title){const h=document.createElement('h3');h.textContent=title;host.appendChild(h)}
  const c=el(host,'card');c.style.width=(o.w+12)+'px';c.appendChild(await scene(o,fr));return c}
-const W=1250,sheets={
+const PET='pet_mining',W=1250,sheets={
  '1-before-after':async h=>{await add(h,{w:W,metal:'bronze',old:1},'TODAY · JUST YOU',11);await add(h,{w:W,metal:'bronze'},'NEW · JUST YOU',11);
   await add(h,{w:W,n:5,metal:'steel',old:1},'TODAY · FULL CREW',11);await add(h,{w:W,n:5,metal:'steel'},'NEW · FULL CREW',11)},
  '2-ores':async h=>{await add(h,{w:W,n:2,ore:'gold',metal:'steel'},'GOLD · 1 WORKER',20);await add(h,{w:W,n:3,ore:'coal',metal:'iron'},'COAL · 2 WORKERS',31);
   await add(h,{w:W,n:4,ore:'ruby',metal:'duskite',cart:200},'RUBY · 3 WORKERS',5);await add(h,{w:W,n:5,ore:'aurorite',metal:'starsteel'},'AURORITE · FULL CREW (glows)',16);await add(h,{w:W,n:5,ore:'rift_vein',metal:'starsteel',cart:90},'RIFT VEIN · FULL CREW (glows)',26)},
+ '5-built':async h=>{const B=(t,o,f)=>add(h,Object.assign({w:W,built:1},o),t,f);await B('JUST YOU, WITH THE PET',{metal:'bronze',pet:PET,cart:900},11);
+  await B('COAL · 2 WORKERS',{n:3,ore:'coal',metal:'iron'},31);await B('RUBY · FULL CREW',{n:5,ore:'ruby',metal:'duskite',glow:1,cart:520},16);
+  await B('AURORITE · THE FOREMAN RUNS IT (no plates, as the bars today)',{n:5,ore:'aurorite',metal:'starsteel',glow:1,foreman:1},26);
+  const t=document.createElement('h3');t.textContent='PHONE';h.appendChild(t);const r=el(h,'phones');r.style.marginBottom=0;
+  await add(r,{w:374,built:1,metal:'bronze',cart:60},'',11);await add(r,{w:374,n:3,built:1,ore:'coal',metal:'iron',cart:200},'',11);await add(r,{w:374,n:5,built:1,ore:'rift_vein',metal:'starsteel',glow:1,pet:PET},'',11)},
  '3-phone':async h=>{h.classList.add('phone');for(const [t,row] of [['TODAY',[[1,'copper','bronze',1],[3,'coal','iron',1],[5,'aurorite','starsteel',1]]],['NEW',[[1,'copper','bronze'],[3,'coal','iron'],[5,'aurorite','starsteel']]]]){
   const t3=document.createElement('h3');t3.textContent=t;h.appendChild(t3);const r=el(h,'phones');for(const [n,ore,metal,old] of row)await add(r,{w:374,n,ore,metal,old},'',11)}},
 };

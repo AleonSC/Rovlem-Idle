@@ -33,6 +33,7 @@ from . import barn
 from . import farm_backdrop
 from . import farm_chores
 from . import farm_strip
+from . import mine_strip
 from . import forage_scenes
 from . import library
 from . import pantry
@@ -259,6 +260,7 @@ def backdrops():
     style_fx.update(farm_strip.fx())
     farm_strip.build()
     style_fx.update(farm_chores.fx())  # and each chore's place along it (WorkScene.cs)
+    style_fx.update(mine_strip.fx())  # Mining's work scene (MineStrip.cs): what moves in it; its stills go in Art/MineStrip
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)

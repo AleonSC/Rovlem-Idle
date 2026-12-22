@@ -12,8 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Mining's scene is a living mine (mockups/mining-strip)
+- Decision: build the mockup: Mining's work scene takes the plot strip's look, with the mine moving in lantern light, the ore in the wall, an ore cart, and a plate under each miner with the ore, seconds left and swing. You're drawn at the workers' size, as in the mockup.
+- Why: the owner asked for "a living plot strip for mining", then approved the mockup ("Build it in game").
+- Rejected: keeping you bigger than the workers (offered with the mockup).
+
 ## 2026-12-22: Mining strip mockup: no boarded-off spots (mockups/mining-strip)
-- Decision: in the Mining strip mockup, workers you haven't hired leave no mark: no boards, locks or HIRE plates. The rest of the mockup is still awaiting approval.
+- Decision: in the Mining strip mockup, workers you haven't hired leave no mark: no boards, locks or HIRE plates.
 - Why: "the other spots dont need to be visually boarded off or anything".
 - Rejected: boarded-off spots with the level that opens each hire. (Claude then spread the miners evenly, as today, so one alone stands in the middle.)
 
