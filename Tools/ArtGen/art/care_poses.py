@@ -17,13 +17,13 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
     """feed: fling grain from a pail at the hip; play: flick a feather wand (a heart pops); groom: brush along the
     animal's side (fluff and a sparkle). body: draws the worker without the arm; b: the bob (0..1 of the frame);
     idle: frame 0 with nothing flying."""
-    skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
+    skin = hexc(look["skin"])
     wood = hexc("#7a5130")
     if verb == "groom":
-        body = arms.nearer(body, cloth, 4)
+        body = arms.nearer(body, 4)
 
     def arm_to(c, hx, hy):
-        arms.arm(c, [(0.36, 0.60 + b), (hx, hy)], skin, cloth)
+        arms.arm(c, [(0.36, 0.60 + b), (hx, hy)], skin)
 
     def polar(deg, r):
         a = math.radians(deg)
@@ -39,7 +39,7 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
         c.line([(0.40, 0.67 + b), (0.47, 0.58 + b), (0.54, 0.67 + b)], shade(steel, 0.6), 0.015)
         hx, hy = polar(deg, 0.22)
         arm_to(c, hx, hy)
-        arms.hand(c, hx, hy, skin, cloth)
+        arms.hand(c, hx, hy, skin)
         if phase == 0 and deg > -40 and not idle:  # a handful of grain in the fist
             c.circle(hx + 0.02, hy - 0.03, 0.025, hexc(GRAIN[0]))
             c.circle(hx - 0.01, hy - 0.035, 0.018, hexc(GRAIN[2]))
@@ -69,7 +69,7 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
         c.line([(tx, ty), (fx, fy)], hexc("#e8e0d0"), 0.01)
         c.poly([(fx, fy), (fx + 0.07, fy + 0.02), (fx + 0.09, fy + 0.07), (fx + 0.02, fy + 0.04)], hexc("#d04848"))
         c.line([(fx, fy), (fx + 0.09, fy + 0.07)], hexc("#f0e0b0"), 0.012)
-        arms.hand(c, hx, hy, skin, cloth)
+        arms.hand(c, hx, hy, skin)
         if heart:
             y = 0.30 - (heart - 1) * 0.08
             col = hexc("#ff6b8a") if heart == 1 else (255, 107, 138, 170)
@@ -83,14 +83,14 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
         if idle:
             reach, fx = 0.16, 0
         hx, hy = 0.36 + reach, 0.70 + b
-        arm_to(c, hx, hy - 0.03 if arms.floats(cloth) else hy)
+        arm_to(c, hx, hy - 0.03)
         c.rect(hx - 0.02, hy - 0.05, hx + 0.12, hy - 0.01, wood)  # brush back
         c.rect(hx - 0.02, hy - 0.05, hx + 0.12, hy - 0.035, shade(wood, 1.3))
         c.rect(hx + 0.03, hy - 0.05, hx + 0.05, hy - 0.01, steel)  # band
         for k in range(5):  # bristles
             bx = hx - 0.01 + k * 0.028
             c.line([(bx, hy - 0.01), (bx, hy + 0.03)], hexc("#e8d8a8"), 0.012)
-        arms.hand(c, hx, hy - 0.03, skin, cloth)
+        arms.hand(c, hx, hy - 0.03, skin)
         if fx:
             cols = [hexc("#f4ecdc"), hexc("#d8c8a8")]
             d = 1 if fx == 1 else 1.6

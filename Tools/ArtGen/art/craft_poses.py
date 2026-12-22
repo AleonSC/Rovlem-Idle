@@ -80,18 +80,18 @@ def _n(p):
 def pose(verb, i, body, look, steel, bob=0, idle=False):
     """Frame i's drawing (for anim.render48). body: the worker without the arm, already at bob px (anim.player_pose
     arm=False). The far arm is drawn behind the body, the near arm and the tool over it."""
-    skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
-    body = arms.nearer(body, cloth, NEARER[verb])
+    skin = hexc(look["skin"])
+    body = arms.nearer(body, NEARER[verb])
     if idle:
         i = 0
 
     def arm(c, h, far=False):
         sx, sy = _n((X0 + 0.36 * 48, 0.60 * 48 + bob))
-        arms.arm(c, [(sx, sy), _n(h)], skin, cloth, far=far)
+        arms.arm(c, [(sx, sy), _n(h)], skin, far=far)
 
     def hand(c, h, far=False):
         x, y = _n(h)
-        arms.hand(c, x, y, skin, cloth, far)
+        arms.hand(c, x, y, skin, far)
 
     def seg(c, a, b, col, w):
         c.line([_n(a), _n(b)], col, w)

@@ -69,6 +69,9 @@ namespace Lemrov.Unity.UI
         // Herblore: the brew by its own light, the fire and bubbles, and the rack (WorkScene.Brew); null for everything else.
         Clip glowClip, simmerClip;
         bool Brew { get { return glowClip != null; } }
+        // Crafting's strip: the hands loop by the clock, the crate stands right of the bench.
+        bool craft;
+        float stroke;
         // A barn chore's job of five goes (else null): WorkScene.JobClip.
         Clip job;
         /// <summary>How far a theft's sack reaches left of the worker's frame (units).</summary>
@@ -130,7 +133,7 @@ namespace Lemrov.Unity.UI
         public bool Set(GameContent content, ProfileSummary p)
         {
             swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null;
-            workerInFront = strip = theft = round = false;
+            workerInFront = strip = theft = round = craft = false;
             bool mine = false;
             Texture2D bg = null;
             string land = null;
@@ -168,12 +171,13 @@ namespace Lemrov.Unity.UI
                 if (strip && beast == null) job = WorkScene.JobClip(node);
                 if (job != null) burstClip = null; // its own frames show each go landing
                 theft = strip && nodeWork != null && node.Theft != null;
+                craft = strip && nodeWork != null && WorkScene.IsCraft(node);
                 round = theft && node.Theft.Kind != TheftKind.Pickpocket;
                 workerInFront = ship == null && beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
             }
             bool ok = (strip || mine || bg != null) && swing != null && nodeIdle != null;
-            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null; strip = mine = theft = round = false; }
+            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null; strip = mine = theft = round = craft = false; }
             var l = layers[front];
             l.Living = strip;
             l.Mining = mine;
@@ -251,6 +255,7 @@ namespace Lemrov.Unity.UI
                     false, () => { felling = false; TargetRests(); });
 
             sinceImpact += dt;
+            stroke = (stroke + dt) % (WorkScene.CraftSteps / WorkScene.CraftFps);
             progress += dt / cycle;
             if (progress >= 1f)
             {
@@ -272,6 +277,11 @@ namespace Lemrov.Unity.UI
 
         int PoseOf(Clip clip)
         {
+            if (craft)
+            {
+                int hand = WorkScene.CraftHand(stroke);
+                return clip == nodeWork ? WorkScene.CraftPart(clip, progress, hand) : hand;
+            }
             return round ? WorkScene.RoundPose(clip, sinceImpact) : WorkScene.Pose(clip, sinceImpact, progress);
         }
 
@@ -338,7 +348,7 @@ namespace Lemrov.Unity.UI
             var r = Figure.parent.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
             int at = theft ? SackRoom : 0; // where the worker stands in the figure
-            int wide = theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
+            int wide = craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
             int high = job != null || Brew ? Frame : units; // a stablehand's or brewer's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
@@ -367,6 +377,13 @@ namespace Lemrov.Unity.UI
                 Put(target, nodeWork.Size, at + WorkScene.TheftWorkAt);
                 Put(creel, creelClip != null ? creelClip.Size : Frame, at + WorkScene.TheftSackAt);
                 Put(burst, burstClip != null ? burstClip.Size : Frame, at + WorkScene.TheftBurstAt);
+                return;
+            }
+            if (craft)
+            {
+                Put(target, nodeWork.Size, targetAt);
+                Put(creel, creelClip != null ? creelClip.Size : Frame, WorkScene.CraftCrateAt);
+                Put(burst, burstClip != null ? burstClip.Size : Frame, targetAt);
                 return;
             }
             if (tall != null) Put(target, tall.Size, WorkScene.TrunkAt - WorkScene.TallTrunk);

@@ -965,9 +965,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
   its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), rebuild (a core test checks every player
   sprite has a copy). Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
-- Hands: the player has no arms, only big floating hands; the workers keep arms. Every pose calls `art/arms.py` the same
-  way for both (`arm` from shoulder to hand, `hand` to close over a tool), never a bare skin line; `arms.nearer` steps the
-  player in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
+- Hands: nobody has arms, only big floating hands (the player's gloved by outfit; workers', the foreman's and the First
+  Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
+  tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
   that differs needs a row); an outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
@@ -1067,6 +1067,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `_caught` ("!", while the thief is stunned), `_find` (the loot flying to the sack) and `_creel` (the cover and the sack, 0-5 hauls), all bigger than 48 px (of yours only the lowest 42 show).
     A pocket's wind-up follows the progress; the other kinds take up to a minute, so theirs loops by the clock (`WorkScene.RoundPose`).
     The title screen shows the same clips (`MenuScene`); `_idle`, `_hit`, `_alert` and `player_steal` are the fallback (a quest's job has no place).
+    Crafting: strip mode too, as close up, every recipe in one workshop (`art/craft_strip.py`, "farmstrip_workshop", opaque: it draws its own window view;
+    `FarmStripSky.IndoorTints`). `art/craft_bench.py`: six kinds of bench work (`NodeDef.SceneVerb` from `ContentDb.CraftVerb`: `craft_wood`, `craft_jewel`,
+    `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
+    Per recipe, all made from the item's own sprite: `<recipe>_work` (the piece on the bench in 5 parts of the progress), `_find` (it hops into the crate) and
+    `_creel` (the crate, 0-5 pieces). The title screen shows the same (`MenuScene`); `_idle`, `_hit` and `player_craft` are the fallback.
     Foraging: strip mode too, as close up, each plant its own place (`art/forage_strip.py`, "farmstrip_<plant>"). The plant (`art/forage_plants.py`) is a tall
     target like a tree: `<plant>_tall` (0-4 picked), `_sway<n>` at rest, `_shake<n>`, every 5th pick `_fell` (bare), `_stump`, `_grow`. `_find` is the pick
     flying from the fist into the basket on the worker's back (`_creel`, 0-5 of the real item, drawn behind them), `_weed` a weed thrown past it,

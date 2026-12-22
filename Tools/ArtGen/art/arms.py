@@ -1,8 +1,8 @@
-"""Hands and arms, shared by every pose.
+"""Hands, shared by every pose.
 
-The player has no arms: big floating hands (a fist round a tool, an open hand when empty; mockups/floating-hands), in the
-outfit's gloves. The workers (LOOKS in anim.py, never in the player's tunic colour) keep arms: a sleeve, a cuff and a
-hand, with a dark edge where the arm crosses the body. A pose calls arm() and hand() the same way for both.
+Nobody has arms: the player, the hired workers and the foreman have big floating hands (a fist round a tool, an open hand
+when empty; mockups/floating-hands), the player's in the outfit's gloves, the crew's bare. A pose gives arm() the
+shoulder and where the hand is, so the hand points the way an arm would.
 
 Every colour is one shade of a base, f 0.50-1.00, so the customizer (PlayerLook.cs) recolours it: never shade a shade.
 """
@@ -11,15 +11,9 @@ import math
 from . import wardrobe
 from .core import OUTLINE, Canvas, hexc, shade
 
-W = 0.065                # side view: sleeve width (3 px of 48)
-REST = (0.30, 0.595)     # side view: an arm at rest hangs from the middle of the chest
+REST = (0.30, 0.595)     # side view: a hand at rest hangs as if from the middle of the chest
 UPPER, FORE = 0.095, 0.085
 LEATHER, GREY, CORD, BONE = hexc("#8a5a32"), hexc("#666d78"), hexc("#d9c79a"), hexc("#cfd6c4")
-
-
-def floats(cloth):
-    """Whether this is the player (floating hands), by the tunic colour the player's art is drawn in."""
-    return cloth == wardrobe.CLOTH
 
 
 def tone(pair, k=1.0):
@@ -28,7 +22,7 @@ def tone(pair, k=1.0):
     return base if base == wardrobe.GLOW else shade(base, max(0.5, round(f * k, 2)))
 
 
-# ---- the player's hands
+# ---- the hands
 
 # Pointing right: C the glove's rim, H the hand, h between the fingers. Per frame size: (fist, open hand).
 STAMPS = {48: ((".HHH.", "CHHHH", "CHHhh", "CHHHH", ".HHhh"), ("..HH..", "CHHHHH", "CHHHhh", "CHHHHH", ".HHHh.")),
@@ -37,7 +31,7 @@ RIGHT, DOWN = (1.0, 0.0), (0.0, 1.0)
 
 
 def glove(skin):
-    """(hand, rim) of the current outfit, each a (base, f) pair."""
+    """(hand, rim) of the current outfit (the crew is drawn with none, so bare), each a (base, f) pair."""
     own, hat, plate, glow = (skin, 1.0), wardrobe.HAT, wardrobe.PLATE, (wardrobe.GLOW, 1.0)
     return {
         "ranger": ((LEATHER, 1.0), (LEATHER, 0.6)),
@@ -71,7 +65,7 @@ def _turned(rows, dx, dy, mirror):
 
 
 def hand_pixels(px, py, skin, size=48, way=RIGHT, spread=False, far=False, mirror=False):
-    """{(x, y): colour} of the player's hand about pixel (px, py). way: where it points; spread: an open hand."""
+    """{(x, y): colour} of the hand about pixel (px, py). way: where it points; spread: an open hand."""
     own, rim = glove(skin)
     k = 0.75 if far else 1.0
     col = {"H": tone(own, k), "h": tone(own, 0.7 * k), "C": tone(rim, k)}
@@ -80,7 +74,7 @@ def hand_pixels(px, py, skin, size=48, way=RIGHT, spread=False, far=False, mirro
 
 
 def _stamp(c, x, y, skin, way, spread=False, far=False, edge=True, mirror=False):
-    """The player's hand at (x, y); edge: outlined where it lies over something drawn (render outlines the rest)."""
+    """The hand at (x, y); edge: outlined where it lies over something drawn (render outlines the rest)."""
     cells = {q: col for q, col in hand_pixels(int(x * c.n), int(y * c.n), skin, c.n, way, spread, far, mirror).items()
              if 0 <= q[0] < c.n and 0 <= q[1] < c.n}
     px = c.img.load()
@@ -93,11 +87,8 @@ def _stamp(c, x, y, skin, way, spread=False, far=False, edge=True, mirror=False)
         px[q] = col
 
 
-def nearer(body, cloth, px):
-    """The body moved px towards the work, so the player's floating hands stay by it (workers' arms reach)."""
-    if not floats(cloth):
-        return body
-
+def nearer(body, px):
+    """The body moved px towards the work, so the floating hands stay by it."""
     def draw(c):
         t = Canvas(c.n)
         body(t)
@@ -105,62 +96,17 @@ def nearer(body, cloth, px):
     return draw
 
 
-# ---- both
-
-def arm(c, pts, skin, cloth, width=W, far=False, spread=False):
-    """An arm along pts (shoulder, maybe an elbow, hand); the player's is only the hand, pointing the arm's way.
-    far: the arm behind the body, darker (draw it first). spread: the player's hand is open."""
-    if floats(cloth):
-        (ax, ay), (bx, by) = pts[-2], pts[-1]
-        c.hand_way = dict(getattr(c, "hand_way", {}), **{str(far): (bx - ax, by - ay)})  # hand() keeps it
-        _stamp(c, bx, by, skin, c.hand_way[str(far)], spread, far)
-        return
-    sleeve, cuff, share = (cloth, 1.0), (cloth, 0.6), 0.70
-    k = 0.7 if far else 1.0
-    if not far:
-        _edge(c, pts, width, tone(sleeve, 0.5))
-    upto = cut(pts, share)
-    c.line([upto[-1], pts[-1]], tone((skin, 1.0), k), width * 0.8)
-    c.line(upto, tone(sleeve, k), width)
-    c.line([cut(pts, share - 0.10)[-1], upto[-1]], tone(cuff, k), width)
-    hand(c, pts[-1][0], pts[-1][1], skin, cloth, far, width)
+def arm(c, pts, skin, far=False, spread=False):
+    """The hand at the end of pts (shoulder, maybe an elbow, hand), pointing the arm's way.
+    far: the hand behind the body, darker (draw it first). spread: an open hand."""
+    (ax, ay), (bx, by) = pts[-2], pts[-1]
+    c.hand_way = dict(getattr(c, "hand_way", {}), **{str(far): (bx - ax, by - ay)})  # hand() keeps it
+    _stamp(c, bx, by, skin, c.hand_way[str(far)], spread, far)
 
 
-def hand(c, x, y, skin, cloth, far=False, width=W):
-    """The hand alone, to close over a tool drawn on top of the arm."""
-    if floats(cloth):
-        _stamp(c, x, y, skin, getattr(c, "hand_way", {}).get(str(far), RIGHT), far=far, edge=False)
-        return
-    c.circle(x, y, width * 0.46, tone((skin, 1.0), 0.7 if far else 1.0))
-
-
-# ---- the workers' arms
-
-def cut(pts, t):
-    """The polyline up to share t of its length."""
-    segs = [math.dist(a, b) for a, b in zip(pts, pts[1:])]
-    left, out = t * sum(segs), [pts[0]]
-    for a, b, s in zip(pts, pts[1:], segs):
-        if left <= s:
-            u = left / max(s, 1e-6)
-            return out + [(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)]
-        left -= s
-        out.append(b)
-    return out
-
-
-def _edge(c, pts, width, col):
-    """Darken the body's pixels round the limb; nothing off the body (render's outline does that)."""
-    limb = Canvas(c.n)
-    limb.line(pts, (255,) * 4, width)
-    limb.circle(pts[0][0], pts[0][1], width * 0.5, (255,) * 4)
-    px, mx, n = c.img.load(), limb.img.load(), c.n
-    for y in range(n):
-        for x in range(n):
-            if mx[x, y][3] or px[x, y][3] < 255:
-                continue
-            if any(0 <= x + dx < n and y + dy < n and mx[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1))):
-                px[x, y] = col
+def hand(c, x, y, skin, far=False):
+    """The hand alone, to close over a tool drawn on top of it."""
+    _stamp(c, x, y, skin, getattr(c, "hand_way", {}).get(str(far), RIGHT), far=far, edge=False)
 
 
 # ---- the player standing empty-handed

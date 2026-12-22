@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arms, barn_poses, brew_poses, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arms, barn_poses, brew_poses, care_poses, chore_poses, craft_bench, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -918,7 +918,8 @@ def target_clips(skill, node_id):
     if skill == "cooking":  # the cast-iron range (art/pantry.py)
         return pantry.range_clips(frame)
     if skill == "crafting":
-        return bench_clips(CRAFT_SHOW.get(node_id, node_id[len("craft_"):]))
+        item = CRAFT_SHOW.get(node_id, node_id[len("craft_"):])
+        return dict(bench_clips(item), **craft_bench.node_clips(node_id, item_small(item, 32)))  # small (the fallback), and the work scene's
     if skill == "fletching":
         return bench_clips(node_id[len("fletch_"):])
     if skill == "inscription":
@@ -1086,14 +1087,14 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
         wood = hexc("#7a5130")
         if tool == "steal":  # empty hand reaching out
             reach = 0.18 + 0.05 * ca  # hanging it stays short, stretched out it reaches
-            arms.arm(c, [(sx, sy), (sx + ca * reach, sy - sa * reach)], skin, cloth, spread=True)
+            arms.arm(c, [(sx, sy), (sx + ca * reach, sy - sa * reach)], skin, spread=True)
             return
         if tool == "smith" and not idle:  # the off hand holds the hot piece on the anvil with tongs (art/forge.py)
             c.line([(0.44, 0.72 + b), (0.66, 0.69)], OUTLINE, 0.05)
             c.line([(0.44, 0.72 + b), (0.66, 0.69)], hexc("#5a5e66"), 0.022)
-            arms.hand(c, 0.44, 0.72 + b, skin, cloth)
+            arms.hand(c, 0.44, 0.72 + b, skin)
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
-        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
+        arms.arm(c, [(sx, sy), (hx, hy)], skin)
         length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "forage": 0.30, "harvest": 0.46, "survey": 0.34, "tend": 0.48, "build": 0.34}[tool]
         if idle:  # at rest the hand holds further up the handle (the rest is behind the arm), so the head clears the ground
             length -= VERB_GRIP.get(tool, 0)
@@ -1105,7 +1106,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
                 rx, ry = hx + ca * k, hy - sa * k
                 c.line([(rx - ca * 0.015, ry + sa * 0.015), (rx + ca * 0.015, ry - sa * 0.015)], steel, w)
             c.circle(tx, ty, 0.02, hexc("#bfe6f2"))
-            arms.hand(c, hx, hy, skin, cloth)
+            arms.hand(c, hx, hy, skin)
             return
         if tool == "build":  # a claw hammer (the tool tier): a short handle, the head across its end, the claw behind
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.04)
@@ -1114,7 +1115,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             c.poly([(tx - px * 0.02, ty - py * 0.02), (tx - px * 0.09 - ca * 0.04, ty - py * 0.09 + sa * 0.04),
                     (tx + ca * 0.02 - px * 0.02, ty - sa * 0.02 - py * 0.02)], shade(steel, 0.75))  # the claw
             c.line([(tx + px * 0.08, ty + py * 0.08), (tx + px * 0.08 + ca * 0.04, ty + py * 0.08 - sa * 0.04)], shade(steel, 1.4), 0.02)
-            arms.hand(c, hx, hy, skin, cloth)
+            arms.hand(c, hx, hy, skin)
             return
         if tool == "forage":  # sickle: short grip, a hooked blade curving forward (the tool tier)
             gx, gy = hx + ca * 0.08, hy - sa * 0.08
@@ -1151,7 +1152,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
                 c.poly([(bx - px * 0.07, by - py * 0.07), (bx + px * 0.09, by + py * 0.09),
                         (bx + px * 0.09 + ca * 0.08, by + py * 0.09 - sa * 0.08), (bx - px * 0.07 + ca * 0.08, by - py * 0.07 - sa * 0.08)], steel)
                 c.line([(bx + px * 0.09, by + py * 0.09), (bx + px * 0.09 + ca * 0.08, by + py * 0.09 - sa * 0.08)], shade(steel, 1.4), 0.02)
-        arms.hand(c, hx, hy, skin, cloth)
+        arms.hand(c, hx, hy, skin)
     return draw
 
 
@@ -1219,17 +1220,16 @@ def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0,
         line([(mast, 31), (mast, 1)], darkwood, 2)
         poly([(mast, 1), (mast - 7, 2 + flag % 2), (mast, 4)], pennant)
         line([(mast, boom), (clew - 1, boom)], wood, 2)
-        # the helmsman, seated facing the bow; mainsheet from the boom end to the front hand
+        # the helmsman, seated facing the bow; mainsheet from the boom end to the front hand, the other on the tiller
         tx, ty = 19 - 4 * abs(tiller), 28 + tiller * 2.5
         hand = (30, 24)
         line([(clew + 1, boom), hand], rope)
         x0 = 17 + lean
-        if who == "player":  # the outfit as it stands, the hull over its legs; only hands on the rope and the tiller
+        if who == "player":  # the outfit as it stands, the hull over its legs
             ox, oy = (round(v * SW) for v in p(x0 + 6, 20))
             outfit_art.side_body(c, ox - 14, oy - 25)
             circle(x0 + 3, 29, 1.4, steel)  # compass
             outfit_art.side_head(c, ox - 14 + round(lean * 0.3), oy - 25)
-            arms.hand(c, *p(*hand), skin, cloth)
         else:
             poly([(x0, 32), (x0 + 2, 20), (x0 + 10, 20), (x0 + 11, 32)], cloth)
             poly([(x0 + 6, 20), (x0 + 10, 20), (x0 + 11, 32), (x0 + 6, 32)], shade(cloth, 0.75))
@@ -1240,12 +1240,7 @@ def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0,
             poly([(hx - 5, hy - 1), (hx - 4, hy - 4), (hx, hy - 6), (hx + 4, hy - 4), (hx + 5, hy - 1)], hat)
             line([(hx - 5, hy - 1), (hx + 7, hy - 1)], shade(hat, 0.75), 1.4)
             circle(hx + 3, hy + 1, 0.7, (20, 14, 10, 255))
-            for (sx, sy), end, sleeve in (((x0 + 3, 23), (tx, ty), 0.85), ((x0 + 8, 23), hand, 0.9)):
-                cuff_at, wrist = arms.cut([(sx, sy), end], 0.58)[-1], arms.cut([(sx, sy), end], 0.70)[-1]
-                line([wrist, end], skin, 2)
-                line([(sx, sy), wrist], arms.tone((cloth, sleeve)), 3)
-                line([cuff_at, wrist], arms.tone((cloth, 0.6)), 3)
-            circle(hand[0], hand[1], 1.3, skin)
+        arms.hand(c, *p(*hand), skin)
         # hull, bow on the right
         poly([(7, 31), (67, 25), (60, 41), (12, 42)], shade(hull, 0.7))
         poly([(8, 32), (66, 26), (59, 40), (13, 41)], hull)
@@ -1256,10 +1251,7 @@ def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0,
         poly([(3, 30), (7, 31), (7, 45), (1 - sw, 44)], darkwood)
         line([(4, 31), (4 - sw * 0.6, 43)], shade(darkwood, 1.4))
         line([(4, 29), (tx, ty)], hexc("#c99a5c"), 2)
-        if who == "player":
-            arms.hand(c, *p(tx, ty), skin, cloth)
-        else:
-            circle(tx, ty, 1.3, skin)
+        arms.hand(c, *p(tx, ty), skin)
 
     img = artgen.render(draw, artgen.Style("steer", SW, 1, 1, False))
     if wake:  # white water trailing the stern
@@ -1334,14 +1326,8 @@ def ship_pose(node_id, crew, i=0, idle=False, bob=0, mate=False):
             else:  # knit cap
                 poly([(hx - 3.4, hy - 0.8), (hx - 2.6, hy - 3), (hx, hy - 4.2), (hx + 2.6, hy - 3), (hx + 3.4, hy - 0.8)], hat)
             circle(hx + 2, hy + 0.5, 0.5, ink)
-            for k, (ax, ay) in enumerate(hands):
-                if arms.floats(cloth):  # you: floating hands
-                    circle(ax, ay, 1.5, skin)
-                    continue
-                sx, sy = (x + 2, fy - 11.5) if k == 0 else (x + 5, fy - 11.5)
-                line([(sx, sy), (ax, ay)], shade(cloth, 0.85 if k == 0 else 0.95), 2)
-                line([((sx + ax) / 2, (sy + ay) / 2), (ax, ay)], skin, 1.4)
-                circle(ax, ay, 0.9, skin)
+            for ax, ay in hands:
+                circle(ax, ay, 1.5, skin)
 
         def square_sail(x, y0, y1, half):
             b = 1 + 2 * fill
@@ -1425,7 +1411,7 @@ def ship_clips(node_id):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "herblore": [brew_poses.VERB]}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "herblore": [brew_poses.VERB]}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1456,9 +1442,9 @@ def bare_body(who):
 def hand_clips(who, verb):
     """A farm chore done by hand (art/chore_poses.py): no tool, so no tiers."""
     look = LOOKS[who]
-    cloth, body = hexc(look["cloth"]), bare_body(who)
-    return {verb: [chore_poses.worker(verb, i, body, hexc(look["skin"]), cloth) for i in range(chore_poses.FRAMES)],
-            verb + "_idle": [chore_poses.worker(verb, 0, body, hexc(look["skin"]), cloth, bob, True) for bob in (0, 1)]}
+    body = bare_body(who)
+    return {verb: [chore_poses.worker(verb, i, body, hexc(look["skin"])) for i in range(chore_poses.FRAMES)],
+            verb + "_idle": [chore_poses.worker(verb, 0, body, hexc(look["skin"]), bob, True) for bob in (0, 1)]}
 
 
 def player_clips(who="player", metal=None, verb="chop"):
@@ -1469,7 +1455,7 @@ def player_clips(who="player", metal=None, verb="chop"):
             return {}
         look = LOOKS[who]
         body = lambda dy: render48(player_pose(0, dy, who, None, "harvest", arm=False))
-        pose = lambda f, bob=0, idle=False: fish_poses.worker(verb, f, body, hexc(look["skin"]), hexc(look["cloth"]), hexc(AXE_METALS[metal]), bob, idle)
+        pose = lambda f, bob=0, idle=False: fish_poses.worker(verb, f, body, hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
         return {verb: [pose(f) for f in range(fish_poses.FRAMES)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb in barn_poses.VERBS:  # strip mode's stablehand: only the pitchfork has tiers
         if metal is not None and verb != barn_poses.FORK:
@@ -1486,8 +1472,14 @@ def player_clips(who="player", metal=None, verb="chop"):
             return {}
         look = LOOKS[who]
         body = render48(player_pose(0, 0, who, None, "harvest", arm=False))
-        pose = lambda f, bob=0, idle=False: thief_poses.worker(verb, f, body, hexc(look["skin"]), hexc(look["cloth"]), bob, idle)
+        pose = lambda f, bob=0, idle=False: thief_poses.worker(verb, f, body, hexc(look["skin"]), bob, idle)
         return {verb: [pose(f) for f in range(thief_poses.FRAMES)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in craft_bench.VERBS:  # strip mode's crafter: the knife, hammer and awl have tiers
+        if metal is not None and verb[len("craft_"):] not in craft_bench.TIERED:
+            return {}
+        body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
+        pose = lambda f, bob=0, idle=False: craft_bench.worker(verb, f, body, LOOKS[who], hexc(AXE_METALS[metal]), render48, bob, idle)
+        return {verb: [pose(f) for f in range(craft_bench.STEPS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb == "steer":
         return steer_clips(who, metal)
     if verb == "forage":  # kneeling at the plant, a basket on the back (art/forage_pose.py)
@@ -1498,7 +1490,7 @@ def player_clips(who="player", metal=None, verb="chop"):
         }
     if verb == "smelt":  # long tongs holding the crucible (art/forge.py)
         look, steel = LOOKS[who], hexc(AXE_METALS[metal])
-        pose = lambda i, bob=0, idle=False: render48(forge.smelt_pose(player_pose, i, bob, who, metal, idle, hexc(look["skin"]), hexc(look["cloth"]), steel))
+        pose = lambda i, bob=0, idle=False: render48(forge.smelt_pose(player_pose, i, bob, who, metal, idle, hexc(look["skin"]), steel))
         return {verb: [pose(i) for i in range(7)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb in craft_poses.VERBS:  # the tool on the work, curls and ink and swirl drawn over it
         look, steel = LOOKS[who], hexc(AXE_METALS[metal])
@@ -1531,13 +1523,13 @@ def player_clips(who="player", metal=None, verb="chop"):
 
 
 # The foreman (WorkScene.cs, Game.Foreman.cs): stands behind the crew with a clipboard while you're away.
-#   foreman_idle (2): bob   foreman_point (4): arm up, point at the target, hold, down (plays on each trip)
+#   foreman_idle (2): bob   foreman_point (4): hand off the clipboard, point at the target, hold, back (each trip)
 FOREMAN = dict(cloth="#4a5a6a", hat="#e0b030", skin="#d9a878")
-FOREMAN_POINT = (-70, -10, 20, -40)
+FOREMAN_POINT = (None, -10, 20, None)
 
 
-def foreman_pose(arm_deg, bob=0):
-    """Foreman facing right: hard hat, clipboard held at the chest, free arm at arm_deg (0 = forward, -90 = down)."""
+def foreman_pose(point_deg=None, bob=0):
+    """Foreman facing right: hard hat, both hands on the clipboard, or the front one pointing at point_deg (0 = forward)."""
     hat, cloth, skin = hexc(FOREMAN["hat"]), hexc(FOREMAN["cloth"]), hexc(FOREMAN["skin"])
     board, paper = hexc("#8a6a3a"), hexc("#efe3cc")
     b = bob / F
@@ -1556,31 +1548,24 @@ def foreman_pose(arm_deg, bob=0):
         c.rect(0.30, 0.29 + b, 0.32, 0.43 + b, shade(hat, 1.2))
         c.rect(0.17, 0.41 + b, 0.48, 0.44 + b, shade(hat, 0.7))
         c.circle(0.36, 0.48 + b, 0.015, (20, 14, 10, 255))
-        # free arm from the shoulder (pointing at the work when raised); lowered, it hangs behind the clipboard
-        def arm():
-            sx, sy = 0.36, 0.60 + b
-            a = math.radians(arm_deg)
-            hx, hy = sx + math.cos(a) * 0.24, sy - math.sin(a) * 0.24
-            c.line([(sx, sy), (sx + math.cos(a) * 0.12, sy - math.sin(a) * 0.12)], shade(cloth, 0.85), 0.07)
-            c.line([(sx + math.cos(a) * 0.10, sy - math.sin(a) * 0.10), (hx, hy)], skin, 0.05)
-            c.circle(hx, hy, 0.03, skin)
-
-        if arm_deg < -30:
-            arm()
         # clipboard held in front of the chest
         c.rect(0.34, 0.58 + b, 0.50, 0.76 + b, board)
         c.rect(0.36, 0.61 + b, 0.48, 0.74 + b, paper)
         c.rect(0.39, 0.57 + b, 0.45, 0.60 + b, hexc("#b8b8b8"))
         for y in (0.65, 0.69):
             c.line([(0.37, y + b), (0.47, y + b)], shade(paper, 0.6), 0.012)
-        if arm_deg >= -30:
-            arm()
+        arms.arm(c, [(0.22, 0.76 + b), (0.33, 0.76 + b)], skin)
+        if point_deg is None:
+            arms.arm(c, [(0.64, 0.76 + b), (0.53, 0.76 + b)], skin)
+        else:
+            a = math.radians(point_deg)
+            arms.arm(c, [(0.36, 0.60 + b), (0.36 + math.cos(a) * 0.27, 0.60 + b - math.sin(a) * 0.27)], skin, spread=True)
     return draw
 
 
 def foreman_clips():
     return {
-        "foreman_idle": [render48(foreman_pose(-70, bob)) for bob in (0, 1)],
+        "foreman_idle": [render48(foreman_pose(None, bob)) for bob in (0, 1)],
         "foreman_point": [render48(foreman_pose(a)) for a in FOREMAN_POINT],
     }
 
@@ -1639,32 +1624,32 @@ def arm_layout(style, draw_at):
     return pose_layout(lambda bob, i: draw_at(FIGHT_ARM[style][i] if i < 7 else FIGHT_IDLE[style], bob, i))
 
 
-def melee_arm(c, frame, b, skin, cloth):
+def melee_arm(c, frame, b, skin):
     """The sword arm bent at the elbow (art/fight_gear.py MELEE_GRIP): upper arm in the sleeve, forearm, fist."""
     sx, sy, _, _, hx, hy = melee_grip(frame, b)
     ex, ey = melee_elbow(sx, sy, hx, hy)
-    arms.arm(c, [(sx, sy), (ex, ey), (hx, hy)], skin, cloth)
+    arms.arm(c, [(sx, sy), (ex, ey), (hx, hy)], skin)
 
 
 def fighter_arm(style, arm_deg, bob=0, frame=0):
     """The weapon arm, drawn over the gear: upper arm, hand and sleeve; Ranged's drawing hand while the bow is pulled."""
     look = LOOKS["player"]
-    skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
+    skin = hexc(look["skin"])
     b = bob / F
     pull = BOW_PULL[frame] if style == "ranged" and frame < 7 else 0.0
 
     def draw(c):
         if style == "melee":
-            melee_arm(c, frame, b, skin, cloth)
+            melee_arm(c, frame, b, skin)
             return
         sx, sy = 0.36, 0.60 + b
         a = math.radians(arm_deg)
         ca, sa = math.cos(a), math.sin(a)
         hx, hy = sx + ca * 0.20, sy - sa * 0.20
-        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
+        arms.arm(c, [(sx, sy), (hx, hy)], skin)
         if pull > 0:
             nx = hx + 0.03 - pull * 0.20
-            arms.arm(c, [(sx - 0.02, sy), (nx, hy)], skin, cloth)
+            arms.arm(c, [(sx - 0.02, sy), (nx, hy)], skin)
     return draw
 
 
@@ -1857,7 +1842,7 @@ def build_outfits():
     """Each outfit but the default redraws the player's clips into Art/Outfits/<id>/Anim; every outfit draws its portrait
     per look weapon into Art/Outfits/<id>/Characters/player[_<weapon>] (art/outfit_art.py, art/look_weapons.py)."""
     import shutil
-    clash = outfit_art.check(look_weapons.PAL)
+    clash = outfit_art.check(dict(look_weapons.PAL, **craft_bench.FIXED))
     assert not clash, "fixed colours the customizer would recolour: %s" % clash
     if os.path.isdir(OUTFITS):
         shutil.rmtree(OUTFITS)

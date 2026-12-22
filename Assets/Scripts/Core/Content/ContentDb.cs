@@ -50,6 +50,7 @@ namespace Lemrov
             Achievements.AddDefaults(c);
 
             Descriptions.Apply(c);
+            CraftScenes(c.Skill("crafting")); // every recipe is in by now (the workplaces of other skills too)
             return c;
         }
 

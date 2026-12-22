@@ -277,7 +277,7 @@ def smelt_tip(i, idle=False):
     return (IN_MOUTH[0] + WORKER_SHIFT - 3, IN_MOUTH[1] + 1 + (i % 2))
 
 
-def smelt_pose(player_pose, i, bob=0, who="player", metal=None, idle=False, skin=None, cloth=None, steel=None):
+def smelt_pose(player_pose, i, bob=0, who="player", metal=None, idle=False, skin=None, steel=None):
     """The worker holding long tongs (the tool tier's metal) out to the crucible (art for verb "smelt")."""
     body = player_pose(0, bob, who, metal, "smith", arm=False)
     tx, ty = smelt_tip(i, idle)
@@ -289,10 +289,10 @@ def smelt_pose(player_pose, i, bob=0, who="player", metal=None, idle=False, skin
         ex, ey = tx / 48, ty / 48
         a = math.atan2(ey - sy, ex - sx)
         hx, hy = sx + math.cos(a) * 0.14, sy + math.sin(a) * 0.14
-        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
+        arms.arm(c, [(sx, sy), (hx, hy)], skin)
         c.line([(hx, hy), (ex, ey)], OUTLINE, 0.05)
         c.line([(hx, hy), (ex, ey)], steel, 0.022)
-        arms.hand(c, hx, hy, skin, cloth)
+        arms.hand(c, hx, hy, skin)
     return draw
 
 
