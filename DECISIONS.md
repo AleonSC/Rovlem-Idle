@@ -31,6 +31,15 @@ Entry format:
 - Details (Claude's choice): the still tent (setting off) and each plant's own place are unchanged, and the tent takes half
   the hour's tint, as the trees' places do, since it has a sunset of its own.
 
+## 2026-12-22: Construction's living light house redrawn, at 45% (mockups/construction-fancy)
+- Decision: build the redrawn house into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%). Same eight builds at the same levels.
+- Why: the owner asked for the background to be "as detailed as sailing and woodcutting", then picked the brightness
+  ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the time of day moves on with each build (dawn at the ruin, dusk at the manor), pointed out in
+  the mockup with the offer to keep it all daytime. The still workshop (setting off) is unchanged.
+
 ## 2026-12-22: Construction's scene is one living builder's yard (mockups/construction-strip)
 - Decision: build the mockup: one open-air yard for every recipe, following the time of day, with the player's own house going up behind at the skill backdrop's eight levels. Six kinds of work, every piece made from the item's own sprite, a pile or hand cart that fills over five.
 - Why: the owner asked for "a rework of the construction animation bar that matches the new live light standard", then approved the mockup ("Build it in game").
