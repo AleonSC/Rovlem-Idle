@@ -88,6 +88,15 @@ namespace Lemrov.Unity.UI
             ReaperUi.Open(Root, game, toasts);
         }
 
+        /// <summary>New mastery outfits (level 99 in a skill), told once: after the welcome-back report, the Reaper and any
+        /// open window. Goes by the state, not the level-up event, so offline levels count too.</summary>
+        void RefreshMastery()
+        {
+            if (!masteryDue || GuideBlocked()) return;
+            masteryDue = false;
+            MasteryUnlock.Open(Root, game);
+        }
+
         void OnOvertimeEnded(string skillId)
         {
             if (game.IsSimulating) return;
