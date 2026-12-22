@@ -906,9 +906,9 @@
 /* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */
 .btn.locked { opacity: 0.45; }
 .quest-body { flex-direction: row; flex-grow: 1; min-height: 0; }
-/* Living light (QuestsPanel.Living): the guild hall behind the list and the quest, at the skill pages' strength. */
+/* Living light (QuestsPanel.Living): the guild hall behind the list and the quest, at the skill pages' strength and place. */
 .quest-backdrop {
-    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    position: absolute; left: 0; right: 0; top: 0; bottom: 14px;
     opacity: 0.2; /* as .node-backdrop's */
     overflow: hidden;
 }
