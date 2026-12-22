@@ -16,12 +16,13 @@ namespace Lemrov.EditorTools
 
         /// <summary>The living light and combat style loops, which show at 20-45% strength: ASTC 4x4 takes a quarter of the
         /// memory (12 MB a sheet to 3) and its small colour shifts don't show there. Not the loops shown at full strength:
-        /// the fight bars and the Daily tasks' hall. A new full-strength "living_" loop must be left out here too.</summary>
+        /// the fight bars, the Daily tasks' hall, the Bank's vault and the Shop's store. A new full-strength "living_" loop must be left out here too.</summary>
         static bool DimmedLoop(string path)
         {
             const string Fx = Folder + "BackdropFx/";
             return (path.StartsWith(Fx + "living_") || path.StartsWith(Fx + "style_"))
-                && !path.StartsWith(Fx + "living_combat_bar_") && !path.StartsWith(Fx + "living_daily_");
+                && !path.StartsWith(Fx + "living_combat_bar_") && !path.StartsWith(Fx + "living_daily_")
+                && !path.StartsWith(Fx + "living_bank_") && !path.StartsWith(Fx + "living_shop_");
         }
 
         void OnPreprocessTexture()

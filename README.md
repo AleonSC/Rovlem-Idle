@@ -751,6 +751,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
   (2× that) for all three; there is no login streak. The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.
+  The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page and pads the page's foot so the scene's gold or counter stays in view. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
   Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
 - **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list (its title folds it) beside the picked quest, none until you click one; in portrait a click opens it in a popup): story quests with requirements
@@ -1309,7 +1310,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression. One exception:
   on Android and iOS the dimmed whole-scene loops (`BackdropFx/living_*` and `style_*`, shown at 20-45%) are ASTC 4x4, a quarter
-  of the memory. Loops shown at full strength (`living_combat_bar_*`, `living_daily_*`) stay exact: add any new one to `DimmedLoop`.
+  of the memory. Loops shown at full strength (`living_combat_bar_*`, `living_daily_*`, `living_bank_*`, `living_shop_*`) stay exact: add any new one to `DimmedLoop`.
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 - Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a

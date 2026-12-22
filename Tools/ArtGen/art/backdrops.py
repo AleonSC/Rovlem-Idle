@@ -20,6 +20,7 @@ from . import living_construction
 from . import living_devotion
 from . import living_forage
 from . import living_questing
+from . import living_rooms
 from . import living_sailing
 from . import living_herblore
 from . import living_daily
@@ -99,6 +100,7 @@ def _loops():
     calls += [(living_questing.frames, tall) for tall in both] + [(living_herblore.frames, tall, True) for tall in both]
     calls += [(m.frames, sid, look) for m in (living_looks, living_tall) for sid in living_looks.SKILLS for look in looks]
     calls += [(living_daily.frames, look, tall) for look in living_daily.LOOK_NAMES for tall in both]
+    calls += [(living_rooms.frames, page, look, tall) for page in living_rooms.SCENES for look in living_rooms.LOOK_NAMES for tall in both]
     calls += [(living_spots.frames, look) for look in living_spots.SCENES.values()]
     calls += [(living_trees.frames, key) for key in living_trees.ts.TREE_IDS]
     calls += [(living_forage.frames, node) for node in forage_scenes.NODES]
@@ -203,14 +205,9 @@ def backdrops():
                 style_fx[("sailing_%s_living_%s_portrait" if tall else "sailing_living_%s_%s") % (scene, look)] = spec
     # Questing's guild hall (living_questing.py): "questing_living" (+ "_portrait"), behind the Questing page
     # (QuestsPanel.Living); it has no still scene or card blurs.
-    for tall in (False, True):
-        frames = draw(living_questing.frames, tall)
-        tw, th = frames[0].size
-        spec = {"loops": [("living_questing" + ("_tall" if tall else ""), 0, 0, living_questing.FPS, frames)]}
-        if tall:
-            spec.update({"scene_w": tw, "scene_h": th})
-        style_fx["questing_living" + ("_portrait" if tall else "")] = spec
-        if not tall:
+    for name, spec, frames in living_questing.specs(draw):
+        style_fx[name] = spec
+        if name == "questing_living":
             imgs.append(("questing (living)", frames[0]))
     # Herblore's brewing loop (living_herblore.py): the same cellar with the brew alive, cross-faded in while you brew.
     for tall in (False, True):
@@ -245,6 +242,11 @@ def backdrops():
     for name, spec, frames in living_daily.specs(draw):
         style_fx[name] = spec
         if name.startswith("daily_living_day"):
+            imgs.append((name, frames[0]))
+    # The Bank's vault and the Shop's store (living_rooms.py), the same way.
+    for name, spec, frames in living_rooms.specs(draw):
+        style_fx[name] = spec
+        if "_living_day" in name:
             imgs.append((name, frames[0]))
     # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
     # layer in place of its still (SkillPanel.Living), and its blur.
