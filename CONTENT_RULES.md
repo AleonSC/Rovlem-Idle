@@ -37,6 +37,8 @@ pass. Finish the content instead.
 - [ ] A Cooking meal (the "Meals" group) sells for about 3x its ingredients' sell values, at least 2.5x
       (`CookingMealsProfit` test; `LEMROV_MEAL_PRICES=1 Tools/CoreTests/run.sh` prints each).
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
+- [ ] Lands in a bank group (`BankGroups.cs`, the bank's Category sort): most do by id prefix or data, the rest are named there
+      (the `BankCategorySort` test checks). Items of a group show in the order they are added: low tier first.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
       (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it

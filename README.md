@@ -180,7 +180,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Speed = workers (overtime counted) × (1 + encyclopedia) × (1 + tools). This divides the action time, so it also applies offline.
     Only workers' share is items-only (see Workers). Pets and wish orbs roll on real time spent, so speed doesn't change how often they come.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
-  Count, Category) and, after a thin rule in the same strip, a "Skilling" filter chip (only outfits, skill gloves, jewellery, stealth items and relics,
+  Count, Category: finer kinds than `ItemCategory`, logs, ores, seeds..., low tier first, `BankGroups`) and, after a thin rule in the same strip, a "Skilling" filter chip (only outfits, skill gloves, jewellery, stealth items and relics,
   `Game.IsSkillingItem`; narrows whatever tab is open, not saved) over the grid; a lock toggle and a placeholder toggle per item (padlock top-left, bookmark bottom-left on its tile; ghost tiles skip the bookmark). The
   detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
   (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and

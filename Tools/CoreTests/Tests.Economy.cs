@@ -577,6 +577,20 @@ static partial class Tests
             Check(!g.IsSkillingItem(id), id + " is not");
     }
 
+    static void BankCategorySort()
+    {
+        var lost = new List<string>();
+        foreach (var it in content.ItemList) if (BankGroups.Of(it) == BankGroup.Other) lost.Add(it.Id);
+        Check(lost.Count == 0, "items with no bank group (add them in BankGroups.cs): " + string.Join(", ", lost.ToArray()));
+
+        // Whatever order they arrived in, each kind sits together, low tier first; unknown ids go last.
+        var ids = new List<string> { "gone_item", "bones", "cabbage_seed", "log_oak", "raw_shrimp", "ore_iron", "coins", "staff_oak", "feather",
+            "ore_copper", "bread", "potato_seed", "bow_oak", "log_normal", "bronze_sword", "bar_bronze", "copper_sword" };
+        BankGroups.Sort(ids, content);
+        Check(string.Join(" ", ids.ToArray()) == "coins log_normal log_oak ore_copper ore_iron bar_bronze raw_shrimp potato_seed cabbage_seed "
+            + "feather bones bread copper_sword bronze_sword bow_oak staff_oak gone_item", "sorted: " + string.Join(" ", ids.ToArray()));
+    }
+
     static void BankCustomTabs()
     {
         var g = NewGame();

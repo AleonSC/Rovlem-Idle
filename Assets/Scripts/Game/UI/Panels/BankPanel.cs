@@ -530,7 +530,7 @@ namespace Lemrov.Unity.UI
                 case SortBy.Name: slots.Sort((a, b) => string.Compare(c.ItemName(a), c.ItemName(b), StringComparison.CurrentCulture)); break;
                 case SortBy.Value: Ui.StableSort(slots, (a, b) => Worth(b).CompareTo(Worth(a))); break;
                 case SortBy.Count: Ui.StableSort(slots, (a, b) => bank.Count(b).CompareTo(bank.Count(a))); break;
-                case SortBy.Category: Ui.StableSort(slots, (a, b) => CategoryOrder(a).CompareTo(CategoryOrder(b))); break;
+                case SortBy.Category: BankGroups.Sort(slots, c); break;
             }
 
             FindLoadoutGear();
@@ -669,12 +669,6 @@ namespace Lemrov.Unity.UI
         {
             selectedId = null;
             dirty = detailDirty = true;
-        }
-
-        int CategoryOrder(string id)
-        {
-            var it = game.Content.Item(id);
-            return it != null ? (int)it.Category : 99;
         }
 
         long Worth(string id)

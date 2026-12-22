@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Bank: sorting by Category now keeps each kind of item together (logs, ores, raw fish, seeds, weapons, armour, food...), lowest tier first. Before, most materials counted as one category and stayed in the order you got them
 - Phones: the dimmed animated (living light) backdrops now take a quarter of the memory, about 3 MB a scene instead of 12. Their colours shift very slightly; the fight bars, the Daily tasks hall and everything on PC look exactly as before
 - Husbandry: the scene above your pens is now the pen itself. Every animal lives in its own paddock at the pen's own place (a farmyard, a hill pasture, an open range, a nursery), wanders, eats at its trough, gets muddy and sleeps at night. The plate under each shows its happiness and three needs, and says FEED, PLAY or GROOM when one runs low: click to do it. Clicking an empty paddock picks an animal. At a harvest the produce pops off each animal, and a baby turns up in the nest. Barn chores keep their scene
 - Husbandry: starting to tend an animal opens its pen's tab

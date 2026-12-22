@@ -192,6 +192,7 @@ static partial class Tests
         Run("Bank: new items", BankNewItems);
         Run("Bank: custom tabs", BankCustomTabs);
         Run("Bank: skilling filter", BankSkillingFilter);
+        Run("Bank: Category sort keeps like with like", BankCategorySort);
         Run("Bank: slot order and placeholders", BankSlotsAndPlaceholders);
         Run("Loop: every product feeds something", LoopUses);
         Run("Queue: big ticks match small ticks", QueueTickSize);
