@@ -82,7 +82,7 @@ static partial class Tests
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
-        Run("Daily tasks and streaks", DailyTasks);
+        Run("Daily tasks", DailyTasks);
         Run("Daily: a clock set back can't re-roll tasks", DailyClockBack);
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);

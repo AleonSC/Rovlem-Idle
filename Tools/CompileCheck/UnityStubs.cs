@@ -103,6 +103,9 @@ namespace UnityEngine
         public static float Clamp01(float v) { return Math.Max(0f, Math.Min(1f, v)); }
         public static float Pow(float a, float b) { return (float)Math.Pow(a, b); }
         public static int FloorToInt(float v) { return (int)Math.Floor(v); }
+        public static int CeilToInt(float v) { return (int)Math.Ceiling(v); }
+        public static int Max(int a, int b) { return Math.Max(a, b); }
+        public static int Min(int a, int b) { return Math.Min(a, b); }
         public static int RoundToInt(float v) { return (int)Math.Round(v); }
         public static float MoveTowards(float a, float b, float d) { return a; }
         public static float Abs(float v) { return Math.Abs(v); }

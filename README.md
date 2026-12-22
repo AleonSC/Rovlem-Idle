@@ -747,9 +747,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
-  (2× that) for all three. **Login streak**: playing on consecutive days adds +10% to rewards per day, up to double
-  at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
-  Days only move forward: setting the clock back keeps today's tasks and streak, so clock changes can't be
+  (2× that) for all three; there is no login streak. The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): at full strength, as the cards are solid, and with no still version. The icon shows a badge with how many are ready.
+  Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
 - **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list beside the picked quest; in portrait a click opens it in a popup): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node

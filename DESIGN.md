@@ -168,7 +168,7 @@ the rest) stay landscape-only.
   sighted to the south!"): Cartography can then survey that island.
   **The edge of the world** (a flat-earth joke): an ice wall rings the whole map, just outside it, and past it lies the
   firmament, a starry glass dome. Fog hides both until the map's border near them is charted; the camera can pan out
-  over them. Click the wall: the drawer shows The Ice Wall (THE EDGE, LV ?, SURVEYS 0 / ?) and SURVEY ANYWAY tries it
+  over them, and zoomed right out they fill the screen to its edges. Click the wall: the drawer shows The Ice Wall (THE EDGE, LV ?, SURVEYS 0 / ?) and SURVEY ANYWAY tries it
   (Cartography 70, Surveyor; open once anything on the map's border is charted; 8s, 64 XP, 10-18 coins). It never
   charts. Each try you say something in a speech bubble over the pennant (a new line each time, never the same twice
   running; a toast when the map isn't on screen). The first try gives a Suspiciously Flat Pebble and the Edge of the
@@ -369,8 +369,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
-- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. A login streak raises rewards up to
-  double at 11 days.
+- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Rewards don't depend on playing every day (no login streak). With Settings → Effects → Living light backdrops on, the page shows the adventurers' guild hall: the tasks hang on its notice board, between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger. Off, the page is plain.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. With Settings → Effects → Living light backdrops on, a guild hall comes alive behind the
   quest log: a fire crackles under a steaming kettle, a lantern sways on its chain, notices flutter on the quest board,

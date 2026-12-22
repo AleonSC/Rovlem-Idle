@@ -240,8 +240,7 @@ namespace Lemrov.Unity.UI
         void OnDailyRolled()
         {
             if (game.IsSimulating) return; // the badge shows it
-            var d = game.State.Daily;
-            toasts.Show("New daily tasks!" + (d.Streak > 1 ? "  Day " + d.Streak + " streak" : ""), "toast-level", null, Art.Skill("daily"), 5f);
+            toasts.Show("New daily tasks!", "toast-level", null, Art.Skill("daily"), 5f);
         }
 
         void OnDailyTaskDone(DailyTask t)
