@@ -10,6 +10,7 @@ import random
 
 from PIL import Image, ImageDraw, ImageEnhance
 
+from . import devotion_statues
 from .core import hexc
 from .backdrop_kit import H, W, bricks, glow
 from .backdrop_workshops import _floor
@@ -456,6 +457,20 @@ MORVAINE = dict(wall=["#34343a", "#3a3a40", "#303036", "#38383e"], mortar="#1a1a
                 flame=("#2a8a6a", "#6ad8a8", "#d8fff0"), flame_light=(150, 240, 190), sky=sky_ash, statue=statue_morvaine,
                 hanging=veil, props=props_morvaine, motes=["#9a9aa0"], motes_n=0)
 
+
+def _carved(god, light, at=38):
+    """The detailed statue (devotion_statues.py), over a soft glow of the god's light as the still pictures show it."""
+    def draw(img, d):
+        if light:
+            glow(img, CX, at, light, 1.3)
+        devotion_statues.STATUES[god](img, ImageDraw.Draw(img))
+    return draw
+
+
+NONE["statue"] = _carved("none", None)
+for _god, _t in (("solenne", SOLENNE), ("aurel", AUREL), ("meridane", MERIDANE), ("varkhul", VARKHUL),
+                 ("pellwick", PELLWICK), ("korrath", KORRATH), ("morvaine", MORVAINE)):
+    _t["statue"] = _carved(_god, _t["light"])
 
 THEMES = {"solenne": SOLENNE, "aurel": AUREL, "meridane": MERIDANE, "varkhul": VARKHUL, "pellwick": PELLWICK,
           "korrath": KORRATH, "morvaine": MORVAINE}

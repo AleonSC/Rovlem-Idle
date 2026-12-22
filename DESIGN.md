@@ -216,7 +216,12 @@ the rest) stay landscape-only.
   (full blessing for hours). The temple behind the pyres is bare grey stone with a blank statue until you choose a
   patron; then it takes their colours and light, the window shows their sky, the statue becomes them (glowing softly
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
-  Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles).
+  Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles). The statues are
+  carved in detail (faces, hands, robes with folds, the things they hold). With Settings → Effects → Living light
+  backdrops on, the temple is lit by a shaft of the god's light from the window and the braziers' flickering fires:
+  dust drifts in the light, the hangings sway, smoke curls up, and each god adds their own (Solenne's drifting chaff,
+  Aurel's glinting coins, Meridane's rippling water light, Varkhul's glowing cracks and embers, Pellwick's lanterns
+  and fireflies, Korrath's streaming banners and sparks, Morvaine's cold candles and falling ash).
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
   LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
   hidden from the sidebar's Activity section until then. The shack is a Cartography point of interest on the fields

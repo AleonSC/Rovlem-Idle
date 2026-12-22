@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/devotion_living_morvaine.
+loop living_devotion_morvaine 0 0 12 48 4

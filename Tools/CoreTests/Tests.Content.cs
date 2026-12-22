@@ -308,6 +308,17 @@ static partial class Tests
                 if (!File.Exists(art + "BackdropFx/sailing_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/sailing_living_" + look + "_portrait.txt");
             if (!File.Exists(art + "LivingBackdrops/sailing_tall_blur.png")) missing.Add("LivingBackdrops/sailing_tall_blur.png");
         }
+        // Devotion's temple in living light (living_devotion.py): a loop per dressing, wide and tall, with both blurs, for
+        // the bare temple and every god (SkillPanel.Living picks your patron's).
+        if (File.Exists(art + "BackdropFx/devotion_living_none.txt"))
+        {
+            var dressings = new List<string> { "none" };
+            foreach (var g in content.GodList) dressings.Add(g.Id);
+            foreach (var god in dressings)
+                foreach (var need in new[] { "BackdropFx/devotion_living_" + god + ".txt", "BackdropFx/devotion_living_" + god + "_portrait.txt",
+                    "LivingBackdrops/devotion_" + god + "_blur.png", "LivingBackdrops/devotion_" + god + "_tall_blur.png" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+        }
         // Construction's site in living light, a loop per stage of the build (living_construction.py): every stage has
         // its tall loop and both blurs, and all eight stages are there (SkillPanel.Living ConstructionStages).
         if (File.Exists(art + "BackdropFx/construction_living_s0.txt"))

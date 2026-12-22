@@ -1040,6 +1040,7 @@ namespace Lemrov.Unity.UI
             var blur = Art.Load("BackdropBlur", BackdropId());
             if (tex == null || blur == null) return;
             blur.filterMode = UnityEngine.FilterMode.Bilinear; // a soft blur, not pixel art
+            if (HasLiving) TearDownLiving(); // living light: the new god's loop is built next frame, over this still
             backdropTex = tex;
             blurTex = blur;
             FadeTo(tex, blur);
@@ -1059,6 +1060,7 @@ namespace Lemrov.Unity.UI
         {
             float k = 0.5f - 0.5f * UnityEngine.Mathf.Cos(UnityEngine.Time.unscaledTime / StatueGlowPeriod * 2f * UnityEngine.Mathf.PI);
             k = UnityEngine.Mathf.Round(k * 16f) / 16f;
+            if (HasLiving && livingShown == 1) k = 0f; // living light: the loop's statue breathes its own light
             if (k == statueGlowShown) return;
             statueGlowShown = k;
             foreach (var g in statueGlows) g.style.opacity = k;

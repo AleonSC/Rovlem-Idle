@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Devotion in living light, with detailed statues (mockups/devotion-living)
+- Decision: Devotion's living backdrop is the temple lit per pixel, a loop per dressing (bare and each god) swapped with your patron; all 8 statues are redrawn in detail, in the still art too.
+- Why: the owner asked for a detailed living light Devotion, then "can you make the statues look more detailed?", then approved ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-22: Sailing's living light keeps the moving sun and moon
 - Decision: the living loops leave a clear sky see-through, so the drawn sky and the sun and moon on their arcs show behind the clouds and shore; the glitter path is its own sprite that follows the orb. The storm keeps its own sky; portrait keeps a fixed sun or moon.
 - Why: the owner asked "can you make the sun and moon move?" after the loops baked them in place.
