@@ -6,8 +6,8 @@ namespace Lemrov.Unity.UI
 {
     // The Cosmetics tab: every cosmetic sold for coins (CosmeticDef.Cost), one foldable section per slot (Frames,
     // Backgrounds, Buttons, Cursors) with "3 / 15 owned". A card is its name on a plank, the Appearance page's live
-    // preview and one ribbon: Buy (which also puts it on, as Appearance does), Equip once owned, or an EQUIPPED tag.
-    // Free ones and the Reaper's Hall's aren't here: Appearance lists everything.
+    // preview and one ribbon: Buy (which also puts it on), Equip once owned, or an EQUIPPED tag.
+    // Free ones and the Reaper's Hall's aren't here: Appearance lists everything, and sends you here to buy.
     public sealed partial class ShopPanel : Panel
     {
         sealed class CosmeticOffer
@@ -21,6 +21,15 @@ namespace Lemrov.Unity.UI
         readonly List<CosmeticOffer> cosmeticOffers = new List<CosmeticOffer>();
         readonly Dictionary<CosmeticSlot, Section> cosmeticSections = new Dictionary<CosmeticSlot, Section>();
         long cosmeticStamp;
+        /// <summary>The cosmetic whose section to scroll to once laid out (null = none).</summary>
+        CosmeticDef cosmeticJump;
+
+        void ApplyCosmeticJump()
+        {
+            Section sec;
+            if (cosmeticJump == null) return;
+            if (!cosmeticSections.TryGetValue(cosmeticJump.Slot, out sec) || cosmeticScroll.ScrollToChild(sec.Root)) cosmeticJump = null;
+        }
 
         /// <summary>Built once into <paramref name="body"/>: what is for sale never changes.</summary>
         void BuildCosmetics(VisualElement body)

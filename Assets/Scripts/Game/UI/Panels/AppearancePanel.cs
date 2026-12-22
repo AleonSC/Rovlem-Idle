@@ -9,16 +9,19 @@ namespace Lemrov.Unity.UI
     /// Appearance: one card with two page tabs. Character (what the page opens on): the customizer, the hero portrait
     /// beside a colour per <see cref="LookPart"/>, an <see cref="Outfit"/> shape and the look weapon, all free
     /// (<see cref="PlayerLook"/> dresses and recolours the sprites). UI: the interface cosmetics, a tab per slot, a grid of
-    /// small tiles (live preview, name, Equipped / Owned / price) and one detail bar with Buy / Equip for the picked tile.
+    /// small tiles (live preview, name, Equipped / Owned / price) and one detail bar with Equip for the picked tile, or
+    /// "Buy in shop" (<see cref="OpenShop"/>: only the shop's Cosmetics tab sells them).
     /// The Theme slot's tab is "Colours" instead: a free colour wheel per <see cref="ThemePart"/>, presets and Default
     /// (<see cref="Game.SetThemeColor"/>; <see cref="Skin"/> puts the picks on the app, so the whole UI previews live).
     /// Portrait stacks the customizer into one column (USS only).
-    /// Rules are in Game (SetLook, BuyCosmetic, EquipCosmetic); the look is in Styles/cosmetics.uss ("Appearance").
+    /// Rules are in Game (SetLook, EquipCosmetic); the look is in Styles/cosmetics.uss ("Appearance").
     /// </summary>
     public sealed class AppearancePanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
+        /// <summary>Opens the shop's Cosmetics tab at a cosmetic's section (GameScreen sets it).</summary>
+        public static System.Action<CosmeticDef> OpenShop;
         readonly VisualElement uiPage, grid, detail, detailArt, detailRibbon, detailTag, colors;
         readonly Carousel charPage, gridScroll, colorsScroll;
         readonly Button charTab, uiTab, action;
@@ -102,7 +105,7 @@ namespace Lemrov.Unity.UI
             uiPage.Add(gridScroll);
 
             // Detail bar: the picked tile's preview, name and description, then its one main action as a ribbon
-            // (Buy / Equip), or an EQUIPPED tag.
+            // (Equip / Buy in shop), or an EQUIPPED tag.
             detail = Ui.Div("appear-detail");
             detailArt = Ui.Div("appear-detail-art");
             detail.Add(detailArt);
@@ -386,7 +389,7 @@ namespace Lemrov.Unity.UI
             if (onCharacter) { RefreshCharacter(); return; }
             if (OnColors) RefreshColors();
             // Twice a second (or right after a click): tab counts and the detail bar, and the tiles only when what
-            // one shows changes (owned, equipped, affordable, picked).
+            // one shows changes (owned, equipped, picked).
             if (!check.Due(0.5f)) return;
             for (int i = 0; i < slots.Count; i++)
                 if (slots[i] != CosmeticSlot.Theme) Ui.SetText(slotCounts[i], OwnedCount(slots[i]));
@@ -395,7 +398,7 @@ namespace Lemrov.Unity.UI
             var sel = Picked(slot);
             var stamp = new Stamp().Add(tab).Add(sel);
             foreach (var c in game.Content.CosmeticsFor(slot))
-                stamp = stamp.Add(game.OwnsCosmetic(c.Id) ? 1L : game.CanBuyCosmeticNow(c.Id) ? 2L : 3L)
+                stamp = stamp.Add(game.OwnsCosmetic(c.Id) ? 1L : 2L)
                     .Add(game.EquippedCosmetic(c.Slot) == c);
             if (stamp.Changed(ref builtFor)) BuildGrid(slot, sel);
             RefreshDetail(sel);
@@ -457,7 +460,6 @@ namespace Lemrov.Unity.UI
         {
             bool owned = game.OwnsCosmetic(c.Id);
             bool equipped = game.EquippedCosmetic(c.Slot) == c;
-            string why = owned ? null : game.CanBuyCosmetic(c.Id);
             if (c != detailShown)
             {
                 detailShown = c;
@@ -465,16 +467,13 @@ namespace Lemrov.Unity.UI
                 detailArt.Add(Preview(c));
             }
             Ui.SetText(detailName, c.Name);
-            Ui.SetText(detailDesc, !owned && c.Cost > 0 && why != null ? c.Description + " " + why + "." : c.Description);
+            Ui.SetText(detailDesc, !owned && c.Cost > 0 ? c.Description + " " + Format.Compact(c.Cost) + "g in the shop." : c.Description);
             Ui.Show(detailTag, equipped);
             bool canAct = !equipped && (owned || c.Cost > 0);
             Ui.Show(detailRibbon, canAct);
             if (!canAct) return;
-            detailRibbon.EnableInClassList("off", !owned && why != null);
-            Ui.SetText(action, owned ? "Equip" : "Buy " + Format.Compact(c.Cost) + "g");
-            action.EnableInClassList("btn-primary", owned || why == null);
-            action.EnableInClassList("btn-secondary", !owned && why != null);
-            action.SetEnabled(owned || why == null);
+            Ui.SetText(action, owned ? "Equip" : "Buy in shop");
+            action.EnableInClassList("btn-primary", true);
         }
 
         void Act()
@@ -483,10 +482,7 @@ namespace Lemrov.Unity.UI
             var c = Picked(slots[tab]);
             check.Reset();
             if (game.OwnsCosmetic(c.Id)) { game.EquipCosmetic(c.Id); return; }
-            string why;
-            if (!game.BuyCosmetic(c.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
-            game.EquipCosmetic(c.Id);
-            toasts.Show("Unlocked " + c.Name, "toast-level", null, Art.Skill("appearance"));
+            if (c.Cost > 0 && OpenShop != null) OpenShop(c);
         }
 
         internal static string SlotTitle(CosmeticSlot slot)

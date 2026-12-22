@@ -175,15 +175,7 @@
     -unity-background-image-tint-color: var(--panel-2);
 }
 
-/* Header: [icon frame, coins, gold rule ◆] [SHOP on a wooden plank] [◆ gold rule]; the plank stays centred. */
-/* The coins (GameScreen's twin counter) in a banner card: a big gold number. Not a button: no hover. */
-.shop-coin-slot { flex-shrink: 0; margin-left: 12px; padding: 8px 14px; flex-direction: row; align-items: center; }
-.shop-coin-slot .coin-box {
-    height: auto; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0);
-}
-.shop-coin-slot .coin-box:hover { scale: 1 1; }
-.shop-coin-slot .coin-box.pulse { scale: 1.06 1.06; }
-.shop-coin-slot .coin-text { margin-left: 8px; font-size: 22px; }
+/* Header: [icon frame, gold rule ◆] [SHOP on a wooden plank] [◆ gold rule, search]; the plank stays centred. */
 
 /* Search (ShopPanel.Search.cs): the bank's field at the header's right end; a line of its own under it in portrait. */
 .bank-search.shop-search { width: 220px; margin: 0; }
@@ -451,8 +443,6 @@
    count, total and Sell on top; the counter fills a line of its own; ±50 is dropped so the rest fit). */
 .app.portrait .btn.tab.shop-tab { width: auto; flex-grow: 1; flex-basis: 0; }
 .portrait .bank-search.shop-search { width: auto; flex-basis: auto; align-self: stretch; margin: 8px 0 0 0; }
-.portrait .shop-coin-slot { padding: 6px 10px; }
-.portrait .shop-coin-slot .coin-text { font-size: 18px; }
 .app.portrait .btn.tab.shop-tab { justify-content: center; padding: 4px 6px; margin-right: 6px; min-height: 0; height: 42px; }
 .app.portrait .btn.tab.shop-tab.last { margin-right: 0; }
 .portrait .shop-tab-icon { display: none; } /* four tabs: words only */

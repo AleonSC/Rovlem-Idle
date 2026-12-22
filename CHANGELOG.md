@@ -4,7 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
-- Shop: a Cosmetics tab sells every frame, background, button style and cursor that costs coins, with a live preview, Buy, and Equip once it's yours. Buying one puts it on. They are still in Appearance too
+- Shop: a Cosmetics tab sells every frame, background, button style and cursor that costs coins, with a live preview, Buy, and Equip once it's yours. Buying one puts it on. Appearance no longer sells them: it still shows them all, and "Buy in shop" takes you there
+- Shop: the coin counter in its header is gone; the one in the top bar shows your coins
 - Shop: a search box at the top right (under the title on phones) finds things by name in all four tabs: supplies, upgrades and gear, cosmetics, and the items you can sell. If a tab has no match it says which ones do. It replaces the Sell tab's own filter box
 - Appearance is one big window with two tabs, Character and UI, and always opens on Character. Your character now faces you in a much larger preview that changes as you pick, with bigger colours, outfits and weapons beside it, all on screen without scrolling (phones still scroll). Colours, frames, backgrounds, buttons and cursors are under UI
 - Woodcutting, Fishing and farming chores: the "YOU" bar under your character in the scene is gone. Hired workers keep theirs
