@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: No coin counter in the shop
+- Decision: the shop's header loses its coin counter; the top bar's stays.
+- Why: "its at the top of the game window now".
+
+## 2026-12-22: Cosmetics tab and a search box in the shop
+- Decision: the shop gets a Cosmetics tab with every cosmetic that has to be bought, and a search bar at its top right. Only the shop sells them; Appearance equips.
+- Why: not given ("add a cosmetics tab to the shop and put all the current cosmetics from the appearance menu in there if they need to be bought").
+- Rejected: selling them in Appearance as well ("Shop only").
+
 ## 2026-12-22: Appearance is one window with Character and UI tabs
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).

@@ -33,7 +33,7 @@ namespace Lemrov
         public string Description { get; set; }
         /// <summary>The slot's starting look: always owned and used when nothing else is equipped.</summary>
         public bool IsDefault { get; set; }
-        /// <summary>Coin price in the Appearance screen. 0 = not for sale (default, or unlocked by
+        /// <summary>Coin price in the shop's Cosmetics tab. 0 = not for sale (default, or unlocked by
         /// <see cref="Game.UnlockCosmetic"/> from elsewhere: achievements, events, ...).</summary>
         public long Cost { get; set; }
         /// <summary>Not sold for coins: the Reaper's Hall unlocks it with souls (Cost stays 0).</summary>
