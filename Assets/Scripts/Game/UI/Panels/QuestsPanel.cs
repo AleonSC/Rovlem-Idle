@@ -13,7 +13,7 @@ namespace Lemrov.Unity.UI
     /// what it needs: a button to talk, a node to idle, items to hand in, a boss to fight or a choice to make.
     /// The detail rebuilds when the quest moves on; progress, bank counts and ticks update in place.
     /// </summary>
-    public sealed class QuestsPanel : Panel
+    public sealed partial class QuestsPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
@@ -61,6 +61,7 @@ namespace Lemrov.Unity.UI
             Root.Add(Ui.Text("Quests are stories told step by step. Idle steps run offline like any skill; talking, handing in and choosing wait for you.", "hint"));
 
             var body = Ui.Div("quest-body");
+            questBody = body;
             var listScroll = new Carousel("quest-list-scroll");
             list = Ui.Div("quest-list");
             list.Add(Banner.Section("Quest log", game.Content.QuestList.Count.ToString(), "quest-list-head"));
@@ -105,6 +106,7 @@ namespace Lemrov.Unity.UI
             ClosePopup();
             portrait = p;
             Ui.Show(sideScroll, !p);
+            livingShown = -1; // wide or tall loop
             sideDetail.Clear();
             live.Clear();
             detail = p ? null : sideDetail;
@@ -185,6 +187,7 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var ss = st.Skill(SkillIds.Questing);
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
+            RefreshLiving();
             // Closed by its close box or the backdrop.
             if (layer != null && (layer.parent == null || layer.ClassListContains("ui-closing"))) ClosePopup();
             if (!portrait && picked == null) picked = DefaultPick();

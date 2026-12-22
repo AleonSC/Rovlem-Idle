@@ -17,6 +17,7 @@ from . import living_backdrops as living
 from . import living_construction
 from . import living_devotion
 from . import living_forage
+from . import living_questing
 from . import living_sailing
 from . import living_herblore
 from . import living_daily
@@ -158,6 +159,17 @@ def backdrops():
             frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "sailing_tall_blur.png"))
         style_fx["sailing_living_%s_portrait" % look] = {
             "loops": [("living_sailing_%s_tall" % look, 0, 0, living_sailing.FPS, frames)], "scene_w": tw, "scene_h": th}
+    # Questing's guild hall (living_questing.py): "questing_living" (+ "_portrait"), behind the Questing page
+    # (QuestsPanel.Living); it has no still scene or card blurs.
+    for tall in (False, True):
+        frames = living_questing.frames(tall)
+        tw, th = frames[0].size
+        spec = {"loops": [("living_questing" + ("_tall" if tall else ""), 0, 0, living_questing.FPS, frames)]}
+        if tall:
+            spec.update({"scene_w": tw, "scene_h": th})
+        style_fx["questing_living" + ("_portrait" if tall else "")] = spec
+        if not tall:
+            imgs.append(("questing (living)", frames[0]))
     # Herblore's brewing loop (living_herblore.py): the same cellar with the brew alive, cross-faded in while you brew.
     for tall in (False, True):
         frames = living_herblore.frames(tall, brew=True)
