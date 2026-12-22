@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_plant_seeds_living_day.
+scene 960 72
+loop farmstrip_plant_seeds_day 0 0 12 1 1
+loop farmstrip_plant_seeds_day_0 120 6 12 24 24
+loop farmstrip_plant_seeds_day_1 230 18 12 24 24
+loop farmstrip_plant_seeds_day_2 460 1 12 24 24
+loop farmstrip_plant_seeds_day_3 540 18 12 24 24
+loop farmstrip_plant_seeds_day_4 850 18 12 24 24

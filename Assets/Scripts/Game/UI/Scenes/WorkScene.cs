@@ -32,6 +32,11 @@ namespace Lemrov.Unity.UI
     /// The skill's pet, once found, sits beside the player (its Pets/ sprite, turned to face the work) and hops when
     /// the player lands an action or clicks. Finding the pet and unlocking one of the skill's achievements show a
     /// banner across the scene.
+    ///
+    /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead: everyone at 2x at the chore's
+    /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
+    /// right. What they work moves with their hands ("&lt;node&gt;_work", the worker clip's frames) and what flies off is
+    /// drawn over both ("&lt;node&gt;_burst"; a sift that finds a seed: "_find").
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -85,6 +90,11 @@ namespace Lemrov.Unity.UI
             /// <summary>The bar at the worker's feet (their own swing; red while stunned, purple while knocked out) and
             /// what it shows now (SyncBar; -1 hidden). Null on the foreman's lane.</summary>
             public VisualElement Bar, BarFill;
+            /// <summary>Strip mode: what flies off on a go, over the worker and target, and the plate's loot icon.</summary>
+            public AnimSprite Burst;
+            public bool Bursting;
+            public Action BurstDone; // built once per lane
+            public VisualElement BarIcon;
             public int BarShown = -1;
         }
 
@@ -98,6 +108,14 @@ namespace Lemrov.Unity.UI
         readonly VisualElement stage;
         readonly List<Lane> lanes = new List<Lane>();
         readonly SceneParticles particles = new SceneParticles();
+        // Strip mode: the farm behind (null for every other skill) and the chore's name.
+        readonly FarmStripSky strip;
+        readonly Label caption;
+        Clip workClip; // the shown chore's target, frame for frame with the worker's hands
+        /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
+        readonly int mainScale = MainScale;
+        // The plates' widths (yours, a worker's), their middle in the lane, and where a strip counts as narrow (a phone).
+        const int PlateYou = 104, PlateHelper = 72, PlateMiddle = 64, PlateIconFrom = 66, NarrowUnder = 700;
 
         // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
         const float HopSeconds = 0.35f, IdleHopEvery = 5f;
@@ -132,16 +150,34 @@ namespace Lemrov.Unity.UI
             Available = bg != null && verb != null && Clip.Load("player_" + verb) != null && FirstNodeWithArt() != null;
             if (!Available) return;
 
+            if (skill.HasPlots && Art.Load("FarmStrip", "sky_day") != null)
+            {
+                Root.AddToClassList("chore-scene");
+                mainScale = HelperScale;
+                var back = Ui.Div("scene-daynight");
+                back.pickingMode = PickingMode.Ignore;
+                Root.Add(back);
+                strip = FarmStripSky.For(back);
+            }
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
             windowLight = WindowLight.Load("Anim", "bglight_" + skill.Id);
             bgStrip = SceneKit.BgStrip(bgTiles, glowTiles);
             SetBackground(bg, skill.Id);
-            Root.Add(bgStrip);
+            if (strip == null) Root.Add(bgStrip);
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
             Root.Add(stage);
+            if (strip != null)
+            {
+                var plank = Ui.Div("scene-caption", "farm-caption");
+                plank.pickingMode = PickingMode.Ignore;
+                plank.Add(Banner.Gem());
+                caption = Ui.Text("", "farm-caption-text", "chore-caption-text");
+                plank.Add(caption);
+                Root.Add(plank);
+            }
 
             foreach (var p in game.Content.PetList) if (p.SkillId == skill.Id) pet = p;
             if (pet != null)
@@ -304,7 +340,7 @@ namespace Lemrov.Unity.UI
             while (lanes.Count < b.Crew)
             {
                 int i = lanes.Count;
-                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? MainScale : HelperScale);
+                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? mainScale : HelperScale);
                 lanes.Add(lane);
                 stage.Add(lane.Root);
                 if (node != null) SetTree(lane, TreeState.Idle);
@@ -327,7 +363,7 @@ namespace Lemrov.Unity.UI
                 // Mining, woodcutting and smithing land the tool on the front of the target, so the worker is drawn over it (target first,
                 // then the worker pulled back over it); other verbs keep the target in front.
                 int at = l.TargetAt * l.Scale;
-                bool front = !aboard && WorkerInFront.Contains(v);
+                bool front = !aboard && (strip != null || WorkerInFront.Contains(v));
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
                 l.Tree.style.marginLeft = front ? at : at - px;
                 l.Worker.style.marginLeft = front ? -(at + px) : 0;
@@ -423,6 +459,12 @@ namespace Lemrov.Unity.UI
             if (!fits) spare -= petRoom;
             float gap = fits ? spare / (n + 1) : spare / (n - 1);
             float x = fits ? gap : petRoom;
+            if (strip != null)
+            {
+                if (n == 1 && w >= NarrowUnder) x = Mathf.Round(w * 0.36f - PlateMiddle); // left of the middle, as on your plots
+                float step = n == 1 ? w : total / n + gap;
+                foreach (var l in shown) PlacePlate(l, step);
+            }
             // A single lane wider than the stage (a Captain's ship on a portrait phone): shrink it to fit, from its
             // bottom-left corner (.scene-lane transform-origin), instead of cutting off the stern and the bow spray.
             float shrink = n == 1 && total > w ? w / total : 1f;
@@ -436,6 +478,16 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>Strip mode: a lane's plate, as wide as the space to the next one allows.</summary>
+        void PlacePlate(Lane l, float step)
+        {
+            if (l.Bar == null) return;
+            float width = Mathf.Floor(Mathf.Min(l == lanes[0] ? PlateYou : PlateHelper, step - 4));
+            l.Bar.style.width = width;
+            l.Bar.style.left = PlateMiddle - Mathf.Floor(width / 2f);
+            l.Bar.EnableInClassList("farm-plate-bare", l == lanes[0] && width < PlateIconFrom); // a phone: just "YOU"
+        }
+
         /// <summary>A worker and target, or just the foreman (no target).</summary>
         float LaneWidth(Lane l) { return l == foremanLane ? 48 * l.Scale : Math.Max(LaneUnits, l.Units) * l.Scale; }
 
@@ -443,8 +495,8 @@ namespace Lemrov.Unity.UI
         Lane ForemanLane()
         {
             if (foremanLane != null) return foremanLane;
-            int frame = 48 * MainScale;
-            var l = new Lane { Who = "foreman", Scale = MainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
+            int frame = 48 * mainScale;
+            var l = new Lane { Who = "foreman", Scale = mainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
             l.Worker = new AnimSprite(frame, "scene-player");
             var u = game.ForemanUpgrade(skill.Id);
             if (u != null) HoverCard.Attach(l.Worker, () => new HoverRef(WikiKind.Upgrade, u.Id));
@@ -497,11 +549,32 @@ namespace Lemrov.Unity.UI
             l.BarFill = Ui.Div("lane-bar-fill");
             l.BarFill.pickingMode = PickingMode.Ignore;
             l.Bar.Add(l.BarFill);
+            if (strip != null)
+            {
+                l.Burst = new AnimSprite(frame, "chore-burst");
+                l.Burst.pickingMode = PickingMode.Ignore;
+                l.Burst.style.left = l.TargetAt * scale;
+                l.BurstDone = () => { l.Bursting = false; Ui.Show(l.Burst, false); };
+                Ui.Show(l.Burst, false);
+                l.Root.Add(l.Burst);
+                l.BarIcon = Ui.Div("sprite", "farm-plate-icon");
+                l.Bar.Add(l.BarIcon);
+                if (who == "player") l.Bar.Add(Ui.Text("YOU", "farm-plate-text"));
+                Ui.NoPicking(l.Bar);
+                SetPlateIcon(l);
+            }
             Ui.Show(l.Bar, false);
             l.Root.Add(l.Bar);
             l.Root.AddToClassList("lane-barred"); // stands a little higher, over its bar
             l.Root.Add(l.Popups);
             return l;
+        }
+
+        /// <summary>Strip mode: the plate shows what the chore gives most often.</summary>
+        void SetPlateIcon(Lane l)
+        {
+            if (l.BarIcon == null || node == null || node.Outputs.Count == 0) return;
+            Art.Set(l.BarIcon, Art.Item(node.Outputs[0].ItemId));
         }
 
         // ---------------- Events ----------------
@@ -664,12 +737,13 @@ namespace Lemrov.Unity.UI
             if (laneVerb == "mine") { hitX = 19; hitY = 20; }
             else if (laneVerb == "smith") { hitX = 13; hitY = 27; }
             else if (laneVerb == "smelt") { hitX = 8; hitY = 38; } // the metal splashing into the mould (art/forge.py MOULD)
-            particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
+            if (strip != null) BurstOff(lane, info.Gained.Count > 0);
+            else particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
                 if (!node.SiftsSeeds && Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), lane.Popups);
-            if (lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
+            if (strip != null || lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
             bool deplete = lane.Logs % FellEvery == 0 && Clip.Load(node.Id + "_deplete") != null;
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
             if (deplete)
@@ -679,6 +753,23 @@ namespace Lemrov.Unity.UI
                 float x = (lane.TargetAt + 24) * lane.Scale, ground = 46 * lane.Scale;
                 UiRoot.After(0.45f, () => { if (layer.panel != null) particles.Dust(layer, x, ground); });
             }
+        }
+
+        /// <summary>Strip mode: what flies off as the action lands ("_find" when a sift turned up a seed).</summary>
+        void BurstOff(Lane l, bool found)
+        {
+            var clip = (found ? Clip.Load(node.Id + "_find") : null) ?? Clip.Load(node.Id + "_burst");
+            if (clip == null) return;
+            l.Bursting = true;
+            Ui.Show(l.Burst, true);
+            l.Burst.Play(clip, TargetHitFps, false, l.BurstDone);
+        }
+
+        /// <summary>Strip mode: the target moves with the worker's hands.</summary>
+        void Swing(Lane l, double progress)
+        {
+            l.Worker.Show(l.Chop, Frame(l, progress));
+            if (workClip != null) l.Tree.Show(workClip, Pose(workClip, l.SinceImpact, progress));
         }
 
         /// <summary>Seconds the streak hangs beside the target after a harvest before fading (the next harvest renews it).</summary>
@@ -729,7 +820,8 @@ namespace Lemrov.Unity.UI
             // Show the hit even if it didn't finish the action.
             var main = lanes[0];
             if (main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
-            if (main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
+            if (strip != null) { if (!main.Bursting) BurstOff(main, false); }
+            else if (main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
 
         /// <summary>The loot rising off the target; a doubled roll adds a gold "x2" badge and a sparkle.</summary>
@@ -799,7 +891,13 @@ namespace Lemrov.Unity.UI
                 if (nodeBg != null) SetBackground(nodeBg, node.Id); else SetBackground(skillBg, skill.Id); // not ??: Unity's null check
                 SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
                 hits = sessionLogs = 0;
-                foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
+                foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); }
+                if (strip != null && node != null)
+                {
+                    workClip = Clip.Load(node.Id + "_work");
+                    strip.ShowLand("farmstrip_" + node.Id);
+                    Ui.SetText(caption, node.Name.ToUpperInvariant());
+                }
             }
             if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
             if (working != (active != null || fm))
@@ -834,6 +932,7 @@ namespace Lemrov.Unity.UI
                 if (l.State == TreeState.Empty && l.StateTime >= StumpSeconds) SetTree(l, TreeState.Respawn);
                 l.Tree.Tick(dt);
                 l.SinceImpact += dt;
+                if (l.Burst != null) l.Burst.Tick(dt);
                 // Each member swings on their own: a click pushes only yours, a caught thief is stunned alone.
                 bool down = Ship ? stunned : sa != null && sa.MemberStunLeft(i) > 0;
                 if (!Ship && sa != null) SyncLaneBar(l, sa, i);
@@ -844,7 +943,7 @@ namespace Lemrov.Unity.UI
                     l.Worker.Tick(dt);
                     continue;
                 }
-                l.Worker.Show(l.Chop, Frame(l, LaneProgress(sa, i)));
+                Swing(l, LaneProgress(sa, i));
             }
 
         }
@@ -856,6 +955,12 @@ namespace Lemrov.Unity.UI
         /// </summary>
         void TickDayNight(float dt)
         {
+            if (strip != null)
+            {
+                strip.Tick(dt);
+                TintSprites(strip.Tint);
+                return;
+            }
             var dn = DayNightFor();
             if (dn != dayNight)
             {
@@ -962,8 +1067,9 @@ namespace Lemrov.Unity.UI
                 if (l.State == TreeState.Empty && l.StateTime >= StumpSeconds) SetTree(l, TreeState.Respawn);
                 l.Tree.Tick(dt);
                 l.SinceImpact += dt;
+                if (l.Burst != null) l.Burst.Tick(dt);
                 double until = ((j - hits) % m + m) % m + (1 - (total - hits));
-                l.Worker.Show(l.Chop, Frame(l, 1 - until / m));
+                Swing(l, 1 - until / m);
             }
         }
 
@@ -1010,7 +1116,18 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Frames: 0 ready, 1-2 raise, 3 high, 4 swing, 5 impact, 6 recover (anim.py VERB_POSES).</summary>
-        static int Frame(Lane l, double progress) { return Pose(l.SinceImpact, progress); }
+        static int Frame(Lane l, double progress) { return Pose(l.Chop, l.SinceImpact, progress); }
+
+        /// <summary><see cref="Pose(float, double)"/>, or for a longer clip (a farm chore done by hand, art/chore_poses.py)
+        /// its wind-up spread over the swing's progress, with the impact and the recovery as its last two frames.</summary>
+        internal static int Pose(Clip clip, float sinceImpact, double progress)
+        {
+            int n = clip != null ? clip.Count : 7;
+            if (n <= 7) return Pose(sinceImpact, progress);
+            if (sinceImpact < ImpactSeconds) return n - 2;
+            if (sinceImpact < ImpactSeconds + RecoverSeconds) return n - 1;
+            return Math.Max(0, Math.Min(n - 3, (int)(progress * (n - 2))));
+        }
 
         /// <summary><see cref="Frame"/> from the seconds since the tool last landed and the swing's progress (0-1). The
         /// title screen swings the same way.</summary>

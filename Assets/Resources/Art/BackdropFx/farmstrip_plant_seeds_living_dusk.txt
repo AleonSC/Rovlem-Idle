@@ -1,0 +1,21 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_plant_seeds_living_dusk.
+scene 960 72
+loop farmstrip_plant_seeds_dusk 0 0 12 1 1
+loop farmstrip_plant_seeds_dusk_0 75 44 12 24 24
+loop farmstrip_plant_seeds_dusk_1 120 6 12 24 24
+loop farmstrip_plant_seeds_dusk_2 204 39 12 24 24
+loop farmstrip_plant_seeds_dusk_3 230 18 12 24 24
+loop farmstrip_plant_seeds_dusk_4 278 42 12 24 24
+loop farmstrip_plant_seeds_dusk_5 331 43 12 24 24
+loop farmstrip_plant_seeds_dusk_6 379 46 12 24 24
+loop farmstrip_plant_seeds_dusk_7 407 40 12 24 24
+loop farmstrip_plant_seeds_dusk_8 431 38 12 24 24
+loop farmstrip_plant_seeds_dusk_9 460 1 12 24 24
+loop farmstrip_plant_seeds_dusk_10 508 38 12 24 24
+loop farmstrip_plant_seeds_dusk_11 540 18 12 24 24
+loop farmstrip_plant_seeds_dusk_12 749 42 12 24 24
+loop farmstrip_plant_seeds_dusk_13 778 42 12 24 24
+loop farmstrip_plant_seeds_dusk_14 810 40 12 24 24
+loop farmstrip_plant_seeds_dusk_15 834 45 12 24 24
+loop farmstrip_plant_seeds_dusk_16 850 18 12 24 24
+loop farmstrip_plant_seeds_dusk_17 931 38 12 24 24

@@ -1,0 +1,20 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_pick_vegetables_living_night.
+scene 960 72
+loop farmstrip_pick_vegetables_night 0 0 12 1 1
+loop farmstrip_pick_vegetables_night_0 49 25 12 24 24
+loop farmstrip_pick_vegetables_night_1 148 39 12 24 24
+loop farmstrip_pick_vegetables_night_2 169 25 12 24 24
+loop farmstrip_pick_vegetables_night_3 278 42 12 24 24
+loop farmstrip_pick_vegetables_night_4 319 25 12 24 24
+loop farmstrip_pick_vegetables_night_5 379 6 12 24 24
+loop farmstrip_pick_vegetables_night_6 431 38 12 24 24
+loop farmstrip_pick_vegetables_night_7 461 41 12 24 24
+loop farmstrip_pick_vegetables_night_8 508 38 12 24 24
+loop farmstrip_pick_vegetables_night_9 539 25 12 24 24
+loop farmstrip_pick_vegetables_night_10 669 25 12 24 24
+loop farmstrip_pick_vegetables_night_11 720 1 12 24 24
+loop farmstrip_pick_vegetables_night_12 749 42 12 24 24
+loop farmstrip_pick_vegetables_night_13 778 42 12 24 24
+loop farmstrip_pick_vegetables_night_14 789 25 12 24 24
+loop farmstrip_pick_vegetables_night_15 880 47 12 24 24
+loop farmstrip_pick_vegetables_night_16 931 38 12 24 24

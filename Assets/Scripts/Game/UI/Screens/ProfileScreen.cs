@@ -51,7 +51,7 @@ namespace Lemrov.Unity.UI
 
         // The scene's swing loop, posed as in WorkScene (WorkScene.Pose): wind up over the action time, land, the node
         // shakes, again.
-        Clip swing, nodeIdle, nodeHit;
+        Clip swing, nodeIdle, nodeHit, nodeWork;
         float cycle = 2f, progress, sinceImpact = 99f;
         // The worker is drawn over the node for verbs whose tool lands on top of it (WorkScene.WorkerInFront: mining, woodcutting, smithing).
         bool workerInFront;
@@ -168,7 +168,7 @@ namespace Lemrov.Unity.UI
         /// clears it) when there's none or no art.</summary>
         bool SetScene(ProfileSummary p)
         {
-            swing = nodeIdle = nodeHit = null;
+            swing = nodeIdle = nodeHit = nodeWork = null;
             workerInFront = false;
             UnityEngine.Texture2D bg = null;
             var skill = p != null ? runner.Content.Skill(p.ActivitySkillId) : null;
@@ -184,11 +184,12 @@ namespace Lemrov.Unity.UI
                 swing = ship != null ? Clip.Load(ship) : SceneKit.WorkerClip("player", verb, p.ActivityTool);
                 nodeIdle = Clip.Load(node.Id + "_idle");
                 nodeHit = Clip.Load(node.Id + "_hit") ?? nodeIdle;
-                workerInFront = ship == null && WorkScene.WorkerInFront.Contains(verb);
+                nodeWork = Clip.Load(node.Id + "_work"); // a farm chore: what's worked moves with the hands
+                workerInFront = ship == null && (nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)node.ActionSeconds));
             }
             bool ok = bg != null && swing != null && nodeIdle != null;
-            if (!ok) swing = nodeIdle = nodeHit = null;
+            if (!ok) swing = nodeIdle = nodeHit = nodeWork = null;
             sceneBg.style.backgroundImage = ok ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
             if (ok)
             {
@@ -215,7 +216,9 @@ namespace Lemrov.Unity.UI
                 sinceImpact = 0f;
                 target.Play(nodeHit, WorkScene.TargetHitFps, false, () => target.Play(nodeIdle, WorkScene.TargetIdleFps, true));
             }
-            worker.Show(swing, Math.Min(swing.Count - 1, WorkScene.Pose(sinceImpact, progress)));
+            worker.Show(swing, Math.Min(swing.Count - 1, WorkScene.Pose(swing, sinceImpact, progress)));
+            if (nodeWork != null && sinceImpact * WorkScene.TargetHitFps >= nodeHit.Count)
+                target.Show(nodeWork, WorkScene.Pose(nodeWork, sinceImpact, progress));
         }
 
         /// <summary>The worker and node in whole-pixel scale, as large as the stage allows.</summary>

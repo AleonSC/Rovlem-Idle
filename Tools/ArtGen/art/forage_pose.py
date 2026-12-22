@@ -54,26 +54,28 @@ def basket(level):
     return draw
 
 
+def knee(c, who, cloth, b):
+    """The kneeling worker's front leg (farm chores kneel too, chore_poses.py). b: the bob, as a part of the frame."""
+    k, lg = KNEEL / 48, hexc("#4a3423")
+    if who == "player" and wardrobe.circuit():
+        lg = wardrobe.SUIT
+    elif who == "player" and wardrobe.robed():
+        lg = cloth
+    c.line([(0.37, 0.83 + k + b), (0.49, 0.80 + k)], lg, 0.08)  # the front knee up, shin down to the foot
+    c.line([(0.49, 0.80 + k), (0.49, 0.94)], lg, 0.075)
+    c.rect(0.46, 0.92, 0.56, 0.96, shade(lg, 0.6))
+
+
 def pose(player_pose, i, bob=0, who="player", metal=None, idle=False, steel=None, look=None):
     """Frame i of the forage clip (idle: the resting pose at this bob)."""
     body = player_pose(0, bob + KNEEL, who, metal, "forage", arm=False)
     skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
     k, b = KNEEL / 48, bob / 48
 
-    def legs_colour():
-        if who != "player":
-            return hexc("#4a3423")
-        if wardrobe.circuit():
-            return wardrobe.SUIT
-        return cloth if wardrobe.robed() else hexc("#4a3423")
-
     def draw(c):
         _basket_back(c, k)  # the basket stays put; the body breathes over it
         body(c)
-        lg = legs_colour()
-        c.line([(0.37, 0.83 + k + b), (0.49, 0.80 + k)], lg, 0.08)  # the front knee up, shin down to the foot
-        c.line([(0.49, 0.80 + k), (0.49, 0.94)], lg, 0.075)
-        c.rect(0.46, 0.92, 0.56, 0.96, shade(lg, 0.6))
+        knee(c, who, cloth, b)
         c.line([(0.24, 0.58 + k + b), (0.17, 0.66 + k)], STRAP, 0.03)  # the strap over the shoulder
         hx, hy, deg = IDLE_HAND if idle else HAND[i]
         hy += k + b

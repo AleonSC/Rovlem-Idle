@@ -114,7 +114,8 @@ the rest) stay landscape-only.
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
   other farms (weeds, a wage or vegetables). The scene above shows the tier's five plots on a farm that follows the time of day
   (windmill, barn, wheat, a moving sun, moon and clouds): each has a plate reading PLANT, the time left or HARVEST, and plots you
-  haven't opened are staked-out grass with the level (then the coins) they need. The compost bin (an icon top right of the farm scene) turns
+  haven't opened are staked-out grass with the level (then the coins) they need. While you do a chore it shows that instead: each chore has its
+  own spot on the farm and its own motion (weeds ripped up by the roots, a sieve shaken, a bucket hauled up the well), with everyone's progress on a plate. The compost bin (an icon top right of the farm scene) turns
   5 Weeds or 3 Burnt Food into 1 compost (the shop also sells it under Supplies, 15 coins each); with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
