@@ -178,8 +178,8 @@ pass. Finish the content instead.
   - A Sailing node's work scene: its sea, deck or quay in `SEAS`, `far()` and `on()` (`art/sail_strip.py`; `QUAYS` or `DECKS` for a job
     ashore or on someone's deck). Then in `art/sail_poses.py`: a voyage's colours in `SKIFFS` or `SHIPS` (its cargo from `VOYAGES` in
     `anim.py`), or a job in `JOBS` with its width, `HOLD` (the worker), `WORK` (what stays put) and `PUFF` (the `ContentArt` test checks).
-  - A Sailing node: its vessel and far horizon in `SailingBackdrop.Voyages` (a new horizon: `SCENERY` in
-    `art/voyage.py`), and a node with its own bar (`NODE_BACKGROUNDS`) a `Sea` spec in `DayLight.Seas` listing its sky
+  - A Sailing node: its vessel and a scene of its own in `SailingBackdrop.Voyages` (the scene: `back_<id>`, `front_<id>` and a row in
+    `P` in `art/sail_places.py`; a new vessel: `KINDS` in `art/sail_vessels.py` and `voyage.py`; the `ContentArt` test checks), and a node with its own bar (`NODE_BACKGROUNDS`) a `Sea` spec in `DayLight.Seas` listing its sky
     bands and water colours (the build checks the sky).
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
 - [ ] Scene particles: what flies off on each hit, a row in `Kits` in `Game/UI/Scenes/SceneParticles.cs`

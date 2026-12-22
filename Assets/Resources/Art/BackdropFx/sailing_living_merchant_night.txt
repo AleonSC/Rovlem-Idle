@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/sailing_living_merchant_night.
+loop living_sailing_merchant_night 0 0 8 32 4

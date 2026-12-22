@@ -1,3 +1,0 @@
-# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/sailing_living_dusk_portrait.
-scene 144 256
-loop living_sailing_dusk_tall 0 0 12 48 14

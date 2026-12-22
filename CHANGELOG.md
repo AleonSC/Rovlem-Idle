@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Sailing: the backdrop is redrawn in living light. The harbour and all 11 voyages each have their own place (Chart the Waters, Trade Route and The Firmament used to borrow another's): a hill town, white cliffs, a volcano with dolphins, a river mill, a white trade city, pagoda isles, a storm with tentacles, the cracked dome. All five vessels, the pier and the clouds are redrawn, the water mirrors everything over it, and light comes from the side the sun or moon is on. Phones held upright now show the place and vessel of the voyage you're on. With Living light backdrops off you see the same places, held still.
 - Achievements pop up once: a skill's achievement no longer also shows a second, smaller banner over the skill's scene. The big card at the bottom with the UNLOCKED stamp and the coins stays
 - Pets are announced once too: no more small "Pet found" banner over the skill's scene on top of the full-screen NEW PET! moment (or the toast, with those moments off). The pet still hops in beside you
 - Proficiency milestones (25, 50, 75, 99) are announced once: the banner over the scene, with what you gained, while you're on that skill's page, or a small pop-up message when you're anywhere else. Every other 10th level is still a message

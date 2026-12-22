@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Sailing's backdrop redrawn in living light (mockups/sailing-backdrop)
+- Decision: the harbour and every voyage get a redrawn place of their own, with new vessels, pier and mirrored water; portrait shows each voyage's place. The moving clouds, sun and moon, casting off and the slide between places stay. With the setting off the same places show, held still, since the redrawn vessels wouldn't match the old scenes.
+- Why: the owner asked for "background art rework in living light style for sailing as well", then approved the mockup ("Build it in game").
+- Rejected: none given.
+
 ## 2026-12-22: Achievements, pets and proficiency milestones are announced once
 - Decision: no "Achievement" or "Pet found" banner over the skill scene. Achievements keep the plaque at the bottom; pets keep the full-screen moment (or the toast with it off). The scene banner (2026-12-21) now only shows proficiency milestones, and a milestone is a toast only when that scene isn't on screen.
 - Why: the owner noticed achievements popping up twice in two different ways, then chose to remove the pet banner and to show milestones once too.
