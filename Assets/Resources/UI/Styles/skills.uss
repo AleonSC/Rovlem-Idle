@@ -117,7 +117,7 @@
    space left of the player frame. Its hop is set in code (translate). */
 .scene-pet { position: absolute; left: -34px; bottom: 2px; width: 64px; height: 64px; scale: -1 1; }
 .scene-pet.scene-pet-clear { left: -94px; } /* Thieving: past your loot sack */
-/* Pet found / achievement / proficiency banner across the top of the scene (WorkScene.ShowBanner, mockups/scene-banner):
+/* Pet found / proficiency banner across the top of the scene (WorkScene.ShowBanner, mockups/scene-banner):
    a banner card (square, tone edge) with the icon in a frame, "◆ HEADING ◆" in small caps, the name on a small plank
    and a detail line. The tone (gold, pet, steel) colours the edge, the frame and the heading. */
 .scene-banner {
