@@ -254,6 +254,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       there. The panel orders headers by their first node and lists each group by level.
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
+- [ ] Fletching recipe: its work scene is drawn from its colours: a bow's wood in `BOWS` (`Tools/ArtGen/art/fletch_bench.py`; a totem wood is there already),
+      an arrow's row in `ARROWS`. The group "Arrows" is whittled, any other strung (`ContentDb.FletchScenes`; a core test checks the art is there).
 - [ ] Crafting recipe: its work scene is made from the item's sprite. If it isn't carved from wood, name its kind of bench work in
       both `ContentDb.CraftVerb` and `kind()` (`Tools/ArtGen/art/craft_bench.py`; a core test checks the art is there).
 - [ ] Smithing recipe: its id starts with `smelt_` or `smith_`, and its work scene is made from the item's sprite. If the id doesn't name its metal,

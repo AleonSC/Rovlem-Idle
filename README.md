@@ -1080,6 +1080,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
     Per recipe, all made from the item's own sprite: `<recipe>_work` (the piece on the bench in 5 parts of the progress), `_find` (it hops into the crate) and
     `_creel` (the crate, 0-5 pieces). The title screen shows the same (`MenuScene`); `_idle`, `_hit` and `player_craft` are the fallback.
+    Fletching: strip mode too, as close up, every recipe in one workshop (`art/fletch_strip.py`, "farmstrip_fletchery", lit as Crafting's). `art/fletch_bench.py`:
+    two motions (`NodeDef.SceneVerb` from `ContentDb.FletchScenes`: `fletch_bow`, and `fletch_arrow`, whose knife has tool tiers) in 64 px frames, 24 over the
+    progress, then impact and recovery (`WorkScene.Pose`). Per recipe, coloured by its wood, head and feathers: `<recipe>_work` (the piece and what the hands hold,
+    frame for frame), `_creel` (the rack or barrel, 0-5) and `_find0` to `_find4` (the piece going to its place). The title screen shows the same; `_idle`, `_hit` and `player_fletch` are the fallback.
     Cooking: the same bench work (`WorkScene.IsCook`) in one kitchen (`art/cook_strip.py`, "farmstrip_kitchen", lit by `craft_strip.back` as another `Indoors` room).
     `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
     `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto

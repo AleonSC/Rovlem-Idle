@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arcana_poses, arms, barn_poses, brew_poses, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, brew_poses, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -920,7 +920,7 @@ def target_clips(skill, node_id):
         item = CRAFT_SHOW.get(node_id, node_id[len("craft_"):])
         return dict(bench_clips(item), **craft_bench.node_clips(node_id, item_small(item, 32)))  # small (the fallback), and the work scene's
     if skill == "fletching":
-        return bench_clips(node_id[len("fletch_"):])
+        return dict(bench_clips(node_id[len("fletch_"):]), **fletch_bench.node_clips(node_id))  # small (the fallback), and the work scene's
     if skill == "inscription":
         made = node_id[len("inscribe_"):]
         small = desk_clips(made if made.startswith("staff_") or made == "parchment" else "glyph_" + made)  # the fallback
@@ -1282,7 +1282,7 @@ def steer_clips(who="player", metal=None):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "smithing": forge_bench.VERBS, "cooking": cook_station.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS), "sailing": list(sail_poses.VERBS)}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "smithing": forge_bench.VERBS, "cooking": cook_station.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS), "sailing": list(sail_poses.VERBS)}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1360,6 +1360,12 @@ def player_clips(who="player", metal=None, verb="chop"):
         body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
         pose = lambda f, bob=0, idle=False: craft_bench.worker(verb, f, body, LOOKS[who], hexc(AXE_METALS[metal]), render48, bob, idle)
         return {verb: [pose(f) for f in range(craft_bench.STEPS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in fletch_bench.VERBS:  # strip mode's fletcher: only the arrows' knife has tiers
+        if metal is not None and verb not in fletch_bench.TIERED:
+            return {}
+        body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
+        pose = lambda f, bob=0, idle=False: fletch_bench.worker(verb, f, body, LOOKS[who], hexc(AXE_METALS[metal]), render48, bob, idle)
+        return {verb: [pose(f) for f in range(fletch_bench.HANDS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb in forge_bench.VERBS:  # strip mode's smith, a loop of the hands per part of the work
         body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
         pose = lambda s, f, bob=0, idle=False: forge_bench.worker(verb, s, f, body, hexc(LOOKS[who]["skin"]), hexc(AXE_METALS[metal]), render48, bob, idle)

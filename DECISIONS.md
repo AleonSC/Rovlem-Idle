@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Fletching's scene is one bowyer's workshop (mockups/fletch-strip)
+- Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.
+- Why: the owner asked for Fletching's bar "to match the recent upgrades", adding "it doesnt need to be in many settings, only one", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Smithing's scene is one living forge (mockups/smith-strip)
 - Decision: build the mockup: one forge for every recipe, a furnace and pallet for bars, an anvil and crate for gear. Still no hearth, tool rack or weapon wall behind the smiths (2026-12-18).
 - Why: the owner asked for Smithing's animation bar "to match the recent upgrades", with "only one" location, then approved the mockup ("Build it in game").

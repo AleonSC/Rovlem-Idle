@@ -770,6 +770,12 @@ namespace Lemrov
             foreach (var n in crafting.Nodes) n.SceneVerb = CraftVerb(n);
         }
 
+        /// <summary>Fletching's two kinds of bench work (Tools/ArtGen art/fletch_bench.py): a bow is strung, an arrow whittled, feathered and tipped.</summary>
+        static void FletchScenes(SkillDef fletching)
+        {
+            foreach (var n in fletching.Nodes) n.SceneVerb = n.Group == "Arrows" ? "fletch_arrow" : "fletch_bow";
+        }
+
         /// <summary>By what the recipe makes (craft_bench.py kind() says the same): thrown on the wheel, blown, sewn, stitched
         /// from hide, hammered, else carved.</summary>
         static string CraftVerb(NodeDef n)

@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The title screen's scene: what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/> shows
-    /// it (backdrop, verb, tool and pace), large and without a crew (but a ship's). Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Crafting, Devotion, Arcana, Sailing, farming and barn
+    /// it (backdrop, verb, tool and pace), large and without a crew (but a ship's). Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Crafting, Fletching, Devotion, Arcana, Sailing, farming and barn
     /// chores: a node with a living place, <see cref="WorkScene.LandId"/>) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
@@ -73,6 +73,8 @@ namespace Lemrov.Unity.UI
         bool craft, cook;
         Clip spellClip; // Inscription: over the scribe, by its own light (WorkScene.Scribe); null for everything else
         float stroke;
+        // Fletching's strip: a roomy frame, and the rack or barrel right of the bench.
+        bool fletch;
         // A barn chore's, a spell's or a rite's job of five goes (else null): WorkScene.JobClip. A rite has its fire and offering too.
         Clip job;
         // A voyage of your own (else null): your boat, and your crew aboard a ship (WorkScene.Ship), all at her scale.
@@ -152,7 +154,7 @@ namespace Lemrov.Unity.UI
             swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = spellClip = null;
             boatKind = null;
             crewed = 0;
-            workerInFront = strip = theft = round = craft = worship = false;
+            workerInFront = strip = theft = round = craft = fletch = worship = false;
             rite.Hide();
             bool mine = false;
             Texture2D bg = null;
@@ -198,13 +200,15 @@ namespace Lemrov.Unity.UI
                 if (job != null) burstClip = null; // its own frames show each go landing
                 theft = strip && nodeWork != null && node.Theft != null;
                 craft = strip && nodeWork != null && WorkScene.IsCraft(node);
+                fletch = strip && nodeWork != null && WorkScene.IsFletch(node);
+                if (fletch) burstClip = Clip.Load(node.Id + "_find0"); // Land picks the place
                 cook = craft && WorkScene.IsCook(node);
                 round = theft && node.Theft.Kind != TheftKind.Pickpocket;
                 workerInFront = beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
             }
             bool ok = (strip || mine || bg != null) && swing != null && nodeIdle != null;
-            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = spellClip = null; strip = mine = theft = round = craft = worship = false; boatKind = null; crewed = 0; rite.Hide(); }
+            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = spellClip = null; strip = mine = theft = round = craft = fletch = worship = false; boatKind = null; crewed = 0; rite.Hide(); }
             var l = layers[front];
             l.Living = strip;
             l.Mining = mine;
@@ -223,7 +227,7 @@ namespace Lemrov.Unity.UI
             }
 
             units = swing.Size;
-            targetAt = units > Frame && !Brew && !craft && job == null && boatKind == null ? units - Frame : Frame - NodeOffset;
+            targetAt = units > Frame && !Brew && !craft && !fletch && job == null && boatKind == null ? units - Frame : Frame - NodeOffset;
             progress = 0f;
             sinceImpact = 99f;
             landed = 0;
@@ -347,7 +351,7 @@ namespace Lemrov.Unity.UI
         {
             landed++;
             if (boatKind != null) { boat.Land(true); return; }
-            if (Brew)
+            if (Brew || fletch)
             {
                 int slot = (landed - 1) % WorkScene.FellEvery;
                 creel.Show(creelClip, slot);
@@ -410,8 +414,8 @@ namespace Lemrov.Unity.UI
             var r = Figure.parent.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
             int at = theft ? SackRoom : job != null ? Math.Max(0, -WorkScene.JobAt(shown)) : 0; // where the worker stands in the figure
-            int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
-            int high = boatKind != null ? boatKind.H : job != null || Brew || craft ? Frame : units; // a stablehand's, brewer's or smith's frame is only bigger for room to swing
+            int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : fletch ? WorkScene.FletchRoom : Math.Max(units, targetAt + Frame);
+            int high = boatKind != null ? boatKind.H : job != null || Brew || craft || fletch ? Frame : units; // a stablehand's, brewer's, smith's or fletcher's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
             scale = s;
@@ -444,6 +448,13 @@ namespace Lemrov.Unity.UI
                 Put(rack, Frame, WorkScene.RackAt);
                 Put(creel, Frame, WorkScene.RackAt);
                 Put(burst, WorkScene.FlaskPx, WorkScene.FlaskAt);
+                return;
+            }
+            if (fletch)
+            {
+                Put(target, Frame, targetAt);
+                Put(creel, creelClip != null ? creelClip.Size : Frame, WorkScene.CraftCrateAt);
+                Put(burst, burstClip != null ? burstClip.Size : Frame, WorkScene.FletchHopAt);
                 return;
             }
             if (theft)
