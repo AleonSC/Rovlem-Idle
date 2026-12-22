@@ -20,7 +20,7 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly Label resetText, bonusText, bonusPay;
-        readonly VisualElement list, body, seals, bonusRibbon;
+        readonly VisualElement head, list, body, seals, bonusRibbon;
         readonly Carousel scroll;
         readonly Button bonusBtn;
         readonly List<Row> rows = new List<Row>();
@@ -39,7 +39,9 @@ namespace Lemrov.Unity.UI
         /// <summary>UI px three notices side by side need, their bonus plank included (cosmetics.uss .daily-columns), and
         /// the widest a stacked one gets.</summary>
         const float ColumnsWidth = 930f, ColumnsHeight = 400f, StripMax = 560f;
-        float bodyWidth = -1f, bodyTop = -1f;
+        /// <summary>Where the title plank hangs in the wide scene, scene px: just under the board's top frame.</summary>
+        const float HeadWide = 17f;
+        float bodyWidth = -1f, bodyTop = -1f, headTop;
         /// <summary>The paper's tint at each look (DayLight.Night .. Dusk): only a little, so it stays easy to read.</summary>
         static readonly Color[] PaperTint = { new Color(0.92f, 0.9f, 0.89f), new Color(0.98f, 0.95f, 0.93f), Color.white, new Color(1f, 0.94f, 0.88f) };
         Color paper = Color.white;
@@ -68,7 +70,8 @@ namespace Lemrov.Unity.UI
             Ui.Show(hall, false);
             Root.Add(hall); // first, so everything else is over it
             VisualElement titleRow, col;
-            Root.Add(Banner.Head(Art.Sprite(Art.Skill("daily"), 0, "Daily tasks"), "Daily tasks", out titleRow, out col));
+            head = Banner.Head(Art.Sprite(Art.Skill("daily"), 0, "Daily tasks"), "Daily tasks", out titleRow, out col);
+            Root.Add(head);
             resetText = Ui.Text("", "dim", "small", "daily-reset");
             col.Add(resetText);
             scroll = new Carousel("panel-scroll");
@@ -125,7 +128,7 @@ namespace Lemrov.Unity.UI
             TintPaper();
         }
 
-        /// <summary>Keeps the notices inside the board as the scene draws it (USS cover, bottom-aligned): side by side
+        /// <summary>Keeps the title and the notices inside the board as the scene draws it (USS cover, bottom-aligned): side by side
         /// when the cork has room, else stacked, centred between the page's head and the board's foot. Checked per frame,
         /// restyled only on a change.</summary>
         void PlaceNotes()
@@ -145,7 +148,16 @@ namespace Lemrov.Unity.UI
 
             float height = body.layout.height;
             if (float.IsNaN(height) || height <= 0) return; // not laid out yet
-            float listTop = scroll.worldBound.yMin - hall.worldBound.yMin;
+            float listTop = scroll.worldBound.yMin - hall.worldBound.yMin - headTop; // as if the head weren't moved
+            // The title comes down off the board's frame onto the cork, as far as the notices leave room for.
+            float drop = 0f;
+            if (!portrait)
+            {
+                float headAt = head.worldBound.yMin - hall.worldBound.yMin - headTop;
+                drop = Mathf.Round(Mathf.Max(0f, Mathf.Min(oy + HeadWide * s - headAt, foot - height - listTop)));
+            }
+            if (Mathf.Abs(drop - headTop) >= 1.5f || (drop == 0f && headTop != 0f)) { headTop = drop; head.style.marginTop = drop; }
+            listTop += headTop;
             float from = portrait ? listTop : Mathf.Max(listTop, oy + cork.yMin * s);
             float top = Mathf.Round(from - listTop + Mathf.Max(0f, (foot - from - height) / 2f));
             if (Mathf.Abs(top - bodyTop) < 1.5f) return;
@@ -159,6 +171,8 @@ namespace Lemrov.Unity.UI
             columns = false;
             Root.EnableInClassList("daily-columns", false);
             bodyWidth = bodyTop = -1f;
+            headTop = 0f;
+            head.style.marginTop = StyleKeyword.Null;
             body.style.width = StyleKeyword.Null;
             body.style.marginTop = StyleKeyword.Null;
         }
