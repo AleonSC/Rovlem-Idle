@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Phones: the dimmed animated (living light) backdrops now take a quarter of the memory, about 3 MB a scene instead of 12. Their colours shift very slightly; the fight bars, the Daily tasks hall and everything on PC look exactly as before
 - Husbandry: the scene above your pens is now the pen itself. Every animal lives in its own paddock at the pen's own place (a farmyard, a hill pasture, an open range, a nursery), wanders, eats at its trough, gets muddy and sleeps at night. The plate under each shows its happiness and three needs, and says FEED, PLAY or GROOM when one runs low: click to do it. Clicking an empty paddock picks an animal. At a harvest the produce pops off each animal, and a baby turns up in the nest. Barn chores keep their scene
 - Husbandry: starting to tend an animal opens its pen's tab
 - Shop: the title strips (Farming, Husbandry... and the Skills tab's columns) use only the dark end of the gradient, so they stand apart from the boxes under them

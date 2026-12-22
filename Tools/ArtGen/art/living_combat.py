@@ -10,7 +10,6 @@ Only + - * / sqrt floor on numpy arrays, so the art check matches on any CPU.
 """
 
 import math
-import multiprocessing
 import random
 
 import numpy as np
@@ -18,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .backdrop_kit import FEATHER
 from .backdrop_styles import BAYER, datan2, dcos, dsin  # noqa: F401 (the scenes' maths)
+from . import jobs
 from .core import hexc
 
 N, FPS, TAU = 48, 12, math.tau
@@ -387,5 +387,4 @@ def _one(area):
 def build():
     """(area, (bar frames, tints), wide frames, tall frames) for every area, drawn side by side on the machine's cores."""
     from .living_combat_scenes import AREAS
-    with multiprocessing.get_context("fork").Pool(min(4, multiprocessing.cpu_count())) as pool:
-        return pool.map(_one, list(AREAS), 1)
+    return jobs.run([(_one, area) for area in AREAS])
