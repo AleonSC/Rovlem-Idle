@@ -117,7 +117,12 @@
 /* Grid: square wells. Padding: room for the NEW tags and the selected tile's glow (the carousel clips at its edge). */
 .bank-panel .item-grid { padding: 12px 0 20px 8px; }
 .bank-tile { width: 82px; height: 82px; margin: 0 10px 10px 0; border-radius: 0; background-color: var(--well); }
-.bank-tile.selected { border-color: var(--gold-bright); background-color: var(--panel-3); }
+/* The equipment slots' gradient, a step darker than on cards (there are many tiles); lighter when picked, none on a ghost. */
+.bank-tile {
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-2);
+}
+.bank-tile.selected { border-color: var(--gold-bright); background-color: var(--panel-3); -unity-background-image-tint-color: var(--panel-3); }
 .bank-tile.new { border-color: var(--gold-dark); }
 .bank-tile.new.selected { border-color: var(--gold-bright); }
 .bank-tile > .item-count { right: 5px; bottom: 2px; font-size: 13px; }
@@ -130,7 +135,7 @@
 }
 .bank-tile.selected > .bank-tile-glow { display: flex; }
 /* A placeholder (ghost) slot: an empty well, the art faint, a dim 0, the bookmark top-right. */
-.bank-tile.placeholder { background-color: rgba(0, 0, 0, 0); border-color: var(--border); }
+.bank-tile.placeholder { background-image: none; background-color: rgba(0, 0, 0, 0); border-color: var(--border); }
 .bank-tile.placeholder > .item-icon { opacity: 0.3; }
 .bank-tile.placeholder > .item-count { color: var(--text-dim); }
 .bank-tile.placeholder > .bank-tile-status { opacity: 0.8; }
@@ -159,6 +164,10 @@
 
 /* Detail: a banner card. */
 .bank-panel .bank-detail { width: 350px; margin: 0 0 20px 18px; padding: 0; border-radius: 0; }
+.bank-detail {
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-2);
+}
 .bank-detail > .item-detail-scroll { margin: 22px 18px 0 18px; }
 .bank-detail .item-detail-body { padding-bottom: 6px; }
 .bank-detail-empty { align-self: center; margin-top: 40px; }
