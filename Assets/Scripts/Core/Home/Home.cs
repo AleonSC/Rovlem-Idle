@@ -272,6 +272,18 @@ namespace Lemrov
 
         public const string SkillId = "construction";
 
+        /// <summary>Construction levels the house reaches its next stage at in the skill's scenes, a ruin to a manor (looks only; ArtGen
+        /// living_construction.py STAGES: keep the same).</summary>
+        public static readonly int[] BuildStages = { 1, 10, 20, 35, 50, 65, 80, 99 };
+
+        /// <summary>The stage (from 0) at this Construction level.</summary>
+        public static int BuildStage(int level)
+        {
+            int k = 0;
+            for (int i = 0; i < BuildStages.Length; i++) if (level >= BuildStages[i]) k = i;
+            return k;
+        }
+
         /// <summary>Every ribbon hung now, in room and peg order.</summary>
         public static List<string> HungRibbons(GameState s)
         {
