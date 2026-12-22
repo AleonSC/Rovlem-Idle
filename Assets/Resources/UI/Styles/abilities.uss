@@ -113,10 +113,13 @@
 .ability-tile {
     flex-grow: 1; padding: 12px 10px 10px 10px; border-width: 1px; border-color: var(--gold-dark);
     background-color: var(--panel-2); align-items: center;
+    /* The equipment slots' gradient; the states below change its tint (the image covers the background colour). */
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
 }
-.ability-tile.on { border-color: var(--gold); background-color: var(--panel-3); }
+.ability-tile.on { border-color: var(--gold); background-color: var(--panel-3); -unity-background-image-tint-color: var(--border); }
 .ability-tile.next { border-color: var(--steel); }
-.ability-tile.locked { border-color: var(--border); background-color: var(--panel); }
+.ability-tile.locked { border-color: var(--border); background-color: var(--panel); -unity-background-image-tint-color: var(--panel); }
 .ability-tile-order { position: absolute; left: 6px; top: 6px; padding: 0 6px; font-size: 11px; }
 .ability-tile-prof { position: absolute; right: 6px; top: 6px; padding: 0 6px; font-size: 10px; color: var(--steel-light); border-color: var(--steel); background-color: var(--bg-deep); }
 .ability-tile-prof.off { color: var(--text-faint); border-color: var(--border); }
@@ -264,7 +267,11 @@
 
 /* ---- The Combat panel's loadout bar (CombatPanel.Bar.cs): one banner card holding four buttons (Rotation, Style,
    Food, Gear): icon, gold kicker over what's set, value chips on the right, a chevron. Each opens its popup. ---- */
-.combat-loadout-bar { align-items: center; flex-shrink: 0; margin-bottom: 12px; padding: 6px 8px; }
+.combat-loadout-bar {
+    align-items: center; flex-shrink: 0; margin-bottom: 12px; padding: 6px 8px;
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-2);
+}
 .combat-bar-btn {
     flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; height: 54px; margin-right: 8px; padding: 0 10px;
     align-items: center; border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel-2);
