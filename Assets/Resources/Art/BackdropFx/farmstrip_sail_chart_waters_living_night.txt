@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_chart_waters_living_night.
+scene 960 72
+loop farmstrip_sail_chart_waters_night_back 7 27 6 1 1
+slide farmstrip_sail_chart_waters_night_shore0 242 15 6 1 1 0.35
+slide farmstrip_sail_chart_waters_night_shore1_0 417 21 6 24 24 0.40
+slide farmstrip_sail_chart_waters_night_shore1_1 497 25 6 24 24 0.40
+loop farmstrip_sail_chart_waters_night_water_0 0 36 6 24 2
+slide farmstrip_sail_chart_waters_night_mirror0_0 160 36 6 24 3 0.35
+slide farmstrip_sail_chart_waters_night_mirror1_0 160 36 6 24 3 0.40
+slide farmstrip_sail_chart_waters_night_float0_0 420 31 6 24 24 1.20
+slide farmstrip_sail_chart_waters_night_float0_1 680 31 6 24 24 1.20
+slide farmstrip_sail_chart_waters_night_float1_0 280 30 6 24 24 0.90
+slide farmstrip_sail_chart_waters_night_float1 276 45 6 1 1 0.90

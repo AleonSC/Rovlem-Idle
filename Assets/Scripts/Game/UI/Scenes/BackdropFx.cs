@@ -28,7 +28,16 @@ namespace Lemrov.Unity.UI
 
         sealed class Twinkle { public AnimSprite El; public int X, Y; public float Wait; public bool On; }
         /// <summary>A moving part of the scene: its strip loops with the frames' top-left at (X, Y).</summary>
-        sealed class Loop { public AnimSprite El; public string Sheet; public int X, Y, W, H, N, Cols; public float Fps; }
+        sealed class Loop
+        {
+            public AnimSprite El; public string Sheet; public int X, Y, W, H, N, Cols; public float Fps;
+            /// <summary>A "slide" line's: how fast it slides past, of the boat's speed (0: stays put), which copy, and how far it's shown.</summary>
+            public float Slide; public int Copy, Shown;
+        }
+        /// <summary>What slides past a boat repeats every this many scene px (sail_strip.py SPAN), so three copies cover the scene.</summary>
+        public const int SlideSpan = 640;
+        const int SlideCopies = 3;
+        float sailed;
         /// <summary>A spark rising off the lava: drifts up and side to side, brightens, fades, then starts again.</summary>
         sealed class Ember { public VisualElement El; public float X, Y, Speed, Age, Life, Sway, Period; public int ShownX = int.MinValue, ShownY, ShownA = -1; }
         const float EmberSpeedMin = 5f, EmberSpeedMax = 11f, EmberSway = 2f; // scene px/s, px
@@ -129,11 +138,13 @@ namespace Lemrov.Unity.UI
                         embers.Add(e);
                     }
                 }
-                else if (p[0] == "loop" && p.Length >= 7)
+                else if ((p[0] == "loop" || p[0] == "slide") && p.Length >= 7)
+                    for (int copy = 0; copy < (p[0] == "slide" ? SlideCopies : 1); copy++)
                 {
-                    var l = new Loop { Sheet = p[1], X = int.Parse(p[2]), Y = int.Parse(p[3]), Fps = F(p[4]), N = int.Parse(p[5]), Cols = int.Parse(p[6]) };
+                    var l = new Loop { Copy = copy, Slide = p.Length >= 8 ? F(p[7]) : 0f, Sheet = p[1], X = int.Parse(p[2]), Y = int.Parse(p[3]), Fps = F(p[4]), N = int.Parse(p[5]), Cols = int.Parse(p[6]) };
                     l.El = new AnimSprite(0, "backdrop-fx"); // its frames and size come when it first plays (TakeSheets)
                     l.El.style.visibility = Visibility.Hidden; // until Layout sizes it
+                    if (l.Slide > 0f) Motion.Dynamic(l.El);
                     host.Add(l.El);
                     loops.Add(l);
                 }
@@ -201,7 +212,7 @@ namespace Lemrov.Unity.UI
             }
             if (cart != null) TickCart(dt);
             foreach (var b in books) TickBook(b, dt);
-            foreach (var l in loops) l.El.Tick(dt);
+            foreach (var l in loops) { l.El.Tick(dt); if (l.Slide > 0f) SlideBy(l); }
             foreach (var e in embers) TickEmber(e, dt);
             foreach (var w in walkers) TickWalker(w, dt);
             if (dayTint != null) TintByHour();
@@ -236,6 +247,19 @@ namespace Lemrov.Unity.UI
         public void SeekLoops(float seconds)
         {
             foreach (var l in loops) l.El.Seek(seconds);
+        }
+
+        /// <summary>How far the boat has sailed (scene px): what the "slide" lines name goes past by that.</summary>
+        public void Sail(float px) { sailed = px; }
+
+        /// <summary>By whole scene px, so its pixels stay on the scene's.</summary>
+        void SlideBy(Loop l)
+        {
+            int past = (Mathf.FloorToInt(sailed * l.Slide) - l.X) % SlideSpan;
+            if (past < 0) past += SlideSpan;
+            if (past == l.Shown) return;
+            l.Shown = past;
+            Motion.Move(l.El, -past * scale, 0f);
         }
 
         /// <summary>The loops and walkers in the hour's light: the daytint colours blended at DayLight's key hours (day and
@@ -455,8 +479,9 @@ namespace Lemrov.Unity.UI
                 l.El.style.visibility = StyleKeyword.Null;
                 l.El.style.width = l.W * s;
                 l.El.style.height = l.H * s;
-                l.El.style.left = ox + l.X * s;
+                l.El.style.left = ox + (l.Slide > 0f ? l.Copy * SlideSpan : l.X) * s;
                 l.El.style.top = oy + l.Y * s;
+                l.Shown = int.MinValue;
                 // A small cut gets a short fade: what is left of the art's own feathered edge does the rest.
                 if (fadeTop > 0) l.El.FadeTop(-oy - l.Y * s, Mathf.Min(-oy, fadeTop * s));
             }

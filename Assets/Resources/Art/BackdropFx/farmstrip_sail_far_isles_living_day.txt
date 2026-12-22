@@ -1,0 +1,16 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_far_isles_living_day.
+scene 960 72
+loop farmstrip_sail_far_isles_day_back 0 27 6 1 1
+slide farmstrip_sail_far_isles_day_shore0_0 223 23 6 24 24 0.60
+slide farmstrip_sail_far_isles_day_shore0_1 390 23 6 24 24 0.60
+slide farmstrip_sail_far_isles_day_shore0_2 585 23 6 24 24 0.60
+slide farmstrip_sail_far_isles_day_shore0_3 764 23 6 24 24 0.60
+slide farmstrip_sail_far_isles_day_shore0 182 2 6 1 1 0.60
+loop farmstrip_sail_far_isles_day_water_0 0 36 6 24 2
+slide farmstrip_sail_far_isles_day_mirror0_0 160 36 6 24 3 0.60
+slide farmstrip_sail_far_isles_day_float0_0 239 39 6 24 24 1.10
+slide farmstrip_sail_far_isles_day_float0_1 279 44 6 24 24 1.10
+slide farmstrip_sail_far_isles_day_float0_2 389 40 6 24 24 1.10
+slide farmstrip_sail_far_isles_day_float0_3 519 45 6 24 24 1.10
+slide farmstrip_sail_far_isles_day_float0_4 629 41 6 24 24 1.10
+slide farmstrip_sail_far_isles_day_float0_5 659 46 6 24 24 1.10

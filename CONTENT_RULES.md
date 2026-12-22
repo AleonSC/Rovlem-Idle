@@ -171,7 +171,10 @@ pass. Finish the content instead.
   - Worker clips: `<who>_<verb>[_idle][_<material>]` for the player and every worker (worker2-worker5).
   - A node whose scene differs from its skill's can set `NodeDef.SceneVerb` (Sailing's Skipper voyages: "steer");
     add it to `NODE_VERBS` in `anim.py`, which builds its worker clips too (the `ContentArt` test checks).
-    A Captain voyage ("ship") needs a row in `SHIPS` and `NODE_BACKGROUNDS` in `anim.py` instead.
+    A Captain voyage ("ship") needs a row in `NODE_BACKGROUNDS` in `anim.py` instead.
+  - A Sailing node's work scene: its sea, deck or quay in `SEAS`, `far()` and `on()` (`art/sail_strip.py`; `QUAYS` or `DECKS` for a job
+    ashore or on someone's deck). Then in `art/sail_poses.py`: a voyage's colours in `SKIFFS` or `SHIPS` (its cargo from `VOYAGES` in
+    `anim.py`), or a job in `JOBS` with its width, `HOLD` (the worker), `WORK` (what stays put) and `PUFF` (the `ContentArt` test checks).
   - A Sailing node: its vessel and far horizon in `SailingBackdrop.Voyages` (a new horizon: `SCENERY` in
     `art/voyage.py`), and a node with its own bar (`NODE_BACKGROUNDS`) a `Sea` spec in `DayLight.Seas` listing its sky
     bands and water colours (the build checks the sky).
