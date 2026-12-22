@@ -32,6 +32,9 @@ RIGHT, DOWN = (1.0, 0.0), (0.0, 1.0)
 
 def glove(skin):
     """(hand, rim) of the current outfit (the crew is drawn with none, so bare), each a (base, f) pair."""
+    m = wardrobe.mastery()
+    if m:
+        return (m.hand, 1.0), (m.rim, 1.0)
     own, hat, plate, glow = (skin, 1.0), wardrobe.HAT, wardrobe.PLATE, (wardrobe.GLOW, 1.0)
     return {
         "ranger": ((LEATHER, 1.0), (LEATHER, 0.6)),

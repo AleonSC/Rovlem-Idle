@@ -160,6 +160,7 @@ static partial class Tests
         Run("Arcana: Hydrate Plots waters the farm", ArcanaWellsWater);
         Run("Arcana: content (wells, alchemy, groups)", ArcanaContent);
         Run("Home: place, move, take down, rows, doors open rooms", HomePlacing);
+        Run("Home: depth, wall heights, turning, free spots, old saves", HomeDepth);
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
         Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);
         Run("Home: decor bought with coins, used in any room", HomeDecor);
@@ -192,6 +193,7 @@ static partial class Tests
         Run("Shop: new items in the Sell tab", SellNewItems);
         Run("Bank: new items", BankNewItems);
         Run("Bank: custom tabs", BankCustomTabs);
+        Run("Mastery outfits: one per skill, unlocked at 99, their tools, told once, saved", MasteryOutfitRules);
         Run("Bank: skilling filter", BankSkillingFilter);
         Run("Bank: slot order and placeholders", BankSlotsAndPlaceholders);
         Run("Loop: every product feeds something", LoopUses);

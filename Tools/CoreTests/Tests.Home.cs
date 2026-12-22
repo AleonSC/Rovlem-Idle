@@ -38,6 +38,79 @@ static partial class Tests
         Check(bad.HomeDecor.Owned.Count == 1 && Decor.InRoom(bad, Home.Hall, DecorKind.Floor) == null, "unknown decor dropped");
     }
 
+    /// <summary>Rooms have depth: floor pieces stand in front of each other, wall pieces hang at any height, doors stand at the
+    /// foot of the wall (the trapdoor lies on the floor); pieces turn; a free spot is found; old saves get rows.</summary>
+    static void HomeDepth()
+    {
+        var g = NewGame(3);
+        foreach (var id in new[] { "oak_chair", "plain_table", "window", "red_rug", "oak_door", "trapdoor", "grand_ribbon_board", "wall_shelf" }) g.State.Bank.Add(id, 4);
+        var s = g.State;
+        Check(Home.Rows == Home.WallRows + Home.FloorRows && Home.WallRows == 6 && Home.FloorRows == 7, "13 rows: 6 of wall, 7 of floor");
+        // Floor: rows 6..12, one row deep.
+        Check(g.PlaceFurniture(Home.Hall, "plain_table", 5, 8) == null, "a table out on the floor");
+        Check(g.PlaceFurniture(Home.Hall, "oak_chair", 5, 8) != null && g.PlaceFurniture(Home.Hall, "oak_chair", 5, 9, true) == null
+            && g.PlaceFurniture(Home.Hall, "oak_chair", 6, 7) == null, "chairs in front of it and behind it, not in it");
+        Check(g.PiecesIn(Home.Hall)[1].Flip && !g.PiecesIn(Home.Hall)[2].Flip, "placed turned");
+        Check(g.PlaceFurniture(Home.Hall, "oak_chair", 0, 5) != null && g.PlaceFurniture(Home.Hall, "oak_chair", 0, 13) != null
+            && g.PlaceFurniture(Home.Hall, "oak_chair", 0, 12) == null, "a chair keeps to the floor, down to its front edge");
+        // Wall: a piece covers as many rows as it is wide, at least two.
+        Check(g.PlaceFurniture(Home.Hall, "window", 0, 0) == null && g.PlaceFurniture(Home.Hall, "window", 0, 1) != null
+            && g.PlaceFurniture(Home.Hall, "window", 0, 2) == null && g.PlaceFurniture(Home.Hall, "window", 0, 5) != null, "windows stack on the wall");
+        Check(g.PlaceFurniture(Home.Hall, "grand_ribbon_board", 3, 4) != null && g.PlaceFurniture(Home.Hall, "grand_ribbon_board", 3, 3) == null, "the grand board is three rows tall");
+        // Doors: the oak door at the foot of the wall, in the way of wall pieces but not of the floor; the trapdoor on the floor.
+        Check(g.PlaceFurniture(Home.Hall, "oak_door", 4) != null, "the grand board hangs down to the door's rows");
+        Check(g.PlaceFurniture(Home.Hall, "oak_door", 10) == null && g.PiecesIn(Home.Hall)[g.PiecesIn(Home.Hall).Count - 1].Row == 5, "a door stands at the foot of the wall");
+        Check(g.PlaceFurniture(Home.Hall, "wall_shelf", 10, 4) != null && g.PlaceFurniture(Home.Hall, "wall_shelf", 10, 2) == null, "a shelf goes over the door, not on it");
+        Check(g.PlaceFurniture(Home.Workshop, "trapdoor", 3, 6) != null && g.PlaceFurniture(Home.Workshop, "trapdoor", 3, 10) == null, "the trapdoor lies on the floor, two rows deep");
+        Check(g.PlaceFurniture(Home.Workshop, "oak_chair", 3, 9) != null && g.PlaceFurniture(Home.Workshop, "oak_chair", 3, 10) != null
+            && g.PlaceFurniture(Home.Workshop, "oak_chair", 3, 11) == null, "nothing stands on it");
+        // Rugs: under everything, not over each other.
+        Check(g.PlaceFurniture(Home.Hall, "red_rug", 4, 8) == null && g.PlaceFurniture(Home.Hall, "red_rug", 5, 9) != null
+            && g.PlaceFurniture(Home.Hall, "red_rug", 4, 12) != null, "a rug lies under the table, not over another or off the floor");
+        // Moving keeps the row unless one is given; turning.
+        int v = g.HomeVersion;
+        Check(g.MoveFurniture(Home.Hall, 0, 12) == null && g.PiecesIn(Home.Hall)[0].Row == 8, "moved along its row");
+        Check(g.MoveFurniture(Home.Hall, 0, 12, 11) == null && g.PiecesIn(Home.Hall)[0].Row == 11, "moved to the front");
+        g.FlipFurniture(Home.Hall, 0);
+        Check(g.PiecesIn(Home.Hall)[0].Flip && g.HomeVersion > v, "turned");
+        // Saved.
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(s)), new SystemRng(1));
+        var a = g.PiecesIn(Home.Hall);
+        var b = back.PiecesIn(Home.Hall);
+        bool same = a.Count == b.Count;
+        for (int i = 0; same && i < a.Count; i++) same = a[i].ItemId == b[i].ItemId && a[i].Col == b[i].Col && a[i].Row == b[i].Row && a[i].Flip == b[i].Flip;
+        Check(same, "rows and turns saved");
+        // Free spots: every kind finds one in an empty room; a full wall has none; doors only where they belong.
+        var e = NewGame(4);
+        int col, row;
+        foreach (var it in content.ItemList)
+            if (it.Furniture != null && (it.Furniture.Opens == null || it.Furniture.Opens != Home.Hall))
+            {
+                Check(Home.FreeSpot(content, e.State, Home.Hall, it.Id, out col, out row) && row == Home.UsualRow(it.Furniture)
+                    && Home.PlaceProblem(content, e.State, Home.Hall, it.Id, col, row) == null, it.Id + ": a free spot in an empty Hall");
+            }
+        e.State.Bank.Add("window", 100);
+        int windows = 0;
+        while (Home.FreeSpot(content, e.State, Home.Hall, "window", out col, out row) && windows < 60) { e.PlaceFurniture(Home.Hall, "window", col, row); windows++; }
+        Check(windows == 16, "from the usual height a wall takes 8 windows side by side, 2 high: " + windows);
+        Check(!Home.FreeSpot(content, e.State, Home.Workshop, "oak_chair", out col, out row) && !Home.FreeSpot(content, s, Home.Hall, "oak_door", out col, out row), "none in a closed room, or for a second door");
+        // A save from before rooms had depth: pieces keep their column and get their kind's usual row, none in another's way.
+        var old = NewGame(5).State;
+        var pieces = old.Home.Room(Home.Hall);
+        foreach (var kv in new Dictionary<string, int> { { "oak_door", 15 }, { "window", 0 }, { "ribbon_board", 5 }, { "grand_ribbon_board", 8 }, { "plain_table", 0 }, { "four_poster_bed", 5 }, { "red_rug", 1 } })
+            pieces.Add(new PlacedPiece { ItemId = kv.Key, Col = kv.Value });
+        var json = SaveSerializer.ToJson(old).Replace("\"row\": -1", "\"wor\": 0");
+        Check(!json.Contains("\"row\""), "no rows in the old save");
+        var og = new Game(content, SaveSerializer.FromJson(json), new SystemRng(1));
+        var hall = og.PiecesIn(Home.Hall);
+        Check(hall.Count == 7 && Home.IsOpen(content, og.State, Home.Workshop), "every piece kept");
+        for (int i = 0; i < hall.Count; i++)
+        {
+            var p = hall[i];
+            Check(p.Row == Home.UsualRow(Home.Def(content, p.ItemId)) && Home.PlaceProblem(content, og.State, Home.Hall, p.ItemId, p.Col, p.Row, i) == null, p.ItemId + " stands where it can: row " + p.Row);
+        }
+    }
+
     /// <summary>Placing, moving and taking down furniture; rows don't clash; doors open rooms and stay while the room is used.</summary>
     static void HomePlacing()
     {

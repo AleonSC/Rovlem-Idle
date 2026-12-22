@@ -211,7 +211,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: claimed rank, or the level in a skill without
   ranks). Goods on sale are `BuyCard`s with the stock (left / total, a bar) under the picture; Buy greys out past the stock or your coins. Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (restock window and
   bought counts; additive; an old `"day"` save loads with full stock). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
-  (`Game.DevOpenTradingPost`: charts and explores its site, no reward).
+  (`Game.DevOpenTradingPost`: charts and explores its site, no reward). With living light backdrops on, its market shows behind the page (`PageScene`, see Art).
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
@@ -715,15 +715,21 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for Crafting XP.
 
 - **Construction and the Home** (`Core/Home/Home.cs`, `Game.Home.cs`, `ContentDb.Construction.cs`,
-  `SaveSerializer.Home.cs`, `HomePanel.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
-  `HomeState` keeps each room's placed pieces (item, column, ribbons on its pegs); placing takes the item out of the
+  `SaveSerializer.Home.cs`, `HomePanel*.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
+  `HomeState` keeps each room's placed pieces (item, column, row, facing, ribbons on its pegs); placing takes the item out of the
   bank and taking it down puts it back (`OwnedCount` counts placed pieces). Rooms open through door pieces
-  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
+  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit. A room is 17 columns by 6 wall
+  rows and 7 floor rows (`Home.Cells`, `RowRange`; a piece's row is its top on the wall and for rugs, its foot on the
+  floor); a save from before rows gets each piece's `UsualRow`. Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
   against that monster. `Home.Normalize` cleans a loaded house. The player's
   character walks the open room (`HomePanel.Hero.cs`, display only: `Anim/player_walk` and `player_look_none`, mirrored
-  to face left; it watches the pointer and, in Edit mode, dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
-  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
+  to face left; it watches the pointer and dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
+  Its stage (`HomePanel.Stage.cs`) is one picture, `Art/Home/outside` (`Tools/ArtGen/art/house.py`, whose sizes match the
+  constants there), dragged and zoomed like the map: elements are kept in art pixels with `Put` and laid out again when
+  the zoom changes. The side window (`HomePanel.Drawer.cs`) reuses the map's drawer; holding, placing and dragging are
+  in `HomePanel.Hold.cs`. Building there starts the real Construction action.
+  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Drawer.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
   The Abandoned Shack (`Core/Home/Shack.cs`, `HomePanel.Shack.cs`): Construction is learned by exploring its point of
@@ -948,7 +954,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
 - Appearance layout (`AppearancePanel.cs`): one `Banner.Card` with two page tabs, Character (always what the page opens
   on) and UI. Character: the hero (the front portrait, `Characters/player`, which `PlayerLook` keeps in the worn look;
-  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles and a `.seg` of weapon
+  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles (Everyday or Mastery) and a `.seg` of weapon
   icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
   line), a grid of small tiles (preview, name, Equipped / Owned / price; click to pick) and one detail bar with the picked
   tile's description and Equip / Buy in shop (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
@@ -970,6 +976,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
   its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), rebuild (a core test checks every player
   sprite has a copy). Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
+- Mastery outfits (same page, the Everyday / Mastery switch): one per skill, free at level 99 in it
+  (`Core/Cosmetics/MasteryOutfits.cs`: `Locked`, `Unseen`; `CharacterLooks.Outfits` with a `SkillId`, ids `mastery_<skill>`).
+  Colours are fixed except the skin. Each `Holds` a weapon: `"tool"` is its own golden one (`ToolName`, icon
+  `Ui/look_tool_<skill>`), offered only while it is worn. Picking another sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`);
+  the everyday weapon is kept for when the outfit comes off. `MasteryUnlock` (Windows/) pops up once per outfit
+  (`GameState.MasterySeen`, saved as `"masterySeen"`), from the state, so offline levels and older profiles count too.
+  Art: `Tools/ArtGen/art/mastery_art.py`, a palette and pixel rows (front, side) per outfit, and the tools.
 - Hands: nobody has arms, only big floating hands (the player's gloved by outfit; workers', the foreman's and the First
   Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
   tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
@@ -1234,7 +1247,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
-  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, `questing_living`, played behind the quest list by `QuestsPanel.Living`; the page has no still scene) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
+  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, `questing_living`, played behind the quest list by `QuestsPanel.Living`; the page has no still scene), the Reaper's Hall and the Trading Post (`living_hall.py`, `reaperhall_living`, and `living_market.py`, `trading_living_<look>`, on the kit `living_pages.py`; `PageScene` shows them behind their pages at 60%, no still scene, and blurred in the cards given to `PageScene.Frost`) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
   `SkillPanel.Living.cs` builds them the first time a page shows with the setting on (off, the default, loads none of
   their textures) and plays them on their own layer over the per-node scenes, clears the still while it's on and
@@ -1310,12 +1323,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression. One exception:
   on Android and iOS the dimmed whole-scene loops (`BackdropFx/living_*` and `style_*`, shown at 20-45%) are ASTC 4x4, a quarter
-  of the memory. Loops shown at full strength (`living_combat_bar_*`, `living_daily_*`, `living_bank_*`, `living_shop_*`) stay exact: add any new one to `DimmedLoop`.
+  of the memory. Loops shown brighter (`living_combat_bar_*`, `living_daily_*`, `living_bank_*` and `living_shop_*` at full strength, `living_reaperhall_*` and `living_trading_*` at 60%) stay exact: add any new one to `DimmedLoop`.
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 - Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a
-  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`; the shack's stages
-  `room_shack_0..3` by `room_shack`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
+  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x208, made by `rooms()`; the shack's stages
+  `room_shack_0..3` by `room_shack`), a rug seen from above (`flat_<item>`), the house and its hill (`house.py`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
 
 ## Adding things
 **New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,

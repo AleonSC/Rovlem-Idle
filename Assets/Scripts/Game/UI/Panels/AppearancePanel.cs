@@ -42,7 +42,12 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<LookPart, VisualElement> partRows = new Dictionary<LookPart, VisualElement>();
         readonly List<KeyValuePair<Outfit, VisualElement>> outfitTiles = new List<KeyValuePair<Outfit, VisualElement>>();
         readonly List<KeyValuePair<LookWeapon, VisualElement>> weaponChips = new List<KeyValuePair<LookWeapon, VisualElement>>();
-        Label outfitName, weaponName, heroName, heroLevel;
+        Label outfitName, weaponName, heroName, heroLevel, heroOutfit, heroMastery;
+        sealed class MasteryTile { public Outfit Outfit; public Label Text; public Bar Bar; }
+        readonly List<MasteryTile> masteries = new List<MasteryTile>();
+        VisualElement everydayTiles, masteryTiles, toolChip;
+        Button everydayBtn, masteryBtn;
+        Outfit toolShown;
         static readonly System.Random dice = new System.Random();
 
         // Colour scheme: a wheel and a "Default / Custom" label per part (unset Borders says "Background": it follows it).
@@ -136,7 +141,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Opens on the character editor.</summary>
-        public override void OnShow() { SetPage(true); }
+        public override void OnShow() { SetPage(true); SetMastery(game.OutfitOf().IsMastery); }
 
         void SetPage(bool character)
         {
@@ -174,9 +179,13 @@ namespace Lemrov.Unity.UI
             var hero = Ui.Div("char-hero");
             hero.Add(Banner.Portrait(Art.Sprite(Art.Character("player"), 0, "Player"), "", out heroLevel, "char-portrait"));
             hero.Add(Banner.Plank("", true, out heroName, "char-plank"));
+            heroOutfit = Ui.Text("", "h2", "char-hero-outfit");
+            heroMastery = Ui.Text("", "dim", "small");
+            hero.Add(heroOutfit);
+            hero.Add(heroMastery);
             var buttons = Ui.Div("char-buttons");
             buttons.Add(Ui.Btn("Random", Randomize, "btn-small"));
-            buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-ghost", "btn-small"));
+            buttons.Add(Ui.Btn("Reset", () => { game.ResetLook(); SetMastery(false); }, "btn-ghost", "btn-small"));
             hero.Add(buttons);
             page.Add(hero);
 
@@ -214,33 +223,71 @@ namespace Lemrov.Unity.UI
             return page;
         }
 
-        /// <summary>One tile per outfit shape: the portrait wearing it in your colours. Click to wear.</summary>
+        /// <summary>The outfits, with a switch: Everyday (a tile per shape, the portrait wearing it in your colours) or
+        /// Mastery (one per skill, unlocked at level 99 in it: name, or your level and a bar until then). Click to wear.</summary>
         VisualElement OutfitRow()
         {
             var row = Ui.Div("char-row", "char-outfits-row");
-            row.Add(Banner.Section("Outfit", out outfitName));
-            var tiles = Ui.Div("char-outfits");
+            var head = Banner.Section("Outfit", out outfitName);
+            var seg = Banner.Seg("char-outfit-seg");
+            everydayBtn = Ui.Btn("Everyday", () => SetMastery(false), "seg-btn");
+            masteryBtn = Ui.Btn("", () => SetMastery(true), "seg-btn");
+            seg.Add(everydayBtn);
+            seg.Add(masteryBtn);
+            head.Add(seg);
+            row.Add(head);
+            everydayTiles = Ui.Div("char-outfits");
             foreach (var o in CharacterLooks.Outfits)
             {
+                if (o.IsMastery) continue;
                 var tile = Ui.Div("char-outfit");
                 tile.Add(Art.Sprite(PlayerLook.Preview(o), 0, o.Name, "char-outfit-art"));
-                tile.Add(Banner.Diamond());
-                var opt = o;
-                Ui.OnClick(tile, e =>
-                {
-                    if (charPage.Dragged) return;
-                    if (!game.SetOutfit(opt.Id)) toasts.Show(opt.Name + ": bought with souls in the Reaper's Hall", "toast-danger");
-                });
-                HoverCard.Hint(tile, o.Id == ReaperHall.HoodOutfit ? o.Name + " (the Gravecloth Hood, from the Reaper's Hall)" : o.Name);
-                tiles.Add(tile);
-                outfitTiles.Add(new KeyValuePair<Outfit, VisualElement>(o, tile));
+                AddOutfit(everydayTiles, tile, o, o.Id == ReaperHall.HoodOutfit ? o.Name + " (the Gravecloth Hood, from the Reaper's Hall)" : o.Name,
+                    o.Name + ": bought with souls in the Reaper's Hall");
             }
-            row.Add(tiles);
+            row.Add(everydayTiles);
+            masteryTiles = Ui.Div("char-outfits", "char-mastery");
+            foreach (var o in MasteryOutfits.All(game.Content))
+            {
+                string skill = game.Content.Skill(o.SkillId).Name;
+                var tile = Ui.Div("char-outfit", "char-mastery-tile");
+                tile.Add(Art.Sprite(PlayerLook.Preview(o), 0, o.Name, "char-outfit-art"));
+                tile.Add(Banner.Well(Art.Sprite(Art.Skill(o.SkillId), 0, skill), "char-mastery-skill"));
+                var m = new MasteryTile { Outfit = o, Text = Ui.Text("", "char-mastery-text"), Bar = new Bar("char-mastery-bar") };
+                m.Bar.SetColor(Theme.Skill(o.SkillId));
+                tile.Add(m.Text);
+                tile.Add(m.Bar);
+                masteries.Add(m);
+                AddOutfit(masteryTiles, tile, o, o.Name + ", for level " + MasteryOutfits.Level + " " + skill, o.Name + ": reach level " + MasteryOutfits.Level + " " + skill);
+            }
+            row.Add(masteryTiles);
             return row;
         }
 
+        void AddOutfit(VisualElement tiles, VisualElement tile, Outfit o, string hint, string locked)
+        {
+            tile.Add(Banner.Diamond());
+            Ui.OnClick(tile, e =>
+            {
+                if (charPage.Dragged) return;
+                if (!game.SetOutfit(o.Id)) toasts.Show(locked, "toast-danger");
+            });
+            HoverCard.Hint(tile, hint);
+            tiles.Add(tile);
+            outfitTiles.Add(new KeyValuePair<Outfit, VisualElement>(o, tile));
+        }
+
+        void SetMastery(bool on)
+        {
+            Ui.Show(everydayTiles, !on);
+            Ui.Show(masteryTiles, on);
+            everydayBtn.EnableInClassList("selected", !on);
+            masteryBtn.EnableInClassList("selected", on);
+        }
+
         /// <summary>A .seg toggle, one icon button per look weapon (Art/Ui/look_weapon_&lt;id&gt;; None = an open hand),
-        /// its name on hover and in the section title. Look only: combat still shows the real gear.</summary>
+        /// its name on hover and in the section title; last, the worn mastery outfit's own tool, if it has one
+        /// (Art/Ui/look_tool_&lt;skill&gt;). Look only: combat still shows the real gear.</summary>
         VisualElement WeaponRow()
         {
             var row = Ui.Div("char-row");
@@ -250,8 +297,10 @@ namespace Lemrov.Unity.UI
             {
                 var opt = w;
                 var chip = Ui.Btn("", () => { if (!charPage.Dragged) game.SetWeapon(opt.Id); }, "seg-btn", "char-weapon");
-                chip.Add(Art.Sprite(Art.Load("Ui", "look_weapon_" + w.Id), 0, w.Name, "char-weapon-art"));
-                HoverCard.Hint(chip, w.Name + ". Only changes how your character looks: combat shows the gear you wear.");
+                bool tool = w.Id == CharacterLooks.ToolWeapon;
+                if (tool) toolChip = chip; // its icon follows the outfit (RefreshCharacter)
+                else chip.Add(Art.Sprite(Art.Load("Ui", "look_weapon_" + w.Id), 0, w.Name, "char-weapon-art"));
+                HoverCard.Hint(chip, (tool ? "This outfit's own tool" : w.Name) + ". Only changes how your character looks: combat shows the gear you wear.");
                 chips.Add(chip);
                 weaponChips.Add(new KeyValuePair<LookWeapon, VisualElement>(w, chip));
             }
@@ -261,8 +310,9 @@ namespace Lemrov.Unity.UI
 
         void Randomize()
         {
-            game.SetWeapon(CharacterLooks.Weapons[dice.Next(CharacterLooks.Weapons.Length)].Id);
             while (!game.SetOutfit(CharacterLooks.Outfits[dice.Next(CharacterLooks.Outfits.Length)].Id)) { } // skips a locked one
+            while (!game.SetWeapon(CharacterLooks.Weapons[dice.Next(CharacterLooks.Weapons.Length)].Id)) { } // and a tool the outfit hasn't got
+            SetMastery(game.OutfitOf().IsMastery);
             foreach (var part in CharacterLooks.Parts)
             {
                 var options = CharacterLooks.Options(part);
@@ -286,11 +336,34 @@ namespace Lemrov.Unity.UI
             foreach (var t in outfitTiles)
             {
                 t.Value.EnableInClassList("picked", t.Key == outfit);
-                t.Value.EnableInClassList("locked", ReaperHall.OutfitLocked(game.State, t.Key.Id)); // Gravecloth, until bought
+                t.Value.EnableInClassList("locked", MasteryOutfits.Locked(st, t.Key)); // below 99; Gravecloth, until bought
+            }
+            Ui.SetText(masteryBtn, "Mastery " + MasteryOutfits.Unlocked(st) + " / " + masteries.Count);
+            foreach (var m in masteries)
+            {
+                int level = st.Level(m.Outfit.SkillId);
+                bool open = level >= MasteryOutfits.Level;
+                Ui.SetText(m.Text, open ? m.Outfit.ShortName : "LV " + level + " / " + MasteryOutfits.Level);
+                m.Bar.Set((double)level / MasteryOutfits.Level);
+                Ui.Show(m.Bar, !open);
+            }
+            Ui.Show(heroOutfit, outfit.IsMastery);
+            Ui.Show(heroMastery, outfit.IsMastery);
+            if (outfit.IsMastery)
+            {
+                Ui.SetText(heroOutfit, outfit.Name);
+                Ui.SetText(heroMastery, "Mastery outfit  ·  " + MasteryOutfits.Level + " " + game.Content.Skill(outfit.SkillId).Name);
             }
             foreach (var kv in partRows) Ui.Show(kv.Value, st.Look.Shows(kv.Key)); // a hood hides the helm; Blade only with the blade
             var weapon = game.WeaponOf();
-            Ui.SetText(weaponName, weapon.Name);
+            Ui.SetText(weaponName, st.Look.WeaponName());
+            Ui.Show(toolChip, outfit.ToolName != null);
+            if (outfit.ToolName != null && outfit != toolShown)
+            {
+                toolShown = outfit;
+                toolChip.Clear();
+                toolChip.Add(Art.Sprite(Art.Load("Ui", "look_tool_" + outfit.SkillId), 0, outfit.ToolName, "char-weapon-art"));
+            }
             foreach (var c in weaponChips) c.Value.EnableInClassList("selected", c.Key == weapon);
         }
 
