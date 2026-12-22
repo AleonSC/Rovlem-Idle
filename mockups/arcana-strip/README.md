@@ -1,6 +1,6 @@
-# Arcana as living strips (mockup, waiting for the owner)
+# Arcana as living strips (approved and built: `art/arcana_strip.py`, `art/arcana_poses.py`, `WorkScene.cs`)
 
-Arcana's animation bar in the style of the farm, forest, mine, thieving and barn scenes. Today all 11 spells share one still
+Arcana's animation bar in the style of the farm, forest, mine, thieving and barn scenes. Before, all 11 spells shared one still
 violet wall, a small rune circle and one wand wave.
 
 | Spell | Place | Five casts finish |
@@ -21,3 +21,5 @@ violet wall, a small rune circle and one wand wave.
 `1-before-after.png`, `2-every-place.png`, `3-full-crew.png`, `4-phone.png`, `5-a-job.png` (start to finish, and the six recipes),
 `6-moving.gif` (sped up: a whole job in 8 seconds). "Today" is laid out from the game's art, not a game capture. Remake from the
 repo's root: `python3 mockups/arcana-strip/make.py` (`places.py` draws the places).
+Built with small changes: workers have the floating hands, the six recipes share one laboratory (the flasks don't change colour), and at night what's
+worked is dimmed half as much as the caster, not left at full glow. `7-built.png` is the built art at WorkScene's numbers (`built.py`).

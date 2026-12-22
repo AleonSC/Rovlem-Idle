@@ -77,7 +77,8 @@ pass. Finish the content instead.
 - [ ] A well (an Arcana spell, `NodeDef.Well`) is a row in `WellRows` (`ContentDb.Arcana.cs`): glyph inputs, no
       outputs, its own store id and name, a real skill other than Arcana to serve (plot wells serve Farming, survey wells
       Cartography), bonus up to 50%, and a cap of at least 50 casts. Add its sprite in `SPELLS` (`art/arcana.py`) and a
-      description. `Validate()` and the `ArcanaContent` test check.
+      description. Its work scene needs a place in `PLACES` and `SPELLS` (`art/arcana_strip.py`), and in `art/arcana_poses.py` a row in
+      `SPELLS` and the job's five stages in `TARGET` (an alchemy recipe: a row in `ALCHEMY` (`art/arcana.py`), `SPELLS` and `COUNT`). `Validate()` and the `ArcanaContent` test check.
 - [ ] A shop supply (`ItemDef.ShopPrice` > 0) names the skill whose shop page sells it (`ShopSkill`) and costs more
       than it sells for. It counts as obtainable (`Completion`), and gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per

@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The title screen's scene: what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/> shows
-    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, farming and barn
+    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Arcana, farming and barn
     /// chores: a node with a "farmstrip_&lt;node&gt;" land) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
@@ -66,8 +66,9 @@ namespace Lemrov.Unity.UI
         bool strip, felling;
         // Thieving's strip: clips bigger than 48 px, a sack left of the worker, and (all but pockets) work that goes round by the clock.
         bool theft, round;
-        // A barn chore's job of five goes (else null): WorkScene.JobClip.
+        // A barn chore's or a spell's job of five goes (else null): WorkScene.JobClip.
         Clip job;
+        NodeDef shown;
         /// <summary>How far a theft's sack reaches left of the worker's frame (units).</summary>
         const int SackRoom = 12;
         int landed;
@@ -133,6 +134,7 @@ namespace Lemrov.Unity.UI
             if (skill != null && node != null && skill.Verb != null)
             {
                 nodeId = node.Id;
+                shown = node;
                 if (node.Animal && p.ActivityCare >= 0 && p.ActivityCare < WorkScene.CareVerbs.Length) beast = Clip.Load("PenStrip", node.Id);
                 beastCare = p.ActivityCare;
                 land = beast != null ? PenScene.PlaceOf(node.PenTier) : WorkScene.LandId(node);
@@ -301,7 +303,7 @@ namespace Lemrov.Unity.UI
             if (c == tintShown) return;
             tintShown = c;
             foreach (var e in Figure.Children()) e.style.unityBackgroundImageTintColor = c;
-            if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(nodeId, c);
+            if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(shown, c);
         }
 
         /// <summary>Sizes the worker and node in whole-pixel scale, as large as the stage around them allows.</summary>
@@ -310,8 +312,8 @@ namespace Lemrov.Unity.UI
             if (Figure.parent == null) return;
             var r = Figure.parent.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
-            int at = theft ? SackRoom : 0; // where the worker stands in the figure
-            int wide = theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Math.Max(units, targetAt + Frame);
+            int at = theft ? SackRoom : job != null ? Math.Max(0, -WorkScene.JobAt(shown)) : 0; // where the worker stands in the figure
+            int wide = theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Math.Max(units, targetAt + Frame);
             int high = job != null ? Frame : units; // a stablehand's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
@@ -321,8 +323,8 @@ namespace Lemrov.Unity.UI
             Put(worker, units, at);
             if (job != null)
             {
-                Put(target, Frame, WorkScene.JobAt);
-                target.style.width = WorkScene.JobWide * s;
+                Put(target, Frame, at + WorkScene.JobAt(shown));
+                target.style.width = WorkScene.JobWide(shown) * s;
                 return;
             }
             if (theft)

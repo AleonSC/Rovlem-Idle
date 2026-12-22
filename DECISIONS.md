@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Arcana's spells are living strips (mockups/arcana-strip)
+- Decision: build the mockup: a living place per well and a laboratory the six alchemy recipes share, the glyph over the hand, and a job that five casts finish. Workers have the floating hands, as the barn chores' do.
+- Why: the owner asked for "a rework for the arcana animation bar art to match the recent upgrades", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Husbandry's barn chores are living strips (mockups/husbandry-chores)
 - Decision: build the mockup: a living place and a motion for each of the five chores, and a job that five goes finish (barrow, cart, basket, horse, sheep), as close up as the other scenes. The pens keep their own scene.
 - Why: the owner asked for the barn chores "in the new style", then approved the mockup ("Build it in game").

@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arms, barn_poses, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -944,7 +944,8 @@ def target_clips(skill, node_id):
         return cauldron_clips(node_id[len("brew_"):])
     if skill == "arcana":  # the rune circle: a well's spell, or alchemy's in and out (art/arcana.py)
         two = arcana.ALCHEMY.get(node_id)
-        return arcana.circle_clips(frame, burst, PIVOT, item_small(two[1] if two else node_id, 14 if two else 16), arcana.SPELL_GLOW.get(node_id, arcana.RUNE), item_small(two[0], 14) if two else None)
+        small = arcana.circle_clips(frame, burst, PIVOT, item_small(two[1] if two else node_id, 14 if two else 16), arcana.SPELL_GLOW.get(node_id, arcana.RUNE), item_small(two[0], 14) if two else None)
+        return dict(small, burst=arcana_poses.burst_clip(node_id, TREE_OFFSET))  # and "_job" (_skill_clips)
     if skill == "construction":
         return sawhorse_clips(node_id if node_id in artgen.REPAIRS else node_id[len("build_"):])
     if skill == "sailing":
@@ -1424,7 +1425,7 @@ def ship_clips(node_id):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS)}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "arcana": [arcana_poses.VERB]}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1475,6 +1476,10 @@ def player_clips(who="player", metal=None, verb="chop"):
             return {}
         look, body = LOOKS[who], bare_body(who)
         pose = lambda f, bob=0, idle=False: barn_poses.worker(verb, f, body, hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
+        return {verb: [pose(f) for f in range(barn_poses.HANDS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb == arcana_poses.VERB:  # strip mode's caster
+        look, body = LOOKS[who], bare_body(who)
+        pose = lambda f, bob=0, idle=False: arcana_poses.worker(f, lambda dy: body(dy, False), hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
         return {verb: [pose(f) for f in range(barn_poses.HANDS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb in thief_poses.VERBS:  # strip mode's thief: the tools have no tiers
         if metal is not None:
@@ -2787,8 +2792,9 @@ def _skill_clips(skill, nodes):
     names = [_save("%s_%s" % (node_id, name), frames) for node_id in nodes for name, frames in target_clips(skill, node_id).items()]
     names += [_save(name, frames) for node_id in nodes if node_id in SHIPS for name, frames in ship_clips(node_id).items()]
     for node_id in nodes:
-        if node_id in barn_poses.NODES:  # a sheet, not a strip: five stages of a job
-            barn_poses.job(node_id).save(os.path.join(ANIM, node_id + "_job.png"))
+        poses = next((m for m in (barn_poses, arcana_poses) if node_id in m.NODES), None)
+        if poses is not None:  # a sheet, not a strip: five stages of a job
+            poses.job(node_id).save(os.path.join(ANIM, node_id + "_job.png"))
     BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
     if skill in BAR_LIGHT:  # its window every half hour (WindowLight.cs cross-fades them)
         base = BAR_LIGHT[skill][1]()
