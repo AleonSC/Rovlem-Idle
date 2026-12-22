@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Inscription's scene should be more magical (mockups/inscription-strip)
+- Decision: a direction for the mockup, not yet approved to build: one place for every recipe, and magic over desk work.
+- Why: the owner: "it only needs to be in one place, not many settings", then of the first version "i want inscription to be more magical".
+- Rejected: the first version (a scribe writing at a desk with a quill in hand).
+
 ## 2026-12-22: Crafting's scene is one living workshop (mockups/craft-strip)
 - Decision: build the mockup: one workshop for every recipe, following the time of day, where only the bench work changes (wood, jewellery, leather, cloth, clay, glass). The piece takes shape on the bench and hops into a crate. As close up as the other scenes.
 - Why: the owner: "since its just crafting it can be in a single workshop and not need many area changes, if any", then approved the mockup ("build it and merge").

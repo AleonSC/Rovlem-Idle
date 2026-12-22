@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inscription library strip</title>
-<meta name="claude:search" content="Lemrov Inscription work scene mockup: a moving pixel-art strip of one tower library. Pick a recipe, time of day, number of scribes and screen size to see the desk work change.">
+<meta name="claude:search" content="Lemrov Inscription work scene mockup: a moving pixel-art strip of one tower library. Pick a recipe, time of day, number of scribes and screen size to see the spell work change.">
 <style>
 :root{color-scheme:dark;--bg:#12100d;--panel:#1c1815;--line:#5a4b3c;--gold:#dcae55;--ink:#efe6d6;--dim:#a89a86}
 *{box-sizing:border-box}
@@ -21,7 +21,7 @@ button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:
 button i{width:16px;height:16px;image-rendering:pixelated;flex:none}
 .row{display:flex;flex-wrap:wrap;gap:14px 32px}
 </style></head><body><main>
-<h1>Inscription: one library, the desk changes</h1>
+<h1>Inscription: one library, only the magic changes</h1>
 <div class="frame"><canvas id="c" role="img" aria-label="The inscription strip, moving"></canvas></div>
 <div class="bars">
 <fieldset><legend>Recipe</legend><div class="set" id="recipe"></div></fieldset>
@@ -69,8 +69,8 @@ function draw(){const w=size(),phone=w<700,t=clock,f=Math.floor(t*12);g.imageSmo
     const fly=cuts&&since<.5,side=!i||step>=150,n=fly?cuts-1:cuts;
     al("desk",k,S.recipe,48,22,0,1);
     if(side)al("crate",n?(n-1)%5+1:0,S.recipe,24,64);
-    if(!fly||since>.25)al("piece",s,S.recipe,48,22,0,1);al("who",k,i*3+kind,48,0);al("fx",k,S.recipe*5+s,48,22,0,1);
-    if(fly){const q=since/.5;al("flash",Math.min(5,Math.floor(since*12)),S.recipe,48,22,0,1);al("piece",5,S.recipe,48,22+30*q,32*q*(1-q)-6*q,1)}
+    const L=[4,1,4][kind];if(!fly||since>.25)al("piece",s,S.recipe,48,22,L+Math.round(Math.sin(Math.PI*2*k/12)),1);al("who",k,i*3+kind,48,0);al("fx",k,S.recipe*5+s,48,22,0,1);
+    if(fly){const q=since/.5;al("flash",Math.min(5,Math.floor(since*12)),S.recipe,48,22,0,1);al("piece",5,S.recipe,48,22+30*q,32*q*(1-q)-6*q+L*(1-q),1)}
     if(i){const pw=Math.floor(Math.min(72,step-4)),px=X+32*z-(pw>>1),y=fl-4;
       g.fillStyle="#8a6a2c";g.fillRect(px,y,pw,20);g.fillStyle="#0d0b09";g.fillRect(px+1,y+1,pw-2,18);
       g.fillStyle="#6e582d";g.fillRect(px+1,y+1,Math.floor((pw-2)*p),18);g.drawImage(I.icon,S.recipe*16,0,16,16,px+(pw>>1)-8,y+2,16,16)}

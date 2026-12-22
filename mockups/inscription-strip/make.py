@@ -29,19 +29,23 @@ DITHER = np.tile(BAYER - 0.5, (H // 4, W // 4))[..., None]
 # ---------------------------------------------------------------- the library
 
 LOOKS = {  # ambient, windows, candles, how the scribes are tinted
-    "night": ((.44, .43, .66), .7, 1.0, (208, 200, 222)),
-    "dawn": ((.72, .63, .70), .9, .55, (246, 228, 226)),
-    "day": ((1.02, .97, .92), .9, .28, (255, 255, 255)),
-    "dusk": ((.68, .56, .62), .95, .75, (238, 208, 198)),
+    "night": ((.34, .33, .62), .7, .8, (208, 200, 222)),
+    "dawn": ((.56, .48, .66), .9, .5, (246, 228, 226)),
+    "day": ((.72, .68, .82), 1.0, .3, (255, 255, 255)),
+    "dusk": ((.52, .42, .58), .95, .65, (238, 208, 198)),
 }
 HOUR = {"night": 23.0, "dawn": 6.5, "day": 11.0, "dusk": 18.6}
-WINDOWS = [46, 214, 384, 554, 740, 896]  # each 30 wide
+WINDOWS = [46, 214, 384, 556, 740, 896]  # each 30 wide
 WIN_W, WIN_Y0, WIN_Y1 = 30, 21, 44
-CANDLES = [(24, 27), (104, 30), (188, 25), (288, 26), (338, 23), (374, 27), (428, 26), (530, 25), (594, 25), (660, 24), (706, 29), (800, 26), (866, 30), (940, 25)]
+CANDLES = [(24, 27), (104, 30), (188, 25), (288, 26), (338, 23), (376, 24), (530, 25), (660, 24), (706, 29), (800, 26), (866, 30), (940, 25)]
 BOOKS = [(142, 58, 56), (52, 92, 136), (70, 116, 74), (172, 128, 58), (104, 70, 134), (52, 118, 122), (150, 88, 56), (96, 54, 78)]
 ARC = np.array((.42, .52, 1.0))
-GRIM, OWL, ORRERY = 612, 540, 356
+GRIM, OWL, ORRERY = 622, 542, 356
 RUG = 480
+
+
+def mixc(a, b, k):
+    return tuple(int(u + (v - u) * k) for u, v in zip(a, b))
 
 
 def shelf(d, x0, x1, r, glints):
@@ -96,32 +100,64 @@ def ladder(d, x):
         d.line((a, 19, a - 6, G + 2), fill=c)
 
 
-def starchart(d, x0, x1):
-    """A dark hanging behind the desk, so the writing's light shows."""
-    box(d, x0 - 3, 20, x1 + 3, 21, (196, 150, 70))
-    d.rectangle((x0 - 1, 22, x1 + 1, 45), fill=INK)
-    d.rectangle((x0, 22, x1, 44), fill=(34, 38, 78))
-    d.rectangle((x0 + 1, 22, x1 - 1, 43), outline=(140, 108, 62))
-    for x in range(x0, x1 + 1, 3):
-        d.line((x, 45, x, 46), fill=(196, 150, 70))
+PX, PY, PRX, PRY = 480, 39, 40, 21  # the star gate's middle and half size
+RUNES = [("#.#", ".#.", ".#.", "#.."), ("..#", ".#.", "#.#", ".#."), ("#..", "##.", "#.#", "#.."), (".#.", "#.#", ".#.", "..."),
+         ("#..", ".##", ".#.", "#.."), ("..#", "##.", ".#.", ".##"), (".#.", "#.#", "...", ".#."), ("#.#", "##.", ".#.", ".#.")]
 
 
-STARS = [(8, 27), (13, 33), (19, 29), (24, 38), (31, 26), (52, 27), (58, 35), (63, 30), (67, 39), (72, 26), (12, 40), (47, 40)]
+def rune(d, k, x, y, c):
+    """A letter of light, 3 x 4, about (x, y)."""
+    d.point([(round(x) - 1 + i, round(y) - 2 + j) for j, row in enumerate(RUNES[k % 8]) for i, ch in enumerate(row) if ch == "#"], fill=c)
 
 
-def urn(d, x, r):
-    """Rolled maps standing in a basket."""
-    for a, t, lean, c, tie in ((2, 35, -3, (186, 160, 118), (176, 60, 62)), (6, 32, 0, (206, 184, 140), (70, 96, 160)), (10, 36, 3, (170, 142, 104), (196, 150, 70))):
-        d.line((x + a, 44, x + a + lean, t), fill=INK, width=5)
-        d.line((x + a, 44, x + a + lean, t), fill=c, width=2)
-        d.rectangle((x + a + lean - 1, t, x + a + lean, t), fill=(96, 72, 56))
-        q = x + a + round(lean * (44 - t - 4) / (44 - t) * .5)
-        d.line((q - 1, t + 4, q + 1, t + 4), fill=tie)
-    box(d, x, 42, x + 12, G + 2, (128, 82, 54))
-    for y in range(43, G + 2, 2):
-        for a in range(x + (y // 2) % 2 * 2, x + 12, 4):
-            d.line((a, y, a + 1, y), fill=(92, 56, 42))
-    d.line((x, 42, x + 12, 42), fill=(206, 164, 84))
+@functools.lru_cache(None)
+def gate_mask():
+    q = ((XX - PX) / PRX) ** 2 + ((YY - PY) / PRY) ** 2
+    return (q < 1) & (YY < G)
+
+
+def stargate(d):
+    """A round stone arch onto the stars behind the desk; what's in it moves (gate())."""
+    d.ellipse((PX - PRX - 6, PY - PRY - 6, PX + PRX + 6, PY + PRY + 6), fill=INK)
+    d.ellipse((PX - PRX - 5, PY - PRY - 5, PX + PRX + 5, PY + PRY + 5), fill=(112, 98, 146))
+    d.ellipse((PX - PRX - 3, PY - PRY - 3, PX + PRX + 3, PY + PRY + 3), fill=(84, 72, 118))
+    d.ellipse((PX - PRX - 1, PY - PRY - 1, PX + PRX + 1, PY + PRY + 1), fill=INK)
+    for j in range(24):
+        a = TAU * (j + .5) / 24
+        d.line((PX + (PRX + 1) * math.cos(a), PY + (PRY + 1) * math.sin(a), PX + (PRX + 5) * math.cos(a), PY + (PRY + 5) * math.sin(a)), fill=(52, 42, 76))
+
+
+def gate(rgb, t):
+    """A slow galaxy: two arms of light wheeling round, stars drifting in it."""
+    u, v = (XX - PX) / PRX, (YY - PY) / PRY
+    r = np.sqrt(u * u + v * v)
+    a = np.arctan2(v, u)
+    arm = (.5 + .5 * np.cos(2 * a + 8.5 * np.sqrt(r) - TAU * t)) ** 1.6
+    fine = .5 + .5 * np.cos(4 * a - 11 * r + TAU * t + 1.3)
+    k = np.clip(arm * (1.15 - .5 * r) + .3 * fine * arm + .5 * np.clip(1 - r * 3, 0, 1), 0, 1)[..., None]
+    mix = np.clip(r * 1.3 - .25 + .2 * fine, 0, 1)[..., None]
+    c = np.array((18, 14, 52.)) * (1 - k) + k * (np.array((186, 92, 232.)) * (1 - mix) + np.array((48, 116, 214.)) * mix)
+    c += np.clip((r - .86) * 7, 0, 1)[..., None] * np.array((60, 80, 130.))
+    return np.where(gate_mask()[..., None], c, rgb)
+
+
+STANDS = [(428, 0), (597, 1), (278, 1), (718, 0), (170, 0), (826, 1)]  # crystals on stands: x, colour
+GEMS = [((66, 206, 226), (190, 250, 255)), ((222, 92, 214), (255, 206, 250))]
+
+
+def crystal(d, j, t):
+    """A tall crystal hanging over its stand, slivers circling it."""
+    x, k = STANDS[j]
+    c, hi = GEMS[k]
+    y = 34 + round(1.5 * math.sin(TAU * (t + j * .37)))
+    d.polygon([(x, y - 9), (x + 5, y - 3), (x + 4, y + 3), (x, y + 8), (x - 4, y + 3), (x - 5, y - 3)], fill=INK)
+    d.polygon([(x, y - 7), (x + 3, y - 3), (x + 3, y + 2), (x, y + 6), (x - 3, y + 2), (x - 3, y - 3)], fill=c)
+    d.polygon([(x, y - 7), (x, y + 6), (x - 3, y + 2), (x - 3, y - 3)], fill=mixc(c, hi, .55))
+    d.line((x - 1, y - 4, x - 1, y + 1), fill=hi)
+    d.line((x + 3, y - 2, x + 3, y + 2), fill=mul(c, .65))
+    for i in range(3):
+        a = TAU * (t + i / 3)
+        d.line((x + 8 * math.cos(a), y + 2.5 * math.sin(a) - 1, x + 8 * math.cos(a), y + 2.5 * math.sin(a) + 1), fill=hi if math.sin(a) > 0 else mul(c, .7))
 
 
 def lectern(d, x):
@@ -154,7 +190,7 @@ def room():
         for x in range(r.randint(0, 40), W, 50 + k * 6):
             d.line((x, y, x, y + (3, 4, 5, 6, 4)[k]), fill=(50, 33, 42))
     glints = []
-    for a, b in ((0, 38), (84, 132), (138, 206), (252, 296), (302, 336), (628, 732), (778, 830), (836, 888), (934, 959)):
+    for a, b in ((0, 38), (84, 132), (138, 206), (252, 296), (302, 336), (638, 706), (778, 830), (836, 888), (934, 959)):
         shelf(d, a, b, r, glints)
     ladder(d, 310)
     ladder(d, 176)
@@ -164,9 +200,11 @@ def room():
         d.rectangle((w - 3, 28, w + WIN_W + 2, WIN_Y1), fill=(146, 132, 162))
         d.ellipse((w - 3, WIN_Y0 - 3, w + WIN_W + 2, WIN_Y0 + 23), fill=(146, 132, 162))
         box(d, w - 5, WIN_Y1 + 1, w + WIN_W + 4, WIN_Y1 + 2, (166, 152, 180))
-    starchart(d, 440, 518)
-    urn(d, 422, r)
-    urn(d, 594 - 4, r)
+    stargate(d)
+    for x, _ in STANDS:
+        box(d, x - 4, 45, x + 4, 46, (118, 102, 150))
+        box(d, x - 2, 47, x + 2, G, (92, 78, 124))
+        box(d, x - 5, G + 1, x + 5, G + 2, (118, 102, 150))
     lectern(d, GRIM)
     box(d, OWL, 38, OWL, G + 1, (150, 98, 62))  # the owl's perch
     box(d, OWL - 3, G + 1, OWL + 3, G + 2, (150, 98, 62))
@@ -177,16 +215,8 @@ def room():
     d.rectangle((0, 17, W, 19), fill=INK)  # the gallery's edge
     d.rectangle((0, 0, W, 18), fill=(84, 54, 46))
     d.line((0, 18, W, 18), fill=(196, 150, 70))
-    for y in range(54, 67):  # a round rune rug where you stand
-        q = math.sqrt(max(0, 1 - ((y - 60) / 6.6) ** 2))
-        a, t = int(74 * q), abs(y - 60)
-        c = (188, 144, 72) if t > 5 else (58, 50, 96) if t > 3.2 else (80, 68, 122)
-        d.line((RUG - a, y, RUG + a, y), fill=c)
-        if t <= 5:
-            d.line((RUG - a, y, RUG - a + 3, y), fill=(188, 144, 72))
-            d.line((RUG + a - 3, y, RUG + a, y), fill=(188, 144, 72))
-        for x in range(RUG - a + (y % 2), RUG + a, 3):
-            d.point((x, y), fill=mul(im.getpixel((x, y)), .88))
+    for a, b, c in ((92, 9.5, (66, 54, 92)), (88, 8.6, (50, 40, 78)), (66, 6, (66, 54, 92)), (62, 5.2, (44, 36, 72))):  # the circle cut in the floor
+        d.ellipse((RUG - a, 60 - b, RUG + a, 60 + b), fill=c)
     return im, glints
 
 
@@ -288,6 +318,8 @@ def moving(im, look, t, f):
     d.polygon([(GRIM + 8, y - 2), (GRIM, y + 1), (GRIM, y + 3), (GRIM + 8, y)], fill=(216, 202, 172))
     a = math.pi * (t * 2 % 1)
     d.line((GRIM, y + 1, GRIM + 7 * math.cos(a), y - 1 - 6 * math.sin(a)), fill=(255, 248, 226), width=2)
+    for j in range(len(STANDS)):
+        crystal(d, j, t)
     # the orrery: planets round a small sun
     ox, oy = ORRERY, 33
     d.ellipse((ox - 13, oy - 4, ox + 12, oy + 4), outline=(150, 112, 56))
@@ -339,27 +371,42 @@ def back(look, f):
         L += blob(x, y + 2, 62, 46) * fl * cand * 1.05 * warm
     L += blob(RUG + 8, 40, 84, 42) * cand * .6 * warm
     pulse = 1 + .16 * math.sin(TAU * t * 2)
-    L += blob(RUG, 60, 96, 16) * (.12 + cand * .5) * pulse * ARC
+    L += blob(RUG, 60, 96, 16) * (.5 + cand * .5) * pulse * ARC
+    L += blob(RUG, 44, 110, 44) * (.35 + cand * .5) * np.array((.62, .42, 1.0))
+    for j, (x, k) in enumerate(STANDS):
+        L += blob(x, 36, 34, 30) * (.7 + cand * .5) * (1 + .15 * math.sin(TAU * (t * 2 + j * .3))) * np.array(GEMS[k][0]) / 255
     L += blob(GRIM, 33, 30, 24) * (.4 + cand * .6) * pulse * ARC
     L += blob(ORRERY, 33, 30, 24) * (.3 + cand * .7) * warm
     rgb = np.where(glass_mask()[..., None], alb, alb * L)
+    seen = (np.abs(np.asarray(base, np.float64) - INK).sum(-1) < 3) | (YY < 0)
+    rgb = np.where(seen[..., None], gate(rgb, t), rgb)
+    rgb = rise(rgb, t)
     q = np.clip(rgb, 0, 255) / 255 * 15 + DITHER * .9
     out = Image.fromarray((np.clip(np.floor(q + .5), 0, 15) * 17).astype(np.uint8), "RGB")
     d = ImageDraw.Draw(out)
-    for j, (x, y) in enumerate(STARS):  # the star chart twinkles, its lines faint
-        if j and j < 5 or 5 < j < 9:
-            d.line((440 + STARS[j - 1][0], STARS[j - 1][1], 440 + x, y), fill=(70, 78, 136))
-    for j, (x, y) in enumerate(STARS):
-        b = math.sin(TAU * (t * 2 + j * .31))
-        d.point((440 + x, y), fill=(255, 244, 200) if b > .3 else (170, 176, 230))
-        if b > .85:
-            d.point([(440 + x - 1, y), (440 + x + 1, y), (440 + x, y - 1), (440 + x, y + 1)], fill=(120, 128, 200))
-    for j in range(12):  # runes turning round the rug
-        a = TAU * (j / 12 + t / 4)
-        x, y = round(RUG + 60 * math.cos(a)), round(60 + 4 * math.sin(a))
-        c = (190, 206, 255) if math.sin(a) > 0 else (122, 136, 226)
-        d.line((x, y, x + 2, y), fill=c)
-        d.point((x + j % 3, y - 1), fill=c)
+    q = random.Random(9)
+    for j in range(90):  # stars in the gate
+        a, e, b = q.uniform(0, TAU), math.sqrt(q.random()) * .95, q.random()
+        x, y = int(PX + PRX * e * math.cos(a)), int(PY + PRY * e * math.sin(a))
+        if y < G - 1 and gate_mask()[y, x] and math.sin(TAU * (t * 2 + b)) > -.4:
+            d.point((x, y), fill=(255, 250, 226) if b > .4 else (166, 180, 255))
+            if b > .85:
+                d.point([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)], fill=(150, 160, 250))
+    for j in range(24):  # runes cut in the arch light up one after another
+        a = TAU * j / 24
+        x, y = PX + (PRX + 3) * math.cos(a), PY + (PRY + 3) * math.sin(a)
+        if 21 < y < G - 1:
+            b = ((t * 2 - j / 24) % 1) ** 2
+            d.rectangle((x - .5, y - 1, x + .5, y + 1), fill=mixc((118, 96, 200), (232, 236, 255), b))
+    for a, b, n, sp in ((90, 9, 26, 1), (64, 5.6, 16, -1)):  # the floor circle: two rings of light, letters running round
+        d.ellipse((RUG - a, 60 - b, RUG + a, 60 + b), outline=(120, 132, 255))
+        for j in range(n):
+            v = TAU * (j + sp * t * 2) / n
+            x, y = RUG + (a - 5) * math.cos(v), 60 + (b - 1.6) * math.sin(v)
+            c = (226, 232, 255) if math.sin(v) > 0 else (150, 156, 244)
+            d.line((x - 1, y, x + 1, y), fill=c)
+            d.point((x + (j % 3 - 1), y - 1), fill=c)
+    streams(d, t)
     for j, (x, y) in enumerate(glints):
         if math.sin(TAU * (t * 2 + j * .37)) > .6:
             d.point((x, y), fill=(196, 210, 255))
@@ -389,9 +436,39 @@ def back(look, f):
         if math.sin(TAU * (t * 2 + s)) > .2:
             d.point((x + 4 * math.sin(TAU * (t + s)), y - 3 * math.sin(TAU * (t * 2 + s))), fill=(150, 166, 246))
     flybook(out, 262, 368, t, 2, look)  # books put themselves back
+    flybook(out, 700, 640, (t + .5) % 1, 5, look)
     flybook(out, 852, 786, (t + .4) % 1, 0, look)
     flybook(out, 100, 190, (t + .7) % 1, 4, look)
     return out
+
+
+def rise(rgb, t):
+    """Curtains of light standing up off the floor circle's rim, fading as they climb."""
+    out = rgb.copy()
+    for x in range(RUG - 90, RUG + 91):
+        u = (x - RUG) / 90
+        y0 = int(60 - 9 * math.sqrt(max(0, 1 - u * u)))
+        w = .5 + .5 * math.sin(x * .45 + 2 * math.sin(TAU * t)) * math.sin(x * .17 - TAU * t)
+        h = 7 + 15 * w * abs(u) ** .6
+        for y in range(max(20, int(y0 - h)), y0):
+            k = max(0, 1 - (y0 - y) / h) ** 1.5 * (.2 + .5 * w)
+            out[y, x] += np.array((92, 104, 255)) * k
+    return out
+
+
+def streams(d, t):
+    """Lines of writing flow through the air out of the grimoire and the orrery and into the gate."""
+    for x0, y0, x1, c0, c1, ph in ((GRIM, 31, PX + 34, (255, 170, 236), (150, 160, 255), 0), (ORRERY, 30, PX - 34, (255, 214, 130), (150, 160, 255), .5), (706, 27, GRIM, (120, 226, 240), (255, 170, 236), .3), (276, 27, ORRERY, (120, 226, 240), (255, 214, 130), .7)):
+        n = max(6, int(abs(x1 - x0) / 7))
+        for j in range(n):
+            p = (j + t * 4) / n % 1
+            x, y = x0 + (x1 - x0) * p, y0 + (30 - y0) * p - 3.5 * math.sin(math.pi * p) + 2.6 * math.sin(TAU * (p * 1.6 + ph))
+            b = min(1, 5 * p, 5 * (1 - p))
+            c = mixc(c0, c1, p)
+            if b > .5:
+                rune(d, j, x, y, c)
+            else:
+                d.point((round(x), round(y)), fill=c)
 
 
 def flybook(im, a, b, t, col, look):
@@ -439,47 +516,35 @@ RECIPES = {  # name, kind, item, its light, what is melted into it
 KINDS = ["glyph", "staff", "sheet"]
 BX, TOP, ST = 23, 37, 22  # the desk's middle and top on the 48 px station frame, which stands at lane x 22
 
-# near hand x, y, the nib x, y, body dip (worker frame px): two strokes, then a dip in the ink
+# both hands conduct, open: near x, y, far x, y, body dip (worker frame px)
 STROKE = {
-    "glyph": [(0, 35, 17, 41, 21, 0), (2, 40, 17, 46, 21, 0), (3, 35, 21, 41, 25, 1), (5, 40, 21, 46, 25, 1), (6, 36, 25, 42, 29, 1),
-              (8, 28, 25, 31, 32, 0), (9, 28, 27, 31, 34, 0), (10, 29, 22, 33, 28, 0)],
-    "staff": [(0, 32, 29, 38, 32, 1), (3, 34, 25, 40, 28, 1), (6, 36, 20, 42, 23, 0), (8, 28, 25, 31, 32, 0), (9, 28, 27, 31, 34, 0)],
-    "sheet": [(0, 32, 18, 38, 22, 0), (3, 39, 18, 45, 22, 0), (4, 33, 23, 39, 27, 1), (7, 40, 23, 46, 27, 1), (9, 28, 26, 31, 33, 0)],
+    "glyph": [(0, 29, 17, 33, 31, 0), (3, 34, 20, 30, 28, 0), (6, 33, 27, 29, 20, 1), (9, 28, 25, 33, 25, 0)],
+    "staff": [(0, 30, 30, 31, 22, 1), (4, 32, 22, 32, 28, 0), (7, 30, 13, 31, 32, 0), (9, 29, 20, 31, 27, 0)],
+    "sheet": [(0, 28, 20, 28, 28, 0), (4, 35, 19, 34, 29, 0), (6, 35, 22, 34, 27, 1), (9, 30, 22, 29, 28, 0)],
 }
-HOLD = {"glyph": (34, 33), "staff": (34, 33), "sheet": (34, 33)}
+LIFT = {"glyph": 4, "staff": 1, "sheet": 4}
+
+
+def lift(kind, f):
+    return LIFT[kind] + round(math.sin(TAU * f / STEPS))
 
 
 @functools.lru_cache(None)
 def scribe(who, kind, f):
-    hx, hy, tx, ty, bob = [round(v) for v in lerp(STROKE[kind], f)]
-    skin, steel = hexc(anim.LOOKS[who]["skin"]), hexc("#e2b554")
-    body = arms.nearer(anim.player_pose(0, bob, who, None, "chop", arm=False), 5)
+    hx, hy, gx, gy, bob = [round(v) for v in lerp(STROKE[kind], f)]
+    skin = hexc(anim.LOOKS[who]["skin"])
+    body = arms.nearer(anim.player_pose(0, bob, who, None, "chop", arm=False), 3)
     n = lambda x, y: (x / 48.0, y / 48.0)
 
     def draw(c):
-        arms.arm(c, [n(17.3, 28.8 + bob), n(*HOLD[kind])], skin, far=True)
-        arms.hand(c, HOLD[kind][0] / 48, HOLD[kind][1] / 48, skin, True)
+        arms.arm(c, [n(17.3, 24 + bob), n(gx, gy)], skin, far=True, spread=True)
         body(c)
-        arms.arm(c, [n(17.3, 28.8 + bob), n(hx, hy)], skin)
-        dx, dy = tx - hx, ty - hy
-        q = math.hypot(dx, dy)
-        dx, dy = dx / q, dy / q
-        # the quill: a big feather sweeping back over the fist
-        bx, by = hx - dx * 8 - 1, hy - dy * 8 - 4
-        c.poly([n(hx - 1, hy), n(hx - dx * 4 - 3, hy - dy * 4 + 0), n(bx - 1, by), n(bx + 2, by - 1), n(hx - dx * 3 + 2, hy - dy * 3 - 3)], hexc("#efe8da"))
-        c.line([n(hx, hy), n(bx, by)], hexc("#b9ab92"), .016)
-        c.line([n(hx, hy), n(tx, ty)], hexc("#efe8da"), .03)
-        c.line([n(tx - dx * 2, ty - dy * 2), n(tx, ty)], steel, .035)
-        arms.hand(c, hx / 48, hy / 48, skin)
+        arms.arm(c, [n(17.3, 24 + bob), n(hx, hy)], skin, spread=True)
     return anim.render48(draw)
 
 
 def light(rid):
     return hexc(RECIPES[rid][3])[:3]
-
-
-def mixc(a, b, k):
-    return tuple(int(u + (v - u) * k) for u, v in zip(a, b))
 
 
 @functools.lru_cache(None)
@@ -488,39 +553,43 @@ def desk(rid, f):
     im = Image.new("RGBA", (48, 48))
     d = ImageDraw.Draw(im)
     c, t = light(rid), f / STEPS
-    cx, cy = BX, 24
+    cx, cy = BX, 23
     halo = np.zeros((48, 48, 4), np.uint8)
     y, x = np.mgrid[0:48, 0:48]
     q = np.clip(1 - np.sqrt((x - cx) ** 2 + (y - cy) ** 2) / 23, 0, 1)
     k = np.floor(q * 5 + np.tile(BAYER - .5, (12, 12)) * .8) / 5
     halo[..., :3] = c
-    halo[..., 3] = np.clip(k * (120 + 16 * math.sin(TAU * t)), 0, 255)
+    halo[..., 3] = np.clip(k * (190 + 30 * math.sin(TAU * t)), 0, 255)
     im.alpha_composite(Image.fromarray(halo, "RGBA"))
-    d.ellipse((cx - 18, cy - 18, cx + 18, cy + 18), outline=mul(c, .95) + (255,))
-    d.ellipse((cx - 15, cy - 15, cx + 15, cy + 15), outline=mul(c, .6) + (255,))
-    for j in range(12):  # runes turn round it: one place on a second, so the loop closes
-        a = TAU * (j + t) / 12
-        px, py = round(cx + 16.5 * math.cos(a)), round(cy + 16.5 * math.sin(a))
-        d.rectangle((px - 1, py - 1, px + 1, py + 1), fill=mixc(c, (20, 16, 40), .72))
-        w = mixc(c, (255, 255, 255), .55)
-        d.point([(px, py)] + [[(px - 1, py - 1), (px + 1, py)], [(px + 1, py - 1), (px, py + 1)], [(px - 1, py), (px + 1, py + 1)]][j % 3], fill=w)
-    wd = (112, 70, 74)
-    d.ellipse((4, 42, 43, 47), fill=(0, 0, 0, 70))
-    box(d, 5, TOP, 41, TOP + 2, wd)
-    d.line((5, TOP + 1, 40, TOP + 1), fill=(204, 158, 76))
-    box(d, 29, TOP + 4, 39, 45, mul(wd, .8))  # drawers one side, a carved leg the other
-    for yy in (TOP + 5, TOP + 8):
-        d.point((34, yy), fill=(232, 188, 96))
-    d.line((29, TOP + 6, 39, TOP + 6), fill=mul(wd, .5))
-    box(d, 7, TOP + 4, 9, 45, mul(wd, .8))
-    d.line((8, TOP + 4, 8, 45), fill=(204, 158, 76))
-    # the inkwell at the near end, full of the recipe's light
-    box(d, 6, TOP - 4, 11, TOP - 1, (66, 70, 104), 1.5)
-    d.line((7, TOP - 5, 10, TOP - 5), fill=mixc(c, (255, 255, 255), .35 + .25 * math.sin(TAU * t)))
-    d.point((7, TOP - 3), fill=(176, 186, 226))
-    if RECIPES[rid][1] == "glyph":  # spare bark at the far end
-        for i in range(2):
-            box(d, 36, TOP - 2 - i * 3, 40, TOP - 1 - i * 3, (190, 148, 96))
+    lt = mixc(c, (255, 255, 255), .6)
+    d.ellipse((cx - 17, cy - 17, cx + 17, cy + 17), outline=c + (255,))
+    d.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), outline=mul(c, .8) + (255,))
+    for q in (0, .5):  # two triangles turning in the circle
+        tri = [(cx + 17 * math.cos(TAU * ((j + q + t) / 3)), cy + 17 * math.sin(TAU * ((j + q + t) / 3))) for j in range(3)]
+        d.polygon(tri, outline=mul(c, .8) + (255,))
+    for j in range(8):  # letters of light riding round it, the other way
+        a = TAU * (j - t) / 8
+        rune(d, j, cx + 20 * math.cos(a), cy + 20 * math.sin(a), lt + (255,))
+    # its own small circle on the floor
+    d.ellipse((1, 41, 45, 47), fill=(0, 0, 0, 90))
+    d.ellipse((1, 41, 45, 47), outline=c + (255,))
+    for j in range(8):
+        a = TAU * (j + t) / 8
+        x, y = 23 + 20 * math.cos(a), 44 + 2 * math.sin(a)
+        d.line((x - 1, y, x, y), fill=lt + (255,))
+    # the altar: carved stone, a bowl of light in its top
+    st = (104, 92, 140)
+    box(d, 17, TOP + 4, 29, 43, mul(st, .8))
+    box(d, 14, 44, 32, 45, st)
+    box(d, 8, TOP, 38, TOP + 2, st)
+    d.line((9, TOP + 1, 37, TOP + 1), fill=(214, 170, 88))
+    d.line((12, TOP - 1, 34, TOP - 1), fill=c)
+    d.line((15, TOP - 1, 31, TOP - 1), fill=lt if f % 6 < 3 else mixc(c, lt, .5))
+    rune(d, 2, 23, TOP + 6, lt)
+    for x in range(12, 35):  # light standing up out of it to hold the work
+        h = 5 + 3 * math.sin(x * 1.7 + TAU * t) * math.sin(x * .6)
+        for y in range(int(h)):
+            im.alpha_composite(Image.new("RGBA", (1, 1), lt + (int(170 * (1 - y / h)),)), (x, TOP - 2 - y))
     return im
 
 
@@ -571,7 +640,14 @@ def piece(rid, s):
             if x + y >= cut:
                 px[x, y] = mul(face, .86 if (x + y) % 2 else 1) + (255,)  # pencilled in
             elif cut - x - y <= 4:
-                px[x, y] = mixc(c, (255, 255, 255), .6) + (255,)  # still wet with light
+                px[x, y] = mixc(c, (255, 255, 255), .75) + (255,)  # still wet with light
+        done = {q for q in pts if sum(q) < cut}
+        for y in range(48):  # the bark glows round what is written
+            for x in range(48):
+                if (x, y) not in done and px[x, y][3] and sum(px[x, y][:3]) > 300:
+                    e = min((abs(x - u) + abs(y - v) for u, v in done), default=9)
+                    if e < 4:
+                        px[x, y] = mixc(px[x, y][:3], mixc(c, (255, 255, 255), .3), (.75, .75, .5, .25)[e]) + (255,)
     elif kind == "staff":
         blank = sprite("blank_" + RECIPES[rid][2])
         out = Image.new("RGBA", (48, 48))
@@ -602,6 +678,24 @@ def piece(rid, s):
 
 
 @functools.lru_cache(None)
+def nib(rid, s, f):
+    """Where the quill is writing, on the station frame."""
+    kind, w = RECIPES[rid][1], math.sin(TAU * f / STEPS * 2)
+    up = lift(kind, f)
+    b = finished(rid).getbbox()
+    if kind == "glyph":
+        pts = sign(rid)
+        x, y = pts[min(len(pts) - 1, int(len(pts) * (s + f / STEPS) / 5))]
+        near = [q for q in pts if abs(sum(q) - x - y) < 2]
+        x, y = near[int((w + 1) / 2.01 * len(near))]
+    elif kind == "staff":
+        k = (s + f / STEPS) / 5
+        x, y = b[0] + 4 + (b[2] - b[0] - 10) * k + 1.5 * w, b[3] - 3 - (b[3] - b[1] - 9) * k
+    else:
+        x, y = b[0] + (b[2] - b[0] - 3) * (s + f / STEPS) / 5, (b[1] + b[3]) / 2 + 8 * w
+    return round(x), round(y) - up
+
+
 def fx(rid, s, f):
     """In front: the glyphs being melted in circle the work, sparks spiral up it."""
     im = Image.new("RGBA", (48, 48))
@@ -627,23 +721,50 @@ def fx(rid, s, f):
             d.point((BX + r * math.cos(b), 12 + 3.5 * math.sin(b) + s), fill=gc + (230 - k * 45,))
         x, y = int(x) - ic.width // 2, int(y) - ic.height // 2
         im.alpha_composite(ic, (max(0, min(48 - ic.width, x)), max(0, y)))
+    trail = [nib(rid, s, (f - k) % STEPS) for k in range(4)]  # the quill writes by itself, trailing light
+    for k in (3, 2, 1):
+        d.line(trail[k] + trail[k - 1], fill=mixc(c, (255, 255, 255), .7 - k * .2) + (240 - k * 55,))
+    x, y = trail[0]
+    lean = round(math.sin(TAU * f / STEPS * 2))
+    pts = [(x, y), (x + 2, y - 5), (x + 4 + lean, y - 11), (x + 9 + lean, y - 16), (x + 9 + lean, y - 9), (x + 6, y - 4)]
+    d.polygon(pts, fill=(250, 246, 255, 255), outline=INK + (255,))
+    d.line((x + 1, y - 2, x + 7 + lean, y - 13), fill=mixc(c, (255, 255, 255), .35))
+    d.line((x, y, x + 1, y - 2), fill=(255, 206, 96))
+    d.point([(x - 1, y), (x + 1, y), (x, y + 1), (x, y - 1), (x, y)], fill=(255, 255, 255, 255))
+    hx, hy = [round(v) for v in lerp(STROKE[RECIPES[rid][1]], f)][:2]  # magic runs from the fingertips to it
+    hx -= ST - 3
+    for k in range(9):
+        p = (k / 9 + t) % 1
+        q = (round(hx + (x - hx) * p), round(hy + (y - hy) * p - 7 * math.sin(math.pi * p) + 1.5 * math.sin(TAU * (p * 2 + t))))
+        d.point(q, fill=(w if k % 2 else c) + (255,))
+        if k % 3 == 0:
+            d.point((q[0] + 1, q[1]), fill=c + (190,))
+    d.point([(hx, hy - 1), (hx + 1, hy + 1)], fill=(255, 255, 255, 255))
     return im
 
 
 @functools.lru_cache(None)
 def flash(rid, i):
-    """Finished: a ring of light opens and sparks scatter (6 frames)."""
+    """Finished: a pillar of light, two rings opening, letters and sparks thrown out (6 frames)."""
     im = Image.new("RGBA", (48, 48))
     d = ImageDraw.Draw(im)
     c = light(rid)
-    r = 6 + i * 3.4
-    al = 255 - i * 38
-    d.ellipse((BX - r, 22 - r, BX + r, 22 + r), outline=mixc(c, (255, 255, 255), .7 - i * .1) + (al,), width=2 if i < 3 else 1)
+    al = 255 - i * 36
+    lt = mixc(c, (255, 255, 255), .7)
+    hw = (11, 13, 10, 7, 4, 2)[i]
+    for x in range(BX - hw, BX + hw + 1):
+        e = 1 - abs(x - BX) / (hw + 1)
+        d.line((x, 0, x, 37), fill=mixc(c, (255, 255, 255), e) + (int(al * .85 * e),))
+    for r in (6 + i * 4, i * 4):
+        d.ellipse((BX - r, 21 - r, BX + r, 21 + r), outline=lt + (al,), width=2 if i < 3 else 1)
+    d.ellipse((BX - 8 - i * 3, 43 - i * .6, BX + 8 + i * 3, 45 + i * .6), outline=lt + (al,))
+    for j in range(6):
+        a = TAU * (j + .5) / 6
+        rune(d, j, BX + math.cos(a) * (7 + i * 3), 21 + math.sin(a) * (7 + i * 3), lt + (al,))
     q = random.Random(3)
-    for _ in range(16):
-        a, v = q.uniform(0, TAU), q.uniform(2.2, 4.4)
-        x, y = BX + math.cos(a) * v * (i + 1), 22 + math.sin(a) * v * (i + 1)
-        d.point((x, y), fill=mixc(c, (255, 255, 255), q.random()) + (al,))
+    for _ in range(26):
+        a, v = q.uniform(0, TAU), q.uniform(2.4, 5)
+        d.point((BX + math.cos(a) * v * (i + 1), 21 + math.sin(a) * v * (i + 1)), fill=mixc(c, (255, 255, 255), q.random()) + (al,))
     return im
 
 
@@ -716,13 +837,13 @@ def bar(w, rid, crew=1, look="day", f=20, S=1):
         if i == 0 or step >= 150:
             al(chest(rid, 0 if n == 0 else (n - 1) % 5 + 1), 64)
         if not fly or since > .25:
-            al(piece(rid, s), ST, lit=True)
+            al(piece(rid, s), ST, lift(kind, k), lit=True)
         al(scribe(m.WHO[i], kind, k), 0)
         al(fx(rid, s, k), ST, lit=True)
         if fly:  # done: a ring of light, and it floats over into the case
             al(flash(rid, int(since * 12)), ST, lit=True)
             q = since / .5
-            al(finished(rid), ST + 30 * q, 16 * 4 * q * (1 - q) * .5 - 6 * q, True)
+            al(finished(rid), ST + 30 * q, 16 * 4 * q * (1 - q) * .5 - 6 * q + LIFT[kind] * (1 - q), True)
         if i:
             pw = math.floor(min(72, step - 4))
             px, y = X + 32 * sc - pw // 2, floor - 4
