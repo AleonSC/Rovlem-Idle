@@ -172,7 +172,10 @@
 .map-bar { display: none; position: absolute; left: 12%; right: 12%; bottom: 8%; height: 4px; background-color: var(--scrim-panel); border-width: 1px; border-color: var(--gold-dark); }
 .map-tile.surveyed .map-bar { display: flex; }
 .map-bar-fill { height: 100%; width: 0; background-color: var(--gold-bright); }
-.map-poi { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
+.map-sites { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.map-site { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+/* An open point of interest's sign: small, in the tile's corner, so the place shows. */
+.map-poi { position: absolute; right: -8%; top: -8%; width: 40%; height: 40%; min-width: 12px; min-height: 12px; -unity-background-scale-mode: stretch-to-fill; }
 .map-poi.locked { opacity: 0.55; }
 .map-tile.poi-open { border-color: var(--gold-bright); }
 .map-tile.poi-open:hover { background-color: var(--map-target); }
