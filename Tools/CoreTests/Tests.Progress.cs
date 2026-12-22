@@ -163,7 +163,7 @@ static partial class Tests
         g.CheckDailies();
         var d = g.State.Daily;
         int day0 = Dailies.DayOf(T0);
-        Check(d.Day == day0 && d.Tasks.Count == Dailies.TaskCount && d.Streak == 1, "first day: 3 tasks, streak 1");
+        Check(d.Day == day0 && d.Tasks.Count == Dailies.TaskCount, "first day: 3 tasks");
         var skills = new HashSet<string>();
         foreach (var t in d.Tasks)
         {
@@ -186,7 +186,7 @@ static partial class Tests
         Check(done == 1, "not announced twice");
         long before = g.State.Bank.Count(ItemIds.Coins);
         long paid = Dailies.Claim(g, 0);
-        Check(paid == task.RewardCoins && g.State.Bank.Count(ItemIds.Coins) == before + paid, "claim pays the reward (streak 1 = x1)");
+        Check(paid == task.RewardCoins && g.State.Bank.Count(ItemIds.Coins) == before + paid, "claim pays the reward");
         Check(Dailies.Claim(g, 0) == 0, "claim only once");
 
         // All three claimed -> bonus.
@@ -196,18 +196,16 @@ static partial class Tests
 
         // Saves keep everything.
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(back.Daily.Day == day0 && back.Daily.Tasks.Count == 3 && back.Daily.Tasks[0].Claimed && back.Daily.BonusClaimed && back.Daily.Streak == 1, "daily state saved");
+        Check(back.Daily.Day == day0 && back.Daily.Tasks.Count == 3 && back.Daily.Tasks[0].Claimed && back.Daily.BonusClaimed, "daily state saved");
         Check(back.Daily.Tasks[1].Describe(content) == d.Tasks[1].Describe(content), "task saved exactly");
         Check(back.Daily.BonusCoins == d.BonusCoins && d.BonusCoins == 2 * d.Tasks[0].RewardCoins, "bonus fixed at roll time and saved");
 
-        // Next day: streak 2 and a reward bonus; skipping a day resets it.
+        // Next day: new tasks. Days in a row don't raise rewards (no login streak).
         now = T0.AddDays(1);
         g.CheckDailies();
-        Check(d.Day == day0 + 1 && d.Streak == 2 && !d.BonusClaimed && d.Tasks.Count == 3 && !d.Tasks[0].Claimed, "next day: new tasks, streak 2");
-        Check(Math.Abs(Dailies.StreakMultiplier(2) - 1.1) < 1e-9 && Math.Abs(Dailies.StreakMultiplier(50) - 2.0) < 1e-9, "streak bonus +10%/day up to x2");
-        now = T0.AddDays(3);
-        g.CheckDailies();
-        Check(d.Streak == 1 && d.BestStreak == 2, "missed a day: streak resets, best kept");
+        Check(d.Day == day0 + 1 && !d.BonusClaimed && d.Tasks.Count == 3 && !d.Tasks[0].Claimed, "next day: new tasks");
+        g.State.Stats.Add(d.Tasks[0].StatKey, d.Tasks[0].Amount);
+        Check(Dailies.Claim(g, 0) == Dailies.BaseReward(g) && Dailies.BonusFor(g) == 2 * Dailies.BaseReward(g), "day 2 pays the base reward and bonus");
         Check(Dailies.Nice(137) == 140 && Dailies.Nice(412) == 410 && Dailies.Nice(2380) == 2400 && Dailies.Nice(3) == 3, "friendly numbers");
     }
 
@@ -221,18 +219,18 @@ static partial class Tests
         int day = d.Day;
         string first = d.Tasks[0].Describe(content);
         d.Tasks[0].Claimed = true;
-        // Back three days, then forward again: same day, same tasks, same streak. Nothing to farm.
+        // Back three days, then forward again: same day, same tasks. Nothing to farm.
         now = T0.AddDays(2);
         int rolled = 0;
         g.DailyRolled += () => rolled++;
         g.CheckDailies();
-        Check(d.Day == day && d.Tasks[0].Claimed && d.Tasks[0].Describe(content) == first && d.Streak == 1 && d.LastLoginDay == day, "clock back: tasks and streak stay");
+        Check(d.Day == day && d.Tasks[0].Claimed && d.Tasks[0].Describe(content) == first, "clock back: tasks stay");
         now = T0.AddDays(5);
         g.CheckDailies();
-        Check(rolled == 0 && d.Tasks[0].Claimed && d.Streak == 1, "forward again to the same day: no new tasks, no streak");
+        Check(rolled == 0 && d.Tasks[0].Claimed, "forward again to the same day: no new tasks");
         now = T0.AddDays(6);
         g.CheckDailies();
-        Check(rolled == 1 && d.Day == day + 1 && !d.Tasks[0].Claimed && d.Streak == 2, "a real new day still rolls");
+        Check(rolled == 1 && d.Day == day + 1 && !d.Tasks[0].Claimed, "a real new day still rolls");
     }
 
     static void StatsHistory()

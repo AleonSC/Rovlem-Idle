@@ -22,6 +22,16 @@ Entry format:
 - Why: the owner asked for shop backgrounds with "the gradient like the equipment boxes", then picked B ("do b, merge after").
 - Rejected: A, the gradient on item cards only.
 
+## 2026-12-22: Daily tasks page in living light, the guild hall (mockups/daily-living)
+- Decision: with living light backdrops on, the page shows the adventurers' guild hall at full strength, the tasks on its notice board, a loop per time of day. A coat rack stands where the mockup first had a grandfather clock, and it and the barrel stand on a floor.
+- Why: the owner asked for the background, then "can you make the barrel and clock look like theyre on the floor" and "turn the clock into a coatraock", then approved ("Build the background", "merge after").
+- Rejected: the grandfather clock.
+
+## 2026-12-22: Daily tasks lose the login streak
+- Decision: login streaks are removed from the game, page and rules; tasks and the all-three bonus always pay the base coins. The page drops "Three new tasks every day" and the footer note; only the "New tasks in ..." timer stays, moved under the header.
+- Why: not given (comments on the mockup: "remove the daily streak thing in general", then "Keep the base reward").
+- Rejected: raising the base reward to make up for the lost streak bonus.
+
 ## 2026-12-22: Sailing's living light: no loop resets in the sky
 - Decision: the wide loops hold only the land and water (sky see-through, even in the storm), so the game's own clouds, sun and moon drift continuously on the day/night cycle; what stays in the loops rocks or wraps exactly once per loop. Portrait's clouds bob in place.
 - Why: the owner said "the clouds and sun reset, they should be on a day/night cycle".
@@ -1361,7 +1371,6 @@ Entry format:
   framed portrait with its ActionTimer and survey count, a PROGRESS section and the legend. The main action is a
   big gold ribbon across the panel.
 - Why: the owner asked for the map to match the new UI standard and for a bigger "Survey here" button for manual clicking.
-
 
 ## 2026-12-17: Temp worker mockup approved and built
 - Decision: build `mockups/temp-worker` as shown: from Practitioner until the first hire, the work scene's worker
