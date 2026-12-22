@@ -25,7 +25,7 @@ namespace Lemrov.Unity.UI
             var ok = Ui.Btn("GOT IT", () => Popup.Dismiss(layer), "btn-primary", "tip-ok");
             foot.Add(Banner.Ribbon(ok, "small", "tip-ribbon"));
             body.Add(foot);
-            body.Add(Ui.Text("Each tip shows once. Turn tips off in Settings, Pop-ups.", "dim", "small", "tip-note"));
+            body.Add(Ui.Text("Each tip shows once. Turn tips off in Settings, Help.", "dim", "small", "tip-note"));
 
             var sub = Banner.GemTag("NEW TO YOU", "tip-kicker");
             layer = Popup.Open(from, Icon(game, tip.Id), tip.Title, sub, body, "tip-window");

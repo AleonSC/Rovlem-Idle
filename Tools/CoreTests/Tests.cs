@@ -24,6 +24,7 @@ static partial class Tests
         Run("Bank: first-seen order survives emptied stacks", BankOrderWithHoles);
         Run("Json round trip", JsonRoundTrip);
         Run("Player-typed names lose rich-text tags", PlayerTextStripsTags);
+        Run("Text size picks the UI canvas", TextSizeCanvas);
         Run("Content validates", ContentValidates);
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);

@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace Lemrov.Unity.UI
 {
-    // The UI tour (UiTour.cs): Hale offers it once First Day is finished; Settings → General replays it. It runs on a
+    // The UI tour (UiTour.cs): Hale offers it once First Day is finished; Settings → Help replays it. It runs on a
     // skill page (the one being trained, else Woodcutting) and lights up the work scene, the node cards, then every
     // spot a click speeds up: the scene, the node being worked and the action box.
     public sealed partial class GameScreen
