@@ -12,9 +12,10 @@ namespace Lemrov.Unity.UI
     /// embers rising off the lava, and walkers that go round a set path (Husbandry's barn cat and a swallow). Where they
     /// play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with the strips by Tools/ArtGen (art/backdrop_fx.py). A
     /// "daytint" line tints the loops and walkers with the time of day's light (<see cref="DayLight"/>). Display only:
-    /// it reads no game state and runs on UI time.
+    /// it reads no game state and runs on UI time. The loops' sheets are big: they load the first time it plays and are let
+    /// go once it hasn't for a while (<see cref="LoopSheets"/>).
     /// </summary>
-    public sealed class BackdropFx
+    public sealed class BackdropFx : ILoopPlayer
     {
         int SceneW = 432, SceneH = 150; // backdrop_kit W, H, or the spec's "scene" line (Smithing's is wider; the style loops' portrait ones tall)
         const int TwinklePx = 5, CartPx = 26; // frame sizes of the twinkle and minecart strips
@@ -27,7 +28,7 @@ namespace Lemrov.Unity.UI
 
         sealed class Twinkle { public AnimSprite El; public int X, Y; public float Wait; public bool On; }
         /// <summary>A moving part of the scene: its strip loops with the frames' top-left at (X, Y).</summary>
-        sealed class Loop { public AnimSprite El; public int X, Y, W, H; }
+        sealed class Loop { public AnimSprite El; public string Sheet; public int X, Y, W, H, N, Cols; public float Fps; }
         /// <summary>A spark rising off the lava: drifts up and side to side, brightens, fades, then starts again.</summary>
         sealed class Ember { public VisualElement El; public float X, Y, Speed, Age, Life, Sway, Period; public int ShownX = int.MinValue, ShownY, ShownA = -1; }
         const float EmberSpeedMin = 5f, EmberSpeedMax = 11f, EmberSway = 2f; // scene px/s, px
@@ -127,12 +128,8 @@ namespace Lemrov.Unity.UI
                 }
                 else if (p[0] == "loop" && p.Length >= 7)
                 {
-                    var clip = Clip.LoadGrid("BackdropFx", p[1], int.Parse(p[5]), int.Parse(p[6]));
-                    if (clip == null) continue;
-                    var r = clip.Frames[0].rect;
-                    var l = new Loop { X = int.Parse(p[2]), Y = int.Parse(p[3]), W = (int)r.width, H = (int)r.height };
-                    l.El = new AnimSprite(clip.Size, "backdrop-fx");
-                    l.El.Play(clip, float.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture), true);
+                    var l = new Loop { Sheet = p[1], X = int.Parse(p[2]), Y = int.Parse(p[3]), Fps = F(p[4]), N = int.Parse(p[5]), Cols = int.Parse(p[6]) };
+                    l.El = new AnimSprite(0, "backdrop-fx"); // its frames and size come when it first plays (TakeSheets)
                     l.El.style.visibility = Visibility.Hidden; // until Layout sizes it
                     host.Add(l.El);
                     loops.Add(l);
@@ -182,6 +179,7 @@ namespace Lemrov.Unity.UI
         public void Tick(float dt)
         {
             dt = Math.Min(dt, 0.25f); // back from another panel: carry on, don't jump
+            if (loops.Count > 0 && LoopSheets.Playing(this)) TakeSheets();
             if (!Layout()) return;
             foreach (var t in twinkles)
             {
@@ -204,6 +202,30 @@ namespace Lemrov.Unity.UI
             foreach (var e in embers) TickEmber(e, dt);
             foreach (var w in walkers) TickWalker(w, dt);
             if (dayTint != null) TintByHour();
+        }
+
+        void TakeSheets()
+        {
+            foreach (var l in loops)
+            {
+                var clip = LoopSheets.Take(l.Sheet, l.N, l.Cols);
+                if (clip == null) continue;
+                var r = clip.Frames[0].rect;
+                l.W = (int)r.width;
+                l.H = (int)r.height;
+                l.El.Play(clip, l.Fps, true);
+            }
+            scale = -1; // size them (Layout)
+        }
+
+        /// <summary>From LoopSheets, once this hasn't played for a while (its scene is hidden).</summary>
+        public void DropSheets()
+        {
+            foreach (var l in loops)
+            {
+                l.El.Drop();
+                LoopSheets.Give(l.Sheet);
+            }
         }
 
         /// <summary>Puts every loop at this many seconds into its round (LivingLooks: the looks it cross-fades between
