@@ -73,6 +73,11 @@ Entry format:
 - Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
 - Rejected: none given.
 
+## 2026-12-22: Shop title strips are the gradient's dark end
+- Decision: the title strips of the shop's section boxes and Skills columns show only the darker part of the gradient; the boxes keep all of it.
+- Why: the owner asked to "make the shop titles the darker portion of the gradient only".
+- Rejected: none given.
+
 ## 2026-12-22: Equipment box gradient on the Welcome back report
 - Decision: the report and its boxes (stats, highlights, proficiency, action, foreman, loot) get the gradient, the report a step darker than its boxes; pet and good-news highlights keep their colours.
 - Why: the owner asked to "add it to the welcome back screens".

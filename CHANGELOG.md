@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Shop: the title strips (Farming, Husbandry... and the Skills tab's columns) use only the dark end of the gradient, so they stand apart from the boxes under them
 - The Welcome back report (on the keep doors and in the game) and its boxes have the equipment boxes' soft gradient; rare loot is a little brighter
 - Appearance is one big window with two tabs, Character and UI, and always opens on Character. Your character now faces you in a much larger preview that changes as you pick, with bigger colours, outfits and weapons beside it, all on screen without scrolling (phones still scroll). Colours, frames, backgrounds, buttons and cursors are under UI
 - Woodcutting, Fishing and farming chores: the "YOU" bar under your character in the scene is gone. Hired workers keep theirs
