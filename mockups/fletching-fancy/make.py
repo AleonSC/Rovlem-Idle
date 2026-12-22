@@ -10,8 +10,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from scene import N, frames  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art.living_workshop import N, frames  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
 STILL = 6
@@ -49,7 +49,7 @@ def one(tall):
 def main():
     with Pool(2) as p:
         w, t = p.map(one, (False, True))
-    ow, ot = (Image.open(os.path.join(HERE, n)) for n in ("today.png", "today-tall.png"))  # living_workshop.py, at the same moment
+    ow, ot = (Image.open(os.path.join(HERE, n)) for n in ("today.png", "today-tall.png"))  # kept from before it was built
     f = ImageFont.truetype(FONT, 26)
     W, H, k = 432 * 3, 150 * 3, 3
     out = Image.new("RGB", (W + 40, (H + 56) * 2 + 16), (13, 11, 9))

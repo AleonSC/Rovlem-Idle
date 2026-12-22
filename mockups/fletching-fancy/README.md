@@ -1,6 +1,7 @@
 # Fletching: the bowyer's workshop (mockup)
 
-**Not built.** Nothing in the game reads this folder.
+**Built** on 2026-12-22 at 45% (option B): `Tools/ArtGen/art/living_workshop.py`, shown by `SkillPanel.Living`. "Today" in
+the pictures is from before it (`today*.png`).
 
 The living light backdrop behind the Fletching recipes, redrawn to the detail of Sailing's places and Woodcutting's
 forest. The same room with the same props in (nearly) the same places, same sizes (432x150, upright 144x256), same 4 s loop.

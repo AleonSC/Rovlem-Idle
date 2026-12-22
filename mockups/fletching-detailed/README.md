@@ -10,4 +10,4 @@ A redesign of today's bowyer's workshop, drawn unlit, lit per pixel and dithered
 Files: `0-current-vs-detailed.png` (today on top), `fletching.gif`, `preview.html` (animated), `fletching-closeup.png`.
 Run: `python3 mockups/fletching-detailed/make.py`.
 
-Built into the game (living_workshop.py), with an upright layout of its own.
+Built into the game with an upright layout of its own, then redrawn on 2026-12-22 (`../fletching-fancy`).
