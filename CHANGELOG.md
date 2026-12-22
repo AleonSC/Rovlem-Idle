@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Buy cards (shop supplies, gear and the Trading Post): the ×1 to ×500 buttons are evenly spaced with a line between each, instead of running together
 - Skill page badge: the corner dots (level 40+) and gold corner brackets (level 80+) no longer cover the skill's name tag
 - Skill node cards, farm plots and pens have the equipment boxes' soft gradient too, a little brighter while hovered or being worked
 - The shop's tabs, section boxes and item cards have the same soft top-to-bottom gradient as the equipment boxes (Trading Post cards too)
