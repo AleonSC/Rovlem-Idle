@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, stiff_poses, stun, tree_scenes, wardrobe, wood_strip
+from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -2788,6 +2788,7 @@ def build():
     n += build_outfits()
     for area, fn in AREA_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_area_%s.png" % area))
+    pen_strip.build()  # Husbandry's animals at large in their paddocks (Art/PenStrip, from their idle clips)
     print("built %d animation strips + %d backgrounds + %d area backdrops" % (n, len(BACKGROUNDS), len(AREA_BACKGROUNDS)))
 
 

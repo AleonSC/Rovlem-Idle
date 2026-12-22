@@ -36,6 +36,7 @@ from . import farm_strip
 from . import mine_strip
 from . import fish_strip
 from . import forage_strip
+from . import pen_strip
 from . import wood_strip
 from . import forage_scenes
 from . import library
@@ -267,6 +268,7 @@ def backdrops():
     style_fx.update(wood_strip.fx())  # Woodcutting's, a forest per tree
     style_fx.update(fish_strip.fx())  # Fishing's, a water per spot
     style_fx.update(forage_strip.fx())  # Foraging's, a place per plant
+    style_fx.update(pen_strip.fx())  # Husbandry's, a place per pen (PenScene.cs)
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)

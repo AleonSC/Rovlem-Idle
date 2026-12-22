@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_pen_large_living_dawn.
+scene 960 72
+loop farmstrip_pen_large_dawn 0 0 12 1 1
+loop farmstrip_pen_large_dawn_0 158 35 12 24 24
+loop farmstrip_pen_large_dawn_1 210 36 12 24 24
+loop farmstrip_pen_large_dawn_2 264 37 12 24 24
+loop farmstrip_pen_large_dawn_3 320 4 12 24 24
+loop farmstrip_pen_large_dawn_4 365 36 12 24 24
+loop farmstrip_pen_large_dawn_5 425 37 12 24 24
+loop farmstrip_pen_large_dawn_6 525 36 12 24 24
+loop farmstrip_pen_large_dawn_7 578 37 12 24 24
+loop farmstrip_pen_large_dawn_8 677 36 12 24 24
+loop farmstrip_pen_large_dawn_9 723 37 12 24 24
+loop farmstrip_pen_large_dawn_10 771 35 12 24 24
