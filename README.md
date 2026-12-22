@@ -1084,7 +1084,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
     (`PenField.Shown`), a paddock per slot on Farming's strip (`FarmStripSky.ShowLand` "farmstrip_pen_<pen>", `art/pen_strip.py`).
     An animal plays its own strip of moves (`Art/PenStrip/<animal>`, stand, walk, eat, sleep, sad: `MOVES` there and `ActFrom` here
-    must match; `<animal>_dirt` is the mud on it, frame for frame). Tending shows you beside it with a Feed (grain from a pail),
+    must match; `<animal>_dirt` is the mud on it, frame for frame). The title screen shows the one you tend in its pen (`MenuScene`). Tending shows you beside it with a Feed (grain from a pail),
     Play (feather wand) or Groom (brush) clip (`player_feed` / `_play` / `_groom`, anim.py `CARE_VERBS`). A click on a paddock tends
     its lowest need, speeds up the one you're tending or opens an empty slot's Choose popup.
     Sailing: a dock chore shows the job on the quay (`art/sailing.py` `DOCK_CHORES`, clips as a farm chore's); a
@@ -1094,11 +1094,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate
     in your place; the whole crew lands every trip, the first hired takes the wheel). While a boat node is worked the
     backdrop scrolls past, faster on each trip's gust (`WorkScene.ScrollBackground`).
-    Mining: `MineStrip.cs` is behind the crew, and on the title screen (`MenuScene`) (`Tools/ArtGen/art/mine_strip.py`, 960x72 at 2x, the same at every hour): a still
+    Mining: `MineStrip.cs` is behind the crew, and on the title screen (`MenuScene`) (`Tools/ArtGen/art/mine_strip.py`, 960x72, close up as Woodcutting's in the work scene, the same at every hour): a still
     per rock (`MineStrip/<rockId>`, `_glow` breathing over it for ores that shine), the lanterns' flicker (`lamp`), what moves in
     every mine (`BackdropFx/minestrip`: lanterns, tunnels, drips, dust, the ore cart) and glints on the ore
-    (`minestrip_<rockId>`). Everyone is at 2x, spread evenly (`WorkScene.PlaceMiners`: a crowded phone overlaps them, every
-    other one a step back), a plate under each hired worker (you have none) with the ore, their swing and the seconds left (`SkillAction.MemberSecondsLeft`).
+    (`minestrip_<rockId>`). You're at 3x, hired workers at 2x, a plate under each hired worker (you have none) with the ore, their swing and the seconds left (`SkillAction.MemberSecondsLeft`; a crowded phone: just the ore).
     Elsewhere (profile, title screen) each rock has its own wall `bg_<rockId>` showing its ore in the stone as it really sits (copper veins gone
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in

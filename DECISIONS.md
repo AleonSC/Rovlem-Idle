@@ -46,8 +46,13 @@ Entry format:
 - Why: not given ("add a cosmetics tab to the shop and put all the current cosmetics from the appearance menu in there if they need to be bought").
 - Rejected: selling them in Appearance as well ("Shop only").
 
+## 2026-12-22: Mining's mine zoomed in too (mockups/mining-strip/6-closer.png)
+- Decision: the living mine is drawn like the other three: you at 3x in the middle, workers at 2x further back as they join.
+- Why: after the zoom of the other three, Mining was the one left zoomed out; the owner chose "Zoom in Mining too".
+- Rejected: you at the workers' size, and a phone's crew in two rows (the living mine entry below).
+
 ## 2026-12-22: Woodcutting's, Farming's and Fishing's scenes zoomed in (mockups/wood-strip/8-closer.png, farm-chores/7-closer.png, fishing-strip/8-closer.png)
-- Decision: Woodcutting's bar is drawn at the size Mining had then: you at 3x in the centre, moving over as workers are added. It keeps its places, plates and tall trees (your crown runs off the top). Mining keeps its own new mine at the workers' size (entry below).
+- Decision: Woodcutting's bar is drawn at the size Mining had then: you at 3x in the centre, moving over as workers are added. It keeps its places, plates and tall trees (your crown runs off the top).
 - Why: the owner: "its far too zoomed out. i want it to follow the other nodes like mining where it starts with you in the center and alters as workers are added".
   Then: "the issue is the same with the farming animation bar where its too zoomed out" (its chores and its plots), and "Zoom in Fishing too".
 - Rejected: the 2x view with you left of the middle, from the entry below.

@@ -48,8 +48,8 @@ namespace Lemrov.Unity.UI
     /// creeps out from cover, kneels at a lock, pries shutters or heaves a vault's wheel (<see cref="TheftVerb"/>); the mark,
     /// chest or front is "&lt;job&gt;_work" ("_rest", "_caught"), and the loot flies to the sack by the cover ("_creel").
     ///
-    /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): everyone at 2x, evenly
-    /// spread, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
+    /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
+    /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -154,12 +154,8 @@ namespace Lemrov.Unity.UI
         internal static Color TargetTint(string nodeId, Color hour) { return Glowing.Contains(nodeId) ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
         /// <summary>The shown node is a plant to pick: as tall as a tree's, with a basket to toss it into.</summary>
         bool Plant { get { return tallClip != null && creelClip != null; } }
-        /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
-        readonly int mainScale = MainScale;
         // A worker's plate width and its middle in the lane (units).
-        const int PlateHelper = 72, PlateMiddle = 32;
-        // Mining: the plates' width, how wide a miner and their rock are (2x), and how far the frame's edge is empty.
-        const int PlateMine = 92, MinerWidth = 116, MinerInset = 4;
+        const int PlateHelper = 72, PlateMiddle = 32, PlateMine = 92, PlateTimeFrom = 60; // Mining's also has the seconds, given room
 
         // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
         const float HopSeconds = 0.35f, IdleHopEvery = 5f;
@@ -209,8 +205,8 @@ namespace Lemrov.Unity.UI
                 if (mine != null)
                 {
                     Root.AddToClassList("chore-scene");
+                    Root.AddToClassList("close-scene");
                     Root.AddToClassList("mine-scene");
-                    mainScale = HelperScale;
                     Root.Add(back);
                 }
             }
@@ -403,10 +399,9 @@ namespace Lemrov.Unity.UI
             while (lanes.Count < b.Crew)
             {
                 int i = lanes.Count;
-                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? mainScale : HelperScale);
+                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? MainScale : HelperScale);
                 lanes.Add(lane);
-                if (mine != null && i % 2 == 1) stage.Insert(0, lane.Root); // on a phone these stand a step back (PlaceMiners)
-                else stage.Add(lane.Root);
+                stage.Add(lane.Root);
                 if (node != null) SetTree(lane, TreeState.Idle);
             }
             foreach (var l in lanes)
@@ -557,7 +552,6 @@ namespace Lemrov.Unity.UI
             var shown = Ship ? new List<Lane> { lanes[0] } : new List<Lane>(lanes);
             if (foremanMode && !Ship) shown[0] = foremanLane;
             int n = shown.Count;
-            if (mine != null) { PlaceMiners(shown, w); return; }
             float total = 0;
             foreach (var l in shown) total += LaneWidth(l);
             // The pet stands 34 px left of the player's lane: when the lanes are pinned to the edges (narrow portrait
@@ -569,7 +563,7 @@ namespace Lemrov.Unity.UI
             if (!fits) spare -= petRoom;
             float gap = fits ? spare / (n + 1) : spare / (n - 1);
             float x = fits ? gap : petRoom;
-            if (strip != null)
+            if (Plates)
             {
                 foreach (var l in shown) // the way to the next worker's middle (they all stand at 2x)
                 {
@@ -593,41 +587,13 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>
-        /// Mining: each lane in the middle of its even share of the strip, its plate under it. Where they don't fit (a
-        /// phone, or the pet needs room on the left) they run from edge to edge, and if they'd overlap every other miner
-        /// stands a step back, behind the rocks; the plates keep to their even shares, so they never touch.
-        /// </summary>
-        void PlaceMiners(List<Lane> shown, float w)
-        {
-            int n = shown.Count;
-            float share = w / n, step = share, x = share / 2f - PlateMiddle * HelperScale;
-            float least = petShown && petSprite.parent == shown[0].Root ? PetOverhang : -MinerInset;
-            if (n > 1 && x < least)
-            {
-                x = least;
-                step = (w - MinerWidth - 2 * MinerInset - least) / (n - 1);
-            }
-            for (int i = 0; i < n; i++)
-            {
-                var l = shown[i];
-                float left = Mathf.Round(x + i * step);
-                l.Root.EnableInClassList("lane-back", step < MinerWidth && i % 2 == 1);
-                if (l == foremanLane) { l.Root.style.left = left + PlateMiddle * HelperScale - 24 * l.Scale; continue; } // no rock
-                l.Root.style.left = left;
-                if (l.Bar == null) continue; // you have no plate
-                float width = Mathf.Floor(Mathf.Min(PlateMine, share - 6));
-                l.Bar.style.width = width;
-                l.Bar.style.left = Mathf.Round((i + 0.5f) * share - width / 2f) - left;
-            }
-        }
-
-        /// <summary>Strip mode: a worker's plate (you have none), as wide as the space to the next one allows.</summary>
+        /// <summary>Strip mode and Mining: a worker's plate (you have none), as wide as the space to the next one allows.</summary>
         void PlacePlate(Lane l, float step)
         {
             if (l.Bar == null) return;
-            float width = Mathf.Floor(Mathf.Min(PlateHelper, step - 4));
+            float width = Mathf.Floor(Mathf.Min(mine != null ? PlateMine : PlateHelper, step - 4));
             l.Bar.style.width = width;
+            if (l.BarTime != null) Ui.Show(l.BarTime, width >= PlateTimeFrom); // a crowded phone: just the ore
             l.Bar.style.left = PlateMiddle * l.Scale - Mathf.Floor(width / 2f);
         }
 
@@ -638,8 +604,8 @@ namespace Lemrov.Unity.UI
         Lane ForemanLane()
         {
             if (foremanLane != null) return foremanLane;
-            int frame = 48 * mainScale;
-            var l = new Lane { Who = "foreman", Scale = mainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
+            int frame = 48 * MainScale;
+            var l = new Lane { Who = "foreman", Scale = MainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
             l.Worker = new AnimSprite(frame, "scene-player");
             var u = game.ForemanUpgrade(skill.Id);
             if (u != null) HoverCard.Attach(l.Worker, () => new HoverRef(WikiKind.Upgrade, u.Id));
@@ -1025,7 +991,7 @@ namespace Lemrov.Unity.UI
         {
             if (!Settings.XpPopups) return;
             lane.Pops.Text("+" + Format.Whole(xp) + " xp", "scene-popup-xp-text", null, "scene-popup-xp",
-                Math.Max(0, PopAt(lane) + (strip != null ? 8 : -18)) + (lane.Logs % 3) * 10, 1.0f);
+                Math.Max(0, PopAt(lane) + (Plates ? 8 : -18)) + (lane.Logs % 3) * 10, 1.0f);
         }
 
         // ---------------- Tree state machine ----------------

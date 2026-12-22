@@ -13,3 +13,4 @@ Farming's strip (`mockups/farm-strip`) applied to Mining's crew.
 `5-built.png`: the built art (`art/mine_strip.py`), laid out with `WorkScene.PlaceMiners`' own numbers; not a game capture.
 Not drawn in 1-4: the pet, the foreman, a temp worker, streaks.
 Remake: `python3 make.py`, `node shot.js <frames folder>`, `python3 gif.py <frames folder>`.
+`6-closer.png`: the built art zoomed in like the other strips, as the owner then asked (`python3 mockups/mining-strip/closer.py` from the root).

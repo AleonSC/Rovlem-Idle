@@ -10,13 +10,16 @@ namespace Lemrov.Unity.UI
     /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, farming
     /// chores: a node with a "farmstrip_&lt;node&gt;" land) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
-    /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>); the others their still backdrop and a target that shakes.
+    /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
+    /// with the straw and its own moves (<see cref="PenScene"/>); the others their still backdrop and a target that shakes.
     /// <see cref="ProfileScreen"/> owns it; <see cref="MenuFx"/> moves the layers. Display only.
     /// </summary>
     public sealed class MenuScene
     {
         // Frames are 48 px (Tools/ArtGen/anim.py); the node is drawn 26 px into the worker's frame, as in WorkScene.
         const int Frame = 48, NodeOffset = 26;
+        /// <summary>The straw under a tended animal (Art/PenStrip): its size, and where it lies from the figure's bottom left, as in PenScene.</summary>
+        const int StrawW = 56, StrawH = 9, StrawAt = -4, StrawUp = 2;
         /// <summary>The swing takes the node's base action time, kept between these so it neither blurs nor drags.</summary>
         const float MinSwing = 1.2f, MaxSwing = 4f;
 
@@ -46,12 +49,17 @@ namespace Lemrov.Unity.UI
         readonly Layer[] layers = new Layer[2];
         int front;
         readonly AnimSprite worker, target, creel, burst;
+        readonly VisualElement straw;
 
         // The swing loop, posed as in WorkScene (WorkScene.Pose): wind up over the action time, land, the node reacts, again.
         Clip swing, nodeIdle, nodeHit, nodeWork;
         float cycle = 2f, progress, sinceImpact = 99f;
         // Strips only: the tree by cuts taken (else null), the creel by catches (else null), what flies off (else null).
         Clip tall, creelClip, burstClip;
+        // An animal being tended (else null): its strip, which care, and the clock its moves run on.
+        Clip beast;
+        int beastCare;
+        float beastClock;
         string nodeId;
         /// <summary>A plant to pick: as tall as a tree's, with a basket on your back (WorkScene.Plant).</summary>
         bool Plant { get { return tall != null && creelClip != null; } }
@@ -83,6 +91,8 @@ namespace Lemrov.Unity.UI
                 Layers[i] = l.Root;
             }
             Figure = Ui.Div("hero-figure");
+            Figure.Add(straw = Ui.Div("hero-part"));
+            straw.style.backgroundImage = new StyleBackground(Art.Load("PenStrip", "straw"));
             Figure.Add(target = new AnimSprite(Frame, "hero-part"));
             Figure.Add(worker = new AnimSprite(Frame, "hero-part"));
             Figure.Add(creel = new AnimSprite(Frame, "hero-part"));
@@ -111,7 +121,7 @@ namespace Lemrov.Unity.UI
         /// or no art.</summary>
         public bool Set(GameContent content, ProfileSummary p)
         {
-            swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = null;
+            swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = null;
             workerInFront = strip = theft = round = false;
             bool mine = false;
             Texture2D bg = null;
@@ -121,8 +131,11 @@ namespace Lemrov.Unity.UI
             if (skill != null && node != null && skill.Verb != null)
             {
                 nodeId = node.Id;
-                land = WorkScene.LandId(node);
+                if (node.Animal && p.ActivityCare >= 0 && p.ActivityCare < WorkScene.CareVerbs.Length) beast = Clip.Load("PenStrip", node.Id);
+                beastCare = p.ActivityCare;
+                land = beast != null ? PenScene.PlaceOf(node.PenTier) : WorkScene.LandId(node);
                 strip = FarmStripSky.HasLand(land) && StripFor(layers[front]) != null;
+                if (!strip) beast = null;
                 mine = !strip && MineStrip.Has(node.Id) && MineFor(layers[front]) != null;
                 bg = Art.Load("Anim", "bg_" + node.Id);
                 if (bg == null) bg = Art.Load("Anim", "bg_" + skill.Id); // not ??: Unity's null check
@@ -144,11 +157,11 @@ namespace Lemrov.Unity.UI
                 }
                 theft = strip && nodeWork != null && node.Theft != null;
                 round = theft && node.Theft.Kind != TheftKind.Pickpocket;
-                workerInFront = ship == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
-                cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)node.ActionSeconds));
+                workerInFront = ship == null && beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
+                cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
             }
             bool ok = (strip || mine || bg != null) && swing != null && nodeIdle != null;
-            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = null; strip = mine = theft = round = false; }
+            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = null; strip = mine = theft = round = false; }
             var l = layers[front];
             l.Living = strip;
             l.Mining = mine;
@@ -176,6 +189,8 @@ namespace Lemrov.Unity.UI
             burst.Drop();
             Ui.Show(burst, false);
             Ui.Show(creel, creelClip != null);
+            Ui.Show(straw, beast != null);
+            beastClock = 0f;
             FillCreel();
             if (workerInFront) target.PlaceBehind(worker); else worker.PlaceBehind(target);
             if (Plant) creel.PlaceBehind(target); else creel.PlaceBehind(burst); // the basket is on your back
@@ -220,6 +235,11 @@ namespace Lemrov.Unity.UI
                 Land();
             }
             worker.Show(swing, Math.Min(swing.Count - 1, PoseOf(swing)));
+            if (beast != null)
+            {
+                beastClock = (beastClock + dt) % 60f;
+                target.Show(beast, PenScene.TendedFrame(beastCare, progress, sinceImpact, beastClock));
+            }
             // Outside the strips what's worked shakes first, then follows the hands again.
             if (nodeWork != null && (strip || sinceImpact * WorkScene.TargetHitFps >= nodeHit.Count))
                 target.Show(nodeWork, PoseOf(nodeWork));
@@ -239,7 +259,7 @@ namespace Lemrov.Unity.UI
                 Ui.Show(burst, true);
                 burst.Play(burstClip, WorkScene.TargetHitFps, false, () => { Ui.Show(burst, false); FillCreel(); });
             }
-            if (strip && nodeWork != null || felling) return;
+            if (strip && nodeWork != null || beast != null || felling) return;
             // Trees and rocks are used up every 5th go, and come back.
             var spent = landed % WorkScene.FellEvery == 0 ? Clip.Load(nodeId + (tall != null ? "_fell" : "_deplete")) : null;
             if (spent != null)
@@ -258,7 +278,8 @@ namespace Lemrov.Unity.UI
 
         void TargetRests()
         {
-            if (Plant) target.Play(Clip.Load(nodeId + "_sway" + landed % WorkScene.FellEvery) ?? tall, WorkScene.TargetIdleFps, true);
+            if (beast != null) target.Show(beast, 0);
+            else if (Plant) target.Play(Clip.Load(nodeId + "_sway" + landed % WorkScene.FellEvery) ?? tall, WorkScene.TargetIdleFps, true);
             else if (tall != null) target.Show(tall, landed % WorkScene.FellEvery);
             else if (strip && nodeWork != null) target.Show(nodeWork, 0);
             else target.Play(nodeIdle, WorkScene.TargetIdleFps, true);
@@ -301,6 +322,10 @@ namespace Lemrov.Unity.UI
             }
             if (tall != null) Put(target, tall.Size, WorkScene.TrunkAt - WorkScene.TallTrunk);
             else Put(target, Frame, targetAt);
+            straw.style.width = StrawW * s;
+            straw.style.height = StrawH * s;
+            straw.style.left = StrawAt * s;
+            straw.style.bottom = StrawUp * s;
             Put(creel, Frame, Plant ? 0 : targetAt);
             Put(burst, Plant ? WorkScene.TossPx : Frame, Plant ? WorkScene.TossAt : targetAt);
         }

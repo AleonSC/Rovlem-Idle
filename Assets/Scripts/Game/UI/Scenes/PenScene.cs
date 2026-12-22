@@ -27,6 +27,8 @@ namespace Lemrov.Unity.UI
         static readonly int[] ActFrom = { 0, 4, 10, 18, 20 }, ActCount = { 4, 6, 8, 2, 4 };
         static readonly float[] ActFps = { 2.4f, 12f, 4f, 1f, 2.4f };
         static readonly string[] Places = { "farmstrip_pen_small", "farmstrip_pen_medium", "farmstrip_pen_large", "farmstrip_pen_breeding" };
+        /// <summary>A pen's place behind it (GameRules.PenTier).</summary>
+        internal static string PlaceOf(int penTier) { return Places[penTier]; }
         static readonly string[] Wants = { "FEED", "PLAY", "GROOM" }, Tending = { "FEEDING", "PLAYING", "GROOMING" };
         static readonly float[] Lamps = { 1f, 0.35f, 0f, 0.8f }; // per DayLight look, as the land's own (farm_strip.py LOOKS)
 
@@ -490,10 +492,7 @@ namespace Lemrov.Unity.UI
             if (tended)
             {
                 x = narrow ? 4 : 0;
-                double k = Progress;
-                int care = (int)game.TendingCare;
-                if (care == 0 && (k < 0.35 || sinceImpact < 0.4f)) act = Act.Eat;
-                else if (care == 1 && (k > 0.8 || sinceImpact < 0.2f)) act = Act.Walk; // it jumps at the feathers
+                act = TendedAct((int)game.TendingCare, Progress, sinceImpact);
             }
             else if (night) { x = narrow ? 0 : -8; act = Act.Sleep; }
             else if (sad) { x = narrow ? 0 : -6; act = Act.Sad; }
@@ -509,7 +508,7 @@ namespace Lemrov.Unity.UI
                 flip = gap > 0;
             }
             p.Placed = true;
-            int f = ActFrom[(int)act] + (int)(p.Clock * ActFps[(int)act]) % ActCount[(int)act];
+            int f = FrameOf(act, p.Clock);
             float left = Mathf.Round(slotW / 2f) + (Mathf.Round(p.X) - Body) * Scale;
             p.Animal.Show(p.Strip, f);
             p.Dirt.Show(p.Mud, f);
@@ -539,6 +538,22 @@ namespace Lemrov.Unity.UI
             if (!wish) return;
             if (p.Wish != low) Art.Set(p.BubbleIcon, CareIcon(animal, p.Wish = low));
             SceneKit.Move(p.Bubble, left + (Body - 9) * Scale - 13, 31 + Mathf.Round(1.5f * Mathf.Sin(clock * Mathf.PI)));
+        }
+
+        static int FrameOf(Act act, float clock) { return ActFrom[(int)act] + (int)(clock * ActFps[(int)act]) % ActCount[(int)act]; }
+
+        /// <summary>What an animal does while it's fed, played with or groomed.</summary>
+        static Act TendedAct(int care, double progress, float sinceImpact)
+        {
+            if (care == 0 && (progress < 0.35 || sinceImpact < 0.4f)) return Act.Eat;
+            if (care == 1 && (progress > 0.8 || sinceImpact < 0.2f)) return Act.Walk; // it jumps at the feathers
+            return Act.Stand;
+        }
+
+        /// <summary>The frame of a tended animal's strip. The title screen shows it the same way.</summary>
+        internal static int TendedFrame(int care, double progress, float sinceImpact, float clock)
+        {
+            return FrameOf(TendedAct(care, progress, sinceImpact), clock);
         }
 
         /// <summary>A happy animal's day, over and over: eats what it finds, looks round, ambles to its trough, eats, back.</summary>
