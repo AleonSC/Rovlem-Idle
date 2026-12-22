@@ -16,6 +16,11 @@ Entry format:
 - Decision: the title screen plays the same scenes as the skill pages for Woodcutting, Fishing and farming chores, instead of the older small clips that were kept for it.
 - Why: the owner noticed "the main menu still uses the old action animations for skills with updated looks".
 
+## 2026-12-22: Appearance is one window with Character and UI tabs
+- Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
+- Why: the owner asked for it after seeing the page in Unity (reasoning not given).
+- Rejected: the side-view preview and the character column beside the cosmetics.
+
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
 - Why: not given ("remove the "you" bar under the player in the animation bars").

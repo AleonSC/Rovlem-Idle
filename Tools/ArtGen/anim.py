@@ -14,7 +14,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages, each rock's wall)
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
   bglight_<skill>_<nn> (1)                     a scene every half hour of the day (Inscription's and Cooking's windows: 00..47, BAR_LIGHT), WindowLight.cs
-  player_look_<weapon> (2), player_walk (4)    the Appearance preview, the Home's hero walking (empty-handed, facing right)
+  player_look_none (2), player_walk (4)    the Home's hero standing and walking (empty-handed, facing right)
   player_fight_body/_<style>_arm, gear_<item>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw
 
 import artgen
 from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, stiff_poses, stun, tree_scenes, wardrobe, wood_strip
-from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip
+from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
 F = 48  # frame size
@@ -1778,22 +1778,6 @@ def player_strips():
         yield name, frames
 
 
-def look_pose(weapon, bob):
-    """The Appearance preview (side view, idle): the player holding the picked look weapon (art/look_weapons.py)."""
-    if weapon == "none":
-        return resting_pose(bob)
-    body = player_pose(0, bob, "player", None, "steal", arm=False)
-    skin, cloth = hexc(LOOKS["player"]["skin"]), hexc(LOOKS["player"]["cloth"])
-
-    def draw(c):
-        body(c)
-        if weapon == "sword":
-            kite_shield("#b9c2cf", face="#94623a", boss="#d6a83c")(c, bob / F, 7)
-        x, y = look_weapons.side(c, weapon, bob)
-        arms.arm(c, [(x - 0.1, y), (x, y)], skin, cloth)
-    return draw
-
-
 def resting_pose(bob, swing=0.0):
     """Empty-handed, both hands at the hips (swing: the walk, radians forward)."""
     body = player_pose(0, bob, "player", None, "steal", arm=False)
@@ -1805,8 +1789,8 @@ def resting_pose(bob, swing=0.0):
 
 
 def look_clips():
-    """player_look_<weapon> (2 frames, bob): the Appearance preview per look weapon. Also player_walk (walk_clips)."""
-    clips = {"player_look_" + w: [render48(look_pose(w, bob)) for bob in (0, 1)] for w in wardrobe.WEAPONS}
+    """player_look_none (2 frames, bob): standing empty-handed (the Home's hero). Also player_walk (walk_clips)."""
+    clips = {"player_look_none": [render48(resting_pose(bob)) for bob in (0, 1)]}
     clips.update(walk_clips())
     return clips
 

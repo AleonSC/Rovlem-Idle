@@ -941,22 +941,22 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   action time, XP and XP/h, proficiency, double/keep chances, needs and gives, gold/h. Skills, monsters, pets,
   upgrades, quests and topics (Gathering, Processing, Combat, Proficiency) have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
-- Appearance layout (`AppearancePanel.cs`, compact): landscape has the character customizer as a column on the left
-  and the cosmetics on the right: a tab per `CosmeticSlot` (with owned/total), a grid of small tiles (preview, name,
-  Equipped / Owned / price; click to pick) and one detail bar with the picked tile's description and Buy / Equip.
-  Banner style: both are `Banner.Card`s; the customizer has the hero portrait (look + total level) and the name on a
-  plank, a section per part and a `.seg` weapon toggle of icons; the tabs are one sideways-scrolling line; Buy / Equip is a
-  ribbon. Colours: a box per wheel, presets as tiles of their four colours, in a `Carousel`.
-  Portrait (`SetPortrait`) moves the customizer into the card as a first "Character" tab; wheels and presets go two
-  by two (wheels big enough to drag with a thumb) and the detail bar's ribbon goes full width under the text.
-- Character customizer (`AppearancePanel.CharacterCard`): a free colour per `LookPart` (Skin,
+- Appearance layout (`AppearancePanel.cs`): one `Banner.Card` with two page tabs, Character (always what the page opens
+  on) and UI. Character: the hero (the front portrait, `Characters/player`, which `PlayerLook` keeps in the worn look;
+  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles and a `.seg` of weapon
+  icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
+  line), a grid of small tiles (preview, name, Equipped / Owned / price; click to pick) and one detail bar with the picked
+  tile's description and Buy / Equip (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
+  `Carousel`. Portrait is USS only: the character page stacks and scrolls, wheels and presets go two by two (wheels big
+  enough to drag with a thumb) and the detail bar's ribbon goes full width under the text.
+- Character customizer (`AppearancePanel.CharacterEditor`): a free colour per `LookPart` (Skin,
   Tunic, Helm, Trousers, Glow, Blade) from `CharacterLooks` (`Core/Cosmetics/CharacterLook.cs`; option 0 = the colours the art is drawn
   in). `Game.SetLook` / `LookOf` / `ResetLook`; saved as `"look"` (part → option id, additive). `PlayerLook` (`Fx/`)
   recolours every player sprite (`Anim/player_*`, `Characters/player`) at runtime: `Art.Load` hands out a copy, and each
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
-- Outfits (same card, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
+- Outfits (same page, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
   Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
   ArtGen `art/outfit_art.py` holds each as pixel rows, front and side (letters = shades of the part colours, plus fixed
   trims); `anim.build_outfits` redraws every player clip and the portrait per
@@ -977,12 +977,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   pixels of those two colours) when it paints it, and `PlayerLook.Pulse` (called from `UiRoot.Update`, ~15 times a
   second, unscaled time) scales their alpha 0.55-1.35x over a 1.8 s sine. `CharacterLook.Shows(part)` decides which colour rows show (Glow with those outfits,
   Blade while the Blade is held).
-- Look weapon (same card): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
+- Look weapon (same page): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
   `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive), picked from icons (`Ui/look_weapon_<id>`,
   `look_weapons.ICONS`). ArtGen `art/look_weapons.py` holds each as pixel rows, used by all three. Look only: the portrait
-  (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `look_weapons.front`) and the Appearance preview clip
-  (`Anim/player_look_<weapon>`); combat still shows the real gear. The character card is kept at least as tall as the
-  column (`AppearancePanel.MatchHeights`) so it lines up with the cosmetics card.
+  (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
+  shows the real gear.
 - Title screen looks: `ProfileSummary.Look` (copied on save, stored in the profile index as `"look"`; an older index
   reads it from the profile once) draws each slot's portrait in its own profile's look (`PlayerLook.Portrait(id, look)`,
   a copy per profile that `Apply` leaves alone). The large adventurer and its scene follow the selected profile

@@ -338,14 +338,21 @@
 .cursor-fx-cursor_comet { color: var(--neon-cyan-pale); border-left-color: var(--neon-cyan); }
 
 /* ---------------- Appearance (AppearancePanel.cs) ----------------
-   Banner style (banner.uss): the character card (.appear-side) left of the cosmetics card (.appear-main: a line of
-   tabs on a gold rule, tile grid, detail bar). Portrait: the character card moves into the main card as the Character
-   tab. Boxes inside the cards: square, --border on --panel-2, the picked one gold with a ◆ (Banner.Diamond). */
-.appear-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 16px; }
-.appear-side { width: 300px; flex-shrink: 0; flex-grow: 0; margin-right: 18px; }
-.appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 16px 18px 18px 18px; margin-top: 40px; }
+   Banner style (banner.uss): one card (.appear-main) with two page tabs on a gold rule. Character: the hero beside the
+   colours, outfits and weapon. UI: a line of slot tabs, tile grid, detail bar. Boxes inside the card: square, --border
+   on --panel-2, the picked one gold with a ◆ (Banner.Diamond). */
+.appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; min-height: 0; padding: 16px 18px 18px 18px; margin-bottom: 16px; }
+.appear-pages {
+    flex-direction: row; flex-shrink: 0; margin-bottom: 14px; border-bottom-width: 2px; border-color: var(--gold-dark);
+}
+.appear-page-tab {
+    width: 200px; height: 42px; margin: 0 6px 0 0; border-radius: 0; border-bottom-width: 0;
+    font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.appear-char-page { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.appear-ui-page { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .appear-tabs {
-    flex-shrink: 0; margin-bottom: 14px; border-bottom-width: 2px; border-color: var(--gold-dark);
+    flex-shrink: 0; margin-bottom: 14px; border-bottom-width: 1px; border-color: var(--border);
 }
 .appear-tab-scroll { height: 38px; flex-grow: 0; }
 .appear-tab-scroll .appear-tab { flex-shrink: 0; }
@@ -419,37 +426,38 @@
 .cosmetic-tile .cursor-swatch { width: 40px; height: 40px; }
 .cosmetic-tile .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 8px; font-size: 11px; }
 
-/* Character card (AppearancePanel.CharacterCard): the hero portrait juts above the card's top edge (the card's top
-   margin leaves it room inside the column), the name on a plank, a ◆ rule, then a section per part. */
-/* Sized so the whole card fits the column without scrolling on a 16:9 screen: a 104 px portrait, tight rules and rows,
-   every colour row on one line (12 swatches of 20 + 2 px fit the 274 px inside) and the outfits two rows of four. */
-/* 40 = the 26 px the portrait juts above the card + 14 px for its level tag (the column clips above its top). */
-.char-card { margin-top: 40px; padding: 0 12px 12px 12px; }
-.char-hero { align-items: center; margin-top: -26px; }
-.char-portrait { width: 104px; height: 104px; margin-top: 0; background-color: var(--bg-deep); } /* .char-card's margin holds the tag */
-.char-plank { margin-top: -10px; min-width: 150px; }
-.char-rule { margin: 8px 0 8px 0; }
-.char-row { margin-bottom: 6px; }
-.char-row > .banner-section { margin-bottom: 5px; }
+/* Character page (AppearancePanel.CharacterEditor): the hero (a 256 px portrait = the art at 8x, the name on a plank,
+   Random and Reset) left, the sections right: colour rows two across, outfit tiles (art at 3x), weapon icons (2x). */
+.char-editor { flex-direction: row; align-items: flex-start; }
+.char-hero { width: 280px; margin-right: 28px; flex-shrink: 0; align-items: center; }
+.char-portrait { width: 268px; height: 268px; background-color: var(--bg-deep); }
+.char-portrait > .framed-portrait-sprite { width: 256px; height: 256px; }
+.char-plank { margin-top: -10px; min-width: 200px; }
+.char-buttons { flex-direction: row; justify-content: center; margin-top: 14px; }
+.char-buttons .btn { margin: 0 5px; padding: 6px 22px; }
+.char-parts { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.char-colors { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.char-row { margin-bottom: 14px; }
+.char-color-row { width: 48%; }
 .char-swatches { flex-direction: row; flex-wrap: wrap; }
 .char-swatch {
-    width: 20px; height: 20px; margin: 0 2px 2px 0;
+    width: 28px; height: 28px; margin: 0 4px 4px 0;
     border-width: 1px; border-color: var(--border-dark);
 }
 .char-swatch:hover { border-color: var(--border-light); }
 .char-swatch.picked { border-width: 2px; border-color: var(--gold-bright); }
-/* Outfits: a tile per shape, the portrait wearing it. Four 66 px tiles (64 px art and the edge) fit the 274 px inside. */
-.char-outfits { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+/* Outfits: a tile per shape, the portrait wearing it. */
+.char-outfits { flex-direction: row; flex-wrap: wrap; }
 .char-outfit {
-    margin-bottom: 4px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+    padding: 4px; margin: 0 8px 8px 0; align-items: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
+.char-outfit-art { width: 96px; height: 96px; }
 .char-outfit:hover { border-color: var(--border-light); }
 .char-outfit.picked { border-color: var(--gold); background-color: var(--panel-active); }
 /* Look weapon: a .seg toggle of icons (Art/Ui/look_weapon_*) on one line. */
-.char-weapons { flex-wrap: wrap; }
-.char-weapon { flex-grow: 1; padding: 2px; align-items: center; justify-content: center; }
-.char-buttons { flex-direction: row; justify-content: space-between; margin-top: 4px; }
-.char-buttons .btn { margin: 0; }
+.char-weapon { flex-grow: 1; flex-basis: 0; padding: 4px 2px; align-items: center; justify-content: center; }
+.char-weapon-art { width: 64px; height: 64px; }
 
 /* Colour scheme (AppearancePanel.ColorsCard): a box per part (title, state tag, the wheel; ColorWheel.cs draws the
    cells, `color` is its marker), then preset tiles (a strip of their four colours) with Default. */
@@ -481,25 +489,25 @@
 .preset-cell { flex-grow: 1; }
 .preset-name { padding: 0; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Portrait: one column. The character card is the Character tab's page inside the main card (no edges, no jut). */
-.portrait .appear-body { flex-direction: column; margin-bottom: 0; }
-.portrait .appear-side { width: auto; margin-right: 0; flex-grow: 1; }
-.portrait .appear-main { padding: 12px; margin-top: 0; }
+/* Portrait: the character page is one column, the hero (art at 4x) on top. */
+.portrait .appear-main { padding: 12px; margin-bottom: 0; }
+.portrait .appear-page-tab { width: auto; flex-grow: 1; flex-basis: 0; margin: 0 2px; }
 .portrait .appear-tabs { margin-bottom: 12px; }
 .portrait .appear-tab-scroll { height: 34px; }
 .portrait .appear-tab { padding: 6px 11px; font-size: 13px; }
 .portrait .appear-tab-count { margin-left: 6px; }
-.portrait .appear-main .char-card { margin-top: 0; padding: 16px 2px 0 2px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
-.portrait .appear-main .char-card > .banner-card-frame { display: none; }
-.portrait .char-hero { margin-top: 0; }
-.portrait .char-portrait { width: 112px; height: 112px; }
+.portrait .char-editor { flex-direction: column; align-items: stretch; }
+.portrait .char-hero { width: auto; margin: 0 0 14px 0; }
+.portrait .char-portrait { width: 140px; height: 140px; }
+.portrait .char-portrait > .framed-portrait-sprite { width: 128px; height: 128px; }
+.portrait .char-parts { flex-grow: 0; flex-shrink: 0; flex-basis: auto; }
+.portrait .char-color-row { width: 100%; }
 .portrait .char-swatch { width: 30px; height: 30px; margin: 0 7px 7px 0; }
-.portrait .char-rule { margin: 14px 0 14px 0; } /* the phone tab scrolls: keep its roomier spacing */
 .portrait .char-row { margin-bottom: 12px; }
-.portrait .char-row > .banner-section { margin-bottom: 8px; }
-.portrait .char-outfits { justify-content: flex-start; }
-.portrait .char-outfit { margin: 0 2% 8px 0; width: 23%; align-items: center; }
+.portrait .char-outfit { margin: 0 2% 8px 0; width: 23%; padding: 0; }
+.portrait .char-outfit-art { width: 64px; height: 64px; }
 .portrait .char-weapon { padding: 6px 2px; }
+.portrait .char-weapon-art { width: 32px; height: 32px; }
 .portrait .char-buttons .btn { padding: 8px 18px; font-size: 14px; }
 .portrait .cosmetic-tile { width: 31%; margin-right: 2%; }
 .portrait .cosmetic-tile .bg-swatch { width: 90%; }
