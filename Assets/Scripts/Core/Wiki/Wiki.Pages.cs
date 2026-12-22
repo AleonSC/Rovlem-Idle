@@ -97,6 +97,9 @@ namespace Lemrov
                 : it.Equip != null ? it.Name + " is gear you can wear in combat (" + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot)."
                 : it.Name + " is " + Format.Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : it.Stature > 0 ? ": a tea you drink while thieving to restore Stature." : ".");
 
+            p.Flavour = it.Description;
+            p.PlainSummary = it.Id != ItemIds.Coins && it.Outfit == null && it.Glove == null && it.HeldTool == null && it.Id != Burning.RingId
+                && it.Jewel == null && it.Stealth <= 0 && it.Equip == null && it.Heal <= 0 && it.Stature <= 0;
             var o = p.NewSection("Overview");
             o.Add("Category", it.Category.ToString());
             if (it.Category != ItemCategory.Currency) o.Add("Sells for", it.SellValue + "g each");
@@ -510,6 +513,8 @@ namespace Lemrov
             var ss = st.Skill(n.SkillId);
             int m = ss.ProficiencyLevel(n.Id);
             p.Summary = (n.Inputs.Count > 0 ? "A " + s.Name + " recipe." : "A " + s.Name + " node.") + " Every action gives XP and proficiency for this " + (n.Inputs.Count > 0 ? "recipe." : "node.");
+            p.Flavour = n.Description;
+            p.PlainSummary = !n.Plot && !n.Animal && n.Theft == null;
             // Skill, level needed and xp per action sit in a row of chips under the name, not in Overview.
             bool ok = ss.Level >= n.LevelRequired;
             p.Chips.Add(new WikiChip(null, s.Name, 0, Find(WikiKind.Skill, s.Id)));
@@ -642,6 +647,8 @@ namespace Lemrov
             var st = g.State;
             var area = c.AreaOf(m.Id);
             p.Summary = m.Name + " is a monster you can fight in Combat" + (area != null ? ", in the " + area.Name + "." : ".");
+            p.Flavour = m.Description;
+            p.PlainSummary = true;
             var o = p.NewSection("Stats");
             if (area != null)
             {
@@ -724,7 +731,8 @@ namespace Lemrov
         {
             var st = g.State;
             var s = c.Skill(pet.SkillId);
-            p.Summary = pet.Flavour;
+            p.Summary = p.Flavour = pet.Flavour;
+            p.PlainSummary = true;
             var o = p.NewSection("Overview");
             o.Add("Skill", s != null ? s.Name : pet.SkillId, Find(WikiKind.Skill, pet.SkillId));
             PetRecord rec;

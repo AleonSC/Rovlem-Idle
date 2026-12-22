@@ -206,8 +206,6 @@
 .portrait .set-row { min-height: 48px; }
 .portrait .set-tab { padding: 7px 11px; font-size: 13px; }
 .portrait .volume-seg { width: 16px; margin-right: 4px; }
-/* Wiki search: the placeholder stops before Clear instead of running under it. */
-.portrait .wiki-placeholder { right: 72px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Sort and file chips: phone-sized touch targets (the sideways strips grow to hold them). */
 .portrait .bank-sort-scroll, .portrait .sell-sort-scroll { height: 40px; }
 .portrait .bank-sort .chip, .portrait .bank-file-row .chip { min-height: 34px; padding-top: 7px; padding-bottom: 7px; }
@@ -219,7 +217,6 @@
 .portrait .exchange-info { width: auto; flex-grow: 1; flex-shrink: 1; }
 .portrait .exchange-chart { height: 150px; }
 /* Short portrait screens: shorter fixed blocks so the main content keeps room. */
-.portrait.short-screen .wiki-results-col { height: 120px; }
 .portrait.short-screen .exchange-chart { height: 110px; }
 /* Skill panels: the fixed blocks above the list never squash (the scene is absolute art). */
 .portrait .skill-panel > .work-scene, .portrait .skill-panel > .panel-header { flex-shrink: 0; }
@@ -419,7 +416,7 @@
 .mine-lamp { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 .rite-light { -unity-background-scale-mode: stretch-to-fill; } /* Devotion's fire on what's round it (RiteFx.cs) */
 
-/* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
+/* ---- The top-bar wiki search (the wiki itself: wiki.uss) ---- */
 /* Square and dark with a --border-light edge; the text field inside drops its own box. */
 .top-search {
     flex-direction: row; align-items: center; width: 260px; height: 38px; padding: 0 4px 0 12px; /* = the bank's item panel, edges lined up */
@@ -433,17 +430,11 @@
     --unity-cursor-color: var(--gold-bright); --unity-selection-color: var(--gold-dark); /* gold caret, as the wiki's */
 }
 
-/* Wiki (WikiPanel.cs), in the banner kit: a square search box, kind filter chips, results as a grid of square tiles
-   (the open one gold), the page on a slim banner card as tall as its content (art in a gold frame, square chips,
-   kit section titles, plain facts as tiles, linked rows). */
+/* The square search box of the Changelog popup (the wiki's own is drawn on its page, wiki.uss). */
 .wiki-search {
     flex-direction: row; align-items: center; height: 44px; padding: 0 6px 0 10px; margin-bottom: 12px; flex-shrink: 0;
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
 }
-.wiki-filters { flex-shrink: 0; margin-bottom: 8px; }
-.wiki-filter { border-radius: 0; padding: 3px 10px; }
-.wiki-filter .chip-label { margin-left: 0; font-size: 12px; -unity-font-style: bold; }
-.wiki-filter .wiki-filter-count { margin-left: 5px; font-size: 10px; color: var(--text-dim); }
 .wiki-search:hover { border-color: var(--gold); }
 .wiki-search-icon { width: 24px; height: 24px; }
 .wiki-search-field { flex-grow: 1; margin: 0 8px; font-size: 16px; }
@@ -452,84 +443,6 @@
     /* A gold caret while typing (the default one is dark and vanishes on the dark box). */
     --unity-cursor-color: var(--gold-bright); --unity-selection-color: var(--gold-dark);
 }
-.wiki-placeholder { position: absolute; left: 50px; top: 12px; color: var(--text-dim); font-size: 15px; -unity-font-style: italic; }
-.wiki-split { flex-grow: 1; flex-direction: row; }
-.wiki-results-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.wiki-count { margin: 0 0 8px 0; }
-.wiki-results { flex-direction: row; flex-wrap: wrap; }
-.wiki-none { width: 100%; }
-.wiki-result {
-    width: 32.6%; margin: 0 0.7% 6px 0;
-    flex-direction: row; align-items: center; padding: 5px 8px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
-}
-.wiki-result:hover { border-color: var(--gold-dark); }
-.wiki-result.selected { background-color: var(--panel-3); border-color: var(--gold); }
-/* No page open: four to a row. */
-.wiki-split.wiki-empty .wiki-result { width: 24.25%; margin-right: 0.75%; }
-.wiki-result-well { width: 34px; height: 34px; }
-.wiki-result-well > .banner-well-sprite { width: 28px; height: 28px; }
-.wiki-result .header-col { margin-left: 8px; flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.wiki-result-name { font-size: 13px; -unity-font-style: bold; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wiki-kind { margin-left: 6px; }
-.wiki-page-card { width: 360px; flex-shrink: 0; align-self: flex-start; max-height: 100%; margin: 0 0 20px 16px; padding: 14px 16px; }
-.wiki-split.wiki-empty .wiki-page-card { display: none; }
-.wiki-page-scroll { flex-shrink: 1; }
-.wiki-tiles { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
-.wiki-tile {
-    width: 49%; margin-bottom: 6px; padding: 6px 9px;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 0;
-}
-.wiki-tile.wide { width: 100%; }
-.wiki-tile-label { font-size: 9px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); white-space: normal; }
-.wiki-tile-value { font-size: 18px; -unity-font-style: bold; color: var(--text); margin-top: 2px; white-space: normal; }
-.wiki-tile.wide .wiki-tile-value { font-size: 14px; }
-.wiki-tile-base { font-size: 10px; color: var(--text-dim); }
-.wiki-back { align-self: flex-start; margin-bottom: 10px; }
-.wiki-close { position: absolute; top: 10px; right: 10px; }
-.wiki-page-head { align-items: center; margin-bottom: 10px; padding-right: 36px; }
-.wiki-page-head .h1 { font-size: 22px; white-space: normal; }
-.wiki-page-frame { width: 56px; height: 56px; }
-.wiki-page-frame > .banner-frame-sprite { width: 44px; height: 44px; }
-.wiki-page-head .header-col { margin-left: 14px; }
-.wiki-summary { white-space: normal; color: var(--text-dim); margin: 4px 0 10px 0; font-size: 13px; }
-.wiki-rule { margin: 4px 0 4px 0; }
-.wiki-section { margin: 14px 0 4px 0; }
-.wiki-line {
-    flex-direction: row; align-items: center; min-height: 36px; padding: 3px 8px; border-radius: 0;
-    border-bottom-width: 1px; border-color: var(--border-dark);
-}
-.wiki-line-well { width: 32px; height: 32px; margin-right: 10px; }
-.wiki-line-well > .banner-well-sprite { width: 24px; height: 24px; }
-.wiki-line .wiki-icon-space { margin-right: 10px; }
-.wiki-icon-space { width: 32px; height: 1px; flex-shrink: 0; }
-.wiki-base-line { min-height: 22px; margin-top: -4px; padding-top: 0; border-bottom-width: 0; }
-.wiki-base-line .wiki-label { padding-left: 12px; font-size: 12px; }
-.wiki-base-line .wiki-value { color: var(--text-dim); font-size: 12px; }
-.wiki-chips { flex-direction: row; flex-wrap: wrap; margin: 2px 0 6px 0; }
-.wiki-chip {
-    flex-direction: row; align-items: center; height: 28px; padding: 0 10px 0 6px; margin: 0 6px 6px 0;
-    border-radius: 0; background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark);
-}
-.wiki-chip-icon { width: 18px; height: 18px; margin-right: 6px; }
-.wiki-chip-text { font-size: 13px; -unity-font-style: bold; color: var(--text); }
-.wiki-chip-link .wiki-chip-text { color: var(--gold-bright); }
-.wiki-chip-link:hover { border-color: var(--gold); background-color: var(--panel-3); }
-.wiki-chip .wiki-chevron { margin-left: 4px; }
-.wiki-label { width: 40%; color: var(--text-dim); white-space: normal; }
-.wiki-value { flex-grow: 1; flex-shrink: 1; color: var(--text); white-space: normal; }
-.wiki-link .wiki-label { color: var(--gold-bright); }
-.wiki-link:hover { background-color: var(--panel-2); }
-.wiki-chevron {
-    width: 8px; height: 12px; margin-left: 6px; flex-shrink: 0;
-    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold);
-}
-.portrait .wiki-split { flex-direction: column; }
-.portrait .wiki-results-col { width: auto; height: 220px; flex-grow: 0; margin: 0 0 8px 0; }
-.portrait .wiki-result, .portrait .wiki-split.wiki-empty .wiki-result { width: 100%; margin-right: 0; }
-.portrait .wiki-page-card { width: auto; align-self: stretch; flex-grow: 1; flex-shrink: 1; margin: 0 0 20px 0; }
-/* Nothing open yet: the list takes the whole height and the empty page card hides. */
-.portrait .wiki-split.wiki-empty .wiki-results-col { height: auto; flex-grow: 1; margin-bottom: 12px; }
 
 /* Item names that open the wiki (WikiLinks.cs): gold underline on hover. */
 .wiki-name { border-bottom-width: 1px; border-color: rgba(0, 0, 0, 0); transition-property: color, border-color; transition-duration: 0.1s; }

@@ -1,6 +1,6 @@
 # Wiki as an open book
 
-Status: shown to the owner, waiting for a pick.
+Status: approved and built (`WikiPanel`, `wiki.uss`, art in `Tools/ArtGen/art/book.py`).
 
 - `1-desktop.png`: the list on the left page (search, rows with dotted leaders, pages that turn), the entry on the
   right page (picture, facts, description, what it gives). The kind filters are bookmark tabs on the left edge.

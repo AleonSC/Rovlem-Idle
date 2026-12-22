@@ -391,6 +391,36 @@ static partial class Tests
         Check(w.Search("", 5000, WikiKind.Pet).Count == content.PetList.Count && w.Count(WikiKind.Pet) == content.PetList.Count, "kind filter: every pet, counted");
     }
 
+    static void WikiBookPages()
+    {
+        var w = new Wiki(content);
+        var g = NewGame();
+        // The flavour line stands in for a summary that only repeats the page; rules worth reading stay.
+        var rock = w.Page(w.Find(WikiKind.Node, "rock_copper"), g);
+        Check(rock.Flavour == Descriptions.For("rock_copper") && rock.Rules == null && rock.Summary != null, "plain node: flavour only");
+        var guard = w.Page(w.Find(WikiKind.Node, "npc_guard"), g);
+        Check(guard.Flavour != null && guard.Rules == guard.Summary, "thieving keeps its rules");
+        Check(w.Page(w.Find(WikiKind.Skill, "mining"), g).Rules != null, "a skill page keeps its rules");
+        Check(w.Page(w.Find(WikiKind.Pet, "pet_mining"), g).Rules == null, "a pet's flavour isn't printed twice");
+        var helm = w.Page(w.Find(WikiKind.Item, "copper_helmet"), g);
+        Check(helm.Rules != null, "gear keeps its rules");
+        // Every entry says something, and the place behind its picture has a backdrop.
+        foreach (var e in w.Entries)
+        {
+            var p = w.Page(e, g);
+            Check(!string.IsNullOrEmpty(p.Flavour) || !string.IsNullOrEmpty(p.Rules), "text for " + e.Kind + " " + e.Id);
+            string skill, area;
+            w.Place(e, out skill, out area);
+            Check(skill == null || File.Exists("Assets/Resources/Art/Backdrops/" + skill + ".png"), "backdrop of " + skill + " for " + e.Id);
+            Check(area == null || File.Exists("Assets/Resources/Art/CombatBackdrops/" + area + ".png"), "backdrop of area " + area + " for " + e.Id);
+        }
+        string sk, ar;
+        w.Place(w.Find(WikiKind.Node, "rock_copper"), out sk, out ar);
+        Check(sk == "mining" && ar == null, "a rock is pictured in the mine");
+        w.Place(w.Find(WikiKind.Monster, "goblin"), out sk, out ar);
+        Check(sk == null && ar == content.AreaOf("goblin").Id, "a monster is pictured in its area");
+    }
+
     static void WikiNewSources()
     {
         var w = new Wiki(content);

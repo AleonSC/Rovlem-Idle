@@ -1,0 +1,154 @@
+/* The wiki (WikiPanel.cs): an open book. Two leaves with the art behind them (Tools/ArtGen book.py at 3x, 9-sliced, the
+   middles tiled so the grain repeats), bookmark tabs over the cover's left edge, the WIKI plank over the top. Dark ink on
+   paper, so nothing here uses the dark panels' text colours. Portrait at the end: one leaf at a time. */
+.wiki-book { flex-grow: 1; flex-basis: 0; flex-direction: row; margin: 20px 0 14px 104px; }
+.wiki-title { position: absolute; top: 0; left: 50%; min-width: 0; width: 260px; height: 44px; margin-left: -78px; } /* centred on the book, not the panel */
+.wiki-title > .wood-plank-text { font-size: 20px; }
+.wiki-leaf {
+    width: 50%; flex-shrink: 0; padding: 44px 36px 50px 36px; color: var(--book-ink);
+    -unity-slice-top: 14; -unity-slice-bottom: 16; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.wiki-leaf-list { background-image: resource("Art/Ui/book_left"); -unity-slice-left: 14; -unity-slice-right: 26; padding-left: 46px; }
+.wiki-leaf-entry { background-image: resource("Art/Ui/book_right"); -unity-slice-left: 26; -unity-slice-right: 14; padding-right: 46px; }
+
+/* Bookmark tabs: cloth per kind; the picked one is paper and runs onto the page. */
+.wiki-tabs { position: absolute; left: 0; top: 74px; bottom: 60px; width: 140px; }
+.wiki-tab {
+    flex-direction: row; align-items: center; width: 106px; height: 46px; margin: 0 0 7px 10px; padding-left: 7px;
+    border-width: 2px; border-right-width: 0; border-color: var(--book-tab-edge);
+}
+.wiki-tab-icon { width: 22px; height: 22px; margin-right: 5px; }
+.wiki-tab-text { font-size: 12px; -unity-font-style: bold; color: var(--book-tab-text); }
+.wiki-tab:hover { margin-left: 4px; width: 112px; }
+.wiki-tab-all { background-color: var(--book-tab-all); }
+.wiki-tab-item { background-color: var(--book-tab-item); }
+.wiki-tab-skill { background-color: var(--book-tab-skill); }
+.wiki-tab-node { background-color: var(--book-tab-node); }
+.wiki-tab-monster { background-color: var(--book-tab-monster); }
+.wiki-tab-pet { background-color: var(--book-tab-pet); }
+.wiki-tab-upgrade { background-color: var(--book-tab-upgrade); }
+.wiki-tab-quest { background-color: var(--book-tab-quest); }
+.wiki-tab-topic { background-color: var(--book-tab-topic); }
+.wiki-tab.selected { width: 130px; margin-left: 0; padding-left: 12px; background-color: var(--book-paper); border-color: var(--book-ink-soft); }
+.wiki-tab.selected > .wiki-tab-text { color: var(--book-red); }
+
+/* The left page: search, heading, rows, page turner. */
+.wiki-find {
+    flex-direction: row; align-items: center; height: 38px; padding: 0 4px 0 10px; flex-shrink: 0;
+    background-color: var(--book-light); border-width: 1px; border-color: var(--book-ink-soft);
+}
+.wiki-find:hover { border-color: var(--book-red); }
+.wiki-find-icon { width: 22px; height: 22px; }
+.wiki-find-field { flex-grow: 1; margin: 0 6px; font-size: 15px; }
+.wiki-find-field .unity-base-text-field__input, .wiki-find-field .unity-text-field__input {
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; color: var(--book-ink);
+    --unity-cursor-color: var(--book-ink); --unity-selection-color: var(--book-line);
+}
+.wiki-placeholder { position: absolute; left: 44px; top: 9px; right: 8px; color: var(--book-ink-soft); font-size: 14px; -unity-font-style: italic; white-space: nowrap; overflow: hidden; }
+.wiki-heading { flex-direction: row; align-items: center; margin: 14px 0 8px 0; flex-shrink: 0; }
+.wiki-heading-text { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--book-red); flex-shrink: 1; white-space: normal; }
+.wiki-count { margin-left: 8px; font-size: 12px; color: var(--book-ink-soft); }
+.wiki-heading-line { flex-grow: 1; min-width: 20px; height: 1px; margin-left: 10px; background-color: var(--book-line); }
+.wiki-results { flex-grow: 1; flex-basis: 0; overflow: hidden; margin-left: -6px; padding-left: 6px; } /* room for the picked row's mark */
+.wiki-none { margin: 40px 20px; font-size: 14px; -unity-font-style: italic; color: var(--book-ink-soft); white-space: normal; -unity-text-align: middle-center; }
+/* WikiPanel.RowHeight counts on these heights. */
+.wiki-result {
+    flex-direction: row; align-items: center; height: 42px; flex-shrink: 0; padding: 0 9px 0 5px;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0); border-bottom-color: var(--book-rule);
+}
+.wiki-result:hover { background-color: var(--book-light); }
+.wiki-result.selected { background-color: var(--book-light); border-color: var(--book-red); }
+.wiki-result-mark { display: none; position: absolute; left: -5px; top: 16px; width: 8px; height: 8px; rotate: 45deg; background-color: var(--book-red); }
+.wiki-result.selected > .wiki-result-mark { display: flex; }
+.wiki-result-name { margin-left: 9px; font-size: 14px; -unity-font-style: bold; color: var(--book-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; max-width: 72%; }
+.wiki-result.selected > .wiki-result-name { color: var(--book-red); }
+.wiki-result-dots {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 12px; height: 2px; margin: 8px 9px 0 9px;
+    background-image: resource("Art/Ui/book_dots"); background-repeat: repeat-x; background-size: 4px 2px;
+}
+.wiki-result-sub { font-size: 12px; -unity-font-style: bold; color: var(--book-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+.wiki-turn { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 8px; flex-shrink: 0; }
+.wiki-page-count { font-size: 12px; -unity-font-style: bold; color: var(--book-ink-soft); }
+.wiki-btn { flex-direction: row; align-items: center; height: 30px; padding: 0 10px; border-width: 1px; border-color: var(--book-line); flex-shrink: 0; }
+.wiki-btn:hover { background-color: var(--book-light); border-color: var(--book-red); }
+.wiki-btn:disabled { opacity: 0.4; }
+.wiki-btn-text { font-size: 12px; -unity-font-style: bold; color: var(--book-ink); }
+.wiki-btn > .wiki-chevron { margin: 0 6px 0 0; }
+.wiki-btn > .wiki-chevron.after { margin: 0 0 0 6px; }
+.wiki-clear { height: 28px; border-width: 0; }
+.wiki-chevron {
+    width: 8px; height: 12px; flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--book-ink);
+}
+
+/* The right page: the entry, scrolling when it's long. */
+.wiki-entry-nav { display: none; flex-direction: row; margin-bottom: 10px; flex-shrink: 0; }
+.has-history > .wiki-leaf-entry > .wiki-entry-nav { display: flex; }
+.wiki-to-list { display: none; margin-right: 8px; }
+.wiki-page-scroll { flex-basis: 0; }
+.wiki-page { padding-bottom: 12px; }
+.wiki-page-scroll > .carousel-fade { -unity-background-image-tint-color: var(--book-paper); }
+.wiki-page-scroll > .carousel-chevron:hover { background-color: var(--book-paper); border-color: var(--book-red); }
+.wiki-page-scroll > .carousel-chevron > .chevron-icon { -unity-background-image-tint-color: var(--book-red); }
+.wiki-picture { height: 184px; padding: 3px; border-width: 1px; border-color: var(--book-ink-soft); flex-shrink: 0; }
+.wiki-picture-view { flex-grow: 1; overflow: hidden; align-items: center; justify-content: flex-end; border-width: 3px; border-color: var(--book-ink); background-color: var(--book-picture); }
+/* Taller than the frame: the backdrops fade out at their top and bottom edges, which stay out of sight. */
+.wiki-picture-scene { position: absolute; left: 0; right: 0; top: -26px; bottom: -26px; -unity-background-scale-mode: scale-and-crop; }
+.wiki-picture-sprite { width: 128px; height: 128px; margin-bottom: 8px; }
+.wiki-name-title { margin-top: 12px; font-size: 26px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-center; white-space: normal; }
+.wiki-kind { margin-top: 2px; font-size: 13px; color: var(--book-ink-soft); -unity-text-align: middle-center; white-space: normal; }
+.wiki-chips { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.wiki-chip { flex-direction: row; align-items: center; height: 26px; padding: 0 9px; margin: 0 3px 4px 3px; border-width: 1px; border-color: var(--book-ink-soft); }
+.wiki-chip-icon { width: 16px; height: 16px; margin-right: 5px; }
+.wiki-chip-text { font-size: 12px; -unity-font-style: bold; color: var(--book-ink); }
+.wiki-chip-link { border-color: var(--book-red); }
+.wiki-chip-link > .wiki-chip-text { color: var(--book-red); }
+.wiki-chip-link:hover { background-color: var(--book-light); }
+.wiki-chip > .wiki-chevron { margin-left: 5px; -unity-background-image-tint-color: var(--book-red); }
+.wiki-flavour { margin: 10px 20px 0 20px; font-size: 14px; -unity-font-style: italic; color: var(--book-ink); -unity-text-align: middle-center; white-space: normal; }
+.wiki-summary { margin: 10px 0 0 0; font-size: 13px; color: var(--book-ink-soft); white-space: normal; }
+/* Facts: a ruled table, up to three cells to a row. */
+.wiki-tiles { flex-direction: row; flex-wrap: wrap; border-top-width: 1px; border-left-width: 1px; border-color: var(--book-line); margin-bottom: 6px; }
+.wiki-tile { flex-grow: 1; flex-basis: 30%; align-items: center; padding: 6px 6px; border-right-width: 1px; border-bottom-width: 1px; border-color: var(--book-line); }
+.wiki-tile.wide { flex-basis: 100%; align-items: stretch; padding: 6px 10px; }
+.wiki-tile-label { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--book-ink-soft); -unity-text-align: middle-center; white-space: normal; }
+.wiki-tile.wide > .wiki-tile-label { -unity-text-align: middle-left; }
+.wiki-tile-value { font-size: 18px; -unity-font-style: bold; color: var(--book-ink); white-space: normal; }
+.wiki-tile.wide > .wiki-tile-value { font-size: 14px; }
+.wiki-tile-base { font-size: 11px; color: var(--book-ink-soft); }
+/* Linked rows (what it gives, where it comes from). */
+.wiki-line { flex-direction: row; align-items: center; min-height: 42px; padding: 3px 9px; margin-bottom: 4px; border-width: 1px; border-color: var(--book-line); background-color: var(--book-light); }
+.wiki-line:hover { border-color: var(--book-red); }
+.wiki-label { width: 45%; margin-left: 9px; font-size: 14px; -unity-font-style: bold; color: var(--book-red); white-space: normal; }
+.wiki-value { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 13px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-right; white-space: normal; }
+.wiki-line > .wiki-chevron { margin-left: 9px; }
+/* Good and bad on paper: the usual light green and red don't read here. */
+.wiki-book .good-text { color: var(--book-good); }
+.wiki-book .danger-text { color: var(--book-red); }
+
+/* Upright phones: one leaf at a time, spine on the left, the tabs along the top (only the picked one named). */
+.portrait .wiki-book { margin: 86px 0 10px 0; }
+.portrait .wiki-title { width: 180px; height: 36px; margin-left: -90px; }
+.portrait .wiki-title > .wood-plank-text { font-size: 16px; }
+.portrait .wiki-leaf {
+    width: 100%; padding: 30px 40px 48px 32px; background-image: resource("Art/Ui/book_page");
+    -unity-slice-left: 26; -unity-slice-right: 14;
+}
+.portrait .wiki-leaf-entry { display: none; }
+.portrait .reading > .wiki-leaf-entry { display: flex; }
+.portrait .reading > .wiki-leaf-list { display: none; }
+.portrait .wiki-tabs { flex-direction: row; align-items: flex-end; left: 20px; right: 20px; top: 44px; bottom: auto; width: auto; height: 60px; }
+.portrait .wiki-tab { width: 34px; height: 38px; margin: 0 4px 0 0; padding: 0; justify-content: center; border-width: 2px; border-bottom-width: 0; }
+.portrait .wiki-tab-icon { margin: 0; }
+.portrait .wiki-tab-text { display: none; }
+.portrait .wiki-tab.selected { width: auto; height: 46px; padding: 0 8px; }
+.portrait .wiki-tab.selected > .wiki-tab-text { display: flex; margin-left: 5px; }
+.portrait .wiki-result { height: 46px; }
+.portrait .wiki-result-mark { top: 18px; }
+.portrait .wiki-btn { height: 36px; }
+.portrait .wiki-clear { height: 34px; }
+.portrait .wiki-entry-nav { display: flex; }
+.portrait .wiki-to-list { display: flex; }
+.portrait .wiki-picture { height: 160px; }
+.portrait .wiki-picture-sprite { width: 96px; height: 96px; }
+.portrait.short-screen .wiki-picture { height: 120px; }

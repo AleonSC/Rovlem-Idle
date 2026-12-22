@@ -86,6 +86,12 @@ namespace Lemrov
         public WikiEntry Entry;
         /// <summary>One or two sentences describing it.</summary>
         public string Summary;
+        /// <summary>Wiki pages: the thing's line of flavour (Descriptions), or null.</summary>
+        public string Flavour;
+        /// <summary>The summary only repeats what the page shows anyway ("Logs is a resource item.").</summary>
+        internal bool PlainSummary;
+        /// <summary>The summary to print under the flavour line, or null when the flavour says enough.</summary>
+        public string Rules { get { return PlainSummary && Flavour != null ? null : Summary; } }
         /// <summary>Line under the name; null = the entry's subtitle. Item hover cards set just the category.</summary>
         public string Subtitle;
         public readonly List<WikiSection> Sections = new List<WikiSection>();

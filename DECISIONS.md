@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: The wiki is an open book (mockups/wiki-book)
+- Decision: build the mockup: the list on the left page (it turns pages instead of scrolling), the entry on the right with a picture of its place, bookmark tabs for the kinds, one page at a time on an upright phone. Replaces the results grid and slim card of 2026-12-20.
+- Why: the owner asked for a wiki "that is a book with the list on the left page and the description on the right", then approved the mockup ("Build it in game").
+- Details (Claude's choice): the flavour line replaces only summaries that repeat the page; crops, animals, thieving, gear, food and skills keep their rules text under it. A tab's count shows when you point at it.
+
 ## 2026-12-22: Upright phones show one worker and a "+3 WORKERS" tag (mockups/crew-portrait)
 - Decision: in portrait only, a crew that doesn't fit the work scene shows you and the first worker, and a "+3 WORKERS" tag counts the rest. Landscape keeps the whole crew.
 - Why: the owner asked how to fix the crowded crew on portrait, then: "do the +3 workers but only on portrait".

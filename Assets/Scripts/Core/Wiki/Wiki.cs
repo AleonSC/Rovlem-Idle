@@ -208,6 +208,28 @@ namespace Lemrov
             return p;
         }
 
+        /// <summary>Where an entry's picture is set: its skill (the skill's backdrop) or its combat area. Both null: no place.</summary>
+        public void Place(WikiEntry e, out string skillId, out string areaId)
+        {
+            skillId = e.Kind == WikiKind.Quest ? null : e.Kind == WikiKind.Topic ? TopicSkill(c, e.Id) : e.SkillId;
+            if (skillId == SkillIds.Questing) skillId = null; // its hall has no still backdrop
+            areaId = null;
+            if (e.Kind == WikiKind.Quest) areaId = c.Quest(e.Id).AreaId;
+            else if (e.Kind == WikiKind.Monster) { var a = c.AreaOf(e.Id); if (a != null) areaId = a.Id; }
+            else if (e.Kind == WikiKind.Item && skillId == null)
+            {
+                // Not made by a skill: the shop it's sold in, else where the first monster that drops it lives.
+                skillId = c.Item(e.Id).ShopSkill;
+                if (skillId != null) return;
+                foreach (var m in c.MonsterList)
+                    foreach (var d in m.Drops)
+                    {
+                        var a = d.ItemId == e.Id ? c.AreaOf(m.Id) : null;
+                        if (a != null) { areaId = a.Id; return; }
+                    }
+            }
+        }
+
         /// <summary>Topic pages: id, title, extra words search matches on. Skill-type topics use the SkillKind name.</summary>
         static readonly string[][] Topics =
         {

@@ -131,6 +131,7 @@ static partial class Tests
         Run("Shop: crew drills add items, not XP", DrillsAddItemsNotXp);
         Run("Wiki: search", WikiSearch);
         Run("Wiki: pages", WikiPages);
+        Run("Wiki: flavour, rules and picture place", WikiBookPages);
         Run("Wiki: node page chips, current and base rows", WikiNodeLayout);
         Run("Wiki: compost, offerings, burnt food and sift sources", WikiNewSources);
         Run("Wiki: a workplace recipe names the rank it claims", WikiWorkplaceUse);
