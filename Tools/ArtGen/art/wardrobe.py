@@ -64,11 +64,6 @@ def sentinel():
     return CURRENT[0] == "sentinel"
 
 
-def sleeve(cloth):
-    """The player's sleeve colour: the suit in circuit armour, else the tunic."""
-    return SUIT if circuit() else cloth
-
-
 INK, GOLD, SHIRT, FEATHER, MASK = (20, 14, 10, 255), hexc("#c9a13a"), hexc("#e8e0d0"), hexc("#c4472a"), hexc("#2c2f35")
 
 
@@ -88,31 +83,28 @@ def _leg(c, x0, y0, x1, y1, col):
     c.poly([(x0 + t, y0), (x1 + t, y0), (x1 + d, y1), (x0 + d, y1)], col)
 
 
-def side_legs(c, legs, b):
-    """Trousers, or under a robe just the boot toes at the hem; the knight wears greaves, the pirate tall boots.
-    Mid-step (STRIDE) the back leg swings back and the front one forward (_leg)."""
+def side_legs(c, legs, b, toes=True):
+    """Trousers in boots, or under a robe just the boot toes at the hem; the knight wears greaves, the pirate tall boots.
+    Mid-step (STRIDE) the back leg swings back and the front one forward (_leg). toes False: the front boot keeps to the
+    leg, so nothing pokes out from under worn leg armour."""
     o = CURRENT[0]
-    if circuit():
-        _leg(c, 0.22, 0.80, 0.29, 0.94, SUIT)
-        _leg(c, 0.33, 0.80, 0.40, 0.94, SUIT2)
-        c.line([(0.38, 0.81), (0.38, 0.93)], GLOW, 0.02)
-        return
-    if o == "knight":
-        _leg(c, 0.22, 0.80, 0.29, 0.94, shade(HAT, 0.85))
-        _leg(c, 0.33, 0.80, 0.40, 0.94, shade(HAT, 0.7))
-        return
-    if o == "pirate":
-        _leg(c, 0.22, 0.80, 0.29, 0.94, legs)
-        _leg(c, 0.33, 0.80, 0.40, 0.94, shade(legs, 0.8))
-        _leg(c, 0.21, 0.87, 0.30, 0.95, MASK)  # boots
-        _leg(c, 0.32, 0.87, 0.41, 0.95, shade(MASK, 0.8))
-        return
     if robed():
         _leg(c, 0.22, 0.92, 0.30, 0.95, legs)
         _leg(c, 0.33, 0.92, 0.41, 0.95, shade(legs, 0.8))
-    else:
-        _leg(c, 0.22, 0.80, 0.29, 0.94, legs)
-        _leg(c, 0.33, 0.80, 0.40, 0.94, shade(legs, 0.8))
+        return
+    near, far, boot, boot2 = legs, shade(legs, 0.75), shade(legs, 0.6), shade(legs, 0.5)
+    if circuit():
+        near, far, boot, boot2 = SUIT, SUIT2, PLATE, shade(PLATE, 0.8)
+    elif o == "knight":
+        near, far, boot, boot2 = shade(HAT, 0.85), shade(HAT, 0.65), shade(HAT, 0.6), shade(HAT, 0.5)
+    elif o == "pirate":
+        boot, boot2 = MASK, shade(MASK, 0.8)
+    _leg(c, 0.215, 0.77, 0.29, 0.94, near)
+    _leg(c, 0.325, 0.77, 0.405, 0.94, far)
+    _leg(c, 0.215, 0.87, 0.295, 0.94, boot)
+    _leg(c, 0.325, 0.87, 0.425 if toes else 0.405, 0.94, boot2)
+    if circuit():
+        _leg(c, 0.375, 0.77, 0.395, 0.87, GLOW)
 
 
 def side_body(c, cloth, b):
@@ -155,10 +147,13 @@ def side_body(c, cloth, b):
         c.line([(0.31, 0.60 + b), (0.31, 0.92)], shade(cloth, 0.62), 0.015)  # front seam
         c.rect(0.18, 0.70 + b, 0.44, 0.72 + b, hexc("#d9c79a"))  # rope cord
         c.line([(0.24, 0.72 + b), (0.23, 0.80 + b)], hexc("#d9c79a"), 0.02)  # its tassel
-    else:
-        c.poly([(0.16, 0.82 + b), (0.20, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b)], cloth)
-        c.poly([(0.32, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b), (0.32, 0.82 + b)], shade(cloth, 0.75))
-        c.rect(0.18, 0.70 + b, 0.44, 0.74 + b, hexc("#5a3b1f"))
+    else:  # a tunic taken in at the waist, its hem at the thigh, a buckled belt
+        hem = 0.80 + b
+        c.poly([(0.18, hem), (0.20, 0.70 + b), (0.20, 0.56 + b), (0.41, 0.56 + b), (0.42, 0.70 + b), (0.43, hem)], cloth)
+        c.poly([(0.34, 0.56 + b), (0.41, 0.56 + b), (0.42, 0.70 + b), (0.43, hem), (0.34, hem)], shade(cloth, 0.75))
+        c.line([(0.18, hem), (0.43, hem)], shade(cloth, 0.6), 0.02)
+        c.rect(0.20, 0.70 + b, 0.43, 0.735 + b, hexc("#5a3b1f"))
+        c.rect(0.37, 0.70 + b, 0.41, 0.735 + b, GOLD)
 
 
 def side_head(c, skin, hat, cloth, b):
@@ -277,7 +272,7 @@ def steer_head(circle, poly, line, hx, hy, skin, hat, cloth):
 # ---- front view (basics.player, the 32 px portrait)
 
 def front_legs_body(c, cloth, legs):
-    """Returns False for the default tunic and trousers (the caller draws them)."""
+    """Legs and body, without the arms (arms.py)."""
     o = CURRENT[0]
     if circuit():
         if sentinel():  # the ring on the back, behind everything
@@ -298,7 +293,7 @@ def front_legs_body(c, cloth, legs):
         else:
             c.circle(0.33, 0.52, 0.05, PLATE)
             c.circle(0.67, 0.52, 0.05, PLATE)
-        return True
+        return
     if o == "knight":
         hat = HAT
         c.rect(0.38, 0.78, 0.46, 0.92, shade(hat, 0.85))
@@ -309,7 +304,7 @@ def front_legs_body(c, cloth, legs):
         c.rect(0.34, 0.64, 0.66, 0.68, hexc("#5a3b1f"))
         c.circle(0.32, 0.52, 0.07, hat)  # pauldrons
         c.circle(0.68, 0.52, 0.07, shade(hat, 0.75))
-        return True
+        return
     if o == "pirate":
         c.rect(0.38, 0.78, 0.46, 0.92, legs)
         c.rect(0.54, 0.78, 0.62, 0.92, legs)
@@ -320,19 +315,24 @@ def front_legs_body(c, cloth, legs):
         c.poly([(0.44, 0.48), (0.56, 0.48), (0.53, 0.66), (0.47, 0.66)], SHIRT)
         c.rect(0.32, 0.64, 0.68, 0.68, hexc("#5a3b1f"))
         c.rect(0.46, 0.64, 0.54, 0.68, GOLD)
-        return True
-    if o == "ranger":  # cloak behind, then the usual tunic and trousers
-        c.poly([(0.30, 0.48), (0.70, 0.48), (0.78, 0.86), (0.22, 0.86)], shade(cloth, 0.6))
-        return False
-    if not robed():
-        return False
+        return
+    if not robed():  # a tunic taken in at the waist, a buckled belt, trousers in boots; the ranger's cloak behind
+        if o == "ranger":
+            c.poly([(0.32, 0.48), (0.68, 0.48), (0.78, 0.86), (0.22, 0.86)], shade(cloth, 0.6))
+        for x, k, boot in ((0.375, 1.0, 0.6), (0.53, 0.8, 0.5)):
+            c.rect(x, 0.72, x + 0.095, 0.90, shade(legs, k))
+            c.rect(x, 0.85, x + 0.095, 0.93, shade(legs, boot))
+        c.poly([(0.34, 0.76), (0.37, 0.64), (0.35, 0.48), (0.65, 0.48), (0.63, 0.64), (0.66, 0.76)], cloth)
+        c.poly([(0.50, 0.48), (0.65, 0.48), (0.63, 0.64), (0.66, 0.76), (0.50, 0.76)], shade(cloth, 0.75))
+        c.rect(0.36, 0.635, 0.64, 0.67, hexc("#5a3b1f"))
+        c.rect(0.47, 0.635, 0.53, 0.67, GOLD)
+        return
     c.rect(0.36, 0.88, 0.46, 0.92, legs)
     c.rect(0.54, 0.88, 0.64, 0.92, legs)
     c.poly([(0.26, 0.89), (0.34, 0.48), (0.66, 0.48), (0.74, 0.89)], cloth)
     c.poly([(0.50, 0.48), (0.66, 0.48), (0.74, 0.89), (0.50, 0.89)], shade(cloth, 0.75))
     c.rect(0.32, 0.64, 0.68, 0.67, hexc("#d9c79a"))  # rope cord
     c.line([(0.42, 0.67), (0.41, 0.78)], hexc("#d9c79a"), 0.025)
-    return True
 
 
 def front_head(c, skin, hat, cloth):
