@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_emerald.
+twinkle 95 28 #fff2cc
+twinkle 145 27 #fff2cc
+twinkle 272 33 #fff2cc
+twinkle 357 26 #fff2cc
+twinkle 398 31 #fff2cc
+twinkle 460 32 #fff2cc
+twinkle 520 34 #fff2cc
+twinkle 659 31 #fff2cc
+twinkle 735 20 #fff2cc
+twinkle 807 26 #fff2cc
+twinkle 861 25 #fff2cc
+scene 960 72

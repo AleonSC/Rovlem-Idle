@@ -19,7 +19,17 @@ Entry format:
 
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
-- Why: not given ("remove the "you" bar under the player in the animation bars").
+- Why: not given ("remove the "you" bar under the player in the animation bars"). Mining, merged after, follows it too.
+
+## 2026-12-22: Mining's scene is a living mine (mockups/mining-strip)
+- Decision: build the mockup: Mining's work scene takes the plot strip's look, with the mine moving in lantern light, the ore in the wall, an ore cart, and a plate under each miner with the ore, seconds left and swing. You're drawn at the workers' size, as in the mockup.
+- Why: the owner asked for "a living plot strip for mining", then approved the mockup ("Build it in game").
+- Rejected: keeping you bigger than the workers (offered with the mockup).
+
+## 2026-12-22: Mining strip mockup: no boarded-off spots (mockups/mining-strip)
+- Decision: in the Mining strip mockup, workers you haven't hired leave no mark: no boards, locks or HIRE plates.
+- Why: "the other spots dont need to be visually boarded off or anything".
+- Rejected: boarded-off spots with the level that opens each hire. (Claude then spread the miners evenly, as today, so one alone stands in the middle.)
 
 ## 2026-12-22: Fishing's scene in the farm strips' style (mockups/fishing-strip)
 - Decision: Fishing's animation bar takes the same look: a living water per spot, a cast, a bite that bends the rod, and the catch swung into a creel that fills over five. The Shrimp Spot hauls a pot.

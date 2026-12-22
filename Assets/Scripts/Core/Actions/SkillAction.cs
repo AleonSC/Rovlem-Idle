@@ -89,6 +89,13 @@ namespace Lemrov
             return d <= 0 ? 0 : System.Math.Min(1, timers[i] / d);
         }
 
+        /// <summary>Seconds until member i's swing lands (a full swing's while stunned).</summary>
+        public double MemberSecondsLeft(int i)
+        {
+            if (i < 0 || i >= timers.Count) return 0;
+            return System.Math.Max(0, MemberSeconds(Game.Boosts(Skill.Id), i) - System.Math.Max(0, timers[i]));
+        }
+
         /// <summary>Thieving: seconds of stun left for member i after getting caught.</summary>
         public double MemberStunLeft(int i) { return i >= 0 && i < timers.Count && timers[i] < 0 ? -timers[i] : 0; }
 
