@@ -29,7 +29,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -1831,24 +1831,26 @@ def build_outfits():
     assert not clash, "fixed colours the customizer would recolour: %s" % clash
     if os.path.isdir(OUTFITS):
         shutil.rmtree(OUTFITS)
+    return sum(jobs.run([(_outfit, oid) for oid in wardrobe.IDS]))
+
+
+def _outfit(oid):
     n = 0
     try:
-        for oid in wardrobe.IDS:
-            wardrobe.CURRENT[0] = oid
-            anim_dir, char_dir = os.path.join(OUTFITS, oid, "Anim"), os.path.join(OUTFITS, oid, "Characters")
-            os.makedirs(char_dir)
-            if oid != wardrobe.IDS[0]:  # the default outfit's clips are Art/Anim itself
-                os.makedirs(anim_dir)
-                for name, frames in player_strips():
-                    strip(frames).save(os.path.join(anim_dir, name + ".png"))
-                    n += 1
-            for w in wardrobe.WEAPONS:  # the portrait per look weapon (the default outfit's sword is Characters/player)
-                if oid == wardrobe.IDS[0] and w == wardrobe.WEAPONS[0]:
-                    continue
-                wardrobe.WEAPON[0] = w
-                name = "player" if w == wardrobe.WEAPONS[0] else "player_" + w
-                render(artgen.SUBJECTS["player"][1], STYLES["pixel"]).save(os.path.join(char_dir, name + ".png"))
-            wardrobe.WEAPON[0] = wardrobe.WEAPONS[0]
+        wardrobe.CURRENT[0] = oid
+        anim_dir, char_dir = os.path.join(OUTFITS, oid, "Anim"), os.path.join(OUTFITS, oid, "Characters")
+        os.makedirs(char_dir)
+        if oid != wardrobe.IDS[0]:  # the default outfit's clips are Art/Anim itself
+            os.makedirs(anim_dir)
+            for name, frames in player_strips():
+                strip(frames).save(os.path.join(anim_dir, name + ".png"))
+                n += 1
+        for w in wardrobe.WEAPONS:  # the portrait per look weapon (the default outfit's sword is Characters/player)
+            if oid == wardrobe.IDS[0] and w == wardrobe.WEAPONS[0]:
+                continue
+            wardrobe.WEAPON[0] = w
+            name = "player" if w == wardrobe.WEAPONS[0] else "player_" + w
+            render(artgen.SUBJECTS["player"][1], STYLES["pixel"]).save(os.path.join(char_dir, name + ".png"))
     finally:
         wardrobe.CURRENT[0] = wardrobe.IDS[0]
         wardrobe.WEAPON[0] = wardrobe.WEAPONS[0]
@@ -2744,38 +2746,45 @@ def strip(frames):
     return s
 
 
+def _save(name, frames):
+    strip(frames).save(os.path.join(ANIM, name + ".png"))
+    return name
+
+
+def _verb_clips(verb, who):
+    """A worker at a verb, per tool metal. Returns the clips written."""
+    return [_save(worker_clip_name(who, name, metal), frames) for metal in AXE_METALS
+            for name, frames in player_clips(who, metal, verb).items()]
+
+
+def _skill_clips(skill, nodes):
+    """A skill's targets, ships and backgrounds. Returns the clips written."""
+    names = [_save("%s_%s" % (node_id, name), frames) for node_id in nodes for name, frames in target_clips(skill, node_id).items()]
+    names += [_save(name, frames) for node_id in nodes if node_id in SHIPS for name, frames in ship_clips(node_id).items()]
+    if "forage" in scene_verbs(skill, nodes):  # what's been picked, filling the forager's basket (WorkScene.SyncBasket)
+        for level in range(1, forage_pose.LEVELS + 1):
+            render48(forage_pose.basket(level)).save(os.path.join(ANIM, "forage_basket_%d.png" % level))
+            names.append("forage_basket_%d" % level)
+    BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
+    if skill in BAR_LIGHT:  # its window every half hour (WindowLight.cs cross-fades them)
+        base = BAR_LIGHT[skill][1]()
+        for i in range(library.FRAMES):
+            BAR_LIGHT[skill][0](base, library.frame_hour(i)).save(os.path.join(ANIM, "bglight_%s_%02d.png" % (skill, i)))
+    return names
+
+
 def build():
     os.makedirs(ANIM, exist_ok=True)
     for old in os.listdir(ANIM):  # clips are all generated: clear renamed ones
         if old.endswith(".png"):
             os.remove(os.path.join(ANIM, old))
-    n = 0
-    for skill, nodes in SCENE_NODES.items():
-        for node_id in nodes:
-            for name, frames in target_clips(skill, node_id).items():
-                strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (node_id, name)))
-                n += 1
-        verbs = scene_verbs(skill, nodes)
-        for verb in verbs:
-            for who in LOOKS:
-                for metal in AXE_METALS:
-                    for name, frames in player_clips(who, metal, verb).items():
-                        strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
-                        n += 1
-        if "forage" in verbs:  # what's been picked, filling the forager's basket (WorkScene.SyncBasket)
-            for level in range(1, forage_pose.LEVELS + 1):
-                render48(forage_pose.basket(level)).save(os.path.join(ANIM, "forage_basket_%d.png" % level))
-                n += 1
-        for node_id in nodes:
-            if node_id in SHIPS:
-                for name, frames in ship_clips(node_id).items():
-                    strip(frames).save(os.path.join(ANIM, name + ".png"))
-                    n += 1
-        BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
-        if skill in BAR_LIGHT:  # its window every half hour (WindowLight.cs cross-fades them)
-            base = BAR_LIGHT[skill][1]()
-            for i in range(library.FRAMES):
-                BAR_LIGHT[skill][0](base, library.frame_hour(i)).save(os.path.join(ANIM, "bglight_%s_%02d.png" % (skill, i)))
+    verbs = sorted(set(v for skill, nodes in SCENE_NODES.items() for v in scene_verbs(skill, nodes)))  # skills share some
+    made = jobs.run([(_skill_clips, skill, nodes) for skill, nodes in SCENE_NODES.items()]
+                    + [(_verb_clips, verb, who) for verb in verbs for who in LOOKS])
+    names = [name for job in made for name in job]
+    twice = sorted(set(x for x in names if names.count(x) > 1)) if len(set(names)) < len(names) else []
+    assert not twice, "clips drawn by two jobs (the last to finish would win): %s" % twice
+    n = len(names)
     tree_scenes.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     check_sea_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))
     forage_bars.check_daylight(os.path.join(artgen.ART, "..", "..", "Scripts", "Game", "UI", "Scenes", "DayLight.cs"))

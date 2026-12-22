@@ -651,12 +651,13 @@ def frame(sid, look, t):
     return out
 
 
-def fx():
-    """Spec name -> its BackdropFx loops, as farm_strip.fx()."""
+def fx(ids):
+    """Spec name -> its BackdropFx loops, as farm_strip.fx(), for these ids (backdrops.py draws one per job)."""
     from .farm_chores import _boxes
     out, y1 = {}, BANK + 2
     pic = lambda a: Image.fromarray(a.copy(), "RGBA")
-    for sid, s in SPOTS.items():
+    for sid in ids:
+        s = SPOTS[sid]
         for look in fs.LOOKS:
             name = "farmstrip_%s_%s" % (sid, look)
             fr = np.stack([frame(sid, look, i / FRAMES) for i in range(FRAMES)])

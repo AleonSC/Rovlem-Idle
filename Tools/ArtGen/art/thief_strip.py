@@ -1,7 +1,7 @@
 """Thieving in the strip over the list (WorkScene.cs strip mode; mockups/thieving-strip): the farm strips' look, each job at
 one of ten living places at 2x, in the game's own time of day; lamps and windows come on at dusk.
 
-fx(): each place per look as one still and small loops where it moves (BackdropFx, cross-faded by LivingLooks), and for each
+fx(places): each place per look as one still and small loops where it moves (BackdropFx, cross-faded by LivingLooks), and for each
 job "farmstrip_<job>_living_<look>", which plays its place's (living_thieving.py JOBS says which: jobs share the sheets). The
 sky behind is FarmStripSky.cs; the thieves and their marks are thief_poses.py. A new place needs a function here, in PLACES.
 Only + - * / sqrt floor on numpy arrays, python's math for the rest, so the art check matches on any CPU."""
@@ -835,12 +835,12 @@ def frame(place, look, t):
 MOTES = {"tower": (206, 170, 255), "farmstead": (222, 255, 130), "estate": (222, 255, 130)}  # drifting sparks, fireflies
 
 
-def fx():
-    """Spec name -> its BackdropFx loops, as farm_strip.fx()."""
+def fx(places):
+    """Spec name -> its BackdropFx loops, as farm_strip.fx(), for these places (backdrops.py draws one per job)."""
     from .farm_chores import _boxes
     out = {}
     pic = lambda a: Image.fromarray(a.copy(), "RGBA")
-    for place, jobs in JOBS.items():
+    for place in places:
         for look in fs.LOOKS:
             name = "farmstrip_%s_%s" % (place, look)
             fr = np.stack([frame(place, look, i / FRAMES) for i in range(FRAMES)])
@@ -852,6 +852,6 @@ def fx():
             loops.insert(0, (name, 0, 0, FPS, [pic(still)]))
             if place in MOTES and (place == "tower" or look in ("night", "dusk")):
                 loops += [(name + "_motes", x, 10, FPS, motes(place, look, MOTES[place])) for x in range(0, W, MOTE_W)]
-            for job in jobs:
+            for job in JOBS[place]:
                 out["farmstrip_%s_living_%s" % (job, look)] = {"scene_w": W, "scene_h": H, "loops": loops}
     return out
