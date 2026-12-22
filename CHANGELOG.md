@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Workers standing idle no longer have their tool sunk into the ground: the axe, pickaxe, smith's hammer, sickle, hoe, pitchfork and building hammer are held clear of it, in every outfit and tool tier
 - Thieving: the scene above the job list is redrawn in the style of the farm, forest, fishing and mine scenes, at ten living places that follow the time of day (a farmstead, docks with cranes, the town gate, a market street, warehouses, a ballroom, the bank, a barracks yard, floating towers, a golden palace). For a pocket you creep out from hiding, freeze when the mark looks round, and toss the purse in a sack that fills up over five hauls. Chests are lockpicked and spring open, break-ins take a crowbar to the shutters of their own building, and heists spin the vault's wheel. A plate under each worker fills with their own progress. The title screen shows it too
 - Bank: moving an item is animated. It lifts and leans with a trail in its own colours while the other items slide aside to show where it will go; let go and it floats down into its slot with a soft ripple through the grid. Drop it on a tab and it tumbles in; drop it nowhere and it springs back
 - Bank: in the All tab, dropping an item on one from a later tab now puts it in exactly that slot, not one before
