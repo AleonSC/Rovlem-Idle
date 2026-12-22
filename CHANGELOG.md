@@ -5,6 +5,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-22
 
 - Daily tasks with living light backdrops on: the guild hall behind the page now sits like the skill backdrops. It stops short of the sides instead of running to the edges, and fades out at the top and bottom, upright on a phone too
+- Shop: a Cosmetics tab sells every frame, background, button style and cursor that costs coins, with a live preview, Buy, and Equip once it's yours. Buying one puts it on. Appearance no longer sells them: it still shows them all, and "Buy in shop" takes you there
+- Shop: the coin counter in its header is gone; the one in the top bar shows your coins
+- Shop: a search box at the top right (under the title on phones) finds things by name in all four tabs: supplies, upgrades and gear, cosmetics, and the items you can sell. If a tab has no match it says which ones do. It replaces the Sell tab's own filter box
 - Appearance is one big window with two tabs, Character and UI, and always opens on Character. Your character now faces you in a much larger preview that changes as you pick, with bigger colours, outfits and weapons beside it, all on screen without scrolling (phones still scroll). Colours, frames, backgrounds, buttons and cursors are under UI
 - Woodcutting, Fishing and farming chores: the "YOU" bar under your character in the scene is gone. Hired workers keep theirs
 - Mining: the scene above the rocks is now a living mine in the style of the farm's plot strip: swaying, flickering lanterns, side tunnels, drips into puddles, dust and an ore cart rolling past behind the crew, with the ore you're mining in the wall (gems and the late ores glow). You're drawn at the workers' size, and a plate under each hired worker shows the ore, the seconds left and their own swing. On phones a big crew stands in two rows
