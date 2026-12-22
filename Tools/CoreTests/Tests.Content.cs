@@ -119,6 +119,7 @@ static partial class Tests
             && Format.Short(125000) == "125K" && Format.Short(4567000) == "4.5M", "short: " + Format.Short(1500) + " " + Format.Short(14999));
         Check(Format.Duration(11520) == "3h 12m" && Format.Duration(303) == "5m 3s" && Format.Duration(183600) == "2d 3h", "durations");
         Check(Format.Ago(T0, T0.AddMinutes(5)) == "5m ago" && Format.Ago(T0, T0) == "just now", "ago");
+        Check(Format.Tenths(20) == "2.0s" && Format.Tenths(7) == "0.7s" && Format.Tenths(0) == "0.0s", "countdown: " + Format.Tenths(20));
         Check(Format.Seconds(2.7) == "2.7s" && Format.Seconds(3) == "3.0s", "seconds: " + Format.Seconds(3));
         Check(Format.Article("Iron Stove") == "an Iron Stove" && Format.Article("Logging Camp") == "a Logging Camp" && Format.Article("item") == "an item", "article: " + Format.Article("Iron Stove"));
         Check(Format.Percent(0.3) == "30%" && Format.Percent(0.0025) == "0.25%", "percent: " + Format.Percent(0.0025));
@@ -369,6 +370,12 @@ static partial class Tests
         }
         foreach (var need in new[] { "straw", "straw_small", "nest", "nest_front", "divider", "lantern", "flies", "hearts", "zzz", "bubble", "play", "groom", "heart", "heart_low" })
             if (!File.Exists(art + "PenStrip/" + need + ".png")) missing.Add("PenStrip/" + need + ".png");
+        // Mining's mine (mine_strip.py; MineStrip.cs): each rock's still and the glints on its ore, and what moves in all of them.
+        foreach (var need in new[] { "MineStrip/lamp.png", "BackdropFx/minestrip.txt" })
+            if (!File.Exists(art + need)) missing.Add(need);
+        foreach (var n in content.Skill(SkillIds.Mining).Nodes)
+            foreach (var need in new[] { "MineStrip/" + n.Id + ".png", "BackdropFx/minestrip_" + n.Id + ".txt" })
+                if (!File.Exists(art + need)) missing.Add(need);
         Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
         // Sailing's scenes in living light (living_sailing.py): every scene at every look, and portrait's per look.
         if (File.Exists(art + "BackdropFx/sailing_living_moored_day.txt"))

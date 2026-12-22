@@ -67,6 +67,9 @@ namespace Lemrov.Unity.UI
         float scale = -1, offX, offY;
         float cartWarmShown = -1, cartTop;
 
+        /// <summary>The scene x of its lamps (the spec's "lamp" lines).</summary>
+        public IList<int> Lamps { get { return lamps; } }
+
         /// <summary>Null when the skill's scene has no animations (or its strips are missing).</summary>
         public static BackdropFx For(VisualElement backdrop, string skillId)
         {

@@ -1083,7 +1083,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate
     in your place; the whole crew lands every trip, the first hired takes the wheel). While a boat node is worked the
     backdrop scrolls past, faster on each trip's gust (`WorkScene.ScrollBackground`).
-    Mining: each rock has its own wall `bg_<rockId>` showing its ore in the stone as it really sits (copper veins gone
+    Mining: `MineStrip.cs` is behind the crew (`Tools/ArtGen/art/mine_strip.py`, 960x72 at 2x, the same at every hour): a still
+    per rock (`MineStrip/<rockId>`, `_glow` breathing over it for ores that shine), the lanterns' flicker (`lamp`), what moves in
+    every mine (`BackdropFx/minestrip`: lanterns, tunnels, drips, dust, the ore cart) and glints on the ore
+    (`minestrip_<rockId>`). Everyone is at 2x, spread evenly (`WorkScene.PlaceMiners`: a crowded phone overlaps them, every
+    other one a step back), a plate under each hired worker (you have none) with the ore, their swing and the seconds left (`SkillAction.MemberSecondsLeft`).
+    Elsewhere (profile, title screen) each rock has its own wall `bg_<rockId>` showing its ore in the stone as it really sits (copper veins gone
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).

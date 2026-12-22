@@ -104,6 +104,9 @@ namespace Lemrov.Util
         /// <summary>Seconds with one decimal: "2.7s".</summary>
         public static string Seconds(double s) { return s.ToString("0.0#", Inv) + "s"; }
 
+        /// <summary>A countdown given in tenths of a second, always with its decimal so it doesn't jump about: "2.0s".</summary>
+        public static string Tenths(int tenths) { return (tenths / 10.0).ToString("0.0", Inv) + "s"; }
+
         /// <summary>An item name for a count: "1 Bronze Bar", "10 Bronze Bars" (names already ending in s stay).</summary>
         public static string Plural(string name, long n)
         {

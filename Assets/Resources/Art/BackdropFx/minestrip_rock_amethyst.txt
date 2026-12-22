@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_amethyst.
+twinkle 97 27 #fff2cc
+twinkle 146 29 #fff2cc
+twinkle 272 32 #fff2cc
+twinkle 356 22 #fff2cc
+twinkle 427 30 #fff2cc
+twinkle 479 26 #fff2cc
+twinkle 522 31 #fff2cc
+twinkle 650 29 #fff2cc
+twinkle 744 28 #fff2cc
+twinkle 805 29 #fff2cc
+twinkle 860 21 #fff2cc
+scene 960 72

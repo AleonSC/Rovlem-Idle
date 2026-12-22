@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_fallen_star.
+twinkle 105 33 #fff2cc
+twinkle 197 19 #fff2cc
+twinkle 227 35 #fff2cc
+twinkle 338 22 #fff2cc
+twinkle 369 23 #fff2cc
+twinkle 479 26 #fff2cc
+twinkle 594 22 #fff2cc
+twinkle 613 34 #fff2cc
+twinkle 729 38 #fff2cc
+twinkle 839 40 #fff2cc
+twinkle 859 26 #fff2cc
+scene 960 72

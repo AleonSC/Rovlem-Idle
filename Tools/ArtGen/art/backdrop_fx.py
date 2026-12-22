@@ -132,6 +132,7 @@ def build(fx):
     for sid, f in sorted(fx.items()):
         lines = ["# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/%s." % sid]
         lines += ["twinkle %d %d %s" % (x, y, _tint(c)) for x, y, c in _sites(sid, f.get("twinkles", []))]
+        lines += ["twinkle %d %d %s" % s for s in f.get("twinkle_at", [])]  # exactly there (mine_strip.py)
         cart = (["cart %d" % f["cart_bottom"]] if "cart_bottom" in f else []) + ["lamp %d %d" % l for l in f.get("lamps", [])]
         if not f.get("loops"):
             lines += cart

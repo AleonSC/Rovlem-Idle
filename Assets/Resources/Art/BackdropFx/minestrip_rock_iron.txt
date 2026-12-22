@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_iron.
+twinkle 57 33 #fff2cc
+twinkle 164 21 #fff2cc
+twinkle 246 22 #fff2cc
+twinkle 333 17 #fff2cc
+twinkle 432 27 #fff2cc
+twinkle 451 26 #fff2cc
+twinkle 544 22 #fff2cc
+twinkle 603 42 #fff2cc
+twinkle 753 32 #fff2cc
+twinkle 764 29 #fff2cc
+twinkle 880 34 #fff2cc
+scene 960 72
