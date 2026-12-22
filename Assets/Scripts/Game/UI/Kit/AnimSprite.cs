@@ -68,6 +68,20 @@ namespace Lemrov.Unity.UI
             cache[key] = clip;
             return clip;
         }
+
+        /// <summary>Takes a grid clip and its sheet out of memory (LoopSheets, once nothing shows it). A sheet under
+        /// <paramref name="minPixels"/> stays. The next LoadGrid loads it again.</summary>
+        public static void Unload(string folder, string name, int n, int cols, int minPixels)
+        {
+            Clip clip;
+            string key = folder + "/" + name + "#" + n + "x" + cols;
+            if (!cache.TryGetValue(key, out clip) || clip == null) return;
+            var tex = Art.Load(folder, name);
+            if (tex == null || tex.width * tex.height < minPixels) return;
+            cache.Remove(key);
+            foreach (var f in clip.Frames) UnityEngine.Object.Destroy(f);
+            Art.Unload(folder, name);
+        }
     }
 
     /// <summary>
@@ -102,6 +116,16 @@ namespace Lemrov.Unity.UI
             onDone = whenDone;
             time = 0;
             Show(c, 0);
+        }
+
+        /// <summary>Lets go of the clip and shows nothing, so its sheet can be unloaded.</summary>
+        public void Drop()
+        {
+            clip = null;
+            shown = null;
+            onDone = null;
+            fps = 0;
+            style.backgroundImage = new StyleBackground(StyleKeyword.None);
         }
 
         /// <summary>Show one frame and stop clip playback.</summary>

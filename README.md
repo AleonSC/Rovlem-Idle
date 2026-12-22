@@ -1181,7 +1181,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Smithing's rising embers (`embers`: sparks BackdropFx moves itself), flowing river, pouring lava falls, turning wheel
   and climbing buckets; Husbandry's animals, one loop per pen, with walkers (`walker`/`step`: a sprite BackdropFx moves
   round a path, the barn cat and a swallow) and a `daytint` that tints loops and walkers by the hour: `loop` grids (`Clip.LoadGrid`, kept
-  within Unity's 2048 px import size) cut from the scene drawn frame by frame, all on one clock. Each loop holds only
+  within Unity's 2048 px import size; loaded when they first play and unloaded once hidden a while by `Scenes/LoopSheets.cs`, since they are 5-14 MB each: play a big sheet through it (`ILoopPlayer`), never straight from `Clip.LoadGrid`) cut from the scene drawn frame by frame, all on one clock. Each loop holds only
   the pixels that move (where boxes overlap, the one drawn last) and the still has those pixels cut out: the backdrop's
   opacity applies to every layer, so a pixel drawn twice would show a ghost,
   placed with the shaft's slide): strips and `<skill id>.txt` (where they

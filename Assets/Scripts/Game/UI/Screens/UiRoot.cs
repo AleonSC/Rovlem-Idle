@@ -96,6 +96,7 @@ namespace Lemrov.Unity.UI
             HoverCard.Install(app); // inside .app so the colour theme reaches it
             cursor = new CursorSkin(root, app);
             magnifier = new Magnifier(panelSettings, transform, sheet);
+            Application.lowMemory += LowMemory;
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
@@ -166,6 +167,13 @@ namespace Lemrov.Unity.UI
             if (paused && magnifier != null) magnifier.Suspend();
         }
 
+        /// <summary>The phone is running out of memory: let go of what isn't on screen before it closes the game.</summary>
+        void LowMemory()
+        {
+            LoopSheets.ReleaseIdle();
+            if (magnifier != null) magnifier.LowMemory();
+        }
+
         void Update()
         {
 #if ENABLE_LEGACY_INPUT_MANAGER
@@ -185,6 +193,7 @@ namespace Lemrov.Unity.UI
             try { if (current != null) current.Refresh(); } catch (Exception e) { Report(e); }
             try { transitions.Tick(); } catch (Exception e) { Report(e); }
             try { HoverCard.Tick(); } catch (Exception e) { Report(e); }
+            try { LoopSheets.Tick(); } catch (Exception e) { Report(e); } // after the screens: what they show has played
             try { magnifier.Tick(); } catch (Exception e) { Report(e); } // after the orientation switch, which it follows
         }
 
@@ -270,6 +279,6 @@ namespace Lemrov.Unity.UI
             app.Query(className: "bleed").ForEach(ApplyBleed);
         }
 
-        void OnDestroy() { timers.Clear(); }
+        void OnDestroy() { timers.Clear(); Application.lowMemory -= LowMemory; }
     }
 }

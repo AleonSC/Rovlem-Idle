@@ -24,7 +24,7 @@ namespace UnityEngine
     public class Transform : Component { public void SetParent(Transform t) { } }
     public class ScriptableObject : Object { public static T CreateInstance<T>() where T : ScriptableObject { return null; } }
     public class TextAsset : Object { public string text; }
-    public static class Resources { public static T Load<T>(string path) where T : Object { return null; } }
+    public static class Resources { public static T Load<T>(string path) where T : Object { return null; } public static void UnloadAsset(Object o) { } }
     public struct Color
     {
         public float r, g, b, a;
@@ -73,7 +73,8 @@ namespace UnityEngine
     public static class QualitySettings { public static int vSyncCount; }
     public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isEditor; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform; public static void OpenURL(string url) { }
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
-        public static event LogCallback logMessageReceivedThreaded; static void Unused() { logMessageReceivedThreaded(null, null, LogType.Log); } }
+        public static event LogCallback logMessageReceivedThreaded; static void Unused() { logMessageReceivedThreaded(null, null, LogType.Log); lowMemory(); }
+        public delegate void LowMemoryCallback(); public static event LowMemoryCallback lowMemory; }
     public enum LogType { Error, Assert, Warning, Log, Exception }
     public enum RuntimePlatform { WindowsPlayer, OSXPlayer, LinuxPlayer, Android, IPhonePlayer, WebGLPlayer }
     public class AudioClip : Object { public float length; }
