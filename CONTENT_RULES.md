@@ -464,7 +464,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `Tools/CoreTests/run.sh --update-theme`. A new preset goes in `ThemeColors.Presets`.
 - [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `frame_<name>` /
       `bg_<name>` / `button_<name>`. Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked
-      only by `Game.UnlockCosmetic`.
+      only by `Game.UnlockCosmetic`. A price puts it in the shop's Cosmetics tab by itself.
 - [ ] Its rules in USS, `Assets/Resources/UI/Styles/cosmetics.uss` unless noted (the id is the USS class on `.app`), including its Appearance preview:
   - Frame: `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card` (`Styles/base.uss`).
   - Background: `.bg_<name> .content, .bg-swatch.bg_<name>` with `resource("Art/Backgrounds/bg_<name>")`, plus a
