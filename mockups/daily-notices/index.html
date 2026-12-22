@@ -1,0 +1,76 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Daily tasks as notices (mockup)</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b120e;font-family:"Liberation Sans",Arial,sans-serif}
+.row{display:flex;gap:28px;padding:20px;width:max-content}
+.page{position:relative;overflow:hidden;background:#0b120e}
+.wide{width:1375px;height:838px;--a:3.104px}.tall{width:480px;height:731px;--a:3.333px}
+.bg{position:absolute;image-rendering:pixelated}
+.wide .bg{width:1490px;height:838px;left:-57px;top:0}.tall .bg{width:480px;height:853px;left:0;bottom:0}
+.plank{position:absolute;left:50%;transform:translateX(-50%);top:20px;width:264px;height:52px;border:solid transparent;border-width:16px 16px 12px;
+ border-image:url(../../Assets/Resources/Art/Ui/plank_wood.png) 4 4 3 4 fill;image-rendering:pixelated}
+.plank b{position:absolute;inset:-16px -16px -12px;display:flex;align-items:center;justify-content:center;font-size:26px;letter-spacing:3px;color:#f3cd75;text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.tall .plank{top:12px;height:44px;width:330px}.tall .plank b{font-size:20px}
+.timer{position:absolute;left:0;right:0;top:79px;text-align:center;font-size:12px;color:#efe3cc;text-shadow:0 1px 3px #000,0 0 3px #000}
+.tall .timer{top:61px}
+.note{position:absolute;color:#3a2c1b}
+.note>canvas.paper{position:absolute;left:0;top:0;image-rendering:pixelated}
+.note .in{position:absolute}
+.well{display:flex;align-items:center;justify-content:center;background:rgba(122,88,44,.16);border:1px solid #a8885a}
+.well img{image-rendering:pixelated}
+.name{font-weight:700}
+.bar{height:10px;border:1px solid #6b4d28;background:rgba(74,50,24,.22)}.bar i{display:block;height:100%;background:#8c6a1e}
+.ready .bar i{background:#4f7a34}
+.meta{font-size:12px;color:#5c4526}.pay{display:flex;align-items:center;font-weight:700;color:#5e3f0c}.pay img{width:20px;height:20px;margin-right:5px;image-rendering:pixelated}
+.wide .in{left:20px;right:20px;top:26px;bottom:20px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.wide .well{width:76px;height:76px}.wide .well img{width:64px}
+.wide .name{font-size:16px;margin:12px 0 0;height:38px;display:flex;align-items:center}
+.wide .bar{width:100%;margin:10px 0 5px}.wide .foot{margin-top:auto;height:42px;display:flex;align-items:center;justify-content:center;font-size:14px;width:100%;border-top:1px solid #c3a878;padding-top:8px}
+.tall .in{left:24px;right:14px;top:9px;bottom:9px;display:flex;align-items:center}
+.tall .well{width:44px;height:44px;flex:none;margin-right:11px}.tall .well img{width:36px}
+.tall .mid{flex:1}.tall .name{font-size:13px}.tall .bar{height:8px;margin:5px 0 4px}.tall .meta{font-size:11px}
+.tall .foot{width:88px;margin-left:16px;display:flex;justify-content:flex-end;align-items:center;font-size:13px}
+.rib{position:relative;width:128px;height:36px}.tall .rib{width:84px;height:34px}
+.rib i{position:absolute;top:7px;width:24px;height:29px;background:#8a6a2c}.rib i:first-child{left:-4px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}.rib i:nth-child(2){right:-4px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.rib b{position:absolute;left:9px;right:9px;top:0;bottom:6px;background:#d9ad55;border:1px solid #f3cd75;color:#1c1408;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:2.5px}
+.stamp{position:absolute;border:3px solid #a02c24;color:#a02c24;font-weight:700;letter-spacing:3px;transform:rotate(-9deg);opacity:.88}
+.wide .stamp{left:50%;margin-left:-62px;width:124px;text-align:center;bottom:26px;font-size:22px;padding:3px 0}
+.tall .stamp{right:14px;top:24px;font-size:16px;padding:3px 7px}
+.claimed .in{opacity:.5}.wide .claimed .foot{border-color:transparent}.tall .rib b{font-size:12px;letter-spacing:1.5px}
+.bonus{position:absolute;border:solid transparent;border-image:url(../../Assets/Resources/Art/Ui/plank_wood.png) 4 4 3 4 fill;border-width:12px 12px 9px}
+.bonus div.c{position:absolute;inset:-12px -12px -9px;display:flex;align-items:center;padding:0 18px;color:#f6e8c8;font-size:14px;font-weight:700;text-shadow:0 1px 2px #000}
+.bonus .c>span{flex:1}.bonus .c>em{font-style:normal;color:#f3cd75}
+.seal{width:22px;height:22px;margin-right:6px;image-rendering:pixelated}
+.bonus .rib{margin-left:14px;text-shadow:none}
+.wide .bonus{left:380px;width:616px;height:62px;top:548px}.wide .seal{width:28px;height:28px}.wide .bonus span{margin-left:12px}
+.tall .bonus{left:42px;width:396px;height:48px;top:361px}.tall .bonus .c{font-size:12px;padding:0 14px}.tall .bonus span{margin-left:6px}
+</style></head><body><script>
+const A='../../Assets/Resources/Art/';
+// paper drawn at the scene's own pixel size: worn edge, shade, curled corner, pin, shadow on the cork
+function paper(w,h,k,pin,look){const c=document.createElement('canvas');c.width=w+4;c.height=h+4;const g=c.getContext('2d');let s=k*97+13;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const R=(x,y,a,b,f)=>{g.fillStyle=f;g.fillRect(x,y,a,b)};
+ R(2,3,w,h,'rgba(24,12,6,.55)');R(1,2,w,h,'rgba(24,12,6,.35)');
+ R(0,0,w,h,look=='night'?'#d6c39c':'#e9d8b0');R(0,0,w,1,look=='night'?'#e4d4ae':'#f7ecce');R(0,h-1,w,1,'#a8885a');R(w-1,0,1,h,'#c3a878');R(0,1,1,h-1,'#f0e2bf');
+ for(let i=0;i<w*h/110;i++)R(1+r()*(w-3)|0,1+r()*(h-3)|0,1+r()*2|0,1,'rgba(150,112,60,.16)');
+ for(let i=0;i<(w+h)/9;i++){const q=r();if(q<.5)g.clearRect(r()*w|0,h-1,1+r()*2|0,1);else g.clearRect(w-1,3+r()*(h-6)|0,1,1+r()*2|0)}
+ const f=6;for(let i=0;i<f;i++){g.clearRect(w-f+i,h-1-i,f-i,1);R(w-f,h-f+i,f-i,1,i?'#c3a878':'#a8885a')}
+ const m=h<40?4:w>>1;R(m-1,3,3,3,pin[1]);R(m-1,2,3,3,pin[0]);R(m-1,2,1,1,'#fff0e0');R(m+2,5,1,2,'rgba(40,20,8,.45)');return c}
+const pins=[['#d84a3a','#8a241c'],['#4a8ad0','#244c7c'],['#e0b040','#8a6420']];
+function seal(on){const c=document.createElement('canvas');c.width=c.height=11;c.className='seal';const g=c.getContext('2d');
+ for(let y=0;y<11;y++)for(let x=0;x<11;x++){const d=Math.hypot(x-5,y-5);if(d<5.2){g.fillStyle=on?(d>4?'#7c1e18':x+y<8?'#d2483c':'#b0302c'):(d>4?'#2e1a0c':'#4a2c16');g.fillRect(x,y,1,1)}}
+ if(on){g.fillStyle='#f6d8b8';[[3,5],[4,6],[5,7],[6,6],[7,5],[8,4]].forEach(p=>g.fillRect(p[0],p[1]-1,1,2))}return c}
+const T={now:[['Skills/crafting','Train Crafting for 30 min','0s / 30 min',0,''],['Items/coins','Earn 3,300 coins from selling','3,300 / 3,300',1,'claimed'],['Items/bark_silver','Gather 110 Silverbark','0 / 110',0,'']],
+ ready:[['Skills/crafting','Train Crafting for 30 min','30 min / 30 min',1,'ready'],['Items/coins','Earn 3,300 coins from selling','3,300 / 3,300',1,'claimed'],['Items/bark_silver','Gather 110 Silverbark','64 / 110',.58,'']],
+ all:[0,1,2].map(i=>[['Skills/crafting','Items/coins','Items/bark_silver'][i],['Train Crafting for 30 min','Earn 3,300 coins from selling','Gather 110 Silverbark'][i],['30 min / 30 min','3,300 / 3,300','110 / 110'][i],1,'claimed'])};
+const rib=t=>`<div class="rib"><i></i><i></i><b>${t}</b></div>`;
+function page(kind,look,state){const p=document.createElement('div'),wide=kind=='wide',a=wide?3.104:3.333;p.className='page '+kind;
+ p.innerHTML=`<img class="bg" src="bg_${kind}_${look}.png"><div class="plank"><b>DAILY TASKS</b></div><div class="timer">New tasks in 1h 14m</div>`;
+ T[state].forEach((t,i)=>{const n=document.createElement('div');n.className='note '+t[4];const w=wide?84:115,h=wide?94:25;
+  n.style.cssText=wide?`left:${[250,558,866][i]}px;top:${[196,210,190][i]}px`:`left:${[48,51,47][i]}px;top:${[85,177,269][i]}px`;n.style.width=w*a+'px';n.style.height=h*a+'px';
+  const c=paper(w,h,i+3,pins[i],look);c.className='paper';c.style.width=c.width*a+'px';n.appendChild(c);
+  const pay=`<div class="pay"><img src="${A}Items/coins.png">+1,630</div>`,foot=`<div class="foot">${t[4]=='ready'?rib('CLAIM'):t[4]=='claimed'?'':pay}</div>`,
+   well=`<div class="well"><img src="${A+t[0]}.png"></div>`,body=`<div class="name">${t[1]}</div><div class="bar"><i style="width:${t[3]*100}%"></i></div><div class="meta">${t[2]}${t[4]=='ready'?'  ·  +1,630 coins':''}</div>`;
+  n.insertAdjacentHTML('beforeend',`<div class="in">${well}${wide?body:'<div class="mid">'+body+'</div>'}${foot}</div>${t[4]=='claimed'?'<div class="stamp">DONE</div>':''}`);p.appendChild(n)});
+ const b=document.createElement('div');b.className='bonus';b.innerHTML='<div class="c"></div>';const c=b.firstChild;T[state].forEach(t=>c.appendChild(seal(t[4]=='claimed')));
+ c.insertAdjacentHTML('beforeend',`<span>${wide?'Finish all 3 for a bonus':'All 3 for a bonus'}</span>${state=='all'?rib('CLAIM'):`<em>+3,260 coins</em>`}`);p.appendChild(b);return p}
+window.sheet=async l=>{document.body.innerHTML='<div class="row"></div>';l.forEach(x=>document.body.firstChild.appendChild(page(...x)));await Promise.all([...document.images].map(i=>i.decode().catch(()=>console.error('missing '+i.src))))};
+</script></body></html>
