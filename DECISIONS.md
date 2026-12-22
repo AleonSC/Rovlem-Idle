@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Hewn oak title planks and rolled banner buttons (mockups/plank-ribbon)
+- Decision: build plank A (one hewn oak board, rough sawn ends, nails) and ribbon B (a banner whose ends curl into rolls, no tails) for every plank and ribbon in the game.
+- Why: not given. The owner asked for mockups of the plank title bar and the ribbon button, then picked "plank a ribbon b".
+- Rejected: planks B (iron-bound) and C (walnut guild sign, gold rim), ribbons A (folded satin, tails) and C (pointed pennant). Claude had suggested plank C with ribbon A.
+- Details (Claude's choice): sizes stay as they were (the mockup's ribbons were a little taller).
+
 ## 2026-12-22: First Day plays out in scenes, dawn to night (mockups/first-day-living)
 - Decision: build the mockup: every step's dialog is set in its own place at its own hour, with Hale and you in it, one talk box, and a trail of nine pictures in place of "STEP 1 OF 9". The offer is at his camp at dawn, the farewell there at night under the tear, and the sidebar card shows the step's place. Words, goals and rewards unchanged.
 - Why: the owner asked for "a visual rework for the intro quest", then approved the mockup ("Build it in game").

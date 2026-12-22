@@ -780,6 +780,9 @@ static partial class Tests
             else if (File.Exists(line)) Check(PngWidth(line) == PngWidth(angler), n.Id + ": its line has the angler clip's frames");
             Check(n.Outputs.Exists(d => d.ItemId != null && d.ItemId.StartsWith("raw_")), n.Id + " catches no raw fish to swim in its water");
         }
+        // The banner kit's planks and ribbons (ArtGen signs()).
+        foreach (var id in new[] { "plank_wood", "plank_wood_mid", "plank_wood_small", "ribbon_roll", "ribbon_roll_small", "ribbon_face", "ribbon_face_small", "ribbon_face_off", "ribbon_face_off_small" })
+            if (!File.Exists(art + "Ui/" + id + ".png")) missing.Add("Ui/" + id);
         // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
             if (!c.IsDefault && !File.Exists(art + "Cursors/" + c.Id + ".png")) missing.Add("Cursors/" + c.Id);

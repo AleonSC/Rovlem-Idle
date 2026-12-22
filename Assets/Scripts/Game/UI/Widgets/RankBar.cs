@@ -62,7 +62,7 @@ namespace Lemrov.Unity.UI
         readonly Label sectionTitle, sectionNote, hint;
         readonly VisualElement reqs;
         readonly Button claim;
-        /// <summary>Claim on a small gold ribbon: its tails show only while the claim is ready (".ready").</summary>
+        /// <summary>Claim on a small ribbon: gold while the claim is ready, else dark (".off").</summary>
         readonly VisualElement claimRibbon;
         long stamp;
 

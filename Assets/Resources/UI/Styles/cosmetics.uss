@@ -118,10 +118,9 @@
 .appear-detail-name { font-size: 16px; }
 .appear-detail-desc { white-space: normal; margin-top: 2px; }
 .appear-detail-tag { margin: 0; }
-/* The main action (Buy / Equip) as a ribbon; .off = can't buy yet (the button is btn-secondary, tails go grey). */
+/* The main action (Buy / Equip) as a ribbon; .off = can't buy yet (the button is btn-secondary, rolls go brown). */
 .appear-ribbon { width: 200px; height: 46px; }
 .appear-ribbon > .btn { font-size: 15px; letter-spacing: 3px; }
-.appear-ribbon.off .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
 
 /* A cosmetic tile: its preview (the same elements as the full previews, shrunk), name and EQUIPPED / OWNED / price.
    The gold edge is the picked tile, the ◆ the equipped one. */
@@ -470,11 +469,8 @@
 .daily-reward { font-size: 11px; color: var(--gold-bright); }
 .daily-claim { min-width: 92px; margin: 0; border-radius: 0; }
 .daily-claim.done { color: var(--good); }
-.daily-ribbon { width: 112px; height: 36px; }
-.daily-ribbon .ribbon-tail { top: 6px; width: 24px; height: 30px; }
-.daily-ribbon .ribbon-tail.left { left: -4px; }
-.daily-ribbon .ribbon-tail.right { right: -4px; }
-.daily-ribbon > .btn { left: 10px; right: 10px; bottom: 6px; padding: 0 4px; font-size: 13px; letter-spacing: 3px; }
+.ribbon.small.daily-ribbon { width: 112px; height: 36px; }
+.ribbon.small.daily-ribbon > .btn { font-size: 13px; letter-spacing: 3px; }
 .daily-bonus {
     flex-direction: row; align-items: center; padding: 8px 12px; margin-top: 0;
     border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--panel-2);
@@ -491,8 +487,8 @@
 .daily-living .daily-reset { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 .portrait .daily-task { padding: 8px 10px; }
 .portrait .daily-well { width: 40px; height: 40px; }
-.portrait .daily-ribbon { width: 96px; }
-.portrait .daily-ribbon > .btn { font-size: 12px; letter-spacing: 1.5px; }
+.portrait .ribbon.small.daily-ribbon { width: 96px; }
+.portrait .ribbon.small.daily-ribbon > .btn { font-size: 12px; letter-spacing: 1.5px; }
 /* The tasks as parchments pinned to the guild's board (living light only; DailyPanel.PlaceNotes sizes .daily-body to the
    cork). Three classes where a frame or button cosmetic would win over two. Stacked strips first (portrait, small windows). */
 .daily-pin, .daily-seals { display: none; }
@@ -526,8 +522,8 @@
 /* The bonus: a plank with a wax seal per task claimed. */
 .daily-living .daily-bonus {
     height: 48px; padding: 0 14px; border-width: 0; background-color: rgba(0, 0, 0, 0);
-    background-image: resource("Art/Ui/plank_wood");
-    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 3px;
+    background-image: resource("Art/Ui/plank_wood_mid");
+    -unity-slice-left: 22; -unity-slice-top: 8; -unity-slice-right: 22; -unity-slice-bottom: 9; -unity-slice-scale: 2px; -unity-slice-type: tiled;
 }
 .daily-living .daily-bonus-icon { display: none; }
 .daily-living .daily-seals { display: flex; flex-direction: row; flex-shrink: 0; }
@@ -554,7 +550,7 @@
 .daily-columns .daily-missing { -unity-text-align: middle-center; }
 .daily-columns .daily-pay { height: 36px; justify-content: center; }
 .daily-columns .daily-pay-text { font-size: 14px; }
-.daily-columns .daily-task > .daily-ribbon { width: 128px; margin-left: 0; }
+.daily-columns .daily-task > .ribbon.small.daily-ribbon { width: 128px; margin-left: 0; }
 .daily-columns .daily-stamp { margin: 0 0 4px 0; font-size: 22px; padding: 3px 14px; }
 .daily-columns .daily-bonus { width: 616px; height: 60px; padding: 0 20px; margin-top: 14px; align-self: center; }
 .daily-columns .daily-seal { width: 28px; height: 28px; }
