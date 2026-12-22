@@ -134,7 +134,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
     `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
     (totem charges are spent at the same share). Each one appears in the work scene with their own target
-    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
+    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`). In portrait a crew
+    that doesn't fit shows only you (or the foreman) and the first worker, with a "+3 WORKERS" tag for the rest (`WorkScene.ShowLanes`).
   - **Tools**: bronze (level 10, 500 + 25 bronze bars), iron (level 20, 2.5K + 50 iron bars), steel (level 40, 10K +
     100 steel bars), duskite (level 60, 50K + 200 bars) and starsteel (level 80, 200K + 400 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`

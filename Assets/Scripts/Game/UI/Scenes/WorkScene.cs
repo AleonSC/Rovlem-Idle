@@ -14,7 +14,8 @@ namespace Lemrov.Unity.UI
     ///
     /// Workers bought in the shop (up to 4) each get a lane (worker + own target), drawn a little smaller and
     /// further back. Lanes spread evenly across the strip with equal gaps (on narrow screens they overlap
-    /// evenly, each worker in front of the previous lane's target). Completions go round the lanes, so each worker lands every
+    /// evenly, each worker in front of the previous lane's target; in portrait only the first worker shows then, and a
+    /// "+3 WORKERS" tag counts the rest). Completions go round the lanes, so each worker lands every
     /// Nth action and winds up over N actions: the scene shows the same speed as the progress bar.
     /// Everyone's tool shows the best tier bought ("player_mine_iron", see anim.py).
     ///
@@ -222,6 +223,11 @@ namespace Lemrov.Unity.UI
         readonly Clip foremanIdle, foremanPoint;
         Lane foremanLane;
         bool foremanMode;
+        /// <summary>Portrait: the tag in the top right corner counting the workers there's no room for, how many that is, and
+        /// how many lanes are shown (from the first).</summary>
+        VisualElement moreTag;
+        Label moreText;
+        int moreShown, lanesShown = int.MaxValue;
 
         /// <summary>True when this skill has scene art (the panel hides the scene otherwise).</summary>
         public readonly bool Available;
@@ -285,6 +291,14 @@ namespace Lemrov.Unity.UI
             {
                 petSprite = Art.Sprite(Art.Load("Pets", pet.Id), 0, pet.Name, "scene-pet");
                 HoverCard.Attach(petSprite, () => new HoverRef(WikiKind.Pet, pet.Id));
+            }
+
+            foreach (var u in game.Content.UpgradesForSkill(skill.Id))
+            {
+                if (u.Kind != UpgradeKind.Worker) continue;
+                moreTag = Banner.IconTag(Art.Upgrade(u), "", out moreText, "scene-more", "hidden");
+                Root.Add(moreTag);
+                break;
             }
 
             foremanIdle = Clip.Load("foreman_idle");
@@ -534,7 +548,34 @@ namespace Lemrov.Unity.UI
         void ApplyVisibility()
         {
             if (foremanLane != null) Ui.Show(foremanLane.Root, foremanMode && !Ship);
-            for (int i = 0; i < lanes.Count; i++) Ui.Show(lanes[i].Root, Ship ? i == 0 : i > 0 || !foremanMode);
+            for (int i = 0; i < lanes.Count; i++) Ui.Show(lanes[i].Root, Ship ? i == 0 : i < lanesShown && (i > 0 || !foremanMode));
+        }
+
+        /// <summary>Shows this many lanes (from the first; portrait has no room for a full crew) and counts the rest on the tag.</summary>
+        void ShowLanes(int count)
+        {
+            int more = moreTag != null ? lanes.Count - count : 0;
+            lanesShown = more > 0 ? count : int.MaxValue;
+            ApplyVisibility();
+            if (more == moreShown) return;
+            moreShown = more;
+            Ui.Show(moreTag, more > 0);
+            if (more <= 0) return;
+            Ui.SetText(moreText, "+" + more + (more == 1 ? " WORKER" : " WORKERS")); // a bare "+3" reads as loot
+            HoverCard.Hint(moreTag, more == 1 ? "1 more worker is on the job" : more + " more workers are on the job");
+        }
+
+        /// <summary>Where a lane's loot rises: its own target, or the last shown one's for a worker there's no room for.</summary>
+        Lane PopLane(Lane l)
+        {
+            int last = lanesShown - 1;
+            return last < lanes.Count && lanes.IndexOf(l) > last ? lanes[last] : l;
+        }
+
+        bool Portrait()
+        {
+            for (var p = Root.parent; p != null; p = p.parent) if (p.ClassListContains("portrait")) return true;
+            return false;
         }
 
         /// <summary>While you tend the shown pen animal yourself: its care kind's verb (feed, play, groom); else null.</summary>
@@ -609,9 +650,21 @@ namespace Lemrov.Unity.UI
             // With the foreman in charge, they stand where you were and you're out of the line-up.
             var shown = Ship ? new List<Lane> { lanes[0] } : new List<Lane>(lanes);
             if (foremanMode && !Ship) shown[0] = foremanLane;
-            int n = shown.Count;
+            // The pet stands 34 px left of the player's lane: when the lanes are pinned to the edges (narrow portrait
+            // stage), keep that strip clear so the pet isn't cut in half.
+            float petRoom = petShown && petSprite.parent == shown[0].Root ? PetOverhang : 0;
+            if (Theft) petRoom = Mathf.Max(petRoom, TheftSackRoom); // your sack stands left of your lane
             float total = 0;
             laneUnits = LaneUnits;
+            // Portrait: a crew that doesn't fit is you (or the foreman) and the first worker; a tag counts the others.
+            if (shown.Count > 2 && Portrait())
+            {
+                foreach (var l in shown) total += LaneWidth(l);
+                if (w - total < (Theft ? petRoom * (shown.Count + 1) : 0)) shown.RemoveRange(2, shown.Count - 2);
+                total = 0;
+            }
+            ShowLanes(Ship ? lanes.Count : shown.Count);
+            int n = shown.Count;
             int room = jobClip != null ? JobRoom : Brew ? RackRoom : 0;
             if (room > 0)
             {
@@ -620,10 +673,6 @@ namespace Lemrov.Unity.UI
                 total = 0;
             }
             foreach (var l in shown) total += LaneWidth(l);
-            // The pet stands 34 px left of the player's lane: when the lanes are pinned to the edges (narrow portrait
-            // stage), keep that strip clear so the pet isn't cut in half.
-            float petRoom = petShown && petSprite.parent == shown[0].Root ? PetOverhang : 0;
-            if (Theft) petRoom = Mathf.Max(petRoom, TheftSackRoom); // your sack stands left of your lane
             float spare = w - total;
             bool fits = n == 1 || (Theft ? spare >= petRoom * (n + 1) : spare >= 0); // a theft: the gap has to hold the sack
             if (!fits) spare -= petRoom;
@@ -931,8 +980,9 @@ namespace Lemrov.Unity.UI
         void Caught(Lane lane, int damage)
         {
             lane.SinceImpact = 0;
-            lane.Pops.Text("Caught!" + (damage > 0 ? "  −" + damage + " Stature" : ""), "scene-popup-text", "scene-popup-danger", null,
-                lane.TargetAt * lane.Scale, 1.2f);
+            if (PopLane(lane) == lane) // not over a worker who wasn't
+                lane.Pops.Text("Caught!" + (damage > 0 ? "  −" + damage + " Stature" : ""), "scene-popup-text", "scene-popup-danger", null,
+                    lane.TargetAt * lane.Scale, 1.2f);
             if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
         }
 
@@ -958,7 +1008,7 @@ namespace Lemrov.Unity.UI
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
-                if (!node.SiftsSeeds && Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), lane.Popups);
+                if (!node.SiftsSeeds && Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), PopLane(lane).Popups);
             if (workClip != null || jobClip != null || lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
             bool deplete = lane.Logs % FellEvery == 0 && (Plant || Clip.Load(node.Id + "_deplete") != null);
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
@@ -1101,7 +1151,8 @@ namespace Lemrov.Unity.UI
         /// <summary>The loot rising off the target; a doubled roll adds a gold "x2" badge and a sparkle.</summary>
         void Popup(Lane lane, ItemStack gained, bool doubled)
         {
-            lane.Pops.Loot(gained, PopAt(lane) + 20 + (lane.Logs % 3) * 14, doubled ? 1.3f : 1.0f, doubled);
+            var over = PopLane(lane);
+            over.Pops.Loot(gained, PopAt(over) + 20 + (lane.Logs % 3) * 14, doubled ? 1.3f : 1.0f, doubled);
         }
 
         /// <summary>A faint "+7 xp" rising beside the loot, so skilling shows its xp like combat shows damage.</summary>

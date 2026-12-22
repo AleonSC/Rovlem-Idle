@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Phones held upright: with several workers hired, the scene above a skill's list shows you and one worker, and a "+3 WORKERS" tag in the corner counts the rest, so they no longer pile up over each other's trees and rocks. Everyone still works, and the hidden workers' loot rises beside the one you see. PC is unchanged
 - Herblore: brewing has its own scenes in the style of the farm, forest, mine, thieving and barn ones, in place of the one cellar wall, and they follow the time of day: a hedge witch's cottage, a charcoal burners' clearing, a deep wood, a physic garden, sun terraces and a moon circle. You throw in the recipe's own herbs, stir while the brew turns the potion's colour, dip a flask and set it on the rack; five fill the rack and a new one starts. Each potion has its own bubbles, leaves, embers or stars, also on the title screen
 - Crafting: the scene above the recipe list is redrawn in the style of the farm, forest and mine scenes. Everything is made in one living workshop that follows the time of day (lanterns, a kiln fire, a windmill outside, the cat). The piece takes shape on the bench from a rough blank to the real item, by knife, hammer, needle, potter's wheel or blowpipe, then hops into a crate that fills up. The title screen shows it too
 - Workers and foremen now have the same big floating hands as you, in every job, aboard the boats and ships too. The foreman holds the clipboard in both hands and lets go with one to point

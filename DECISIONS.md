@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Upright phones show one worker and a "+3 WORKERS" tag (mockups/crew-portrait)
+- Decision: in portrait only, a crew that doesn't fit the work scene shows you and the first worker, and a "+3 WORKERS" tag counts the rest. Landscape keeps the whole crew.
+- Why: the owner asked how to fix the crowded crew on portrait, then: "do the +3 workers but only on portrait".
+- Rejected: the crew sharing your target (Claude's pick), two rows, everyone at 2x.
+
 ## 2026-12-22: Herblore's scene is a living strip (mockups/herblore-strip)
 - Decision: build the mockup: six living places shared by the 14 potions, a brew that shows the recipe's herbs, the stir and the dipped flask, and a rack that five potions fill. As close up as the other scenes; a crowded phone shows only your rack.
 - Why: the owner asked for Herblore's animation bar "to match the recent upgrades", then approved the mockup ("Build it in game").
