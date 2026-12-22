@@ -103,8 +103,21 @@ namespace Lemrov.Unity.UI
             Root.Insert(Root.IndexOf(scrim), fx.Motes); // over the backdrop, under the scrim, the adventurer and the column
             Root.Add(left);
 
-            // Top right: what changed in the game.
-            Root.Add(Ui.Btn("Changelog", () => ChangelogPopup.Open(Root), "btn-small", "changelog-btn"));
+            // Top right: settings (sound above all, before a profile is open) and what changed in the game.
+            var corner = Ui.Div("title-corner");
+            corner.pickingMode = PickingMode.Ignore;
+            corner.Add(Ui.IconBtn(Art.Skill("settings"), () => SettingsPopup.Open(Root, runner, OnImported), "Settings", "title-settings"));
+            corner.Add(Ui.Btn("Changelog", () => ChangelogPopup.Open(Root), "btn-small"));
+            Root.Add(corner);
+        }
+
+        /// <summary>A save imported from Settings: its slot is picked, ready to continue.</summary>
+        void OnImported(string id)
+        {
+            selectedId = id;
+            confirmDeleteId = null;
+            creating = false;
+            Rebuild();
         }
 
         public override void OnShow() { selectedId = null; confirmDeleteId = null; creating = false; fx.Show(); Rebuild(); }

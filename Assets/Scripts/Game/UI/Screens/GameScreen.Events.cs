@@ -17,9 +17,8 @@ namespace Lemrov.Unity.UI
             Panel open;
             bool looking = panels.TryGetValue(skillId, out open) && open == shown;
             if (!looking && UnlocksNode(skillId, level)) freshUnlocks.Add(skillId);
-            if (!Settings.LevelToasts) return;
             var skill = game.Content.Skill(skillId);
-            toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
+            if (Settings.LevelToasts) toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
                 (float)XpTable.ProgressToNext(game.State.Skill(skillId).Xp));
             if (Talents.HasTree(skillId) && Talents.PointsEarned(level) > Talents.PointsEarned(level - 1))
                 toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the sidebar", "toast-info", null, Art.Skill(skillId));
@@ -44,7 +43,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A milestone shows once: as a banner over the skill's scene when you're looking at it, else as a toast.</summary>
         void OnProficiencyLevelUp(string skillId, string nodeId, int level)
         {
-            if (game.IsSimulating || !Proficiency.WorthAnnouncing(level)) return;
+            if (game.IsSimulating || !Settings.ProficiencyToasts || !Proficiency.WorthAnnouncing(level)) return;
             var page = shown as SkillPanel;
             Panel open;
             bool looking = page != null && panels.TryGetValue(skillId, out open) && open == shown;
@@ -215,7 +214,7 @@ namespace Lemrov.Unity.UI
 
         void OnAreaOpened(AreaDef area)
         {
-            if (game.IsSimulating) return; // the route map shows it when you look
+            if (game.IsSimulating || !Settings.AreaToasts) return; // the route map shows it when you look
             var first = area.MonsterIds.Count > 0 ? Art.Monster(area.MonsterIds[0]) : null;
             toasts.Show("New area: " + area.Name + ", " + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town", "toast-info", null, first, 6f);
         }
@@ -252,14 +251,14 @@ namespace Lemrov.Unity.UI
 
         void OnDailyRolled()
         {
-            if (game.IsSimulating) return; // the badge shows it
+            if (game.IsSimulating || !Settings.DailyToasts) return; // the badge shows it
             toasts.Show("New daily tasks!", "toast-level", null, Art.Skill("daily"), 5f);
         }
 
         void OnDailyTaskDone(DailyTask t)
         {
             if (game.IsSimulating) return; // the badge shows it
-            toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
+            if (Settings.DailyToasts) toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
             NavItem daily;
             if (navByKey.TryGetValue(DailyKey, out daily)) Ui.Pulse(daily.Root, "pulse", 0.3f);
         }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
@@ -32,6 +33,7 @@ namespace Lemrov.Unity.UI
         Panel current;
         bool? portrait;
         bool narrow, shortScreen;
+        int canvasSide;
         VisualElement docRoot;
         Rect safeArea;
         float safeWidth;
@@ -236,17 +238,20 @@ namespace Lemrov.Unity.UI
 
         void UpdateOrientation()
         {
-            bool p = Screen.height > Screen.width;
-            // Landscape canvas is 900 px tall, so its width is 900 x aspect: under 1500 (4:3, 16:10) the top bar is slimmed.
-            bool n = !p && Screen.height > 0 && Screen.width * 900f / Screen.height < 1500f;
+            // Landscape: a logical canvas 900 px tall, portrait: 480 px wide, less or more with Settings.TextSize (UiScale).
+            // Narrow (4:3, 16:10): the top bar is slimmed. Short (3:4 tablets upright): the screens are squeezed.
+            var c = UiScale.For(Screen.width, Screen.height, Settings.TextSize);
+            bool p = c.Portrait, n = c.Narrow;
             if (n != narrow) { narrow = n; app.EnableInClassList("narrow", n); }
-            // Portrait canvas is 480 px wide, so its height is 480 / aspect: under 760 (3:4 tablets) the screens are squeezed.
-            bool s = p && Screen.width > 0 && Screen.height * 480f / Screen.width < 760f;
+            bool s = c.Short;
             if (s != shortScreen) { shortScreen = s; app.EnableInClassList("short-screen", s); }
+            if (canvasSide != c.Side || portrait != p) // match: portrait goes by the width alone, landscape by the height
+            {
+                canvasSide = c.Side;
+                panelSettings.referenceResolution = p ? new Vector2Int(c.Side, c.Side * 2) : new Vector2Int(1600, c.Side);
+            }
             if (portrait == p) return;
             portrait = p;
-            // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.
-            panelSettings.referenceResolution = p ? new Vector2Int(480, 960) : new Vector2Int(1600, 900);
             panelSettings.match = p ? 0f : 1f;
             app.EnableInClassList("portrait", p);
             portraitNow = p;

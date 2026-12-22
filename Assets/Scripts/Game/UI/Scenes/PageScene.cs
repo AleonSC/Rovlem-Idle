@@ -59,7 +59,7 @@ namespace Lemrov.Unity.UI
         public void Tick(bool open, bool portrait)
         {
             Side side = null;
-            if (open && Settings.LivingBackdrops && Settings.SkillBackdrops)
+            if (open && Settings.LivingBackdrops)
             {
                 side = portrait ? tall : wide;
                 if (!side.Tried) Load(side, portrait ? "_portrait" : "");

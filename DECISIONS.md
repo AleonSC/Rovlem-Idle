@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Settings rearranged, with new options (mockups/settings-layout)
+- Decision: build the whole mockup: six tabs (General, Graphics, Sound, Alerts, Saves, Help) with explanations always showing, a gear on the title screen, and the new settings (text size, graphics preset, reduce motion, battery saver, proficiency, daily and area alerts, import from a file, sharing the save file on phones). The preset only sets the scene switches. Text size scales the whole UI, not just the text. Android gets its own "save to" screen where iOS gets the share sheet.
+- Why: the owner asked to "see what can be improved, reorganized, added", then approved the mockup ("Build all of it"). The preset, text size and Android details were Claude's choices while building.
+- Rejected: none given.
+
 ## 2026-12-22: Sailing's backdrop redrawn in living light (mockups/sailing-backdrop)
 - Decision: the harbour and every voyage get a redrawn place of their own, with new vessels, pier and mirrored water; portrait shows each voyage's place. The moving clouds, sun and moon, casting off and the slide between places stay. With the setting off the same places show, held still, since the redrawn vessels wouldn't match the old scenes.
 - Why: the owner asked for "background art rework in living light style for sailing as well", then approved the mockup ("Build it in game").

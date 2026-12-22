@@ -12,7 +12,7 @@ namespace Lemrov
 
     /// <summary>
     /// The UI tour: a few quick stops Foreman Hale offers once First Day is over (finished, skipped or declined),
-    /// and Settings → General replays any time. The offer is due once: ending First Day puts
+    /// and Settings → Help replays any time. The offer is due once: ending First Day puts
     /// <see cref="Pending"/> in the tutorial's saved set of shown tips, and making the offer takes it out (so no new
     /// save field; old saves never get it).
     /// </summary>

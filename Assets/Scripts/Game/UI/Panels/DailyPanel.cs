@@ -105,7 +105,7 @@ namespace Lemrov.Unity.UI
         /// is built and animates, so with the setting off (the default) none of its textures load.</summary>
         void RefreshHall()
         {
-            bool on = Settings.LivingBackdrops && Settings.SkillBackdrops;
+            bool on = Settings.LivingBackdrops;
             if (on && !portrait && !wideTried) { wideTried = true; wideLooks = LivingLooks.For(hallWide, "daily"); }
             if (on && portrait && !tallTried) { tallTried = true; tallLooks = LivingLooks.For(hallTall, "daily", "_portrait"); }
             var looks = portrait ? tallLooks : wideLooks;

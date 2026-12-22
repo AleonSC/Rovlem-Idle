@@ -60,7 +60,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Per frame while the page shows: shows and plays the room while its settings are on.</summary>
         public void Tick(bool portrait)
         {
-            bool want = Settings.LivingBackdrops && Settings.SkillBackdrops;
+            bool want = Settings.LivingBackdrops;
             var side = portrait ? tall : wide;
             if (want && !side.Tried) { side.Tried = true; side.Looks = LivingLooks.For(side.Host, id, side.Suffix); }
             want = want && side.Looks != null;

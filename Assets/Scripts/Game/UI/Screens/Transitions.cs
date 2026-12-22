@@ -226,7 +226,7 @@ namespace Lemrov.Unity.UI
                     TickDust(t);
                     float g = Mathf.Clamp01((t - 0.35f) / 0.6f);
                     Motion.Move(sealGlint, -40f + 180f * Motion.EaseInOut(g), 0);
-                    float shake = t < ShakeSeconds ? Mathf.Sin(t * 70f) * ShakePixels * (1f - t / ShakeSeconds) : 0f;
+                    float shake = t < ShakeSeconds && !Settings.ReduceMotion ? Mathf.Sin(t * 70f) * ShakePixels * (1f - t / ShakeSeconds) : 0f;
                     doorLeft.style.translate = new Translate(shake, 0);
                     doorRight.style.translate = new Translate(shake, 0);
                     float pop = Clamp01(t / 0.25f);
@@ -311,15 +311,19 @@ namespace Lemrov.Unity.UI
         {
             if (doors != Doors.Shut) return;
             SetPhase(Doors.Opening);
-            settleT = 0;
+            settleT = Settings.ReduceMotion ? -1 : 0;
             Sound("shutter_open");
         }
 
         static void Sound(string name) { if (AudioManager.Instance != null) AudioManager.Instance.Play(name, 0.9f, 0.02f); }
 
-        /// <summary>0 = open (each half off its side), 1 = shut.</summary>
+        /// <summary>0 = open (each half off its side), 1 = shut. Reduce motion: they fade in and out where they stand.</summary>
         void SetDoors(float k)
         {
+            bool still = Settings.ReduceMotion;
+            doorLeft.style.opacity = still ? k : 1f;
+            doorRight.style.opacity = still ? k : 1f;
+            if (still) k = 1f;
             doorLeft.style.translate = new Translate(Length.Percent(-100f * (1 - k)), 0);
             doorRight.style.translate = new Translate(Length.Percent(100f * (1 - k)), 0);
         }
@@ -356,7 +360,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The slam: grit puffs out of the seam and falls away.</summary>
         void TickDust(float t)
         {
-            bool show = Settings.SceneParticles && t < DustSeconds;
+            bool show = Settings.SceneParticles && !Settings.ReduceMotion && t < DustSeconds;
             float w = Root.resolvedStyle.width, h = Root.resolvedStyle.height;
             for (int i = 0; i < dust.Count; i++)
             {

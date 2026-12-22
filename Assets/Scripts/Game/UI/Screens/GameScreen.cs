@@ -612,7 +612,7 @@ namespace Lemrov.Unity.UI
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
             // Saves live on one device: nudge now and then to keep a copy somewhere else.
             else if (Lemrov.Save.Backups.ShouldRemind(game.State, System.DateTime.UtcNow))
-                toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
+                toasts.Show("Keep a copy of your progress: Settings, Saves.", "toast-info", null, null, 8f);
         }
 
         /// <summary>Portrait moves the right-hand top icons (Appearance, Settings) and the profile box into the ☰ menu (Gear

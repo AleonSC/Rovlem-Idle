@@ -4,6 +4,11 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Settings are rearranged into six tabs (General, Graphics, Sound, Alerts, Saves, Help), and every row says what it does without tapping it. The title screen has a gear for them too, so you can mute the game or import a save before opening a profile
+- New settings: Text size (Small, Normal, Large), a graphics Preset (Low, Normal, Full), Reduce motion, and Battery saver on phones. Proficiency, daily task and new area messages can each be turned off
+- Saves: on phones, Save to a file now hands the file to your phone (Drive, Downloads, a message to yourself), so it isn't lost with the game; the reminder to keep a copy only stops once you really have one. You can import a save by choosing its file on phones and Windows, not just by pasting a code
+- Reset settings asks "Sure?" first
+- Fixed: turning off level-up messages also hid the "new skill point" one. Fixed: Questing's living backdrop still showed with backdrops off
 - Sailing: the backdrop is redrawn in living light. The harbour and all 11 voyages each have their own place (Chart the Waters, Trade Route and The Firmament used to borrow another's): a hill town, white cliffs, a volcano with dolphins, a river mill, a white trade city, pagoda isles, a storm with tentacles, the cracked dome. All five vessels, the pier and the clouds are redrawn, the water mirrors everything over it, and light comes from the side the sun or moon is on. Phones held upright now show the place and vessel of the voyage you're on. With Living light backdrops off you see the same places, held still.
 - Achievements pop up once: a skill's achievement no longer also shows a second, smaller banner over the skill's scene. The big card at the bottom with the UNLOCKED stamp and the coins stays
 - Pets are announced once too: no more small "Pet found" banner over the skill's scene on top of the full-screen NEW PET! moment (or the toast, with those moments off). The pet still hops in beside you
