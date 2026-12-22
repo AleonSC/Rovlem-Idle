@@ -88,6 +88,7 @@ namespace Lemrov.Unity.UI
                 tiles.Add(t);
                 strip.Add(t.Root);
             }
+            Ui.MarkEnds(strip);
             body.Add(strip);
             Root.Add(body);
             FoldMotion.Bind(Root, head, body, "fold." + Devotion.SkillId + "/shrine", true);

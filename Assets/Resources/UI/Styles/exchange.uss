@@ -70,7 +70,7 @@
 .portrait .menu-window .profile-box { flex-direction: column; align-items: stretch; }
 .portrait .menu-window .profile-menu { margin-top: 8px; }
 .portrait .menu-window .profile-menu-btns .btn { flex-grow: 1; flex-basis: 0; height: 36px; margin: 0 0 0 6px; }
-.portrait .menu-window .profile-menu-btns .btn:first-child { margin-left: 0; }
+.portrait .menu-window .profile-menu-btns .btn.first { margin-left: 0; }
 
 /* More: tiles the size of the ☰ menu's, centred and wrapping (BuildSidebar). */
 .more-sheet .nav-grid { justify-content: center; }
@@ -379,7 +379,7 @@
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
 }
 .sell-stat { flex-grow: 1; flex-basis: 0; align-items: center; padding: 6px 0; border-left-width: 1px; border-color: var(--border); }
-.sell-stat:first-child { border-left-width: 0; }
+.sell-stat.first { border-left-width: 0; }
 .sell-stat-label { font-size: 9px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); }
 .sell-stat-value { font-size: 14px; -unity-font-style: bold; color: var(--text); }
 .sell-amount-title { align-self: stretch; margin: 14px 0 6px 0; }
@@ -402,7 +402,7 @@
 .app .btn.btn-small.sell-quick-btn {
     flex-grow: 1; flex-basis: 0; height: 28px; min-width: 0; margin: 0 0 0 5px; padding: 0; border-radius: 0; font-size: 12px;
 }
-.app .btn.btn-small.sell-quick-btn:first-child { margin-left: 0; }
+.app .btn.btn-small.sell-quick-btn.first { margin-left: 0; }
 .sell-card-spacer { flex-grow: 1; }
 .sell-card-foot { align-self: stretch; padding-top: 14px; align-items: center; }
 .app .btn.btn-danger.sell-go { align-self: stretch; height: 42px; margin: 0; border-radius: 0; font-size: 15px; -unity-font-style: bold; letter-spacing: 1.5px; }

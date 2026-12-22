@@ -100,6 +100,7 @@ namespace Lemrov.Unity.UI
                 item.Add(Ui.Text(l[1], "map-legend-text"));
                 legend.Add(item);
             }
+            Ui.MarkEnds(legend);
             return legend;
         }
 

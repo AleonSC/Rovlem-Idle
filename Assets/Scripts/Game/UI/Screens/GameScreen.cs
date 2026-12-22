@@ -425,6 +425,7 @@ namespace Lemrov.Unity.UI
                 // Still here: the save failed. The runner lets a second press leave without saving.
                 if (runner.Game != null) toasts.Show("Not saved, so the profile stayed open. Press Profiles again to leave without saving.", "toast-danger", null, null, 10f);
             }, "btn-small", "profile-menu-btn"));
+            Ui.MarkEnds(row);
             menu.Add(row);
             box.Add(menu);
             return box;
