@@ -12,7 +12,7 @@ from art import arms, wardrobe
 KNEEL = 4  # px the kneeling body sits lower than standing
 # Hand (x, y) and sickle angle (deg, 0 = forward) per frame, in the standing frame's coordinates (KNEEL is added).
 HAND = [(0.24, 0.55, 190), (0.46, 0.64, 10), (0.56, 0.72, -10), (0.63, 0.78, -25), (0.60, 0.76, -40), (0.50, 0.64, 40), (0.33, 0.55, 160)]
-IDLE_HAND = (0.44, 0.80, -60)
+IDLE_HAND = (0.45, 0.73, 8)  # on the knee, the sickle held level above the ground (anim.check_rest)
 WICKER, WICKER_D, STRAP, WOOD = hexc("#b08850"), hexc("#7a5a32"), hexc("#5a3b1f"), hexc("#7a5130")
 
 
