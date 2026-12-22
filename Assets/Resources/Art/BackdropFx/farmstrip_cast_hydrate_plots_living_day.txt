@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_cast_hydrate_plots_living_day.
+scene 960 72
+loop farmstrip_gardens_day 0 0 12 1 1
+loop farmstrip_gardens_day_0 0 19 12 24 2
