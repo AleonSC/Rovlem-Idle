@@ -1,0 +1,31 @@
+const AR='../../Assets/Resources/Art/Items/',BG='../bank-shop-living/bg_';
+const it=(n,w,c='')=>`<img class="${c}" src="${AR+n}.png" style="width:${w}px;height:${w}px">`;
+const BANK=[['log_oak','2.4K'],['log_willow','812'],['log_yew','96'],['bar_iron','1.2K'],['bar_steel','340'],['bar_gold','58'],['ore_copper','3.1K'],['ore_iron','905'],
+ ['ruby','14'],['sapphire','22'],['emerald','9'],['diamond','3'],['gold_ruby_pendant','1','l'],['silver_sapphire_band','2'],['lavender','188'],['emberpepper','410'],
+ ['salmon','620'],['raw_trout','77'],['fish_pie','45'],['cheese','31'],['bread','120'],['pumpkin','64'],['apple','230'],['mushroom','512'],
+ ['iron_platebody','1','l'],['iron_helmet','1','l'],['steel_sword','1','l'],['bow_yew','1','l'],['arrow_steel','4.8K'],['glyph_fire','2.2K'],['glyph_water','1.9K'],['hide_leather','73'],
+ ['hen','6'],['egg','344'],['feather','1.1K'],['milk','88'],['cotton','260'],['bird_nest','5'],['relic_sun_disc','1','l'],['bones','904'],
+ ['compost','150'],['clay','333'],['sand','410'],['vial','95'],['plank_oak','212'],['nails_iron','1.5K'],['mint_tea','18'],['parchment','66']];
+const tile=(b,on)=>`<div class="t ${on?'on':''}">${it(b[0],64,'i')}<b>${b[1]}</b>${b[2]?`<span class="st"><img src="lock.png" style="width:9px;height:11px"></span>`:''}</div>`;
+const tabsB=ph=>`<div class="tabs">${[['','ALL','312',1],['ore_copper','ORES','24'],['log_oak','LOGS','11'],['iron_platebody','GEAR','38'],['salmon','FOOD','27']].slice(0,ph?4:5).map(t=>`<div class="tb ${t[3]?'on':''}">${t[0]?it(t[0],18):''}${t[1]} ${tag(t[2],t[3]?'':'d')}</div>`).join('')}<div class="tb" style="color:#d9ad55;font-size:16px;padding:0 12px">+</div></div>`;
+const srch=(w,t)=>`<div class="search" style="width:${w}px;height:36px">${I('magnifier',16)}${t}</div>`;
+const rack=(n,ph)=>`<div class="rack"><i class="cn" style="left:0"></i><i class="cn" style="right:0"></i><div class="tools">${srch(ph?150:200,'Search items…')}<span class="dim" style="font-size:11px;margin-left:6px">Sort</span>${['Your order','Name','Value','Count','Category'].slice(0,ph?3:5).map((t,i)=>chip(t,i==0)).join('')}</div><div class="grid">${BANK.slice(0,n).map((b,i)=>tile(b,i==12&&!ph)).join('')}</div></div>`;
+const card=`<div class="bc card g2"><div class="ib" style="position:absolute;top:12px;right:12px;width:36px;height:36px">${I('wiki',22)}</div><div class="frame" style="width:88px;height:88px">${it('gold_ruby_pendant',72)}<span class="ft">${tag('×1')}</span></div>
+ ${kick('JEWELLERY')}<div style="font-size:21px;font-weight:800">Gold Ruby Pendant</div><div style="display:flex;gap:6px">${tag('<img src="coins.png">sells 640','d')}${tag('AMULET','d')}</div>
+ <div class="dim" style="font-size:12px;text-align:center;line-height:1.45">A ruby set in gold on a fine chain.</div><div style="align-self:stretch">${rule}</div>
+ <div style="display:flex;align-items:center;gap:8px;font-size:11px" class="dim">Set<div style="width:200px;height:28px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0d0b09;border:1px solid #d9ad55;font-size:12px;font-weight:700;color:#f3cd75">${I('mining',16)}Mining<img src="chevron_down.png" style="width:10px;margin-left:auto"></div></div>
+ <div style="display:flex;align-items:center;gap:6px;font-size:11px" class="dim">Loadout ${chip('1',1)}${chip('2')}${chip('3')}</div>${ribbon('EQUIP',220)}
+ <div class="foot3"><div><small>ITEMS</small><b>312</b></div><div><small>TOTAL VALUE</small><b style="color:#f3cd75">148.2K</b></div><div><small>LOCKED</small><b>6</b></div></div></div>`;
+const hd=(ic,t,r='')=>`<div class="hd"><div><div class="frame" style="width:52px;height:52px">${I(ic,40)}</div></div>${plank(t,1)}<div style="justify-content:flex-end">${r}</div></div>`;
+const bank=l=>`<img class="bg" src="${BG}bank_wide_${l}.png">${hd('bank','BANK')}${tabsB()}<div class="split">${rack(48)}${card}</div>`;
+const buy=(id,n,p,own,lot=0)=>`<div class="buy g3">${plank(n)}<div class="art"><p>${I('coins',12)}${p}</p><div class="well">${it(id,40)}</div><p>${I('bank',12)}${own}</p></div><div class="lots">${['×1','×10','×50','×100','×500'].map((x,i)=>`<span class="${i==lot?'on':''}">${x}</span>`).join('')}</div><div class="cus">Custom</div>${ribS('Buy - '+p+'g',121)}</div>`;
+const sect=(ic,n,body)=>`<div class="sect g2"><div class="sh"><div class="well" style="width:32px;height:32px">${I(ic,26)}</div><b>${n}</b><span>Bought here, used up as you work</span><img src="chevron_down.png" style="width:12px;margin-left:auto"></div><div class="row">${body}</div></div>`;
+const F=buy('compost','Compost','15',0),H=[['hen','Hen','150',6],['duck','Duck','600',0],['rabbit','Rabbit','1.5K',2],['goat','Goat','8K',0],['sheep','Sheep','14K',1],['pig','Pig','25K',0],['cow','Cow','50K',0]].map(a=>buy(...a)),
+ V=buy('vial','Vial','5',95);
+const stabs=ph=>`<div class="stabs">${[['compost',ph?'Supplies':'Supplies',1],['shop','Skills'],['appearance',ph?'Looks':'Cosmetics'],['coins',ph?'Sell':'Sell items']].map((t,i)=>`<div class="stab g3 ${t[2]?'on':''}"><i style="left:18px"></i><i style="right:18px"></i>${i==0?it(t[0],ph?22:28):I(t[0],ph?22:28)}${t[1]}</div>`).join('')}</div>`;
+const shop=l=>`<img class="bg" src="${BG}shop_wide_${l}.png">${hd('shop','SHOP',srch(220,'Search the shop…'))}${stabs()}<div class="list" style="margin:0 -9px;padding:0 9px">${sect('farming','Farming',F)}${sect('husbandry','Husbandry',H.join(''))}${sect('herblore','Herblore',V)}</div>`;
+const phB=l=>`<div class="ph"><img class="bg" src="${BG}bank_tall_${l}.png">${hd('bank','BANK')}${tabsB(1)}${rack(30,1)}</div>`;
+const phS=l=>`<div class="ph"><img class="bg" src="${BG}shop_tall_${l}.png">${hd('shop','SHOP')}${stabs(1)}<div class="list" style="margin:0 -9px;padding:0 9px">${sect('husbandry','Husbandry',H.slice(0,6).join(''))}${sect('herblore','Herblore',V)}</div></div>`;
+const wide=(k,l)=>chrome(k,['log_oak','Woodcutting · Oak Tree','#79a85a',62],(k=='bank'?bank:shop)(l)).replace('class="content"','class="content lit"');
+document.getElementById('out').innerHTML=[['1-bank',wide('bank','day')],['2-shop',wide('shop','day')],['3-bank-night',wide('bank','night')],['4-shop-night',wide('shop','night')],
+ ['5-phones',`<div class="pair">${phB('day')}${phS('day')}</div>`]].map(s=>`<div id="s${s[0]}" style="width:max-content">${s[1]}</div>`).join('');

@@ -1,0 +1,6 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/bank_living_night.
+scene 540 290
+fadetop 18
+loop living_bank_night_0 0 0 12 48 11
+loop living_bank_night_1 180 0 12 48 11
+loop living_bank_night_2 360 0 12 48 11
