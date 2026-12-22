@@ -732,8 +732,8 @@ static partial class Tests
             if (!File.Exists(art + "Backdrops/" + Devotion.BackdropId(g) + ".png")) missing.Add("Backdrops/" + Devotion.BackdropId(g));
             if (!File.Exists(art + "BackdropGlow/" + Devotion.BackdropId(g) + ".png")) missing.Add("BackdropGlow/" + Devotion.BackdropId(g));
         }
-        // Woodcutting's tree scenes (ArtGen tree_scenes.py): every tree has its own forest behind the node list (with its
-        // blur) and behind the work scene (Anim/bg_<tree>, with a DayLight spec for day and night).
+        // Woodcutting's tree scenes (ArtGen living_trees.py, tree_scenes.py): every tree has its own place behind the node list (with
+        // its blur) and a forest behind the work scene (Anim/bg_<tree>, with a DayLight spec for day and night).
         foreach (var n in content.Skill("woodcutting").Nodes)
         {
             if (!File.Exists(art + "TreeBackdrops/" + n.Id + ".png")) missing.Add("TreeBackdrops/" + n.Id);
