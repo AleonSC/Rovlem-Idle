@@ -15,12 +15,16 @@ Entry format:
 ## 2026-12-22: Backgrounds are full scenes, and replace the skill backdrops (mockups/backgrounds)
 - Decision: build all 12 redrawn backgrounds. While one is worn, the pages' own backdrops (skills and the like) are off.
 - Why: the owner asked to "redo the background options", approved the mockup ("Build all 12"), and added "make it so selecting a background disabled skill backgrounds".
-- Details (Claude's choice): same names and prices, so owned ones carry over. It covers the Combat, Daily tasks, Quests, Bank and Shop backdrops too; Plain stone brings them back. The work scenes and fights at the top of a page stay. Upright phones show a third of the scene. Previews in the shop are still pictures.
+- Details (Claude's choice): same names and prices, so owned ones carry over. It covers the Combat, Daily tasks, Quests, Bank, Shop, Trading Post and Reaper's Hall backdrops too; Plain stone brings them back. The work scenes and fights at the top of a page stay. Upright phones show a third of the scene. Previews in the shop are still pictures.
 
 ## 2026-12-22: No button cosmetics; outfits and look weapons are bought
 - Decision: the ability to change how buttons look is removed. The character's outfits and weapons, free until now, become cosmetics sold for coins.
 - Why: not given ("can you remove the ability to change the button cosmetics?"; "add the current character outfits and weapons as purchasable cosmetics").
 - Details (Claude's choice): bought button looks are refunded at their price; the outfit and weapon worn now stay owned; the default outfit and weapon, empty hands and colours stay free; Gravecloth stays the Reaper's Hall's. Outfits 75K-300K, weapons 50K-250K.
+
+## 2026-12-22: The Reaper's Hall and the Trading Post get living light backdrops at 60% (mockups/hall-post-living)
+- Decision: build both mockups at 60% strength with frosted cards (skill pages show theirs at 20%). The Hall has one scene; the Trading Post one per time of day. Part of the Living light backdrops setting.
+- Why: the owner asked for "a living light background design for the reapers hall and trading post", then approved the mockup ("Build both at 60%"). Claude's reason for 60%: the cards cover most of both pages, so 20% would barely show.
 
 ## 2026-12-22: The Bank is a vault and the Shop a general store (mockups/bank-shop-living)
 - Decision: build both mockups: living light rooms behind the two pages, which keep their layouts. The bank's grid stands in an iron rack with gold and chests below it; the shop's tabs hang from an awning, its sections sit on shelves, and a counter runs along the bottom. Shown only with living light backdrops on.

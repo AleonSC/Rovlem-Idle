@@ -59,7 +59,8 @@ namespace Lemrov.Unity.UI
         }
     }
 
-    /// <summary>Whether pages show the scene of their own behind them (skills, Combat, Daily tasks, Quests, the Bank and Shop rooms): not while a
+    /// <summary>Whether pages show the scene of their own behind them (skills, Combat, Daily tasks, Quests, the Bank, the Shop, the Trading Post, the
+    /// Reaper's Hall): not while a
     /// Background cosmetic is worn, which shows on every page instead. The work scenes and fights at the top of a page
     /// aren't backdrops and always show.</summary>
     public static class PageBackdrops

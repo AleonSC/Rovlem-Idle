@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/trading_living_night_portrait.
+scene 160 284
+fadetop 18
+loop living_trading_night_tall 0 0 12 48 12

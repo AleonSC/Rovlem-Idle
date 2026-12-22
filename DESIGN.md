@@ -389,7 +389,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   fighting), Borrowed Time 250 (a killing blow leaves you at 1 HP; hold up to 3), Soul Ward 800 (the next death takes
   nothing), his Keep bought back for souls (the coin toll / 40). Relics, once each: Reaper's Scythe 20,000 (melee, 95),
   Gravecloth outfit 6,000, Grave Edges card frame 3,000, Lantern Shade pet 30,000 (+3% XP to every combat style).
-  Souls sell for 40 coins each.
+  Souls sell for 40 coins each. With Settings → Effects → Living light backdrops on, his hall shows behind the page: the
+  Reaper before the glowing tear, souls streaming from it into his jars, scales and hourglass, and the gear he took behind bars.
 
 ## Goals and collection
 - **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet
@@ -454,7 +455,7 @@ Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, 
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
 The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
-Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank and Shop rooms) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
+Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
 Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
@@ -472,6 +473,9 @@ belongs to the skill whose lowest-level node makes it):
   don't count as gathered.
 - **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
   a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
+
+With Settings → Effects → Living light backdrops on, the market shows behind the page and follows the time of day: two
+striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.
 
 ## Paused
 - **Exchange**: a simulated market with moving prices; its panel is off while it's reworked.
