@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Appearance is one window with Character and UI tabs
+- Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
+- Why: the owner asked for it after seeing the page in Unity (reasoning not given).
+- Rejected: the side-view preview and the character column beside the cosmetics.
+
 ## 2026-12-22: Fishing's scene in the farm strips' style (mockups/fishing-strip)
 - Decision: Fishing's animation bar takes the same look: a living water per spot, a cast, a bite that bends the rod, and the catch swung into a creel that fills over five. The Shrimp Spot hauls a pot.
 - Why: the owner asked to "mockup fishing ones" after Woodcutting's bar, then approved the mockup ("Build it in game").
