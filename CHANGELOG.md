@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-22
 
 - Daily tasks with living light backdrops on: the title sits on the notice board, below its wooden frame, instead of overlapping the frame
+- Quests: click "Quest log" to fold the list away or open it again (it remembers). No quest is picked when you open the page, so the right side stays empty until you click one
 - Daily tasks with living light backdrops on: the tasks are now parchment notices pinned to the guild's board instead of dark strips over it, side by side or stacked in portrait. The pay shows until a task is ready, then a gold Claim ribbon, then a red DONE stamp; the bonus hangs on a wooden plank with a wax seal for each task claimed
 - The Combat page has a scene behind its list, like the skill pages: the area you pick on the route, fading over when you pick another (Settings → Effects → Skill backdrops turns it off)
 - Living light backdrops now include Combat: all 11 areas come alive behind the fight and behind the Combat page, each with its own light, which also falls on you and the monster; portrait too
