@@ -193,6 +193,17 @@ static partial class Tests
         Check(pm6.List()[0].ActivityGod == "korrath" && pm6.List()[0].ActivityOffering == "iron_sword", "old index: the god read from the profile");
         pm6.Save(s);
         Check(new ProfileManager(store, content, new FakeClock(T0)).List()[0].ActivityOffering == "iron_sword", "god and offering persisted in index");
+
+        // Construction: the skill's level, so the title screen's yard has the house as far as it has got; an older index is filled in.
+        s.CurrentAction = new ActionSave { Kind = ActionSave.KindSkill, SkillId = Home.SkillId, NodeId = "build_plank" };
+        s.Skill(Home.SkillId).Xp = XpTable.XpForLevel(35);
+        pm6.Save(s);
+        Check(pm6.List()[0].ActivityLevel == 35 && Home.BuildStage(35) == 3, "the house's stage for the title screen");
+        store.Files["profiles"] = store.Files["profiles"].Replace("\"alevel\"", "\"old_alevel\"");
+        Check(new ProfileManager(store, content, new FakeClock(T0)).List()[0].ActivityLevel == 35, "old index: the level read from the profile");
+        pm6.Save(s);
+        Check(new ProfileManager(store, content, new FakeClock(T0)).List()[0].ActivityLevel == 35, "the level persisted in index");
+        Check(Home.BuildStage(1) == 0 && Home.BuildStage(9) == 0 && Home.BuildStage(10) == 1 && Home.BuildStage(98) == 6 && Home.BuildStage(99) == 7, "the house's stages by level");
     }
 
     static void ProfileLooks()

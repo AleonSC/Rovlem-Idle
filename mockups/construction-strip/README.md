@@ -1,6 +1,6 @@
 # Construction's strip: one builder's yard
 
-Status: mockup, waiting on the owner. Nothing in the game reads this folder.
+Status: approved and built (`Tools/ArtGen/art/build_strip.py`, `build_bench.py`; `8-built.png` is the game's own art, `built.py`). Nothing in the game reads this folder.
 
 - **One yard for every recipe**, in the open air, following the time of day: a brick kiln, two sawyers on a log, the
   lumber rack, lamps, a carrier, the builders' tent and fire, Mortar the Badger digging.

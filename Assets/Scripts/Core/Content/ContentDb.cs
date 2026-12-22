@@ -54,6 +54,7 @@ namespace Lemrov
             foreach (var n in c.Skill("inscription").Nodes) n.SceneVerb = ScribeVerb(n);
             CraftScenes(c.Skill("crafting")); // every recipe is in by now (the workplaces of other skills too)
             foreach (var n in c.Skill("cooking").Nodes) n.SceneVerb = CookVerb(n);
+            foreach (var n in c.Skill(Home.SkillId).Nodes) n.SceneVerb = BuildVerb(n);
             return c;
         }
 

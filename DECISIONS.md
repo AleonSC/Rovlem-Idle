@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Construction's scene is one living builder's yard (mockups/construction-strip)
+- Decision: build the mockup: one open-air yard for every recipe, following the time of day, with the player's own house going up behind at the skill backdrop's eight levels. Six kinds of work, every piece made from the item's own sprite, a pile or hand cart that fills over five.
+- Why: the owner asked for "a rework of the construction animation bar that matches the new live light standard", then approved the mockup ("Build it in game").
+- Details (Claude's choice): low pieces are built on a table, so one hammer motion fits every size. The Potted Fern is potted (with the bricks' motion) and the Red Rug is dyed on an easel. On a phone with a crew nobody has a pile, for want of room.
+
 ## 2026-12-22: Title screen and loading screen redrawn (mockups/menu-rework)
 - Decision: build the mockup: the title screen keeps its parts and places but shows more of the scene on one pixel size, and each slot shows its adventurer's place and skill; the loading screen is the city's gate at the time of day.
 - Why: the owner asked for "a visual rework of the existing main menu and loading screen that is mostly just a better looking version of what already exists", had the loading screen's gates redrawn to "look more like city gates from the outside instead", then approved it ("Build it in game").

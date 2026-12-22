@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Construction: one living builder's yard above the recipes, in the open air and in the style of the other new scenes. It follows the time of day, and your own house goes up behind you as you level, from a ruin at 1 to a manor with a flag at 99 (eight stages, the same as the backdrop's). Planks are sawn off a log, bricks moulded, glass rolled out while it glows, furniture framed and boarded, hearths laid course by course, paintings coloured in. What you build takes shape in five steps, then goes onto a pile or a hand cart, five to a load. Hired builders and the title screen show it too
 - The title screen is redrawn: your adventurer works in a wider view of their place, with a tall sky, sunbeams, birds and grass in front, all at the time of day. Their card shows the place, skill and what they were doing, under a bigger wordmark, and the other adventurers' rows show theirs too
 - The loading screen is now the city gate from the road outside, at the time of day: towers, a portcullis, banners, guards and burning braziers, with the castle behind
 - Settings are rearranged into six tabs (General, Graphics, Sound, Alerts, Saves, Help), and every row says what it does without tapping it. The title screen has a gear for them too, so you can mute the game or import a save before opening a profile

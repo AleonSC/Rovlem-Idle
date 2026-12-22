@@ -132,6 +132,19 @@ namespace Lemrov
             }
         }
 
+        /// <summary>How each recipe is worked in Construction's yard (NodeDef.SceneVerb; Tools/ArtGen art/build_bench.py kind() says the
+        /// same): a log sawn, clay or earth filled in, glass rolled, a hearth laid, colour painted on, else joined with a hammer.</summary>
+        static string BuildVerb(NodeDef n)
+        {
+            string i = n.Repair > 0 ? n.Id : n.Id.Substring("build_".Length);
+            if (i.StartsWith("plank", StringComparison.Ordinal)) return "build_saw";
+            if (i == "brick" || i == "potted_fern") return "build_mould";
+            if (i == "window_pane") return "build_glass";
+            if (i.EndsWith("_hearth", StringComparison.Ordinal)) return "build_lay";
+            if (i == "hill_painting" || i == "golden_statue" || i == "red_rug") return "build_paint";
+            return "build_join";
+        }
+
         /// <summary>Every monster's ribbon: a rare, one-of-a-kind drop that is hung on a Display at home (Home.RibbonBonus).
         /// Runs after the monsters are added.</summary>
         static void Ribbons(GameContent c)

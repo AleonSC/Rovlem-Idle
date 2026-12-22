@@ -1134,6 +1134,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
     `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto
     the serving table (`_creel`, 0-5); a burnt one plays `cook_burnt` instead and isn't served. `_idle`, `_hit` and `player_cook` are the fallback.
+    Construction: Smithing's way (`WorkScene.IsBuild`, in `IsCraft`), every recipe in one open-air yard (`art/build_strip.py` on `thief_strip.py`'s kit, a land per stage of the
+    house behind it: "farmstrip_yard<k>", `Home.BuildStage`; the stages share all pictures but the house's own columns, `NEAR`). `art/build_bench.py`: six kinds of work
+    (`NodeDef.SceneVerb` from `ContentDb.BuildVerb`: `build_saw`, `build_join`, `build_lay`, with tool tiers, and `build_mould`, `build_glass`, `build_paint`), 64 px frames, a 12-frame
+    loop of the hands for each of 5 parts. Per recipe, from the item's own sprite: `_work` (one frame a part; clay, glass and paint 12), `_rest`, and `_find` and `_creel` (the pile, rack or
+    hand cart, 0-5; left out for everyone when the lanes don't all fit with one, `BuildRoom`), or for a shack repair only `_burst`. `_idle`, `_hit` and `player_build` are the fallback.
     Inscription: Crafting's way (`WorkScene.IsCraft`), every recipe in one library (`art/scribe_strip.py`, "farmstrip_library", opaque; `FarmStripSky.LibraryTints`).
     `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
     item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),

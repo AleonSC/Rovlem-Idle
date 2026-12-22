@@ -29,7 +29,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A living place: the rows shown, and how far up them the adventurer stands; upright, the tall ones.</summary>
         const int Rows = 108, TallRows = 116, Feet = 15, TallFeet = 17, GrassRows = 22, ShadowH = 5; // menu_scene.py GRASS_H
         /// <summary>Lands with bare stone, planks, sand or water in front, where no grass would grow ("farmstrip_" and this).</summary>
-        static readonly string[] Bare = { "breakin_", "chest_", "npc_", "heist_", "dock_", "crew_", "sail_", "cast_kindle_forge", "cast_scrying", "shrine_aurel", "shrine_varkhul", "spot_moonray" };
+        static readonly string[] Bare = { "breakin_", "chest_", "npc_", "heist_", "dock_", "crew_", "sail_", "cast_kindle_forge", "cast_scrying", "shrine_aurel", "shrine_varkhul", "spot_moonray", "yard" };
 
         /// <summary>A backdrop: a still picture, or a strip's living place (made the first time one shows).</summary>
         sealed class Layer
@@ -181,7 +181,7 @@ namespace Lemrov.Unity.UI
             mine = false;
             var node = p != null ? content.Node(p.ActivitySkillId, p.ActivityNodeId) : null;
             if (node == null) return null;
-            string land = Tended(p, node) ? PenScene.PlaceOf(node.PenTier) : WorkScene.LandId(node, p.ActivityGod);
+            string land = Tended(p, node) ? PenScene.PlaceOf(node.PenTier) : WorkScene.LandId(node, p.ActivityGod, Home.BuildStage(p.ActivityLevel));
             if (FarmStripSky.HasLand(land)) return land;
             mine = MineStrip.Has(node.Id);
             return mine ? node.Id : null;

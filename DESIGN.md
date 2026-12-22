@@ -262,6 +262,11 @@ the rest) stay landscape-only.
   roof timbers at 50, a finished cottage at 65, a new wing, fence and well at 80 and a manor with a flagged tower at 99.
   Builders hammer and carry planks and the hoist swings while it's going up; then the chimney smokes, the flag waves
   and the windows glow. Clouds and their shadows drift over it all.
+  The scene above the list is one builder's yard in the open air at the time of day (a brick kiln, sawyers, a lumber rack, a tent
+  and fire, Mortar the Badger digging), with your own house going up behind you at those same eight levels. Planks are sawn off a log,
+  bricks moulded, glass rolled out as it cools, furniture and repairs framed and boarded, hearths laid course by course, paintings,
+  the statue and the rug coloured in; each takes shape in five steps from the item's own look, then hops onto a pile or a hand cart
+  (five fill either; a repair leaves none).
   Then it builds planks (from logs), bricks, glass
   panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
   your **Home** (top bar house icon; in portrait a More tile; open any time): your house cut open on its hill, in a window as big as the

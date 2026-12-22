@@ -133,8 +133,8 @@ static partial class Tests
         Check(full == "12,345,678", "full numbers: " + full);
     }
 
-    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Fletching's bowstring, art/fletch_bench.py; Cooking's kettle, art/cook_station.py TIERED; Inscription's open hands, art/scribe_altar.py; Devotion's incense, art/rite_poses.py): one clip per worker, no tool tiers.</summary>
-    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow", "cook_tea", "scribe_glyph", "scribe_staff", "scribe_sheet", "incense" };
+    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Fletching's bowstring, art/fletch_bench.py; Cooking's kettle, art/cook_station.py TIERED; Inscription's open hands, art/scribe_altar.py; Devotion's incense, art/rite_poses.py; Construction's clay, glass and paint, art/build_bench.py TIERED): one clip per worker, no tool tiers.</summary>
+    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow", "cook_tea", "scribe_glyph", "scribe_staff", "scribe_sheet", "incense", "build_mould", "build_glass", "build_paint" };
 
     /// <summary>A PNG's width, from its header.</summary>
     static int PngWidth(string path)
@@ -466,6 +466,25 @@ static partial class Tests
                 if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
             if (File.Exists(smith)) Check(PngWidth(smith) == 64 * 5 * 12, verb + ": a 12-frame loop of the hands per part (WorkScene.CraftWorker)");
         }
+        // Construction's strip (build_strip.py, build_bench.py; WorkScene.cs): one yard at every look and stage of the house, and each
+        // recipe's piece in 5 parts (clay, glass and paint: 12 frames each, with the hands), at rest, its hop and its pile (a repair:
+        // only a flourish), by a builder with a loop of the hands per part.
+        for (int stage = 0; stage < Home.BuildStages.Length; stage++)
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_yard" + stage + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_yard" + stage + "_living_" + look + ".txt");
+        foreach (var n in content.Skill(Home.SkillId).Nodes)
+        {
+            Check(n.SceneVerb != null && n.SceneVerb.StartsWith("build_"), n.Id + ": worked in the builder's yard (ContentDb.BuildVerb)");
+            foreach (var clip in n.Repair > 0 ? new[] { "work", "rest", "burst" } : new[] { "work", "rest", "find", "creel" })
+                if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            string piece = art + "Anim/" + n.Id + "_work.png", builder = art + "Anim/player_" + n.SceneVerb + ".png";
+            bool moves = n.SceneVerb == "build_mould" || n.SceneVerb == "build_glass" || n.SceneVerb == "build_paint";
+            if (File.Exists(piece)) Check(PngWidth(piece) == 48 * 5 * (moves ? 12 : 1), n.Id + ": its piece takes shape in 5 parts");
+            if (File.Exists(builder)) Check(PngWidth(builder) == 64 * 5 * 12, n.SceneVerb + ": a 12-frame loop of the hands per part (WorkScene.CraftWorker)");
+        }
+        foreach (var at in new[] { "build_plank:build_saw", "build_plank_elderwood:build_saw", "build_plain_table:build_join", "build_brick:build_mould", "build_potted_fern:build_mould", "build_window_pane:build_glass",
+                                   "build_window:build_join", "build_great_hearth:build_lay", "build_golden_statue:build_paint", "build_red_rug:build_paint", "repair_roof:build_join" })
+            Check(content.Node(Home.SkillId, at.Split(':')[0]).SceneVerb == at.Split(':')[1], "how it's built: " + at);
         // Cooking's strip (cook_strip.py, cook_station.py; WorkScene.cs): one kitchen at every look, and each recipe at its station: the
         // food in 5 steps and the station empty, 6 frames of movement each, the dish's hop and its table; one burnt dish for all.
         foreach (var look in new[] { "night", "dawn", "day", "dusk" })
@@ -576,7 +595,7 @@ static partial class Tests
                     if (!File.Exists(art + need)) missing.Add(need);
         }
         // Construction's site in living light, a loop per stage of the build (living_construction.py): every stage has
-        // its tall loop and both blurs, and all eight stages are there (SkillPanel.Living ConstructionStages).
+        // its tall loop and both blurs, and all eight stages are there (Home.BuildStages).
         if (File.Exists(art + "BackdropFx/construction_living_s0.txt"))
             for (int k = 0; k < 8; k++)
                 foreach (var need in new[] { "BackdropFx/construction_living_s" + k + ".txt", "BackdropFx/construction_living_s" + k + "_portrait.txt",

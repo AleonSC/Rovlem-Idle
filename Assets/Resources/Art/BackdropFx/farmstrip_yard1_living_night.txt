@@ -1,0 +1,10 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_yard1_living_night.
+scene 960 72
+loop farmstrip_yard_night_l 0 0 6 1 1
+loop farmstrip_yard_night_l_0 0 2 6 24 4
+loop farmstrip_yard_night_r 736 0 6 1 1
+loop farmstrip_yard_night_r_0 736 18 6 24 24
+loop farmstrip_yard_night_r_1 796 2 6 24 12
+loop farmstrip_yard1_night 494 0 6 1 1
+loop farmstrip_yard1_night_0 494 19 6 24 24
+loop farmstrip_yard1_night_1 575 19 6 24 12
