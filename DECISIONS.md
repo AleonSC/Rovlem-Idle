@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Crafting's cat is solid and livelier, its rug redrawn
+- Decision: the workshop cat must not be see-through, must look better as it moves and walk a little faster; the red rug on the floor is redrawn. Built as a grey tabby on its own solid layer, walking 14 px a second instead of 9, with a patterned, fringed rug; the scene above the recipes matches.
+- Why: the owner: the cat "is semi transparent", "needs to look better during its animations and it needs to walk a little faster", and the red carpet "looks bad".
+
 ## 2026-12-22: The Bank is a vault and the Shop a general store (mockups/bank-shop-living)
 - Decision: build both mockups: living light rooms behind the two pages, which keep their layouts. The bank's grid stands in an iron rack with gold and chests below it; the shop's tabs hang from an awning, its sections sit on shelves, and a counter runs along the bottom. Shown only with living light backdrops on.
 - Why: the owner asked for "nice backgrounds" for the bank and shop that "make sense and mostly keep their forms", then approved the mockup ("Build both in game").

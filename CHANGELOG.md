@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Crafting: the cat in the backdrop behind the recipes is solid (the room no longer shows through it) and redrawn as a grey tabby with proper movement: it walks a good bit faster with its paws on the floor, crouches and springs onto the bench and sill, stretches, sniffs, blinks, curls up to sleep and sits looking at you. The red rug is redrawn too, as a woven one with a pattern and fringe lying flat on the floor. The scene above the recipes has the same new cat and rug
 - Questing with living light backdrops on: the guild hall behind your quests is no longer cut off at the sides on PC. The room is redrawn taller, so the whole quest board and the whole hearth show, and its top fades out softly, on phones too
 - Bank and Shop: with living light backdrops on (Settings, Effects), each page stands in its own room that follows the time of day. The Bank is a stone vault: walls of deposit boxes, a great round door, your items in an iron rack, and gold, gems and chests along the floor. The Shop is a general store: a striped awning, tabs hanging from chains, goods on wooden shelves, and a counter with a till, scales and a sleeping cat. The pages work as before; a strip at the bottom is kept free to show the gold and the counter. With the setting off nothing changes
 - Sailing: on voyages everyone stands aboard again. You and your sailors were drawn well to the left of your ship or skiff, out on the water; now you're at the wheel and the crew at their stations.
