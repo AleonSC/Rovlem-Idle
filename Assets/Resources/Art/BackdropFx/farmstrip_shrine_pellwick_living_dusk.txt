@@ -1,0 +1,23 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_shrine_pellwick_living_dusk.
+scene 960 72
+loop farmstrip_shrine_pellwick_dusk 0 0 6 1 1
+loop farmstrip_shrine_pellwick_dusk_0 0 27 6 24 24
+loop farmstrip_shrine_pellwick_dusk_1 41 8 6 24 24
+loop farmstrip_shrine_pellwick_dusk_2 141 14 6 24 24
+loop farmstrip_shrine_pellwick_dusk_3 190 26 6 24 24
+loop farmstrip_shrine_pellwick_dusk_4 227 25 6 24 24
+loop farmstrip_shrine_pellwick_dusk_5 270 26 6 24 24
+loop farmstrip_shrine_pellwick_dusk_6 321 25 6 24 24
+loop farmstrip_shrine_pellwick_dusk_7 386 8 6 24 24
+loop farmstrip_shrine_pellwick_dusk_8 435 46 6 24 24
+loop farmstrip_shrine_pellwick_dusk_9 484 31 6 24 24
+loop farmstrip_shrine_pellwick_dusk_10 533 38 6 24 24
+loop farmstrip_shrine_pellwick_dusk_11 556 14 6 24 24
+loop farmstrip_shrine_pellwick_dusk_12 582 25 6 24 24
+loop farmstrip_shrine_pellwick_dusk_13 680 26 6 24 24
+loop farmstrip_shrine_pellwick_dusk_14 715 8 6 24 24
+loop farmstrip_shrine_pellwick_dusk_15 801 26 6 24 24
+loop farmstrip_shrine_pellwick_dusk_16 827 25 6 24 24
+loop farmstrip_shrine_pellwick_dusk_17 876 43 6 24 24
+loop farmstrip_shrine_pellwick_dusk_18 910 14 6 24 24
+loop farmstrip_shrine_pellwick_dusk_19 925 28 6 24 24

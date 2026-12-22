@@ -1,0 +1,11 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_shrine_korrath_living_dusk.
+scene 960 72
+loop farmstrip_shrine_korrath_dusk 0 0 6 1 1
+loop farmstrip_shrine_korrath_dusk_0 15 14 6 24 23
+loop farmstrip_shrine_korrath_dusk_1 139 17 6 24 24
+loop farmstrip_shrine_korrath_dusk_2 266 18 6 24 24
+loop farmstrip_shrine_korrath_dusk_3 299 14 6 24 14
+loop farmstrip_shrine_korrath_dusk_4 535 17 6 24 24
+loop farmstrip_shrine_korrath_dusk_5 577 17 6 24 24
+loop farmstrip_shrine_korrath_dusk_6 678 14 6 24 14
+loop farmstrip_shrine_korrath_dusk_7 882 17 6 24 24

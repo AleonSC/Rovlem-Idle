@@ -1,0 +1,24 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_shrine_aurel_living_day.
+scene 960 72
+loop farmstrip_shrine_aurel_day 0 0 6 1 1
+loop farmstrip_shrine_aurel_day_0 19 21 6 24 24
+loop farmstrip_shrine_aurel_day_1 63 32 6 24 24
+loop farmstrip_shrine_aurel_day_2 125 27 6 24 24
+loop farmstrip_shrine_aurel_day_3 158 27 6 24 24
+loop farmstrip_shrine_aurel_day_4 178 24 6 24 24
+loop farmstrip_shrine_aurel_day_5 192 20 6 24 24
+loop farmstrip_shrine_aurel_day_6 284 46 6 24 24
+loop farmstrip_shrine_aurel_day_7 315 27 6 24 24
+loop farmstrip_shrine_aurel_day_8 390 38 6 24 24
+loop farmstrip_shrine_aurel_day_9 443 49 6 24 24
+loop farmstrip_shrine_aurel_day_10 496 30 6 24 24
+loop farmstrip_shrine_aurel_day_11 530 27 6 24 24
+loop farmstrip_shrine_aurel_day_12 549 27 6 24 24
+loop farmstrip_shrine_aurel_day_13 602 20 6 24 24
+loop farmstrip_shrine_aurel_day_14 708 38 6 24 24
+loop farmstrip_shrine_aurel_day_15 761 25 6 24 24
+loop farmstrip_shrine_aurel_day_16 814 36 6 24 24
+loop farmstrip_shrine_aurel_day_17 867 47 6 24 24
+loop farmstrip_shrine_aurel_day_18 884 27 6 24 24
+loop farmstrip_shrine_aurel_day_19 908 27 6 24 24
+loop farmstrip_shrine_aurel_day_20 954 25 6 24 24

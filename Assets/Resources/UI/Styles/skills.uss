@@ -144,6 +144,8 @@
 
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
+/* Portrait: the workers there's no room to show (WorkScene.ShowLanes), "+3 WORKERS" in the top right corner. */
+.scene-more { position: absolute; right: 8px; top: 8px; }
 
 /* ---- Cartography's map scene (MapScene.cs, .Info.cs, .Queue.cs): the whole panel (SkillPanel "map-first": no node
    list). A banner card in the fog's colour; the map is fitted and placed in C# (whole pixels from 3x up). Tiles are laid
