@@ -6,7 +6,8 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    /// <summary>Bank drag and drop: items onto slots, tabs and "+", and tabs along the tab row. All handled on Root.</summary>
+    /// <summary>Bank drag and drop: items onto slots, tabs and "+", and tabs along the tab row. All handled on Root.
+    /// How the lifted item and the tiles around it move: BankPanel.Motion.cs.</summary>
     public sealed partial class BankPanel
     {
         // Under the carousel's own 6 px, so a mouse drag on a tile lifts the tile before the grid starts to scroll.
@@ -18,7 +19,11 @@ namespace Lemrov.Unity.UI
         int dragPointer = -1, dragTab;
         string dragItem;
         float pressX, pressY, lastX, lastY, pressTime;
-        VisualElement dragSource, dragGhost, dropTarget;
+        VisualElement dragSource;
+        /// <summary>The tab (or "+") under the lifted item.</summary>
+        VisualElement dropTarget;
+        /// <summary>The lifted item is over the grid, so a drop puts it in <see cref="hole"/>.</summary>
+        bool overSlot;
 
         static bool Inside(VisualElement e, float x, float y)
         {
@@ -90,10 +95,7 @@ namespace Lemrov.Unity.UI
             Root.CapturePointer(dragPointer);
             dragSource.AddToClassList("drag-source");
             if (dragKind == DragKind.Tab) { dragSource.AddToClassList("tab-dragging"); MoveTabLive(); return; } // the tab itself slides
-            dragGhost = Ui.Div("bank-drag-ghost");
-            dragGhost.Add(ItemIcon.Plain(game.Content.Item(dragItem), dragItem, "icon-large"));
-            dragGhost.pickingMode = PickingMode.Ignore;
-            Root.Add(dragGhost);
+            LiftItem();
             MoveGhost();
         }
 
@@ -127,25 +129,28 @@ namespace Lemrov.Unity.UI
         void MoveGhost()
         {
             if (dragKind == DragKind.Tab) { MoveTabLive(); return; }
-            var r = Root.worldBound;
-            dragGhost.style.left = lastX - r.x - 24;
-            dragGhost.style.top = lastY - r.y - 24;
-            var t = DropTargetAt(lastX, lastY);
+            var t = DropTabAt(lastX, lastY);
+            int at = t == null && OverGrid(lastX, lastY) ? SlotAt(lastX, lastY) : -1;
+            overSlot = at >= 0;
+            // Over a tab the others close up behind it; over nothing its old slot opens again.
+            hole = overSlot ? at : t != null ? ShownTiles.Count - 1 : holeFrom;
             if (t == dropTarget) return;
             if (dropTarget != null) dropTarget.RemoveFromClassList("drop-target");
             dropTarget = t;
             if (dropTarget != null) dropTarget.AddToClassList("drop-target");
         }
 
-        VisualElement DropTargetAt(float x, float y)
+        VisualElement DropTabAt(float x, float y)
         {
-            foreach (var c in customRow.Children()) if (c != dragSource && Inside(c, x, y)) return c;
+            foreach (var c in customRow.Children()) if (Inside(c, x, y)) return c;
             if (Inside(allBtn, x, y)) return allBtn;
-            if (addTabBtn.enabledSelf && Inside(addTabBtn, x, y)) return addTabBtn;
-            if (!Inside(scroll, x, y)) return null;
-            if (sheetCover > 0 && Inside(detail, x, y)) return null; // tiles under the portrait item sheet
-            foreach (var t in ShownTiles) if (t != dragSource && Inside(t, x, y)) return t;
-            return null;
+            return addTabBtn.enabledSelf && Inside(addTabBtn, x, y) ? addTabBtn : null;
+        }
+
+        /// <summary>On the part of the grid you can see (not the tiles under the portrait item sheet).</summary>
+        bool OverGrid(float x, float y)
+        {
+            return Inside(scroll, x, y) && !(sheetCover > 0 && Inside(detail, x, y));
         }
 
         void Drop()
@@ -153,17 +158,18 @@ namespace Lemrov.Unity.UI
             // A tab was already moved while dragging; rebuild so each button's click opens its new index.
             if (dragKind == DragKind.Tab) { tabsVersion++; return; }
             var t = dropTarget;
-            if (t == null) return;
-            if (t == allBtn) game.MoveBankItem(dragItem, -1, -1);
-            else if (t == addTabBtn)
+            if (t == null)
             {
-                int i = game.AddBankTab(game.Content.ItemName(dragItem), dragItem);
-                if (i >= 0) { game.MoveBankItem(dragItem, i, -1); tabsVersion++; }
+                if (overSlot && hole != holeFrom) game.MoveBankItemOnto(dragItem, (string)ShownTiles[hole].userData);
+                Land(overSlot ? Landing.Float : Landing.Home, -1);
             }
-            else if (t.userData is int) game.MoveBankItem(dragItem, (int)t.userData, -1);
             else
             {
-                game.MoveBankItemOnto(dragItem, (string)t.userData);
+                int tab = t == allBtn ? -1 : t == addTabBtn ? game.AddBankTab(game.Content.ItemName(dragItem), dragItem) : (int)t.userData;
+                if (t == addTabBtn && tab < 0) { Land(Landing.Home, -1); return; }
+                if (t == addTabBtn) tabsVersion++;
+                game.MoveBankItem(dragItem, tab, -1);
+                Land(Landing.Tab, tab);
             }
             dirty = detailDirty = true;
         }
@@ -174,8 +180,11 @@ namespace Lemrov.Unity.UI
             if (dragging && Root.HasPointerCapture(dragPointer)) Root.ReleasePointer(dragPointer);
             if (dragSource != null) { dragSource.RemoveFromClassList("drag-source"); dragSource.RemoveFromClassList("tab-dragging"); }
             if (dropTarget != null) dropTarget.RemoveFromClassList("drop-target");
-            if (dragGhost != null) dragGhost.RemoveFromHierarchy();
-            dragGhost = dropTarget = dragSource = null;
+            if (slotMark != null) slotMark.RemoveFromHierarchy();
+            if (landing == Landing.None && ghost != null) { ghost.RemoveFromHierarchy(); ghost = null; } // cut short: no drop
+            slotMark = dropTarget = dragSource = null;
+            hole = holeFrom = -1;
+            overSlot = false;
             dragging = false;
             dragKind = DragKind.None;
             dragPointer = -1;

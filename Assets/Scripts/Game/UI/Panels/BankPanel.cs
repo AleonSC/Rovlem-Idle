@@ -235,6 +235,8 @@ namespace Lemrov.Unity.UI
             scroll = new Carousel("panel-scroll");
             grid = Ui.Div("item-grid");
             tiles = new KeyedRows<Tile>(grid, id => MakeTile(game.Content.Item(id), id), t => t.Root);
+            // A row added or a resize while tiles are off their slots: measure the slots again.
+            grid.RegisterCallback<GeometryChangedEvent>(e => { if (moving && e.target == grid) MeasureSlots(); });
             scroll.Add(grid);
             emptyText = Ui.Text("Your bank is empty. Everything you gather ends up here.", "dim", "empty-text");
             scroll.Add(emptyText);
@@ -441,6 +443,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Leaving the bank: every item on show has been seen.</summary>
         public override void OnHide()
         {
+            CancelDrag();
+            EndMotion();
             foreach (var t in ShownTiles) game.MarkBankSeen((string)t.userData);
             dirty = true;
         }
@@ -484,6 +488,7 @@ namespace Lemrov.Unity.UI
             else if (countsChanged.Count > 0 && !dragging) UpdateCounts();
             if (detailDirty) { detailDirty = false; BuildDetail(); }
             UpdatePortraitScroll();
+            TickMotion();
         }
 
         /// <summary>

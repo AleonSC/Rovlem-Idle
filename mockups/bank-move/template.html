@@ -67,9 +67,9 @@ const items={},tabs=[
  {n:'Ores',i:'ore_iron',l:'ore_tin:940 ore_silver:612 ore_titanium:35'},
  {n:'Logs',i:'log_oak',l:'log_maple:510 log_willow:1.1K'},
  {n:'Gear',i:'steel_sword',l:'iron_shield:1 steel_platebody:1 gold_ruby_band:1'}];
-let view=0,mode='Slam',rate=1,S=82,G=10,cols=8,drag=null,landing=null,parts=[],demo=0,clock=0,shake=0;
+let view=0,mode='Float',rate=1,S=82,G=10,cols=8,drag=null,landing=null,parts=[],demo=0,clock=0,shake=0;
 const say=t=>$('say').textContent=t;
-const LAND={Slam:'Heavy: the item leaps up, crashes into the slot and jolts its neighbours.',Float:'Gentle: the item drifts down like a feather and a ripple runs through the grid.',Shatter:'Magic: the item bursts into its own pixels, which swirl back together in the slot.'};
+const LAND={Float:'Chosen. The item drifts down like a feather and a soft ripple runs through the grid.',Slam:'Heavy: the item leaps up, crashes into the slot and jolts its neighbours.',Shatter:'Magic: the item bursts into its own pixels, which swirl back together in the slot.'};
 function esc(s){return s.replace(/_/g,' ')}
 for(const t of tabs)t.l=t.l.split(' ').map(e=>{const[id,c]=e.split(':'),el=document.createElement('button');
  el.className='tile';el.setAttribute('aria-label',esc(id)+', '+c+'. Arrow keys move it');el.innerHTML=`<img src="${ART[id]}" alt="" draggable="false"><i>${c}</i><u></u>`;
@@ -110,7 +110,7 @@ function drawFx(dt){g.setTransform(cv.r,0,0,cv.r,PAD*cv.r,PAD*cv.r);g.clearRect(
 // ---- lift, carry, drop (x,y are stage pixels) ----
 const top0=()=>grid.offsetTop;
 function lift(o,x,y){finish();const l=shown(),from=l.indexOf(o);drag={o,x,y,from,hole:from,tab:null,lx:x,trail:0,over:true};
- o.el.classList.add('up');o.vs=9;o.up=1;dust(o.x+S/2,o.y+S/2+top0());ring(o.x+S/2,o.y+S/2+top0(),S*.4,S*.62,.3,2);
+ o.el.classList.add('up');o.vs=9;o.up=1;if(mode!=='Float'){dust(o.x+S/2,o.y+S/2+top0());ring(o.x+S/2,o.y+S/2+top0(),S*.4,S*.62,.3,2)}
  const[hx,hy]=cell(from);gap.cx=hx;gap.cy=hy;lay(from);carry(x,y)}
 function tabAt(x,y){for(const b of $('tabs').children){const l=b.offsetLeft,t=b.offsetTop;if(x>=l&&x<=l+b.offsetWidth&&y>=t-6&&y<=t+b.offsetHeight+4)return b}return null}
 function carry(x,y){const d=drag;d.x=x;d.y=y;const t=tabAt(x,y);if(t!==d.tab){d.tab?.classList.remove('hot');d.tab=t;t?.classList.add('hot')}
@@ -137,13 +137,13 @@ function finish(){const L=landing;if(!L)return;landing=null;const o=L.o,ty=top0(
  const cx=L.x1+S/2,cy=L.y1+S/2+ty;
  if(L.tab!==undefined){if(L.isNew)drawTabs();else counts();const b=$('tabs').children[L.tab+1];
   if(!calm.matches)b.animate([{transform:'none'},{transform:'scale(1.12,.78)'},{transform:'scale(.94,1.16)'},{transform:'none'}],{duration:380/rate,easing:'ease-out'});
-  const bx=b.offsetLeft+b.offsetWidth/2,by=b.offsetTop+b.offsetHeight/2;burst(o,bx,by,14,150,90);
+  const bx=b.offsetLeft+b.offsetWidth/2,by=b.offsetTop+b.offsetHeight/2;if(mode!=='Float')burst(o,bx,by,14,150,90);
   if(view>=0)o.el.remove();else{lay();o.x=o.tx;o.y=o.ty;o.s=.1}lay();return}
  o.x=o.tx;o.y=o.ty;o.s=1;if(calm.matches)return;
  if(L.how==='Home'){o.vs=3;return}
  o.flash=1;
  if(L.how==='Slam'){o.s=.8;o.vs=2;burst(o,cx,cy,22,260,60);dust(cx,cy,10);ring(cx,cy,S*.5,S*1.25,.45,4);jolt(o,o.x,o.y,430);shake=1}
- if(L.how==='Float'){o.flash=.35;o.vs=1.5;[0,.11,.22].forEach(w=>ring(cx,cy,S*.5,S*1.7,.8,2,w));for(const q of shown())if(q!==o){const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<S*5)q.ripple=d/S*.07}burst(o,cx,cy,8,70)}
+ if(L.how==='Float'){o.flash=0;o.vs=1.5;for(const q of shown())if(q!==o){const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<S*5)q.ripple=d/S*.07}}
  if(L.how==='Shatter'){o.flash=.8;o.vs=4;ring(cx,cy,S*.7,S*.45,.3,3);burst(o,cx,cy,12,130)}}
 function step(dt){
  for(const o of shown().concat(landing&&!shown().includes(landing.o)?[landing.o]:[])){
