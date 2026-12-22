@@ -129,8 +129,9 @@ def _sites(sid, glints):
 def build(fx):
     """fx: skill id -> what backdrop_gathering.FX (etc.) recorded while drawing. Writes the strips and specs."""
     os.makedirs(FXDIR, exist_ok=True)
-    for old in os.listdir(FXDIR):  # all generated: clear renamed ones
-        os.remove(os.path.join(FXDIR, old))
+    for old in os.listdir(FXDIR):  # all generated: clear renamed ones (backgrounds.py writes the cosmetic_ loops)
+        if not old.startswith("cosmetic_"):
+            os.remove(os.path.join(FXDIR, old))
     _strip(twinkle_strip()).save(os.path.join(FXDIR, "twinkle.png"))
     _strip([cart_frame(0), cart_frame(1)]).save(os.path.join(FXDIR, "minecart.png"))
     for n, frames in enumerate(library.book_strips()):

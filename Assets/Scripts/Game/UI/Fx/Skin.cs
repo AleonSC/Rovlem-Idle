@@ -27,6 +27,7 @@ namespace Lemrov.Unity.UI
         {
             foreach (var slot in slots)
             {
+                if (CosmeticDef.IsLook(slot)) continue; // outfits and weapons dress the character (PlayerLook)
                 var def = game != null ? game.EquippedCosmetic(slot) : null;
                 string id = def != null ? def.Id : null;
                 string old;

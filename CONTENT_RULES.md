@@ -495,22 +495,20 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       A new palette variable that should follow the player's colours goes in a part's list in `ThemeColors`, then
       `Tools/CoreTests/run.sh --update-theme`. A new preset goes in `ThemeColors.Presets`.
 - [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `frame_<name>` /
-      `bg_<name>` / `button_<name>`. Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked
+      `bg_<name>` / `cursor_<name>` / `outfit_<id>` / `weapon_<id>`. Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked
       only by `Game.UnlockCosmetic`. A price puts it in the shop's Cosmetics tab by itself.
 - [ ] Its rules in USS, `Assets/Resources/UI/Styles/cosmetics.uss` unless noted (the id is the USS class on `.app`), including its Appearance preview:
   - Frame: `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card` (`Styles/base.uss`).
-  - Background: `.bg_<name> .content, .bg-swatch.bg_<name>` with `resource("Art/Backgrounds/bg_<name>")`, plus a
-    tile in `BACKGROUNDS` in `Tools/ArtGen/art/backgrounds.py`.
-  - Button: 9-sliced sprites drawn in `BUTTONS` in `art/buttons.py` (`Art/Buttons/<id>_<primary|plain>[_hover|_pressed]`;
-    hover and pressed are made from the base). In USS, `.button_<name> .btn` and `.button_<name> .btn-primary`
-    (each paired with `.btn-swatch.button_<name>` / `.btn-swatch.primary.button_<name>`) use them with the same
-    `-unity-slice-*` borders at `-unity-slice-scale: 2px`, plus `:hover` and `:active`. Greyscale sprites take
-    `-unity-background-image-tint-color` so they follow the theme. Danger and toggle buttons are re-asserted after
-    the block: keep that.
+  - Background: a 640x420 scene in `SCENES` in `Tools/ArtGen/art/background_scenes.py` (frames a second for its loop, 0:
+    still; dark in the middle, `finish()`), then `artgen.py backgrounds`. In USS `.bg-swatch.bg_<name>` with
+    `resource("Art/Backgrounds/Thumbs/bg_<name>")`, and `.portrait.bg_<name> .bg-scene { left: 0 / -200% }` if its left
+    or right third is the one to show upright.
+  - Outfit, Weapon: no USS class. The cosmetic's id is `outfit_` / `weapon_` + the id in `CharacterLooks` (`Validate`
+    checks both ways; not mastery outfits and their tools, which level 99 unlocks); the art rules are in README "Outfits" and "Look weapon".
   - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `art/cursors.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
-- [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
+- [ ] A frame that moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
       it with `.fx-<id> { color; border-left-color; border-right-color }` in `Styles/cosmetics.uss`. A new kind of motion is a
       new `FxKind` and a case in `FxDraw.Paint`.
 - [ ] New USS uses palette variables, never hex (the tests check), so every theme reaches it.

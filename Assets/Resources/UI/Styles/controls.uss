@@ -1,6 +1,6 @@
 /* ---------------- Buttons ---------------- */
 
-.btn, .btn-swatch {
+.btn {
     margin: 0 0 0 8px;
     padding: 7px 16px;
     border-width: 1px;
@@ -30,7 +30,7 @@
 .btn-icon-text .btn-icon-img { width: 8px; height: 12px; margin-right: 6px; }
 .btn-icon-label { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); }
 .btn-icon-text:hover .btn-icon-label { color: var(--text); }
-.btn-primary, .btn-swatch.primary { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
+.btn-primary { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
 .btn-primary:hover { background-color: var(--gold-bright); border-color: var(--gold-pale); }
 .btn-secondary { background-color: var(--panel-3); border-color: var(--gold-dark); color: var(--gold-bright); }
 /* A main action that can't be done yet (Buy, Claim) swaps btn-primary for btn-secondary and is disabled:

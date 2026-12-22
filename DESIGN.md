@@ -462,19 +462,20 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   time; coming back cancels the rest.
 
 ## Looks
-Your character's outfit, weapon and colours are free and change nothing but how you look (Appearance → Character).
-- **Everyday outfits**: 11, open from the start, but for Gravecloth, which the Reaper's Hall sells.
+Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
+- **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
+- **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
 - **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
   Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
   tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
-  (Hitpoints) nothing. You can show another weapon instead. A pop-up tells you when you earn one.
+  (Hitpoints) nothing. What an outfit holds is free with it; you can show another weapon you own instead. A pop-up tells you when you earn one.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
-The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, button style and cursor sold for coins;
-Appearance only equips them) and Sell items. One search box at the top right filters all four by name.
+The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
+Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
 Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
