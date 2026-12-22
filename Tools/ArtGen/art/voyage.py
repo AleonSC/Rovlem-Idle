@@ -625,6 +625,31 @@ def gull(frame):
 
 # ------------------------------------------------------------------ build
 
+GLITTER_W, GLITTER_FRAMES = 80, 12  # the glitter path's sprite: centred under the sun or moon (SailingBackdrop)
+
+
+def glitter(frame):
+    """The sun's or moon's glitter path on the water, white (tinted for the hour in C#), from the horizon down,
+    widening nearer you; sparkles wink on and off and the path wavers, over GLITTER_FRAMES frames."""
+    img = Image.new("RGBA", (GLITTER_W, H - HZ), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(9)
+    t = frame / GLITTER_FRAMES
+    c = GLITTER_W / 2
+    for _ in range(150):
+        q = rnd.random()
+        y = 1 + q * q * (H - HZ - 2)
+        spread = 4 + y * 0.5
+        off = rnd.uniform(-spread, spread)
+        ph, speed = rnd.random(), rnd.choice((1, 2))
+        x = c + off + 2 * math.sin(math.tau * (t + y / 7))
+        if math.sin(math.tau * (t * speed + ph)) > 0.35:
+            ln = 1 + int(y / 22)
+            a = int(255 * (0.6 + 0.4 * (1 - abs(off) / (spread + 1))))
+            d.line([x, y, x + ln, y], fill=(255, 255, 255, a))
+    return img
+
+
 def still(look, kind="ship"):
     """The harbour with the vessel moored (kind None: without it), as one picture (Art/Backdrops/sailing, the blurs)."""
     img = sky(look, with_clouds=True)
@@ -665,6 +690,8 @@ def build(blur_px):
         for s in SCENERY:
             save(sea(s, look), "sea_%s_%s" % (s, look))
     save(crests(), "crests")
+    for f in range(GLITTER_FRAMES):
+        save(glitter(f), "glitter_%d" % f)
     save(vignette(), "vignette")
     save(beam(), "beam")
     save(pier_lamp(), "pier_lamp")

@@ -17,7 +17,8 @@ namespace Lemrov.Unity.UI
     /// gangplank, kegs and crates) and a deckhand does the chore over and over (Art/Voyage quay, chore_&lt;node&gt;_&lt;f&gt;:
     /// art/dock_quay.py).
     /// With Settings.LivingBackdrops on, each scene is a lit loop per look instead (sailing_living_&lt;scene&gt;_&lt;look&gt;:
-    /// Tools/ArtGen living_sailing.py), its sky, land and water in one, blended and slid as the layers are.
+    /// Tools/ArtGen living_sailing.py), its clouds, land and water in one, blended and slid as the layers are. Its clear
+    /// sky is see-through, so the drawn sky and the moving sun and moon show behind it, with a glitter path under them.
     /// Built inside SkillPanel's backdrop element, so its opacity and cropping apply. Display only, on UI time.
     /// </summary>
     public sealed class SailingBackdrop
@@ -104,7 +105,20 @@ namespace Lemrov.Unity.UI
 
         readonly VisualElement host;
         readonly Slot[] slots = { new Slot(), new Slot() };
-        readonly VisualElement sun, sunHalo, moon, moonHalo, wake, vessel, lights, vignette, beam;
+        readonly VisualElement sun, sunHalo, moon, moonHalo, wake, vessel, lights, vignette, beam, glitter;
+        // The glitter path (voyage.py glitter_<f>, GLITTER_W x the water's height), centred under the sun or moon.
+        const int GlitterW = 80, GlitterFrames = 12;
+        const float GlitterFps = 6f;
+        readonly Texture2D[] glitterTex = new Texture2D[GlitterFrames];
+        int glitterFrame = -1;
+        Color glitterTint = new Color(0f, 0f, 0f, 0f);
+        float orbX, orbY, orbOn;
+        bool orbSun;
+        /// <summary>The glitter's colour and strength at each look (night: the moon's, cool and fainter).</summary>
+        static readonly Color[] GlitterTint =
+        {
+            new Color(0.8f, 0.86f, 1f, 0.75f), new Color(1f, 0.78f, 0.55f, 1f), new Color(1f, 0.96f, 0.82f, 0.85f), new Color(1f, 0.66f, 0.4f, 1f),
+        };
         readonly List<Gull> gulls = new List<Gull>();
         readonly Texture2D[] gullTex = new Texture2D[2];
         readonly List<Cloud> clouds = new List<Cloud>();
@@ -148,7 +162,7 @@ namespace Lemrov.Unity.UI
         {
             host = backdrop;
             host.style.backgroundImage = new StyleBackground(StyleKeyword.None); // the layers draw the scene
-            foreach (var s in slots) { s.Sky[0] = Layer(); s.Sky[1] = Layer(); s.Live[0] = Layer(); s.Live[1] = Layer(); }
+            foreach (var s in slots) { s.Sky[0] = Layer(); s.Sky[1] = Layer(); }
             sunHalo = Layer(); sun = Layer(); moonHalo = Layer(); moon = Layer();
             sunHalo.style.backgroundImage = new StyleBackground(DayNight.Halo());
             moonHalo.style.backgroundImage = new StyleBackground(DayNight.Halo());
@@ -161,10 +175,15 @@ namespace Lemrov.Unity.UI
             LoadClouds(); // over the sun and moon
             beam = Layer(); // in the sky, behind the shore
             beam.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "beam"));
+            // Living loops over the sky, sun, moon and beam: their clear sky is see-through, so the orbs move behind
+            // their clouds and land (the storm's sky is drawn in).
+            foreach (var s in slots) { s.Live[0] = Layer(); s.Live[1] = Layer(); }
             foreach (var s in slots) { s.Ground[0] = Layer(); s.Ground[1] = Layer(); }
             foreach (var s in slots) { s.Crests[0] = Layer(); s.Crests[1] = Layer(); }
             var crestTex = Art.Load("Voyage", "crests");
             foreach (var s in slots) foreach (var c in s.Crests) c.style.backgroundImage = new StyleBackground(crestTex);
+            glitter = Layer(); // living light: the sun's or moon's path on the water, under it
+            for (int i = 0; i < GlitterFrames; i++) glitterTex[i] = Art.Load("Voyage", "glitter_" + i);
             wake = Layer();
             vessel = Layer();
             lights = Ui.Div("backdrop-fx");
@@ -408,7 +427,7 @@ namespace Lemrov.Unity.UI
             for (int i = 0; i < 2; i++)
             {
                 string look = Looks[i == 0 ? lookA : lookB];
-                Tex(s.Sky[i], living ? null : Art.Load("Voyage", sky + look));
+                Tex(s.Sky[i], Art.Load("Voyage", sky + look)); // living: behind the loop's see-through sky
                 Tex(s.Ground[i], living ? null : Art.Load("Voyage", harbour ? "harbour_" + look : "sea_" + s.Scene + "_" + look));
                 Tex(s.Pier[i], harbour ? Art.Load("Voyage", "pier_" + look) : null);
             }
@@ -536,7 +555,7 @@ namespace Lemrov.Unity.UI
                 bool harbour = s.Scene == Harbour;
                 if (harbour) { harbourW += weight; harbourX = x; }
                 if (s.Scene == "edge") stormW += i == on ? k : 1f - k; // the storm's clouds fade in
-                Pair(s.Sky, living ? 0f : weight);
+                Pair(s.Sky, weight);
                 Pair(s.Ground, living ? 0f : weight);
                 Pair(s.Live, living ? weight : 0f);
                 s.Weight = weight;
@@ -573,6 +592,7 @@ namespace Lemrov.Unity.UI
             Orbs();
             Clouds(living ? -1f : stormW);
             PlayLive();
+            Glitter(stormW);
             Beam(harbourW);
             Gulls(slots[on].Scene == "edge" ? 0f : 1f - lamps);
             // The vessel and its wake.
@@ -718,6 +738,26 @@ namespace Lemrov.Unity.UI
                 }
         }
 
+        /// <summary>Living light: the sun's or moon's glitter path on the water, under it as it moves (not in the storm),
+        /// in the hour's colour; stronger the lower it hangs.</summary>
+        void Glitter(float stormW)
+        {
+            float a = living ? orbOn * (1f - stormW) : 0f;
+            if (a > 0f)
+            {
+                var c = Color.Lerp(GlitterTint[lookA], GlitterTint[lookB], lookT);
+                if (!orbSun) c = GlitterTint[0];
+                float low = Mathf.Clamp01((orbY - 14f) / (Horizon - 14f)); // 0 high in the sky, 1 at the horizon
+                a *= c.a * Mathf.Lerp(0.6f, 1f, low);
+                var tc = new Color(c.r, c.g, c.b, 1f);
+                if (tc != glitterTint) { glitterTint = tc; glitter.style.unityBackgroundImageTintColor = tc; }
+                Move(glitter, orbX - GlitterW / 2, Horizon + 1, GlitterW, SceneH - Horizon);
+                int f = Mathf.FloorToInt(time * GlitterFps) % GlitterFrames;
+                if (f != glitterFrame) { glitterFrame = f; Tex(glitter, glitterTex[f]); }
+            }
+            Opacity(glitter, a);
+        }
+
         /// <summary>A layer at two looks: the first at the weight, the second over it at the weight times the blend.</summary>
         void Pair(VisualElement[] e, float weight)
         {
@@ -732,6 +772,7 @@ namespace Lemrov.Unity.UI
         {
             int a, b; float t;
             float hour = DayLight.LookNow(out a, out b, out t);
+            orbOn = 0f;
             Arc(sun, sunHalo, hour, DayLight.SunUp, DayLight.SunDown, 11, 44);
             Arc(moon, moonHalo, hour, DayLight.SunDown, DayLight.SunUp + 24f, 9, 30);
         }
@@ -739,10 +780,11 @@ namespace Lemrov.Unity.UI
         void Arc(VisualElement disc, VisualElement halo, float hour, float up, float down, int size, int haloSize)
         {
             float x, y;
-            bool visible = DayLight.OrbAt(hour, up, down, SceneW, Horizon, out x, out y) && !living; // living: in the loop
+            bool visible = DayLight.OrbAt(hour, up, down, SceneW, Horizon, out x, out y);
             Ui.Show(disc, visible);
             Ui.Show(halo, visible);
             if (!visible) return;
+            if (orbOn <= 0f) { orbOn = 1f; orbX = x; orbY = y; orbSun = disc == sun; } // the glitter follows it
             Move(disc, x - size / 2f, y - size / 2f, size, size);
             Move(halo, x - haloSize / 2f, y - haloSize / 2f, haloSize, haloSize);
         }
