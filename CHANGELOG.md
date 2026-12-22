@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-22
 
 - The shop's tabs, section boxes and item cards have the same soft top-to-bottom gradient as the equipment boxes (Trading Post cards too)
+- Cartography: zoomed right out, the fog and the starry sky past the ice wall now run to the edges of the map screen instead of stopping at plain blue bars
 - Sailing's living light runs smoothly: the clouds drift on and the sun and moon follow the day/night cycle without jumping back every few seconds, and the swell, mist and rain no longer skip
 - Herblore's living light room sits lower, so it reaches closer to the bottom of the panel (less dark floor)
 - Devotion's statues are more detailed (faces, hands, folded robes, finer crowns, weapons and props), and living light backdrops now include Devotion: your patron's temple lit by a shaft of their light and flickering braziers, with drifting dust, swaying hangings and each god's own touches; portrait too

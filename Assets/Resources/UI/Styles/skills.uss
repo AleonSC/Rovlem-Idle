@@ -146,15 +146,16 @@
 .portrait .scene-caption { left: 8px; right: auto; }
 
 /* ---- Cartography's map scene (MapScene.cs, .Info.cs, .Queue.cs): the whole panel (SkillPanel "map-first": no node
-   list). A banner card in the sea's colour; the map is fitted and placed in C# (whole pixels from 3x up). Tiles are laid
+   list). A banner card in the fog's colour; the map is fitted and placed in C# (whole pixels from 3x up). Tiles are laid
    out in % of the map. Clicking a tile opens the drawer on the right (".drawer-open"; the map moves left). ---- */
 .skill-panel.map-first > .node-area, .skill-panel.map-first > .panel-scroll { display: none; }
 .skill-panel > .map-scene {
     flex-grow: 1; flex-shrink: 1; height: auto; min-height: 260px; margin-bottom: 0;
-    border-radius: 0; border-color: var(--gold); background-color: var(--map-sea);
+    border-radius: 0; border-color: var(--gold); background-color: var(--map-unknown);
 }
 .skill-panel > .map-scene:hover { border-color: var(--gold); }
-.map-view { position: absolute; overflow: hidden; background-color: var(--map-sea); }
+.map-view { position: absolute; overflow: hidden; background-color: var(--map-unknown); }
+.map-sky { position: absolute; background-repeat: repeat repeat; background-position: left top; }
 .map-canvas { position: absolute; left: 0; top: 0; -unity-background-scale-mode: stretch-to-fill; }
 .map-tile {
     position: absolute;
