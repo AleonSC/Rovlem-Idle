@@ -12,9 +12,9 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-22: Daily tasks' guild hall sits like a skill backdrop
-- Decision: the guild hall stops short of the page's sides and fades at the top and bottom, as the skill backdrops do. It stays at full strength (theirs are dimmed).
-- Why: the owner asked for it to "share the properties of skill backgrounds where the sides dont touch the edges and the top and bottom are faded".
+## 2026-12-22: Husbandry's scene in the farm strips' style (mockups/pen-strip)
+- Decision: the scene shows the open pen as paddocks with your animals living in them, a place per pen, and a plate per slot that says what the animal needs. Barn chores keep their scene.
+- Why: the owner asked for "a living plot strip for husbandry", then approved the mockup ("Build it in game").
 
 ## 2026-12-22: No coin counter in the shop
 - Decision: the shop's header loses its coin counter; the top bar's stays.
@@ -25,10 +25,20 @@ Entry format:
 - Why: not given ("add a cosmetics tab to the shop and put all the current cosmetics from the appearance menu in there if they need to be bought").
 - Rejected: selling them in Appearance as well ("Shop only").
 
+## 2026-12-22: Woodcutting's, Farming's and Fishing's scenes zoomed in (mockups/wood-strip/8-closer.png, farm-chores/7-closer.png, fishing-strip/8-closer.png)
+- Decision: Woodcutting's bar is drawn at the size Mining had then: you at 3x in the centre, moving over as workers are added. It keeps its places, plates and tall trees (your crown runs off the top). Mining keeps its own new mine at the workers' size (entry below).
+- Why: the owner: "its far too zoomed out. i want it to follow the other nodes like mining where it starts with you in the center and alters as workers are added".
+  Then: "the issue is the same with the farming animation bar where its too zoomed out" (its chores and its plots), and "Zoom in Fishing too".
+- Rejected: the 2x view with you left of the middle, from the entry below.
+
 ## 2026-12-22: Appearance is one window with Character and UI tabs
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).
 - Rejected: the side-view preview and the character column beside the cosmetics.
+
+## 2026-12-22: Daily tasks' guild hall sits like a skill backdrop
+- Decision: the guild hall stops short of the page's sides and fades at the top and bottom, as the skill backdrops do. It stays at full strength (theirs are dimmed).
+- Why: the owner asked for it to "share the properties of skill backgrounds where the sides dont touch the edges and the top and bottom are faded".
 
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
@@ -98,6 +108,16 @@ Entry format:
 ## 2026-12-22: Questing gets a living light guild hall
 - Decision: the Questing page, which had no backdrop, shows a guild hall loop (mockups/questing-living) behind the quest list and quest with Living light backdrops on; off, the page stays as it was.
 - Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
+- Rejected: none given.
+
+## 2026-12-22: Shop title strips are the gradient's dark end
+- Decision: the title strips of the shop's section boxes and Skills columns show only the darker part of the gradient; the boxes keep all of it.
+- Why: the owner asked to "make the shop titles the darker portion of the gradient only".
+- Rejected: none given.
+
+## 2026-12-22: Equipment box gradient on the Welcome back report
+- Decision: the report and its boxes (stats, highlights, proficiency, action, foreman, loot) get the gradient, the report a step darker than its boxes; pet and good-news highlights keep their colours.
+- Why: the owner asked to "add it to the welcome back screens".
 - Rejected: none given.
 
 ## 2026-12-22: Equipment box gradient in Combat, Devotion, the altar and the Bank

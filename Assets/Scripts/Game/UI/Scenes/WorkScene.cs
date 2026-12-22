@@ -33,7 +33,7 @@ namespace Lemrov.Unity.UI
     /// the player lands an action or clicks. Finding the pet and unlocking one of the skill's achievements show a
     /// banner across the scene.
     ///
-    /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead: everyone at 2x at the chore's
+    /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead (you at 3x, workers at 2x), at the chore's
     /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
     /// right. What they work moves with their hands ("&lt;node&gt;_work", the worker clip's frames) and what flies off is
     /// drawn over both ("&lt;node&gt;_burst"; a sift that finds a seed: "_find").
@@ -122,11 +122,11 @@ namespace Lemrov.Unity.UI
         readonly VisualElement stage;
         readonly List<Lane> lanes = new List<Lane>();
         readonly SceneParticles particles = new SceneParticles();
-        // Strip mode: the farm behind (null for every other skill) and the chore's name.
+        // Strip mode: the farm behind (null for every other skill; ".close-scene" draws it at 3x) and the chore's name.
         readonly FarmStripSky strip;
         readonly Label caption;
         readonly MineStrip mine; // Mining's mine behind (null for every other skill)
-        /// <summary>Everyone at 2x, each hired worker's swing on a plate (Farming's chores, Woodcutting, Fishing, Mining), not a thin bar at their feet.</summary>
+        /// <summary>Each hired worker's swing on a plate (Farming's chores, Woodcutting, Fishing, Mining), not a thin bar at their feet.</summary>
         bool Plates { get { return strip != null || mine != null; } }
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
         Clip creelClip; // the shown spot's creel with 0-5 fish in it (null: no creel)
@@ -136,8 +136,8 @@ namespace Lemrov.Unity.UI
         const int TallTrunk = 32, TrunkAt = 43;
         /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
         readonly int mainScale = MainScale;
-        // A worker's plate width, its middle in the lane, and where a strip counts as narrow (a phone).
-        const int PlateHelper = 72, PlateMiddle = 64, NarrowUnder = 700;
+        // A worker's plate width and its middle in the lane (units).
+        const int PlateHelper = 72, PlateMiddle = 32;
         // Mining: the plates' width, how wide a miner and their rock are (2x), and how far the frame's edge is empty.
         const int PlateMine = 92, MinerWidth = 116, MinerInset = 4;
 
@@ -197,7 +197,7 @@ namespace Lemrov.Unity.UI
             if (strip != null)
             {
                 Root.AddToClassList("chore-scene");
-                mainScale = HelperScale;
+                Root.AddToClassList("close-scene");
             }
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
@@ -411,6 +411,8 @@ namespace Lemrov.Unity.UI
                 int treePx = (tallClip != null ? tallClip.Size : 48) * l.Scale;
                 l.Tree.style.width = treePx;
                 l.Tree.style.height = treePx;
+                // The lane is as tall as the tree, reaching past the scene's top: keep the pop-ups on the worker's frame.
+                l.Popups.style.top = Math.Max(0, treePx - px);
                 bool front = !aboard && (strip != null || WorkerInFront.Contains(v));
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
                 l.Tree.style.marginLeft = front ? at : at - px;
@@ -520,9 +522,8 @@ namespace Lemrov.Unity.UI
             float x = fits ? gap : petRoom;
             if (strip != null)
             {
-                if (n == 1 && w >= NarrowUnder) x = Mathf.Round(w * 0.36f - PlateMiddle); // left of the middle, as on your plots
-                float step = n == 1 ? w : total / n + gap;
-                foreach (var l in shown) PlacePlate(l, step);
+                foreach (var l in shown) // the way to the next worker's middle (they all stand at 2x)
+                    PlacePlate(l, n == 1 ? w : LaneWidth(l) + gap - PlateMiddle * (l.Scale - HelperScale));
             }
             // A single lane wider than the stage (a Captain's ship on a portrait phone): shrink it to fit, from its
             // bottom-left corner (.scene-lane transform-origin), instead of cutting off the stern and the bow spray.
@@ -545,7 +546,7 @@ namespace Lemrov.Unity.UI
         void PlaceMiners(List<Lane> shown, float w)
         {
             int n = shown.Count;
-            float share = w / n, step = share, x = share / 2f - PlateMiddle;
+            float share = w / n, step = share, x = share / 2f - PlateMiddle * HelperScale;
             float least = petShown && petSprite.parent == shown[0].Root ? PetOverhang : -MinerInset;
             if (n > 1 && x < least)
             {
@@ -557,7 +558,7 @@ namespace Lemrov.Unity.UI
                 var l = shown[i];
                 float left = Mathf.Round(x + i * step);
                 l.Root.EnableInClassList("lane-back", step < MinerWidth && i % 2 == 1);
-                if (l == foremanLane) { l.Root.style.left = left + PlateMiddle - 24 * l.Scale; continue; } // no rock
+                if (l == foremanLane) { l.Root.style.left = left + PlateMiddle * HelperScale - 24 * l.Scale; continue; } // no rock
                 l.Root.style.left = left;
                 if (l.Bar == null) continue; // you have no plate
                 float width = Mathf.Floor(Mathf.Min(PlateMine, share - 6));
@@ -572,7 +573,7 @@ namespace Lemrov.Unity.UI
             if (l.Bar == null) return;
             float width = Mathf.Floor(Mathf.Min(PlateHelper, step - 4));
             l.Bar.style.width = width;
-            l.Bar.style.left = PlateMiddle - Mathf.Floor(width / 2f);
+            l.Bar.style.left = PlateMiddle * l.Scale - Mathf.Floor(width / 2f);
         }
 
         /// <summary>A worker and target, or just the foreman (no target).</summary>
@@ -950,8 +951,8 @@ namespace Lemrov.Unity.UI
             if (workClip == null && main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
 
-        /// <summary>Where the popups rise: over the target, or left of a tall tree's crown.</summary>
-        float PopAt(Lane lane) { return tallClip != null ? 0 : lane.TargetAt * lane.Scale; }
+        /// <summary>Where the popups rise: over the target.</summary>
+        float PopAt(Lane lane) { return lane.TargetAt * lane.Scale; }
 
         /// <summary>The loot rising off the target; a doubled roll adds a gold "x2" badge and a sparkle.</summary>
         void Popup(Lane lane, ItemStack gained, bool doubled)
@@ -964,7 +965,7 @@ namespace Lemrov.Unity.UI
         {
             if (!Settings.XpPopups) return;
             lane.Pops.Text("+" + Format.Whole(xp) + " xp", "scene-popup-xp-text", null, "scene-popup-xp",
-                Math.Max(0, PopAt(lane) - 18) + (lane.Logs % 3) * 10, 1.0f);
+                Math.Max(0, PopAt(lane) + (strip != null ? 8 : -18)) + (lane.Logs % 3) * 10, 1.0f);
         }
 
         // ---------------- Tree state machine ----------------

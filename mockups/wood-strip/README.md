@@ -1,7 +1,7 @@
 # Woodcutting's animation bar in the farm strips' style
 
-Approved 2026-12-22 and built (`Tools/ArtGen/art/wood_strip.py`, `WorkScene.cs`; `7-built.png` is the built art, laid out by
-`built.py`). Every tree gets its own living forest at 2x pixels (it follows the time of day), progress plates and a
+Approved 2026-12-22 and built (`Tools/ArtGen/art/wood_strip.py`, `WorkScene.cs`; `8-closer.png` is the built art, laid out by
+`built.py`: as close as Mining since the owner found `7-built.png` too zoomed out). Every tree gets its own living forest at 2x pixels (it follows the time of day), progress plates and a
 caption, and the tree you chop is tall, takes a deepening notch and falls on the 5th cut (as it does today).
 
 - `1-before-after.png`, `2-every-tree.png`, `3-full-crew.png`, `4-phone.png`, `5-felling.png`, `6-moving.gif`
