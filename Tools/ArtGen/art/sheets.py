@@ -382,6 +382,8 @@ def ui_assets():
     gear_slots(d)
     from .notices import notices  # the Daily tasks page's parchments, pins and seals
     notices(d)
+    from .book import book  # the wiki's open book
+    book(d)
 
 
 # 4x4 ordered dither: smooth ramps drawn as a few pixel bands with checkered seams.

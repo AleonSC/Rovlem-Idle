@@ -151,6 +151,13 @@
     --parchment-ink: #3a2c1b;
     /* Daily tasks' notices on the guild board: soft ink, the well and bar's sunk paper, the bar's fills. */
     --note-ink-soft: #5c4526; --note-well: rgba(110, 76, 34, 0.2); --note-bar: #8c6a1e; --note-bar-ready: #4f7a34;
+    /* The wiki's open book (wiki.uss): page and ink, faint rules, a lighter patch, red headings and links, green for
+       good; then a cloth colour per bookmark tab. */
+    --book-paper: #e6d2a6; --book-ink: #3a2614; --book-ink-soft: #6d5136; --book-line: #b99a68; --book-rule: rgba(150, 115, 65, 0.3);
+    --book-light: rgba(255, 246, 218, 0.45); --book-red: #8c2f24; --book-good: #3f6b26; --book-picture: #16110d;
+    --book-tab-edge: #1a0f08; --book-tab-text: #f3e4c4; --book-tab-all: #5b3a22; --book-tab-item: #7a5a24; --book-tab-skill: #41602f;
+    --book-tab-node: #885555; --book-tab-monster: #7a2f27; --book-tab-pet: #5b4279; --book-tab-upgrade: #2f5670;
+    --book-tab-quest: #80602a; --book-tab-topic: #4a4a46;
     --iron: #565f69;
     --iron-light: #8a949f;
     --iron-dark: #1b1f24;
