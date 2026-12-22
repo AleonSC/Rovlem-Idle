@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Thieving's scene is a living strip (mockups/thieving-strip)
+- Decision: build the mockup: ten living places shared by the 25 jobs, a motion for each kind of job (creep, pick, pry, spin), and a loot sack. Every break-in and heist gets its own front.
+- Why: the owner asked for "a living plot strip for thieving", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Appearance is one window with Character and UI tabs
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).

@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_heist_royal_treasury_living_dawn.
+scene 960 72
+loop farmstrip_palace_dawn 0 0 6 1 1
+loop farmstrip_palace_dawn_0 52 7 6 24 24
+loop farmstrip_palace_dawn_1 117 1 6 24 24
+loop farmstrip_palace_dawn_2 223 7 6 24 24
+loop farmstrip_palace_dawn_3 386 7 6 24 24
+loop farmstrip_palace_dawn_4 447 1 6 24 24
+loop farmstrip_palace_dawn_5 552 7 6 24 24
+loop farmstrip_palace_dawn_6 721 7 6 24 24
+loop farmstrip_palace_dawn_7 781 1 6 24 24
+loop farmstrip_palace_dawn_8 886 7 6 24 24

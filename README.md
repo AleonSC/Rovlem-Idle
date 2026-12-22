@@ -1058,7 +1058,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     "smelt"); gear is hammered white-hot on the anvil, flashes, throws streak
     sparks and cools to its colours. The forge behind (`forge.background`, also each `bg_smelt_*`): no hearth, shelves
     and wall candles kept above the hired workers' heads, nothing on the floor but a lava vent. Cooking (`art/pantry.py`): pan over a cast-iron range, the plate flares and steams.
-    Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
+    Thieving: strip mode too, its 25 jobs at ten places (`art/thief_strip.py` `PLACES`; "farmstrip_<job>" plays its place's sheets,
+    which jobs share: `living_thieving.JOBS`). `art/thief_poses.py`: a motion per `TheftKind` (`creep_strip`, `pick_strip`, `pry_strip`,
+    `wheel_strip`; `WorkScene.TheftVerb`), and per job `<job>_work` (the mark, chest or front, frame for frame with the thief), `_rest`,
+    `_caught` ("!", while the thief is stunned), `_find` (the loot flying to the sack) and `_creel` (the cover and the sack, 0-5 hauls), all bigger than 48 px.
+    A pocket's wind-up follows the progress; the other kinds take up to a minute, so theirs loops by the clock (`WorkScene.RoundPose`).
+    `_idle`, `_hit`, `_alert` and `player_steal` are the profile's (and a quest's job, which has no place).
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming's chores: `WorkScene`'s strip mode, the plot strip's look at the chore's own place (`art/farm_chores.py`, `FarmStripSky.ShowLand`
     "farmstrip_<node>"), everyone at 2x, each hired worker's swing on a plate (you have none). Each has its own motion (`art/chore_poses.py`; the node's `SceneVerb`: weed,

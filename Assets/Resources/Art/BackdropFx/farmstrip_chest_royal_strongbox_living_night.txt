@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_chest_royal_strongbox_living_night.
+scene 960 72
+loop farmstrip_palace_night 0 0 6 1 1
+loop farmstrip_palace_night_0 52 7 6 24 24
+loop farmstrip_palace_night_1 117 1 6 24 24
+loop farmstrip_palace_night_2 223 7 6 24 24
+loop farmstrip_palace_night_3 386 7 6 24 24
+loop farmstrip_palace_night_4 447 1 6 24 24
+loop farmstrip_palace_night_5 552 7 6 24 24
+loop farmstrip_palace_night_6 721 7 6 24 24
+loop farmstrip_palace_night_7 781 1 6 24 24
+loop farmstrip_palace_night_8 886 7 6 24 24

@@ -1,0 +1,26 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_knight_living_day.
+scene 960 72
+loop farmstrip_barracks_day 0 0 6 1 1
+loop farmstrip_barracks_day_0 0 31 6 24 24
+loop farmstrip_barracks_day_1 25 31 6 24 24
+loop farmstrip_barracks_day_2 55 31 6 24 24
+loop farmstrip_barracks_day_3 85 31 6 24 24
+loop farmstrip_barracks_day_4 149 14 6 24 24
+loop farmstrip_barracks_day_5 195 14 6 24 24
+loop farmstrip_barracks_day_6 246 33 6 24 24
+loop farmstrip_barracks_day_7 295 31 6 24 24
+loop farmstrip_barracks_day_8 325 31 6 24 24
+loop farmstrip_barracks_day_9 355 31 6 24 24
+loop farmstrip_barracks_day_10 385 31 6 24 24
+loop farmstrip_barracks_day_11 417 33 6 24 24
+loop farmstrip_barracks_day_12 458 33 6 24 24
+loop farmstrip_barracks_day_13 491 14 6 24 24
+loop farmstrip_barracks_day_14 537 14 6 24 24
+loop farmstrip_barracks_day_15 563 33 6 24 24
+loop farmstrip_barracks_day_16 615 31 6 24 24
+loop farmstrip_barracks_day_17 645 31 6 24 24
+loop farmstrip_barracks_day_18 675 31 6 24 24
+loop farmstrip_barracks_day_19 777 14 6 24 24
+loop farmstrip_barracks_day_20 823 14 6 24 24
+loop farmstrip_barracks_day_21 875 31 6 24 24
+loop farmstrip_barracks_day_22 935 31 6 24 24

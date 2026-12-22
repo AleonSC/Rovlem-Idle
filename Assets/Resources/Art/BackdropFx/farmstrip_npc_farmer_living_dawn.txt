@@ -1,0 +1,11 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_farmer_living_dawn.
+scene 960 72
+loop farmstrip_farmstead_dawn 0 0 6 1 1
+loop farmstrip_farmstead_dawn_0 0 41 6 24 24
+loop farmstrip_farmstead_dawn_1 104 41 6 24 24
+loop farmstrip_farmstead_dawn_2 162 31 6 24 12
+loop farmstrip_farmstead_dawn_3 350 41 6 24 24
+loop farmstrip_farmstead_dawn_4 467 41 6 24 23
+loop farmstrip_farmstead_dawn_5 579 31 6 24 11
+loop farmstrip_farmstead_dawn_6 807 41 6 24 24
+loop farmstrip_farmstead_dawn_7 868 41 6 24 22

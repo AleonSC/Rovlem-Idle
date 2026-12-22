@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_courier_living_day.
+scene 960 72
+loop farmstrip_warehouses_day 0 0 6 1 1
+loop farmstrip_warehouses_day_0 17 24 6 24 24
+loop farmstrip_warehouses_day_1 98 25 6 24 18
+loop farmstrip_warehouses_day_2 228 24 6 24 24
+loop farmstrip_warehouses_day_3 345 25 6 24 24
+loop farmstrip_warehouses_day_4 428 24 6 24 18
+loop farmstrip_warehouses_day_5 562 25 6 24 24
+loop farmstrip_warehouses_day_6 666 24 6 24 24
+loop farmstrip_warehouses_day_7 758 25 6 24 18
+loop farmstrip_warehouses_day_8 885 24 6 24 24

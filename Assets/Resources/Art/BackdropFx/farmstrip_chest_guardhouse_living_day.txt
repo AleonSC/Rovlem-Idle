@@ -1,0 +1,9 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_chest_guardhouse_living_day.
+scene 960 72
+loop farmstrip_guardhouse_day 0 0 6 1 1
+loop farmstrip_guardhouse_day_0 39 5 6 24 14
+loop farmstrip_guardhouse_day_1 285 5 6 24 14
+loop farmstrip_guardhouse_day_2 463 22 6 24 24
+loop farmstrip_guardhouse_day_3 519 5 6 24 14
+loop farmstrip_guardhouse_day_4 720 22 6 24 24
+loop farmstrip_guardhouse_day_5 765 5 6 24 15

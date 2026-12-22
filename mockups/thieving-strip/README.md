@@ -1,7 +1,8 @@
-# Thieving: a living strip (mockup, awaiting the owner)
+# Thieving: a living strip
 
-Thieving's animation bar in the look of the farm, wood, fishing and mining strips. Nothing is in the game yet.
-Images: `1-before-after`, `2-every-place`, `3-full-crew`, `4-phone`, `5-a-job`, `6-moving.gif`. Rebuild: `python3 make.py`.
+Thieving's animation bar in the look of the farm, wood, fishing and mining strips. Approved 2026-12-22 and
+built (`7-built.png`: the built art at the game's own layout, `built.py`, run from the repo's root).
+Images of the mockup: `1-before-after`, `2-every-place`, `3-full-crew`, `4-phone`, `5-a-job`, `6-moving.gif`. Rebuild: `python3 make.py`.
 
 - **Ten places** for the 25 jobs, each following the time of day (windows, lamps and fires light up at dusk):
 
@@ -22,4 +23,4 @@ Images: `1-before-after`, `2-every-place`, `3-full-crew`, `4-phone`, `5-a-job`, 
 - **Chests:** kneel and work the pick; the lid springs open. **Break-ins:** a crowbar on the shutters. **Heists:** spin the vault's wheel.
 - **Caught:** a red "!", stars over the thief, and a worker's plate drains red.
 - Workers have a progress plate; you have none (the rule of 2026-12-22). On a phone, a big crew's workers have no cover or sack.
-- Only one break-in and one vault are drawn; the other buildings would get their own fronts when built. The "+3" is only an example.
+- The mockup draws only one break-in and one vault; in the game each building has its own front. The "+3" is only an example.

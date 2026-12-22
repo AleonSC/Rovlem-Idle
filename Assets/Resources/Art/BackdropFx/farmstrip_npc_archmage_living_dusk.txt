@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_archmage_living_dusk.
+scene 960 72
+loop farmstrip_tower_dusk 0 0 6 1 1
+loop farmstrip_tower_dusk_0 93 14 6 24 24
+loop farmstrip_tower_dusk_1 168 14 6 24 24
+loop farmstrip_tower_dusk_2 339 14 6 24 24
+loop farmstrip_tower_dusk_3 452 14 6 24 24
+loop farmstrip_tower_dusk_4 521 14 6 24 24
+loop farmstrip_tower_dusk_5 683 14 6 24 24
+loop farmstrip_tower_dusk_6 760 14 6 24 24
+loop farmstrip_tower_dusk_7 874 14 6 24 24
+loop farmstrip_tower_dusk_motes 0 10 6 24 6
+loop farmstrip_tower_dusk_motes 320 10 6 24 6
+loop farmstrip_tower_dusk_motes 640 10 6 24 6

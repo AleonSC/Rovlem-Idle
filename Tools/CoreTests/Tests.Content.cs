@@ -324,7 +324,7 @@ static partial class Tests
             {
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
-                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees and Fishing's waters, checked below
+                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters and Thieving's places, checked below
                 bool page = id == "daily"; // the Daily tasks page (living_daily.py): solid cards, no still scene, so no blurs
                 Check(page || File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
                 foreach (var look in new[] { "night", "dawn", "dusk" })
@@ -420,6 +420,21 @@ static partial class Tests
                 if (!n.Id.StartsWith("quest_"))
                     foreach (var need in new[] { "BackdropFx/thieving_living_" + n.Id + ".txt", "LivingBackdrops/thieving_" + n.Id + "_blur.png" })
                         if (!File.Exists(art + need)) missing.Add(need);
+        // Its work scene (thief_strip.py, thief_poses.py; WorkScene.cs strip mode): the job's place at every look, and the mark
+        // (or chest, or front) frame for frame with the thief's motion for its kind.
+        foreach (var n in content.Skill("thieving").Nodes)
+        {
+            if (n.Id.StartsWith("quest_")) continue;
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt");
+            foreach (var clip in new[] { "work", "rest", "caught", "find", "burst", "creel" })
+                if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            string motion = n.Theft.Kind == TheftKind.Chest ? "pick" : n.Theft.Kind == TheftKind.BreakIn ? "pry" : n.Theft.Kind == TheftKind.Heist ? "wheel" : "creep";
+            string mark = art + "Anim/" + n.Id + "_work.png", thief = art + "Anim/player_" + motion + "_strip.png";
+            if (!File.Exists(thief)) missing.Add("Anim/player_" + motion + "_strip");
+            else if (File.Exists(mark)) // 56 px frames against the thief's 48
+                Check(PngWidth(mark) / 56 == PngWidth(thief) / 48, n.Id + ": its work clip has the thief clip's frames");
+        }
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {

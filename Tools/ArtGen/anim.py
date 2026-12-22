@@ -29,7 +29,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, stiff_poses, stun, tree_scenes, wardrobe, wood_strip
+from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -919,8 +919,9 @@ def target_clips(skill, node_id):
     if skill == "inscription":
         made = node_id[len("inscribe_"):]
         return desk_clips(made if made.startswith("staff_") or made == "parchment" else "glyph_" + made)
-    if skill == "thieving":
-        return npc_clips(node_id)
+    if skill == "thieving":  # small (the profile), and the work scene's
+        small = npc_clips(node_id)
+        return dict(small, **thief_poses.job_clips(node_id, small["idle"][0]))
     if skill == "foraging":
         return plant_clips(node_id)
     if skill == "farming":
@@ -1410,7 +1411,7 @@ def ship_clips(node_id):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS, "fishing": list(fish_poses.VERBS)}  # fishing: strip mode's (art/fish_poses.py)
+EXTRA_VERBS = {"husbandry": CARE_VERBS, "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS)}  # the last two: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1450,6 +1451,13 @@ def player_clips(who="player", metal=None, verb="chop"):
         body = lambda dy: render48(player_pose(0, dy, who, None, "harvest", arm=False))
         pose = lambda f, bob=0, idle=False: fish_poses.worker(verb, f, body, hexc(look["skin"]), hexc(look["cloth"]), hexc(AXE_METALS[metal]), bob, idle)
         return {verb: [pose(f) for f in range(fish_poses.FRAMES)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in thief_poses.VERBS:  # strip mode's thief: the tools have no tiers
+        if metal is not None:
+            return {}
+        look = LOOKS[who]
+        body = render48(player_pose(0, 0, who, None, "harvest", arm=False))
+        pose = lambda f, bob=0, idle=False: thief_poses.worker(verb, f, body, hexc(look["skin"]), hexc(look["cloth"]), bob, idle)
+        return {verb: [pose(f) for f in range(thief_poses.FRAMES)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb == "steer":
         return steer_clips(who, metal)
     if verb == "forage":  # kneeling at the plant, a basket on the back (art/forage_pose.py)

@@ -1,0 +1,11 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_chest_noble_coffer_living_day.
+scene 960 72
+loop farmstrip_estate_day 0 0 6 1 1
+loop farmstrip_estate_day_0 79 37 6 24 24
+loop farmstrip_estate_day_1 191 29 6 24 24
+loop farmstrip_estate_day_2 258 29 6 24 24
+loop farmstrip_estate_day_3 421 37 6 24 24
+loop farmstrip_estate_day_4 533 29 6 24 24
+loop farmstrip_estate_day_5 594 29 6 24 24
+loop farmstrip_estate_day_6 749 37 6 24 24
+loop farmstrip_estate_day_7 907 29 6 24 24

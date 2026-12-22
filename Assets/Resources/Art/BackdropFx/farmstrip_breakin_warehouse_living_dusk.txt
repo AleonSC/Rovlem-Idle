@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_breakin_warehouse_living_dusk.
+scene 960 72
+loop farmstrip_warehouses_dusk 0 0 6 1 1
+loop farmstrip_warehouses_dusk_0 17 24 6 24 24
+loop farmstrip_warehouses_dusk_1 98 25 6 24 18
+loop farmstrip_warehouses_dusk_2 228 24 6 24 24
+loop farmstrip_warehouses_dusk_3 345 25 6 24 24
+loop farmstrip_warehouses_dusk_4 428 24 6 24 18
+loop farmstrip_warehouses_dusk_5 562 25 6 24 24
+loop farmstrip_warehouses_dusk_6 666 24 6 24 24
+loop farmstrip_warehouses_dusk_7 758 25 6 24 18
+loop farmstrip_warehouses_dusk_8 885 24 6 24 24

@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_farmer_living_dusk.
+scene 960 72
+loop farmstrip_farmstead_dusk 0 0 6 1 1
+loop farmstrip_farmstead_dusk_0 0 41 6 24 24
+loop farmstrip_farmstead_dusk_1 104 41 6 24 24
+loop farmstrip_farmstead_dusk_2 162 31 6 24 12
+loop farmstrip_farmstead_dusk_3 350 41 6 24 24
+loop farmstrip_farmstead_dusk_4 467 41 6 24 23
+loop farmstrip_farmstead_dusk_5 579 31 6 24 11
+loop farmstrip_farmstead_dusk_6 807 41 6 24 24
+loop farmstrip_farmstead_dusk_7 868 41 6 24 22
+loop farmstrip_farmstead_dusk_motes 0 10 6 24 6
+loop farmstrip_farmstead_dusk_motes 320 10 6 24 6
+loop farmstrip_farmstead_dusk_motes 640 10 6 24 6
