@@ -13,15 +13,14 @@ namespace Lemrov.Unity.UI
     /// what it needs: a button to talk, a node to idle, items to hand in, a boss to fight or a choice to make.
     /// The detail rebuilds when the quest moves on; progress, bank counts and ticks update in place.
     /// </summary>
-    public sealed class QuestsPanel : Panel
+    public sealed partial class QuestsPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
         readonly Action<string> openSkill;
         readonly Action openCombat;
-        readonly Label levelText;
-        readonly Bar xpBar;
-        readonly Label summary;
+        /// <summary>"1 / 4 done" beside the list's title.</summary>
+        readonly Label doneText;
         readonly VisualElement list;
         /// <summary>Where the picked quest is built (rebuilt when the quest moves on): <see cref="sideDetail"/> in landscape,
         /// the popup's body in portrait (null while no popup is open).</summary>
@@ -34,36 +33,22 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<QuestDef, Label> rowStatus = new Dictionary<QuestDef, Label>();
         /// <summary>The quest shown (beside the list, or in the popup), or null.</summary>
         QuestDef picked;
-        long detailStamp, listStamp, headStamp;
-        int doneCount;
+        long detailStamp, listStamp;
         // Live parts of the detail, filled in by the builders.
         readonly List<Action> live = new List<Action>();
 
-        public QuestsPanel(Game game, Toasts toasts, Action<string> openSkill, Action openCombat) : base("panel", "quests-panel")
+        public QuestsPanel(Game game, Toasts toasts, Action<string> openSkill, Action openCombat) : base("panel", "skill-panel", "quests-panel")
         {
             this.game = game;
             this.toasts = toasts;
             this.openSkill = openSkill;
             this.openCombat = openCombat;
-            var color = Theme.Skill(SkillIds.Questing);
-
-            VisualElement titleRow, col;
-            var icon = HoverCard.Attach(Art.Sprite(Art.Skill(SkillIds.Questing), 0, "Questing"), WikiKind.Skill, SkillIds.Questing);
-            var header = Banner.Head(icon, "Quests", out titleRow, out col);
-            levelText = Banner.Tag("");
-            titleRow.Add(levelText);
-            xpBar = new Bar("bar-xp").Ease();
-            xpBar.SetColor(color);
-            col.Add(xpBar);
-            summary = Ui.Text("", "dim", "small");
-            col.Add(summary);
-            Root.Add(header);
-            Root.Add(Ui.Text("Quests are stories told step by step. Idle steps run offline like any skill; talking, handing in and choosing wait for you.", "hint"));
+            Root.Add(BuildHeader());
 
             var body = Ui.Div("quest-body");
             var listScroll = new Carousel("quest-list-scroll");
             list = Ui.Div("quest-list");
-            list.Add(Banner.Section("Quest log", game.Content.QuestList.Count.ToString(), "quest-list-head"));
+            list.Add(Banner.Section("Quest log", out doneText, "quest-list-head"));
             listScroll.Add(list);
             body.Add(listScroll);
             var detailScroll = new Carousel("quest-detail-scroll");
@@ -183,20 +168,14 @@ namespace Lemrov.Unity.UI
         {
             var c = game.Content;
             var st = game.State;
-            var ss = st.Skill(SkillIds.Questing);
-            xpBar.Set(XpTable.ProgressToNext(ss.Xp));
+            RefreshHeader();
             // Closed by its close box or the backdrop.
             if (layer != null && (layer.parent == null || layer.ClassListContains("ui-closing"))) ClosePopup();
             if (!portrait && picked == null) picked = DefaultPick();
             // A quest's status (and so the done count) moves only with a level, a quest step (both move StatVersion)
             // or an area opening: the list is looked at again only then.
             bool listChanged = new Stamp().Add(picked).Add((long)game.StatVersion).Add((long)st.Areas.Count).Changed(ref listStamp);
-            if (listChanged) doneCount = Quests.DoneCount(c, st);
-            if (new Stamp().Add(Math.Floor(ss.Xp)).Add(doneCount).Changed(ref headStamp))
-            {
-                Ui.SetText(levelText, "LV " + ss.Level);
-                Ui.SetText(summary, doneCount + " / " + c.QuestList.Count + " quests done  ·  " + Format.Whole(ss.Xp) + " Questing xp");
-            }
+            if (listChanged) Ui.SetText(doneText, Quests.DoneCount(c, st) + " / " + c.QuestList.Count + " done");
             if (listChanged)
                 foreach (var q in c.QuestList)
                 {
@@ -316,6 +295,7 @@ namespace Lemrov.Unity.UI
             var c = game.Content;
             var box = Ui.Div("quest-rewards");
             box.Add(Ui.Text(Format.Whole(q.TotalXp) + " Questing XP", "quest-reward"));
+            box.Add(Ui.Text("+" + q.Proficiency + "% Questing proficiency", "quest-reward", "quest-reward-prof"));
             foreach (var line in q.Reward.Describe(c)) box.Add(Ui.Text(line, "quest-reward"));
             var p = Quests.Progress(game.State, q.Id);
             var picked = p != null ? Quests.Choice(q, p.Choice) : null;

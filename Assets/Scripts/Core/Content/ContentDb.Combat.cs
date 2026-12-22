@@ -18,7 +18,7 @@ namespace Lemrov
             MeleeAbilities(c);
             RangedAbilities(c);
             MagicAbilities(c);
-            Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP. Quests ask for levels in other skills, a combat level or an open area, not Questing.";
+            Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP. A finished quest also adds to your Questing proficiency, more for longer, harder quests; it unlocks bonus Questing XP. Quests ask for levels in other skills, a combat level or an open area, not Questing.";
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
             EarlyMonsters(c);

@@ -29,7 +29,7 @@ namespace Lemrov.Unity.UI
         VisualElement questSection;
         /// <summary>The header's minimize button, top right: a square fold box with a gold chevron like the groups'
         /// (up folds the header to name and level, down opens it). Toggles "minimized" on the header; saved per key.</summary>
-        static Button HeaderFoldButton(VisualElement header, string key)
+        internal static Button HeaderFoldButton(VisualElement header, string key)
         {
             Button btn = null;
             Action apply = null;
@@ -1295,7 +1295,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A glow for the Master tier (hidden otherwise): "tier-glow-ring" around a box, "tier-halo" behind one.</summary>
-        static VisualElement Glow(string kind)
+        internal static VisualElement Glow(string kind)
         {
             var g = Ui.Div("tier-glow", kind);
             g.pickingMode = PickingMode.Ignore;
@@ -1305,7 +1305,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A Master glow BEHIND <paramref name="target"/> (a sibling just before it, kept on its box
         /// <paramref name="pad"/> px out), so it shines from behind: the scene and bar cover its middle, and behind text
         /// it's a soft light. A box can't glow outside itself here (the scene clips its children).</summary>
-        static void Halo(VisualElement target, string kind, int pad, bool tight)
+        internal static void Halo(VisualElement target, string kind, int pad, bool tight)
         {
             var halo = Glow("tier-halo");
             halo.AddToClassList(tight ? "tier-halo-tight" : "tier-halo-wide");
@@ -1319,7 +1319,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>An overlay with the level-tier look's corner pieces (rivets in bronze, brackets in gold; hidden when
         /// plain).</summary>
-        static VisualElement Corners(params string[] classes)
+        internal static VisualElement Corners(params string[] classes)
         {
             var overlay = Ui.Div(classes);
             overlay.AddToClassList("tier-corners");
@@ -1358,7 +1358,13 @@ namespace Lemrov.Unity.UI
             int tier = Settings.LevelTiers ? LevelTier.For(lvl) : 0;
             if (tier == shownTier) return;
             shownTier = tier;
-            for (int i = 1; i < TierClasses.Length; i++) Root.EnableInClassList(TierClasses[i], i == tier);
+            ShowTier(Root, tier);
+        }
+
+        /// <summary>Puts a level tier's class on a page (0 = plain): this one, or the Questing page.</summary>
+        internal static void ShowTier(VisualElement root, int tier)
+        {
+            for (int i = 1; i < TierClasses.Length; i++) root.EnableInClassList(TierClasses[i], i == tier);
         }
 
         /// <summary>The proficiency bar and line, and the About window's bonuses (when stats change).</summary>

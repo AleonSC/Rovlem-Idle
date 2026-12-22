@@ -279,6 +279,36 @@ static partial class Tests
         Check(g.ExtraChance(tree) > extra, "reaching an unlock by XP alone takes effect at once");
     }
 
+    static void QuestProficiency()
+    {
+        var g = NewGame();
+        Check(g.SkillProficiency(SkillIds.Questing) == 0, "no quests done: 0%");
+        int sum = 0;
+        foreach (var q in content.QuestList)
+        {
+            g.DevQuestStep(q.Id); // started
+            Check(g.SkillProficiency(SkillIds.Questing) == sum, q.Id + ": starting gives none");
+            double bonus = 1 + Proficiency.SkillBonus(Proficiency.QuestUnlocks, sum, SkillUnlockKind.Xp), xp = g.State.Skill(SkillIds.Questing).Xp;
+            g.DevFinishQuest(q.Id);
+            sum += q.Proficiency;
+            Check(g.SkillProficiency(SkillIds.Questing) == sum, q.Id + ": " + g.SkillProficiency(SkillIds.Questing) + "% after finishing, wanted " + sum + "% (the cached percent moved)");
+            double got = g.State.Skill(SkillIds.Questing).Xp - xp;
+            Check(Math.Abs(got - q.TotalXp * bonus) < 1e-6, q.Id + ": pays its XP with the bonus from before it: " + got);
+        }
+        Check(sum >= 5, "the quests reach the first unlock: " + sum + "%");
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(back.SkillProficiency(SkillIds.Questing) == sum, "it comes from the finished quests, so old saves have it too");
+
+        int last = 0;
+        foreach (var u in Proficiency.QuestUnlocks)
+        {
+            Check(u.Kind == SkillUnlockKind.Xp && u.Percent > last && u.Percent <= 100, "quest unlocks are XP and ascend");
+            last = u.Percent;
+        }
+        Check(Math.Abs(Proficiency.SkillBonus(Proficiency.QuestUnlocks, 100, SkillUnlockKind.Xp) - 0.30) < 1e-9, "100%: +30% Questing XP");
+        Check(Proficiency.UnlocksFor("mining") == Proficiency.SkillUnlocks, "other skills keep theirs");
+    }
+
     static void SkillProficiencyUnlocks()
     {
         Check(Proficiency.SkillBonus(0, SkillUnlockKind.Xp) == 0, "no unlock at 0%");

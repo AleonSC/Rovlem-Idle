@@ -374,6 +374,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Every step has an objective and journal text; choices have ids, labels and a reward. Each quest gets a
       `quest_<id>` achievement automatically. An item only one answer gives drops out of the completion log for
       players who pick another (`Completion.Missed`); the wiki says which answer gives it.
+- [ ] `Proficiency`: the percent of Questing proficiency it gives, by its length and requirements (2 = a short starter
+      quest, 3-4 = mid levels, 6 = a long endgame one). All quests together stay at 100 or less (`Validate()`). Don't
+      lower a shipped quest's: players would lose proficiency.
 - [ ] **Shipped quests: never reorder or remove steps** (saves store the step index); add new steps only at the end
       before the last Talk if at all. Ids are shipped ids (`--update-shipped`).
 - Automatic: Quests panel, wiki page, toasts, offline progress, saves, completion sources.

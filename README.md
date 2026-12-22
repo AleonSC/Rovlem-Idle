@@ -67,7 +67,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the cached speed sees a new unlock at once. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
   speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`: +2% / +3% / +5% at 50 / 75 / 100%; two steps can
   share a percent). The skill header shows it under the xp bar; its button
-  opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
+  opens `SkillProficiencyWindow` (unlocks and every node, lowest first). Questing has no nodes: its percent is the sum
+  of its finished quests' `QuestDef.Proficiency` (`Quests.Percent`, worked out, not saved) and its unlocks are
+  `Proficiency.QuestUnlocks` (XP only; `UnlocksFor` picks the list).
 - **Burning** (`Skills/Burning.cs`, `Game.RollBurn`, `GameRules.Burn*`): Cooking dishes (`NodeDef.Burns`, every
   Cooking node but the `brew_` teas and the `butcher_` recipes) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
   the recipe and with its proficiency, adding up. Counted as junk (`Stat.SkillJunk`). A save that can no longer burn
@@ -755,7 +757,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
   choice. Node and boss steps count a stat's growth since the step began, so they finish offline too and stop the
-  action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
+  action. Each step gives Questing XP (a skill with no nodes or upgrades), and a finished quest its share of Questing proficiency. The page has a skill page's header (`QuestsPanel.Header.cs`). Rewards: coins, items, a permanent speed
   bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give their skill XP
   and a little loot (`QuestNode(..., loot)`), but no proficiency, and ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
   Quests: The Hen Thief (Lemrov Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)

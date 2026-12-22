@@ -466,9 +466,10 @@ namespace Lemrov
             }
             if (s.Kind == SkillKind.Quest && c.QuestList.Count > 0)
             {
+                o.Add("Proficiency", g.SkillProficiency(s.Id) + "%");
                 var qs = p.NewSection("Quests");
                 foreach (var q in c.QuestList)
-                    qs.Add(q.Name, Format.Whole(q.TotalXp) + " xp  ·  " + Quests.Status(c, st, q), Find(WikiKind.Quest, q.Id), Quests.IsDone(st, q.Id) ? ToneGood : 0);
+                    qs.Add(q.Name, Format.Whole(q.TotalXp) + " xp  ·  +" + q.Proficiency + "% proficiency  ·  " + Quests.Status(c, st, q), Find(WikiKind.Quest, q.Id), Quests.IsDone(st, q.Id) ? ToneGood : 0);
             }
             if (s.HasRanks)
             {
@@ -692,6 +693,7 @@ namespace Lemrov
             o.Add("Status", status == QuestStatus.Done ? "Done" : status == QuestStatus.InProgress ? "In progress" : status == QuestStatus.Ready ? "Ready to start" : "Locked",
                 null, status == QuestStatus.Locked ? ToneBad : status == QuestStatus.Done ? ToneGood : 0);
             o.Add("Questing XP", Format.Whole(q.TotalXp));
+            o.Add("Questing proficiency", "+" + q.Proficiency + "%");
             var req = p.NewSection("Requirements");
             foreach (var r in q.Requires)
             {

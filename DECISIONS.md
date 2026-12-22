@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Questing gets the skill header and its own proficiency (mockups/quest-header)
+- Decision: the Questing page's top looks like every other skill's, proficiency included. Each quest gives a fixed percent of Questing proficiency when finished, set by its complexity and requirements: The Hen Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%. Its unlocks are all Questing XP.
+- Why: the owner asked to "make the top of the questing tab look like other skills, even proficiency", with proficiency "awarded by the quest complexity and reqs needed", then said "Build it" to the mockup and those numbers. Fixed percents, so adding quests never lowers what a player has; 100% needs about 25 quests. XP only, as Questing has no nodes to speed up.
+- The unlock sizes (+2% at 5%, +3% at 25%, +5% at 40, 50 and 75%, +10% at 100%) were picked by Claude; easy to change (Proficiency.QuestUnlocks).
+- Rejected: splitting 100% over the quests that exist (everyone's percent would shrink with each new quest).
+
 ## 2026-12-22: Equipment box gradient on skill nodes
 - Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.
 - Why: the owner asked to "apply this to skill nodes" after picking it for the shop.

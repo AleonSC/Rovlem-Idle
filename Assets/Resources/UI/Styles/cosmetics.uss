@@ -834,6 +834,7 @@
 .quest-req-name { margin-right: 6px; color: var(--text); }
 .quest-rewards { margin-bottom: 4px; }
 .quest-reward { color: var(--gold-bright); margin-bottom: 2px; white-space: normal; }
+.quest-reward.quest-reward-prof { color: var(--steel); } /* blue like the proficiency bar */
 .quest-start { margin-top: 14px; }
 .quest-journal { padding: 8px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
 .quest-journal-line { color: var(--text-dim); white-space: normal; margin-bottom: 4px; -unity-font-style: italic; }
