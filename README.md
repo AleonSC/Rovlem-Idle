@@ -1073,6 +1073,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
     Per recipe, all made from the item's own sprite: `<recipe>_work` (the piece on the bench in 5 parts of the progress), `_find` (it hops into the crate) and
     `_creel` (the crate, 0-5 pieces). The title screen shows the same (`MenuScene`); `_idle`, `_hit` and `player_craft` are the fallback.
+    Cooking: the same bench work (`WorkScene.IsCook`) in one kitchen (`art/cook_strip.py`, "farmstrip_kitchen", lit by `craft_strip.back` as another `Indoors` room).
+    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
+    `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto
+    the serving table (`_creel`, 0-5); a burnt one plays `cook_burnt` instead and isn't served. `_idle`, `_hit` and `player_cook` are the fallback.
     Inscription: Crafting's way (`WorkScene.IsCraft`), every recipe in one library (`art/scribe_strip.py`, "farmstrip_library", opaque; `FarmStripSky.LibraryTints`).
     `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
     item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),
@@ -1108,7 +1112,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Herblore: strip mode too, six places shared by the potions (`art/brew_strip.py` `BREWED`). `art/brew_poses.py`: `player_brew_strip` (one
     motion for all, 64 px frames), and per potion `_work` (cauldron and herbs), `_glow` and `_simmer` (brew, fire and what rises: never tinted by the
     hour), `_creel` (0-5 potions on `brew_rack`) and `_find0-4` (the new one flies to its place, `WorkScene.Shelve`). Hired workers have a rack only
-    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback, and Cooking's teas.
+    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback.
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
     (`PenField.Shown`), a paddock per slot on Farming's strip (`FarmStripSky.ShowLand` "farmstrip_pen_<pen>", `art/pen_strip.py`).
     An animal plays its own strip of moves (`Art/PenStrip/<animal>`, stand, walk, eat, sleep, sad: `MOVES` there and `ActFrom` here

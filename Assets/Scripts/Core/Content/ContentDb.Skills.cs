@@ -783,6 +783,18 @@ namespace Lemrov
             return "craft_wood";
         }
 
+        /// <summary>The station a recipe is cooked at in Cooking's scene (NodeDef.SceneVerb; cook_station.py recipe() says the same): the
+        /// tea table, the butcher's block, the brick oven, the cauldron, else a pan on the range.</summary>
+        static string CookVerb(NodeDef n)
+        {
+            if (n.Butchers != null) return "cook_block";
+            if (n.Id.StartsWith("brew_", StringComparison.Ordinal)) return "cook_tea";
+            string i = n.Id.Substring("cook_".Length);
+            if (i == "custard" || i == "starbread" || i == "baked_potato" || i.EndsWith("_pie", StringComparison.Ordinal)) return "cook_oven";
+            foreach (var pot in new[] { "cheese", "_soup", "_stew", "_curry" }) if (i.EndsWith(pot, StringComparison.Ordinal)) return "cook_pot";
+            return "cook_pan";
+        }
+
         /// <summary>How each recipe is worked over Inscription's altar (Tools/ArtGen art/scribe_altar.py kind() says the same): runes
         /// climbing a staff, bark bleached into a sheet, else a sign burned into bark.</summary>
         static string ScribeVerb(NodeDef n)

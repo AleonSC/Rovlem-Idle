@@ -207,10 +207,11 @@ the rest) stay landscape-only.
   Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Bison also give a hide). The meat comes double 10% of the
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
-  Its scene: the cook works a cast-iron range (glowing firebox, a stew pot steaming at the back); each action flares
-  the plate under the pan and puffs steam. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
+  The scene above the recipes is one living inn kitchen for them all, following the time of day; only the station changes:
+  a pan on the range, a cauldron, a brick oven, a tea table or a butcher's block. The food cooks as the action runs, then
+  hops onto a serving table that five dishes fill; a burnt one goes up in black smoke. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
   shelves of preserves, wine, cheese and bread either side of bare wallpaper, with only the window between them, kept
-  as dark and calm as the forest and the mine so the cards read over it. In both, one small round window high up follows the
+  as dark and calm as the forest and the mine so the cards read over it. One small round window high up follows the
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.

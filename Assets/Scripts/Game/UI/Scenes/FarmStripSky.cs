@@ -25,6 +25,8 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Crafting's workshop, whatever is made in it: lamplight softens the hour (craft_strip.py LOOKS).</summary>
         public const string Workshop = "farmstrip_workshop";
+        /// <summary>Cooking's kitchen, whatever is cooked: as the workshop (cook_strip.py).</summary>
+        public const string Kitchen = "farmstrip_kitchen";
         static readonly Color[] IndoorTints = { Rgb(212, 200, 206), Rgb(246, 228, 220), Color.white, Rgb(238, 208, 192) };
 
         /// <summary>Inscription's library, whatever is written in it (scribe_strip.py LOOKS).</summary>
@@ -140,7 +142,7 @@ namespace Lemrov.Unity.UI
                 Place(stars[i], ox, oy, SceneW * s, SceneH * s);
             }
             SceneKit.Opacity(sky[1], a == b ? 0f : t); // the next look fades in over this one
-            var tints = landId == Workshop ? IndoorTints : landId == Library ? LibraryTints : Tints;
+            var tints = landId == Workshop || landId == Kitchen ? IndoorTints : landId == Library ? LibraryTints : Tints;
             Tint = Color.Lerp(tints[a], tints[b], t);
             FireGlow = Mathf.Lerp(Fires[a], Fires[b], t);
 
