@@ -61,7 +61,7 @@ namespace Lemrov.Unity.UI
             if (backdrop == null) return;
             var layer = Ui.Div("node-backdrop", "living-backdrop");
             layer.pickingMode = PickingMode.Ignore;
-            livingStage = LivingStageNow();
+            livingVariant = LivingVariantNow();
             livingFx = BackdropFx.For(layer, LivingKey);
             if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry, Cooking: one per look
             if (!HasLiving) return;
@@ -106,7 +106,7 @@ namespace Lemrov.Unity.UI
         /// setting changes, fades the loop out while a node's own scene shows (and back), and plays it.</summary>
         void RefreshLiving()
         {
-            if (livingStage >= 0 && HasLiving && LivingStageNow() != livingStage) TearDownLiving(); // Construction built a stage further
+            if (livingVariant != null && HasLiving && LivingVariantNow() != livingVariant) TearDownLiving(); // Construction built a stage further, Devotion has another patron
             if (sailing != null) { RefreshSailingTall(); return; } // wide: SailingBackdrop plays its own loops
             if (livingCanBuild && Settings.LivingBackdrops)
             {
@@ -240,19 +240,28 @@ namespace Lemrov.Unity.UI
         /// <summary>Construction's site is built up as you level (ArtGen living_construction.py STAGES: keep the same):
         /// a loop per stage, "construction_living_s&lt;k&gt;".</summary>
         static readonly int[] ConstructionStages = { 1, 10, 20, 35, 50, 65, 80, 99 };
-        int livingStage = -1;
+        /// <summary>Which of the skill's loops shows (null: it has one): Construction's stage ("s&lt;k&gt;"), Devotion's
+        /// patron (a god id, "none" without one: living_devotion.py).</summary>
+        string livingVariant;
 
-        /// <summary>The stage of Construction's build your level has reached, or -1 for a skill without stages.</summary>
-        int LivingStageNow()
+        string LivingVariantNow()
         {
-            if (skill.Id != "construction") return -1;
-            int level = game.State.Level(skill.Id), k = 0;
-            for (int i = 0; i < ConstructionStages.Length; i++) if (level >= ConstructionStages[i]) k = i;
-            return k;
+            if (skill.Id == "construction")
+            {
+                int level = game.State.Level(skill.Id), k = 0;
+                for (int i = 0; i < ConstructionStages.Length; i++) if (level >= ConstructionStages[i]) k = i;
+                return "s" + k;
+            }
+            if (skill.Id == Devotion.SkillId)
+            {
+                string id = BackdropId(); // "devotion" or "devotion_<god>"
+                return id.Length > skill.Id.Length + 1 ? id.Substring(skill.Id.Length + 1) : "none";
+            }
+            return null;
         }
 
-        string LivingKey { get { return skill.Id + "_living" + (livingStage >= 0 ? "_s" + livingStage : ""); } }
-        string LivingBlurKey { get { return skill.Id + (livingStage >= 0 ? "_s" + livingStage : ""); } }
+        string LivingKey { get { return skill.Id + "_living" + (livingVariant != null ? "_" + livingVariant : ""); } }
+        string LivingBlurKey { get { return skill.Id + (livingVariant != null ? "_" + livingVariant : ""); } }
 
         /// <summary>Takes the living layers away and puts the still scene back as it was, so RefreshLiving builds them
         /// again (Construction's next stage).</summary>

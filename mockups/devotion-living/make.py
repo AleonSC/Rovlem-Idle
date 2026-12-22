@@ -28,7 +28,6 @@ from art import backdrop_devotion as dv  # noqa: E402
 from art.backdrop_kit import bricks  # noqa: E402
 from art.backdrop_styles import BAYER  # noqa: E402
 from art.core import ART, hexc  # noqa: E402
-import statues  # noqa: E402  (the detailed statues, mockups/devotion-living/statues.py)
 
 N, FPS = 48, 12
 TAU = math.tau
@@ -71,7 +70,7 @@ def unlit(theme):
 class Temple:
     def __init__(self, god, tall=False):
         self.god, self.tall = god, tall
-        self.t = dict(dv.NONE if god == "none" else dv.THEMES[god], statue=statues.STATUES[god])
+        self.t = dv.NONE if god == "none" else dv.THEMES[god]
         base, hang = unlit(self.t)
         self.w, self.h = (TW, TH) if tall else (W, H)
         self.ox, self.oy = (-144, TOY) if tall else (0, 0)

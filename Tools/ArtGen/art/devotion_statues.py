@@ -1,4 +1,4 @@
-"""Detailed statues for the Devotion living light mockup: the same gods, poses and places as backdrop_devotion.py's,
+"""Devotion's statues (backdrop_devotion.py, living_devotion.py; mockups/devotion-living): the same gods, poses and places as backdrop_devotion.py's,
 carved with more care: shaded robes with folds and trimmed hems, faces, hands, hair, and their things drawn finer.
 Each draws onto the temple at CX, standing on the plinth (top 104)."""
 
@@ -6,7 +6,7 @@ import math
 
 from PIL import ImageDraw
 
-from art.core import hexc
+from .core import hexc
 
 CX, BASE = 216, 104
 
@@ -68,10 +68,6 @@ def arm(d, col, sx, sy, ex, ey, w=4, hand=None):
     d.line([sx + 1, sy - 1, ex + 1, ey - 1], fill=shade(col, 0.2))
     if hand:
         d.ellipse([ex - 2, ey - 2, ex + 2, ey + 2], fill=C(hand))
-
-
-def glow(img, cx, cy, rgb, scale):  # the living mockup lights it instead
-    pass
 
 
 # ------------------------------------------------------------------ no patron: weathered, faceless

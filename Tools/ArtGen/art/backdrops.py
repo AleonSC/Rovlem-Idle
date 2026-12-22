@@ -15,6 +15,7 @@ from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import living_backdrops as living
 from . import living_construction
+from . import living_devotion
 from . import living_forage
 from . import living_sailing
 from . import living_herblore
@@ -112,6 +113,20 @@ def backdrops():
             style_fx[sid + ("_living_portrait" if tall else "_living")] = spec
             if not tall:
                 imgs.append((sid + " (living)", frames[0]))
+    # Devotion's temple, a loop per dressing (living_devotion.py): "devotion_living_<god>" ("none": no patron), tall
+    # "..._portrait", blurs "devotion_<god>_blur" and "..._tall_blur"; SkillPanel.Living picks your patron's.
+    for god in living_devotion.GODS:
+        for tall in (False, True):
+            frames = living_devotion.frames(god, tall)
+            tw, th = frames[0].size
+            suffix = "_tall" if tall else ""
+            frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "devotion_%s%s_blur.png" % (god, suffix)))
+            spec = {"loops": [("living_devotion_%s%s" % (god, suffix), 0, 0, living_devotion.FPS, frames)]}
+            if tall:
+                spec.update({"scene_w": tw, "scene_h": th})
+            style_fx["devotion_living_%s%s" % (god, "_portrait" if tall else "")] = spec
+            if not tall and god in ("none", "korrath"):
+                imgs.append(("devotion %s (living)" % god, frames[0]))
     # Construction's site, a loop per stage of the build (living_construction.py): "construction_living_s<k>", tall
     # "..._portrait", blurs "construction_s<k>_blur" and "..._tall_blur"; SkillPanel.Living picks the stage by level.
     for k in range(len(living_construction.STAGES)):
