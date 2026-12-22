@@ -51,6 +51,11 @@ Entry format:
 - Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
 - Rejected: none given.
 
+## 2026-12-22: Equipment box gradient in Combat, Devotion, the altar and the Bank
+- Decision: monster cards, the loadout bar, ability tiles, god, offering and altar cards, bank slots and the bank's item card get the gradient; bank slots a step darker, as there are many.
+- Why: the owner asked where else it fits, then picked the first three groups offered ("do 1-3").
+- Rejected: none given (collections, tasks and quests, the Reaper's store, and Home, Statistics and Queue were offered for later).
+
 ## 2026-12-22: Equipment box gradient on skill nodes
 - Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.
 - Why: the owner asked to "apply this to skill nodes" after picking it for the shop.
