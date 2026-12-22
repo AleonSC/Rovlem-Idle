@@ -34,6 +34,7 @@ from . import barn
 from . import farm_backdrop
 from . import farm_chores
 from . import craft_strip
+from . import sail_strip
 from . import farm_strip
 from . import mine_strip
 from . import fish_strip
@@ -289,11 +290,11 @@ def backdrops():
     farm_strip.build()
     style_fx.update(mine_strip.fx())  # Mining's work scene (MineStrip.cs): what moves in it; its stills go in Art/MineStrip
     # and each chore's place along it (WorkScene.cs), Woodcutting's (a forest per tree), Fishing's (a water per spot),
-    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Crafting's (one workshop, a job per look), Herblore's (six places its potions share) and Husbandry's (a place per pen, PenScene.cs)
+    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Crafting's (one workshop, a job per look), Herblore's (six places its potions share), Sailing's (a sea, deck or quay per job) and Husbandry's (a place per pen, PenScene.cs)
     for made in jobs.run([(pen_strip.fx,)] + [(m.fx, (one,)) for m, ids in (
             (farm_chores, farm_chores.PLACES), (wood_strip, wood_strip.TREES), (fish_strip, fish_strip.SPOTS),
             (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES),
-            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (brew_strip, brew_strip.PLACES)) for one in ids]):
+            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES)) for one in ids]):
         style_fx.update(made)
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")

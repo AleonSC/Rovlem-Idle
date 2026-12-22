@@ -1,0 +1,10 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_dock_scrub_deck_living_day.
+scene 960 72
+loop farmstrip_dock_scrub_deck_day_back_0 278 20 6 24 24
+loop farmstrip_dock_scrub_deck_day_back_1 366 25 6 24 24
+loop farmstrip_dock_scrub_deck_day_back_2 454 21 6 24 24
+loop farmstrip_dock_scrub_deck_day_back_3 542 26 6 24 24
+loop farmstrip_dock_scrub_deck_day_back_4 630 22 6 24 24
+loop farmstrip_dock_scrub_deck_day_back 0 0 6 1 1
+loop farmstrip_dock_scrub_deck_day_water_0 0 36 6 24 2
+loop farmstrip_dock_scrub_deck_day_front 0 0 6 1 1

@@ -148,10 +148,11 @@ def build(fx):
             lines.append("scene %d" % f["scene_w"] + (" %d" % f["scene_h"] if "scene_h" in f else ""))
         if "fade_top" in f:
             lines.append("fadetop %d" % f["fade_top"])
-        for name, x, y, fps, frames in f.get("loops", []):  # in drawing order
+        for name, x, y, fps, frames, *k in f.get("loops", []):  # in drawing order
             cols = min(len(frames), MAX_TEX // frames[0].width)
             sheets[name] = (frames, cols)
-            lines.append("loop %s %d %d %d %d %d" % (name, x, y, fps, len(frames), cols))
+            slides = k and k[0] is not None  # past a boat under way, at this much of her speed (sail_strip.py)
+            lines.append("%s %s %d %d %d %d %d" % ("slide" if slides else "loop", name, x, y, fps, len(frames), cols) + (" %.2f" % k[0] if slides else ""))
         lines += ["light %s %s" % tuple(l) for l in f.get("lights", [])]
         if f.get("loops"):  # a cart on a whole-scene loop (Mining's living light) rolls in front of it
             lines += cart

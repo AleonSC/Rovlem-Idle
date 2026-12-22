@@ -413,6 +413,19 @@
 .close-scene .level-ring { left: 72px; top: 72px; }
 .close-scene .level-spark { left: 69px; top: 69px; }
 .close-scene .level-pop { top: 40px; width: 144px; }
+/* Sailing's voyages (WorkScene.cs, Boat.cs): the water runs to the bottom. Skiffs float at the lane's foot, plates under their bows; aboard
+   ship your lane is on the quarterdeck and the crew's on the main deck. The pet sits on the bow, or the ship's deck. */
+.boat { position: absolute; left: 0; bottom: 0; }
+.boat-box { position: absolute; overflow: hidden; }
+.boat-rock { position: absolute; }
+.boat-part { position: absolute; }
+.chore-scene.skiff-scene .scene-lane { bottom: 0; }
+.close-scene.skiff-scene .scene-lane.lane-helper { bottom: 16px; }
+.chore-scene.skiff-scene .scene-lane > .lane-bar { bottom: -4px; }
+.skiff-scene .scene-pet { left: 196px; bottom: 42px; }
+.chore-scene.ship-scene .scene-lane { bottom: 30px; }
+.ship-scene .scene-pet { left: 458px; bottom: 6px; }
+.ship-scene.ship-small .scene-pet { left: 266px; }
 .portrait .chore-scene > .scene-caption { display: none; } /* it would cover your head */
 /* Mining (WorkScene.cs, MineStrip.cs): close up too, every plate with its ore and the seconds left. */
 .mine-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 4px; }

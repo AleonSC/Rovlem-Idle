@@ -1043,8 +1043,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane, each following their own swing (`SkillAction`'s crew timers: you, then each hired worker and a temp
   worker, each at their own speed; together one action per `Duration`, the same output as before). Each worker stands over a thin bar
-  of their own swing (`WorkScene.SyncBar`: gold; red while a stun runs out, purple for a knockout; none aboard ship or
-  for the foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
+  of their own swing (`WorkScene.SyncBar`: gold; red while a stun runs out, purple for a knockout; none for the
+  foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
   the loot pops up. Click the scene to push your own swing (the workers keep their pace), or to start. A caught
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
   - Woodcutting: `WorkScene`'s strip mode (as Farming's chores, below), each tree in its own forest (`art/wood_strip.py`, "farmstrip_<tree>"),
@@ -1100,13 +1100,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     must match; `<animal>_dirt` is the mud on it, frame for frame). The title screen shows the one you tend in its pen (`MenuScene`). Tending shows you beside it with a Feed (grain from a pail),
     Play (feather wand) or Groom (brush) clip (`player_feed` / `_play` / `_groom`, anim.py `CARE_VERBS`). A click on a paddock tends
     its lowest need, speeds up the one you're tending or opens an empty slot's Choose popup.
-    Sailing: a dock chore shows the job on the quay (`art/sailing.py` `DOCK_CHORES`, clips as a farm chore's); a
-    Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
-    open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
-    are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their
-    stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate
-    in your place; the whole crew lands every trip, the first hired takes the wheel). While a boat node is worked the
-    backdrop scrolls past, faster on each trip's gust (`WorkScene.ScrollBackground`).
+    Sailing: strip mode too, each job its own place (`art/sail_strip.py` `SEAS`: a corner of the quay per dock chore, three decks, eight seas).
+    What slides past under way (shore, its reflection, things afloat) is drawn as tiles that repeat every 640 px: whatever `far()` and `on()` place with
+    `X(..., k=)` moves at k of the boat's speed ("slide" lines in the BackdropFx spec; `FarmStripSky.Sail`, `WorkScene.SailPast`; faster on a gust).
+    `art/sail_poses.py` has the people and boats. A dock chore or crew job is a job of five goes (`<node>_job`, as the barn chores'), its worker's
+    clip `<who>_<node>_sheet` in rows of 20 (`SceneKit.WorkerClip`; scrubbing, coiling and tarring have a set of hands per go, `WorkScene.PerGo`).
+    A voyage has a boat (`Boat.cs`, sizes must match `sail_poses.py`): she rocks, her sails fill over the trip (`<node>_skiff`, `_ship`, 8 steps), a
+    landed trip is a gust, a wave on the bow and `<node>_cargo` flying onto the load (`_hold`, 0-5). People are cut off at the rail and drawn over her.
+    Skipper (`SceneVerb` "steer"): everyone in their own skiff (`steer_strip`). Captain ("ship"): one ship, you at the wheel (`ship_strip`), the hired
+    sailors in order at `WorkScene.Stations` (hauling, stowing, swabbing, lookout), each landing their own trips; phones and the title screen get
+    a shorter ship (`_shipsmall`). The First Mate takes your place (`foreman_steer_strip`, `foreman_ship_strip`). The small `_idle`, `_hit`,
+    `bg_<node>`, `player_steer` and `player_sail` are the profile's and a fallback.
     Mining: `MineStrip.cs` is behind the crew, and on the title screen (`MenuScene`) (`Tools/ArtGen/art/mine_strip.py`, 960x72, close up as Woodcutting's in the work scene, the same at every hour): a still
     per rock (`MineStrip/<rockId>`, `_glow` breathing over it for ores that shine), the lanterns' flicker (`lamp`), what moves in
     every mine (`BackdropFx/minestrip`: lanterns, tunnels, drips, dust, the ore cart) and glints on the ore

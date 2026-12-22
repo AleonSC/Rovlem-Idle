@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The title screen's scene: what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/> shows
-    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, farming and barn
+    /// it (backdrop, verb, tool and pace), large and without a crew (but a ship's). Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Sailing, farming and barn
     /// chores: a node with a "farmstrip_&lt;node&gt;" land) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
@@ -74,6 +74,15 @@ namespace Lemrov.Unity.UI
         float stroke;
         // A barn chore's job of five goes (else null): WorkScene.JobClip.
         Clip job;
+        // A voyage of your own (else null): your boat, and your crew aboard a ship (WorkScene.Ship), all at her scale.
+        Boat.Kind boatKind;
+        readonly Boat boat = new Boat();
+        readonly AnimSprite[] crew = new AnimSprite[4];
+        readonly Clip[] crewSwings = new Clip[4];
+        int crewed;
+        bool Ship { get { return boatKind == Boat.SmallShip; } }
+        /// <summary>On a ship: where your frame starts and how high it stands, and how high the crew's do (units).</summary>
+        const int HelmAt = 24, HelmUp = 18, CrewUp = 13;
         /// <summary>How far a theft's sack reaches left of the worker's frame (units).</summary>
         const int SackRoom = 12;
         int landed;
@@ -99,6 +108,8 @@ namespace Lemrov.Unity.UI
                 Layers[i] = l.Root;
             }
             Figure = Ui.Div("hero-figure");
+            Figure.Add(boat.Root);
+            for (int i = 0; i < crew.Length; i++) Figure.Add(crew[i] = new AnimSprite(Frame, "hero-part"));
             Figure.Add(straw = Ui.Div("hero-part"));
             straw.style.backgroundImage = new StyleBackground(Art.Load("PenStrip", "straw"));
             Figure.Add(target = new AnimSprite(Frame, "hero-part"));
@@ -133,6 +144,8 @@ namespace Lemrov.Unity.UI
         public bool Set(GameContent content, ProfileSummary p)
         {
             swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null;
+            boatKind = null;
+            crewed = 0;
             workerInFront = strip = theft = round = craft = false;
             bool mine = false;
             Texture2D bg = null;
@@ -154,8 +167,9 @@ namespace Lemrov.Unity.UI
                 string care = p.ActivityCare >= 0 && p.ActivityCare < cares.Length ? cares[p.ActivityCare] : null;
                 string verb = WorkScene.VerbFor(skill.Verb, node, care);
                 if (strip) verb = WorkScene.StripVerb(verb, node);
-                string ship = WorkScene.ShipClipFor(node, "_ship", p.ActivityCrew - 1);
-                swing = ship != null ? Clip.Load(ship) : SceneKit.WorkerClip("player", verb, p.ActivityTool);
+                if (strip) boatKind = Boat.Of(node);
+                if (boatKind == Boat.Ship) { boatKind = Boat.SmallShip; crewed = Math.Max(0, Math.Min(crew.Length, p.ActivityCrew - 1)); }
+                swing = SceneKit.WorkerClip("player", verb, p.ActivityTool);
                 nodeIdle = Clip.Load(node.Id + "_idle");
                 nodeHit = Clip.Load(node.Id + "_hit") ?? nodeIdle;
                 nodeWork = Clip.Load(node.Id + "_work"); // what's worked moves with the hands (a chore, a fishing line)
@@ -173,11 +187,11 @@ namespace Lemrov.Unity.UI
                 theft = strip && nodeWork != null && node.Theft != null;
                 craft = strip && nodeWork != null && WorkScene.IsCraft(node);
                 round = theft && node.Theft.Kind != TheftKind.Pickpocket;
-                workerInFront = ship == null && beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
+                workerInFront = beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
             }
             bool ok = (strip || mine || bg != null) && swing != null && nodeIdle != null;
-            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null; strip = mine = theft = round = craft = false; }
+            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null; strip = mine = theft = round = craft = false; boatKind = null; crewed = 0; }
             var l = layers[front];
             l.Living = strip;
             l.Mining = mine;
@@ -196,7 +210,7 @@ namespace Lemrov.Unity.UI
             }
 
             units = swing.Size;
-            targetAt = units > Frame && !Brew ? units - Frame : Frame - NodeOffset;
+            targetAt = units > Frame && !Brew && job == null && boatKind == null ? units - Frame : Frame - NodeOffset;
             progress = 0f;
             sinceImpact = 99f;
             landed = 0;
@@ -206,6 +220,14 @@ namespace Lemrov.Unity.UI
             Ui.Show(burst, false);
             Ui.Show(creel, creelClip != null);
             Ui.Show(straw, beast != null);
+            Ui.Show(target, boatKind == null);
+            Ui.Show(boat.Root, boatKind != null);
+            for (int i = 0; i < crew.Length; i++)
+            {
+                Ui.Show(crew[i], i < crewed);
+                if (i < crewed) crewSwings[i] = SceneKit.WorkerClip(SceneKit.HelperLooks[i], WorkScene.Stations[i], null);
+            }
+            Rise(worker, 0);
             foreach (var e in new[] { rack, glow, simmer }) Ui.Show(e, Brew);
             if (Brew)
             {
@@ -263,7 +285,10 @@ namespace Lemrov.Unity.UI
                 sinceImpact = 0f;
                 Land();
             }
-            worker.Show(swing, Math.Min(swing.Count - 1, PoseOf(swing)));
+            worker.Show(swing, WorkScene.PerGo(swing) ? WorkScene.JobFrame(landed, sinceImpact, progress, WorkScene.HandFrames) : Math.Min(swing.Count - 1, PoseOf(swing)));
+            // (Nothing slides but Sailing's shores.)
+            if (strip) layers[front].Strip.Sail(Mathf.Min(dt, 0.25f) * (boatKind != null ? WorkScene.VoyageSpeed : WorkScene.CrewSpeed) * (sinceImpact < WorkScene.GustSeconds ? WorkScene.GustSpeed : 1f));
+            if (boatKind != null) { SailOn(dt); return; }
             if (beast != null)
             {
                 beastClock = (beastClock + dt) % 60f;
@@ -274,6 +299,21 @@ namespace Lemrov.Unity.UI
             if (nodeWork != null && (strip || sinceImpact * WorkScene.TargetHitFps >= nodeHit.Count))
                 target.Show(nodeWork, PoseOf(nodeWork));
         }
+
+        /// <summary>Your boat under way, and everyone aboard with her.</summary>
+        void SailOn(float dt)
+        {
+            boat.Tick(dt, progress, true);
+            Rise(worker, boat.HeaveAt((Ship ? HelmAt : WorkScene.SkiffAt) + 14));
+            for (int i = 0; i < crewed; i++) // each at their own pace
+            {
+                float p = (progress + 0.23f * (i + 1)) % 1f;
+                crew[i].Show(crewSwings[i], WorkScene.Pose(crewSwings[i], p * cycle, p));
+                Rise(crew[i], boat.HeaveAt(WorkScene.SmallShipSpots[i + 1] / 2 + 14));
+            }
+        }
+
+        static void Rise(VisualElement e, int y) { e.style.translate = new Translate(0, y); }
 
         int PoseOf(Clip clip)
         {
@@ -289,6 +329,7 @@ namespace Lemrov.Unity.UI
         void Land()
         {
             landed++;
+            if (boatKind != null) { boat.Land(true); return; }
             if (Brew)
             {
                 int slot = (landed - 1) % WorkScene.FellEvery;
@@ -319,7 +360,8 @@ namespace Lemrov.Unity.UI
 
         void TargetRests()
         {
-            if (beast != null) target.Show(beast, 0);
+            if (boatKind != null) target.Drop();
+            else if (beast != null) target.Show(beast, 0);
             else if (job != null) target.Show(job, WorkScene.JobFrame(landed, 99f, 0));
             else if (Plant) target.Play(Clip.Load(nodeId + "_sway" + landed % WorkScene.FellEvery) ?? tall, WorkScene.TargetIdleFps, true);
             else if (tall != null) target.Show(tall, landed % WorkScene.FellEvery);
@@ -337,6 +379,7 @@ namespace Lemrov.Unity.UI
             if (c == tintShown) return;
             tintShown = c;
             foreach (var e in Figure.Children()) e.style.unityBackgroundImageTintColor = c;
+            boat.Tint(c);
             if (Brew) foreach (var e in new[] { glow, simmer, creel, burst }) e.style.unityBackgroundImageTintColor = Color.white;
             if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(nodeId, c);
         }
@@ -348,14 +391,25 @@ namespace Lemrov.Unity.UI
             var r = Figure.parent.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
             int at = theft ? SackRoom : 0; // where the worker stands in the figure
-            int wide = craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
-            int high = job != null || Brew ? Frame : units; // a stablehand's or brewer's frame is only bigger for room to swing
+            int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
+            int high = boatKind != null ? boatKind.H : job != null || Brew ? Frame : units; // a stablehand's or brewer's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
             scale = s;
             Figure.style.width = wide * s;
             Figure.style.height = high * s;
-            Put(worker, units, at);
+            Put(worker, units, Ship ? HelmAt : boatKind != null ? WorkScene.SkiffAt : at);
+            worker.style.bottom = (Ship ? HelmUp : 0) * s;
+            if (boatKind != null)
+            {
+                boat.Show(nodeId, boatKind, s);
+                for (int i = 0; i < crewed; i++)
+                {
+                    Put(crew[i], crewSwings[i].Size, WorkScene.SmallShipSpots[i + 1] / 2);
+                    crew[i].style.bottom = CrewUp * s;
+                }
+                return;
+            }
             if (job != null)
             {
                 Put(target, Frame, WorkScene.JobAt);

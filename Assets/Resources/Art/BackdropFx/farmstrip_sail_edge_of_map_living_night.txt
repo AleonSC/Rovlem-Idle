@@ -1,0 +1,20 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_edge_of_map_living_night.
+scene 960 72
+loop farmstrip_sail_edge_of_map_night_back_0 326 25 6 24 24
+loop farmstrip_sail_edge_of_map_night_back_1 610 26 6 24 24
+loop farmstrip_sail_edge_of_map_night_back 0 0 6 1 1
+slide farmstrip_sail_edge_of_map_night_shore0 191 12 6 1 1 0.80
+loop farmstrip_sail_edge_of_map_night_water_0 0 36 6 24 2
+slide farmstrip_sail_edge_of_map_night_mirror0_0 190 36 6 24 24 0.80
+slide farmstrip_sail_edge_of_map_night_mirror0_1 360 36 6 24 24 0.80
+slide farmstrip_sail_edge_of_map_night_mirror0_2 570 36 6 24 24 0.80
+slide farmstrip_sail_edge_of_map_night_mirror0_3 720 36 6 24 24 0.80
+loop farmstrip_sail_edge_of_map_night_front_0 299 25 6 24 24
+loop farmstrip_sail_edge_of_map_night_front_1 642 28 6 24 24
+loop farmstrip_sail_edge_of_map_night_front 297 50 6 1 1
+loop farmstrip_sail_edge_of_map_night_rain 0 10 12 12 12
+loop farmstrip_sail_edge_of_map_night_rain 160 10 12 12 12
+loop farmstrip_sail_edge_of_map_night_rain 320 10 12 12 12
+loop farmstrip_sail_edge_of_map_night_rain 480 10 12 12 12
+loop farmstrip_sail_edge_of_map_night_rain 640 10 12 12 12
+loop farmstrip_sail_edge_of_map_night_rain 800 10 12 12 12

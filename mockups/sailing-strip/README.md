@@ -1,6 +1,6 @@
-# Sailing's animation bar in the strips' style
+# Sailing's animation bar in the strips' style (approved and built: `art/sail_strip.py`, `art/sail_poses.py`, `Boat.cs`, `WorkScene.cs`)
 
-Mockup only, waiting for the owner's OK (nothing in the game reads this folder). All 16 jobs, as close up as the other
+All 16 jobs, as close up as the other
 strips (you at 3x, workers at 2x with a plate), following the time of day. Every job fills or finishes over five goes.
 
 | Scene | Jobs | What moves |
@@ -16,3 +16,4 @@ galleons, temple isles with lanterns, a storm with tentacles, the star dome with
 - `1-before-after.png`, `2-every-voyage.png`, `3-crews.png`, `4-phone.png`, `5-a-job.png`, `6-moving.gif`
 - `python3 mockups/sailing-strip/make.py [1-6]` (Pillow, numpy)
 - Phones get a shorter ship so the whole of it fits.
+- `built-*.png`, `built-4-moving.gif`: the built art at WorkScene's and Boat.cs's numbers (`built.py`), not a game capture.

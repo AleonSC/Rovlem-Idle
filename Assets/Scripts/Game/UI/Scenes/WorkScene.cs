@@ -54,6 +54,10 @@ namespace Lemrov.Unity.UI
     /// (a totem can take minutes) while the piece takes shape over the action ("&lt;recipe&gt;_work"), and done it hops ("_find")
     /// into the crate beside the bench ("_creel").
     ///
+    /// And Sailing (mockups/sailing-strip, art/sail_strip.py, sail_poses.py): a dock chore or crew job is a job of five goes too, its
+    /// worker's clip moving along with it; a voyage has its <see cref="Boat"/>: everyone their own skiff, or the whole crew on your ship, you
+    /// at the wheel and each sailor at a station. Under way the shore slides past, faster on a trip's gust.
+    ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
     /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
     /// </summary>
@@ -130,6 +134,9 @@ namespace Lemrov.Unity.UI
             /// <summary>Strip mode: where the pointer finds the target (its frame can be far bigger than what's drawn in it).</summary>
             public VisualElement Hover;
             public int BarShown = -1;
+            /// <summary>A Skipper voyage: their skiff, behind them (null elsewhere); and how far down the swell has them, px.</summary>
+            public Boat Boat;
+            public int Heave;
         }
 
         readonly Game game;
@@ -182,12 +189,12 @@ namespace Lemrov.Unity.UI
         internal static Clip JobClip(NodeDef node) { return Clip.LoadGrid("Anim", node.Id + "_job", JobFrames * FellEvery, JobCols); }
 
         /// <summary>The job's frame after this many goes: with the hands while they wind up; from the impact on, by the clock, the
-        /// go that landed as done.</summary>
-        internal static int JobFrame(int goes, float sinceImpact, double progress)
+        /// go that landed as done. perGo: the clip's frames per go (a sailor has none after the recovery).</summary>
+        internal static int JobFrame(int goes, float sinceImpact, double progress, int perGo = JobFrames)
         {
-            int k = Pose(JobFrames, sinceImpact, progress);
+            int k = Pose(perGo, sinceImpact, progress);
             if (k >= HandFrames - 2) { if (goes > 0) goes--; else k = 0; }
-            return goes % FellEvery * JobFrames + k;
+            return goes % FellEvery * perGo + k;
         }
 
         /// <summary>A plant's toss: where its frame starts in the worker's, and its size (forage_plants.py TOSS, TALL); and
@@ -200,22 +207,33 @@ namespace Lemrov.Unity.UI
         /// <summary>The shown node is a plant to pick: as tall as a tree's, with a basket to toss it into.</summary>
         bool Plant { get { return tallClip != null && creelClip != null; } }
         // A worker's plate width and its middle in the lane (units).
-        const int PlateHelper = 72, PlateMiddle = 32, PlateMine = 92, PlateTimeFrom = 60; // Mining's also has the seconds, given room
+        const int PlateHelper = 72, PlateMine = 92, PlateTimeFrom = 60; // Mining's also has the seconds, given room
 
         // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
         const float HopSeconds = 0.35f, IdleHopEvery = 5f;
         readonly PetDef pet;
         readonly VisualElement petSprite;
         float petHop = 99f, petIdle;
+        int PlateMiddle { get { return Skiff ? 44 : Ship ? SailorMiddle : 32; } }
         bool working; // someone (you or the foreman) works this scene's node
         bool petShown;
         const float PetOverhang = 30f;
 
         NodeDef node;
         string material = "?", laneVerb;
-        /// <summary>Sailing's Captain voyages: the ship clip shown in the main lane, the hired crew aboard it. Null otherwise.</summary>
-        string shipClip;
-        bool Ship { get { return shipClip != null; } }
+        // Sailing's own boats (Boat.cs): what the shown node is sailed in (null: nothing of yours), and your ship.
+        Boat.Kind boatKind;
+        Boat ship;
+        Clip foremanSail; // the First Mate in your place aboard (null ashore)
+        bool Skiff { get { return boatKind == Boat.Skiff; } }
+        bool Ship { get { return boatKind == Boat.Ship; } }
+        /// <summary>Who does what on a ship, in hiring order (sail_poses.py CREW), and where each stands on her canvas, px at 2x: you, then the
+        /// sailors; closer together on a phone's. SkiffAt: how far into a skiff's canvas her sailor's frame starts, units.</summary>
+        internal static readonly string[] Stations = { "brace_strip", "stow_strip", "swab_strip", "lookout_strip" };
+        internal static readonly int[] ShipSpots = { 22, 192, 316, 434, 522 }, SmallShipSpots = { 22, 156, 200, 244, 286 };
+        internal const int SkiffAt = 12;
+        const int SkiffRoom = 98, SkiffSpill = 24, SailorMiddle = 18, SkiffPet = 88, ShipPet = 256, SmallShipPet = 160;
+        const float ShipWide = 620f, ShipStep = 76f, SmallShipStep = 44f, SkiffClock = 1.3f;
         int hits, sessionLogs;
         readonly Dictionary<NodeDef, bool> hasArt = new Dictionary<NodeDef, bool>();
         // Foreman: their own lane (no target) shown instead of yours while they run the crew.
@@ -328,10 +346,9 @@ namespace Lemrov.Unity.UI
         const float GlowPeriod = 2.4f;
         Texture2D shownGlow;
         float glowShown = -1;
-        // Under way (a node with its own boat, NodeDef.SceneVerb): the backdrop scrolls past, faster on each trip's gust.
-        const float TilePx = 128 * MainScale, CruisePx = 24f, GustPx = 60f, GustSeconds = 0.5f;
+        // Under way (Sailing's strip): the shore slides past, scene px a second; slower on a deck that's someone else's, faster on a gust.
+        internal const float VoyageSpeed = 13f, CrewSpeed = 9f, GustSpeed = 2.4f, GustSeconds = 0.5f;
         VisualElement bgStrip;
-        float bgScroll, bgShown;
         Texture2D skillBg, shownBg;
         // Day and night (Settings.DayNight): each backdrop with a DayLight spec (the skill's, a tree's own) has its own
         // layers, made the first time it shows; null in the map when it has none (a mine wall, a ship's deck).
@@ -435,11 +452,11 @@ namespace Lemrov.Unity.UI
             lanesForeman = foremanMode;
             lanesMaterial = mat;
             string v = SceneVerb();
-            string ship = ShipClip(b.Crew - 1);
-            if (lanes.Count == b.Crew && mat == material && v == laneVerb && ship == shipClip) return;
+            bool sails = boatKind != null;
+            if (lanes.Count == b.Crew && mat == material && v == laneVerb && !sails && !sailed) return;
+            sailed = sails;
             material = mat;
             laneVerb = v;
-            shipClip = ship;
             while (lanes.Count > b.Crew) { lanes[lanes.Count - 1].Root.RemoveFromHierarchy(); lanes.RemoveAt(lanes.Count - 1); }
             while (lanes.Count < b.Crew)
             {
@@ -451,17 +468,15 @@ namespace Lemrov.Unity.UI
             }
             foreach (var l in lanes)
             {
-                // On a ship the main lane shows the whole ship and crew; the other lanes are hidden (ApplyVisibility).
-                bool aboard = ship != null && l == lanes[0];
-                l.Root.EnableInClassList("lane-barred", !aboard); // aboard ship: no bar, the boat sits on the water
-                l.Chop = aboard ? Clip.Load(ship) : SceneKit.WorkerClip(l.Who, v, mat);
-                l.Idle = aboard ? Clip.Load(ship + "_idle") : SceneKit.WorkerClip(l.Who, v + "_idle", mat);
-                l.Stunned = aboard ? null : SceneKit.WorkerClip(l.Who, (strip != null ? verb : v) + "_stunned", mat);
-                // A whole-boat clip (Sailing's "steer", "ship") has bigger frames: the worker grows to fill the lane
+                string lv = Ship && l != lanes[0] ? Stations[(lanes.IndexOf(l) - 1) % Stations.Length] : v; // each sailor their own station
+                l.Chop = SceneKit.WorkerClip(l.Who, lv, mat);
+                l.Idle = SceneKit.WorkerClip(l.Who, lv + "_idle", mat);
+                l.Stunned = SceneKit.WorkerClip(l.Who, (strip != null ? verb : v) + "_stunned", mat);
+                // The fallback skiff (Sailing's "steer" without its strip) has bigger frames: the worker grows to fill the lane
                 // and the target (the bow's spray) sits at its right end, on top. 48px clips: TREE_OFFSET in.
                 l.Units = l.Chop != null ? l.Chop.Size : 48;
-                // A barn chore's worker and a brewer have a bigger frame too, only for room to swing: they stand at its bottom left as ever.
-                l.TargetAt = l.Units > 48 && jobClip == null && !Brew ? l.Units - 48 : 48 - 26;
+                // A barn chore's worker, a brewer and a sailor have a bigger frame too, only for room to swing: they stand at its bottom left as ever.
+                l.TargetAt = l.Units > 48 && jobClip == null && !Brew && !sails ? l.Units - 48 : 48 - 26;
                 int px = l.Units * l.Scale;
                 l.Worker.style.width = px;
                 l.Worker.style.height = px;
@@ -474,8 +489,8 @@ namespace Lemrov.Unity.UI
                 l.Tree.style.width = treeWide;
                 l.Tree.style.height = treePx;
                 // The lane is as tall as the tree, reaching past the scene's top: keep the pop-ups on the worker's frame.
-                l.Popups.style.top = jobClip != null || Brew ? px - 48 * l.Scale : Math.Max(0, treePx - px);
-                bool front = !aboard && (strip != null || WorkerInFront.Contains(v));
+                l.Popups.style.top = jobClip != null || Brew || sails ? px - 48 * l.Scale : Math.Max(0, treePx - px);
+                bool front = strip != null || WorkerInFront.Contains(v);
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
                 l.Tree.style.marginLeft = front ? at : at - px;
                 l.Worker.style.marginLeft = front ? -(at + treeWide) : 0;
@@ -497,8 +512,109 @@ namespace Lemrov.Unity.UI
                     PlaceExtra(l, l.Burst, Clip.Load(node.Id + "_find"), l.TargetAt);
                 }
             }
+            SyncBoats(v);
             ApplyVisibility();
             PlaceLanes();
+        }
+
+        bool sailed; // whether the lanes were last built for a boat of yours
+
+        /// <summary>Everyone's skiff, or the crew's one ship, behind them; none on any other node. The First Mate gets yours.</summary>
+        void SyncBoats(string v)
+        {
+            Root.EnableInClassList("skiff-scene", Skiff);
+            Root.EnableInClassList("ship-scene", Ship);
+            foremanSail = foremanMode && boatKind != null ? Clip.Load("foreman_" + v) : null;
+            if (foremanLane != null)
+            {
+                foremanLane.Chop = foremanSail ?? foremanPoint;
+                int px = (foremanSail != null ? foremanSail.Size : 48) * foremanLane.Scale;
+                foremanLane.Worker.style.width = px;
+                foremanLane.Worker.style.height = px;
+                if (foremanSail == null) foremanLane.Worker.Play(foremanIdle, 2f, true);
+                SyncSkiff(foremanLane, 0);
+            }
+            for (int i = 0; i < lanes.Count; i++)
+            {
+                SyncSkiff(lanes[i], i);
+                Ui.Show(lanes[i].Tree, boatKind == null);
+            }
+            if (Ship && ship == null) ship = new Boat();
+            if (ship != null)
+            {
+                if (ship.Root.parent == null) stage.Add(ship.Root);
+                ship.Root.SendToBack(); // the foreman's lane is put in first too
+                Ui.Show(ship.Root, Ship);
+            }
+            tintedSprites = -1; // new boats take the hour's light
+        }
+
+        void SyncSkiff(Lane l, int i)
+        {
+            if (Skiff && l.Boat == null)
+            {
+                l.Boat = new Boat(i * SkiffClock);
+                l.Root.Add(l.Boat.Root);
+                l.Boat.Root.style.left = -SkiffAt * l.Scale;
+                l.Boat.Root.SendToBack();
+            }
+            if (l.Boat != null)
+            {
+                Ui.Show(l.Boat.Root, Skiff);
+                if (Skiff) l.Boat.Show(node.Id, Boat.Skiff, l.Scale);
+            }
+            l.Heave = 0;
+            l.Root.style.translate = new Translate(0, 0);
+            l.Worker.style.translate = new Translate(0, 0);
+        }
+
+        /// <summary>A frame of a lane's skiff, with its sailor rising and falling aboard.</summary>
+        void SailSkiff(Lane l, float dt, double progress, bool moving)
+        {
+            if (!Skiff || l.Boat == null) return;
+            l.Boat.Tick(dt, progress, moving);
+            Heave(l, l.Worker, l.Boat.HeaveAt(SkiffAt + 14));
+        }
+
+        /// <summary>A frame of the ship, and everyone aboard with her.</summary>
+        void SailShip(float dt, double progress, bool moving)
+        {
+            if (!Ship || ship == null) return;
+            ship.Tick(dt, progress, moving);
+            var spots = Spots;
+            for (int i = 0; i < lanes.Count; i++)
+            {
+                var l = i == 0 && foremanMode ? foremanLane : lanes[i];
+                Heave(l, l.Root, ship.HeaveAt((spots[Math.Min(i, spots.Length - 1)] + SailorMiddle * l.Scale) / 2f));
+            }
+        }
+
+        static void Heave(Lane l, VisualElement e, int y)
+        {
+            if (y == l.Heave) return;
+            l.Heave = y;
+            Motion.Move(e, 0f, y);
+        }
+
+        bool smallShip;
+        int[] Spots { get { return smallShip ? SmallShipSpots : ShipSpots; } }
+
+        /// <summary>The ship in the middle of the stage, you at the wheel, each sailor at their station.</summary>
+        void PlaceAboard(float w)
+        {
+            smallShip = w < ShipWide;
+            var k = smallShip ? Boat.SmallShip : Boat.Ship;
+            ship.Show(node.Id, k, HelperScale);
+            Root.EnableInClassList("ship-small", smallShip);
+            float x = Mathf.Floor((w - k.W * HelperScale) / 2f);
+            ship.Root.style.left = x;
+            for (int i = 0; i < lanes.Count; i++)
+            {
+                var l = i == 0 && foremanMode ? foremanLane : lanes[i];
+                l.Root.style.left = x + Spots[Math.Min(i, Spots.Length - 1)];
+                PlacePlate(l, smallShip ? SmallShipStep : ShipStep);
+            }
+            if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", false);
         }
 
         /// <summary>Thieving's sack, Crafting's crate, Herblore's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
@@ -511,30 +627,11 @@ namespace Lemrov.Unity.UI
             s.style.left = (own ? ownAt : l.TargetAt) * l.Scale;
         }
 
-        /// <summary>
-        /// A Captain voyage's ship clip for this many hired sailors ("&lt;node&gt;_ship&lt;k&gt;", or "_mate&lt;k&gt;" while
-        /// the First Mate runs it): the most crew it has art for. Null when the node isn't sailed on a ship.
-        /// </summary>
-        string ShipClip(int crew)
-        {
-            return ShipClipFor(node, foremanMode ? "_mate" : "_ship", crew);
-        }
-
-        /// <summary><see cref="ShipClip"/> for any node: kind "_ship" (you aboard) or "_mate" (the First Mate's). The title
-        /// screen shows the same ship.</summary>
-        internal static string ShipClipFor(NodeDef node, string kind, int crew)
-        {
-            if (node == null || node.SceneVerb != "ship") return null;
-            for (int k = crew; k >= 0; k--)
-                if (Clip.Load(node.Id + kind + k) != null) return node.Id + kind + k;
-            return null;
-        }
-
-        /// <summary>Who's on stage: on a ship only the main lane (the crew are aboard); else the foreman stands in for you.</summary>
+        /// <summary>Who's on stage: everyone; the foreman stands in for you.</summary>
         void ApplyVisibility()
         {
-            if (foremanLane != null) Ui.Show(foremanLane.Root, foremanMode && !Ship);
-            for (int i = 0; i < lanes.Count; i++) Ui.Show(lanes[i].Root, Ship ? i == 0 : i > 0 || !foremanMode);
+            if (foremanLane != null) Ui.Show(foremanLane.Root, foremanMode);
+            for (int i = 0; i < lanes.Count; i++) Ui.Show(lanes[i].Root, i > 0 || !foremanMode);
         }
 
         /// <summary>While you tend the shown pen animal yourself: its care kind's verb (feed, play, groom); else null.</summary>
@@ -556,7 +653,8 @@ namespace Lemrov.Unity.UI
         internal static string StripVerb(string v, NodeDef node)
         {
             if (node.Theft != null && Clip.Load("player_" + TheftVerb(node.Theft.Kind)) != null) return TheftVerb(node.Theft.Kind);
-            foreach (var s in new[] { node.Id + "_strip", v + "_strip" })
+            if (Art.Load("Anim", "player_" + node.Id + "_sheet") != null) return node.Id + "_sheet"; // a sailor's big clip (SceneKit.WorkerClip)
+            foreach (var s in new[] { node.Id + "_strip", node.SceneVerb + "_strip", v + "_strip" })
                 if (Clip.Load("player_" + s) != null) return s;
             return v;
         }
@@ -593,7 +691,7 @@ namespace Lemrov.Unity.UI
         public float TargetWorldX()
         {
             Lane l = null;
-            for (int i = foremanMode && !Ship ? 1 : 0; i < lanes.Count && l == null; i++)
+            for (int i = foremanMode ? 1 : 0; i < lanes.Count && l == null; i++)
                 if (lanes[i].Tree != null && lanes[i].Root.resolvedStyle.display != DisplayStyle.None) l = lanes[i];
             if (l == null) return float.NaN;
             var b = l.Tree.worldBound;
@@ -606,13 +704,14 @@ namespace Lemrov.Unity.UI
         {
             float w = stage.resolvedStyle.width;
             if (float.IsNaN(w) || w <= 0 || lanes.Count == 0) return;
+            if (Ship && ship != null) { PlaceAboard(w); return; }
             // With the foreman in charge, they stand where you were and you're out of the line-up.
-            var shown = Ship ? new List<Lane> { lanes[0] } : new List<Lane>(lanes);
-            if (foremanMode && !Ship) shown[0] = foremanLane;
+            var shown = new List<Lane>(lanes);
+            if (foremanMode) shown[0] = foremanLane;
             int n = shown.Count;
             float total = 0;
             laneUnits = LaneUnits;
-            int room = jobClip != null ? JobRoom : Brew ? RackRoom : 0;
+            int room = Skiff ? SkiffRoom : jobClip != null ? JobRoom : Brew ? RackRoom : 0;
             if (room > 0)
             {
                 foreach (var l in shown) total += room * l.Scale;
@@ -623,6 +722,7 @@ namespace Lemrov.Unity.UI
             // The pet stands 34 px left of the player's lane: when the lanes are pinned to the edges (narrow portrait
             // stage), keep that strip clear so the pet isn't cut in half.
             float petRoom = petShown && petSprite.parent == shown[0].Root ? PetOverhang : 0;
+            if (Skiff) petRoom = SkiffSpill; // the pet is aboard; her stern sticks out left of the lane
             if (Theft) petRoom = Mathf.Max(petRoom, TheftSackRoom); // your sack stands left of your lane
             float spare = w - total;
             bool fits = n == 1 || (Theft ? spare >= petRoom * (n + 1) : spare >= 0); // a theft: the gap has to hold the sack
@@ -640,8 +740,7 @@ namespace Lemrov.Unity.UI
                 }
                 if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", Theft && x >= TheftPetRoom);
             }
-            // A single lane wider than the stage (a Captain's ship on a portrait phone): shrink it to fit, from its
-            // bottom-left corner (.scene-lane transform-origin), instead of cutting off the stern and the bow spray.
+            // A single lane wider than the stage: shrink it to fit, from its bottom-left corner (.scene-lane transform-origin).
             float shrink = n == 1 && total > w ? w / total : 1f;
             if (shrink < 1f) x = 0;
             foreach (var l in lanes) l.Root.style.scale = new Scale(Vector2.one);
@@ -664,7 +763,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A worker and target, or just the foreman (no target).</summary>
-        float LaneWidth(Lane l) { return l == foremanLane ? 48 * l.Scale : Math.Max(laneUnits, l.Units) * l.Scale; }
+        float LaneWidth(Lane l) { return (Skiff || jobClip != null && l != foremanLane ? laneUnits : l == foremanLane ? 48 : Math.Max(laneUnits, l.Units)) * l.Scale; }
 
         /// <summary>The foreman's lane: the standing figure only, drawn first (behind the crew).</summary>
         Lane ForemanLane()
@@ -795,8 +894,8 @@ namespace Lemrov.Unity.UI
         void OnCompleted(ActionCompletedInfo info)
         {
             if (game.IsSimulating || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
-            // Each lane is one crew member (SkillAction's crew: you first); aboard ship the whole crew lands every trip.
-            var lane = Ship ? lanes[0] : lanes[Math.Min(info.Member, lanes.Count - 1)];
+            // Each lane is one crew member (SkillAction's crew: you first).
+            var lane = lanes[Math.Min(info.Member, lanes.Count - 1)];
             if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
             if (info.Failed) { Caught(lane, info.Member == 0 ? info.Damage : 0); return; } // a worker's Stature is hidden
@@ -810,11 +909,12 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || !foremanMode || info.SkillId != skill.Id || node == null || info.NodeId != node.Id
                 || Root.panel == null || lanes.Count < 2) return;
             int m = lanes.Count - 1;
-            var lane = Ship ? lanes[0] : lanes[1 + hits % m];
+            var lane = lanes[1 + hits % m];
             hits++;
             sessionLogs++;
             Land(lane, info);
-            if (foremanPoint != null && !Ship)
+            if (foremanSail != null) foremanLane.SinceImpact = 0;
+            else if (foremanPoint != null)
                 foremanLane.Worker.Play(foremanPoint, 8f, false, () => foremanLane.Worker.Play(foremanIdle, 2f, true));
         }
 
@@ -913,7 +1013,7 @@ namespace Lemrov.Unity.UI
         {
             if (pet == null || lanes.Count == 0) return;
             bool owned = Completion.HasPet(game.State, pet.Id);
-            if (owned && petSprite.parent != lanes[0].Root) lanes[0].Root.Insert(0, petSprite); // behind the player
+            if (owned && petSprite.parent != lanes[0].Root) { lanes[0].Root.Insert(0, petSprite); if (lanes[0].Boat != null) lanes[0].Boat.Root.SendToBack(); } // behind the player
             if (owned != petShown) { petShown = owned; Ui.Show(petSprite, owned); }
         }
 
@@ -925,6 +1025,8 @@ namespace Lemrov.Unity.UI
             petIdle += dt;
             if (petIdle >= IdleHopEvery) { petIdle = 0; if (petHop > HopSeconds) petHop = 0; }
             float y = petHop < HopSeconds ? Mathf.Sin(petHop / HopSeconds * Mathf.PI) * 10f : 0f;
+            if (Skiff && lanes[0].Boat != null) y -= lanes[0].Boat.HeaveAt(SkiffPet); // on the bow, or her deck
+            else if (Ship) y -= ship.HeaveAt(smallShip ? SmallShipPet : ShipPet) - lanes[0].Heave;
             petSprite.style.translate = new Translate(0, -y);
         }
 
@@ -953,13 +1055,15 @@ namespace Lemrov.Unity.UI
             bool junk = node.Forage != null && info.Gained.Count > 0 && info.Gained[0].ItemId == node.Forage.JunkItemId;
             if (info.Gained.Count > 0 && !junk) lane.Kept++;
             if (strip == null) particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
+            else if (Skiff) lane.Boat.Land(info.Gained.Count > 0);
+            else if (Ship) ship.Land(info.Gained.Count > 0);
             else if (Brew) Shelve(lane);
             else if (jobClip == null) BurstOff(lane, junk ? "_weed" : info.Gained.Count > 0 ? "_find" : "_burst"); // (a job's own frames show the go landing)
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
                 if (!node.SiftsSeeds && Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), lane.Popups);
-            if (workClip != null || jobClip != null || lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
+            if (boatKind != null || workClip != null || jobClip != null || lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
             bool deplete = lane.Logs % FellEvery == 0 && (Plant || Clip.Load(node.Id + "_deplete") != null);
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
             if (deplete && !Plant)
@@ -1025,7 +1129,7 @@ namespace Lemrov.Unity.UI
             }
             // A chest, break-in or heist can take a minute: its work goes round by the clock, not over the progress.
             bool round = Theft && node.Theft.Kind != TheftKind.Pickpocket;
-            l.Worker.Show(l.Chop, round ? RoundPose(l.Chop, l.SinceImpact) : Frame(l, progress));
+            l.Worker.Show(l.Chop, PerGo(l.Chop) ? JobFrame(l.Logs, l.SinceImpact, progress, HandFrames) : round ? RoundPose(l.Chop, l.SinceImpact) : Frame(l, progress));
             if (jobClip != null) l.Tree.Show(jobClip, JobFrame(l.Logs, l.SinceImpact, progress));
             else if (workClip != null) l.Tree.Show(workClip, round ? RoundPose(workClip, l.SinceImpact) : Pose(workClip, l.SinceImpact, progress));
             if (Brew) ShowBrew(l, Pose(glowClip, l.SinceImpact, progress));
@@ -1049,7 +1153,7 @@ namespace Lemrov.Unity.UI
         {
             var e = lane.Streak;
             Ui.SetText(e, "SESSION STREAK: " + sessionLogs);
-            e.style.left = (Craft ? CraftCrateAt : Plant || jobClip != null || Brew ? PlantRight : tallClip != null ? TrunkAt + 10 : lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
+            e.style.left = (Craft ? CraftCrateAt : Plant || jobClip != null || Brew || Skiff ? PlantRight : tallClip != null ? TrunkAt + 10 : lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
             e.style.top = (Craft ? 14 : 24) * lane.Scale; // half way up the frame (USS shifts it up by half its height); clear of the crate
             if (lane.StreakLeft > 0) Ui.Pulse(e, "scene-streak-pop", 0.1f); // renewed while still out
             lane.StreakLeft = StreakHold;
@@ -1091,8 +1195,9 @@ namespace Lemrov.Unity.UI
             var main = lanes[0];
             // (A theft, a barn chore or a brew only throws up a puff: the impact is the purse coming away, the bale landing on the cart.)
             if (!Theft && !Brew && jobClip == null && main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
-            if (strip != null && !main.Bursting) BurstOff(main, "_burst");
-            if (workClip == null && jobClip == null && main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
+            if (Skiff) main.Boat.Gust(); else if (Ship) ship.Gust();
+            else if (strip != null && !main.Bursting) BurstOff(main, "_burst");
+            if (boatKind == null && workClip == null && jobClip == null && main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
 
         /// <summary>Where the popups rise: over the target.</summary>
@@ -1119,6 +1224,7 @@ namespace Lemrov.Unity.UI
             l.State = s;
             l.StateTime = 0;
             if (l.ToIdle == null) { l.ToIdle = () => SetTree(l, TreeState.Idle); l.ToEmpty = () => SetTree(l, TreeState.Empty); }
+            if (boatKind != null) { l.Tree.Drop(); return; } // the boat is what's worked (SyncBoats)
             if (s == TreeState.Idle) ShowBrew(l, 0);
             switch (s)
             {
@@ -1178,6 +1284,7 @@ namespace Lemrov.Unity.UI
                 if (mine != null && node != null) mine.Show(node.Id);
                 if (strip != null && node != null)
                 {
+                    boatKind = Boat.Of(node);
                     workClip = Clip.Load(node.Id + "_work");
                     jobClip = JobClip(node);
                     glowClip = Clip.Load(node.Id + "_glow");
@@ -1203,19 +1310,18 @@ namespace Lemrov.Unity.UI
 
             int n = lanes.Count;
             bool stunned = Stunned();
-            ScrollBackground(dt, (active != null || fm) && !stunned);
+            if ((active != null || fm) && !stunned) SailPast(dt);
             PulseGlow();
             TickDayNight(dt);
-            if (fm || active == null || Ship)
-                foreach (var l in lanes) SyncBar(l, false, 0, 0); // bars only for a crew at work on land
+            if (fm || active == null)
+                foreach (var l in lanes) SyncBar(l, false, 0, 0); // bars only for a crew at work
             if (fm)
             {
                 TickForemanScene(dt);
                 return;
             }
             var sa = active != null ? game.CurrentAction as SkillAction : null;
-            int turns = Ship ? 1 : n; // a lane per crew member (aboard ship: one, the whole crew together)
-            for (int i = 0; i < turns; i++)
+            for (int i = 0; i < n; i++) // a lane per crew member
             {
                 var l = lanes[i];
                 l.StateTime += dt;
@@ -1226,8 +1332,9 @@ namespace Lemrov.Unity.UI
                 if (l.Burst != null) l.Burst.Tick(dt);
                 if (l.Simmer != null) l.Simmer.Tick(dt);
                 // Each member swings on their own: a click pushes only yours, a caught thief is stunned alone.
-                bool down = Ship ? stunned : sa != null && sa.MemberStunLeft(i) > 0;
-                if (!Ship && sa != null) SyncLaneBar(l, sa, i);
+                bool down = sa != null && sa.MemberStunLeft(i) > 0;
+                if (sa != null) SyncLaneBar(l, sa, i);
+                SailSkiff(l, dt, LaneProgress(sa, i), active != null && !down);
                 if (active == null || down)
                 {
                     var rest = down && l.Stunned != null ? l.Stunned : l.Idle;
@@ -1237,7 +1344,7 @@ namespace Lemrov.Unity.UI
                 }
                 Swing(l, LaneProgress(sa, i));
             }
-
+            SailShip(dt, LaneProgress(sa, 0), active != null);
         }
 
         /// <summary>
@@ -1264,7 +1371,6 @@ namespace Lemrov.Unity.UI
             {
                 if (dayNight != null) dayNight.Show(false);
                 dayNight = dn;
-                if (dn != null) dn.Scroll(bgShown);
             }
             bool on = dn != null && Settings.DayNight != Settings.DayNightOff;
             if (on != dayNightOn) // SetBackground resets it: a new backdrop shows as drawn until here
@@ -1310,6 +1416,7 @@ namespace Lemrov.Unity.UI
             foreach (var l in lanes)
             {
                 l.Worker.style.unityBackgroundImageTintColor = tint;
+                if (l.Boat != null) l.Boat.Tint(tint);
                 l.Tree.style.unityBackgroundImageTintColor = strip != null && node != null ? TargetTint(node.Id, tint) : tint;
                 var own = Brew ? Color.white : tint; // potions keep their colour at night
                 if (l.Burst != null) l.Burst.style.unityBackgroundImageTintColor = own;
@@ -1317,35 +1424,26 @@ namespace Lemrov.Unity.UI
                 if (l.Rack != null) l.Rack.style.unityBackgroundImageTintColor = tint;
             }
             if (foremanLane != null) foremanLane.Worker.style.unityBackgroundImageTintColor = tint;
+            if (foremanLane != null && foremanLane.Boat != null) foremanLane.Boat.Tint(tint);
+            if (ship != null) ship.Tint(tint);
             if (petSprite != null) petSprite.style.unityBackgroundImageTintColor = tint;
         }
 
-        /// <summary>Scrolls the backdrop while a boat node is worked (whole art pixels); other nodes stand still.</summary>
-        void ScrollBackground(float dt, bool working)
+        /// <summary>A voyage or a crew job under way: the shore slides past, faster on a gust (elsewhere nothing slides).</summary>
+        void SailPast(float dt)
         {
-            if (node == null || (node.SceneVerb != "steer" && node.SceneVerb != "ship")) bgScroll = 0; // smelting has a verb too, and stands still
-            else if (working && lanes.Count > 0)
-                bgScroll = (bgScroll + (lanes[0].SinceImpact < GustSeconds ? GustPx : CruisePx) * dt) % TilePx;
-            float x = -Mathf.Floor(bgScroll / MainScale) * MainScale;
-            if (x == bgShown) return;
-            bgShown = x;
-            bgStrip.style.translate = new Translate(x, 0);
-            if (dayNight != null) dayNight.Scroll(x);
+            if (strip == null || lanes.Count == 0) return;
+            var lead = foremanMode && foremanSail != null ? foremanLane : lanes[0];
+            strip.Sail(Mathf.Min(dt, 0.25f) * (boatKind != null ? VoyageSpeed : CrewSpeed) * (lead.SinceImpact < GustSeconds ? GustSpeed : 1f));
         }
 
         /// <summary>Foreman mode: the hired workers (lanes 1..) take turns per trip at the foreman's pace.</summary>
         void TickForemanScene(float dt)
         {
             foremanLane.Worker.Tick(dt);
-            if (Ship)
-            {
-                var s0 = lanes[0];
-                s0.StateTime += dt;
-                s0.Tree.Tick(dt);
-                s0.SinceImpact += dt;
-                s0.Worker.Show(s0.Chop, Frame(s0, game.ForemanProgress01(skill.Id)));
-                return;
-            }
+            foremanLane.SinceImpact += dt;
+            if (foremanSail != null) foremanLane.Worker.Show(foremanSail, Frame(foremanLane, game.ForemanProgress01(skill.Id)));
+            SailSkiff(foremanLane, dt, game.ForemanProgress01(skill.Id), true);
             int m = lanes.Count - 1;
             double total = hits + game.ForemanProgress01(skill.Id);
             for (int j = 0; j < m; j++)
@@ -1360,7 +1458,9 @@ namespace Lemrov.Unity.UI
                 if (l.Simmer != null) l.Simmer.Tick(dt);
                 double until = ((j - hits) % m + m) % m + (1 - (total - hits));
                 Swing(l, 1 - until / m);
+                SailSkiff(l, dt, 1 - until / m, true);
             }
+            SailShip(dt, game.ForemanProgress01(skill.Id), true);
         }
 
         /// <summary>The bar at a crew member's feet: their swing in gold; while stunned, red draining as the stun runs out
@@ -1394,14 +1494,11 @@ namespace Lemrov.Unity.UI
             l.BarFill.style.width = Length.Percent((key % 1000) / 2f);
         }
 
-        /// <summary>A lane's wind-up: its member's own swing (aboard ship, whoever lands next).</summary>
+        /// <summary>A lane's wind-up: its member's own swing.</summary>
         double LaneProgress(SkillAction sa, int lane)
         {
             if (sa == null) return game.CurrentAction != null ? game.CurrentAction.Progress01 : 0;
-            if (!Ship) return sa.MemberProgress01(lane);
-            double p = 0;
-            for (int i = 0; i < sa.CrewSize; i++) p = Math.Max(p, sa.MemberProgress01(i));
-            return p;
+            return sa.MemberProgress01(lane);
         }
 
         bool Stunned()
@@ -1413,7 +1510,10 @@ namespace Lemrov.Unity.UI
         /// <summary>Frames: 0 ready, 1-2 raise, 3 high, 4 swing, 5 impact, 6 recover (anim.py VERB_POSES).</summary>
         static int Frame(Lane l, double progress) { return Pose(l.Chop, l.SinceImpact, progress); }
 
-        const int HandFrames = 26; // chore_poses.py, fish_poses.py: wind-up, impact, recovery
+        /// <summary>Whether a worker's clip moves along with the job, a set of hands per go (sail_poses.py STAGED).</summary>
+        internal static bool PerGo(Clip clip) { return clip != null && clip.Count == HandFrames * FellEvery; }
+
+        internal const int HandFrames = 26; // chore_poses.py, fish_poses.py: wind-up, impact, recovery
         const float CastFps = 12f, CastUntil = 0.6f;
 
         /// <summary><see cref="Pose(float, double)"/>, or for a longer clip (a farm chore done by hand, art/chore_poses.py)

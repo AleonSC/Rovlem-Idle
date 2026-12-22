@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_trade_route_living_dusk.
+scene 960 72
+loop farmstrip_sail_trade_route_dusk_back 0 27 6 1 1
+slide farmstrip_sail_trade_route_dusk_shore0_0 240 6 6 24 24 1.10
+slide farmstrip_sail_trade_route_dusk_shore0_1 420 6 6 24 24 1.10
+slide farmstrip_sail_trade_route_dusk_shore0_2 610 6 6 24 24 1.10
+slide farmstrip_sail_trade_route_dusk_shore1 489 1 6 1 1 0.50
+loop farmstrip_sail_trade_route_dusk_water_0 0 36 6 24 2
+slide farmstrip_sail_trade_route_dusk_mirror0_0 239 36 6 24 24 1.10
+slide farmstrip_sail_trade_route_dusk_mirror0_1 419 36 6 24 24 1.10
+slide farmstrip_sail_trade_route_dusk_mirror0_2 609 36 6 24 24 1.10
+slide farmstrip_sail_trade_route_dusk_mirror1_0 489 36 6 24 19 0.50
+slide farmstrip_sail_trade_route_dusk_float0_0 290 34 6 24 24 1.30
+slide farmstrip_sail_trade_route_dusk_float0_1 590 34 6 24 24 1.30
