@@ -189,7 +189,7 @@ namespace Lemrov.Unity.UI
         }
 
         VisualElement sailTallHost, sailTallOld;
-        LivingLooks sailTallLooks;
+        LivingLooks sailTallLooks, sailTallOldLooks;
         /// <summary>The scene the portrait shows (SailingBackdrop.SceneOf), and how far it has faded in over the last one.</summary>
         string sailTallScene;
         float sailTallFade = 1f;
@@ -197,7 +197,8 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Sailing in portrait: the harbour or the voyage's own sea with its vessel, a loop per look
         /// ("sailing_&lt;scene&gt;_living_&lt;look&gt;_portrait", living_sailing.py) over the tall still, swapped with the setting;
-        /// a voyage's scene fades in over the last (the wide scenes are SailingBackdrop's).</summary>
+        /// a voyage's scene fades in over the last (the wide scenes are SailingBackdrop's). The looks carry the backdrop's
+        /// strength (LivingLooks.Strength), so neither the hour's fade nor the voyage's shows stronger halfway.</summary>
         void RefreshSailingTall()
         {
             if (livingCanBuild && Settings.LivingBackdrops && tallBackdrop != null)
@@ -216,6 +217,7 @@ namespace Lemrov.Unity.UI
             {
                 sailTallShown = on;
                 tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
+                tallBackdrop.style.opacity = on == 1 ? 1f : BackdropOpacity;
                 BlurSailingTall();
             }
             Ui.Show(sailTallHost, shown);
@@ -225,10 +227,22 @@ namespace Lemrov.Unity.UI
             if (sailTallFade < 1f)
             {
                 sailTallFade = Math.Min(1f, sailTallFade + Math.Min(dt, 0.1f) / SceneFadeSeconds);
-                sailTallHost.style.opacity = sailTallFade * sailTallFade * (3f - 2f * sailTallFade);
-                if (sailTallFade >= 1f && sailTallOld != null) { sailTallOld.RemoveFromHierarchy(); sailTallOld = null; }
+                float under, over;
+                LivingLooks.Mix(BackdropOpacity, sailTallFade * sailTallFade * (3f - 2f * sailTallFade), out under, out over);
+                sailTallLooks.Strength = over;
+                if (sailTallOldLooks != null) sailTallOldLooks.Strength = under;
+                if (sailTallFade >= 1f && sailTallOld != null)
+                {
+                    sailTallOld.RemoveFromHierarchy();
+                    sailTallOld = null;
+                    sailTallOldLooks = null;
+                }
             }
-            try { sailTallLooks.Tick(dt); }
+            try
+            {
+                if (sailTallOldLooks != null) sailTallOldLooks.Tick(dt); // takes its strength (and keeps moving) as it fades
+                sailTallLooks.Tick(dt);
+            }
             catch (Exception e) { UiRoot.Report(e); }
         }
 
@@ -246,10 +260,11 @@ namespace Lemrov.Unity.UI
             if (looks == null) return; // no art: keep what shows
             if (sailTallOld != null) sailTallOld.RemoveFromHierarchy();
             sailTallOld = sailTallHost;
+            sailTallOldLooks = sailTallLooks;
             sailTallHost = host;
             sailTallLooks = looks;
             sailTallFade = sailTallOld == null ? 1f : 0f;
-            host.style.opacity = sailTallFade;
+            looks.Strength = BackdropOpacity * sailTallFade;
             tallBackdrop.Add(host);
             livingTallBlurTex = Art.Load("LivingBackdrops", skill.Id + "_" + scene + "_tall_blur");
             if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
