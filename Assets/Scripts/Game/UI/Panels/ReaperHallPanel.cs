@@ -8,7 +8,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The Reaper's Hall (ReaperHall.cs): his souls store, opened by Beyond the Tear. Left, the Reaper: how souls come
     /// in and selling them back. Right, two columns: Boons and Protection (with his Keep, bought back in souls), and
-    /// Relics. Mark for Death opens a picker (<see cref="OpenMarkPicker"/>). mockups/reaper-store.
+    /// Relics. Mark for Death opens a picker (<see cref="OpenMarkPicker"/>). mockups/reaper-store. With living light
+    /// backdrops on, his hall shows behind it all (<see cref="PageScene"/>).
     /// </summary>
     public sealed class ReaperHallPanel : Panel
     {
@@ -17,6 +18,8 @@ namespace Lemrov.Unity.UI
         readonly Label souls, earned;
         readonly VisualElement closed, body, boonCol, protectCol, relicCol;
         readonly Button sell100, sellAll;
+        readonly PageScene scene;
+        bool portrait;
         bool dirty = true;
         long stamp = -1, soulsStamp = -1;
         /// <summary>Buttons that need souls: enabled while you have enough.</summary>
@@ -27,6 +30,7 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
+            scene = new PageScene(Root, "reaperhall", false);
             VisualElement left, right, col;
             Root.Add(Banner.Head(Art.Sprite(Art.Character("reaper"), 0, "The Reaper"), "The Reaper's Hall", out left, out right, out col));
             var counter = Banner.Card("hall-souls");
@@ -61,6 +65,7 @@ namespace Lemrov.Unity.UI
             sells.Add(sellAll);
             keeper.Add(sells);
             body.Add(keeper);
+            scene.Frost(keeper);
 
             var cols = Ui.Div("hall-cols");
             var stack = Ui.Div("hall-stack");
@@ -92,8 +97,10 @@ namespace Lemrov.Unity.UI
 
         public override void OnShow() { dirty = true; }
 
+        public override void SetPortrait(bool p) { portrait = p; }
+
         /// <summary>A column: a dim banner card with a ◆ GOLD CAPS head, a dim note, then rows (returned).</summary>
-        static VisualElement Column(VisualElement into, string title, string note)
+        VisualElement Column(VisualElement into, string title, string note)
         {
             var c = Banner.DimCard("shop-col", "hall-col");
             var head = Ui.Div("shop-col-head");
@@ -104,6 +111,7 @@ namespace Lemrov.Unity.UI
             var rows = Ui.Div("hall-rows");
             c.Add(rows);
             into.Add(c);
+            scene.Frost(c);
             return rows;
         }
 
@@ -114,6 +122,7 @@ namespace Lemrov.Unity.UI
             bool open = ReaperHall.Open(st);
             Ui.Show(closed, !open);
             Ui.Show(body, open);
+            scene.Tick(open, portrait);
             if (!open) return;
             // Structure: what's held, bought or in his Keep, and the minutes of Hunger left.
             var s = new Stamp().Add(h.MarkKills).Add(h.Borrowed).Add(h.Ward ? 1 : 0).Add(h.Relics.Count)

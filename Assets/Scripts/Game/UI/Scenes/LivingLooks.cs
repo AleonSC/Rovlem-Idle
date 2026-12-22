@@ -10,8 +10,8 @@ namespace Lemrov.Unity.UI
     /// one clock so their animals line up. A look's loop loads only when the hour first needs it. Extras over them
     /// ("&lt;skill&gt;_living_extra": Husbandry's cat and swallow) play on top. SkillPanel.Living owns the host layer.
     /// Portrait has its own upright set ("&lt;skill&gt;_living_&lt;look&gt;_portrait", living_tall.py; no extras).
-    /// The Daily tasks page plays its guild hall through it too (DailyPanel, living_daily.py), and the Bank and the
-    /// Shop their rooms (RoomBackdrop, living_rooms.py).
+    /// The Daily tasks page plays its guild hall through it too (DailyPanel, living_daily.py), the Bank and the Shop their
+    /// rooms (RoomBackdrop, living_rooms.py) and the Trading Post its market (PageScene, living_market.py).
     /// </summary>
     public sealed class LivingLooks
     {
@@ -58,6 +58,21 @@ namespace Lemrov.Unity.UI
             return fx[i];
         }
 
+        /// <summary>How much of the scene shows. Set it here, not as the host's opacity: UI Toolkit fades each layer on its
+        /// own, so two looks at once would show stronger than one.</summary>
+        public float Strength = 1f;
+
+        /// <summary>The opacities of the look the hour is in and the next one over it, t of the way from one to the other,
+        /// so the two together always cover what is behind them by <paramref name="strength"/>.</summary>
+        public static void Mix(float strength, float t, out float under, out float over)
+        {
+            over = strength * t;
+            under = t >= 1f ? 0f : strength * (1f - t) / (1f - over);
+        }
+
+        /// <summary>The looks showing: a, and b fading in over it by t (b is a when only one shows).</summary>
+        public void Shown(out int a, out int b, out float t) { a = lookA; b = lookB; t = Mathf.Max(0f, shownT); }
+
         /// <summary>How far a boat has sailed past it, scene px (BackdropFx.Sail).</summary>
         public float Sailed;
 
@@ -84,10 +99,12 @@ namespace Lemrov.Unity.UI
             if (t != shownT && b != a && els[b] != null)
             {
                 shownT = t;
-                els[a].style.opacity = 1f;
-                els[b].style.opacity = t; // the next look fades in over this one
+                float under, over;
+                Mix(Strength, t, out under, out over);
+                els[a].style.opacity = under;
+                els[b].style.opacity = over; // the next look fades in over this one
             }
-            else if (b == a && els[a] != null && shownT != 0f) { shownT = 0f; els[a].style.opacity = 1f; }
+            else if (b == a && els[a] != null && shownT != 0f) { shownT = 0f; els[a].style.opacity = Strength; }
             clock = (clock + Mathf.Min(dt, 0.25f)) % LoopSeconds;
             Play(a, dt);
             if (b != a) Play(b, dt);
