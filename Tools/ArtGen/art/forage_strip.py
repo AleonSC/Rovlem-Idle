@@ -640,12 +640,13 @@ def _lit(pid, look, slow, i):
     return out
 
 
-def fx():
-    """Spec name -> its BackdropFx loops, as farm_strip.fx()."""
+def fx(ids):
+    """Spec name -> its BackdropFx loops, as farm_strip.fx(), for these ids (backdrops.py draws one per job)."""
     from .farm_chores import _boxes
     out = {}
     pic = lambda a: Image.fromarray(a, "RGBA")
-    for pid, th in PLANTS.items():
+    for pid in ids:
+        th = PLANTS[pid]
         for look in fs.LOOKS:
             name = "farmstrip_%s_%s" % (pid, look)
             slow = np.stack([_lit(pid, look, k, 0) for k in range(SLOW)])

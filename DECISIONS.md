@@ -16,6 +16,15 @@ Entry format:
 - Decision: Foraging's animation bar takes the same look: a living place per plant, a plant stripped bare over five picks that grows back, each pick tossed into the basket (which fills with the real item) and weeds thrown away past it. No plate under the player. Drawn as close up as the other scenes (you at 3x, workers at 2x), per the zoom entry below.
 - Why: the owner asked for "a living plot strip for foraging", then approved the mockup ("Build it in game"), knowing that five workers on a phone hide most of each other's plants.
 
+## 2026-12-22: Faster art check
+- Decision: CI skips the art check when it already passed on the same art and generator, and the generator draws on every core when it does run.
+- Why: not given ("Build faster check", from the art efficiency audit). It took 4-8 minutes on every push, art changed or not.
+
+## 2026-12-22: Compress the dimmed animated backdrops, on phones only
+- Decision: on Android and iOS the living light and combat style backdrops shown at 20-45% strength are compressed to a quarter of the memory. Loops at full strength (fight bars, the Daily tasks hall) and everything on PC stay pixel-exact.
+- Why: not given; picked "Phones only" after an art efficiency audit and a side-by-side page. Phones are where memory is short, and the PC format showed the clearer flaws.
+- Rejected: compressing on PC too.
+
 ## 2026-12-22: Husbandry's scene in the farm strips' style (mockups/pen-strip)
 - Decision: the scene shows the open pen as paddocks with your animals living in them, a place per pen, and a plate per slot that says what the animal needs. Barn chores keep their scene.
 - Why: the owner asked for "a living plot strip for husbandry", then approved the mockup ("Build it in game").

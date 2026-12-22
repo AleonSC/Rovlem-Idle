@@ -572,17 +572,17 @@ def frames(look, tall=False):
     return [s.frame(look, i / N) for i in range(N)]
 
 
-def specs():
+def specs(draw):
     """Yields (spec name, its BackdropFx spec, frames). The wide loop is cut in two side by side, or its strip would pass
-    the 2048 px a texture may be (Smithing's is cut the same way)."""
+    the 2048 px a texture may be (Smithing's is cut the same way). draw: jobs.ahead's."""
     for look in LOOK_NAMES:
-        f = frames(look)
+        f = draw(frames, look, False)
         w, h = f[0].size
         half = w // 2
         yield "daily_living_" + look, {"scene_w": w, "scene_h": h, "loops": [
             ("living_daily_%s_%d" % (look, k), x, 0, FPS, [g.crop((x, 0, x + half, h)) for g in f])
             for k, x in enumerate((0, half))]}, f
-        f = frames(look, tall=True)
+        f = draw(frames, look, True)
         w, h = f[0].size
         yield "daily_living_%s_portrait" % look, {"scene_w": w, "scene_h": h, "loops": [
             ("living_daily_%s_tall" % look, 0, 0, FPS, f)]}, f
