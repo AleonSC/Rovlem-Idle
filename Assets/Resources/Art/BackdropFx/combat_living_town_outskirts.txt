@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/combat_living_town_outskirts.
+loop living_combat_town_outskirts 0 0 12 48 4

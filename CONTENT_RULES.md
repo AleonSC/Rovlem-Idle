@@ -335,6 +335,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       are saved).
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).
+- [ ] ...and its living light: a `Scene` class and its `AREAS` line in `Tools/ArtGen/art/living_combat_scenes.py` (one clear
+      light, everything wraps sideways and in 4 s). It draws the fight's loop and the scene behind the Combat page, wide
+      and tall (`CENTRE` / `TALL_CENTRE` put its landmark in the middle). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
       doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
