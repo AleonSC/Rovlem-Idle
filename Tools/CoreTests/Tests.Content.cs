@@ -495,6 +495,26 @@ static partial class Tests
             string job = art + "Anim/" + n.Id + "_job.png";
             if (File.Exists(job)) Check(PngWidth(job) == 20 * 90, n.Id + ": its job sheet is 20 frames of 90 px wide");
         }
+        // Arcana's spells the same (arcana_strip.py, arcana_poses.py), at 104 x 48 px; one motion for all, its wand in each metal.
+        string poses = File.ReadAllText("Tools/ArtGen/art/arcana_poses.py");
+        foreach (var n in content.Skill("arcana").Nodes)
+        {
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt");
+            foreach (var clip in new[] { n.Id + "_burst", n.Id + "_job" })
+                if (!File.Exists(art + "Anim/" + clip + ".png")) missing.Add("Anim/" + clip);
+            string job = art + "Anim/" + n.Id + "_job.png";
+            if (File.Exists(job)) Check(PngWidth(job) == 20 * 104, n.Id + ": its job sheet is 20 frames of 104 px wide");
+            // The pieces drawn round the plinth, and the glyph over the hand, are what the recipe takes.
+            foreach (var i in n.Inputs)
+            {
+                if (i.ItemId.StartsWith("glyph_")) Check(poses.Contains("\"" + n.Id + "\": (\"" + i.ItemId.Substring(6) + "\""), n.Id + ": SPELLS (arcana_poses.py) has the glyph it takes");
+                else if (n.Well == null) Check(poses.Contains("\"" + n.Id + "\": " + i.Count), n.Id + ": COUNT (arcana_poses.py) has how many pieces it takes");
+            }
+        }
+        foreach (var metal in new[] { "", "_bronze", "_iron", "_steel", "_duskite", "_starsteel" })
+            foreach (var clip in new[] { "player_cast_strip", "player_cast_strip_idle", "worker5_cast_strip" })
+                if (!File.Exists(art + "Anim/" + clip + metal + ".png")) missing.Add("Anim/" + clip + metal);
         // Herblore's brews (brew_strip.py, brew_poses.py; WorkScene.cs strip mode): the place at every look, and the cauldron and
         // the brew frame for frame with the brewer.
         foreach (var clip in new[] { "player_brew_strip", "player_brew_strip_idle", "brew_rack" })

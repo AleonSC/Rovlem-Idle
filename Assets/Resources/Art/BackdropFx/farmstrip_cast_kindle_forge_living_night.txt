@@ -1,0 +1,10 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_cast_kindle_forge_living_night.
+scene 960 72
+loop farmstrip_forge_night 0 0 12 1 1
+loop farmstrip_forge_night_0 282 0 12 24 24
+loop farmstrip_forge_night_1 348 16 12 24 24
+loop farmstrip_forge_night_2 384 22 12 24 24
+loop farmstrip_forge_night_3 484 19 12 24 24
+loop farmstrip_forge_night_4 531 0 12 24 24
+loop farmstrip_forge_night_5 626 16 12 24 24
+loop farmstrip_forge_night_6 664 21 12 24 24
