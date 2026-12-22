@@ -27,6 +27,10 @@ namespace Lemrov.Unity.UI
         public const string Workshop = "farmstrip_workshop";
         static readonly Color[] IndoorTints = { Rgb(212, 200, 206), Rgb(246, 228, 220), Color.white, Rgb(238, 208, 192) };
 
+        /// <summary>Inscription's library, whatever is written in it (scribe_strip.py LOOKS).</summary>
+        public const string Library = "farmstrip_library";
+        static readonly Color[] LibraryTints = { Rgb(208, 200, 222), Rgb(246, 228, 226), Color.white, Rgb(238, 208, 198) };
+
         /// <summary>Per look, how far a fire lights up what's round it (<see cref="FireGlow"/>).</summary>
         static readonly float[] Fires = { 1f, 0.5f, 0.3f, 0.7f };
 
@@ -132,7 +136,7 @@ namespace Lemrov.Unity.UI
                 Place(stars[i], ox, oy, SceneW * s, SceneH * s);
             }
             SceneKit.Opacity(sky[1], a == b ? 0f : t); // the next look fades in over this one
-            var tints = landId == Workshop ? IndoorTints : Tints;
+            var tints = landId == Workshop ? IndoorTints : landId == Library ? LibraryTints : Tints;
             Tint = Color.Lerp(tints[a], tints[b], t);
             FireGlow = Mathf.Lerp(Fires[a], Fires[b], t);
 
