@@ -882,6 +882,23 @@
 .quest-list { padding-top: 6px; }
 /* The picked quest's card starts level with the first row: 6 (list) + 13 (its title) + 8 (the title's margin). */
 .quest-list-head { height: 13px; flex-shrink: 0; }
+/* Fold (FoldMotion toggles "open"), like the shop's groups. */
+.quest-list-body { flex-direction: column; display: none; }
+.quest-list.open > .quest-list-body, .quest-list.folding > .quest-list-body { display: flex; }
+.quest-list-head > .banner-section-line {
+    scale: 0.12 1; transform-origin: left; opacity: 0.6;
+    transition-property: scale, opacity; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
+}
+.quest-list.open > .quest-list-head > .banner-section-line { scale: 1 1; opacity: 1; }
+.quest-list-caret {
+    width: 7px; height: 10px; margin: 0 7px 0 1px; flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold);
+    transition-property: rotate; transition-duration: 0.22s; transition-timing-function: ease-out-cubic;
+}
+.quest-list.open > .quest-list-head > .quest-list-caret { rotate: 90deg; }
+.quest-list-head:hover .banner-section-title { color: var(--gold-bright); }
+.quest-list-head:hover .quest-list-caret { -unity-background-image-tint-color: var(--gold-bright); }
+.portrait .quest-list-head { height: 28px; } /* a finger's height */
 .quest-detail-scroll .quest-detail { padding-top: 27px; }
 /* List rows: dim banner cards; the picked one gets a gold edge and its ◆ (Banner.Diamond). */
 .quest-row { flex-direction: row; align-items: center; padding: 10px; margin-bottom: 8px; }
