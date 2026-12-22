@@ -1,12 +1,12 @@
 """Sailing in "living light" (mockups/sailing-living): every scene SailingBackdrop shows, the harbour you're moored at
 ("moored") and each voyage's open sea (voyage.py SCENERY), redrawn from voyage.py's own land and lit per pixel by the
 sun or moon where it stands at each look (night, dawn, day, dusk), ordered-dithered per channel (11 levels), as 4 s
-loops: backdrops.py writes "sailing_living_<scene>_<look>". They hold the clouds, the land and the water (the
-rolling swell, the reflections, the town's lit windows, the isles' mist, the edge's rain and lightning). Clear-skied
-wide scenes leave the sky see-through, so SailingBackdrop's sky and moving sun and moon show behind them, with its
-glitter path (voyage.py glitter_<f>) following the orb; it keeps drawing the vessel, its wake, the pier and its lamps,
-the beam and the gulls over them. Portrait gets one per look too ("sailing_living_<look>_portrait": open sea, a skiff
-under sail baked in, its sun or moon fixed).
+loops: backdrops.py writes "sailing_living_<scene>_<look>". They hold the land and the water (the rocking swell,
+the reflections, the town's lit windows, the isles' mist, the edge's rain and lightning) with the sky left
+see-through, so SailingBackdrop's own sky, drifting clouds and moving sun and moon show behind them (continuous, on
+the day/night cycle), with its glitter path (voyage.py glitter_<f>) following the orb; it keeps drawing the vessel,
+its wake, the pier and its lamps, the beam and the gulls over them. Portrait gets one per look too
+("sailing_living_<look>_portrait": open sea, a skiff under sail and gently bobbing clouds baked in).
 
 Only + - * / sqrt on numpy, so the art check matches on any CPU.
 """
@@ -95,9 +95,10 @@ class Scene:
         lx, ly = LIGHT[look][3]
         self.orb = (lx * w / vy.W, hz - (vy.HZ - ly)) if self.tall else (lx, ly)
         self.storm = scene == "edge"
-        # Wide and clear-skied: the loop's sky is see-through (only its clouds and stars drawn), so SailingBackdrop's
-        # sky, sun and moon show through it and move with the hour; the glitter path is its own sprite (voyage.py).
-        self.open = not self.tall and not self.storm
+        # Wide: the loop's sky is see-through (only its stars, and the storm's rain), so SailingBackdrop's own sky, drifting
+        # clouds, sun and moon show through it and move on with the hour, never resetting with the loop; the glitter
+        # path is its own sprite (voyage.py). Everything left in the loop rocks or wraps exactly once, so it's seamless.
+        self.open = not self.tall
         self.land = tall_land() if self.tall else land_of(scene)
         W, H, HZ = w, h, hz
         self.land_a = np.asarray(self.land)[:, :, 3].astype(np.float64) / 255.0
@@ -138,9 +139,8 @@ class Scene:
             if look == "night":
                 d.ellipse([ox - rr + 2, oy - rr - 1, ox + rr + 2, oy + rr - 1], fill=vy.sky_at(look, oy / HZ))
         body, rim, stormc = vy.cloud_colours(look, self.storm)
-        span = W + 100
-        for x, y, rr in self.clouds:  # clouds drifting left, wrapping
-            cx = (x - t * (span if self.storm else span * 0.25)) % span - 50
+        for x, y, rr in ([] if self.open else self.clouds):  # tall: clouds bobbing in place (a loop can't drift them)
+            cx = x - 50 + 3 * math.sin(TAU * (t + x / 97.0))
             col = stormc if self.storm else body
             d.ellipse([cx - rr * 2, y - rr * 0.6, cx + rr * 2, y + rr * 0.6], fill=col)
             d.ellipse([cx - rr, y - rr, cx + rr * 1.1, y + rr * 0.3], fill=vy.lerpc(col, (255, 255, 255), 0.08))
@@ -180,7 +180,7 @@ class Scene:
         dark = vy.lerpc(top, (0, 0, 0), 0.3)
         speed = 1 if not self.storm else 2
         for x, y, ln, ph, depth in self.crests:  # rows of crests rolling, each swelling and fading
-            x = (x - t * W * 0.25 * speed * (0.4 + depth)) % (W + 20) - 10
+            x = x - 10 + (1.5 + 2 * depth) * math.sin(TAU * (t * speed + depth * 3 + ph))  # rocking, so the loop is seamless
             b = math.sin(TAU * (t * 2 + ph))
             if b < -0.3:
                 continue
@@ -262,14 +262,14 @@ class Scene:
             md = ImageDraw.Draw(m)
             low = vy.lerpc(c(vy.SKY[look][3]), (255, 255, 255), 0.4)
             for j in range(6):
-                x = (j * 80 + t * 80) % (W + 80) - 40
+                x = (j + t) * (W + 80) / 6 % (W + 80) - 40  # one gap a loop: seamless
                 md.ellipse([x - 40, HZ - 7, x + 40, HZ + 3], fill=low + (60,))
             out.alpha_composite(m)
         if self.storm:
             d = ImageDraw.Draw(out)
             for x, y, ph in self.rain:  # rain sheeting down
                 yy = (y + t * H * 4) % H
-                xx = (x - t * 60 - yy * 0.3) % W
+                xx = (x - yy * 0.3) % W
                 d.line([xx, yy, xx - 2, yy + 5], fill=(150, 160, 178))
             if flash > 0.3:  # the bolt
                 r = random.Random(int(t * 4))
@@ -296,7 +296,8 @@ class Scene:
             img = Image.new("RGBA", (W, H))
             d = ImageDraw.Draw(img)
             for y in range(H):
-                d.line([0, y, W, y], fill=vy.sky_at(self.look, y / HZ))
+                col = vy.sky_at(self.look, y / HZ)
+                d.line([0, y, W, y], fill=vy.lerpc(col, (40, 42, 54), 0.65) if self.storm else col)
             alb = np.asarray(vy.grade(img).convert("RGB")).astype(np.float64)
             x = np.clip(alb, 0, 255) / 255 * LEVELS + D
             self.plain = (np.clip(np.floor(x + 0.5), 0, LEVELS) * 255 / LEVELS).astype(np.uint8).astype(np.int32)

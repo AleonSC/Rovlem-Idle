@@ -5,6 +5,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-22
 
 - Cartography: zoomed right out, the fog and the starry sky past the ice wall now run to the edges of the map screen instead of stopping at plain blue bars
+- Sailing's living light runs smoothly: the clouds drift on and the sun and moon follow the day/night cycle without jumping back every few seconds, and the swell, mist and rain no longer skip
+- Herblore's living light room sits lower, so it reaches closer to the bottom of the panel (less dark floor)
 - Devotion's statues are more detailed (faces, hands, folded robes, finer crowns, weapons and props), and living light backdrops now include Devotion: your patron's temple lit by a shaft of their light and flickering braziers, with drifting dust, swaying hangings and each god's own touches; portrait too
 - Sailing's living light: the sun and moon cross the sky again (behind the clouds and the shore), with their glittering path on the water following them
 - Living light backdrops now include Sailing: the harbour and every voyage's sea are lit by the sun or moon at each time of day, with a glittering path on the water, rolling swell, reflections, lit windows shimmering after dark, drifting mist at the far isles and rain and lightning at the edge of the map; portrait shows a skiff on the open sea

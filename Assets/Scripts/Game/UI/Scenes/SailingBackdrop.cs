@@ -17,8 +17,8 @@ namespace Lemrov.Unity.UI
     /// gangplank, kegs and crates) and a deckhand does the chore over and over (Art/Voyage quay, chore_&lt;node&gt;_&lt;f&gt;:
     /// art/dock_quay.py).
     /// With Settings.LivingBackdrops on, each scene is a lit loop per look instead (sailing_living_&lt;scene&gt;_&lt;look&gt;:
-    /// Tools/ArtGen living_sailing.py), its clouds, land and water in one, blended and slid as the layers are. Its clear
-    /// sky is see-through, so the drawn sky and the moving sun and moon show behind it, with a glitter path under them.
+    /// Tools/ArtGen living_sailing.py), its land and water in one, blended and slid as the layers are. Its sky is
+    /// see-through, so the drawn sky, the drifting clouds and the moving sun and moon show behind it, with a glitter path under them.
     /// Built inside SkillPanel's backdrop element, so its opacity and cropping apply. Display only, on UI time.
     /// </summary>
     public sealed class SailingBackdrop
@@ -590,7 +590,7 @@ namespace Lemrov.Unity.UI
                 choreLayer.style.unityBackgroundImageTintColor = tint;
             }
             Orbs();
-            Clouds(living ? -1f : stormW);
+            Clouds(stormW); // living light too: the loops leave the sky clear, so these drift on without a loop's reset
             PlayLive();
             Glitter(stormW);
             Beam(harbourW);
