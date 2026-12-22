@@ -1047,8 +1047,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane, each following their own swing (`SkillAction`'s crew timers: you, then each hired worker and a temp
   worker, each at their own speed; together one action per `Duration`, the same output as before). Each worker stands over a thin bar
-  of their own swing (`WorkScene.SyncBar`: gold; red while a stun runs out, purple for a knockout; none aboard ship or
-  for the foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
+  of their own swing (`WorkScene.SyncBar`: gold; red while a stun runs out, purple for a knockout; none for the
+  foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
   the loot pops up. Click the scene to push your own swing (the workers keep their pace), or to start. A caught
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
   - Woodcutting: `WorkScene`'s strip mode (as Farming's chores, below), each tree in its own forest (`art/wood_strip.py`, "farmstrip_<tree>"),
@@ -1076,6 +1076,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
     Per recipe, all made from the item's own sprite: `<recipe>_work` (the piece on the bench in 5 parts of the progress), `_find` (it hops into the crate) and
     `_creel` (the crate, 0-5 pieces). The title screen shows the same (`MenuScene`); `_idle`, `_hit` and `player_craft` are the fallback.
+    Cooking: the same bench work (`WorkScene.IsCook`) in one kitchen (`art/cook_strip.py`, "farmstrip_kitchen", lit by `craft_strip.back` as another `Indoors` room).
+    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
+    `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto
+    the serving table (`_creel`, 0-5); a burnt one plays `cook_burnt` instead and isn't served. `_idle`, `_hit` and `player_cook` are the fallback.
     Inscription: Crafting's way (`WorkScene.IsCraft`), every recipe in one library (`art/scribe_strip.py`, "farmstrip_library", opaque; `FarmStripSky.LibraryTints`).
     `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
     item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),
@@ -1111,20 +1115,24 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Herblore: strip mode too, six places shared by the potions (`art/brew_strip.py` `BREWED`). `art/brew_poses.py`: `player_brew_strip` (one
     motion for all, 64 px frames), and per potion `_work` (cauldron and herbs), `_glow` and `_simmer` (brew, fire and what rises: never tinted by the
     hour), `_creel` (0-5 potions on `brew_rack`) and `_find0-4` (the new one flies to its place, `WorkScene.Shelve`). Hired workers have a rack only
-    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback, and Cooking's teas.
+    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback.
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
     (`PenField.Shown`), a paddock per slot on Farming's strip (`FarmStripSky.ShowLand` "farmstrip_pen_<pen>", `art/pen_strip.py`).
     An animal plays its own strip of moves (`Art/PenStrip/<animal>`, stand, walk, eat, sleep, sad: `MOVES` there and `ActFrom` here
     must match; `<animal>_dirt` is the mud on it, frame for frame). The title screen shows the one you tend in its pen (`MenuScene`). Tending shows you beside it with a Feed (grain from a pail),
     Play (feather wand) or Groom (brush) clip (`player_feed` / `_play` / `_groom`, anim.py `CARE_VERBS`). A click on a paddock tends
     its lowest need, speeds up the one you're tending or opens an empty slot's Choose popup.
-    Sailing: a dock chore shows the job on the quay (`art/sailing.py` `DOCK_CHORES`, clips as a farm chore's); a
-    Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
-    open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
-    are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their
-    stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate
-    in your place; the whole crew lands every trip, the first hired takes the wheel). While a boat node is worked the
-    backdrop scrolls past, faster on each trip's gust (`WorkScene.ScrollBackground`).
+    Sailing: strip mode too, each job its own place (`art/sail_strip.py` `SEAS`: a corner of the quay per dock chore, three decks, eight seas).
+    What slides past under way (shore, its reflection, things afloat) is drawn as tiles that repeat every 640 px: whatever `far()` and `on()` place with
+    `X(..., k=)` moves at k of the boat's speed ("slide" lines in the BackdropFx spec; `FarmStripSky.Sail`, `WorkScene.SailPast`; faster on a gust).
+    `art/sail_poses.py` has the people and boats. A dock chore or crew job is a job of five goes (`<node>_job`, as the barn chores'), its worker's
+    clip `<who>_<node>_sailor` in rows of 20 (`SceneKit.WorkerClip`; scrubbing, coiling and tarring have a set of hands per go, `WorkScene.PerGo`).
+    A voyage has a boat (`Boat.cs`, sizes must match `sail_poses.py`): she rocks, her sails fill over the trip (`<node>_skiff`, `_ship`, 8 steps), a
+    landed trip is a gust, a wave on the bow and `<node>_cargo` flying onto the load (`_hold`, 0-5). People are cut off at the rail and drawn over her.
+    Skipper (`SceneVerb` "steer"): everyone in their own skiff (`steer_strip`). Captain ("ship"): one ship, you at the wheel (`ship_strip`), the hired
+    sailors in order at `WorkScene.Stations` (hauling, stowing, swabbing, lookout), each landing their own trips; phones and the title screen get
+    a shorter ship (`_shipsmall`). The First Mate takes your place (`foreman_steer_strip`, `foreman_ship_strip`). The small `_idle`, `_hit`,
+    `bg_<node>`, `player_steer` and `player_sail` are the profile's and a fallback.
     Mining: `MineStrip.cs` is behind the crew, and on the title screen (`MenuScene`) (`Tools/ArtGen/art/mine_strip.py`, 960x72, close up as Woodcutting's in the work scene, the same at every hour): a still
     per rock (`MineStrip/<rockId>`, `_glow` breathing over it for ores that shine), the lanterns' flicker (`lamp`), what moves in
     every mine (`BackdropFx/minestrip`: lanterns, tunnels, drips, dust, the ore cart) and glints on the ore

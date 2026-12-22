@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_river_trade_living_day.
+scene 960 72
+slide farmstrip_sail_river_trade_day_shore0_0 293 21 6 24 24 0.70
+slide farmstrip_sail_river_trade_day_shore0_1 563 21 6 24 24 0.70
+slide farmstrip_sail_river_trade_day_shore0 160 3 6 1 1 0.70
+loop farmstrip_sail_river_trade_day_water_0 0 37 6 24 2
+loop farmstrip_sail_river_trade_day_water 0 36 6 1 1
+slide farmstrip_sail_river_trade_day_mirror0_0 160 36 6 24 13 0.70
+slide farmstrip_sail_river_trade_day_mirror0_1 320 36 6 24 13 0.70
+slide farmstrip_sail_river_trade_day_mirror0_2 477 36 6 24 6 0.70
+slide farmstrip_sail_river_trade_day_mirror0 310 36 6 1 1 0.70
+slide farmstrip_sail_river_trade_day_float0_0 220 31 6 24 24 1.40
+slide farmstrip_sail_river_trade_day_float0_1 440 31 6 24 24 1.40
+slide farmstrip_sail_river_trade_day_float0_2 610 31 6 24 24 1.40
+slide farmstrip_sail_river_trade_day_float0 220 44 6 1 1 1.40
+slide farmstrip_sail_river_trade_day_float1_0 328 39 6 24 24 1.20
+slide farmstrip_sail_river_trade_day_float1_1 708 39 6 24 24 1.20

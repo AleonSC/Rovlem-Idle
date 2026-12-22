@@ -57,6 +57,9 @@ namespace Lemrov.Unity.UI
             return fx[i];
         }
 
+        /// <summary>How far a boat has sailed past it, scene px (BackdropFx.Sail).</summary>
+        public float Sailed;
+
         public void Tick(float dt)
         {
             int a = DayLight.Day, b = DayLight.Day;
@@ -93,6 +96,7 @@ namespace Lemrov.Unity.UI
         void Play(int i, float dt)
         {
             if (fx[i] == null) return;
+            fx[i].Sail(Sailed);
             fx[i].Tick(dt);       // its layout (scale) and anything else in the spec
             fx[i].SeekLoops(clock); // then the shared clock
         }
