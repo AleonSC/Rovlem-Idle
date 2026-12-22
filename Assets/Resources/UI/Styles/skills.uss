@@ -254,7 +254,7 @@
     background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
 }
 .map-legend-item { align-items: center; margin-left: 12px; }
-.map-legend-item:first-child { margin-left: 0; }
+.map-legend-item.first { margin-left: 0; }
 .map-legend-text { font-size: 11px; color: var(--text-dim); }
 .map-legend-swatch { width: 11px; height: 11px; margin-right: 5px; border-width: 1px; border-color: var(--border-light); }
 .map-legend-charted { background-color: var(--good); }
@@ -1258,8 +1258,6 @@
 .rank-hint { flex-grow: 1; flex-shrink: 1; margin-right: 12px; font-size: 13px; color: var(--text-dim); white-space: normal; }
 .rank-hint.ready { color: var(--gold-bright); -unity-font-style: bold; }
 .rank-ribbon.ribbon.small { width: 230px; }
-.rank-ribbon .ribbon-tail { display: none; }
-.rank-ribbon.ready .ribbon-tail { display: flex; }
 
 /* Combat styles' skill tree: a banner card with a section title. */
 
@@ -1324,7 +1322,7 @@
 .devotion-gods .devotion-god { flex-shrink: 0; align-self: flex-start; }
 /* Centred while the gods fit; scrolls sideways once they don't. */
 .devotion-gods.horizontal > .carousel-track { min-width: 100%; justify-content: center; }
-.devotion-gods .devotion-god:last-child { margin-right: 0; }
+.devotion-gods .devotion-god.last { margin-right: 0; }
 .devotion-gods-title > .line-start { margin-left: 0; margin-right: 8px; background-image: resource("Art/Ui/fade_right"); }
 .devotion-god { width: 118px; align-items: center; padding: 10px 8px 8px 8px; margin-right: 8px; }
 .devotion-god-well { width: 64px; height: 64px; }
@@ -1594,10 +1592,7 @@
 .node-card.rank-item, .node-card.rank-item:hover, .node-card.rank-item.active { border-width: 2px; border-color: var(--gold); }
 .node-card.rank-item > .banner-card-frame { border-color: var(--gold-dark); }
 .ribbon.small.rank-item-ribbon { position: absolute; bottom: 2px; left: 45px; width: 110px; height: 24px; }
-.ribbon.small.rank-item-ribbon > .ribbon-tail { top: 5px; width: 16px; height: 18px; }
-.ribbon.small.rank-item-ribbon > .ribbon-tail.left { left: -4px; }
-.ribbon.small.rank-item-ribbon > .ribbon-tail.right { right: -4px; }
-.app .ribbon.small.rank-item-ribbon > .ribbon-face { left: 8px; right: 8px; bottom: 5px; font-size: 10px; letter-spacing: 2px; }
+.app .ribbon.small.rank-item-ribbon > .ribbon-face { font-size: 10px; letter-spacing: 2px; }
 .node-card.rank-item .node-status { bottom: 28px; }
 .rank-item-seal {
     position: absolute; right: 9px; top: 40px; width: 28px; height: 28px; rotate: 45deg;

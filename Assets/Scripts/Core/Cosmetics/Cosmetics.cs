@@ -15,10 +15,13 @@ namespace Lemrov
         Frame,
         /// <summary>The texture behind the content area.</summary>
         Background,
-        /// <summary>Button look (plain and main buttons; danger and toggle buttons keep their colours).</summary>
-        Button,
         /// <summary>Mouse pointer (a pixel sprite; the default is the system pointer).</summary>
         Cursor,
+        /// <summary>The character's outfit shape (<see cref="CharacterLooks.Outfits"/>). What is worn is saved in the look, not in
+        /// <see cref="CosmeticState.Equipped"/>.</summary>
+        Outfit,
+        /// <summary>The weapon the character shows (<see cref="CharacterLooks.Weapons"/>). Saved in the look too.</summary>
+        Weapon,
     }
 
     /// <summary>
@@ -38,6 +41,14 @@ namespace Lemrov
         public long Cost { get; set; }
         /// <summary>Not sold for coins: the Reaper's Hall unlocks it with souls (Cost stays 0).</summary>
         public bool HallOnly { get; set; }
+        /// <summary>Owned from the start like the default (the empty-handed "None" weapon).</summary>
+        public bool Free { get; set; }
+
+        public const string OutfitPrefix = "outfit_", WeaponPrefix = "weapon_";
+        /// <summary>Dresses the character (Outfit, Weapon) instead of the interface: worn through the look, no USS class.</summary>
+        public static bool IsLook(CosmeticSlot slot) { return slot == CosmeticSlot.Outfit || slot == CosmeticSlot.Weapon; }
+        /// <summary>The <see cref="CharacterLooks"/> id an outfit or weapon cosmetic is for ("outfit_knight" -> "knight").</summary>
+        public string LookId { get { return Id.Substring(Id.IndexOf('_') + 1); } }
     }
 
     /// <summary>Saved per profile: cosmetics unlocked and what is equipped in each slot.</summary>

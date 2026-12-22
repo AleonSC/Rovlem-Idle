@@ -5,23 +5,24 @@ namespace Lemrov.EditorTools
 {
     /// <summary>
     /// Imports everything under Assets/Resources/Art as crisp pixel art: point filter, no compression,
-    /// no mipmaps but for the title and the Cartography map (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites and their outfit copies are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight) and the item icons (BankPanel.Motion). Art/Cursors are imported as cursors (hardware cursor textures). Bump GetVersion() after
+    /// no mipmaps but for the title, the backgrounds' previews and the Cartography map (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites and their outfit copies are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight) and the item icons (BankPanel.Motion). Art/Cursors are imported as cursors (hardware cursor textures), readable too: Unity refuses to show an unreadable one. Bump GetVersion() after
     /// changing these settings to reimport the art.
     /// </summary>
     public sealed class PixelArtImporter : AssetPostprocessor
     {
         const string Folder = "Assets/Resources/Art/";
 
-        public override uint GetVersion() { return 10; }
+        public override uint GetVersion() { return 12; }
 
         /// <summary>The living light and combat style loops, which show at 20-45% strength: ASTC 4x4 takes a quarter of the
         /// memory (12 MB a sheet to 3) and its small colour shifts don't show there. Not the loops shown at full strength:
         /// the fight bars, the Daily tasks' hall, the Bank's vault and the Shop's store; nor at 60%: the Reaper's Hall and the
-        /// Trading Post. A new bright "living_" loop must be left out here too.</summary>
+        /// Trading Post. A new bright "living_" loop must be left out here too. The Background cosmetics' loops ("cosmetic_")
+        /// are dark and always on screen (26 MB a sheet), so they are in.</summary>
         static bool DimmedLoop(string path)
         {
             const string Fx = Folder + "BackdropFx/";
-            return (path.StartsWith(Fx + "living_") || path.StartsWith(Fx + "style_"))
+            return path.StartsWith(Fx + "cosmetic_") || (path.StartsWith(Fx + "living_") || path.StartsWith(Fx + "style_"))
                 && !path.StartsWith(Fx + "living_combat_bar_") && !path.StartsWith(Fx + "living_daily_")
                 && !path.StartsWith(Fx + "living_bank_") && !path.StartsWith(Fx + "living_shop_")
                 && !path.StartsWith(Fx + "living_reaperhall_") && !path.StartsWith(Fx + "living_trading_");
@@ -43,11 +44,12 @@ namespace Lemrov.EditorTools
                 foreach (var phone in new[] { "Android", "iPhone" }) // "iPhone" is Unity's name for iOS here
                     ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings
                     {
-                        name = phone, overridden = true, maxTextureSize = 2048, format = TextureImporterFormat.ASTC_4x4,
+                        name = phone, overridden = true, maxTextureSize = 4096, format = TextureImporterFormat.ASTC_4x4,
                     });
             // The "LEMROV." title is saved pre-upscaled 8x (Tools/ArtGen title_art): smooth filtering + mipmaps keep its
             // pixels even at the UI's fractional screen scales, where point filtering makes them jagged.
-            if (assetPath.StartsWith(Folder + "Ui/title_"))
+            // The Background cosmetics' previews are shown well under their size: smooth too.
+            if (assetPath.StartsWith(Folder + "Ui/title_") || assetPath.StartsWith(Folder + "Backgrounds/Thumbs/"))
             {
                 ti.filterMode = FilterMode.Trilinear;
                 ti.mipmapEnabled = true;
@@ -61,6 +63,7 @@ namespace Lemrov.EditorTools
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             ti.isReadable = (assetPath.StartsWith(Folder + "Anim/") && (file.StartsWith("player_") || file.StartsWith("bg_"))) || assetPath == Folder + "Characters/player.png"
                 || assetPath.StartsWith(Folder + "Outfits/") // the player redrawn per outfit
+                || assetPath.StartsWith(Folder + "Cursors/") // Cursor.SetCursor only takes readable textures
                 || assetPath.StartsWith(Folder + "Items/"); // a dragged bank item's trail is in its colours (BankPanel.Motion)
         }
     }

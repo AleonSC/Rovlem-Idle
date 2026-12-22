@@ -2,7 +2,7 @@
    middles tiled so the grain repeats), bookmark tabs over the cover's left edge, the WIKI plank over the top. Dark ink on
    paper, so nothing here uses the dark panels' text colours. Portrait at the end: one leaf at a time. */
 .wiki-book { flex-grow: 1; flex-basis: 0; flex-direction: row; margin: 20px 0 14px 104px; }
-.wiki-title { position: absolute; top: 0; left: 50%; min-width: 0; width: 260px; height: 44px; margin-left: -78px; } /* centred on the book, not the panel */
+.wiki-title { position: absolute; top: 0; left: 50%; min-width: 0; width: 260px; height: 44px; margin-left: -78px; background-image: resource("Art/Ui/plank_wood_mid"); } /* centred on the book, not the panel */
 .wiki-title > .wood-plank-text { font-size: 20px; }
 .wiki-leaf {
     width: 50%; flex-shrink: 0; padding: 44px 36px 50px 36px; color: var(--book-ink);

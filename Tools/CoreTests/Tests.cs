@@ -107,6 +107,7 @@ static partial class Tests
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);
         Run("All content has art", ContentArt);
         Run("USS: themes, categories, no hard-coded colours", UssColours);
+        Run("USS: only pseudo-classes Unity knows", UssPseudoClasses);
         Run("Statistics count actions, items, combat", StatsCounting);
         Run("Completion log", CompletionLog);
         Run("Completion: the memoized log follows items, kills, pets and quest answers", CompletionMemoFollowsChanges);
@@ -218,6 +219,7 @@ static partial class Tests
         Run("Character look: pick, reset, save, bad data", CharacterLookRules);
         Run("Colour scheme: free wheel picks, presets, save, contrast", ThemeColorRules);
         Run("Colour scheme: v16 paid themes are refunded and become colours", FreeThemesMigration);
+        Run("Cosmetics: v26 button looks are refunded, the worn outfit and weapon kept", ButtonLooksMigration);
         Run("Colour scheme: generated USS is current", ThemeColorsUss);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);

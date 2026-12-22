@@ -98,7 +98,7 @@ namespace Lemrov.Unity.UI
 
         void TintSpotLoops(UnityEngine.Color tint)
         {
-            for (int i = 0; i < 2; i++) if (spotOn[i] != null) spotOn[i].Fx.Tint(tint);
+            for (int i = 0; i < 2; i++) if (spotOn[i] != null) spotOn[i].Fx.Tint(LayerTint(i, tint));
         }
     }
 }

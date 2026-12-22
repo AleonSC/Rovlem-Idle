@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Hewn oak title planks and rolled banner buttons (mockups/plank-ribbon)
+- Decision: build plank A (one hewn oak board, rough sawn ends, nails) and ribbon B (a banner whose ends curl into rolls, no tails) for every plank and ribbon in the game.
+- Why: not given. The owner asked for mockups of the plank title bar and the ribbon button, then picked "plank a ribbon b".
+- Rejected: planks B (iron-bound) and C (walnut guild sign, gold rim), ribbons A (folded satin, tails) and C (pointed pennant). Claude had suggested plank C with ribbon A.
+- Details (Claude's choice): sizes stay as they were (the mockup's ribbons were a little taller).
+
+## 2026-12-22: First Day plays out in scenes, dawn to night (mockups/first-day-living)
+- Decision: build the mockup: every step's dialog is set in its own place at its own hour, with Hale and you in it, one talk box, and a trail of nine pictures in place of "STEP 1 OF 9". The offer is at his camp at dawn, the farewell there at night under the tear, and the sidebar card shows the step's place. Words, goals and rewards unchanged.
+- Why: the owner asked for "a visual rework for the intro quest", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Sailing's backdrop redrawn in living light (mockups/sailing-backdrop)
 - Decision: the harbour and every voyage get a redrawn place of their own, with new vessels, pier and mirrored water; portrait shows each voyage's place. The moving clouds, sun and moon, casting off and the slide between places stay. With the setting off the same places show, held still, since the redrawn vessels wouldn't match the old scenes.
 - Why: the owner asked for "background art rework in living light style for sailing as well", then approved the mockup ("Build it in game").
@@ -29,6 +39,13 @@ Entry format:
 - Decision: build the mockup: the same world painted at 32 px a tile instead of 10. Points of interest are drawn as places, with a small corner sign while open and none once explored, and show only once their tile is charted. The ice wall and the sky keep their old art.
 - Why: the owner asked for "a more detailed version of the current cartography map", then approved the mockup ("Build detailed map").
 
+## 2026-12-22: Woodcutting's trees each get a fancy place, at 45%
+- Decision: build the 11 redrawn scenes behind the tree list (`mockups/tree-scenes-fancy`) as shown, at 45% strength
+  (option B: the cards' own frosted glass stays at 20%).
+- Why: the owner asked for the tree backgrounds to be made fancy; no reason given for the brightness (Claude had
+  recommended 45%, as 20% hid most of the new detail).
+- Rejected: keeping them at 20% (option A).
+
 ## 2026-12-22: A mastery outfit for level 99 in each skill (mockups/mastery-outfits)
 - Decision: build the mockup: 23 outfits, one per skill, free and unlocked at 99 (skills already there count). Look only. Colours are fixed except the skin, gold trim is the shared 99 mark, and the trade's tool is an extra weapon choice while the outfit is worn.
 - Why: the owner asked for "a character cosmetic for 99 in each skill as an unlock", "an outfit", then approved the mockup ("Build it in game").
@@ -45,6 +62,17 @@ Entry format:
 ## 2026-12-22: The Bank is a vault and the Shop a general store (mockups/bank-shop-living)
 - Decision: build both mockups: living light rooms behind the two pages, which keep their layouts. The bank's grid stands in an iron rack with gold and chests below it; the shop's tabs hang from an awning, its sections sit on shelves, and a counter runs along the bottom. Shown only with living light backdrops on.
 - Why: the owner asked for "nice backgrounds" for the bank and shop that "make sense and mostly keep their forms", then approved the mockup ("Build both in game").
+
+## 2026-12-22: Backgrounds are full scenes, and replace the skill backdrops (mockups/backgrounds)
+- Decision: build all 12 redrawn backgrounds. While one is worn, the pages' own backdrops (skills and the like) are off.
+- Why: the owner asked to "redo the background options", approved the mockup ("Build all 12"), and added "make it so selecting a background disabled skill backgrounds".
+- Details (Claude's choice): same names and prices, so owned ones carry over. It covers the Combat, Daily tasks, Quests, Bank, Shop, Trading Post and Reaper's Hall backdrops too; Plain stone brings them back. The work scenes and fights at the top of a page stay. Upright phones show a third of the scene. Previews in the shop are still pictures.
+
+## 2026-12-22: No button cosmetics; outfits and look weapons are bought
+- Decision: the ability to change how buttons look is removed. The character's outfits and weapons, free until now, become cosmetics sold for coins.
+- Why: not given ("can you remove the ability to change the button cosmetics?"; "add the current character outfits and weapons as purchasable cosmetics").
+- Details (Claude's choice): bought button looks are refunded at their price; the outfit and weapon worn now stay owned; the default outfit and weapon, empty hands and colours stay free; Gravecloth stays the Reaper's Hall's. Outfits 75K-300K, weapons 50K-250K.
+- With mastery outfits (added the same day): those stay free at level 99, with whatever they hold.
 
 ## 2026-12-22: Fletching's scene is one bowyer's workshop (mockups/fletch-strip)
 - Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.

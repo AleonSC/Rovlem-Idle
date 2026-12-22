@@ -26,10 +26,10 @@ namespace Lemrov
             return list;
         }
 
-        /// <summary>Whether an outfit can't be worn yet: a mastery one below 99, or Gravecloth until it is bought.</summary>
+        /// <summary>Whether a mastery outfit can't be worn yet: below 99. (The everyday ones are bought: Game.OwnsCosmetic.)</summary>
         public static bool Locked(GameState s, Outfit o)
         {
-            return (o.IsMastery && s.Level(o.SkillId) < Level) || ReaperHall.OutfitLocked(s, o.Id);
+            return o.IsMastery && s.Level(o.SkillId) < Level;
         }
 
         /// <summary>How many are unlocked.</summary>

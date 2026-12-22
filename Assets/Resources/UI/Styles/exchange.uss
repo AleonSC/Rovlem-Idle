@@ -70,7 +70,7 @@
 .portrait .menu-window .profile-box { flex-direction: column; align-items: stretch; }
 .portrait .menu-window .profile-menu { margin-top: 8px; }
 .portrait .menu-window .profile-menu-btns .btn { flex-grow: 1; flex-basis: 0; height: 36px; margin: 0 0 0 6px; }
-.portrait .menu-window .profile-menu-btns .btn:first-child { margin-left: 0; }
+.portrait .menu-window .profile-menu-btns .btn.first { margin-left: 0; }
 
 /* More: tiles the size of the ☰ menu's, centred and wrapping (BuildSidebar). */
 .more-sheet .nav-grid { justify-content: center; }
@@ -190,10 +190,9 @@
     width: 210px; flex-shrink: 1; flex-direction: row; align-items: center; justify-content: flex-start;
     margin: 0 10px 0 0; padding: 8px 14px; min-height: 52px; border-width: 1px; border-radius: 0;
     background-color: var(--panel-2); border-color: var(--border); color: var(--text);
-    /* The gradient; slices 0 undo a button cosmetic's 9-slice. */
+    /* The gradient. */
     background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--panel-3);
-    -unity-slice-left: 0; -unity-slice-top: 0; -unity-slice-right: 0; -unity-slice-bottom: 0;
 }
 .app .btn.tab.shop-tab.last { margin-right: 0; }
 .app .btn.tab.shop-tab:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
@@ -380,7 +379,7 @@
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
 }
 .sell-stat { flex-grow: 1; flex-basis: 0; align-items: center; padding: 6px 0; border-left-width: 1px; border-color: var(--border); }
-.sell-stat:first-child { border-left-width: 0; }
+.sell-stat.first { border-left-width: 0; }
 .sell-stat-label { font-size: 9px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); }
 .sell-stat-value { font-size: 14px; -unity-font-style: bold; color: var(--text); }
 .sell-amount-title { align-self: stretch; margin: 14px 0 6px 0; }
@@ -403,7 +402,7 @@
 .app .btn.btn-small.sell-quick-btn {
     flex-grow: 1; flex-basis: 0; height: 28px; min-width: 0; margin: 0 0 0 5px; padding: 0; border-radius: 0; font-size: 12px;
 }
-.app .btn.btn-small.sell-quick-btn:first-child { margin-left: 0; }
+.app .btn.btn-small.sell-quick-btn.first { margin-left: 0; }
 .sell-card-spacer { flex-grow: 1; }
 .sell-card-foot { align-self: stretch; padding-top: 14px; align-items: center; }
 .app .btn.btn-danger.sell-go { align-self: stretch; height: 42px; margin: 0; border-radius: 0; font-size: 15px; -unity-font-style: bold; letter-spacing: 1.5px; }
@@ -510,7 +509,9 @@
 .shop-cosmetic .frame-swatch-line { height: 4px; margin-bottom: 5px; }
 .shop-cosmetic .bg-swatch { width: 100%; height: 56px; border-radius: 0; }
 .shop-cosmetic .cursor-swatch { width: 40px; height: 40px; }
-.shop-cosmetic .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 8px; font-size: 11px; }
+.shop-cosmetic .cosmetic-look { height: 108px; }
+.shop-cosmetic .look-swatch { width: 96px; height: 96px; }
+.shop-cosmetic .look-swatch.weapon { width: 64px; height: 64px; }
 .shop-cosmetic-tag { align-self: center; margin: 4px 0; }
 
 /* Landscape Upgrades: the groups are open columns side by side (ShopPanel.GroupColumn; upgrade-body gets .shop-columns,
