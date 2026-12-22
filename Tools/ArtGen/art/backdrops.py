@@ -41,6 +41,7 @@ from . import cook_strip
 from . import craft_strip
 from . import fletch_strip
 from . import forge_strip
+from . import build_strip
 from . import sail_strip
 from . import farm_strip
 from . import menu_scene
@@ -323,11 +324,11 @@ def backdrops():
     farm_strip.build()
     style_fx.update(mine_strip.fx())  # Mining's work scene (MineStrip.cs): what moves in it; its stills go in Art/MineStrip
     # and each chore's place along it (WorkScene.cs), Woodcutting's (a forest per tree), Fishing's (a water per spot),
-    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Crafting's, Fletching's, Smithing's, Cooking's and Inscription's (a workshop each, one forge, one kitchen, one library, a job per look), Herblore's (six places its potions share), Sailing's (a sea, deck or quay per job), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs) and Arcana's (a place per well, a laboratory for alchemy)
+    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Crafting's, Fletching's, Smithing's, Cooking's and Inscription's (a workshop each, one forge, one kitchen, one library, a job per look), Herblore's (six places its potions share), Construction's (one yard, a place per stage of the house), Sailing's (a sea, deck or quay per job), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs) and Arcana's (a place per well, a laboratory for alchemy)
     for made in jobs.run([(pen_strip.fx,)] + [(m.fx, (one,)) for m, ids in (
             (farm_chores, farm_chores.PLACES), (wood_strip, wood_strip.TREES), (fish_strip, fish_strip.SPOTS),
             (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES),
-            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES)) for one in ids]):
+            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (build_strip, build_strip.PLACES), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES)) for one in ids]):
         style_fx.update(made)
     menu_scene.build()  # The title screen (MenuScene.cs): what goes over each place (its view is taller), and what's in front
     menu_scene.tops(style_fx)

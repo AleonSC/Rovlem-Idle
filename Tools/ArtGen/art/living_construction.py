@@ -1,6 +1,6 @@
 """Construction in "living light", built up as you level (mockups/construction-living): the shack you learned the
 skill at, in ruins at level 1, rebuilt stage by stage until it stands as a manor at 99 (STAGES: the level each stage
-starts at; keep SkillPanel.Living's ConstructionStages the same). Each stage drawn unlit and lit per pixel by a low
+starts at; keep Core's Home.BuildStages the same). Each stage drawn unlit and lit per pixel by a low
 golden-hour sun, ordered-dithered per channel (11 levels), as one 4 s loop, wide (432x150) and tall (144x256):
 backdrops.py writes "construction_living_s<k>" and "..._portrait", and only the stage you are at loads.
 

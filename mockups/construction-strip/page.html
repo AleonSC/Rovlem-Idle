@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construction Yard Strip</title>
+<meta name="claude:search" content="Lemrov construction work scene mockup: one living builder's yard, six kinds of work, your house growing with the level">
+<style>
+:root{color-scheme:dark;--bg:#12100d;--panel:#1c1815;--line:#5a4b3c;--gold:#dcae55;--ink:#efe6d6;--dim:#a89a86}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:1294px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 14px;color:var(--gold);text-wrap:balance}
+.frame{width:max-content;max-width:100%;margin:0 auto;border:1px solid #d9ad55;padding:2px;background:var(--panel)}
+.frame canvas{display:block;border:1px solid var(--line);image-rendering:pixelated;margin:2px}
+.bars{display:grid;gap:14px;margin-top:20px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;font-size:13px;color:var(--dim);margin-bottom:6px}
+.set{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px/1 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+button:hover{border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b140a}
+button i{width:16px;height:16px;image-rendering:pixelated;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:14px 32px}
+</style></head><body><main>
+<h1>Construction: one builder's yard, your house going up</h1>
+<div class="frame"><canvas id="c" role="img" aria-label="The construction strip, moving"></canvas></div>
+<div class="bars">
+<fieldset><legend>Recipe</legend><div class="set" id="job"></div></fieldset>
+<fieldset><legend>Construction level (your house)</legend><div class="set" id="stage"></div></fieldset>
+<div class="row">
+<fieldset><legend>Time of day</legend><div class="set" id="look"></div></fieldset>
+<fieldset><legend>Builders</legend><div class="set" id="crew"></div></fieldset>
+<fieldset id="wf"><legend>Screen</legend><div class="set" id="wide"></div></fieldset>
+<fieldset><legend>Motion</legend><div class="set"><button id="play">Pause</button></div></fieldset>
+</div></div></main>
+<script>
+const D=/*DATA*/null, S={job:5,stage:4,look:"day",crew:1,wide:1};
+const cv=document.getElementById("c"),g=cv.getContext("2d"),I={},T={};
+const RW=420,X0=270,H=144,CW=112,WHO=5;
+let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,clock=0,last=0;
+const secs=()=>D.jobs[S.job][1];
+const restart=()=>{clock=secs()*2.45};
+function img(k,u){if(!I[k]){const i=I[k]=new Image;i.onload=()=>{i.ok=1;draw()};i.src=u}return I[k].ok?I[k]:null}
+function group(id,opts){const el=document.getElementById(id);
+  for(const [v,label,icon] of opts){const b=document.createElement("button");b.dataset.v=v;
+    if(icon!=null){const i=document.createElement("i");i.style.background=`url(${D.icon}) -${icon*16}px 0`;b.append(i)}
+    b.append(label);b.onclick=()=>{S[id]=typeof S[id]=="number"?+v:v;if(id=="job")restart();mark();draw()};el.append(b)}}
+function mark(){for(const id in S)for(const b of document.getElementById(id).children)b.setAttribute("aria-pressed",b.dataset.v==String(S[id]));
+  document.getElementById("play").textContent=playing?"Pause":"Play"}
+group("job",D.jobs.map((r,i)=>[i,r[0],i]));
+group("stage",D.levels.map((v,i)=>[i,String(v)]));
+group("look",[["dawn","Dawn"],["day","Day"],["dusk","Dusk"],["night","Night"]]);
+group("crew",[1,2,3,4,5].map(n=>[n,n==1?"Just you":String(n)]));
+group("wide",[[1,"Desktop"],[0,"Phone"]]);
+document.getElementById("play").onclick=()=>{playing=!playing;mark()};
+function tinted(im){const k=S.job+S.look;if(T.k==k)return T.o;
+  const o=document.createElement("canvas");o.width=im.width;o.height=im.height;const x=o.getContext("2d");
+  x.drawImage(im,0,0);x.globalCompositeOperation="multiply";x.fillStyle=`rgb(${D.tint[S.look]})`;x.fillRect(0,0,o.width,o.height);
+  x.globalCompositeOperation="destination-in";x.drawImage(im,0,0);T.k=k;return T.o=o}
+function size(){const room=document.querySelector("main").clientWidth-32-10;
+  document.getElementById("wf").hidden=room<700;
+  const w=(room<700||!S.wide)?Math.min(374,room):Math.min(1250,room);
+  if(cv.width!=w){cv.width=w;cv.height=H}return w}
+function draw(){const w=size(),phone=w<700,[name,sec,u,n,rows,light]=D.jobs[S.job],icon=img("icon",D.icon);
+  const yk=S.stage+S.look,bg=img(yk,D.yards[yk]),im=img("j"+S.job,u);if(!bg||!im||!icon)return;
+  g.imageSmoothingEnabled=false;
+  const f=Math.floor(clock*6)%24;
+  g.drawImage(bg,f%6*RW,Math.floor(f/6)*48,RW,48,Math.floor(w/6)*3-(480-X0)*3,0,RW*3,H);
+  const pad=phone?4:12,ww=w-2*pad,more=phone&&S.crew>2?S.crew-2:0,sc=[3];while(sc.length<S.crew-more)sc.push(2);
+  const un=phone&&S.crew>1?70:92,gap=(ww-sc.reduce((a,b)=>a+un*b,0))/(sc.length+1),lit=tinted(im);let x=gap;
+  const all=sc.map((z,i)=>{const at=clock+i*1.63*sec,since=at%sec,o={z,i,X:Math.floor(pad+x),fl:H-(i?26:18),k:Math.min(n-1,Math.floor(since*12)),p:since/sec,since,cuts:Math.floor(at/sec)};x+=un*z+gap;return o});
+  if(light)for(const o of all){const q=light[o.k];if(!q)continue;
+    const cx=o.X+53*o.z,cy=o.fl-17*o.z,r=46*o.z,a=q*(.25+D.sky[S.look]*.55)*.8,G=g.createRadialGradient(cx,cy,0,cx,cy,r);
+    for(let s=0;s<=8;s++)G.addColorStop(s/8,`rgba(255,150,60,${a*(1-s/8)**2})`);
+    g.globalCompositeOperation="lighter";g.fillStyle=G;g.fillRect(cx-r,cy-r,2*r,2*r);g.globalCompositeOperation="source-over"}
+  for(const {z,i,X,fl,k,p,since,cuts} of all){
+    const al=(s,cx,cy)=>g.drawImage(s,cx*CW,cy*48,CW,48,X-12*z,fl-48*z,CW*z,48*z);
+    const fly=since<.5,full=un==92;
+    if(full)al(lit,(cuts-1)%5+(fly?0:1),rows*(WHO+1));
+    al(lit,k%12,i*rows+Math.floor(k/12));al(im,k%12,WHO*rows+Math.floor(k/12));
+    if(i){const step=un*z+gap-32*(z-2),pw=Math.floor(Math.min(72,step-4)),px=X+32*z-(pw>>1),y=fl-4;
+      g.fillStyle="#8a6a2c";g.fillRect(px,y,pw,20);g.fillStyle="#0d0b09";g.fillRect(px+1,y+1,pw-2,18);
+      g.fillStyle="#6e582d";g.fillRect(px+1,y+1,Math.floor((pw-2)*p),18);g.drawImage(icon,S.job*16,0,16,16,px+(pw>>1)-8,y+2,16,16)}}
+  if(!phone||more){const tx=more?`+${more} WORKERS`:name.toUpperCase();g.font="700 11px Inter,system-ui,sans-serif";
+    const tw=Math.ceil(g.measureText(tx).width)+(more?20:34),x1=w-(phone?8:54),y=phone?8:16,a=x1-tw;
+    g.fillStyle="#8a6a2c";g.fillRect(a,y,tw,25);g.fillStyle="#0d0b09";g.fillRect(a+1,y+1,tw-2,23);
+    const q=a+(more?-1:13);if(!more){g.fillStyle="#d9ad55";g.beginPath();g.moveTo(q-4,y+12.5);g.lineTo(q,y+8.5);g.lineTo(q+4,y+12.5);g.lineTo(q,y+16.5);g.fill()}
+    g.fillStyle="#f3cd75";g.textBaseline="middle";g.fillText(tx,q+11,y+13)}
+}
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing){clock+=dt;draw()}requestAnimationFrame(tick)}
+restart();mark();draw();requestAnimationFrame(tick);addEventListener("resize",draw);
+</script></body></html>

@@ -60,6 +60,9 @@ namespace Lemrov.Unity.UI
     /// at a furnace and are poured, gear is beaten out on an anvil; the hands' loop changes with the part of the work.
     /// Cooking is the same in its one kitchen (mockups/cook-strip, art/cook_strip.py, cook_station.py), at five stations: the food cooks
     /// over the action, the dish hops onto the serving table, and a burnt one goes up in smoke ("cook_burnt") and isn't served.
+    /// And Construction (mockups/construction-strip, art/build_strip.py, build_bench.py) in its one yard, your house going up behind at the
+    /// stages of <see cref="Home.BuildStages"/>: planks are sawn, bricks moulded, glass rolled, furniture framed and boarded, hearths laid,
+    /// pictures painted, and what's done piles up or is loaded on a hand cart ("_creel"); a repair has no pile, only a flourish ("_burst").
     /// And Devotion (mockups/devotion-strip, art/shrine_strip.py, rite_poses.py), at your patron god's shrine whatever is burned: a rite of
     /// five goes ("&lt;node&gt;_job", with the hands), its fire, offering and the god's answer on their own layers (<see cref="RiteFx"/>).
     ///
@@ -132,9 +135,9 @@ namespace Lemrov.Unity.UI
             public AnimSprite Creel;
             /// <summary>Devotion: the fire, the offering and the god's answer (null elsewhere).</summary>
             public RiteFx Rite;
-            /// <summary>Crafting, Smithing, Cooking, Inscription: seconds into the hands' loop.</summary>
+            /// <summary>Crafting, Smithing, Cooking, Inscription, Construction: seconds into the hands' loop.</summary>
             public float Stroke;
-            /// <summary>Thieving: no cover or sack; Crafting, Smithing, Inscription: no crate or case; Herblore: no potion rack; Fletching: no rack or barrel. There's no room for them (a crowded phone).</summary>
+            /// <summary>Thieving: no cover or sack; Crafting, Smithing, Inscription: no crate or case; Herblore: no potion rack; Fletching: no rack or barrel; Construction: no pile or cart. There's no room for them (a crowded phone).</summary>
             public bool Bare;
             /// <summary>Herblore: the brew and its light, and the fire and what bubbles up, over the worker; and the empty rack
             /// (its potions are the Creel). Inscription: Glow is the spell over the scribe. Null elsewhere.</summary>
@@ -189,8 +192,8 @@ namespace Lemrov.Unity.UI
         internal const float CookEmpty = 0.35f;
         bool Craft { get { return strip != null && workClip != null && node != null && IsCraft(node); } }
         /// <summary>Whether a node is worked by the clock with its piece in <see cref="CraftParts"/> parts and a crate beside it: at
-        /// Crafting's bench, in Smithing's forge, over Inscription's altar, or in Cooking's kitchen.</summary>
-        internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal) || IsForge(n) || IsScribe(n) || IsCook(n); }
+        /// Crafting's bench, in Smithing's forge, over Inscription's altar, in Cooking's kitchen, or in Construction's yard.</summary>
+        internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal) || IsForge(n) || IsScribe(n) || IsCook(n) || IsBuild(n); }
         static bool IsForge(NodeDef n) { return n.Id.StartsWith("smelt_", StringComparison.Ordinal) || n.Id.StartsWith("smith_", StringComparison.Ordinal); }
         /// <summary>Whether a node is worked over Inscription's altar (scribe_altar.py).</summary>
         internal static bool IsScribe(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("scribe_", StringComparison.Ordinal); }
@@ -200,6 +203,11 @@ namespace Lemrov.Unity.UI
         bool Scribe { get { return spellClip != null; } }
         /// <summary>Whether a node is cooked at one of the kitchen's stations (Cooking's strip).</summary>
         internal static bool IsCook(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("cook_", StringComparison.Ordinal); }
+        /// <summary>Whether a node is worked in the builder's yard (Construction's strip). Its pile or cart is wider than a crate: a lane needs
+        /// BuildRoom units for it, and when they don't all fit, nobody has one (build_bench.py PILE, at CraftCrateAt).</summary>
+        internal static bool IsBuild(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("build_", StringComparison.Ordinal); }
+        const int BuildRoom = 94;
+        bool Build { get { return strip != null && workClip != null && node != null && IsBuild(node); } }
         /// <summary>Whether a node is worked at the bowyer's bench (Fletching's strip). Its rack stands where Crafting's crate does; a
         /// finished piece's flight starts FletchHopAt units into the worker's frame, and FletchRoom holds it all (fletch_bench.py HOP_AT).</summary>
         internal static bool IsFletch(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("fletch_", StringComparison.Ordinal); }
@@ -225,6 +233,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Devotion's strip: a pyre or an incense.</summary>
         bool Rite { get { return strip != null && jobClip != null && RiteFx.Is(node); } }
         string shrine; // the god whose shrine is shown
+        int house; // the stage of the house behind Construction's yard
         /// <summary>A lane's width in units: a job and a potion rack are wider than other targets, and get the room when there is some.</summary>
         int laneUnits = LaneUnits;
 
@@ -248,8 +257,8 @@ namespace Lemrov.Unity.UI
         /// <summary>A plant's toss: where its frame starts in the worker's, and its size (forage_plants.py TOSS, TALL); and
         /// the plant's right edge, in units.</summary>
         internal const int TossAt = -24, TossPx = 96, PlantRight = 74;
-        /// <summary>Plants that give their own light: the hour's tint only half reaches them (forage_plants.py GLOW).</summary>
-        static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade" };
+        /// <summary>Plants, and molten glass, that give their own light: the hour's tint only half reaches them (forage_plants.py GLOW).</summary>
+        static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade", "build_window_pane" };
         /// <summary>The hour's tint on what's worked (a spell's gives its own light too).</summary>
         internal static Color TargetTint(NodeDef n, Color hour) { return Glowing.Contains(n.Id) || n.SkillId == Wells.SkillId ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
         /// <summary>The shown node is a plant to pick: as tall as a tree's, with a basket to toss it into.</summary>
@@ -306,7 +315,7 @@ namespace Lemrov.Unity.UI
             Available = bg != null && verb != null && Clip.Load("player_" + verb) != null && FirstNodeWithArt() != null;
             if (!Available) return;
 
-            if (skill.HasPlots || FarmStripSky.HasLand(LandId(FirstNodeWithArt(), null)))
+            if (skill.HasPlots || FarmStripSky.HasLand(LandId(FirstNodeWithArt(), null, 0)))
             {
                 var back = Ui.Div("scene-daynight");
                 back.pickingMode = PickingMode.Ignore;
@@ -386,10 +395,11 @@ namespace Lemrov.Unity.UI
             game.ActiveClicked -= OnActiveClicked;
         }
 
-        /// <summary>Strip mode: a node's own place behind the scene; Devotion's is the patron god's (null: no patron yet).</summary>
-        internal static string LandId(NodeDef n, string patron)
+        /// <summary>Strip mode: a node's own place behind the scene; Devotion's is the patron god's (null: no patron yet), Construction's
+        /// the yard with the house at this stage (Home.BuildStage).</summary>
+        internal static string LandId(NodeDef n, string patron, int house)
         {
-            return IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsForge(n) ? FarmStripSky.Forge : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none") : "farmstrip_" + n.Id;
+            return IsBuild(n) ? "farmstrip_yard" + house : IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsForge(n) ? FarmStripSky.Forge : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none") : "farmstrip_" + n.Id;
         }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
@@ -681,7 +691,7 @@ namespace Lemrov.Unity.UI
             if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", false);
         }
 
-        /// <summary>Thieving's sack, Crafting's and Smithing's crate, Cooking's table, Herblore's or Fletching's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
+        /// <summary>Thieving's sack, Crafting's and Smithing's crate, Cooking's table, Construction's pile, Herblore's or Fletching's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
         void PlaceExtra(Lane l, AnimSprite s, Clip clip, int ownAt)
         {
             bool own = (Theft || Craft || Brew || Fletch) && clip != null;
@@ -815,7 +825,7 @@ namespace Lemrov.Unity.UI
             }
             ShowLanes(shown.Count);
             int n = shown.Count;
-            int room = Skiff ? SkiffRoom : jobClip != null ? JobRoom(node) : Brew ? RackRoom : 0;
+            int room = Skiff ? SkiffRoom : jobClip != null ? JobRoom(node) : Brew ? RackRoom : Build ? BuildRoom : 0;
             if (room > 0)
             {
                 foreach (var l in shown) total += room * l.Scale;
@@ -834,7 +844,8 @@ namespace Lemrov.Unity.UI
                 {
                     float step = n == 1 ? w : LaneWidth(l) + gap - PlateMiddle * (l.Scale - HelperScale);
                     PlacePlate(l, step);
-                    bool bare = l != lanes[0] && ((Theft || Craft || Fletch) && step < TheftCrowded || Brew && laneUnits < RackRoom);
+                    bool bare = Build ? n > 1 && laneUnits < BuildRoom
+                        : l != lanes[0] && ((Theft || Craft || Fletch) && step < TheftCrowded || Brew && laneUnits < RackRoom);
                     if (bare != l.Bare) { l.Bare = bare; FillCreel(l); }
                 }
                 if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", Theft && x >= TheftPetRoom);
@@ -998,6 +1009,7 @@ namespace Lemrov.Unity.UI
         {
             if (l.BarIcon == null || node == null) return;
             if (node.Outputs.Count > 0) Art.Set(l.BarIcon, Art.Item(node.Outputs[0].ItemId));
+            else if (node.Repair > 0) Art.Set(l.BarIcon, Art.Node(node));
             else if (node.Inputs.Count > 0) Art.Set(l.BarIcon, Art.Item(node.Inputs[0].ItemId)); // a well makes no item: the glyph it takes
         }
 
@@ -1184,7 +1196,7 @@ namespace Lemrov.Unity.UI
             l.Burst.Play(clip, TargetHitFps, false, l.BurstDone);
         }
 
-        /// <summary>Fishing, Foraging, Thieving, Crafting, Smithing, Fletching, Cooking, Inscription and Herblore: the catches, picks, hauls, pieces, dishes or potions so far in the creel, basket, sack, crate, table, case or rack, five to a load (then a fresh one).</summary>
+        /// <summary>Fishing, Foraging, Thieving, Crafting, Smithing, Fletching, Cooking, Construction, Inscription and Herblore: the catches, picks, hauls, pieces, dishes or potions so far in the creel, basket, sack, crate, table, case or rack, five to a load (then a fresh one).</summary>
         void FillCreel(Lane l)
         {
             if (l.Creel == null) return;
@@ -1254,17 +1266,27 @@ namespace Lemrov.Unity.UI
         {
             if (!RiteFx.Is(node) || game.State.Patron == shrine) return;
             shrine = game.State.Patron;
-            strip.ShowLand(LandId(node, shrine));
+            strip.ShowLand(LandId(node, shrine, house));
             foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); if (l.Rite != null) l.Rite.Show(node, shrine); }
+        }
+
+        /// <summary>Construction: a level that takes the house to its next stage.</summary>
+        void SyncHouse()
+        {
+            if (!IsBuild(node)) return;
+            int now = Home.BuildStage(game.State.Level(skill.Id));
+            if (now == house) return;
+            house = now;
+            strip.ShowLand(LandId(node, shrine, house));
         }
 
         /// <summary>Crafting, Smithing: the hands' frame this many seconds into their loop.</summary>
         internal static int CraftHand(float seconds) { return (int)(seconds * CraftFps) % CraftSteps; }
 
-        /// <summary>The worker's frame: a crafter's hands are one loop, a smith's a loop per part of the work.</summary>
+        /// <summary>The worker's frame: a crafter's hands are one loop, a smith's or builder's a loop per part of the work.</summary>
         internal static int CraftWorker(Clip clip, double progress, int hand) { return clip.Count > CraftSteps ? CraftPart(clip, progress, hand) : hand; }
 
-        /// <summary>Crafting, Smithing, Inscription: the piece's frame at this progress; clay, a furnace and the altar have a few per part, moving with the hands.</summary>
+        /// <summary>Crafting, Smithing, Inscription, Construction: the piece's frame at this progress; clay, a furnace, the altar, glass and paint have a few per part, moving with the hands.</summary>
         internal static int CraftPart(Clip clip, double progress, int hand)
         {
             int spin = Math.Max(1, clip.Count / CraftParts), part = Math.Max(0, Math.Min(CraftParts - 1, (int)(progress * CraftParts)));
@@ -1428,13 +1450,14 @@ namespace Lemrov.Unity.UI
                     tallClip = Clip.Load(node.Id + "_tall");
                     creelClip = Clip.Load(node.Id + "_creel");
                     shrine = game.State.Patron;
-                    strip.ShowLand(LandId(node, shrine));
+                    house = Home.BuildStage(game.State.Level(skill.Id));
+                    strip.ShowLand(LandId(node, shrine, house));
                     Ui.SetText(caption, node.Name.ToUpperInvariant());
                 }
                 tintedSprites = -1; // a glowing plant takes less of the hour's tint
                 foreach (var l in lanes) { l.Logs = l.Kept = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); FillCreel(l); if (l.Rite != null) l.Rite.Show(node, shrine); }
             }
-            else if (strip != null) SyncShrine();
+            else if (strip != null) { SyncShrine(); SyncHouse(); }
             if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
             if (working != (active != null || fm))
             {

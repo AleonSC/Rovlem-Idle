@@ -276,21 +276,13 @@ namespace Lemrov.Unity.UI
             if (brewTallEl != null) { brewTallEl.style.opacity = k; Ui.Show(brewTallEl, k > 0f); }
         }
 
-        /// <summary>Construction's site is built up as you level (ArtGen living_construction.py STAGES: keep the same):
-        /// a loop per stage, "construction_living_s&lt;k&gt;".</summary>
-        static readonly int[] ConstructionStages = { 1, 10, 20, 35, 50, 65, 80, 99 };
-        /// <summary>Which of the skill's loops shows (null: it has one): Construction's stage ("s&lt;k&gt;"), Devotion's
+        /// <summary>Which of the skill's loops shows (null: it has one): Construction's stage (Home.BuildStage, "s&lt;k&gt;"), Devotion's
         /// patron (a god id, "none" without one: living_devotion.py).</summary>
         string livingVariant;
 
         string LivingVariantNow()
         {
-            if (skill.Id == "construction")
-            {
-                int level = game.State.Level(skill.Id), k = 0;
-                for (int i = 0; i < ConstructionStages.Length; i++) if (level >= ConstructionStages[i]) k = i;
-                return "s" + k;
-            }
+            if (skill.Id == Home.SkillId) return "s" + Home.BuildStage(game.State.Level(skill.Id));
             if (skill.Id == Devotion.SkillId)
             {
                 string id = BackdropId(); // "devotion" or "devotion_<god>"

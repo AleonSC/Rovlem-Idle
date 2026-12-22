@@ -22,6 +22,11 @@ Entry format:
 - Details (Claude's choice): the still tent (setting off) and each plant's own place are unchanged, and the tent takes half
   the hour's tint, as the trees' places do, since it has a sunset of its own.
 
+## 2026-12-22: Construction's scene is one living builder's yard (mockups/construction-strip)
+- Decision: build the mockup: one open-air yard for every recipe, following the time of day, with the player's own house going up behind at the skill backdrop's eight levels. Six kinds of work, every piece made from the item's own sprite, a pile or hand cart that fills over five.
+- Why: the owner asked for "a rework of the construction animation bar that matches the new live light standard", then approved the mockup ("Build it in game").
+- Details (Claude's choice): low pieces are built on a table, so one hammer motion fits every size. The Potted Fern is potted (with the bricks' motion) and the Red Rug is dyed on an easel. On a phone with a crew nobody has a pile, for want of room.
+
 ## 2026-12-22: Woodcutting's own forest as detailed as its trees' places
 - Decision: the living light forest behind the tree list (shown while you chop nothing) is redrawn to the detail of the 11
   tree places below, and the great oak's foot is redrawn as part of its trunk.
