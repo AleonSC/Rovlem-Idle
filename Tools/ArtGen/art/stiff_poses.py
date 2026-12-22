@@ -70,18 +70,18 @@ def _censer(i):
 
 
 def pose(verb, i, body, look, steel, bob=0, idle=False):
-    skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
-    body = arms.nearer(body, cloth, NEARER.get(verb, 0))
+    skin = hexc(look["skin"])
+    body = arms.nearer(body, NEARER.get(verb, 0))
     if idle:
         i = IDLE_ROD if verb == "fish" else 0
 
     def arm(c, h, far=False):
         sx, sy = _n((SHOULDER[0], SHOULDER[1] + bob))
-        arms.arm(c, [(sx, sy), _n(h)], skin, cloth, far=far)
+        arms.arm(c, [(sx, sy), _n(h)], skin, far=far)
 
     def hand(c, h, far=False):
         x, y = _n(h)
-        arms.hand(c, x, y, skin, cloth, far)
+        arms.hand(c, x, y, skin, far)
 
     def seg(c, pts, col, w):
         c.line([_n(p) for p in pts], col, w)

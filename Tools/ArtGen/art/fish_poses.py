@@ -68,19 +68,9 @@ def _outlined(fn):
     return outline(im)
 
 
-def _hand(im, x, y, skin, cloth, sx=17, sy=29):
-    if arms.floats(cloth):  # the player: only the hand
-        px = arms.hand_pixels(round(x), round(y), skin, way=(x - sx, y - sy))
-        im.alpha_composite(_outlined(lambda d: [d.point(q, fill=c) for q, c in px.items()]))
-        return
-    along = lambda t: (sx + (x - sx) * t, sy + (y - sy) * t)
-
-    def draw(d):
-        d.line((sx, sy, x, y), fill=skin, width=2)
-        d.line((sx, sy) + along(.70), fill=cloth, width=3)
-        d.line(along(.58) + along(.70), fill=arms.tone((cloth, .6)), width=3)
-        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=skin)
-    im.alpha_composite(_outlined(draw))
+def _hand(im, x, y, skin, sx=17, sy=29):
+    px = arms.hand_pixels(round(x), round(y), skin, way=(x - sx, y - sy))
+    im.alpha_composite(_outlined(lambda d: [d.point(q, fill=c) for q, c in px.items()]))
 
 
 def _rod(im, f, steel):
@@ -96,7 +86,7 @@ def _rod(im, f, steel):
     im.alpha_composite(_outlined(draw))
 
 
-def worker(verb, f, body, skin, cloth, steel, bob=0, idle=False):
+def worker(verb, f, body, skin, steel, bob=0, idle=False):
     """One 48 px frame. body(dy): the worker without arms, dy px lower."""
     im = Image.new("RGBA", (CW, 48))
     if verb != VERBS[0]:
@@ -106,7 +96,7 @@ def worker(verb, f, body, skin, cloth, steel, bob=0, idle=False):
         d.line((*hands[0], 24, 44), fill=ROPE)
         d.line((21, 45, 27, 45), fill=ROPE)
         for x, y in hands:
-            _hand(im, x, y + (bob if idle else 0), skin, cloth)
+            _hand(im, x, y + (bob if idle else 0), skin)
         return im.crop((0, 0, 48, 48))
     if idle:  # reeled in, the float hanging off the tip
         f = RECOVER + 1
@@ -116,7 +106,7 @@ def worker(verb, f, body, skin, cloth, steel, bob=0, idle=False):
         ImageDraw.Draw(im).line((*tip, tip[0], tip[1] + 6), fill=LINE)
         _float(ImageDraw.Draw(im), tip[0], tip[1] + 9)
     _rod(im, f, steel)
-    _hand(im, *points(f)[1], skin, cloth)
+    _hand(im, *points(f)[1], skin)
     return im.crop((0, 0, 48, 48))
 
 
