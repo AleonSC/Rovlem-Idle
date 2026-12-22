@@ -362,6 +362,8 @@ namespace UnityEditor
     public enum TextureImporterCompression { Uncompressed, Compressed, CompressedHQ, CompressedLQ }
     public enum TextureImporterNPOTScale { None, ToNearest, ToLarger, ToSmaller }
     public enum TextureImporterMipFilter { BoxFilter, KaiserFilter }
+    public enum TextureImporterFormat { Automatic = -1, ASTC_4x4 = 48 }
+    public sealed class TextureImporterPlatformSettings { public string name; public bool overridden; public int maxTextureSize; public TextureImporterFormat format; }
     public class TextureImporter : AssetImporter
     {
         public TextureImporterType textureType;
@@ -371,6 +373,7 @@ namespace UnityEditor
         public UnityEngine.TextureWrapMode wrapMode;
         public TextureImporterNPOTScale npotScale;
         public TextureImporterMipFilter mipmapFilter;
+        public void SetPlatformTextureSettings(TextureImporterPlatformSettings platformSettings) { }
     }
     public struct AudioImporterSampleSettings { public UnityEngine.AudioClipLoadType loadType; }
     public class AudioImporter : AssetImporter { public AudioImporterSampleSettings defaultSampleSettings; }

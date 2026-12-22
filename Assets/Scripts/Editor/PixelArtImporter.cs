@@ -5,14 +5,24 @@ namespace Lemrov.EditorTools
 {
     /// <summary>
     /// Imports everything under Assets/Resources/Art as crisp pixel art: point filter, no compression,
-    /// no mipmaps; the player's sprites and their outfit copies are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight). Art/Cursors are imported as cursors (hardware cursor textures). Bump GetVersion() after
+    /// no mipmaps (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites and their outfit copies are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight). Art/Cursors are imported as cursors (hardware cursor textures). Bump GetVersion() after
     /// changing these settings to reimport the art.
     /// </summary>
     public sealed class PixelArtImporter : AssetPostprocessor
     {
         const string Folder = "Assets/Resources/Art/";
 
-        public override uint GetVersion() { return 6; }
+        public override uint GetVersion() { return 7; }
+
+        /// <summary>The living light and combat style loops, which show at 20-45% strength: ASTC 4x4 takes a quarter of the
+        /// memory (12 MB a sheet to 3) and its small colour shifts don't show there. Not the loops shown at full strength:
+        /// the fight bars and the Daily tasks' hall. A new full-strength "living_" loop must be left out here too.</summary>
+        static bool DimmedLoop(string path)
+        {
+            const string Fx = Folder + "BackdropFx/";
+            return (path.StartsWith(Fx + "living_") || path.StartsWith(Fx + "style_"))
+                && !path.StartsWith(Fx + "living_combat_bar_") && !path.StartsWith(Fx + "living_daily_");
+        }
 
         void OnPreprocessTexture()
         {
@@ -25,6 +35,12 @@ namespace Lemrov.EditorTools
             ti.alphaIsTransparency = true;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.npotScale = TextureImporterNPOTScale.None;
+            if (DimmedLoop(assetPath))
+                foreach (var phone in new[] { "Android", "iPhone" }) // "iPhone" is Unity's name for iOS here
+                    ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+                    {
+                        name = phone, overridden = true, maxTextureSize = 2048, format = TextureImporterFormat.ASTC_4x4,
+                    });
             // The "LEMROV." title is saved pre-upscaled 8x (Tools/ArtGen title_art): smooth filtering + mipmaps keep its
             // pixels even at the UI's fractional screen scales, where point filtering makes them jagged.
             if (assetPath.StartsWith(Folder + "Ui/title_"))

@@ -337,10 +337,11 @@ def _boxes(moving):
     return out
 
 
-def fx():
-    """Spec name -> its BackdropFx loops, as farm_strip.fx()."""
+def fx(ids):
+    """Spec name -> its BackdropFx loops, as farm_strip.fx(), for these ids (backdrops.py draws one per job)."""
     out = {}
-    for node, (_, _, spot) in PLACES.items():
+    for node in ids:
+        spot = PLACES[node][2]
         land = fs.land(*spot)
         for look in fs.LOOKS:
             frames = [_frame(node, land, look, i / N) for i in range(N)]

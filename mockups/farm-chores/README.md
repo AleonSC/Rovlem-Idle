@@ -18,3 +18,4 @@ plot strip; they stand still here. Render: `python3 make.py`.
 
 - `1-before-after.png`, `2-all-seven.png`, `3-full-crew.png` (you and 4 workers), `4-phone.png`, `5-all-moving.gif`
 - `6-built.png`: the built art at the game's own layout numbers (`python3 mockups/farm-chores/built.py` from the root).
+- `7-closer.png`: chores and plots as close as Mining, as the owner asked after `6-built.png` (`python3 mockups/farm-chores/closer.py`).

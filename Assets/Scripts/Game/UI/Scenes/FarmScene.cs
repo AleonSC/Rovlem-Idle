@@ -24,11 +24,13 @@ namespace Lemrov.Unity.UI
     public sealed class FarmScene : Panel
     {
         // Must match Tools/ArtGen/anim.py: 48px frames, the target TREE_OFFSET (22) px in from the worker's frame.
-        const int Scale = 2, Frame48 = 48 * Scale, TargetAt = (48 - 26) * Scale;
+        const int YouScale = 3, HandScale = 2, TargetAt = 48 - 26;
         const float WalkPxPerSecond = 420f;
-        // A plot's art is 64 px wide, starting 4 px into its frame: Middle is its centre. Lead: room for you, left of the first.
-        const int Middle = 36, Lead = 28, NarrowUnder = 700, PlateW = 104, PlateIconFrom = 66;
-        const int BehindAt = 20; // on a phone: how far left of a plot its worker stands, behind it
+        // A plot's art is 32 units wide, starting 2 units into its frame: Middle is its centre. Lead: room for you, left of the first.
+        const int Middle = 18, Lead = 60, NarrowUnder = 900, PlateW = 104, PlateIconFrom = 66;
+        const int BehindAt = 20; // on a phone: how far left of a plot its farmhand stands, behind it
+        /// <summary>The plots' size: as close as you are, or side by side where five that big don't fit (a phone).</summary>
+        int PlotScale { get { return narrow ? 2 : 3; } }
 
         sealed class Plot
         {
@@ -95,7 +97,7 @@ namespace Lemrov.Unity.UI
         /// <summary>True when the skill has plots and their art (the panel shows nothing otherwise).</summary>
         public readonly bool Available;
 
-        public FarmScene(Game game, SkillDef skill) : base("work-scene", "farm-scene")
+        public FarmScene(Game game, SkillDef skill) : base("work-scene", "farm-scene", "close-scene")
         {
             this.game = game;
             this.skill = skill;
@@ -110,7 +112,7 @@ namespace Lemrov.Unity.UI
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlacePlots());
             Root.Add(stage);
-            player = Motion.Dynamic(new AnimSprite(Frame48, "scene-player", "farm-player"));
+            player = Motion.Dynamic(new AnimSprite(48 * YouScale, "scene-player", "farm-player"));
             hands = Ui.Div("scene-popups"); // the farmhands, behind every plot
             hands.pickingMode = PickingMode.Ignore;
             popups = Ui.Div("scene-popups");
@@ -156,8 +158,7 @@ namespace Lemrov.Unity.UI
                 p.HitDone = () => p.Hitting = false;
                 p.Root = Ui.Div("scene-lane", "farm-plot");
                 p.Glow = Layer(p, "ripe_glow");
-                p.Glow.style.left = Middle - Frame48 / 2; // the glow is drawn centred in its frame
-                p.Sprite = new AnimSprite(Frame48, "scene-tree");
+                p.Sprite = new AnimSprite(48 * PlotScale, "scene-tree");
                 p.Root.Add(p.Sprite);
                 p.Spark = Layer(p, "ripe_spark");
                 BuildPlate(p);
@@ -193,7 +194,7 @@ namespace Lemrov.Unity.UI
                     string who = SceneKit.HelperLooks[hand % SceneKit.HelperLooks.Length];
                     p.HandIdle = SceneKit.WorkerClip(who, skill.Verb + "_idle", material);
                     p.HandChop = SceneKit.WorkerClip(who, skill.Verb, material);
-                    p.Hand = new AnimSprite(Frame48, "scene-player", "farm-hand");
+                    p.Hand = new AnimSprite(48 * HandScale, "scene-player", "farm-hand");
                     p.Hand.Play(p.HandIdle, 2f, true);
                     p.HandDone = () => p.Hand.Play(p.HandIdle, 2f, true);
                     hands.Add(p.Hand);
@@ -215,9 +216,9 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A plot-sized sprite over (or under) the plot's own, shown while it is ripe.</summary>
-        static AnimSprite Layer(Plot p, string clip)
+        AnimSprite Layer(Plot p, string clip)
         {
-            var e = new AnimSprite(Frame48, "farm-ripe-fx");
+            var e = new AnimSprite(48 * PlotScale, "farm-ripe-fx");
             e.Play(Clip.Load("FarmStrip", clip), 12f, true);
             Ui.Show(e, false);
             p.Root.Add(e);
@@ -247,15 +248,18 @@ namespace Lemrov.Unity.UI
             stage.EnableInClassList("farm-narrow", narrow);
             float lead = narrow ? 0 : Lead, slot = (w - lead) / GameRules.FarmPlotsPerTier;
             float plateW = Mathf.Min(PlateW, slot - 4);
+            int middle = Middle * PlotScale, frame = 48 * PlotScale;
             for (int i = 0; i < plots.Count; i++)
             {
                 var p = plots[i];
-                p.X = Mathf.Round(lead + slot * (i + 0.5f)) - Middle;
+                foreach (var e in new[] { p.Sprite, p.Glow, p.Spark }) { e.style.width = frame; e.style.height = frame; }
+                p.Glow.style.left = middle - frame / 2; // the glow is drawn centred in its frame
+                p.X = Mathf.Round(lead + slot * (i + 0.5f)) - middle;
                 p.Root.style.left = p.X;
                 p.Plate.style.width = plateW;
-                p.Plate.style.left = Middle - plateW / 2f;
+                p.Plate.style.left = middle - plateW / 2f;
                 p.Plate.EnableInClassList("farm-plate-bare", plateW < PlateIconFrom); // a tiny phone: words only
-                if (p.Hand != null) p.Hand.style.left = WorkX(p.X);
+                if (p.Hand != null) p.Hand.style.left = narrow ? Mathf.Max(-4, p.X - BehindAt) : p.X - TargetAt * HandScale;
             }
             // Behind the plots on a phone, in front of them otherwise.
             if (narrow) player.PlaceBehind(plots[0].Root);
@@ -263,13 +267,13 @@ namespace Lemrov.Unity.UI
             if (!walking && !swinging)
             {
                 // Rest left of the first plot you work yourself.
-                playerX = targetX = narrow ? WorkX(FirstOwnPlotX()) : Mathf.Max(-TargetAt * 0.5f, FirstOwnPlotX() - TargetAt - Frame48 * 0.35f);
+                playerX = targetX = narrow ? WorkX(FirstOwnPlotX()) : Mathf.Max(-TargetAt * YouScale * 0.5f, WorkX(FirstOwnPlotX()) - 48);
                 Motion.Move(player, playerX, 0); // by translate (USS left 0): no layout pass
             }
         }
 
-        /// <summary>Where whoever works a plot stands: left of it, or on a phone behind it (never off the left edge).</summary>
-        float WorkX(float plotX) { return narrow ? Mathf.Max(-4, plotX - BehindAt) : plotX - TargetAt; }
+        /// <summary>Where you stand to work a plot: left of it, or on a phone behind it (never off the left edge).</summary>
+        float WorkX(float plotX) { return narrow ? Mathf.Max(-20, plotX - BehindAt - 18) : plotX - TargetAt * YouScale; }
 
         float FirstOwnPlotX()
         {
@@ -333,7 +337,7 @@ namespace Lemrov.Unity.UI
                 p.Sprite.Play(hit, 10f, false, p.HitDone);
             }
             if (!h.HasLoot) return;
-            pops.Loot(h.Loot, p.X + 20 + (popups0++ % 3) * 14, 1.0f);
+            pops.Loot(h.Loot, p.X + 10 * PlotScale + (popups0++ % 3) * 14, 1.0f);
         }
 
         // ---------------- Plates ----------------

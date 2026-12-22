@@ -15,5 +15,24 @@ jobs:
         run: Tools/CoreTests/run.sh
       - name: Balance tool builds and runs (it uses the real Core)
         run: Tools/Balance/run.sh 1 > /dev/null
+      # The slow one. Skipped when it already passed on the same art, generator and library versions (check.py --key).
+      - name: Has this art been checked before?
+        id: art
+        run: |
+          pip install --quiet pillow numpy
+          echo "key=art-ok-$(python3 Tools/ArtGen/check.py --key)" >> "$GITHUB_OUTPUT"
+          mkdir -p .art-ok && touch .art-ok/passed
+      - uses: actions/cache/restore@v4
+        id: passed
+        with:
+          path: .art-ok
+          key: ${{ steps.art.outputs.key }}
+          lookup-only: true
       - name: Sprites match the generator (no hand-edited PNGs)
-        run: pip install --quiet pillow numpy && python3 Tools/ArtGen/check.py
+        if: steps.passed.outputs.cache-hit != 'true'
+        run: python3 Tools/ArtGen/check.py
+      - uses: actions/cache/save@v4
+        if: steps.passed.outputs.cache-hit != 'true'
+        with:
+          path: .art-ok
+          key: ${{ steps.art.outputs.key }}
