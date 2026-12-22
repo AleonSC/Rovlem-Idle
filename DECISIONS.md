@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: The title screen shows the new skill scenes
+- Decision: the title screen plays the same scenes as the skill pages for Woodcutting, Fishing and farming chores, instead of the older small clips that were kept for it.
+- Why: the owner noticed "the main menu still uses the old action animations for skills with updated looks".
+
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
 - Why: not given ("remove the "you" bar under the player in the animation bars").

@@ -48,9 +48,12 @@ namespace Lemrov.Unity.UI
         const int MainScale = 3, HelperScale = 2;
         /// <summary>A lane is the worker frame plus the target drawn TREE_OFFSET px in: 22 + 48 px per scale.</summary>
         const int LaneUnits = 48 - 26 + 48;
-        const int FellEvery = 5;
+        /// <summary>A tree or rock is used up every this many actions.</summary>
+        internal const int FellEvery = 5;
         internal const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f;
-        const float StumpSeconds = 0.5f;
+        internal const float StumpSeconds = 0.5f;
+        /// <summary>A tall tree's clip speeds: falling (as any target used up) and growing back.</summary>
+        internal const float FellFps = 12f, TallGrowFps = 10f;
         /// <summary>The target's clip speeds: at rest, and the shake when the tool lands.</summary>
         internal const float TargetIdleFps = 4f, TargetHitFps = 14f;
         /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk, a hammer on the bar, the
@@ -124,7 +127,7 @@ namespace Lemrov.Unity.UI
         Clip tallClip; // the shown tree with 0-4 cuts in it (null: an ordinary 48 px target)
         /// <summary>The trunk's middle: in a tall tree's frame (wood_strip.py TRUNK), and where it stands in the worker's (the
         /// axe's reach), in units.</summary>
-        const int TallTrunk = 32, TrunkAt = 43;
+        internal const int TallTrunk = 32, TrunkAt = 43;
         /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
         readonly int mainScale = MainScale;
         // A worker's plate width, its middle in the lane, and where a strip counts as narrow (a phone).
@@ -227,7 +230,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode: a node's own place behind the scene.</summary>
-        static string LandId(NodeDef n) { return "farmstrip_" + n.Id; }
+        internal static string LandId(NodeDef n) { return "farmstrip_" + n.Id; }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
         bool HasArt(NodeDef n)
@@ -438,7 +441,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Strip mode's own worker clips where there are any (art/fish_poses.py): the node's (the shrimp spot hauls
         /// a pot), else the verb's.</summary>
-        static string StripVerb(string v, NodeDef node)
+        internal static string StripVerb(string v, NodeDef node)
         {
             foreach (var s in new[] { node.Id + "_strip", v + "_strip" })
                 if (Clip.Load("player_" + s) != null) return s;
@@ -824,8 +827,11 @@ namespace Lemrov.Unity.UI
         {
             if (l.Creel == null) return;
             Ui.Show(l.Creel, creelClip != null);
-            if (creelClip != null) l.Creel.Show(creelClip, l.Logs == 0 ? 0 : (l.Logs - 1) % (creelClip.Count - 1) + 1);
+            if (creelClip != null) l.Creel.Show(creelClip, CreelFrame(creelClip, l.Logs));
         }
+
+        /// <summary>The creel's frame after this many catches.</summary>
+        internal static int CreelFrame(Clip clip, int catches) { return catches == 0 ? 0 : (catches - 1) % (clip.Count - 1) + 1; }
 
         /// <summary>Strip mode: the target moves with the worker's hands.</summary>
         void Swing(Lane l, double progress)
@@ -918,9 +924,9 @@ namespace Lemrov.Unity.UI
                     else l.Tree.Play(IdleClip(), TargetIdleFps, true);
                     break;
                 case TreeState.Hit: l.Tree.Play(TreeClip(tallClip != null ? "shake" + l.Logs % FellEvery : "hit"), TargetHitFps, false, l.ToIdle); break;
-                case TreeState.Deplete: l.Tree.Play(TreeClip(tallClip != null ? "fell" : "deplete"), 12f, false, l.ToEmpty); break;
+                case TreeState.Deplete: l.Tree.Play(TreeClip(tallClip != null ? "fell" : "deplete"), FellFps, false, l.ToEmpty); break;
                 case TreeState.Empty: l.Tree.Play(TreeClip(tallClip != null ? "stump" : "empty"), 0f, false); break;
-                case TreeState.Respawn: l.Tree.Play(TreeClip(tallClip != null ? "grow" : "respawn"), tallClip != null ? 10f : 8f, false, l.ToIdle); break;
+                case TreeState.Respawn: l.Tree.Play(TreeClip(tallClip != null ? "grow" : "respawn"), tallClip != null ? TallGrowFps : 8f, false, l.ToIdle); break;
                 case TreeState.Alert: l.Tree.Play(TreeClip("alert"), 6f, false, l.ToIdle); break;
             }
         }

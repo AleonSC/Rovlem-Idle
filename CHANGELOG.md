@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Title screen: an adventurer who was woodcutting, fishing or doing farming chores now shows in the new scenes: the living place at the time of day, the tall tree that takes a notch a cut and falls on the 5th, the cast line and the creel that fills
 - Woodcutting, Fishing and farming chores: the "YOU" bar under your character in the scene is gone. Hired workers keep theirs
 - Fishing: the scene above the spot list is redrawn in the style of the farm and forest scenes. Each of the 16 spots has its own living water (a stilt village, a stone bridge, sailing boats among gulls, a bear at the rapids, a lighthouse in the surf, a wall of waterfalls under a rainbow, giant ribs round something with a spined back...) that mirrors its shore and follows the time of day. You and your workers cast, wait on the float, feel the bite bend the rod and swing the fish into a basket that fills up over five catches; shrimp come up in a pot, hand over hand. A plate under each of you fills with your own progress
 - Woodcutting: the scene above the tree list is redrawn in the style of the farm scenes. Each of the 11 trees has its own living place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, red gates with falling leaves, rune stones...) that follows the time of day. The tree you chop is tall, shows a deeper notch with every cut, shakes, and on the 5th falls over and regrows; a plate under you and each worker fills with their own progress
