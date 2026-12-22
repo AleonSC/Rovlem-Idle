@@ -718,10 +718,11 @@
 .daily-bonus-icon { width: 22px; height: 22px; }
 .daily-bonus-text { flex-grow: 1; flex-shrink: 1; margin-left: 10px; font-size: 12px; color: var(--text); white-space: normal; }
 .daily-bonus .daily-claim { min-width: 0; }
-/* Living light: the guild hall behind the page (DailyPanel.RefreshHall), out over the content's padding (.content). The
+/* Living light: the guild hall behind the page (DailyPanel.RefreshHall), placed like a skill's (.node-backdrop): as wide as the
+   page's content, so it stops short of the sides, ending a little above the bottom, faded at the top and bottom. The
    head keeps only its plank, clear of the notices painted on the wide board, and the timer is brighter to read over the scene. */
-.daily-hall { position: absolute; left: -24px; right: -24px; top: -20px; bottom: 0; overflow: hidden; }
-.portrait .daily-hall { left: -10px; right: -10px; top: -12px; }
+.daily-hall { position: absolute; left: 0; right: 0; top: -20px; bottom: 14px; overflow: hidden; }
+.portrait .daily-hall { top: -12px; }
 .daily-living .banner-head-rule, .daily-living .banner-head-frame { visibility: hidden; }
 .daily-living .daily-reset { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 .portrait .daily-task { padding: 8px 10px; }

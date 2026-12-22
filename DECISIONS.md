@@ -45,6 +45,10 @@ Entry format:
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).
 - Rejected: the side-view preview and the character column beside the cosmetics.
 
+## 2026-12-22: Daily tasks' guild hall sits like a skill backdrop
+- Decision: the guild hall stops short of the page's sides and fades at the top and bottom, as the skill backdrops do. It stays at full strength (theirs are dimmed).
+- Why: the owner asked for it to "share the properties of skill backgrounds where the sides dont touch the edges and the top and bottom are faded".
+
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
 - Why: not given ("remove the "you" bar under the player in the animation bars"). Mining, merged after, follows it too.

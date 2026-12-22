@@ -20,6 +20,7 @@ Spec lines (coordinates are backdrop pixels, 432x150 unless a scene line says ot
                             (x1, y1) playing frames first..first+n-1 at fps (0: just the first); arc > 0: a jump that
                             climbs arc px above the higher end; n 0: hidden
   light <#you> <#monster>   one per frame of a fight backdrop's loop: the light on each fighter (CombatLight.cs)
+  fadetop <px>              where the page crops the scene's top, the loops fade in over this many scene px below the cut
   daytint <#night> <#dawn> <#day> <#dusk>  the loops and walkers take the time of day's light as this tint, blended at
                             DayLight's key hours (the scene itself changes by BackdropLight frames)
 """
@@ -145,6 +146,8 @@ def build(fx):
         lines += ["book %d %d" % b for b in f.get("books", [])]
         if "scene_w" in f:
             lines.append("scene %d" % f["scene_w"] + (" %d" % f["scene_h"] if "scene_h" in f else ""))
+        if "fade_top" in f:
+            lines.append("fadetop %d" % f["fade_top"])
         for name, x, y, fps, frames in f.get("loops", []):  # in drawing order
             cols = min(len(frames), MAX_TEX // frames[0].width)
             sheets[name] = (frames, cols)

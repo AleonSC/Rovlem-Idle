@@ -1,4 +1,5 @@
 # Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/daily_living_dawn.
 scene 480 270
+fadetop 18
 loop living_daily_dawn_0 0 0 12 48 8
 loop living_daily_dawn_1 240 0 12 48 8
