@@ -51,12 +51,14 @@
 .framed-portrait-tagged { margin-top: 14px; } /* one class: a screen's own margin-top (later file) wins */
 .framed-portrait-tag-row { position: absolute; left: -60px; right: -60px; top: -14px; flex-direction: row; justify-content: center; }
 
-/* Wooden plank (Art/Ui/plank_wood, 9-sliced at 4x; .small at 2x): a name. Grows with long names. */
+/* Wooden plank: a name on a hewn oak board (ArtGen signs.py, at 2x, 9-sliced with the grain tiled). Grows with long
+   names. One sprite per height: plank_wood for 52 px, plank_wood_mid for 36 to 48 px (.window-plank-head, .portrait,
+   .wiki-title: a rule that sets such a height sets the sprite too), plank_wood_small for .small (22 to 26 px). */
 .wood-plank {
     min-width: 300px; max-width: 100%; height: 52px; padding: 0 24px; flex-shrink: 0;
     align-items: center; justify-content: center;
     background-image: resource("Art/Ui/plank_wood");
-    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 4px;
+    -unity-slice-left: 22; -unity-slice-top: 8; -unity-slice-right: 22; -unity-slice-bottom: 9; -unity-slice-scale: 2px; -unity-slice-type: tiled;
 }
 /* The label fills the plank (text centred): Unity measures letter-spaced text a little short, so a label sized to its
    text ellipsised even short names ("G..."). Only names longer than the plank are cut. */
@@ -65,30 +67,36 @@
     font-size: 26px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright);
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
-.wood-plank.small { min-width: 140px; height: 26px; padding: 0 12px; flex-shrink: 1; -unity-slice-scale: 2px; }
+.wood-plank.small {
+    min-width: 140px; height: 26px; padding: 0 12px; flex-shrink: 1; background-image: resource("Art/Ui/plank_wood_small");
+    -unity-slice-left: 16; -unity-slice-top: 5; -unity-slice-right: 16; -unity-slice-bottom: 5;
+}
 .wood-plank.small .wood-plank-text { font-size: 15px; letter-spacing: 1.5px; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8); }
 
-/* Ribbon: the main action (Continue, Collect). The button sits on two tails (Art/Ui/ribbon_tail, tinted, the right
-   one mirrored) that poke out behind its ends. Size the .ribbon; the button fills it less 8 px at the bottom. */
+/* Ribbon: the main action (Continue, Collect) as a banner whose ends curl into rolls (ArtGen signs.py, at 2x). The button
+   is the cloth between the rolls (Art/Ui/ribbon_roll, tinted, the right one mirrored). Its sprite is only light and
+   shade over the button's own colour, with the hem tiled. These rules weigh the same as a button cosmetic's
+   (".button_x .btn"), which come later, so an equipped skin replaces the cloth and keeps the rolls: don't make them
+   more specific. Size the .ribbon (even heights, 40 px or more; less takes "small"). */
 .ribbon { width: 260px; max-width: 100%; height: 52px; flex-shrink: 0; }
-.ribbon-tail {
-    position: absolute; top: 8px; width: 40px; height: 48px; background-image: resource("Art/Ui/ribbon_tail");
-    -unity-background-image-tint-color: var(--gold-dark);
+.ribbon-roll {
+    position: absolute; top: 0; bottom: 0; width: 20px; background-image: resource("Art/Ui/ribbon_roll");
+    -unity-slice-left: 1; -unity-slice-top: 5; -unity-slice-right: 1; -unity-slice-bottom: 4; -unity-slice-scale: 2px;
+    -unity-background-image-tint-color: var(--gold-bright);
 }
-.ribbon-tail.left { left: -8px; }
-.ribbon-tail.right { right: -8px; scale: -1 1; }
-.ribbon > .btn {
-    position: absolute; left: 16px; right: 16px; top: 0; bottom: 8px; margin: 0; border-radius: 0;
-    font-size: 18px; letter-spacing: 4px;
+.ribbon-roll.left { left: -4px; }
+.ribbon-roll.right { right: -4px; scale: -1 1; }
+.ribbon:hover > .ribbon-roll { -unity-background-image-tint-color: var(--gold-pale); }
+.ribbon > .btn, .ribbon > .ribbon-face {
+    position: absolute; left: 16px; right: 16px; top: 4px; bottom: 6px; margin: 0; padding: 0 16px; border-width: 0; border-radius: 0;
+    font-size: 18px; letter-spacing: 4px; background-image: resource("Art/Ui/ribbon_face");
+    -unity-slice-left: 2; -unity-slice-top: 7; -unity-slice-right: 2; -unity-slice-bottom: 7; -unity-slice-scale: 2px; -unity-slice-type: tiled;
 }
-/* Pressed: the ribbon dips onto its tails. */
-.ribbon > .btn:active { translate: 0 2px; }
-/* A ribbon that only labels (RANK ITEM): the gold face of a primary button, without being one. */
-.ribbon > .ribbon-face {
-    position: absolute; left: 16px; right: 16px; top: 0; bottom: 8px; margin: 0;
-    border-width: 1px; background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold);
-    -unity-font-style: bold; -unity-text-align: middle-center; font-size: 18px; letter-spacing: 4px;
-}
+.ribbon > .btn-secondary { background-image: resource("Art/Ui/ribbon_face_off"); }
+/* Pressed: the cloth dips between its rolls (no shrinking: that would tear it off them). */
+.ribbon > .btn:active { translate: 0 2px; scale: 1 1; }
+/* A ribbon that only labels (RANK ITEM): the gold cloth of a primary button, without being one. */
+.ribbon > .ribbon-face { background-color: var(--gold); color: var(--on-gold); -unity-font-style: bold; -unity-text-align: middle-center; }
 
 /* Kicker: a small gold heading between two fading lines ("── WELCOME BACK ──"). */
 .kicker { flex-direction: row; align-items: center; justify-content: center; }
@@ -146,14 +154,18 @@
 }
 .banner-well-sprite { width: 32px; height: 32px; }
 
-/* Small ribbon: a tile's or row's own main action (Buy on a shop tile); add "small" to Banner.Ribbon. .off: it can't
-   be done yet (the button is btn-secondary and disabled; the tails go grey). */
+/* Small ribbon: a tile's or row's own main action (Buy on a shop tile); add "small" to Banner.Ribbon. Its cloth has no
+   sheen or hem. .off: it can't be done yet (the button is btn-secondary and disabled; the rolls go brown). */
 .ribbon.small { width: 150px; height: 34px; }
-.ribbon.small > .ribbon-tail { top: 6px; width: 22px; height: 28px; }
-.ribbon.small > .ribbon-tail.left { left: -5px; }
-.ribbon.small > .ribbon-tail.right { right: -5px; }
-.ribbon.small > .btn, .ribbon.small > .ribbon-face { left: 9px; right: 9px; bottom: 6px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
-.ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
+.ribbon.small > .ribbon-roll {
+    width: 14px; background-image: resource("Art/Ui/ribbon_roll_small"); -unity-slice-top: 4; -unity-slice-bottom: 2;
+}
+.ribbon.small > .ribbon-roll.left { left: -5px; }
+.ribbon.small > .ribbon-roll.right { right: -5px; }
+.small > .btn, .small > .ribbon-face { background-image: resource("Art/Ui/ribbon_face_small"); -unity-slice-top: 2; -unity-slice-bottom: 3; }
+.small > .btn-secondary { background-image: resource("Art/Ui/ribbon_face_off_small"); }
+.ribbon.small > .btn, .ribbon.small > .ribbon-face { left: 9px; right: 9px; top: 2px; bottom: 4px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
+.ribbon.off > .ribbon-roll { -unity-background-image-tint-color: var(--border-light); }
 .gold-tag.soft { border-color: var(--gold-dark); color: var(--gold); }
 /* Gem (Banner.Gem): an inline gold ◆, as the font has none. */
 .banner-gem { width: 6px; height: 6px; margin: 0 6px; flex-shrink: 0; rotate: 45deg; background-color: var(--gold); }

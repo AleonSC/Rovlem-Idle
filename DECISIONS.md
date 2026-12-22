@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Hewn oak title planks and rolled banner buttons (mockups/plank-ribbon)
+- Decision: build plank A (one hewn oak board, rough sawn ends, nails) and ribbon B (a banner whose ends curl into rolls, no tails) for every plank and ribbon in the game.
+- Why: not given. The owner asked for mockups of the plank title bar and the ribbon button, then picked "plank a ribbon b".
+- Rejected: planks B (iron-bound) and C (walnut guild sign, gold rim), ribbons A (folded satin, tails) and C (pointed pennant). Claude had suggested plank C with ribbon A.
+- Details (Claude's choice): sizes stay as they were (the mockup's ribbons were a little taller).
+- Button cosmetics: the owner, during the build: "button skins arent a thing now", so the ribbon wasn't designed around them. The 12 are still in the code and the shop; taking them out (and what owners get back) is not decided yet.
+
 ## 2026-12-22: A mastery outfit for level 99 in each skill (mockups/mastery-outfits)
 - Decision: build the mockup: 23 outfits, one per skill, free and unlocked at 99 (skills already there count). Look only. Colours are fixed except the skin, gold trim is the shared 99 mark, and the trade's tool is an extra weapon choice while the outfit is worn.
 - Why: the owner asked for "a character cosmetic for 99 in each skill as an unlock", "an outfit", then approved the mockup ("Build it in game").

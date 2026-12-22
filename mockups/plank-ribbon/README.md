@@ -1,5 +1,7 @@
 # Title plank and ribbon button (mockup)
 
+**Picked and built: plank A, ribbon B** (`Tools/ArtGen/art/signs.py`, `banner.uss`).
+
 Three looks for each, to mix freely. Today's plank is drawn at 4x and the ribbon is mostly flat colour; these are drawn at 2x
 like the button skins, with a separate sprite for the small size.
 

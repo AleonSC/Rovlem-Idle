@@ -739,6 +739,9 @@ static partial class Tests
             if (!c.IsDefault)
                 foreach (var state in new[] { "", "_hover", "_pressed" })
                     if (!File.Exists(art + "Buttons/" + c.Id + "_primary" + state + ".png")) missing.Add("Buttons/" + c.Id + "_primary" + state);
+        // The banner kit's planks and ribbons (ArtGen signs()).
+        foreach (var id in new[] { "plank_wood", "plank_wood_mid", "plank_wood_small", "ribbon_roll", "ribbon_roll_small", "ribbon_face", "ribbon_face_small", "ribbon_face_off", "ribbon_face_off_small" })
+            if (!File.Exists(art + "Ui/" + id + ".png")) missing.Add("Ui/" + id);
         // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
             if (!c.IsDefault && !File.Exists(art + "Cursors/" + c.Id + ".png")) missing.Add("Cursors/" + c.Id);
@@ -804,6 +807,8 @@ static partial class Tests
             if (!c.IsDefault && c.Slot == CosmeticSlot.Button)
                 foreach (var state in new[] { "", "_hover", "_pressed" })
                     Check(uss.Contains("resource(\"Art/Buttons/" + c.Id + "_primary" + state + "\")"), "USS sprite for " + c.Id + "_primary" + state);
+            if (!c.IsDefault && c.Slot == CosmeticSlot.Button) // it replaces a ribbon's tiled cloth (banner.uss)
+                Check(uss.Contains("." + c.Id + " .btn, .btn-swatch." + c.Id + " {\n    -unity-slice-type: sliced;"), c.Id + "'s .btn rule starts with -unity-slice-type: sliced (cosmetics.uss)");
             if (!c.IsDefault && c.Slot == CosmeticSlot.Background)
                 Check(uss.Contains("resource(\"Art/Backgrounds/" + c.Id + "\")"), "USS tile for " + c.Id);
         }

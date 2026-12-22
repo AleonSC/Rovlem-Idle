@@ -424,7 +424,7 @@ namespace Lemrov.Unity.UI
                 bar.Set((double)done / step.Goal);
                 Ui.SetText(count, Format.Whole(done) + " / " + Format.Whole(step.Goal) + (working ? "  ·  working" : ""));
                 Ui.SetText(go, working ? "WORKING…" : "START");
-                // Can't start (already working, or too low a level): btn-secondary on grey tails. It stays clickable, so
+                // Can't start (already working, or too low a level): btn-secondary on brown rolls. It stays clickable, so
                 // a too-low level still says why.
                 go.EnableInClassList("btn-primary", !working && !tooLow);
                 go.EnableInClassList("btn-secondary", working || tooLow);

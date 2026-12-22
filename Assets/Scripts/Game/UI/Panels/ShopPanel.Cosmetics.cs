@@ -121,7 +121,7 @@ namespace Lemrov.Unity.UI
                 o.Button.SetEnabled(why == null);
                 o.Button.EnableInClassList("btn-primary", why == null);
                 o.Button.EnableInClassList("btn-secondary", why != null);
-                o.Wrap.EnableInClassList("off", why != null); // grey tails while it can't be bought
+                o.Wrap.EnableInClassList("off", why != null); // brown rolls while it can't be bought
                 HoverCard.Hint(o.Wrap, why); // on the wrapper: a disabled button gets no pointer events
             }
         }

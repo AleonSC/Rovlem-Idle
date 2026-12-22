@@ -7,8 +7,10 @@
    slices as in its BUTTONS table) drawn at 2x. ".button_x .btn" is every button, ".btn-primary" the main one;
    ".btn-swatch.button_x" is the Appearance preview (not a .btn, so the equipped look never reaches it). Greyscale
    sprites are tinted so they follow the theme; for those the plain face is the element's background colour.
+   Each skin says "-unity-slice-type: sliced", as a ribbon's cloth (banner.uss), which it replaces, is tiled.
    Danger and toggle buttons are re-asserted after this block. Moving parts (glow, trail, shine, glitch): CosmeticFx. */
 .button_gilded .btn, .btn-swatch.button_gilded {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_gilded_plain");
     -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
     background-color: var(--panel-3); border-width: 0; border-radius: 4px; scale: 1 1;
@@ -26,6 +28,7 @@
 .button_gilded .btn-primary:active { background-image: resource("Art/Buttons/button_gilded_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_wax_seal .btn, .btn-swatch.button_wax_seal {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_wax_seal_plain");
     -unity-slice-left: 7; -unity-slice-top: 5; -unity-slice-right: 7; -unity-slice-bottom: 7; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 8px; scale: 1 1;
@@ -43,6 +46,7 @@
 .button_wax_seal .btn-primary:active { background-image: resource("Art/Buttons/button_wax_seal_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_stone .btn, .btn-swatch.button_stone {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_stone_plain");
     -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 2px; scale: 1 1;
@@ -60,6 +64,7 @@
 .button_stone .btn-primary:active { background-image: resource("Art/Buttons/button_stone_primary_pressed"); padding-top: 7px; padding-bottom: 9px; }
 
 .button_scroll .btn, .btn-swatch.button_scroll {
+    -unity-slice-type: sliced; background-image: none;
     background-color: rgba(0, 0, 0, 0); color: var(--gold); border-radius: 0; border-width: 0 0 1px 0; border-color: var(--gold-dark);
     -unity-font-style: italic; scale: 1 1;
 }
@@ -74,6 +79,7 @@
 .button_scroll .btn-primary:active { background-image: resource("Art/Buttons/button_scroll_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_iron .btn, .btn-swatch.button_iron {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_iron_plain");
     -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
@@ -91,6 +97,7 @@
 .button_iron .btn-primary:active { background-image: resource("Art/Buttons/button_iron_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_rune .btn, .btn-swatch.button_rune {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_rune_plain");
     -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 4px; scale: 1 1;
@@ -109,6 +116,7 @@
 .button_rune .btn-primary:active { background-image: resource("Art/Buttons/button_rune_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_neon_outline .btn, .btn-swatch.button_neon_outline {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_neon_outline_plain");
     -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
@@ -127,6 +135,7 @@
 .button_neon_outline .btn-primary:active { background-image: resource("Art/Buttons/button_neon_outline_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_neon_fill .btn, .btn-swatch.button_neon_fill {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_neon_fill_plain");
     -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 10px; scale: 1 1;
@@ -145,6 +154,7 @@
 .button_neon_fill .btn-primary:active { background-image: resource("Art/Buttons/button_neon_fill_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_neon_trail .btn, .btn-swatch.button_neon_trail {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_neon_trail_plain");
     -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
@@ -162,6 +172,7 @@
 .button_neon_trail .btn-primary:active { background-image: resource("Art/Buttons/button_neon_trail_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_glitch .btn, .btn-swatch.button_glitch {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_glitch_plain");
     -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 4; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
@@ -180,6 +191,7 @@
 .button_glitch .btn-primary:active { background-image: resource("Art/Buttons/button_glitch_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_pixel .btn, .btn-swatch.button_pixel {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_pixel_plain");
     -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
     background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
@@ -197,6 +209,7 @@
 .button_pixel .btn-primary:active { background-image: resource("Art/Buttons/button_pixel_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_shine .btn, .btn-swatch.button_shine {
+    -unity-slice-type: sliced;
     background-image: resource("Art/Buttons/button_shine_plain");
     -unity-slice-left: 6; -unity-slice-top: 8; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
     background-color: var(--panel-3); border-width: 0; border-radius: 6px; scale: 1 1;
@@ -382,10 +395,9 @@
 .appear-detail-name { font-size: 16px; }
 .appear-detail-desc { white-space: normal; margin-top: 2px; }
 .appear-detail-tag { margin: 0; }
-/* The main action (Buy / Equip) as a ribbon; .off = can't buy yet (the button is btn-secondary, tails go grey). */
+/* The main action (Buy / Equip) as a ribbon; .off = can't buy yet (the button is btn-secondary, rolls go brown). */
 .appear-ribbon { width: 200px; height: 46px; }
 .appear-ribbon > .btn { font-size: 15px; letter-spacing: 3px; }
-.appear-ribbon.off .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
 
 /* A cosmetic tile: its preview (the same elements as the full previews, shrunk), name and EQUIPPED / OWNED / price.
    The gold edge is the picked tile, the ◆ the equipped one. */
@@ -732,11 +744,8 @@
 .daily-reward { font-size: 11px; color: var(--gold-bright); }
 .daily-claim { min-width: 92px; margin: 0; border-radius: 0; }
 .daily-claim.done { color: var(--good); }
-.daily-ribbon { width: 112px; height: 36px; }
-.daily-ribbon .ribbon-tail { top: 6px; width: 24px; height: 30px; }
-.daily-ribbon .ribbon-tail.left { left: -4px; }
-.daily-ribbon .ribbon-tail.right { right: -4px; }
-.daily-ribbon > .btn { left: 10px; right: 10px; bottom: 6px; padding: 0 4px; font-size: 13px; letter-spacing: 3px; }
+.ribbon.small.daily-ribbon { width: 112px; height: 36px; }
+.ribbon.small.daily-ribbon > .btn { font-size: 13px; letter-spacing: 3px; }
 .daily-bonus {
     flex-direction: row; align-items: center; padding: 8px 12px; margin-top: 0;
     border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--panel-2);
@@ -753,8 +762,8 @@
 .daily-living .daily-reset { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 .portrait .daily-task { padding: 8px 10px; }
 .portrait .daily-well { width: 40px; height: 40px; }
-.portrait .daily-ribbon { width: 96px; }
-.portrait .daily-ribbon > .btn { font-size: 12px; letter-spacing: 1.5px; }
+.portrait .ribbon.small.daily-ribbon { width: 96px; }
+.portrait .ribbon.small.daily-ribbon > .btn { font-size: 12px; letter-spacing: 1.5px; }
 /* The tasks as parchments pinned to the guild's board (living light only; DailyPanel.PlaceNotes sizes .daily-body to the
    cork). Three classes where a frame or button cosmetic would win over two. Stacked strips first (portrait, small windows). */
 .daily-pin, .daily-seals { display: none; }
@@ -788,8 +797,8 @@
 /* The bonus: a plank with a wax seal per task claimed. */
 .daily-living .daily-bonus {
     height: 48px; padding: 0 14px; border-width: 0; background-color: rgba(0, 0, 0, 0);
-    background-image: resource("Art/Ui/plank_wood");
-    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 3px;
+    background-image: resource("Art/Ui/plank_wood_mid");
+    -unity-slice-left: 22; -unity-slice-top: 8; -unity-slice-right: 22; -unity-slice-bottom: 9; -unity-slice-scale: 2px; -unity-slice-type: tiled;
 }
 .daily-living .daily-bonus-icon { display: none; }
 .daily-living .daily-seals { display: flex; flex-direction: row; flex-shrink: 0; }
@@ -816,7 +825,7 @@
 .daily-columns .daily-missing { -unity-text-align: middle-center; }
 .daily-columns .daily-pay { height: 36px; justify-content: center; }
 .daily-columns .daily-pay-text { font-size: 14px; }
-.daily-columns .daily-task > .daily-ribbon { width: 128px; margin-left: 0; }
+.daily-columns .daily-task > .ribbon.small.daily-ribbon { width: 128px; margin-left: 0; }
 .daily-columns .daily-stamp { margin: 0 0 4px 0; font-size: 22px; padding: 3px 14px; }
 .daily-columns .daily-bonus { width: 616px; height: 60px; padding: 0 20px; margin-top: 14px; align-self: center; }
 .daily-columns .daily-seal { width: 28px; height: 28px; }

@@ -881,9 +881,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     It keeps a 14 px top margin (`.framed-portrait-tagged`) so clipping containers never cut the tag; a screen that
     juts the portrait over its card sets its own `margin-top` and leaves the room in the card.
     A card's hero portrait juts above the card's top edge (negative top margin).
-  - `Banner.Plank`: a name on the wooden plank (`Art/Ui/plank_wood`, 9-sliced; `small` for list rows).
-  - `Banner.Ribbon`: the ONE main action of a card (Continue, Collect) as a gold ribbon with tails
-    (`Art/Ui/ribbon_tail`). Other buttons stay plain.
+  - `Banner.Plank`: a name on the hewn oak plank (9-sliced, `small` for list rows; planks and ribbons are drawn by
+    ArtGen `signs.py`). One sprite per height: `Art/Ui/plank_wood` 52 px, `plank_wood_mid` 36-48, `plank_wood_small` 22-26; USS that
+    sets another height sets the sprite too.
+  - `Banner.Ribbon`: the ONE main action of a card (Continue, Collect) as a gold banner whose ends curl into rolls
+    (`Art/Ui/ribbon_roll`, tinted); the button is the cloth between them (`ribbon_face`: light and shade over its own
+    colour). A button cosmetic replaces the cloth and keeps the rolls. Other buttons stay plain.
   - `Banner.Tag` / `IconTag`: square gold tags for levels ("LV 217") and short facts ("8m 46s away"); never pills.
   - `Banner.Kicker`: "── WELCOME BACK ──" small gold caps over a title. `Banner.Rule`: gold line with a ◆, between
     a card's header and body. `Banner.Section`: section titles inside a card (gold caps, fading line).
@@ -895,7 +898,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     gems ("◆ NEW TO YOU ◆" on tips).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
-    greys the tails while it can't be done.
+    turns the rolls brown while it can't be done.
     `.banner-chip`: a square pick-one-of-N chip on a plain Button (no `.btn`, so skins leave it alone), gold when
     `selected`. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
