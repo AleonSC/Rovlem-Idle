@@ -18,6 +18,11 @@ Entry format:
   Then: "the issue is the same with the farming animation bar where its too zoomed out" (its chores and its plots), and "Zoom in Fishing too".
 - Rejected: the 2x view with you left of the middle, from the entry below.
 
+## 2026-12-22: Appearance is one window with Character and UI tabs
+- Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
+- Why: the owner asked for it after seeing the page in Unity (reasoning not given).
+- Rejected: the side-view preview and the character column beside the cosmetics.
+
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
 - Why: not given ("remove the "you" bar under the player in the animation bars").

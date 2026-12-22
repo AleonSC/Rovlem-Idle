@@ -6,45 +6,40 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Appearance, compact: the character customizer (a colour per <see cref="LookPart"/> and an <see cref="Outfit"/>
-    /// shape, free; <see cref="PlayerLook"/> dresses and recolours the sprites) in a side column, and the interface cosmetics on the right: a tab per slot, a grid of
+    /// Appearance: one card with two page tabs. Character (what the page opens on): the customizer, the hero portrait
+    /// beside a colour per <see cref="LookPart"/>, an <see cref="Outfit"/> shape and the look weapon, all free
+    /// (<see cref="PlayerLook"/> dresses and recolours the sprites). UI: the interface cosmetics, a tab per slot, a grid of
     /// small tiles (live preview, name, Equipped / Owned / price) and one detail bar with Buy / Equip for the picked tile.
     /// The Theme slot's tab is "Colours" instead: a free colour wheel per <see cref="ThemePart"/>, presets and Default
     /// (<see cref="Game.SetThemeColor"/>; <see cref="Skin"/> puts the picks on the app, so the whole UI previews live).
-    /// Portrait has no room for the column: the customizer becomes the first tab.
+    /// Portrait stacks the customizer into one column (USS only).
     /// Rules are in Game (SetLook, BuyCosmetic, EquipCosmetic); the look is in Styles/cosmetics.uss ("Appearance").
     /// </summary>
     public sealed class AppearancePanel : Panel
     {
-        /// <summary>The tab index of the customizer (portrait only); slot tabs are 0..n-1.</summary>
-        const int CharacterTab = -1;
-
         readonly Game game;
         readonly Toasts toasts;
-        readonly VisualElement body, main, tabRow, grid, detail, detailArt, detailRibbon, detailTag, colors;
-        readonly Carousel side, gridScroll, tabScroll, colorsScroll;
-        readonly Button charTab, action;
+        readonly VisualElement uiPage, grid, detail, detailArt, detailRibbon, detailTag, colors;
+        readonly Carousel charPage, gridScroll, colorsScroll;
+        readonly Button charTab, uiTab, action;
         readonly Label detailName, detailDesc;
         readonly List<CosmeticSlot> slots = new List<CosmeticSlot>();
         readonly List<Button> slotTabs = new List<Button>();
         readonly List<Label> slotCounts = new List<Label>();
         CosmeticDef detailShown;
         readonly Dictionary<CosmeticSlot, string> picked = new Dictionary<CosmeticSlot, string>();
-        bool portrait;
+        bool onCharacter;
         int tab;
         long builtFor;
         Throttle check;
 
         // Character customizer: one row per part, its swatches and the picked colour's name.
-        readonly AnimSprite sidePreview;
         readonly Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>> swatches = new Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>>();
         readonly Dictionary<LookPart, Label> pickedNames = new Dictionary<LookPart, Label>();
         readonly Dictionary<LookPart, VisualElement> partRows = new Dictionary<LookPart, VisualElement>();
         readonly List<KeyValuePair<Outfit, VisualElement>> outfitTiles = new List<KeyValuePair<Outfit, VisualElement>>();
         readonly List<KeyValuePair<LookWeapon, VisualElement>> weaponChips = new List<KeyValuePair<LookWeapon, VisualElement>>();
         Label outfitName, weaponName, heroName, heroLevel;
-        VisualElement charCard;
-        LookWeapon previewWeapon;
         static readonly System.Random dice = new System.Random();
 
         // Colour scheme: a wheel and a "Default / Custom" label per part (unset Borders says "Background": it follows it).
@@ -69,22 +64,23 @@ namespace Lemrov.Unity.UI
                 slots.Add(slot);
             }
 
-            body = Ui.Div("appear-body");
-            side = new Carousel("appear-side");
-            // Landscape: the character card is at least as tall as the column, so it lines up with the cosmetics card
-            // (the carousel's list is absolute and can't stretch). It still scrolls when taller.
-            side.RegisterCallback<GeometryChangedEvent>(e => MatchHeights());
-            sidePreview = new AnimSprite(96, "char-preview");
-            side.Add(CharacterCard());
-            body.Add(side);
+            var main = Banner.Card("appear-main");
+            var pages = Ui.Div("appear-pages");
+            charTab = Ui.Btn("Character", () => SetPage(true), "tab", "appear-page-tab");
+            uiTab = Ui.Btn("UI", () => SetPage(false), "tab", "appear-page-tab");
+            pages.Add(charTab);
+            pages.Add(uiTab);
+            main.Add(pages);
 
-            main = Banner.Card("appear-main");
-            // One line of tabs on a gold rule; sideways scroll when they don't fit (portrait).
-            tabRow = Ui.Div("appear-tabs");
-            tabScroll = new Carousel("appear-tab-scroll");
+            charPage = new Carousel("appear-char-page");
+            charPage.Add(CharacterEditor());
+            main.Add(charPage);
+
+            uiPage = Ui.Div("appear-ui-page");
+            // One line of tabs on a rule; sideways scroll when they don't fit (portrait).
+            var tabRow = Ui.Div("appear-tabs");
+            var tabScroll = new Carousel("appear-tab-scroll");
             tabScroll.SetHorizontal(true);
-            charTab = Ui.Btn("Character", () => SetTab(CharacterTab), "tab", "appear-tab");
-            tabScroll.Add(charTab);
             for (int i = 0; i < slots.Count; i++)
             {
                 int index = i;
@@ -98,12 +94,12 @@ namespace Lemrov.Unity.UI
                 tabScroll.Add(b);
             }
             tabRow.Add(tabScroll);
-            main.Add(tabRow);
+            uiPage.Add(tabRow);
 
             gridScroll = new Carousel("appear-grid-scroll");
             grid = Ui.Div("appear-grid");
             gridScroll.Add(grid);
-            main.Add(gridScroll);
+            uiPage.Add(gridScroll);
 
             // Detail bar: the picked tile's preview, name and description, then its one main action as a ribbon
             // (Buy / Equip), or an EQUIPPED tag.
@@ -121,82 +117,72 @@ namespace Lemrov.Unity.UI
             action = Ui.Btn("Equip", Act);
             detailRibbon = Banner.Ribbon(action, "appear-ribbon");
             detail.Add(detailRibbon);
-            main.Add(detail);
+            uiPage.Add(detail);
 
             // Scrolls when the wheels and presets don't fit (portrait: two by two). A wheel keeps its own drags.
             colorsScroll = new Carousel("appear-colors-scroll");
             colors = ColorsCard();
             colorsScroll.Add(colors);
-            main.Add(colorsScroll);
+            uiPage.Add(colorsScroll);
 
-            body.Add(main);
-            Root.Add(body);
-            SetPortrait(false);
+            main.Add(uiPage);
+
+            Root.Add(main);
+            SetPage(true);
+            SetTab(0);
         }
 
-        public override void OnShow()
+        /// <summary>Opens on the character editor.</summary>
+        public override void OnShow() { SetPage(true); }
+
+        void SetPage(bool character)
         {
+            charTab.EnableInClassList("selected", character);
+            uiTab.EnableInClassList("selected", !character);
+            onCharacter = character;
+            Ui.Show(charPage, character);
+            Ui.Show(uiPage, !character);
             builtFor = 0;
             check.Reset();
-            PlayPreview();
-        }
-
-        /// <summary>Landscape: the customizer is a column left of the cosmetics. Portrait: it is the first tab.</summary>
-        public override void SetPortrait(bool portrait)
-        {
-            this.portrait = portrait;
-            side.RemoveFromHierarchy();
-            if (portrait) main.Insert(main.IndexOf(tabRow) + 1, side);
-            else body.Insert(0, side);
-            MatchHeights();
-            Ui.Show(charTab, portrait);
-            if (!portrait && tab == CharacterTab) tab = 0;
-            SetTab(tab);
-        }
-
-        void MatchHeights()
-        {
-            if (charCard == null) return;
-            // Less the card's top margin: the room the hero portrait juts into.
-            float h = portrait ? 0 : side.layout.height - charCard.resolvedStyle.marginTop;
-            charCard.style.minHeight = h > 0 && !float.IsNaN(h) ? new StyleLength(h) : new StyleLength(StyleKeyword.Null);
         }
 
         void SetTab(int t)
         {
-            if (t == CharacterTab && !portrait) t = 0;
-            if (t >= slots.Count) t = 0;
             tab = t;
-            bool character = tab == CharacterTab;
-            charTab.EnableInClassList("selected", character);
             for (int i = 0; i < slotTabs.Count; i++) slotTabs[i].EnableInClassList("selected", i == tab);
-            bool colorTab = !character && slots.Count > 0 && slots[tab] == CosmeticSlot.Theme;
-            Ui.Show(side, !portrait || character);
-            Ui.Show(gridScroll, !character && !colorTab);
-            Ui.Show(detail, !character && !colorTab);
+            bool colorTab = OnColors;
+            Ui.Show(gridScroll, !colorTab);
+            Ui.Show(detail, !colorTab);
             Ui.Show(colorsScroll, colorTab);
             builtFor = 0;
             check.Reset();
         }
 
+        bool OnColors { get { return slots.Count > 0 && slots[tab] == CosmeticSlot.Theme; } }
+
         // ---------------- Character ----------------
 
-        /// <summary>A banner card: the hero portrait (the look, animated with its weapon, recoloured live by
-        /// PlayerLook; total level on top) jutting above the card with the profile name on a plank, a ◆ rule, then a
-        /// section per part (swatches, outfit tiles, weapon toggle), Random and Reset.</summary>
-        VisualElement CharacterCard()
+        /// <summary>The hero (the front portrait in the look, outfit and weapon worn, repainted live by PlayerLook; total
+        /// level on top, the profile name on a plank, Random and Reset), then a section per part: swatches, outfit tiles,
+        /// weapon toggle.</summary>
+        VisualElement CharacterEditor()
         {
-            var card = charCard = Banner.Card("char-card");
+            var page = Ui.Div("char-editor");
             var hero = Ui.Div("char-hero");
-            hero.Add(Banner.Portrait(sidePreview, "", out heroLevel, "char-portrait"));
+            hero.Add(Banner.Portrait(Art.Sprite(Art.Character("player"), 0, "Player"), "", out heroLevel, "char-portrait"));
             hero.Add(Banner.Plank("", true, out heroName, "char-plank"));
-            card.Add(hero);
-            card.Add(Banner.Rule("char-rule"));
+            var buttons = Ui.Div("char-buttons");
+            buttons.Add(Ui.Btn("Random", Randomize, "btn-small"));
+            buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-ghost", "btn-small"));
+            hero.Add(buttons);
+            page.Add(hero);
 
             var parts = Ui.Div("char-parts");
+            var rows = Ui.Div("char-colors");
+            parts.Add(rows);
             foreach (var part in CharacterLooks.Parts)
             {
-                var row = Ui.Div("char-row");
+                var row = Ui.Div("char-row", "char-color-row");
                 partRows[part] = row;
                 Label name;
                 row.Add(Banner.Section(CharacterLooks.PartName(part), out name));
@@ -210,23 +196,19 @@ namespace Lemrov.Unity.UI
                     chip.Add(Banner.Diamond());
                     var p = part;
                     var opt = o;
-                    Ui.OnClick(chip, e => { if (!side.Dragged) game.SetLook(p, opt.Id); });
+                    Ui.OnClick(chip, e => { if (!charPage.Dragged) game.SetLook(p, opt.Id); });
                     HoverCard.Hint(chip, o.Name);
                     chips.Add(chip);
                     list.Add(new KeyValuePair<LookOption, VisualElement>(o, chip));
                 }
                 swatches[part] = list;
                 row.Add(chips);
-                parts.Add(row);
+                rows.Add(row);
             }
             parts.Add(OutfitRow());
             parts.Add(WeaponRow());
-            var buttons = Ui.Div("char-buttons");
-            buttons.Add(Ui.Btn("Random", Randomize, "btn-small"));
-            buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-ghost", "btn-small"));
-            parts.Add(buttons);
-            card.Add(parts);
-            return card;
+            page.Add(parts);
+            return page;
         }
 
         /// <summary>One tile per outfit shape: the portrait wearing it in your colours. Click to wear.</summary>
@@ -238,12 +220,12 @@ namespace Lemrov.Unity.UI
             foreach (var o in CharacterLooks.Outfits)
             {
                 var tile = Ui.Div("char-outfit");
-                tile.Add(Art.Sprite(PlayerLook.Preview(o), Art.Px2, o.Name, "char-outfit-art"));
+                tile.Add(Art.Sprite(PlayerLook.Preview(o), 0, o.Name, "char-outfit-art"));
                 tile.Add(Banner.Diamond());
                 var opt = o;
                 Ui.OnClick(tile, e =>
                 {
-                    if (side.Dragged) return;
+                    if (charPage.Dragged) return;
                     if (!game.SetOutfit(opt.Id)) toasts.Show(opt.Name + ": bought with souls in the Reaper's Hall", "toast-danger");
                 });
                 HoverCard.Hint(tile, o.Id == ReaperHall.HoodOutfit ? o.Name + " (the Gravecloth Hood, from the Reaper's Hall)" : o.Name);
@@ -264,22 +246,14 @@ namespace Lemrov.Unity.UI
             foreach (var w in CharacterLooks.Weapons)
             {
                 var opt = w;
-                var chip = Ui.Btn("", () => { if (!side.Dragged) game.SetWeapon(opt.Id); }, "seg-btn", "char-weapon");
-                chip.Add(Art.Sprite(Art.Load("Ui", "look_weapon_" + w.Id), Art.Px1, w.Name, "char-weapon-art"));
+                var chip = Ui.Btn("", () => { if (!charPage.Dragged) game.SetWeapon(opt.Id); }, "seg-btn", "char-weapon");
+                chip.Add(Art.Sprite(Art.Load("Ui", "look_weapon_" + w.Id), 0, w.Name, "char-weapon-art"));
                 HoverCard.Hint(chip, w.Name + ". Only changes how your character looks: combat shows the gear you wear.");
                 chips.Add(chip);
                 weaponChips.Add(new KeyValuePair<LookWeapon, VisualElement>(w, chip));
             }
             row.Add(chips);
             return row;
-        }
-
-        /// <summary>The side preview holds the look weapon (Anim/player_look_&lt;weapon&gt;).</summary>
-        void PlayPreview()
-        {
-            previewWeapon = game.WeaponOf();
-            var idle = Clip.Load("player_look_" + previewWeapon.Id);
-            if (idle != null) sidePreview.Play(idle, 2f, true);
         }
 
         void Randomize()
@@ -295,7 +269,6 @@ namespace Lemrov.Unity.UI
 
         void RefreshCharacter()
         {
-            sidePreview.Tick(Time.unscaledDeltaTime);
             var st = game.State;
             Ui.SetText(heroName, st.ProfileName);
             Ui.SetText(heroLevel, "LV " + st.TotalLevel(game.Content));
@@ -316,7 +289,6 @@ namespace Lemrov.Unity.UI
             var weapon = game.WeaponOf();
             Ui.SetText(weaponName, weapon.Name);
             foreach (var c in weaponChips) c.Value.EnableInClassList("selected", c.Key == weapon);
-            if (weapon != previewWeapon) PlayPreview();
         }
 
         // ---------------- Colours ----------------
@@ -411,14 +383,14 @@ namespace Lemrov.Unity.UI
 
         public override void Refresh()
         {
-            RefreshCharacter();
-            if (tab != CharacterTab && slots.Count > 0 && slots[tab] == CosmeticSlot.Theme) RefreshColors();
+            if (onCharacter) { RefreshCharacter(); return; }
+            if (OnColors) RefreshColors();
             // Twice a second (or right after a click): tab counts and the detail bar, and the tiles only when what
             // one shows changes (owned, equipped, affordable, picked).
             if (!check.Due(0.5f)) return;
             for (int i = 0; i < slots.Count; i++)
                 if (slots[i] != CosmeticSlot.Theme) Ui.SetText(slotCounts[i], OwnedCount(slots[i]));
-            if (tab == CharacterTab || slots.Count == 0 || slots[tab] == CosmeticSlot.Theme) return;
+            if (slots.Count == 0 || OnColors) return;
             var slot = slots[tab];
             var sel = Picked(slot);
             var stamp = new Stamp().Add(tab).Add(sel);
@@ -507,7 +479,7 @@ namespace Lemrov.Unity.UI
 
         void Act()
         {
-            if (tab == CharacterTab || slots.Count == 0 || slots[tab] == CosmeticSlot.Theme) return;
+            if (slots.Count == 0 || OnColors) return;
             var c = Picked(slots[tab]);
             check.Reset();
             if (game.OwnsCosmetic(c.Id)) { game.EquipCosmetic(c.Id); return; }
