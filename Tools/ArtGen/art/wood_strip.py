@@ -500,12 +500,12 @@ def _leaves(tid, look):
     return out
 
 
-def fx():
-    """Spec name -> its BackdropFx loops, as farm_strip.fx()."""
+def fx(ids):
+    """Spec name -> its BackdropFx loops, as farm_strip.fx(), for these ids (backdrops.py draws one per job)."""
     from .farm_chores import _boxes
     out = {}
     pic = lambda a: Image.fromarray(a, "RGBA")
-    for tid in TREES:
+    for tid in ids:
         for look in fs.LOOKS:
             name = "farmstrip_%s_%s" % (tid, look)
             fast = np.stack([_lit(tid, look, i * SLOW // FAST, i / FAST) for i in range(FAST)])
