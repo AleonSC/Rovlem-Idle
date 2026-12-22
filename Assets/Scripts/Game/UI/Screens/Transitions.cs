@@ -78,7 +78,7 @@ namespace Lemrov.Unity.UI
             var splashBg = Ui.Div("splash-bg");
             UiRoot.Bleed(splashBg);
             var embers = Ui.Div("splash-embers");
-            CosmeticFx.Pin(embers, "bg_embers");
+            CosmeticFx.Pin(embers, CosmeticFx.SplashEmbers);
             splashBg.Add(embers);
             splash.Add(splashBg);
             var center = Ui.Div("splash-center");

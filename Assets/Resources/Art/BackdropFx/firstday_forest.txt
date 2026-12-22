@@ -1,0 +1,3 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/firstday_forest.
+scene 320 72
+loop firstday_forest 0 0 6 24 6

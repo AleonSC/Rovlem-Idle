@@ -92,7 +92,7 @@ namespace Lemrov.Unity.UI
             bonus.Add(bonusBtn);
             bonusPay = Ui.Text("", "daily-bonus-pay");
             bonus.Add(bonusPay);
-            bonusRibbon = Banner.Ribbon(Ui.Btn("CLAIM", ClaimBonus, "btn-primary"), "daily-ribbon");
+            bonusRibbon = Banner.Ribbon(Ui.Btn("CLAIM", ClaimBonus, "btn-primary"), "small", "daily-ribbon");
             bonus.Add(bonusRibbon);
             body.Add(bonus);
         }
@@ -105,7 +105,7 @@ namespace Lemrov.Unity.UI
         /// is built and animates, so with the setting off (the default) none of its textures load.</summary>
         void RefreshHall()
         {
-            bool on = Settings.LivingBackdrops;
+            bool on = Settings.LivingBackdrops && PageBackdrops.On;
             if (on && !portrait && !wideTried) { wideTried = true; wideLooks = LivingLooks.For(hallWide, "daily"); }
             if (on && portrait && !tallTried) { tallTried = true; tallLooks = LivingLooks.For(hallTall, "daily", "_portrait"); }
             var looks = portrait ? tallLooks : wideLooks;
@@ -242,7 +242,7 @@ namespace Lemrov.Unity.UI
                 r.Root.Add(col);
                 // Ready: the gold ribbon. Not yet: a dim disabled button. Claimed: the same button saying "Done".
                 r.Ribbon = Ui.Btn("CLAIM", () => Claim(index), "btn-primary");
-                r.RibbonBox = Banner.Ribbon(r.Ribbon, "daily-ribbon");
+                r.RibbonBox = Banner.Ribbon(r.Ribbon, "small", "daily-ribbon");
                 r.Root.Add(r.RibbonBox);
                 r.Claim = Ui.Btn("Claim", null, "btn-secondary", "btn-small", "daily-claim");
                 r.Claim.SetEnabled(false);

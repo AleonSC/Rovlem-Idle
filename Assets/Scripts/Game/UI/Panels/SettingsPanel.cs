@@ -91,7 +91,7 @@ namespace Lemrov.Unity.UI
                 Switch(quality, "Battery saver", "30 frames a second instead of 60", () => Settings.BatterySaver, v => Settings.BatterySaver = v);
 
             var scenes = Group(page, "Scenes", null);
-            Switch(scenes, "Backdrops", "A scene behind each page", () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
+            Switch(scenes, "Backdrops", "A scene behind each page. A background you wear shows instead", () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
             Sub(Switch(scenes, "Living light", "Scenes move and glow. Uses more memory", () => Settings.LivingChoice, v => Settings.LivingChoice = v,
                 () => Settings.SkillBackdrops && !Settings.ReduceMotion));
             Choice(scenes, "Day and night", "Real clock, or a day every 24 minutes", Settings.DayNightModes, () => Settings.DayNight, v => Settings.DayNight = v);

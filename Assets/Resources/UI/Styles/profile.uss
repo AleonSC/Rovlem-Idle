@@ -1,15 +1,14 @@
 /* ---------------- Profile screen ---------------- */
-/* Full-screen backdrop (the activity scene or a Background cosmetic), darkened on the left by a fade. Left column:
+/* Full-screen backdrop (the activity scene or a brick wall), darkened on the left by a fade. Left column:
    wordmark, save slots (the selected one is the adventurer's card). Right: the adventurer, large (ProfileScreen sizes them). */
 
 .profile-screen { background-color: var(--bg-deep); }
-/* Cosmetic backdrop (no activity scene): ProfileScreen puts the fallback background's ".bg-swatch.<id>" (Background cosmetics, below) on
-   a full-size layer; the keep wall keeps its darker, larger title-screen look. */
-.menu-bg.bg-swatch {
-    position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto;
-    border-width: 0; border-radius: 0; background-color: var(--bg-deep);
+/* No activity scene: ProfileScreen puts "wall" on this full-size layer, the keep doors' bricks, dark. */
+.menu-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--bg-deep); }
+.menu-bg.wall {
+    background-image: resource("Art/Ui/tile_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
+    -unity-background-image-tint-color: var(--hero-wall-tint);
 }
-.menu-bg.bg-swatch.bg_keep_wall { background-size: 128px 64px; -unity-background-image-tint-color: var(--hero-wall-tint); }
 /* Activity scene: the skill's 128x48 work-scene strip, scaled to cover. The box sets its extent (portrait: the top
    part); the layers inside fill it and bleed past the safe-area insets, so give heights to the box, not the layers. */
 .menu-scene-box { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -79,7 +78,7 @@
 .menu-mote.mote-1 { width: 3px; height: 3px; background-color: var(--gold-pale); }
 .menu-mote.mote-2 { background-color: var(--gold); }
 /* Backdrop drift and the push-in on Continue scale about the adventurer. */
-.menu-bg.bg-swatch, .menu-scene { transform-origin: 70% 75%; }
+.menu-bg, .menu-scene { transform-origin: 70% 75%; }
 .hero-spacer { display: none; flex-shrink: 0; }
 .slots-scroll { flex-grow: 1; flex-shrink: 1; }
 .slot {

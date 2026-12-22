@@ -51,6 +51,7 @@ namespace Lemrov.Unity.UI
         Carousel carousel;
         readonly Dictionary<string, NavItem> navByKey = new Dictionary<string, NavItem>();
         VisualElement content;
+        BackgroundScene background;
         readonly List<NavItem> navItems = new List<NavItem>();
         readonly Dictionary<string, Panel> panels = new Dictionary<string, Panel>();
         Panel shown;
@@ -305,6 +306,7 @@ namespace Lemrov.Unity.UI
             sidebar.Add(carousel);
             sidebar.EnableInClassList("collapsed", !Settings.IsOpen(SidebarKey, true));
             content = Ui.Div("content");
+            background = new BackgroundScene(content);
             body.Add(sidebar);
             // Portrait only (USS). The body is column-reversed there, so this sits under the content.
             var tabbar = Ui.Div("tabbar");
@@ -764,6 +766,7 @@ namespace Lemrov.Unity.UI
             lootFlight.Refresh();
             // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait: the corner from Settings,
             // the same on every panel.
+            try { background.Tick(game); } catch (System.Exception e) { UiRoot.Report(e); }
             gainFeed.Dock(!portrait ? gainTray.Body : null);
             gainFeed.MaxShown = portrait ? GainFeed.CornerRows : GainTray.RowsNow;
             gainTray.Refresh(portrait, gainFeed.Shown);

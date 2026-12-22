@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// A new profile's first screen (Tutorial.OfferDue): Foreman Hale offers "First Day" with its rewards over every
     /// step. The layer covers the whole screen from the first frame and can't be closed (no ✕, no click-away, no
     /// back): the player accepts (a "Quest accepted" stamp, then step 1's dialog) or declines, which asks again with
-    /// what they'd miss. The card animates in (staged ".in" classes, tutorial.uss).
+    /// what they'd miss. Hale waves you over at his camp at dawn (TutorialScene), the day's trail above. The card animates in (staged ".in" classes, tutorial.uss).
     /// </summary>
     public static class TutorialOffer
     {
@@ -20,24 +20,23 @@ namespace Lemrov.Unity.UI
             var c = game.Content;
             var def = c.Tutorial;
             if (def == null) return null;
-            var npc = c.Npc(def.NpcId);
             var host = Host(from);
 
             // Not a "popup-layer": Popup.CloseTop (back / Escape) must not close it.
             var layer = Ui.Div("modal-layer", "tutorial-offer-layer");
-            var card = Card(def.Name, "tutorial-offer");
+            var card = TutorialWindow.Card(def.Name, "tutorial-offer");
             var sub = Ui.Div("tutorial-offer-sub");
             Label kick;
             sub.Add(Banner.Kicker("A QUEST IS OFFERED", out kick, "tutorial-offer-kicker"));
-            sub.Add(Ui.Text(npc != null ? npc.Name + " · " + npc.Title : "", "dim", "small", "tutorial-offer-npc"));
             card.Add(sub);
+            card.Add(TutorialTrail.Build(def, -1)); // the whole day ahead
+            var scene = new TutorialScene(def.Scene, def.Place);
+            card.Add(scene.Root);
 
             var typing = new List<Typewriter>();
-            var line = TutorialWindow.Line(game, new DialogueLine(def.NpcId,
-                "New face, eh? I'm short of hands. Help me out today and I'll show you how the camp works, and pay you for it."), typing);
-            line.AddToClassList("tutorial-offer-line");
-            card.Add(line);
-            card.Add(Ui.Text(def.Steps.Count + " short steps: chop, mine, smith, fish and cook, make a sword, fight, sell, keep a hen.", "dim", "tutorial-offer-steps"));
+            card.Add(TutorialWindow.Talk(game, new DialogueLine(def.NpcId,
+                "New face, eh? I'm short of hands. Help me out today and I'll show you how the camp works, and pay you for it."), 0, 1, typing));
+            scene.Speak(false, TutorialScene.Wave, () => typing[0].Typing);
             // REWARDS, centred; a click folds the tiles away and back.
             var rewardsHead = Ui.Div("row", "tutorial-offer-rewards-head");
             Label rewardsText;
@@ -57,7 +56,6 @@ namespace Lemrov.Unity.UI
                 Ui.Show(rewardsNote, !fold);
             });
             HoverCard.Hint(rewardsHead, "Show or hide the rewards");
-            card.Add(Banner.Rule("tutorial-offer-rule"));
 
             var foot = Ui.Div("row", "tutorial-offer-foot");
             Action onAccept = null, onDecline = null;
@@ -176,7 +174,7 @@ namespace Lemrov.Unity.UI
             return card;
         }
 
-        /// <summary>The entrance: the veil fades in, the card rises and settles, the plank unrolls, Hale fades in and talks (Typewriter), the
+        /// <summary>The entrance: the veil fades in, the card rises and settles, the plank unrolls, Hale waves and talks (Typewriter), the
         /// rewards pop one by one, then the buttons and a shine across Accept.</summary>
         static void Enter(VisualElement layer, VisualElement card, Typewriter line, VisualElement tiles, VisualElement foot, VisualElement shine)
         {
@@ -185,7 +183,7 @@ namespace Lemrov.Unity.UI
             at(0.02f, layer);
             at(0.12f, card);
             card.Query(className: "banner-head-plank").ForEach(e => at(0.45f, e));
-            UiRoot.After(0.55f, () => line.Play()); // Hale fades in and talks
+            UiRoot.After(0.55f, () => line.Play()); // Hale talks
             float t0 = 0.85f;
             foreach (var tile in tiles.Children()) { at(t0, tile); t0 += 0.1f; }
             at(t0 + 0.1f, foot);

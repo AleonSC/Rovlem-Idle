@@ -98,7 +98,7 @@ namespace Lemrov.Unity.UI
         VisualElement badge;
         /// <summary>The look shown: 0 plain (setting off), else a <see cref="LevelTier"/>; -1 before the first Refresh.</summary>
         int shownTier = -1;
-        /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
+        /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (<see cref="PageBackdrops"/>).</summary>
         VisualElement backdrop;
         /// <summary>Portrait's simple tall scene (Art/BackdropsPortrait), in place of the wide one (USS swaps them).</summary>
         VisualElement tallBackdrop;
@@ -126,7 +126,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Scenes that change cross-fade (null for other skills): two layers, the backdrop and a twin over it, each
         /// with its own blur behind every card; a change fills the hidden one and fades to it (FadeTo, StepFade).
         /// Fishing: the water under the spot you fish, its catch swimming in it (each layer has its own fish); Woodcutting:
-        /// the forest of the tree you chop; Foraging: the place of the plant you pick (<see cref="NodeScenes"/>); the skill's own
+        /// the place of the tree you chop; Foraging: the place of the plant you pick (<see cref="NodeScenes"/>); the skill's own
         /// scene comes back when you stop.
         /// Devotion: the temple dressed for your patron.</summary>
         VisualElement[] sceneLayers;
@@ -134,6 +134,11 @@ namespace Lemrov.Unity.UI
         int sceneOn;
         float sceneFade = 1f; // 0..1 through the cross-fade; 1 = settled
         const float SceneFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
+        /// <summary>A tree's own place shows brighter (the owner's pick, as Sailing's 45%) and, as it has a light of its own
+        /// (a moon, a sunset), takes only half the hour's tint. Its cards' blurs stay at BackdropOpacity, so they read as well.</summary>
+        const float PlaceOpacity = 0.45f, PlaceTint = 0.5f;
+        /// <summary>Per scene layer: it shows such a place.</summary>
+        readonly bool[] scenePlace = new bool[2];
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef sceneNode;
         /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
@@ -570,7 +575,7 @@ namespace Lemrov.Unity.UI
             nodeArea = Ui.Div("row", "node-area");
             // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind the whole
             // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
-            // Settings.SkillBackdrops off: a plain panel (RefreshBackdrop).
+            // Settings.SkillBackdrops off, or a Background cosmetic worn (PageBackdrops): a plain panel (RefreshBackdrop).
             backdropPatron = game.State.Patron;
             backdropTex = Art.Load("Backdrops", BackdropId()) ?? Art.Load("Backdrops", skill.Id);
             // Fishing: empty water while you aren't fishing (Art/Underwater/empty); the spot's own water fades in when you start.
@@ -891,7 +896,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Skills whose nodes have their own scene behind the node list: Fishing (Art/Underwater, its fish
-        /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen tree_scenes.py) and Foraging (Art/ForageBackdrops,
+        /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen living_trees.py) and Foraging (Art/ForageBackdrops,
         /// forage_scenes.py).</summary>
         static bool NodeScenes(string skillId) { return skillId == "fishing" || ArtScenes(skillId) != null; }
 
@@ -960,10 +965,10 @@ namespace Lemrov.Unity.UI
 
         VisualElement[] waterLights;
         UnityEngine.Color waterTint = UnityEngine.Color.white, waterGlow = UnityEngine.Color.clear;
-        int waterLitBlurs = -1;
+        int waterLitBlurs = -1, waterLitPlaces = -1;
 
         /// <summary>Day and night on a node scene (DayLight.Underwater: under the water, under the trees): both layers,
-        /// their blurs and fish take the time of day's tint, with its light from above on top. Restyled only when it changes (1/64 steps).</summary>
+        /// their blurs and fish take the time of day's tint, with its light from above on top (a tree's own place: half of both). Restyled only when it changes (1/64 steps).</summary>
         void LightWater()
         {
             UnityEngine.Color tint, glow;
@@ -971,23 +976,32 @@ namespace Lemrov.Unity.UI
             tint = Step(tint);
             glow = Step(glow);
             TintLiving(tint);
-            if (tint == waterTint && glow == waterGlow && blurs.Count == waterLitBlurs) return;
+            int places = (scenePlace[0] ? 1 : 0) + (scenePlace[1] ? 2 : 0);
+            if (tint == waterTint && glow == waterGlow && blurs.Count == waterLitBlurs && places == waterLitPlaces) return;
+            waterLitPlaces = places;
             waterTint = tint;
             waterGlow = glow;
             waterLitBlurs = blurs.Count;
             if (bubbles != null) bubbles.SetLight(tint);
             for (int i = 0; i < sceneLayers.Length; i++)
             {
-                sceneLayers[i].style.unityBackgroundImageTintColor = tint;
-                waterLights[i].style.unityBackgroundImageTintColor = glow;
+                var g = scenePlace[i] ? new UnityEngine.Color(glow.r, glow.g, glow.b, glow.a * PlaceTint) : glow;
+                sceneLayers[i].style.unityBackgroundImageTintColor = LayerTint(i, tint);
+                waterLights[i].style.unityBackgroundImageTintColor = g;
                 Ui.Show(waterLights[i], glow.a > 0);
                 if (swimmers != null) swimmers[i].SetLight(tint);
             }
             foreach (var b in blurs)
             {
-                b.El.style.unityBackgroundImageTintColor = tint;
-                if (b.Twin != null) b.Twin.style.unityBackgroundImageTintColor = tint;
+                b.El.style.unityBackgroundImageTintColor = LayerTint(0, tint);
+                if (b.Twin != null) b.Twin.style.unityBackgroundImageTintColor = LayerTint(1, tint);
             }
+        }
+
+        /// <summary>The hour's tint as scene layer i takes it.</summary>
+        UnityEngine.Color LayerTint(int i, UnityEngine.Color tint)
+        {
+            return scenePlace[i] ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTint) : tint;
         }
 
         static UnityEngine.Color Step(UnityEngine.Color c)
@@ -1000,6 +1014,7 @@ namespace Lemrov.Unity.UI
         {
             int next = 1 - sceneOn;
             sceneLayers[next].style.backgroundImage = new StyleBackground(scene);
+            scenePlace[next] = sceneNode != null && skill.Id == "woodcutting";
             foreach (var b in blurs) Layer(b, next).style.backgroundImage = new StyleBackground(blur);
             sceneOn = next;
             // Settled: from the start. Changed again mid-fade: carry on from the layers' current opacities (smoothstep
@@ -1013,17 +1028,18 @@ namespace Lemrov.Unity.UI
             if (sceneFade >= 1f) return false;
             sceneFade = opening > 0 ? 1f : Math.Min(1f, sceneFade + Math.Min(dt, 0.1f) / SceneFadeSeconds);
             float k = sceneFade * sceneFade * (3f - 2f * sceneFade); // smoothstep
-            SetSceneOpacity(sceneOn, BackdropOpacity * k);
-            SetSceneOpacity(1 - sceneOn, BackdropOpacity * (1f - k));
+            SetSceneOpacity(sceneOn, k);
+            SetSceneOpacity(1 - sceneOn, 1f - k);
             return sceneFade >= 1f;
         }
 
         VisualElement Layer(Blur b, int i) { return i == 0 ? b.El : b.Twin; }
 
-        void SetSceneOpacity(int i, float a)
+        /// <summary>k: how far layer i has faded in (0..1).</summary>
+        void SetSceneOpacity(int i, float k)
         {
-            sceneLayers[i].style.opacity = a;
-            foreach (var b in blurs) Layer(b, i).style.opacity = a;
+            sceneLayers[i].style.opacity = (scenePlace[i] ? PlaceOpacity : BackdropOpacity) * k;
+            foreach (var b in blurs) Layer(b, i).style.opacity = BackdropOpacity * k;
         }
 
         /// <summary>The eye, bottom right over the backdrop: hides the node list (headers, cards, fold buttons) so the
@@ -1145,10 +1161,10 @@ namespace Lemrov.Unity.UI
             return best != null ? SailingBackdrop.VesselOf(best) : "ferry";
         }
 
-        /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
+        /// <summary>Shows or hides the backdrop and the see-through cards as the setting or the worn background changes (change-only).</summary>
         void RefreshBackdrop()
         {
-            int on = backdrop != null && Settings.SkillBackdrops ? 1 : 0;
+            int on = backdrop != null && PageBackdrops.On ? 1 : 0;
             if (on == backdropShown) return;
             backdropShown = on;
             if (backdrop != null) Ui.Show(backdrop, on == 1);

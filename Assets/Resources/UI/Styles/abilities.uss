@@ -214,11 +214,7 @@
 .tree-detail-value.down { color: var(--danger-light); }
 .tree-detail > .spacer { flex-grow: 1; min-height: 14px; }
 .tree-rank-ribbon { width: 220px; height: 46px; }
-.tree-rank-ribbon > .ribbon-tail { width: 32px; height: 38px; }
-.tree-rank-ribbon > .ribbon-tail.left { left: -7px; }
-.tree-rank-ribbon > .ribbon-tail.right { right: -7px; }
-.tree-rank-ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
-.tree-rank-ribbon > .btn { left: 13px; right: 13px; font-size: 15px; letter-spacing: 3px; }
+.tree-rank-ribbon > .btn { font-size: 15px; letter-spacing: 3px; }
 .tree-detail-why { margin-top: 6px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
 
 /* Proficiency popup (StyleProficiencyWindow): the skill popup's look, plus each unlock's icon. */

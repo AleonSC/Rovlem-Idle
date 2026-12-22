@@ -11,7 +11,7 @@ FX = {}
 
 def woodcutting(rng):
     """A forest: two layers of pines and round trees with lit edges, light shafts, ferns, grass and mushrooms
-    (tree_scenes.py, which also draws each tree's own forest)."""
+    (tree_scenes.py, which also draws each tree's profile strip)."""
     return tree_scenes.backdrop("woodcutting")
 
 

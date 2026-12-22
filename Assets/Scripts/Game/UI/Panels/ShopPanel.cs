@@ -392,7 +392,7 @@ namespace Lemrov.Unity.UI
                 b.Button.SetEnabled(can);
                 b.Button.EnableInClassList("btn-primary", can);
                 b.Button.EnableInClassList("btn-secondary", !can);
-                b.Wrap.EnableInClassList("off", !can); // grey tails while it can't be bought
+                b.Wrap.EnableInClassList("off", !can); // brown rolls while it can't be bought
                 HoverCard.Hint(b.Wrap, can ? null : game.CanBuy(b.Upgrade.Id)); // on the wrapper: a disabled button gets no pointer events
             }
         }

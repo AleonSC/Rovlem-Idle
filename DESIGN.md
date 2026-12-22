@@ -103,7 +103,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 The scenes described for each skill are the landscape view. On a phone held upright, each skill page shows a simple
 tall picture behind its list instead, on purpose: the layered, animated scenes (Farming's farm, Sailing's harbour and
 the rest) stay landscape-only.
-- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene, in the farm scenes' style, shows each tree's own place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, a ruined chapel, rune stones...) seen close up (you large in the middle, workers smaller and further back as they join), with the tree towering over you: every cut deepens the notch and shakes it, and on the 5th it falls and regrows. A plate under each hired worker fills with their own progress (you have none). It follows the time of day (dawn, day, dusk, night): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day. With Settings → Graphics → Living light on, each tree's forest comes alive too: the trees and grass sway with gusts, light beams breathe over dappled ground, specks glint in the light, and the tree's own touches move (mist in the willow and yews, fireflies in the royal oak, silverbark, old growth yew and elderwood, falling leaves in the oak and maple); the birch and silverbark trunks sit under their leaves.
+- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene, in the farm scenes' style, shows each tree's own place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, a ruined chapel, rune stones...) seen close up (you large in the middle, workers smaller and further back as they join), with the tree towering over you: every cut deepens the notch and shakes it, and on the 5th it falls and regrows. A plate under each hired worker fills with their own progress (you have none). It follows the time of day (dawn, day, dusk, night): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; while you chop a tree, that tree's own place fades in there, brighter than other skills' scenes (the cards stay as dark): a woodcutter's cabin at sunrise, a birch brook with deer, a great oak with an owl and a swing, a bannered avenue to a castle, a dusk lake with a boat and swans, silverbarks under a full moon, a stair of red gates, a chapel with a lit window, giant old yews with a white stag, metal trees in a lightning storm, an elder in a rune circle under an aurora. The forest follows the time of day; the trees' places have their own hour and take a lighter tint of it. With Settings → Graphics → Living light on, they all move (smoke, water, falling leaves, lanterns, lightning, wind in the trees); off, they are stills. The birch and silverbark trunks sit under their leaves. Phones held upright keep the simple forest.
 - **Mining** (the scene above shows a lantern-lit mine with the ore in the wall and a cart rolling past; a plate under each hired worker shows their seconds left): ores, coal, clay, sand, gem rocks and a few rich late rocks; a swing takes 2.9s (Copper) to 13s (Fallen Star). Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
   Gem rocks give a gem every swing: amethyst 4.35s, sapphire 5.05s, emerald 5.8s, ruby 6.5s, diamond 7.2s.
@@ -438,6 +438,12 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
   again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
+  It looks like a day passing: each step's dialog shows its place at its own hour, whatever the real time is, with Hale and
+  you standing in it: the offer at his camp at dawn, logs in the forest at dawn, ore in the mine and bars at the forge in the
+  morning, shrimp at the shore at noon, the sword at the forge in the afternoon, the dummies in the Training Yard and the
+  sale in the shop in the evening, the hen at your pen at dusk, the farewell at the camp at night under the tear. Whoever
+  speaks is lit; lines show one at a time in one box; at a hand-in what you made flies over to Hale. A trail of nine
+  pictures from sun to moon shows how far you are, and the sidebar card shows the step's place (Hale waves when he's waiting).
 - **UI tour**: once First Day is over (finished, skipped or declined), Hale asks "Want a tour? I'll make it
   quick, I promise." (No thanks / Sure). Three quick stops, each lighting up part of a skill page with the rest dimmed
   and a line from Hale (Skip, Next, Got it): the animation bar ("This animation bar. Character do thing here."), the
@@ -461,7 +467,8 @@ Six tabs, each row saying what it does. The title screen's gear opens them too, 
   together), portrait mode (phones), and asking before "Sell all".
 - **Graphics**: a preset (Low: no scenes; Normal: the usual; Full: living light too) that sets the scene switches under
   it: backdrops, living light, day and night, particles. Battery saver (phones) runs at 30 frames a second instead of
-  60. Reduce motion turns off shake, slides and living light, whatever their own switches say.
+  60. Reduce motion turns off shake, slides and living light, whatever their own switches say, and holds the pictures
+  behind pages still (backgrounds you bought too).
 - **Sound**: mute, master, music, effects.
 - **Alerts**: which messages show while you play (level-ups, proficiency, daily tasks, new areas, queue steps, items,
   xp), for every profile; and this profile's phone notifications.
@@ -470,19 +477,20 @@ Six tabs, each row saying what it does. The title screen's gear opens them too, 
 - **Help**: tips, the UI tour, the changelog, feedback, the error log, resetting the settings (never your saves).
 
 ## Looks
-Your character's outfit, weapon and colours are free and change nothing but how you look (Appearance → Character).
-- **Everyday outfits**: 11, open from the start, but for Gravecloth, which the Reaper's Hall sells.
+Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
+- **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
+- **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
 - **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
   Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
   tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
-  (Hitpoints) nothing. You can show another weapon instead. A pop-up tells you when you earn one.
+  (Hitpoints) nothing. What an outfit holds is free with it; you can show another weapon you own instead. A pop-up tells you when you earn one.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
-The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, button style and cursor sold for coins;
-Appearance only equips them) and Sell items. One search box at the top right filters all four by name.
+The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
+Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
 Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
