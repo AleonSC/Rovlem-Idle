@@ -5,14 +5,14 @@ namespace Lemrov.EditorTools
 {
     /// <summary>
     /// Imports everything under Assets/Resources/Art as crisp pixel art: point filter, no compression,
-    /// no mipmaps (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites and their outfit copies are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight) and the item icons (BankPanel.Motion). Art/Cursors are imported as cursors (hardware cursor textures). Bump GetVersion() after
+    /// no mipmaps (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites and their outfit copies are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight) and the item icons (BankPanel.Motion). Art/Cursors are imported as cursors (hardware cursor textures), readable too: Unity refuses to show an unreadable one. Bump GetVersion() after
     /// changing these settings to reimport the art.
     /// </summary>
     public sealed class PixelArtImporter : AssetPostprocessor
     {
         const string Folder = "Assets/Resources/Art/";
 
-        public override uint GetVersion() { return 9; }
+        public override uint GetVersion() { return 10; }
 
         /// <summary>The living light and combat style loops, which show at 20-45% strength: ASTC 4x4 takes a quarter of the
         /// memory (12 MB a sheet to 3) and its small colour shifts don't show there. Not the loops shown at full strength:
@@ -55,6 +55,7 @@ namespace Lemrov.EditorTools
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             ti.isReadable = (assetPath.StartsWith(Folder + "Anim/") && (file.StartsWith("player_") || file.StartsWith("bg_"))) || assetPath == Folder + "Characters/player.png"
                 || assetPath.StartsWith(Folder + "Outfits/") // the player redrawn per outfit
+                || assetPath.StartsWith(Folder + "Cursors/") // Cursor.SetCursor only takes readable textures
                 || assetPath.StartsWith(Folder + "Items/"); // a dragged bank item's trail is in its colours (BankPanel.Motion)
         }
     }

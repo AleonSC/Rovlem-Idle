@@ -10,10 +10,8 @@ namespace Lemrov.Unity.UI
     public enum FxKind
     {
         None,
-        // Edges (frames and buttons)
+        // Edges (frames)
         Trail, Comets, Prism, Glow, Flicker, Corners, Marquee, Ripple, Sheen, Tube, Aurora,
-        // Text jitter: no drawing, CosmeticFx toggles ".fx-glitch" on the app
-        Glitch,
         // Backgrounds (fill the content area, behind the panels)
         Embers, Stars, Grid, HexSweep, Rain,
     }
@@ -21,7 +19,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The moving parts of cosmetics. USS can't animate or draw glows, so an equipped cosmetic with an
     /// <see cref="FxKind"/> gets an <see cref="FxPaint"/> (Painter2D) on every element it styles: frames on each
-    /// <c>.card</c>, buttons on each <c>.btn</c>, backgrounds on <c>.content</c>. Colours come from USS
+    /// <c>.card</c>, backgrounds on <c>.content</c>. Colours come from USS
     /// (<c>.fx-&lt;id&gt;</c> in Lemrov.uss), shapes and motion from here. Appearance previews pin one cosmetic
     /// with <see cref="Pin"/>. Purely visual: reads the equipped ids, never Game rules.
     /// </summary>
@@ -34,9 +32,6 @@ namespace Lemrov.Unity.UI
             { "frame_prism", FxKind.Prism }, { "frame_flicker", FxKind.Flicker }, { "frame_circuit", FxKind.Corners },
             { "frame_marquee", FxKind.Marquee }, { "frame_pulse_ring", FxKind.Ripple }, { "frame_scanline", FxKind.Sheen },
             { "frame_double_tube", FxKind.Tube }, { "frame_aurora", FxKind.Aurora }, { "frame_gilded_trail", FxKind.Trail },
-            { "button_rune", FxKind.Glow }, { "button_neon_fill", FxKind.Glow },
-            { "button_neon_trail", FxKind.Trail }, { "button_glitch", FxKind.Glitch },
-            { "button_shine", FxKind.Sheen },
             { "bg_embers", FxKind.Embers }, { "bg_night_sky", FxKind.Stars }, { "bg_synthwave", FxKind.Grid },
             { "bg_hex", FxKind.HexSweep }, { "bg_neon_rain", FxKind.Rain },
         };
@@ -80,16 +75,15 @@ namespace Lemrov.Unity.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetLive() { Live.Clear(); Probes.Clear(); }
 
-        /// <summary>New cards and buttons are looked for this often for a moment after a click or a screen change
+        /// <summary>New cards are looked for this often for a moment after a click or a screen change
         /// (when they're built), and every <see cref="IdleScanEvery"/> otherwise (a card a level-up adds).</summary>
         const float ScanEvery = 0.2f, IdleScanEvery = 1f, BusyFor = 0.6f;
         /// <summary>Decorative motion repaints at most this often (about 20 fps), not every frame.</summary>
         const float RepaintEvery = 0.05f;
-        static readonly CosmeticSlot[] FxSlots = { CosmeticSlot.Frame, CosmeticSlot.Button, CosmeticSlot.Background };
+        static readonly CosmeticSlot[] FxSlots = { CosmeticSlot.Frame, CosmeticSlot.Background };
         readonly VisualElement app;
         readonly Dictionary<CosmeticSlot, string> equipped = new Dictionary<CosmeticSlot, string>();
         float nextScan, nextRepaint, busyUntil;
-        bool glitchOn;
 
         /// <summary>One class of elements that follows a slot. The query and the callback are built once.</summary>
         sealed class ScanTarget
@@ -116,7 +110,7 @@ namespace Lemrov.Unity.UI
             // Clicks (tabs, nav, opening a window) and resizes are what build new cards: look again soon after.
             app.RegisterCallback<ClickEvent>(e => Rescan(), TrickleDown.TrickleDown);
             app.RegisterCallback<GeometryChangedEvent>(e => Rescan());
-            scans = new[] { Target(CosmeticSlot.Frame, "card"), Target(CosmeticSlot.Button, "btn"), Target(CosmeticSlot.Background, "content") };
+            scans = new[] { Target(CosmeticSlot.Frame, "card"), Target(CosmeticSlot.Background, "content") };
             Probes.Clear();
             foreach (var kv in kinds)
             {
@@ -135,7 +129,7 @@ namespace Lemrov.Unity.UI
             new FxPaint(host, null).SetCosmetic(cosmeticId);
         }
 
-        /// <summary>Look for new cards and buttons on the next tick, and often for a moment (a screen was switched).</summary>
+        /// <summary>Look for new cards on the next tick, and often for a moment (a screen was switched).</summary>
         public void Rescan()
         {
             nextScan = 0;
@@ -162,27 +156,21 @@ namespace Lemrov.Unity.UI
                 foreach (var t in scans) Scan(t);
             }
 
-            bool glitch = KindOf(equipped[CosmeticSlot.Button]) == FxKind.Glitch;
             bool repaint = Now >= nextRepaint;
             if (repaint) nextRepaint = Now + (Application.isMobilePlatform ? RepaintEvery * 2 : RepaintEvery); // 10 Hz on phones
             for (int i = Live.Count - 1; i >= 0; i--)
             {
                 var fx = Live[i];
                 if (fx.Slot != null) fx.SetCosmetic(equipped[fx.Slot.Value]);
-                if (fx.Kind == FxKind.Glitch) glitch = true;
                 if (repaint && fx.Animated && fx.HostVisible()) fx.Repaint();
             }
-            // Glitch: two short jolts every 3 s.
-            float g = Now % 3f;
-            bool on = glitch && (g < 0.08f || (g > 0.16f && g < 0.22f));
-            if (on != glitchOn) { glitchOn = on; app.EnableInClassList("fx-glitch", on); }
         }
 
         /// <summary>Give each element of a class a painter following the slot (only while the equipped one moves).</summary>
         void Scan(ScanTarget t)
         {
             var kind = KindOf(equipped[t.Slot]);
-            if (kind == FxKind.None || kind == FxKind.Glitch) return;
+            if (kind == FxKind.None) return;
             t.Query.ForEach(t.Add);
         }
 

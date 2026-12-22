@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: No button cosmetics; outfits and look weapons are bought
+- Decision: the ability to change how buttons look is removed. The character's outfits and weapons, free until now, become cosmetics sold for coins.
+- Why: not given ("can you remove the ability to change the button cosmetics?"; "add the current character outfits and weapons as purchasable cosmetics").
+- Details (Claude's choice): bought button looks are refunded at their price; the outfit and weapon worn now stay owned; the default outfit and weapon, empty hands and colours stay free; Gravecloth stays the Reaper's Hall's. Outfits 75K-300K, weapons 50K-250K.
+
 ## 2026-12-22: Fletching's scene is one bowyer's workshop (mockups/fletch-strip)
 - Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.
 - Why: the owner asked for Fletching's bar "to match the recent upgrades", adding "it doesnt need to be in many settings, only one", then approved the mockup ("Build it in game").

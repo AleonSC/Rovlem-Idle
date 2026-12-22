@@ -8,8 +8,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// A cosmetic's moving drawing, painted from its host's own generateVisualContent: after the host's background
-    /// and border (and a button's text), before its children. It is never a child element, because:
-    /// a text element stops measuring its text once it has children (its text wraps a letter per line);
+    /// and border, before its children. It is never a child element, because:
     /// overflow: hidden clips children inside the border, which hid the edge effects on full-bleed cards;
     /// and Clear() on a rebuilt card would drop it. Colours come from <see cref="CosmeticFx.Probes"/>.
     /// </summary>
@@ -21,7 +20,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The slot it follows, or null when pinned to one cosmetic (a preview).</summary>
         public CosmeticSlot? Slot { get; private set; }
         public FxKind Kind { get; private set; }
-        public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Glitch; } }
+        public bool Animated { get { return Kind != FxKind.None; } }
         /// <summary>Its place in <see cref="CosmeticFx.Live"/> (-1: not on screen), so joining and leaving cost no search.</summary>
         internal int LiveIndex = -1;
 

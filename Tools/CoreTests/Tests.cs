@@ -216,6 +216,7 @@ static partial class Tests
         Run("Character look: pick, reset, save, bad data", CharacterLookRules);
         Run("Colour scheme: free wheel picks, presets, save, contrast", ThemeColorRules);
         Run("Colour scheme: v16 paid themes are refunded and become colours", FreeThemesMigration);
+        Run("Cosmetics: v26 button looks are refunded, the worn outfit and weapon kept", ButtonLooksMigration);
         Run("Colour scheme: generated USS is current", ThemeColorsUss);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);

@@ -863,6 +863,21 @@ namespace Lemrov
                 if (defaults != 1) need(false, "cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
 
+            // An outfit or weapon is worn only through its cosmetic, so each needs one, and the first is the default.
+            foreach (var o in CharacterLooks.Outfits)
+            {
+                var c = Cosmetic(CosmeticDef.OutfitPrefix + o.Id);
+                need(c != null && c.Slot == CosmeticSlot.Outfit && c.IsDefault == (o == CharacterLooks.Outfits[0]), "outfit " + o.Id + " needs its cosmetic (ContentDb.Shop.cs)");
+            }
+            foreach (var w in CharacterLooks.Weapons)
+            {
+                var c = Cosmetic(CosmeticDef.WeaponPrefix + w.Id);
+                need(c != null && c.Slot == CosmeticSlot.Weapon && c.IsDefault == (w == CharacterLooks.Weapons[0]), "look weapon " + w.Id + " needs its cosmetic (ContentDb.Shop.cs)");
+            }
+            foreach (var c in CosmeticList)
+                need(!CosmeticDef.IsLook(c.Slot) || (c.Slot == CosmeticSlot.Outfit ? CharacterLooks.FindOutfit(c.LookId) != null : CharacterLooks.FindWeapon(c.LookId) != null),
+                    c.Id + ": no such outfit or weapon in CharacterLooks");
+
             // ---- Spells ----
             int prevSpell = 0;
             foreach (var sp in SpellList)
@@ -1086,7 +1101,8 @@ namespace Lemrov
                 case CosmeticSlot.Theme: return "theme_";
                 case CosmeticSlot.Frame: return "frame_";
                 case CosmeticSlot.Background: return "bg_";
-                case CosmeticSlot.Button: return "button_";
+                case CosmeticSlot.Outfit: return CosmeticDef.OutfitPrefix;
+                case CosmeticSlot.Weapon: return CosmeticDef.WeaponPrefix;
                 default: return "cursor_";
             }
         }

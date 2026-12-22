@@ -712,11 +712,6 @@ static partial class Tests
             else if (File.Exists(line)) Check(PngWidth(line) == PngWidth(angler), n.Id + ": its line has the angler clip's frames");
             Check(n.Outputs.Exists(d => d.ItemId != null && d.ItemId.StartsWith("raw_")), n.Id + " catches no raw fish to swim in its water");
         }
-        // Button cosmetics are 9-sliced sprites (ArtGen buttons()): main button in three states.
-        foreach (var c in content.CosmeticsFor(CosmeticSlot.Button))
-            if (!c.IsDefault)
-                foreach (var state in new[] { "", "_hover", "_pressed" })
-                    if (!File.Exists(art + "Buttons/" + c.Id + "_primary" + state + ".png")) missing.Add("Buttons/" + c.Id + "_primary" + state);
         // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
             if (!c.IsDefault && !File.Exists(art + "Cursors/" + c.Id + ".png")) missing.Add("Cursors/" + c.Id);
@@ -762,26 +757,26 @@ static partial class Tests
         foreach (ItemCategory cat in Enum.GetValues(typeof(ItemCategory)))
             Check(uss.Contains(".tone-cat-" + cat.ToString().ToLowerInvariant() + " {"), "USS colour for item category " + cat);
         foreach (var c in content.CosmeticList)
-            Check(c.IsDefault || c.Slot == CosmeticSlot.Cursor || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
+            Check(c.IsDefault || c.Slot == CosmeticSlot.Cursor || CosmeticDef.IsLook(c.Slot) || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
         // Cursors are sprites set by CursorSkin: each one needs its hotspot there, and CursorSkin names real cursors.
         var cursorSkin = File.ReadAllText("Assets/Scripts/Game/UI/Fx/CursorSkin.cs");
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
             Check(c.IsDefault || cursorSkin.Contains("{ \"" + c.Id + "\", new Look("), "CursorSkin look for " + c.Id);
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(cursorSkin, @"\{ ""(\w+)"", new Look\("))
             Check(content.Cosmetic(m.Groups[1].Value) != null, "CursorSkin names unknown cosmetic " + m.Groups[1].Value);
+        // Unity refuses to show an unreadable texture as the pointer.
+        Check(System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText("Assets/Scripts/Editor/PixelArtImporter.cs"),
+            @"isReadable = [^;]*Folder \+ ""Cursors/"""), "PixelArtImporter imports Art/Cursors readable");
         // Each slot's Appearance preview (AppearancePanel.Preview) is styled by its own selector.
         var preview = new Dictionary<CosmeticSlot, string>
         {
-            { CosmeticSlot.Frame, ".frame-swatch." }, { CosmeticSlot.Background, ".bg-swatch." }, { CosmeticSlot.Button, ".btn-swatch." },
+            { CosmeticSlot.Frame, ".frame-swatch." }, { CosmeticSlot.Background, ".bg-swatch." },
         };
         foreach (var c in content.CosmeticList)
         {
             string sel;
             if (!c.IsDefault && preview.TryGetValue(c.Slot, out sel)) Check(uss.Contains(sel + c.Id), "USS preview " + sel + c.Id);
             if (!c.IsDefault && c.Slot == CosmeticSlot.Frame) Check(uss.Contains("." + c.Id + " .banner-card"), "banner cards stay square under " + c.Id + " (banner.uss)");
-            if (!c.IsDefault && c.Slot == CosmeticSlot.Button)
-                foreach (var state in new[] { "", "_hover", "_pressed" })
-                    Check(uss.Contains("resource(\"Art/Buttons/" + c.Id + "_primary" + state + "\")"), "USS sprite for " + c.Id + "_primary" + state);
             if (!c.IsDefault && c.Slot == CosmeticSlot.Background)
                 Check(uss.Contains("resource(\"Art/Backgrounds/" + c.Id + "\")"), "USS tile for " + c.Id);
         }

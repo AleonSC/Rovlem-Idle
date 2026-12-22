@@ -499,13 +499,18 @@ namespace Lemrov
         public bool OwnsCosmetic(string cosmeticId)
         {
             var c = Content.Cosmetic(cosmeticId);
-            return c != null && (c.IsDefault || State.Cosmetics.Owned.Contains(c.Id));
+            if (c == null) return false;
+            if (c.Slot == CosmeticSlot.Outfit && c.HallOnly) return !ReaperHall.OutfitLocked(State, c.LookId); // Gravecloth: the hood relic
+            return c.IsDefault || c.Free || State.Cosmetics.Owned.Contains(c.Id);
         }
 
         /// <summary>What a slot shows: the equipped cosmetic if it is still valid, else the slot's default.</summary>
         public CosmeticDef EquippedCosmetic(CosmeticSlot slot)
         {
             string id;
+            if (CosmeticDef.IsLook(slot)) // worn through the look
+                return Content.Cosmetic(slot == CosmeticSlot.Outfit ? CosmeticDef.OutfitPrefix + OutfitOf().Id : CosmeticDef.WeaponPrefix + WeaponOf().Id)
+                    ?? Content.DefaultCosmetic(slot);
             if (State.Cosmetics.Equipped.TryGetValue(slot, out id))
             {
                 var c = Content.Cosmetic(id);
@@ -560,7 +565,9 @@ namespace Lemrov
         {
             var c = Content.Cosmetic(cosmeticId);
             if (c == null || !OwnsCosmetic(c.Id)) return false;
-            if (c.IsDefault) State.Cosmetics.Equipped.Remove(c.Slot);
+            if (c.Slot == CosmeticSlot.Outfit) SetOutfit(c.LookId);
+            else if (c.Slot == CosmeticSlot.Weapon) SetWeapon(c.LookId);
+            else if (c.IsDefault) State.Cosmetics.Equipped.Remove(c.Slot);
             else State.Cosmetics.Equipped[c.Slot] = c.Id;
             if (CosmeticsChanged != null) CosmeticsChanged(c);
             return true;
@@ -606,11 +613,11 @@ namespace Lemrov
         /// <summary>The outfit the character wears (the default when unset or unknown).</summary>
         public Outfit OutfitOf() { return State.Look.OutfitWorn(); }
 
-        /// <summary>Wear an outfit. Free; false if the id is unknown. Colours are kept.</summary>
+        /// <summary>Wear an outfit. False if the id is unknown or it isn't owned. Colours are kept.</summary>
         public bool SetOutfit(string id)
         {
             var o = CharacterLooks.FindOutfit(id);
-            if (o == null || ReaperHall.OutfitLocked(State, o.Id)) return false; // Gravecloth: bought in the Reaper's Hall
+            if (o == null || !OwnsCosmetic(CosmeticDef.OutfitPrefix + o.Id)) return false;
             State.Look.Outfit = o == CharacterLooks.Outfits[0] ? null : o.Id;
             return true;
         }
@@ -618,11 +625,11 @@ namespace Lemrov
         /// <summary>The weapon the character shows (the default when unset or unknown). Look only.</summary>
         public LookWeapon WeaponOf() { return State.Look.WeaponShown(); }
 
-        /// <summary>Show a weapon ("none": empty-handed). Free, look only; false if the id is unknown.</summary>
+        /// <summary>Show a weapon ("none": empty-handed). Look only; false if the id is unknown or it isn't owned.</summary>
         public bool SetWeapon(string id)
         {
             var w = CharacterLooks.FindWeapon(id);
-            if (w == null) return false;
+            if (w == null || !OwnsCosmetic(CosmeticDef.WeaponPrefix + w.Id)) return false;
             State.Look.Weapon = w == CharacterLooks.Weapons[0] ? null : w.Id;
             return true;
         }

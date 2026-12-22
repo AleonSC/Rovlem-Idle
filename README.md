@@ -23,7 +23,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. `PetTraining`: coins raise an owned pet's bonus (`GameRules.PetTrainingCosts`, saved on the record; rules in `Game.PetTraining.cs`). |
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed, with a worn held tool). |
-| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
+| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Cursor, Outfit, Weapon) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). `Dialogue.cs`: `{combat}` and `{maxhit}` in a line become your real stats (`Dialogue.Fill`, used by the quest and tutorial windows). Rules in `Core/Game.Quests.cs`. |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet, upgrade and quest, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
@@ -863,7 +863,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one, with the panels'
     `Banner.Head` (framed icon, TITLE plank, close box in the right slot, dim subtitle under it).
   - The wiki is the one screen on paper (`WikiPanel`, `Styles/wiki.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from the
-    `--book-*` colours, its own small inked buttons (`wiki-btn`, so button cosmetics leave the page alone), the WIKI plank over
+    `--book-*` colours, its own small inked buttons (`wiki-btn`), the WIKI plank over
     the cover instead of `Banner.Head`. Its list turns pages (Back, Next, mouse wheel); the entry scrolls.
   - `Banner.Head`: every panel's head except skill pages, the wiki and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
     coins), a gold ◆ rule to the TITLE on a wooden plank in the middle, the rule again and a right slot (a
@@ -960,7 +960,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
-- Outfits (same page, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
+- Outfits (same page, under the swatches): a shape per `Outfit`, each a cosmetic bought in the shop (`outfit_<id>`; a locked tile shows its price and opens the shop) (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
   Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
   ArtGen `art/outfit_art.py` holds each as pixel rows, front and side (letters = shades of the part colours, plus fixed
   trims); `anim.build_outfits` redraws every player clip and the portrait per
@@ -982,7 +982,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   second, unscaled time) scales their alpha 0.55-1.35x over a 1.8 s sine. `CharacterLook.Shows(part)` decides which colour rows show (Glow with those outfits,
   Blade while the Blade is held).
 - Look weapon (same page): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
-  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive), picked from icons (`Ui/look_weapon_<id>`,
+  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive; cosmetics too, `weapon_<id>`, None is free), picked from icons (`Ui/look_weapon_<id>`,
   `look_weapons.ICONS`). ArtGen `art/look_weapons.py` holds each as pixel rows, used by all three. Look only: the portrait
   (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
   shows the real gear.
@@ -1001,10 +1001,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`; only in Shop → Cosmetics; Appearance equips and links there) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in USS (frames in `base.uss`, the rest in `Styles/cosmetics.uss`): a
-  **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
-  **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger buttons keep their colours). Invalid or unowned equips fall back to the default.
+  **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`.
+  **Outfits** and **weapons** dress the character instead: `Game.EquipCosmetic` puts them in the look (`CosmeticDef.IsLook`), so they have no USS class. Button looks were removed in v27 (owned ones refunded). Invalid or unowned equips fall back to the default.
   Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
-  (`CosmeticFx.cs`): Painter2D drawing from each card's, button's or the content area's own `generateVisualContent`
+  (`CosmeticFx.cs`): Painter2D drawing from each card's or the content area's own `generateVisualContent`
   (never a child element: that would break text sizing and clipping), following the equipped id, with colours from
   `.fx-<id>` in USS. The Appearance previews pin one to their cosmetic.
   A **cursor** is a 32x32 sprite (`Art/Cursors`) set as the hardware cursor by `CursorSkin`, with animation frames,
@@ -1324,7 +1324,7 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
   one icon per line (`UpgradeDef.SharedArt`: thrift, surplus, treatise, drill, abundance, foreman, knowhow). Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in
-  USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds, buttons and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)
+  USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)
   See [`CONTENT_RULES.md`](CONTENT_RULES.md).
 - **Cosmetic slot** (e.g. fonts, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
   (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview` (and a preview

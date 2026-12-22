@@ -336,16 +336,14 @@ static partial class Tests
         Check(g.EquipCosmetic("frame_gilded") && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "equip granted");
         Check(changes == 4, "change events: " + changes);
         g.UnlockCosmetic("bg_night_sky");
-        g.UnlockCosmetic("button_neon_fill");
-        Check(g.EquipCosmetic("bg_night_sky") && g.EquipCosmetic("button_neon_fill"), "equip background and button");
-        Check(g.EquippedCosmetic(CosmeticSlot.Background).Id == "bg_night_sky" && g.EquippedCosmetic(CosmeticSlot.Button).Id == "button_neon_fill"
-              && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "each slot keeps its own");
+        Check(g.EquipCosmetic("bg_night_sky"), "equip a background");
+        Check(g.EquippedCosmetic(CosmeticSlot.Background).Id == "bg_night_sky" && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "each slot keeps its own");
         Check(!g.EquipCosmetic("bg_embers"), "can't equip an unowned background");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         g.UnlockCosmetic("cursor_comet");
         Check(g.EquipCosmetic("cursor_comet") && g.EquippedCosmetic(CosmeticSlot.Cursor).Id == "cursor_comet", "equip a cursor");
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Cosmetics.Equipped[CosmeticSlot.Cursor] == "cursor_comet", "cursor saved");
-        Check(back.Cosmetics.Equipped[CosmeticSlot.Background] == "bg_night_sky" && back.Cosmetics.Equipped[CosmeticSlot.Button] == "button_neon_fill", "new slots saved");
+        Check(back.Cosmetics.Equipped[CosmeticSlot.Background] == "bg_night_sky", "background saved");
     }
 
     static void CosmeticsSave()
@@ -461,6 +459,31 @@ static partial class Tests
         Check(v.State.Coins == 50000 && !v.ThemeColor(ThemePart.Accent, out pick), "owned but not worn: refund only");
     }
 
+    static void ButtonLooksMigration()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 7);
+        var e = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        e["version"] = 26L;
+        e["cosmetics"] = new Dictionary<string, object> {
+            { "owned", new List<object> { "button_gilded", "button_neon_trail", "frame_iron" } },
+            { "equipped", new Dictionary<string, object> { { "Button", "button_gilded" }, { "Frame", "frame_iron" } } } };
+        var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+        Check(v.State.Coins == 250007, "each button look refunded at its price: " + v.State.Coins);
+        Check(v.State.Cosmetics.Owned.Count == 1 && v.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_iron", "other cosmetics stay");
+        Check(v.State.Cosmetics.Equipped.Count == 1, "no button look stays equipped");
+
+        // Outfits and look weapons were free until v27: what was worn stays yours, the rest is bought.
+        e = Json.ParseObject(SaveSerializer.ToJson(NewGame().State));
+        e["version"] = 26L;
+        e.Remove("cosmetics");
+        e["outfit"] = "pirate";
+        e["lookWeapon"] = "blade";
+        v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+        Check(v.OutfitOf().Id == "pirate" && v.WeaponOf().Id == "blade" && v.OwnsCosmetic("outfit_pirate") && v.OwnsCosmetic("weapon_blade"), "the worn outfit and weapon are kept");
+        Check(v.State.Cosmetics.Owned.Count == 2 && !v.OwnsCosmetic("outfit_knight"), "the others are locked");
+    }
+
     static void ThemeColorsUss()
     {
         string want = ThemeColors.Uss();
@@ -499,6 +522,19 @@ static partial class Tests
 
         g.ResetLook();
         Check(g.LookOf(LookPart.Tunic) == CharacterLooks.Default(LookPart.Tunic) && g.State.Look.Picked.Count == 0, "reset");
+
+        // Outfits and weapons are cosmetics: locked until bought in the shop (the defaults and empty hands are free).
+        Check(!g.SetOutfit("robe") && !g.SetWeapon("bow") && !g.EquipCosmetic("outfit_robe"), "outfits and weapons start locked");
+        string why;
+        var robe = content.Cosmetic("outfit_robe");
+        Check(!g.BuyCosmetic(robe.Id, out why), "not without coins");
+        g.State.Bank.Add(ItemIds.Coins, robe.Cost);
+        Check(g.BuyCosmetic(robe.Id, out why) && g.State.Coins == 0 && g.OutfitOf() == CharacterLooks.Outfits[0], "bought, not put on");
+        Check(g.EquipCosmetic(robe.Id) && g.OutfitOf().Id == "robe" && g.EquippedCosmetic(CosmeticSlot.Outfit) == robe && !g.State.Cosmetics.Equipped.ContainsKey(CosmeticSlot.Outfit), "worn through the look");
+        Check(g.EquipCosmetic("outfit_adventurer") && g.EquippedCosmetic(CosmeticSlot.Outfit).IsDefault, "back to the default");
+        Check(g.CanBuyCosmetic("weapon_none") == "Owned" && g.CanBuyCosmetic("outfit_gravecloth") != null, "empty hands are free, Gravecloth is the Hall's");
+        foreach (var c in content.CosmeticList)
+            if (CosmeticDef.IsLook(c.Slot)) { Check(c.IsDefault || c.Free || c.HallOnly || c.Cost > 0, c.Id + " has a price"); if (c.Cost > 0) g.UnlockCosmetic(c.Id); }
 
         // Outfits: unique ids, the first is the default, colours kept, saved, bad data falls back, Reset clears it.
         var outfitIds = new HashSet<string>();

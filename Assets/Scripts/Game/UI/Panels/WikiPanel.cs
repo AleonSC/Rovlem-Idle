@@ -109,7 +109,7 @@ namespace Lemrov.Unity.UI
             Root.Add(Banner.Plank("WIKI", false, "wiki-title"));
         }
 
-        /// <summary>A small button inked on the page. Not a Button: the button cosmetics would put gold or stone on the paper.</summary>
+        /// <summary>A small button inked on the page. Not a Button: `.btn` would put stone or gold on the paper.</summary>
         static VisualElement InkBtn(string icon, string text, string iconAfter, Action onClick, params string[] classes)
         {
             var b = Ui.Div(classes);
