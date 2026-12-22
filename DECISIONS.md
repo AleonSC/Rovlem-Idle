@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Upright phones show one worker and a "+3 WORKERS" tag (mockups/crew-portrait)
+- Decision: in portrait only, a crew that doesn't fit the work scene shows you and the first worker, and a "+3 WORKERS" tag counts the rest. Landscape keeps the whole crew.
+- Why: the owner asked how to fix the crowded crew on portrait, then: "do the +3 workers but only on portrait".
+- Rejected: the crew sharing your target (Claude's pick), two rows, everyone at 2x.
+
 ## 2026-12-22: Devotion's scene is a living shrine per god (mockups/devotion-strip)
 - Decision: build the mockup: the place follows the patron god, not the pyre. Laying a log, swinging the censer and throwing on the offering; the fire grows over five burns and the god answers on the fifth. Incense is made at a stone bench there. As close up as the other scenes.
 - Why: the owner asked for Devotion's bar "to match the recent upgrades", then approved the mockup ("Build it in game").
