@@ -1,0 +1,9 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_trout_living_night.
+scene 960 72
+loop farmstrip_spot_trout_night 0 0 6 1 1
+loop farmstrip_spot_trout_night_water 0 36 6 24 2
+loop farmstrip_spot_trout_night_0 330 34 6 24 24
+loop farmstrip_spot_trout_night_1 600 34 6 24 24
+loop farmstrip_spot_trout_night_motes 0 10 6 24 6
+loop farmstrip_spot_trout_night_motes 320 10 6 24 6
+loop farmstrip_spot_trout_night_motes 640 10 6 24 6

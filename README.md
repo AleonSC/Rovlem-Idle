@@ -1050,7 +1050,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     The tree towers over the worker in 96px frames, its trunk where the axe lands (`WorkScene.TrunkAt`): `<tree>_tall` (a frame per cut, 0-4),
     `_shake<cuts>`, every 5th log `_fell`, `_stump`, `_grow`; `_burst` is the chips and leaves. The 48px clips (`_idle`, `_hit`...) are the profile's.
     Mining: pickaxe in a lantern-lit tunnel;
-    every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
+    every 5th ore the rock crumbles and reforms.
+    Fishing: strip mode too, each spot its own water (`art/fish_strip.py`, "farmstrip_<spot>"; it mirrors its shore and sky). The angler
+    (`art/fish_poses.py`: verb `fish_strip`, or the spot's own `<spot>_strip`: the shrimp spot's pot) and the line and float (`<spot>_work`) share
+    their frames: the wait and the bite over the progress, impact, recovery, then the cast by the clock (`WorkScene.Pose`). `<spot>_find` is the
+    catch flying into the creel (`<spot>_creel`, 0-5 fish), `_burst` a splash. `_idle`, `_hit`, `_rest` and `player_fish` are the profile's.
     Smithing (`art/forge.py`): smelting holds a crucible in a furnace on tongs and pours the bar into a mould (verb
     "smelt"); gear is hammered white-hot on the anvil, flashes, throws streak
     sparks and cools to its colours. The forge behind (`forge.background`, also each `bg_smelt_*`): no hearth, shelves

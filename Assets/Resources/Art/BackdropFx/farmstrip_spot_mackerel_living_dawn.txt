@@ -1,0 +1,15 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_mackerel_living_dawn.
+scene 960 72
+loop farmstrip_spot_mackerel_dawn 0 0 6 1 1
+loop farmstrip_spot_mackerel_dawn_water 0 36 6 24 2
+loop farmstrip_spot_mackerel_dawn_0 0 8 6 24 7
+loop farmstrip_spot_mackerel_dawn_1 301 16 6 24 24
+loop farmstrip_spot_mackerel_dawn_2 370 23 6 24 24
+loop farmstrip_spot_mackerel_dawn_3 423 13 6 24 24
+loop farmstrip_spot_mackerel_dawn_4 458 10 6 24 24
+loop farmstrip_spot_mackerel_dawn_5 529 10 6 24 24
+loop farmstrip_spot_mackerel_dawn_6 562 10 6 24 17
+loop farmstrip_spot_mackerel_dawn_7 688 10 6 24 24
+loop farmstrip_spot_mackerel_dawn_8 786 11 6 24 24
+loop farmstrip_spot_mackerel_dawn_9 847 8 6 24 24
+loop farmstrip_spot_mackerel_dawn_10 941 35 6 24 24

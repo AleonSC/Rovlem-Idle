@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_leviathan_pool_living_dusk.
+scene 960 72
+loop farmstrip_spot_leviathan_pool_dusk 0 0 6 1 1
+loop farmstrip_spot_leviathan_pool_dusk_water 0 36 6 24 2
+loop farmstrip_spot_leviathan_pool_dusk_0 1 28 6 24 2
+loop farmstrip_spot_leviathan_pool_dusk_motes 0 10 6 24 6
+loop farmstrip_spot_leviathan_pool_dusk_motes 320 10 6 24 6
+loop farmstrip_spot_leviathan_pool_dusk_motes 640 10 6 24 6

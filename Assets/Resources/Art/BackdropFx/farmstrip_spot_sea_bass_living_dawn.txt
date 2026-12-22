@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_sea_bass_living_dawn.
+scene 960 72
+loop farmstrip_spot_sea_bass_dawn 0 0 6 1 1
+loop farmstrip_spot_sea_bass_dawn_water 0 36 6 24 2
+loop farmstrip_spot_sea_bass_dawn_0 0 6 6 24 6
+loop farmstrip_spot_sea_bass_dawn_1 317 13 6 24 24
+loop farmstrip_spot_sea_bass_dawn_2 447 18 6 24 24
+loop farmstrip_spot_sea_bass_dawn_3 534 35 6 24 24
+loop farmstrip_spot_sea_bass_dawn_4 547 10 6 24 24
+loop farmstrip_spot_sea_bass_dawn_5 585 35 6 24 24
+loop farmstrip_spot_sea_bass_dawn_6 620 15 6 24 24
+loop farmstrip_spot_sea_bass_dawn_7 716 7 6 24 24
+loop farmstrip_spot_sea_bass_dawn_8 820 12 6 24 24
+loop farmstrip_spot_sea_bass_dawn_9 860 17 6 24 24

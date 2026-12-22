@@ -39,6 +39,8 @@ namespace Lemrov.Unity.UI
     /// drawn over both ("&lt;node&gt;_burst"; a sift that finds a seed: "_find").
     /// Woodcutting is a strip too (mockups/wood-strip, art/wood_strip.py), each tree in its own forest: the tree towers over
     /// the worker ("&lt;tree&gt;_tall", a notch deeper with every cut), shakes at a cut, and on the 5th falls and regrows.
+    /// So is Fishing (mockups/fishing-strip, art/fish_strip.py, fish_poses.py), each spot its own water: the line and float
+    /// are "&lt;spot&gt;_work", and the catch ("_find") flies into a creel by the worker that fills over five ("_creel").
     ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): everyone at 2x, evenly
     /// spread, and a plate under each with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
@@ -99,6 +101,8 @@ namespace Lemrov.Unity.UI
             public AnimSprite Burst;
             public bool Bursting;
             public Action BurstDone; // built once per lane
+            /// <summary>Fishing: the basket by the worker, over them.</summary>
+            public AnimSprite Creel;
             public VisualElement BarIcon;
             /// <summary>Mining: the seconds left on the plate, and the tenths it shows (-1 none yet).</summary>
             public Label BarTime;
@@ -125,6 +129,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Everyone at 2x with their swing on a plate (Farming's chores, Woodcutting, Mining), not a thin bar at their feet.</summary>
         bool Plates { get { return strip != null || mine != null; } }
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
+        Clip creelClip; // the shown spot's creel with 0-5 fish in it (null: no creel)
         Clip tallClip; // the shown tree with 0-4 cuts in it (null: an ordinary 48 px target)
         /// <summary>The trunk's middle: in a tall tree's frame (wood_strip.py TRUNK), and where it stands in the worker's (the
         /// axe's reach), in units.</summary>
@@ -452,7 +457,17 @@ namespace Lemrov.Unity.UI
         /// <summary>The shown node's own scene verb (NodeDef.SceneVerb) when its clips exist, else the skill's.</summary>
         string SceneVerb()
         {
-            return VerbFor(verb, node, CareVerb());
+            string v = VerbFor(verb, node, CareVerb());
+            return strip != null && node != null ? StripVerb(v, node) : v;
+        }
+
+        /// <summary>Strip mode's own worker clips where there are any (art/fish_poses.py): the node's (the shrimp spot hauls
+        /// a pot), else the verb's.</summary>
+        static string StripVerb(string v, NodeDef node)
+        {
+            foreach (var s in new[] { node.Id + "_strip", v + "_strip" })
+                if (Clip.Load("player_" + s) != null) return s;
+            return v;
         }
 
         /// <summary>The worker's verb for a node: the care kind's (care, or null) when its clips exist, else the node's own
@@ -633,8 +648,13 @@ namespace Lemrov.Unity.UI
                 l.Burst = new AnimSprite(frame, "chore-burst");
                 l.Burst.pickingMode = PickingMode.Ignore;
                 l.Burst.style.left = l.TargetAt * scale;
-                l.BurstDone = () => { l.Bursting = false; Ui.Show(l.Burst, false); };
+                l.BurstDone = () => { l.Bursting = false; Ui.Show(l.Burst, false); FillCreel(l); };
                 Ui.Show(l.Burst, false);
+                l.Creel = new AnimSprite(frame, "chore-burst");
+                l.Creel.pickingMode = PickingMode.Ignore;
+                l.Creel.style.left = l.TargetAt * scale;
+                l.Root.Add(l.Creel);
+                FillCreel(l);
                 l.Root.Add(l.Burst);
                 l.BarIcon = Ui.Div("sprite", "farm-plate-icon");
                 l.Bar.Add(l.BarIcon);
@@ -854,6 +874,14 @@ namespace Lemrov.Unity.UI
             l.Burst.Play(clip, TargetHitFps, false, l.BurstDone);
         }
 
+        /// <summary>Fishing: the catches so far in the creel, five to a creelful (then a fresh one).</summary>
+        void FillCreel(Lane l)
+        {
+            if (l.Creel == null) return;
+            Ui.Show(l.Creel, creelClip != null);
+            if (creelClip != null) l.Creel.Show(creelClip, l.Logs == 0 ? 0 : (l.Logs - 1) % (creelClip.Count - 1) + 1);
+        }
+
         /// <summary>Strip mode: the target moves with the worker's hands.</summary>
         void Swing(Lane l, double progress)
         {
@@ -941,6 +969,7 @@ namespace Lemrov.Unity.UI
             {
                 case TreeState.Idle:
                     if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);
+                    else if (creelClip != null) l.Tree.Drop(); // nobody fishing: the line is reeled in
                     else l.Tree.Play(IdleClip(), TargetIdleFps, true);
                     break;
                 case TreeState.Hit: l.Tree.Play(TreeClip(tallClip != null ? "shake" + l.Logs % FellEvery : "hit"), TargetHitFps, false, l.ToIdle); break;
@@ -991,10 +1020,11 @@ namespace Lemrov.Unity.UI
                 {
                     workClip = Clip.Load(node.Id + "_work");
                     tallClip = Clip.Load(node.Id + "_tall");
+                    creelClip = Clip.Load(node.Id + "_creel");
                     strip.ShowLand(LandId(node));
                     Ui.SetText(caption, node.Name.ToUpperInvariant());
                 }
-                foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); }
+                foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); FillCreel(l); }
             }
             if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
             if (working != (active != null || fm))
@@ -1131,6 +1161,7 @@ namespace Lemrov.Unity.UI
                 l.Basket.style.unityBackgroundImageTintColor = tint;
                 l.Tree.style.unityBackgroundImageTintColor = tint;
                 if (l.Burst != null) l.Burst.style.unityBackgroundImageTintColor = tint;
+                if (l.Creel != null) l.Creel.style.unityBackgroundImageTintColor = tint;
             }
             if (foremanLane != null) foremanLane.Worker.style.unityBackgroundImageTintColor = tint;
             if (petSprite != null) petSprite.style.unityBackgroundImageTintColor = tint;
@@ -1227,14 +1258,21 @@ namespace Lemrov.Unity.UI
         /// <summary>Frames: 0 ready, 1-2 raise, 3 high, 4 swing, 5 impact, 6 recover (anim.py VERB_POSES).</summary>
         static int Frame(Lane l, double progress) { return Pose(l.Chop, l.SinceImpact, progress); }
 
+        const int HandFrames = 26; // chore_poses.py, fish_poses.py: wind-up, impact, recovery
+        const float CastFps = 12f, CastUntil = 0.6f;
+
         /// <summary><see cref="Pose(float, double)"/>, or for a longer clip (a farm chore done by hand, art/chore_poses.py)
-        /// its wind-up spread over the swing's progress, with the impact and the recovery as its last two frames.</summary>
+        /// its wind-up spread over the swing's progress, with the impact and the recovery after it.</summary>
         internal static int Pose(Clip clip, float sinceImpact, double progress)
         {
             int n = clip != null ? clip.Count : 7;
             if (n <= 7) return Pose(sinceImpact, progress);
-            if (sinceImpact < ImpactSeconds) return n - 2;
-            if (sinceImpact < ImpactSeconds + RecoverSeconds) return n - 1;
+            if (sinceImpact < ImpactSeconds) return Math.Min(n, HandFrames) - 2;
+            if (sinceImpact < ImpactSeconds + RecoverSeconds) return Math.Min(n, HandFrames) - 1;
+            // Past those, frames played by the clock (fishing casts out again) before the progress takes over.
+            int cast = (int)((sinceImpact - ImpactSeconds - RecoverSeconds) * CastFps);
+            if (HandFrames + cast < n && progress < CastUntil) return HandFrames + cast;
+            n = Math.Min(n, HandFrames);
             return Math.Max(0, Math.Min(n - 3, (int)(progress * (n - 2))));
         }
 
