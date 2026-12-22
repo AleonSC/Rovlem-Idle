@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Cooking's scene is one living kitchen (mockups/cook-strip)
+- Decision: build the mockup: one kitchen for every recipe, following the time of day, where only the station changes (range, cauldron, brick oven, tea table, butcher's block). The food cooks with the action, then hops onto a serving table; burnt dishes go up in smoke.
+- Why: the owner asked for Cooking's animation bar art "to match the recent upgrades" and "it doesnt need to be in many locations, only one", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Upright phones show one worker and a "+3 WORKERS" tag (mockups/crew-portrait)
 - Decision: in portrait only, a crew that doesn't fit the work scene shows you and the first worker, and a "+3 WORKERS" tag counts the rest. Landscape keeps the whole crew.
 - Why: the owner asked how to fix the crowded crew on portrait, then: "do the +3 workers but only on portrait".
