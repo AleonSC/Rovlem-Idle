@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Foraging's scene in the farm strips' style (mockups/forage-strip)
+- Decision: Foraging's animation bar takes the same look: a living place per plant, a plant stripped bare over five picks that grows back, each pick tossed into the basket (which fills with the real item) and weeds thrown away past it. No plate under the player. Drawn as close up as the other scenes (you at 3x, workers at 2x), per the zoom entry below.
+- Why: the owner asked for "a living plot strip for foraging", then approved the mockup ("Build it in game"), knowing that five workers on a phone hide most of each other's plants.
+
 ## 2026-12-22: The title screen shows the new skill scenes
 - Decision: the title screen plays the same scenes as the skill pages for Woodcutting, Fishing, Mining and farming chores, instead of the older small clips that were kept for it.
 - Why: the owner noticed "the main menu still uses the old action animations for skills with updated looks".

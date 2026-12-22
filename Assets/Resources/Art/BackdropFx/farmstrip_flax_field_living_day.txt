@@ -1,0 +1,5 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_flax_field_living_day.
+scene 960 72
+loop farmstrip_flax_field_day 0 0 6 1 1
+loop farmstrip_flax_field_day_gust 0 18 2 8 2
+loop farmstrip_flax_field_day_0 0 1 6 24 2

@@ -1,0 +1,9 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_silverbark_thicket_living_dawn.
+scene 960 72
+loop farmstrip_silverbark_thicket_dawn 0 0 6 1 1
+loop farmstrip_silverbark_thicket_dawn_gust 0 0 2 8 2
+loop farmstrip_silverbark_thicket_dawn_0 541 12 6 24 24
+loop farmstrip_silverbark_thicket_dawn_leaves 0 4 12 48 8
+loop farmstrip_silverbark_thicket_dawn_leaves 240 4 12 48 8
+loop farmstrip_silverbark_thicket_dawn_leaves 480 4 12 48 8
+loop farmstrip_silverbark_thicket_dawn_leaves 720 4 12 48 8

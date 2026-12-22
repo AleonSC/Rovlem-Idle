@@ -1,0 +1,15 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_henhouse_living_dawn.
+scene 960 72
+loop farmstrip_henhouse_dawn 0 0 6 1 1
+loop farmstrip_henhouse_dawn_gust 0 12 2 8 2
+loop farmstrip_henhouse_dawn_0 66 47 6 24 24
+loop farmstrip_henhouse_dawn_1 116 47 6 24 24
+loop farmstrip_henhouse_dawn_2 280 47 6 24 24
+loop farmstrip_henhouse_dawn_3 366 47 6 24 24
+loop farmstrip_henhouse_dawn_4 446 47 6 24 24
+loop farmstrip_henhouse_dawn_5 472 47 6 24 24
+loop farmstrip_henhouse_dawn_6 512 47 6 24 24
+loop farmstrip_henhouse_dawn_7 592 47 6 24 24
+loop farmstrip_henhouse_dawn_8 666 47 6 24 24
+loop farmstrip_henhouse_dawn_9 716 47 6 24 24
+loop farmstrip_henhouse_dawn_10 880 47 6 24 24

@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The title screen's scene: what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/> shows
-    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, farming
+    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, farming
     /// chores: a node with a "farmstrip_&lt;node&gt;" land) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>); the others their still backdrop and a target that shakes.
@@ -53,6 +53,8 @@ namespace Lemrov.Unity.UI
         // Strips only: the tree by cuts taken (else null), the creel by catches (else null), what flies off (else null).
         Clip tall, creelClip, burstClip;
         string nodeId;
+        /// <summary>A plant to pick: as tall as a tree's, with a basket on your back (WorkScene.Plant).</summary>
+        bool Plant { get { return tall != null && creelClip != null; } }
         bool strip, felling;
         int landed;
         float stumpLeft;
@@ -170,8 +172,10 @@ namespace Lemrov.Unity.UI
             Ui.Show(creel, creelClip != null);
             FillCreel();
             if (workerInFront) target.PlaceBehind(worker); else worker.PlaceBehind(target);
+            if (Plant) creel.PlaceBehind(target); else creel.PlaceBehind(burst); // the basket is on your back
             TargetRests();
             worker.Show(swing, 0);
+            tintShown = Color.clear; // another node may take the same hour's tint differently
             Tint(l.Tint);
             scale = 0; // sized again for this clip
             Size();
@@ -243,7 +247,8 @@ namespace Lemrov.Unity.UI
 
         void TargetRests()
         {
-            if (tall != null) target.Show(tall, landed % WorkScene.FellEvery);
+            if (Plant) target.Play(Clip.Load(nodeId + "_sway" + landed % WorkScene.FellEvery) ?? tall, WorkScene.TargetIdleFps, true);
+            else if (tall != null) target.Show(tall, landed % WorkScene.FellEvery);
             else if (strip && nodeWork != null) target.Show(nodeWork, 0);
             else target.Play(nodeIdle, WorkScene.TargetIdleFps, true);
         }
@@ -258,6 +263,7 @@ namespace Lemrov.Unity.UI
             if (c == tintShown) return;
             tintShown = c;
             foreach (var e in Figure.Children()) e.style.unityBackgroundImageTintColor = c;
+            if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(nodeId, c);
         }
 
         /// <summary>Sizes the worker and node in whole-pixel scale, as large as the stage around them allows (a tall tree's
@@ -276,8 +282,8 @@ namespace Lemrov.Unity.UI
             Put(worker, units, 0);
             if (tall != null) Put(target, tall.Size, WorkScene.TrunkAt - WorkScene.TallTrunk);
             else Put(target, Frame, targetAt);
-            Put(creel, Frame, targetAt);
-            Put(burst, Frame, targetAt);
+            Put(creel, Frame, Plant ? 0 : targetAt);
+            Put(burst, Plant ? WorkScene.TossPx : Frame, Plant ? WorkScene.TossAt : targetAt);
         }
 
         /// <summary>A sprite of this frame size, this far into the figure (units); its feet on the ground (profile.uss).</summary>
