@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Reaper's Hall and Trading Post, living light</title>
+<meta name="claude:search" content="Pixel art mockup of two animated game backgrounds for Lemrov in living light: the Reaper's Hall, a gothic hall with a tear in the sky, jars of souls and a hooded reaper, and the Trading Post, an open-air market at day, dusk, night and dawn. Switch the time of day, change how strong the scene shows behind the page, and see the upright phone versions.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12100e;--ink:#f0e6d2;--dim:#b3a389;--gold:#d9ad55;--line:#4a3d2c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+section{max-width:1440px;margin:0 auto;padding:28px 16px 20px}
+h1,h2{font-weight:800;line-height:1.05;margin:0;font-size:clamp(28px,4vw,42px)}
+h3{font-size:18px;margin:26px 0 10px}
+p{margin:8px 0 14px;color:var(--dim);max-width:68ch}
+img{display:block;width:100%;image-rendering:pixelated}
+iframe{display:block;width:100%;aspect-ratio:1440/900;border:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:0 0 12px}
+.seg{display:flex}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;background:#1d1915;color:var(--dim);border:1px solid var(--line);margin-left:-1px;cursor:pointer}
+button[aria-pressed=true]{background:#312922;color:#f3cd75;border-color:var(--gold);position:relative}
+:focus-visible{outline:2px solid #f3cd75;outline-offset:2px}
+label{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;flex-wrap:wrap}
+input{accent-color:var(--gold);width:200px}
+.tall{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+figure{margin:0}figcaption{color:var(--dim);font-size:14px;margin-top:6px}
+@media(max-width:700px){.tall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<section>
+<h1>The Reaper's Hall</h1>
+<p>Past the tear in the sky. Souls stream from it into his jars, scales and hourglass. The gear he took hangs behind bars.</p>
+<img src="hall.gif" alt="A dark gothic hall: the Reaper before a glowing tear in a violet sky, shelves of soul jars on the left, barred gear on the right">
+<h3>Behind the page</h3>
+<div class="bar"><label for="s1">Scene strength <input id="s1" type="range" min="20" max="100" step="5" value="60"> <output id="o1" for="s1">60%</output></label></div>
+<iframe id="f1" src="page.html#hall-60" title="The Reaper's Hall page over its scene"></iframe>
+</section>
+<section>
+<h2>The Trading Post</h2>
+<p>The market on the grassland west of camp. It follows the time of day; the lanterns take over as it gets dark.</p>
+<div class="bar"><div class="seg" id="look" role="group" aria-label="Time of day"></div></div>
+<img id="post" src="post-day.gif" alt="An open-air market: two striped stalls full of goods, a horse and covered wagon on the road, a windmill on the hill">
+<h3>Behind the page</h3>
+<div class="bar"><label for="s2">Scene strength <input id="s2" type="range" min="20" max="100" step="5" value="60"> <output id="o2" for="s2">60%</output></label></div>
+<iframe id="f2" src="page.html#post-day-60" title="The Trading Post page over its scene"></iframe>
+</section>
+<section>
+<h2>Portrait</h2>
+<p>Upright versions for phones.</p>
+<div class="tall" id="tall"></div>
+</section>
+<script>{
+const $ = id => document.getElementById(id), LOOKS = ['day', 'dusk', 'night', 'dawn'], cap = s => s[0].toUpperCase() + s.slice(1);
+$('look').innerHTML = LOOKS.map((k, i) => `<button id="b-${k}" aria-pressed="${!i}">${cap(k)}</button>`).join('');
+$('tall').innerHTML = [['hall-tall', "Reaper's Hall"], ...LOOKS.map(k => [`post-${k}-tall`, 'Trading Post, ' + k])]
+  .map(([f, t]) => `<figure><img src="${f}.gif" alt="${t}, upright"><figcaption>${t}</figcaption></figure>`).join('');
+let look = 'day';
+const send = n => $('f' + n).contentWindow.postMessage({at: +$('s' + n).value, look}, '*');
+LOOKS.forEach(k => $('b-' + k).addEventListener('click', () => {
+  look = k;
+  LOOKS.forEach(j => $('b-' + j).setAttribute('aria-pressed', j == k));
+  $('post').src = `post-${k}.gif`;
+  send(2);
+}));
+[1, 2].forEach(n => {
+  $('s' + n).addEventListener('input', () => { $('o' + n).textContent = $('s' + n).value + '%'; send(n); });
+  $('f' + n).addEventListener('load', () => send(n));
+});
+}</script></body></html>

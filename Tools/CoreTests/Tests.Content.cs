@@ -315,7 +315,8 @@ static partial class Tests
                     if (!File.Exists(art + "BackdropFx/questing_living_portrait.txt")) missing.Add("BackdropFx/questing_living_portrait.txt");
                     continue;
                 }
-                Check(File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
+                bool hall = id == "reaperhall"; // the Reaper's Hall page (living_hall.py, PageScene): no still; a tall loop and blurs, as any
+                Check(hall || File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
                 foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
                 // Herblore's brewing loop (living_herblore.py) comes tall too.
@@ -331,6 +332,14 @@ static partial class Tests
                 id = id.Substring(0, id.Length - "_living_day".Length);
                 if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places, Crafting's workshop and Smithing's forge, checked below
                 bool page = id == "daily" || id == "bank" || id == "shop"; // whole pages (living_daily.py, living_rooms.py): solid cards, no still scene, so no blurs
+                if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still; the cards' blurs per look
+                {
+                    foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                        foreach (var need in new[] { "BackdropFx/trading_living_" + look + ".txt", "BackdropFx/trading_living_" + look + "_portrait.txt",
+                            "LivingBackdrops/trading_" + look + "_blur.png", "LivingBackdrops/trading_" + look + "_tall_blur.png" })
+                            if (!File.Exists(art + need)) missing.Add(need);
+                    continue;
+                }
                 Check(page || File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
                 foreach (var look in new[] { "night", "dawn", "dusk" })
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + ".txt")) missing.Add("BackdropFx/" + id + "_living_" + look + ".txt");
@@ -461,6 +470,8 @@ static partial class Tests
             foreach (var need in new[] { "MineStrip/" + n.Id + ".png", "BackdropFx/minestrip_" + n.Id + ".txt" })
                 if (!File.Exists(art + need)) missing.Add(need);
         Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
+        Check(File.Exists(art + "BackdropFx/reaperhall_living.txt"), "the Reaper's Hall page has its hall (living_hall.py)");
+        Check(File.Exists(art + "BackdropFx/trading_living_day.txt"), "the Trading Post page has its market (living_market.py)");
         // The Bank's vault and the Shop's store (living_rooms.py), drawn at the sizes RoomBackdrop.cs places the pages by.
         string rooms = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/RoomBackdrop.cs");
         foreach (var page in new[] { "bank", "shop" })
