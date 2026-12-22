@@ -11,15 +11,14 @@ namespace Lemrov.Unity.UI
     /// slot is a card (portrait, level tag, name plank, Continue ribbon, a trash diamond that turns it into a hold-to-delete bar); the others
     /// are rows (click to select); free places are "NEW ADVENTURER" slots (click to open a name field). Right: the adventurer, large.
     /// Backdrop: always the scene of what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/>
-    /// shows it (<see cref="MenuScene"/>). Without scene art (idle, combat) it falls back to the
-    /// keep-wall cosmetic and the standing sprite.
+    /// shows it (<see cref="MenuScene"/>). Without scene art (idle, combat) it falls back to a
+    /// brick wall and the standing sprite.
     /// Every adventurer is drawn in their own profile's outfit, weapon and colours (<see cref="PlayerLook"/>).
     /// Look: "Profile screen" in Lemrov.uss; portrait puts the adventurer above the column.
     /// Motion (intro, glint, drift, motes, rays, shine, the switch to another adventurer, the step back on Continue): <see cref="MenuFx"/>.
     /// </summary>
     public sealed class ProfileScreen : Panel
     {
-        const string FallbackCosmetic = "bg_keep_wall";
         /// <summary>Seconds the hold-to-delete bar must be held: long enough that a stray tap can't delete a save.</summary>
         const float HoldToDelete = 1.5f;
 
@@ -28,9 +27,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement slots;
         readonly Label error;
         readonly VisualElement menuBg;
-        readonly FxPaint menuFx;
         readonly MenuScene scene = new MenuScene();
-        readonly List<CosmeticDef> backgrounds;
         readonly VisualElement stage, heroSprite;
         readonly MenuFx fx;
         string selectedId;
@@ -49,10 +46,8 @@ namespace Lemrov.Unity.UI
             this.runner = runner;
             this.transitions = transitions;
 
-            backgrounds = runner.Content.CosmeticsFor(CosmeticSlot.Background);
-            menuBg = Ui.Div("menu-bg", "bg-swatch");
+            menuBg = Ui.Div("menu-bg");
             menuBg.pickingMode = PickingMode.Ignore;
-            menuFx = new FxPaint(menuBg, null);
             UiRoot.Bleed(menuBg); // backdrop layers reach the screen edges, past the safe-area insets
             Root.Add(menuBg);
             // The scene box sets where the scene ends (the whole screen; the top 46% in portrait). Its layers fill it
@@ -124,8 +119,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// The selected profile's activity scene, or (without one) the fallback cosmetic's ".bg-swatch.&lt;id&gt;" class on
-        /// the cosmetic layer plus its moving layer.
+        /// The selected profile's activity scene, or (without one) the brick wall.
         /// </summary>
         void ApplyBackground()
         {
@@ -134,9 +128,7 @@ namespace Lemrov.Unity.UI
             Root.EnableInClassList("scene-mode", shown);
             SizeHero();
 
-            CosmeticDef current = shown ? null : backgrounds.Find(b => b.Id == FallbackCosmetic) ?? (backgrounds.Count > 0 ? backgrounds[0] : null);
-            foreach (var b in backgrounds) menuBg.EnableInClassList(b.Id, b == current);
-            menuFx.SetCosmetic(current != null ? current.Id : null);
+            menuBg.EnableInClassList("wall", !shown);
         }
 
         /// <summary>The adventurer as large as the stage allows, at work or standing.</summary>

@@ -44,6 +44,7 @@ from . import sail_strip
 from . import farm_strip
 from . import mine_strip
 from . import fish_strip
+from . import first_day
 from . import thief_strip
 from . import forage_strip
 from . import barn_strip
@@ -318,6 +319,7 @@ def backdrops():
             (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES),
             (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES)) for one in ids]):
         style_fx.update(made)
+    style_fx.update(first_day.fx(style_fx))  # First Day's scenes (TutorialScene.cs), cut from the strips above; also Art/FirstDay
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)

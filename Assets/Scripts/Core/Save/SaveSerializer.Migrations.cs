@@ -248,7 +248,76 @@ namespace Lemrov.Save
                 // v25 -> v26: node proficiency is earned faster (99 in GameRules.NodeProficiencyHours). Old XP scales by
                 // the same factor, as if it had been earned at the new rate: node levels rise, the skill's percent stays.
                 [25] = FasterNodeProficiency,
+                // v26 -> v27: button cosmetics leave the game; the ones owned are refunded. Outfits and look weapons, free
+                // until now, are bought: the ones worn stay yours.
+                [26] = d => { RefundButtonLooks(d); KeepWornLook(d); },
             };
+
+        /// <summary>v26 -> v27: every button look owned gives back what the shop charged for it.</summary>
+        static void RefundButtonLooks(Dictionary<string, object> d)
+        {
+            var prices = new Dictionary<string, long>
+            {
+                { "button_classic", 0 }, { "button_gilded", 50000 }, { "button_wax_seal", 75000 }, { "button_stone", 50000 }, { "button_scroll", 75000 },
+                { "button_iron", 75000 }, { "button_rune", 150000 }, { "button_neon_outline", 150000 }, { "button_neon_fill", 150000 },
+                { "button_neon_trail", 200000 }, { "button_glitch", 150000 }, { "button_pixel", 75000 }, { "button_shine", 100000 },
+            };
+            var cos = Json.GetObject(d, "cosmetics");
+            if (cos == null) return;
+            var equipped = Json.GetObject(cos, "equipped");
+            if (equipped != null) equipped.Remove("Button");
+            AddCoins(d, TakeCosmetics(cos, prices));
+        }
+
+        /// <summary>v26 -> v27: the outfit and look weapon worn when they became cosmetics to buy are owned. (Gravecloth is the
+        /// Reaper's Hall's relic, a mastery outfit comes with level 99, and the defaults are always owned.)</summary>
+        static void KeepWornLook(Dictionary<string, object> d)
+        {
+            var worn = new List<object>();
+            var outfit = CharacterLooks.FindOutfit(Json.GetString(d, "outfit"));
+            var weapon = CharacterLooks.FindWeapon(Json.GetString(d, "lookWeapon"));
+            if (outfit != null && !outfit.IsMastery && outfit.Id != ReaperHall.HoodOutfit) worn.Add(CosmeticDef.OutfitPrefix + outfit.Id);
+            if (weapon != null && weapon.Id != CharacterLooks.ToolWeapon) worn.Add(CosmeticDef.WeaponPrefix + weapon.Id);
+            if (worn.Count == 0) return;
+            var cos = Json.GetObject(d, "cosmetics");
+            if (cos == null) d["cosmetics"] = cos = new Dictionary<string, object>();
+            var owned = Json.GetArray(cos, "owned");
+            if (owned == null) cos["owned"] = owned = new List<object>();
+            owned.AddRange(worn);
+        }
+
+        /// <summary>Takes the listed cosmetics out of the owned ones and returns what they cost together.</summary>
+        static long TakeCosmetics(Dictionary<string, object> cos, Dictionary<string, long> prices)
+        {
+            long refund = 0;
+            var owned = Json.GetArray(cos, "owned");
+            if (owned == null) return 0;
+            var kept = new List<object>();
+            foreach (var o in owned)
+            {
+                long price;
+                if (o is string && prices.TryGetValue((string)o, out price)) refund += price;
+                else kept.Add(o);
+            }
+            cos["owned"] = kept;
+            return refund;
+        }
+
+        /// <summary>Puts coins in the saved bank.</summary>
+        static void AddCoins(Dictionary<string, object> d, long coins)
+        {
+            if (coins <= 0) return;
+            var bank = Json.GetArray(d, "bank");
+            if (bank == null) d["bank"] = bank = new List<object>();
+            foreach (var o in bank)
+            {
+                var e = o as Dictionary<string, object>;
+                if (e == null || Json.GetString(e, "id") != ItemIds.Coins) continue;
+                e["n"] = Json.GetLong(e, "n") + coins;
+                return;
+            }
+            bank.Add(new Dictionary<string, object> { { "id", ItemIds.Coins }, { "n", coins } });
+        }
 
         /// <summary>v25 -> v26: every node's proficiency XP times the new rate over the old one.</summary>
         static void FasterNodeProficiency(Dictionary<string, object> d)
@@ -514,18 +583,9 @@ namespace Lemrov.Save
             var old = new Dictionary<string, string> { { "theme_ember", "ember" }, { "theme_frost", "frost" }, { "theme_grove", "grove" } };
             var cos = Json.GetObject(d, "cosmetics");
             if (cos == null) return;
-            long refund = 0;
-            var owned = Json.GetArray(cos, "owned");
-            if (owned != null)
-            {
-                var kept = new List<object>();
-                foreach (var o in owned)
-                {
-                    if (o is string && old.ContainsKey((string)o)) refund += Price;
-                    else kept.Add(o);
-                }
-                cos["owned"] = kept;
-            }
+            var prices = new Dictionary<string, long>();
+            foreach (var id in old.Keys) prices[id] = Price;
+            long refund = TakeCosmetics(cos, prices);
             var equipped = Json.GetObject(cos, "equipped");
             var worn = equipped != null ? Json.GetString(equipped, "Theme") : null;
             if (worn != null && old.ContainsKey(worn))
@@ -536,17 +596,7 @@ namespace Lemrov.Save
                 foreach (var part in ThemeColors.Parts) colors[part.ToString()] = ThemeColors.Encode(preset.Of(part));
                 d["themeColors"] = colors;
             }
-            if (refund == 0) return;
-            var bank = Json.GetArray(d, "bank");
-            if (bank == null) d["bank"] = bank = new List<object>();
-            foreach (var o in bank)
-            {
-                var e = o as Dictionary<string, object>;
-                if (e == null || Json.GetString(e, "id") != ItemIds.Coins) continue;
-                e["n"] = Json.GetLong(e, "n") + refund;
-                return;
-            }
-            bank.Add(new Dictionary<string, object> { { "id", ItemIds.Coins }, { "n", refund } });
+            AddCoins(d, refund);
         }
 
         /// <summary>v15 -> v16: the field's count of open plots becomes an "open" flag on each plot (the old five are the

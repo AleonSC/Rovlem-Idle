@@ -268,6 +268,21 @@ static partial class Tests
             foreach (var clip in new[] { "idle", "attack", "hit", "death" })
                 if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
         }
+        // First Day's scenes (ArtGen first_day.py, TutorialScene): the offer's and each step's loop and still, its picture on
+        // the trail, and Hale's poses.
+        var stages = new List<string> { content.Tutorial.Scene };
+        foreach (var st in content.Tutorial.Steps)
+        {
+            stages.Add(st.Scene);
+            if (!File.Exists(art + st.Icon + ".png")) missing.Add(st.Icon);
+        }
+        foreach (var st in stages)
+        {
+            if (!File.Exists(art + "BackdropFx/firstday_" + st + ".txt")) missing.Add("BackdropFx/firstday_" + st);
+            if (!File.Exists(art + "FirstDay/" + st + ".png")) missing.Add("FirstDay/" + st);
+        }
+        foreach (var f in new[] { "hale_ledger", "hale_point", "hale_take", "hale_wave", "sun", "moon" })
+            if (!File.Exists(art + "FirstDay/" + f + ".png")) missing.Add("FirstDay/" + f);
         // Skill tree talents share one icon per effect.
         foreach (var t in content.TalentList)
             if (!File.Exists(art + "Talents/" + Talents.IconId(t.Effect) + ".png") && !missing.Contains("Talents/" + Talents.IconId(t.Effect))) missing.Add("Talents/" + Talents.IconId(t.Effect));
@@ -277,9 +292,21 @@ static partial class Tests
             string id = UpgradeDef.SharedArt(u) ?? u.Id;
             if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
         }
-        // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.
+        // Background cosmetics are drawn scenes (ArtGen background_scenes.py) with a small preview, named by cosmetic id;
+        // a moving one's loop and its spec come together, and belong to a real cosmetic.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Background))
-            if (!c.IsDefault && !File.Exists(art + "Backgrounds/" + c.Id + ".png")) missing.Add("Backgrounds/" + c.Id);
+            if (!c.IsDefault)
+                foreach (var need in new[] { "Backgrounds/" + c.Id, "Backgrounds/Thumbs/" + c.Id })
+                    if (!File.Exists(art + need + ".png")) missing.Add(need);
+        int movingBackgrounds = 0;
+        foreach (var f in Directory.GetFiles(art + "BackdropFx", "cosmetic_*.txt"))
+        {
+            movingBackgrounds++;
+            string id = Path.GetFileNameWithoutExtension(f);
+            Check(content.Cosmetic(id.Substring("cosmetic_".Length)) != null, id + " is a real background");
+            if (!File.Exists(art + "BackdropFx/" + id + ".png")) missing.Add("BackdropFx/" + id);
+        }
+        Check(movingBackgrounds > 0, "some backgrounds move");
         // Skill backdrops (ArtGen backdrops(), SkillPanel): every gathering and processing skill and every combat style
         // has its scene behind the node list, and each one names a real skill.
         foreach (var sk in content.SkillList)
@@ -753,11 +780,6 @@ static partial class Tests
             else if (File.Exists(line)) Check(PngWidth(line) == PngWidth(angler), n.Id + ": its line has the angler clip's frames");
             Check(n.Outputs.Exists(d => d.ItemId != null && d.ItemId.StartsWith("raw_")), n.Id + " catches no raw fish to swim in its water");
         }
-        // Button cosmetics are 9-sliced sprites (ArtGen buttons()): main button in three states.
-        foreach (var c in content.CosmeticsFor(CosmeticSlot.Button))
-            if (!c.IsDefault)
-                foreach (var state in new[] { "", "_hover", "_pressed" })
-                    if (!File.Exists(art + "Buttons/" + c.Id + "_primary" + state + ".png")) missing.Add("Buttons/" + c.Id + "_primary" + state);
         // The banner kit's planks and ribbons (ArtGen signs()).
         foreach (var id in new[] { "plank_wood", "plank_wood_mid", "plank_wood_small", "ribbon_roll", "ribbon_roll_small", "ribbon_face", "ribbon_face_small", "ribbon_face_off", "ribbon_face_off_small" })
             if (!File.Exists(art + "Ui/" + id + ".png")) missing.Add("Ui/" + id);
@@ -815,31 +837,34 @@ static partial class Tests
         foreach (ItemCategory cat in Enum.GetValues(typeof(ItemCategory)))
             Check(uss.Contains(".tone-cat-" + cat.ToString().ToLowerInvariant() + " {"), "USS colour for item category " + cat);
         foreach (var c in content.CosmeticList)
-            Check(c.IsDefault || c.Slot == CosmeticSlot.Cursor || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
+            Check(c.IsDefault || c.Slot == CosmeticSlot.Cursor || CosmeticDef.IsLook(c.Slot) || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
         // Cursors are sprites set by CursorSkin: each one needs its hotspot there, and CursorSkin names real cursors.
         var cursorSkin = File.ReadAllText("Assets/Scripts/Game/UI/Fx/CursorSkin.cs");
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
             Check(c.IsDefault || cursorSkin.Contains("{ \"" + c.Id + "\", new Look("), "CursorSkin look for " + c.Id);
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(cursorSkin, @"\{ ""(\w+)"", new Look\("))
             Check(content.Cosmetic(m.Groups[1].Value) != null, "CursorSkin names unknown cosmetic " + m.Groups[1].Value);
+        // Unity refuses to show an unreadable texture as the pointer.
+        Check(System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText("Assets/Scripts/Editor/PixelArtImporter.cs"),
+            @"isReadable = [^;]*Folder \+ ""Cursors/"""), "PixelArtImporter imports Art/Cursors readable");
         // Each slot's Appearance preview (AppearancePanel.Preview) is styled by its own selector.
         var preview = new Dictionary<CosmeticSlot, string>
         {
-            { CosmeticSlot.Frame, ".frame-swatch." }, { CosmeticSlot.Background, ".bg-swatch." }, { CosmeticSlot.Button, ".btn-swatch." },
+            { CosmeticSlot.Frame, ".frame-swatch." }, { CosmeticSlot.Background, ".bg-swatch." },
         };
         foreach (var c in content.CosmeticList)
         {
             string sel;
             if (!c.IsDefault && preview.TryGetValue(c.Slot, out sel)) Check(uss.Contains(sel + c.Id), "USS preview " + sel + c.Id);
             if (!c.IsDefault && c.Slot == CosmeticSlot.Frame) Check(uss.Contains("." + c.Id + " .banner-card"), "banner cards stay square under " + c.Id + " (banner.uss)");
-            if (!c.IsDefault && c.Slot == CosmeticSlot.Button)
-                foreach (var state in new[] { "", "_hover", "_pressed" })
-                    Check(uss.Contains("resource(\"Art/Buttons/" + c.Id + "_primary" + state + "\")"), "USS sprite for " + c.Id + "_primary" + state);
-            if (!c.IsDefault && c.Slot == CosmeticSlot.Button) // it replaces a ribbon's tiled cloth (banner.uss)
-                Check(uss.Contains("." + c.Id + " .btn, .btn-swatch." + c.Id + " {\n    -unity-slice-type: sliced;"), c.Id + "'s .btn rule starts with -unity-slice-type: sliced (cosmetics.uss)");
             if (!c.IsDefault && c.Slot == CosmeticSlot.Background)
-                Check(uss.Contains("resource(\"Art/Backgrounds/" + c.Id + "\")"), "USS tile for " + c.Id);
+                Check(uss.Contains("resource(\"Art/Backgrounds/Thumbs/" + c.Id + "\")"), "USS preview picture for " + c.Id);
         }
+        // A worn background shows instead of the pages' own scenes: pages ask PageBackdrops, never the setting alone.
+        foreach (var f in Directory.GetFiles("Assets/Scripts/Game/UI", "*.cs", SearchOption.AllDirectories))
+            if (!f.EndsWith("BackgroundScene.cs") && !f.EndsWith("SettingsPanel.cs"))
+                foreach (var line in File.ReadAllLines(f))
+                    Check(!line.Contains("Settings.SkillBackdrops") || line.Contains("//"), Path.GetFileName(f) + " asks PageBackdrops.On, not Settings.SkillBackdrops");
         // CosmeticFx (moving cosmetics) names real cosmetics.
         var fx = File.ReadAllText("Assets/Scripts/Game/UI/Fx/CosmeticFx.cs");
         int fxIds = 0;

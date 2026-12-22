@@ -23,7 +23,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. `PetTraining`: coins raise an owned pet's bonus (`GameRules.PetTrainingCosts`, saved on the record; rules in `Game.PetTraining.cs`). |
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed, with a worn held tool). |
-| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
+| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Cursor, Outfit, Weapon) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). `Dialogue.cs`: `{combat}` and `{maxhit}` in a line become your real stats (`Dialogue.Fill`, used by the quest and tutorial windows). Rules in `Core/Game.Quests.cs`. |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet, upgrade and quest, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
@@ -786,13 +786,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`LineChart`) for values at a time. XP lists skills below (share, total, rate; click to hide).
 
 ### Guidance
-- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
+- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialOffer`, `TutorialTracker`,
   `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
-  8 steps (chop logs, mine copper, smelt copper bars, catch and cook shrimp, beat straw dummies, sell something, buy
+  9 steps (chop logs, mine copper, smelt copper bars, catch and cook shrimp, smith a sword, beat straw dummies, sell something, buy
   a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
   counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
-  the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
+  the dialog's button. Its lines show one at a time (Next). The dialogs play in scenes
+  (`Scenes/TutorialScene.cs`, mockups/first-day-living): `TutorialStep.Scene` names a `firstday_<scene>` loop at a fixed hour (`Tools/ArtGen/art/first_day.py`:
+  cut from the strips, the yard and the shop, Hale's camp drawn there; stills and his poses in `Art/FirstDay`), `Place` is its tag, `Icon` its picture on
+  the trail (`Widgets/TutorialTrail.cs`); the tracker shows the still. Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
   wants gets a gold edge; during a monster step the combat list shows only that step's monsters (`Tutorial.ShowsMonster`). The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
   next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait
@@ -872,7 +875,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one, with the panels'
     `Banner.Head` (framed icon, TITLE plank, close box in the right slot, dim subtitle under it).
   - The wiki is the one screen on paper (`WikiPanel`, `Styles/wiki.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from the
-    `--book-*` colours, its own small inked buttons (`wiki-btn`, so button cosmetics leave the page alone), the WIKI plank over
+    `--book-*` colours, its own small inked buttons (`wiki-btn`), the WIKI plank over
     the cover instead of `Banner.Head`. Its list turns pages (Back, Next, mouse wheel); the entry scrolls.
   - `Banner.Head`: every panel's head except skill pages, the wiki and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
     coins), a gold ◆ rule to the TITLE on a wooden plank in the middle, the rule again and a right slot (a
@@ -888,7 +891,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     sets another height sets the sprite too.
   - `Banner.Ribbon`: the ONE main action of a card (Continue, Collect) as a gold banner whose ends curl into rolls
     (`Art/Ui/ribbon_roll`, tinted); the button is the cloth between them (`ribbon_face`: light and shade over its own
-    colour). A button cosmetic replaces the cloth and keeps the rolls. Other buttons stay plain.
+    colour). Other buttons stay plain.
   - `Banner.Tag` / `IconTag`: square gold tags for levels ("LV 217") and short facts ("8m 46s away"); never pills.
   - `Banner.Kicker`: "── WELCOME BACK ──" small gold caps over a title. `Banner.Rule`: gold line with a ◆, between
     a card's header and body. `Banner.Section`: section titles inside a card (gold caps, fading line).
@@ -972,7 +975,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
-- Outfits (same page, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
+- Outfits (same page, under the swatches): a shape per `Outfit`, each a cosmetic bought in the shop (`outfit_<id>`; a locked tile shows its price and opens the shop) (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
   Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
   ArtGen `art/outfit_art.py` holds each as pixel rows, front and side (letters = shades of the part colours, plus fixed
   trims); `anim.build_outfits` redraws every player clip and the portrait per
@@ -984,7 +987,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Mastery outfits (same page, the Everyday / Mastery switch): one per skill, free at level 99 in it
   (`Core/Cosmetics/MasteryOutfits.cs`: `Locked`, `Unseen`; `CharacterLooks.Outfits` with a `SkillId`, ids `mastery_<skill>`).
   Colours are fixed except the skin. Each `Holds` a weapon: `"tool"` is its own golden one (`ToolName`, icon
-  `Ui/look_tool_<skill>`), offered only while it is worn. Picking another sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`);
+  `Ui/look_tool_<skill>`), offered only while it is worn; what an outfit holds is free with it, bought or not (`Game.EquippedCosmetic` is then null). Picking another one you own sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`);
   the everyday weapon is kept for when the outfit comes off. `MasteryUnlock` (Windows/) pops up once per outfit
   (`GameState.MasterySeen`, saved as `"masterySeen"`), from the state, so offline levels and older profiles count too.
   Art: `Tools/ArtGen/art/mastery_art.py`, a palette and pixel rows (front, side) per outfit, and the tools.
@@ -1001,7 +1004,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   second, unscaled time) scales their alpha 0.55-1.35x over a 1.8 s sine. `CharacterLook.Shows(part)` decides which colour rows show (Glow with those outfits,
   Blade while the Blade is held).
 - Look weapon (same page): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
-  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive), picked from icons (`Ui/look_weapon_<id>`,
+  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive; cosmetics too, `weapon_<id>`, None is free), picked from icons (`Ui/look_weapon_<id>`,
   `look_weapons.ICONS`). ArtGen `art/look_weapons.py` holds each as pixel rows, used by all three. Look only: the portrait
   (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
   shows the real gear.
@@ -1020,10 +1023,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`; only in Shop → Cosmetics; Appearance equips and links there) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in USS (frames in `base.uss`, the rest in `Styles/cosmetics.uss`): a
-  **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
-  **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger buttons keep their colours). Invalid or unowned equips fall back to the default.
-  Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
-  (`CosmeticFx.cs`): Painter2D drawing from each card's, button's or the content area's own `generateVisualContent`
+  **frame** restyles `.card`, a **background** is a drawn 640x420 scene (`Art/Backgrounds`, `background_scenes.py`) that `Fx/BackgroundScene.cs` puts behind `.content`, with a loop over it if it moves
+  (`Art/BackdropFx/cosmetic_<id>`). While one is worn (not Plain stone), `PageBackdrops.On` is false and no page shows its own backdrop (skills, Combat, Daily tasks, Quests, the Bank, Shop, Trading Post and Reaper's Hall); the work scenes and fights at the top of a page stay.
+  A page with a backdrop asks `PageBackdrops`, never `Settings.SkillBackdrops` alone (tested).
+  **Outfits** and **weapons** dress the character instead: `Game.EquipCosmetic` puts them in the look (`CosmeticDef.IsLook`), so they have no USS class. Button looks were removed in v27 (owned ones refunded). Invalid or unowned equips fall back to the default.
+  Moving frames (neon trails, glows, ripples...) get a `FxPaint`
+  (`CosmeticFx.cs`): Painter2D drawing from each card's own `generateVisualContent`
   (never a child element: that would break text sizing and clipping), following the equipped id, with colours from
   `.fx-<id>` in USS. The Appearance previews pin one to their cosmetic.
   A **cursor** is a 32x32 sprite (`Art/Cursors`) set as the hardware cursor by `CursorSkin`, with animation frames,
@@ -1251,8 +1256,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - All sprites are drawn by `Tools/ArtGen/artgen.py` (draw functions in `art/`, one module per kind of subject) from shapes (no hand-made files), so they can be edited and remade.
   The slow scenes are drawn side by side on every core (`art/jobs.py`): list a new whole-scene loop in `backdrops.py` `_loops()`.
   `python3 Tools/ArtGen/artgen.py build` (Pillow and numpy) writes every `SUBJECTS` sprite to `Assets/Resources/Art/<folder>/<id>.png` (Items, Nodes, Monsters, Characters, Skills, Pets, Upgrades, Gods, Talents, Abilities, Quests, Ui)
-  and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
-  seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
+  and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetics (`art/backgrounds.py`: `Art/Backgrounds/<id>.png`, its preview in `Thumbs/`,
+  its loop in `Art/BackdropFx/cosmetic_<id>`; scenes in `background_scenes.py`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
   `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_<scene>_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, `questing_living`, played behind the quest list by `QuestsPanel.Living`; the page has no still scene), the Reaper's Hall and the Trading Post (`living_hall.py`, `reaperhall_living`, and `living_market.py`, `trading_living_<look>`, on the kit `living_pages.py`; `PageScene` shows them behind their pages at 60%, no still scene, and blurred in the cards given to `PageScene.Frost`) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
@@ -1351,7 +1356,7 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
   one icon per line (`UpgradeDef.SharedArt`: thrift, surplus, treatise, drill, abundance, foreman, knowhow). Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in
-  USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds, buttons and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)
+  USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)
   See [`CONTENT_RULES.md`](CONTENT_RULES.md).
 - **Cosmetic slot** (e.g. fonts, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
   (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview` (and a preview
