@@ -16,6 +16,10 @@ Entry format:
 - Decision: build the mockup: the house cut open in a window the size of the Cartography map, rooms with 6 wall and 7 floor rows, and a side window like the map's for picking, placing and building furniture. It replaces the strip rooms and Edit mode.
 - Why: the owner asked for "a larger window to work with "the size of the cartography map"" where the player "places furniture with a side window similar to the nodes", then approved the mockup ("Build it in game").
 
+## 2026-12-22: The Reaper's Hall and the Trading Post get living light backdrops at 60% (mockups/hall-post-living)
+- Decision: build both mockups at 60% strength with frosted cards (skill pages show theirs at 20%). The Hall has one scene; the Trading Post one per time of day. Part of the Living light backdrops setting.
+- Why: the owner asked for "a living light background design for the reapers hall and trading post", then approved the mockup ("Build both at 60%"). Claude's reason for 60%: the cards cover most of both pages, so 20% would barely show.
+
 ## 2026-12-22: The Bank is a vault and the Shop a general store (mockups/bank-shop-living)
 - Decision: build both mockups: living light rooms behind the two pages, which keep their layouts. The bank's grid stands in an iron rack with gold and chests below it; the shop's tabs hang from an awning, its sections sit on shelves, and a counter runs along the bottom. Shown only with living light backdrops on.
 - Why: the owner asked for "nice backgrounds" for the bank and shop that "make sense and mostly keep their forms", then approved the mockup ("Build both in game").
