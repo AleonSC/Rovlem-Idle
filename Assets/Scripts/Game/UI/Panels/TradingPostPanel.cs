@@ -16,7 +16,9 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly Label coins, restock, restockLine;
-        readonly VisualElement closed, body, stallRows, stallCard;
+        readonly VisualElement closed, body, stallRows, stallBody;
+        readonly PageScene scene;
+        bool portrait;
         /// <summary>Per-frame updates for the stall card's numbers (change-only setters).</summary>
         readonly List<Action> live = new List<Action>();
         readonly List<Action> listLive = new List<Action>();
@@ -28,6 +30,7 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
+            scene = new PageScene(Root, "trading", true);
             VisualElement left, right, col;
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("trading"), 0, "Trading Post"), "Trading Post", out left, out right, out col));
             var counter = Banner.Card("trade-coins");
@@ -64,8 +67,12 @@ namespace Lemrov.Unity.UI
                 + Format.Percent(GameRules.TradeSellPractitioner) + " at Practitioner (" + Ranks.PractitionerLevel + "), +"
                 + Format.Percent(GameRules.TradeSellMaster) + " at Master (" + Ranks.MasterLevel + ").", "dim", "small", "trade-stalls-note"));
             body.Add(list);
+            scene.Frost(list);
             var scroll = new Carousel("panel-scroll", "trade-scroll");
-            stallCard = Banner.Card("trade-stall");
+            var stallCard = Banner.Card("trade-stall");
+            stallBody = Ui.Div("trade-stall-body"); // rebuilt on its own: the card keeps its inner line and frost
+            stallCard.Add(stallBody);
+            scene.Frost(stallCard);
             scroll.Add(stallCard);
             body.Add(scroll);
             Root.Add(body);
@@ -73,12 +80,15 @@ namespace Lemrov.Unity.UI
 
         public override void OnShow() { stamp = -1; clock.Reset(); }
 
+        public override void SetPortrait(bool p) { portrait = p; }
+
         public override void Refresh()
         {
             var st = game.State;
             bool open = TradingPost.Open(st);
             Ui.Show(closed, !open);
             Ui.Show(body, open);
+            scene.Tick(open, portrait);
             if (!open) return;
             if (pick == null || game.Stall(pick) == null) pick = game.Stalls.Count > 0 ? game.Stalls[0].SkillId : null;
             // Structure: the pick, every skill's rank (stall tags), which of the pick's goods you hold or have locked.
@@ -132,7 +142,7 @@ namespace Lemrov.Unity.UI
 
         void BuildStall()
         {
-            stallCard.Clear();
+            stallBody.Clear();
             live.Clear();
             var stall = game.Stall(pick);
             if (stall == null) return;
@@ -154,17 +164,17 @@ namespace Lemrov.Unity.UI
             title.Add(tags);
             head.Add(title);
             head.Add(PaysBox(sk, rank, bonus));
-            stallCard.Add(head);
+            stallBody.Add(head);
             live.Add(() => Ui.SetText(lvTag, "LV " + st.Level(pick)));
 
             // Buy: this restock's pick of the stall's goods.
-            stallCard.Add(Banner.Section("Buy · in stock now", "a new pick every " + GameRules.TradeRotateHours + " hours · same price for everyone · bought goods give no XP"));
+            stallBody.Add(Banner.Section("Buy · in stock now", "a new pick every " + GameRules.TradeRotateHours + " hours · same price for everyone · bought goods give no XP"));
             var buys = Ui.Div("trade-buys");
             foreach (var g in game.TradeOffer(pick)) buys.Add(BuyTile(g));
-            stallCard.Add(buys);
+            stallBody.Add(buys);
 
             // Sell: your goods of this skill, at the stall's price.
-            stallCard.Add(Banner.Section("Sell to the stall", bonus > 0 ? "pays +" + Format.Percent(bonus) + " over the shop"
+            stallBody.Add(Banner.Section("Sell to the stall", bonus > 0 ? "pays +" + Format.Percent(bonus) + " over the shop"
                 : "pays the shop's price until Practitioner (" + Ranks.PractitionerLevel + ")"));
             var sells = Ui.Div("trade-sells");
             int held = 0;
@@ -175,7 +185,7 @@ namespace Lemrov.Unity.UI
                 held++;
             }
             if (held == 0) sells.Add(Ui.Text("You have none of this stall's goods yet.", "dim", "small", "trade-sells-empty"));
-            stallCard.Add(sells);
+            stallBody.Add(sells);
         }
 
         static string RankName(SkillDef sk, int rank)
