@@ -69,7 +69,7 @@ namespace Lemrov
             }
             // Devotion: the patron's offering burns too, unless the Devout gloves spare it.
             var o = PyreOffering(node);
-            if (o != null && Rng.NextDouble() >= SpareOfferingChance(node)) State.Bank.TryRemove(o.ItemId, 1);
+            if (o != null && Rng.NextDouble() >= SpareOfferingChance(node) && State.Bank.TryRemove(o.ItemId, 1)) QueueUsed(o.ItemId, 1);
         }
 
         /// <summary>Devotion: chance a pyre burn spares its offering (the Acolyte's Gloves and the lit incense).</summary>

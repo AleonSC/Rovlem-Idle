@@ -33,6 +33,8 @@ namespace Lemrov
         public readonly Dictionary<string, Dictionary<string, long>> ForemanItems = new Dictionary<string, Dictionary<string, long>>();
         /// <summary>Daily tasks finished while away (the live toast is skipped during catch-up).</summary>
         public readonly List<DailyTask> DailyTasks = new List<DailyTask>();
+        /// <summary>Coins paid at midnight for finished daily tasks you hadn't claimed (also in Items).</summary>
+        public long DailyCoins;
         /// <summary>You died and wore gear: the Reaper is waiting for you to give him a piece of it.</summary>
         public bool ReaperAwaits;
         /// <summary>Deaths with no gear on: each left the Reaper's Mark.</summary>
@@ -40,7 +42,7 @@ namespace Lemrov
         /// <summary>Every node (and combat style) that gained proficiency while away, most gained first.</summary>
         public readonly List<ProficiencyGain> Proficiency = new List<ProficiencyGain>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
     }
 
     /// <summary>Proficiency gained on one node (or one combat style, when <see cref="NodeId"/> is null) while away.</summary>
@@ -84,6 +86,10 @@ namespace Lemrov
         /// </summary>
         public static double Claim(GameState s, DateTime nowUtc, double capSeconds = GameRules.OfflineCapHours * 3600)
         {
+            // A restock bought in while the clock was ahead would hold every later one back until that date. What was
+            // bought still counts against the restock on now, so setting the clock back can't refill it.
+            int window = TradingPost.WindowOf(nowUtc);
+            if (s.Trade.Window > window) s.Trade.Window = window;
             if (nowUtc < s.ClockHighUtc)
             {
                 double jump = Math.Min(capSeconds, (s.ClockHighUtc - nowUtc).TotalSeconds);
@@ -147,6 +153,8 @@ namespace Lemrov
             game.AchievementUnlocked += onAch;
             Action<DailyTask> onDaily = t => report.DailyTasks.Add(t);
             game.DailyTaskDone += onDaily;
+            Action<long> onDailyRolled = paid => report.DailyCoins += paid;
+            game.DailyRolled += onDailyRolled;
             Action<ReaperVisit> onReaper = v => { if (v == ReaperVisit.Awaits) report.ReaperAwaits = true; else report.ReaperMarks++; };
             game.ReaperCame += onReaper;
             // The first stop only, so the reason matches StoppedAfterSeconds (a queue can stop again later).
@@ -186,6 +194,7 @@ namespace Lemrov
                 game.PetFound -= onPet;
                 game.AchievementUnlocked -= onAch;
                 game.DailyTaskDone -= onDaily;
+                game.DailyRolled -= onDailyRolled;
                 game.ReaperCame -= onReaper;
                 game.ActionChanged -= onStop;
             }

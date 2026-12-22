@@ -9,6 +9,17 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Saves: on phones, Save to a file now hands the file to your phone (Drive, Downloads, a message to yourself), so it isn't lost with the game; the reminder to keep a copy only stops once you really have one. You can import a save by choosing its file on phones and Windows, not just by pasting a code
 - Reset settings asks "Sure?" first
 - Fixed: turning off level-up messages also hid the "new skill point" one. Fixed: Questing's living backdrop still showed with backdrops off
+- Daily tasks: finished tasks you haven't claimed (and the bonus, if that was all three) are paid by themselves at midnight instead of being lost. The new-day message and the Welcome back report say how much
+- Husbandry: an animal taken out of a pen keeps its needs until it goes back in, instead of coming back at 75%
+- Saves are about half the size: the statistics graphs' history only records the skills that gained XP. The graphs look the same and old saves load as before
+- Coming back after a long time charting the sea (auto-explore on) loads right away instead of freezing for 10 seconds or more
+- The Reaper still wants a piece of your gear if you start a skill after dying: putting your combat gear away no longer gets you off with just his Mark
+- Starting a fight you have no arrows or glyphs for no longer swaps you out of the gear of the skill you're training
+- Queue: a "used" goal counts the offerings a pyre burns, and starts on the material you picked for the recipe instead of its first one. Picking a goal's item, or removing a step, can't hit the wrong step when the queue moves on
+- Trading Post: if your device's clock was set ahead when you bought something, the stalls restock on time again once the clock is right, instead of staying stuck until that date
+- Shop: double-clicking Sell on the last of an item no longer sells one of the next item too
+- Bank: dragging tabs around while editing one no longer renames or deletes a different tab
+- Settings: double-clicking a backup's Restore no longer skips its "Sure?"
 - Small spacing fixes: the gaps between the gods at the shrine, the map legend's entries, the Sell card's quick buttons and the Reaper's Hall columns, and the lines between the Sell card's three numbers, follow the design again. Unity no longer warns about "first-child" and "last-child"
 - Title planks and ribbon buttons are redrawn, everywhere in the game. A title now sits on a hewn oak board with rough sawn ends, grain, knots and iron nails. The gold main button (Continue, Collect, Buy, Claim) is a stitched banner whose ends curl into rolls: it brightens under the pointer, dips when pressed, and is dark brown while it can't be used. It follows your theme colours
 - First Day, the opening quest, now plays out in scenes. Each step's dialog shows the place it happens in, with Foreman Hale and you standing in it, and the day passes as you work: the forest at dawn, the mine, the forge, the shore at noon, the Training Yard, the shop, your pen at dusk, and the camp at night under the tear. Lines show one at a time in one box, what you made flies over to Hale when you hand it in, and a trail of nine pictures from sun to moon shows how far you are. Hale's offer and the sidebar card have the new look too. Words, goals and rewards are the same

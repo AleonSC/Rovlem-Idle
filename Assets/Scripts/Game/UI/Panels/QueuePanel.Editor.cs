@@ -284,6 +284,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Pick any item you have found before (filtered by category) for a Count (gained) or Until found goal.</summary>
         void OpenItemPicker(int i, QueueLimit limit, VisualElement from)
         {
+            if (i < 0 || i >= game.State.Queue.Count) return;
+            var step = game.State.Queue[i]; // not its place: steps move up when the running one ends
             var body = Ui.Div("queue-picker");
             body.Add(Ui.Text(limit == QueueLimit.Found ? "Stop once you find this item." : "Count this item: the step stops once you collect the amount.", "dim", "small", "queue-picker-hint"));
             var chips = Ui.Div("chip-row", "queue-picker-chips");
@@ -298,14 +300,14 @@ namespace Lemrov.Unity.UI
                 Ui.OnClick(chip, ev =>
                 {
                     foreach (var c in chipList) c.EnableInClassList("selected", c == chip);
-                    FillPicker(tiles, i, limit, filter);
+                    FillPicker(tiles, step, limit, filter);
                 });
                 chipList.Add(chip);
                 chips.Add(chip);
             }
             body.Add(chips);
             body.Add(tiles);
-            FillPicker(tiles, i, limit, null);
+            FillPicker(tiles, step, limit, null);
             popup = Popup.Open(from, "Pick an item", body, "food-popup", "queue-picker-popup");
         }
 
@@ -322,7 +324,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Items you have found before (or hold), in content order.</summary>
-        void FillPicker(VisualElement tiles, int i, QueueLimit limit, ItemCategory? filter)
+        void FillPicker(VisualElement tiles, QueueEntry step, QueueLimit limit, ItemCategory? filter)
         {
             tiles.Clear();
             var st = game.State;
@@ -337,7 +339,7 @@ namespace Lemrov.Unity.UI
                 HoverCard.Hint(t, it.Name);
                 Ui.OnClick(t, ev =>
                 {
-                    game.SetQueuedGoal(i, limit, item.Id);
+                    game.SetQueuedGoal(game.State.Queue.IndexOf(step), limit, item.Id); // -1 (it has started): does nothing
                     if (popup != null) { Popup.Dismiss(popup); popup = null; }
                 });
                 tiles.Add(t);

@@ -72,14 +72,15 @@ namespace Lemrov
 
         bool IsUnique(string itemId) { var it = itemId != null ? Content.Item(itemId) : null; return it != null && it.Unique; }
 
-        /// <summary>The item a new goal starts on: Gained, the node's or monster's first output; Used, its first input;
+        /// <summary>The item a new goal starts on: Gained, the node's or monster's first output; Used, its first input
+        /// (the picked material);
         /// Found, its rarest drop (a Thieving job's stealth gear piece).</summary>
         string DefaultGoalItem(QueueEntry e)
         {
             if (e.Limit == QueueLimit.Used)
             {
                 var n = QueueNode(e);
-                return n != null && n.Inputs.Count > 0 ? n.Inputs[0].ItemId : null;
+                return n != null && n.Inputs.Count > 0 ? Input(n, 0).ItemId : null;
             }
             var drops = QueueDrops(e);
             if (drops == null || drops.Count == 0) return null;
