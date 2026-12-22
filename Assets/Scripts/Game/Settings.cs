@@ -13,11 +13,11 @@ namespace Lemrov.Unity
         public static event Action Changed;
 
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
-        static bool tips, fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, livingBackdrops, seeThroughPopups, muted, allowPortrait, gainTrayDocked, gainTrayMin, showFeedback;
+        static bool tips, fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, livingBackdrops, seeThroughPopups, muted, allowPortrait, gainTrayDocked, gainTrayMin, showFeedback, proficiencyToasts, dailyToasts, areaToasts, reduceMotion, batterySaver;
         static float gainTrayX, gainTrayY;
         static float magnifierX, magnifierY, magnifierW, magnifierH, magnifierZoom;
         static float masterVolume, musicVolume, sfxVolume;
-        static int gainPopupCorner, dayNight;
+        static int gainPopupCorner, dayNight, textSize;
 
         public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
         public static bool ConfirmSellAll { get { return confirmSellAll; } set { confirmSellAll = value; Set("confirmSellAll", value); } }
@@ -25,6 +25,12 @@ namespace Lemrov.Unity
         public static bool Tips { get { return tips; } set { tips = value; Set("tips", value); } }
         public static bool LevelToasts { get { return levelToasts; } set { levelToasts = value; Set("levelToasts", value); } }
         public static bool QueueToasts { get { return queueToasts; } set { queueToasts = value; Set("queueToasts", value); } }
+        /// <summary>Proficiency level-ups (toasts, and the milestone banner over the scene). New abilities always show.</summary>
+        public static bool ProficiencyToasts { get { return proficiencyToasts; } set { proficiencyToasts = value; Set("proficiencyToasts", value); } }
+        /// <summary>New daily tasks, and one being done (the badge shows them either way).</summary>
+        public static bool DailyToasts { get { return dailyToasts; } set { dailyToasts = value; Set("dailyToasts", value); } }
+        /// <summary>A combat area opening.</summary>
+        public static bool AreaToasts { get { return areaToasts; } set { areaToasts = value; Set("areaToasts", value); } }
         /// <summary>Toasts are faded and click-through instead of tap/swipe-to-dismiss.</summary>
         public static bool SeeThroughPopups { get { return seeThroughPopups; } set { seeThroughPopups = value; Set("seeThroughPopups", value); } }
         /// <summary>The Feedback button by Settings (only in builds with a webhook, <see cref="Feedback.Available"/>; on by default).</summary>
@@ -32,8 +38,17 @@ namespace Lemrov.Unity
         public static bool LootPopups { get { return lootPopups; } set { lootPopups = value; Set("lootPopups", value); } }
         /// <summary>"+7 xp" rising over a skill's scene on each action (on by default).</summary>
         public static bool XpPopups { get { return xpPopups; } set { xpPopups = value; Set("xpPopups", value); } }
-        /// <summary>Critical hits shake the combat scene and freeze it for a moment (on by default).</summary>
-        public static bool ScreenShake { get { return screenShake; } set { screenShake = value; Set("screenShake", value); } }
+        /// <summary>The player's Screen shake switch (on by default). Scenes ask <see cref="ScreenShake"/>.</summary>
+        public static bool ShakeChoice { get { return screenShake; } set { screenShake = value; Set("screenShake", value); } }
+        /// <summary>Critical hits shake the combat scene and freeze it for a moment: on, and not held off by <see cref="ReduceMotion"/>.</summary>
+        public static bool ScreenShake { get { return screenShake && !reduceMotion; } }
+        /// <summary>No shake, no living light, and things that slide (the keep doors, folds, Sailing's scenes, the title's
+        /// drift) change in place (off by default).</summary>
+        public static bool ReduceMotion { get { return reduceMotion; } set { reduceMotion = value; Set("reduceMotion", value); } }
+        /// <summary>Phones: 30 frames a second instead of 60 (<see cref="Device.ApplyFrameRate"/>; off by default).</summary>
+        public static bool BatterySaver { get { return batterySaver; } set { batterySaver = value; Set("batterySaver", value); } }
+        /// <summary>An index into <see cref="UiScale.Names"/>: Small, Normal (default), Large.</summary>
+        public static int TextSize { get { return textSize; } set { textSize = Mathf.Clamp(value, 0, UiScale.Names.Length - 1); PlayerPrefs.SetInt(Key("textSize"), textSize); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
         /// <summary>Pets and wish orbs found live stop the screen (RareFindFx); off: a toast (on by default).</summary>
         public static bool RareMoments { get { return rareMoments; } set { rareMoments = value; Set("rareMoments", value); } }
         /// <summary>Chips, sparks, droplets and dust in skill scenes (SceneParticles; on by default).</summary>
@@ -42,9 +57,35 @@ namespace Lemrov.Unity
         public static bool LevelTiers { get { return levelTiers; } set { levelTiers = value; Set("levelTiers", value); } }
         /// <summary>A themed scene behind each skill's node list, with see-through cards (on by default). Off: a plain panel.</summary>
         public static bool SkillBackdrops { get { return skillBackdrops; } set { skillBackdrops = value; Set("skillBackdrops", value); } }
-        /// <summary>"Living light" backdrops where a skill has one (Woodcutting, Foraging): the whole scene lit and moving
-        /// (SkillPanel, Art/LivingBackdrops). Off by default: the usual still scene.</summary>
-        public static bool LivingBackdrops { get { return livingBackdrops; } set { livingBackdrops = value; Set("livingBackdrops", value); } }
+        /// <summary>The player's Living light switch (off by default). Scenes ask <see cref="LivingBackdrops"/>.</summary>
+        public static bool LivingChoice { get { return livingBackdrops; } set { livingBackdrops = value; Set("livingBackdrops", value); } }
+        /// <summary>"Living light" backdrops: the whole scene lit and moving (SkillPanel, Art/LivingBackdrops) instead of the
+        /// usual still one. Part of the backdrops, so off with <see cref="SkillBackdrops"/>, and with <see cref="ReduceMotion"/>.</summary>
+        public static bool LivingBackdrops { get { return livingBackdrops && skillBackdrops && !reduceMotion; } }
+
+        public static readonly string[] Presets = { "Low", "Normal", "Full" };
+        /// <summary>The scene preset (<see cref="Presets"/>) the switches match now, or -1 for a mix of the player's own.
+        /// Low: no scenes. Normal: the defaults. Full: living light too. Setting one flips the switches; Real clock or
+        /// Game cycle is kept.</summary>
+        public static int Preset
+        {
+            get
+            {
+                bool day = dayNight != DayNightOff;
+                if (!skillBackdrops && !livingBackdrops && !sceneParticles && !day) return 0;
+                if (skillBackdrops && sceneParticles && day) return livingBackdrops ? 2 : 1;
+                return -1;
+            }
+            set
+            {
+                bool scenes = value > 0;
+                SkillBackdrops = scenes;
+                LivingChoice = value == 2;
+                SceneParticles = scenes;
+                if (!scenes) DayNight = DayNightOff;
+                else if (dayNight == DayNightOff) DayNight = DayNightRealClock;
+            }
+        }
         /// <summary>Portrait only (landscape uses the Gains tray). Corner for item pop-ups (default 4): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
         public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, GainPopupCorners.Length - 1); PlayerPrefs.SetInt(Key("gainPopupPos"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
         /// <summary>Day and night on the work scenes (DayNight): 0 the device's clock (default), 1 a game day of 24 minutes, 2 off (always as drawn).</summary>
@@ -119,7 +160,7 @@ namespace Lemrov.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "livingBackdrops", "dayNight", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "showFeedback", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "livingBackdrops", "dayNight", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "showFeedback", "proficiencyToasts", "dailyToasts", "areaToasts", "reduceMotion", "batterySaver", "textSize", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -128,6 +169,12 @@ namespace Lemrov.Unity
             confirmSellAll = Get("confirmSellAll", true);
             levelToasts = Get("levelToasts", true);
             queueToasts = Get("queueToasts", true);
+            proficiencyToasts = Get("proficiencyToasts", true);
+            dailyToasts = Get("dailyToasts", true);
+            areaToasts = Get("areaToasts", true);
+            reduceMotion = Get("reduceMotion", false);
+            batterySaver = Get("batterySaver", false);
+            textSize = Mathf.Clamp(PlayerPrefs.GetInt(Key("textSize"), UiScale.Normal), 0, UiScale.Names.Length - 1);
             xpPopups = Get("xpPopups", true);
             screenShake = Get("screenShake", true);
             rareMoments = Get("rareMoments", true);

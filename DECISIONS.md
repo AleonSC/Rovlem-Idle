@@ -20,6 +20,11 @@ Entry format:
 - Details (Claude's choice): a waterfall, a felled pine and a sleeping fox; 45% strength like the tree places, as 20% hid
   most of the detail. Still pines only, with no bare trunks in front (the 2026-12-21 rule).
 
+## 2026-12-22: Settings rearranged, with new options (mockups/settings-layout)
+- Decision: build the whole mockup: six tabs (General, Graphics, Sound, Alerts, Saves, Help) with explanations always showing, a gear on the title screen, and the new settings (text size, graphics preset, reduce motion, battery saver, proficiency, daily and area alerts, import from a file, sharing the save file on phones). The preset only sets the scene switches. Text size scales the whole UI, not just the text. Android gets its own "save to" screen where iOS gets the share sheet.
+- Why: the owner asked to "see what can be improved, reorganized, added", then approved the mockup ("Build all of it"). The preset, text size and Android details were Claude's choices while building.
+- Rejected: none given.
+
 ## 2026-12-22: The audit's three design questions
 - Decision: finished daily tasks not claimed by midnight pay out automatically ("pay auto"); an animal taken out of a pen and put back keeps its needs ("keep stats"); short actions' daily amounts stay as they are ("leave be").
 - Why: not given.
