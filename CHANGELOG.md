@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Shop: a Cosmetics tab sells every frame, background, button style and cursor that costs coins, with a live preview, Buy, and Equip once it's yours. Buying one puts it on. They are still in Appearance too
+- Shop: a search box at the top right (under the title on phones) finds things by name in all four tabs: supplies, upgrades and gear, cosmetics, and the items you can sell. If a tab has no match it says which ones do. It replaces the Sell tab's own filter box
 - Appearance is one big window with two tabs, Character and UI, and always opens on Character. Your character now faces you in a much larger preview that changes as you pick, with bigger colours, outfits and weapons beside it, all on screen without scrolling (phones still scroll). Colours, frames, backgrounds, buttons and cursors are under UI
 - Woodcutting, Fishing and farming chores: the "YOU" bar under your character in the scene is gone. Hired workers keep theirs
 - Fishing: the scene above the spot list is redrawn in the style of the farm and forest scenes. Each of the 16 spots has its own living water (a stilt village, a stone bridge, sailing boats among gulls, a bear at the rapids, a lighthouse in the surf, a wall of waterfalls under a rainbow, giant ribs round something with a spined back...) that mirrors its shore and follows the time of day. You and your workers cast, wait on the float, feel the bite bend the rod and swing the fish into a basket that fills up over five catches; shrimp come up in a pot, hand over hand. A plate under each of you fills with your own progress

@@ -994,7 +994,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Saved as `"themeColors"` (part → `h05r3`; none = the default `theme_stone` palette). The paid themes were removed
   in v17: owned ones refunded, the worn one became its preset.
 - Cosmetics (top bar → Appearance; ☰ menu in portrait; `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
-  default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
+  default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`; in Shop → Cosmetics or on the page itself) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in USS (frames in `base.uss`, the rest in `Styles/cosmetics.uss`): a
   **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
@@ -1025,16 +1025,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - The top-bar action box's icon square opens the current skill (or Combat); the rest of the box is an active click.
 - Active play: click the top-bar action, the active node card, the tended pen animal or the fight scene to work faster.
 - Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
-  and the coins in a banner card at its left), three big square tabs (Supplies, Skills, Sell items; the selected one
-  a banner card). Supplies (consumables only): one section per skill, each item a `BuyCard` (×1 to ×500 or Custom; ×10 picked at first, animals ×1) bought straight
+  and the coins in a banner card at its left, a search box at its right, under it in portrait), four big square tabs
+  (Supplies, Skills, Cosmetics, Sell items; the selected one a banner card). The search (`ShopPanel.Search.cs`) filters
+  every tab by name, dims tabs with no match and says where matches are; it clears when the shop opens. Supplies (consumables only): one section per skill, each item a `BuyCard` (×1 to ×500 or Custom; ×10 picked at first, animals ×1) bought straight
   into the bank, opening on the skill being trained. Skills: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
   (`ShopPanel.Boxes.cs`): three columns, Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman) and
   Gear (outfit, gloves, training gear as `BuyCard`s, ×1 picked at first), each a stack of full boxes; tools and workers are one tier box each that shows the next tier
   and a strip checking off the owned ones. Portrait: a dim speed strip,
   group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Encyclopedia, Yield, Workers,
   Foreman, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square
-  tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Sell (`ShopPanel.Sell.cs`):
-  a filter box and sort chips over a grid of item tiles (count, name, worth, padlock if locked); the picked tile's sell
+  tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Cosmetics (`ShopPanel.Cosmetics.cs`): every
+  cosmetic with a coin price, a section per slot, each card with Appearance's live preview and Buy (buys and equips), Equip or EQUIPPED. Sell (`ShopPanel.Sell.cs`):
+  sort chips over a grid of item tiles (count, name, worth, padlock if locked); the picked tile's sell
   card at the right (under the grid in portrait): portrait, have / each / all worth, amount field with −/+, a slider,
   quick picks (1, 10, 100, Half, Keep 1, All), one red SELL with the coins you get, and Lock/Unlock; a footer with the
   unlocked worth and the red "Sell all unlocked".

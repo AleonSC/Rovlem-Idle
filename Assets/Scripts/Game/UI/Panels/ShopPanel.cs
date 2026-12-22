@@ -7,20 +7,21 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, open until folded: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
-    /// tab (ShopPanel.Sell.cs: a filter box, sort chips and a grid of item tiles; the picked tile's sell card at the right, or under the grid in
+    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, open until folded: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button), a Cosmetics tab (ShopPanel.Cosmetics.cs) and a Sell
+    /// tab (ShopPanel.Sell.cs: sort chips and a grid of item tiles; the picked tile's sell card at the right, or under the grid in
     /// portrait, with an amount field, slider, quick picks and one Sell button; a footer with the bank's worth and "Sell all unlocked", which asks
     /// first unless turned off in Settings). Upgrade tiles rebuild only when owned upgrades or the skill's level change (coins only update the Buy
     /// buttons in place); sell tiles update when the bank changes. What can be bought now is "new": an "N NEW" tag on the Upgrades tab, a red ◆ on
     /// its skill chip, a NEW tag on the tile. Sell tiles not looked at yet are new too ("N NEW" on the Sell tab, NEW on the tile) until pointed at
-    /// or the tab is left.
+    /// or the tab is left. A search box at the header's right filters every tab (ShopPanel.Search.cs).
     /// </summary>
     public sealed partial class ShopPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly Button suppliesTab, upgradesTab, sellTab;
-        readonly VisualElement suppliesView, upgradesView, sellView;
+        readonly Button suppliesTab, upgradesTab, cosmeticsTab, sellTab;
+        readonly List<KeyValuePair<ShopView, Button>> tabButtons = new List<KeyValuePair<ShopView, Button>>();
+        readonly VisualElement suppliesView, upgradesView, cosmeticsView, sellView;
         /// <summary>The Supplies tab's sections, one per skill (built once: the list never changes).</summary>
         readonly VisualElement supplyBody;
         readonly Carousel supplyScroll;
@@ -110,19 +111,23 @@ namespace Lemrov.Unity.UI
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("shop"), 0, "Shop"), "Shop", out headLeft, out headRight, out headCol));
             CoinSlot = Banner.Card("shop-coin-slot"); // GameScreen puts a coin counter here
             headLeft.Add(CoinSlot);
+            BuildSearch(headRight, headCol);
             var tabs = Ui.Div("shop-tabs");
             suppliesTab = BigTab(SupplyIcon(), "Supplies", () => SetTab(ShopView.Supplies));
             upgradesTab = BigTab(Art.Skill("shop"), "Skills", () => SetTab(ShopView.Upgrades));
             upgradesNew = TabTag(upgradesTab);
+            cosmeticsTab = BigTab(Art.Skill("appearance"), "Cosmetics", () => SetTab(ShopView.Cosmetics));
             sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", () => SetTab(ShopView.Sell));
             sellNew = TabTag(sellTab);
-            tabs.Add(suppliesTab);
-            tabs.Add(upgradesTab);
-            tabs.Add(sellTab);
+            AddTab(tabs, ShopView.Supplies, suppliesTab);
+            AddTab(tabs, ShopView.Upgrades, upgradesTab);
+            AddTab(tabs, ShopView.Cosmetics, cosmeticsTab);
+            AddTab(tabs, ShopView.Sell, sellTab);
             Ui.MarkEnds(tabs);
             // Tabs, chips and sections share one full-width column.
             var left = Ui.Div("shop-body");
             left.Add(tabs);
+            left.Add(searchNote);
             Root.Add(left);
 
             // ---- Supplies ----
@@ -163,6 +168,15 @@ namespace Lemrov.Unity.UI
             upgradesView.Add(scroll);
             left.Add(upgradesView);
 
+            // ---- Cosmetics ----
+            cosmeticsView = Ui.Div("shop-view");
+            var cosmeticScroll = new Carousel("panel-scroll", "shop-main");
+            var cosmeticBody = Ui.Div("upgrade-body");
+            cosmeticScroll.Add(cosmeticBody);
+            cosmeticsView.Add(cosmeticScroll);
+            left.Add(cosmeticsView);
+            BuildCosmetics(cosmeticBody);
+
             // ---- Sell ----
             sellView = Ui.Div("shop-view", "sell-view");
             BuildSell(sellView);
@@ -171,8 +185,15 @@ namespace Lemrov.Unity.UI
             SetTab(ShopView.Supplies);
         }
 
+        void AddTab(VisualElement tabs, ShopView v, Button b)
+        {
+            tabs.Add(b);
+            tabButtons.Add(new KeyValuePair<ShopView, Button>(v, b));
+        }
+
         public override void OnShow()
         {
+            ClearSearch();
             // Open on the skill being trained: its supplies scrolled to the top, its upgrades picked.
             var sa = game.CurrentAction as SkillAction;
             supplyJump = sa != null ? sa.Skill.Id : null;
@@ -220,6 +241,7 @@ namespace Lemrov.Unity.UI
             foreach (var sid in shopSkills) Ui.Show(chipNew[sid], news.For(sid) > 0);
             Ui.SetPip(upgradesNew, news.Total, " NEW");
             Ui.SetPip(sellNew, game.NewToSellCount(), " NEW");
+            RefreshSearchNote();
             MarkTiles();
             foreach (var sec in sections)
             {
@@ -251,7 +273,7 @@ namespace Lemrov.Unity.UI
 
         public override void OnHide() { if (selling) MarkListedSeen(); }
 
-        enum ShopView { Supplies, Upgrades, Sell }
+        enum ShopView { Supplies, Upgrades, Cosmetics, Sell }
         ShopView view;
 
         void SetTab(ShopView v)
@@ -260,12 +282,13 @@ namespace Lemrov.Unity.UI
             if (selling && !sell) MarkListedSeen();
             selling = sell;
             view = v;
-            suppliesTab.EnableInClassList("selected", v == ShopView.Supplies);
-            upgradesTab.EnableInClassList("selected", v == ShopView.Upgrades);
-            sellTab.EnableInClassList("selected", sell);
+            foreach (var t in tabButtons) t.Value.EnableInClassList("selected", t.Key == v);
             Ui.Show(suppliesView, v == ShopView.Supplies);
             Ui.Show(upgradesView, v == ShopView.Upgrades);
+            Ui.Show(cosmeticsView, v == ShopView.Cosmetics);
             Ui.Show(sellView, sell);
+            newCheck.Reset(); // the search note is about the tab on show
+            coinCheck.Reset(); // the tab's prices and buttons this frame
             suppliesStamp = 0;
             sellDirty = true;
             confirmUntil = -1;
@@ -288,14 +311,17 @@ namespace Lemrov.Unity.UI
         {
             if (p == portrait) return;
             portrait = p;
+            PlaceSearch();
             upgradeStamp = 0; // landscape lays the groups out as columns, portrait as folds: rebuild
         }
 
         public override void Refresh()
         {
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
+            PollSearch();
             if (selling) { RefreshSell(); PollSell(); }
             else if (view == ShopView.Supplies) { if (coinCheck.Due(0.2f)) RefreshSupplies(); ApplySupplyJump(); }
+            else if (view == ShopView.Cosmetics) { if (coinCheck.Due(0.2f)) RefreshCosmetics(); }
             else RefreshUpgrades();
             RefreshNew();
             // The tutorial's sale: GameScreen's guide glows the Sell tab until you're on it.
@@ -321,7 +347,7 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             // Rebuild only when something that changes a tile's state changed (not on every item gained,
             // which would eat clicks mid-press).
-            var sig = new Stamp().Add(skillId).Add(st.Level(skillId)).Add(game.Rank(skillId)); // a new rank can open hiring (Ranks.cs)
+            var sig = new Stamp().Add(skillId).Add(query).Add(st.Level(skillId)).Add(game.Rank(skillId)); // a new rank can open hiring (Ranks.cs)
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
             sig = sig.Add(st.OvertimeLeft(skillId) > 0).Add(st.TempWorkerLeft(skillId) > 0); // the Know-how speed line changes when overtime starts or ends
             sig = HeldToolSig(sig); // a spyglass bought, sold or put on
@@ -478,7 +504,7 @@ namespace Lemrov.Unity.UI
             var list = new List<UpgradeDef>();
             foreach (var kind in kinds)
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
-            if (list.Count == 0) return null;
+            if (!list.Exists(u => HitFor(skillId, u.Name))) return null; // none, or none the search matches
             bool allRepeatable = true, endless = false;
             int owned = 0, levels = 0, maxLevels = 0;
             foreach (var u in list)
@@ -498,6 +524,7 @@ namespace Lemrov.Unity.UI
             var track = Ui.Div("shop-strip-tiles");
             for (int i = 0; i < list.Count; i++)
             {
+                if (!HitFor(skillId, list[i].Name)) continue;
                 track.Add(MakeTile(list[i]));
                 sec.Tiles.Add(tiles[tiles.Count - 1]);
             }

@@ -489,7 +489,7 @@ namespace Lemrov.Unity.UI
             toasts.Show("Unlocked " + c.Name, "toast-level", null, Art.Skill("appearance"));
         }
 
-        static string SlotTitle(CosmeticSlot slot)
+        internal static string SlotTitle(CosmeticSlot slot)
         {
             switch (slot)
             {
@@ -505,8 +505,9 @@ namespace Lemrov.Unity.UI
         /// <summary>Frame: a mini card styled by ".frame-swatch.&lt;id&gt;". Background: a tile styled by ".bg-swatch.&lt;id&gt;".
         /// Button: a main and a plain button styled by ".btn-swatch.&lt;id&gt;" (not .btn, so the equipped look
         /// doesn't reach them). Cursor: its sprite; hovering the tile shows it (CursorSkin). Moving cosmetics are
-        /// pinned with <see cref="CosmeticFx.Pin"/>. Sizes are in USS (".cosmetic-tile ...").</summary>
-        static VisualElement Preview(CosmeticDef c)
+        /// pinned with <see cref="CosmeticFx.Pin"/>. Sizes are in USS (".cosmetic-tile ...", ".shop-cosmetic ..." for the
+        /// shop's Cosmetics tab, which shows the same previews).</summary>
+        internal static VisualElement Preview(CosmeticDef c)
         {
             var frame = Ui.Div("cosmetic-preview");
             if (c.Slot == CosmeticSlot.Background)
