@@ -34,6 +34,7 @@ namespace Lemrov
                 var n = Recipe(dev, p.Id, p.N, p.Lvl, p.Sec, p.Xp, "ash", new ItemStack(p.Log, 1));
                 n.Pyre = new PyreDef { Scale = p.Scale };
                 n.Group = "Pyres";
+                n.SceneVerb = "pyre"; // the scene's motions: Tools/ArtGen art/rite_poses.py
             }
             IncenseRecipes(c, dev);
             AltarDedications(c);
@@ -72,7 +73,9 @@ namespace Lemrov
                 var it = Item(c, r.Id, r.N, ItemCategory.Misc, r.Sell);
                 it.Incense = new IncenseDef { Actions = r.Acts, Favor = r.Favor, Spare = r.Spare, Speed = r.Speed, Relic = r.Relic, Share = r.Share };
                 var inputs = r.Herb == null ? new[] { new ItemStack("ash", r.Ash) } : new[] { new ItemStack(r.Herb, 1), new ItemStack("ash", r.Ash) };
-                Recipe(dev, "make_" + r.Id, r.N, r.Lvl, 3.0, r.Xp, r.Id, inputs).Group = "Incense";
+                var n = Recipe(dev, "make_" + r.Id, r.N, r.Lvl, 3.0, r.Xp, r.Id, inputs);
+                n.Group = "Incense";
+                n.SceneVerb = "incense";
             }
         }
 
