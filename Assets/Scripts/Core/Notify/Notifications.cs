@@ -11,7 +11,7 @@ namespace Lemrov
     /// <summary>
     /// The player's notification choices, per profile (saved as <c>"notify"</c>). Nothing is sent until the
     /// first-launch question is answered (<see cref="Asked"/>): yes turns every kind on, no turns them all off, and
-    /// Settings → Notifications changes each one.
+    /// Settings → Alerts changes each one.
     /// </summary>
     public sealed class NotifyPrefs
     {

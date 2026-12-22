@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 27;
+        public const int CurrentVersion = 28;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -176,10 +176,11 @@ namespace Lemrov.Save
                 });
             var h = s.History;
             var samples = new List<object>();
+            var last = new List<double>();
             foreach (var smp in h.Samples)
             {
                 var row = new List<object> { Math.Round(smp.T, 1), smp.Coins, smp.Earned, (long)smp.TotalLevel };
-                foreach (var x in smp.Xp) row.Add(Math.Round(x, 1));
+                for (int i = 0; i < smp.Xp.Length; i++) AddIfChanged(row, last, i, Math.Round(smp.Xp[i], 1));
                 samples.Add(row);
             }
             var offline = new List<object>();
@@ -201,6 +202,18 @@ namespace Lemrov.Save
             if (s.QueueActive != null) d["queueActive"] = QueueToJson(s.QueueActive);
             d["queueHours"] = (long)s.QueueHoursBought;
             if (s.QueueRunDone > 0) { d["queueRunDone"] = (long)s.QueueRunDone; d["queueRunSeconds"] = s.QueueRunSeconds; }
+        }
+
+        /// <summary>A history sample keeps only the skills whose XP moved since the sample before it, as (column, xp)
+        /// pairs after its first four numbers: most skills stand still, and all of them in every sample was two thirds
+        /// of a save. <paramref name="last"/> holds each column's last value (0 before the first).</summary>
+        static void AddIfChanged(List<object> row, List<double> last, int column, double xp)
+        {
+            while (last.Count <= column) last.Add(0);
+            if (last[column] == xp) return;
+            last[column] = xp;
+            row.Add((long)column);
+            row.Add(xp);
         }
 
         /// <summary>Cosmetics, theme colours and the player's look.</summary>
@@ -340,7 +353,17 @@ namespace Lemrov.Save
                 }
                 pens.Add(e);
             }
-            d["pens"] = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) } };
+            var pensOut = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) } };
+            // Additive: none = every animal in the bank is new. Each animal is its three needs, then which are maxed.
+            var stocked = new Dictionary<string, object>();
+            foreach (var kv in s.Stocked.ByItem)
+            {
+                var list = new List<object>();
+                foreach (var a in kv.Value) list.Add(new List<object> { a.Needs[0], a.Needs[1], a.Needs[2], a.Maxed[0], a.Maxed[1], a.Maxed[2] });
+                stocked[kv.Key] = list;
+            }
+            if (stocked.Count > 0) pensOut["stocked"] = stocked;
+            d["pens"] = pensOut;
             // Additive: saves without it load with no foreman sent anywhere.
             var foremen = new Dictionary<string, object>();
             foreach (var kv in s.Foremen)
@@ -680,13 +703,18 @@ namespace Lemrov.Save
                 var ids = Json.GetArray(hist, "skills");
                 if (ids != null) foreach (var o in ids) if (o is string) s.History.SkillIds.Add((string)o);
                 var rows = Json.GetArray(hist, "samples");
+                var last = new double[s.History.SkillIds.Count]; // a sample lists only what moved (AddIfChanged)
                 if (rows != null)
                     foreach (var o in rows)
                     {
                         var r = o as List<object>;
                         if (r == null || r.Count < 4) continue;
-                        var xp = new double[s.History.SkillIds.Count];
-                        for (int i = 0; i < xp.Length && 4 + i < r.Count; i++) xp[i] = Num(r[4 + i]);
+                        for (int i = 4; i + 1 < r.Count; i += 2)
+                        {
+                            double column = Num(r[i]);
+                            if (column >= 0 && column < last.Length) last[(int)column] = Num(r[i + 1]);
+                        }
+                        var xp = (double[])last.Clone();
                         s.History.Samples.Add(new HistorySample { T = Num(r[0]), Coins = (long)Num(r[1]), Earned = (long)Num(r[2]), TotalLevel = (int)Num(r[3]), Xp = xp });
                     }
                 var spans = Json.GetArray(hist, "offline"); // absent in older saves: no offline marks
@@ -934,6 +962,27 @@ namespace Lemrov.Save
                         if (p.Maxed[k]) p.Needs[k] = 100;
                     }
                 }
+                var stocked = Json.GetObject(pensObj, "stocked");
+                if (stocked != null)
+                    foreach (var kv in stocked)
+                    {
+                        var list = kv.Value as List<object>;
+                        if (list == null) continue;
+                        foreach (var o in list)
+                        {
+                            var e = o as List<object>;
+                            if (e == null || e.Count < 6) continue;
+                            var needs = new double[3];
+                            var maxed = new bool[3];
+                            for (int k = 0; k < 3; k++)
+                            {
+                                maxed[k] = e[3 + k] is bool && (bool)e[3 + k];
+                                double v = Num(e[k]);
+                                needs[k] = maxed[k] ? 100 : v >= 0 && v <= 100 ? v : 0;
+                            }
+                            s.Stocked.Keep(kv.Key, needs, maxed); // never more than the bank holds
+                        }
+                    }
             }
             var ex = Json.GetObject(d, "exchange");
             if (ex != null)

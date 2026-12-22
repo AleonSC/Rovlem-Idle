@@ -199,6 +199,7 @@ namespace Lemrov.Unity.UI
         public void Tick(float dt)
         {
             dt = Math.Min(dt, 0.25f); // back from another panel: carry on, don't jump
+            if (Settings.ReduceMotion) dt = 0f; // everything stands where it is; the hour's light still changes
             if (loops.Count > 0 && LoopSheets.Playing(this)) TakeSheets();
             if (!Layout()) return;
             foreach (var t in twinkles)

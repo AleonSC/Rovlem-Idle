@@ -115,6 +115,7 @@ namespace Lemrov.Unity.UI
             if (want == dragTab) return;
             var tabs = game.State.BankTabs;
             var openTab = custom >= 0 ? tabs[custom] : null;
+            var editedTab = editing >= 0 ? tabs[editing] : null; // the open tab editor follows its tab
             if (!game.MoveBankTabTo(dragTab, want)) return;
             dragSource.RemoveFromHierarchy();
             customRow.Insert(want, dragSource);
@@ -123,6 +124,11 @@ namespace Lemrov.Unity.UI
             customCounts.Insert(want, count);
             dragTab = want;
             custom = openTab != null ? tabs.IndexOf(openTab) : -1;
+            if (editedTab != null)
+            {
+                editing = tabs.IndexOf(editedTab);
+                Ui.SetText(editTitle, "editing " + game.BankTabLabel(editing));
+            }
             MarkTabs();
         }
 

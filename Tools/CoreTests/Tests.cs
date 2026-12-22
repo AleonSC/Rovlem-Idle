@@ -24,6 +24,7 @@ static partial class Tests
         Run("Bank: first-seen order survives emptied stacks", BankOrderWithHoles);
         Run("Json round trip", JsonRoundTrip);
         Run("Player-typed names lose rich-text tags", PlayerTextStripsTags);
+        Run("Text size picks the UI canvas", TextSizeCanvas);
         Run("Content validates", ContentValidates);
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);
@@ -83,6 +84,7 @@ static partial class Tests
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
         Run("Daily tasks", DailyTasks);
+        Run("Daily: finished tasks are paid at midnight", DailyPaidAtMidnight);
         Run("Daily: a clock set back can't re-roll tasks", DailyClockBack);
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
@@ -90,6 +92,9 @@ static partial class Tests
         Run("Fights left on food estimate", FoodFightsEstimate);
         Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
+        Run("Stats history: saved as changes, v27 saves read the same", HistoryPacked);
+        Run("Combat: a fight that can't start leaves your gear on", FailedFightKeepsGear);
+        Run("Cartography: the survey target is the nearest tile in reach", CartographyTargets);
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
@@ -356,6 +361,7 @@ static partial class Tests
         Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
         Run("Farming: old saves fill the field, farmhands replant, seeds are loot", FarmSeeds);
         Run("Husbandry: place animals from stock; tending raises a need slowly (feed costs a crop), maxes it until the harvest for more produce", PensPlaceAndCare);
+        Run("Husbandry: an animal put back keeps its needs", PensKeepNeeds);
         Run("Husbandry: needs fall, harvests every 10 minutes at the pen's happiness, empty slots don't count", PensHarvest);
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
         Run("Husbandry: the breeding pen: a pair of one kind may have a baby each harvest (free), now and then a rare", PensBreeding);

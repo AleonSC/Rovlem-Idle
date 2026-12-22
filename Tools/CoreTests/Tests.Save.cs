@@ -19,6 +19,25 @@ static partial class Tests
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(st)).ProfileName == "color=redAl", "loaded profile name stripped");
     }
 
+    static void TextSizeCanvas()
+    {
+        var c = UiScale.For(1920, 1080, UiScale.Normal);
+        Check(!c.Portrait && c.Side == 900 && !c.Narrow && !c.Short, "16:9 at normal size is 900 px tall");
+        c = UiScale.For(1024, 768, UiScale.Normal);
+        Check(c.Side == 900 && c.Narrow, "4:3 at normal size keeps 900 px and slims the top bar");
+        c = UiScale.For(1080, 2340, UiScale.Normal);
+        Check(c.Portrait && c.Side == 480 && !c.Short, "an upright phone is 480 px wide");
+        Check(UiScale.For(1536, 2048, UiScale.Normal).Short, "an upright 3:4 tablet is short");
+
+        Check(UiScale.For(1920, 1080, 2).Side < 900 && UiScale.For(1920, 1080, 0).Side > 900, "Large shrinks the canvas, Small grows it");
+        Check(UiScale.For(1080, 2340, 2).Side == 436 && UiScale.For(1080, 2340, 0).Side == 533, "upright too");
+        c = UiScale.For(1024, 768, 2);
+        Check(c.Side < 900 && c.Side * 1024 / 768 >= UiScale.MinWidth - 1, "Large on 4:3 stops at the narrowest landscape canvas");
+        Check(UiScale.For(1000, 990, 2).Side == 900, "Large never ends up smaller than Normal");
+        Check(UiScale.For(1920, 1080, 9).Side == UiScale.For(1920, 1080, 2).Side, "an unknown size is clamped");
+        Check(UiScale.For(0, 0, 1).Side == 900, "no screen yet: the normal canvas");
+    }
+
     static void JsonRoundTrip()
     {
         var d = new Dictionary<string, object>

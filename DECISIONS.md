@@ -12,6 +12,20 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Settings rearranged, with new options (mockups/settings-layout)
+- Decision: build the whole mockup: six tabs (General, Graphics, Sound, Alerts, Saves, Help) with explanations always showing, a gear on the title screen, and the new settings (text size, graphics preset, reduce motion, battery saver, proficiency, daily and area alerts, import from a file, sharing the save file on phones). The preset only sets the scene switches. Text size scales the whole UI, not just the text. Android gets its own "save to" screen where iOS gets the share sheet.
+- Why: the owner asked to "see what can be improved, reorganized, added", then approved the mockup ("Build all of it"). The preset, text size and Android details were Claude's choices while building.
+- Rejected: none given.
+
+## 2026-12-22: The audit's three design questions
+- Decision: finished daily tasks not claimed by midnight pay out automatically ("pay auto"); an animal taken out of a pen and put back keeps its needs ("keep stats"); short actions' daily amounts stay as they are ("leave be").
+- Why: not given.
+- Details (Claude's choice): the bonus pays too when all three were finished. In the bank animals are only a count, so one that lived in a pen goes back in before a new one, and is the last to be sold or butchered.
+
+## 2026-12-22: Store the graphs as changes, and fix the audit's clear bugs
+- Decision: the statistics graphs save only the skills whose XP moved between samples, with old saves still loading, and the clear bugs from the code audit are fixed. The audit's three design questions (unclaimed daily rewards at midnight, needs of an animal taken out and put back, daily amounts for short actions) are still open.
+- Why: the owner asked "the graphs take that much info?" (two thirds of a save), then: "yes, fix the graph storage and the clear bugs".
+
 ## 2026-12-22: Hewn oak title planks and rolled banner buttons (mockups/plank-ribbon)
 - Decision: build plank A (one hewn oak board, rough sawn ends, nails) and ribbon B (a banner whose ends curl into rolls, no tails) for every plank and ribbon in the game.
 - Why: not given. The owner asked for mockups of the plank title bar and the ribbon button, then picked "plank a ribbon b".

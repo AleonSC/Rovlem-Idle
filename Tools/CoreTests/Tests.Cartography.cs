@@ -107,6 +107,37 @@ static partial class Tests
         Check(Ranks.NodeLock(content, h.State, content.Node(Cartography.SkillId, "survey_marsh")) != null, "NodeLock has the map lock");
     }
 
+    /// <summary>The survey target is the uncharted tile in reach nearest town (ties: map order), whatever is charted.</summary>
+    static void CartographyTargets()
+    {
+        var rnd = new Random(7);
+        int compared = 0;
+        for (int round = 0; round < 12; round++)
+        {
+            var g = NewGame();
+            g.DevSetAllLevels(round % 3 == 0 ? 45 : 99);
+            if (round % 2 == 1) AllMasters(g);
+            for (int t = 0; t < WorldMap.Tiles; t++)
+            {
+                if (rnd.NextDouble() >= round / 11.0) continue;
+                if (WorldMap.IsSea(t)) g.State.SeaCharted.Add(t); else if (WorldMap.Chartable(t)) g.State.MapCharted.Add(t);
+            }
+            foreach (var sk in new[] { Cartography.SkillId, Cartography.SeaSkillId })
+                foreach (var n in content.Skill(sk).Nodes)
+                {
+                    if (n.Survey == null) continue;
+                    int best = Cartography.NoTile;
+                    Func<int, int> near = t => WorldMap.Distance[t] != WorldMap.Unreachable ? WorldMap.Distance[t] : WorldMap.Unreachable + WorldMap.Steps[t];
+                    foreach (int t in Cartography.TilesFor(n.Survey))
+                        if (Cartography.InReach(content, g.State, t) && (best == Cartography.NoTile || near(t) < near(best))) best = t;
+                    int got = g.SurveyTarget(n);
+                    if (best != Cartography.NoTile) { compared++; Check(got == best, n.Id + " round " + round + ": " + got + " not " + best); }
+                    else Check(got == Cartography.NoTile || content.PoiAt(got) != null, n.Id + ": nothing in reach, so a point of interest or none");
+                }
+        }
+        Check(compared > 40, "compared " + compared);
+    }
+
     static void CartographySaveOffline()
     {
         var g = NewGame();

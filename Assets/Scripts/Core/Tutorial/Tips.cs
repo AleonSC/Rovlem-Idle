@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Lemrov
 {
-    /// <summary>A one-time tip: shown once, the first time its system turns up (Settings → Pop-ups can turn tips off).</summary>
+    /// <summary>A one-time tip: shown once, the first time its system turns up (Settings → Help can turn tips off).</summary>
     public sealed class TipDef
     {
         public string Id;

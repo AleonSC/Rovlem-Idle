@@ -46,7 +46,7 @@ namespace Lemrov
         public static readonly double[] TendSeconds = { 3, 3.5, 4 };
         /// <summary>Each need tended to 100 is maxed: it stops falling and the animal gives this much more produce, until the next harvest.</summary>
         public const double MaxedBonus = 0.1;
-        /// <summary>An animal put in a pen starts with its needs at this (out of 100).</summary>
+        /// <summary>An animal put in a pen for the first time starts with its needs at this (out of 100).</summary>
         public const double NewAnimalNeed = 75;
         /// <summary>XP one tending action gives, as a share of the animal's harvest XP.</summary>
         public const double TendXpShare = 0.1;

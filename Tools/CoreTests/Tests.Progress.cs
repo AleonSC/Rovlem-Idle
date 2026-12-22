@@ -209,6 +209,39 @@ static partial class Tests
         Check(Dailies.Nice(137) == 140 && Dailies.Nice(412) == 410 && Dailies.Nice(2380) == 2400 && Dailies.Nice(3) == 3, "friendly numbers");
     }
 
+    /// <summary>Finished tasks you didn't claim are paid when the day ends, live and away; unfinished ones aren't.</summary>
+    static void DailyPaidAtMidnight()
+    {
+        for (int finished = 0; finished <= Dailies.TaskCount; finished++)
+            foreach (bool away in new[] { false, true })
+            {
+                var g = new Game(content, GameState.CreateNew("dailypay", "D", T0), new SystemRng(3));
+                var now = T0;
+                g.Now = () => now;
+                g.CheckDailies();
+                var d = g.State.Daily;
+                long expect = 0;
+                for (int i = 0; i < finished; i++) { g.State.Stats.Add(d.Tasks[i].StatKey, d.Tasks[i].Amount); expect += d.Tasks[i].RewardCoins; }
+                g.CheckDailies();
+                if (finished > 0) { expect -= d.Tasks[0].RewardCoins; Dailies.Claim(g, 0); } // claimed by hand: not paid twice
+                if (finished == Dailies.TaskCount) expect += d.BonusCoins;
+                long before = g.State.Coins, told = 0;
+                string what = finished + " finished, " + (away ? "away" : "playing") + ": ";
+                g.DailyRolled += paid => told += paid;
+                now = T0.AddHours(20);
+                if (away)
+                {
+                    var r = OfflineProgress.Apply(g, 20 * 3600);
+                    Check(r.DailyCoins == expect, what + "in the report: " + r.DailyCoins);
+                }
+                else g.CheckDailies();
+                Check(g.State.Coins - before == expect && told == expect, what + "paid " + (g.State.Coins - before) + ", expected " + expect);
+                Check(d.Day == Dailies.DayOf(now) && !d.BonusClaimed && Dailies.Claimable(g.State) == 0, what + "then new tasks");
+                g.CheckDailies();
+                Check(g.State.Coins - before == expect, what + "paid once");
+            }
+    }
+
     static void DailyClockBack()
     {
         var g = new Game(content, GameState.CreateNew("daily2", "D", T0), new SystemRng(3));
@@ -222,7 +255,7 @@ static partial class Tests
         // Back three days, then forward again: same day, same tasks. Nothing to farm.
         now = T0.AddDays(2);
         int rolled = 0;
-        g.DailyRolled += () => rolled++;
+        g.DailyRolled += paid => rolled++;
         g.CheckDailies();
         Check(d.Day == day && d.Tasks[0].Claimed && d.Tasks[0].Describe(content) == first, "clock back: tasks stay");
         now = T0.AddDays(5);
@@ -265,6 +298,51 @@ static partial class Tests
         var last = h.Samples[h.Samples.Count - 1];
         var lastBack = back.Samples[back.Samples.Count - 1];
         Check(Math.Abs(lastBack.Xp[wc] - last.Xp[wc]) < 1 && lastBack.Coins == last.Coins && lastBack.TotalLevel == last.TotalLevel, "sample values saved");
+    }
+
+    /// <summary>Samples are saved as what changed since the one before: nothing is lost, idle skills cost nothing, and
+    /// saves from before (v27, every skill in every sample) read the same.</summary>
+    static void HistoryPacked()
+    {
+        var g = new Game(content, GameState.CreateNew("h", "H", T0), new SystemRng(4));
+        g.Now = () => T0;
+        g.DevSetAllLevels(60);
+        string why;
+        for (int i = 0; i < 40; i++)
+        {
+            if (i == 0) g.StartSkill("woodcutting", "tree_normal", out why);
+            if (i == 15) g.StopAction();
+            if (i == 25) g.StartSkill("mining", "rock_copper", out why);
+            g.Tick(600);
+        }
+        var h = g.State.History;
+        var json = SaveSerializer.ToJson(g.State);
+        Func<History, string> same = back =>
+        {
+            if (back.Samples.Count != h.Samples.Count) return "count " + back.Samples.Count;
+            for (int n = 0; n < h.Samples.Count; n++)
+                for (int i = 0; i < h.SkillIds.Count; i++)
+                    if (Math.Abs(back.Samples[n].Xp[i] - h.Samples[n].Xp[i]) > 0.06) return "sample " + n + " " + h.SkillIds[i];
+            return null;
+        };
+        Check(same(SaveSerializer.FromJson(json).History) == null, "every value back: " + same(SaveSerializer.FromJson(json).History));
+        var d = Json.ParseObject(json);
+        var rows = Json.GetArray(Json.GetObject(d, "history"), "samples");
+        Check(((List<object>)rows[0]).Count == 4 + 2 * h.SkillIds.Count, "the first sample has every skill");
+        Check(((List<object>)rows[5]).Count == 6 && ((List<object>)rows[20]).Count == 4, "then only the one trained, or none when idle");
+
+        // The same save as v27 wrote it.
+        rows.Clear();
+        foreach (var smp in h.Samples)
+        {
+            var row = new List<object> { smp.T, smp.Coins, smp.Earned, (long)smp.TotalLevel };
+            foreach (var x in smp.Xp) row.Add(Math.Round(x, 1));
+            rows.Add(row);
+        }
+        d["version"] = 27L;
+        var old = Json.Write(d);
+        Check(same(SaveSerializer.FromJson(old).History) == null, "a v27 save reads the same: " + same(SaveSerializer.FromJson(old).History));
+        Check(SaveSerializer.ToJson(SaveSerializer.FromJson(old)).Length < old.Length, "and is written smaller");
     }
 
     static void StatsCounting()
