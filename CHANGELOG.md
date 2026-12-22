@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Woodcutting: the forest behind the tree list with living light backdrops on is redrawn as detailed as the trees' own places: a brook falling into a pool between tall pines, a fox asleep by a felled pine, sunbeams in the haze. It shows as bright as they do, on phones held upright too
+- Woodcutting: the great oak behind the list while you chop Oak grows out of its roots, instead of standing on top of them
 - Daily tasks: finished tasks you haven't claimed (and the bonus, if that was all three) are paid by themselves at midnight instead of being lost. The new-day message and the Welcome back report say how much
 - Husbandry: an animal taken out of a pen keeps its needs until it goes back in, instead of coming back at 75%
 - Saves are about half the size: the statistics graphs' history only records the skills that gained XP. The graphs look the same and old saves load as before

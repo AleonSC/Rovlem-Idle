@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Woodcutting's own forest as detailed as its trees' places
+- Decision: the living light forest behind the tree list (shown while you chop nothing) is redrawn to the detail of the 11
+  tree places below, and the great oak's foot is redrawn as part of its trunk.
+- Why: the owner asked to "update the base woodcutting living light background to match the detail of the new ones", and
+  said the oak's base "doesnt fit with the tree".
+- Details (Claude's choice): a waterfall, a felled pine and a sleeping fox; 45% strength like the tree places, as 20% hid
+  most of the detail. Still pines only, with no bare trunks in front (the 2026-12-21 rule).
+
 ## 2026-12-22: The audit's three design questions
 - Decision: finished daily tasks not claimed by midnight pay out automatically ("pay auto"); an animal taken out of a pen and put back keeps its needs ("keep stats"); short actions' daily amounts stay as they are ("leave be").
 - Why: not given.

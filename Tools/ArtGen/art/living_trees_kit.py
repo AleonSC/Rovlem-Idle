@@ -17,7 +17,6 @@ from .living_combat_scenes import clouds, disc, mist  # noqa: F401
 
 W, H, TAU, N, FPS, LEVELS = 432, 150, math.tau, 48, 12, 15
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float64)
-IY, IX = np.mgrid[0:H, 0:W]
 WATER = (1, 2, 3)  # painted where the water is: frame() puts the reflection there
 
 
@@ -211,6 +210,71 @@ def iron(h, leaf, bark, seed=1, wide=.20):
     return im, x
 
 
+@lru_cache(None)
+def fir(h, leaf, bark, seed=1, wide=.23, tw=.05, low=.12):
+    """A pine: tier over tier of boughs, dark where the tier above shades them and bright at their drooping tips, lit from
+    the left; the trunk shows at the foot."""
+    rng, (im, d) = random.Random("fir%s%s" % (h, seed)), _new(h * wide * 2.4 + 12, h)
+    x, y, w = im.width // 2, h, max(2, h * tw)
+    lf, bk = ramp(leaf), ramp(bark)
+    top = len(lf) - 1
+    if w > 4:
+        roots(d, x, y, w, bk, rng, 5, 1.2)
+    limb(d, x, y, x, y - h * .8, w, 1, bk, rng)
+    n = max(5, int(h / 10.5))
+    for i in range(n):  # from the skirt up, each tier over the one below
+        k = i / (n - 1)
+        full = h * wide * (1 - k) ** .85 + 1.2
+        y0, th = y - h * (low + (.92 - low) * k), max(h * (.20 - .09 * k), h * .80 / n * 1.25)
+        side = [full * rng.uniform(.84, 1.10) for _ in range(2)]
+        bw = max(2.6, min(9, full * .36))  # a bough's width
+        ph, tips = rng.random() * 9, [rng.uniform(.55, 1.15) for _ in range(64)]
+        for xx in range(-int(side[0]), int(side[1]) + 1):
+            q = xx / side[xx > 0]
+            u = xx / bw + ph + 32
+            tri = 1 - abs(2 * (u % 1) - 1)
+            tip = tri * tips[int(u) % 64]
+            head = y0 - th * (1 - abs(q) ** .9) + th * .34 * abs(q) ** 4  # the ends droop to a point
+            foot = y0 + th * (.10 + .16 * abs(q) ** 2) + tip * th * .46 * (1 - .5 * abs(q) ** 3) - th * .10
+            for yy in range(int(head), int(foot + .5) + 1):
+                r = max(0.0, min(1.0, (yy - head) / max(1.0, foot - head)))
+                v = .03 + .74 * r ** 1.6 - .20 * q + .16 * (tri - .5) + (.10 if ((xx * (1 if xx > 0 else -1) - yy) % 3 == 0) else 0) + rng.uniform(-.05, .05)
+                d.point((x + xx, yy), fill=lf[max(0, min(top, int(v * (top + 1))))] + (255,))
+    d.line((x, y - h, x, y - h * .90), fill=lf[top - 1] + (255,))
+    d.line((x - 1, y - h * .96, x - 1, y - h * .86), fill=lf[top - 2] + (255,))
+    d.line((x + 1, y - h * .95, x + 1, y - h * .86), fill=lf[1] + (255,))
+    return im, x
+
+
+def bole(d, x, y, w, up, feet, bark, rng):
+    """The foot of a great tree, over the trunk it carries on from (same streaks, lit from the left): it swells into the
+    roots instead of standing on them. (x, y): the middle of the ground line; w: the trunk's width there; up: where the
+    swelling starts; feet: (reach from the middle, how far below y it ends, thickness), back to front."""
+    for a, b, th in feet:
+        n = int(abs(a)) + 1
+        for i in range(n + 1):  # a root: out of the swelling, down and along the ground
+            q = i / n
+            px, py = x + a * q, y - up * .62 * (1 - q) ** 2.6 + b * q
+            t0 = max(1.0, th * (1 - q) ** .7 * (1 + .12 * math.sin(i * .5)))
+            for j in range(int(t0 * 1.6) + 1):
+                v = (.92 - .95 * j / (t0 * 1.6 + .01) - (.16 if a > 0 else 0)) * (len(bark) - 1)
+                v += -.8 if math.sin(j * 2.1 + 1.2 * math.sin(i * .12)) < -.75 else 0
+                d.point((px, py - t0 * .6 + j), fill=bark[max(0, min(len(bark) - 1, int(v + .5)))] + (255,))
+    ph = rng.random() * 9
+    for i in range(int(up) + 1):
+        k = i / up
+        hw = w / 2 + w * .72 * k ** 2.4
+        m = int(hw * 2)
+        for j in range(m + 1):
+            u = j / max(1, m)
+            if k > .82 and math.sin(u * 15.5 + 1.1) < (k - .82) * 9 - 1.0:  # the ground shows between the roots
+                continue
+            g = (u - .5) * w  # the streaks run down the trunk and splay with it
+            s = math.sin(g * 2.4 + ph + 1.1 * math.sin(i * .13)) + .6 * math.sin(i * .5 + g * 1.9)
+            v = (.95 - u * .95) * (len(bark) - 1) + (.9 if s > 1.05 else -1.0 if s < -.7 else 0)
+            d.point((x - hw + j, y - up + i), fill=bark[max(0, min(len(bark) - 1, int(v + .5)))] + (255,))
+
+
 def rimmed(im, col, dx=-1, dy=-1, k=.8):
     """The edges that face the light take its colour."""
     a = np.asarray(im).astype(np.float64).copy()
@@ -264,10 +328,11 @@ class P(Pen):
 
 
 def ground(p, top, dark, light, seed, rim=None, lit=1.0, tex=(60, 6), haze=None, rough=.9, slope=.6, sun=-1):
-    lc.terrain(p, top, dark, light, lit, seed, sun, tex, rough, slope, rim, H, haze)
+    lc.terrain(p, top, dark, light, lit, seed, sun, tex, rough, slope, rim, V.h, haze)
 
 
-def grass(p, rng, n, y0, y1, cols, h=(2, 5), lit=1.0, x0=0, x1=W, keep=None):
+def grass(p, rng, n, y0, y1, cols, h=(2, 5), lit=1.0, x0=0, x1=None, keep=None):
+    x1 = V.w if x1 is None else x1
     for y in sorted(rng.randint(y0, y1) for _ in range(n)):
         x, k = rng.randint(x0, x1), rng.randint(*h)
         if keep and keep(x, y):
@@ -289,9 +354,9 @@ def fern(p, x, y, s, col, hi, lit=1.0):
 
 def rays(rgb, x, y, col, amount, t, seed=0, n=26, reach=300, soft=.5):
     """Sunbeams fanning out from (x, y), sliding slowly."""
-    a = lc.datan2(YY - y, XX - x) / TAU % 1
+    a = lc.datan2(V.Y - y, V.X - x) / TAU % 1
     b = .5 + .5 * lc.dsin(a * TAU * n + seed) * lc.dsin(a * TAU * (n // 2 - 2) + seed * 2 + TAU * t) + .35 * lc.dsin(a * TAU * (n + 11) - TAU * t)
-    d = np.sqrt((XX - x) ** 2 + (YY - y) ** 2)
+    d = np.sqrt((V.X - x) ** 2 + (V.Y - y) ** 2)
     k = np.clip((b - soft) * 1.6, 0, 1) * np.clip(1 - d / reach, 0, 1) * np.clip(d / 24, 0, 1)
     return rgb + arr(col) * (k * amount)[..., None]
 
@@ -299,8 +364,8 @@ def rays(rgb, x, y, col, amount, t, seed=0, n=26, reach=300, soft=.5):
 def shafts(rgb, col, amount, t, xs, slant=.45, floor=132):
     """Slanting shafts from the canopy. xs: (x at the top, half width)."""
     for i, (x, w) in enumerate(xs):
-        q = np.clip(1 - np.abs(XX - (x + YY * slant)) / (w * (1 + YY / 130)), 0, 1)
-        k = smooth(0, .6, q) * (.7 + .3 * math.sin(TAU * (t + i * .29))) * np.clip(1.1 - YY / floor * .55, 0, 1) * np.clip((floor + 14 - YY) / 14, 0, 1)
+        q = np.clip(1 - np.abs(V.X - (x + V.Y * slant)) / (w * (1 + V.Y / 130)), 0, 1)
+        k = smooth(0, .6, q) * (.7 + .3 * math.sin(TAU * (t + i * .29))) * np.clip(1.1 - V.Y / floor * .55, 0, 1) * np.clip((floor + 14 - V.Y) / 14, 0, 1)
         rgb = rgb + arr(col) * (k * amount)[..., None]
     return rgb
 
@@ -335,10 +400,10 @@ class Scene:
         a, em, ca = (np.asarray(i).astype(np.float64) for i in (p.img, p.em, p.ca))
         wet = (a == np.array(WATER)).all(-1) & (ca > 0)
         em, ca = em[..., None] / 255, ca[..., None] / 255
-        L, glow = np.zeros((H, W, 3)) + np.array(self.amb), np.zeros((H, W, 3))
+        L, glow = V.zeros() + np.array(self.amb), V.zeros()
         fL = L.copy()
         for x, y, rx, ry, col, k, g in self.lights(t):
-            q = np.clip(1 - np.sqrt(((XX - x) / rx) ** 2 + ((YY - y) / ry) ** 2), 0, 1)
+            q = np.clip(1 - np.sqrt(((V.X - x) / rx) ** 2 + ((V.Y - y) / ry) ** 2), 0, 1)
             fL += (q * q * k)[..., None] * np.array(col)
             glow += (q * q * q * g * 255)[..., None] * np.array(col)
         L = L + (fL - L) * ca
@@ -348,14 +413,14 @@ class Scene:
             rgb = rgb + np.asarray(src.filter(ImageFilter.GaussianBlur(r))).astype(np.float64) * k * self.bloom * (1 - em * .7)
         rgb = rgb + glow
         if self.shore is not None and wet.any():
-            dep = np.clip(YY - self.shore, 0, 99)
-            wob = np.floor((1 + dep * .07) * lc.dsin(YY * 1.3 - TAU * t * 2 + 2 * lc.dsin(XX * .05 + TAU * t)) + .5).astype(int)
-            up = np.clip(2 * self.shore - IY - 1 - (dep * .15).astype(int), 0, H - 1).astype(int)
+            dep = np.clip(V.Y - self.shore, 0, 99)
+            wob = np.floor((1 + dep * .07) * lc.dsin(V.Y * 1.3 - TAU * t * 2 + 2 * lc.dsin(V.X * .05 + TAU * t)) + .5).astype(int)
+            up = np.clip(2 * self.shore - V.Y.astype(int) - 1 - (dep * .15).astype(int), 0, V.h - 1).astype(int)
             col, k = self.water
             k = np.clip(k + dep / 160, 0, .9)[..., None]
-            ref = rgb[up, np.clip(IX + wob, 0, W - 1)]
+            ref = rgb[up, np.clip(V.X.astype(int) + wob, 0, V.w - 1)]
             ref = ref * (1 - k) + arr(col) * k * np.clip(fL, .3, 1.5)
-            gl = (lc.dsin(XX * .16 + YY * 1.9 + TAU * t) + lc.dsin(XX * .07 - YY * 2.3 - TAU * t * 2) > 1.72)[..., None]
+            gl = (lc.dsin(V.X * .16 + V.Y * 1.9 + TAU * t) + lc.dsin(V.X * .07 - V.Y * 2.3 - TAU * t * 2) > 1.72)[..., None]
             ref = ref + gl * 46.0
             rgb = np.where(wet[..., None], self.ripple(ref, t), rgb)
         rgb = self.air(rgb, fL, t)
@@ -365,7 +430,7 @@ class Scene:
 
 
 def feather(img):
-    e = np.clip(np.minimum(np.minimum(XX, YY), np.minimum(W - 1 - XX, H - 1 - YY)) / FEATHER, 0, 1)
+    e = np.clip(np.minimum(np.minimum(V.X, V.Y), np.minimum(V.w - 1 - V.X, V.h - 1 - V.Y)) / FEATHER, 0, 1)
     img = img.convert("RGBA")
     img.putalpha(Image.fromarray(((e * e * (3 - 2 * e)) * 255).astype(np.uint8)))
     return img

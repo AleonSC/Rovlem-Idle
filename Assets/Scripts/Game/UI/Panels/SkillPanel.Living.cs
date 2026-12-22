@@ -24,6 +24,9 @@ namespace Lemrov.Unity.UI
         float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
+        /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
+        /// a tree changes the place and not the brightness; its cards' blurs stay at BackdropOpacity, as theirs do.</summary>
+        float LivingStrength { get { return farm != null ? FarmOpacity : skill.Id == "woodcutting" ? PlaceOpacity : BackdropOpacity; } }
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
@@ -142,6 +145,7 @@ namespace Lemrov.Unity.UI
                 if (livingTallHost != null)
                 {
                     tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
+                    if (skill.Id == "woodcutting") tallBackdrop.style.opacity = on == 1 ? LivingStrength : BackdropOpacity;
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
@@ -159,7 +163,7 @@ namespace Lemrov.Unity.UI
             float step = opening > 0 ? 1f : Math.Min(dt, 0.1f) / SceneFadeSeconds;
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
-            float a = (farm != null ? FarmOpacity : BackdropOpacity) * k;
+            float a = LivingStrength * k;
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try
