@@ -3,6 +3,7 @@ Same 7 frames as every worker verb: ready, raise, raise, high, swing, impact (th
 The tool tier colours the pail, the wand's ferrule and the brush's band."""
 import math
 
+from art import arms
 from artgen import hexc, shade
 
 VERBS = ["feed", "play", "groom"]
@@ -20,9 +21,7 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
     wood = hexc("#7a5130")
 
     def arm_to(c, hx, hy):
-        sx, sy = 0.36, 0.60 + b
-        c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        c.line([(sx, sy), (sx + (hx - sx) * 0.45, sy + (hy - sy) * 0.45)], cloth, 0.07)
+        arms.arm(c, [(0.36, 0.60 + b), (hx, hy)], skin, cloth)
 
     def polar(deg, r):
         a = math.radians(deg)
@@ -36,9 +35,9 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
         c.poly([(0.47, 0.66 + b), (0.54, 0.66 + b), (0.52, 0.80 + b), (0.47, 0.80 + b)], shade(steel, 0.75))
         c.rect(0.41, 0.645 + b, 0.53, 0.675 + b, hexc(GRAIN[0]))
         c.line([(0.40, 0.67 + b), (0.47, 0.58 + b), (0.54, 0.67 + b)], shade(steel, 0.6), 0.015)
-        hx, hy = polar(deg, 0.27)
+        hx, hy = polar(deg, 0.22)
         arm_to(c, hx, hy)
-        c.circle(hx, hy, 0.035, skin)
+        arms.hand(c, hx, hy, skin, cloth)
         if phase == 0 and deg > -40 and not idle:  # a handful of grain in the fist
             c.circle(hx + 0.02, hy - 0.03, 0.025, hexc(GRAIN[0]))
             c.circle(hx - 0.01, hy - 0.035, 0.018, hexc(GRAIN[2]))
@@ -68,7 +67,7 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
         c.line([(tx, ty), (fx, fy)], hexc("#e8e0d0"), 0.01)
         c.poly([(fx, fy), (fx + 0.07, fy + 0.02), (fx + 0.09, fy + 0.07), (fx + 0.02, fy + 0.04)], hexc("#d04848"))
         c.line([(fx, fy), (fx + 0.09, fy + 0.07)], hexc("#f0e0b0"), 0.012)
-        c.circle(hx, hy, 0.03, skin)
+        arms.hand(c, hx, hy, skin, cloth)
         if heart:
             y = 0.30 - (heart - 1) * 0.08
             col = hexc("#ff6b8a") if heart == 1 else (255, 107, 138, 170)
@@ -89,7 +88,7 @@ def pose(verb, i, body, look, steel, b=0.0, idle=False):
         for k in range(5):  # bristles
             bx = hx - 0.01 + k * 0.028
             c.line([(bx, hy - 0.01), (bx, hy + 0.03)], hexc("#e8d8a8"), 0.012)
-        c.circle(hx, hy - 0.03, 0.035, skin)
+        arms.hand(c, hx, hy - 0.03, skin, cloth)
         if fx:
             cols = [hexc("#f4ecdc"), hexc("#d8c8a8")]
             d = 1 if fx == 1 else 1.6

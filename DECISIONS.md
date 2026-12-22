@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Player characters redrawn with real arms (mockups/character-rework)
+- Decision: build the mockup: a sleeve, cuff and hand on every arm, per-outfit hands (gauntlets, gloves, bone hands), arms and a gripping hand in the portrait, a trimmer tunic with longer legs and boots. The workers get the same arms and body, so the crew matches.
+- Why: the owner asked to "rework the player character designs", as with no weapon "the arms look really long and detatched", then approved the mockup ("Build it in game").
+- Rejected: fixing only the arms.
+
 ## 2026-12-22: Daily tasks are notices on the guild board (mockups/daily-notices)
 - Decision: with living light backdrops on, each task is a parchment pinned inside the notice board (three side by side, stacked in portrait), with the pay shown until it is ready, a gold ribbon to claim and a DONE stamp after; the bonus is a wooden plank with a wax seal per task claimed. Portrait loses its painted notices and the title's icon. Backdrops off, the page stays as it was.
 - Why: the owner said the page "doesnt sit well with the background in either orientation", then approved the mockup ("Build it in game").

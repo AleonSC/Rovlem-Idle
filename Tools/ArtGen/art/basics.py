@@ -3,7 +3,7 @@
 import math
 
 from .core import hexc, shade
-from . import wardrobe
+from . import arms, wardrobe
 
 
 def log(bark, end):
@@ -366,14 +366,11 @@ def player():
 
     def draw(c):
         c.ellipse(0.22, 0.88, 0.78, 0.96, (0, 0, 0, 70))
-        if not wardrobe.front_legs_body(c, cloth, hexc("#4a3423")):  # the picked outfit's shape
-            c.rect(0.38, 0.78, 0.46, 0.92, hexc("#4a3423"))
-            c.rect(0.54, 0.78, 0.62, 0.92, hexc("#4a3423"))
-            c.poly([(0.30, 0.82), (0.34, 0.48), (0.66, 0.48), (0.70, 0.82)], cloth)  # tunic
-            c.poly([(0.50, 0.48), (0.66, 0.48), (0.70, 0.82), (0.50, 0.82)], shade(cloth, 0.75))
-            c.rect(0.32, 0.64, 0.68, 0.69, hexc("#5a3b1f"))  # belt
+        wardrobe.front_legs_body(c, cloth, hexc("#4a3423"))  # the picked outfit's shape
+        arms.front_rest(c, skin, cloth)
         if wardrobe.front_head(c, skin, steel, cloth):
             wardrobe.front_weapon(c, _player_kit)
+            arms.front_grip(c, skin, cloth)
             return
         c.circle(0.50, 0.33, 0.15, skin)
         c.poly([(0.33, 0.32), (0.36, 0.16), (0.50, 0.10), (0.64, 0.16), (0.67, 0.32)], steel)  # helmet
@@ -382,6 +379,7 @@ def player():
         c.circle(0.43, 0.36, 0.02, (20, 14, 10, 255))
         c.circle(0.57, 0.36, 0.02, (20, 14, 10, 255))
         wardrobe.front_weapon(c, _player_kit)
+        arms.front_grip(c, skin, cloth)
     return draw
 
 
