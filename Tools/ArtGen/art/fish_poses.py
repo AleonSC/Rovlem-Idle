@@ -1,5 +1,5 @@
 """Fishing in strip mode (WorkScene.cs; mockups/fishing-strip): the angler, the line and float, the catch and the creel.
-The waters behind are fish_strip.py; the small spot clips (anim.py spot_clips) stay for the profile.
+The waters behind are fish_strip.py; the small spot clips (anim.py spot_clips) stay as a fallback.
 
 A worker clip and its spot's "work" clip share their frames (WorkScene.Pose): WIND frames over the action's progress (the
 wait, then the bite bending the rod), the impact and the recovery, then CAST frames played by the clock while the fish lands

@@ -1050,13 +1050,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Woodcutting: `WorkScene`'s strip mode (as Farming's chores, below), each tree in its own forest (`art/wood_strip.py`, "farmstrip_<tree>"),
     seen close up (`.close-scene`): the place and you at 3x, you in the middle until workers join at 2x, a little further back.
     The tree towers over the worker in 96px frames, its trunk where the axe lands (`WorkScene.TrunkAt`): `<tree>_tall` (a frame per cut, 0-4),
-    `_shake<cuts>`, every 5th log `_fell`, `_stump`, `_grow`; `_burst` is the chips and leaves. The 48px clips (`_idle`, `_hit`...) are the profile's.
+    `_shake<cuts>`, every 5th log `_fell`, `_stump`, `_grow`; `_burst` is the chips and leaves. The title screen shows all of it large (`MenuScene`).
     Mining: pickaxe in a lantern-lit tunnel;
     every 5th ore the rock crumbles and reforms.
     Fishing: strip mode too, as close up, each spot its own water (`art/fish_strip.py`, "farmstrip_<spot>"; it mirrors its shore and sky). The angler
     (`art/fish_poses.py`: verb `fish_strip`, or the spot's own `<spot>_strip`: the shrimp spot's pot) and the line and float (`<spot>_work`) share
     their frames: the wait and the bite over the progress, impact, recovery, then the cast by the clock (`WorkScene.Pose`). `<spot>_find` is the
-    catch flying into the creel (`<spot>_creel`, 0-5 fish), `_burst` a splash. `_idle`, `_hit`, `_rest` and `player_fish` are the profile's.
+    catch flying into the creel (`<spot>_creel`, 0-5 fish), `_burst` a splash. The title screen shows the same clips (`MenuScene`); the small `_idle`, `_hit`, `_rest` and `player_fish` are only a fallback.
     Smithing (`art/forge.py`): smelting holds a crucible in a furnace on tongs and pours the bar into a mould (verb
     "smelt"); gear is hammered white-hot on the anvil, flashes, throws streak
     sparks and cools to its colours. The forge behind (`forge.background`, also each `bg_smelt_*`): no hearth, shelves
@@ -1066,7 +1066,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `wheel_strip`; `WorkScene.TheftVerb`), and per job `<job>_work` (the mark, chest or front, frame for frame with the thief), `_rest`,
     `_caught` ("!", while the thief is stunned), `_find` (the loot flying to the sack) and `_creel` (the cover and the sack, 0-5 hauls), all bigger than 48 px (of yours only the lowest 42 show).
     A pocket's wind-up follows the progress; the other kinds take up to a minute, so theirs loops by the clock (`WorkScene.RoundPose`).
-    `_idle`, `_hit`, `_alert` and `player_steal` are the profile's (and a quest's job, which has no place).
+    The title screen shows the same clips (`MenuScene`); `_idle`, `_hit`, `_alert` and `player_steal` are the fallback (a quest's job has no place).
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming's chores: `WorkScene`'s strip mode, the plot strip's look at the chore's own place (`art/farm_chores.py`, `FarmStripSky.ShowLand`
     "farmstrip_<node>"), close up (you at 3x, workers at 2x) each hired worker's swing on a plate (you have none). Each has its own motion (`art/chore_poses.py`; the node's `SceneVerb`: weed,
@@ -1091,7 +1091,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate
     in your place; the whole crew lands every trip, the first hired takes the wheel). While a boat node is worked the
     backdrop scrolls past, faster on each trip's gust (`WorkScene.ScrollBackground`).
-    Mining: `MineStrip.cs` is behind the crew (`Tools/ArtGen/art/mine_strip.py`, 960x72 at 2x, the same at every hour): a still
+    Mining: `MineStrip.cs` is behind the crew, and on the title screen (`MenuScene`) (`Tools/ArtGen/art/mine_strip.py`, 960x72 at 2x, the same at every hour): a still
     per rock (`MineStrip/<rockId>`, `_glow` breathing over it for ores that shine), the lanterns' flicker (`lamp`), what moves in
     every mine (`BackdropFx/minestrip`: lanterns, tunnels, drips, dust, the ore cart) and glints on the ore
     (`minestrip_<rockId>`). Everyone is at 2x, spread evenly (`WorkScene.PlaceMiners`: a crowded phone overlaps them, every

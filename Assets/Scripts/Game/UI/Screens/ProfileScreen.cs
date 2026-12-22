@@ -11,7 +11,7 @@ namespace Lemrov.Unity.UI
     /// slot is a card (portrait, level tag, name plank, Continue ribbon, a trash diamond that turns it into a hold-to-delete bar); the others
     /// are rows (click to select); free places are "NEW ADVENTURER" slots (click to open a name field). Right: the adventurer, large.
     /// Backdrop: always the scene of what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/>
-    /// shows it (the node's or skill's backdrop, the player swinging at the node with the same verb, tool and pace). Without scene art (idle, combat) it falls back to the
+    /// shows it (<see cref="MenuScene"/>). Without scene art (idle, combat) it falls back to the
     /// keep-wall cosmetic and the standing sprite.
     /// Every adventurer is drawn in their own profile's outfit, weapon and colours (<see cref="PlayerLook"/>).
     /// Look: "Profile screen" in Lemrov.uss; portrait puts the adventurer above the column.
@@ -20,10 +20,6 @@ namespace Lemrov.Unity.UI
     public sealed class ProfileScreen : Panel
     {
         const string FallbackCosmetic = "bg_keep_wall";
-        // Frames are 48 px (Tools/ArtGen/anim.py); the node is drawn 26 px into the worker's frame, as in WorkScene.
-        const int Frame = 48, NodeOffset = 26;
-        /// <summary>The swing takes the node's base action time, kept between these so it neither blurs nor drags.</summary>
-        const float MinSwing = 1.2f, MaxSwing = 4f;
         /// <summary>Seconds the hold-to-delete bar must be held: long enough that a stray tap can't delete a save.</summary>
         const float HoldToDelete = 1.5f;
 
@@ -33,10 +29,9 @@ namespace Lemrov.Unity.UI
         readonly Label error;
         readonly VisualElement menuBg;
         readonly FxPaint menuFx;
-        readonly VisualElement sceneBg, sceneOld;
+        readonly MenuScene scene = new MenuScene();
         readonly List<CosmeticDef> backgrounds;
-        readonly VisualElement stage, figure, heroSprite;
-        readonly AnimSprite worker, target;
+        readonly VisualElement stage, heroSprite;
         readonly MenuFx fx;
         string selectedId;
         string confirmDeleteId;
@@ -48,17 +43,6 @@ namespace Lemrov.Unity.UI
         Label heroTag;
         Button continueBtn;
         float held = -1f;
-
-        // The scene's swing loop, posed as in WorkScene (WorkScene.Pose): wind up over the action time, land, the node
-        // shakes, again.
-        Clip swing, nodeIdle, nodeHit, nodeWork;
-        float cycle = 2f, progress, sinceImpact = 99f;
-        // The worker is drawn over the node for verbs whose tool lands on top of it (WorkScene.WorkerInFront: mining, woodcutting, smithing).
-        bool workerInFront;
-        int scale;
-        // The worker clip's frame size and where the node stands in from its left (units): a Captain's ship is bigger,
-        // its bow spray at the right end, as in WorkScene's lanes.
-        int units = Frame, targetAt = Frame - NodeOffset;
 
         public ProfileScreen(GameRunner runner, Transitions transitions) : base("screen", "profile-screen")
         {
@@ -76,14 +60,11 @@ namespace Lemrov.Unity.UI
             var sceneBox = Ui.Div("menu-scene-box");
             sceneBox.pickingMode = PickingMode.Ignore;
             Root.Add(sceneBox);
-            sceneBg = Ui.Div("menu-scene");
-            sceneBg.pickingMode = PickingMode.Ignore;
-            UiRoot.Bleed(sceneBg, false, true);
-            sceneBox.Add(sceneBg);
-            sceneOld = Ui.Div("menu-scene", "menu-scene-old"); // the previous adventurer's scene, fading out on a switch
-            sceneOld.pickingMode = PickingMode.Ignore;
-            UiRoot.Bleed(sceneOld, false, true);
-            sceneBox.Add(sceneOld);
+            foreach (var layer in scene.Layers)
+            {
+                UiRoot.Bleed(layer, false, true);
+                sceneBox.Add(layer);
+            }
             var rays = Ui.Div("menu-rays-slot"); // MenuFx's rays go here: over the backdrop, under the adventurer
             rays.pickingMode = PickingMode.Ignore;
             UiRoot.Bleed(rays, false, true);
@@ -97,15 +78,10 @@ namespace Lemrov.Unity.UI
             stage = Ui.Div("hero-stage");
             stage.pickingMode = PickingMode.Ignore;
             stage.Add(Ui.Div("hero-glow"));
-            figure = Ui.Div("hero-figure");
-            worker = new AnimSprite(Frame, "hero-worker");
-            target = new AnimSprite(Frame, "hero-target");
-            figure.Add(worker);
-            figure.Add(target);
-            stage.Add(figure);
+            stage.Add(scene.Figure);
             heroSprite = Art.Sprite(Art.Character("player"), 0, "Player", "hero-sprite");
             stage.Add(heroSprite);
-            stage.RegisterCallback<GeometryChangedEvent>(e => SizeFigure());
+            stage.RegisterCallback<GeometryChangedEvent>(e => SizeHero());
             Root.Add(stage);
 
             var left = Ui.Div("profile-left");
@@ -122,9 +98,8 @@ namespace Lemrov.Unity.UI
             error = Ui.Text("", "error-text");
             left.Add(error);
 
-            fx = new MenuFx(left, stage, new[] { menuBg, sceneBg, sceneOld }, brandTitle, slots, () => transitions.SplashCovering);
+            fx = new MenuFx(left, stage, new[] { menuBg, scene.Layers[0], scene.Layers[1] }, brandTitle, slots, () => transitions.SplashCovering);
             rays.Add(fx.Rays);
-            fx.SetSwitchLayers(sceneOld);
             Root.Insert(Root.IndexOf(scrim), fx.Motes); // over the backdrop, under the scrim, the adventurer and the column
             Root.Add(left);
 
@@ -155,98 +130,22 @@ namespace Lemrov.Unity.UI
         void ApplyBackground()
         {
             var p = runner.Profiles.List().Find(x => x.Id == selectedId);
-            bool scene = SetScene(p);
-            Root.EnableInClassList("scene-mode", scene);
+            bool shown = scene.Set(runner.Content, p);
+            Root.EnableInClassList("scene-mode", shown);
+            SizeHero();
 
-            CosmeticDef current = scene ? null : backgrounds.Find(b => b.Id == FallbackCosmetic) ?? (backgrounds.Count > 0 ? backgrounds[0] : null);
+            CosmeticDef current = shown ? null : backgrounds.Find(b => b.Id == FallbackCosmetic) ?? (backgrounds.Count > 0 ? backgrounds[0] : null);
             foreach (var b in backgrounds) menuBg.EnableInClassList(b.Id, b == current);
             menuFx.SetCosmetic(current != null ? current.Id : null);
         }
 
-        /// <summary>Loads the scene for the profile's activity, picked as the skill panel's <see cref="WorkScene"/> picks
-        /// it: the node's own backdrop, the care kind's or node's verb, the tool's metal, a Captain's ship. False (and
-        /// clears it) when there's none or no art.</summary>
-        bool SetScene(ProfileSummary p)
+        /// <summary>The adventurer as large as the stage allows, at work or standing.</summary>
+        void SizeHero()
         {
-            swing = nodeIdle = nodeHit = nodeWork = null;
-            workerInFront = false;
-            UnityEngine.Texture2D bg = null;
-            var skill = p != null ? runner.Content.Skill(p.ActivitySkillId) : null;
-            var node = p != null ? runner.Content.Node(p.ActivitySkillId, p.ActivityNodeId) : null;
-            if (skill != null && node != null && skill.Verb != null)
-            {
-                bg = Art.Load("Anim", "bg_" + node.Id);
-                if (bg == null) bg = Art.Load("Anim", "bg_" + skill.Id); // not ??: Unity's null check
-                var cares = WorkScene.CareVerbs;
-                string care = p.ActivityCare >= 0 && p.ActivityCare < cares.Length ? cares[p.ActivityCare] : null;
-                string verb = WorkScene.VerbFor(skill.Verb, node, care);
-                string ship = WorkScene.ShipClipFor(node, "_ship", p.ActivityCrew - 1);
-                swing = ship != null ? Clip.Load(ship) : SceneKit.WorkerClip("player", verb, p.ActivityTool);
-                nodeIdle = Clip.Load(node.Id + "_idle");
-                nodeHit = Clip.Load(node.Id + "_hit") ?? nodeIdle;
-                nodeWork = Clip.Load(node.Id + "_work"); // a farm chore: what's worked moves with the hands
-                workerInFront = ship == null && (nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
-                cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)node.ActionSeconds));
-            }
-            bool ok = bg != null && swing != null && nodeIdle != null;
-            if (!ok) swing = nodeIdle = nodeHit = nodeWork = null;
-            sceneBg.style.backgroundImage = ok ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
-            if (ok)
-            {
-                units = swing.Size;
-                targetAt = units > Frame ? units - Frame : Frame - NodeOffset;
-                scale = 0; // sized again for this clip
-                SizeFigure();
-                target.Play(nodeIdle, WorkScene.TargetIdleFps, true);
-                progress = 0f;
-                sinceImpact = 99f;
-                worker.Show(swing, 0);
-            }
-            return ok;
-        }
-
-        /// <summary>One frame of the swing: the pose follows the progress; at the end the tool lands and the node shakes.</summary>
-        void TickSwing(float dt)
-        {
-            sinceImpact += dt;
-            progress += dt / cycle;
-            if (progress >= 1f)
-            {
-                progress = 0f;
-                sinceImpact = 0f;
-                target.Play(nodeHit, WorkScene.TargetHitFps, false, () => target.Play(nodeIdle, WorkScene.TargetIdleFps, true));
-            }
-            worker.Show(swing, Math.Min(swing.Count - 1, WorkScene.Pose(swing, sinceImpact, progress)));
-            if (nodeWork != null && sinceImpact * WorkScene.TargetHitFps >= nodeHit.Count)
-                target.Show(nodeWork, WorkScene.Pose(nodeWork, sinceImpact, progress));
-        }
-
-        /// <summary>The worker and node in whole-pixel scale, as large as the stage allows.</summary>
-        void SizeFigure()
-        {
-            var r = stage.contentRect;
-            if (float.IsNaN(r.width) || r.width <= 0) return;
-            int wide = Math.Max(units, targetAt + Frame);
-            int s = Math.Max(1, Math.Min((int)(r.height / units), (int)(r.width / wide)));
-            if (s == scale) return;
-            scale = s;
-            int px = units * s, node = Frame * s;
-            worker.style.width = px; worker.style.height = px;
-            target.style.width = node; target.style.height = node;
-            LayerFigure();
-            // The standing sprite is 32 px art: as tall as a 48 px worker, in whole pixels.
-            int still = 32 * Math.Max(1, node / 32);
-            heroSprite.style.width = still; heroSprite.style.height = still;
-        }
-
-        /// <summary>Worker then node (the node targetAt units into the worker's frame), or the node first with the worker
-        /// pulled back over it: the same spot either way (WorkScene.SyncLanes).</summary>
-        void LayerFigure()
-        {
-            int s = Math.Max(1, scale), px = units * s, at = targetAt * s;
-            if (workerInFront) target.PlaceBehind(worker); else worker.PlaceBehind(target);
-            target.style.marginLeft = workerInFront ? at : at - px;
-            worker.style.marginLeft = workerInFront ? -(at + px) : 0;
+            scene.Size();
+            int still = scene.StandingSize;
+            heroSprite.style.width = still;
+            heroSprite.style.height = still;
         }
 
         public override void Refresh()
@@ -254,9 +153,7 @@ namespace Lemrov.Unity.UI
             float dt = UnityEngine.Time.unscaledDeltaTime;
             TickHold(dt);
             fx.Tick(dt);
-            if (swing == null) return;
-            target.Tick(dt);
-            TickSwing(dt);
+            scene.Tick(dt, fx.OldFading);
         }
 
         /// <param name="hero">False on a switch: the old adventurer stays up while they step out (<see cref="ApplyHero"/> follows).</param>
@@ -377,15 +274,21 @@ namespace Lemrov.Unity.UI
         /// <summary>Picks another adventurer: rebuilds the slots, then plays the switch (the old hero steps out, the old scene fades, the card grows from the row, the new hero steps in).</summary>
         void Select(string id)
         {
-            bool hadScene = Root.ClassListContains("scene-mode");
             var before = new Dictionary<string, UnityEngine.Rect>();
             foreach (var c in slots.Children()) if (!string.IsNullOrEmpty(c.name)) before[c.name] = c.layout;
-            var oldScene = sceneBg.style.backgroundImage;
             selectedId = id;
             confirmDeleteId = null;
             creating = false;
             Rebuild(false);
-            fx.Switch(hadScene ? oldScene : new StyleBackground(StyleKeyword.None), hadScene, ApplyHero, before, "slot-" + id);
+            fx.Switch(SwapHero, before, "slot-" + id);
+        }
+
+        /// <summary>Puts the picked adventurer and their scene up; the old scene's layer, or null if there was none.</summary>
+        VisualElement SwapHero()
+        {
+            var old = scene.Showing ? scene.KeepOld() : null;
+            ApplyHero();
+            return old;
         }
 
         /// <summary>A free save place: "+" in a diamond and "NEW ADVENTURER"; opens the name field.</summary>

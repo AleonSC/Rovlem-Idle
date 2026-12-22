@@ -1,5 +1,5 @@
 """Thieving in strip mode (WorkScene.cs; mockups/thieving-strip): the thief, the mark, chest or front they work, and the loot
-sack. The places behind are thief_strip.py; the small clips (anim.py npc_clips, verb "steal") stay for the profile.
+sack. The places behind are thief_strip.py; the small clips (anim.py npc_clips, verb "steal") stay as a fallback.
 
 Four motions (VERBS; WorkScene.TheftVerb picks by TheftKind), 40 frames each like the angler's (fish_poses.py): 24 of wind-up,
 the impact, the recovery, then 14 by the clock.
