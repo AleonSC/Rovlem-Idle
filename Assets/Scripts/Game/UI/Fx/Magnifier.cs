@@ -41,10 +41,13 @@ namespace Lemrov.Unity.UI
         Label zoomText;
         RenderTexture rt;
         float superSample = 1f;
+        /// <summary>The phone is short of memory: the texture is only as big as the screen from now on.</summary>
+        bool lean;
         /// <summary>Textures let go of but not yet destroyed, with the frame they were let go. Freeing one the same
         /// frame a panel stops using it can crash the app on phones (the GPU may still be drawing it), so they wait.</summary>
         readonly List<KeyValuePair<int, RenderTexture>> retired = new List<KeyValuePair<int, RenderTexture>>();
-        const int RetireFrames = 4, StableFrames = 3;
+        /// <summary>Stable is the longer, so a turned screen's new texture is made after the old one is freed: never two at once.</summary>
+        const int RetireFrames = 4, StableFrames = 6;
         /// <summary>A new screen size (rotation) is only used once it has held for <see cref="StableFrames"/> frames.</summary>
         int pendingW, pendingH, pendingFrames;
         bool on, mapInstalled, waitForSize, mainClear;
@@ -82,7 +85,9 @@ namespace Lemrov.Unity.UI
                 zoom = Mathf.Clamp(Mathf.RoundToInt(Settings.MagnifierZoom * (Zooms.Length - 1)), 0, Zooms.Length - 1);
                 placed = false;
                 waitForSize = false; // turning it on: make the texture now
+                LoopSheets.ReleaseIdle(); // it's a big one: make room
                 SyncTexture();
+                if (!on) return; // no memory for it
                 if (!mapInstalled) { main.SetScreenToPanelSpaceFunction(ScreenToPanel); mapInstalled = true; }
                 overlayGo.SetActive(true);
                 Tick();
@@ -104,6 +109,9 @@ namespace Lemrov.Unity.UI
             Detach();
             waitForSize = true;
         }
+
+        /// <summary>From <see cref="UiRoot"/> when the phone runs low: a smaller texture (SyncTexture swaps it).</summary>
+        public void LowMemory() { lean = true; }
 
         /// <summary>Every frame from <see cref="UiRoot"/>: follows screen size and orientation, places the box.</summary>
         public void Tick()
@@ -195,17 +203,28 @@ namespace Lemrov.Unity.UI
             if (rt != null && !rt.IsCreated()) Detach(); // lost (the app was away): make a new one
             int sw = Screen.width, sh = Screen.height;
             if (sw <= 0 || sh <= 0) return;
-            float k = Mathf.Clamp(MaxTexture / Mathf.Max(sw, sh), 1f, MaxSuperSample);
+            float k = Mathf.Clamp(MaxTexture / Mathf.Max(sw, sh), 1f, lean ? 1f : MaxSuperSample);
             int tw = Mathf.RoundToInt(sw * k), th = Mathf.RoundToInt(sh * k);
             if (rt != null && rt.width == tw && rt.height == th) { pendingFrames = 0; return; }
             if (tw != pendingW || th != pendingH) { pendingW = tw; pendingH = th; pendingFrames = 0; }
             if (rt != null) Detach(); // a new size: stop drawing into the old texture now
             if (++pendingFrames < StableFrames && waitForSize) return;
             pendingFrames = 0;
+            var made = Make(tw, th);
+            if (made == null && k > 1f) // no room: as big as the screen will do
+            {
+                lean = true;
+                k = 1f;
+                made = Make(sw, sh);
+            }
+            if (made == null) // drawing into a texture that isn't there would leave a black screen
+            {
+                SetOn(false);
+                UiRoot.Report(new Exception("Not enough free memory for the magnifier"));
+                return;
+            }
             superSample = k;
-            rt = new RenderTexture(tw, th, 24, RenderTextureFormat.ARGB32);
-            rt.filterMode = FilterMode.Bilinear;
-            rt.Create();
+            rt = made;
             main.clearColor = true;
             main.colorClearValue = Color.black;
             main.targetTexture = rt;
@@ -214,6 +233,16 @@ namespace Lemrov.Unity.UI
             zoomed.style.backgroundImage = bg;
             layer.style.display = DisplayStyle.Flex;
             waitForSize = true; // from now on (a rotation) a new size must settle first
+        }
+
+        /// <summary>The texture, or null when the device can't make it.</summary>
+        static RenderTexture Make(int width, int height)
+        {
+            var t = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            t.filterMode = FilterMode.Bilinear;
+            if (t.Create()) return t;
+            UnityEngine.Object.Destroy(t);
+            return null;
         }
 
         /// <summary>The game draws straight to the screen again; the texture is freed a few frames later.</summary>

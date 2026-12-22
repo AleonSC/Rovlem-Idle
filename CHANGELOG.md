@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Phones: animated (living light) backdrops are now cleared from memory once you leave their page. Every one you opened used to stay loaded until you closed the game, which could make a phone shut it down, most likely with the magnifier on
+- Magnifier: if the phone is short of memory it now uses a smaller picture, or stays off with a message, instead of risking a black screen or a crash; turning the phone while it is on needs less memory too
 - Farming chores: each of the seven has its own animated scene in the style of the plot strip, at its own spot on the farm and with its own motion (pulling weeds up by the roots, shaking a sieve, hauling a bucket up the well, casting seed, hammering a rail level, tossing vegetables in a crate) instead of everyone swinging a hoe. It follows the time of day, and a plate under you and each worker fills with their own progress
 - Daily tasks with living light backdrops on: the title sits on the notice board, below its wooden frame, instead of overlapping the frame
 - Your character is redrawn: proper arms with sleeves, cuffs and hands in every pose (no more long, detached arm when empty-handed), a hand gripping the weapon in the portrait (guard and blade in front of it), and a trimmer tunic with a belt buckle, longer legs and boots. Each outfit has its own touch: knight's gauntlets, pirate's gold cuffs, ranger's bracers, bandit's wrist wraps, bone hands in Gravecloth, gloves on circuit armour. Workers match. Outfits that cover all skin no longer show the Skin colour
