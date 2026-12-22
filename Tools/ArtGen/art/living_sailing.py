@@ -1,10 +1,12 @@
 """Sailing in "living light" (mockups/sailing-living): every scene SailingBackdrop shows, the harbour you're moored at
 ("moored") and each voyage's open sea (voyage.py SCENERY), redrawn from voyage.py's own land and lit per pixel by the
 sun or moon where it stands at each look (night, dawn, day, dusk), ordered-dithered per channel (11 levels), as 4 s
-loops: backdrops.py writes "sailing_living_<scene>_<look>". They hold the sky, the land and the water (clouds, the
-glitter path, the rolling swell, the reflections, the town's lit windows, the isles' mist, the edge's rain and
-lightning); SailingBackdrop keeps drawing the vessel, its wake, the pier and its lamps, the beam and the gulls over
-them. Portrait gets one per look too ("sailing_living_<look>_portrait": open sea, a skiff under sail baked in).
+loops: backdrops.py writes "sailing_living_<scene>_<look>". They hold the clouds, the land and the water (the
+rolling swell, the reflections, the town's lit windows, the isles' mist, the edge's rain and lightning). Clear-skied
+wide scenes leave the sky see-through, so SailingBackdrop's sky and moving sun and moon show behind them, with its
+glitter path (voyage.py glitter_<f>) following the orb; it keeps drawing the vessel, its wake, the pier and its lamps,
+the beam and the gulls over them. Portrait gets one per look too ("sailing_living_<look>_portrait": open sea, a skiff
+under sail baked in, its sun or moon fixed).
 
 Only + - * / sqrt on numpy, so the art check matches on any CPU.
 """
@@ -93,6 +95,9 @@ class Scene:
         lx, ly = LIGHT[look][3]
         self.orb = (lx * w / vy.W, hz - (vy.HZ - ly)) if self.tall else (lx, ly)
         self.storm = scene == "edge"
+        # Wide and clear-skied: the loop's sky is see-through (only its clouds and stars drawn), so SailingBackdrop's
+        # sky, sun and moon show through it and move with the hour; the glitter path is its own sprite (voyage.py).
+        self.open = not self.tall and not self.storm
         self.land = tall_land() if self.tall else land_of(scene)
         W, H, HZ = w, h, hz
         self.land_a = np.asarray(self.land)[:, :, 3].astype(np.float64) / 255.0
@@ -126,7 +131,7 @@ class Scene:
                     a = (1 - y / HZ) * b
                     d.point((x, y), fill=tuple(int(v * a + s * (1 - a)) for v, s in zip((230, 234, 255), vy.sky_at(look, y / HZ))))
         ox, oy = self.orb
-        if not self.storm:
+        if not self.storm and not self.open:
             orb = {"day": "#fff4c0", "dusk": "#ffb060", "night": "#eef0ff", "dawn": "#ffd090"}[look]
             rr = 5 if look != "night" else 4
             d.ellipse([ox - rr, oy - rr, ox + rr, oy + rr], fill=c(orb))
@@ -185,7 +190,7 @@ class Scene:
             d.line([x, y, x + ln2, y], fill=col)
             if self.storm and ph > 0.8 and b > 0.5:
                 d.line([x, y - 1, x + ln2 * 0.6, y - 1], fill=(230, 236, 240))  # whitecaps
-        if not self.storm:  # the glitter path under the sun or moon
+        if not self.storm and not self.open:  # the glitter path under the sun or moon
             ox, oy = self.orb
             orb = np.array(LIGHT[look][1]) * 255
             r = random.Random(9)
@@ -276,8 +281,26 @@ class Scene:
         if self.tall:
             self.boat(out, t)
         e = np.clip(np.minimum(np.minimum(XX, YY), np.minimum(W - 1 - XX, H - 1 - YY)) / 18, 0, 1)
-        out.putalpha(Image.fromarray(((e * e * (3 - 2 * e)) * 255).astype(np.uint8), "L"))
+        e = e * e * (3 - 2 * e)
+        if self.open:  # the clear sky left out: what differs from it (clouds, stars, land, mist) and the sea stay
+            a = np.asarray(out)[:, :, :3].astype(np.int32)
+            keep = (np.abs(a - self.plain_sky(D)).sum(axis=2) > 0) | (self.land_a > 0) | (YY >= HZ)
+            e = e * keep
+        out.putalpha(Image.fromarray((e * 255).astype(np.uint8), "L"))
         return out
+
+    def plain_sky(self, D):
+        """The clear sky gradient as the frame dithers it (to tell the sky from what is drawn over it)."""
+        if not hasattr(self, "plain"):
+            W, H, HZ = self.dims[:3]
+            img = Image.new("RGBA", (W, H))
+            d = ImageDraw.Draw(img)
+            for y in range(H):
+                d.line([0, y, W, y], fill=vy.sky_at(self.look, y / HZ))
+            alb = np.asarray(vy.grade(img).convert("RGB")).astype(np.float64)
+            x = np.clip(alb, 0, 255) / 255 * LEVELS + D
+            self.plain = (np.clip(np.floor(x + 0.5), 0, LEVELS) * 255 / LEVELS).astype(np.uint8).astype(np.int32)
+        return self.plain
 
     def boat(self, img, t):
         """The portrait's skiff under sail, bobbing over its wake, in the look's tint (as SailingBackdrop draws it)."""

@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Sailing's living light keeps the moving sun and moon
+- Decision: the living loops leave a clear sky see-through, so the drawn sky and the sun and moon on their arcs show behind the clouds and shore; the glitter path is its own sprite that follows the orb. The storm keeps its own sky; portrait keeps a fixed sun or moon.
+- Why: the owner asked "can you make the sun and moon move?" after the loops baked them in place.
+- Rejected: none given.
+
 ## 2026-12-22: Sailing in living light, every scene (mockups/sailing-living)
 - Decision: with the setting on, Sailing's harbour and each voyage's sea become lit loops per time of day (sky, land and water), with the vessel, pier, lamps, beam and gulls still drawn over them; portrait gets an open sea with a skiff per time of day.
 - Why: the owner asked for Sailing and all its alternate scenes, then approved the mockup ("Build and merge").
