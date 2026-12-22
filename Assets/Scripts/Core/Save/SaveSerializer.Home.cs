@@ -4,7 +4,8 @@ using Lemrov.Util;
 
 namespace Lemrov.Save
 {
-    // The house (Home.cs): room id → pieces { id, col, ribbons }. Additive: saves without it load an empty house.
+    // The house (Home.cs): room id → pieces { id, col, row, flip, ribbons }. Additive: saves without it load an empty house,
+    // and pieces without a row (before rooms had depth) get their kind's usual one (Home.Normalize).
     // shackRepairs: the Abandoned Shack's repairs done (Shack.cs), 0 when absent.
     // Ids are checked against content when the game starts (Home.Normalize).
     public static partial class SaveSerializer
@@ -20,7 +21,8 @@ namespace Lemrov.Save
                 var list = new List<object>();
                 foreach (var p in kv.Value)
                 {
-                    var e = new Dictionary<string, object> { { "id", p.ItemId }, { "col", (long)p.Col } };
+                    var e = new Dictionary<string, object> { { "id", p.ItemId }, { "col", (long)p.Col }, { "row", (long)p.Row } };
+                    if (p.Flip) e["flip"] = true;
                     if (p.Ribbons != null)
                     {
                         var pegs = new List<object>();
@@ -90,7 +92,8 @@ namespace Lemrov.Save
                     var e = o as Dictionary<string, object>;
                     var id = e != null ? Json.GetString(e, "id") : null;
                     if (string.IsNullOrEmpty(id)) continue;
-                    var p = new PlacedPiece { ItemId = id, Col = (int)Math.Max(-1, Math.Min(Home.Columns, Json.GetLong(e, "col"))) };
+                    var p = new PlacedPiece { ItemId = id, Col = (int)Math.Max(-1, Math.Min(Home.Columns, Json.GetLong(e, "col"))),
+                        Row = (int)Math.Max(-1, Math.Min(Home.Rows, Json.GetLong(e, "row", -1))), Flip = Json.GetBool(e, "flip") };
                     var pegs = Json.GetArray(e, "ribbons");
                     if (pegs != null)
                     {
