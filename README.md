@@ -1076,6 +1076,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
     item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),
     `_find` (it floats into the case) and `_creel` (the case, 0-5 pieces). All but the case and the scribe are untinted by the hour. `_idle`, `_hit`, `player_inscribe` and `bg_inscription` are the fallback.
+    Devotion: strip mode too, as close up, at the patron god's shrine whatever is burned (`art/shrine_strip.py` on `thief_strip.py`'s kit, "farmstrip_shrine_<god>",
+    "none" before there is one; `WorkScene.SyncShrine` follows a change). `art/rite_poses.py`: the worker (`player_pyre`, the censer in the tool's metal; `player_incense`),
+    `<node>_job` (26 hand frames of 90 x 48 px, a row per go done, 0-5), and what `RiteFx.cs` lays over it for each worker: `<node>_fire` (by the clock, never tinted by
+    the hour), `answer_<god>` (the flare in their colour, and the sign on the fifth), `offer_<item>` (the offering burned next, `Devotion.Offering`: held, then thrown) and
+    `rite_light` (the fire's light, stronger after dark: `FarmStripSky.FireGlow`). A finished rite stands `RiteFx.Linger` seconds. `MenuScene` shows the same from
+    `ProfileSummary.ActivityGod` and `ActivityOffering`. `player_pray` and the small clips are the fallback.
     Foraging: strip mode too, as close up, each plant its own place (`art/forage_strip.py`, "farmstrip_<plant>"). The plant (`art/forage_plants.py`) is a tall
     target like a tree: `<plant>_tall` (0-4 picked), `_sway<n>` at rest, `_shake<n>`, every 5th pick `_fell` (bare), `_stump`, `_grow`. `_find` is the pick
     flying from the fist into the basket on the worker's back (`_creel`, 0-5 of the real item, drawn behind them), `_weed` a weed thrown past it,

@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_shrine_meridane_living_dusk.
+scene 960 72
+loop farmstrip_shrine_meridane_dusk 0 0 6 1 1
+loop farmstrip_shrine_meridane_dusk_0 0 22 6 24 2

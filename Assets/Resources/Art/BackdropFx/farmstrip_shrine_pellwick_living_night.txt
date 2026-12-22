@@ -1,0 +1,23 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_shrine_pellwick_living_night.
+scene 960 72
+loop farmstrip_shrine_pellwick_night 0 0 6 1 1
+loop farmstrip_shrine_pellwick_night_0 0 27 6 24 24
+loop farmstrip_shrine_pellwick_night_1 41 8 6 24 24
+loop farmstrip_shrine_pellwick_night_2 141 14 6 24 24
+loop farmstrip_shrine_pellwick_night_3 190 26 6 24 24
+loop farmstrip_shrine_pellwick_night_4 227 25 6 24 24
+loop farmstrip_shrine_pellwick_night_5 270 26 6 24 24
+loop farmstrip_shrine_pellwick_night_6 321 25 6 24 24
+loop farmstrip_shrine_pellwick_night_7 386 8 6 24 24
+loop farmstrip_shrine_pellwick_night_8 435 46 6 24 24
+loop farmstrip_shrine_pellwick_night_9 484 31 6 24 24
+loop farmstrip_shrine_pellwick_night_10 533 38 6 24 24
+loop farmstrip_shrine_pellwick_night_11 556 14 6 24 24
+loop farmstrip_shrine_pellwick_night_12 582 25 6 24 24
+loop farmstrip_shrine_pellwick_night_13 680 26 6 24 24
+loop farmstrip_shrine_pellwick_night_14 715 8 6 24 24
+loop farmstrip_shrine_pellwick_night_15 801 26 6 24 24
+loop farmstrip_shrine_pellwick_night_16 827 25 6 24 24
+loop farmstrip_shrine_pellwick_night_17 876 43 6 24 24
+loop farmstrip_shrine_pellwick_night_18 910 14 6 24 24
+loop farmstrip_shrine_pellwick_night_19 925 28 6 24 24
