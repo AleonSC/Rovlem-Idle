@@ -1,5 +1,5 @@
-"""Mockup: Construction's backdrop in living light, redrawn at the detail of the trees' places and Sailing's. Writes today
-against new, the upright sheet, a loop per stage and one through them all.
+"""Mockup (built): Construction's backdrop in living light, redrawn at the detail of the trees' places and Sailing's. Writes
+the old one (kept in today-all*.png) against the new, the upright sheet, a loop per stage and one through them all.
 Run: python3 mockups/construction-fancy/make.py, then node shot.js, then python3 make.py grid."""
 
 import os
@@ -10,11 +10,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "..", "..", "Tools", "ArtGen"), HERE]
-from art import living_construction as old  # noqa: E402
-import scene  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_construction as scene  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
+STILL = 6
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 NAMES = ["The ruin", "Footings", "The frame", "Walls going in", "The roof", "The house", "Workshop wing", "The manor"]
 
@@ -49,7 +49,7 @@ def one(a):
     elif stage == 7:
         save([f.resize((288, 512), 0).quantize(palette=pal, dither=Image.Dither.NONE) for f in rgb], os.path.join(HERE, "lv99-tall.gif"))
     part = [] if tall else [f.resize((864, 300), 0).quantize(palette=pal, dither=Image.Dither.NONE) for f in rgb[:24]]
-    return fr[scene.STILL], part
+    return fr[STILL], part
 
 
 def main():
@@ -57,11 +57,12 @@ def main():
         out = p.map(one, [(s, t) for t in (False, True) for s in range(8)], 1)
     wide, tall = out[:8], out[8:]
     save([f for _, part in wide for f in part], os.path.join(HERE, "growing.gif"))
-    was = [old.Site(old.WIDE, s).frame(scene.STILL / scene.N) for s in range(8)]
-    was_tall = [old.Site(old.TALL, s).frame(scene.STILL / scene.N) for s in range(8)]
+    a, b = (Image.open(os.path.join(HERE, n)) for n in ("today-all.png", "today-all-tall.png"))
+    was = [a.crop((0, s * 150, 432, s * 150 + 150)) for s in range(8)]
+    was_tall = [b.crop((s * 144, 0, s * 144 + 144, 256)) for s in range(8)]
     was[5].save(os.path.join(HERE, "today.png")); wide[5][0].save(os.path.join(HERE, "new.png"))
     f, small = ImageFont.truetype(FONT, 26), ImageFont.truetype(FONT, 18)
-    W, H, k = 864, 300, 2
+    W, H = 864, 300
     sheet = Image.new("RGB", (W * 2 + 60, 64 + 8 * (H + 38)), (13, 11, 9))
     d = ImageDraw.Draw(sheet)
     d.text((22, 18), "TODAY", (168, 151, 126), f); d.text((W + 42, 18), "NEW", (243, 205, 117), f)

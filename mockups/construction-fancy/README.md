@@ -1,6 +1,7 @@
 # Construction: the house going up (mockup)
 
-**Not built.** Nothing in the game reads this folder.
+**Built** on 2026-12-22 at 45% (option B): `Tools/ArtGen/art/living_construction.py` and `living_construction_house.py`,
+shown by `SkillPanel.Living`. "Today" in the pictures is from before it (`today*.png`).
 
 The living light backdrop behind the Construction recipes, redrawn from flat shapes with the trees' kit. Same eight builds
 at the same levels (1, 10, 20, 35, 50, 65, 80, 99), same sizes (432x150, upright 144x256), same 4 s loops.

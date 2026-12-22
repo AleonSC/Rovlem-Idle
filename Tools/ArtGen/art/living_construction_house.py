@@ -1,10 +1,9 @@
-"""The house itself, for scene.py: stone by stone, tile by tile. House(p, at, stage).draw() paints it as far as it is built.
-Lit from the left. Every size comes from `at` (Wide or Tall in scene.py)."""
+"""The house of living_construction.py, stone by stone and tile by tile, as far as it is built. Lit from the left; every
+size comes from `at` (Wide or Tall there)."""
 import math
 import random
 
-from art.living_trees import LEAF
-from art.living_trees_kit import c, mixc, ramp
+from .living_trees_kit import c, mixc, ramp
 
 STONE, SLATE = ramp("55505a 77726f 97907f b8ae96 d8cfb2"), ramp("2c3450 404c70 586a94 7c90b8 a8bcd8")
 TILE = ramp("5e2622 8c3a2a b4502f d4713f f09c5e")
@@ -276,7 +275,7 @@ class House:
 
     def walls(self, part=False):
         """The ground floor in stone, the upper in plaster; part: only the first bays plastered, the next woven."""
-        p, at = self.p, self.at
+        p = self.p
         masonry(p, self.x0, self.f2 + 2, self.x1, self.f1 - 1, 23, lit=lambda x, y: self.lit(x) * (.80 if y < self.f2 + 5 else 1), row=4)
         for i, (a, b) in enumerate(zip(self.posts, self.posts[1:])):
             if not part or i < 2:
@@ -287,7 +286,7 @@ class House:
                         p.dot(x, y, pick(NEW, 1.8 + 1.1 * math.sin(x * 1.05 + (y // 2 % 2) * math.pi) - (y % 2) * 1.2))
 
     def entrance(self, done=True):
-        p, x, g = self.p, int(self.door), self.g
+        p, x = self.p, int(self.door)
         f = self.f1 + 1
         if not done:
             p.rect(x - 6, f - 17, x + 6, f, "#2c2226"); beam(p, x - 7, f - 18, x + 7, f - 18, 2, NEW)
