@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Husbandry's scene in the farm strips' style (mockups/pen-strip)
+- Decision: the scene shows the open pen as paddocks with your animals living in them, a place per pen, and a plate per slot that says what the animal needs. Barn chores keep their scene.
+- Why: the owner asked for "a living plot strip for husbandry", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Appearance is one window with Character and UI tabs
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).

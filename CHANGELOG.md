@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Husbandry: the scene above your pens is now the pen itself. Every animal lives in its own paddock at the pen's own place (a farmyard, a hill pasture, an open range, a nursery), wanders, eats at its trough, gets muddy and sleeps at night. The plate under each shows its happiness and three needs, and says FEED, PLAY or GROOM when one runs low: click to do it. Clicking an empty paddock picks an animal. At a harvest the produce pops off each animal, and a baby turns up in the nest. Barn chores keep their scene
+- Husbandry: starting to tend an animal opens its pen's tab
 - Appearance is one big window with two tabs, Character and UI, and always opens on Character. Your character now faces you in a much larger preview that changes as you pick, with bigger colours, outfits and weapons beside it, all on screen without scrolling (phones still scroll). Colours, frames, backgrounds, buttons and cursors are under UI
 - Woodcutting, Fishing and farming chores: the "YOU" bar under your character in the scene is gone. Hired workers keep theirs
 - Fishing: the scene above the spot list is redrawn in the style of the farm and forest scenes. Each of the 16 spots has its own living water (a stilt village, a stone bridge, sailing boats among gulls, a bear at the rapids, a lighthouse in the surf, a wall of waterfalls under a rainbow, giant ribs round something with a spined back...) that mirrors its shore and follows the time of day. You and your workers cast, wait on the float, feel the bite bend the rod and swing the fish into a basket that fills up over five catches; shrimp come up in a pot, hand over hand. A plate under each of you fills with your own progress

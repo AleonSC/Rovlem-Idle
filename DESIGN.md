@@ -121,8 +121,14 @@ the rest) stay landscape-only.
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring. With Settings → Effects → Living light backdrops on, the farm is redrawn in living light: lit by the sun or moon where it stands, cloud shadows sliding over the fields by day, a gust of light through the wheat, dawn mist, the windows and gate lantern lighting the land after dusk, pollen and butterflies by day and fireflies at night; it follows the time of day by blending dawn, day, dusk and night. The cow, crow and passing birds visit only the still farm.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. In the work scene the character feeds (flings
-  grain from a pail), plays (flicks a feather wand; a heart pops) or grooms (brushes its side) to match the care picked.
+  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. The scene
+  above the pens is the pen whose tab is open, each slot a paddock with its animal living in it: the small pen is a farmyard with a duck pond,
+  the medium a hill pasture, the large an open range under snowy mountains, the breeding pen a nursery among blossom with a nest. Animals wander, eat at
+  their trough (as full as they are fed), get muddy and draw flies, hang their head with a bubble showing what they want when a need is under 35%, give off hearts when all three are
+  85% or more, and sleep at night. The plate under each shows its happiness and three small bars (fed, fun, clean), or FEED, PLAY or GROOM when a need is under 35%
+  (click to do it), MAXED, + ANIMAL (click to choose one), or the level or coins that open the slot. At a harvest the produce pops up off each animal, and a baby
+  shows in the nest. The character feeds (flings
+  grain from a pail), plays (flicks a feather wand) or grooms (brushes its side) to match the care picked, beside the animal; barn chores show the old barn scene.
   Behind the pens is the inside of a barn: cows at a hay rack, pigs in the mud, sheep, hens on a roost, all moving; hay
   lofts, the big door open on the yard (a dirt path, trees) and a ginger cat that dozes on one loft, crosses the shelf
   over the door to its bowl on the other (looks around, eats, licks a paw) and goes back; a swallow darts under the

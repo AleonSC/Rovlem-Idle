@@ -355,6 +355,34 @@
 .farm-plate-locked > .farm-plate-text { color: var(--text-dim); }
 .farm-caption { flex-direction: row; align-items: center; }
 .farm-caption-text { margin: 0 0 0 8px; padding: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Husbandry's pen strip (PenScene.cs): paddocks side by side on the farm strip, everything placed from the top left. */
+.pen-paddock { position: absolute; top: 0; height: 144px; }
+.pen-sprite-at { position: absolute; left: 0; top: 0; -unity-background-scale-mode: stretch-to-fill; }
+.pen-beast { transform-origin: 36px 50%; } /* the middle of the animal's body, which it turns about */
+.pen-beast.pen-flip { scale: -1 1; }
+.pen-bubble { width: 26px; height: 30px; }
+.pen-bubble-icon { position: absolute; left: 3px; top: 2px; width: 20px; height: 20px; }
+.pen-scene .scene-popup { top: 28px; }
+.pen-scene .scene-popup-xp { top: 8px; }
+.pen-plate { bottom: 4px; }
+.pen-plate-barred { padding-bottom: 4px; }
+.pen-plate-barred > .farm-plate-icon { width: 14px; height: 14px; }
+.pen-plate-needs { position: absolute; left: 2px; right: 2px; bottom: 1px; height: 2px; flex-direction: row; }
+.pen-plate-need { flex-grow: 1; flex-basis: 0; margin: 0 1px; background-color: var(--border); }
+.pen-plate-need-fill { height: 100%; }
+.pen-plate-need-0 { background-color: var(--gold); }
+.pen-plate-need-1 { background-color: var(--pet); }
+.pen-plate-need-2 { background-color: var(--pt-water); }
+.pen-plate-need-fill.low { background-color: var(--danger-bright); }
+.pen-plate-empty > .farm-plate-icon { -unity-background-image-tint-color: var(--good-bright); }
+.pen-plate-tending { border-color: var(--gold); }
+.pen-plate-tending > .farm-plate-text { color: var(--gold-bright); }
+.pen-scene .farm-plate-locked > .farm-plate-icon { width: 14px; height: 14px; }
+.scene-caption.pen-caption { right: 12px; top: 10px; }
+.pen-narrow > .scene-caption.pen-caption { left: 8px; right: auto; top: 6px; }
+.pen-caption > .farm-caption-text { font-size: 11px; -unity-font-style: bold; }
+.pen-caption > .pen-caption-gold { color: var(--gold-bright); }
+.pens-shown > .overtime-corner { display: none; }
 /* Farming's chores and Woodcutting (WorkScene.cs strip mode): everyone at 2x on the plots' ground line, each worker's swing on a plate under them (you have none). */
 .chore-scene .scene-lane { bottom: 18px; }
 .chore-scene .scene-lane.lane-barred { padding-bottom: 0; }
