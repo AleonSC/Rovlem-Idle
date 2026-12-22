@@ -29,7 +29,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import arcana, care_poses, chore_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
+from art import arcana, arms, care_poses, chore_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -1041,7 +1041,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             outfit = wardrobe.CURRENT[0]
             try:
                 wardrobe.CURRENT[0] = wardrobe.IDS[0] if "l" in covered else outfit
-                wardrobe.side_legs(c, hexc("#4a3423"), b)
+                wardrobe.side_legs(c, hexc("#4a3423"), b, toes="l" not in covered)
                 wardrobe.CURRENT[0] = wardrobe.IDS[0] if "b" in covered else outfit
                 wardrobe.side_body(c, cloth, b)
                 wardrobe.CURRENT[0] = wardrobe.IDS[0] if "h" in covered else outfit
@@ -1049,11 +1049,8 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             finally:
                 wardrobe.CURRENT[0] = outfit
         else:
-            c.rect(0.22, 0.80, 0.29, 0.94, hexc("#4a3423"))  # legs
-            c.rect(0.33, 0.80, 0.40, 0.94, shade(hexc("#4a3423"), 0.8))
-            c.poly([(0.16, 0.82 + b), (0.20, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b)], cloth)  # tunic
-            c.poly([(0.32, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b), (0.32, 0.82 + b)], shade(cloth, 0.75))
-            c.rect(0.18, 0.70 + b, 0.44, 0.74 + b, hexc("#5a3b1f"))  # belt
+            wardrobe.side_legs(c, hexc("#4a3423"), b)  # helpers: the default outfit's shape in their colours
+            wardrobe.side_body(c, cloth, b)
             dressed = False
         if not dressed:  # else the outfit drew the head and its headgear
             c.circle(0.31, 0.46 + b, 0.10, skin)  # head
@@ -1075,17 +1072,15 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
         px, py = sa, ca  # perpendicular (towards the ground when the tool points forward)
         wood = hexc("#7a5130")
         if tool == "steal":  # empty hand reaching out
-            hx, hy = sx + ca * 0.30, sy - sa * 0.30
-            c.line([(sx, sy), (hx, hy)], skin, 0.06)
-            c.line([(sx, sy), (sx + ca * 0.16, sy - sa * 0.16)], wardrobe.sleeve(cloth) if who == "player" else cloth, 0.07)  # sleeve
-            c.circle(hx, hy, 0.04, skin)
+            reach = 0.18 + 0.05 * ca  # hanging it stays short, stretched out it reaches
+            arms.arm(c, [(sx, sy), (sx + ca * reach, sy - sa * reach)], skin, cloth)
             return
         if tool == "smith" and not idle:  # the off hand holds the hot piece on the anvil with tongs (art/forge.py)
             c.line([(0.44, 0.72 + b), (0.66, 0.69)], OUTLINE, 0.05)
             c.line([(0.44, 0.72 + b), (0.66, 0.69)], hexc("#5a5e66"), 0.022)
-            c.circle(0.44, 0.72 + b, 0.03, skin)
+            arms.hand(c, 0.44, 0.72 + b, skin, cloth)
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
-        c.line([(sx, sy), (hx, hy)], skin, 0.06)
+        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
         length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "forage": 0.30, "harvest": 0.46, "survey": 0.34, "tend": 0.48, "build": 0.34}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "survey":  # a leather spyglass with rings in the tier's metal
@@ -1095,7 +1090,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
                 rx, ry = hx + ca * k, hy - sa * k
                 c.line([(rx - ca * 0.015, ry + sa * 0.015), (rx + ca * 0.015, ry - sa * 0.015)], steel, w)
             c.circle(tx, ty, 0.02, hexc("#bfe6f2"))
-            c.circle(hx, hy, 0.03, skin)
+            arms.hand(c, hx, hy, skin, cloth)
             return
         if tool == "build":  # a claw hammer (the tool tier): a short handle, the head across its end, the claw behind
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.04)
@@ -1104,7 +1099,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
             c.poly([(tx - px * 0.02, ty - py * 0.02), (tx - px * 0.09 - ca * 0.04, ty - py * 0.09 + sa * 0.04),
                     (tx + ca * 0.02 - px * 0.02, ty - sa * 0.02 - py * 0.02)], shade(steel, 0.75))  # the claw
             c.line([(tx + px * 0.08, ty + py * 0.08), (tx + px * 0.08 + ca * 0.04, ty + py * 0.08 - sa * 0.04)], shade(steel, 1.4), 0.02)
-            c.circle(hx, hy, 0.03, skin)
+            arms.hand(c, hx, hy, skin, cloth)
             return
         if tool == "forage":  # sickle: short grip, a hooked blade curving forward (the tool tier)
             gx, gy = hx + ca * 0.08, hy - sa * 0.08
@@ -1141,7 +1136,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
                 c.poly([(bx - px * 0.07, by - py * 0.07), (bx + px * 0.09, by + py * 0.09),
                         (bx + px * 0.09 + ca * 0.08, by + py * 0.09 - sa * 0.08), (bx - px * 0.07 + ca * 0.08, by - py * 0.07 - sa * 0.08)], steel)
                 c.line([(bx + px * 0.09, by + py * 0.09), (bx + px * 0.09 + ca * 0.08, by + py * 0.09 - sa * 0.08)], shade(steel, 1.4), 0.02)
-        c.circle(hx, hy, 0.03, skin)
+        arms.hand(c, hx, hy, skin, cloth)
     return draw
 
 
@@ -1227,10 +1222,14 @@ def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0,
             poly([(hx - 5, hy - 1), (hx - 4, hy - 4), (hx, hy - 6), (hx + 4, hy - 4), (hx + 5, hy - 1)], hat)
             line([(hx - 5, hy - 1), (hx + 7, hy - 1)], shade(hat, 0.75), 1.4)
         circle(hx + 3, hy + 1, 0.7, (20, 14, 10, 255))
+        up, cuff, _, share = arms.kit(skin, cloth)
+        glove = arms.hand_colour(skin, cloth)
         for (sx, sy), end, sleeve in (((x0 + 3, 23), (tx, ty), 0.85), ((x0 + 8, 23), hand, 0.9)):
-            line([(sx, sy), end], shade(wardrobe.sleeve(cloth) if who == "player" else cloth, sleeve), 3)
-            line([((sx + end[0]) / 2, (sy + end[1]) / 2), end], skin, 2)
-        circle(hand[0], hand[1], 1.3, skin)
+            cuff_at, wrist = arms.cut([(sx, sy), end], share - 0.12)[-1], arms.cut([(sx, sy), end], share)[-1]
+            line([wrist, end], glove, 2)
+            line([(sx, sy), wrist], arms.tone(up, sleeve), 3)
+            line([cuff_at, wrist], arms.tone(cuff), 3)
+        circle(hand[0], hand[1], 1.3, glove)
         # hull, bow on the right
         poly([(7, 31), (67, 25), (60, 41), (12, 42)], shade(hull, 0.7))
         poly([(8, 32), (66, 26), (59, 40), (13, 41)], hull)
@@ -1241,7 +1240,7 @@ def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0,
         poly([(3, 30), (7, 31), (7, 45), (1 - sw, 44)], darkwood)
         line([(4, 31), (4 - sw * 0.6, 43)], shade(darkwood, 1.4))
         line([(4, 29), (tx, ty)], hexc("#c99a5c"), 2)
-        circle(tx, ty, 1.3, skin)
+        circle(tx, ty, 1.3, glove)
 
     img = artgen.render(draw, artgen.Style("steer", SW, 1, 1, False))
     if wake:  # white water trailing the stern
@@ -1411,8 +1410,7 @@ EXTRA_VERBS = {"husbandry": CARE_VERBS}
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
     body = player_pose(0, bob, who, metal, "tend", arm=False)
-    look = dict(LOOKS[who], cloth="#%02x%02x%02x" % wardrobe.sleeve(hexc(LOOKS[who]["cloth"]))[:3]) if who == "player" else LOOKS[who]
-    return care_poses.pose(verb, i, body, look, hexc(AXE_METALS[metal]), bob / F, idle)
+    return care_poses.pose(verb, i, body, LOOKS[who], hexc(AXE_METALS[metal]), bob / F, idle)
 
 def scene_verbs(skill, nodes):
     """Every worker verb a skill's scene can show: its own, its nodes' (NODE_VERBS) and extras (Husbandry's care kinds)."""
@@ -1422,7 +1420,7 @@ def scene_verbs(skill, nodes):
 def hand_clips(who, verb):
     """A farm chore done by hand (art/chore_poses.py): no tool, so no tiers."""
     look = LOOKS[who]
-    cloth = wardrobe.sleeve(hexc(look["cloth"])) if who == "player" else hexc(look["cloth"])
+    cloth = hexc(look["cloth"])
 
     def body(dy, kneel):
         drop = forage_pose.KNEEL if kneel else 0
@@ -1450,7 +1448,7 @@ def player_clips(who="player", metal=None, verb="chop"):
         }
     if verb == "smelt":  # long tongs holding the crucible (art/forge.py)
         look, steel = LOOKS[who], hexc(AXE_METALS[metal])
-        pose = lambda i, bob=0, idle=False: render48(forge.smelt_pose(player_pose, i, bob, who, metal, idle, hexc(look["skin"]), steel))
+        pose = lambda i, bob=0, idle=False: render48(forge.smelt_pose(player_pose, i, bob, who, metal, idle, hexc(look["skin"]), hexc(look["cloth"]), steel))
         return {verb: [pose(i) for i in range(7)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb in craft_poses.VERBS:  # the tool on the work, curls and ink and swirl drawn over it
         look, steel = LOOKS[who], hexc(AXE_METALS[metal])
@@ -1563,7 +1561,7 @@ MAGIC_GLOW = ("#a9c3e0", "#6489b3", "#eef6ff")
 
 def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=False, burst_t=0):
     """The player facing right with the style's weapon (side view, like player_pose)."""
-    body = player_pose(arm_deg, bob, "player", None, "steal", arm=style != "melee")  # + bare arm, weapon on top
+    body = player_pose(arm_deg, bob, "player", None, "steal", arm=False)  # + arm, weapon on top
     look = LOOKS["player"]
     skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
     steel = hexc(SWORD_COLOURS[metal])
@@ -1581,7 +1579,8 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
             held_sword("#%02x%02x%02x" % steel[:3])(c, 0, b, 5 if slash else 7)
             melee_arm(c, 5 if slash else 7, b, skin, cloth)
             return
-        elif style == "ranged":
+        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
+        if style == "ranged":
             # Bow upright at the front hand; the back hand draws the string (and the nocked arrow) back.
             top, bot = (hx + 0.03, hy - 0.22), (hx + 0.03, hy + 0.22)
             c.line([top, (hx + 0.09, hy - 0.10), (hx + 0.10, hy), (hx + 0.09, hy + 0.10), bot], hexc(WOOD), 0.035)
@@ -1590,8 +1589,7 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
             if pull > 0:
                 c.line([(nx, hy), (hx + 0.20, hy)], hexc("#c9a36b"), 0.02)  # arrow shaft
                 c.poly([(hx + 0.20, hy - 0.03), (hx + 0.26, hy), (hx + 0.20, hy + 0.03)], hexc("#d0d4da"))
-                c.line([(sx - 0.02, sy), (nx, hy)], skin, 0.05)  # drawing arm
-                c.circle(nx, hy, 0.028, skin)
+                arms.arm(c, [(sx - 0.02, sy), (nx, hy)], skin, cloth)  # drawing arm
         else:  # magic: staff, glow gathering at the head
             tx, ty = hx + ca * 0.30, hy - sa * 0.30
             c.line([(hx - ca * 0.18, hy + sa * 0.18), (tx, ty)], hexc(WOOD), 0.04)
@@ -1605,8 +1603,7 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
                     t = math.radians(k * 45)
                     r = 0.06 + 0.05 * burst_t
                     c.circle(tx + math.cos(t) * r, ty - math.sin(t) * r, 0.018, hexc(MAGIC_GLOW[0]))
-        c.circle(hx, hy, 0.03, skin)
-        c.line([(sx, sy), (sx + ca * 0.10, sy - sa * 0.10)], wardrobe.sleeve(cloth), 0.07)  # sleeve over the arm
+        arms.hand(c, hx, hy, skin, cloth)
     return draw
 
 
@@ -1647,10 +1644,7 @@ def melee_arm(c, frame, b, skin, cloth):
     """The sword arm bent at the elbow (art/fight_gear.py MELEE_GRIP): upper arm in the sleeve, forearm, fist."""
     sx, sy, _, _, hx, hy = melee_grip(frame, b)
     ex, ey = melee_elbow(sx, sy, hx, hy)
-    c.line([(ex, ey), (hx, hy)], skin, 0.055)
-    c.line([(sx, sy), (ex, ey)], skin, 0.06)
-    c.line([(sx, sy), (sx + (ex - sx) * 0.85, sy + (ey - sy) * 0.85)], wardrobe.sleeve(cloth), 0.07)
-    c.circle(hx, hy, 0.032, skin)
+    arms.arm(c, [(sx, sy), (ex, ey), (hx, hy)], skin, cloth)
 
 
 def fighter_arm(style, arm_deg, bob=0, frame=0):
@@ -1668,13 +1662,10 @@ def fighter_arm(style, arm_deg, bob=0, frame=0):
         a = math.radians(arm_deg)
         ca, sa = math.cos(a), math.sin(a)
         hx, hy = sx + ca * 0.20, sy - sa * 0.20
-        c.line([(sx, sy), (hx, hy)], skin, 0.06)
+        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
         if pull > 0:
             nx = hx + 0.03 - pull * 0.20
-            c.line([(sx - 0.02, sy), (nx, hy)], skin, 0.05)
-            c.circle(nx, hy, 0.028, skin)
-        c.circle(hx, hy, 0.03, skin)
-        c.line([(sx, sy), (sx + ca * 0.10, sy - sa * 0.10)], wardrobe.sleeve(cloth), 0.07)
+            arms.arm(c, [(sx - 0.02, sy), (nx, hy)], skin, cloth)
     return draw
 
 
@@ -1836,29 +1827,35 @@ def look_pose(weapon, bob):
         return fighter_pose("ranged", FIGHT_IDLE["ranged"], bob)
     if weapon == "axe":
         return player_pose(VERB_IDLE["chop"], bob, "player", None, "chop")
-    if weapon == "blade":  # held low and forward like the melee idle, the beam raised
-        body = player_pose(FIGHT_IDLE["melee"], bob, "player", None, "steal")
-        b = bob / F
-
-        def blade(c):
-            body(c)
-            a = math.radians(FIGHT_IDLE["melee"])
-            hx, hy = 0.36 + math.cos(a) * 0.20, 0.60 + b - math.sin(a) * 0.20
-            t = math.radians(FIGHT_IDLE["melee"] + 90)
-            wardrobe.side_blade(c, hx, hy, math.cos(t) * 0.35, -math.sin(t) * 0.35)
-            c.circle(hx, hy, 0.03, hexc(LOOKS["player"]["skin"]))
-        return blade
-    body = player_pose(-80, bob, "player", None, "steal")  # arm down at the side
     if weapon == "none":
-        return body
+        return resting_pose(bob)
+    body = player_pose(0, bob, "player", None, "steal", arm=False)
+    skin, cloth = hexc(LOOKS["player"]["skin"]), hexc(LOOKS["player"]["cloth"])
     b = bob / F
 
-    def draw(c):  # spear: held upright in the front hand
+    def blade(c):  # held low and forward, the beam raised
         body(c)
-        hx = 0.36 + math.cos(math.radians(-80)) * 0.30
-        c.line([(hx + 0.02, 0.96), (hx + 0.02, 0.10 + b)], hexc(WOOD), 0.035)
-        c.poly([(hx + 0.02, 0.0 + b), (hx + 0.06, 0.10 + b), (hx + 0.02, 0.13 + b), (hx - 0.02, 0.10 + b)], hexc("#c9ced6"))
-        c.circle(hx, 0.60 + b + math.sin(math.radians(80)) * 0.30, 0.03, hexc(LOOKS["player"]["skin"]))
+        hx, hy = 0.50, 0.74 + b
+        arms.arm(c, [(0.36, 0.60 + b), (hx, hy)], skin, cloth)
+        wardrobe.side_blade(c, hx, hy, 0.25, -0.25)
+        arms.hand(c, hx, hy, skin, cloth)
+
+    def spear(c):  # held upright in the front hand
+        body(c)
+        hx, hy = 0.485, 0.68 + b
+        c.line([(hx, 0.95), (hx, 0.10 + b)], hexc(WOOD), 0.035)
+        c.poly([(hx, 0.0 + b), (hx + 0.04, 0.10 + b), (hx, 0.13 + b), (hx - 0.04, 0.10 + b)], hexc("#c9ced6"))
+        arms.arm(c, [(0.33, 0.60 + b), (0.38, 0.69 + b), (hx, hy)], skin, cloth)
+    return blade if weapon == "blade" else spear
+
+
+def resting_pose(bob, swing=0.0):
+    """Empty-handed, the arm hanging to the hip (swing: the walk, radians forward)."""
+    body = player_pose(0, bob, "player", None, "steal", arm=False)
+
+    def draw(c):
+        body(c)
+        arms.arm(c, arms.rest_points(bob / F, swing), hexc(LOOKS["player"]["skin"]), hexc(LOOKS["player"]["cloth"]))
     return draw
 
 
@@ -1869,18 +1866,18 @@ def look_clips():
     return clips
 
 
-# The walk, empty-handed (the Home's hero, HomePanel.Hero.cs): stride (wardrobe.STRIDE), bob, arm angle per frame. The
+# The walk, empty-handed (the Home's hero, HomePanel.Hero.cs): stride (wardrobe.STRIDE), bob, arm swing per frame. The
 # arm swings against the front leg; the body dips as the feet spread.
-WALK = ((0.08, 1, -94), (0.0, 0, -80), (-0.08, 1, -66), (0.0, 0, -80))
+WALK = ((0.08, 1, -0.45), (0.0, 0, 0.0), (-0.08, 1, 0.55), (0.0, 0, 0.0))
 
 
 def walk_clips():
     """player_walk (4 frames, facing right; the game mirrors it to walk left)."""
     frames = []
     try:
-        for stride, bob, arm in WALK:
+        for stride, bob, swing in WALK:
             wardrobe.STRIDE[0] = stride
-            frames.append(render48(player_pose(arm, bob, "player", None, "steal")))
+            frames.append(render48(resting_pose(bob, swing)))
     finally:
         wardrobe.STRIDE[0] = 0.0
     return {"player_walk": frames}

@@ -14,6 +14,8 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 
+from . import arms
+
 WIND, IMPACT, RECOVER, FRAMES = 24, 24, 25, 26
 AT, CW = 22, 70
 TAU = math.tau
@@ -138,10 +140,12 @@ def worker(verb, f, body, skin, cloth, bob=0, idle=False):
         im.alpha_composite(layer(lambda d: pulled(d, x, y, f != IMPACT)))
     sx, sy = 17, 29 + bob + (4 if verb in KNEEL else 0)
     for hx, hy in spots:
-        mx, my = sx + (hx - sx) * 0.5, sy + (hy - sy) * 0.5
-        im.alpha_composite(layer(lambda d: d.line((sx, sy, hx, hy), fill=skin, width=2),
-                                 lambda d: d.line((sx, sy, mx, my), fill=cloth, width=3),
-                                 lambda d: d.rectangle((hx - 1, hy - 1, hx + 1, hy + 1), fill=skin)))
+        sleeve, cuff, _, share = arms.kit(skin, cloth)  # the outfit's own sleeve, cuff and hand, as in every pose
+        glove, along = arms.hand_colour(skin, cloth), lambda t: (sx + (hx - sx) * t, sy + (hy - sy) * t)
+        im.alpha_composite(layer(lambda d: d.line((sx, sy, hx, hy), fill=glove, width=2),
+                                 lambda d: d.line((sx, sy) + along(share), fill=arms.tone(sleeve), width=3),
+                                 lambda d: d.line(along(share - 0.12) + along(share), fill=arms.tone(cuff), width=3),
+                                 lambda d: d.rectangle((hx - 1, hy - 1, hx + 1, hy + 1), fill=glove)))
     return im.crop((0, 0, 48, 48))
 
 

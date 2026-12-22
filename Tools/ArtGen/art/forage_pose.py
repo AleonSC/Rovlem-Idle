@@ -8,7 +8,7 @@ session. Outfits keep their body and head (anim.player_pose draws them, lowered 
 import math
 
 from artgen import hexc, shade
-from art import wardrobe
+from art import arms, wardrobe
 
 KNEEL = 4  # px the kneeling body sits lower than standing
 # Hand (x, y) and sickle angle (deg, 0 = forward) per frame, in the standing frame's coordinates (KNEEL is added).
@@ -82,8 +82,7 @@ def pose(player_pose, i, bob=0, who="player", metal=None, idle=False, steel=None
         if not idle and i in DROP:
             _pick(c, 0.14, 0.47 + k)
         sx, sy = 0.36, 0.60 + k + b
-        c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        c.line([(sx, sy), (sx + (hx - sx) * 0.45, sy + (hy - sy) * 0.45)], wardrobe.sleeve(cloth) if who == "player" else cloth, 0.07)
+        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
         a = math.radians(deg)
         ca, sa = math.cos(a), math.sin(a)
         px, py = sa, ca
@@ -93,7 +92,7 @@ def pose(player_pose, i, bob=0, who="player", metal=None, idle=False, steel=None
         pts = [(gx, gy), (gx + ca * 0.08 - px * 0.03, gy - sa * 0.08 - py * 0.03), (tx, ty), (tx + px * 0.07, ty + py * 0.07)]
         c.line(pts, shade(steel, 0.7), 0.04)
         c.line(pts, steel, 0.022)
-        c.circle(hx, hy, 0.032, skin)
+        arms.hand(c, hx, hy, skin, cloth)
         if not idle and i in CARRY:
             _pick(c, hx, hy - 0.03)
     return draw

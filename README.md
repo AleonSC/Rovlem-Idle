@@ -960,6 +960,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
   it in `wardrobe.py`, rebuild (a core test checks every player sprite has a copy).
+- Arms: every pose draws them with `art/arms.py` (`arm` from shoulder to hand, `hand` to close over a tool), never a bare
+  skin line. `arms.kit` holds each outfit's sleeve, cuff and hand colours (a new outfit that differs needs a row); an
+  outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
   `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a soft 2 px halo of its colour

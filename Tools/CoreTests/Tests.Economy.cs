@@ -503,7 +503,10 @@ static partial class Tests
         // Outfits: unique ids, the first is the default, colours kept, saved, bad data falls back, Reset clears it.
         var outfitIds = new HashSet<string>();
         foreach (var o in CharacterLooks.Outfits)
-            Check(outfitIds.Add(o.Id) && o.Uses(LookPart.Skin) && (o.Uses(LookPart.Tunic) || o.Uses(LookPart.Glow)), "outfit " + o.Id + ": unique, shows skin and tunic (or glow)");
+            Check(outfitIds.Add(o.Id) && (o.Uses(LookPart.Tunic) || o.Uses(LookPart.Glow)), "outfit " + o.Id + ": unique, shows a tunic (or glow)");
+        foreach (var id in new[] { "knight", "gravecloth", "circuit", "sentinel" }) // gauntlets, bone hands, gloves: no skin to colour
+            Check(!Array.Find(CharacterLooks.Outfits, o => o.Id == id).Uses(LookPart.Skin), "outfit " + id + " covers the skin");
+        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Uses(LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 4, "the others show their hands");
         Check(CharacterLooks.Outfits[0].Id == "adventurer", "the default outfit is the art as drawn");
         Check(g.OutfitOf() == CharacterLooks.Outfits[0], "starts in the default outfit");
         g.SetLook(LookPart.Skin, "umber");
