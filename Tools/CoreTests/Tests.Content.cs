@@ -53,6 +53,9 @@ static partial class Tests
         g.MoveBankItem("ore_copper", 0, -1);
         g.MoveBankItemOnto("bar_bronze", "ore_copper");
         Check(g.BankTabOf("bar_bronze") == 0 && g.BankSlots(0)[0] == "bar_bronze", "dropped onto an item in a tab: joins that tab, in its slot");
+        int logSlot = g.BankAllSlots().IndexOf("log_normal");
+        g.MoveBankItemOnto("bar_bronze", "log_normal");
+        Check(g.BankTabOf("bar_bronze") == -1 && g.BankAllSlots().IndexOf("bar_bronze") == logSlot, "dropped from a tab onto a later item in All: takes exactly that slot");
 
         // Queue steps: what would be skipped.
         var hard = content.Skill("woodcutting").Nodes[content.Skill("woodcutting").Nodes.Count - 1];

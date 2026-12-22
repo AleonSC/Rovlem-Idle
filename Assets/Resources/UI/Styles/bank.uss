@@ -67,6 +67,7 @@
 .bank-panel .bank-custom-tabs { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
 /* Plain Buttons (not .btn): button skins would fight the tab look. */
 .bank-panel .bank-tab {
+    transform-origin: 50% 100%; /* a bounce when an item drops in */
     flex-direction: row; align-items: center; height: 32px; margin: 0 6px 0 0; padding: 0 14px; min-height: 0;
     border-radius: 0; border-width: 1px 1px 0 1px; border-color: var(--border); background-color: rgba(0, 0, 0, 0);
 }
@@ -139,12 +140,23 @@
 .bank-tile.placeholder > .item-icon { opacity: 0.3; }
 .bank-tile.placeholder > .item-count { color: var(--text-dim); }
 .bank-tile.placeholder > .bank-tile-status { opacity: 0.8; }
-.bank-tile.drag-source { opacity: 0.3; }
-.bank-tile.drop-target { border-color: var(--gold-bright); border-width: 2px; scale: 1.06 1.06; }
-.bank-drag-ghost {
-    position: absolute; padding: 4px; flex-direction: row; align-items: center;
-    background-color: var(--panel-3); border-width: 2px; border-color: var(--gold); opacity: 0.92;
+/* Moving an item (BankPanel.Motion.cs). The lifted item's own tile is the empty slot that shows where it would land;
+   .moving: the code owns a tile's scale, so the hover transition must not lag it. */
+.bank-tile.moving { transition-property: border-color; }
+.bank-tile.landing { opacity: 0; }
+.bank-tile.drag-source { background-image: none; background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold); }
+.bank-tile.drag-source > * { visibility: hidden; }
+.bank-tile.drag-source > .bank-slot-mark { visibility: visible; }
+.bank-slot-mark { position: absolute; left: 24%; top: 24%; right: 24%; bottom: 24%; border-width: 1px; border-color: var(--gold-bright); }
+.bank-drag-ghost { position: absolute; left: 0; top: 0; }
+.bank-ghost-face {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center;
+    background-color: var(--panel-3); border-width: 2px; border-color: var(--gold);
 }
+.bank-ghost-face > .item-count { right: 4px; bottom: 1px; font-size: 13px; }
+.bank-ghost-shadow { position: absolute; left: -6px; right: -6px; bottom: -18px; height: 32px; opacity: 0.75; }
+.bank-ghost-glow { position: absolute; left: -36px; top: -36px; right: -36px; bottom: -36px; opacity: 0.5; -unity-background-image-tint-color: var(--gold-bright); }
+.bank-trail { position: absolute; left: 0; top: 0; width: 8px; height: 8px; rotate: 45deg; background-color: var(--gold-bright); }
 /* NEW (not looked at yet): a small gold tag over the top-left corner; "N new" on its tabs. */
 .item-new { display: none; position: absolute; left: -5px; top: -8px; font-size: 9px; padding: 0 4px; }
 .bank-tile.new > .item-new { display: flex; }

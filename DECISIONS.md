@@ -29,6 +29,11 @@ Entry format:
 - Why: not given; picked "Phones only" after an art efficiency audit and a side-by-side page. Phones are where memory is short, and the PC format showed the clearer flaws.
 - Rejected: compressing on PC too.
 
+## 2026-12-22: Bank item moves float (mockups/bank-move)
+- Decision: a dragged bank item lifts with a trail, the others slide aside to open its slot, and it lands with the Float animation (drifts down, soft ripple). No gold squares or sparks burst out when it lands.
+- Why: the owner asked for "a fancy animation for moving items in your bank", then: "i like float, but i dont want the yellow squares to burst out after it lands".
+- Rejected: Slam (crashes in, sparks) and Shatter (bursts into its pixels and rebuilds).
+
 ## 2026-12-22: Husbandry's scene in the farm strips' style (mockups/pen-strip)
 - Decision: the scene shows the open pen as paddocks with your animals living in them, a place per pen, and a plate per slot that says what the animal needs. Barn chores keep their scene.
 - Why: the owner asked for "a living plot strip for husbandry", then approved the mockup ("Build it in game").
