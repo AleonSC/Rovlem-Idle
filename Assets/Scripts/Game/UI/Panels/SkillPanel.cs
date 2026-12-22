@@ -224,12 +224,12 @@ namespace Lemrov.Unity.UI
             badge.style.borderBottomColor = color;
             badge.style.borderLeftColor = color;
             badge.Insert(0, Glow("tier-glow-ring"));
+            badge.Insert(2, Corners("tier-corners-badge")); // over the art, under the LV and name tags
             var nameRow = Ui.Div("framed-portrait-tag-row", "skill-badge-name-row");
             nameRow.pickingMode = PickingMode.Ignore;
             nameRow.Add(Banner.Tag(skill.Name.ToUpperInvariant(), "skill-badge-name"));
             badge.Add(nameRow);
             main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
-            AddCorners(badge);
             var col = Ui.Div("header-col");
             // The xp line: "412 / 1,358 XP · 946 to LV 13" (numbers in gold), then the dim "Next level in" estimate.
             var xpRow = Ui.Div("row", "skill-xp-row");
@@ -1313,12 +1313,16 @@ namespace Lemrov.Unity.UI
             Follow(target, halo, true, pad, tight ? 48 : 96); // the art is sliced at 24 (glow_tight) or 48 (glow_soft) a side
         }
 
-        /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain), on an
-        /// overlay over <paramref name="target"/>'s outer edge: the brackets sit on its border's corners (the target
-        /// itself places children inside its border, and the scene clips them).</summary>
-        static void AddCorners(VisualElement target)
+        /// <summary>Puts <see cref="Corners"/> over <paramref name="target"/>'s outer edge, beside it in its parent: the
+        /// scene clips its own children, and the brackets sit on its border.</summary>
+        static void AddCorners(VisualElement target) { Follow(target, Corners(), false, 0, 0); }
+
+        /// <summary>An overlay with the level-tier look's corner pieces (rivets in bronze, brackets in gold; hidden when
+        /// plain).</summary>
+        static VisualElement Corners(params string[] classes)
         {
-            var overlay = Ui.Div("tier-corners");
+            var overlay = Ui.Div(classes);
+            overlay.AddToClassList("tier-corners");
             overlay.pickingMode = PickingMode.Ignore;
             foreach (var c in new[] { "tl", "tr", "bl", "br" })
             {
@@ -1326,7 +1330,7 @@ namespace Lemrov.Unity.UI
                 k.pickingMode = PickingMode.Ignore;
                 overlay.Add(k);
             }
-            Follow(target, overlay, false, 0, 0);
+            return overlay;
         }
 
         /// <summary>Puts <paramref name="el"/> (absolute) beside <paramref name="target"/> in its parent, behind or in

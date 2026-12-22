@@ -203,6 +203,9 @@
 .buy-card {
     width: 168px; margin: 0 10px 10px 0; padding: 10px; align-items: stretch;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
+    /* The equipment slots' slight top-to-bottom gradient (cosmetics.uss .loadout-slot). */
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
 }
 .wood-plank.small.buy-card-plank { min-width: 0; align-self: stretch; }
 .buy-card-art { flex-direction: row; align-items: center; justify-content: center; margin-top: 8px; }

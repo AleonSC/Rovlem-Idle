@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Equipment box gradient on skill nodes
+- Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.
+- Why: the owner asked to "apply this to skill nodes" after picking it for the shop.
+- Rejected: none given.
+
+## 2026-12-22: Equipment box gradient in the shop (mockups/shop-gradient)
+- Decision: option B: the shop's item cards, section boxes and tabs all get the equipment slots' gradient, the section boxes a step darker. The Skills and Sell tabs' boxes and the Trading Post's shared cards follow.
+- Why: the owner asked for shop backgrounds with "the gradient like the equipment boxes", then picked B ("do b, merge after").
+- Rejected: A, the gradient on item cards only.
+
 ## 2026-12-22: Sailing's living light: no loop resets in the sky
 - Decision: the wide loops hold only the land and water (sky see-through, even in the storm), so the game's own clouds, sun and moon drift continuously on the day/night cycle; what stays in the loops rocks or wraps exactly once per loop. Portrait's clouds bob in place.
 - Why: the owner said "the clouds and sun reset, they should be on a day/night cycle".

@@ -372,7 +372,7 @@
 .skill-badge > .framed-portrait-tag-row { top: -12px; }
 /* The name tag on the bottom edge (more specific than the rule above, which puts tags on top). */
 .skill-badge > .framed-portrait-tag-row.skill-badge-name-row { top: auto; bottom: -12px; }
-/* The LV tag fits between the tier brackets' 12 px arms (gold tiers), so they never cut into it. */
+/* Small enough that the LV tag fits between the tier brackets' 12 px arms (gold tiers). */
 .skill-badge .gold-tag { padding: 1px 6px; font-size: 11px; letter-spacing: 1px; }
 .skill-header-main > .header-col { margin-left: 22px; }
 /* Both bars the same height, stacked, as wide as the row leaves beside the icon boxes. */
@@ -403,8 +403,10 @@
 .skill-tier { margin-left: 14px; padding: 2px 10px; }
 .skill-tier-text { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold); padding: 0; margin: 0; }
 .tier-gem { margin: 0 8px; }
-/* SkillPanel.AddCorners: an overlay on the badge's / scene's outer edge, so 0 is the border's outer corner. */
+/* SkillPanel.Corners: an overlay on the badge's / scene's outer edge, so 0 is the border's outer corner. The badge's is
+   its child, under the LV and name tags (-2 px = out over its border). */
 .tier-corners { position: absolute; }
+.tier-corners-badge { left: -2px; top: -2px; right: -2px; bottom: -2px; }
 .tier-corner { display: none; position: absolute; width: 5px; height: 5px; }
 .tier-corner-tl { left: 4px; top: 4px; }
 .tier-corner-tr { right: 4px; top: 4px; }
@@ -417,6 +419,8 @@
 
 .tier-bronze .skill-header .bar-xp { border-color: var(--tier-bronze-dark); }
 .tier-bronze .tier-corner { display: flex; background-color: var(--tier-bronze); }
+/* The badge's bottom rivets sit just above the name tag, which reaches about 9 px up into the frame. */
+.tier-bronze .tier-corners-badge > .tier-corner-bl, .tier-bronze .tier-corners-badge > .tier-corner-br { bottom: 12px; }
 
 .tier-gold .skill-header .h1 { color: var(--gold-bright); text-shadow: 0 0 8px var(--tier-gold-text-glow); }
 .tier-gold .skill-tier { border-color: var(--gold); }
@@ -602,10 +606,17 @@
 /* Node cards: banner cards (Banner.Card), dim gold edge, gold while active. Inside: the art well (skill-colour bottom
    edge; LV badge and "+ Queue" top-left, fold top-right, "◆ WORKING" bottom-right), then the centred name, the compact
    time / xp timer, Needs, Loot and the Proficiency bar. */
+/* The equipment slots' slight top-to-bottom gradient (cosmetics.uss .loadout-slot; the shop's cards have it too) on
+   node cards, farm plots and pens. The image covers the background colour, so states that light the card change the tint. */
+.node-card, .plot-card {
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
+}
+.node-card:hover, .node-card.active, .node-card.just-unlocked, .plot-card:hover { -unity-background-image-tint-color: var(--border); }
 .node-card {
     width: 212px; margin: 0 5px 12px 5px; padding: 0;
     overflow: hidden; border-color: var(--gold-dark); background-color: var(--panel);
-    transition-property: scale, translate, border-color, background-color, opacity;
+    transition-property: scale, translate, border-color, background-color, -unity-background-image-tint-color, opacity;
     transition-duration: 0.12s;
 }
 /* Hover lifts the card a little (touch has no hover to lift: see portrait.uss). */

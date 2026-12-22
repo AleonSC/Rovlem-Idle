@@ -164,6 +164,17 @@
 .shop-main { flex-shrink: 1; }
 .upgrade-body { padding-bottom: 20px; }
 
+/* The equipment slots' slight top-to-bottom gradient (cosmetics.uss .loadout-slot) on the shop's boxes: tiles and tabs
+   from --panel-3 (buy cards: banner.uss), the big boxes that hold them a step darker so the tiles stand out. */
+.shop-tile, .sell-tile {
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
+}
+.shop-section.banner-card, .shop-col, .sell-card, .sell-bar {
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-2);
+}
+
 /* Header: [icon frame, coins, gold rule ◆] [SHOP on a wooden plank] [◆ gold rule]; the plank stays centred. */
 /* The coins (GameScreen's twin counter) in a banner card: a big gold number. Not a button: no hover. */
 .shop-coin-slot { flex-shrink: 0; margin-left: 12px; padding: 8px 14px; flex-direction: row; align-items: center; }
@@ -179,7 +190,11 @@
 .app .btn.tab.shop-tab {
     width: 210px; flex-shrink: 1; flex-direction: row; align-items: center; justify-content: flex-start;
     margin: 0 10px 0 0; padding: 8px 14px; min-height: 52px; border-width: 1px; border-radius: 0;
-    background-image: none; background-color: var(--panel-2); border-color: var(--border); color: var(--text);
+    background-color: var(--panel-2); border-color: var(--border); color: var(--text);
+    /* The gradient; slices 0 undo a button cosmetic's 9-slice. */
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
+    -unity-slice-left: 0; -unity-slice-top: 0; -unity-slice-right: 0; -unity-slice-bottom: 0;
 }
 .app .btn.tab.shop-tab.last { margin-right: 0; }
 .app .btn.tab.shop-tab:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
