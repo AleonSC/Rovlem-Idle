@@ -1,0 +1,47 @@
+/* The game's own canvas: 1600 x 900 UI px at 16:9. The list is the 465 px the living-light shop leaves it. */
+.F .screen{width:1600px;height:900px}
+.F .content.lit{padding:20px 26px 0 25px}
+.F .lit>img.bg{left:12px;top:8px;width:1346px;height:814px;object-fit:cover;object-position:center bottom}
+.F .stabs{margin:28px 0 18px}.F .stab{width:210px}
+.chips{display:flex;justify-content:center;gap:6px;height:36px;margin-bottom:14px;flex-shrink:0}
+.ch{display:flex;align-items:center;gap:6px;height:34px;padding:0 8px;background:#26201b;border:1px solid #3e342b;font-size:12px;font-weight:700}
+.ch.on{border-color:#d9ad55;background:#312922;color:#f3cd75}.ch i{width:6px;height:6px;transform:rotate(45deg);background:#c2483f}
+.area{position:relative;height:465px;flex-shrink:0}
+/* A: every box is a card in a 3-row grid */
+.cols{display:flex;gap:14px;height:451px}
+.col3{position:relative;border:1px solid #8a6a2c;padding:5px;display:flex;flex-direction:column;min-width:0}
+.col3:before{content:'';position:absolute;inset:4px;border:1px solid #4a3d30;pointer-events:none}
+.col3:after{content:'';position:absolute;left:-9px;right:-9px;bottom:-13px;height:12px;background:linear-gradient(#d0905a 0 3px,#9a6236 3px 9px,#4a2a14 9px)}
+.chd{height:34px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 10px;background:#1d1814;border-bottom:1px solid #8a6a2c;font-size:13px;font-weight:700;letter-spacing:2px;color:#d9ad55}
+.chd .tag{margin-left:auto}
+.cg{flex:1;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;padding:9px 8px 8px}
+.k{position:relative;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #8a6a2c;padding:9px 11px 8px;min-width:0}
+.k.can{border-color:#d9ad55}.k.lock{border-color:#3e342b}
+.k .t1{display:flex;gap:11px;min-width:0}.k .well{width:56px;height:56px;border-width:2px;border-color:#d9ad55}.k .well>img{width:48px;height:48px}
+.k.lock .well,.k.own .well{border-color:#8a6a2c}.k.lock .well>img{opacity:.6}
+.lv{position:absolute;left:-7px;top:-7px;padding:0 4px;font-size:9px;font-weight:800;line-height:13px;background:#5a201c;border:1px solid #c2483f;color:#ffd9d4}
+.tx{flex:1;min-width:0}.nm3{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:700;line-height:17px;color:#efe3cc}.nm3 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k.can .nm3{color:#f3cd75}.nm3 em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#d9ad55;white-space:nowrap}
+.ds{font-size:11px;line-height:14px;color:#a8977e;margin-top:2px}
+.t2{display:flex;align-items:flex-end;gap:10px;height:36px}.t2 .lf{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:36px}
+.t2 .rib-s{flex-shrink:0;margin-right:4px}.X .t2 .rib-s button{letter-spacing:.6px}.t2 .why{font-size:11px;color:#a8977e;text-align:right;line-height:13px;align-self:center;max-width:110px}
+.t2 .tag{align-self:center}.t2 .why.far{max-width:none;flex-shrink:0}
+.mt{margin-top:1px;display:flex;align-items:center;gap:4px;font-size:11px;line-height:14px;white-space:nowrap}.mt img{width:14px;height:14px}.mt b.no{color:#e0685e}.mt b.ok{color:#79a85a}
+.pips{display:flex;gap:3px;margin-bottom:3px}.pp{position:relative;width:28px;height:28px;background:#0d0b09;border:1px solid #3e342b;display:flex;align-items:center;justify-content:center}.pp img{width:24px;height:24px;opacity:.45}
+.pp.o{border-color:#79a85a}.pp.o img,.pp.x img{opacity:1}.pp.x{border-color:#f3cd75;box-shadow:0 0 0 1px #f3cd75}
+.lvb{display:flex;align-items:center;gap:8px;height:20px;font-size:11px;font-weight:700;color:#f3cd75;white-space:nowrap}.lvb .bar{flex:1;height:8px}.lvb .bar i{background:#d9ad55}
+.newt{position:absolute;top:-8px;right:-5px;font-size:9px;padding:0 5px}
+.wide .t2 .why{max-width:200px}
+/* training gear: the shop's usual buy cards */
+.bcs{flex:1;display:flex;gap:10px;padding:14px 12px;align-items:flex-start}.bcs .buy{width:168px;height:214px;padding:10px}.bcs .buy .rib-s{width:150px!important;margin-top:auto}.X .bcs .plank{height:26px;padding:0}.X .bcs .plank span{font-size:11px;letter-spacing:.3px}
+/* B: tiles by group, the picked one's card at the right (as the Sell tab) */
+.split2{display:flex;gap:14px;height:451px}.lft{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sh3{position:relative;flex:1;border:1px solid #8a6a2c;padding:5px;display:flex;flex-direction:column}
+.sh3:after{content:'';position:absolute;left:-9px;right:-9px;bottom:-13px;height:12px;background:linear-gradient(#d0905a 0 3px,#9a6236 3px 9px,#4a2a14 9px)}
+.sh3 .chd{height:28px}.tr{flex:1;display:flex;gap:8px;padding:8px}
+.q{position:relative;flex:0 0 147px;border:1px solid #8a6a2c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;text-align:center;padding:0 4px}
+.q.lock{border-color:#3e342b}.q.lock img.i{opacity:.55}.q.on{border:2px solid #f3cd75;box-shadow:0 0 14px rgba(243,205,117,.4)}.q img.i{width:40px;height:40px}.q small{font-size:11px;color:#a8977e;font-weight:600}.q.can small{color:#f3cd75}
+.pk{width:350px;flex-shrink:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 20px 16px;border:1px solid #d9ad55}
+.pk:before{content:'';position:absolute;inset:4px;border:1px solid #4a3d30;pointer-events:none}
+.pk .big{display:flex;align-self:stretch;justify-content:space-between}.pk .pt{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#a8977e}
+.pk .pp{width:44px;height:44px}.pk .pp img{width:32px;height:32px}
+.gridshots{display:grid;grid-template-columns:1fr}

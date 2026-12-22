@@ -12,6 +12,17 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Shop Skills tab is shelves of tiles with a card (mockups/shop-skills-fit)
+- Decision: build option B: a shelf of small tiles per group (Upgrades, Crew, Gear) and the picked one's card at the right, like the Sell tab.
+- Why: the owner asked for a layout "so it doesnt have to scroll down", then picked B ("this one"); no reason given for B over A.
+- Rejected: A, a grid of same-size cards that keeps every Buy button on the page. Claude had suggested A, as B takes two clicks to buy.
+- Details (Claude's choice): it opens on the first thing you can buy, and training gear keeps its amounts (×1 to ×500) on the card. Upright phones keep the folding list.
+
+## 2026-12-22: Shop Supplies start folded
+- Decision: every header on the shop's Supplies tab starts collapsed.
+- Why: not given ("make supplies start with every header collapsed").
+- Details (Claude's choice): one you open stays open next time, like the game's other folds; open or closed choices from before are dropped, so everyone starts folded.
+
 ## 2026-12-22: Title screen and loading screen redrawn (mockups/menu-rework)
 - Decision: build the mockup: the title screen keeps its parts and places but shows more of the scene on one pixel size, and each slot shows its adventurer's place and skill; the loading screen is the city's gate at the time of day.
 - Why: the owner asked for "a visual rework of the existing main menu and loading screen that is mostly just a better looking version of what already exists", had the loading screen's gates redrawn to "look more like city gates from the outside instead", then approved it ("Build it in game").
