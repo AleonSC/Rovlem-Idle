@@ -30,6 +30,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 from .core import ART, hexc
 from .backdrop_kit import W
+from . import jobs
 from . import library
 
 FXDIR = os.path.join(ART, "BackdropFx")
@@ -106,6 +107,10 @@ def _grid(frames, cols):
     return s
 
 
+def _save_sheet(name, frames, cols):
+    _grid(frames, cols).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
+
+
 def _sites(sid, glints):
     """Up to TWINKLES specks spread over the middle of the scene (the edges fade out)."""
     rng = random.Random(sid + "_fx")
@@ -129,6 +134,7 @@ def build(fx):
     _strip([cart_frame(0), cart_frame(1)]).save(os.path.join(FXDIR, "minecart.png"))
     for n, frames in enumerate(library.book_strips()):
         _strip([_enhance(f) for f in frames]).save(os.path.join(FXDIR, "flybook_%d.png" % n))
+    sheets = {}  # name -> (frames, cols): a loop two scenes share is written once
     for sid, f in sorted(fx.items()):
         lines = ["# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/%s." % sid]
         lines += ["twinkle %d %d %s" % (x, y, _tint(c)) for x, y, c in _sites(sid, f.get("twinkles", []))]
@@ -140,7 +146,7 @@ def build(fx):
             lines.append("scene %d" % f["scene_w"] + (" %d" % f["scene_h"] if "scene_h" in f else ""))
         for name, x, y, fps, frames in f.get("loops", []):  # in drawing order
             cols = min(len(frames), MAX_TEX // frames[0].width)
-            _grid(frames, cols).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
+            sheets[name] = (frames, cols)
             lines.append("loop %s %d %d %d %d %d" % (name, x, y, fps, len(frames), cols))
         lines += ["light %s %s" % tuple(l) for l in f.get("lights", [])]
         if f.get("loops"):  # a cart on a whole-scene loop (Mining's living light) rolls in front of it
@@ -161,3 +167,4 @@ def build(fx):
                                                        " ".join(_tint(c) for c in e["colours"])))
         with open(os.path.join(FXDIR, sid + ".txt"), "w") as out:
             out.write("\n".join(lines) + "\n")
+    jobs.run([(_save_sheet, name) + sheet for name, sheet in sheets.items()])
