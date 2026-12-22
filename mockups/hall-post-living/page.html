@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Page sketch</title>
+<!-- The two pages (their own mockups, ../reaper-store and ../trading-post) over the living scenes.
+     #hall or #post-day / -dusk / -night / -dawn, then optionally the scene's strength: #post-night-60 -->
+<script>
+const [P, ...rest] = (location.hash.slice(1) || 'hall').split('-');
+const LOOK = rest.find(r => /[a-z]/.test(r)) || 'day', AT = +(rest.find(r => /^\d+$/.test(r)) || 60);
+const HERE = location.href.split('#')[0].replace(/[^/]*$/, ''), DIR = P == 'hall' ? '../reaper-store/' : '../trading-post/';
+document.write(`<base href="${DIR}"><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="extra.css">`);
+</script>
+<style>
+html,body{margin:0;padding:0;background:#12100e;overflow:hidden}
+.screen{position:absolute!important;left:0;top:0;transform-origin:0 0}
+.content{isolation:isolate}
+.scene{position:absolute;left:14px;right:14px;top:0;bottom:14px;z-index:-1;background:center bottom/cover no-repeat;image-rendering:pixelated;
+ -webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.content .bc{background:rgba(29,25,21,.70)!important;backdrop-filter:blur(7px)}
+.content .bc .bc,.content .plank{backdrop-filter:none}
+.content .bc .box{background:rgba(38,32,27,.72)}
+.content .bc>div[style*="background:#26201b"]{background:rgba(38,32,27,.8)!important}
+</style></head><body><div id="out"></div><script>
+document.write(`<script src="common.js"><\/script><script src="${P == 'hall' ? 'store.js' : 'tp.js'}"><\/script>`);
+</script><script>
+document.getElementById('out').innerHTML = S[0];
+const scene = document.createElement('div');
+scene.className = 'scene';
+scene.style.backgroundImage = `url(${HERE}${P == 'hall' ? 'hall' : 'post-' + LOOK}.gif)`;
+scene.style.opacity = AT / 100;
+document.querySelector('.content').prepend(scene);
+// as built since: no "not sold" tile
+document.querySelectorAll('.content .tag').forEach(t => /NOT SOLD/.test(t.textContent) && t.parentNode.remove());
+// as built: the columns and the stall end with their content, so the scene shows under them
+const right = document.querySelector('.content').lastElementChild.lastElementChild;
+if (P == 'hall') right.style.alignItems = 'flex-start', right.querySelectorAll('.bc').forEach(e => { if (/BOONS|PROTECTION|RELICS/.test(e.textContent)) e.style.flex = e.parentNode == right ? '1' : 'none'; });
+else right.style.alignSelf = 'flex-start';
+const fit = () => { document.querySelector('.screen').style.transform = `scale(${innerWidth / 1440})`; };
+addEventListener('resize', fit); fit();
+addEventListener('message', e => {
+  if (typeof e.data != 'object' || !e.data) return;
+  if (e.data.at != null) scene.style.opacity = e.data.at / 100;
+  if (/^(day|dusk|night|dawn)$/.test(e.data.look) && P == 'post') scene.style.backgroundImage = `url(${HERE}post-${e.data.look}.gif)`;
+});
+</script></body></html>
