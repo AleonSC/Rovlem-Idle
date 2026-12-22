@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Husbandry's barn chores are living strips (mockups/husbandry-chores)
+- Decision: build the mockup: a living place and a motion for each of the five chores, and a job that five goes finish (barrow, cart, basket, horse, sheep), as close up as the other scenes. The pens keep their own scene.
+- Why: the owner asked for the barn chores "in the new style", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Woodcutting's trees fit inside the bar (mockups/wood-strip/9-whole-trees.png)
 - Decision: the tree being cut is redrawn short enough to show whole in the animation bar. You stay at 3x in the middle, workers at 2x.
 - Why: the owner: "the woodcutting new style makes the trees far out of the animation bar at the top".

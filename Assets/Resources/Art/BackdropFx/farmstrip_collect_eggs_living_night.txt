@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_collect_eggs_living_night.
+scene 960 72
+loop farmstrip_collect_eggs_night 0 0 12 1 1
+loop farmstrip_collect_eggs_night_0 283 43 12 24 24
+loop farmstrip_collect_eggs_night_1 331 45 12 24 24
+loop farmstrip_collect_eggs_night_2 357 27 12 24 24
+loop farmstrip_collect_eggs_night_3 372 27 12 24 24
+loop farmstrip_collect_eggs_night_4 427 27 12 24 24
+loop farmstrip_collect_eggs_night_5 446 27 12 24 24
+loop farmstrip_collect_eggs_night_6 461 27 12 24 24
+loop farmstrip_collect_eggs_night_7 475 43 12 24 24
+loop farmstrip_collect_eggs_night_8 523 22 12 24 24
+loop farmstrip_collect_eggs_night_9 571 43 12 24 24
+loop farmstrip_collect_eggs_night_10 587 27 12 24 24
+loop farmstrip_collect_eggs_night_11 602 27 12 24 24
+loop farmstrip_collect_eggs_night_12 617 27 12 24 24
+loop farmstrip_collect_eggs_night_13 667 43 12 24 24

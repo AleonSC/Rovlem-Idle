@@ -12,7 +12,7 @@ namespace Lemrov.EditorTools
     {
         const string Folder = "Assets/Resources/Art/";
 
-        public override uint GetVersion() { return 8; }
+        public override uint GetVersion() { return 9; }
 
         /// <summary>The living light and combat style loops, which show at 20-45% strength: ASTC 4x4 takes a quarter of the
         /// memory (12 MB a sheet to 3) and its small colour shifts don't show there. Not the loops shown at full strength:
@@ -34,6 +34,7 @@ namespace Lemrov.EditorTools
             ti.mipmapEnabled = false;
             ti.alphaIsTransparency = true;
             ti.wrapMode = TextureWrapMode.Clamp;
+            ti.maxTextureSize = 4096; // Unity's default of 2048 would shrink the longest strips (a thief's mark: 2240 px) and blur them
             ti.npotScale = TextureImporterNPOTScale.None;
             if (DimmedLoop(assetPath))
                 foreach (var phone in new[] { "Android", "iPhone" }) // "iPhone" is Unity's name for iOS here

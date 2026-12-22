@@ -128,7 +128,7 @@ the rest) stay landscape-only.
   85% or more, and sleep at night. The plate under each shows its happiness and three small bars (fed, fun, clean), or FEED, PLAY or GROOM when a need is under 35%
   (click to do it), MAXED, + ANIMAL (click to choose one), or the level or coins that open the slot. At a harvest the produce pops up off each animal, and a baby
   shows in the nest. The character feeds (flings
-  grain from a pail), plays (flicks a feather wand) or grooms (brushes its side) to match the care picked, beside the animal; barn chores show the old barn scene.
+  grain from a pail), plays (flicks a feather wand) or grooms (brushes its side) to match the care picked, beside the animal; each barn chore has its own living place and motion, close up like Farming's chores (a stable yard, a hay barn, hen coops, a paddock, a sheepfold), and every fifth go finishes a job: the barrow or cart is full, the basket holds five eggs, the horse shines, the sheep is shorn.
   Behind the pens is the inside of a barn: cows at a hay rack, pigs in the mud, sheep, hens on a roost, all moving; hay
   lofts, the big door open on the yard (a dirt path, trees) and a ginger cat that dozes on one loft, crosses the shelf
   over the door to its bowl on the other (looks around, eats, licks a paw) and goes back; a swallow darts under the

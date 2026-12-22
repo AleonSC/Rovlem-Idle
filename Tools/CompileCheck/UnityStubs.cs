@@ -375,6 +375,7 @@ namespace UnityEditor
         public bool mipmapEnabled, alphaIsTransparency, isReadable;
         public UnityEngine.TextureWrapMode wrapMode;
         public TextureImporterNPOTScale npotScale;
+        public int maxTextureSize;
         public TextureImporterMipFilter mipmapFilter;
         public void SetPlatformTextureSettings(TextureImporterPlatformSettings platformSettings) { }
     }

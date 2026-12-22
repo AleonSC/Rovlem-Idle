@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arms, barn_poses, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -933,7 +933,9 @@ def target_clips(skill, node_id):
     if skill == "farming":
         return chore_poses.target_clips(node_id) if node_id in artgen.CHORES else plot_clips(node_id)
     if skill == "husbandry":
-        return chore_clips(node_id)
+        if node_id not in barn_poses.NODES:
+            return chore_clips(node_id)
+        return dict(chore_clips(node_id), burst=barn_poses.burst_clip(node_id, TREE_OFFSET))  # and "_job" (_skill_clips)
     if skill == "cartography":
         return desk_clips(node_id[len("draw_"):], magic=False) if node_id in MAP_TABLE else survey_clips(node_id)
     if skill == "devotion":
@@ -1422,7 +1424,7 @@ def ship_clips(node_id):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS, "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS)}  # the last two: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS)}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1434,10 +1436,9 @@ def scene_verbs(skill, nodes):
     return [SKILL_VERB[skill]] + sorted(set(NODE_VERBS[x] for x in nodes if x in NODE_VERBS)) + EXTRA_VERBS.get(skill, [])
 
 
-def hand_clips(who, verb):
-    """A farm chore done by hand (art/chore_poses.py): no tool, so no tiers."""
-    look = LOOKS[who]
-    cloth = hexc(look["cloth"])
+def bare_body(who):
+    """body(dy, kneel): the worker without arms, dy px lower."""
+    cloth = hexc(LOOKS[who]["cloth"])
 
     def body(dy, kneel):
         drop = forage_pose.KNEEL if kneel else 0
@@ -1448,6 +1449,13 @@ def hand_clips(who, verb):
             if kneel:
                 forage_pose.knee(c, who, cloth, dy / F)
         return render48(draw)
+    return body
+
+
+def hand_clips(who, verb):
+    """A farm chore done by hand (art/chore_poses.py): no tool, so no tiers."""
+    look = LOOKS[who]
+    cloth, body = hexc(look["cloth"]), bare_body(who)
     return {verb: [chore_poses.worker(verb, i, body, hexc(look["skin"]), cloth) for i in range(chore_poses.FRAMES)],
             verb + "_idle": [chore_poses.worker(verb, 0, body, hexc(look["skin"]), cloth, bob, True) for bob in (0, 1)]}
 
@@ -1462,6 +1470,12 @@ def player_clips(who="player", metal=None, verb="chop"):
         body = lambda dy: render48(player_pose(0, dy, who, None, "harvest", arm=False))
         pose = lambda f, bob=0, idle=False: fish_poses.worker(verb, f, body, hexc(look["skin"]), hexc(look["cloth"]), hexc(AXE_METALS[metal]), bob, idle)
         return {verb: [pose(f) for f in range(fish_poses.FRAMES)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in barn_poses.VERBS:  # strip mode's stablehand: only the pitchfork has tiers
+        if metal is not None and verb != barn_poses.FORK:
+            return {}
+        look, body = LOOKS[who], bare_body(who)
+        pose = lambda f, bob=0, idle=False: barn_poses.worker(verb, f, body, hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
+        return {verb: [pose(f) for f in range(barn_poses.HANDS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb in thief_poses.VERBS:  # strip mode's thief: the tools have no tiers
         if metal is not None:
             return {}
@@ -2772,6 +2786,9 @@ def _skill_clips(skill, nodes):
     """A skill's targets, ships and backgrounds. Returns the clips written."""
     names = [_save("%s_%s" % (node_id, name), frames) for node_id in nodes for name, frames in target_clips(skill, node_id).items()]
     names += [_save(name, frames) for node_id in nodes if node_id in SHIPS for name, frames in ship_clips(node_id).items()]
+    for node_id in nodes:
+        if node_id in barn_poses.NODES:  # a sheet, not a strip: five stages of a job
+            barn_poses.job(node_id).save(os.path.join(ANIM, node_id + "_job.png"))
     BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
     if skill in BAR_LIGHT:  # its window every half hour (WindowLight.cs cross-fades them)
         base = BAR_LIGHT[skill][1]()
