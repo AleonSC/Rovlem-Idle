@@ -5,7 +5,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     // The Cosmetics tab: every cosmetic sold for coins (CosmeticDef.Cost), one foldable section per slot (Frames,
-    // Backgrounds, Buttons, Cursors) with "3 / 15 owned". A card is its name on a plank, the Appearance page's live
+    // Backgrounds, Cursors, Outfits, Weapons) with "3 / 15 owned". A card is its name on a plank, the Appearance page's live
     // preview and one ribbon: Buy (which also puts it on), Equip once owned, or an EQUIPPED tag.
     // Free ones and the Reaper's Hall's aren't here: Appearance lists everything, and sends you here to buy.
     public sealed partial class ShopPanel : Panel
@@ -66,8 +66,9 @@ namespace Lemrov.Unity.UI
             {
                 case CosmeticSlot.Frame: return "The edges of every card and panel";
                 case CosmeticSlot.Background: return "The backdrop behind every page";
-                case CosmeticSlot.Button: return "How buttons look";
                 case CosmeticSlot.Cursor: return "Your mouse pointer: point at one to try it";
+                case CosmeticSlot.Outfit: return "What your character wears, in your own colours";
+                case CosmeticSlot.Weapon: return "What your character holds. Only a look: combat shows the gear you wear";
                 default: return "";
             }
         }
@@ -96,7 +97,11 @@ namespace Lemrov.Unity.UI
         void RefreshCosmetics()
         {
             var stamp = new Stamp().Add(game.State.Coins).Add((long)game.State.Cosmetics.Owned.Count);
-            foreach (var kv in cosmeticSections) stamp = stamp.Add(game.EquippedCosmetic(kv.Key).Id);
+            foreach (var kv in cosmeticSections)
+            {
+                var worn = game.EquippedCosmetic(kv.Key); // null: what a mastery outfit brings
+                stamp = stamp.Add(worn != null ? worn.Id : "");
+            }
             if (!stamp.Changed(ref cosmeticStamp)) return;
             foreach (var kv in cosmeticSections)
             {

@@ -83,31 +83,18 @@ namespace Lemrov
             Cosmetic(c, "frame_aurora", "Aurora Halo", CosmeticSlot.Frame, 400000, "A soft drifting haze of colour round the edges.");
             Cosmetic(c, "frame_gilded_trail", "Gilded Trail", CosmeticSlot.Frame, 300000, "The light trail in your theme's gold.");
             Cosmetic(c, "bg_plain", "Plain stone", CosmeticSlot.Background, 0, "A plain dark backdrop.", true);
-            Cosmetic(c, "bg_cobble", "Cobblestone", CosmeticSlot.Background, 75000, "Rounded stones. Quiet enough for every screen.");
-            Cosmetic(c, "bg_parchment", "Parchment Grain", CosmeticSlot.Background, 75000, "Warm grain like an old map.");
-            Cosmetic(c, "bg_planks", "Oak Planks", CosmeticSlot.Background, 75000, "Tavern floorboards.");
-            Cosmetic(c, "bg_scales", "Dragon Scales", CosmeticSlot.Background, 150000, "Overlapping green-black scales.");
-            Cosmetic(c, "bg_keep_wall", "Keep Wall", CosmeticSlot.Background, 75000, "Offset bricks and dark mortar.");
-            Cosmetic(c, "bg_leather", "Tooled Leather", CosmeticSlot.Background, 100000, "Diamond-quilted leather.");
-            Cosmetic(c, "bg_runes", "Rune Stone", CosmeticSlot.Background, 150000, "Faint gold runes carved into the stone.");
-            Cosmetic(c, "bg_embers", "Rising Embers", CosmeticSlot.Background, 250000, "Sparks drift up from a warm glow.");
-            Cosmetic(c, "bg_night_sky", "Night Sky", CosmeticSlot.Background, 250000, "Deep blue with twinkling stars.");
-            Cosmetic(c, "bg_synthwave", "Synthwave Grid", CosmeticSlot.Background, 300000, "A neon grid rolling toward the horizon.");
-            Cosmetic(c, "bg_hex", "Hex Mesh", CosmeticSlot.Background, 200000, "Cyan honeycomb with a slow glow sweep.");
-            Cosmetic(c, "bg_neon_rain", "Neon Rain", CosmeticSlot.Background, 250000, "Thin cyan streaks falling through the dark.");
-            Cosmetic(c, "button_classic", "Classic", CosmeticSlot.Button, 0, "Stone buttons, gold for the main one.", true);
-            Cosmetic(c, "button_gilded", "Gilded", CosmeticSlot.Button, 50000, "Polished gold with a raised edge.");
-            Cosmetic(c, "button_wax_seal", "Wax Seal", CosmeticSlot.Button, 75000, "Red sealing wax.");
-            Cosmetic(c, "button_stone", "Carved Stone", CosmeticSlot.Button, 50000, "Chunky stone blocks that sink when pressed.");
-            Cosmetic(c, "button_scroll", "Scroll", CosmeticSlot.Button, 75000, "Parchment with rolled ends and inked links.");
-            Cosmetic(c, "button_iron", "Riveted Iron", CosmeticSlot.Button, 75000, "Cold steel plates with four rivets.");
-            Cosmetic(c, "button_rune", "Rune Glow", CosmeticSlot.Button, 150000, "A slow violet arcane pulse.");
-            Cosmetic(c, "button_neon_outline", "Neon Outline", CosmeticSlot.Button, 150000, "Glowing cyan and pink tubes.");
-            Cosmetic(c, "button_neon_fill", "Neon Fill", CosmeticSlot.Button, 150000, "Solid magenta that hums with light.");
-            Cosmetic(c, "button_neon_trail", "Neon Trail", CosmeticSlot.Button, 200000, "Light runs round the edge of every button.");
-            Cosmetic(c, "button_glitch", "Glitch", CosmeticSlot.Button, 150000, "Split pink and cyan text that jitters now and then.");
-            Cosmetic(c, "button_pixel", "8-bit", CosmeticSlot.Button, 75000, "Chunky pixel blocks to match the sprites.");
-            Cosmetic(c, "button_shine", "Shine Sweep", CosmeticSlot.Button, 100000, "Gold with a glint that sweeps across.");
+            Cosmetic(c, "bg_cobble", "Cobblestone", CosmeticSlot.Background, 75000, "A cobbled street at night, warm lamp light on one side and the moon on the other.");
+            Cosmetic(c, "bg_parchment", "Parchment Grain", CosmeticSlot.Background, 75000, "An old map with burnt edges, its coasts and compass in faded ink.");
+            Cosmetic(c, "bg_planks", "Oak Planks", CosmeticSlot.Background, 75000, "Tavern floorboards by the hearth, moonlight falling through a window.");
+            Cosmetic(c, "bg_scales", "Dragon Scales", CosmeticSlot.Background, 150000, "Green-black scales, glowing at the edges with the fire beneath.");
+            Cosmetic(c, "bg_keep_wall", "Keep Wall", CosmeticSlot.Background, 75000, "A mossy castle wall lit by two flickering torches.");
+            Cosmetic(c, "bg_leather", "Tooled Leather", CosmeticSlot.Background, 100000, "Quilted leather with brass studs and a tooled border.");
+            Cosmetic(c, "bg_runes", "Rune Stone", CosmeticSlot.Background, 150000, "A rune circle carved in dark stone, gold light running round it.");
+            Cosmetic(c, "bg_embers", "Rising Embers", CosmeticSlot.Background, 250000, "Sparks drift up from cracked, glowing lava.");
+            Cosmetic(c, "bg_night_sky", "Night Sky", CosmeticSlot.Background, 250000, "Twinkling stars and the moon over snowy mountains.");
+            Cosmetic(c, "bg_synthwave", "Synthwave Grid", CosmeticSlot.Background, 300000, "A neon grid rolling toward a setting sun.");
+            Cosmetic(c, "bg_hex", "Hex Mesh", CosmeticSlot.Background, 200000, "Cyan honeycomb with cells that light up and a slow glow sweeping across.");
+            Cosmetic(c, "bg_neon_rain", "Neon Rain", CosmeticSlot.Background, 250000, "Rain over a neon city, its lights in the wet street.");
             Cosmetic(c, "cursor_system", "System pointer", CosmeticSlot.Cursor, 0, "Your computer's own pointer.", true);
             Cosmetic(c, "cursor_gilded_arrow", "Gilded Arrow", CosmeticSlot.Cursor, 50000, "The classic pointer in polished gold.");
             Cosmetic(c, "cursor_gauntlet", "Iron Gauntlet", CosmeticSlot.Cursor, 75000, "A plated fist with one finger out. Turns gold over buttons.");
@@ -121,6 +108,26 @@ namespace Lemrov
             Cosmetic(c, "cursor_crosshair", "Neon Crosshair", CosmeticSlot.Cursor, 150000, "A pink reticle that pulses on every click.");
             Cosmetic(c, "cursor_comet", "Comet", CosmeticSlot.Cursor, 200000, "A bright arrow that leaves a trail as it moves.");
             Cosmetic(c, "cursor_rune_ring", "Rune Ring", CosmeticSlot.Cursor, 200000, "A violet reticle with runes, slowly turning.");
+
+            // The character's outfits and look weapons: one per CharacterLooks entry, id = prefix + its id.
+            Cosmetic(c, "outfit_adventurer", "Adventurer", CosmeticSlot.Outfit, 0, "Tunic, helm and sturdy trousers.", true);
+            Cosmetic(c, "outfit_hooded", "Hooded", CosmeticSlot.Outfit, 75000, "A deep hood for quiet roads.");
+            Cosmetic(c, "outfit_robe", "Robe", CosmeticSlot.Outfit, 75000, "A long, plain scholar's robe.");
+            Cosmetic(c, "outfit_wizard", "Wizard", CosmeticSlot.Outfit, 150000, "Robe and tall pointed hat.");
+            Cosmetic(c, "outfit_knight", "Knight", CosmeticSlot.Outfit, 150000, "Full plate, gauntlets and all.");
+            Cosmetic(c, "outfit_pirate", "Pirate", CosmeticSlot.Outfit, 100000, "Dressed for the high seas.");
+            Cosmetic(c, "outfit_ranger", "Ranger", CosmeticSlot.Outfit, 100000, "Woodland gear, light on the feet.");
+            Cosmetic(c, "outfit_bandit", "Bandit", CosmeticSlot.Outfit, 75000, "Nobody saw your face.");
+            Cosmetic(c, CosmeticDef.OutfitPrefix + ReaperHall.HoodOutfit, "Gravecloth", CosmeticSlot.Outfit, 0, "Your face in shadow, two pale eyes. From the Reaper's Hall.").HallOnly = true;
+            Cosmetic(c, "outfit_circuit", "Circuit suit", CosmeticSlot.Outfit, 300000, "Dark armour with glowing seams, in a colour you pick.");
+            Cosmetic(c, "outfit_sentinel", "Grid sentinel", CosmeticSlot.Outfit, 300000, "Heavy armour lit from within, in a colour you pick.");
+            Cosmetic(c, "weapon_sword", "Sword & shield", CosmeticSlot.Weapon, 0, "The adventurer's pair. Only a look: combat shows the gear you wear.", true);
+            Cosmetic(c, "weapon_axe", "Axe", CosmeticSlot.Weapon, 50000, "A broad axe. Only a look: combat shows the gear you wear.");
+            Cosmetic(c, "weapon_spear", "Spear", CosmeticSlot.Weapon, 50000, "A long spear. Only a look: combat shows the gear you wear.");
+            Cosmetic(c, "weapon_staff", "Staff", CosmeticSlot.Weapon, 75000, "A mage's staff. Only a look: combat shows the gear you wear.");
+            Cosmetic(c, "weapon_bow", "Bow", CosmeticSlot.Weapon, 75000, "A hunter's bow. Only a look: combat shows the gear you wear.");
+            Cosmetic(c, "weapon_blade", "Blade", CosmeticSlot.Weapon, 250000, "A humming blade of light, in a colour you pick. Only a look: combat shows the gear you wear.");
+            Cosmetic(c, "weapon_none", "None", CosmeticSlot.Weapon, 0, "Empty hands.").Free = true;
         }
 
         /// <summary>

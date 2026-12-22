@@ -61,7 +61,8 @@ namespace Lemrov
     }
 
     /// <summary>
-    /// The character customizer's choices. Free and purely visual. The first option of each part is the
+    /// The character customizer's choices. Purely visual: colours are free, outfits and weapons are bought as cosmetics
+    /// (ContentDb.Shop.cs, one <see cref="CosmeticDef"/> each). The first option of each part is the
     /// default and matches the colours the art is drawn in (Tools/ArtGen anim.py LOOKS["player"]); the UI
     /// recolours the player's sprites from those (Game/UI/Fx/PlayerLook.cs). Ids are saved, so never rename one.
     /// </summary>
