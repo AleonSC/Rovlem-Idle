@@ -1,6 +1,6 @@
-# Herblore: a living strip (mockup, awaiting the owner's review)
+# Herblore: a living strip (approved and built: `art/brew_strip.py`, `art/brew_poses.py`, `WorkScene.cs`)
 
-Herblore's animation bar in the look of the farm, forest, mine, thieving and barn strips. Today it is one still cellar wall
+Herblore's animation bar in the look of the farm, forest, mine, thieving and barn strips. Before, it was one still cellar wall
 for all 14 potions, with a small cauldron.
 
 - **Six brewing places**, each following the time of day:
@@ -23,3 +23,4 @@ for all 14 potions, with a small cauldron.
 `1-before-after.png`, `2-every-place.png`, `3-full-crew.png`, `4-phone.png`, `5-every-potion.png` (each potion, herb to
 rack), `6-moving.gif` (sped up). "Today" is laid out from the game's art, not a game capture. Remake from the repo's root:
 `python3 mockups/herblore-strip/make.py` (`places.py` draws the places).
+Built with one change: hired workers go without a rack wherever the lanes don't all fit with one, not only on phones. `7-built.png` is the built art at WorkScene's numbers (`built.py`).
