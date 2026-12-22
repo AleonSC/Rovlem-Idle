@@ -298,8 +298,7 @@ namespace Lemrov.Unity.UI
             if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(nodeId, c);
         }
 
-        /// <summary>Sizes the worker and node in whole-pixel scale, as large as the stage around them allows (a tall tree's
-        /// crown may reach past it, as in the strip).</summary>
+        /// <summary>Sizes the worker and node in whole-pixel scale, as large as the stage around them allows.</summary>
         public void Size()
         {
             if (Figure.parent == null) return;
