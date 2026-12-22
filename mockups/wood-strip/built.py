@@ -88,16 +88,17 @@ def bar(w, tid, name, crew, look, t, OFF=17):
             al(tid + "_burst", int(since * 14), 22)
         pw = math.floor(min(104 if i == 0 else 72, step - 4))
         px, y = X + 32 * sc - pw // 2, floor - 4
-        d.rectangle((px, y, px + pw - 1, y + 19), fill=(13, 11, 9), outline=(217, 173, 85) if i == 0 else (138, 106, 44))
-        d.rectangle((px + 1, y + 1, px + 1 + int((pw - 3) * p), y + 18), fill=(110, 88, 45))
         loot = LOOT[tid]
-        ic, bare, tw = m.item(loot, 16), i == 0 and pw < 66, d.textlength("YOU", font=m.font(11)) if i == 0 else 0
-        gx = int(px + (pw - tw - (0 if bare else 16 if i else 20)) / 2)
-        if not bare:
-            im.paste(ic, (gx, y + 2), ic)
-            gx += 20
-        if i == 0:
-            d.text((gx, y + 3), "YOU", font=m.font(11), fill=(239, 227, 204))
+        if i:  # you have no plate
+            d.rectangle((px, y, px + pw - 1, y + 19), fill=(13, 11, 9), outline=(217, 173, 85) if i == 0 else (138, 106, 44))
+            d.rectangle((px + 1, y + 1, px + 1 + int((pw - 3) * p), y + 18), fill=(110, 88, 45))
+            ic, bare, tw = m.item(loot, 16), i == 0 and pw < 66, d.textlength("YOU", font=m.font(11)) if i == 0 else 0
+            gx = int(px + (pw - tw - (0 if bare else 16 if i else 20)) / 2)
+            if not bare:
+                im.paste(ic, (gx, y + 2), ic)
+                gx += 20
+            if i == 0:
+                d.text((gx, y + 3), "YOU", font=m.font(11), fill=(239, 227, 204))
         if cuts and since < 1:  # the "+n", up off the tree (portrait.uss .close-scene)
             k = 1 - (1 - min(1, since / .9)) ** 2
             top, left = 36 - 44 * k, X + 22 * sc + 20 + cuts % 3 * 14
@@ -120,7 +121,7 @@ def bar(w, tid, name, crew, look, t, OFF=17):
 if __name__ == "__main__":
     src = open("mockups/wood-strip/make.py").read()
     LOOT = dict(re.findall(r'"(tree_\w+)": \("[^"]+", "(\w+)"', src))
-    
+
     looks = ["day", "dawn", "day", "dusk", "dawn", "night", "day", "day", "dusk", "day", "night"]
     crew = [1, 3, 5, 1, 2, 5, 1, 3, 1, 5, 2]
     rows = [bar(1250, *t, c, l, 5 * SECS + .3 + i * 2.55) for i, (t, l, c) in enumerate(zip(TREES, looks, crew))]
@@ -130,4 +131,4 @@ if __name__ == "__main__":
         im.paste(r, (12, 12 + i * (r.height + 10)))
     for i, r in enumerate(ph):
         im.paste(r, (12 + i * (r.width + 40), 12 + 11 * (rows[0].height + 10)))
-    im.save("mockups/wood-strip/8-closer.png")
+    im.save("mockups/wood-strip/9-whole-trees.png")
