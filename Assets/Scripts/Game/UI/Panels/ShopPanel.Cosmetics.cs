@@ -34,10 +34,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Built once into <paramref name="body"/>: what is for sale never changes.</summary>
         void BuildCosmetics(VisualElement body)
         {
-            bool wasColumns = columns;
-            columns = false;
             groupBody = body;
-            currentGroup = null;
             foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
             {
                 if (slot == CosmeticSlot.Cursor && Device.TouchOnly) continue; // no pointer on phones and tablets
@@ -57,7 +54,6 @@ namespace Lemrov.Unity.UI
                 }
             }
             groupBody = null;
-            columns = wasColumns;
         }
 
         static string SlotHint(CosmeticSlot slot)

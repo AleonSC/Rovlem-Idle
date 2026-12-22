@@ -175,7 +175,7 @@ the rest) stay landscape-only.
   reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
   across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).
   **Shop**: the Spyglass is gear, not a tool upgrade: five tiers (Bronze 10, Iron 20, Steel 40, Duskite 60, Starsteel
-  80; the tools' coins and bars), sold in the Gear column and worn in the weapon slot of the Cartography gear set.
+  80; the tools' coins and bars), sold on the shop's Gear shelf and worn in the weapon slot of the Cartography gear set.
   Only the worn one counts: Bronze +10% speed and 3% fewer surveys to chart a tile, up to Starsteel +50% and 15%
   fewer. Buying a better one puts it straight on. Under Upgrades: Signal Flags (level 20, 5 levels, from 8K ×1.6:
   points of interest need 8% fewer surveys a level), Drafting Table (25, 10 levels, from 6K ×1.6: +2.5% a level that
@@ -305,7 +305,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 - **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Archery), The Stick You Found As A Kid (a wand, Sorcery), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
   drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
 - **Training supplies** (shop only; bought with coins, never made or dropped; consumables in the Supplies tab, gear in
-  its style's Gear column on the Skills tab): rations in the Hitpoints
+  its style's Gear shelf on the Skills tab): rations in the Hitpoints
   section (Hardtack, Trail Biscuit, Trail Ration, Field Ration, Soldier's Ration: heal 10/20/30/40/50, 2/4/6/8/10
   coins); Training Arrows (Archery, max hit +2, accuracy +2, 2 coins) and Training Glyphs (Sorcery, 2 coins), cast as
   Training Bolt (level 1, max hit +2, accuracy +2), both below the first crafted tier, so wooden arrows and Air Bolt win
@@ -496,8 +496,8 @@ Your character's outfit, weapon and colours change nothing but how you look (App
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
-The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
-Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
+The shop has four tabs: Supplies (a header per skill, folded until you open it), Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
+Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. On a wide screen a skill's page is three shelves of tiles, Upgrades, Crew and Gear, and the tile you pick shows in full on a card at the right with its Buy button; upright phones have a folding list. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
 Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
