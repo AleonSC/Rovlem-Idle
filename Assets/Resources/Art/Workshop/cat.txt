@@ -1,0 +1,16 @@
+# Made by Tools/ArtGen/art/workshop_cat.py: Crafting's cat (CraftingCat.cs).
+sheet 49 42 24 30 180 14
+clip walk 0 12
+clip stand 12 12
+clip sit 24 16
+clip front 40 16
+clip look 56 24
+clip sleep 80 16
+clip curl 96 8
+clip rise 104 7
+clip stretch 111 20
+clip sniff 131 18
+clip ready 149 9
+clip up 158 8
+clip down 166 8
+clip land 174 6
