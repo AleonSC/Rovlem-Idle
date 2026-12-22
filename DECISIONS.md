@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Foraging's scene in the farm strips' style (mockups/forage-strip)
+- Decision: Foraging's animation bar takes the same look: a living place per plant, a plant stripped bare over five picks that grows back, each pick tossed into the basket (which fills with the real item) and weeds thrown away past it. No plate under the player.
+- Why: the owner asked for "a living plot strip for foraging", then approved the mockup ("Build it in game"), knowing that five workers on a phone hide most of each other's plants.
+
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
 - Why: not given ("remove the "you" bar under the player in the animation bars").

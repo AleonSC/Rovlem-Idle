@@ -1,0 +1,9 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_mushroom_ring_living_dawn.
+scene 960 72
+loop farmstrip_mushroom_ring_dawn 0 0 6 1 1
+loop farmstrip_mushroom_ring_dawn_gust 0 0 2 8 2
+loop farmstrip_mushroom_ring_dawn_0 396 33 6 24 24
+loop farmstrip_mushroom_ring_dawn_1 576 33 6 24 24
+loop farmstrip_mushroom_ring_dawn_motes 0 10 6 24 6
+loop farmstrip_mushroom_ring_dawn_motes 320 10 6 24 6
+loop farmstrip_mushroom_ring_dawn_motes 640 10 6 24 6

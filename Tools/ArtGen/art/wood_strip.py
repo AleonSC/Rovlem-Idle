@@ -51,6 +51,8 @@ TREES = {
                                                            flower="e0c8ff c890f0", soil=(.72, .62, 1.0), wood=(226, 200, 240)),
 }
 
+KINDS = dict(TREES)  # what tree(), floor() and _leaves() draw: these, and Foraging's woods (forage_strip.py)
+
 # ---------------------------------------------------------------- a tree at any size
 
 CLUMPS = {
@@ -66,7 +68,7 @@ CLUMPS = {
 @lru_cache(None)
 def tree(tid, h, seed, tw):
     """(image, the trunk's middle x): the whole tree, h px tall, its trunk tw px wide at the base."""
-    t = TREES[tid]
+    t = KINDS[tid]
     r, shape, half = random.Random(seed * 31 + h), t["shape"], int(h * .5) + 3
     a = np.zeros((h + 2, half * 2 + 1, 4), np.uint8)
     base = h + 1
@@ -399,7 +401,7 @@ def layers(tid):
 @lru_cache(None)
 def floor(tid):
     """The forest floor the workers stand on: the farm's ground in this wood's colours, with its undergrowth."""
-    t = TREES[tid]
+    t = KINDS[tid]
     g = np.asarray(fs.GROUND).astype(float)
     lum = g[..., :3].mean(axis=2, keepdims=True)
     grass = (g[..., 1] >= g[..., 0])[..., None]
@@ -488,7 +490,7 @@ def _leaves(tid, look):
     """Falling leaves, a tile of the strip: 48 frames at 12 fps."""
     amb = fs.LOOKS[look][1]
     r, out = random.Random(tid + "fall"), []
-    spots = [(r.randrange(LEAF_W), r.random(), r.choice(TREES[tid]["fall"])) for _ in range(20)]
+    spots = [(r.randrange(LEAF_W), r.random(), r.choice(KINDS[tid]["fall"])) for _ in range(20)]
     for i in range(48):
         im = Image.new("RGBA", (LEAF_W, 66))
         for x, ph, c in spots:

@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_starbloom_glade_living_dusk.
+scene 960 72
+loop farmstrip_starbloom_glade_dusk 0 0 6 1 1
+loop farmstrip_starbloom_glade_dusk_gust 0 0 2 8 2
+loop farmstrip_starbloom_glade_dusk_0 9 3 6 24 24
+loop farmstrip_starbloom_glade_dusk_1 73 0 6 24 18
+loop farmstrip_starbloom_glade_dusk_2 196 0 6 24 15
+loop farmstrip_starbloom_glade_dusk_3 344 0 6 24 24
+loop farmstrip_starbloom_glade_dusk_4 391 0 6 24 12
+loop farmstrip_starbloom_glade_dusk_5 569 0 6 24 24
+loop farmstrip_starbloom_glade_dusk_6 615 5 6 24 24
+loop farmstrip_starbloom_glade_dusk_7 647 1 6 24 24
+loop farmstrip_starbloom_glade_dusk_8 683 1 6 24 24
+loop farmstrip_starbloom_glade_dusk_9 717 4 6 24 24
+loop farmstrip_starbloom_glade_dusk_10 759 0 6 24 10
+loop farmstrip_starbloom_glade_dusk_motes 0 10 6 24 6
+loop farmstrip_starbloom_glade_dusk_motes 320 10 6 24 6
+loop farmstrip_starbloom_glade_dusk_motes 640 10 6 24 6

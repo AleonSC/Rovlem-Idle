@@ -1,6 +1,6 @@
 # Foraging's animation bar in the strips' style
 
-Mockup, awaiting the owner. Every plant gets its own living place at 2x pixels that follows the time of day, like Woodcutting's and
+Approved 2026-12-22 and built (`7-built.png`: the built art at the game's own layout, `built.py`). Every plant gets its own living place at 2x pixels that follows the time of day, like Woodcutting's and
 Fishing's bars. You kneel at a proper plant: five picks strip it bare part by part, each tossed over the shoulder into the
 basket (which fills with the real item), then it grows back. A weed is thrown away past the basket. Hired workers have
 progress plates; you have none.

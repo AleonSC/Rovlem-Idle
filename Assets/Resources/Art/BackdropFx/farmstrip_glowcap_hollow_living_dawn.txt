@@ -1,0 +1,19 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_glowcap_hollow_living_dawn.
+scene 960 72
+loop farmstrip_glowcap_hollow_dawn 0 0 6 1 1
+loop farmstrip_glowcap_hollow_dawn_gust 0 32 2 8 2
+loop farmstrip_glowcap_hollow_dawn_0 0 3 6 24 13
+loop farmstrip_glowcap_hollow_dawn_1 164 45 6 24 24
+loop farmstrip_glowcap_hollow_dawn_2 195 10 6 24 24
+loop farmstrip_glowcap_hollow_dawn_3 232 1 6 24 24
+loop farmstrip_glowcap_hollow_dawn_4 266 2 6 24 18
+loop farmstrip_glowcap_hollow_dawn_5 389 0 6 24 13
+loop farmstrip_glowcap_hollow_dawn_6 577 45 6 24 24
+loop farmstrip_glowcap_hollow_dawn_7 601 3 6 24 24
+loop farmstrip_glowcap_hollow_dawn_8 674 4 6 24 24
+loop farmstrip_glowcap_hollow_dawn_9 704 12 6 24 24
+loop farmstrip_glowcap_hollow_dawn_10 756 1 6 24 12
+loop farmstrip_glowcap_hollow_dawn_11 944 37 6 24 24
+loop farmstrip_glowcap_hollow_dawn_motes 0 10 6 24 6
+loop farmstrip_glowcap_hollow_dawn_motes 320 10 6 24 6
+loop farmstrip_glowcap_hollow_dawn_motes 640 10 6 24 6

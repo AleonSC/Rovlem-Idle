@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
-    /// and Woodcutting's trees (<see cref="WorkScene"/>, each at its own place: art/farm_chores.py, art/wood_strip.py,
+    /// and of Woodcutting, Fishing and Foraging (<see cref="WorkScene"/>, each at its own place: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py,
     /// <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows

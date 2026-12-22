@@ -1,0 +1,30 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_marsh_herb_beds_living_day.
+scene 960 72
+loop farmstrip_marsh_herb_beds_day 0 0 6 1 1
+loop farmstrip_marsh_herb_beds_day_gust 0 8 2 8 2
+loop farmstrip_marsh_herb_beds_day_0 8 32 6 24 24
+loop farmstrip_marsh_herb_beds_day_1 31 33 6 24 24
+loop farmstrip_marsh_herb_beds_day_2 52 34 6 24 24
+loop farmstrip_marsh_herb_beds_day_3 93 33 6 24 24
+loop farmstrip_marsh_herb_beds_day_4 155 37 6 24 24
+loop farmstrip_marsh_herb_beds_day_5 184 33 6 24 24
+loop farmstrip_marsh_herb_beds_day_6 228 31 6 24 24
+loop farmstrip_marsh_herb_beds_day_7 243 32 6 24 24
+loop farmstrip_marsh_herb_beds_day_8 258 22 6 24 24
+loop farmstrip_marsh_herb_beds_day_9 327 33 6 24 24
+loop farmstrip_marsh_herb_beds_day_10 361 33 6 24 24
+loop farmstrip_marsh_herb_beds_day_11 400 38 6 24 24
+loop farmstrip_marsh_herb_beds_day_12 429 35 6 24 24
+loop farmstrip_marsh_herb_beds_day_13 453 33 6 24 24
+loop farmstrip_marsh_herb_beds_day_14 512 22 6 24 24
+loop farmstrip_marsh_herb_beds_day_15 577 32 6 24 24
+loop farmstrip_marsh_herb_beds_day_16 595 35 6 24 24
+loop farmstrip_marsh_herb_beds_day_17 614 33 6 24 24
+loop farmstrip_marsh_herb_beds_day_18 638 33 6 24 22
+loop farmstrip_marsh_herb_beds_day_19 743 42 6 24 24
+loop farmstrip_marsh_herb_beds_day_20 805 38 6 24 24
+loop farmstrip_marsh_herb_beds_day_21 823 37 6 24 24
+loop farmstrip_marsh_herb_beds_day_22 858 22 6 24 24
+loop farmstrip_marsh_herb_beds_day_motes 0 10 6 24 6
+loop farmstrip_marsh_herb_beds_day_motes 320 10 6 24 6
+loop farmstrip_marsh_herb_beds_day_motes 640 10 6 24 6
