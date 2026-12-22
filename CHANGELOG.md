@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- The title screen is redrawn: your adventurer works in a wider view of their place, with a tall sky, sunbeams, birds and grass in front, all at the time of day. Their card shows the place, skill and what they were doing, under a bigger wordmark, and the other adventurers' rows show theirs too
+- The loading screen is now the city gate from the road outside, at the time of day: towers, a portcullis, banners, guards and burning braziers, with the castle behind
 - Settings are rearranged into six tabs (General, Graphics, Sound, Alerts, Saves, Help), and every row says what it does without tapping it. The title screen has a gear for them too, so you can mute the game or import a save before opening a profile
 - New settings: Text size (Small, Normal, Large), a graphics Preset (Low, Normal, Full), Reduce motion, and Battery saver on phones. Proficiency, daily task and new area messages can each be turned off
 - Saves: on phones, Save to a file now hands the file to your phone (Drive, Downloads, a message to yourself), so it isn't lost with the game; the reminder to keep a copy only stops once you really have one. You can import a save by choosing its file on phones and Windows, not just by pasting a code

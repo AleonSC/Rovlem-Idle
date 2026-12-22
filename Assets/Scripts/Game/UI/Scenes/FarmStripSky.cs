@@ -21,7 +21,8 @@ namespace Lemrov.Unity.UI
         {
             /// <summary>The land's size (scene px), and which row of it the strip's sky starts at.</summary>
             public int LandW = SceneW, LandH = SceneH, SkyTop;
-            /// <summary>At least this many rows show, counted from the bottom (1: the width alone decides the scale).</summary>
+            /// <summary>At most this many rows show, counted from the bottom, so the picture reaches the top (more than any screen
+            /// has: the width alone decides the scale, and the tall sky goes on above the land).</summary>
             public int Rows = SceneH;
             /// <summary>How many rows higher the sun and moon climb, and where in the view (0..1) they set.</summary>
             public int Climb;
@@ -73,7 +74,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement[] sky = new VisualElement[2], stars = new VisualElement[2], light = new VisualElement[2], shade = new VisualElement[2];
         readonly VisualElement sun, sunHalo, moon, moonHalo;
         readonly VisualElement ground;
-        readonly View view; // null: the strip as drawn
+        readonly View view; // null: the strip as drawn. Its owner may change its rows and heights (an upright screen).
         readonly VisualElement[] highLight = new VisualElement[2], highShade = new VisualElement[2], moreStars, rays = new VisualElement[2];
         readonly AnimSprite birds;
         readonly Dictionary<string, KeyValuePair<VisualElement, LivingLooks>> lands = new Dictionary<string, KeyValuePair<VisualElement, LivingLooks>>();
@@ -181,6 +182,7 @@ namespace Lemrov.Unity.UI
 
         public void Tick(float dt)
         {
+            if (view != null && Settings.ReduceMotion) dt = 0f; // clouds, birds and rays stand still; the hour still passes
             float s, ox, oy;
             if (view == null) { if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return; }
             else if (!FitView(out s, out ox, out oy)) return;

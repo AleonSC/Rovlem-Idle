@@ -160,9 +160,9 @@ def _still(spec):
 def tops(fx):
     """Adds a "tops" entry to every land in fx that reaches its top row."""
     for sid, spec in fx.items():
-        if not sid.startswith("farmstrip_") or "_living_" not in sid or not spec.get("loops"):
+        place, _, look = sid[len("farmstrip_"):].rpartition("_living_")
+        if not sid.startswith("farmstrip_") or not place or not spec.get("loops"):  # (the farm's own plots have no place)
             continue
-        place, look = sid[len("farmstrip_"):].rsplit("_living_", 1)
         made = top_of(place, _still(spec)) if look in LOOKS else None
         if made:
             spec["tops"] = [("roof" if made[1] else "top", "top_" + place + "_" + look, X0, -UP, [Image.fromarray(made[0].astype(np.uint8), "RGBA")])]

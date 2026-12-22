@@ -16,3 +16,4 @@ loop farmstrip_starbloom_glade_dawn_10 759 0 6 24 10
 loop farmstrip_starbloom_glade_dawn_motes 0 10 6 24 6
 loop farmstrip_starbloom_glade_dawn_motes 320 10 6 24 6
 loop farmstrip_starbloom_glade_dawn_motes 640 10 6 24 6
+roof top_starbloom_glade_dawn 280 -48 1 1 1

@@ -7,3 +7,4 @@ loop farmstrip_silverbark_thicket_dusk_leaves 0 4 12 48 8
 loop farmstrip_silverbark_thicket_dusk_leaves 240 4 12 48 8
 loop farmstrip_silverbark_thicket_dusk_leaves 480 4 12 48 8
 loop farmstrip_silverbark_thicket_dusk_leaves 720 4 12 48 8
+roof top_silverbark_thicket_dusk 280 -48 1 1 1

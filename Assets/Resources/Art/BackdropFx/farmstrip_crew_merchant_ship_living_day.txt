@@ -11,3 +11,4 @@ slide farmstrip_crew_merchant_ship_day_mirror0_2 609 36 6 24 24 1.10
 loop farmstrip_crew_merchant_ship_day_front_0 321 19 6 24 24
 loop farmstrip_crew_merchant_ship_day_front_1 577 19 6 24 24
 loop farmstrip_crew_merchant_ship_day_front 0 0 6 1 1
+top top_crew_merchant_ship_day 280 -48 1 1 1

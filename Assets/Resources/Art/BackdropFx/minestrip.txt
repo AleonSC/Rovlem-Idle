@@ -24,6 +24,7 @@ loop minestrip_dust_1 426 12 12 24 19
 loop minestrip_dust_0 548 12 12 24 19
 loop minestrip_dust_1 674 12 12 24 19
 loop minestrip_dust_0 798 12 12 24 19
+roof top_mine 280 -48 1 1 1
 cart 56
 lamp 106 17
 lamp 230 17

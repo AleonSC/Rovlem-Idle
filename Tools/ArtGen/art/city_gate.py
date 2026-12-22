@@ -32,7 +32,7 @@ TOWN = {
 # Rows from the top, columns from the middle. floor: where the road starts. crown, tr, tower: a tower's top, half its width
 # and how far out it stands. grate: the portcullis's teeth. brazier: how far out they stand; reach: of their light.
 PLACES = {
-    False: dict(w=480, h=180, floor=150, wall=88, house=48, arch=60, rise=28, gate=62, tower=74, tr=25, crown=46, cone=32, bands=(80, 124), ring=110,
+    False: dict(w=480, h=180, floor=150, wall=88, house=48, arch=60, rise=28, gate=62, tower=74, tr=25, crown=46, cone=32, bands=(80, 124), ring=136,
                 grate=76, castle=27, roofs=((122, 18, 12, 0), (139, 16, 20, 1), (155, 20, 14, 0), (176, 18, 22, 1), (196, 22, 12, 0), (217, 18, 18, 1), (236, 20, 12, 0)),
                 slits=(), banner=(68, 42), ivy=46, bushes=((122, 7), (148, 9), (182, 7), (212, 10)), spread=1.5, brazier=80, reach=58, near=(86, 74)),
     True: dict(w=160, h=290, floor=225, wall=99, house=79, arch=103, rise=34, gate=50, tower=60, tr=22, crown=59, cone=38, bands=(169, 205), ring=183,

@@ -20,7 +20,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Lantern light on the crew and their rocks.</summary>
         public static readonly Color Tint = new Color(246 / 255f, 228 / 255f, 210 / 255f, 1f);
 
-        /// <summary>At least this many rows show, from the floor up (the title screen's view is taller than the wall; its roof is
+        /// <summary>At most this many rows show, from the floor up (the title screen's view is taller than the wall; its roof is
         /// "minestrip"'s own "roof" line).</summary>
         public int Rows;
         /// <summary>px to a scene px, as last drawn (0 before the first <see cref="Tick"/>).</summary>

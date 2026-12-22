@@ -1,6 +1,6 @@
 /* ---------------- Profile screen ---------------- */
-/* Full-screen backdrop (the activity scene or a brick wall), darkened on the left by a fade. Left column:
-   wordmark, save slots (the selected one is the adventurer's card). Right: the adventurer, large (ProfileScreen sizes them). */
+/* Full-screen backdrop (the activity's place or a brick wall), darkened on the left by a fade. Left column: wordmark, save
+   slots over their own places (the selected one is the adventurer's card). Right: the adventurer, large (MenuScene). */
 
 .profile-screen { background-color: var(--bg-deep); }
 /* No activity scene: ProfileScreen puts "wall" on this full-size layer, the keep doors' bricks, dark. */
@@ -9,21 +9,32 @@
     background-image: resource("Art/Ui/tile_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
     -unity-background-image-tint-color: var(--hero-wall-tint);
 }
-/* Activity scene: the skill's 128x48 work-scene strip, scaled to cover. The box sets its extent (portrait: the top
+/* Activity scene: a living place (MenuScene, on one pixel grid) or a skill's still work scene, scaled to cover. The box sets its extent (portrait: the top
    part); the layers inside fill it and bleed past the safe-area insets, so give heights to the box, not the layers. */
 .menu-scene-box { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .menu-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; display: none; }
 .scene-mode .menu-scene { display: flex; }
 /* The previous adventurer's scene over the new one while MenuFx fades it out on a switch (opacity 0 otherwise). */
 .menu-scene.menu-scene-old { display: flex; opacity: 0; }
-.menu-scrim {
-    position: absolute; left: 0; top: 0; bottom: 0; width: 72%;
-    background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
-    -unity-background-image-tint-color: var(--bg-deep);
+/* Dark behind the column: two fades over each other, so it holds for longer than one. Past the top and bottom insets. */
+.menu-scrim { position: absolute; left: 0; top: -60px; bottom: -60px; width: 1060px; }
+.menu-scrim-fade {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: resource("Art/Ui/fade_left");
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--menu-shade);
 }
+.menu-veil {
+    position: absolute; left: 0; right: 0; top: -60px; height: 270px; opacity: 0.8; display: none; background-image: resource("Art/Ui/fade_top");
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--menu-shade);
+}
+/* A living place only: grass close to the camera along the bottom (MenuScene sets its height and fades it in), and dark corners. */
+.menu-grass { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.menu-grass-strip { position: absolute; left: 0; right: 0; bottom: 0; }
+.menu-corners { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; display: none; }
+.scene-living .menu-corners { display: flex; }
 
-/* The adventurer: worker + node in scene mode, else the standing sprite on a glow. Feet sit on the scene's grass. */
-.hero-stage { position: absolute; left: 44%; right: 3%; top: 14%; bottom: 11%; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; }
+/* The adventurer: worker + node in scene mode, else the standing sprite on a glow. Their feet are on the scene's ground
+   (MenuScene sets the bottom in a living place). Its middle is where the scene's grass parts (menu_scene.py). */
+.hero-stage { position: absolute; left: 50%; width: 848px; margin-left: -116px; top: 14%; bottom: 13.9%; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; }
 /* Switch: gold diamonds that puff from the adventurer's feet as they land (MenuFx moves them from the centre). */
 .hero-dust { position: absolute; left: 50%; bottom: 4px; width: 10px; height: 10px; margin-left: -5px; rotate: 45deg; opacity: 0; background-color: var(--gold); }
 .hero-glow { position: absolute; left: 30%; right: 30%; bottom: 0; height: 36px; border-radius: 18px; background-color: var(--hero-glow); }
@@ -35,32 +46,14 @@
 .hero-sprite { width: 384px; height: 384px; }
 .no-profiles .hero-sprite { -unity-background-image-tint-color: var(--silhouette); }
 
-.profile-left { position: absolute; left: 0; top: 0; bottom: 0; width: 720px; padding: 56px 40px 56px 80px; }
-/* "LEMROV." wordmark: its seven 16 px glyphs (Art/Ui/title_glyph_<i>, as in title_wordmark) 1 art px apart, at 5x, 4x
-   narrow, 3x in portrait, 2x on short portrait screens. The sprites carry their own colours (they don't follow the
-   theme). Each glyph holds a copy tinted pale gold (.brand-glint) that MenuFx fades in for the glint. */
-.brand { align-items: flex-start; margin-bottom: 40px; flex-shrink: 0; }
-.brand-title { flex-direction: row; align-items: flex-start; }
-.brand-glyph { height: 80px; margin-right: 5px; flex-shrink: 0; }
-.brand-glyph.title-g6 { margin-right: 0; }
-.brand-glyph.title-g0 { width: 55px; }
-.brand-glyph.title-g1 { width: 55px; }
-.brand-glyph.title-g2 { width: 75px; }
-.brand-glyph.title-g3 { width: 65px; }
-.brand-glyph.title-g4 { width: 65px; }
-.brand-glyph.title-g5 { width: 65px; }
-.brand-glyph.title-g6 { width: 45px; }
-.title-g0 { background-image: resource("Art/Ui/title_glyph_0"); }
-.title-g1 { background-image: resource("Art/Ui/title_glyph_1"); }
-.title-g2 { background-image: resource("Art/Ui/title_glyph_2"); }
-.title-g3 { background-image: resource("Art/Ui/title_glyph_3"); }
-.title-g4 { background-image: resource("Art/Ui/title_glyph_4"); }
-.title-g5 { background-image: resource("Art/Ui/title_glyph_5"); }
-.title-g6 { background-image: resource("Art/Ui/title_glyph_6"); }
-.brand-glint {
-    position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0;
-    -unity-background-image-tint-color: var(--gold-pale);
+.profile-left { position: absolute; left: 0; top: 0; bottom: 0; width: 678px; padding: 44px 60px 40px 72px; }
+/* The wordmark (sizes: banner.uss "Wordmark") in a warm light, a crest of diamonds under it. */
+.brand { flex-shrink: 0; }
+.brand-halo {
+    position: absolute; left: -90px; right: -90px; top: -70px; height: 240px; background-image: resource("Art/Ui/glow_soft");
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--fire-warmth);
 }
+.brand-crest { margin-top: 14px; }
 /* MenuFx layers. Light rays: soft bars from the top right, tilted, over the backdrop and under the adventurer. */
 .menu-rays-slot { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
 .menu-rays { position: absolute; right: -180px; top: -240px; width: 1140px; height: 930px; rotate: 28deg; opacity: 0.5; }
@@ -72,78 +65,132 @@
 .menu-ray-1 { left: 33%; width: 5%; height: 87%; }
 .menu-ray-2 { left: 45%; width: 14%; height: 97%; }
 .menu-ray-3 { left: 67%; width: 6%; height: 77%; }
-/* Motes float up through the scene's right part (MenuFx moves them from the layer's top-left). */
+.scene-living .menu-rays-slot { display: none; } /* it has its own, from the sun */
+/* Motes float up through the scene's right part (MenuFx moves them from the layer's top-left). In a living place each is a
+   pixel of it: specks of light, sparks or fireflies (MenuScene.Motes). */
 .menu-motes { position: absolute; left: 42%; right: 0; top: 35%; bottom: 8%; }
 .menu-mote { position: absolute; left: 0; top: 0; width: 4px; height: 4px; opacity: 0; background-color: var(--gold-bright); }
 .menu-mote.mote-1 { width: 3px; height: 3px; background-color: var(--gold-pale); }
 .menu-mote.mote-2 { background-color: var(--gold); }
-/* Backdrop drift and the push-in on Continue scale about the adventurer. */
-.menu-bg, .menu-scene { transform-origin: 70% 75%; }
+.scene-living .menu-mote { width: 8px; height: 8px; }
+.sparks > .menu-mote { background-color: var(--flame-tip); }
+.sparks > .menu-mote.mote-1 { background-color: var(--gold-bright); }
+.sparks > .menu-mote.mote-2 { background-color: var(--flame); }
+.flies > .menu-mote { background-color: var(--mote-fly); }
+/* Backdrop drift, the settle on a switch and the push-in on Continue scale about the adventurer's feet. */
+.menu-bg, .menu-scene, .menu-grass { transform-origin: 69.3% 86%; }
 .hero-spacer { display: none; flex-shrink: 0; }
-.slots-scroll { flex-grow: 1; flex-shrink: 1; }
+/* The list clips: it reaches 12 px past the column on both sides for the card's corner diamonds. */
+.slots-scroll { flex-grow: 1; flex-shrink: 1; margin: 0 -12px; }
+.slots-scroll > .carousel-fade { -unity-background-image-tint-color: var(--menu-shade); }
+.slot-list { padding: 20px 12px 8px 12px; }
 .slot {
-    flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 12px; min-height: 68px;
-    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 0;
+    flex-direction: row; align-items: center; margin-bottom: 9px; padding: 6px 7px; min-height: 58px;
+    background-color: var(--menu-row); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
     transition-property: border-color, background-color; transition-duration: 0.15s;
 }
-.slot:hover { border-color: var(--gold-dark); }
-.slot.selected { border-color: var(--gold); border-left-width: 4px; background-color: var(--panel-active); }
-.slot.confirming { border-color: var(--danger); background-color: var(--danger-wash); }
 .slot-portrait {
-    width: 48px; height: 48px; margin-right: 14px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    width: 44px; height: 44px; margin-right: 13px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); background-image: resource("Art/Ui/glow_soft"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--menu-sepia); border-width: 1px; border-color: var(--gold);
 }
-.slot-sprite { width: 40px; height: 40px; }
-.slot-info { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.slot-new { background-color: var(--scrim-panel); border-color: var(--border); }
-.slot-new:hover { border-color: var(--border); }
+.slot-sprite { width: 32px; height: 32px; }
+.slot-info { flex-grow: 1; flex-shrink: 1; min-width: 0; flex-direction: row; }
+/* A new adventurer's name, and Begin. */
+.slot.slot-new { border-color: var(--gold); }
+.slot-new .slot-portrait { border-color: var(--gold-dark); }
 .slot-cancel { margin-left: 6px; }
-.slot-plus { font-size: 26px; color: var(--text-dim); -unity-text-align: middle-center; border-color: var(--border-light); }
+.slot-plus { font-size: 26px; color: var(--gold); -unity-text-align: middle-center; }
 .slot-new .name-field { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 0; }
-/* Another adventurer (click to select), in the hero card's style: framed portrait, the name on a small wooden plank,
-   a level tag on the right. */
-.slot.slot-row { min-height: 57px; padding: 6px 14px 6px 8px; background-color: var(--scrim-light); }
-.slot.slot-row:hover { border-color: var(--gold-dark); background-color: var(--scrim-panel); }
-.slot-row .slot-portrait { width: 44px; height: 44px; border-radius: 0; border-color: var(--gold-dark); }
-.slot-row .slot-sprite { width: 32px; height: 32px; }
-.slot-row:hover .slot-portrait { border-color: var(--gold); }
-.slot-row .slot-info { flex-direction: row; }
-.slot-row .gold-tag { margin-left: 10px; border-color: var(--gold-dark); color: var(--gold); }
-.slot-row:hover .gold-tag { border-color: var(--gold); color: var(--gold-bright); }
-/* The selected adventurer's slot grows into a banner card (Banner kit): a framed portrait jutting above the card with
-   the level tag on its top edge, the name on a plank, Continue as a ribbon, and a diamond trash button in the
-   top-right corner that turns the card into the hold-to-delete confirm. */
-.slot.slot-hero {
-    flex-direction: column; align-items: center; margin-top: 46px; padding: 0 22px 22px 22px;
-    border-width: 1px; border-color: var(--gold); background-color: var(--panel);
+.slot-new .btn { border-radius: 0; }
+
+/* An adventurer's place (PlaceStrip): the living strip's 72 rows at 2 px each, moved up so the ground shows; without one, the
+   keep's bricks. .place-dim and .place-side darken it (the strip's layers can't fade as one). */
+.place-strip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.place-view { position: absolute; left: 0; right: 0; top: -28px; height: 144px; }
+.place-strip.wall {
+    background-image: resource("Art/Ui/tile_keep_wall"); background-size: 64px 32px; background-repeat: repeat repeat;
+    -unity-background-image-tint-color: var(--hero-wall-tint);
 }
+.place-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--menu-shade); opacity: 0.3; transition-property: opacity; transition-duration: 0.15s; }
+.place-side {
+    position: absolute; top: 0; bottom: 0; background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--menu-shade);
+}
+.place-side.left { left: 0; }
+.place-side.right { right: 0; background-image: resource("Art/Ui/fade_right"); }
+
+/* Another adventurer (click to select), over their own place, which fades in to the right: framed portrait, the name on a small
+   wooden plank, their skill and a level tag. */
+.slot.slot-row { padding-right: 14px; overflow: hidden; }
+.slot.slot-row:hover { border-color: var(--gold-bright); }
+.row-place { position: absolute; right: 0; top: 0; bottom: 0; width: 400px; overflow: hidden; }
+.row-place > .place-side { width: 80%; -unity-background-image-tint-color: var(--menu-row); }
+.slot-row:hover .place-dim { opacity: 0.05; }
+.slot-skill { width: 32px; height: 32px; margin-left: 10px; flex-shrink: 0; }
+.slot-row .gold-tag { margin-left: 10px; border-color: var(--gold-dark); color: var(--gold); background-color: var(--bg-deep); }
+.slot-row:hover .gold-tag { border-color: var(--gold); color: var(--gold-bright); }
+/* The selected adventurer's slot grows into a banner card with a diamond on each corner (Banner kit): a band of their place
+   across the top, a framed portrait jutting above the card with the level tag on its top edge, the name on a plank, what
+   they're doing, Continue as a ribbon, and a diamond trash button in the top-right corner that turns the card into the
+   hold-to-delete confirm. */
+.slot.slot-hero {
+    flex-direction: column; align-items: center; margin-top: 50px; padding: 0 16px 18px 16px;
+    border-color: var(--gold); background-color: var(--panel);
+    background-image: resource("Art/Ui/fade_top"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--panel-2);
+}
+.slot.slot-hero.slot-top { margin-top: 34px; }
+.hero-band { position: absolute; left: 0; right: 0; top: 0; height: 108px; overflow: hidden; border-bottom-width: 2px; border-color: var(--gold-dark); }
+.hero-band .place-view { top: -24px; }
+.hero-band > .place-dim { opacity: 0.22; }
+.hero-band > .place-side { width: 32%; opacity: 0.6; }
 .slot.slot-hero:hover { border-color: var(--gold-bright); }
 /* Switch: the gold frame MenuFx grows from the picked row to the new card (placed and sized from code). */
 .slot.slot-ghost { position: absolute; margin: 0; padding: 0; min-height: 0; }
-.hero-portrait { margin-top: -31px; } /* the card's margin-top (46) = this jut + the tag's 14 px rise + 1, so the tag is not clipped */
-.hero-plank { min-width: 320px; margin: 14px 0 18px 0; }
-.hero-warning { font-size: 14px; -unity-font-style: bold; color: var(--danger-bright); margin: -8px 0 12px 0; }
-.hero-ribbon { width: 440px; height: 58px; }
-.btn.hero-continue { font-size: 20px; overflow: hidden; }
+/* The card's margin-top (34) and the list's padding (20) leave room for this jut + the tag's 14 px rise, so nothing is clipped. */
+.hero-portrait {
+    margin-top: -33px; background-image: resource("Art/Ui/glow_soft"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--menu-sepia);
+}
+.hero-portrait .gold-tag { background-color: var(--bg-deep); }
+.hero-plank { min-width: 360px; margin: -6px 0 0 0; }
+/* "── WOODCUTTING ◆ ROYAL OAK ──": the lines give way to a long name. */
+.hero-doing { flex-direction: row; align-items: center; justify-content: center; align-self: stretch; margin: 13px 0 14px 0; }
+.hero-doing > .kicker-line { width: 56px; flex-shrink: 1; }
+.hero-doing-icon { width: 24px; height: 24px; margin: 0 8px 0 12px; }
+.hero-doing-skill, .hero-doing-node { flex-shrink: 0; margin: 0; padding: 0; font-size: 12px; -unity-font-style: bold; letter-spacing: 2.5px; white-space: nowrap; color: var(--gold); }
+.hero-doing-node { margin-right: 10px; color: var(--text); }
+.hero-doing-gem { margin: 0 11px 0 9px; }
+.resting > .hero-plank { margin-bottom: 18px; }
+.hero-warning { height: 19px; font-size: 14px; -unity-font-style: bold; color: var(--danger-bright); margin: 15px 0; }
+.hero-ribbon { width: 460px; height: 62px; }
+.btn.hero-continue { font-size: 22px; letter-spacing: 6px; overflow: hidden; }
+/* A dark diamond on the cloth either side of the word. */
+.hero-continue-gem { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin-top: -4px; rotate: 45deg; background-color: var(--brand-shadow); }
+.hero-continue-gem.left { margin-left: -118px; }
+.hero-continue-gem.right { margin-left: 110px; }
 /* Switch: a pale flash over the new hero card that fades as it unfolds (MenuFx). */
 .slot-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; background-color: var(--gold-pale); }
 /* Continue shine: a pale streak MenuFx sweeps across the ribbon now and then (clipped by the button). */
 .ribbon-shine { position: absolute; left: 0; top: -12px; bottom: -12px; width: 34px; rotate: 20deg; background-color: var(--gold-pale); opacity: 0.45; }
 /* Trash: a small red diamond in the card's top-right corner. */
 .hero-delete {
-    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; rotate: 45deg;
+    position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; rotate: 45deg;
     align-items: center; justify-content: center; border-width: 1px; border-color: var(--danger); background-color: var(--danger-bg);
     transition-property: background-color, border-color; transition-duration: 0.15s;
 }
 .hero-delete:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
 .hero-delete-icon { width: 14px; height: 18px; rotate: -45deg; -unity-background-image-tint-color: var(--danger-bright); }
-.slot.slot-hero.confirming, .slot.slot-hero.confirming:hover { border-color: var(--danger); background-color: var(--danger-wash); }
+.slot.slot-hero.confirming, .slot.slot-hero.confirming:hover { border-color: var(--danger); background-color: var(--danger-wash); -unity-background-image-tint-color: var(--danger-wash); }
+.confirming > .banner-corner { background-color: var(--danger); }
+.confirming > .hero-band { border-color: var(--danger); }
+.confirming > .hero-band > .place-dim { opacity: 0.65; }
 .slot.slot-hero.confirming .framed-portrait, .slot.slot-hero.confirming .gold-tag { border-color: var(--danger); }
 .slot.slot-hero.confirming .gold-tag { color: var(--danger-bright); }
-.hold-keep { position: absolute; top: 10px; right: 10px; }
+.btn.hold-keep { position: absolute; top: 12px; right: 12px; border-radius: 0; background-color: var(--panel); }
 /* Hold-to-delete: a red Bar the height of Continue; the fill grows while held, the label sits on top. */
 .bar.hold-delete {
-    align-self: stretch; height: 50px; margin: 0; border-radius: 0; border-width: 1px; border-color: var(--danger);
+    width: 460px; max-width: 100%; height: 54px; margin: 0 0 8px 0; border-radius: 0; border-width: 1px; border-color: var(--danger);
     background-color: var(--danger-bg);
 }
 .bar.hold-delete > .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; height: auto; border-radius: 0; background-color: var(--danger); }
@@ -152,44 +199,43 @@
     font-size: 18px; -unity-font-style: bold; letter-spacing: 4px; color: var(--danger-text);
 }
 /* A free save place: "+" in a diamond between two fading gold lines, "NEW ADVENTURER". Lights up on hover. */
-.slot-empty {
-    justify-content: center; min-height: 57px; border-radius: 0; background-color: var(--scrim-light); border-color: var(--border);
-}
-.slot-empty:hover { border-color: var(--gold-dark); background-color: var(--scrim-panel); }
+.slot.slot-empty { justify-content: center; min-height: 46px; padding-top: 0; padding-bottom: 0; background-color: var(--menu-free); border-color: var(--border); }
+.slot.slot-empty:hover { border-color: var(--gold); background-color: var(--panel-active); }
+/* A gold tick on two of its corners. */
+.empty-tick { position: absolute; width: 9px; height: 9px; border-color: var(--gold); }
+.empty-tick.tl { left: -1px; top: -1px; border-left-width: 2px; border-top-width: 2px; }
+.empty-tick.br { right: -1px; bottom: -1px; border-right-width: 2px; border-bottom-width: 2px; }
 /* Lines fade out away from the diamond: fade_right is opaque at its right end, fade_left at its left. */
 .empty-line {
-    width: 70px; height: 1px; background-image: resource("Art/Ui/fade_right"); -unity-background-scale-mode: stretch-to-fill;
+    width: 90px; height: 1px; background-image: resource("Art/Ui/fade_right"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--gold-dark);
 }
 .empty-line.right { background-image: resource("Art/Ui/fade_left"); }
 .empty-diamond {
-    width: 20px; height: 20px; margin: 0 12px; rotate: 45deg; align-items: center; justify-content: center;
+    width: 18px; height: 18px; margin: 0 13px; rotate: 45deg; align-items: center; justify-content: center;
     border-width: 2px; border-color: var(--gold-dark);
     transition-property: border-color; transition-duration: 1.6s; transition-timing-function: ease-in-out;
 }
 /* MenuFx flips .pulse every 1.6 s; the transition makes it a slow glow. */
-.empty-diamond.pulse { border-color: var(--gold); }
-.slot-empty-plus { rotate: -45deg; font-size: 15px; -unity-font-style: bold; color: var(--gold); -unity-text-align: middle-center; padding: 0; margin: 0; }
-.empty-label { margin-right: 12px; font-size: 12px; -unity-font-style: bold; letter-spacing: 2.5px; color: var(--text-dim); }
+.empty-diamond.pulse { border-color: var(--gold-bright); }
+.slot-empty-plus { rotate: -45deg; font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); -unity-text-align: middle-center; padding: 0; margin: 0; }
+.empty-label { margin-right: 13px; font-size: 12px; -unity-font-style: bold; letter-spacing: 3px; color: var(--text-dim); }
 .slot-empty:hover .empty-diamond { background-color: var(--gold-dark); }
 .slot-empty:hover .slot-empty-plus { color: var(--on-gold); }
 .slot-empty:hover .empty-label { color: var(--gold-bright); }
 /* Narrow landscape (4:3, 5:4; UiRoot sets .narrow): a slimmer column and wordmark. */
-.narrow .profile-left { width: 540px; padding: 40px 28px 40px 40px; }
-.narrow .brand-glyph { height: 64px; margin-right: 4px; }
-.narrow .brand-glyph.title-g6 { margin-right: 0; }
-.narrow .brand-glyph.title-g0 { width: 44px; }
-.narrow .brand-glyph.title-g1 { width: 44px; }
-.narrow .brand-glyph.title-g2 { width: 60px; }
-.narrow .brand-glyph.title-g3 { width: 52px; }
-.narrow .brand-glyph.title-g4 { width: 52px; }
-.narrow .brand-glyph.title-g5 { width: 52px; }
-.narrow .brand-glyph.title-g6 { width: 36px; }
-.narrow .hero-stage { left: 48%; }
+.narrow .profile-left { width: 552px; padding: 40px 40px 36px 40px; }
+.narrow .menu-scrim { width: 880px; }
+.narrow .hero-stage { width: 590px; margin-left: -50px; }
 
 /* Top right of the title screen: the settings gear (SettingsPopup) and Changelog (ChangelogPopup: CHANGELOG.md by date). */
-.title-corner { position: absolute; top: 20px; right: 24px; flex-direction: row; align-items: center; }
-.title-settings { height: 28px; margin-right: 8px; background-color: var(--panel-3); }
+.title-corner { position: absolute; top: 24px; right: 28px; flex-direction: row; align-items: center; }
+.title-corner > .btn { height: 34px; margin: 0 0 0 8px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel); }
+.title-corner > .btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.title-corner > .btn.title-settings { width: 40px; }
+.title-corner > .btn.title-log { padding: 0 16px 0 32px; letter-spacing: 1.5px; }
+.title-log:hover { color: var(--gold-bright); }
+.title-log-gem { position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin: -4px 0 0 0; }
 .title-settings .btn-icon-img, .title-settings:hover .btn-icon-img { width: 20px; height: 20px; -unity-background-image-tint-color: rgb(255, 255, 255); }
 .popup.changelog-popup { width: 720px; max-width: 96%; max-height: 86%; }
 .changelog-date { margin-top: 14px; }

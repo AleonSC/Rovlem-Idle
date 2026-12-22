@@ -25,3 +25,4 @@ loop farmstrip_crew_fishing_boat_dusk_front_0 325 19 6 24 24
 loop farmstrip_crew_fishing_boat_dusk_front_1 415 37 6 24 24
 loop farmstrip_crew_fishing_boat_dusk_front_2 559 37 6 24 24
 loop farmstrip_crew_fishing_boat_dusk_front 0 0 6 1 1
+top top_crew_fishing_boat_dusk 280 -48 1 1 1

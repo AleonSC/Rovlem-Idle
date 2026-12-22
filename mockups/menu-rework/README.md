@@ -2,7 +2,9 @@
 
 Asked 2026-12-22: "mockup a visual rework of the existing main menu and loading screen that is mostly just a better
 looking version of what already exists". Then: "make the 'lemrov' gates look more like city gates from the outside instead".
-Not approved yet; nothing in the game has changed.
+Approved and built the same day ("Build it in game": `ProfileScreen`, `MenuScene`, `PlaceStrip`, `CityGate`; README "Title screen").
+Built differently: the plank and ribbon are the newer ones (`mockups/plank-ribbon`), the settings gear (`mockups/settings-layout`) sits by
+Changelog, no haze, and the door's rings hang under the bar instead of behind it.
 
 - `1-menu.png`, `2-loading.png`, `3-phone.png`: today and new. `4-more.png`: other adventurers, hours, deleting. `5-loading-hours.png`: the gate
   at each hour.
