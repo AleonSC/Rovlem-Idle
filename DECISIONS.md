@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Crafting's scene is one living workshop (mockups/craft-strip)
+- Decision: build the mockup: one workshop for every recipe, following the time of day, where only the bench work changes (wood, jewellery, leather, cloth, clay, glass). The piece takes shape on the bench and hops into a crate. As close up as the other scenes.
+- Why: the owner: "since its just crafting it can be in a single workshop and not need many area changes, if any", then approved the mockup ("build it and merge").
+
 ## 2026-12-22: Workers and foremen get the floating hands too
 - Decision: the hired workers, the foreman and the First Mate lose their arms for the player's big floating hands, bare. Townsfolk keep their look.
 - Why: not given ("rework the foremen and workers to have the same type of hands"). Replaces "workers keep their look for now" in the floating hands entry below.

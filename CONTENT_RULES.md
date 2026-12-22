@@ -249,6 +249,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       there. The panel orders headers by their first node and lists each group by level.
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
+- [ ] Crafting recipe: its work scene is made from the item's sprite. If it isn't carved from wood, name its kind of bench work in
+      both `ContentDb.CraftVerb` and `kind()` (`Tools/ArtGen/art/craft_bench.py`; a core test checks the art is there).
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
       each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
       For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`).

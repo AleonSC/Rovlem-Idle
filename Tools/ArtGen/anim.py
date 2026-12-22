@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arms, barn_poses, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arms, barn_poses, care_poses, chore_poses, craft_bench, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -918,7 +918,8 @@ def target_clips(skill, node_id):
     if skill == "cooking":  # the cast-iron range (art/pantry.py)
         return pantry.range_clips(frame)
     if skill == "crafting":
-        return bench_clips(CRAFT_SHOW.get(node_id, node_id[len("craft_"):]))
+        item = CRAFT_SHOW.get(node_id, node_id[len("craft_"):])
+        return dict(bench_clips(item), **craft_bench.node_clips(node_id, item_small(item, 32)))  # small (the fallback), and the work scene's
     if skill == "fletching":
         return bench_clips(node_id[len("fletch_"):])
     if skill == "inscription":
@@ -1409,7 +1410,7 @@ def ship_clips(node_id):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS)}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1468,6 +1469,12 @@ def player_clips(who="player", metal=None, verb="chop"):
         body = render48(player_pose(0, 0, who, None, "harvest", arm=False))
         pose = lambda f, bob=0, idle=False: thief_poses.worker(verb, f, body, hexc(look["skin"]), bob, idle)
         return {verb: [pose(f) for f in range(thief_poses.FRAMES)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in craft_bench.VERBS:  # strip mode's crafter: the knife, hammer and awl have tiers
+        if metal is not None and verb[len("craft_"):] not in craft_bench.TIERED:
+            return {}
+        body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
+        pose = lambda f, bob=0, idle=False: craft_bench.worker(verb, f, body, LOOKS[who], hexc(AXE_METALS[metal]), render48, bob, idle)
+        return {verb: [pose(f) for f in range(craft_bench.STEPS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb == "steer":
         return steer_clips(who, metal)
     if verb == "forage":  # kneeling at the plant, a basket on the back (art/forage_pose.py)
@@ -1830,7 +1837,7 @@ def build_outfits():
     """Each outfit but the default redraws the player's clips into Art/Outfits/<id>/Anim; every outfit draws its portrait
     per look weapon into Art/Outfits/<id>/Characters/player[_<weapon>] (art/outfit_art.py, art/look_weapons.py)."""
     import shutil
-    clash = outfit_art.check(look_weapons.PAL)
+    clash = outfit_art.check(dict(look_weapons.PAL, **craft_bench.FIXED))
     assert not clash, "fixed colours the customizer would recolour: %s" % clash
     if os.path.isdir(OUTFITS):
         shutil.rmtree(OUTFITS)
