@@ -556,7 +556,7 @@ namespace Lemrov.Unity.UI
                 bool front = strip != null || WorkerInFront.Contains(v);
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
                 l.Tree.style.marginLeft = front ? at : at - px;
-                l.Worker.style.marginLeft = front ? -(at + treeWide) : 0;
+                l.Worker.style.marginLeft = front && !sails ? -(at + treeWide) : 0; // aboard a boat the target is hidden (SyncBoats): nothing to pull back over
                 l.Worker.pickingMode = front ? PickingMode.Ignore : PickingMode.Position; // the rock keeps its hover card
                 if (strip != null && node.Theft != null)
                 {
