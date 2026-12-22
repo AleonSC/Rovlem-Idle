@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Sailing's living light: no loop resets in the sky
+- Decision: the wide loops hold only the land and water (sky see-through, even in the storm), so the game's own clouds, sun and moon drift continuously on the day/night cycle; what stays in the loops rocks or wraps exactly once per loop. Portrait's clouds bob in place.
+- Why: the owner said "the clouds and sun reset, they should be on a day/night cycle".
+- Rejected: none given.
+
 ## 2026-12-22: Herblore's living backdrop sits lower
 - Decision: the wide cellar's floor, hearth, cauldron, shelves, table and window move down 8-12 px, so the room reaches closer to the bottom of the panel; the hanging herbs stay at the top.
 - Why: the owner asked to "stretch herblore background vertically so it reaches closer to the bottom" (a dark floor band showed under it).
