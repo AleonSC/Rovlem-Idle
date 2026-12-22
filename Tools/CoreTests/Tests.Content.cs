@@ -289,15 +289,17 @@ static partial class Tests
             {
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
-                Check(File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
+                bool page = id == "daily"; // the Daily tasks page (living_daily.py): solid cards, no still scene, so no blurs
+                Check(page || File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
                 foreach (var look in new[] { "night", "dawn", "dusk" })
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + ".txt")) missing.Add("BackdropFx/" + id + "_living_" + look + ".txt");
-                if (!File.Exists(art + "LivingBackdrops/" + id + "_blur.png")) missing.Add("LivingBackdrops/" + id + "_blur.png");
+                if (!page && !File.Exists(art + "LivingBackdrops/" + id + "_blur.png")) missing.Add("LivingBackdrops/" + id + "_blur.png");
                 // ...and the upright set for portrait (living_tall.py), with its blur.
                 foreach (var look in new[] { "night", "dawn", "day", "dusk" })
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/" + id + "_living_" + look + "_portrait.txt");
-                if (!File.Exists(art + "LivingBackdrops/" + id + "_tall_blur.png")) missing.Add("LivingBackdrops/" + id + "_tall_blur.png");
+                if (!page && !File.Exists(art + "LivingBackdrops/" + id + "_tall_blur.png")) missing.Add("LivingBackdrops/" + id + "_tall_blur.png");
             }
+        Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
         // Sailing's scenes in living light (living_sailing.py): every scene at every look, and portrait's per look.
         if (File.Exists(art + "BackdropFx/sailing_living_moored_day.txt"))
         {

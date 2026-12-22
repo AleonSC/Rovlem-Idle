@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Living light backdrops now include the Daily tasks page: your tasks hang on the adventurers' guild notice board, with a tall window showing the time of day, a coat rack with a swaying cloak, scarf and satchel, and a clerk's desk with a sleeping cat, flickering candles, an hourglass and a quill that writes by itself; portrait too
 - Daily tasks: login streaks and their bonus are gone, so tasks always pay their base coins; the page is simpler, with the time until new tasks right under the title
 - Devotion's statues are more detailed (faces, hands, folded robes, finer crowns, weapons and props), and living light backdrops now include Devotion: your patron's temple lit by a shaft of their light and flickering braziers, with drifting dust, swaying hangings and each god's own touches; portrait too
 - Sailing's living light: the sun and moon cross the sky again (behind the clouds and the shore), with their glittering path on the water following them

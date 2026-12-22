@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/daily_living_day.
+scene 480 270
+loop living_daily_day_0 0 0 12 48 8
+loop living_daily_day_1 240 0 12 48 8

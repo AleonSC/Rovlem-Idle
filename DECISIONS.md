@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Daily tasks page in living light, the guild hall (mockups/daily-living)
+- Decision: with living light backdrops on, the page shows the adventurers' guild hall at full strength, the tasks on its notice board, a loop per time of day. A coat rack stands where the mockup first had a grandfather clock, and it and the barrel stand on a floor.
+- Why: the owner asked for the background, then "can you make the barrel and clock look like theyre on the floor" and "turn the clock into a coatraock", then approved ("Build the background", "merge after").
+- Rejected: the grandfather clock.
+
 ## 2026-12-22: Daily tasks lose the login streak
 - Decision: login streaks are removed from the game, page and rules; tasks and the all-three bonus always pay the base coins. The page drops "Three new tasks every day" and the footer note; only the "New tasks in ..." timer stays, moved under the header.
 - Why: not given (comments on the mockup: "remove the daily streak thing in general", then "Keep the base reward").

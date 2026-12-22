@@ -9,7 +9,9 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Daily tasks page (sidebar → Activity): a banner head with the time until new tasks under it, then today's three tasks as dim banner cards (well icon, bar, progress and reward; Claim is a ribbon once
     /// ready, a dim button until then, "Done" once claimed), then the bonus for finishing all three.
-    /// Rules are in <see cref="Dailies"/>.
+    /// Rules are in <see cref="Dailies"/>. With Settings.LivingBackdrops on, the adventurers' guild hall in living light
+    /// shows behind it (Tools/ArtGen living_daily.py, "daily_living_&lt;look&gt;", upright in portrait), the cards on its
+    /// notice board; otherwise the page is plain.
     /// </summary>
     public sealed class DailyPanel : Panel
     {
@@ -22,6 +24,10 @@ namespace Lemrov.Unity.UI
         int builtDay = -2;
         long stamp;
         float nextCheck;
+        /// <summary>The guild hall's layer, and its loops (wide, tall), each made the first time it shows.</summary>
+        readonly VisualElement hall, hallWide, hallTall;
+        LivingLooks wideLooks, tallLooks;
+        bool portrait, wideTried, tallTried;
 
         sealed class Row
         {
@@ -36,9 +42,19 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
+            hall = Ui.Div("daily-hall");
+            hall.pickingMode = PickingMode.Ignore;
+            hallWide = Ui.Div("living-look");
+            hallWide.pickingMode = PickingMode.Ignore;
+            hallTall = Ui.Div("living-look");
+            hallTall.pickingMode = PickingMode.Ignore;
+            hall.Add(hallWide);
+            hall.Add(hallTall);
+            Ui.Show(hall, false);
+            Root.Add(hall); // first, so everything else is over it
             VisualElement titleRow, col;
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("daily"), 0, "Daily tasks"), "Daily tasks", out titleRow, out col));
-            resetText = Ui.Text("", "dim", "small");
+            resetText = Ui.Text("", "dim", "small", "daily-reset");
             col.Add(resetText);
             var scroll = new Carousel("panel-scroll");
             var body = Ui.Div("daily-body");
@@ -59,8 +75,29 @@ namespace Lemrov.Unity.UI
 
         public override void OnShow() { builtDay = -2; stamp = 0; nextCheck = 0; Refresh(); }
 
+        public override void SetPortrait(bool p) { portrait = p; }
+
+        /// <summary>Per frame: shows and plays the guild hall while its setting is on. Only the shown one of wide and tall
+        /// is built and animates, so with the setting off (the default) none of its textures load.</summary>
+        void RefreshHall()
+        {
+            bool on = Settings.LivingBackdrops && Settings.SkillBackdrops;
+            if (on && !portrait && !wideTried) { wideTried = true; wideLooks = LivingLooks.For(hallWide, "daily"); }
+            if (on && portrait && !tallTried) { tallTried = true; tallLooks = LivingLooks.For(hallTall, "daily", "_portrait"); }
+            var looks = portrait ? tallLooks : wideLooks;
+            on = on && looks != null;
+            Ui.Show(hall, on);
+            Root.EnableInClassList("daily-living", on);
+            if (!on) return;
+            Ui.Show(hallWide, !portrait);
+            Ui.Show(hallTall, portrait);
+            try { looks.Tick(Time.unscaledDeltaTime); }
+            catch (Exception e) { UiRoot.Report(e); }
+        }
+
         public override void Refresh()
         {
+            RefreshHall();
             var st = game.State;
             var d = st.Daily;
             if (d.Day != builtDay) Build();

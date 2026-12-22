@@ -19,6 +19,7 @@ from . import living_devotion
 from . import living_forage
 from . import living_sailing
 from . import living_herblore
+from . import living_daily
 from . import living_looks
 from . import living_tall
 from . import living_spots
@@ -186,6 +187,11 @@ def backdrops():
                 "loops": [("living_%s_%s_tall" % (sid, look), 0, 0, living_tall.FPS, frames)], "scene_w": tw, "scene_h": th}
             if look == "day":
                 frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + "_tall_blur.png"))
+    # The Daily tasks page's guild hall (living_daily.py): per look, wide and tall; not a skill, so no still and no blurs.
+    for name, spec, frames in living_daily.specs():
+        style_fx[name] = spec
+        if name.startswith("daily_living_day"):
+            imgs.append((name, frames[0]))
     # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
     # layer in place of its still (SkillPanel.Living), and its blur.
     for name, look in living_spots.SCENES.items():
