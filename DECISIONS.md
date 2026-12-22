@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: The title screen shows the new skill scenes
+- Decision: the title screen plays the same scenes as the skill pages for Woodcutting, Fishing, Mining and farming chores, instead of the older small clips that were kept for it.
+- Why: the owner noticed "the main menu still uses the old action animations for skills with updated looks".
+
 ## 2026-12-22: Faster art check
 - Decision: CI skips the art check when it already passed on the same art and generator, and the generator draws on every core when it does run.
 - Why: not given ("Build faster check", from the art efficiency audit). It took 4-8 minutes on every push, art changed or not.

@@ -77,8 +77,7 @@ namespace Lemrov.Unity.UI
         Label levelTag;
         readonly VisualElement[] dust = new VisualElement[3];
         float switchT = -1; // -1 = not switching
-        bool oldShown;      // the switch began over another scene, which fades out
-        Action swapHero;    // puts the new adventurer on the stage once the old one has stepped out
+        Func<VisualElement> swapHero; // puts the new adventurer on the stage once the old one has stepped out; returns the old scene's layer
 
         float time;
         float introT = -1;   // -1 = done
@@ -150,8 +149,8 @@ namespace Lemrov.Unity.UI
             ApplyIntro(0);
         }
 
-        /// <summary>The layer that holds the previous scene during a switch (one of the backdrops).</summary>
-        public void SetSwitchLayers(VisualElement old) { oldScene = Motion.Dynamic(old); oldScene.style.opacity = 0f; }
+        /// <summary>The previous scene is still fading out.</summary>
+        public bool OldFading { get { return oldScene != null; } }
 
         /// <summary>The slots were rebuilt: pick up the new hero card's parts.</summary>
         public void Bind(VisualElement heroSprite, Button continueButton, VisualElement heroCard, Label tag)
@@ -173,23 +172,17 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// Another adventurer was picked (after the slots were rebuilt for them): play the switch. <paramref name="old"/> is
-        /// the previous scene (shown on top, fading out) when <paramref name="hadScene"/>. <paramref name="swap"/> puts the new
-        /// adventurer and scene up; it runs once the old one has stepped out (at once during the intro or a leave, which skip the switch).
+        /// Another adventurer was picked (after the slots were rebuilt for them): play the switch. <paramref name="swap"/>
+        /// puts the new adventurer and scene up and returns the previous scene's layer (on top, to fade out) or null; it runs
+        /// once the old one has stepped out (at once during the intro or a leave, which skip the switch).
         /// <paramref name="slotsBefore"/>: each slot's place (by element name) before the rebuild; <paramref name="picked"/>: the
         /// name of the row that was clicked.
         /// </summary>
-        public void Switch(StyleBackground old, bool hadScene, Action swap, Dictionary<string, Rect> slotsBefore, string picked)
+        public void Switch(Func<VisualElement> swap, Dictionary<string, Rect> slotsBefore, string picked)
         {
-            if (introT >= 0 || leaveT >= 0) { swap(); return; }
-            switchT = 0;
             swapHero = swap;
-            if (oldScene != null)
-            {
-                oldScene.style.backgroundImage = old;
-                oldScene.style.opacity = hadScene ? 1f : 0f;
-            }
-            oldShown = hadScene && oldScene != null;
+            if (introT >= 0 || leaveT >= 0) { RunSwap(); DropOld(); return; }
+            switchT = 0;
             before = slotsBefore;
             pickedName = picked;
             measured = false;
@@ -364,7 +357,12 @@ namespace Lemrov.Unity.UI
             float t = switchT;
             if (t >= StepOut) RunSwap();
             if (t >= SwitchLength) { EndSwitch(true); return; }
-            if (oldShown) oldScene.style.opacity = 1 - Mathf.Clamp01(t / OldFade);
+            if (oldScene != null)
+            {
+                float gone = Mathf.Clamp01((t - StepOut) / (OldFade - StepOut));
+                oldScene.style.opacity = 1 - gone;
+                if (gone >= 1f) oldScene = null;
+            }
 
             Grow(t);
 
@@ -392,7 +390,13 @@ namespace Lemrov.Unity.UI
         {
             var swap = swapHero;
             swapHero = null;
-            if (swap != null) swap();
+            if (swap != null) oldScene = swap();
+        }
+
+        void DropOld()
+        {
+            if (oldScene != null) oldScene.style.opacity = 0f;
+            oldScene = null;
         }
 
         void Grow(float t)
@@ -419,8 +423,7 @@ namespace Lemrov.Unity.UI
         {
             if (swap) RunSwap(); else swapHero = null;
             switchT = -1;
-            oldShown = false;
-            if (oldScene != null) oldScene.style.opacity = 0f;
+            DropOld();
             if (card != null) { card.UnregisterCallback(measure); card.style.opacity = 1f; }
             if (ghost != null) { ghost.RemoveFromHierarchy(); ghost = null; }
             foreach (var s in shifted) s.style.translate = StyleKeyword.Null;

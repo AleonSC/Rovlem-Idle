@@ -28,7 +28,8 @@
 /* Switch: gold diamonds that puff from the adventurer's feet as they land (MenuFx moves them from the centre). */
 .hero-dust { position: absolute; left: 50%; bottom: 4px; width: 10px; height: 10px; margin-left: -5px; rotate: 45deg; opacity: 0; background-color: var(--gold); }
 .hero-glow { position: absolute; left: 30%; right: 30%; bottom: 0; height: 36px; border-radius: 18px; background-color: var(--hero-glow); }
-.hero-figure { flex-direction: row; align-items: flex-end; display: none; }
+.hero-figure { display: none; flex-shrink: 0; }
+.hero-part { position: absolute; left: 0; bottom: 0; } /* MenuScene sizes and places them */
 .scene-mode .hero-figure { display: flex; }
 .scene-mode .hero-sprite { display: none; }
 .scene-mode .hero-glow { display: none; }

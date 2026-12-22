@@ -900,11 +900,11 @@ def bow_clips(node_id):
 def target_clips(skill, node_id):
     """Every clip for one node of a skill's work scene."""
     if skill == "woodcutting":
-        return dict(tree_clips(node_id), **wood_strip.clips(node_id))  # small (the profile), and tall for the work scene
+        return dict(tree_clips(node_id), **wood_strip.clips(node_id))  # small (the fallback), and tall for the work scene and the title screen
     if skill == "mining":
         return rock_clips(node_id)
     if skill == "fishing":
-        # small (the profile), and the work scene's
+        # small (the fallback), and the work scene's
         return dict(spot_clips(node_id, SPOT_CATCH[node_id]), **fish_poses.spot_clips(node_id, lambda px: item_small(SPOT_CATCH[node_id], px)))
     if skill == "smithing":
         if node_id in SMELT_ORE:  # the furnace and mould (art/forge.py)
