@@ -1,3 +1,0 @@
-# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_forge_living_dusk.
-scene 960 72
-loop farmstrip_forge_dusk 0 0 6 24 2

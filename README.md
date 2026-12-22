@@ -1057,7 +1057,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`art/fish_poses.py`: verb `fish_strip`, or the spot's own `<spot>_strip`: the shrimp spot's pot) and the line and float (`<spot>_work`) share
     their frames: the wait and the bite over the progress, impact, recovery, then the cast by the clock (`WorkScene.Pose`). `<spot>_find` is the
     catch flying into the creel (`<spot>_creel`, 0-5 fish), `_burst` a splash. The title screen shows the same clips (`MenuScene`); the small `_idle`, `_hit`, `_rest` and `player_fish` are only a fallback.
-    Smithing: strip mode too, as close up, every recipe in one forge (`art/forge_strip.py`, "farmstrip_forge", opaque; `FarmStripSky.ForgeTints`), run as Crafting's
+    Smithing: strip mode too, as close up, every recipe in one forge (`art/forge_strip.py`, "farmstrip_smithy", opaque; `FarmStripSky.ForgeTints`), run as Crafting's
     bench is (`WorkScene.IsCraft`). `art/forge_bench.py`: `player_smelt_strip` and `player_smith_strip`, 64 px frames (room to swing; sparks, flames and the pour are in them),
     a 12-frame loop of the hands for each of 5 parts of the progress. Per recipe, from the item's own sprite: `_work` (the furnace, 12 frames a part, or the
     anvil, one a part), `_rest` (nobody at work: a cold bar), `_find` (it hops onto the pile), `_creel` (the pallet or crate, 0-5). What follows is the fallback:
@@ -1094,6 +1094,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     hold (`player_<chore>_strip`, 64 px frames so a tool has room to swing) and `<chore>_job`, a job of five goes on one sheet (`WorkScene.JobFrame`: 40 frames a go,
     the first 24 with the hands, the rest by the clock with the go done), 90 x 48 px from 8 units into the worker's frame. `_burst` is a click's puff. The title screen
     shows the same (`MenuScene.job`); `_idle`, `_hit` and `player_tend` are the fallback.
+    Arcana: strip mode, a place per well and a laboratory the alchemy recipes share (`art/arcana_strip.py`, "farmstrip_<spell>"). `art/arcana_poses.py`: one casting motion
+    for every spell (`player_cast_strip`, 48 px, the wand's tip in the tool's metal) and `<spell>_job`, a job of five casts in the barn chores' frames, 104 x 48 px from 2 units
+    left of the worker's frame (`WorkScene.JobAt`, `JobWide`), the glyph and the light it gives drawn in. The hour's tint only half reaches it (`TargetTint`). A well makes no
+    item, so a worker's plate shows its glyph. `_idle`, `_hit` and `player_cast` are the fallback.
     Herblore: strip mode too, six places shared by the potions (`art/brew_strip.py` `BREWED`). `art/brew_poses.py`: `player_brew_strip` (one
     motion for all, 64 px frames), and per potion `_work` (cauldron and herbs), `_glow` and `_simmer` (brew, fire and what rises: never tinted by the
     hour), `_creel` (0-5 potions on `brew_rack`) and `_find0-4` (the new one flies to its place, `WorkScene.Shelve`). Hired workers have a rack only

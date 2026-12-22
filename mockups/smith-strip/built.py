@@ -34,7 +34,7 @@ def bar(w, tid, name, crew, look, t, OFF=17):
     if look == "night":
         put(op("FarmStrip/stars_0.png"), 0, 0)
     put(m.tinted(op("FarmStrip/clouds_light.png"), look), 0, 0)
-    for ln in open(A + "BackdropFx/farmstrip_forge_living_%s.txt" % look):
+    for ln in open(A + "BackdropFx/farmstrip_smithy_living_%s.txt" % look):
         q = ln.split()
         if q[0] != "loop":
             continue

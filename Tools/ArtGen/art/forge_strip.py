@@ -1,4 +1,4 @@
-"""Smithing's work scene (WorkScene.cs strip mode, FarmStripSky.ShowLand "farmstrip_forge"; mockups/smith-strip): one forge
+"""Smithing's work scene (WorkScene.cs strip mode, FarmStripSky.ShowLand "farmstrip_smithy"; mockups/smith-strip): one forge
 over the lava works for every recipe, 960x72 as the other strips' places, following the time of day. What the smith works at
 (a furnace for bars, an anvil for gear) is each lane's own: forge_bench.py. So no hearth, tool rack or weapons back here
 (DECISIONS.md 2026-12-18, "shelves and candles, no hearth").
@@ -317,6 +317,6 @@ def fx(ids):
     """Spec name -> its BackdropFx loops, as craft_strip.fx(), one job per look (backdrops.py): the whole scene is one loop."""
     out = {}
     for look in ids:
-        name = "farmstrip_forge_" + look
-        out["farmstrip_forge_living_" + look] = {"scene_w": W, "scene_h": H, "loops": [(name, 0, 0, FPS, [back(look, f).convert("RGBA") for f in range(N)])]}
+        name = "farmstrip_smithy_" + look
+        out["farmstrip_smithy_living_" + look] = {"scene_w": W, "scene_h": H, "loops": [(name, 0, 0, FPS, [back(look, f).convert("RGBA") for f in range(N)])]}
     return out

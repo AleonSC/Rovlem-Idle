@@ -27,7 +27,7 @@ namespace Lemrov.Unity.UI
         public const string Workshop = "farmstrip_workshop";
         static readonly Color[] IndoorTints = { Rgb(212, 200, 206), Rgb(246, 228, 220), Color.white, Rgb(238, 208, 192) };
         /// <summary>Smithing's forge, whatever is made in it: the lava keeps its smiths warm at any hour (forge_strip.py LOOKS).</summary>
-        public const string Forge = "farmstrip_forge";
+        public const string Forge = "farmstrip_smithy";
         static readonly Color[] ForgeTints = { Rgb(214, 198, 200), Rgb(244, 224, 216), Color.white, Rgb(240, 208, 192) };
 
         readonly VisualElement host;
