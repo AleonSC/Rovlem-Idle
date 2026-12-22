@@ -5,6 +5,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-22
 
 - Foraging: the scene above the plant list is redrawn in the style of the farm, forest and water scenes. Each of the 13 plants has its own living place (a weaver's cottage with linen on the line, Odda's red coop, a hedge full of begging chicks, light falling on fairy rings, a windmill over a blue sea of flax, glowing caps on arching roots, a white stag, a glade where it is always starry...) that follows the time of day. Every pick strips a fifth of the plant and flies over your shoulder into the basket, which fills with the real item; weeds are thrown away past it. Picked bare, the plant grows back
+- Shop: the title strips (Farming, Husbandry... and the Skills tab's columns) use only the dark end of the gradient, so they stand apart from the boxes under them
+- The Welcome back report (on the keep doors and in the game) and its boxes have the equipment boxes' soft gradient; rare loot is a little brighter
 - Shop: a Cosmetics tab sells every frame, background, button style and cursor that costs coins, with a live preview, Buy, and Equip once it's yours. Buying one puts it on. Appearance no longer sells them: it still shows them all, and "Buy in shop" takes you there
 - Shop: the coin counter in its header is gone; the one in the top bar shows your coins
 - Shop: a search box at the top right (under the title on phones) finds things by name in all four tabs: supplies, upgrades and gear, cosmetics, and the items you can sell. If a tab has no match it says which ones do. It replaces the Sell tab's own filter box
