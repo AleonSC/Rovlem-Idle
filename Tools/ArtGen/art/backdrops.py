@@ -59,6 +59,7 @@ from . import pantry
 from . import tree_scenes
 from . import voyage
 from . import workshop
+from . import workshop_cat
 
 BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
 
@@ -371,7 +372,7 @@ def backdrops():
             LIGHT_ONLY[sid](still).save(os.path.join(d, sid + ".png"))
         for i, img in enumerate(overlays):
             img.save(os.path.join(dl, "%s_%02d.png" % (sid, i)))
-    workshop.build()  # Crafting's cat (CraftingCat.cs walks it round the workshop)
+    workshop_cat.build()  # Crafting's cat (CraftingCat.cs walks it round the workshop)
     fx = dict(gathering.FX)
     fx["husbandry"] = barn.fx()  # the pens' animals, the cat and a swallow
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library

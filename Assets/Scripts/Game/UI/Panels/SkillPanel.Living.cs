@@ -132,7 +132,6 @@ namespace Lemrov.Unity.UI
                     // the tall one (skills.uss, .has-tall-backdrop) still applies.
                     if (on == 1) backdrop.style.visibility = Visibility.Hidden;
                     else backdrop.style.visibility = StyleKeyword.Null;
-                    if (craftCat != null) craftCat.MoveTo(on == 1 ? livingLayer : backdrop); // Crafting's cat walks on over the loop
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
                 }
                 else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
