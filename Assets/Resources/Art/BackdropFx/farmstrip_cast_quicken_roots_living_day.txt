@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_cast_quicken_roots_living_day.
+scene 960 72
+loop farmstrip_grove_day 0 0 12 1 1
+loop farmstrip_grove_day_0 246 17 12 24 24
+loop farmstrip_grove_day_1 330 19 12 24 24
+loop farmstrip_grove_day_2 361 18 12 24 24
+loop farmstrip_grove_day_3 448 19 12 24 24
+loop farmstrip_grove_day_4 485 18 12 24 24
+loop farmstrip_grove_day_5 518 17 12 24 24
+loop farmstrip_grove_day_6 579 18 12 24 24
+loop farmstrip_grove_day_7 668 20 12 24 24
+loop farmstrip_grove_day_8 692 20 12 24 24
