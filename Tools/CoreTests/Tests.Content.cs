@@ -143,6 +143,12 @@ static partial class Tests
         return b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19];
     }
 
+    static int PngHeight(string path)
+    {
+        var b = File.ReadAllBytes(path);
+        return b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23];
+    }
+
     static void ContentArt()
     {
         // Sprites come from Tools/ArtGen/artgen.py build. Recipes reuse their output item's sprite.
@@ -187,11 +193,7 @@ static partial class Tests
             {
                 if (n.SceneVerb == "ship")
                 {
-                    // A ship node's own clips: the ship with 0-4 hired sailors, and with the First Mate in your place.
-                    for (int k = 0; k <= 4; k++)
-                        foreach (var kind in k == 0 ? new[] { "_ship" } : new[] { "_ship", "_mate" })
-                            foreach (var tail in new[] { "", "_idle" })
-                                if (!File.Exists(art + "Anim/" + n.Id + kind + k + tail + ".png")) missing.Add("Anim/" + n.Id + kind + k + tail);
+                    // (The ship and her crew: with Sailing's strip, below.)
                     if (!File.Exists(art + "Anim/bg_" + n.Id + ".png")) missing.Add("Anim/bg_" + n.Id);
                 }
                 else if (n.SceneVerb != null && !verbs.Contains(n.SceneVerb)) verbs.Add(n.SceneVerb);
@@ -573,6 +575,55 @@ static partial class Tests
         foreach (var metal in new[] { "", "_bronze", "_iron", "_steel", "_duskite", "_starsteel" })
             foreach (var clip in new[] { "player_cast_strip", "player_cast_strip_idle", "worker5_cast_strip" })
                 if (!File.Exists(art + "Anim/" + clip + metal + ".png")) missing.Add("Anim/" + clip + metal);
+        // Sailing (sail_strip.py, sail_poses.py; WorkScene.cs strip mode, Boat.cs): the place at every look; ashore and on other people's
+        // decks the job's five goes and everyone's motion; on a voyage the boat, her cargo, and who sails her.
+        string[] sailors = { "player", "worker2", "worker3", "worker4", "worker5" }, stations = { "brace", "stow", "swab", "lookout" };
+        Action<string, int, int> sheet = (name, w, h) =>
+        {
+            string file = art + "Anim/" + name + ".png";
+            if (!File.Exists(file)) missing.Add("Anim/" + name);
+            else Check(PngWidth(file) == w && PngHeight(file) == h, name + ": its sheet is " + w + " x " + h);
+        };
+        foreach (var n in content.Skill("sailing").Nodes)
+        {
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            {
+                string spec = art + "BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt";
+                if (!File.Exists(spec)) { missing.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt"); continue; }
+                bool slides = File.ReadAllText(spec).Contains("\nslide ");
+                Check(slides == !n.Id.StartsWith("dock_"), n.Id + " " + look + ": the shore slides past under way, and only then");
+            }
+            if (n.SceneVerb == null)
+            {
+                sheet(n.Id + "_job", 20 * 90, 10 * 48);
+                sheet(n.Id + "_burst", 9 * 48, 48);
+                foreach (var who in sailors)
+                    foreach (var tail in new[] { "_sailor", "_sailor_idle" })
+                        if (!File.Exists(art + "Anim/" + who + "_" + n.Id + tail + ".png")) missing.Add("Anim/" + who + "_" + n.Id + tail);
+                continue;
+            }
+            sheet(n.Id + "_cargo", 16, 16);
+            sheet(n.Id + "_hold", 6 * (n.SceneVerb == "steer" ? 60 : 62), n.SceneVerb == "steer" ? 27 : 33);
+            if (n.SceneVerb == "steer") sheet(n.Id + "_skiff", 4 * 112, 2 * 48);
+            else
+            {
+                sheet(n.Id + "_ship", 4 * 332, 2 * 72);
+                sheet(n.Id + "_shipsmall", 4 * 204, 2 * 72);
+            }
+        }
+        foreach (var kind in new[] { "skiff", "ship", "shipsmall" })
+            foreach (var foam in new[] { "_wake", "_rest" })
+                sheet(kind + foam, 4 * ((kind == "skiff" ? 112 : kind == "ship" ? 332 : 204) + 28), 4 * 12);
+        sheet("boat_spray", 10 * 48, 28);
+        sheet("ship_lamps", 78, 72);
+        var aboard = new List<string> { "player_ship_strip", "foreman_ship_strip", "foreman_steer_strip" };
+        foreach (var who in sailors) aboard.Add(who + "_steer_strip");
+        for (int i = 1; i < sailors.Length; i++) foreach (var s in stations) aboard.Add(sailors[i] + "_" + s + "_strip");
+        foreach (var clip in aboard)
+        {
+            sheet(clip, 26 * 64, 64);
+            sheet(clip + "_idle", 2 * 64, 64);
+        }
         // Herblore's brews (brew_strip.py, brew_poses.py; WorkScene.cs strip mode): the place at every look, and the cauldron and
         // the brew frame for frame with the brewer.
         foreach (var clip in new[] { "player_brew_strip", "player_brew_strip_idle", "brew_rack" })

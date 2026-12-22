@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_crew_merchant_ship_living_day.
+scene 960 72
+loop farmstrip_crew_merchant_ship_day_back 1 27 6 1 1
+slide farmstrip_crew_merchant_ship_day_shore0_0 240 6 6 24 24 1.10
+slide farmstrip_crew_merchant_ship_day_shore0_1 420 6 6 24 24 1.10
+slide farmstrip_crew_merchant_ship_day_shore0_2 610 6 6 24 24 1.10
+loop farmstrip_crew_merchant_ship_day_water_0 0 36 6 24 2
+slide farmstrip_crew_merchant_ship_day_mirror0_0 239 36 6 24 24 1.10
+slide farmstrip_crew_merchant_ship_day_mirror0_1 419 36 6 24 24 1.10
+slide farmstrip_crew_merchant_ship_day_mirror0_2 609 36 6 24 24 1.10
+loop farmstrip_crew_merchant_ship_day_front_0 321 19 6 24 24
+loop farmstrip_crew_merchant_ship_day_front_1 577 19 6 24 24
+loop farmstrip_crew_merchant_ship_day_front 0 0 6 1 1

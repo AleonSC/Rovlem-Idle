@@ -121,6 +121,18 @@ namespace Lemrov.Unity.UI
         static readonly Dictionary<string, string[]> frameNames = new Dictionary<string, string[]>();
         static readonly Dictionary<string, string[]> paddedNames = new Dictionary<string, string[]>();
 
+        const int SheetCols = 20, HandFrames = 26, Goes = 5; // sail_poses.py COLS, HANDS, STAGES
+
+        /// <summary>A sailor's big clip, several rows of square frames ("&lt;who&gt;_&lt;job&gt;_sailor"): their hands' frames, once or, where
+        /// the work moves along, once per go.</summary>
+        static Clip SheetClip(string name)
+        {
+            var tex = Art.Load("Anim", name);
+            if (tex == null) return null;
+            bool perGo = tex.height / (tex.width / SheetCols) > 2;
+            return Clip.LoadGrid("Anim", name, HandFrames * (perGo ? Goes : 1), SheetCols);
+        }
+
         /// <summary>Enough tiles for wide screens; overflow is clipped.</summary>
         const int Tiles = 6;
 
@@ -158,6 +170,7 @@ namespace Lemrov.Unity.UI
         public static Clip WorkerClip(string who, string clip, string material)
         {
             string name = who + "_" + clip;
+            if (clip.EndsWith("_sailor", StringComparison.Ordinal)) return SheetClip(name) ?? SheetClip("player_" + clip);
             return (material != null ? Clip.Load(name + "_" + material) : null) ?? Clip.Load(name) ?? Clip.Load("player_" + clip);
         }
     }

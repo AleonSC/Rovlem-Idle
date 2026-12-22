@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
-    /// and of Woodcutting, Fishing, Foraging, Thieving, Crafting, Fletching and Devotion (<see cref="WorkScene"/>, each at its own place, Crafting's and Fletching's all in one workshop, Devotion's a shrine per god: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py, fletch_strip.py, shrine_strip.py,
+    /// and of Woodcutting, Fishing, Foraging, Thieving, Crafting, Fletching, Sailing and Devotion (<see cref="WorkScene"/>, each at its own place, Crafting's and Fletching's all in one workshop, Devotion's a shrine per god: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py, fletch_strip.py, sail_strip.py, shrine_strip.py,
     /// <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows
@@ -46,7 +46,8 @@ namespace Lemrov.Unity.UI
         string landId;
         LivingLooks land;
         readonly int[] skyLook = { -1, -1 };
-        float time;
+        float time, sailed;
+        const float SailWrap = BackdropFx.SlideSpan * 100f; // every slide's speed is in hundredths, so all are back where they began
 
         /// <summary>The hour's light, for the sprites standing in the strip.</summary>
         public Color Tint { get; private set; }
@@ -109,6 +110,9 @@ namespace Lemrov.Unity.UI
             land = next.Value;
         }
 
+        /// <summary>A boat under way: the shore slides past by this many scene px more.</summary>
+        public void Sail(float px) { sailed = (sailed + px) % SailWrap; }
+
         VisualElement Add(Texture2D tex)
         {
             var e = Ui.Div("backdrop-fx");
@@ -160,7 +164,9 @@ namespace Lemrov.Unity.UI
                 Place(light[i], x, oy, SceneW * s, SceneH * s);
                 Place(shade[i], x, oy, SceneW * s, SceneH * s);
             }
-            if (land != null) land.Tick(dt);
+            if (land == null) return;
+            land.Sailed = sailed;
+            land.Tick(dt);
         }
 
         static void Place(VisualElement e, float x, float y, float w, float h)
