@@ -1,5 +1,8 @@
 # Herblore: the cellar redrawn (mockup)
 
+**Built** on 2026-12-22 at 45% (option B): `Tools/ArtGen/art/living_herblore.py`, shown by `SkillPanel.Living`. "Today" in the
+pictures is from before it (`today*.png`).
+
 The living light backdrop behind the potion list, redrawn to the detail of Woodcutting's places and Sailing's seas, on
 Woodcutting's own kit. Same sizes (432x150, upright 144x256), same two 4 s loops (idle, and brewing faded in over it).
 
@@ -16,4 +19,4 @@ clouds cross the moon, spores drift, Bubbles blinks and looks round.
 sparks wind up the hood, its leaf mark lights and the room takes the brew's colour.
 
 The page is HTML laid out after the game's styles, not a game capture: the cards a row, their times and xp are stand-ins.
-Run: `python3 make.py` (20 s), `node shot.js`, `python3 make.py grid`. `cellar.py` is the scene; `today*.png` are the live art.
+Run: `python3 make.py` (20 s), `node shot.js`, `python3 make.py grid`.

@@ -1,4 +1,4 @@
-"""Mockup: Herblore's living light cellar redrawn. Writes the loops, the stills the page uses, and today against new.
+"""Mockup (built): Herblore's living light cellar redrawn. Writes the loops, the stills the page uses, and today against new.
 Run: python3 mockups/herblore-fancy/make.py, then node shot.js, then python3 make.py grid."""
 
 import os
@@ -8,9 +8,10 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from cellar import N, frames
-
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art.living_herblore import N, frames  # noqa: E402 (built: the scene lives there now)
+
 BG, GOLD, INK = (18, 16, 14), (243, 205, 117), (13, 11, 9)
 STILL = {False: 6, True: 18}  # the frame shown: idle, brewing
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
