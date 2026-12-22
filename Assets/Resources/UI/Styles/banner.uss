@@ -220,8 +220,13 @@
 .buy-card-side-icon { width: 16px; height: 16px; margin-right: 2px; flex-shrink: 0; }
 .buy-card-side-text { font-size: 11px; -unity-font-style: bold; color: var(--text); }
 .buy-card-extra { margin-top: 6px; }
-.seg.buy-card-lots { margin-top: 6px; }
-.buy-card-lots > .buy-card-lot { flex-grow: 1; margin: 0 1px; padding: 5px 0; font-size: 12px; -unity-text-align: middle-center; }
+/* The amounts share the spare width evenly (10 px text leaves some at 168 px) with a full-height line between them. */
+.seg.buy-card-lots { margin-top: 6px; padding: 0; }
+.buy-card-lots > .buy-card-lot {
+    flex-grow: 1; margin: 0; padding: 6px 0; font-size: 10px; -unity-text-align: middle-center;
+    border-left-width: 1px; border-color: var(--gold-dark);
+}
+.buy-card-lots > .buy-card-lot.first { border-left-width: 0; }
 .btn.buy-card-custom { margin: 4px 0 0 0; border-radius: 0; -unity-text-align: middle-center; }
 .buy-card-amount { margin: 4px 0 0 0; height: 24px; }
 .buy-card-amount .unity-base-text-field__input, .buy-card-amount .unity-text-field__input {
