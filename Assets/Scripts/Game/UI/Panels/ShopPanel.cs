@@ -14,6 +14,7 @@ namespace Lemrov.Unity.UI
     /// buttons in place); sell tiles update when the bank changes. What can be bought now is "new": an "N NEW" tag on the Upgrades tab, a red ◆ on
     /// its skill chip, a NEW tag on the tile. Sell tiles not looked at yet are new too ("N NEW" on the Sell tab, NEW on the tile) until pointed at
     /// or the tab is left. A search box at the header's right filters every tab (ShopPanel.Search.cs).
+    /// With living light backdrops on, the page stands in a general store (<see cref="RoomBackdrop"/>).
     /// </summary>
     public sealed partial class ShopPanel : Panel
     {
@@ -29,6 +30,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Portrait: the skill chips go in this sideways strip (one row) instead of wrapping.</summary>
         readonly Carousel skillScroll;
         bool portrait;
+        /// <summary>The general store behind the page (living light).</summary>
+        readonly RoomBackdrop room;
         readonly VisualElement upgradeBody;
         /// <summary>"New" = can be bought now (the same count as the sidebar's "N new"): on the Upgrades tab, each skill chip and each tile.</summary>
         readonly Label upgradesNew, sellNew;
@@ -179,6 +182,7 @@ namespace Lemrov.Unity.UI
             left.Add(sellView);
 
             SetTab(ShopView.Supplies);
+            room = new RoomBackdrop(Root, "shop", 48f, 44f);
         }
 
         void AddTab(VisualElement tabs, ShopView v, Button b)
@@ -224,6 +228,12 @@ namespace Lemrov.Unity.UI
             var col = Ui.Div("shop-tab-col");
             col.Add(Ui.Text(label, "shop-tab-label"));
             b.Add(col);
+            foreach (var side in new[] { "left", "right" }) // the chains it hangs from in the store (rooms.uss)
+            {
+                var chain = Ui.Div("shop-tab-chain", side);
+                chain.pickingMode = PickingMode.Ignore;
+                b.Add(chain);
+            }
             return b;
         }
 
@@ -321,6 +331,7 @@ namespace Lemrov.Unity.UI
         public override void Refresh()
         {
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
+            room.Tick(portrait);
             PollSearch();
             if (selling) { RefreshSell(); PollSell(); }
             else if (view == ShopView.Supplies) { if (coinCheck.Due(0.2f)) RefreshSupplies(); ApplySupplyJump(); }
@@ -481,6 +492,7 @@ namespace Lemrov.Unity.UI
             col.Add(head);
             groupBody = Ui.Div("shop-col-body");
             col.Add(groupBody);
+            col.Add(Shelf());
             upgradeBody.Add(col);
             groups.Add(new KeyValuePair<VisualElement, VisualElement>(col, groupBody));
             groupNews.Add(currentGroup);
@@ -537,6 +549,14 @@ namespace Lemrov.Unity.UI
             return sec;
         }
 
+        /// <summary>The wooden shelf a box stands on in the store (living light only, rooms.uss).</summary>
+        static VisualElement Shelf()
+        {
+            var s = Ui.Div("shop-shelf");
+            s.pickingMode = PickingMode.Ignore;
+            return s;
+        }
+
         /// <summary>A section card added to the upgrade body; fill <see cref="Section.Body"/>.</summary>
         Section MakeSection(string key, Texture2D icon, string title, string hint, bool defaultOpen)
         {
@@ -567,7 +587,11 @@ namespace Lemrov.Unity.UI
             sec.Body = Ui.Div("shop-section-body");
             sec.Root.Add(sec.Body);
             if (columns) sec.Root.AddToClassList("open");
-            else FoldMotion.Bind(sec.Root, head, sec.Body, "fold.shop/" + foldSkill + "/" + key, defaultOpen);
+            else
+            {
+                sec.Root.Add(Shelf());
+                FoldMotion.Bind(sec.Root, head, sec.Body, "fold.shop/" + foldSkill + "/" + key, defaultOpen);
+            }
             (groupBody ?? upgradeBody).Add(sec.Root);
             if (currentGroup != null) currentGroup.Sections.Add(sec);
             return sec;

@@ -1,0 +1,74 @@
+/* The Bank and the Shop in living light (RoomBackdrop.cs; Tools/ArtGen art/living_rooms.py; mockups/bank-shop-living):
+   each page stands in its room. All of it is under .bank-living / .shop-living, so with the setting off the pages are
+   as bank.uss and exchange.uss draw them. The code pads the page's foot so the gold and the counter stay in view. */
+
+/* Placed like a skill's backdrop: short of the page's sides, a little above its bottom, faded at the edges. */
+.room-layer { position: absolute; left: -12px; right: -12px; top: -20px; bottom: 14px; overflow: hidden; }
+.portrait .room-layer { left: -5px; right: -5px; top: -12px; }
+.bank-living .banner-head-rule, .shop-living .banner-head-rule { visibility: hidden; }
+
+/* Parts that only show in the rooms: the iron rack's inner line and brass corners, the tabs' chains, the shelves. */
+.bank-rack-frame, .bank-rack-corner, .shop-tab-chain, .shop-shelf { display: none; }
+
+/* ---------------- The vault: the grid stands in an iron rack ---------------- */
+.bank-living .bank-tabs { margin-bottom: 0; border-bottom-width: 0; }
+.bank-living .bank-tab { background-color: var(--vault-tab); border-color: var(--vault-steel-dark); }
+.bank-living .bank-main {
+    padding: 14px 3px 3px 5px; background-color: var(--vault-rack); border-width: 3px; border-color: var(--vault-steel);
+}
+.bank-living .bank-rack-frame {
+    display: flex; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-width: 3px; border-color: var(--vault-steel-inner);
+}
+.bank-living .bank-rack-corner {
+    display: flex; position: absolute; width: 9px; height: 9px; background-color: var(--gold);
+    border-width: 2px; border-left-color: var(--gold-bright); border-top-color: var(--gold-bright);
+    border-right-color: var(--gold-dark); border-bottom-color: var(--gold-dark);
+}
+.bank-rack-corner.left { left: 0; }
+.bank-rack-corner.right { right: 0; }
+.bank-rack-corner.top { top: 0; }
+.bank-rack-corner.bottom { bottom: 0; }
+.bank-living .bank-tools { margin: 0 8px 4px 10px; }
+.bank-living .bank-main > .panel-scroll > .carousel-fade { -unity-background-image-tint-color: var(--vault-rack); }
+.bank-living .bank-tile { border-color: var(--vault-steel-dark); }
+.bank-living .bank-tile:hover, .bank-living .bank-tile.new { border-color: var(--gold-dark); }
+.bank-living .bank-tile.selected, .bank-living .bank-tile.new.selected { border-color: var(--gold-bright); }
+.bank-living .bank-tile.drag-source { border-color: var(--gold); }
+.bank-living .bank-detail { margin-bottom: 0; } /* ends level with the rack */
+.portrait .bank-living .bank-main { padding: 10px 3px 3px 3px; }
+.portrait .bank-living .bank-tools { margin: 0 6px 4px 6px; }
+
+/* ---------------- The store: tabs hang from the awning, each section stands on a shelf ---------------- */
+.shop-living .shop-tabs { margin: 14px 0 16px 0; }
+.shop-living .shop-tab-chain {
+    display: flex; position: absolute; top: -25px; width: 6px; height: 24px;
+    background-image: resource("Art/Ui/tab_chain"); background-repeat: repeat-y; background-size: 6px 16px; background-position: left bottom;
+}
+.shop-tab-chain.left { left: 18px; }
+.shop-tab-chain.right { right: 18px; }
+/* The lists run a little wider than their sections, so the shelves' ends poke out. */
+.shop-living .shop-view > .shop-main { margin: 0 -9px; }
+.shop-living .shop-main > .carousel-track { padding: 0 9px; }
+.shop-living .shop-main > .carousel-fade { height: 16px; -unity-background-image-tint-color: var(--store-shade); }
+.shop-living .shop-shelf {
+    display: flex; position: absolute; left: -9px; right: -9px; bottom: -14px; height: 13px;
+    background-color: var(--store-wood); border-top-width: 3px; border-bottom-width: 3px;
+    border-top-color: var(--store-wood-light); border-bottom-color: var(--store-wood-dark);
+}
+.shop-living .shop-section { margin-bottom: 15px; }
+.shop-living .shop-columns .shop-section { margin-bottom: 0; }
+/* Words that would lie on the wall get a dark board of their own. */
+.shop-living .shop-group-head, .shop-living .shop-search-note, .shop-living .sell-left {
+    background-color: var(--store-shade); border-width: 1px; border-color: var(--store-wood-dark);
+}
+.shop-living .shop-group-head { padding: 6px 8px; }
+.shop-living .shop-search-note { align-self: center; padding: 4px 14px; color: var(--text); }
+/* Sell: the tiles lie in a wooden case; the card is a little shorter, so it ends above the counter. */
+.shop-living .sell-left { padding: 8px 2px 2px 10px; border-width: 2px; border-color: var(--store-wood); }
+.shop-living .sell-left > .panel-scroll > .carousel-fade { -unity-background-image-tint-color: var(--store-shade); }
+.shop-living .sell-kicker { display: none; }
+.shop-living .sell-portrait { width: 72px; height: 72px; }
+.shop-living .sell-portrait > .banner-frame-sprite { width: 60px; height: 60px; }
+.portrait .shop-living .sell-portrait { display: none; }
+.portrait .shop-living .shop-tabs { margin: 12px 0 14px 0; }
+.portrait .shop-living .sell-left { padding: 6px 0 2px 6px; }
