@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/questing_living.
+loop living_questing 0 0 12 48 4

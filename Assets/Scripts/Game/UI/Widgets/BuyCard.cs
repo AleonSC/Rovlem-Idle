@@ -57,6 +57,7 @@ namespace Lemrov.Unity.UI
             {
                 int p = i;
                 var b = Ui.Btn("×" + Lots[i], () => Pick(p), "seg-btn", "buy-card-lot");
+                b.EnableInClassList("first", i == 0); // no separator before it
                 lots.Add(b);
                 seg.Add(b);
             }
