@@ -12,10 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-22: Inscription's scene should be more magical (mockups/inscription-strip)
-- Decision: a direction for the mockup, not yet approved to build: one place for every recipe, and magic over desk work.
-- Why: the owner: "it only needs to be in one place, not many settings", then of the first version "i want inscription to be more magical".
+## 2026-12-22: Inscription's scene is one magical library (mockups/inscription-strip)
+- Decision: build the second mockup: one tower library for every recipe, magic over desk work (open hands conduct, the work hangs over an altar, the quill writes by itself).
+- Why: the owner: "it only needs to be in one place, not many settings", then of the first version "i want inscription to be more magical", then approved the second ("Build it in game").
 - Rejected: the first version (a scribe writing at a desk with a quill in hand).
+
 ## 2026-12-22: Herblore's scene is a living strip (mockups/herblore-strip)
 - Decision: build the mockup: six living places shared by the 14 potions, a brew that shows the recipe's herbs, the stir and the dipped flask, and a rack that five potions fill. As close up as the other scenes; a crowded phone shows only your rack.
 - Why: the owner asked for Herblore's animation bar "to match the recent upgrades", then approved the mockup ("Build it in game").
