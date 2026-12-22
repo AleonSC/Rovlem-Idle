@@ -8,10 +8,13 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The scene at the top of a plot skill's panel (Farming, <see cref="SkillDef.HasPlots"/>), shown in place of
-    /// <see cref="WorkScene"/>: every open plot of the field (Game.PlotUnlocked) stands in a row over the tiled
-    /// background (one tier of the field at a time: the one you last harvested in, else your best tier with an open
-    /// plot), showing its crop's "&lt;crop&gt;_grow" frames (bare, sprouts, leafy) and swaying ripe ("_idle") once
-    /// it's ready; an empty plot is "_untilled", with a green "+" when a click would plant it (Game.SuggestedCrop).
+    /// <see cref="WorkScene"/> (mockups/farm-strip): one tier of the field at a time (the one you last harvested in, else
+    /// your best tier with an open plot), its five plots always at the same five spots over a lit farm
+    /// (<see cref="FarmStripSky"/>). A plot shows its crop's "&lt;crop&gt;_grow" frames (bare, sprouts, leafy) and sways ripe
+    /// ("_idle") in a warm glow with sparkles once it's ready; an empty plot is "_untilled"; one you haven't opened is
+    /// staked-out long grass. The plate under each says what it needs: PLANT (when a click would, Game.SuggestedCrop),
+    /// the time left (filling as it grows), HARVEST, or the level or coins that open it. On a phone the plots stand side
+    /// by side, so you and the farmhands work from behind them.
     ///
     /// Harvests are instant in Core (Game.Farm.cs); the walk is only shown. When you harvest a plot (click it here or
     /// its card), you walk over to it, swing the hoe, and the plot plays its "_hit" clip with the crop popping up. Several
@@ -23,13 +26,21 @@ namespace Lemrov.Unity.UI
         // Must match Tools/ArtGen/anim.py: 48px frames, the target TREE_OFFSET (22) px in from the worker's frame.
         const int Scale = 2, Frame48 = 48 * Scale, TargetAt = (48 - 26) * Scale;
         const float WalkPxPerSecond = 420f;
+        // A plot's art is 64 px wide, starting 4 px into its frame: Middle is its centre. Lead: room for you, left of the first.
+        const int Middle = 36, Lead = 28, NarrowUnder = 700, PlateW = 104, PlateIconFrom = 66;
+        const int BehindAt = 20; // on a phone: how far left of a plot its worker stands, behind it
 
         sealed class Plot
         {
             public int Index; // in the field (Game.FarmPlots)
             public VisualElement Root;
             public AnimSprite Sprite;
-            public VisualElement Badge; // green "+" over an empty plot you have the seed for (click to plant)
+            public bool Open; // unlocked (else the staked-out grass)
+            public AnimSprite Glow, Spark; // while ripe
+            public VisualElement Plate, PlateFill, PlateIcon;
+            public Label PlateText;
+            public long PlateStamp;
+            public string PlateTone;
             public bool Hitting;
             public float X;
             public AnimSprite Hand; // the farmhand working this plot, if any
@@ -63,17 +74,18 @@ namespace Lemrov.Unity.UI
 
         readonly Game game;
         readonly SkillDef skill;
-        readonly VisualElement stage, popups;
+        readonly VisualElement stage, hands, popups;
+        readonly FarmStripSky sky;
         readonly Label caption;
         readonly List<Plot> plots = new List<Plot>();
         readonly AnimSprite player;
         readonly Queue<Harvest> walks = new Queue<Harvest>();
-        readonly List<VisualElement> tiles = new List<VisualElement>();
         readonly PopLayer pops;
         Clip playerIdle, playerChop;
         string material = "?";
         float playerX, targetX;
-        bool swinging, walking;
+        bool swinging, walking, narrow;
+        float glowClock;
         Harvest walkingTo;
         Action swingDone;
         long plotsStamp, captionStamp;
@@ -87,22 +99,28 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.skill = skill;
-            var bg = Art.Load("Anim", "bg_" + skill.Id);
-            Available = skill.HasPlots && bg != null && skill.Verb != null && Clip.Load("player_" + skill.Verb) != null;
+            Available = skill.HasPlots && Art.Load("FarmStrip", "sky_day") != null && skill.Verb != null && Clip.Load("player_" + skill.Verb) != null;
             if (!Available) return;
 
-            Root.Add(SceneKit.BgStrip(tiles));
-            SceneKit.SetTiles(tiles, bg);
+            var back = Ui.Div("scene-daynight");
+            back.pickingMode = PickingMode.Ignore;
+            Root.Add(back);
+            sky = FarmStripSky.For(back);
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlacePlots());
             Root.Add(stage);
             player = Motion.Dynamic(new AnimSprite(Frame48, "scene-player", "farm-player"));
+            hands = Ui.Div("scene-popups"); // the farmhands, behind every plot
+            hands.pickingMode = PickingMode.Ignore;
             popups = Ui.Div("scene-popups");
             popups.pickingMode = PickingMode.Ignore;
             pops = new PopLayer(popups, game);
-            caption = Ui.Text("", "scene-caption");
-            Root.Add(caption);
+            var status = Ui.Div("scene-caption", "farm-caption");
+            status.Add(Banner.Gem());
+            caption = Ui.Text("", "farm-caption-text");
+            status.Add(caption);
+            Root.Add(status);
 
             // A click on the field (not on a plot) harvests everything ripe and replants each plot's last crop.
             Root.RegisterCallback<ClickEvent>(e => { game.HarvestAll(); game.PlantAll(); });
@@ -128,21 +146,34 @@ namespace Lemrov.Unity.UI
             playerIdle = SceneKit.WorkerClip("player", skill.Verb + "_idle", material);
             playerChop = SceneKit.WorkerClip("player", skill.Verb, material);
             stage.Clear();
+            hands.Clear();
             plots.Clear();
+            stage.Add(hands);
             int first = tier * GameRules.FarmPlotsPerTier;
             for (int i = first; i < first + GameRules.FarmPlotsPerTier && i < game.PlotCount; i++)
             {
-                if (!game.PlotUnlocked(i)) continue;
-                var p = new Plot { Index = i };
+                var p = new Plot { Index = i, Open = game.PlotUnlocked(i) };
                 p.HitDone = () => p.Hitting = false;
                 p.Root = Ui.Div("scene-lane", "farm-plot");
+                p.Glow = Layer(p, "ripe_glow");
+                p.Glow.style.left = Middle - Frame48 / 2; // the glow is drawn centred in its frame
                 p.Sprite = new AnimSprite(Frame48, "scene-tree");
                 p.Root.Add(p.Sprite);
-                p.Badge = Art.Sprite(Art.Load("Ui", "icon_plant"), 0, "+", "farm-plant-badge");
-                p.Badge.pickingMode = PickingMode.Ignore;
-                Ui.Show(p.Badge, false);
-                p.Root.Add(p.Badge);
+                p.Spark = Layer(p, "ripe_spark");
+                BuildPlate(p);
+                plots.Add(p);
+                stage.Add(p.Root);
                 int index = i;
+                if (!p.Open)
+                {
+                    p.Root.AddToClassList("farm-plot-locked");
+                    p.Sprite.Show(Clip.Load("FarmStrip", "plot_locked"), 0);
+                    int level = GameRules.FarmPlotLevels[i];
+                    long cost = GameRules.FarmPlotCosts[i];
+                    HoverCard.Hint(p.Root, "Plot " + (i - first + 1) + " opens at " + skill.Name + " level " + level
+                        + (cost > 0 ? " for " + Format.Whole(cost) + " coins" : "") + ": unlock it on its card below");
+                    continue; // a click falls through to the field
+                }
                 HoverCard.Attach(p.Root, () =>
                 {
                     var c = game.PlotCrop(index) ?? game.SuggestedCrop(index);
@@ -165,11 +196,8 @@ namespace Lemrov.Unity.UI
                     p.Hand = new AnimSprite(Frame48, "scene-player", "farm-hand");
                     p.Hand.Play(p.HandIdle, 2f, true);
                     p.HandDone = () => p.Hand.Play(p.HandIdle, 2f, true);
-                    p.Root.Insert(0, p.Hand);
-                    p.Sprite.style.marginLeft = TargetAt - Frame48; // the plot stands where the hoe lands
+                    hands.Add(p.Hand);
                 }
-                plots.Add(p);
-                stage.Add(p.Root);
             }
             stage.Add(player);
             stage.Add(popups);
@@ -186,35 +214,66 @@ namespace Lemrov.Unity.UI
             return best;
         }
 
-        /// <summary>Plots spread evenly across the strip (overlapping evenly when they don't fit).</summary>
+        /// <summary>A plot-sized sprite over (or under) the plot's own, shown while it is ripe.</summary>
+        static AnimSprite Layer(Plot p, string clip)
+        {
+            var e = new AnimSprite(Frame48, "farm-ripe-fx");
+            e.Play(Clip.Load("FarmStrip", clip), 12f, true);
+            Ui.Show(e, false);
+            p.Root.Add(e);
+            return e;
+        }
+
+        /// <summary>The plate under a plot: a fill, an icon and a word or two.</summary>
+        static void BuildPlate(Plot p)
+        {
+            p.Plate = Ui.Div("farm-plate");
+            p.PlateFill = Ui.Div("farm-plate-fill");
+            p.Plate.Add(p.PlateFill);
+            p.PlateIcon = Ui.Div("sprite", "farm-plate-icon");
+            p.Plate.Add(p.PlateIcon);
+            p.PlateText = Ui.Text("", "farm-plate-text");
+            p.Plate.Add(p.PlateText);
+            Ui.NoPicking(p.Plate); // the plot under it takes the click
+            p.Root.Add(p.Plate);
+        }
+
+        /// <summary>Five equal spots across the strip, whichever plots are open.</summary>
         void PlacePlots()
         {
             float w = stage.resolvedStyle.width;
             if (float.IsNaN(w) || w <= 0 || plots.Count == 0) return;
-            int n = plots.Count;
-            float spare = w - n * Frame48;
-            bool fits = spare >= 0 || n == 1;
-            float gap = fits ? spare / (n + 1) : spare / (n - 1);
-            float x = fits ? gap : 0;
-            foreach (var p in plots)
+            narrow = w < NarrowUnder;
+            stage.EnableInClassList("farm-narrow", narrow);
+            float lead = narrow ? 0 : Lead, slot = (w - lead) / GameRules.FarmPlotsPerTier;
+            float plateW = Mathf.Min(PlateW, slot - 4);
+            for (int i = 0; i < plots.Count; i++)
             {
-                // A farmhand's lane starts with the farmhand: the plot is TargetAt in.
-                float left = p.Hand != null ? x - TargetAt : x;
-                p.Root.style.left = left;
-                p.X = x;
-                x += Frame48 + gap;
+                var p = plots[i];
+                p.X = Mathf.Round(lead + slot * (i + 0.5f)) - Middle;
+                p.Root.style.left = p.X;
+                p.Plate.style.width = plateW;
+                p.Plate.style.left = Middle - plateW / 2f;
+                p.Plate.EnableInClassList("farm-plate-bare", plateW < PlateIconFrom); // a tiny phone: words only
+                if (p.Hand != null) p.Hand.style.left = WorkX(p.X);
             }
+            // Behind the plots on a phone, in front of them otherwise.
+            if (narrow) player.PlaceBehind(plots[0].Root);
+            else player.PlaceBehind(popups);
             if (!walking && !swinging)
             {
-                // Rest left of the first plot you work yourself (or at the left edge).
-                playerX = targetX = Mathf.Max(-TargetAt * 0.5f, FirstOwnPlotX() - TargetAt - Frame48 * 0.5f);
+                // Rest left of the first plot you work yourself.
+                playerX = targetX = narrow ? WorkX(FirstOwnPlotX()) : Mathf.Max(-TargetAt * 0.5f, FirstOwnPlotX() - TargetAt - Frame48 * 0.35f);
                 Motion.Move(player, playerX, 0); // by translate (USS left 0): no layout pass
             }
         }
 
+        /// <summary>Where whoever works a plot stands: left of it, or on a phone behind it (never off the left edge).</summary>
+        float WorkX(float plotX) { return narrow ? Mathf.Max(-4, plotX - BehindAt) : plotX - TargetAt; }
+
         float FirstOwnPlotX()
         {
-            foreach (var p in plots) if (p.Hand == null) return p.X;
+            foreach (var p in plots) if (p.Open && p.Hand == null) return p.X;
             return 0;
         }
 
@@ -277,6 +336,49 @@ namespace Lemrov.Unity.UI
             pops.Loot(h.Loot, p.X + 20 + (popups0++ % 3) * 14, 1.0f);
         }
 
+        // ---------------- Plates ----------------
+
+        /// <summary>The plate's look, change-only (the caller asks when its stamp moves).</summary>
+        static void SetPlate(Plot p, string tone, Texture2D icon, string text)
+        {
+            if (p.PlateTone != tone)
+            {
+                if (p.PlateTone != null) p.Plate.RemoveFromClassList(p.PlateTone);
+                p.Plate.AddToClassList(tone);
+                p.PlateTone = tone;
+            }
+            Ui.Show(p.PlateIcon, icon != null);
+            if (icon != null) Art.Set(p.PlateIcon, icon);
+            Ui.SetText(p.PlateText, text);
+        }
+
+        /// <summary>What the plot needs now: the level or coins that open it, PLANT, the time left or HARVEST.</summary>
+        void SyncPlate(Plot p, NodeDef crop, bool bare, bool ripe)
+        {
+            int i = p.Index;
+            if (!p.Open)
+            {
+                int level = GameRules.FarmPlotLevels[i];
+                bool reached = game.State.Level(skill.Id) >= level;
+                if (!new Stamp().Add(reached).Add(narrow).Changed(ref p.PlateStamp)) return;
+                Ui.Show(p.PlateFill, false);
+                if (reached) SetPlate(p, "farm-plate-locked", Art.Item(ItemIds.Coins), Format.Compact(GameRules.FarmPlotCosts[i]));
+                else SetPlate(p, "farm-plate-locked", Art.Load("Ui", "lock"), "Lv " + level);
+                return;
+            }
+            bool growing = !bare && !ripe;
+            long left = growing ? (long)Math.Ceiling(game.PlotSecondsLeft(i)) : 0;
+            int percent = growing ? (int)(game.PlotProgress01(i) * 100) : 0;
+            if (!new Stamp().Add(bare).Add(ripe).Add(crop).Add(p.CanPlant).Add(left).Add(percent).Add(narrow).Changed(ref p.PlateStamp)) return;
+            Ui.Show(p.PlateFill, growing);
+            if (growing) p.PlateFill.style.width = Length.Percent(percent);
+            var icon = crop != null && crop.Outputs.Count > 0 ? Art.Item(crop.Outputs[0].ItemId) : null;
+            if (bare && p.CanPlant) SetPlate(p, "farm-plate-plant", Art.Load("Ui", "icon_plant"), "PLANT");
+            else if (bare) SetPlate(p, "farm-plate-locked", null, "NO SEED");
+            else if (ripe) SetPlate(p, "farm-plate-ripe", icon, narrow || p.Hand != null ? "RIPE" : "HARVEST");
+            else SetPlate(p, "farm-plate-growing", icon, Format.Duration(left));
+        }
+
         // ---------------- Per frame ----------------
 
         public override void Refresh()
@@ -284,12 +386,18 @@ namespace Lemrov.Unity.UI
             if (!Available) return;
             float dt = Time.unscaledDeltaTime;
             SyncPlots();
-            int ripe = 0, empty = 0, plantable = 0;
+            if (sky != null) sky.Tick(dt);
+            var tint = sky != null ? sky.Tint : Color.white;
+            SceneKit.Tint(player, tint);
+            glowClock = (glowClock + Mathf.Min(dt, 0.25f)) % 2f;
+            int ripe = 0, empty = 0, plantable = 0, open = 0;
             double soonest = double.MaxValue;
             foreach (var p in plots)
             {
-                if (p.Hand != null) p.Hand.Tick(dt);
-                if (p.Hitting) { p.Sprite.Tick(dt); continue; }
+                SceneKit.Tint(p.Sprite, tint);
+                if (!p.Open) { SyncPlate(p, null, false, false); continue; }
+                open++;
+                if (p.Hand != null) { p.Hand.Tick(dt); SceneKit.Tint(p.Hand, tint); }
                 int i = p.Index;
                 var crop = game.PlotCrop(i);
                 SyncClips(p, crop);
@@ -297,36 +405,46 @@ namespace Lemrov.Unity.UI
                 // Seeds (bank), level, rank and quests (stats) decide what a click would plant.
                 if (new Stamp().Add(bare).Add(crop).Add(game.State.Bank.Version).Add(game.StatVersion).Changed(ref p.PlantStamp))
                     p.CanPlant = bare && p.Hand == null && game.SuggestedCrop(i) != null;
-                bool canPlant = p.CanPlant;
-                Ui.Show(p.Badge, canPlant);
+                bool isRipe = !bare && game.PlotRipe(i), glows = isRipe && !p.Hitting;
+                SyncPlate(p, crop, bare, isRipe);
+                Ui.Show(p.Glow, glows);
+                Ui.Show(p.Spark, glows);
+                if (glows)
+                {
+                    SceneKit.Opacity(p.Glow, 0.8f + 0.2f * Mathf.Sin((glowClock + i * 0.4f) * Mathf.PI));
+                    p.Spark.Tick(dt);
+                }
+                if (p.Hitting) p.Sprite.Tick(dt); // the harvest plays out; the counts below still see the plot
                 if (bare)
                 {
                     empty++;
-                    if (canPlant) plantable++;
-                    p.Sprite.Show(p.Untilled, 0);
+                    if (p.CanPlant) plantable++;
+                    if (!p.Hitting) p.Sprite.Show(p.Untilled, 0);
                     continue;
                 }
-                if (game.PlotRipe(i))
+                if (isRipe)
                 {
                     if (p.Hand == null) ripe++;
+                    if (p.Hitting) continue;
                     var idle = p.Idle;
                     if (p.Sprite.Current != idle) p.Sprite.Play(idle, 3f, true);
                     p.Sprite.Tick(dt);
                     continue;
                 }
                 if (p.Hand == null) soonest = Math.Min(soonest, game.PlotSecondsLeft(i));
+                if (p.Hitting) continue;
                 double g = game.PlotProgress01(i);
                 p.Sprite.Show(p.Grow, g < 0.08 ? 0 : g < 0.5 ? 1 : 2);
             }
             TickPlayer(dt);
             long left = soonest == double.MaxValue ? -1 : (long)Math.Ceiling(soonest);
-            if (new Stamp().Add(ripe).Add(left).Add(plots.Count).Add(empty).Add(plantable).Changed(ref captionStamp))
+            if (new Stamp().Add(ripe).Add(left).Add(open).Add(empty).Add(plantable).Changed(ref captionStamp))
             {
-                Ui.SetText(caption, plots.Count == 0 ? "No plots yet"
+                Ui.SetText(caption, open == 0 ? "No plots yet"
                     : ripe > 0 ? ripe + " ripe  ·  click to harvest"
                     : plantable > 0 ? plantable + " empty  ·  click a plot to plant it"
                     : left >= 0 ? "Next harvest in " + Format.Duration(left)
-                    : empty == plots.Count ? "No seeds: monsters, pickpockets, bird nests and chores drop them"
+                    : empty == open ? "No seeds: monsters, pickpockets, bird nests and chores drop them"
                     : empty > 0 && left < 0 ? "Your farmhands are harvesting  ·  " + empty + " plot" + (empty == 1 ? "" : "s") + " need seeds"
                     : "Your farmhands are harvesting");
             }
@@ -344,7 +462,7 @@ namespace Lemrov.Unity.UI
                 var p0 = PlotOf(walkingTo.Plot);
                 if (p0 == null) return;
                 walking = true;
-                targetX = p0.X - TargetAt;
+                targetX = WorkX(p0.X);
                 player.Play(playerIdle, 6f, true); // a quick bob while walking
             }
             float step = WalkPxPerSecond * dt;

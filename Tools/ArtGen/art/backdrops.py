@@ -30,6 +30,7 @@ from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
 from . import farm_backdrop
+from . import farm_strip
 from . import forage_scenes
 from . import library
 from . import pantry
@@ -237,6 +238,9 @@ def backdrops():
     img.save(os.path.join(d, "farming.png"))
     imgs.append(("farming", img))
     farm_backdrop.build(BLUR)  # and its blur, without the hens
+    # Farming's plot strip (farm_strip.py; FarmScene.cs): its land per look as loops, the rest in Art/FarmStrip.
+    style_fx.update(farm_strip.fx())
+    farm_strip.build()
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)

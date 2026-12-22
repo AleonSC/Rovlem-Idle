@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Farming's plot strip redrawn (mockups/farm-strip)
+- Decision: build the mockup: a living light farm at the plots' own pixel size, five fixed plot spots (unopened ones staked out with their level), a plate under each plot instead of the floating "+", and workers behind the plots on phones. The sun, moon and clouds move on the day/night cycle (the Sailing decision below), not fixed as in the mockup.
+- Why: the owner asked for "a better look" for the bar that "looks good with all 5", then approved the mockup ("Build it in game").
+- Rejected: none given.
+
 ## 2026-12-22: Questing gets the skill header and its own proficiency (mockups/quest-header)
 - Decision: the Questing page's top looks like every other skill's, proficiency included. Each quest gives a fixed percent of Questing proficiency when finished, set by its complexity and requirements: The Hen Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%. Its unlocks are all Questing XP. The picked quest's box starts level with the top quest in the list (a comment on the mockup: "make this line up with the top of the top quest").
 - Why: the owner asked to "make the top of the questing tab look like other skills, even proficiency", with proficiency "awarded by the quest complexity and reqs needed", then said "Build it" to the mockup and those numbers. Fixed percents, so adding quests never lowers what a player has; 100% needs about 25 quests. XP only, as Questing has no nodes to speed up.
