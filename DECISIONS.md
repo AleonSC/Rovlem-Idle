@@ -17,6 +17,10 @@ Entry format:
 - Why: the owner asked how to fix the crowded crew on portrait, then: "do the +3 workers but only on portrait".
 - Rejected: the crew sharing your target (Claude's pick), two rows, everyone at 2x.
 
+## 2026-12-22: Arcana's spells are living strips (mockups/arcana-strip)
+- Decision: build the mockup: a living place per well and a laboratory the six alchemy recipes share, the glyph over the hand, and a job that five casts finish. Workers have the floating hands, as the barn chores' do.
+- Why: the owner asked for "a rework for the arcana animation bar art to match the recent upgrades", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Herblore's scene is a living strip (mockups/herblore-strip)
 - Decision: build the mockup: six living places shared by the 14 potions, a brew that shows the recipe's herbs, the stir and the dipped flask, and a rack that five potions fill. As close up as the other scenes; a crowded phone shows only your rack.
 - Why: the owner asked for Herblore's animation bar "to match the recent upgrades", then approved the mockup ("Build it in game").

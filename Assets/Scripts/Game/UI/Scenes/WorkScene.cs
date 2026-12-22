@@ -50,6 +50,8 @@ namespace Lemrov.Unity.UI
     /// chest or front is "&lt;job&gt;_work" ("_rest", "_caught"), and the loot flies to the sack by the cover ("_creel").
     /// And Husbandry's barn chores (mockups/husbandry-chores, art/barn_strip.py, barn_poses.py), each its own place: a job of five
     /// goes ("&lt;chore&gt;_job": a barrow filled, a cart loaded, a sheep shorn...), and then a new one starts.
+    /// And Arcana (mockups/arcana-strip, art/arcana_strip.py, arcana_poses.py): a place per well, a laboratory for alchemy, and a job of
+    /// five casts as the chores' (a bed rained into flower, a fire kindled, a crate filled...), the glyph it costs over your other hand.
     ///
     /// And Crafting (mockups/craft-strip, art/craft_strip.py, craft_bench.py), every recipe in the one workshop: the hands loop by the clock
     /// (a totem can take minutes) while the piece takes shape over the action ("&lt;recipe&gt;_work"), and done it hops ("_find")
@@ -143,7 +145,7 @@ namespace Lemrov.Unity.UI
         readonly FarmStripSky strip;
         readonly Label caption;
         readonly MineStrip mine; // Mining's mine behind (null for every other skill)
-        /// <summary>Each hired worker's swing on a plate (Farming's and Husbandry's chores, Woodcutting, Fishing, Foraging, Thieving, Herblore, Mining), not a thin bar at their feet.</summary>
+        /// <summary>Each hired worker's swing on a plate (Farming's and Husbandry's chores, Woodcutting, Fishing, Foraging, Thieving, Arcana, Herblore, Mining), not a thin bar at their feet.</summary>
         bool Plates { get { return strip != null || mine != null; } }
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
         Clip creelClip; // the shown spot's creel, or the forager's basket, with 0-5 things in it (null: neither)
@@ -165,19 +167,22 @@ namespace Lemrov.Unity.UI
         bool Craft { get { return strip != null && workClip != null && node != null && IsCraft(node); } }
         /// <summary>Whether a node is worked at the workshop's bench (Crafting's strip).</summary>
         internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal); }
-        /// <summary>A barn chore's job (barn_poses.py FRAMES, COLS, AT, WIDE): frames per go, a sheet's frames to a row, and where
-        /// its frame starts in the worker's and how wide it is, in units (48 high).</summary>
+        /// <summary>A barn chore's or a spell's job (barn_poses.py FRAMES, COLS): frames per go, and a sheet's frames to a row.</summary>
         const int JobFrames = 40, JobCols = 20;
-        internal const int JobAt = 8, JobWide = 90;
-        const int JobRoom = 92;
+        /// <summary>Where a job's frame starts in the worker's, and how wide it is, in units (48 high): AT and WIDE in barn_poses.py,
+        /// and in arcana_poses.py for a spell's, which starts left of the worker.</summary>
+        internal static int JobAt(NodeDef n) { return n.SkillId == Wells.SkillId ? -2 : 8; }
+        internal static int JobWide(NodeDef n) { return n.SkillId == Wells.SkillId ? 104 : 90; }
+        /// <summary>The lane a job likes to have (its last few units are only shadow and sparks).</summary>
+        static int JobRoom(NodeDef n) { return JobAt(n) + JobWide(n) - 6; }
         /// <summary>A brew (Herblore's strip, brew_poses.py): the cauldron is the worked clip, the rack of five potions the creel. Where
         /// the rack and the potion flying to it start in the worker's frame, and the room they take, in units.</summary>
         internal const int RackAt = 52, FlaskAt = 36, FlaskPx = 64, RackRoom = 98;
         internal const float SimmerFps = 8f;
         bool Brew { get { return glowClip != null; } }
         Clip glowClip, simmerClip; // what the brew shows by its own light, whatever the hour (null: not a brew)
-        Clip jobClip; // the shown barn chore's job (null for everything else)
-        /// <summary>A lane's width in units: a barn chore's job and a potion rack are wider than other targets, and get the room when there is some.</summary>
+        Clip jobClip; // the shown barn chore's or spell's job (null for everything else)
+        /// <summary>A lane's width in units: a job and a potion rack are wider than other targets, and get the room when there is some.</summary>
         int laneUnits = LaneUnits;
 
         internal static Clip JobClip(NodeDef node) { return Clip.LoadGrid("Anim", node.Id + "_job", JobFrames * FellEvery, JobCols); }
@@ -196,8 +201,8 @@ namespace Lemrov.Unity.UI
         internal const int TossAt = -24, TossPx = 96, PlantRight = 74;
         /// <summary>Plants that give their own light: the hour's tint only half reaches them (forage_plants.py GLOW).</summary>
         static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade" };
-        /// <summary>The hour's tint on what's worked.</summary>
-        internal static Color TargetTint(string nodeId, Color hour) { return Glowing.Contains(nodeId) ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
+        /// <summary>The hour's tint on what's worked (a spell's gives its own light too).</summary>
+        internal static Color TargetTint(NodeDef n, Color hour) { return Glowing.Contains(n.Id) || n.SkillId == Wells.SkillId ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
         /// <summary>The shown node is a plant to pick: as tall as a tree's, with a basket to toss it into.</summary>
         bool Plant { get { return tallClip != null && creelClip != null; } }
         // A worker's plate width and its middle in the lane (units).
@@ -482,9 +487,9 @@ namespace Lemrov.Unity.UI
                 // Mining, woodcutting and smithing land the tool on the front of the target, so the worker is drawn over it (target first,
                 // then the worker pulled back over it); other verbs keep the target in front.
                 // A tall tree's frame is bigger, its trunk standing where the axe lands.
-                int at = (tallClip != null ? TrunkAt - TallTrunk : Theft ? TheftWorkAt : jobClip != null ? JobAt : l.TargetAt) * l.Scale;
+                int at = (tallClip != null ? TrunkAt - TallTrunk : Theft ? TheftWorkAt : jobClip != null ? JobAt(node) : l.TargetAt) * l.Scale;
                 int treePx = (tallClip != null ? tallClip.Size : Theft ? workClip.Size : 48) * l.Scale;
-                int treeWide = jobClip != null ? JobWide * l.Scale : treePx;
+                int treeWide = jobClip != null ? JobWide(node) * l.Scale : treePx;
                 l.Tree.style.width = treeWide;
                 l.Tree.style.height = treePx;
                 // The lane is as tall as the tree, reaching past the scene's top: keep the pop-ups on the worker's frame.
@@ -665,7 +670,7 @@ namespace Lemrov.Unity.UI
             }
             ShowLanes(Ship ? lanes.Count : shown.Count);
             int n = shown.Count;
-            int room = jobClip != null ? JobRoom : Brew ? RackRoom : 0;
+            int room = jobClip != null ? JobRoom(node) : Brew ? RackRoom : 0;
             if (room > 0)
             {
                 foreach (var l in shown) total += room * l.Scale;
@@ -835,8 +840,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The plate shows what the node gives most often.</summary>
         void SetPlateIcon(Lane l)
         {
-            if (l.BarIcon == null || node == null || node.Outputs.Count == 0) return;
-            Art.Set(l.BarIcon, Art.Item(node.Outputs[0].ItemId));
+            if (l.BarIcon == null || node == null) return;
+            if (node.Outputs.Count > 0) Art.Set(l.BarIcon, Art.Item(node.Outputs[0].ItemId));
+            else if (node.Inputs.Count > 0) Art.Set(l.BarIcon, Art.Item(node.Inputs[0].ItemId)); // a well makes no item: the glyph it takes
         }
 
         // ---------------- Events ----------------
@@ -1139,7 +1145,7 @@ namespace Lemrov.Unity.UI
             if (Craft) { lanes[0].Stroke = (lanes[0].Stroke + CraftTap) % (CraftSteps / CraftFps); return; }
             // Show the hit even if it didn't finish the action.
             var main = lanes[0];
-            // (A theft, a barn chore or a brew only throws up a puff: the impact is the purse coming away, the bale landing on the cart.)
+            // (A theft, a barn chore, a spell or a brew only throws up a puff: the impact is the purse coming away, the bale landing on the cart.)
             if (!Theft && !Brew && jobClip == null && main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
             if (strip != null && !main.Bursting) BurstOff(main, "_burst");
             if (workClip == null && jobClip == null && main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
@@ -1361,7 +1367,7 @@ namespace Lemrov.Unity.UI
             foreach (var l in lanes)
             {
                 l.Worker.style.unityBackgroundImageTintColor = tint;
-                l.Tree.style.unityBackgroundImageTintColor = strip != null && node != null ? TargetTint(node.Id, tint) : tint;
+                l.Tree.style.unityBackgroundImageTintColor = strip != null && node != null ? TargetTint(node, tint) : tint;
                 var own = Brew ? Color.white : tint; // potions keep their colour at night
                 if (l.Burst != null) l.Burst.style.unityBackgroundImageTintColor = own;
                 if (l.Creel != null) l.Creel.style.unityBackgroundImageTintColor = own;
