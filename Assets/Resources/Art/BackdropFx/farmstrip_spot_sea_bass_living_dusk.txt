@@ -1,0 +1,21 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_sea_bass_living_dusk.
+scene 960 72
+loop farmstrip_spot_sea_bass_dusk 0 0 6 1 1
+loop farmstrip_spot_sea_bass_dusk_water 0 36 6 24 2
+loop farmstrip_spot_sea_bass_dusk_0 1 6 6 24 24
+loop farmstrip_spot_sea_bass_dusk_1 76 35 6 24 24
+loop farmstrip_spot_sea_bass_dusk_2 92 11 6 24 24
+loop farmstrip_spot_sea_bass_dusk_3 183 16 6 24 24
+loop farmstrip_spot_sea_bass_dusk_4 274 8 6 24 24
+loop farmstrip_spot_sea_bass_dusk_5 356 13 6 24 24
+loop farmstrip_spot_sea_bass_dusk_6 456 18 6 24 24
+loop farmstrip_spot_sea_bass_dusk_7 534 35 6 24 24
+loop farmstrip_spot_sea_bass_dusk_8 547 10 6 24 24
+loop farmstrip_spot_sea_bass_dusk_9 638 15 6 24 24
+loop farmstrip_spot_sea_bass_dusk_10 716 35 6 24 24
+loop farmstrip_spot_sea_bass_dusk_11 729 7 6 24 24
+loop farmstrip_spot_sea_bass_dusk_12 820 12 6 24 24
+loop farmstrip_spot_sea_bass_dusk_13 911 17 6 24 24
+loop farmstrip_spot_sea_bass_dusk_motes 0 10 6 24 6
+loop farmstrip_spot_sea_bass_dusk_motes 320 10 6 24 6
+loop farmstrip_spot_sea_bass_dusk_motes 640 10 6 24 6

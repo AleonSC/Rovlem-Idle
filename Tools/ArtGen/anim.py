@@ -29,7 +29,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import arcana, arms, care_poses, chore_poses, craft_poses, forage_bars, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, stiff_poses, stun, tree_scenes, wardrobe, wood_strip
+from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, stiff_poses, stun, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -904,7 +904,8 @@ def target_clips(skill, node_id):
     if skill == "mining":
         return rock_clips(node_id)
     if skill == "fishing":
-        return spot_clips(node_id, SPOT_CATCH[node_id])
+        # small (the profile), and the work scene's
+        return dict(spot_clips(node_id, SPOT_CATCH[node_id]), **fish_poses.spot_clips(node_id, lambda px: item_small(SPOT_CATCH[node_id], px)))
     if skill == "smithing":
         if node_id in SMELT_ORE:  # the furnace and mould (art/forge.py)
             return forge.smelt_clips(frame, item_small(RECIPE_OUTPUT[node_id], 14), SMELT_ORE[node_id], burst)
@@ -1409,7 +1410,7 @@ def ship_clips(node_id):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS}
+EXTRA_VERBS = {"husbandry": CARE_VERBS, "fishing": list(fish_poses.VERBS)}  # fishing: strip mode's (art/fish_poses.py)
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1442,6 +1443,13 @@ def hand_clips(who, verb):
 def player_clips(who="player", metal=None, verb="chop"):
     if verb in chore_poses.VERBS:
         return hand_clips(who, verb) if metal is None else {}
+    if verb in fish_poses.VERBS:  # strip mode's angler; the pot's rope has no metal
+        if verb != fish_poses.VERBS[0] and metal is not None:
+            return {}
+        look = LOOKS[who]
+        body = lambda dy: render48(player_pose(0, dy, who, None, "harvest", arm=False))
+        pose = lambda f, bob=0, idle=False: fish_poses.worker(verb, f, body, hexc(look["skin"]), hexc(look["cloth"]), hexc(AXE_METALS[metal]), bob, idle)
+        return {verb: [pose(f) for f in range(fish_poses.FRAMES)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb == "steer":
         return steer_clips(who, metal)
     if verb == "forage":  # kneeling at the plant, a basket on the back (art/forage_pose.py)

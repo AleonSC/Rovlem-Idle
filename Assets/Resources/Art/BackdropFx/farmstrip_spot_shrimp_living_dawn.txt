@@ -1,0 +1,21 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_shrimp_living_dawn.
+scene 960 72
+loop farmstrip_spot_shrimp_dawn 0 0 6 1 1
+loop farmstrip_spot_shrimp_dawn_water 0 36 6 24 2
+loop farmstrip_spot_shrimp_dawn_0 5 34 6 24 24
+loop farmstrip_spot_shrimp_dawn_1 27 35 6 24 24
+loop farmstrip_spot_shrimp_dawn_2 50 34 6 24 24
+loop farmstrip_spot_shrimp_dawn_3 159 34 6 24 24
+loop farmstrip_spot_shrimp_dawn_4 177 33 6 24 10
+loop farmstrip_spot_shrimp_dawn_5 462 33 6 24 24
+loop farmstrip_spot_shrimp_dawn_6 475 33 6 24 24
+loop farmstrip_spot_shrimp_dawn_7 520 33 6 24 24
+loop farmstrip_spot_shrimp_dawn_8 632 34 6 24 24
+loop farmstrip_spot_shrimp_dawn_9 645 33 6 24 24
+loop farmstrip_spot_shrimp_dawn_10 690 35 6 24 24
+loop farmstrip_spot_shrimp_dawn_11 750 35 6 24 24
+loop farmstrip_spot_shrimp_dawn_12 773 34 6 24 24
+loop farmstrip_spot_shrimp_dawn_13 803 33 6 24 24
+loop farmstrip_spot_shrimp_dawn_14 823 33 6 24 24
+loop farmstrip_spot_shrimp_dawn_15 882 35 6 24 24
+loop farmstrip_spot_shrimp_dawn_16 895 33 6 24 24

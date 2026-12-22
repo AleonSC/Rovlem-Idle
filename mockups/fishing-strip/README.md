@@ -1,6 +1,6 @@
 # Fishing's animation bar in the strips' style
 
-Mockup, not built. Every spot gets its own living water at 2x pixels that mirrors its shore and sky and follows the time of
+Approved 2026-12-22 and built (`7-built.png`: the built art at the game's own layout, `built.py`). Every spot gets its own living water at 2x pixels that mirrors its shore and sky and follows the time of
 day, progress plates and a caption. A proper catch: cast, wait on the float, a bite bends the rod, the fish flies out into a
 creel that fills up over five catches (then starts again). Shrimp come up in a pot, hand over hand.
 

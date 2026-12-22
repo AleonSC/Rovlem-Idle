@@ -1,0 +1,11 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_glimmerfin_living_night.
+scene 960 72
+loop farmstrip_spot_glimmerfin_night 0 0 6 1 1
+loop farmstrip_spot_glimmerfin_night_water 0 36 6 24 2
+loop farmstrip_spot_glimmerfin_night_0 28 14 6 24 24
+loop farmstrip_spot_glimmerfin_night_1 264 14 6 24 24
+loop farmstrip_spot_glimmerfin_night_2 668 14 6 24 24
+loop farmstrip_spot_glimmerfin_night_3 904 14 6 24 24
+loop farmstrip_spot_glimmerfin_night_motes 0 10 6 24 6
+loop farmstrip_spot_glimmerfin_night_motes 320 10 6 24 6
+loop farmstrip_spot_glimmerfin_night_motes 640 10 6 24 6

@@ -469,7 +469,7 @@ GLOWING = ("tree_elderwood", "tree_silverbark", "tree_old_growth_yew")
 MOTE_W, LEAF_W = 320, 240
 
 
-def _motes(tid, look):
+def motes(tid, look, colour):
     """Drifting lights, a tile of the strip: FAST frames."""
     r, out = random.Random(tid + "bits"), []
     spots = [(r.randint(6, MOTE_W - 8), r.randint(8, 46), r.random()) for _ in range(15)]
@@ -479,7 +479,7 @@ def _motes(tid, look):
             u = (i / FAST + ph) % 1
             b = math.sin(u * math.pi) * (1 if look in ("night", "dusk") else .75)
             if b > .3:
-                im.putpixel((x + round(4 * math.sin(TAU * u)), y - round(5 * u)), TREES[tid]["fly"] + (int(b * 255),))
+                im.putpixel((x + round(4 * math.sin(TAU * u)), y - round(5 * u)), colour + (int(b * 255),))
         out.append(im)
     return out
 
@@ -524,7 +524,7 @@ def fx():
             loops = [(name, 0, 0, FPS, [pic(still)]), (name + "_gust", 0, y0, 2, [pic(g[y0:y1].copy()) for g in gust])]
             loops += [("%s_%d" % (name, i), b[0], b[1], FPS, p) for i, (b, p) in enumerate(zip(boxes, parts))]
             if TREES[tid]["fly"]:
-                frames = _motes(tid, look)
+                frames = motes(tid, look, TREES[tid]["fly"])
                 loops += [(name + "_motes", x, 10, FPS, frames) for x in range(0, W, MOTE_W)]
             if TREES[tid]["fall"]:
                 frames = _leaves(tid, look)
