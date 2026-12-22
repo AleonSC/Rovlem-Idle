@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_titanium.
+twinkle 90 27 #fff2cc
+twinkle 183 41 #fff2cc
+twinkle 261 22 #fff2cc
+twinkle 344 29 #fff2cc
+twinkle 367 30 #fff2cc
+twinkle 503 18 #fff2cc
+twinkle 575 17 #fff2cc
+twinkle 605 23 #fff2cc
+twinkle 753 25 #fff2cc
+twinkle 813 17 #fff2cc
+twinkle 890 27 #fff2cc
+scene 960 72

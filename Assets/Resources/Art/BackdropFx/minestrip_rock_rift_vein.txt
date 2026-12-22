@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_rift_vein.
+twinkle 102 17 #fff2cc
+twinkle 163 22 #fff2cc
+twinkle 229 39 #fff2cc
+twinkle 308 24 #fff2cc
+twinkle 370 22 #fff2cc
+twinkle 505 19 #fff2cc
+twinkle 592 38 #fff2cc
+twinkle 603 25 #fff2cc
+twinkle 715 30 #fff2cc
+twinkle 812 16 #fff2cc
+twinkle 850 24 #fff2cc
+scene 960 72

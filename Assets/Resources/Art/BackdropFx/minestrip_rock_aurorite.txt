@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_aurorite.
+twinkle 54 16 #fff2cc
+twinkle 133 32 #fff2cc
+twinkle 221 37 #fff2cc
+twinkle 340 28 #fff2cc
+twinkle 379 31 #fff2cc
+twinkle 502 18 #fff2cc
+twinkle 562 19 #fff2cc
+twinkle 609 21 #fff2cc
+twinkle 715 29 #fff2cc
+twinkle 804 19 #fff2cc
+twinkle 855 37 #fff2cc
+scene 960 72

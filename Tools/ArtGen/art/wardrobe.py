@@ -20,8 +20,8 @@ IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "
 CURRENT = ["adventurer"]  # the outfit being drawn now (anim.build_outfits sets it)
 
 # The weapon the character shows (Appearance -> Weapon; Core CharacterLooks.Weapons, same ids and order). Look only:
-# it changes the portrait (Art/Outfits/<outfit>/Characters/player_<weapon>, the default sword in the usual place) and
-# the Appearance preview clip (Anim/player_look_<weapon>); combat still shows the real gear.
+# it changes the portrait (Art/Outfits/<outfit>/Characters/player_<weapon>, the default sword in the usual place), which
+# the Appearance page shows; combat still shows the real gear.
 WEAPONS = ("sword", "axe", "spear", "staff", "bow", "blade", "none")
 WEAPON = ["sword"]  # the weapon being drawn now
 
