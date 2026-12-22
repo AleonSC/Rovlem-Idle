@@ -123,7 +123,7 @@ namespace Lemrov.Unity.UI
 
         const int SheetCols = 20, HandFrames = 26, Goes = 5; // sail_poses.py COLS, HANDS, STAGES
 
-        /// <summary>A sailor's big clip, several rows of square frames ("&lt;who&gt;_&lt;job&gt;_sheet"): their hands' frames, once or, where
+        /// <summary>A sailor's big clip, several rows of square frames ("&lt;who&gt;_&lt;job&gt;_sailor"): their hands' frames, once or, where
         /// the work moves along, once per go.</summary>
         static Clip SheetClip(string name)
         {
@@ -170,7 +170,7 @@ namespace Lemrov.Unity.UI
         public static Clip WorkerClip(string who, string clip, string material)
         {
             string name = who + "_" + clip;
-            if (clip.EndsWith("_sheet", StringComparison.Ordinal)) return SheetClip(name) ?? SheetClip("player_" + clip);
+            if (clip.EndsWith("_sailor", StringComparison.Ordinal)) return SheetClip(name) ?? SheetClip("player_" + clip);
             return (material != null ? Clip.Load(name + "_" + material) : null) ?? Clip.Load(name) ?? Clip.Load("player_" + clip);
         }
     }

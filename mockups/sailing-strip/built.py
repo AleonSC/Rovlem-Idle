@@ -197,7 +197,7 @@ def bar(w, node, crew, look, t, plates=True):
                 put(a.resize((90 * s, 48 * s), 0), X + 8 * s, floor - 48 * s)
                 size = P.WIDTH[node]
                 f = pose(26, since, p) + (((goes - 1) if since < .22 else goes) % 5 * 26 if node in P.STAGED else 0)
-                a = op("Anim/%s_%s_sheet.png" % (m.WHO[i], node)).crop((f % 20 * size, f // 20 * size, f % 20 * size + size, f // 20 * size + size))
+                a = op("Anim/%s_%s_sailor.png" % (m.WHO[i], node)).crop((f % 20 * size, f // 20 * size, f % 20 * size + size, f // 20 * size + size))
                 put(a.resize((size * s, size * s), 0), X, floor - size * s)
                 if i:
                     plate(X + 32 * s, floor - 4, step, p)

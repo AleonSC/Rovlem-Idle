@@ -3,7 +3,7 @@ are sail_strip.py; the small clips (anim.py crew_clips, chore_clips, boat_clips,
 
 On the quay and on other people's decks (JOBS) a job is STAGES goes, as Husbandry's (barn_poses.py): planks scrubbed, a coil
 wound, kegs filled, a ship loaded, a hull tarred, fares, fish or cargo. Then a new one starts.
-  "player_<job>_sheet"  the worker and what moves with their hands: HANDS frames, COLS to a row, WIDTH px square, their own 48 px frame
+  "player_<job>_sailor"  the worker and what moves with their hands: HANDS frames, COLS to a row, WIDTH px square, their own 48 px frame
                         at the bottom left. In a STAGED job all of that once per go, as the work moves along
   "<job>_job", "<job>_burst"  what stays put, as a barn chore's (barn_poses.py FRAMES, AT, WIDE), and a click's puff
 On your own boat (Boat.cs), Skipper's skiff or Captain's ship:
@@ -34,7 +34,7 @@ STAGED = JOBS[0], JOBS[1], JOBS[4]
 WIDTH = dict(zip(JOBS, (84, 64, 72, 80, 88, 96, 68, 96)))
 CREW = ("brace", "stow", "swab", "lookout")  # the sailors' stations, in hiring order
 STRIPS = ("steer_strip", "ship_strip") + tuple(c + "_strip" for c in CREW)
-VERBS = tuple(j + "_sheet" for j in JOBS) + STRIPS
+VERBS = tuple(j + "_sailor" for j in JOBS) + STRIPS
 SW = 64  # the strips' frames
 
 
@@ -445,14 +445,14 @@ def frames(verb, body, skin):
     """The verb's working frames."""
     if verb in ABOARD:
         return [_shot(body, skin, SW, lambda p: ABOARD[verb](p, f, 0)) for f in range(HANDS)]
-    node = verb[:-len("_sheet")]
+    node = verb[:-len("_sailor")]
     return [_shot(body, skin, WIDTH[node], lambda p: HOLD[node](p, f, n, 0)) for n in range(STAGES if node in STAGED else 1) for f in range(HANDS)]
 
 
 def idle(verb, body, skin):
     if verb in ABOARD:
         return [_shot(body, skin, SW, lambda p: ABOARD[verb](p, 0, bob)) for bob in (0, 1)]
-    node = verb[:-len("_sheet")]
+    node = verb[:-len("_sailor")]
     return [_shot(body, skin, WIDTH[node], lambda p: HOLD[node](p, 0, 0, bob)) for bob in (0, 1)]
 
 

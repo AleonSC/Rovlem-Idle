@@ -430,6 +430,7 @@
 /* Mining (WorkScene.cs, MineStrip.cs): close up too, every plate with its ore and the seconds left. */
 .mine-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 4px; }
 .mine-lamp { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.rite-light { -unity-background-scale-mode: stretch-to-fill; } /* Devotion's fire on what's round it (RiteFx.cs) */
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 /* Square and dark with a --border-light edge; the text field inside drops its own box. */
