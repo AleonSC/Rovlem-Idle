@@ -1,15 +1,11 @@
-"""Mining's own living light backdrop, redrawn (mockup): a great cavern the miners have broken into. A pale shaft of light
-falls through a hole in the roof onto giant crystals standing in a still lake; far galleries, a trestle with ore carts, a
-timbered tunnel mouth, a headframe hauling ore, a canary in its cage and a mole. Drawn with Woodcutting's kit
-(Tools/ArtGen/art/living_trees_kit.py), so built in game it is one more scene there. Wide (432x150) and upright (144x256),
-a 4 s loop each."""
+"""Mining's living light backdrop, behind the rock list (mockups/mining-cavern), as detailed as Woodcutting's forest
+(living_forest.py) and drawn with the same kit: a great cavern the miners have broken into. A pale shaft of light (sun or
+moon: nothing tints it by the hour) falls through the roof onto giant crystals in a lake that mirrors them; old galleries
+in the haze, a trestle with ore carts, a timbered tunnel mouth, a hoist, a canary in its cage and a mole. Wide (432x150)
+and upright for phones (144x256), a 4 s loop each; living_backdrops.py hands them on. BackdropFx's ore cart still rolls
+along the front track (fx())."""
 
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools", "ArtGen"))
-from art.living_trees_kit import *  # noqa: E402,F401,F403
-from art.living_trees_kit import lc  # noqa: E402
+from .living_trees_kit import *  # noqa: F401,F403
 
 NEAR = ("#1a1422", "#3c3040", "#62504e", "#957a62", "#c8a880")      # dark, shade, body, lit, edge
 FAR = "#4a8ca6"                                                     # the cavern's haze
@@ -17,12 +13,17 @@ WOOD = "2a1810 4e3018 7a4c26 a87038 d49c58"
 LAMP, COLD = (1.0, .68, .34), (.50, .86, 1.0)
 CYAN, VIOLET = "0e3c5c 1c7a9c 48c0d8 a4f0f4 f4ffff", "2c1c5c 5a3ca4 9470e0 ccb4ff fcf4ff"
 ORES = {"copper": ("#6e3418", "#c8682c", "#ffb070", "#3c8c70"), "gold": ("#7c5010", "#d8a028", "#fff0a0", "#d8a028"),
-        "ruby": ("#5c1024", "#c02848", "#ff8c98", "#c02848"), "coal": ("#0c0a10", "#26222c", "#6c6478", "#26222c"),
         "silver": ("#3c4254", "#8490a8", "#e4ecf8", "#6c7890")}
+
+
+def bend(d):
+    """d to the power 1.75."""
+    return d * np.sqrt(d) * np.sqrt(np.sqrt(d))
 
 
 class Wide:
     """Where things stand."""
+    reach = 150                                                     # how far the crystals light
     size, shore, sky, c0 = (432, 150), 111, 104, 226
     roof, left, right = (14, 40), (104, 118), (338, 322)            # the near rock: roof height mid and sides; walls at the top and the foot
     hole, shaft = 262, ((262, 15), (238, 5), (290, 6))              # the hole in the roof and the light through it
@@ -40,10 +41,10 @@ class Wide:
     mole, bats, drips = (254, 131), (246, 26, 50, 8), ((168, 119, .1), (140, 114, .6))
     galleries = ((112, 154, 58), (118, 146, 74), (300, 336, 66), (284, 322, 48))
     columns = ((166, 9, .52), (312, 7, .58), (196, 5, .74), (280, 4, .76))
-    reach = 1.0
 
 
 class Tall:
+    reach = 120
     size, shore, sky, c0 = (144, 256), 178, 168, 74
     roof, left, right = (18, 66), (24, 22), (120, 124)
     hole, shaft = 92, ((92, 13), (76, 4), (110, 5))
@@ -61,7 +62,6 @@ class Tall:
     mole, bats, drips = (108, 232), (80, 62, 26, 14), ((44, 190, .1), (98, 186, .6))
     galleries = ((28, 58, 92), (28, 52, 110), (88, 114, 112))
     columns = ((36, 6, .55), (104, 5, .62), (60, 4, .76))
-    reach = .8
 
 
 def rock(p, x, y, w, h, r, pal=NEAR, sun=1, lit=1.0):
@@ -88,7 +88,7 @@ def fang(p, x, y, ln, w, pal=NEAR, sun=1, lit=1.0, up=False):
     s = -1 if up else 1
     for i in range(int(ln) + 1):
         k = i / ln
-        hw = w / 2 * (1 - k) ** 1.25 + .4 + .5 * (math.sin(i * 1.1 + x) > .7)
+        hw = w / 2 * (1 - k) * math.sqrt(math.sqrt(1 - k)) + .4 + .5 * (math.sin(i * 1.1 + x) > .7)
         yy = y + s * i
         p.line([(x - hw - 1, yy), (x + hw + 1, yy)], pal[0], 0, lit)
         p.line([(x - hw, yy), (x + hw, yy)], pal[1], 0, lit)
@@ -219,7 +219,7 @@ class Cavern(Scene):
         d = np.abs(x - A.c0) / (w / 2)
         for i, (lo, hi, k, lit) in enumerate(((.52, .42, .78, .10), (.76, .74, .56, .2), (.95, 1.05, .34, .35))):
             foot, haze = A.shore + 2, FAR
-            top = foot - (foot * (1 - lo) * .8 + foot * hi * np.clip(d * (1.5 - .15 * i), 0, 1) ** 1.7)
+            top = foot - (foot * (1 - lo) * .8 + foot * hi * bend(np.clip(d * (1.5 - .15 * i), 0, 1)))
             top = top + (noise(61 + i, x, 0, 26, 1) - .5) * 13 + (noise(71 + i, x, 0, 80, 1) - .5) * 5
             ground(p, top, mixc("#241c34", haze, k), mixc("#7a6a74", haze, k), 61 + i, mixc("#b8a8a0", haze, k * .8), lit, (70, 9), (haze, .25))
             for _ in range((9, 8, 6)[i] * w // 432 + 2):            # rock standing on it
@@ -237,7 +237,7 @@ class Cavern(Scene):
                     y0, y1 = self.roof(cx) - 4, foot
                     for y in range(int(y0), int(y1) + 1):
                         q = (y - y0) / (y1 - y0)
-                        hw = cw * (.55 + 1.5 * abs(q - .5) ** 2.2 * 2) + .6 * math.sin(y * .7 + cx)
+                        hw = cw * (.55 + 2.7 * (q - .5) * (q - .5)) + .6 * math.sin(y * .7 + cx)
                         for j in range(int(-hw), int(hw) + 1):
                             u = j / hw * (1 if cx < A.hole else -1)
                             v = 1.6 + 1.5 * u + .8 * math.sin(j * 1.7 + .6 * math.sin(y * .12 + cx))
@@ -439,8 +439,7 @@ class Cavern(Scene):
     # ---------------------------------------------------------------- what moves
     def sky(self, t):
         A = self.at
-        rgb = self.grad("#141a34", "#1e3854", "#3a7490", "#6cb4c4", bottom=A.sky)
-        return rgb
+        return self.grad("#141a34", "#1e3854", "#3a7490", "#6cb4c4", bottom=A.sky)
 
     def flick(self, t, ph):
         return 1 + .06 * sin(t * 3 + ph) + .04 * sin(t * 7 + ph * 3)
@@ -468,14 +467,13 @@ class Cavern(Scene):
         n = int((x1 - x0) / gap) + 2
         for i in range(-1, n):
             self.cart(p, x0 - 4 + (i + t) * gap, A.deck - 2, t, i)
-        if True:                                                    # it runs into the near rock at both ends
-            r = random.Random(2)
-            for s in (0, 1):
-                for q in (2, 1, 0):
-                    y = A.deck + 9 - q * 9
-                    e = self.side(y, s)
-                    for o in (21, 8):
-                        rock(p, e + (-o if s == 0 else o), y, 21, 14, r, NEAR, 1 if s == 0 else -1)
+        r = random.Random(2)                                        # it runs into the near rock at both ends
+        for s in (0, 1):
+            for q in (2, 1, 0):
+                y = A.deck + 9 - q * 9
+                e = self.side(y, s)
+                for o in (21, 8):
+                    rock(p, e + (-o if s == 0 else o), y, 21, 14, r, NEAR, 1 if s == 0 else -1)
         self.crystals(p, t)
         self.hoist(p, t)
         self.lit = [self.lantern(p, x, y, t, i * .31, i < len(A.lamps) - 1) for i, (x, y) in enumerate(A.lamps)]
@@ -599,7 +597,7 @@ class Cavern(Scene):
     def lights(self, t):
         A, g = self.at, 1 + .10 * sin(t)
         x, y = A.crystal
-        out = [(x, y - 26, 150 * A.reach, 74, COLD, .90 * g, .05), (A.hole, 10, 52, 40, COLD, 1.0, .03)]
+        out = [(x, y - 26, A.reach, 74, COLD, .90 * g, .05), (A.hole, 10, 52, 40, COLD, 1.0, .03)]
         for i, (lx, ly) in enumerate(self.lit):
             f = self.flick(t, i * .31)
             out.append((lx, ly, 86, 64, LAMP, 1.45 * f, .08))
@@ -670,6 +668,12 @@ class Cavern(Scene):
             d.line((x - 4, y + f, x - 1, y), fill=col); d.line((x + 1, y, x + 4, y + f), fill=col); d.line((x - 2, y + f / 2 + 1, x + 2, y + f / 2 + 1), fill=col); d.point((x, y - 1), fill=col)
 
 
+def fx(tall=False):
+    """BackdropFx extras: the ore cart on the front track, warmed by the lamps it passes."""
+    at = Tall if tall else Wide
+    return {"cart_bottom": at.rail + 3, "lamps": sorted([(at.tunnel[0], at.tunnel[1])] + [(x, y) for x, y in at.lamps])}
+
+
 def frames(tall=False):
     """The loop's N frames, edges feathered."""
     at = Tall if tall else Wide
@@ -680,12 +684,3 @@ def frames(tall=False):
     finally:
         V.use()
 
-
-if __name__ == "__main__":  # quick look: python3 cavern.py out.png [t]
-    t = float(sys.argv[2]) if len(sys.argv) > 2 else .3
-    ims = []
-    for at in (Wide, Tall):
-        V.use(1, at.size[0], at.size[1], 0, 0)
-        ims.append(Cavern(at).frame(t).convert("RGB"))
-    ims[0].resize((1296, 450), 0).save(sys.argv[1])
-    ims[1].resize((432, 768), 0).save(sys.argv[1].replace(".png", "-tall.png"))

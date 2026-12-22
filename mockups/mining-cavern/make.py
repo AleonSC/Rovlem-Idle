@@ -1,4 +1,4 @@
-"""Mockup: Mining's own backdrop in living light, redrawn (cavern.py). Writes the loops, the stills the page uses, and
+"""Mockup: Mining's own backdrop in living light, redrawn. Writes the loops, the stills the page uses, and
 today / new / Woodcutting's side by side. Run: python3 mockups/mining-cavern/make.py, then node shot.js, then
 python3 make.py grid."""
 
@@ -10,9 +10,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from cavern import N, frames  # noqa: E402 (puts Tools/ArtGen on the path)
-from art import living_backdrops, living_forest  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_forest  # noqa: E402
+from art.living_cavern import N, frames  # noqa: E402 (built: the scene lives there now)
 
 BG, INK = (18, 16, 14), (13, 11, 9)
 STILL = 20
@@ -40,10 +40,7 @@ def gif(fr, path):
 def one(job):
     kind, tall = job
     if kind == "today":
-        path = os.path.join(HERE, "today-tall.png" if tall else "today.png")
-        if not os.path.exists(path):  # kept from before it is built
-            living_backdrops.frames("mining", tall)[STILL].save(path)
-        return Image.open(path).convert("RGBA")
+        return Image.open(os.path.join(HERE, "today-tall.png" if tall else "today.png")).convert("RGBA")  # kept from before it was built
     if kind == "forest":
         return living_forest.frames(tall)[STILL]
     fr = frames(tall)
