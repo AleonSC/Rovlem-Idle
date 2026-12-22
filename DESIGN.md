@@ -213,6 +213,7 @@ the rest) stay landscape-only.
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
+  The scene above the recipes is one living workshop for them all: the piece takes shape on the bench and hops into a crate.
   Thread spins from flax, or two from each of Husbandry's wool. With Settings → Effects → Living light backdrops on, the
   workshop is relit through the day: the lantern swings on its chain with its warm light, the candles flicker, the
   spinning wheel turns, the windmill turns and clouds drift past the window, dust drifts in the window's light and a

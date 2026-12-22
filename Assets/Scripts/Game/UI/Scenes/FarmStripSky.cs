@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
-    /// and of Woodcutting, Fishing and Foraging (<see cref="WorkScene"/>, each at its own place: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py,
+    /// and of Woodcutting, Fishing, Foraging, Thieving and Crafting (<see cref="WorkScene"/>, each at its own place, Crafting's all in one workshop: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py,
     /// <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows
@@ -22,6 +22,10 @@ namespace Lemrov.Unity.UI
         static readonly Color[] CloudLight = { Rgb(74, 90, 136), Rgb(255, 226, 210), Rgb(255, 255, 250), Rgb(255, 190, 150) };
         static readonly Color[] CloudShade = { Rgb(44, 56, 98), Rgb(222, 160, 176), Rgb(196, 222, 236), Rgb(176, 84, 134) };
         static readonly Color[] Tints = { Rgb(168, 180, 220), Rgb(243, 220, 216), Color.white, Rgb(230, 184, 176) };
+
+        /// <summary>Crafting's workshop, whatever is made in it: lamplight softens the hour (craft_strip.py LOOKS).</summary>
+        public const string Workshop = "farmstrip_workshop";
+        static readonly Color[] IndoorTints = { Rgb(212, 200, 206), Rgb(246, 228, 220), Color.white, Rgb(238, 208, 192) };
 
         readonly VisualElement host;
         readonly VisualElement[] sky = new VisualElement[2], stars = new VisualElement[2], light = new VisualElement[2], shade = new VisualElement[2];
@@ -123,7 +127,8 @@ namespace Lemrov.Unity.UI
                 Place(stars[i], ox, oy, SceneW * s, SceneH * s);
             }
             SceneKit.Opacity(sky[1], a == b ? 0f : t); // the next look fades in over this one
-            Tint = Color.Lerp(Tints[a], Tints[b], t);
+            var tints = landId == Workshop ? IndoorTints : Tints;
+            Tint = Color.Lerp(tints[a], tints[b], t);
 
             // The arcs span what the strip shows, so a phone sees them too.
             float shownW = Mathf.Min(SceneW, host.resolvedStyle.width / s), left = ox + (SceneW - shownW) / 2f * s;

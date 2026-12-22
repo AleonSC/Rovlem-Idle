@@ -764,6 +764,25 @@ namespace Lemrov
         }
 
         /// <summary>Crafting's last group, Robes: Sorcery armour from cloth and glyphs.</summary>
+        /// <summary>How each recipe is worked in Crafting's scene (NodeDef.SceneVerb; its motions: Tools/ArtGen art/craft_bench.py).</summary>
+        static void CraftScenes(SkillDef crafting)
+        {
+            foreach (var n in crafting.Nodes) n.SceneVerb = CraftVerb(n);
+        }
+
+        /// <summary>By what the recipe makes (craft_bench.py kind() says the same): thrown on the wheel, blown, sewn, stitched
+        /// from hide, hammered, else carved.</summary>
+        static string CraftVerb(NodeDef n)
+        {
+            string i = n.Id.Substring("craft_".Length);
+            if (i == "cooking_dish") return "craft_clay";
+            if (i == "molten_glass" || i == VialId) return "craft_glass";
+            if (i == "bowstring" || i == "thread" || n.Group == "Robes") return "craft_cloth";
+            if (i == "bellows" || n.Group == "Leather") return "craft_leather";
+            if (n.Group == "Jewellery" || n.Group == "Skilling Jewellery") return "craft_jewel";
+            return "craft_wood";
+        }
+
         /// <summary>Crafting's Pottery & Glass: the cooking dish from clay, and vials from sand.</summary>
         static void PotteryRecipes(GameContent c, SkillDef crafting)
         {
