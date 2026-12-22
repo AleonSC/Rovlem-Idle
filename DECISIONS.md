@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Foraging's living light tent redrawn at Arcana's level of detail, at 45% (mockups/forage-tent-fancy)
+- Decision: build a redrawn forager's tent into the living light setting, wide and upright, at 45% strength (option B: the
+  cards' own frosted glass stays at 20%), with the detail lowered from the approved mockup to "something like arcana".
+- Why: the owner first asked for "a more detailed base foraging live light background behind the nodes", then, while it was
+  being built, "can you lower the detail so its something like arcana". Claude took that to mean a calm wall,
+  a few big plain props with room between them and one glowing centre.
+- Rejected: the busy first version (every surface textured, 11 baskets, props overlapping); showing it at 20% (option A).
+- Details (Claude's choice): the still tent (setting off) and each plant's own place are unchanged, and the tent takes half
+  the hour's tint, as the trees' places do, since it has a sunset of its own.
+
 ## 2026-12-22: Construction's scene is one living builder's yard (mockups/construction-strip)
 - Decision: build the mockup: one open-air yard for every recipe, following the time of day, with the player's own house going up behind at the skill backdrop's eight levels. Six kinds of work, every piece made from the item's own sprite, a pile or hand cart that fills over five.
 - Why: the owner asked for "a rework of the construction animation bar that matches the new live light standard", then approved the mockup ("Build it in game").

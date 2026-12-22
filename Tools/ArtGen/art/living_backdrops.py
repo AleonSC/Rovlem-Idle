@@ -5,10 +5,8 @@ something always moves.
 
 - woodcutting: a clearing in the pines, as detailed as each tree's own place (living_forest.py; no round trees, no
   foreground trunks: the owner's call): a brook falling into a pool, a fox asleep by a felled pine, beams in the haze.
-- foraging: the forager's tent (forage_tent.py, same layout and rng as the still): the lantern's flickering warm pool,
-  the lantern swinging with a moth round it, herb bundles swaying on the rope, the dusk through the flap (clouds,
-  first stars, swaying grass, fireflies), dust in the lamplight, the glowcaps and starblooms pulsing, a breeze on the
-  canvas.
+- foraging: the forager's tent redrawn as plainly as Arcana's sanctum (living_tent.py; mockups/forage-tent-fancy): sunset
+  through the open flap, a swinging lantern, a few baskets of finds, herbs drying, shelves, glowcaps, a robin.
 - fishing: the open water you see while you aren't fishing (underwater.py "empty"; mockups/fishing-detailed): the
   surface rippling and glinting, sun shafts swaying, a caustic net on the bed and the upper water, bubbles rising,
   marine snow, a far shoal milling round, seagrass swaying, silt stirring. Each spot's own water fades in over it.
@@ -35,11 +33,11 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 
-from . import forage_tent as ft
 from . import living_arcana
 from . import living_forest
 from . import living_herblore
 from . import living_smithing
+from . import living_tent
 from . import living_thieving
 from . import living_workshop
 from .backdrop_styles import BAYER, dsin
@@ -344,193 +342,6 @@ class _Water:
                 d.point((x + w + 2 + p * 6, bed + 1 - p * 4), fill="#4c5250" if p < 0.6 else "#3a4042")
 
 
-# ------------------------------------------------------------------------------------------------------------- foraging
-
-_KEY = (255, 0, 255, 255)
-
-
-class _Tent:
-    """forage_tent.tent split into still layers (same rng sequence, so the same baskets) and per-frame light and motion."""
-
-    def __init__(self, w, h, floor, rows):
-        g = self.g = _Grid(w, h)
-        self.floor, self.cx = floor, w // 2
-        self.ridge = max(4, h // 25)
-        self.rope = self.ridge + max(6, h // 18)
-        self.fw, self.ft = max(16, w // 9), int(h * 0.48)
-        rng = random.Random("foraging")  # as backdrops.py / backdrop_portrait.py hand it to forage_tent
-        self.back = self._back(rng)
-        self.hole = (np.asarray(self.back)[..., :4] == np.array(_KEY)).all(-1)
-        self.baskets, self.glows = self._baskets(rng, rows)
-        self.bundles = []
-        for i, (x, y) in enumerate([(x, self.rope_y(x)) for x in range(0, w + 1, 2)][4::max(5, w // 40)]):
-            if abs(x - self.cx) < 14:
-                continue
-            self.bundles.append((x, ["#4a6a34", "#8a7a44", "#5a7a3a", "#6a6a3a", "#9a8a50"][i % 5],
-                                 ["#5a6aa8", None, "#a890c0", None, "#c8a858"][i % 5], 8 + (i * 5) % 7,
-                                 random.Random(i).uniform(0, 1)))
-        self.light_r = max(300 * w / 432, 1.2 * h)
-        self.halo_r = 70 if w > h else 50
-
-    def rope_y(self, x):
-        return self.rope + int(3 * (1 - ((x - self.cx) / (self.g.w / 2)) ** 2))
-
-    def _back(self, rng):
-        w, h, floor, cx, ridge = self.g.w, self.g.h, self.floor, self.cx, self.ridge
-        img = Image.new("RGBA", (w, h))
-        d = ImageDraw.Draw(img)
-        eave = int(h * 0.42)
-        d.rectangle([0, 0, w, h], fill=hexc(ft.CANVAS))
-        d.polygon([(0, 0), (cx - 4, ridge), (0, eave)], fill=hexc(ft.CANVAS_D))
-        d.polygon([(w, 0), (cx + 4, ridge), (w, eave)], fill=hexc(ft.CANVAS_D))
-        d.polygon([(0, eave), (cx - 4, ridge), (cx + 4, ridge), (w, eave), (w, floor), (0, floor)], fill=hexc(ft.CANVAS))
-        for k in range(1, 5):
-            for side in (-1, 1):
-                ex = cx + side * (w // 2) * k // 4
-                d.line([cx + side * 4, ridge, ex, floor if abs(ex - cx) < w // 2 else eave], fill=hexc(ft.SEAM))
-        d.line([0, eave, cx - 4, ridge], fill=hexc(ft.CANVAS_L))
-        d.line([w, eave, cx + 4, ridge], fill=hexc(ft.CANVAS_L))
-        for _ in range(w * h // 120):  # the canvas's weave and wear (the still's rng calls, in order)
-            x, y = rng.randint(0, w - 1), rng.randint(0, floor)
-            d.point((x, y), fill=hexc(rng.choice(["#2a2117", "#3a2e20", "#2e2519"])))
-        fw, ft_ = self.fw, self.ft
-        for y in range(ft_, floor):  # the opening: outside is drawn per frame
-            hw = int(fw * (0.35 + 0.65 * (y - ft_) / max(1, floor - ft_)))
-            d.line([cx - hw, y, cx + hw, y], fill=_KEY)
-        for side in (-1, 1):  # the flaps, rolled and tied
-            x0 = cx + side * fw
-            d.polygon([(cx, ft_ - 2), (x0 + side * 4, floor), (x0 + side * 9, floor), (cx + side * 3, ft_ - 2)], fill=hexc(ft.CANVAS_L))
-            d.ellipse([x0 + side * 4 - 3, floor - 20, x0 + side * 4 + 3, floor - 14], fill=hexc(ft.CANVAS_D))
-            d.line([x0 + side * 2, floor - 17, x0 + side * 8, floor - 17], fill=hexc("#5a3a20"))
-        d.rectangle([0, 0, w, ridge - 1], fill=hexc("#3e2c1a"))
-        d.rectangle([0, floor, w, h], fill=hexc("#4a3a26"))
-        d.rectangle([0, floor, w, floor + 1], fill=hexc("#2e2416"))
-        for y in range(floor + 3, h, 4):
-            for x in range((y // 4) % 2 * 3, w, 6):
-                d.line([x, y, x + 2, y], fill=hexc("#6a5432"))
-        return img
-
-    def _baskets(self, rng, rows):
-        """The baskets as forage_tent.tent lays them out, on a clear layer, the glowing finds' halos left to the frames."""
-        w, h, floor, cx = self.g.w, self.g.h, self.floor, self.cx
-        img = Image.new("RGBA", (w, h))
-        d = ImageDraw.Draw(img)
-        kinds = ft.FINDS[:]
-        rng.shuffle(kinds)
-        glows, i = [], 0
-        depths = [(floor + 6, 0.75), (h - 6, 1.0)] if rows == 1 else [(floor - 24, 0.75), (floor + 6, 0.85), (h - 6, 1.0)]
-        for r, (base, k) in enumerate(depths):
-            x = rng.randint(4, 14) + (0 if r % 2 else 18)
-            while x < w - 6:
-                bw, bh = int(rng.randint(24, 36) * k), int(rng.randint(13, 22) * k)
-                bx = x + bw // 2
-                if not (r == 0 and abs(bx - cx) < self.fw + 8):
-                    name, fn = kinds[i % len(kinds)]
-                    rim = base - bh
-                    if name in ft.GLOWING:
-                        glows.append((bx, rim - 5, bw))
-                        saved, ft.glow = ft.glow, (lambda *a, **kw: None)
-                        try:
-                            d = fn(img, d, bx, rim, bw, rng)
-                        finally:
-                            ft.glow = saved
-                    else:
-                        fn(d, bx, rim, bw, rng)
-                    ft._basket(d, bx, base, bw, bh, bh > 17)
-                    i += 1
-                x += bw + (rng.randint(14, 30) if r == 0 else rng.randint(10, 24))
-        return img, glows
-
-    def _posterize(self, a, levels):
-        step = 255 / (levels - 1)
-        return (np.clip(np.floor(a / step + 0.5 + self.g.dither), 0, levels - 1) * step).astype(np.uint8)
-
-    def _outside(self, t):
-        g, cx, fw, ft_, floor = self.g, self.cx, self.fw, self.ft, self.floor
-        k = np.clip((g.yy - ft_) / (floor - ft_), 0, 1)[..., None]
-        sky = _rgb("#4a4068") * (1 - k) + _rgb("#e8a070") * k
-        sun = np.clip(1 - np.sqrt((g.xx - cx - 6) ** 2 + (g.yy - floor + 14) ** 2 * 3) / 40, 0, 1)[..., None]
-        img = Image.fromarray(self._posterize(np.clip(sky + sun * _rgb("#ffd890") * 0.6, 0, 255), 12), "RGB").convert("RGBA")
-        d = ImageDraw.Draw(img)
-        r = random.Random(4)
-        for _ in range(4):  # clouds drifting right, wrapping
-            cy, cw, sp, p0 = r.randint(ft_ + 4, ft_ + 22), r.randint(10, 18), r.choice([1, 2]), r.uniform(0, 1)
-            x = cx - fw + ((p0 + sp * t * 0.5) % 1.0) * (2 * fw + cw) - cw
-            d.rectangle([x, cy, x + cw, cy + 2], fill="#8a6a88")
-            d.rectangle([x + 3, cy - 1, x + cw - 4, cy], fill="#a87e90")
-            d.line([x + 1, cy + 3, x + cw - 1, cy + 3], fill="#6a5070")
-        for k2 in range(5):  # the first stars, coming and going
-            if math.sin(TAU * (t + k2 / 5)) > 0.1:
-                d.point((cx - fw + 6 + k2 * 7, ft_ + 3 + (k2 * 5) % 9), fill="#f0e8ff")
-        ty0 = int(ft_ + (floor - ft_) * 0.5)  # far trees, a ragged line
-        for x in range(cx - fw, cx + fw + 1):
-            d.line([x, ty0 + int(4 * ((x * 7) % 5) / 5 + 3 * ((x // 5) % 2)), x, floor], fill="#28302c")
-        for x in range(cx - fw, cx + fw + 1, 2):  # grass, swaying
-            d.line([x, floor, x + 1.5 * math.sin(TAU * t * 2 + x * 0.3), floor - 3 - (x * 3) % 3], fill="#3a4a34")
-        r = random.Random(6)
-        for _ in range(5):  # fireflies outside
-            fx, fy, ph = r.uniform(cx - fw + 4, cx + fw - 4), r.uniform(floor - 14, floor - 3), r.uniform(0, 1)
-            if math.sin(TAU * (t * 2 + ph)) > 0.3:
-                d.point((fx + 2 * math.cos(TAU * (t + ph)), fy + math.sin(TAU * 2 * (t + ph))), fill="#f0f0a0")
-        return img
-
-    def frame(self, t):
-        g, W, H, cx = self.g, self.g.w, self.g.h, self.cx
-        flick = 0.9 + 0.06 * math.sin(TAU * t * 7) + 0.04 * math.sin(TAU * t * 11 + 1.3)
-        lx, ly = cx + 1.2 * math.sin(TAU * t), self.rope + 10
-        scene = self.back.copy()
-        scene.paste(self._outside(t), (0, 0), Image.fromarray((self.hole * 255).astype(np.uint8), "L"))
-        scene.alpha_composite(self.baskets)
-        a = np.asarray(scene)[..., :3].astype(np.float64)
-        dist = np.sqrt((g.xx - lx) ** 2 + ((g.yy - ly) * 1.25) ** 2)
-        lamp = np.clip(1 - dist / self.light_r, 0, 1) ** 2 * 1.1 * flick
-        halo = np.clip(1 - dist / self.halo_r, 0, 1) ** 2 * flick
-        dusk = (np.clip(1 - np.sqrt((g.xx - cx) ** 2 * 0.5 + (g.yy - self.floor - 6) ** 2 * 3) / 70, 0, 1)
-                * (g.yy > self.floor - 2))
-        ripple = 0.05 * dsin(g.xx * 0.05 - g.yy * 0.02 - TAU * t) * (g.yy < self.floor) * (~self.hole)
-        lit = (a * (0.8 + lamp + ripple)[..., None] * np.array([1.12, 1.0, 0.82])
-               + dusk[..., None] * _rgb("#c07a70") * 0.35 + halo[..., None] * _rgb("#ffb060") * 0.45)
-        for gx, gy, bw in self.glows:  # the glowing finds pulse
-            p = 0.6 + 0.4 * math.sin(TAU * (t * 2 + gx / 97))
-            lit += (np.clip(1 - np.sqrt((g.xx - gx) ** 2 + ((g.yy - gy) * 1.6) ** 2) / (bw * 0.9), 0, 1) ** 2 * p)[..., None] \
-                * np.array([0.35, 0.9, 0.8]) * 130
-        lit = np.where(self.hole[..., None], a, lit)  # outside keeps its own light
-        img = Image.fromarray(self._posterize(np.clip(lit, 0, 255), 18), "RGB").convert("RGBA")
-        d = ImageDraw.Draw(img)
-        d.line([(x, self.rope_y(x)) for x in range(0, W + 1, 2)], fill="#c8b080")
-        for x, leaf, tip, L, ph in self.bundles:  # herbs swaying on the rope
-            y = self.rope_y(x)
-            sway = 1.6 * math.sin(TAU * (t + ph)) + 0.6 * math.sin(TAU * (t * 2 + ph * 3))
-            d.line([x, y, x, y + 2], fill="#6a4a2a")
-            d.line([x - 1, y + 3, x + 1, y + 3], fill="#5a3a20")
-            for k in range(-2, 3):
-                ex, ey = x + k + sway, y + 3 + L - abs(k)
-                d.line([x, y + 3, ex, ey], fill=leaf)
-                if tip and k % 2 == 0:
-                    d.point((ex, ey + 1), fill=tip)
-        d.line([cx, self.ridge, lx, ly - 8], fill="#2a2a2a")  # the lantern, swinging, flame flickering
-        d.line([lx - 4, ly - 8, lx + 4, ly - 8], fill="#5a4a3a")
-        d.rectangle([lx - 3, ly - 8, lx + 3, ly + 3], fill="#3a3028")
-        d.rectangle([lx - 2, ly - 6, lx + 2, ly + 1], fill="#ffd27a")
-        d.line([lx, ly - 1, lx, ly - 4 - (1 if flick > 0.93 else 0)], fill="#fff4c0")
-        d.point((lx + (1 if math.sin(TAU * t * 5) > 0 else -1), ly - 2), fill="#ffb050")
-        d.line([lx - 4, ly + 3, lx + 4, ly + 3], fill="#5a4a3a")
-        ma = TAU * t * 2  # a moth round the lantern
-        mx, my = lx + 13 * math.cos(ma), ly - 2 + 6 * math.sin(ma * 1.5)
-        wing = int(t * N) % 2
-        d.point((mx, my), fill="#d8c8a8")
-        d.point((mx - 1, my - wing), fill="#b8a888")
-        d.point((mx + 1, my - wing), fill="#b8a888")
-        r = random.Random(17)
-        top, span = 8, max(20, self.floor - 16)
-        for _ in range(40 * max(W, H) // 432):  # dust in the lamplight
-            a0, rad, sp = r.uniform(0, TAU), r.uniform(10, 110), r.choice([1, 2])
-            x = lx + math.cos(a0) * rad * (1.6 if W > H else 0.6) + 4 * math.sin(TAU * t * sp + a0)
-            y = (ly + math.sin(a0) * rad * 0.5 + 40 + sp * span * 0.55 * t) % span + top
-            tw = 0.5 + 0.5 * math.sin(TAU * (t * 3 + a0))
-            if tw > 0.55 and 0 <= x < W:
-                d.point((x, y), fill="#ffe8b0" if tw > 0.85 else "#c8a870")
-        return img
 
 
 def fx(sid, tall=False):
@@ -544,7 +355,7 @@ def frames(sid, tall=False):
     if sid == "woodcutting":
         return living_forest.frames(tall)  # feathered already
     if sid == "foraging":
-        scene = _Tent(w, h, 196, 2) if tall else _Tent(w, h, 118, 1)
+        return living_tent.frames(tall)  # feathered already
     elif sid == "fishing":
         scene = _Water(w, h)
     elif sid == "mining":

@@ -25,8 +25,10 @@ namespace Lemrov.Unity.UI
         LivingLooks livingLooks, livingTallLooks;
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness; its cards' blurs stay at BackdropOpacity, as theirs do.</summary>
-        float LivingStrength { get { return farm != null ? FarmOpacity : skill.Id == "woodcutting" ? PlaceOpacity : BackdropOpacity; } }
+        /// a tree changes the place and not the brightness, and Foraging's tent as bright as they are (the owner's pick);
+        /// their cards' blurs stay at BackdropOpacity.</summary>
+        float LivingStrength { get { return farm != null ? FarmOpacity : LivingBright ? PlaceOpacity : BackdropOpacity; } }
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging"; } }
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
@@ -35,6 +37,10 @@ namespace Lemrov.Unity.UI
         UnityEngine.Texture2D livingTallArt;
         float livingVis = 1f, livingOpacity = -1f;
         static UnityEngine.Texture2D clearTex;
+
+        /// <summary>Foraging's living tent is showing: it has a light of its own (a sunset, living_tent.py), so it takes half
+        /// the hour's tint, as a tree's own place does.</summary>
+        bool BasePlace { get { return skill.Id == "foraging" && livingShown == 1; } }
 
         /// <summary>A skill without node scenes is showing its living loop: its still backdrop (and the still's own fx,
         /// which then don't tick) is hidden.</summary>
@@ -139,13 +145,15 @@ namespace Lemrov.Unity.UI
                 }
                 else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
                 {
+                    scenePlace[sceneOn] = BasePlace;
+                    if (sceneFade >= 1f) SetSceneOpacity(sceneOn, 1f); // back to 20% for the still (mid-fade, StepFade does it)
                     sceneLayers[sceneOn].style.backgroundImage = new StyleBackground(backdropTex);
                     foreach (var b in blurs) Layer(b, sceneOn).style.backgroundImage = new StyleBackground(blurTex);
                 }
                 if (livingTallHost != null)
                 {
                     tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
-                    if (skill.Id == "woodcutting") tallBackdrop.style.opacity = on == 1 ? LivingStrength : BackdropOpacity;
+                    if (LivingBright) tallBackdrop.style.opacity = on == 1 ? LivingStrength : BackdropOpacity;
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
@@ -317,8 +325,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The hour's light on the loops, as on the scene layers (LightWater).</summary>
         void TintLiving(UnityEngine.Color tint)
         {
-            if (livingFx != null) livingFx.Tint(tint);
-            if (livingTallFx != null) livingTallFx.Tint(tint);
+            var own = BasePlace ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTint) : tint;
+            if (livingFx != null) livingFx.Tint(own);
+            if (livingTallFx != null) livingTallFx.Tint(own);
             if (brewFx != null) brewFx.Tint(tint);
             if (brewTallFx != null) brewTallFx.Tint(tint);
             TintSpotLoops(tint);
