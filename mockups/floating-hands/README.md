@@ -24,3 +24,10 @@ Render: `python3 mockups/floating-hands/hands_only.py`.
 (`weapons.py` ART). `weapons-now-new.png` compares them; `weapons-portraits.png` and `weapons-poses.png` show them held
 by the small, big and round hands. Only the look weapons (portrait and Appearance preview): the gear shown in fights, the
 work tools and the picker icons (`Ui/look_weapon_*`) are not redrawn here. Render: `python3 mockups/floating-hands/weapons.py`.
+
+## New outfits
+
+"redo the outfits too please": all eleven outfits redrawn pixel by pixel, portrait and side (`outfits.py` FRONT, SIDE).
+`outfits-now-new.png` compares them; `outfits-hands.png` shows them armed in the small, big and round hands, plus work poses.
+Digits are shades of the tunic, helm, trouser and skin defaults so the customizer can still recolour them (to be tested in
+the build). Not done: tuning per pose, and the foreman and townsfolk. Render: `python3 mockups/floating-hands/outfits.py`.
