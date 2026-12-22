@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_nettle_draught_living_dusk.
+scene 960 72
+loop farmstrip_brew_cottage_dusk 0 0 6 1 1
+loop farmstrip_brew_cottage_dusk_0 3 30 6 24 24
+loop farmstrip_brew_cottage_dusk_1 86 0 6 24 24
+loop farmstrip_brew_cottage_dusk_2 103 28 6 24 11
+loop farmstrip_brew_cottage_dusk_3 349 0 6 24 24
+loop farmstrip_brew_cottage_dusk_4 397 32 6 24 24
+loop farmstrip_brew_cottage_dusk_5 513 28 6 24 20
+loop farmstrip_brew_cottage_dusk_6 628 32 6 24 24
+loop farmstrip_brew_cottage_dusk_7 675 32 6 24 24
+loop farmstrip_brew_cottage_dusk_8 754 33 6 24 24
+loop farmstrip_brew_cottage_dusk_9 836 0 6 24 18

@@ -1090,6 +1090,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     hold (`player_<chore>_strip`, 64 px frames so a tool has room to swing) and `<chore>_job`, a job of five goes on one sheet (`WorkScene.JobFrame`: 40 frames a go,
     the first 24 with the hands, the rest by the clock with the go done), 90 x 48 px from 8 units into the worker's frame. `_burst` is a click's puff. The title screen
     shows the same (`MenuScene.job`); `_idle`, `_hit` and `player_tend` are the fallback.
+    Herblore: strip mode too, six places shared by the potions (`art/brew_strip.py` `BREWED`). `art/brew_poses.py`: `player_brew_strip` (one
+    motion for all, 64 px frames), and per potion `_work` (cauldron and herbs), `_glow` and `_simmer` (brew, fire and what rises: never tinted by the
+    hour), `_creel` (0-5 potions on `brew_rack`) and `_find0-4` (the new one flies to its place, `WorkScene.Shelve`). Hired workers have a rack only
+    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback, and Cooking's teas.
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
     (`PenField.Shown`), a paddock per slot on Farming's strip (`FarmStripSky.ShowLand` "farmstrip_pen_<pen>", `art/pen_strip.py`).
     An animal plays its own strip of moves (`Art/PenStrip/<animal>`, stand, walk, eat, sleep, sad: `MOVES` there and `ActFrom` here

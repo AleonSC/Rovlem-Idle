@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_sunfruit_vigor_living_day.
+scene 960 72
+loop farmstrip_brew_stillhouse_day 0 0 6 1 1
+loop farmstrip_brew_stillhouse_day_0 23 18 6 24 24
+loop farmstrip_brew_stillhouse_day_1 72 21 6 24 16
+loop farmstrip_brew_stillhouse_day_2 220 41 6 24 24
+loop farmstrip_brew_stillhouse_day_3 240 40 6 24 24
+loop farmstrip_brew_stillhouse_day_4 260 24 6 24 15
+loop farmstrip_brew_stillhouse_day_5 416 19 6 24 24
+loop farmstrip_brew_stillhouse_day_6 468 38 6 24 24
+loop farmstrip_brew_stillhouse_day_7 495 37 6 24 24
+loop farmstrip_brew_stillhouse_day_8 547 20 6 24 11
+loop farmstrip_brew_stillhouse_day_9 730 35 6 24 24
+loop farmstrip_brew_stillhouse_day_10 757 41 6 24 24
+loop farmstrip_brew_stillhouse_day_11 777 20 6 24 15
+loop farmstrip_brew_stillhouse_day_12 918 37 6 24 24
+loop farmstrip_brew_stillhouse_day_13 940 23 6 24 24

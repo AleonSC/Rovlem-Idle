@@ -1,0 +1,29 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_mushroom_might_living_night.
+scene 960 72
+loop farmstrip_brew_deepwood_night 0 0 6 1 1
+loop farmstrip_brew_deepwood_night_0 0 33 6 24 24
+loop farmstrip_brew_deepwood_night_1 23 19 6 24 24
+loop farmstrip_brew_deepwood_night_2 52 18 6 24 24
+loop farmstrip_brew_deepwood_night_3 76 18 6 24 24
+loop farmstrip_brew_deepwood_night_4 139 18 6 24 24
+loop farmstrip_brew_deepwood_night_5 168 18 6 24 24
+loop farmstrip_brew_deepwood_night_6 197 18 6 24 24
+loop farmstrip_brew_deepwood_night_7 226 18 6 24 24
+loop farmstrip_brew_deepwood_night_8 313 19 6 24 24
+loop farmstrip_brew_deepwood_night_9 342 18 6 24 24
+loop farmstrip_brew_deepwood_night_10 371 18 6 24 24
+loop farmstrip_brew_deepwood_night_11 400 18 6 24 24
+loop farmstrip_brew_deepwood_night_12 423 18 6 24 24
+loop farmstrip_brew_deepwood_night_13 487 18 6 24 24
+loop farmstrip_brew_deepwood_night_14 516 18 6 24 24
+loop farmstrip_brew_deepwood_night_15 545 18 6 24 24
+loop farmstrip_brew_deepwood_night_16 574 19 6 24 24
+loop farmstrip_brew_deepwood_night_17 603 18 6 24 24
+loop farmstrip_brew_deepwood_night_18 661 18 6 24 24
+loop farmstrip_brew_deepwood_night_19 690 18 6 24 24
+loop farmstrip_brew_deepwood_night_20 719 18 6 24 24
+loop farmstrip_brew_deepwood_night_21 747 18 6 24 24
+loop farmstrip_brew_deepwood_night_22 806 18 6 24 24
+loop farmstrip_brew_deepwood_night_23 835 19 6 24 24
+loop farmstrip_brew_deepwood_night_24 864 19 6 24 24
+loop farmstrip_brew_deepwood_night_25 893 18 6 24 24

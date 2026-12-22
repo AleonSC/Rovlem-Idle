@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_sunfruit_vigor_living_dawn.
+scene 960 72
+loop farmstrip_brew_stillhouse_dawn 0 0 6 1 1
+loop farmstrip_brew_stillhouse_dawn_0 23 18 6 24 24
+loop farmstrip_brew_stillhouse_dawn_1 72 21 6 24 16
+loop farmstrip_brew_stillhouse_dawn_2 220 41 6 24 24
+loop farmstrip_brew_stillhouse_dawn_3 240 40 6 24 24
+loop farmstrip_brew_stillhouse_dawn_4 260 21 6 24 15
+loop farmstrip_brew_stillhouse_dawn_5 416 19 6 24 24
+loop farmstrip_brew_stillhouse_dawn_6 468 38 6 24 24
+loop farmstrip_brew_stillhouse_dawn_7 495 37 6 24 24
+loop farmstrip_brew_stillhouse_dawn_8 547 22 6 24 11
+loop farmstrip_brew_stillhouse_dawn_9 730 35 6 24 24
+loop farmstrip_brew_stillhouse_dawn_10 757 41 6 24 24
+loop farmstrip_brew_stillhouse_dawn_11 777 20 6 24 15
+loop farmstrip_brew_stillhouse_dawn_12 918 37 6 24 24
+loop farmstrip_brew_stillhouse_dawn_13 940 23 6 24 24
