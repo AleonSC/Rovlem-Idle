@@ -160,6 +160,7 @@ static partial class Tests
         Run("Arcana: Hydrate Plots waters the farm", ArcanaWellsWater);
         Run("Arcana: content (wells, alchemy, groups)", ArcanaContent);
         Run("Home: place, move, take down, rows, doors open rooms", HomePlacing);
+        Run("Home: depth, wall heights, turning, free spots, old saves", HomeDepth);
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
         Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);
         Run("Home: decor bought with coins, used in any room", HomeDecor);

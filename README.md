@@ -715,15 +715,21 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for Crafting XP.
 
 - **Construction and the Home** (`Core/Home/Home.cs`, `Game.Home.cs`, `ContentDb.Construction.cs`,
-  `SaveSerializer.Home.cs`, `HomePanel.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
-  `HomeState` keeps each room's placed pieces (item, column, ribbons on its pegs); placing takes the item out of the
+  `SaveSerializer.Home.cs`, `HomePanel*.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
+  `HomeState` keeps each room's placed pieces (item, column, row, facing, ribbons on its pegs); placing takes the item out of the
   bank and taking it down puts it back (`OwnedCount` counts placed pieces). Rooms open through door pieces
-  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
+  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit. A room is 17 columns by 6 wall
+  rows and 7 floor rows (`Home.Cells`, `RowRange`; a piece's row is its top on the wall and for rugs, its foot on the
+  floor); a save from before rows gets each piece's `UsualRow`. Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
   against that monster. `Home.Normalize` cleans a loaded house. The player's
   character walks the open room (`HomePanel.Hero.cs`, display only: `Anim/player_walk` and `player_look_none`, mirrored
-  to face left; it watches the pointer and, in Edit mode, dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
-  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
+  to face left; it watches the pointer and dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
+  Its stage (`HomePanel.Stage.cs`) is one picture, `Art/Home/outside` (`Tools/ArtGen/art/house.py`, whose sizes match the
+  constants there), dragged and zoomed like the map: elements are kept in art pixels with `Put` and laid out again when
+  the zoom changes. The side window (`HomePanel.Drawer.cs`) reuses the map's drawer; holding, placing and dragging are
+  in `HomePanel.Hold.cs`. Building there starts the real Construction action.
+  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Drawer.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
   The Abandoned Shack (`Core/Home/Shack.cs`, `HomePanel.Shack.cs`): Construction is learned by exploring its point of
@@ -1313,8 +1319,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 - Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a
-  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`; the shack's stages
-  `room_shack_0..3` by `room_shack`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
+  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x208, made by `rooms()`; the shack's stages
+  `room_shack_0..3` by `room_shack`), a rug seen from above (`flat_<item>`), the house and its hill (`house.py`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
 
 ## Adding things
 **New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,
