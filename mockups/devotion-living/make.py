@@ -28,6 +28,7 @@ from art import backdrop_devotion as dv  # noqa: E402
 from art.backdrop_kit import bricks  # noqa: E402
 from art.backdrop_styles import BAYER  # noqa: E402
 from art.core import ART, hexc  # noqa: E402
+import statues  # noqa: E402  (the detailed statues, mockups/devotion-living/statues.py)
 
 N, FPS = 48, 12
 TAU = math.tau
@@ -70,7 +71,7 @@ def unlit(theme):
 class Temple:
     def __init__(self, god, tall=False):
         self.god, self.tall = god, tall
-        self.t = dv.NONE if god == "none" else dv.THEMES[god]
+        self.t = dict(dv.NONE if god == "none" else dv.THEMES[god], statue=statues.STATUES[god])
         base, hang = unlit(self.t)
         self.w, self.h = (TW, TH) if tall else (W, H)
         self.ox, self.oy = (-144, TOY) if tall else (0, 0)
@@ -175,9 +176,9 @@ class Temple:
         alb = self.base * (1 - a) + hang[..., :3] * a
         # Light.
         L = np.zeros((h, w, 3)) + self.amb
-        L += (self.shaft * 0.65 * breath)[..., None] * self.light
+        L += (self.shaft * 0.42 * breath)[..., None] * self.light
         sx, sy = self.P(CX, 56)
-        L += (blob(XX, YY, sx, sy, 60, 70) * 0.4 * breath)[..., None] * self.light
+        L += (blob(XX, YY, sx, sy, 60, 70) * 0.25 * breath)[..., None] * self.light
         fl = []
         if self.flame:
             for j, (bx, by) in enumerate(self.braziers()):
@@ -331,6 +332,14 @@ def main():
         tall.paste(flat(tf[5]), (pad + i * (TW + pad), pad))
         if god in ("solenne", "varkhul", "morvaine"):
             gif(tf, 2, "devotion-%s-tall.gif" % god)
+    # Close-ups of the statues: today's, then the detailed one lit (4x).
+    cu = Image.new("RGB", (8 * 112 + 8, 2 * 120 + 12), (13, 11, 9))
+    for i, god in enumerate(GODS):
+        name = "devotion" if god == "none" else "devotion_" + god
+        today = Image.open(os.path.join(ART, "Backdrops", name + ".png")).convert("RGB")
+        cu.paste(today.crop((CX - 56, 0, CX + 56, 120)), (4 + i * 112, 4))
+        cu.paste(flat(Temple(god).frame(5 / N)).crop((CX - 56, 0, CX + 56, 120)), (4 + i * 112, 128))
+    cu.resize((cu.width * 2, cu.height * 2), Image.NEAREST).save(os.path.join(OUT, "2-statues-today-vs-detailed.png"))
     sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(os.path.join(OUT, "0-today-vs-living.png"))
     tall.resize((tall.width * 2, tall.height * 2), Image.NEAREST).save(os.path.join(OUT, "1-tall.png"))
 

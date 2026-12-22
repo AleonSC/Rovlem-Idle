@@ -20,6 +20,12 @@ Per god:
 - **Morvaine:** the grave-candles flicker cold green and ash falls.
 - **No patron:** cold braziers, grey light and settling dust.
 
+The statues are redrawn with more detail (`statues.py`):
+- Shaded robes with folds and trimmed hems, faces, hands and hair.
+- Finer things in their hands: wheat with grain heads, a chained balance with coins, a barbed trident, a braided beard and a riveted apron, a patched cloak and a palmed card, layered armour with a plumed helm, a skull with cold eyes and a rose.
+
+They would replace the ones in today's art too. `2-statues-today-vs-detailed.png` compares them (top: today, bottom: detailed and lit).
+
 In the game this would replace today's breathing statue glow, since the loop has its own.
 
 - `0-today-vs-living.png`: today (left) and living light (right) for each dressing (2x).
