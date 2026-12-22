@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, open until folded: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button), a Cosmetics tab (ShopPanel.Cosmetics.cs) and a Sell
+    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill, folded until opened), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape a shelf of small tiles per group, Upgrades, Crew and Gear, with the picked tile's card and its Buy at the right (ShopPanel.Shelves.cs), in portrait foldable groups, open until folded: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button), a Cosmetics tab (ShopPanel.Cosmetics.cs) and a Sell
     /// tab (ShopPanel.Sell.cs: sort chips and a grid of item tiles; the picked tile's sell card at the right, or under the grid in
     /// portrait, with an amount field, slider, quick picks and one Sell button; a footer with the bank's worth and "Sell all unlocked", which asks
     /// first unless turned off in Settings). Upgrade tiles rebuild only when owned upgrades or the skill's level change (coins only update the Buy
@@ -70,10 +70,10 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A collapsible shop section: big header (icon, title, "N new", hint, progress, caret) over a body.
-        /// Open/closed is kept per skill and section (Settings.IsOpen); open until toggled.</summary>
+        /// Open/closed is kept per skill and section (Settings.IsOpen); open until toggled, but closed on the Supplies tab.</summary>
         sealed class Section
         {
-            public VisualElement Root, Body;
+            public VisualElement Root, Head, Body;
             public Label Title, Progress, New;
             public readonly List<Tile> Tiles = new List<Tile>();
         }
@@ -84,12 +84,6 @@ namespace Lemrov.Unity.UI
         /// <summary>Each group's root and body, so empty groups can be hidden.</summary>
         readonly List<KeyValuePair<VisualElement, VisualElement>> groups = new List<KeyValuePair<VisualElement, VisualElement>>();
         Section outfitSection, glovesSection;
-        /// <summary>Landscape: the groups are side-by-side open columns (<see cref="Group"/>); built from <c>!portrait</c>.</summary>
-        bool columns;
-        /// <summary>Landscape column heads: each group's "N NEW" tag and the sections under it.</summary>
-        sealed class GroupNew { public Label New; public readonly List<Section> Sections = new List<Section>(); }
-        readonly List<GroupNew> groupNews = new List<GroupNew>();
-        GroupNew currentGroup;
 
         sealed class Tile
         {
@@ -105,7 +99,7 @@ namespace Lemrov.Unity.UI
             onBank = (id, delta) => sellDirty = true;
             game.State.Bank.Changed += onBank;
             foreach (var s in game.Content.SkillList)
-                if (game.Content.UpgradesForSkill(s.Id).Count > 0 || HasShopGear(game.Content, s.Id)) shopSkills.Add(s.Id);
+                if (game.Content.UpgradesForSkill(s.Id).Count > 0 || ShopGear(game.Content, s.Id).Count > 0) shopSkills.Add(s.Id);
 
             // Banner head (Banner.Head): the shop's icon, then "◆ SHOP ◆" on a plank.
             VisualElement headRight, headCol;
@@ -161,10 +155,8 @@ namespace Lemrov.Unity.UI
             skillScroll.SetHorizontal(true);
             skillScroll.Add(skillChips);
             upgradesView.Add(skillScroll);
-            var scroll = new Carousel("panel-scroll", "shop-main");
             upgradeBody = Ui.Div("upgrade-body");
-            scroll.Add(upgradeBody);
-            upgradesView.Add(scroll);
+            BuildPickRow(upgradesView);
             left.Add(upgradesView);
 
             // ---- Cosmetics ----
@@ -201,13 +193,16 @@ namespace Lemrov.Unity.UI
             else if (skillId == null && shopSkills.Count > 0) SelectSkill(shopSkills[0]);
             sellDirty = true;
             confirmUntil = -1;
+            picks.Clear(); // each visit starts on the first thing you can buy
             upgradeStamp = 0;
         }
 
-        /// <summary>Show the Supplies tab scrolled to a skill's section (the pens' Buy in shop).</summary>
+        /// <summary>Show the Supplies tab scrolled to a skill's section, opened (the pens' Buy in shop).</summary>
         public void OpenSupplies(string skillId)
         {
             SetTab(ShopView.Supplies);
+            Section sec;
+            if (supplySections.TryGetValue(skillId, out sec)) sec.Root.AddToClassList("open"); // at once, not saved: the player didn't unfold it
             supplyJump = skillId;
         }
 
@@ -262,13 +257,6 @@ namespace Lemrov.Unity.UI
                 foreach (var t in sec.Tiles) if (t.Root.ClassListContains("new")) n++;
                 Ui.SetPip(sec.New, n, " NEW");
             }
-            foreach (var g in groupNews)
-            {
-                int n = 0;
-                foreach (var sec in g.Sections)
-                    foreach (var t in sec.Tiles) if (t.Root.ClassListContains("new")) n++;
-                Ui.SetPip(g.New, n, " NEW");
-            }
         }
 
         /// <summary>Tiles that can be bought now glow; the NEW ones get the tag.</summary>
@@ -280,6 +268,7 @@ namespace Lemrov.Unity.UI
                 t.Root.EnableInClassList("can-buy", can);
                 t.Root.EnableInClassList("new", can && game.IsNewInShop(t.Upgrade.Id));
             }
+            MarkLines();
         }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
@@ -325,7 +314,7 @@ namespace Lemrov.Unity.UI
             if (p == portrait) return;
             portrait = p;
             PlaceSearch();
-            upgradeStamp = 0; // landscape lays the groups out as columns, portrait as folds: rebuild
+            upgradeStamp = 0; // landscape lays the groups out as shelves, portrait as folds: rebuild
         }
 
         public override void Refresh()
@@ -340,13 +329,20 @@ namespace Lemrov.Unity.UI
             RefreshNew();
             // The tutorial's sale: GameScreen's guide glows the Sell tab until you're on it.
             sellTab.EnableInClassList("tutorial-guide", !selling && Tutorial.GuidesSale(game.Content, game.State));
-            // The tutorial's hen: the Supplies tab, then its Buy button.
+            // The tutorial's hen: the Supplies tab, then its section's header while folded, then its Buy button.
             string buy = Tutorial.GuidedBuy(game.Content, game.State);
             TutorialGuide.Mark(suppliesTab, buy != null && view != ShopView.Supplies, "OPEN SUPPLIES");
+            string guided = null; // the skill whose section holds it
             foreach (var sup in supplies)
             {
                 bool on = sup.Item.Id == buy && view == ShopView.Supplies;
                 TutorialGuide.Mark(sup.Card.Buy, on, on ? "BUY A " + sup.Item.Name.ToUpperInvariant() : null);
+                if (on) guided = sup.Item.ShopSkill;
+            }
+            foreach (var kv in supplySections)
+            {
+                bool on = kv.Key == guided && query.Length == 0 && !kv.Value.Root.ClassListContains("open");
+                TutorialGuide.Mark(kv.Value.Head, on, on ? "OPEN " + game.Content.Skill(kv.Key).Name.ToUpperInvariant() : null);
             }
         }
 
@@ -365,6 +361,7 @@ namespace Lemrov.Unity.UI
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
             sig = sig.Add(st.OvertimeLeft(skillId) > 0).Add(st.TempWorkerLeft(skillId) > 0); // the Know-how speed line changes when overtime starts or ends
             sig = HeldToolSig(sig); // a spyglass bought, sold or put on
+            if (!portrait) sig = GearSig(sig);
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
@@ -378,23 +375,32 @@ namespace Lemrov.Unity.UI
             var have = new Stamp().Add(st.Coins);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
             if (!have.Changed(ref coinsStamp) && !rebuilt) return;
+            RefreshMats();
+            MarkTiles();
+            foreach (var b in buyButtons) SetBuy(b.Button, b.Wrap, game.CanBuyNow(b.Upgrade.Id) ? null : game.CanBuy(b.Upgrade.Id));
+            if (!portrait) RefreshPick();
+        }
+
+        void RefreshMats()
+        {
             foreach (var m in matLabels)
             {
-                long own = st.Bank.Count(m.ItemId);
+                long own = game.State.Bank.Count(m.ItemId);
                 Ui.SetText(m.Label, Format.Compact(Math.Min(own, m.Need)) + " / " + Format.Whole(m.Need));
                 m.Label.EnableInClassList("good-text", own >= m.Need);
                 m.Label.EnableInClassList("danger-text", own < m.Need);
             }
-            MarkTiles();
-            foreach (var b in buyButtons)
-            {
-                bool can = game.CanBuyNow(b.Upgrade.Id);
-                b.Button.SetEnabled(can);
-                b.Button.EnableInClassList("btn-primary", can);
-                b.Button.EnableInClassList("btn-secondary", !can);
-                b.Wrap.EnableInClassList("off", !can); // brown rolls while it can't be bought
-                HoverCard.Hint(b.Wrap, can ? null : game.CanBuy(b.Upgrade.Id)); // on the wrapper: a disabled button gets no pointer events
-            }
+        }
+
+        /// <summary>A Buy ribbon: gold and ready, or grey with <paramref name="why"/> as its hint while it can't be bought.</summary>
+        static void SetBuy(Button buy, VisualElement wrap, string why)
+        {
+            bool can = why == null;
+            buy.SetEnabled(can);
+            buy.EnableInClassList("btn-primary", can);
+            buy.EnableInClassList("btn-secondary", !can);
+            wrap.EnableInClassList("off", !can); // brown rolls while it can't be bought
+            HoverCard.Hint(wrap, why); // on the wrapper: a disabled button gets no pointer events
         }
 
         void BuildUpgrades()
@@ -405,22 +411,20 @@ namespace Lemrov.Unity.UI
             buyButtons.Clear();
             matLabels.Clear();
             sections.Clear();
-            groupNews.Clear();
-            currentGroup = null;
-            columns = !portrait;
-            upgradeBody.EnableInClassList("shop-columns", columns);
+            lines.Clear();
+            shelves.Clear();
+            pickRow.EnableInClassList("shelves", !portrait);
             var skill = game.Content.Skill(skillId);
+            if (!portrait) { BuildShelves(skill); return; }
+            Ui.Show(pickCard, false);
             var b = game.Boosts(skillId);
 
             // Three groups (supplies have their own tab): what makes you better at the skill, the crew that works it for you, and what you wear.
             groups.Clear();
-            if (columns) BuildBoxes(skill);
-            else if (skill.Kind == SkillKind.Combat)
+            if (skill.Kind == SkillKind.Combat)
             {
                 Group("Skill upgrades", "Make you better at " + skill.Name);
-                SpeedLine(Strip("Training", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b,
-                    "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every "
-                    + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State, skillId)));
+                SpeedLine(Strip("Training", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b, SpeedBreakdown(skill, b));
             }
             else
             {
@@ -428,7 +432,7 @@ namespace Lemrov.Unity.UI
                 UpgradeDef firstTool = null;
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
                 Strip("Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
-                SpeedLine(Strip("Encyclopedia", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b, BoostBreakdown(b));
+                SpeedLine(Strip("Encyclopedia", skill.Name + " speed ×" + b.SpeedMultiplier.ToString("0.##"), UpgradeKind.Efficiency), skill, b, SpeedBreakdown(skill, b));
                 Strip("Signal flags", "Points of interest need fewer surveys", UpgradeKind.Explore);
                 Strip("Yield", "Chance to keep materials or make extra", UpgradeKind.Thrift, UpgradeKind.Surplus);
                 Group("Crew", "People who work " + skill.Name + " for you");
@@ -436,33 +440,20 @@ namespace Lemrov.Unity.UI
                 Strip(skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
                 Strip("Crew drills", "Each hired worker makes more", UpgradeKind.Drill);
             }
-            if (!columns)
-            {
-                Group("Gear", "Clothing worn for " + skill.Name);
-                BuildHeldTool();
-                BuildOutfit();
-                BuildGloves();
-                BuildShopGear();
-            }
+            Group("Gear", "Clothing worn for " + skill.Name);
+            BuildHeldTool();
+            BuildOutfit();
+            BuildGloves();
+            BuildShopGear();
             groupBody = null;
-            currentGroup = null;
             // A group with nothing in it (combat has no crew; skills without an outfit) isn't shown.
-            VisualElement lastShown = null;
-            foreach (var g in groups)
-            {
-                bool show = g.Value.childCount > 0;
-                Ui.Show(g.Key, show);
-                g.Key.RemoveFromClassList("last");
-                if (show) lastShown = g.Key;
-            }
-            if (lastShown != null) lastShown.AddToClassList("last"); // the last column has no gap on its right
+            foreach (var g in groups) Ui.Show(g.Key, g.Value.childCount > 0);
         }
 
         /// <summary>Starts a group: a chevron and a section title (gold caps, dim note, fading rule), then the sections
         /// built after it until the next group. Click the head to fold it; open until first folded, saved per group.</summary>
         void Group(string title, string hint)
         {
-            if (columns) { GroupColumn(title, hint); return; }
             var g = Ui.Div("shop-group");
             var head = Banner.Section(title, hint, "shop-group-head");
             var caret = Ui.Div("shop-group-caret"); // turns down while open (USS)
@@ -475,27 +466,6 @@ namespace Lemrov.Unity.UI
             FoldMotion.Bind(g, head, groupBody, "fold.shopgroup/" + title, true);
             upgradeBody.Add(g);
             groups.Add(new KeyValuePair<VisualElement, VisualElement>(g, groupBody));
-        }
-
-        /// <summary>Landscape: a group as an open column, a dim banner card the full height of the row: a head (gold
-        /// diamond, GOLD CAPS title, "N NEW" tag at the right), a dim one-line note, then its sections as ruled
-        /// sub-heads over rows (see <see cref="MakeSection"/>, <see cref="MakeTile"/>). No fold.</summary>
-        void GroupColumn(string title, string hint)
-        {
-            var col = Banner.Card("shop-col", "dim");
-            var head = Ui.Div("shop-col-head");
-            head.Add(Ui.Div("shop-col-diamond"));
-            head.Add(Ui.Text(title.ToUpperInvariant(), "shop-col-title"));
-            currentGroup = new GroupNew { New = Banner.Tag("", "small", "shop-col-new") };
-            Ui.Show(currentGroup.New, false);
-            head.Add(currentGroup.New);
-            col.Add(head);
-            groupBody = Ui.Div("shop-col-body");
-            col.Add(groupBody);
-            col.Add(Shelf());
-            upgradeBody.Add(col);
-            groups.Add(new KeyValuePair<VisualElement, VisualElement>(col, groupBody));
-            groupNews.Add(currentGroup);
         }
 
         /// <summary>The skill's speed, "Mining speed ×2.31" (number in gold) over its breakdown, at the top of the
@@ -543,7 +513,6 @@ namespace Lemrov.Unity.UI
                 track.Add(MakeTile(list[i]));
                 sec.Tiles.Add(tiles[tiles.Count - 1]);
             }
-            Ui.MarkEnds(track); // landscape rows: no rule above the first
             sec.Body.Add(track);
             sections.Add(sec);
             return sec;
@@ -568,8 +537,7 @@ namespace Lemrov.Unity.UI
         {
             var sec = new Section();
             // A dim banner card: well icon, title, NEW tag, dim hint, gold progress at the right, chevron.
-            // Landscape columns: a plain ruled sub-head instead, always open (USS: .shop-columns).
-            sec.Root = columns ? Ui.Div("shop-section") : Banner.Card("shop-section", "dim");
+            sec.Root = Banner.Card("shop-section", "dim");
             var head = Ui.Div("shop-section-head");
             var well = Ui.Div("shop-well", "shop-section-well");
             well.Add(Art.Sprite(icon, 0, title, "shop-section-icon"));
@@ -583,17 +551,13 @@ namespace Lemrov.Unity.UI
             sec.Progress = Ui.Text("", "shop-section-progress");
             head.Add(sec.Progress);
             head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, "", "shop-section-caret"));
+            sec.Head = head;
             sec.Root.Add(head);
             sec.Body = Ui.Div("shop-section-body");
             sec.Root.Add(sec.Body);
-            if (columns) sec.Root.AddToClassList("open");
-            else
-            {
-                sec.Root.Add(Shelf());
-                FoldMotion.Bind(sec.Root, head, sec.Body, "fold.shop/" + foldSkill + "/" + key, defaultOpen);
-            }
+            sec.Root.Add(Shelf());
+            FoldMotion.Bind(sec.Root, head, sec.Body, "fold.shop/" + foldSkill + "/" + key, defaultOpen);
             (groupBody ?? upgradeBody).Add(sec.Root);
-            if (currentGroup != null) currentGroup.Sections.Add(sec);
             return sec;
         }
 
@@ -617,35 +581,11 @@ namespace Lemrov.Unity.UI
             art.Add(HoverCard.Attach(icon, WikiKind.Upgrade, u.Id));
             if (!maxed && u.LevelRequired > 1 && st.Level(u.SkillId) < u.LevelRequired) art.Add(Ui.LevelBadge(u.LevelRequired));
             root.Add(art);
-            // Landscape rows: name, level, effect and materials stack in a column beside the art.
-            var text = columns ? Ui.Div("shop-tile-text") : root;
-            if (columns) root.Add(text);
-            text.Add(HoverCard.Attach(Ui.Text(u.Name, "shop-tile-name"), WikiKind.Upgrade, u.Id));
-            if (u.MaxLevel > 1 && !columns) text.Add(Ui.Text(u.Endless ? "Level " + lvl + "  ·  no cap" : "Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
-            text.Add(Ui.Text(u.Description, "shop-tile-desc"));
-            lastText = columns ? text : null;
-            lastTrack = u.MaxLevel > 1 && columns ? LevelTrack(lvl, u.MaxLevel) : null; // boxes: a gold bar and "4 / 20"
-            if (lastTrack != null) text.Add(lastTrack);
-            VisualElement mats = null;
-            if (!maxed && u.Materials.Count > 0)
-            {
-                // Bars it's forged from: icon, "12 / 25" (green when there's enough, red while short), "Iron Bars".
-                mats = Ui.Div("upgrade-mats", "shop-tile-mats");
-                foreach (var m in u.Materials)
-                {
-                    var chip = Ui.Div("row", "upgrade-mat", "shop-tile-mat-row");
-                    chip.Add(HoverCard.Attach(Art.Sprite(Art.Item(m.ItemId), 0, game.Content.ItemName(m.ItemId), "shop-mat-icon"), WikiKind.Item, m.ItemId));
-                    var label = Ui.Text("", "shop-tile-mat"); // count and colour set by RefreshUpgrades
-                    matLabels.Add(new MatLabel { Label = label, ItemId = m.ItemId, Need = m.Count });
-                    chip.Add(label);
-                    chip.Add(Ui.Text(Format.Plural(game.Content.ItemName(m.ItemId), m.Count), "shop-tile-mat-name"));
-                    mats.Add(chip);
-                }
-                if (!columns) text.Add(mats);
-            }
+            root.Add(HoverCard.Attach(Ui.Text(u.Name, "shop-tile-name"), WikiKind.Upgrade, u.Id));
+            if (u.MaxLevel > 1) root.Add(Ui.Text(u.Endless ? "Level " + lvl + "  ·  no cap" : "Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
+            root.Add(Ui.Text(u.Description, "shop-tile-desc"));
+            if (!maxed && u.Materials.Count > 0) root.Add(MatRows(u.Materials));
             root.Add(Ui.Div("shop-tile-spacer"));
-            // Boxes: the bars it needs sit at the left of the bottom line, under the divider, with Buy at the right.
-            if (columns && mats != null) root.Add(mats);
             if (maxed) root.Add(Banner.Tag(u.MaxLevel == 1 ? "OWNED" : "MAXED", "small", "shop-tile-status"));
             else if (locked) root.Add(Ui.Text(lockedWhy, "shop-tile-lock"));
             else
@@ -662,6 +602,24 @@ namespace Lemrov.Unity.UI
             return root;
         }
 
+        /// <summary>The bars something is forged from: icon, "12 / 25" (green when there's enough, red while short), "Iron Bars".
+        /// The counts and colours are set by <see cref="RefreshMats"/>.</summary>
+        VisualElement MatRows(IEnumerable<ItemStack> materials)
+        {
+            var mats = Ui.Div("upgrade-mats", "shop-tile-mats");
+            foreach (var m in materials)
+            {
+                var row = Ui.Div("row", "upgrade-mat", "shop-tile-mat-row");
+                row.Add(HoverCard.Attach(Art.Sprite(Art.Item(m.ItemId), 0, game.Content.ItemName(m.ItemId), "shop-mat-icon"), WikiKind.Item, m.ItemId));
+                var label = Ui.Text("", "shop-tile-mat");
+                matLabels.Add(new MatLabel { Label = label, ItemId = m.ItemId, Need = m.Count });
+                row.Add(label);
+                row.Add(Ui.Text(Format.Plural(game.Content.ItemName(m.ItemId), m.Count), "shop-tile-mat-name"));
+                mats.Add(row);
+            }
+            return mats;
+        }
+
         void Buy(UpgradeDef u)
         {
             string why;
@@ -674,8 +632,12 @@ namespace Lemrov.Unity.UI
             toasts.Show(msg, "toast-level", null, Art.Upgrade(u));
         }
 
-        static string BoostBreakdown(SkillBoosts b)
+        /// <summary>Where a skill's speed comes from (combat: its training and the swing time).</summary>
+        string SpeedBreakdown(SkillDef skill, SkillBoosts b)
         {
+            if (skill.Kind == SkillKind.Combat)
+                return "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every "
+                    + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State, skill.Id));
             var parts = new List<string>();
             parts.Add(b.Temp ? "You + a temp worker" : b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : b.DrillBonus > 0 ? " drilled (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
             parts.Add(b.HeldTool != null ? b.HeldTool.Name + " (+" + Format.Percent(b.ToolBonus) + ")"

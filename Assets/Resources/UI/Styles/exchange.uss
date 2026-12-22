@@ -170,7 +170,7 @@
     background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--panel-3);
 }
-.shop-section.banner-card, .shop-col, .sell-card, .sell-bar {
+.shop-section.banner-card, .shop-col, .shop-card, .sell-card, .sell-bar {
     background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--panel-2);
 }
@@ -265,7 +265,7 @@
 .shop-section.active { border-color: var(--gold); }
 /* Title strips: only the dark end of the boxes' gradient (the image three times as tall, so its bottom third shows).
    The section's strip reaches its card's inner line; the margins undo the padding, so nothing moves. */
-.shop-section-head, .shop-columns .shop-col-head {
+.shop-section-head, .shelves .shop-col-head {
     background-image: resource("Art/Ui/slot_fill"); background-size: 100% 300%; background-position-y: bottom;
     -unity-background-image-tint-color: var(--panel-2);
 }
@@ -499,7 +499,6 @@
 
 /* Supplies (ShopPanel.Cards SupplyOffer): BuyCards (banner.uss) wrap into a grid. */
 .shop-section-body.shop-supply-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
-.shop-columns .shop-section-body.shop-supply-grid { flex-direction: row; }
 .portrait .shop-supply-grid > .buy-card { width: 48.4%; margin: 0 1.5% 10px 0; }
 
 /* Cosmetics (ShopPanel.Cosmetics.cs): buy cards with Appearance's live preview; the worn one has a gold edge and a tag. */
@@ -514,15 +513,14 @@
 .shop-cosmetic .look-swatch.weapon { width: 64px; height: 64px; }
 .shop-cosmetic-tag { align-self: center; margin: 4px 0; }
 
-/* Landscape Upgrades: the groups are open columns side by side (ShopPanel.GroupColumn; upgrade-body gets .shop-columns,
-   portrait never does). Equal widths, stretched to the same height; they wrap to a new line when the panel is narrow.
-   A column: a dim banner card with a head (◆ GOLD CAPS, NEW tag), a dim note, then ruled sub-heads over compact rows. */
-.upgrade-body.shop-columns { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
-.shop-col {
-    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 300px; margin: 0 14px 14px 0; padding: 5px;
-    flex-direction: column;
-}
-.shop-col.last { margin-right: 0; }
+/* Landscape Skills tab (ShopPanel.Shelves.cs, mockups/shop-skills-fit option B): a shelf per group with a small tile for
+   each thing sold, and the picked tile's card beside them. The shelves share the height, so nothing scrolls at the normal
+   text size. .shelves: landscape only (portrait keeps its folding groups in the same list). */
+.shop-pick-row { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.shop-pick-row.shelves > .shop-main > .carousel-track { min-height: 100%; }
+.shelves .upgrade-body { flex-grow: 1; padding-bottom: 0; }
+/* A shelf: a dim banner card with a head (◆ GOLD CAPS, "N NEW"). The Reaper's Hall uses the box and its head too. */
+.shop-col { flex-direction: column; flex-shrink: 0; padding: 5px; }
 .shop-col-head {
     flex-direction: row; align-items: center; height: 40px; flex-shrink: 0; padding: 0 10px;
     background-color: var(--panel-2); border-bottom-width: 1px; border-color: var(--gold-dark);
@@ -530,44 +528,73 @@
 .shop-col-diamond { width: 6px; height: 6px; margin-right: 10px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
 .shop-col-title { font-size: 13px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); white-space: nowrap; }
 .shop-col-head > .shop-col-new { margin-left: auto; }
-.shop-col-body { flex-direction: column; padding: 14px 10px 4px 10px; }
+.shelves .shop-col { flex-grow: 1; max-height: 170px; margin-bottom: 14px; }
+.shelves .shop-col.rows { max-height: none; } /* narrow screens: two rows of tiles */
+.shelves .shop-col.last { margin-bottom: 0; }
+.shelves .shop-col-head { height: 28px; margin-bottom: 8px; }
 
-/* Boxes (ShopPanel.Boxes.cs, MakeTile and MakeOffer in landscape): a full box per upgrade line. Big well art beside
-   the name, effect and level bar; a divider; then the bars it needs at the left and Buy (OWNED, the lock reason) at
-   the right. Tiers (tools, workers) add a head on top and a strip of every tier at the bottom. */
-.shop-columns .shop-section { padding: 0; margin: 0; }
-.shop-columns .shop-section-head { display: none; }
-.shop-columns .shop-section-body { flex-direction: column; padding-top: 0; }
-.shop-columns .shop-strip-tiles { flex-direction: column; flex-wrap: nowrap; }
-.shop-columns .shop-offer-row { flex-direction: column; }
-.shop-columns .shop-tile {
-    width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 14px 0; padding: 14px 16px;
+/* Its tiles: icon, name, then what you own, the level it needs or its price (gold when you can buy it). */
+.shop-line-row { flex-direction: row; flex-grow: 1; padding-left: 8px; }
+.shop-line {
+    width: 147px; flex-shrink: 1; min-height: 78px; margin: 0 8px 8px 0; padding: 0 3px; align-items: center; justify-content: center;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark);
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
 }
-.shop-columns .shop-tile.can-buy { border-color: var(--gold); }
-.shop-columns .shop-tile.active { border-color: var(--gold); }
-.shop-columns .shop-tile.can-buy .shop-tile-name, .shop-columns .shop-tile.active .shop-tile-name { color: var(--gold-bright); }
-.shop-columns .shop-tile.owned { opacity: 1; }
-.shop-columns .shop-tile.locked { border-color: var(--border); }
-.shop-columns .shop-tile.locked > .shop-tile-art { opacity: 0.75; }
-.shop-columns .shop-tile-art { width: 72px; height: 72px; margin-right: 16px; border-width: 2px; border-color: var(--gold); }
-.shop-columns .shop-tile.locked > .shop-tile-art, .shop-columns .shop-tile.owned > .shop-tile-art { border-color: var(--gold-dark); }
-.shop-columns .shop-tile-icon { width: 56px; height: 56px; }
-.shop-columns .shop-tile-art .level-badge { left: -6px; top: -8px; }
-.shop-tile-text { flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; align-items: stretch; }
-.shop-columns .shop-tile-name { margin-top: 0; font-size: 16px; -unity-text-align: middle-left; }
-.shop-columns .shop-tile-desc { margin-top: 5px; font-size: 12px; -unity-text-align: middle-left; }
-.shop-columns .shop-offer-state { margin-top: 4px; -unity-text-align: middle-left; }
-/* The divider: a full-width line that starts the bottom row. */
-.shop-columns .shop-tile-spacer { flex-grow: 0; width: 100%; min-height: 0; height: 1px; margin: 12px 0; background-color: var(--border); }
-.shop-columns .shop-tile-mats { flex-direction: column; align-items: flex-start; align-self: center; flex-shrink: 1; margin: 0; }
-.shop-columns .shop-tile-mats .shop-tile-mat-row { justify-content: flex-start; }
-.shop-columns .shop-tile-mat, .shop-columns .shop-tile-mat-name { font-size: 12px; }
-.shop-columns .shop-tile > .shop-tile-status { flex-shrink: 0; margin-left: auto; }
-.shop-columns .shop-tile > .shop-tile-status.locked-status { align-self: center; max-width: 180px; -unity-text-align: middle-right; }
-.shop-columns .shop-tile-lock { flex-shrink: 1; max-width: 200px; margin-left: auto; font-size: 12px; -unity-text-align: middle-right; }
-.shop-columns .shop-tile .shop-tile-buy-wrap { flex-shrink: 0; width: 140px; margin-left: auto; }
-.shop-columns .shop-tile-new { top: -8px; right: -6px; left: auto; }
+.shop-line.empty { visibility: hidden; }
+.shop-line:hover { border-color: var(--gold); }
+.shop-line.locked { border-color: var(--border); }
+.shop-line.selected, .shop-line.locked.selected { border-width: 2px; border-color: var(--gold-bright); }
+.shop-line-icon { width: 40px; height: 40px; }
+.shop-line.locked > .shop-line-icon { opacity: 0.55; }
+.shop-line-name { font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.shop-line-status { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: nowrap; }
+.shop-line.can-buy > .shop-line-status { -unity-font-style: bold; color: var(--gold-bright); }
+.shop-line.new > .shop-tile-new { display: flex; }
+
+/* The picked tile's card: portrait, name, effect, its tiers or levels, the bars it needs, then Buy at the bottom. */
+.shop-card { width: 350px; flex-shrink: 0; margin-left: 14px; padding: 18px 20px 16px 20px; }
+.shop-card-body { flex-grow: 1; align-items: center; }
+.shop-card-portrait { width: 92px; height: 92px; }
+.shop-card-portrait > .banner-frame-sprite { width: 80px; height: 80px; }
+.shop-card-portrait > .level-badge { left: -8px; top: -8px; border-radius: 0; }
+.shop-card-kicker { margin-top: 8px; }
+.shop-card-name { margin-top: 2px; font-size: 20px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.shop-card-text { margin-top: 4px; font-size: 12px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+.shop-card-note { margin-top: 10px; font-size: 12px; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.shop-card-rule { align-self: stretch; margin-top: 12px; }
+.shop-card .shop-tier-strip { margin-top: 10px; padding-top: 0; border-top-width: 0; justify-content: space-between; }
+.shop-card .shop-tier-well { width: 44px; height: 44px; }
+.shop-card .shop-tier-icon { width: 34px; height: 34px; }
+.shop-card .shop-tile-mats { margin-top: 10px; }
+.shop-card .shop-mat-icon { width: 20px; height: 20px; }
+.shop-card .shop-tile-mat, .shop-card .shop-tile-mat-name { font-size: 13px; }
+.shop-card .shop-tile-mat { -unity-font-style: bold; }
+.shop-card .shop-level-track { align-self: stretch; justify-content: center; margin-top: 14px; }
+.shop-card .shop-level-text { font-size: 13px; }
+.shop-card-speed { margin-top: 12px; justify-content: center; }
+.shop-card-speed .shop-speed-title, .shop-card-speed .shop-speed-value { font-size: 13px; }
+.shop-card-spacer { flex-grow: 1; min-height: 8px; }
+.shop-card-buy { width: 250px; }
+.shop-card-done { margin-bottom: 10px; }
+.shop-card-lock { margin-bottom: 8px; font-size: 13px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+/* Training gear: only the buy card's price, bank count, amounts and Buy; the card already has the name and the picture. */
+.shop-card .buy-card { width: 260px; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); background-image: none; }
+.shop-card .buy-card-plank, .shop-card .buy-card-well, .shop-card .buy-card-extra { display: none; }
+.shop-card .buy-card-side.left { border-right-width: 1px; }
+/* Too low for the full size (Large text): smaller art, so it still fits. */
+.tight .shop-line { min-height: 58px; }
+.tight .shop-line-icon { width: 28px; height: 28px; }
+.tight.shelves .shop-col { margin-bottom: 12px; }
+.tight.shelves .shop-col.last { margin-bottom: 0; }
+.tight.shelves .shop-col-head { height: 24px; }
+.tight > .shop-card { padding: 12px 20px; }
+.tight .shop-card-portrait { width: 60px; height: 60px; }
+.tight .shop-card-portrait > .banner-frame-sprite { width: 48px; height: 48px; }
+.tight .shop-card-kicker { margin-top: 5px; }
+.tight .shop-card-rule { margin-top: 8px; }
+.tight .shop-card .shop-tier-strip, .tight .shop-card .shop-tile-mats { margin-top: 8px; }
+.tight .shop-card-buy { height: 44px; }
 
 /* A repeatable upgrade's levels (the encyclopedia, thrift, surplus): a gold bar and "4 / 20". */
 .shop-level-track { flex-direction: row; align-items: center; margin-top: 8px; }
@@ -575,7 +602,8 @@
 .bar.shop-level-bar > .bar-fill { border-radius: 0; }
 .shop-level-text { flex-shrink: 0; font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
 
-/* Tier boxes (tools, workers): head, NEXT kicker, then the strip of tiers joined by lines. */
+/* Tiers: a strip of wells (a check on the owned ones, a gold edge on the next). Portrait's spyglass box adds a head, a
+   NEXT kicker and lines between them. */
 .shop-tier-head { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .shop-tier-title { font-size: 16px; -unity-font-style: bold; color: var(--text); }
 .shop-tier-count { font-size: 12px; -unity-font-style: bold; color: var(--gold-bright); }
