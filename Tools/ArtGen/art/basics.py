@@ -371,5 +371,5 @@ def player():
         arms.front_rest(c, skin)
         look_weapons.front(c)
         if wardrobe.WEAPON[0] != "none":
-            arms.front_grip(c, look_weapons.FRONT[wardrobe.WEAPON[0]], skin)
+            arms.front_grip(c, look_weapons.grip(), skin)
     return draw

@@ -5,21 +5,23 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The Abandoned Shack (Shack.cs): before it's found the Home panel says where it is; while it's in ruins the Hall
-    // shows the shack's art for the repairs done, and a card lists the four repairs (Construction's first recipes).
+    // The Abandoned Shack (Shack.cs): before it's found the Home panel says where it is; while it's in ruins it stands
+    // alone on the hill, its room showing the repairs done, and the side window's place takes a card with the four repairs
+    // (Construction's first recipes).
     public sealed partial class HomePanel
     {
-        VisualElement shackCard, shackSteps;
+        VisualElement shackCard;
+        Carousel shackSteps;
         Label shackKicker, shackNote;
         Button shackGo;
 
         VisualElement BuildShackCard()
         {
-            shackCard = Banner.DimCard("home-shack-card");
+            shackCard = Banner.Card("map-drawer", "home-drawer", "home-shack-card");
             shackCard.Add(Banner.Kicker("◆ THE ABANDONED SHACK ◆", out shackKicker, "home-shack-kicker"));
             shackNote = Ui.Text("", "home-shack-note");
             shackCard.Add(shackNote);
-            shackSteps = Ui.Div("home-shack-steps");
+            shackSteps = new Carousel("home-shack-steps"); // upright, the steps may not all fit
             shackCard.Add(shackSteps);
             shackGo = Ui.Btn("", GoShack, "btn-primary", "home-shack-go");
             shackCard.Add(Banner.Ribbon(shackGo, "home-shack-ribbon"));
@@ -33,21 +35,17 @@ namespace Lemrov.Unity.UI
             select(Shack.Learned(game.State) ? Home.SkillId : Cartography.SkillId);
         }
 
-        /// <summary>Shows the shack card and hides the house's own cards while the shack isn't the Hall yet.</summary>
+        /// <summary>The shack's card in the side window's place while it isn't the Hall yet; the side window once it is.</summary>
         void BuildShack()
         {
             var s = game.State;
-            bool learned = Shack.Learned(s), repaired = Shack.Repaired(s);
-            Ui.Show(shackCard, !repaired);
-            Ui.Show(trayCard, repaired);
-            Ui.Show(decorCard, repaired);
-            Ui.Show(tabs, repaired);
-            editBtn.SetEnabled(repaired);
-            editBtn.EnableInClassList("btn-primary", repaired);
-            editBtn.EnableInClassList("btn-secondary", !repaired);
-            room.EnableInClassList("home-room-unfound", !learned);
-            if (repaired) return;
-            shackSteps.Clear();
+            bool learned = Shack.Learned(s), ruins = Ruins;
+            if (ruins) open = false;
+            if (stage.ClassListContains("drawer-open") != (open || ruins)) FitStage(true);
+            Ui.Show(shackCard, ruins);
+            Ui.Show(drawer, open);
+            if (!ruins) return;
+            shackSteps.Content.Clear();
             if (!learned)
             {
                 var poi = game.Content.Poi(Shack.PoiId);
@@ -94,10 +92,10 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The Hall's art: the shack for the repairs done while it's in ruins.</summary>
-        string RoomArt()
+        string HallArt()
         {
-            int stage = Shack.Stage(game.State);
-            return roomId == Home.Hall && stage >= 0 ? "room_shack_" + stage : "room_" + roomId;
+            int repairs = Shack.Stage(game.State);
+            return repairs >= 0 ? "room_shack_" + repairs : "room_" + Home.Hall;
         }
     }
 }

@@ -30,8 +30,22 @@ namespace Lemrov
     public sealed class Outfit
     {
         public readonly string Id, Name;
+        /// <summary>A mastery outfit: the skill whose level 99 unlocks it. Null for the everyday ones.</summary>
+        public readonly string SkillId;
+        /// <summary>A mastery outfit: the look weapon it comes with (CharacterLooks.ToolWeapon = a golden tool of its own,
+        /// named <see cref="ToolName"/>). Null for the everyday ones: they show the weapon picked.</summary>
+        public readonly string Holds, ToolName;
         readonly LookPart[] parts;
         public Outfit(string id, string name, params LookPart[] parts) { Id = id; Name = name; this.parts = parts; }
+        public Outfit(string id, string name, string skillId, string holds, string toolName, LookPart[] parts) : this(id, name, parts)
+        {
+            SkillId = skillId; Holds = holds; ToolName = toolName;
+        }
+
+        /// <summary>The name's last word, for a small tile ("Warden").</summary>
+        public string ShortName { get { return Name.Substring(Name.LastIndexOf(' ') + 1); } }
+
+        public bool IsMastery { get { return SkillId != null; } }
 
         public bool Uses(LookPart part) { return System.Array.IndexOf(parts, part) >= 0; }
     }
@@ -57,6 +71,17 @@ namespace Lemrov
 
         /// <summary>The look weapon that shows the <see cref="LookPart.Blade"/> colour.</summary>
         public const string BladeWeapon = "blade";
+
+        /// <summary>The look weapon that is a mastery outfit's own tool; only while an outfit that has one is worn.</summary>
+        public const string ToolWeapon = "tool";
+
+        /// <summary>A mastery outfit's id: this plus its skill's id.</summary>
+        public const string MasteryPrefix = "mastery_";
+
+        static Outfit Mastery(string skillId, string name, string holds, string toolName, params LookPart[] parts)
+        {
+            return new Outfit(MasteryPrefix + skillId, name, skillId, holds, toolName, parts);
+        }
 
         static readonly LookOption[] skin =
         {
@@ -146,6 +171,31 @@ namespace Lemrov
             new Outfit("gravecloth", "Gravecloth", LookPart.Tunic, LookPart.Trousers),
             new Outfit("circuit", "Circuit suit", LookPart.Glow),
             new Outfit("sentinel", "Grid sentinel", LookPart.Glow),
+            // Mastery outfits: one per skill, unlocked at level 99 in it (MasteryOutfits). Fixed colours but the skin,
+            // where it shows. Art: ArtGen art/mastery_art.py.
+            Mastery("woodcutting", "Elderwood Warden", "tool", "Golden axe", LookPart.Skin),
+            Mastery("mining", "Deepvein Delver", "tool", "Golden pickaxe", LookPart.Skin),
+            Mastery("fishing", "Leviathan Angler", "tool", "Golden rod", LookPart.Skin),
+            Mastery("foraging", "Starbloom Druid", "tool", "Blossom basket", LookPart.Skin),
+            Mastery("thieving", "Midnight Phantom", "tool", "Skeleton key"),
+            Mastery("farming", "Harvest King", "tool", "Golden pitchfork", LookPart.Skin),
+            Mastery("husbandry", "Golden Shepherd", "tool", "Golden crook", LookPart.Skin),
+            Mastery("sailing", "Grand Admiral", "tool", "Admiral's spyglass", LookPart.Skin),
+            Mastery("cartography", "World Surveyor", "tool", "World map", LookPart.Skin),
+            Mastery("smithing", "Forgeheart Master", "tool", "Forgeheart hammer", LookPart.Skin),
+            Mastery("cooking", "Grand Chef", "tool", "Golden ladle", LookPart.Skin),
+            Mastery("crafting", "Jewelwright", "tool", "Flawless gem", LookPart.Skin),
+            Mastery("fletching", "Eagle Fletcher", "tool", "Eagle arrow", LookPart.Skin),
+            Mastery("inscription", "Runelord Scribe", "tool", "Rune quill", LookPart.Skin),
+            Mastery("herblore", "Master Apothecary", "tool", "Master potion", LookPart.Skin),
+            Mastery("devotion", "High Hierophant", "tool", "Golden censer", LookPart.Skin),
+            Mastery("construction", "Royal Architect", "tool", "Royal mallet", LookPart.Skin),
+            Mastery("arcana", "Astral Archmage", "tool", "Astral orb"),
+            Mastery("melee", "Warlord", "sword", null),
+            Mastery("ranged", "Dragonscale Hunter", "bow", null, LookPart.Skin),
+            Mastery("magic", "Stormcaller", "staff", null, LookPart.Skin),
+            Mastery("hitpoints", "Phoenix Heart", "none", null, LookPart.Skin),
+            Mastery("questing", "Living Legend", "tool", "Hero's banner", LookPart.Skin),
         };
 
         /// <summary>Look weapons; the first is the default. Same ids and order as ArtGen art/wardrobe.py WEAPONS. Saved: never rename.</summary>
@@ -158,6 +208,7 @@ namespace Lemrov
             new LookWeapon("bow", "Bow"),
             new LookWeapon(BladeWeapon, "Blade"),
             new LookWeapon("none", "None"),
+            new LookWeapon(ToolWeapon, "Mastery tool"),
         };
 
         /// <summary>The look weapon with this id, or null.</summary>
@@ -218,6 +269,9 @@ namespace Lemrov
     {
         public readonly Dictionary<LookPart, string> Picked = new Dictionary<LookPart, string>();
         public string Outfit, Weapon;
+        /// <summary>In a mastery outfit, show <see cref="Weapon"/> and not what the outfit comes with. Wearing one clears it,
+        /// so the everyday weapon is still there when the outfit comes off.</summary>
+        public bool OwnWeapon;
 
         /// <summary>The colour a part wears (its default when unset or unknown).</summary>
         public LookOption Of(LookPart part)
@@ -230,8 +284,26 @@ namespace Lemrov
         /// <summary>The outfit worn (the default when unset or unknown).</summary>
         public Outfit OutfitWorn() { return CharacterLooks.FindOutfit(Outfit) ?? CharacterLooks.Outfits[0]; }
 
-        /// <summary>The weapon shown (the default when unset or unknown).</summary>
-        public LookWeapon WeaponShown() { return CharacterLooks.FindWeapon(Weapon) ?? CharacterLooks.Weapons[0]; }
+        /// <summary>The weapon shown: what a mastery outfit comes with, else the one picked (the default when unset or unknown).</summary>
+        public LookWeapon WeaponShown()
+        {
+            var o = OutfitWorn();
+            return o.Holds != null && !OwnWeapon ? CharacterLooks.FindWeapon(o.Holds) : EverydayWeapon();
+        }
+
+        /// <summary>The weapon picked, for every outfit that brings none of its own.</summary>
+        public LookWeapon EverydayWeapon()
+        {
+            var w = CharacterLooks.FindWeapon(Weapon);
+            return w == null || w.Id == CharacterLooks.ToolWeapon ? CharacterLooks.Weapons[0] : w;
+        }
+
+        /// <summary>The shown weapon's name (a mastery outfit's tool has its own).</summary>
+        public string WeaponName()
+        {
+            var w = WeaponShown();
+            return w.Id == CharacterLooks.ToolWeapon ? OutfitWorn().ToolName : w.Name;
+        }
 
         /// <summary>Whether the character shows this part now: the outfit's parts, and the blade's colour while it is held.</summary>
         public bool Shows(LookPart part)
@@ -242,7 +314,7 @@ namespace Lemrov
 
         public CharacterLook Clone()
         {
-            var c = new CharacterLook { Outfit = Outfit, Weapon = Weapon };
+            var c = new CharacterLook { Outfit = Outfit, Weapon = Weapon, OwnWeapon = OwnWeapon };
             foreach (var kv in Picked) c.Picked[kv.Key] = kv.Value;
             return c;
         }
@@ -256,7 +328,7 @@ namespace Lemrov
             return sb.ToString();
         }
 
-        /// <summary>As stored in the save and the profile index: {"parts": {part: id}, "outfit", "weapon"}, defaults left out.</summary>
+        /// <summary>As stored in the save and the profile index: {"parts": {part: id}, "outfit", "weapon", "ownWeapon"}, defaults left out.</summary>
         public Dictionary<string, object> ToJson()
         {
             var d = new Dictionary<string, object>();
@@ -265,6 +337,7 @@ namespace Lemrov
             if (parts.Count > 0) d["parts"] = parts;
             if (Outfit != null) d["outfit"] = Outfit;
             if (Weapon != null) d["weapon"] = Weapon;
+            if (OwnWeapon) d["ownWeapon"] = true;
             return d;
         }
 
@@ -284,6 +357,7 @@ namespace Lemrov
                 }
             look.Outfit = d.TryGetValue("outfit", out o) ? o as string : null;
             look.Weapon = d.TryGetValue("weapon", out o) ? o as string : null;
+            look.OwnWeapon = d.TryGetValue("ownWeapon", out o) && o is bool && (bool)o;
             return look;
         }
     }

@@ -34,32 +34,46 @@ namespace Lemrov
             HomeChanged();
         }
 
-        /// <summary>Puts one piece from the bank into a room at a column. Returns why not, or null when placed.</summary>
-        public string PlaceFurniture(string roomId, string itemId, int col)
+        /// <summary>Puts one piece from the bank into a room at a column and row (-1: the kind's usual row). Returns why
+        /// not, or null when placed (last in <see cref="PiecesIn"/>).</summary>
+        public string PlaceFurniture(string roomId, string itemId, int col, int row = -1, bool flip = false)
         {
             if (!Shack.Repaired(State)) return "Repair the shack first.";
             if (State.Bank.Count(itemId) <= 0) return "You have none in the bank.";
-            var why = Home.PlaceProblem(Content, State, roomId, itemId, col);
+            var f = Home.Def(Content, itemId);
+            if (f == null) return "That isn't furniture.";
+            if (row < 0) row = Home.UsualRow(f);
+            var why = Home.PlaceProblem(Content, State, roomId, itemId, col, row);
             if (why != null) return why;
             State.Bank.Take(itemId, 1);
-            var f = Home.Def(Content, itemId);
-            State.Home.Room(roomId).Add(new PlacedPiece { ItemId = itemId, Col = col, Ribbons = f.Pegs > 0 ? new string[f.Pegs] : null });
+            State.Home.Room(roomId).Add(new PlacedPiece { ItemId = itemId, Col = col, Row = row, Flip = flip, Ribbons = f.Pegs > 0 ? new string[f.Pegs] : null });
             State.Stats.Add(Stat.FurniturePlaced, 1);
             HomeChanged();
             return null;
         }
 
-        /// <summary>Moves a placed piece to another column of its room. Returns why not, or null.</summary>
-        public string MoveFurniture(string roomId, int index, int col)
+        /// <summary>Moves a placed piece to another column and row (-1: the row it's on) of its room. Returns why not, or null.</summary>
+        public string MoveFurniture(string roomId, int index, int col, int row = -1)
         {
             var list = PiecesIn(roomId);
             if (list == null || index < 0 || index >= list.Count) return "Nothing there.";
             var p = list[index];
-            var why = Home.PlaceProblem(Content, State, roomId, p.ItemId, col, index);
+            if (row < 0) row = p.Row;
+            var why = Home.PlaceProblem(Content, State, roomId, p.ItemId, col, row, index);
             if (why != null) return why;
             p.Col = col;
+            p.Row = row;
             HomeChanged();
             return null;
+        }
+
+        /// <summary>Turns a placed piece to face the other way.</summary>
+        public void FlipFurniture(string roomId, int index)
+        {
+            var list = PiecesIn(roomId);
+            if (list == null || index < 0 || index >= list.Count) return;
+            list[index].Flip = !list[index].Flip;
+            HomeChanged();
         }
 
         /// <summary>Takes a piece down: it and its ribbons go back to the bank. Returns why not, or null.</summary>
