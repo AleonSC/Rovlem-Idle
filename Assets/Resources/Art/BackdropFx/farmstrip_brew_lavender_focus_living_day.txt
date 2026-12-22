@@ -1,0 +1,7 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_lavender_focus_living_day.
+scene 960 72
+loop farmstrip_brew_physic_day 0 0 6 1 1
+loop farmstrip_brew_physic_day_0 4 28 6 24 12
+loop farmstrip_brew_physic_day_1 201 27 6 24 5
+loop farmstrip_brew_physic_day_2 616 29 6 24 7
+loop farmstrip_brew_physic_day_3 895 27 6 24 24
