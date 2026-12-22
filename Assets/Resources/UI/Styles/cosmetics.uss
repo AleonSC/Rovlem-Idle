@@ -16,47 +16,37 @@
 .app .btn.chip.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); }
 .app .btn.btn-danger.sell-all.confirming { background-color: var(--danger); color: var(--text); }
 .app .btn.btn-danger.btn-small { padding: 4px 11px; }
-/* Background cosmetics: a pixel tile (Art/Backgrounds/<id>, ArtGen) behind the content area, drawn at 2x.
-   ".bg-swatch.<id>" is the Appearance preview. Moving layers (embers, stars, grid, sweep, rain): CosmeticFx. */
-.bg_cobble .content, .bg-swatch.bg_cobble { background-image: resource("Art/Backgrounds/bg_cobble"); }
-.bg_parchment .content, .bg-swatch.bg_parchment { background-image: resource("Art/Backgrounds/bg_parchment"); }
-.bg_planks .content, .bg-swatch.bg_planks { background-image: resource("Art/Backgrounds/bg_planks"); }
-.bg_scales .content, .bg-swatch.bg_scales { background-image: resource("Art/Backgrounds/bg_scales"); }
-.bg_keep_wall .content, .bg-swatch.bg_keep_wall { background-image: resource("Art/Backgrounds/bg_keep_wall"); background-size: 64px 32px; }
-.bg_leather .content, .bg-swatch.bg_leather { background-image: resource("Art/Backgrounds/bg_leather"); }
-.bg_runes .content, .bg-swatch.bg_runes { background-image: resource("Art/Backgrounds/bg_runes"); }
-.bg_embers .content, .bg-swatch.bg_embers { background-image: resource("Art/Backgrounds/bg_embers"); background-color: var(--bg-ember); }
-.bg_night_sky .content, .bg-swatch.bg_night_sky { background-image: resource("Art/Backgrounds/bg_night_sky"); background-color: var(--bg-night); }
-.bg_synthwave .content, .bg-swatch.bg_synthwave { background-image: resource("Art/Backgrounds/bg_synthwave"); background-color: var(--bg-synth); }
-.bg_hex .content, .bg-swatch.bg_hex { background-image: resource("Art/Backgrounds/bg_hex"); background-color: var(--bg-hex); background-size: 64px 112px; }
-.bg_neon_rain .content, .bg-swatch.bg_neon_rain { background-image: resource("Art/Backgrounds/bg_neon_rain"); background-color: var(--bg-rain); }
-.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_keep_wall .content, .bg_leather .content,
-.bg_runes .content, .bg_embers .content, .bg_night_sky .content, .bg_synthwave .content, .bg_hex .content, .bg_neon_rain .content,
-.bg-swatch { background-repeat: repeat repeat; }
-.bg-swatch { width: 150px; height: 72px; border-radius: 8px; border-width: 1px; border-color: var(--border); background-color: var(--bg); background-size: 64px 64px; overflow: hidden; }
-
-/* Readability on background cosmetics: busy/light tiles are darkened (preview too), and text that sits straight on
-   the background gets a soft black shadow. */
-.bg_cobble .content, .bg-swatch.bg_cobble,
-.bg_keep_wall .content, .bg-swatch.bg_keep_wall,
-.bg_leather .content, .bg-swatch.bg_leather,
-.bg_parchment .content, .bg-swatch.bg_parchment,
-.bg_planks .content, .bg-swatch.bg_planks,
-.bg_scales .content, .bg-swatch.bg_scales { -unity-background-image-tint-color: var(--bg-tile-dim); }
-.bg_cobble .content .dim, .bg_cobble .content .hint, .bg_cobble .content .section-title, .bg_cobble .content .h1,
-.bg_parchment .content .dim, .bg_parchment .content .hint, .bg_parchment .content .section-title, .bg_parchment .content .h1,
-.bg_planks .content .dim, .bg_planks .content .hint, .bg_planks .content .section-title, .bg_planks .content .h1,
-.bg_scales .content .dim, .bg_scales .content .hint, .bg_scales .content .section-title, .bg_scales .content .h1,
-.bg_keep_wall .content .dim, .bg_keep_wall .content .hint, .bg_keep_wall .content .section-title, .bg_keep_wall .content .h1,
-.bg_leather .content .dim, .bg_leather .content .hint, .bg_leather .content .section-title, .bg_leather .content .h1,
-.bg_runes .content .dim, .bg_runes .content .hint, .bg_runes .content .section-title, .bg_runes .content .h1,
-.bg_embers .content .dim, .bg_embers .content .hint, .bg_embers .content .section-title, .bg_embers .content .h1,
-.bg_night_sky .content .dim, .bg_night_sky .content .hint, .bg_night_sky .content .section-title, .bg_night_sky .content .h1,
-.bg_synthwave .content .dim, .bg_synthwave .content .hint, .bg_synthwave .content .section-title, .bg_synthwave .content .h1,
-.bg_hex .content .dim, .bg_hex .content .hint, .bg_hex .content .section-title, .bg_hex .content .h1,
-.bg_neon_rain .content .dim, .bg_neon_rain .content .hint, .bg_neon_rain .content .section-title, .bg_neon_rain .content .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
-.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_leather .content, .bg_runes .content,
-.bg_embers .content, .bg_night_sky .content, .bg_synthwave .content, .bg_neon_rain .content { background-size: 64px 64px; }
+/* Background cosmetics (BackgroundScene.cs): a drawn scene behind the content area (Art/Backgrounds/<id>, its loop in
+   Art/BackdropFx; Tools/ArtGen backgrounds.py), loaded in C# as only the worn one is needed. The box clips the scene. */
+.bg-scene-box { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.bg-scene {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+    background-size: cover; background-repeat: no-repeat; background-position-x: center; background-position-y: bottom;
+}
+/* Portrait shows a third of the scene: the middle, or the side with the most to see (the torch, the moon, the compass). */
+.portrait .bg-scene { width: 300%; left: -100%; }
+.portrait.bg_cobble .bg-scene, .portrait.bg_scales .bg-scene, .portrait.bg_keep_wall .bg-scene, .portrait.bg_leather .bg-scene,
+.portrait.bg_runes .bg-scene, .portrait.bg_hex .bg-scene, .portrait.bg_neon_rain .bg-scene { left: 0; }
+.portrait.bg_parchment .bg-scene, .portrait.bg_planks .bg-scene, .portrait.bg_night_sky .bg-scene { left: -200%; }
+/* Text that sits straight on the scene gets a soft black shadow. */
+.has-scene .dim, .has-scene .hint, .has-scene .section-title, .has-scene .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+/* ".bg-swatch.<id>": the preview in Appearance and the shop, a small smooth copy of the scene. */
+.bg-swatch.bg_cobble { background-image: resource("Art/Backgrounds/Thumbs/bg_cobble"); }
+.bg-swatch.bg_parchment { background-image: resource("Art/Backgrounds/Thumbs/bg_parchment"); }
+.bg-swatch.bg_planks { background-image: resource("Art/Backgrounds/Thumbs/bg_planks"); }
+.bg-swatch.bg_scales { background-image: resource("Art/Backgrounds/Thumbs/bg_scales"); }
+.bg-swatch.bg_keep_wall { background-image: resource("Art/Backgrounds/Thumbs/bg_keep_wall"); }
+.bg-swatch.bg_leather { background-image: resource("Art/Backgrounds/Thumbs/bg_leather"); }
+.bg-swatch.bg_runes { background-image: resource("Art/Backgrounds/Thumbs/bg_runes"); }
+.bg-swatch.bg_embers { background-image: resource("Art/Backgrounds/Thumbs/bg_embers"); }
+.bg-swatch.bg_night_sky { background-image: resource("Art/Backgrounds/Thumbs/bg_night_sky"); }
+.bg-swatch.bg_synthwave { background-image: resource("Art/Backgrounds/Thumbs/bg_synthwave"); }
+.bg-swatch.bg_hex { background-image: resource("Art/Backgrounds/Thumbs/bg_hex"); }
+.bg-swatch.bg_neon_rain { background-image: resource("Art/Backgrounds/Thumbs/bg_neon_rain"); }
+.bg-swatch {
+    width: 150px; height: 72px; border-radius: 8px; border-width: 1px; border-color: var(--border); background-color: var(--bg); overflow: hidden;
+    background-size: cover; background-repeat: no-repeat; background-position-x: center; background-position-y: center;
+}
 
 /* CosmeticFx effects: drawn in C# (Painter2D, FxPaint), coloured here. "color" is the main colour, "border-left-color" the
    second and "border-right-color" the third (no border is drawn). */
@@ -72,11 +62,7 @@
 .fx-frame_scanline { color: var(--neon-violet-pale); }
 .fx-frame_double_tube { color: var(--neon-pink); border-left-color: var(--neon-cyan); }
 .fx-frame_gilded_trail { color: var(--gold); border-left-color: var(--gold-pale); }
-.fx-bg_embers { color: var(--neon-amber); border-left-color: var(--flame); border-right-color: var(--gold-pale); }
-.fx-bg_night_sky { color: var(--text); border-left-color: var(--steel-light); }
-.fx-bg_synthwave { color: var(--neon-pink); border-left-color: var(--bg-synth-sun); }
-.fx-bg_hex { color: var(--neon-cyan); }
-.fx-bg_neon_rain { color: var(--neon-cyan); border-left-color: var(--neon-violet); }
+.fx-splash_embers { color: var(--neon-amber); border-left-color: var(--flame); border-right-color: var(--gold-pale); }
 
 /* Cursor cosmetics: the sprite is the hardware cursor (CursorSkin); this is its effect overlay over everything.
    "color" and "border-left-color" colour the trail and click puffs. */

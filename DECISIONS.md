@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Backgrounds are full scenes, and replace the skill backdrops (mockups/backgrounds)
+- Decision: build all 12 redrawn backgrounds. While one is worn, the pages' own backdrops (skills and the like) are off.
+- Why: the owner asked to "redo the background options", approved the mockup ("Build all 12"), and added "make it so selecting a background disabled skill backgrounds".
+- Details (Claude's choice): same names and prices, so owned ones carry over. It covers the Combat, Daily tasks and Quests backdrops too; Plain stone brings them back. The work scenes and fights at the top of a page stay. Upright phones show a third of the scene. Previews in the shop are still pictures.
+
 ## 2026-12-22: No button cosmetics; outfits and look weapons are bought
 - Decision: the ability to change how buttons look is removed. The character's outfits and weapons, free until now, become cosmetics sold for coins.
 - Why: not given ("can you remove the ability to change the button cosmetics?"; "add the current character outfits and weapons as purchasable cosmetics").

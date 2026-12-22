@@ -277,9 +277,21 @@ static partial class Tests
             string id = UpgradeDef.SharedArt(u) ?? u.Id;
             if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
         }
-        // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.
+        // Background cosmetics are drawn scenes (ArtGen background_scenes.py) with a small preview, named by cosmetic id;
+        // a moving one's loop and its spec come together, and belong to a real cosmetic.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Background))
-            if (!c.IsDefault && !File.Exists(art + "Backgrounds/" + c.Id + ".png")) missing.Add("Backgrounds/" + c.Id);
+            if (!c.IsDefault)
+                foreach (var need in new[] { "Backgrounds/" + c.Id, "Backgrounds/Thumbs/" + c.Id })
+                    if (!File.Exists(art + need + ".png")) missing.Add(need);
+        int movingBackgrounds = 0;
+        foreach (var f in Directory.GetFiles(art + "BackdropFx", "cosmetic_*.txt"))
+        {
+            movingBackgrounds++;
+            string id = Path.GetFileNameWithoutExtension(f);
+            Check(content.Cosmetic(id.Substring("cosmetic_".Length)) != null, id + " is a real background");
+            if (!File.Exists(art + "BackdropFx/" + id + ".png")) missing.Add("BackdropFx/" + id);
+        }
+        Check(movingBackgrounds > 0, "some backgrounds move");
         // Skill backdrops (ArtGen backdrops(), SkillPanel): every gathering and processing skill and every combat style
         // has its scene behind the node list, and each one names a real skill.
         foreach (var sk in content.SkillList)
@@ -778,8 +790,13 @@ static partial class Tests
             if (!c.IsDefault && preview.TryGetValue(c.Slot, out sel)) Check(uss.Contains(sel + c.Id), "USS preview " + sel + c.Id);
             if (!c.IsDefault && c.Slot == CosmeticSlot.Frame) Check(uss.Contains("." + c.Id + " .banner-card"), "banner cards stay square under " + c.Id + " (banner.uss)");
             if (!c.IsDefault && c.Slot == CosmeticSlot.Background)
-                Check(uss.Contains("resource(\"Art/Backgrounds/" + c.Id + "\")"), "USS tile for " + c.Id);
+                Check(uss.Contains("resource(\"Art/Backgrounds/Thumbs/" + c.Id + "\")"), "USS preview picture for " + c.Id);
         }
+        // A worn background shows instead of the pages' own scenes: pages ask PageBackdrops, never the setting alone.
+        foreach (var f in Directory.GetFiles("Assets/Scripts/Game/UI", "*.cs", SearchOption.AllDirectories))
+            if (!f.EndsWith("BackgroundScene.cs") && !f.EndsWith("SettingsPanel.cs"))
+                foreach (var line in File.ReadAllLines(f))
+                    Check(!line.Contains("Settings.SkillBackdrops") || line.Contains("//"), Path.GetFileName(f) + " asks PageBackdrops.On, not Settings.SkillBackdrops");
         // CosmeticFx (moving cosmetics) names real cosmetics.
         var fx = File.ReadAllText("Assets/Scripts/Game/UI/Fx/CosmeticFx.cs");
         int fxIds = 0;

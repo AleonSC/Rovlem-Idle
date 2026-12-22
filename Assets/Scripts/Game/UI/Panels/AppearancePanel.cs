@@ -514,7 +514,7 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>Frame: a mini card styled by ".frame-swatch.&lt;id&gt;". Background: a tile styled by ".bg-swatch.&lt;id&gt;".
+        /// <summary>Frame: a mini card styled by ".frame-swatch.&lt;id&gt;". Background: a small picture of the scene, styled by ".bg-swatch.&lt;id&gt;".
         /// Cursor: its sprite; hovering the tile shows it (CursorSkin). Outfit: your character in it. Weapon: its icon. Moving cosmetics are
         /// pinned with <see cref="CosmeticFx.Pin"/>. Sizes are in USS (".cosmetic-tile ...", ".shop-cosmetic ..." for the
         /// shop's Cosmetics tab, which shows the same previews).</summary>
@@ -523,9 +523,7 @@ namespace Lemrov.Unity.UI
             var frame = Ui.Div("cosmetic-preview");
             if (c.Slot == CosmeticSlot.Background)
             {
-                var tile = Ui.Div("bg-swatch", c.Id);
-                CosmeticFx.Pin(tile, c.Id);
-                frame.Add(tile);
+                frame.Add(Ui.Div("bg-swatch", c.Id));
                 return frame;
             }
             if (c.Slot == CosmeticSlot.Cursor)

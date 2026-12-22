@@ -109,7 +109,6 @@
     /* The veil behind a rare find (RareFindFx). */
     --rare-veil: rgba(5, 4, 3, 0.85);
     /* Background cosmetics: tint that darkens the busy tiles ~30% so small text on them stays readable. */
-    --bg-tile-dim: #b3b3b3;
     --pet: #e7a2a8;
     --pet-light: #ffd9de;
     --pet-bg: #3a2a2c;
@@ -150,10 +149,5 @@
     --book-tab-node: #885555; --book-tab-monster: #7a2f27; --book-tab-pet: #5b4279; --book-tab-upgrade: #2f5670;
     --book-tab-quest: #80602a; --book-tab-topic: #4a4a46;
     /* Background cosmetics: the colour under each tile (shows while it loads). */
-    --bg-night: #0a0e1a;
-    --bg-synth: #0b0716;
-    --bg-synth-sun: #2a0b3a;
-    --bg-rain: #060b14;
     --bg-ember: #1a0f0b;
-    --bg-hex: #0b1418;
 }

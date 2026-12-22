@@ -1,4 +1,4 @@
-# Backgrounds redo (waiting for the owner)
+# Backgrounds redo (approved and built: `Tools/ArtGen/art/background_scenes.py`, `BackgroundScene.cs`)
 
 The 12 backgrounds in the shop, redrawn as full lit scenes instead of small repeating tiles. Same names and ids.
 

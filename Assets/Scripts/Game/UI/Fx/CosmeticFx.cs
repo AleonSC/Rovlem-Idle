@@ -12,19 +12,22 @@ namespace Lemrov.Unity.UI
         None,
         // Edges (frames)
         Trail, Comets, Prism, Glow, Flicker, Corners, Marquee, Ripple, Sheen, Tube, Aurora,
-        // Backgrounds (fill the content area, behind the panels)
-        Embers, Stars, Grid, HexSweep, Rain,
+        // The launch splash (fills it)
+        Embers,
     }
 
     /// <summary>
     /// The moving parts of cosmetics. USS can't animate or draw glows, so an equipped cosmetic with an
     /// <see cref="FxKind"/> gets an <see cref="FxPaint"/> (Painter2D) on every element it styles: frames on each
-    /// <c>.card</c>, backgrounds on <c>.content</c>. Colours come from USS
+    /// <c>.card</c>. (Backgrounds are drawn scenes: <see cref="BackgroundScene"/>.) Colours come from USS
     /// (<c>.fx-&lt;id&gt;</c> in Lemrov.uss), shapes and motion from here. Appearance previews pin one cosmetic
     /// with <see cref="Pin"/>. Purely visual: reads the equipped ids, never Game rules.
     /// </summary>
     public sealed class CosmeticFx
     {
+        /// <summary>Not a cosmetic: the sparks over the launch splash (Transitions), painted the same way.</summary>
+        public const string SplashEmbers = "splash_embers";
+
         /// <summary>Cosmetic id -> what its layer draws. Cosmetics not listed are USS only.</summary>
         static readonly Dictionary<string, FxKind> kinds = new Dictionary<string, FxKind>
         {
@@ -32,8 +35,7 @@ namespace Lemrov.Unity.UI
             { "frame_prism", FxKind.Prism }, { "frame_flicker", FxKind.Flicker }, { "frame_circuit", FxKind.Corners },
             { "frame_marquee", FxKind.Marquee }, { "frame_pulse_ring", FxKind.Ripple }, { "frame_scanline", FxKind.Sheen },
             { "frame_double_tube", FxKind.Tube }, { "frame_aurora", FxKind.Aurora }, { "frame_gilded_trail", FxKind.Trail },
-            { "bg_embers", FxKind.Embers }, { "bg_night_sky", FxKind.Stars }, { "bg_synthwave", FxKind.Grid },
-            { "bg_hex", FxKind.HexSweep }, { "bg_neon_rain", FxKind.Rain },
+            { SplashEmbers, FxKind.Embers },
         };
 
         public static FxKind KindOf(string cosmeticId)
@@ -80,7 +82,7 @@ namespace Lemrov.Unity.UI
         const float ScanEvery = 0.2f, IdleScanEvery = 1f, BusyFor = 0.6f;
         /// <summary>Decorative motion repaints at most this often (about 20 fps), not every frame.</summary>
         const float RepaintEvery = 0.05f;
-        static readonly CosmeticSlot[] FxSlots = { CosmeticSlot.Frame, CosmeticSlot.Background };
+        static readonly CosmeticSlot[] FxSlots = { CosmeticSlot.Frame };
         readonly VisualElement app;
         readonly Dictionary<CosmeticSlot, string> equipped = new Dictionary<CosmeticSlot, string>();
         float nextScan, nextRepaint, busyUntil;
@@ -110,7 +112,7 @@ namespace Lemrov.Unity.UI
             // Clicks (tabs, nav, opening a window) and resizes are what build new cards: look again soon after.
             app.RegisterCallback<ClickEvent>(e => Rescan(), TrickleDown.TrickleDown);
             app.RegisterCallback<GeometryChangedEvent>(e => Rescan());
-            scans = new[] { Target(CosmeticSlot.Frame, "card"), Target(CosmeticSlot.Background, "content") };
+            scans = new[] { Target(CosmeticSlot.Frame, "card") };
             Probes.Clear();
             foreach (var kv in kinds)
             {

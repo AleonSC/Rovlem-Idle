@@ -1001,10 +1001,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`; only in Shop → Cosmetics; Appearance equips and links there) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in USS (frames in `base.uss`, the rest in `Styles/cosmetics.uss`): a
-  **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`.
+  **frame** restyles `.card`, a **background** is a drawn 640x420 scene (`Art/Backgrounds`, `background_scenes.py`) that `Fx/BackgroundScene.cs` puts behind `.content`, with a loop over it if it moves
+  (`Art/BackdropFx/cosmetic_<id>`). While one is worn (not Plain stone), `PageBackdrops.On` is false and no page shows its own backdrop (skills, Combat, Daily tasks, Quests); the work scenes and fights at the top of a page stay.
+  A page with a backdrop asks `PageBackdrops`, never `Settings.SkillBackdrops` alone (tested).
   **Outfits** and **weapons** dress the character instead: `Game.EquipCosmetic` puts them in the look (`CosmeticDef.IsLook`), so they have no USS class. Button looks were removed in v27 (owned ones refunded). Invalid or unowned equips fall back to the default.
-  Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
-  (`CosmeticFx.cs`): Painter2D drawing from each card's or the content area's own `generateVisualContent`
+  Moving frames (neon trails, glows, ripples...) get a `FxPaint`
+  (`CosmeticFx.cs`): Painter2D drawing from each card's own `generateVisualContent`
   (never a child element: that would break text sizing and clipping), following the equipped id, with colours from
   `.fx-<id>` in USS. The Appearance previews pin one to their cosmetic.
   A **cursor** is a 32x32 sprite (`Art/Cursors`) set as the hardware cursor by `CursorSkin`, with animation frames,
@@ -1230,8 +1232,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - All sprites are drawn by `Tools/ArtGen/artgen.py` (draw functions in `art/`, one module per kind of subject) from shapes (no hand-made files), so they can be edited and remade.
   The slow scenes are drawn side by side on every core (`art/jobs.py`): list a new whole-scene loop in `backdrops.py` `_loops()`.
   `python3 Tools/ArtGen/artgen.py build` (Pillow and numpy) writes every `SUBJECTS` sprite to `Assets/Resources/Art/<folder>/<id>.png` (Items, Nodes, Monsters, Characters, Skills, Pets, Upgrades, Gods, Talents, Abilities, Quests, Ui)
-  and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
-  seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
+  and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetics (`art/backgrounds.py`: `Art/Backgrounds/<id>.png`, its preview in `Thumbs/`,
+  its loop in `Art/BackdropFx/cosmetic_<id>`; scenes in `background_scenes.py`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
   `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, `questing_living`, played behind the quest list by `QuestsPanel.Living`; the page has no still scene) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
