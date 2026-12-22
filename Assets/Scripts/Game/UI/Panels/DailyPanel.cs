@@ -7,24 +7,27 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Daily tasks page (sidebar → Activity): a banner head, then the login streak (seven ◆, gold for the days done) and its
-    /// reward bonus, today's three tasks as dim banner cards (well icon, bar, progress and reward; Claim is a ribbon once
-    /// ready, a dim button until then, "Done" once claimed), the bonus for finishing all three and the time until new tasks.
-    /// Rules are in <see cref="Dailies"/>.
+    /// Daily tasks page (sidebar → Activity): a banner head with the time until new tasks under it, then today's three tasks as dim banner cards (well icon, bar, progress and reward; Claim is a ribbon once
+    /// ready, a dim button until then, "Done" once claimed), then the bonus for finishing all three.
+    /// Rules are in <see cref="Dailies"/>. With Settings.LivingBackdrops on, the adventurers' guild hall in living light
+    /// shows behind it (Tools/ArtGen living_daily.py, "daily_living_&lt;look&gt;", upright in portrait), the cards on its
+    /// notice board; otherwise the page is plain.
     /// </summary>
     public sealed class DailyPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly Label streakText, streakSub, resetText, bonusText, subtitle;
-        const int StreakDiamonds = 7;
-        readonly VisualElement[] diamonds = new VisualElement[StreakDiamonds];
+        readonly Label resetText, bonusText;
         readonly VisualElement list;
         readonly Button bonusBtn;
         readonly List<Row> rows = new List<Row>();
         int builtDay = -2;
         long stamp;
         float nextCheck;
+        /// <summary>The guild hall's layer, and its loops (wide, tall), each made the first time it shows.</summary>
+        readonly VisualElement hall, hallWide, hallTall;
+        LivingLooks wideLooks, tallLooks;
+        bool portrait, wideTried, tallTried;
 
         sealed class Row
         {
@@ -39,24 +42,24 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
+            hall = Ui.Div("daily-hall");
+            hall.pickingMode = PickingMode.Ignore;
+            hallWide = Ui.Div("living-look");
+            hallWide.pickingMode = PickingMode.Ignore;
+            hallTall = Ui.Div("living-look");
+            hallTall.pickingMode = PickingMode.Ignore;
+            hall.Add(hallWide);
+            hall.Add(hallTall);
+            Ui.Show(hall, false);
+            Root.Add(hall); // first, so everything else is over it
             VisualElement titleRow, col;
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("daily"), 0, "Daily tasks"), "Daily tasks", out titleRow, out col));
-            subtitle = Ui.Text("", "dim", "small");
-            col.Add(subtitle);
+            resetText = Ui.Text("", "dim", "small", "daily-reset");
+            col.Add(resetText);
             var scroll = new Carousel("panel-scroll");
             var body = Ui.Div("daily-body");
             scroll.Add(body);
             Root.Add(scroll);
-
-            var streak = Ui.Div("row", "daily-streak");
-            var dias = Ui.Div("row", "daily-diamonds");
-            for (int i = 0; i < StreakDiamonds; i++) { diamonds[i] = Ui.Div("daily-diamond"); dias.Add(diamonds[i]); }
-            streak.Add(dias);
-            streakText = Ui.Text("", "daily-streak-text");
-            streakSub = Ui.Text("", "dim", "small", "daily-streak-sub");
-            streak.Add(streakText);
-            streak.Add(streakSub);
-            body.Add(streak);
 
             list = Ui.Div("daily-list");
             body.Add(list);
@@ -68,15 +71,33 @@ namespace Lemrov.Unity.UI
             bonusBtn = Ui.Btn("Claim bonus", ClaimBonus, "btn-small", "daily-claim");
             bonus.Add(bonusBtn);
             body.Add(bonus);
-
-            resetText = Ui.Text("", "dim", "daily-reset");
-            body.Add(resetText);
         }
 
         public override void OnShow() { builtDay = -2; stamp = 0; nextCheck = 0; Refresh(); }
 
+        public override void SetPortrait(bool p) { portrait = p; }
+
+        /// <summary>Per frame: shows and plays the guild hall while its setting is on. Only the shown one of wide and tall
+        /// is built and animates, so with the setting off (the default) none of its textures load.</summary>
+        void RefreshHall()
+        {
+            bool on = Settings.LivingBackdrops && Settings.SkillBackdrops;
+            if (on && !portrait && !wideTried) { wideTried = true; wideLooks = LivingLooks.For(hallWide, "daily"); }
+            if (on && portrait && !tallTried) { tallTried = true; tallLooks = LivingLooks.For(hallTall, "daily", "_portrait"); }
+            var looks = portrait ? tallLooks : wideLooks;
+            on = on && looks != null;
+            Ui.Show(hall, on);
+            Root.EnableInClassList("daily-living", on);
+            if (!on) return;
+            Ui.Show(hallWide, !portrait);
+            Ui.Show(hallTall, portrait);
+            try { looks.Tick(Time.unscaledDeltaTime); }
+            catch (Exception e) { UiRoot.Report(e); }
+        }
+
         public override void Refresh()
         {
+            RefreshHall();
             var st = game.State;
             var d = st.Daily;
             if (d.Day != builtDay) Build();
@@ -84,10 +105,10 @@ namespace Lemrov.Unity.UI
             if (Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.5f;
 
-            var s = new Stamp().Add(d.Streak).Add(d.BestStreak).Add(d.BonusClaimed).Add(st.Stats.Get(Stat.CoinsFromDailies)).Add(st.TotalLevel(game.Content));
+            var s = new Stamp().Add(d.BonusClaimed).Add(st.Stats.Get(Stat.CoinsFromDailies)).Add(st.TotalLevel(game.Content));
             foreach (var t in d.Tasks) s = s.Add(t.Done(st)).Add(t.Claimed).Add((long)(Dailies.MissingMaterials(game, t) ?? "").GetHashCode());
             if (s.Changed(ref stamp)) Fill();
-            Ui.SetText(resetText, "New tasks in " + Format.Duration(Dailies.UntilReset(game.Now()).TotalSeconds) + "  ·  progress counts offline, with workers and the queue");
+            Ui.SetText(resetText, "New tasks in " + Format.Duration(Dailies.UntilReset(game.Now()).TotalSeconds));
         }
 
         void Build()
@@ -140,14 +161,6 @@ namespace Lemrov.Unity.UI
         {
             var st = game.State;
             var d = st.Daily;
-            int streak = d.Streak;
-            double mult = Dailies.StreakMultiplier(streak);
-            Ui.SetText(streakText, streak <= 1 ? "Day 1 streak" : "Day " + streak + " streak!");
-            Ui.SetText(streakSub, (mult > 1 ? "+" + Math.Round((mult - 1) * 100) + "% task rewards" : "Play tomorrow for +10% task rewards") +
-                "  ·  best " + d.BestStreak + " days  ·  max bonus at " + (Dailies.StreakBonusMaxDays + 1) + " days");
-            int lit = Math.Min(StreakDiamonds, Math.Max(1, streak));
-            for (int i = 0; i < StreakDiamonds; i++) diamonds[i].EnableInClassList("on", i < lit);
-
             for (int i = 0; i < rows.Count && i < d.Tasks.Count; i++)
             {
                 var t = d.Tasks[i];
@@ -155,7 +168,7 @@ namespace Lemrov.Unity.UI
                 bool done = t.Complete(st);
                 r.Bar.Set(t.Progress(st));
                 Ui.SetText(r.Progress, t.ProgressText(st));
-                Ui.SetText(r.Reward, "  ·  " + (t.Claimed ? "claimed " : "+") + Format.Compact(Dailies.RewardFor(game, t)) + " coins");
+                Ui.SetText(r.Reward, "  ·  " + (t.Claimed ? "claimed " : "+") + Format.Compact(t.RewardCoins) + " coins");
                 bool ready = done && !t.Claimed;
                 Ui.Show(r.RibbonBox, ready);
                 Ui.Show(r.Claim, !ready);
@@ -174,7 +187,6 @@ namespace Lemrov.Unity.UI
             bonusBtn.EnableInClassList("btn-primary", can);
             bonusBtn.EnableInClassList("btn-secondary", !can);
             Ui.Show(bonusBtn, !d.BonusClaimed);
-            Ui.SetText(subtitle, Dailies.Claimable(st) > 0 ? Dailies.Claimable(st) + " ready to claim" : "Three new tasks every day");
         }
 
         void Claim(int index)

@@ -293,6 +293,11 @@ static partial class Tests
             {
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living".Length);
+                if (id == SkillIds.Questing) // the Questing page's guild hall (QuestsPanel.Living): no still or blurs, a tall loop
+                {
+                    if (!File.Exists(art + "BackdropFx/questing_living_portrait.txt")) missing.Add("BackdropFx/questing_living_portrait.txt");
+                    continue;
+                }
                 Check(File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
                 foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
@@ -307,15 +312,24 @@ static partial class Tests
             {
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
-                Check(File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
+                if (id == "farmstrip") continue; // not a skill's backdrop: Farming's plot strip, checked below
+                bool page = id == "daily"; // the Daily tasks page (living_daily.py): solid cards, no still scene, so no blurs
+                Check(page || File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
                 foreach (var look in new[] { "night", "dawn", "dusk" })
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + ".txt")) missing.Add("BackdropFx/" + id + "_living_" + look + ".txt");
-                if (!File.Exists(art + "LivingBackdrops/" + id + "_blur.png")) missing.Add("LivingBackdrops/" + id + "_blur.png");
+                if (!page && !File.Exists(art + "LivingBackdrops/" + id + "_blur.png")) missing.Add("LivingBackdrops/" + id + "_blur.png");
                 // ...and the upright set for portrait (living_tall.py), with its blur.
                 foreach (var look in new[] { "night", "dawn", "day", "dusk" })
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/" + id + "_living_" + look + "_portrait.txt");
-                if (!File.Exists(art + "LivingBackdrops/" + id + "_tall_blur.png")) missing.Add("LivingBackdrops/" + id + "_tall_blur.png");
+                if (!page && !File.Exists(art + "LivingBackdrops/" + id + "_tall_blur.png")) missing.Add("LivingBackdrops/" + id + "_tall_blur.png");
             }
+        // Farming's plot strip (farm_strip.py; FarmScene.cs, FarmStripSky.cs): its land and sky at every look, and its sprites.
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            foreach (var need in new[] { "BackdropFx/farmstrip_living_" + look + ".txt", "FarmStrip/sky_" + look + ".png" })
+                if (!File.Exists(art + need)) missing.Add(need);
+        foreach (var need in new[] { "stars_0", "stars_1", "clouds_light", "clouds_shade", "plot_locked", "ripe_glow", "ripe_spark" })
+            if (!File.Exists(art + "FarmStrip/" + need + ".png")) missing.Add("FarmStrip/" + need + ".png");
+        Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
         // Sailing's scenes in living light (living_sailing.py): every scene at every look, and portrait's per look.
         if (File.Exists(art + "BackdropFx/sailing_living_moored_day.txt"))
         {

@@ -17,6 +17,22 @@ Entry format:
 - Why: the owner asked to "do these for the animation bars but also make backgrounds for the skill window itself that change based on what combat area is chosen".
 - Rejected: none given.
 
+## 2026-12-22: Farming's plot strip redrawn (mockups/farm-strip)
+- Decision: build the mockup: a living light farm at the plots' own pixel size, five fixed plot spots (unopened ones staked out with their level), a plate under each plot instead of the floating "+", and workers behind the plots on phones. The sun, moon and clouds move on the day/night cycle (the Sailing decision below), not fixed as in the mockup.
+- Why: the owner asked for "a better look" for the bar that "looks good with all 5", then approved the mockup ("Build it in game").
+- Rejected: none given.
+
+## 2026-12-22: Questing gets the skill header and its own proficiency (mockups/quest-header)
+- Decision: the Questing page's top looks like every other skill's, proficiency included. Each quest gives a fixed percent of Questing proficiency when finished, set by its complexity and requirements: The Hen Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%. Its unlocks are all Questing XP. The picked quest's box starts level with the top quest in the list (a comment on the mockup: "make this line up with the top of the top quest").
+- Why: the owner asked to "make the top of the questing tab look like other skills, even proficiency", with proficiency "awarded by the quest complexity and reqs needed", then said "Build it" to the mockup and those numbers. Fixed percents, so adding quests never lowers what a player has; 100% needs about 25 quests. XP only, as Questing has no nodes to speed up.
+- The unlock sizes (+2% at 5%, +3% at 25%, +5% at 40, 50 and 75%, +10% at 100%) were picked by Claude; easy to change (Proficiency.QuestUnlocks).
+- Rejected: splitting 100% over the quests that exist (everyone's percent would shrink with each new quest).
+
+## 2026-12-22: Questing gets a living light guild hall
+- Decision: the Questing page, which had no backdrop, shows a guild hall loop (mockups/questing-living) behind the quest list and quest with Living light backdrops on; off, the page stays as it was.
+- Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-22: Equipment box gradient on skill nodes
 - Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.
 - Why: the owner asked to "apply this to skill nodes" after picking it for the shop.
@@ -26,6 +42,16 @@ Entry format:
 - Decision: option B: the shop's item cards, section boxes and tabs all get the equipment slots' gradient, the section boxes a step darker. The Skills and Sell tabs' boxes and the Trading Post's shared cards follow.
 - Why: the owner asked for shop backgrounds with "the gradient like the equipment boxes", then picked B ("do b, merge after").
 - Rejected: A, the gradient on item cards only.
+
+## 2026-12-22: Daily tasks page in living light, the guild hall (mockups/daily-living)
+- Decision: with living light backdrops on, the page shows the adventurers' guild hall at full strength, the tasks on its notice board, a loop per time of day. A coat rack stands where the mockup first had a grandfather clock, and it and the barrel stand on a floor.
+- Why: the owner asked for the background, then "can you make the barrel and clock look like theyre on the floor" and "turn the clock into a coatraock", then approved ("Build the background", "merge after").
+- Rejected: the grandfather clock.
+
+## 2026-12-22: Daily tasks lose the login streak
+- Decision: login streaks are removed from the game, page and rules; tasks and the all-three bonus always pay the base coins. The page drops "Three new tasks every day" and the footer note; only the "New tasks in ..." timer stays, moved under the header.
+- Why: not given (comments on the mockup: "remove the daily streak thing in general", then "Keep the base reward").
+- Rejected: raising the base reward to make up for the lost streak bonus.
 
 ## 2026-12-22: Sailing's living light: no loop resets in the sky
 - Decision: the wide loops hold only the land and water (sky see-through, even in the storm), so the game's own clouds, sun and moon drift continuously on the day/night cycle; what stays in the loops rocks or wraps exactly once per loop. Portrait's clouds bob in place.
@@ -1366,7 +1392,6 @@ Entry format:
   framed portrait with its ActionTimer and survey count, a PROGRESS section and the legend. The main action is a
   big gold ribbon across the panel.
 - Why: the owner asked for the map to match the new UI standard and for a bigger "Survey here" button for manual clicking.
-
 
 ## 2026-12-17: Temp worker mockup approved and built
 - Decision: build `mockups/temp-worker` as shown: from Practitioner until the first hire, the work scene's worker

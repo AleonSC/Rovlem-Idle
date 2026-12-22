@@ -29,7 +29,7 @@ namespace Lemrov.Unity.UI
         VisualElement questSection;
         /// <summary>The header's minimize button, top right: a square fold box with a gold chevron like the groups'
         /// (up folds the header to name and level, down opens it). Toggles "minimized" on the header; saved per key.</summary>
-        static Button HeaderFoldButton(VisualElement header, string key)
+        internal static Button HeaderFoldButton(VisualElement header, string key)
         {
             Button btn = null;
             Action apply = null;
@@ -224,12 +224,12 @@ namespace Lemrov.Unity.UI
             badge.style.borderBottomColor = color;
             badge.style.borderLeftColor = color;
             badge.Insert(0, Glow("tier-glow-ring"));
+            badge.Insert(2, Corners("tier-corners-badge")); // over the art, under the LV and name tags
             var nameRow = Ui.Div("framed-portrait-tag-row", "skill-badge-name-row");
             nameRow.pickingMode = PickingMode.Ignore;
             nameRow.Add(Banner.Tag(skill.Name.ToUpperInvariant(), "skill-badge-name"));
             badge.Add(nameRow);
             main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
-            AddCorners(badge);
             var col = Ui.Div("header-col");
             // The xp line: "412 / 1,358 XP · 946 to LV 13" (numbers in gold), then the dim "Next level in" estimate.
             var xpRow = Ui.Div("row", "skill-xp-row");
@@ -1295,7 +1295,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A glow for the Master tier (hidden otherwise): "tier-glow-ring" around a box, "tier-halo" behind one.</summary>
-        static VisualElement Glow(string kind)
+        internal static VisualElement Glow(string kind)
         {
             var g = Ui.Div("tier-glow", kind);
             g.pickingMode = PickingMode.Ignore;
@@ -1305,7 +1305,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A Master glow BEHIND <paramref name="target"/> (a sibling just before it, kept on its box
         /// <paramref name="pad"/> px out), so it shines from behind: the scene and bar cover its middle, and behind text
         /// it's a soft light. A box can't glow outside itself here (the scene clips its children).</summary>
-        static void Halo(VisualElement target, string kind, int pad, bool tight)
+        internal static void Halo(VisualElement target, string kind, int pad, bool tight)
         {
             var halo = Glow("tier-halo");
             halo.AddToClassList(tight ? "tier-halo-tight" : "tier-halo-wide");
@@ -1313,12 +1313,16 @@ namespace Lemrov.Unity.UI
             Follow(target, halo, true, pad, tight ? 48 : 96); // the art is sliced at 24 (glow_tight) or 48 (glow_soft) a side
         }
 
-        /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain), on an
-        /// overlay over <paramref name="target"/>'s outer edge: the brackets sit on its border's corners (the target
-        /// itself places children inside its border, and the scene clips them).</summary>
-        static void AddCorners(VisualElement target)
+        /// <summary>Puts <see cref="Corners"/> over <paramref name="target"/>'s outer edge, beside it in its parent: the
+        /// scene clips its own children, and the brackets sit on its border.</summary>
+        static void AddCorners(VisualElement target) { Follow(target, Corners(), false, 0, 0); }
+
+        /// <summary>An overlay with the level-tier look's corner pieces (rivets in bronze, brackets in gold; hidden when
+        /// plain).</summary>
+        internal static VisualElement Corners(params string[] classes)
         {
-            var overlay = Ui.Div("tier-corners");
+            var overlay = Ui.Div(classes);
+            overlay.AddToClassList("tier-corners");
             overlay.pickingMode = PickingMode.Ignore;
             foreach (var c in new[] { "tl", "tr", "bl", "br" })
             {
@@ -1326,7 +1330,7 @@ namespace Lemrov.Unity.UI
                 k.pickingMode = PickingMode.Ignore;
                 overlay.Add(k);
             }
-            Follow(target, overlay, false, 0, 0);
+            return overlay;
         }
 
         /// <summary>Puts <paramref name="el"/> (absolute) beside <paramref name="target"/> in its parent, behind or in
@@ -1354,7 +1358,13 @@ namespace Lemrov.Unity.UI
             int tier = Settings.LevelTiers ? LevelTier.For(lvl) : 0;
             if (tier == shownTier) return;
             shownTier = tier;
-            for (int i = 1; i < TierClasses.Length; i++) Root.EnableInClassList(TierClasses[i], i == tier);
+            ShowTier(Root, tier);
+        }
+
+        /// <summary>Puts a level tier's class on a page (0 = plain): this one, or the Questing page.</summary>
+        internal static void ShowTier(VisualElement root, int tier)
+        {
+            for (int i = 1; i < TierClasses.Length; i++) root.EnableInClassList(TierClasses[i], i == tier);
         }
 
         /// <summary>The proficiency bar and line, and the About window's bonuses (when stats change).</summary>

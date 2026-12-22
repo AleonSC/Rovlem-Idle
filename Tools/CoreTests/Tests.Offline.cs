@@ -147,7 +147,6 @@ static partial class Tests
         OfflineProgress.Apply(g, 20 * 3600);
         var d = g.State.Daily;
         Check(d.Day == day0 + 1, "new day's tasks rolled during catch-up");
-        Check(d.Streak == 1 && d.LastLoginDay == day0, "catch-up isn't a login: streak unchanged");
         DateTime when;
         Check(g.State.Achievements.TryGetValue("act_woodcutting_100", out when) && when <= T0.AddMinutes(1), "achievement dated when it happened: " + when);
         Check(g.Now() == now, "real clock restored");
@@ -155,8 +154,6 @@ static partial class Tests
         foreach (var t in d.Tasks)
             if (t.Kind == DailyKind.Gather && t.TargetId == "log_normal")
                 Check(t.Baseline > 0, "baseline taken at midnight, not on load");
-        g.CheckDailies();
-        Check(d.Streak == 2 && d.LastLoginDay == day0 + 1, "playing on the new day counts for the streak");
     }
 
     static void ClockTamper()
@@ -612,7 +609,6 @@ static partial class Tests
         clock.Advance(TimeSpan.FromDays(365 * 12));
         Check(OfflineProgress.Claim(s, clock.UtcNow) > cap, "the wrong clock looked like a long absence");
         s.Daily.Day = Dailies.DayOf(clock.UtcNow);
-        s.Daily.LastLoginDay = s.Daily.Day;
         pm.Save(s);
         clock.Advance(TimeSpan.FromDays(-365 * 12));
         Check(OfflineProgress.Claim(s, clock.UtcNow) == 0, "clock back: nothing now");

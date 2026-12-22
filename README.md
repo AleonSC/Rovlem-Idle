@@ -67,7 +67,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the cached speed sees a new unlock at once. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
   speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`: +2% / +3% / +5% at 50 / 75 / 100%; two steps can
   share a percent). The skill header shows it under the xp bar; its button
-  opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
+  opens `SkillProficiencyWindow` (unlocks and every node, lowest first). Questing has no nodes: its percent is the sum
+  of its finished quests' `QuestDef.Proficiency` (`Quests.Percent`, worked out, not saved) and its unlocks are
+  `Proficiency.QuestUnlocks` (XP only; `UnlocksFor` picks the list).
 - **Burning** (`Skills/Burning.cs`, `Game.RollBurn`, `GameRules.Burn*`): Cooking dishes (`NodeDef.Burns`, every
   Cooking node but the `brew_` teas and the `butcher_` recipes) may give `burnt_food` instead, at half XP. Chance falls with Cooking levels past
   the recipe and with its proficiency, adding up. Counted as junk (`Stat.SkillJunk`). A save that can no longer burn
@@ -747,16 +749,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
-  (2× that) for all three. **Login streak**: playing on consecutive days adds +10% to rewards per day, up to double
-  at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
-  Days only move forward: setting the clock back keeps today's tasks and streak, so clock changes can't be
+  (2× that) for all three; there is no login streak. The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): at full strength, as the cards are solid, and with no still version. The icon shows a badge with how many are ready.
+  Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
 - **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list beside the picked quest; in portrait a click opens it in a popup): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
   choice. Node and boss steps count a stat's growth since the step began, so they finish offline too and stop the
-  action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
+  action. Each step gives Questing XP (a skill with no nodes or upgrades), and a finished quest its share of Questing proficiency. The page has a skill page's header (`QuestsPanel.Header.cs`). Rewards: coins, items, a permanent speed
   bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give their skill XP
   and a little loot (`QuestNode(..., loot)`), but no proficiency, and ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
   Quests: The Hen Thief (Lemrov Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
@@ -1044,9 +1045,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     and wall candles kept above the hired workers' heads, nothing on the floor but a lava vent. Cooking (`art/pantry.py`): pan over a cast-iron range, the plate flares and steams.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
-    Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the open plots of one tier (the one you last harvested in, else your best) in a row on farmland, growing through its
-    `_grow` frames and swaying ripe; an empty plot is its `_untilled` clip (dry, weedy soil) with a green "+" badge
-    when a click would plant it; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
+    Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the five plots of one tier (the one you last harvested in, else your best) at five fixed spots, growing through their
+    `_grow` frames and swaying ripe in a glow with sparkles; an empty plot is its `_untilled` clip (dry, weedy soil), an unopened one
+    staked-out long grass. A plate under each says PLANT, the time left, HARVEST, or the level or coins that open it. A harvest walks you
+    over to swing the hoe, and farmhands stand at their own plots (on phones, behind them). The farm behind is `FarmStripSky.cs`
+    (art `art/farm_strip.py`): sky, stars, sun, moon and drifting clouds from `Art/FarmStrip` on the day/night clock, the lit land
+    cross-faded by `LivingLooks` ("farmstrip"; shown whatever the Living light backdrops setting is).
     Husbandry: tending shows a Feed (grain from a pail), Play (feather wand) or Groom (brush) clip (`player_feed` /
     `_play` / `_groom`, anim.py `CARE_VERBS`) instead of the pitchfork.
     Sailing: a dock chore shows the job on the quay (`art/sailing.py` `DOCK_CHORES`, clips as a farm chore's); a
@@ -1143,7 +1147,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
-  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
+  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, `questing_living`, played behind the quest list by `QuestsPanel.Living`; the page has no still scene) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
   `SkillPanel.Living.cs` builds them the first time a page shows with the setting on (off, the default, loads none of
   their textures) and plays them on their own layer over the per-node scenes, clears the still while it's on and

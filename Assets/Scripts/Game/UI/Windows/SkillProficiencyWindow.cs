@@ -7,7 +7,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Popup from the proficiency button in a skill's header: the skill's overall proficiency (Core
     /// <see cref="Proficiency.SkillPercent"/>), its unlocks (<see cref="Proficiency.SkillUnlocks"/>: active, next, locked)
-    /// and every node's proficiency and how much of its share it has filled, least first.
+    /// and every node's proficiency and how much of its share it has filled, least first. Questing has no nodes: its
+    /// percent, count and tiles come from quests (<see cref="QuestDef.Proficiency"/>).
     /// </summary>
     public static class SkillProficiencyWindow
     {
@@ -24,6 +25,7 @@ namespace Lemrov.Unity.UI
         {
             var ss = game.State.Skill(skill.Id);
             long k = game.SkillProficiency(skill.Id);
+            if (skill.Kind == SkillKind.Quest) return k * 1000 + Quests.DoneCount(game.Content, game.State);
             foreach (var n in skill.Nodes)
                 if (Proficiency.CountsForSkill(n))
                     k = k * 31 + ss.ProficiencyLevel(n.Id) * 1000 + (int)(Proficiency.NodeShareFilled(skill, ss, n) * 100);
@@ -34,14 +36,16 @@ namespace Lemrov.Unity.UI
         {
             var ss = game.State.Skill(skill.Id);
             int pct = game.SkillProficiency(skill.Id);
-            var next = Proficiency.NextSkillUnlock(pct);
+            var next = Proficiency.NextSkillUnlock(Proficiency.UnlocksFor(skill.Id), pct);
+            bool quests = skill.Kind == SkillKind.Quest;
             var nodes = new List<NodeDef>();
             foreach (var n in skill.Nodes) if (Proficiency.CountsForSkill(n)) nodes.Add(n);
 
             // Intro: the framed medal and what the percent means.
             var intro = Ui.Div("row", "skill-prof-intro");
             intro.Add(Banner.Frame(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency"), "skill-prof-frame"));
-            intro.Add(Ui.Text("Proficiency earned on your " + nodes.Count + " " + skill.Name + " nodes, each up to its share. 100% = about " + GameRules.SkillProficiencyHours + " hours of work, spread over every node.", "skill-prof-sub"));
+            intro.Add(Ui.Text(quests ? "Every quest you finish adds its share: more for longer quests with higher requirements."
+                : "Proficiency earned on your " + nodes.Count + " " + skill.Name + " nodes, each up to its share. 100% = about " + GameRules.SkillProficiencyHours + " hours of work, spread over every node.", "skill-prof-sub"));
             body.Add(intro);
 
             // The big percent box, its bar and the summary line.
@@ -56,15 +60,16 @@ namespace Lemrov.Unity.UI
             int full = 0;
             foreach (var n in nodes) if (fill[n] >= 1) full++;
             var line = Ui.Div("row", "skill-prof-line");
-            line.Add(Ui.Text(full + " of " + nodes.Count + " nodes at their share", "skill-prof-count"));
+            line.Add(Ui.Text(quests ? Quests.DoneCount(game.Content, game.State) + " of " + game.Content.QuestList.Count + " quests done"
+                : full + " of " + nodes.Count + " nodes at their share", "skill-prof-count"));
             line.Add(Ui.Text(next != null ? "Next unlock: " + next.Percent + "%" : "Every unlock reached", "skill-prof-next"));
             topCol.Add(line);
             top.Add(topCol);
             body.Add(top);
 
             // Unlocks: skill-wide bonuses on top of each node's own proficiency.
-            body.Add(Banner.Section("Unlocks", "skill-wide, on top of each node's own proficiency", "skill-prof-section"));
-            foreach (var u in Proficiency.SkillUnlocks)
+            body.Add(Banner.Section("Unlocks", quests ? "for every quest from then on" : "skill-wide, on top of each node's own proficiency", "skill-prof-section"));
+            foreach (var u in Proficiency.UnlocksFor(skill.Id))
             {
                 bool active = pct >= u.Percent, isNext = u == next;
                 var row = Banner.DimCard("row", "skill-prof-unlock");
@@ -84,6 +89,8 @@ namespace Lemrov.Unity.UI
                 row.Add(state);
                 body.Add(row);
             }
+
+            if (quests) { QuestTiles(body, game); return; }
 
             // Your nodes, least filled first: their shares are what's left to earn.
             body.Add(Banner.Section("Your nodes", "least filled first: each counts up to its share", "skill-prof-section"));
@@ -110,6 +117,32 @@ namespace Lemrov.Unity.UI
                 col.Add(nb);
                 tile.Add(col);
                 HoverCard.Hint(tile, n.Name + ": proficiency " + lvl + " · " + (int)(filled * 100) + "% of its share · " + Proficiency.Benefits(lvl, n.Inputs.Count > 0));
+                grid.Add(tile);
+            }
+            body.Add(grid);
+        }
+
+        /// <summary>Questing's tiles: every quest with the proficiency it gives, its bar full once it is done.</summary>
+        static void QuestTiles(VisualElement body, Game game)
+        {
+            body.Add(Banner.Section("Your quests", "what each one adds when you finish it", "skill-prof-section"));
+            var grid = Ui.Div("row", "skill-prof-nodes");
+            foreach (var q in game.Content.QuestList)
+            {
+                bool done = Quests.IsDone(game.State, q.Id);
+                var tile = Banner.DimCard("row", "skill-prof-node");
+                tile.EnableInClassList("maxed", done);
+                tile.Add(Banner.Well(Art.Sprite(Art.Load("Quests", q.Id), 0, q.Name), "skill-prof-node-well"));
+                var col = Ui.Div("skill-prof-node-col");
+                var nameRow = Ui.Div("row", "skill-prof-node-row");
+                nameRow.Add(Ui.Text(q.Name, "skill-prof-node-name"));
+                nameRow.Add(Ui.Text("+" + q.Proficiency + "%", "skill-prof-node-lvl"));
+                col.Add(nameRow);
+                var bar = new Bar("skill-prof-node-bar");
+                bar.Set(done ? 1 : 0);
+                col.Add(bar);
+                tile.Add(col);
+                HoverCard.Attach(tile, WikiKind.Quest, q.Id);
                 grid.Add(tile);
             }
             body.Add(grid);

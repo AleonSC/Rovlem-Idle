@@ -129,7 +129,7 @@ namespace Lemrov
         public event Action<AchievementDef> AchievementUnlocked;
         /// <summary>Auto-eat used one of the chosen food (combat), or auto-drink one of the chosen tea (thieving).</summary>
         public event Action<ItemDef> FoodEaten;
-        /// <summary>A new day: new daily tasks (and the streak moved).</summary>
+        /// <summary>A new day: new daily tasks.</summary>
         public event Action DailyRolled;
         /// <summary>A daily task just reached its goal (ready to claim).</summary>
         public event Action<DailyTask> DailyTaskDone;
@@ -457,7 +457,7 @@ namespace Lemrov
             amount = XpBonus(amount, Outfits.Bonus(Content, State, skillId), Stat.OutfitXp);
             amount = XpBonus(amount, Jewellery.Bonus(Content, State, skillId, JewelKind.Xp), Stat.JewelleryXp);
             if ((charges & XpCharges.Totem) != 0) amount = XpBonus(amount, Totems.Bonus(Content, State, skillId), Stat.TotemXp);
-            amount = XpBonus(amount, Proficiency.SkillBonus(SkillProficiency(skillId), SkillUnlockKind.Xp), Stat.ProficiencyXp);
+            amount = XpBonus(amount, Proficiency.SkillBonus(Proficiency.UnlocksFor(skillId), SkillProficiency(skillId), SkillUnlockKind.Xp), Stat.ProficiencyXp);
             if ((charges & XpCharges.Potion) != 0) amount = XpBonus(amount, Potions.SkillBonus(Content, State, skillId, PotionEffect.Xp), Stat.PotionXp);
             amount = XpBonus(amount, ReaperHall.HungerBonus(Content, State, skillId), Stat.HungerXp);
             double mark = Reaper.XpMultiplier(Content, State, skillId);

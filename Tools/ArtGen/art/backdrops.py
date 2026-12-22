@@ -18,8 +18,10 @@ from . import living_combat
 from . import living_construction
 from . import living_devotion
 from . import living_forage
+from . import living_questing
 from . import living_sailing
 from . import living_herblore
+from . import living_daily
 from . import living_looks
 from . import living_tall
 from . import living_spots
@@ -29,6 +31,7 @@ from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
 from . import farm_backdrop
+from . import farm_strip
 from . import forage_scenes
 from . import library
 from . import pantry
@@ -158,6 +161,17 @@ def backdrops():
             frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "sailing_tall_blur.png"))
         style_fx["sailing_living_%s_portrait" % look] = {
             "loops": [("living_sailing_%s_tall" % look, 0, 0, living_sailing.FPS, frames)], "scene_w": tw, "scene_h": th}
+    # Questing's guild hall (living_questing.py): "questing_living" (+ "_portrait"), behind the Questing page
+    # (QuestsPanel.Living); it has no still scene or card blurs.
+    for tall in (False, True):
+        frames = living_questing.frames(tall)
+        tw, th = frames[0].size
+        spec = {"loops": [("living_questing" + ("_tall" if tall else ""), 0, 0, living_questing.FPS, frames)]}
+        if tall:
+            spec.update({"scene_w": tw, "scene_h": th})
+        style_fx["questing_living" + ("_portrait" if tall else "")] = spec
+        if not tall:
+            imgs.append(("questing (living)", frames[0]))
     # Herblore's brewing loop (living_herblore.py): the same cellar with the brew alive, cross-faded in while you brew.
     for tall in (False, True):
         frames = living_herblore.frames(tall, brew=True)
@@ -187,6 +201,11 @@ def backdrops():
                 "loops": [("living_%s_%s_tall" % (sid, look), 0, 0, living_tall.FPS, frames)], "scene_w": tw, "scene_h": th}
             if look == "day":
                 frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, sid + "_tall_blur.png"))
+    # The Daily tasks page's guild hall (living_daily.py): per look, wide and tall; not a skill, so no still and no blurs.
+    for name, spec, frames in living_daily.specs():
+        style_fx[name] = spec
+        if name.startswith("daily_living_day"):
+            imgs.append((name, frames[0]))
     # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
     # layer in place of its still (SkillPanel.Living), and its blur.
     for name, look in living_spots.SCENES.items():
@@ -235,6 +254,9 @@ def backdrops():
     img.save(os.path.join(d, "farming.png"))
     imgs.append(("farming", img))
     farm_backdrop.build(BLUR)  # and its blur, without the hens
+    # Farming's plot strip (farm_strip.py; FarmScene.cs): its land per look as loops, the rest in Art/FarmStrip.
+    style_fx.update(farm_strip.fx())
+    farm_strip.build()
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)

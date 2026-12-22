@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/daily_living_dusk.
+scene 480 270
+loop living_daily_dusk_0 0 0 12 48 8
+loop living_daily_dusk_1 240 0 12 48 8

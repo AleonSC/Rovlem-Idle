@@ -82,7 +82,7 @@ static partial class Tests
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
-        Run("Daily tasks and streaks", DailyTasks);
+        Run("Daily tasks", DailyTasks);
         Run("Daily: a clock set back can't re-roll tasks", DailyClockBack);
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
@@ -343,6 +343,7 @@ static partial class Tests
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
         Run("Skills: overall proficiency: 400h of work spread over every node, the same in every skill", SkillProficiency);
+        Run("Quests: each finished quest adds its Questing proficiency, which unlocks Questing XP", QuestProficiency);
         Run("Skills: overall proficiency unlocks add xp, speed and extra resource", SkillProficiencyUnlocks);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
         Run("Farming: a tier of plots per rank; choose a crop your level allows, plant its seed, harvest by hand; unlock plots; trees regrow", FarmPlotsGrow);

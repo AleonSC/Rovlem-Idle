@@ -93,7 +93,6 @@ namespace Lemrov
                 // Days only move forward, but not to a day that hasn't come: tomorrow rolls new tasks again.
                 int today = Dailies.DayOf(nowUtc);
                 if (s.Daily.Day > today) s.Daily.Day = today;
-                if (s.Daily.LastLoginDay > today) s.Daily.LastLoginDay = today;
                 return 0;
             }
             double away = SecondsAway(s, nowUtc);

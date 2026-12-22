@@ -37,6 +37,9 @@ and, at 99, gloves with a perk of their own.
   proficiency earned on its nodes, each counting up to an even share of 400 hours of work, so 100% takes about 400 hours
   (less with speed boosts) in every skill, however many nodes it has, and needs every node; a node's own level goes on
   to 99 past its share. It unlocks bonuses for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
+  Questing's comes from quests instead: each one you finish adds a fixed amount by its length and requirements (The Hen
+  Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%), and every unlock is Questing XP (+2% at
+  5%, +3% at 25%, +5% at 40, 50 and 75%, +10% at 100%).
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
   - Practitioner (40): claim it with a rank item another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
@@ -109,7 +112,9 @@ the rest) stay landscape-only.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
-  other farms (weeds, a wage or vegetables). The compost bin (an icon top right of the farm scene) turns
+  other farms (weeds, a wage or vegetables). The scene above shows the tier's five plots on a farm that follows the time of day
+  (windmill, barn, wheat, a moving sun, moon and clouds): each has a plate reading PLANT, the time left or HARVEST, and plots you
+  haven't opened are staked-out grass with the level (then the coins) they need. The compost bin (an icon top right of the farm scene) turns
   5 Weeds or 3 Burnt Food into 1 compost (the shop also sells it under Supplies, 15 coins each); with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
@@ -373,10 +378,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
-- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. A login streak raises rewards up to
-  double at 11 days.
+- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Rewards don't depend on playing every day (no login streak). With Settings → Effects → Living light backdrops on, the page shows the adventurers' guild hall: the tasks hang on its notice board, between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger. Off, the page is plain.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
-  bonuses and new nodes. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
+  bonuses and new nodes. With Settings → Effects → Living light backdrops on, a guild hall comes alive behind the
+  quest log: a fire crackles under a steaming kettle, a lantern sways on its chain, notices flutter on the quest board,
+  dust drifts in the window's light as clouds pass outside, and a hound sleeps by the hearth. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
   tutorial and waits in the log until the Astral Rift and combat 90: beat the Titan at the Threshold, meet the Reaper.
   Dialogue can quote your real combat level and max hit. Dialogue lines (quests and the tutorial) write themselves
   out letter by letter with a soft talking blip (lower for NPCs, higher for you) and a small bubble jiggle; a click

@@ -192,8 +192,7 @@ namespace Lemrov.Save
 
             d["daily"] = new Dictionary<string, object>
             {
-                { "day", (long)dl.Day }, { "streak", (long)dl.Streak }, { "best", (long)dl.BestStreak },
-                { "lastLogin", (long)dl.LastLoginDay }, { "bonus", dl.BonusClaimed }, { "bonusCoins", dl.BonusCoins }, { "tasks", tasks },
+                { "day", (long)dl.Day }, { "bonus", dl.BonusClaimed }, { "bonusCoins", dl.BonusCoins }, { "tasks", tasks },
             };
 
             var queue = new List<object>();
@@ -698,9 +697,6 @@ namespace Lemrov.Save
             if (daily != null)
             {
                 s.Daily.Day = Json.GetInt(daily, "day", -1);
-                s.Daily.Streak = Json.GetInt(daily, "streak");
-                s.Daily.BestStreak = Json.GetInt(daily, "best");
-                s.Daily.LastLoginDay = Json.GetInt(daily, "lastLogin", -1);
                 s.Daily.BonusClaimed = Json.GetBool(daily, "bonus");
                 s.Daily.BonusCoins = Json.GetLong(daily, "bonusCoins");
                 var tl = Json.GetArray(daily, "tasks");
