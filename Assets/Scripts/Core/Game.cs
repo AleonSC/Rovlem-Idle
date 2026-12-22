@@ -129,8 +129,8 @@ namespace Lemrov
         public event Action<AchievementDef> AchievementUnlocked;
         /// <summary>Auto-eat used one of the chosen food (combat), or auto-drink one of the chosen tea (thieving).</summary>
         public event Action<ItemDef> FoodEaten;
-        /// <summary>A new day: new daily tasks.</summary>
-        public event Action DailyRolled;
+        /// <summary>A new day: new daily tasks. The coins paid for the old day's finished tasks that weren't claimed (0 for none).</summary>
+        public event Action<long> DailyRolled;
         /// <summary>A daily task just reached its goal (ready to claim).</summary>
         public event Action<DailyTask> DailyTaskDone;
         /// <summary>
@@ -372,7 +372,8 @@ namespace Lemrov
         /// <summary>Roll a new day's tasks if the date changed, and announce tasks that just finished.</summary>
         public void CheckDailies()
         {
-            if (Dailies.Roll(this, Now()) && DailyRolled != null) DailyRolled();
+            long paid;
+            if (Dailies.Roll(this, Now(), out paid) && DailyRolled != null) DailyRolled(paid);
             foreach (var t in State.Daily.Tasks)
             {
                 if (t.Announced || !t.Complete(State)) continue;

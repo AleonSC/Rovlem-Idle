@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Daily tasks: finished tasks you haven't claimed (and the bonus, if that was all three) are paid by themselves at midnight instead of being lost. The new-day message and the Welcome back report say how much
+- Husbandry: an animal taken out of a pen keeps its needs until it goes back in, instead of coming back at 75%
 - Saves are about half the size: the statistics graphs' history only records the skills that gained XP. The graphs look the same and old saves load as before
 - Coming back after a long time charting the sea (auto-explore on) loads right away instead of freezing for 10 seconds or more
 - The Reaper still wants a piece of your gear if you start a skill after dying: putting your combat gear away no longer gets you off with just his Mark

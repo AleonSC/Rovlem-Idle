@@ -353,7 +353,17 @@ namespace Lemrov.Save
                 }
                 pens.Add(e);
             }
-            d["pens"] = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) } };
+            var pensOut = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) } };
+            // Additive: none = every animal in the bank is new. Each animal is its three needs, then which are maxed.
+            var stocked = new Dictionary<string, object>();
+            foreach (var kv in s.Stocked.ByItem)
+            {
+                var list = new List<object>();
+                foreach (var a in kv.Value) list.Add(new List<object> { a.Needs[0], a.Needs[1], a.Needs[2], a.Maxed[0], a.Maxed[1], a.Maxed[2] });
+                stocked[kv.Key] = list;
+            }
+            if (stocked.Count > 0) pensOut["stocked"] = stocked;
+            d["pens"] = pensOut;
             // Additive: saves without it load with no foreman sent anywhere.
             var foremen = new Dictionary<string, object>();
             foreach (var kv in s.Foremen)
@@ -952,6 +962,27 @@ namespace Lemrov.Save
                         if (p.Maxed[k]) p.Needs[k] = 100;
                     }
                 }
+                var stocked = Json.GetObject(pensObj, "stocked");
+                if (stocked != null)
+                    foreach (var kv in stocked)
+                    {
+                        var list = kv.Value as List<object>;
+                        if (list == null) continue;
+                        foreach (var o in list)
+                        {
+                            var e = o as List<object>;
+                            if (e == null || e.Count < 6) continue;
+                            var needs = new double[3];
+                            var maxed = new bool[3];
+                            for (int k = 0; k < 3; k++)
+                            {
+                                maxed[k] = e[3 + k] is bool && (bool)e[3 + k];
+                                double v = Num(e[k]);
+                                needs[k] = maxed[k] ? 100 : v >= 0 && v <= 100 ? v : 0;
+                            }
+                            s.Stocked.Keep(kv.Key, needs, maxed); // never more than the bank holds
+                        }
+                    }
             }
             var ex = Json.GetObject(d, "exchange");
             if (ex != null)

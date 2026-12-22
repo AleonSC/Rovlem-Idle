@@ -616,6 +616,7 @@ namespace Lemrov.Unity.UI
         {
             var chips = Ui.Div("away-chips", "away-extras");
             if (r.DailyTasks.Count > 0) chips.Add(Extra("daily", r.DailyTasks.Count + (r.DailyTasks.Count == 1 ? " daily task done" : " daily tasks done")));
+            if (r.DailyCoins > 0) chips.Add(Extra("daily", "Daily tasks paid " + Format.Whole(r.DailyCoins) + " coins"));
             if (r.Kills > 0) chips.Add(Extra("combat", Format.Whole(r.Kills) + (r.Kills == 1 ? " monster defeated" : " monsters defeated")));
             foreach (var chip in chips.Children()) AddBeat(chip);
             return chips.childCount > 0 ? chips : null;

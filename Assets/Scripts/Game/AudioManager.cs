@@ -207,7 +207,7 @@ namespace Lemrov.Unity
         void OnArea(AreaDef area) { if (!Quiet) Play("area", 0.8f); }
         /// <summary>An action stopped with a reason (out of inputs, ammo, food...).</summary>
         void OnStopped(string stopReason) { if (!Quiet && stopReason != null) Play("deny", 0.6f); }
-        void OnDailyRolled() { if (!Quiet) Play("notify", 0.7f); }
+        void OnDailyRolled(long paid) { if (!Quiet) Play("notify", 0.7f); }
         void OnDailyDone(DailyTask t) { if (!Quiet) Play("notify", 0.7f); }
         void OnKill(string monsterId) { if (!Quiet) Play("kill", 0.7f, 0.08f); }
         void OnEquip() { if (!Quiet) Play("equip", 0.6f, 0.08f); }

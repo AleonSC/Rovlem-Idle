@@ -209,6 +209,39 @@ static partial class Tests
         Check(Dailies.Nice(137) == 140 && Dailies.Nice(412) == 410 && Dailies.Nice(2380) == 2400 && Dailies.Nice(3) == 3, "friendly numbers");
     }
 
+    /// <summary>Finished tasks you didn't claim are paid when the day ends, live and away; unfinished ones aren't.</summary>
+    static void DailyPaidAtMidnight()
+    {
+        for (int finished = 0; finished <= Dailies.TaskCount; finished++)
+            foreach (bool away in new[] { false, true })
+            {
+                var g = new Game(content, GameState.CreateNew("dailypay", "D", T0), new SystemRng(3));
+                var now = T0;
+                g.Now = () => now;
+                g.CheckDailies();
+                var d = g.State.Daily;
+                long expect = 0;
+                for (int i = 0; i < finished; i++) { g.State.Stats.Add(d.Tasks[i].StatKey, d.Tasks[i].Amount); expect += d.Tasks[i].RewardCoins; }
+                g.CheckDailies();
+                if (finished > 0) { expect -= d.Tasks[0].RewardCoins; Dailies.Claim(g, 0); } // claimed by hand: not paid twice
+                if (finished == Dailies.TaskCount) expect += d.BonusCoins;
+                long before = g.State.Coins, told = 0;
+                string what = finished + " finished, " + (away ? "away" : "playing") + ": ";
+                g.DailyRolled += paid => told += paid;
+                now = T0.AddHours(20);
+                if (away)
+                {
+                    var r = OfflineProgress.Apply(g, 20 * 3600);
+                    Check(r.DailyCoins == expect, what + "in the report: " + r.DailyCoins);
+                }
+                else g.CheckDailies();
+                Check(g.State.Coins - before == expect && told == expect, what + "paid " + (g.State.Coins - before) + ", expected " + expect);
+                Check(d.Day == Dailies.DayOf(now) && !d.BonusClaimed && Dailies.Claimable(g.State) == 0, what + "then new tasks");
+                g.CheckDailies();
+                Check(g.State.Coins - before == expect, what + "paid once");
+            }
+    }
+
     static void DailyClockBack()
     {
         var g = new Game(content, GameState.CreateNew("daily2", "D", T0), new SystemRng(3));
@@ -222,7 +255,7 @@ static partial class Tests
         // Back three days, then forward again: same day, same tasks. Nothing to farm.
         now = T0.AddDays(2);
         int rolled = 0;
-        g.DailyRolled += () => rolled++;
+        g.DailyRolled += paid => rolled++;
         g.CheckDailies();
         Check(d.Day == day && d.Tasks[0].Claimed && d.Tasks[0].Describe(content) == first, "clock back: tasks stay");
         now = T0.AddDays(5);

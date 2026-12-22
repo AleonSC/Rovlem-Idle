@@ -81,7 +81,8 @@ namespace Lemrov
 
     /// <summary>
     /// Daily tasks. Each new local day three tasks are rolled for your levels, each about 15-30 minutes of work.
-    /// Claiming a task pays coins; claiming all three pays a bonus. Rules live here; the
+    /// Claiming a task pays coins; claiming all three pays a bonus. What is finished but not claimed when the day ends
+    /// is paid then (<see cref="PayFinished"/>). Rules live here; the
     /// game calls <see cref="Roll"/> once a second and the UI calls <see cref="Claim"/> / <see cref="ClaimBonus"/>.
     /// </summary>
     public static class Dailies
@@ -106,15 +107,18 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// New day? Roll tasks. True when something changed. Days only move forward: a
+        /// New day? Pay what was finished and not claimed (<paramref name="paid"/> coins), then roll tasks. True when
+        /// something changed. Days only move forward: a
         /// clock set back keeps today's tasks, so going forward and back can't be repeated for
         /// fresh tasks (the same rule as <see cref="GameState.ClockHighUtc"/> for offline time).
         /// </summary>
-        public static bool Roll(Game g, DateTime utc)
+        public static bool Roll(Game g, DateTime utc, out long paid)
         {
+            paid = 0;
             var d = g.State.Daily;
             int day = DayOf(utc);
             if (day <= d.Day) return false;
+            paid = PayFinished(g);
             d.Day = day;
             d.BonusClaimed = false;
             d.Tasks.Clear();
@@ -143,6 +147,14 @@ namespace Lemrov
             long coins = t.RewardCoins;
             Pay(g, coins);
             return coins;
+        }
+
+        /// <summary>Claims every finished task, and the bonus if that was all of them. Returns the coins.</summary>
+        public static long PayFinished(Game g)
+        {
+            long coins = 0;
+            for (int i = 0; i < g.State.Daily.Tasks.Count; i++) coins += Claim(g, i);
+            return coins + ClaimBonus(g);
         }
 
         public static bool CanClaimBonus(GameState s)

@@ -83,6 +83,7 @@ static partial class Tests
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
         Run("Daily tasks", DailyTasks);
+        Run("Daily: finished tasks are paid at midnight", DailyPaidAtMidnight);
         Run("Daily: a clock set back can't re-roll tasks", DailyClockBack);
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
@@ -357,6 +358,7 @@ static partial class Tests
         Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
         Run("Farming: old saves fill the field, farmhands replant, seeds are loot", FarmSeeds);
         Run("Husbandry: place animals from stock; tending raises a need slowly (feed costs a crop), maxes it until the harvest for more produce", PensPlaceAndCare);
+        Run("Husbandry: an animal put back keeps its needs", PensKeepNeeds);
         Run("Husbandry: needs fall, harvests every 10 minutes at the pen's happiness, empty slots don't count", PensHarvest);
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
         Run("Husbandry: the breeding pen: a pair of one kind may have a baby each harvest (free), now and then a rare", PensBreeding);
