@@ -1,0 +1,19 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_mend_fences_living_day.
+scene 960 72
+loop farmstrip_mend_fences_day 0 0 12 1 1
+loop farmstrip_mend_fences_day_0 78 40 12 24 24
+loop farmstrip_mend_fences_day_1 92 33 12 24 24
+loop farmstrip_mend_fences_day_2 160 40 12 24 24
+loop farmstrip_mend_fences_day_3 180 6 12 24 24
+loop farmstrip_mend_fences_day_4 308 33 12 24 24
+loop farmstrip_mend_fences_day_5 416 36 12 24 24
+loop farmstrip_mend_fences_day_6 442 38 12 24 24
+loop farmstrip_mend_fences_day_7 520 1 12 24 24
+loop farmstrip_mend_fences_day_8 580 40 12 24 24
+loop farmstrip_mend_fences_day_9 594 33 12 24 24
+loop farmstrip_mend_fences_day_10 698 40 12 24 24
+loop farmstrip_mend_fences_day_11 712 33 12 24 24
+loop farmstrip_mend_fences_day_12 780 36 12 24 24
+loop farmstrip_mend_fences_day_13 834 36 12 24 24
+loop farmstrip_mend_fences_day_14 914 40 12 24 24
+loop farmstrip_mend_fences_day_15 928 33 12 24 24

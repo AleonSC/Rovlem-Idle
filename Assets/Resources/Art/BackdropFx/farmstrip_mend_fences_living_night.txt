@@ -1,0 +1,28 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_mend_fences_living_night.
+scene 960 72
+loop farmstrip_mend_fences_night 0 0 12 1 1
+loop farmstrip_mend_fences_night_0 75 33 12 24 24
+loop farmstrip_mend_fences_night_1 148 39 12 24 24
+loop farmstrip_mend_fences_night_2 160 40 12 24 24
+loop farmstrip_mend_fences_night_3 180 6 12 24 24
+loop farmstrip_mend_fences_night_4 278 42 12 24 24
+loop farmstrip_mend_fences_night_5 308 33 12 24 24
+loop farmstrip_mend_fences_night_6 331 43 12 24 24
+loop farmstrip_mend_fences_night_7 379 46 12 24 24
+loop farmstrip_mend_fences_night_8 407 36 12 24 24
+loop farmstrip_mend_fences_night_9 431 38 12 24 24
+loop farmstrip_mend_fences_night_10 442 38 12 24 24
+loop farmstrip_mend_fences_night_11 461 41 12 24 24
+loop farmstrip_mend_fences_night_12 508 1 12 24 24
+loop farmstrip_mend_fences_night_13 559 48 12 24 24
+loop farmstrip_mend_fences_night_14 580 40 12 24 24
+loop farmstrip_mend_fences_night_15 594 33 12 24 24
+loop farmstrip_mend_fences_night_16 698 40 12 24 24
+loop farmstrip_mend_fences_night_17 712 33 12 24 24
+loop farmstrip_mend_fences_night_18 749 42 12 24 24
+loop farmstrip_mend_fences_night_19 778 36 12 24 24
+loop farmstrip_mend_fences_night_20 810 40 12 24 24
+loop farmstrip_mend_fences_night_21 834 36 12 24 24
+loop farmstrip_mend_fences_night_22 880 47 12 24 24
+loop farmstrip_mend_fences_night_23 914 40 12 24 24
+loop farmstrip_mend_fences_night_24 928 33 12 24 24

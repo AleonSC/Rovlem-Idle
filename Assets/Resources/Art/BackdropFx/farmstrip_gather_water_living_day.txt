@@ -1,0 +1,11 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_gather_water_living_day.
+scene 960 72
+loop farmstrip_gather_water_day 0 0 12 1 1
+loop farmstrip_gather_water_day_0 170 6 12 24 24
+loop farmstrip_gather_water_day_1 268 43 12 24 24
+loop farmstrip_gather_water_day_2 333 36 12 24 24
+loop farmstrip_gather_water_day_3 375 25 12 24 24
+loop farmstrip_gather_water_day_4 510 1 12 24 24
+loop farmstrip_gather_water_day_5 578 36 12 24 24
+loop farmstrip_gather_water_day_6 617 42 12 24 16
+loop farmstrip_gather_water_day_7 750 36 12 24 24

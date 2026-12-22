@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Each farm chore has its own bar (mockups/farm-chores)
+- Decision: the seven chores take the plot strip's look, each at its own place with its own motion, and a plate with their progress under you and each worker.
+- Why: the owner asked for "animation bars for the other farming actions" after approving the plot strip, then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Player characters redrawn with real arms (mockups/character-rework)
 - Decision: build the mockup: a sleeve, cuff and hand on every arm, per-outfit hands (gauntlets, gloves, bone hands), arms and a gripping hand in the portrait, a trimmer tunic with longer legs and boots. The workers get the same arms and body, so the crew matches.
 - Why: the owner asked to "rework the player character designs", as with no weapon "the arms look really long and detatched", then approved the mockup ("Build it in game").

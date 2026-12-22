@@ -1,0 +1,19 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_gather_water_living_night.
+scene 960 72
+loop farmstrip_gather_water_night 0 0 12 1 1
+loop farmstrip_gather_water_night_0 75 44 12 24 24
+loop farmstrip_gather_water_night_1 148 39 12 24 24
+loop farmstrip_gather_water_night_2 170 6 12 24 24
+loop farmstrip_gather_water_night_3 268 36 12 24 24
+loop farmstrip_gather_water_night_4 375 25 12 24 24
+loop farmstrip_gather_water_night_5 431 38 12 24 24
+loop farmstrip_gather_water_night_6 461 41 12 24 24
+loop farmstrip_gather_water_night_7 508 1 12 24 24
+loop farmstrip_gather_water_night_8 559 48 12 24 24
+loop farmstrip_gather_water_night_9 578 36 12 24 24
+loop farmstrip_gather_water_night_10 617 42 12 24 16
+loop farmstrip_gather_water_night_11 749 36 12 24 24
+loop farmstrip_gather_water_night_12 810 40 12 24 24
+loop farmstrip_gather_water_night_13 834 45 12 24 24
+loop farmstrip_gather_water_night_14 880 47 12 24 24
+loop farmstrip_gather_water_night_15 931 38 12 24 24
