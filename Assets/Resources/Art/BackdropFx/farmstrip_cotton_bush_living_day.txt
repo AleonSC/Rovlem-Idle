@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_cotton_bush_living_day.
+scene 960 72
+loop farmstrip_cotton_bush_day 0 0 6 1 1
+loop farmstrip_cotton_bush_day_gust 0 20 2 8 2
+loop farmstrip_cotton_bush_day_0 0 16 6 24 3
+loop farmstrip_cotton_bush_day_1 558 14 6 24 24
+loop farmstrip_cotton_bush_day_2 614 14 6 24 9
+loop farmstrip_cotton_bush_day_3 916 23 6 24 24

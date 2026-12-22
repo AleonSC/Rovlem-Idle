@@ -56,6 +56,8 @@ namespace Lemrov.Unity.UI
         Color[] dayTint;
         Color tintShown = new Color(-1, -1, -1, -1);
         int emberX0, emberX1, emberFrom, emberTo;
+        /// <summary>The fadetop line: scene px the loops fade in over where the host crops the scene's top (0: a hard cut).</summary>
+        int fadeTop;
         /// <summary>Set by <see cref="Place"/>: the scene drawn at this scale and left edge instead of USS cover.</summary>
         float placedScale = -1, placedX;
         readonly Clip twinkleClip, cartClip;
@@ -109,6 +111,7 @@ namespace Lemrov.Unity.UI
                 }
                 else if (p[0] == "lamp") lamps.Add(int.Parse(p[1]));
                 else if (p[0] == "scene") { SceneW = int.Parse(p[1]); if (p.Length >= 3) SceneH = int.Parse(p[2]); }
+                else if (p[0] == "fadetop") fadeTop = int.Parse(p[1]);
                 else if (p[0] == "embers" && p.Length >= 7)
                 {
                     emberX0 = int.Parse(p[2]); emberX1 = int.Parse(p[3]); emberFrom = int.Parse(p[4]); emberTo = int.Parse(p[5]);
@@ -454,6 +457,8 @@ namespace Lemrov.Unity.UI
                 l.El.style.height = l.H * s;
                 l.El.style.left = ox + l.X * s;
                 l.El.style.top = oy + l.Y * s;
+                // A small cut gets a short fade: what is left of the art's own feathered edge does the rest.
+                if (fadeTop > 0) l.El.FadeTop(-oy - l.Y * s, Mathf.Min(-oy, fadeTop * s));
             }
             return true;
         }

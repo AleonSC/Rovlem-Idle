@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sunfruit_bush_living_night.
+scene 960 72
+loop farmstrip_sunfruit_bush_night 0 0 6 1 1
+loop farmstrip_sunfruit_bush_night_gust 0 9 2 8 2
+loop farmstrip_sunfruit_bush_night_0 2 29 6 24 9
+loop farmstrip_sunfruit_bush_night_1 222 29 6 24 5
+loop farmstrip_sunfruit_bush_night_2 590 37 6 24 24
+loop farmstrip_sunfruit_bush_night_3 668 24 6 24 9
+loop farmstrip_sunfruit_bush_night_4 888 34 6 24 24
+loop farmstrip_sunfruit_bush_night_motes 0 10 6 24 6
+loop farmstrip_sunfruit_bush_night_motes 320 10 6 24 6
+loop farmstrip_sunfruit_bush_night_motes 640 10 6 24 6
