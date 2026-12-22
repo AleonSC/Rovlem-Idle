@@ -23,6 +23,7 @@
 @import url("Styles/reaper.uss");
 @import url("Styles/trading.uss");
 @import url("Styles/home.uss");
+@import url("Styles/rooms.uss");
 @import url("Styles/magnifier.uss");
 
 /* Lemrov's styles, split by area under Styles/. ORDER MATTERS: a later rule wins over an earlier one with the same

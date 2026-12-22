@@ -16,6 +16,10 @@ Entry format:
 - Decision: build both mockups at 60% strength with frosted cards (skill pages show theirs at 20%). The Hall has one scene; the Trading Post one per time of day. Part of the Living light backdrops setting.
 - Why: the owner asked for "a living light background design for the reapers hall and trading post", then approved the mockup ("Build both at 60%"). Claude's reason for 60%: the cards cover most of both pages, so 20% would barely show.
 
+## 2026-12-22: The Bank is a vault and the Shop a general store (mockups/bank-shop-living)
+- Decision: build both mockups: living light rooms behind the two pages, which keep their layouts. The bank's grid stands in an iron rack with gold and chests below it; the shop's tabs hang from an awning, its sections sit on shelves, and a counter runs along the bottom. Shown only with living light backdrops on.
+- Why: the owner asked for "nice backgrounds" for the bank and shop that "make sense and mostly keep their forms", then approved the mockup ("Build both in game").
+
 ## 2026-12-22: Fletching's scene is one bowyer's workshop (mockups/fletch-strip)
 - Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.
 - Why: the owner asked for Fletching's bar "to match the recent upgrades", adding "it doesnt need to be in many settings, only one", then approved the mockup ("Build it in game").

@@ -331,7 +331,7 @@ static partial class Tests
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
                 if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places, Crafting's workshop and Smithing's forge, checked below
-                bool page = id == "daily"; // the Daily tasks page (living_daily.py): solid cards, no still scene, so no blurs
+                bool page = id == "daily" || id == "bank" || id == "shop"; // whole pages (living_daily.py, living_rooms.py): solid cards, no still scene, so no blurs
                 if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still; the cards' blurs per look
                 {
                     foreach (var look in new[] { "night", "dawn", "day", "dusk" })
@@ -472,6 +472,17 @@ static partial class Tests
         Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
         Check(File.Exists(art + "BackdropFx/reaperhall_living.txt"), "the Reaper's Hall page has its hall (living_hall.py)");
         Check(File.Exists(art + "BackdropFx/trading_living_day.txt"), "the Trading Post page has its market (living_market.py)");
+        // The Bank's vault and the Shop's store (living_rooms.py), drawn at the sizes RoomBackdrop.cs places the pages by.
+        string rooms = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/RoomBackdrop.cs");
+        foreach (var page in new[] { "bank", "shop" })
+            foreach (var side in new[] { "", "_portrait" })
+            {
+                string spec = art + "BackdropFx/" + page + "_living_day" + side + ".txt";
+                if (!File.Exists(spec)) { missing.Add(spec); continue; }
+                var size = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(spec), @"(?m)^scene (\d+) (\d+)");
+                Check(size.Success && rooms.Contains("MakeSide(\"" + side + "\", " + size.Groups[1].Value + "f, " + size.Groups[2].Value + "f,"),
+                    page + side + ": RoomBackdrop knows its scene's size");
+            }
         // Sailing's scenes in living light (living_sailing.py): every scene at every look, and portrait's per look.
         if (File.Exists(art + "BackdropFx/sailing_living_moored_day.txt"))
         {

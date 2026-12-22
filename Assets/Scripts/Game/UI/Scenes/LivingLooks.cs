@@ -10,8 +10,8 @@ namespace Lemrov.Unity.UI
     /// one clock so their animals line up. A look's loop loads only when the hour first needs it. Extras over them
     /// ("&lt;skill&gt;_living_extra": Husbandry's cat and swallow) play on top. SkillPanel.Living owns the host layer.
     /// Portrait has its own upright set ("&lt;skill&gt;_living_&lt;look&gt;_portrait", living_tall.py; no extras).
-    /// The Daily tasks page plays its guild hall through it too (DailyPanel, living_daily.py), and the Trading Post its
-    /// market (PageScene, living_market.py).
+    /// The Daily tasks page plays its guild hall through it too (DailyPanel, living_daily.py), the Bank and the Shop their
+    /// rooms (RoomBackdrop, living_rooms.py) and the Trading Post its market (PageScene, living_market.py).
     /// </summary>
     public sealed class LivingLooks
     {

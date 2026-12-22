@@ -20,6 +20,7 @@ from . import living_construction
 from . import living_devotion
 from . import living_forage
 from . import living_questing
+from . import living_rooms
 from . import living_sailing
 from . import living_herblore
 from . import living_daily
@@ -101,6 +102,7 @@ def _loops():
     calls += [(living_questing.frames, tall) for tall in both] + [(living_herblore.frames, tall, True) for tall in both]
     calls += [(m.frames, sid, look) for m in (living_looks, living_tall) for sid in living_looks.SKILLS for look in looks]
     calls += [(living_daily.frames, look, tall) for look in living_daily.LOOK_NAMES for tall in both]
+    calls += [(living_rooms.frames, page, look, tall) for page in living_rooms.SCENES for look in living_rooms.LOOK_NAMES for tall in both]
     calls += [(living_hall.frames, tall) for tall in both]
     calls += [(living_market.frames, look, tall) for look in living_market.LOOK_NAMES for tall in both]
     calls += [(living_spots.frames, look) for look in living_spots.SCENES.values()]
@@ -246,6 +248,11 @@ def backdrops():
     for name, spec, frames in living_daily.specs(draw):
         style_fx[name] = spec
         if name.startswith("daily_living_day"):
+            imgs.append((name, frames[0]))
+    # The Bank's vault and the Shop's store (living_rooms.py), the same way.
+    for name, spec, frames in living_rooms.specs(draw):
+        style_fx[name] = spec
+        if "_living_day" in name:
             imgs.append((name, frames[0]))
     # The Reaper's Hall (living_hall.py) and the Trading Post per look (living_market.py), wide and tall: pages, so no
     # still; the cards' blurs per look (PageScene.cs).
