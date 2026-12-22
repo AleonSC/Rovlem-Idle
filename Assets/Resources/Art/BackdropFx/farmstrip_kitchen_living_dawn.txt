@@ -1,0 +1,3 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_kitchen_living_dawn.
+scene 960 72
+loop farmstrip_kitchen_dawn 0 0 6 24 2

@@ -783,6 +783,18 @@ namespace Lemrov
             return "craft_wood";
         }
 
+        /// <summary>The station a recipe is cooked at in Cooking's scene (NodeDef.SceneVerb; cook_station.py recipe() says the same): the
+        /// tea table, the butcher's block, the brick oven, the cauldron, else a pan on the range.</summary>
+        static string CookVerb(NodeDef n)
+        {
+            if (n.Butchers != null) return "cook_block";
+            if (n.Id.StartsWith("brew_", StringComparison.Ordinal)) return "cook_tea";
+            string i = n.Id.Substring("cook_".Length);
+            if (i == "custard" || i == "starbread" || i == "baked_potato" || i.EndsWith("_pie", StringComparison.Ordinal)) return "cook_oven";
+            foreach (var pot in new[] { "cheese", "_soup", "_stew", "_curry" }) if (i.EndsWith(pot, StringComparison.Ordinal)) return "cook_pot";
+            return "cook_pan";
+        }
+
         /// <summary>Crafting's Pottery & Glass: the cooking dish from clay, and vials from sand.</summary>
         static void PotteryRecipes(GameContent c, SkillDef crafting)
         {

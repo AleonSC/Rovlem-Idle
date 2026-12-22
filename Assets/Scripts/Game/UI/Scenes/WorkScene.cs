@@ -53,6 +53,8 @@ namespace Lemrov.Unity.UI
     /// And Crafting (mockups/craft-strip, art/craft_strip.py, craft_bench.py), every recipe in the one workshop: the hands loop by the clock
     /// (a totem can take minutes) while the piece takes shape over the action ("&lt;recipe&gt;_work"), and done it hops ("_find")
     /// into the crate beside the bench ("_creel").
+    /// Cooking is the same in its one kitchen (mockups/cook-strip, art/cook_strip.py, cook_station.py), at five stations: the food cooks
+    /// over the action, the dish hops onto the serving table, and a burnt one goes up in smoke ("cook_burnt") and isn't served.
     ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
     /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
@@ -161,9 +163,15 @@ namespace Lemrov.Unity.UI
         internal const int CraftCrateAt = 64, CraftParts = 5, CraftSteps = 12;
         internal const float CraftFps = 12f;
         const float CraftTap = 0.3f; // a click hurries the hands this much
+        /// <summary>Cooking: a station's own frames per step (cook_station.py SPIN; after the steps come as many with it empty), and how
+        /// long it stands empty while the dish hops off.</summary>
+        internal const int CookSpin = 6;
+        internal const float CookEmpty = 0.35f;
         bool Craft { get { return strip != null && workClip != null && node != null && IsCraft(node); } }
-        /// <summary>Whether a node is worked at the workshop's bench (Crafting's strip).</summary>
-        internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal); }
+        /// <summary>Whether a node is worked at a bench by the clock: Crafting's workshop, Cooking's kitchen.</summary>
+        internal static bool IsCraft(NodeDef n) { return IsCook(n) || n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal); }
+        /// <summary>Whether a node is cooked at one of the kitchen's stations (Cooking's strip).</summary>
+        internal static bool IsCook(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("cook_", StringComparison.Ordinal); }
         /// <summary>A barn chore's job (barn_poses.py FRAMES, COLS, AT, WIDE): frames per go, a sheet's frames to a row, and where
         /// its frame starts in the worker's and how wide it is, in units (48 high).</summary>
         const int JobFrames = 40, JobCols = 20;
@@ -312,7 +320,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode: a node's own place behind the scene.</summary>
-        internal static string LandId(NodeDef n) { return IsCraft(n) ? FarmStripSky.Workshop : "farmstrip_" + n.Id; }
+        internal static string LandId(NodeDef n) { return IsCook(n) ? FarmStripSky.Kitchen : IsCraft(n) ? FarmStripSky.Workshop : "farmstrip_" + n.Id; }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
         bool HasArt(NodeDef n)
@@ -501,7 +509,7 @@ namespace Lemrov.Unity.UI
             PlaceLanes();
         }
 
-        /// <summary>Thieving's sack, Crafting's crate, Herblore's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
+        /// <summary>Thieving's sack, Crafting's crate, Cooking's table, Herblore's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
         void PlaceExtra(Lane l, AnimSprite s, Clip clip, int ownAt)
         {
             bool own = (Theft || Craft || Brew) && clip != null;
@@ -951,10 +959,10 @@ namespace Lemrov.Unity.UI
             else if (laneVerb == "smith") { hitX = 13; hitY = 27; }
             else if (laneVerb == "smelt") { hitX = 8; hitY = 38; } // the metal splashing into the mould (art/forge.py MOULD)
             bool junk = node.Forage != null && info.Gained.Count > 0 && info.Gained[0].ItemId == node.Forage.JunkItemId;
-            if (info.Gained.Count > 0 && !junk) lane.Kept++;
+            if (info.Gained.Count > 0 && !junk && !info.Burnt) lane.Kept++;
             if (strip == null) particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
             else if (Brew) Shelve(lane);
-            else if (jobClip == null) BurstOff(lane, junk ? "_weed" : info.Gained.Count > 0 ? "_find" : "_burst"); // (a job's own frames show the go landing)
+            else if (jobClip == null) BurstOff(lane, info.Burnt ? "_burnt" : junk ? "_weed" : info.Gained.Count > 0 ? "_find" : "_burst"); // (a job's own frames show the go landing)
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
@@ -973,17 +981,17 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode: what flies off as the action lands ("_find" when a sift turned up a seed, a fish bit or a
-        /// pick came off, "_weed" for a weed; "_burst" when nothing did, or there's no such clip).</summary>
+        /// pick came off, "_weed" for a weed; "_burst" when nothing did, or there's no such clip; "_burnt": any burnt dish's smoke).</summary>
         void BurstOff(Lane l, string what)
         {
-            var clip = Clip.Load(node.Id + what) ?? Clip.Load(node.Id + "_burst");
+            var clip = Clip.Load(what == "_burnt" ? "cook_burnt" : node.Id + what) ?? Clip.Load(node.Id + "_burst");
             if (clip == null) return;
             l.Bursting = true;
             Ui.Show(l.Burst, true);
             l.Burst.Play(clip, TargetHitFps, false, l.BurstDone);
         }
 
-        /// <summary>Fishing, Foraging, Thieving, Crafting and Herblore: the catches, picks, hauls, pieces or potions so far in the creel, basket, sack, crate or rack, five to a load (then a fresh one).</summary>
+        /// <summary>Fishing, Foraging, Thieving, Crafting, Cooking and Herblore: the catches, picks, hauls, pieces, dishes or potions so far in the creel, basket, sack, crate, table or rack, five to a load (then a fresh one).</summary>
         void FillCreel(Lane l)
         {
             if (l.Creel == null) return;
@@ -1020,7 +1028,7 @@ namespace Lemrov.Unity.UI
             {
                 int hand = CraftHand(l.Stroke);
                 l.Worker.Show(l.Chop, hand);
-                l.Tree.Show(workClip, CraftPart(workClip, progress, hand));
+                l.Tree.Show(workClip, IsCook(node) ? CookPart(progress, hand, l.SinceImpact) : CraftPart(workClip, progress, hand));
                 return;
             }
             // A chest, break-in or heist can take a minute: its work goes round by the clock, not over the progress.
@@ -1039,6 +1047,14 @@ namespace Lemrov.Unity.UI
         {
             int spin = Math.Max(1, clip.Count / CraftParts), part = Math.Max(0, Math.Min(CraftParts - 1, (int)(progress * CraftParts)));
             return part * spin + hand % spin;
+        }
+
+        /// <summary>Cooking: the station's frame: the food at this progress, or nothing on it just after a dish came off; the pan, peel
+        /// and stew move with the hands.</summary>
+        internal static int CookPart(double progress, int hand, float sinceImpact)
+        {
+            int part = sinceImpact < CookEmpty ? CraftParts : Math.Max(0, Math.Min(CraftParts - 1, (int)(progress * CraftParts)));
+            return part * CookSpin + hand * CookSpin / CraftSteps;
         }
 
         /// <summary>Seconds the streak hangs beside the target after a harvest before fading (the next harvest renews it).</summary>
@@ -1123,7 +1139,7 @@ namespace Lemrov.Unity.UI
             switch (s)
             {
                 case TreeState.Idle:
-                    if (Craft) l.Tree.Show(workClip, 0); // the raw piece, waiting on the bench
+                    if (Craft) l.Tree.Show(workClip, 0); // the raw piece, waiting on the bench or stove
                     else if (jobClip != null) l.Tree.Show(jobClip, JobFrame(l.Logs, 99f, 0));
                     else if (Plant) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
                     else if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);

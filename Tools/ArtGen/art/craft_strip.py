@@ -345,9 +345,18 @@ def view(li, look, t):
     return im
 
 
-def lamp_at(j, t):
+def lamp_at(j, t, lamps=LAMPS):
     a = .13 * math.sin(TAU * (t + j * .23))
-    return LAMPS[j] + round(6 * math.sin(a)), 25
+    return lamps[j] + round(6 * math.sin(a)), 25
+
+
+def lantern(d, x0, x, y):
+    """A lantern swung to x, y, hung from the beam at x0."""
+    d.line((x0, 19, x, y - 4), fill=INK)
+    d.rectangle((x - 3, y - 4, x + 3, y - 3), fill=(52, 50, 54))
+    d.rectangle((x - 3, y - 2, x + 3, y + 3), fill=(40, 34, 32))
+    d.rectangle((x - 2, y - 2, x + 2, y + 3), fill=(255, 206, 118))
+    d.rectangle((x - 3, y + 4, x + 3, y + 4), fill=(52, 50, 54))
 
 
 def moving(im, look, t):
@@ -358,11 +367,7 @@ def moving(im, look, t):
     d = ImageDraw.Draw(im)
     for j in range(len(LAMPS)):
         x, y = lamp_at(j, t)
-        d.line((LAMPS[j], 19, x, y - 4), fill=INK)
-        d.rectangle((x - 3, y - 4, x + 3, y - 3), fill=(52, 50, 54))
-        d.rectangle((x - 3, y - 2, x + 3, y + 3), fill=(40, 34, 32))
-        d.rectangle((x - 2, y - 2, x + 2, y + 3), fill=(255, 206, 118))
-        d.rectangle((x - 3, y + 4, x + 3, y + 4), fill=(52, 50, 54))
+        lantern(d, LAMPS[j], x, y)
     k = round(1.4 * math.sin(TAU * t * 2))  # the loom's heddle rocks, the shuttle runs
     box(d, 282, 30 + k, 308, 31 + k, (178, 126, 76))
     s = 283 + int(22 * (.5 + .5 * math.sin(TAU * t)))
@@ -375,57 +380,68 @@ def moving(im, look, t):
     d.line((678, 28, 693, 32), fill=(226, 220, 204))
 
 
+class Indoors:
+    """A room lit by back(): what's in it, its windows and lanterns (x), its fire (x), its looks (as LOOKS), and what's
+    drawn over the light (the cat). Cooking's kitchen is one too (cook_strip.py)."""
+
+    def __init__(self, room, glass_mask, moving, pet, windows, lamps, fire, looks):
+        self.room, self.glass_mask, self.moving, self.pet = room, glass_mask, moving, pet
+        self.windows, self.lamps, self.fire, self.looks = windows, lamps, fire, looks
+
+
 @functools.lru_cache(None)
-def fields(look):
+def fields(look, windows):
     """What the light does that doesn't move: window shafts, glow round the glass."""
     li = library.Light(HOUR[look])
     lean = (.5 - li.p) * 44
     a = Image.new("L", (W, H))
     d = ImageDraw.Draw(a)
-    for w in WINDOWS:
+    for w in windows:
         for x0, x1 in ((w, w + 18), (w + 21, w + 39)):
             d.polygon([(x0, WIN_Y1 - 8), (x1, WIN_Y1 - 8), (x1 + lean + 5, 66), (x0 + lean - 3, 66)], fill=120)
             d.polygon([(x0 + lean * .55, G + 1), (x1 + lean * .55 + 2, G + 1), (x1 + lean + 5, 66), (x0 + lean - 3, 66)], fill=215)
     sh = np.asarray(a.filter(ImageFilter.GaussianBlur(1.4)), np.float64) / 255
     glow = np.zeros((H, W))
-    for w in WINDOWS:
+    for w in windows:
         q = np.sqrt(((XX - w - 20) / 58) ** 2 + ((YY - 32) / 36) ** 2)
         glow = np.maximum(glow, np.clip(1 - q, 0, 1) ** 2)
     ray = np.array(li.ray[:3], np.float64) / 255
     return sh, glow, ray
 
 
-def back(look, f):
+def back(look, f, place=None):
     """Room frame f of N: 960 x 72."""
+    place = place or WORKSHOP
+    lamps_x, fire_x = place.lamps, place.fire
     t = f / N
-    im = room().copy()
-    moving(im, look, t)
+    im = place.room().copy()
+    place.moving(im, look, t)
     alb = np.asarray(im, np.float64)
-    amb, win, lamps, _ = LOOKS[look]
-    sh, glow, ray = fields(look)
+    amb, win, lamps, _ = place.looks[look]
+    sh, glow, ray = fields(look, tuple(place.windows))
     L = np.zeros((H, W, 3)) + amb
     L += ((sh * .55 * (1 + .06 * math.sin(TAU * t)) + glow * .4) * win)[..., None] * ray
     warm, fire = np.array((1, .72, .42)), np.array((1, .5, .22))
-    for j in range(len(LAMPS)):
-        x, y = lamp_at(j, t)
+    for j in range(len(lamps_x)):
+        x, y = lamp_at(j, t, lamps_x)
         q = np.sqrt(((XX - x) / 92) ** 2 + ((YY - y - 6) / 58) ** 2)
         fl = 1 + .07 * math.sin(TAU * (t * 3 + j * .3)) + .04 * math.sin(TAU * (t * 7 + j))
         L += (np.clip(1 - q, 0, 1) ** 2 * fl * lamps * 1.15)[..., None] * warm
     q = np.sqrt(((XX - 486) / 80) ** 2 + ((YY - 36) / 44) ** 2)  # lamplight falls on the bench after dark
     L += (np.clip(1 - q, 0, 1) ** 2 * lamps * .8)[..., None] * warm
-    q = np.sqrt(((XX - KILN) / 52) ** 2 + ((YY - 48) / 26) ** 2)
+    q = np.sqrt(((XX - fire_x) / 52) ** 2 + ((YY - 48) / 26) ** 2)
     fl = 1 + .14 * math.sin(TAU * t * 5) + .08 * math.sin(TAU * t * 11)
     L += (np.clip(1 - q, 0, 1) ** 2 * fl * (.35 + lamps * .6))[..., None] * fire
     rgb = alb * L
-    rgb = np.where(glass_mask()[..., None], alb, rgb)
-    for j in range(len(LAMPS)):
-        x, y = lamp_at(j, t)
+    rgb = np.where(place.glass_mask()[..., None], alb, rgb)
+    for j in range(len(lamps_x)):
+        x, y = lamp_at(j, t, lamps_x)
         rgb[y - 2:y + 4, x - 2:x + 3] = alb[y - 2:y + 4, x - 2:x + 3]
     q = np.clip(rgb, 0, 255) / 255 * 15 + DITHER * .9
     out = Image.fromarray((np.clip(np.floor(q + .5), 0, 15) * 17).astype(np.uint8), "RGB")
     d = ImageDraw.Draw(out)
-    for j in range(len(LAMPS)):
-        x, y = lamp_at(j, t)
+    for j in range(len(lamps_x)):
+        x, y = lamp_at(j, t, lamps_x)
         d.line((x, y, x, y + 2), fill=(255, 150, 60))
         d.point((x + (1 if math.sin(TAU * (t * 3 + j * .3)) > .5 else 0), y - 1), fill=(255, 246, 196))
     r = random.Random(4)  # the kiln's fire
@@ -433,11 +449,11 @@ def back(look, f):
         h = 2.6 + 2.6 * (1 - abs(i) / 7) + 1.7 * math.sin(TAU * (t * r.choice((3, 4, 5)) + r.random()))
         for y in range(int(max(1, h))):
             c = (255, 236, 150) if y < h * .35 else (255, 164, 60) if y < h * .7 else (214, 82, 40)
-            d.point((KILN + i, G - y), fill=c)
+            d.point((fire_x + i, G - y), fill=c)
     for i in range(3):
         p = (t * 2 + i / 3) % 1
         if p < .7:
-            d.point((KILN - 3 + i * 3 + round(math.sin(p * 9)), 46 - int(p * 10)), fill=(255, 170, 70))
+            d.point((fire_x - 3 + i * 3 + round(math.sin(p * 9)), 46 - int(p * 10)), fill=(255, 170, 70))
     r = random.Random(5)  # dust in the shafts
     for _ in range(260):
         x, y0, s = r.uniform(0, W - 1), r.uniform(0, 1), r.random()
@@ -447,12 +463,12 @@ def back(look, f):
         if sh[yi, xi] > .3 and math.sin(TAU * (t * 3 + s)) > -.1:
             d.point((xi, yi), fill=mul(tuple(ray * 255), .95 if s > .6 else .75))
     if look == "night":
-        x, y = lamp_at(2, t)
+        x, y = lamp_at(2, t, lamps_x)
         a = TAU * t * 2
         mx, my = x + 9 * math.cos(a), y + 4 * math.sin(a) + 2
         d.point((mx, my), fill=(222, 206, 170))
         d.point([(mx - 1, my - f % 2), (mx + 1, my - f % 2)], fill=(180, 164, 130))
-    cat(out, look, t, f)
+    place.pet(out, look, t, f)
     return out
 
 
@@ -470,11 +486,14 @@ def cat(im, look, t, f):
     im.paste(a, (x - 20, y - 24), a)
 
 
-def fx(ids):
+WORKSHOP = Indoors(room, glass_mask, moving, cat, WINDOWS, LAMPS, KILN, LOOKS)
+
+
+def fx(ids, name="workshop", place=None):
     """Spec name -> its BackdropFx loops, as farm_strip.fx(), one job per look (backdrops.py). The light moves everywhere,
     so the whole scene is one loop."""
     out = {}
     for look in ids:
-        name = "farmstrip_workshop_" + look
-        out["farmstrip_workshop_living_" + look] = {"scene_w": W, "scene_h": H, "loops": [(name, 0, 0, FPS, [back(look, f).convert("RGBA") for f in range(N)])]}
+        loop = "farmstrip_%s_%s" % (name, look)
+        out["farmstrip_%s_living_%s" % (name, look)] = {"scene_w": W, "scene_h": H, "loops": [(loop, 0, 0, FPS, [back(look, f, place).convert("RGBA") for f in range(N)])]}
     return out

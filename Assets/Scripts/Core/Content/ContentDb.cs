@@ -51,6 +51,7 @@ namespace Lemrov
 
             Descriptions.Apply(c);
             CraftScenes(c.Skill("crafting")); // every recipe is in by now (the workplaces of other skills too)
+            foreach (var n in c.Skill("cooking").Nodes) n.SceneVerb = CookVerb(n);
             return c;
         }
 

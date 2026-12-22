@@ -70,7 +70,7 @@ namespace Lemrov.Unity.UI
         Clip glowClip, simmerClip;
         bool Brew { get { return glowClip != null; } }
         // Crafting's strip: the hands loop by the clock, the crate stands right of the bench.
-        bool craft;
+        bool craft, cook;
         float stroke;
         // A barn chore's job of five goes (else null): WorkScene.JobClip.
         Clip job;
@@ -172,6 +172,7 @@ namespace Lemrov.Unity.UI
                 if (job != null) burstClip = null; // its own frames show each go landing
                 theft = strip && nodeWork != null && node.Theft != null;
                 craft = strip && nodeWork != null && WorkScene.IsCraft(node);
+                cook = craft && WorkScene.IsCook(node);
                 round = theft && node.Theft.Kind != TheftKind.Pickpocket;
                 workerInFront = ship == null && beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
@@ -280,7 +281,7 @@ namespace Lemrov.Unity.UI
             if (craft)
             {
                 int hand = WorkScene.CraftHand(stroke);
-                return clip == nodeWork ? WorkScene.CraftPart(clip, progress, hand) : hand;
+                return clip != nodeWork ? hand : cook ? WorkScene.CookPart(progress, hand, sinceImpact) : WorkScene.CraftPart(clip, progress, hand);
             }
             return round ? WorkScene.RoundPose(clip, sinceImpact) : WorkScene.Pose(clip, sinceImpact, progress);
         }
