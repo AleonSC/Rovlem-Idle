@@ -1,19 +1,12 @@
-"""The eleven outfits redrawn pixel by pixel (portrait and side view), with the floating hands and the new weapons.
-Run: python3 mockups/floating-hands/outfits.py   (writes outfits-*.png next to this file)
+"""The player's outfits, pixel by pixel: FRONT (the 32 px portrait) and SIDE (the 48 px side view). Same ids as
+wardrobe.IDS. Approved in mockups/floating-hands; the hands are art/arms.py, the weapons art/look_weapons.py.
 
-Letters: 1 2 3 the tunic colour (full, darker, darkest), 4 5 6 the helm's, 7 8 9 the trousers', a b skin, so the
-customizer still recolours them (each is one shade, 0.50-1.00, of the part's default); the rest are fixed colours.
+Letters: 1 2 3 the tunic colour (full, darker, darkest), 4 5 6 the helm's, 7 8 9 the trousers', a b skin: each is one
+shade (0.50-1.00) of the part's default colour, so the customizer (PlayerLook.cs) recolours it. The rest are fixed
+colours, never equal to such a shade (check(), run by build_outfits), except z, the glow (its own look part).
 """
-import os
-
-from PIL import Image, ImageDraw
-
-import weapons as wp
-import hands_only as h
-import proposed as p
-import anim
-from art import arms, wardrobe as w
-from art.core import font, hexc, shade
+from . import wardrobe as w
+from .core import hexc, shade
 
 BASE = {"cloth": w.CLOTH, "hat": w.HAT, "legs": w.TROUSERS, "skin": hexc("#e0b48e")}
 SHADES = {"1": ("cloth", 1.0), "2": ("cloth", 0.8), "3": ("cloth", 0.6), "4": ("hat", 1.0), "5": ("hat", 0.8), "6": ("hat", 0.6),
@@ -23,6 +16,7 @@ FIXED = {"E": hexc("#1c130d"), "I": hexc("#1c130d"), "G": hexc("#d6a83c"), "g": 
          "R": hexc("#c4392f"), "r": hexc("#84231f"), "M": hexc("#4a505c"), "m": hexc("#343944"), "V": hexc("#0c090e"),
          "e": hexc("#7ff0e0"), "u": w.SUIT, "U": w.SUIT2, "P": w.PLATE, "p": shade(w.PLATE, 0.75), "z": w.GLOW, "H": w.CORE}
 RIGHT = {"1": "2", "2": "3", "4": "5", "5": "6", "7": "8", "8": "9", "u": "U", "P": "p", "k": "n", "t": "T", "G": "G"}
+COLOUR = dict(FIXED, **{k: shade(BASE[part], f) for k, (part, f) in SHADES.items()})
 
 LEGS = [".....777.", ".....777.", ".....kkk.", ".....kkk.", "....kkkk."]
 
@@ -208,7 +202,7 @@ FRONT = {
 .....kkk.
 .....kkk.
 ....kkkk.""".split(), [(10, 0, "R"), (10, 1, "R"), (11, 2, "R"), (11, 3, "R"), (12, 4, "r"), (12, 5, "R"), (13, 6, "r")]
-        + [(12 + i, 15 + i // 1, "t") for i in range(4)] + [(22, 10, "R"), (22, 11, "t"), (22, 12, "k"), (21, 12, "k"), (24, 11, "R"), (23, 12, "t"), (22, 13, "K"), (21, 13, "K")]),
+        + [(12 + i, 15 + i, "t") for i in range(4)] + [(22, 10, "R"), (22, 11, "t"), (22, 12, "k"), (21, 12, "k"), (24, 11, "R"), (23, 12, "t"), (22, 13, "K"), (21, 13, "K")]),
     "bandit": (3, """
 ......111
 .....1111
@@ -650,91 +644,42 @@ z...PPPPPPuzHz....
 }
 
 
-def colour(ch, look=None):
-    if ch in SHADES:
-        part, f = SHADES[ch]
-        return shade((look or BASE)[part], f)
-    return FIXED[ch]
-
-
-LOOK = [None]  # other part colours for the recoloured row
-
-
-def dot(c, x, y, ch):
+def _dot(c, x, y, ch):
     if ch != "." and 0 <= x < c.n and 0 <= y < c.n:
-        c.img.putpixel((x, y), colour(ch, LOOK[0]))
+        c.img.putpixel((x, y), COLOUR[ch])
 
 
 def front(c):
+    """The portrait: legs, body and head in the current outfit (no hands, no weapon)."""
     y0, rows, extra = FRONT[w.current()]
-    if w.current() == "sentinel":  # the ring on the back
+    if w.sentinel():  # the ring on the back
         c.d.ellipse([6, 5, 25, 24], outline=w.GLOW)
     for i, row in enumerate(rows):
-        for j, ch in enumerate(row.ljust(9, ".")):
-            dot(c, 7 + j, y0 + i, ch)
-            dot(c, 24 - j, y0 + i, RIGHT.get(ch, ch))
+        for j, ch in enumerate(row):
+            _dot(c, 7 + j, y0 + i, ch)
+            _dot(c, 24 - j, y0 + i, RIGHT.get(ch, ch))
     for x, y, ch in extra:
-        dot(c, x, y, ch)
+        _dot(c, x, y, ch)
 
 
-def side(c, part, b):
+def _side(c, part, dx, dy):
     y0, rows = SIDE[w.current()][part]
     for i, row in enumerate(rows):
         for j, ch in enumerate(row):
-            dot(c, 6 + j, y0 + i + round(b * 48), ch)
+            _dot(c, 6 + j + dx, y0 + i + dy, ch)
 
 
-NEW = {
-    "front_legs_body": lambda c, cloth, legs: front(c),
-    "front_head": lambda c, skin, hat, cloth: True,
-    "side_body": lambda c, cloth, b: side(c, 1, b),
-    "side_head": lambda c, skin, hat, cloth, b: (side(c, 0, b), True)[1],
-}
-OLD = {k: getattr(w, k) for k in NEW}
+def side_head(c, dx=0, dy=0):
+    """Head and headgear, side view, moved dx, dy px."""
+    _side(c, 0, dx, dy)
 
 
-def outfits(new):
-    for k in NEW:
-        setattr(w, k, NEW[k] if new else OLD[k])
+def side_body(c, dx=0, dy=0):
+    """The body without legs (wardrobe.side_legs) or hands."""
+    _side(c, 1, dx, dy)
 
 
-HELD = {"adventurer": "sword", "hooded": "spear", "robe": "staff", "wizard": "staff", "knight": "sword", "pirate": "axe", "ranger": "bow",
-        "bandit": "axe", "gravecloth": "spear", "circuit": "blade", "sentinel": "blade"}
-
-
-def main():
-    wp.use(True)
-    arms.front_reach = wp.front_reach
-    arms.arm, arms.hand, h.STYLE[0] = h.arm, h.hand, "big"
-    rows = []
-    for name, f in (("portrait", lambda o: p.portrait(o, "none")), ("armed", lambda o: p.portrait(o, HELD[o])),
-                    ("side", lambda o: p.side(o, "none")), ("side, armed", lambda o: p.side(o, HELD[o]))):
-        for new in (False, True):
-            outfits(new)
-            rows.append((name + ("\nnew" if new else "\nnow"), [f(o) for o in w.IDS], new))
-    cw, ch, left = 206, 206, 130
-    S = Image.new("RGBA", (left + cw * len(w.IDS), 30 + ch * len(rows)), hexc("#3a3f4a"))
-    d = ImageDraw.Draw(S)
-    for r, (label, ims, new) in enumerate(rows):
-        y = 30 + r * ch
-        if new:
-            d.rectangle([0, y, S.width, y + ch - 1], fill=hexc("#4b5262"))
-        d.text((8, y + ch // 2), label, fill="white", font=font(17, True), anchor="lm")
-        for i, im in enumerate(ims):
-            k = 6
-            if im.width == 48:
-                im, k = im.crop((3, 1, 43, 48)), 4
-            im = im.resize((im.width * k, im.height * k), Image.NEAREST)
-            S.alpha_composite(im, (left + i * cw + (cw - im.width) // 2, y + ch - im.height - 4))
-            if r == 0:
-                d.text((left + i * cw + cw // 2, 15), w.IDS[i].capitalize(), fill="white", font=font(16, True), anchor="mm")
-    S.save(os.path.join(p.HERE, "outfits-now-new.png"))
-    arms.arm, arms.hand = p.ARM, p.HAND
-    outfits(True)
-    h.sheet("outfits-hands.png", [(o.capitalize(), lambda o=o: p.portrait(o, HELD[o])) for o in w.IDS]
-            + [("Chop", lambda: p.side("ranger", "chop", 1)), ("Mine", lambda: p.side("knight", "mine", 0)),
-               ("Fish", lambda: p.side("pirate", "fish", 0)), ("Cook", lambda: p.side("adventurer", "cook", 2)), ("Walk", lambda: p.side("bandit", "walk", 0))], 8)
-
-
-if __name__ == "__main__":
-    main()
+def check(fixed):
+    """The fixed colours (these and fixed, letter -> colour) that the customizer would recolour by mistake."""
+    keys = {shade(b, f / 100)[:3] for b in BASE.values() for f in range(50, 101)}
+    return [k for k, v in list(FIXED.items()) + list(fixed.items()) if v[:3] in keys]

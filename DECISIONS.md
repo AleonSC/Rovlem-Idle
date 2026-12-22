@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Floating hands, new outfits and weapons (mockups/floating-hands)
+- Decision: the player loses the arms for big floating hands (thumb and fingers), with all eleven outfits and the six look weapons redrawn pixel by pixel. Workers and townsfolk keep their look for now.
+- Why: the owner asked "what if the characters didnt have arms and just had floating hands?", then for hands that look "more like hands", better weapons and redone outfits, and picked from the mockup ("Build with big hands").
+- Rejected: arms with new hands, floating hands with short wrists, small and round hands. Replaces the arms of the entry below on the same day.
+
 ## 2026-12-22: Each farm chore has its own bar (mockups/farm-chores)
 - Decision: the seven chores take the plot strip's look, each at its own place with its own motion, and a plate with their progress under you and each worker.
 - Why: the owner asked for "animation bars for the other farming actions" after approving the plot strip, then approved the mockup ("Build it in game").
