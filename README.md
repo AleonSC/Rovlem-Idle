@@ -752,7 +752,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (2× that) for all three; there is no login streak. The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.
   Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
-- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list beside the picked quest; in portrait a click opens it in a popup): story quests with requirements
+- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list (its title folds it) beside the picked quest, none until you click one; in portrait a click opens it in a popup): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
@@ -960,6 +960,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
   it in `wardrobe.py`, rebuild (a core test checks every player sprite has a copy).
+- Arms: every pose draws them with `art/arms.py` (`arm` from shoulder to hand, `hand` to close over a tool), never a bare
+  skin line. `arms.kit` holds each outfit's sleeve, cuff and hand colours (a new outfit that differs needs a row); an
+  outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
   `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a soft 2 px halo of its colour

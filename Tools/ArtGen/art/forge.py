@@ -14,6 +14,7 @@ import random
 
 from PIL import Image, ImageDraw
 
+from art import arms
 from artgen import hexc, shade, OUTLINE
 
 IRON = hexc("#5a5e66")
@@ -276,7 +277,7 @@ def smelt_tip(i, idle=False):
     return (IN_MOUTH[0] + WORKER_SHIFT - 3, IN_MOUTH[1] + 1 + (i % 2))
 
 
-def smelt_pose(player_pose, i, bob=0, who="player", metal=None, idle=False, skin=None, steel=None):
+def smelt_pose(player_pose, i, bob=0, who="player", metal=None, idle=False, skin=None, cloth=None, steel=None):
     """The worker holding long tongs (the tool tier's metal) out to the crucible (art for verb "smelt")."""
     body = player_pose(0, bob, who, metal, "smith", arm=False)
     tx, ty = smelt_tip(i, idle)
@@ -288,10 +289,10 @@ def smelt_pose(player_pose, i, bob=0, who="player", metal=None, idle=False, skin
         ex, ey = tx / 48, ty / 48
         a = math.atan2(ey - sy, ex - sx)
         hx, hy = sx + math.cos(a) * 0.14, sy + math.sin(a) * 0.14
-        c.line([(sx, sy), (hx, hy)], skin, 0.06)
+        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
         c.line([(hx, hy), (ex, ey)], OUTLINE, 0.05)
         c.line([(hx, hy), (ex, ey)], steel, 0.022)
-        c.circle(hx, hy, 0.03, skin)
+        arms.hand(c, hx, hy, skin, cloth)
     return draw
 
 
