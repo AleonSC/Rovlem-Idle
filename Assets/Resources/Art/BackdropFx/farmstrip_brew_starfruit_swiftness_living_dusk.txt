@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_starfruit_swiftness_living_dusk.
+scene 960 72
+loop farmstrip_brew_stillhouse_dusk 0 0 6 1 1
+loop farmstrip_brew_stillhouse_dusk_0 23 18 6 24 24
+loop farmstrip_brew_stillhouse_dusk_1 72 20 6 24 16
+loop farmstrip_brew_stillhouse_dusk_2 220 41 6 24 24
+loop farmstrip_brew_stillhouse_dusk_3 240 40 6 24 24
+loop farmstrip_brew_stillhouse_dusk_4 260 24 6 24 15
+loop farmstrip_brew_stillhouse_dusk_5 416 19 6 24 24
+loop farmstrip_brew_stillhouse_dusk_6 468 38 6 24 24
+loop farmstrip_brew_stillhouse_dusk_7 495 37 6 24 24
+loop farmstrip_brew_stillhouse_dusk_8 547 20 6 24 11
+loop farmstrip_brew_stillhouse_dusk_9 730 35 6 24 24
+loop farmstrip_brew_stillhouse_dusk_10 757 41 6 24 24
+loop farmstrip_brew_stillhouse_dusk_11 777 19 6 24 15
+loop farmstrip_brew_stillhouse_dusk_12 918 37 6 24 24
+loop farmstrip_brew_stillhouse_dusk_13 940 23 6 24 24
