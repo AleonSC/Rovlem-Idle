@@ -1,5 +1,5 @@
-"""Mockup: Arcana's sanctum in living light, redrawn at the detail of the trees' places and Sailing's. Writes the one in the
-game (kept in today*.png) against the new, wide and upright, and the loops. Run: python3 mockups/arcana-fancy/make.py, then
+"""Mockup (built): Arcana's sanctum in living light, redrawn at the detail of the trees' places and Sailing's. Writes the old
+one (kept in today*.png) against the new, wide and upright, and the loops. Run: python3 mockups/arcana-fancy/make.py, then
 node shot.js, then python3 make.py grid."""
 
 import os
@@ -10,9 +10,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import sanctum  # noqa: E402
-from art import living_arcana  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_arcana as sanctum  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
 STILL = 6
@@ -55,9 +54,6 @@ def loops():
 
 
 def main():
-    if not os.path.exists(at("today.png")):
-        living_arcana.frames()[STILL].save(at("today.png"))
-        living_arcana.frames(True)[STILL].save(at("today-tall.png"))
     wide, tall = loops()
     wide[STILL].save(at("new.png")); tall[STILL].save(at("new-tall.png"))
     for fr, name, z in ((wide, "sanctum.gif", 2), (tall, "sanctum-tall.gif", 2)):

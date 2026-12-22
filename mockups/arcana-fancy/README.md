@@ -1,7 +1,10 @@
 # Arcana: the sanctum (mockup)
 
+**Built** on 2026-12-22 at 45% (option B): `Tools/ArtGen/art/living_arcana.py`, shown by `SkillPanel.Living`. The pictures here
+are of the built scene; `today*.png` are from before it.
+
 The living light backdrop behind the Arcana spells, redrawn at the detail of Woodcutting's and Sailing's with the trees'
-kit. Same sizes (432x150, upright 144x256), same 4 s loop. Not built: the game still shows `today*.png`.
+kit. Same sizes (432x150, upright 144x256), same 4 s loop.
 
 - `0-today-vs-new.png`, `3-upright.png`: the old and the new one. `sanctum.gif`, `sanctum-tall.gif`: moving.
 - `1-in-page.png`: behind the cards at 45%. `2-dimming.png`: **A** today's 20% dimming, **B** 45% (as the trees' places,

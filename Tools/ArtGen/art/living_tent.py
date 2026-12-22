@@ -1,6 +1,6 @@
 """Foraging's own backdrop in "living light" (Settings > Graphics > Living light; mockups/forage-tent-fancy), behind the plant
-list while you aren't foraging: the inside of the forager's tent, drawn as plainly as Arcana's sanctum (living_arcana.py; the
-owner's call: a busier one was "too detailed"): a calm canvas wall, a few big flat props with room between them and one
+list while you aren't foraging: the inside of the forager's tent, drawn plainer than the other places (as Arcana's
+first sanctum was; the owner's call: a busier one was "too detailed"): a calm canvas wall, a few big flat props with room between them and one
 glowing centre. Unlit, then lit per pixel by its own lights and ordered-dithered per channel (11 levels), as one 4 s loop,
 wide (432x150) and tall (144x256), each with its own layout. living_backdrops.py hands it to backdrops.py as
 "foraging_living"; the still one is forage_tent.py.

@@ -1205,8 +1205,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Woodcutting: each tree has its own strip `bg_<treeId>` for the profile (`Tools/ArtGen/art/tree_scenes.py`), and its own
     place behind the node list too (`TreeBackdrops/<treeId>` and its loop, `Tools/ArtGen/art/living_trees.py`), cross-faded in while you
     chop it like Fishing's water, at 45% with the cards' blurs still at 20% (`SkillPanel.PlaceOpacity`). The skill's own living forest
-    (`living_forest.py`, on the same kit, `living_trees_kit.py`), Foraging's living tent (`living_tent.py`) and Construction's house
-    (`living_construction.py`) show as strong (`SkillPanel.LivingStrength`).
+    (`living_forest.py`, on the same kit, `living_trees_kit.py`), Foraging's living tent (`living_tent.py`), Construction's house
+    (`living_construction.py`) and Arcana's sanctum (`living_arcana.py`, on the trees' kit, always night) show as strong (`SkillPanel.LivingStrength`).
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
     Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.

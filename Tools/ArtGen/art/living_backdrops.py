@@ -5,7 +5,7 @@ something always moves.
 
 - woodcutting: a clearing in the pines, as detailed as each tree's own place (living_forest.py; no round trees, no
   foreground trunks: the owner's call): a brook falling into a pool, a fox asleep by a felled pine, beams in the haze.
-- foraging: the forager's tent redrawn as plainly as Arcana's sanctum (living_tent.py; mockups/forage-tent-fancy): sunset
+- foraging: the forager's tent, drawn plainer than the rest, as the owner asked (living_tent.py; mockups/forage-tent-fancy): sunset
   through the open flap, a swinging lantern, a few baskets of finds, herbs drying, shelves, glowcaps, a robin.
 - fishing: the open water you see while you aren't fishing (underwater.py "empty"; mockups/fishing-detailed): the
   surface rippling and glinting, sun shafts swaying, a caustic net on the bed and the upper water, bubbles rising,
@@ -18,8 +18,8 @@ something always moves.
 - thieving: the alley at night (living_thieving.py; mockups/thieving-living): moonlight, a flickering lantern, lit
   windows coming and going, laundry swaying, a creaking sign, a cat on the wall. Each job's place has its own loop.
 
-- arcana: the sanctum redrawn in full (living_arcana.py; mockups/arcana-living): a rose window's pillar of light on a
-  turning rune circle, an orrery floating over it, stained-glass moonlight, books, potions, a crystal, violet fire.
+- arcana: the sanctum, as detailed as the trees' places (living_arcana.py; mockups/arcana-fancy): a vaulted hall with a
+  great window on the night, a library and a stillroom, a mirrored floor, the rune circle's pillar of light, an orrery.
 
 Each is drawn wide (432x150) and tall for portrait (144x256). backdrops.py writes the frames as BackdropFx loops
 ("<skill>_living", "<skill>_living_portrait") and the cards' blurs (Art/LivingBackdrops); the still scenes stay as

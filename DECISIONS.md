@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Arcana's living light sanctum redrawn, at 45% (mockups/arcana-fancy)
+- Decision: build the redrawn sanctum into the living light setting, wide and upright, at 45% strength (option B: the
+  cards' own frosted glass stays at 20%).
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting", then picked the brightness ("Build it at
+  45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): always night, as before. The upright one leaves out the brazier, globe, candelabra and telescope,
+  for room. The still sanctum (setting off) is unchanged. Foraging's tent (below) keeps its plainer look: "something like
+  arcana" there meant the sanctum before this.
+
 ## 2026-12-22: Foraging's living light tent redrawn at Arcana's level of detail, at 45% (mockups/forage-tent-fancy)
 - Decision: build a redrawn forager's tent into the living light setting, wide and upright, at 45% strength (option B: the
   cards' own frosted glass stays at 20%), with the detail lowered from the approved mockup to "something like arcana".
