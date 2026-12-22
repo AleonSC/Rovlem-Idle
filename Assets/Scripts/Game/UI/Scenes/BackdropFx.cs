@@ -127,6 +127,7 @@ namespace Lemrov.Unity.UI
                 {
                     var l = new Loop { Sheet = p[1], X = int.Parse(p[2]), Y = int.Parse(p[3]), Fps = F(p[4]), N = int.Parse(p[5]), Cols = int.Parse(p[6]) };
                     l.El = new AnimSprite(0, "backdrop-fx"); // its frames and size come when it first plays (TakeSheets)
+                    l.El.style.visibility = Visibility.Hidden; // until Layout sizes it
                     host.Add(l.El);
                     loops.Add(l);
                 }
@@ -137,6 +138,7 @@ namespace Lemrov.Unity.UI
                     var w = new Walker { Clip = clip, Px = int.Parse(p[2]), Seconds = F(p[3]), AX = int.Parse(p[4]), AY = int.Parse(p[5]) };
                     w.Time = Rand(0f, w.Seconds); // somewhere along its round when the panel opens
                     w.El = new AnimSprite(w.Px, "backdrop-fx");
+                    w.El.style.visibility = Visibility.Hidden; // until Layout sizes it
                     host.Add(w.El);
                     walkers.Add(w);
                 }
@@ -437,12 +439,14 @@ namespace Lemrov.Unity.UI
             }
             foreach (var wk in walkers)
             {
+                wk.El.style.visibility = StyleKeyword.Null;
                 wk.El.style.width = wk.Px * s;
                 wk.El.style.height = wk.Px * s;
                 wk.ShownX = int.MinValue; // re-place at the new scale
             }
             foreach (var l in loops)
             {
+                l.El.style.visibility = StyleKeyword.Null;
                 l.El.style.width = l.W * s;
                 l.El.style.height = l.H * s;
                 l.El.style.left = ox + l.X * s;

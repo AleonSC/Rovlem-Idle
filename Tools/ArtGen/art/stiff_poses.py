@@ -27,6 +27,7 @@ FISH = [(40, 0, "sag", 0), (44, 0, "sag", 0), (42, 0, "sag", 0), (34, 1, "taut",
         (80, 4, "up", 0), (58, 0, "sag", 0)]
 ROD = 22  # rod length px
 CATCH = (53, 22)
+NEARER = {"cook": 5, "pray": 2}  # px the player steps in (arms.nearer)
 IDLE_ROD = 6  # the idle rod: the recover frame's angle  # where the leaping catch hangs on the line (the spot's hit clip)
 
 # sail: (near hand, far hand, bob, coil size)
@@ -70,6 +71,7 @@ def _censer(i):
 
 def pose(verb, i, body, look, steel, bob=0, idle=False):
     skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
+    body = arms.nearer(body, cloth, NEARER.get(verb, 0))
     if idle:
         i = IDLE_ROD if verb == "fish" else 0
 

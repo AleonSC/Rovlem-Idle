@@ -1,6 +1,6 @@
 """Subjects"""
 
-from .wardrobe import WEAPON_ICONS
+from .look_weapons import ICONS as WEAPON_ICONS
 from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, shrimp, straw_dummy, tree, wooden_dummy
 from .rocks import ROCK_DRAW
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand

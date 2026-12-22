@@ -23,6 +23,9 @@ namespace Lemrov.Unity.UI
     {
         const float IdleSeconds = 15f;
         const int MaxIdle = 3, FreeFrames = 4;
+        /// <summary>A page being left stays on screen, not playing, until the next one is ready (GameScreen.SwapPage, a
+        /// few frames), so a player keeps its sheets at least this long.</summary>
+        const int HoldFrames = 10;
         /// <summary>Smaller sheets stay cached: they cost little, and the UI may have packed them into a shared texture.</summary>
         const int MinPixels = 256 * 1024;
 
@@ -77,7 +80,7 @@ namespace Lemrov.Unity.UI
         {
             idle.Clear();
             foreach (var kv in players)
-                if (Time.frameCount - kv.Value.Frame > 1) idle.Add(kv.Value); // 1: this frame's may not have played yet
+                if (Time.frameCount - kv.Value.Frame > HoldFrames) idle.Add(kv.Value);
             if (idle.Count > 1) idle.Sort(ByOldest);
             for (int i = 0; i < idle.Count; i++)
             {

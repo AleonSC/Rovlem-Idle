@@ -3,7 +3,7 @@
 import math
 
 from .core import hexc, shade
-from . import arms, wardrobe
+from . import arms, look_weapons, outfit_art, wardrobe
 
 
 def log(bark, end):
@@ -362,32 +362,14 @@ def goblin():
 
 
 def player():
-    steel, cloth, skin = hexc("#a9b0ba"), hexc("#7a2f2a"), hexc("#e0b48e")
+    """The portrait: the current outfit, floating hands and the look weapon."""
+    skin = hexc("#e0b48e")
 
     def draw(c):
         c.ellipse(0.22, 0.88, 0.78, 0.96, (0, 0, 0, 70))
-        wardrobe.front_legs_body(c, cloth, hexc("#4a3423"))  # the picked outfit's shape
-        arms.front_rest(c, skin, cloth)
-        if wardrobe.front_head(c, skin, steel, cloth):
-            arms.front_reach(c, skin, cloth)
-            wardrobe.front_weapon(c, _player_kit)
-            arms.front_grip(c, skin, cloth)
-            return
-        c.circle(0.50, 0.33, 0.15, skin)
-        c.poly([(0.33, 0.32), (0.36, 0.16), (0.50, 0.10), (0.64, 0.16), (0.67, 0.32)], steel)  # helmet
-        c.poly([(0.50, 0.10), (0.64, 0.16), (0.67, 0.32), (0.56, 0.32)], shade(steel, 0.75))
-        c.rect(0.48, 0.28, 0.52, 0.42, steel)  # nose guard
-        c.circle(0.43, 0.36, 0.02, (20, 14, 10, 255))
-        c.circle(0.57, 0.36, 0.02, (20, 14, 10, 255))
-        arms.front_reach(c, skin, cloth)
-        wardrobe.front_weapon(c, _player_kit)
-        arms.front_grip(c, skin, cloth)
+        outfit_art.front(c)
+        arms.front_rest(c, skin)
+        look_weapons.front(c)
+        if wardrobe.WEAPON[0] != "none":
+            arms.front_grip(c, look_weapons.FRONT[wardrobe.WEAPON[0]], skin)
     return draw
-
-
-def _player_kit(c):
-    """The portrait's sword and shield."""
-    _sword(c, (0.78, 0.89), (0.93, 0.28))
-    c.circle(0.24, 0.66, 0.15, hexc("#6b4426"))  # shield
-    c.circle(0.24, 0.66, 0.11, hexc("#8a5a32"))
-    c.circle(0.24, 0.66, 0.04, hexc("#c9a13a"))

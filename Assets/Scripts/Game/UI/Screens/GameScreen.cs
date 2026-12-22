@@ -567,7 +567,7 @@ namespace Lemrov.Unity.UI
             gainFeed.Dock(null); // before the panels holding its lane are thrown away
             foreach (var p in panels.Values) p.Unbind();
             panels.Clear();
-            shown = null;
+            shown = leaving = null;
             content.Clear();
             BuildSidebar();
             if (game == null) return;
@@ -616,6 +616,7 @@ namespace Lemrov.Unity.UI
             portrait = on;
             if (tracker != null) PlaceTracker(on);
             if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; rolledText = -1; RefreshCoins(c); } // re-format, no pop
+            FinishSwap(); // it was being laid out for the other orientation
             foreach (var p in panels.Values) p.SetPortrait(on);
             if (on)
             {
@@ -899,7 +900,7 @@ namespace Lemrov.Unity.UI
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);
 
-            if (shown != null) shown.Refresh();
+            if (shown != null) { try { shown.Refresh(); } finally { StepSwap(); } } // a page that throws must not stay unseen
             toasts.Refresh();
             topToasts.Refresh();
             gainFeed.Refresh();
