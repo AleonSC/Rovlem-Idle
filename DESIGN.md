@@ -220,10 +220,13 @@ the rest) stay landscape-only.
   moth circles the lantern after dark; the cat still wanders about.
 - **Fletching**: strings bows, makes 8 tiers of arrows. With Settings → Effects → Living light backdrops on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
-  finishes staves. Its scene is a scriptorium where magic happens at the desk: rune rings turn round the tablet, light
-  rises off it and sparks spiral up in the glyph's colour, with a flash when it's done. Behind the list is a mystical
-  library: bookshelves floor to ceiling, tall windows, books flying across. In both, only the windows follow the time of
-  day: their sky, the sun or moon arcing across them, and the light rays they cast, which swing with it.
+  finishes staves. Its scene, in the farm scenes' style, is one tower library for every recipe that follows the
+  time of day: a star gate with a galaxy turning in it, a rune circle glowing in the floor, floating candles and crystals,
+  writing flowing through the air, books that reshelve themselves and an owl. You conduct with open hands: the piece hangs
+  over an altar in a magic circle of its own colour, the glyphs it uses circling it, and a quill writes on it by itself.
+  Done, a pillar of light takes it into a case that five fill. Behind the list is a mystical library: bookshelves floor
+  to ceiling, tall windows, books flying across. There only the windows follow the time of day: their sky, the sun or moon
+  arcing across them, and the light rays they cast, which swing with it.
   With Settings → Effects → Living light backdrops on, the library is lit by its own lights through the day: the
   window shafts lean with the sun or moon and dust drifts down them, books flap across the room, an open grimoire floats
   over the rug turning its pages with letters of light rising off it, the rug's rune ring turns, floating candles bob
@@ -240,6 +243,7 @@ the rest) stay landscape-only.
   dust drifts in the light, the hangings sway, smoke curls up, and each god adds their own (Solenne's drifting chaff,
   Aurel's glinting coins, Meridane's rippling water light, Varkhul's glowing cracks and embers, Pellwick's lanterns
   and fireflies, Korrath's streaming banners and sparks, Morvaine's cold candles and falling ash).
+  The scene above the list is your patron's living shrine at the time of day (a forgotten one in the woods before you choose). Five burns finish a rite: each lays a log and throws on the offering, which flashes in the god's colour, the fire grows, and on the fifth their sign rises from it before it burns down. Incense is made at a bench there, five to a bowl.
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
   LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
   hidden from the sidebar's Activity section until then. The shack is a Cartography point of interest on the fields

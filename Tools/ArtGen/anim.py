@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arcana_poses, arms, barn_poses, brew_poses, care_poses, chore_poses, craft_bench, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, brew_poses, care_poses, chore_poses, craft_bench, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, rite_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -924,7 +924,8 @@ def target_clips(skill, node_id):
         return bench_clips(node_id[len("fletch_"):])
     if skill == "inscription":
         made = node_id[len("inscribe_"):]
-        return desk_clips(made if made.startswith("staff_") or made == "parchment" else "glyph_" + made)
+        small = desk_clips(made if made.startswith("staff_") or made == "parchment" else "glyph_" + made)  # the fallback
+        return dict(small, **scribe_altar.clips(made, item_small))  # and the work scene's
     if skill == "thieving":  # small (the fallback), and the work scene's
         small = npc_clips(node_id)
         return dict(small, **thief_poses.job_clips(node_id, small["idle"][0]))
@@ -940,7 +941,8 @@ def target_clips(skill, node_id):
     if skill == "cartography":
         return desk_clips(node_id[len("draw_"):], magic=False) if node_id in MAP_TABLE else survey_clips(node_id)
     if skill == "devotion":
-        return incense_clips(node_id[len("make_"):]) if node_id.startswith("make_incense_") else pyre_clips(node_id)
+        small = incense_clips(node_id[len("make_"):]) if node_id.startswith("make_incense_") else pyre_clips(node_id)
+        return dict(small, burst=rite_poses.burst_clip(node_id, TREE_OFFSET))  # and "_job", "_fire" (_skill_clips)
     if skill == "herblore":
         potion = node_id[len("brew_"):]  # small (the fallback), and the work scene's
         return dict(cauldron_clips(potion), **brew_poses.clips(potion, item_small))
@@ -1412,7 +1414,7 @@ def ship_clips(node_id):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB]}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS)}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1485,6 +1487,18 @@ def player_clips(who="player", metal=None, verb="chop"):
         body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
         pose = lambda f, bob=0, idle=False: craft_bench.worker(verb, f, body, LOOKS[who], hexc(AXE_METALS[metal]), render48, bob, idle)
         return {verb: [pose(f) for f in range(craft_bench.STEPS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in rite_poses.VERBS:  # strip mode's worshipper: the censer has tiers, an incense maker's hands don't
+        if metal is not None and verb != rite_poses.VERBS[0]:
+            return {}
+        look, body = LOOKS[who], bare_body(who)
+        pose = lambda f, bob=0, idle=False: rite_poses.worker(verb, f, body, hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
+        return {verb: [pose(f) for f in range(rite_poses.HANDS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in scribe_altar.VERBS:  # strip mode's scribe: open hands, so no tiers
+        if metal is not None:
+            return {}
+        body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
+        pose = lambda f, bob=0, idle=False: scribe_altar.worker(verb, f, body, LOOKS[who], render48, bob, idle)
+        return {verb: [pose(f) for f in range(scribe_altar.STEPS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb == "steer":
         return steer_clips(who, metal)
     if verb == "forage":  # kneeling at the plant, a basket on the back (art/forage_pose.py)
@@ -2785,6 +2799,11 @@ def _skill_clips(skill, nodes):
         poses = next((m for m in (barn_poses, arcana_poses) if node_id in m.NODES), None)
         if poses is not None:  # a sheet, not a strip: five stages of a job
             poses.job(node_id).save(os.path.join(ANIM, node_id + "_job.png"))
+    if skill == "devotion":  # sheets too (art/rite_poses.py): each node's, the gods' answers, the offerings
+        sheets = rite_poses.shared_sheets(item_small, lambda god: render(artgen.SUBJECTS["god_" + god][1], STYLES["pixel"]))
+        sheets.update(("%s_%s" % (node_id, name), im) for node_id in nodes for name, im in rite_poses.node_sheets(node_id, item_small).items())
+        for name, im in sheets.items():
+            im.save(os.path.join(ANIM, name + ".png"))
     if skill == "herblore":
         names.append(_save("brew_rack", [brew_poses.rack()]))
     BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))

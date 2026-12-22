@@ -42,7 +42,9 @@ from . import forage_strip
 from . import barn_strip
 from . import arcana_strip
 from . import brew_strip
+from . import scribe_strip
 from . import pen_strip
+from . import shrine_strip
 from . import wood_strip
 from . import forage_scenes
 from . import library
@@ -290,11 +292,11 @@ def backdrops():
     farm_strip.build()
     style_fx.update(mine_strip.fx())  # Mining's work scene (MineStrip.cs): what moves in it; its stills go in Art/MineStrip
     # and each chore's place along it (WorkScene.cs), Woodcutting's (a forest per tree), Fishing's (a water per spot),
-    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Crafting's (one workshop, a job per look), Herblore's (six places its potions share), Husbandry's (a place per pen, PenScene.cs) and Arcana's (a place per well, a laboratory for alchemy)
+    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Crafting's and Inscription's (one workshop, one library, a job per look), Herblore's (six places its potions share), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs) and Arcana's (a place per well, a laboratory for alchemy)
     for made in jobs.run([(pen_strip.fx,)] + [(m.fx, (one,)) for m, ids in (
             (farm_chores, farm_chores.PLACES), (wood_strip, wood_strip.TREES), (fish_strip, fish_strip.SPOTS),
             (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES),
-            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES)) for one in ids]):
+            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES)) for one in ids]):
         style_fx.update(made)
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
