@@ -679,16 +679,9 @@
 .portrait .loadout-slot, .portrait .loadout-slot-gap { width: 72px; height: 72px; }
 .portrait .loadout-link-v { width: 72px; }
 
-/* Daily tasks (DailyPanel, a page): the banner head, then a centred column. Streak line (◆ per day, gold when done), task cards (dim banner cards:
-   well, bold name, square gold bar, "96 / 150 · +900 coins"; Claim is a small ribbon when ready), the bonus box, a
-   dim footer. */
+/* Daily tasks (DailyPanel, a page): the banner head (time until new tasks under it), then a centred column: task cards (dim banner cards:
+   well, bold name, square gold bar, "96 / 150 · +900 coins"; Claim is a small ribbon when ready), the bonus box. */
 .daily-body { width: 100%; max-width: 640px; align-self: center; padding: 14px 0 20px 0; }
-.daily-streak { flex-direction: row; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-.daily-diamonds { flex-direction: row; align-items: center; margin: 0 10px 0 2px; }
-.daily-diamond { width: 9px; height: 9px; margin-right: 5px; rotate: 45deg; background-color: var(--border); }
-.daily-diamond.on { background-color: var(--gold-bright); }
-.daily-streak-text { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 10px; }
-.daily-streak-sub { font-size: 11px; flex-shrink: 1; white-space: normal; }
 .daily-task {
     flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 12px;
     background-color: var(--panel); transition-property: border-color; transition-duration: 0.2s;
@@ -717,7 +710,6 @@
 .daily-bonus-icon { width: 22px; height: 22px; }
 .daily-bonus-text { flex-grow: 1; flex-shrink: 1; margin-left: 10px; font-size: 12px; color: var(--text); white-space: normal; }
 .daily-bonus .daily-claim { min-width: 0; }
-.daily-reset { margin-top: 10px; font-size: 11px; -unity-text-align: middle-center; white-space: normal; }
 .portrait .daily-task { padding: 8px 10px; }
 .portrait .daily-well { width: 40px; height: 40px; }
 .portrait .daily-ribbon { width: 96px; }

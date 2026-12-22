@@ -7,18 +7,15 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Daily tasks page (sidebar → Activity): a banner head, then the login streak (seven ◆, gold for the days done) and its
-    /// reward bonus, today's three tasks as dim banner cards (well icon, bar, progress and reward; Claim is a ribbon once
-    /// ready, a dim button until then, "Done" once claimed), the bonus for finishing all three and the time until new tasks.
+    /// Daily tasks page (sidebar → Activity): a banner head with the time until new tasks under it, then today's three tasks as dim banner cards (well icon, bar, progress and reward; Claim is a ribbon once
+    /// ready, a dim button until then, "Done" once claimed), then the bonus for finishing all three.
     /// Rules are in <see cref="Dailies"/>.
     /// </summary>
     public sealed class DailyPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly Label streakText, streakSub, resetText, bonusText, subtitle;
-        const int StreakDiamonds = 7;
-        readonly VisualElement[] diamonds = new VisualElement[StreakDiamonds];
+        readonly Label resetText, bonusText;
         readonly VisualElement list;
         readonly Button bonusBtn;
         readonly List<Row> rows = new List<Row>();
@@ -41,22 +38,12 @@ namespace Lemrov.Unity.UI
             this.toasts = toasts;
             VisualElement titleRow, col;
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("daily"), 0, "Daily tasks"), "Daily tasks", out titleRow, out col));
-            subtitle = Ui.Text("", "dim", "small");
-            col.Add(subtitle);
+            resetText = Ui.Text("", "dim", "small");
+            col.Add(resetText);
             var scroll = new Carousel("panel-scroll");
             var body = Ui.Div("daily-body");
             scroll.Add(body);
             Root.Add(scroll);
-
-            var streak = Ui.Div("row", "daily-streak");
-            var dias = Ui.Div("row", "daily-diamonds");
-            for (int i = 0; i < StreakDiamonds; i++) { diamonds[i] = Ui.Div("daily-diamond"); dias.Add(diamonds[i]); }
-            streak.Add(dias);
-            streakText = Ui.Text("", "daily-streak-text");
-            streakSub = Ui.Text("", "dim", "small", "daily-streak-sub");
-            streak.Add(streakText);
-            streak.Add(streakSub);
-            body.Add(streak);
 
             list = Ui.Div("daily-list");
             body.Add(list);
@@ -68,9 +55,6 @@ namespace Lemrov.Unity.UI
             bonusBtn = Ui.Btn("Claim bonus", ClaimBonus, "btn-small", "daily-claim");
             bonus.Add(bonusBtn);
             body.Add(bonus);
-
-            resetText = Ui.Text("", "dim", "daily-reset");
-            body.Add(resetText);
         }
 
         public override void OnShow() { builtDay = -2; stamp = 0; nextCheck = 0; Refresh(); }
@@ -84,10 +68,10 @@ namespace Lemrov.Unity.UI
             if (Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.5f;
 
-            var s = new Stamp().Add(d.Streak).Add(d.BestStreak).Add(d.BonusClaimed).Add(st.Stats.Get(Stat.CoinsFromDailies)).Add(st.TotalLevel(game.Content));
+            var s = new Stamp().Add(d.BonusClaimed).Add(st.Stats.Get(Stat.CoinsFromDailies)).Add(st.TotalLevel(game.Content));
             foreach (var t in d.Tasks) s = s.Add(t.Done(st)).Add(t.Claimed).Add((long)(Dailies.MissingMaterials(game, t) ?? "").GetHashCode());
             if (s.Changed(ref stamp)) Fill();
-            Ui.SetText(resetText, "New tasks in " + Format.Duration(Dailies.UntilReset(game.Now()).TotalSeconds) + "  ·  progress counts offline, with workers and the queue");
+            Ui.SetText(resetText, "New tasks in " + Format.Duration(Dailies.UntilReset(game.Now()).TotalSeconds));
         }
 
         void Build()
@@ -140,14 +124,6 @@ namespace Lemrov.Unity.UI
         {
             var st = game.State;
             var d = st.Daily;
-            int streak = d.Streak;
-            double mult = Dailies.StreakMultiplier(streak);
-            Ui.SetText(streakText, streak <= 1 ? "Day 1 streak" : "Day " + streak + " streak!");
-            Ui.SetText(streakSub, (mult > 1 ? "+" + Math.Round((mult - 1) * 100) + "% task rewards" : "Play tomorrow for +10% task rewards") +
-                "  ·  best " + d.BestStreak + " days  ·  max bonus at " + (Dailies.StreakBonusMaxDays + 1) + " days");
-            int lit = Math.Min(StreakDiamonds, Math.Max(1, streak));
-            for (int i = 0; i < StreakDiamonds; i++) diamonds[i].EnableInClassList("on", i < lit);
-
             for (int i = 0; i < rows.Count && i < d.Tasks.Count; i++)
             {
                 var t = d.Tasks[i];
@@ -155,7 +131,7 @@ namespace Lemrov.Unity.UI
                 bool done = t.Complete(st);
                 r.Bar.Set(t.Progress(st));
                 Ui.SetText(r.Progress, t.ProgressText(st));
-                Ui.SetText(r.Reward, "  ·  " + (t.Claimed ? "claimed " : "+") + Format.Compact(Dailies.RewardFor(game, t)) + " coins");
+                Ui.SetText(r.Reward, "  ·  " + (t.Claimed ? "claimed " : "+") + Format.Compact(t.RewardCoins) + " coins");
                 bool ready = done && !t.Claimed;
                 Ui.Show(r.RibbonBox, ready);
                 Ui.Show(r.Claim, !ready);
@@ -174,7 +150,6 @@ namespace Lemrov.Unity.UI
             bonusBtn.EnableInClassList("btn-primary", can);
             bonusBtn.EnableInClassList("btn-secondary", !can);
             Ui.Show(bonusBtn, !d.BonusClaimed);
-            Ui.SetText(subtitle, Dailies.Claimable(st) > 0 ? Dailies.Claimable(st) + " ready to claim" : "Three new tasks every day");
         }
 
         void Claim(int index)

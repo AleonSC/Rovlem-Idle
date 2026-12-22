@@ -67,16 +67,12 @@ namespace Lemrov
         }
     }
 
-    /// <summary>Today's tasks and the login streak (saved as "daily").</summary>
+    /// <summary>Today's tasks (saved as "daily").</summary>
     public sealed class DailyState
     {
         /// <summary>Day number the tasks belong to; -1 = none yet.</summary>
         public int Day = -1;
         public readonly List<DailyTask> Tasks = new List<DailyTask>();
-        /// <summary>Days in a row the game was played (today included).</summary>
-        public int Streak;
-        public int BestStreak;
-        public int LastLoginDay = -1;
         /// <summary>The bonus for finishing all of today's tasks has been paid.</summary>
         public bool BonusClaimed;
         /// <summary>Base coins for finishing all of today's tasks (set when the day's tasks are rolled).</summary>
@@ -84,16 +80,13 @@ namespace Lemrov
     }
 
     /// <summary>
-    /// Daily tasks and login streaks. Each new local day: the streak goes up if you also played yesterday (else
-    /// back to 1) and three tasks are rolled for your levels, each about 15-30 minutes of work. Claiming a task
-    /// pays coins (+10% per streak day, up to double); claiming all three pays a bonus. Rules live here; the
+    /// Daily tasks. Each new local day three tasks are rolled for your levels, each about 15-30 minutes of work.
+    /// Claiming a task pays coins; claiming all three pays a bonus. Rules live here; the
     /// game calls <see cref="Roll"/> once a second and the UI calls <see cref="Claim"/> / <see cref="ClaimBonus"/>.
     /// </summary>
     public static class Dailies
     {
         public const int TaskCount = 3;
-        public const double StreakBonusPerDay = 0.10;
-        public const int StreakBonusMaxDays = 10;
 
         static readonly DateTime Epoch = new DateTime(2020, 1, 1);
 
@@ -112,29 +105,15 @@ namespace Lemrov
             return local.Date.AddDays(1) - local;
         }
 
-        /// <summary>Reward multiplier from the streak: 1.0 on day 1, +10% per extra day, up to 2.0.</summary>
-        public static double StreakMultiplier(int streak)
-        {
-            return 1 + StreakBonusPerDay * Math.Min(StreakBonusMaxDays, Math.Max(0, streak - 1));
-        }
-
         /// <summary>
-        /// New day? Update the streak and roll tasks. True when something changed. Days only move forward: a
-        /// clock set back keeps today's tasks and streak, so going forward and back can't be repeated for
+        /// New day? Roll tasks. True when something changed. Days only move forward: a
+        /// clock set back keeps today's tasks, so going forward and back can't be repeated for
         /// fresh tasks (the same rule as <see cref="GameState.ClockHighUtc"/> for offline time).
         /// </summary>
         public static bool Roll(Game g, DateTime utc)
         {
             var d = g.State.Daily;
             int day = DayOf(utc);
-            // The streak counts days the player actually played: offline catch-up can roll a day's
-            // tasks (in simulated time) but isn't a login.
-            if (!g.IsSimulating && day > d.LastLoginDay)
-            {
-                d.Streak = d.LastLoginDay == day - 1 ? d.Streak + 1 : 1;
-                d.LastLoginDay = day;
-                d.BestStreak = Math.Max(d.BestStreak, d.Streak);
-            }
             if (day <= d.Day) return false;
             d.Day = day;
             d.BonusClaimed = false;
@@ -147,12 +126,10 @@ namespace Lemrov
         /// <summary>Base coins for one task: grows with total level.</summary>
         public static long BaseReward(Game g) { return 150 + 20L * g.State.TotalLevel(g.Content); }
 
-        public static long RewardFor(Game g, DailyTask t) { return (long)Math.Round(t.RewardCoins * StreakMultiplier(g.State.Daily.Streak)); }
-
         public static long BonusFor(Game g)
         {
             var d = g.State.Daily;
-            return (long)Math.Round((d.BonusCoins > 0 ? d.BonusCoins : BaseReward(g) * 2) * StreakMultiplier(d.Streak));
+            return d.BonusCoins > 0 ? d.BonusCoins : BaseReward(g) * 2;
         }
 
         /// <summary>Pays a finished task. Returns the coins (0 if not done or already claimed).</summary>
@@ -163,7 +140,7 @@ namespace Lemrov
             var t = d.Tasks[index];
             if (t.Claimed || !t.Complete(g.State)) return 0;
             t.Claimed = true;
-            long coins = RewardFor(g, t);
+            long coins = t.RewardCoins;
             Pay(g, coins);
             return coins;
         }

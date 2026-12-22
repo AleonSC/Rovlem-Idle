@@ -129,7 +129,7 @@ namespace Lemrov
         public event Action<AchievementDef> AchievementUnlocked;
         /// <summary>Auto-eat used one of the chosen food (combat), or auto-drink one of the chosen tea (thieving).</summary>
         public event Action<ItemDef> FoodEaten;
-        /// <summary>A new day: new daily tasks (and the streak moved).</summary>
+        /// <summary>A new day: new daily tasks.</summary>
         public event Action DailyRolled;
         /// <summary>A daily task just reached its goal (ready to claim).</summary>
         public event Action<DailyTask> DailyTaskDone;

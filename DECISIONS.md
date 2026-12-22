@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Daily tasks lose the login streak
+- Decision: login streaks are removed from the game, page and rules; tasks and the all-three bonus always pay the base coins. The page drops "Three new tasks every day" and the footer note; only the "New tasks in ..." timer stays, moved under the header.
+- Why: not given (comments on the mockup: "remove the daily streak thing in general", then "Keep the base reward").
+- Rejected: raising the base reward to make up for the lost streak bonus.
+
 ## 2026-12-22: Devotion in living light, with detailed statues (mockups/devotion-living)
 - Decision: Devotion's living backdrop is the temple lit per pixel, a loop per dressing (bare and each god) swapped with your patron; all 8 statues are redrawn in detail, in the still art too.
 - Why: the owner asked for a detailed living light Devotion, then "can you make the statues look more detailed?", then approved ("Build and merge").

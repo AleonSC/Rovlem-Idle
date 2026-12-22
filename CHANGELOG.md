@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Daily tasks: login streaks and their bonus are gone, so tasks always pay their base coins; the page is simpler, with the time until new tasks right under the title
 - Devotion's statues are more detailed (faces, hands, folded robes, finer crowns, weapons and props), and living light backdrops now include Devotion: your patron's temple lit by a shaft of their light and flickering braziers, with drifting dust, swaying hangings and each god's own touches; portrait too
 - Sailing's living light: the sun and moon cross the sky again (behind the clouds and the shore), with their glittering path on the water following them
 - Living light backdrops now include Sailing: the harbour and every voyage's sea are lit by the sun or moon at each time of day, with a glittering path on the water, rolling swell, reflections, lit windows shimmering after dark, drifting mist at the far isles and rain and lightning at the edge of the map; portrait shows a skiff on the open sea
