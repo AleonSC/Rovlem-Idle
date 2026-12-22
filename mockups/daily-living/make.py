@@ -1,10 +1,10 @@
 """Mockup: a backdrop for the Daily tasks page in "living light": the adventurers' guild hall. The page's task cards hang
-on the guild's notice board; round them show a tall window at the hour, a grandfather clock, two hanging lanterns and
+on the guild's notice board; round them show a tall window at the hour, a laden coat rack, two hanging lanterns and
 the clerk's desk along the bottom. Drawn unlit and lit per pixel by the window, the lanterns and the desk's candles,
 ordered-dithered per channel (11 levels), a 4 s loop per look (night, dawn, day, dusk) like the skills that follow the
 time of day. 480x270, shown at 2x.
 
-What moves: the clock's pendulum swings (its hands show the look's hour); an hourglass runs on the desk; a quill writes
+What moves: the cloak, scarf and satchel on the coat rack sway; an hourglass runs on the desk; a quill writes
 in the ledger by itself; pinned notices stir in the draught; the lanterns sway; candles flicker; the guild cat sleeps,
 breathing, its tail tip flicking; coins glint; dust drifts down the window's light; a moth circles a lantern after dark.
 
@@ -39,7 +39,7 @@ WIN = (20, 44, 50, 150)
 BOARD = (66, 7, 414, 214)
 FLOOR = 212  # where the wall meets the floor
 DESK = 230  # the desk top's back edge
-CLOCK = (450, 66)  # the clock's face
+RACK = 447  # the coat rack's pole
 LAMPS = [(80, 30), (400, 30)]
 CANDLES = [(108, 219), (352, 221)]
 
@@ -99,8 +99,9 @@ class Hall:
         sd = ImageDraw.Draw(sh)
         sd.ellipse([6, 237, 74, 251], fill=(14, 8, 8, 150))
         sd.ellipse([12, 239, 60, 248], fill=(14, 8, 8, 200))
-        sd.ellipse([420, 240, 478, 254], fill=(14, 8, 8, 150))
-        sd.rectangle([427, 244, 473, 250], fill=(14, 8, 8, 210))
+        sd.ellipse([420, 239, 476, 255], fill=(14, 8, 8, 150))
+        for fx, fy_ in ((-19, 247), (19, 247), (-7, 250), (8, 250)):
+            sd.ellipse([RACK + fx - 6, fy_ - 2, RACK + fx + 7, fy_ + 3], fill=(14, 8, 8, 220))
         img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(1.5)))
         # the window's stone surround
         x0, y0, x1, y1 = WIN
@@ -158,40 +159,82 @@ class Hall:
         # notices: x, y, w, h, kind (they stir, so frame() draws them)
         self.notes = [(94, 18, 25, 32, "wanted"), (123, 21, 22, 25, "text"), (149, 17, 20, 30, "seal"),
                       (311, 18, 22, 28, "sword"), (337, 20, 24, 26, "map"), (365, 17, 23, 32, "text")]
-        # the clock's case
-        cx, cy = CLOCK
-        d.rectangle([cx - 19, 48, cx + 22, FLOOR - 8], fill=c("#241c20"))
-        d.polygon([(cx - 20, 48), (cx, 34), (cx + 20, 48)], fill=c("#8a5226"))
-        d.line([(cx - 20, 48), (cx, 34), (cx + 20, 48)], fill=c("#c08044"))
-        d.ellipse([cx - 3, 28, cx + 3, 34], fill=c("#e0b050"))
-        d.rectangle([cx - 19, 48, cx + 19, 86], fill=c("#7a4420"))
-        d.rectangle([cx - 16, 86, cx + 16, 188], fill=c("#6a3a1c"))
-        d.rectangle([cx - 20, 188, cx + 20, 240], fill=c("#7a4420"))
-        d.rectangle([cx - 22, 239, cx + 22, 244], fill=c("#8a5226"))  # the plinth and its feet, on the floor
-        d.line([cx - 22, 239, cx + 22, 239], fill=c("#c88a4a"))
-        d.line([cx - 22, 244, cx + 22, 244], fill=c("#54300f"))
-        for x in (cx - 22, cx + 16):
-            d.rectangle([x, 245, x + 6, 247], fill=c("#6a3a1c"))
-        for y in (48, 86, 188):
-            d.rectangle([cx - 21, y, cx + 21, y + 2], fill=c("#a4642e"))
-            d.line([cx - 21, y, cx + 21, y], fill=c("#c88a4a"))
-        d.line([cx - 18, 51, cx - 18, 85], fill=c("#a4642e"))
-        d.line([cx - 15, 90, cx - 15, 187], fill=c("#8e5228"))
-        d.rectangle([cx - 14, 196, cx + 14, 231], outline=c("#54300f"))
-        d.line([cx - 14, 231, cx + 14, 231], fill=c("#a4642e"))
-        d.rectangle([cx - 11, 94, cx + 11, 182], fill=c("#201410"))
-        d.rectangle([cx - 11, 94, cx + 11, 182], outline=c("#c89a48"))
-        d.ellipse([cx - 15, cy - 15, cx + 15, cy + 15], fill=c("#d0a040"))
-        d.ellipse([cx - 13, cy - 13, cx + 13, cy + 13], fill=c("#f0e4c4"))
-        for k in range(12):
-            a = TAU * k / 12
-            r = 10 if k % 3 else 9.5
-            x, y = cx + r * math.sin(a), cy - r * math.cos(a)
-            d.point((round(x), round(y)), fill=c("#3a2a1c"))
-            if k % 3 == 0:
-                d.point((round(x + math.cos(a)), round(y + math.sin(a))), fill=c("#3a2a1c"))
+        # the coat rack: a turned pole on splayed feet, hooks at the top (coats() hangs the things on it)
+        x = RACK
+        for fx, fy_ in ((-19, 246), (19, 246), (-7, 249), (8, 249)):
+            d.line([x, 228, x + fx, fy_], fill=c("#4a2a14"), width=5)
+            d.line([x, 227, x + fx, fy_ - 1], fill=c("#8a5226"), width=3)
+            d.ellipse([x + fx - 3, fy_ - 2, x + fx + 3, fy_ + 2], fill=c("#6a3a1c"))
+        d.rectangle([x - 3, 66, x + 3, 232], fill=c("#8a5226"))
+        d.line([x - 2, 66, x - 2, 232], fill=c("#c08044"))
+        d.line([x + 3, 66, x + 3, 232], fill=c("#54300f"))
+        for y in (92, 160, 214, 226):
+            d.rectangle([x - 5, y, x + 5, y + 3], fill=c("#a4642e"))
+            d.line([x - 5, y, x + 5, y], fill=c("#d8985a"))
+        for sx in (-1, 1):  # curled hooks
+            for y, n in ((78, 17), (100, 13)):
+                d.line([(x, y + 6), (x + sx * (n - 4), y + 4), (x + sx * n, y - 3)], fill=c("#a4642e"), width=2)
+                d.ellipse([x + sx * n - 2, y - 6, x + sx * n + 2, y - 2], fill=c("#e0b050"))
         self.desk(d)
         return img
+
+    def coats(self, d, t):
+        """On the rack: a green cloak, a red scarf, a satchel and a feathered hat, stirring in the draught."""
+        x = RACK
+        def sway(ph, amp):
+            return amp * (math.sin(TAU * (t + ph)) + 0.35 * math.sin(TAU * (t * 2 + ph)))
+        s = sway(0.5, 2.0)  # the satchel, on its strap, at the back right
+        d.line([(x + 13, 98), (x + 8 + s, 150)], fill=c("#6a4020"), width=2)
+        d.line([(x + 14, 98), (x + 21 + s, 150)], fill=c("#8a5a30"), width=2)
+        d.rounded_rectangle([x + 4 + s, 148, x + 24 + s, 170], 3, fill=c("#8a5630"))
+        d.rounded_rectangle([x + 4 + s, 148, x + 24 + s, 160], 3, fill=c("#a86c3e"))
+        d.line([x + 5 + s, 160, x + 23 + s, 160], fill=c("#5a3418"))
+        d.rectangle([x + 12 + s, 157, x + 16 + s, 163], fill=c("#e0b050"))
+        # the cloak, from the left hooks, in folds that swing more towards the hem
+        s = sway(0.0, 2.6)
+        for y in range(86, 209):
+            q = (y - 86) / 122
+            mid = x - 11 + s * q * q
+            half = 4 + 9 * min(1, q * 3.2) + 3 * q
+            hem = 208 - 2 * abs(math.sin(q))
+            for px in range(int(mid - half), int(mid + half) + 1):
+                u = (px - mid) / half
+                if y > hem - 3 * abs(math.sin(u * 5 + 1)):
+                    continue
+                f = math.sin(u * 7.5 + q * 1.2 + s * 0.12)
+                tone = 1.0 + 0.24 * f - 0.22 * max(0, u)
+                col = c("#d0a040") if y > hem - 7 and y < hem - 4 else c("#447a4c")
+                d.point((px, y), fill=tuple(int(min(255, v * tone)) for v in col))
+        # hung by a loop on its collar, the gold lining showing where it folds open
+        d.line([(x - 15, 76), (x - 13, 84), (x - 10, 86)], fill=c("#d0a040"))
+        d.polygon([(x - 16, 84), (x - 7, 84), (x - 4, 95), (x - 11, 91), (x - 19, 95)], fill=c("#5c9a60"))
+        d.line([(x - 16, 84), (x - 7, 84)], fill=c("#8cc488"))
+        d.line([(x - 19, 95), (x - 11, 91), (x - 4, 95)], fill=c("#d0a040"))
+        d.line([x - 11, 92, x - 11 + s * 0.3, 150], fill=c("#264a2e"))
+        # the scarf over the right hook, two striped tails
+        for k, (dx, ln) in enumerate(((13, 56), (18, 46))):
+            s = sway(0.25 + k * 0.18, 2.4)
+            for y in range(74, 74 + ln):
+                q = (y - 74) / ln
+                m = x + dx + s * q * q
+                col = c("#e8d8b0") if (y - 74) % 14 in (9, 10, 11) and q > 0.3 else c("#c0403a" if k else "#a43430")
+                d.line([m - 2, y, m + 2, y], fill=col)
+                d.point((m + 2, y), fill=tuple(int(v * 0.72) for v in col))
+            for f in (-2, 0, 2):
+                d.line([x + dx + s + f, 74 + ln, x + dx + s + f, 76 + ln], fill=c("#e8d8b0"))
+        d.ellipse([x + 9, 71, x + 21, 78], fill=c("#c0403a"))
+        d.arc([x + 9, 71, x + 21, 78], 180, 340, fill=c("#e87060"))
+        # the hat on top: a wide brim, a band, a feather that nods
+        n = sway(0.7, 1.4)
+        d.line([(x + 6, 58), (x + 14, 46), (x + 19 + n, 39)], fill=c("#e8ecf4"), width=3)
+        d.line([(x + 6, 58), (x + 14, 46), (x + 19 + n, 39)], fill=c("#a83a3a"), width=1)
+        d.polygon([(x - 9, 63), (x - 7, 50), (x - 2, 46), (x + 3, 49), (x + 8, 47), (x + 10, 63)], fill=c("#7a5232"))
+        d.line([(x - 7, 50), (x - 2, 46), (x + 3, 49), (x + 8, 47)], fill=c("#a87a4c"))
+        d.rectangle([x - 9, 59, x + 10, 62], fill=c("#3a2416"))
+        d.rectangle([x - 1, 58, x + 3, 63], fill=c("#e0b050"))
+        d.ellipse([x - 20, 61, x + 21, 69], fill=c("#6a4628"))
+        d.arc([x - 20, 61, x + 21, 69], 180, 360, fill=c("#a87a4c"))
+        d.rectangle([x - 9, 60, x + 10, 62], fill=c("#3a2416"))
 
     def desk(self, d):
         rng = random.Random(4)
@@ -273,15 +316,7 @@ class Hall:
             d.polygon([(x - 4, WIN[3] - 4), (x + 4, WIN[3] - 4), (x + 3, WIN[3] + 3), (x - 3, WIN[3] + 3)], fill=c(col))
         for i, n in enumerate(self.notes):
             self.note(d, n, i, t)
-        cx, cy = CLOCK  # hands at the look's hour, the pendulum
-        hr = HOURS[look] + t / 60
-        for a, r, col in ((TAU * hr / 12, 6, "#2a1a10"), (TAU * (hr % 1), 9, "#5a2a1a")):
-            d.line([cx, cy, round(cx + r * math.sin(a)), round(cy - r * math.cos(a))], fill=c(col))
-        a = 0.105 * math.sin(TAU * t * 2)
-        bx, by = cx + 66 * math.sin(a), 98 + 66 * math.cos(a)
-        d.line([cx, 96, bx, by], fill=c("#e0b858"))
-        d.ellipse([bx - 5, by - 5, bx + 5, by + 5], fill=c("#e8bc50"))
-        d.ellipse([bx - 3, by - 4, bx + 1, by], fill=c("#fff0b0"))
+        self.coats(d, t)
         self.props(img, d, t)
         for j, (x, y) in enumerate(lamps):  # lanterns
             d.line([LAMPS[j][0], 9, x, y - 8], fill=c("#8a8478"))

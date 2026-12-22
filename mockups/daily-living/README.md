@@ -6,7 +6,7 @@ per pixel by its own window, lanterns and candles, one 4 s loop per look (night,
 - `0-day-dusk-night-dawn.png`: the four looks (2x), without the page over them.
 - `daily-<look>.gif`: the loops (1x).
 
-What moves: the grandfather clock's pendulum swings and its hands show the look's hour; sand runs through the hourglass;
+What moves: the cloak, scarf, satchel and hat feather on the coat rack sway; sand runs through the hourglass;
 a quill writes in the ledger by itself; pinned notices stir; the lanterns sway and the candles flicker; the guild cat
 sleeps, breathing and flicking its tail; coins glint; dust drifts in the window's light; a moth circles a lantern at
 dusk and night.
