@@ -1,0 +1,8 @@
+/* Detailed map: the new picture, today's for comparison, and corner signs that leave the landmark showing */
+.world .img{background-image:url(detailed_world.png)}
+.world .img.old{background-image:url(current_world.png)}
+.t .poi.done{background-image:url(map_poi_done.png)}
+.t .poi.corner{inset:auto;right:-3px;top:-3px;width:15px;height:15px;image-rendering:pixelated}
+.crops{display:flex;flex-wrap:wrap;gap:12px}
+.crops figure{position:relative;margin:0;overflow:hidden;border:1px solid var(--gold);box-sizing:border-box}
+.crops figcaption{position:absolute;left:8px;top:8px;z-index:4;padding:4px 10px;background:rgba(13,11,9,.88);border:1px solid var(--gd);font-size:12px;font-weight:600;color:var(--gb)}
