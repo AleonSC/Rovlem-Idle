@@ -33,13 +33,13 @@ namespace Lemrov.Unity.UI
     /// the player lands an action or clicks. Finding the pet and unlocking one of the skill's achievements show a
     /// banner across the scene.
     ///
-    /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead: everyone at 2x at the chore's
+    /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead (you at 3x, workers at 2x: <see cref="close"/>), at the chore's
     /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
     /// right. What they work moves with their hands ("&lt;node&gt;_work", the worker clip's frames) and what flies off is
     /// drawn over both ("&lt;node&gt;_burst"; a sift that finds a seed: "_find").
     /// Woodcutting is a strip too (mockups/wood-strip, art/wood_strip.py), each tree in its own forest: the tree towers over
     /// the worker ("&lt;tree&gt;_tall", a notch deeper with every cut), shakes at a cut, and on the 5th falls and regrows.
-    /// It is seen as close as Mining (<see cref="close"/>): you at 3x in the middle, hired workers at 2x further back.
+    /// Both are seen as close as Mining: you at 3x in the middle, hired workers at 2x further back.
     /// So is Fishing (mockups/fishing-strip, art/fish_strip.py, fish_poses.py), each spot its own water: the line and float
     /// are "&lt;spot&gt;_work", and the catch ("_find") flies into a creel by the worker that fills over five ("_creel").
     /// </summary>
@@ -128,7 +128,7 @@ namespace Lemrov.Unity.UI
         const int TallTrunk = 32, TrunkAt = 43;
         /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
         readonly int mainScale = MainScale;
-        /// <summary>A strip with tall trees: the place and you at 3x like the scenes that aren't strips (".close-scene").</summary>
+        /// <summary>Farming's chores and Woodcutting: the place and you at 3x like the scenes that aren't strips (".close-scene").</summary>
         readonly bool close;
         // The plates' widths (yours, a worker's), their middle in the lane (units), and where a strip counts as narrow (a phone).
         const int PlateYou = 104, PlateHelper = 72, PlateMiddle = 32, PlateIconFrom = 66, NarrowUnder = 700;
@@ -176,7 +176,7 @@ namespace Lemrov.Unity.UI
             if (strip != null)
             {
                 Root.AddToClassList("chore-scene");
-                close = Clip.Load(FirstNodeWithArt().Id + "_tall") != null;
+                close = skill.HasPlots || Clip.Load(FirstNodeWithArt().Id + "_tall") != null;
                 if (close) Root.AddToClassList("close-scene"); else mainScale = HelperScale;
             }
             // Tiled background (enough tiles for wide screens; overflow is clipped).

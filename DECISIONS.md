@@ -12,9 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-22: Woodcutting's scene as close as Mining (mockups/wood-strip/8-closer.png)
+## 2026-12-22: Woodcutting's and Farming's scenes as close as Mining (mockups/wood-strip/8-closer.png, farm-chores/7-closer.png)
 - Decision: Woodcutting's bar is drawn at Mining's size: you at 3x in the centre, moving over as workers are added. It keeps its places, plates and tall trees (your crown runs off the top).
 - Why: the owner: "its far too zoomed out. i want it to follow the other nodes like mining where it starts with you in the center and alters as workers are added".
+  Then: "the issue is the same with the farming animation bar where its too zoomed out" (its chores and its plots).
 - Rejected: the 2x view with you left of the middle, from the entry below.
 
 ## 2026-12-22: Fishing's scene in the farm strips' style (mockups/fishing-strip)
