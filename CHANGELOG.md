@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Crafting: the scene above the recipe list is redrawn in the style of the farm, forest and mine scenes. Everything is made in one living workshop that follows the time of day (lanterns, a kiln fire, a windmill outside, the cat). The piece takes shape on the bench from a rough blank to the real item, by knife, hammer, needle, potter's wheel or blowpipe, then hops into a crate that fills up. The title screen shows it too
 - Workers standing idle no longer have their tool sunk into the ground: the axe, pickaxe, smith's hammer, sickle, hoe, pitchfork and building hammer are held clear of it, in every outfit and tool tier
 - Woodcutting: the tree you chop now fits inside the scene above the tree list. All 11 were redrawn shorter, so the crown no longer runs off the top (also on the title screen)
 - Thieving: the scene above the job list is redrawn in the style of the farm, forest, fishing and mine scenes, at ten living places that follow the time of day (a farmstead, docks with cranes, the town gate, a market street, warehouses, a ballroom, the bank, a barracks yard, floating towers, a golden palace). For a pocket you creep out from hiding, freeze when the mark looks round, and toss the purse in a sack that fills up over five hauls. Chests are lockpicked and spring open, break-ins take a crowbar to the shutters of their own building, and heists spin the vault's wheel. A plate under each worker fills with their own progress. The title screen shows it too
