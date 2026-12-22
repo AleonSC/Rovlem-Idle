@@ -19,6 +19,11 @@ Entry format:
   recommended 45%, as 20% hid most of the new detail).
 - Rejected: keeping them at 20% (option A).
 
+## 2026-12-22: A mastery outfit for level 99 in each skill (mockups/mastery-outfits)
+- Decision: build the mockup: 23 outfits, one per skill, free and unlocked at 99 (skills already there count). Look only. Colours are fixed except the skin, gold trim is the shared 99 mark, and the trade's tool is an extra weapon choice while the outfit is worn.
+- Why: the owner asked for "a character cosmetic for 99 in each skill as an unlock", "an outfit", then approved the mockup ("Build it in game").
+- Details (Claude's choice): called "mastery outfits" because the shop's "skilling outfits" (+5% XP gear) already exist. Several earned at once share one pop-up.
+
 ## 2026-12-22: The Home is a map-sized window with a side window (mockups/home-window)
 - Decision: build the mockup: the house cut open in a window the size of the Cartography map, rooms with 6 wall and 7 floor rows, and a side window like the map's for picking, placing and building furniture. It replaces the strip rooms and Edit mode.
 - Why: the owner asked for "a larger window to work with "the size of the cartography map"" where the player "places furniture with a side window similar to the nodes", then approved the mockup ("Build it in game").

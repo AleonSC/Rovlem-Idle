@@ -25,7 +25,7 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 | Other (1) | Questing (quests only) |
 
 Levels go to 99. Every skill drops a pet. Each gathering and processing skill also has a skilling outfit (+5% XP)
-and, at 99, gloves with a perk of their own.
+and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks its mastery outfit, a free look (see Looks).
 
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
@@ -453,6 +453,14 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   again next visit. Settings → Notifications turns each one on or off, per profile. Times are worked out when you
   leave by running a copy of your profile forward with the same rules as offline progress, so a death time is a likely
   time; coming back cancels the rest.
+
+## Looks
+Your character's outfit, weapon and colours are free and change nothing but how you look (Appearance → Character).
+- **Everyday outfits**: 11, open from the start, but for Gravecloth, which the Reaper's Hall sells.
+- **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
+  Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
+  tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
+  (Hitpoints) nothing. You can show another weapon instead. A pop-up tells you when you earn one.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,

@@ -41,7 +41,7 @@ namespace Lemrov.Unity.UI
         static readonly List<Made> made = new List<Made>();
         static readonly LookOption[] current = new LookOption[CharacterLooks.Parts.Length];
         static Outfit wearing;
-        static LookWeapon holding;
+        static LookWeapon holding, everyday; // shown now; picked for the everyday outfits
         const string PortraitPath = "Characters/player";
         /// <summary>"&lt;outfit&gt;/&lt;Folder&gt;/&lt;id&gt;" -> that outfit's art as drawn (null when there is none).</summary>
         static readonly Dictionary<string, Texture2D> outfitArt = new Dictionary<string, Texture2D>();
@@ -60,7 +60,7 @@ namespace Lemrov.Unity.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            made.Clear(); glowing.Clear(); pulse = 1f; nextPulse = 0f; map.Clear(); outfitArt.Clear(); previews.Clear(); portraits.Clear(); wearing = null; holding = null; Menu = null;
+            made.Clear(); glowing.Clear(); pulse = 1f; nextPulse = 0f; map.Clear(); outfitArt.Clear(); previews.Clear(); portraits.Clear(); wearing = null; holding = everyday = null; Menu = null;
             Array.Clear(current, 0, current.Length);
         }
 
@@ -136,9 +136,11 @@ namespace Lemrov.Unity.UI
             }
             var outfit = look.OutfitWorn();
             var weapon = look.WeaponShown();
-            bool redress = outfit != wearing, rearm = weapon != holding;
+            var usual = look.EverydayWeapon();
+            bool redress = outfit != wearing, rearm = weapon != holding || usual != everyday;
             wearing = outfit;
             holding = weapon;
+            everyday = usual;
             if (!recolour && !redress && !rearm) return;
             if (recolour) BuildMap(map, current);
             foreach (var m in made)
@@ -156,8 +158,10 @@ namespace Lemrov.Unity.UI
         static Texture2D Source(Made m)
         {
             var o = m.Own != null ? m.Own.OutfitWorn() : m.Pinned ?? wearing ?? CharacterLooks.Outfits[0];
-            var w = m.Own != null ? m.Own.WeaponShown() : holding;
-            // The portrait also shows the look weapon: Outfits/<outfit>/Characters/player_<weapon> (the sword has no suffix).
+            var w = m.Own != null ? m.Own.WeaponShown() : m.Pinned == null || m.Pinned == wearing ? holding
+                : CharacterLooks.FindWeapon(m.Pinned.Holds) ?? everyday; // a preview holds what that outfit would
+            // The portrait also shows the look weapon: Outfits/<outfit>/Characters/player_<weapon> (the sword has no suffix;
+            // "tool" is a mastery outfit's own).
             bool armed = m.Path == PortraitPath && w != null && w != CharacterLooks.Weapons[0];
             if (o == CharacterLooks.Outfits[0] && !armed) return m.Drawn;
             string key = o.Id + "/" + m.Path + (armed ? "_" + w.Id : "");
