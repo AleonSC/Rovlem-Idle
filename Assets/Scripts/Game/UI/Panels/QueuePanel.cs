@@ -436,7 +436,7 @@ namespace Lemrov.Unity.UI
             acts.Add(Ui.Btn(open ? "Done" : "Edit", () => { editing = open ? null : e; dirty = true; }, open ? "btn-ghost" : "queue-edit-btn", "btn-small", "first"));
             acts.Add(Ui.IconBtn("chevron_up", () => { game.MoveQueued(i, -1); }, "Move up"));
             acts.Add(Ui.IconBtn("chevron_down", () => { game.MoveQueued(i, +1); }, "Move down"));
-            acts.Add(Ui.CloseBtn(() => { game.RemoveQueued(i); }, "Remove from queue"));
+            acts.Add(Ui.CloseBtn(() => { game.RemoveQueued(game.State.Queue.IndexOf(e)); }, "Remove from queue"));
             row.Add(acts);
             if (open) row.Add(Editor(i, e));
             return row;

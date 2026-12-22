@@ -31,6 +31,8 @@ namespace Lemrov.Unity.UI
 
         // The sell card.
         string sellPick;
+        /// <summary>When the card last moved to another item by itself (the pick sold out).</summary>
+        float sellPickMoved = -1;
         long sellAmount = 1;
         string sellLastText = "1";
         VisualElement sellCard, sellCardBody, sellPortraitSprite, sellNameSlot, sellSliderFill, sellSliderKnob, sellSlider;
@@ -305,6 +307,7 @@ namespace Lemrov.Unity.UI
             {
                 sellPick = liveTiles.Count > 0 ? liveTiles[0].Item.Id : null;
                 sellAmount = 1;
+                sellPickMoved = Time.unscaledTime;
                 if (sellPick != null) liveTiles[0].Root.EnableInClassList("selected", true);
                 ShowSellPick();
             }
@@ -421,7 +424,8 @@ namespace Lemrov.Unity.UI
 
         void SellPicked()
         {
-            if (!SellPickable()) return;
+            // The second half of a double-click on the last of a stack mustn't sell the item picked in its place.
+            if (!SellPickable() || Ui.TooSoon(sellPickMoved)) return;
             PollSell();
             toasts.Sell(game, sellPick, sellAmount);
             sellDirty = true;

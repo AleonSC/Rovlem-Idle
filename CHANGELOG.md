@@ -4,6 +4,15 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Saves are about half the size: the statistics graphs' history only records the skills that gained XP. The graphs look the same and old saves load as before
+- Coming back after a long time charting the sea (auto-explore on) loads right away instead of freezing for 10 seconds or more
+- The Reaper still wants a piece of your gear if you start a skill after dying: putting your combat gear away no longer gets you off with just his Mark
+- Starting a fight you have no arrows or glyphs for no longer swaps you out of the gear of the skill you're training
+- Queue: a "used" goal counts the offerings a pyre burns, and starts on the material you picked for the recipe instead of its first one. Picking a goal's item, or removing a step, can't hit the wrong step when the queue moves on
+- Trading Post: if your device's clock was set ahead when you bought something, the stalls restock on time again once the clock is right, instead of staying stuck until that date
+- Shop: double-clicking Sell on the last of an item no longer sells one of the next item too
+- Bank: dragging tabs around while editing one no longer renames or deletes a different tab
+- Settings: double-clicking a backup's Restore no longer skips its "Sure?"
 - Crafting: the cat in the backdrop behind the recipes is solid (the room no longer shows through it) and redrawn as a grey tabby with proper movement: it walks a good bit faster with its paws on the floor, crouches and springs onto the bench and sill, stretches, sniffs, blinks, curls up to sleep and sits looking at you. The red rug is redrawn too, as a woven one with a pattern and fringe lying flat on the floor. The scene above the recipes has the same new cat and rug
 - Cartography: the world map is redrawn with about three times the detail: real mountains, hills, forests, crop fields, marsh pools, cliffs and surf, a river that reaches the sea, roads, and a town with a square and jetties. Tiles, levels and clicks are the same, and your progress is kept. Each point of interest is now a place of its own on the map (the mill has its wheel in the river, the barn stands in the wood...) that appears when you chart its tile. One you haven't explored has a small gold sign in the corner; explored ones have none. The cave on the lake isle and the Stormwatch Tower are hidden until found, like the rest. Also fixed: a crater was smeared across the northern land. Unity re-imports all the art the first time it opens after this, which takes a while
 - Reach level 99 in a skill and you unlock its mastery outfit, a free look for your character: 23 in all, from the Elderwood Warden (Woodcutting) to the Living Legend (Questing). They show in every scene, and most hold a golden tool of their own trade. Skills you already have at 99 count. A pop-up tells you when you earn one; Appearance has a new Everyday / Mastery switch that shows them all and how close you are

@@ -248,7 +248,25 @@ namespace Lemrov.Save
                 // v25 -> v26: node proficiency is earned faster (99 in GameRules.NodeProficiencyHours). Old XP scales by
                 // the same factor, as if it had been earned at the new rate: node levels rise, the skill's percent stays.
                 [25] = FasterNodeProficiency,
+                // v26 -> v27: the graphs' samples list only the skills whose XP moved, not every skill every time.
+                [26] = PackHistory,
             };
+
+        /// <summary>v26 -> v27: each sample's column of XP per skill becomes (column, xp) pairs for those that changed.</summary>
+        static void PackHistory(Dictionary<string, object> d)
+        {
+            var rows = Json.GetArray(Json.GetObject(d, "history"), "samples");
+            if (rows == null) return;
+            var last = new List<double>();
+            for (int r = 0; r < rows.Count; r++)
+            {
+                var old = rows[r] as List<object>;
+                if (old == null || old.Count < 4) continue;
+                var row = old.GetRange(0, 4);
+                for (int i = 4; i < old.Count; i++) AddIfChanged(row, last, i - 4, Num(old[i]));
+                rows[r] = row;
+            }
+        }
 
         /// <summary>v25 -> v26: every node's proficiency XP times the new rate over the old one.</summary>
         static void FasterNodeProficiency(Dictionary<string, object> d)

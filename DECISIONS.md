@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Store the graphs as changes, and fix the audit's clear bugs
+- Decision: the statistics graphs save only the skills whose XP moved between samples, with old saves still loading, and the clear bugs from the code audit are fixed. The audit's three design questions (unclaimed daily rewards at midnight, needs of an animal taken out and put back, daily amounts for short actions) are still open.
+- Why: the owner asked "the graphs take that much info?" (two thirds of a save), then: "yes, fix the graph storage and the clear bugs".
+
 ## 2026-12-22: Crafting's cat is solid and livelier, its rug redrawn
 - Decision: the workshop cat must not be see-through, must look better as it moves and walk a little faster; the red rug on the floor is redrawn. Built as a grey tabby on its own solid layer, walking 14 px a second instead of 9, with a patterned, fringed rug; the scene above the recipes matches.
 - Why: the owner: the cat "is semi transparent", "needs to look better during its animations and it needs to walk a little faster", and the red carpet "looks bad".

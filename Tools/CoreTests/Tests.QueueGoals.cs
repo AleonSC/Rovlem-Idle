@@ -7,6 +7,39 @@ using Lemrov.Util;
 static partial class Tests
 {
     /// <summary>Count goals: items gained and items used stop the step; gains from outside the action don't count.</summary>
+    /// <summary>A Used goal starts on the picked material, and counts the offering a pyre burns.</summary>
+    static void UsedGoalsCount()
+    {
+        foreach (var sk in content.SkillList)
+            foreach (var n in sk.Nodes)
+            {
+                if (n.Materials.Count < 2 || n.QuestId != null) continue;
+                var m = NewGame();
+                m.DevSetAllLevels(99);
+                string pick = n.Materials[1].ItemId;
+                m.SetMaterial(sk.Id, n.Id, pick);
+                m.Enqueue(QueueEntry.Skill(sk.Id, n.Id, 60));
+                m.SetQueuedGoal(0, QueueLimit.Used);
+                Check(m.State.Queue[0].ItemId == pick, n.Id + ": the goal is the picked " + pick + ", not " + m.State.Queue[0].ItemId);
+            }
+
+        var g = NewGame();
+        g.DevSetAllLevels(99);
+        var god = content.GodList[0];
+        g.State.Patron = god.Id;
+        foreach (var it in content.ItemList) if (!it.Unique) g.State.Bank.Add(it.Id, 5000);
+        NodeDef pyre = null;
+        foreach (var n in content.Skill(Devotion.SkillId).Nodes) if (n.Pyre != null) { pyre = n; break; }
+        g.Enqueue(QueueEntry.Skill(Devotion.SkillId, pyre.Id, 600));
+        string offering = g.QueueInputs(g.State.Queue[0])[g.QueueInputs(g.State.Queue[0]).Count - 1].ItemId;
+        g.SetQueuedGoal(0, QueueLimit.Used, offering);
+        g.SetQueuedAmount(0, 20);
+        long had = g.State.Bank.Count(offering);
+        g.StartQueue();
+        g.Tick(3600);
+        Check(had - g.State.Bank.Count(offering) == 20 && g.State.QueueActive == null, "stops once 20 " + offering + " burnt: " + (had - g.State.Bank.Count(offering)));
+    }
+
     static void QueueGoalCounts()
     {
         var g = NewGame();
@@ -20,6 +53,7 @@ static partial class Tests
         g.Enqueue(QueueEntry.Skill("smithing", "smelt_bronze", 60));
         g.SetQueuedGoal(1, QueueLimit.Used);
         Check(g.State.Queue[1].ItemId == "ore_copper", "used goal starts on the first input");
+        UsedGoalsCount();
         g.SetQueuedAmount(1, 3);
         Check(g.QueueAllMaterials(g.State.Queue[1]) == 10, "all mats: 10 copper ore");
         g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 60));

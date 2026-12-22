@@ -221,9 +221,14 @@ namespace Lemrov
             if (reason == null && Reaper.Awaits(State)) reason = "The Reaper awaits: give him one of your items before you fight again";
             if (reason == null && Content.IsQuestBoss(m) && Quests.BossQuest(Content, State, m) == null)
                 reason = m.Name + " is a quest foe: you can only fight it on its quest step";
-            // The combat set goes on first: its weapon decides the style, and so what ammo is needed.
-            if (reason == null) { WearSetFor(GearSets.CombatKey(State)); reason = AmmoProblem(); }
             if (reason != null) return false;
+            // The combat set's weapon decides the style, and so what ammo is needed. Looked at before it goes on: a fight
+            // that can't start leaves you in the gear of what you're doing.
+            string ammo = null;
+            PreviewGearSet(CombatSet, () => ammo = AmmoProblem());
+            reason = ammo;
+            if (reason != null) return false;
+            WearSetFor(CombatSet);
             if (!fromQueue) State.QueueActive = null;
             SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
             return true;

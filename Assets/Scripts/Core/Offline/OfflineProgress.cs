@@ -84,6 +84,10 @@ namespace Lemrov
         /// </summary>
         public static double Claim(GameState s, DateTime nowUtc, double capSeconds = GameRules.OfflineCapHours * 3600)
         {
+            // A restock bought in while the clock was ahead would hold every later one back until that date. What was
+            // bought still counts against the restock on now, so setting the clock back can't refill it.
+            int window = TradingPost.WindowOf(nowUtc);
+            if (s.Trade.Window > window) s.Trade.Window = window;
             if (nowUtc < s.ClockHighUtc)
             {
                 double jump = Math.Min(capSeconds, (s.ClockHighUtc - nowUtc).TotalSeconds);

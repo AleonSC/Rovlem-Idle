@@ -286,7 +286,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Barrage on yours).
   - **The Reaper** (`Combat/Reaper.cs`, `Game.Reaper.cs`, `ReaperUi.cs`): a combat death brings him (thieving
     knock-outs don't). Wearing gear (pockets don't count): he waits (`Reaper.Awaits`, saved offer of what you wore)
-    and `StartCombat` refuses until you give him one piece (`Game.GiveToReaper`; taken off if worn, or from the bank).
+    and `StartCombat` refuses until you give him one piece (`Game.GiveToReaper`; taken off if worn, or from the bank,
+    or out of the loadout holding it).
     It goes to his Keep; buy it back for `Reaper.Toll` (25% of sell value, min 10g, `Game.ReclaimFromReaper`; not
     counted as obtained). If nothing offered is left (sold), `AcceptReaperMark`. Wearing nothing: the **Reaper's
     Mark**, −50% combat XP (`AddXp`) for 600 s of fighting (only `CombatAction` time runs it down; a new Mark restarts
@@ -780,7 +781,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
   saved.
 - **Stats graphs** (`Core/Stats/History.cs`, a card in the Statistics panel → `StatsGraphs`): a sample every 10 min of game time
-  (offline included), the last 7 days kept (~65 KB in a save), plus the offline stretches (`History.Offline`, shaded on
+  (offline included), the last 7 days kept (saved as only the skills whose XP moved since the sample before, ~55 KB with a
+  full week; `SaveSerializer.AddIfChanged`), plus the offline stretches (`History.Offline`, shaded on
   the chart). Metric (XP per skill as stacked areas, coins, total level) and range (1h / 6h / 24h / 7d) are segmented
   controls; tiles show totals, rates and the change against the range before (`History.Previous`); hover the chart
   (`LineChart`) for values at a time. XP lists skills below (share, total, rate; click to hide).

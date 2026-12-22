@@ -90,6 +90,9 @@ static partial class Tests
         Run("Fights left on food estimate", FoodFightsEstimate);
         Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
+        Run("Stats history: saved as changes, v26 saves read the same", HistoryPacked);
+        Run("Combat: a fight that can't start leaves your gear on", FailedFightKeepsGear);
+        Run("Cartography: the survey target is the nearest tile in reach", CartographyTargets);
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);

@@ -267,6 +267,51 @@ static partial class Tests
         Check(Math.Abs(lastBack.Xp[wc] - last.Xp[wc]) < 1 && lastBack.Coins == last.Coins && lastBack.TotalLevel == last.TotalLevel, "sample values saved");
     }
 
+    /// <summary>Samples are saved as what changed since the one before: nothing is lost, idle skills cost nothing, and
+    /// saves from before (v26, every skill in every sample) read the same.</summary>
+    static void HistoryPacked()
+    {
+        var g = new Game(content, GameState.CreateNew("h", "H", T0), new SystemRng(4));
+        g.Now = () => T0;
+        g.DevSetAllLevels(60);
+        string why;
+        for (int i = 0; i < 40; i++)
+        {
+            if (i == 0) g.StartSkill("woodcutting", "tree_normal", out why);
+            if (i == 15) g.StopAction();
+            if (i == 25) g.StartSkill("mining", "rock_copper", out why);
+            g.Tick(600);
+        }
+        var h = g.State.History;
+        var json = SaveSerializer.ToJson(g.State);
+        Func<History, string> same = back =>
+        {
+            if (back.Samples.Count != h.Samples.Count) return "count " + back.Samples.Count;
+            for (int n = 0; n < h.Samples.Count; n++)
+                for (int i = 0; i < h.SkillIds.Count; i++)
+                    if (Math.Abs(back.Samples[n].Xp[i] - h.Samples[n].Xp[i]) > 0.06) return "sample " + n + " " + h.SkillIds[i];
+            return null;
+        };
+        Check(same(SaveSerializer.FromJson(json).History) == null, "every value back: " + same(SaveSerializer.FromJson(json).History));
+        var d = Json.ParseObject(json);
+        var rows = Json.GetArray(Json.GetObject(d, "history"), "samples");
+        Check(((List<object>)rows[0]).Count == 4 + 2 * h.SkillIds.Count, "the first sample has every skill");
+        Check(((List<object>)rows[5]).Count == 6 && ((List<object>)rows[20]).Count == 4, "then only the one trained, or none when idle");
+
+        // The same save as v26 wrote it.
+        rows.Clear();
+        foreach (var smp in h.Samples)
+        {
+            var row = new List<object> { smp.T, smp.Coins, smp.Earned, (long)smp.TotalLevel };
+            foreach (var x in smp.Xp) row.Add(Math.Round(x, 1));
+            rows.Add(row);
+        }
+        d["version"] = 26L;
+        var old = Json.Write(d);
+        Check(same(SaveSerializer.FromJson(old).History) == null, "a v26 save reads the same: " + same(SaveSerializer.FromJson(old).History));
+        Check(SaveSerializer.ToJson(SaveSerializer.FromJson(old)).Length < old.Length, "and is written smaller");
+    }
+
     static void StatsCounting()
     {
         var g = NewGame();
