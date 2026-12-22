@@ -47,7 +47,7 @@
 .shop-tab-chain.left { left: 18px; }
 .shop-tab-chain.right { right: 18px; }
 /* The lists run a little wider than their sections, so the shelves' ends poke out. */
-.shop-living .shop-view > .shop-main { margin: 0 -9px; }
+.shop-living .shop-view > .shop-main, .shop-living .shop-pick-row > .shop-main { margin: 0 -9px; }
 .shop-living .shop-main > .carousel-track { padding: 0 9px; }
 .shop-living .shop-main > .carousel-fade { height: 16px; -unity-background-image-tint-color: var(--store-shade); }
 .shop-living .shop-shelf {
@@ -56,7 +56,9 @@
     border-top-color: var(--store-wood-light); border-bottom-color: var(--store-wood-dark);
 }
 .shop-living .shop-section { margin-bottom: 15px; }
-.shop-living .shop-columns .shop-section { margin-bottom: 0; }
+/* Room under the last shelf for its wood; the picked tile's card ends level with it. */
+.shop-living .shelves .upgrade-body { padding-bottom: 14px; }
+.shop-living .shelves > .shop-card { margin-bottom: 14px; }
 /* Words that would lie on the wall get a dark board of their own. */
 .shop-living .shop-group-head, .shop-living .shop-search-note, .shop-living .sell-left {
     background-color: var(--store-shade); border-width: 1px; border-color: var(--store-wood-dark);

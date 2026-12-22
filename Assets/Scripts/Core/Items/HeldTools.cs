@@ -19,7 +19,7 @@ namespace Lemrov
     }
 
     /// <summary>
-    /// Held tools: bought in a skill's shop page (Gear column) as items, one per metal tier, and worn in the weapon slot
+    /// Held tools: bought in a skill's shop page (Gear shelf) as items, one per metal tier, and worn in the weapon slot
     /// of that skill's gear set only (<see cref="Outfits.WrongSet"/>). Unlike the shop's tool upgrades they don't stack:
     /// the worn one gives its speed (<see cref="SkillBoosts.Of"/>) and, for Cartography, fewer surveys a tile
     /// (<see cref="Cartography.SurveysNeeded"/>). Only Cartography has them (its Spyglass), in place of tool upgrades.

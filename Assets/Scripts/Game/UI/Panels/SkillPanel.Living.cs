@@ -24,6 +24,11 @@ namespace Lemrov.Unity.UI
         float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
+        /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
+        /// a tree changes the place and not the brightness, and Foraging's tent as bright as they are (the owner's pick);
+        /// their cards' blurs stay at BackdropOpacity.</summary>
+        float LivingStrength { get { return farm != null ? FarmOpacity : LivingBright ? PlaceOpacity : BackdropOpacity; } }
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging"; } }
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
@@ -33,8 +38,8 @@ namespace Lemrov.Unity.UI
         float livingVis = 1f, livingOpacity = -1f;
         static UnityEngine.Texture2D clearTex;
 
-        /// <summary>The living loop that shows as bright as a tree's own place (PlaceOpacity) and, with a light of its own,
-        /// takes half the hour's tint: Foraging's tent (living_tent.py; the owner's pick). The cards' blurs stay at 20%.</summary>
+        /// <summary>Foraging's living tent is showing: it has a light of its own (a sunset, living_tent.py), so it takes half
+        /// the hour's tint, as a tree's own place does.</summary>
         bool BasePlace { get { return skill.Id == "foraging" && livingShown == 1; } }
 
         /// <summary>A skill without node scenes is showing its living loop: its still backdrop (and the still's own fx,
@@ -148,8 +153,7 @@ namespace Lemrov.Unity.UI
                 if (livingTallHost != null)
                 {
                     tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
-                    if (BasePlace) tallBackdrop.style.opacity = PlaceOpacity;
-                    else tallBackdrop.style.opacity = new StyleFloat(StyleKeyword.Null); // the style sheet's 20%
+                    if (LivingBright) tallBackdrop.style.opacity = on == 1 ? LivingStrength : BackdropOpacity;
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
@@ -167,7 +171,7 @@ namespace Lemrov.Unity.UI
             float step = opening > 0 ? 1f : Math.Min(dt, 0.1f) / SceneFadeSeconds;
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
-            float a = (farm != null ? FarmOpacity : BasePlace ? PlaceOpacity : BackdropOpacity) * k;
+            float a = LivingStrength * k;
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try

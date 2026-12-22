@@ -299,12 +299,15 @@ class Oak(Scene):
         woods(p, r, mk, 107, (54, 72), 42, "#98a860", .24, .5, skip=(130, 310))
         ground(p, 108 - 9 * dexp(-((np.arange(lc.W) - 216) / 90.0) ** 2) + (ridge(35, 0, (40, 1)) + 0), "#38602a", "#88ac40", 35, "#c8d860", tex=(70, 5))
         grass(p, r, 380, 108, 150, ("#38602a", "#58842f", "#84a83c", "#b4c850"), (2, 6))
-        self.root = _new(170, 44)
-        im, d = self.root
-        for a, b in ((-78, 10), (-56, 22), (-30, 30), (30, 30), (58, 20), (80, 8)):
-            limb(d, 85 + a * .22, 6, 85 + a, 8 + b, 10, 2, ramp(OAKB), r, 0)
         self.great = broad("oak", 162, LEAF["oak"], OAKB, 5, .19, .34, dab=(2.8, 4.8))
         self.great = (rimmed(self.great[0], "#f8f090", 1, -1, .5), self.great[1])
+        self.root = _new(190, 64)  # its foot: the trunk swells into the roots, which run out over the grass (it stands still)
+        bole(self.root[1], 94, 38, 27, 34, ((-84, 4, 6), (82, 3, 6), (-60, 12, 8), (62, 13, 8), (-34, 20, 9), (36, 21, 9)), ramp(OAKB), random.Random(5))
+        g = random.Random(6)
+        for _ in range(46):  # grass grown up round it
+            x = g.uniform(-34, 34)
+            y = 38 + g.uniform(0, 4) + abs(x) * .28
+            self.root[1].line((95 + x, y, 95 + x + g.choice((-1, 0, 1)), y - g.randint(2, 6)), fill=c(g.choice(("#38602a", "#4c7830", "#58842f", "#84a83c"))) + (255,))
         self.side = [(broad("oak", 100, LEAF["oak"], OAKB, 6, .10), -8, 128), (broad("oak", 106, LEAF["oak"], OAKB, 7, .10), 440, 130)]
         self.pigs = [(96, 134, 0), (126, 142, 1), (330, 137, 0), (300, 144, 1), (352, 145, 0)]
         for _ in range(170):  # last year's leaves and acorns
@@ -323,11 +326,11 @@ class Oak(Scene):
     def dyn(self, p, t):
         for i, (tr, x, y) in enumerate(self.side):
             p.tree((swayed(tr[0], 2, t, i * .4), tr[1]), x, y, 1, i == 1)
-        p.ell(140, 112, 300, 134, "#2c4c24")
-        p.stamp(self.root[0], 216 - 85, 100)
+        p.ell(142, 113, 298, 134, "#2c4c24")
         im = swayed(self.great[0], 1.6, t, .1)
         k = int(im.height * .52)  # the trunk alone, then the swing, then the crown
         p.tree((im, self.great[1]), 216, 122)
+        p.stamp(self.root[0], 216 - 95, 122 - 38)
         a = .16 * sin(t)  # the swing
         for q in (0, 13):
             p.line([(283 + q, 44), (283 + q + 48 * a, 112 - 2 * abs(a) * 8)], "#d8bc84")
