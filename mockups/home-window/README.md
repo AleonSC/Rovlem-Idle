@@ -1,5 +1,7 @@
 # Home: a map-sized window (mockup)
 
+**Approved and built 2026-12-22** (`HomePanel*.cs`, `home.uss`, `Core/Home/Home.cs`, `Tools/ArtGen/art/house.py`).
+
 Asked 2026-12-22: "a rework for the construction home where the player has a larger window to work with 'the size of the
 cartography map' and places furniture with a side window similar to the nodes".
 
