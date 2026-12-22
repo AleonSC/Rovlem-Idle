@@ -1185,10 +1185,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     plant's own clips (above).
   - Pet and proficiency (`WorkScene.SyncPet` / `Announce`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
-    and now and then on its own; hover it for its card. Finding the pet, or reaching a proficiency milestone,
+    and now and then on its own; hover it for its card. Reaching a proficiency milestone
     shows a banner across the top of the scene (`.scene-banner`, banner kit: framed icon, "◆ HEADING ◆", the name on a
-    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up. Achievements
-    don't: `AchievementFx`'s plaque already announces them.
+    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up. Pets and
+    achievements don't: `RareFindFx` (or a toast) and `AchievementFx`'s plaque already announce them.
   - Tool heads show the best tool tier bought (Cartography: the worn spyglass, `SkillBoosts.ToolMaterial`). Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's

@@ -31,8 +31,8 @@ namespace Lemrov.Unity.UI
     /// thief sways dazed with stars circling the head ("player_steal_stunned") and clicks do nothing.
     ///
     /// The skill's pet, once found, sits beside the player (its Pets/ sprite, turned to face the work) and hops when
-    /// the player lands an action or clicks. Finding the pet shows a banner across the
-    /// scene (achievements have their own plaque: AchievementFx).
+    /// the player lands an action or clicks. A proficiency milestone shows a banner across
+    /// the scene (pets and achievements are announced by the game screen: RareFindFx, AchievementFx).
     ///
     /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead (you at 3x, workers at 2x), at the chore's
     /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
@@ -1059,14 +1059,13 @@ namespace Lemrov.Unity.UI
             Ui.FloatUp(layer, Ui.Text("LEVEL " + level, "level-pop"), "level-pop-rise", 1.8f);
         }
 
-        // ---------------- Pet and proficiency banners ----------------
+        // ---------------- Pet and proficiency ----------------
 
         void OnPetFound(PetDef found)
         {
             if (game.IsSimulating || found.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
             SyncPet();
-            petHop = 0;
-            Announce(Art.Load("Pets", found.Id), found.Name, "Pet found", null, "scene-banner-pet");
+            petHop = 0; // it hops in; the game screen announces it (RareFindFx, or a toast)
         }
 
         /// <summary>A proficiency milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives.</summary>
@@ -1088,7 +1087,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>A banner across the top of the scene, in the banner kit: the icon in a frame, the heading in small caps
         /// between ◆ gems, the name on a small plank and an optional detail line (what a proficiency step gives); rises and
-        /// fades. Several at once (proficiency + pet) play one after another.</summary>
+        /// fades. Several at once play one after another.</summary>
         void Announce(Texture2D icon, string name, string heading, string detail, string tone)
         {
             float now = Time.unscaledTime;
