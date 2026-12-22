@@ -380,6 +380,8 @@ def ui_assets():
     gear_slots(d)
     from .notices import notices  # the Daily tasks page's parchments, pins and seals
     notices(d)
+    from .living_rooms import chain  # the Shop's tab chains
+    chain(d)
     from .book import book  # the wiki's open book
     book(d)
 
