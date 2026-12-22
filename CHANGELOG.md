@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Woodcutting: the scene above the tree list is redrawn in the style of the farm scenes. Each of the 11 trees has its own living place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, red gates with falling leaves, rune stones...) that follows the time of day. The tree you chop is tall, shows a deeper notch with every cut, shakes, and on the 5th falls over and regrows; a plate under you and each worker fills with their own progress
 - Phones: animated (living light) backdrops are now cleared from memory once you leave their page. Every one you opened used to stay loaded until you closed the game, which could make a phone shut it down, most likely with the magnifier on
 - Magnifier: if the phone is short of memory it now uses a smaller picture, or stays off with a message, instead of risking a black screen or a crash; turning the phone while it is on needs less memory too
 - Switching pages: a skill's page no longer flashes half built (misplaced backdrop, cards without their scene) while its art loads. The page you were on stays up until the new one is ready, and its scene opens on what you're doing instead of fading over to it

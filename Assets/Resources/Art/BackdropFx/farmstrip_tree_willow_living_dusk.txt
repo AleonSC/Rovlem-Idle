@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_willow_living_dusk.
+scene 960 72
+loop farmstrip_tree_willow_dusk 0 0 6 1 1
+loop farmstrip_tree_willow_dusk_gust 0 4 2 8 2
+loop farmstrip_tree_willow_dusk_0 211 38 6 24 24
+loop farmstrip_tree_willow_dusk_1 256 42 6 24 24
+loop farmstrip_tree_willow_dusk_2 325 46 6 24 24
+loop farmstrip_tree_willow_dusk_3 356 37 6 24 24
+loop farmstrip_tree_willow_dusk_4 531 38 6 24 24
+loop farmstrip_tree_willow_dusk_5 562 47 6 24 24
+loop farmstrip_tree_willow_dusk_6 581 42 6 24 24
+loop farmstrip_tree_willow_dusk_7 635 46 6 24 24
+loop farmstrip_tree_willow_dusk_8 676 37 6 24 24
+loop farmstrip_tree_willow_dusk_9 811 38 6 24 24
+loop farmstrip_tree_willow_dusk_10 839 50 6 24 24
+loop farmstrip_tree_willow_dusk_11 868 42 6 24 24
+loop farmstrip_tree_willow_dusk_12 902 45 6 24 24
+loop farmstrip_tree_willow_dusk_13 929 37 6 24 24

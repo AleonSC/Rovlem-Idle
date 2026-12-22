@@ -1046,7 +1046,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for the foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
   the loot pops up. Click the scene to push your own swing (the workers keep their pace), or to start. A caught
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
-  - Woodcutting: axe, chips fly; every 5th log the tree falls and regrows. Mining: pickaxe in a lantern-lit tunnel;
+  - Woodcutting: `WorkScene`'s strip mode (as Farming's chores, below), each tree in its own forest at 2x (`art/wood_strip.py`, "farmstrip_<tree>").
+    The tree towers over the worker in 96px frames, its trunk where the axe lands (`WorkScene.TrunkAt`): `<tree>_tall` (a frame per cut, 0-4),
+    `_shake<cuts>`, every 5th log `_fell`, `_stump`, `_grow`; `_burst` is the chips and leaves. The 48px clips (`_idle`, `_hit`...) are the profile's.
+    Mining: pickaxe in a lantern-lit tunnel;
     every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
     Smithing (`art/forge.py`): smelting holds a crucible in a furnace on tongs and pours the bar into a mould (verb
     "smelt"); gear is hammered white-hot on the anvil, flashes, throws streak
@@ -1077,7 +1080,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
-    Woodcutting: each tree stands in its own forest `bg_<treeId>` (`Tools/ArtGen/art/tree_scenes.py`), and has its own
+    Woodcutting: each tree has its own strip `bg_<treeId>` for the profile (`Tools/ArtGen/art/tree_scenes.py`), and its own
     forest behind the node list too (`TreeBackdrops/<treeId>`, cross-faded in while you chop it like Fishing's water).
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.

@@ -1,0 +1,28 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_silverbark_living_dawn.
+scene 960 72
+loop farmstrip_tree_silverbark_dawn 0 0 6 1 1
+loop farmstrip_tree_silverbark_dawn_gust 0 4 2 8 2
+loop farmstrip_tree_silverbark_dawn_0 13 47 6 24 24
+loop farmstrip_tree_silverbark_dawn_1 34 50 6 24 24
+loop farmstrip_tree_silverbark_dawn_2 103 36 6 24 24
+loop farmstrip_tree_silverbark_dawn_3 115 33 6 24 24
+loop farmstrip_tree_silverbark_dawn_4 129 38 6 24 24
+loop farmstrip_tree_silverbark_dawn_5 239 47 6 24 24
+loop farmstrip_tree_silverbark_dawn_6 273 45 6 24 24
+loop farmstrip_tree_silverbark_dawn_7 298 45 6 24 24
+loop farmstrip_tree_silverbark_dawn_8 423 36 6 24 24
+loop farmstrip_tree_silverbark_dawn_9 435 33 6 24 24
+loop farmstrip_tree_silverbark_dawn_10 449 38 6 24 24
+loop farmstrip_tree_silverbark_dawn_11 557 48 6 24 24
+loop farmstrip_tree_silverbark_dawn_12 583 48 6 24 24
+loop farmstrip_tree_silverbark_dawn_13 612 46 6 24 24
+loop farmstrip_tree_silverbark_dawn_14 703 36 6 24 24
+loop farmstrip_tree_silverbark_dawn_15 715 33 6 24 24
+loop farmstrip_tree_silverbark_dawn_16 729 38 6 24 24
+loop farmstrip_tree_silverbark_dawn_17 833 46 6 24 24
+loop farmstrip_tree_silverbark_dawn_18 853 48 6 24 24
+loop farmstrip_tree_silverbark_dawn_19 877 48 6 24 24
+loop farmstrip_tree_silverbark_dawn_20 905 46 6 24 24
+loop farmstrip_tree_silverbark_dawn_motes 0 10 6 24 6
+loop farmstrip_tree_silverbark_dawn_motes 320 10 6 24 6
+loop farmstrip_tree_silverbark_dawn_motes 640 10 6 24 6

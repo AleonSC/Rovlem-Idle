@@ -29,7 +29,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import arcana, arms, care_poses, chore_poses, craft_poses, forage_bars, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, stiff_poses, stun, tree_scenes, wardrobe
+from art import arcana, arms, care_poses, chore_poses, craft_poses, forage_bars, forage_pose, forge, library, look_weapons, mine_walls, outfit_art, pantry, stiff_poses, stun, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -900,7 +900,7 @@ def bow_clips(node_id):
 def target_clips(skill, node_id):
     """Every clip for one node of a skill's work scene."""
     if skill == "woodcutting":
-        return tree_clips(node_id)
+        return dict(tree_clips(node_id), **wood_strip.clips(node_id))  # small (the profile), and tall for the work scene
     if skill == "mining":
         return rock_clips(node_id)
     if skill == "fishing":

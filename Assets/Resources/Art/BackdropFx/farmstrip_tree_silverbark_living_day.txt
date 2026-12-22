@@ -1,0 +1,28 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_silverbark_living_day.
+scene 960 72
+loop farmstrip_tree_silverbark_day 0 0 6 1 1
+loop farmstrip_tree_silverbark_day_gust 0 4 2 8 2
+loop farmstrip_tree_silverbark_day_0 13 47 6 24 24
+loop farmstrip_tree_silverbark_day_1 34 50 6 24 24
+loop farmstrip_tree_silverbark_day_2 103 36 6 24 24
+loop farmstrip_tree_silverbark_day_3 115 33 6 24 24
+loop farmstrip_tree_silverbark_day_4 129 38 6 24 24
+loop farmstrip_tree_silverbark_day_5 239 47 6 24 24
+loop farmstrip_tree_silverbark_day_6 273 45 6 24 24
+loop farmstrip_tree_silverbark_day_7 298 45 6 24 24
+loop farmstrip_tree_silverbark_day_8 423 36 6 24 24
+loop farmstrip_tree_silverbark_day_9 435 33 6 24 24
+loop farmstrip_tree_silverbark_day_10 449 38 6 24 24
+loop farmstrip_tree_silverbark_day_11 557 48 6 24 24
+loop farmstrip_tree_silverbark_day_12 583 48 6 24 24
+loop farmstrip_tree_silverbark_day_13 612 46 6 24 24
+loop farmstrip_tree_silverbark_day_14 703 36 6 24 24
+loop farmstrip_tree_silverbark_day_15 715 33 6 24 24
+loop farmstrip_tree_silverbark_day_16 729 38 6 24 24
+loop farmstrip_tree_silverbark_day_17 833 46 6 24 24
+loop farmstrip_tree_silverbark_day_18 853 48 6 24 24
+loop farmstrip_tree_silverbark_day_19 877 48 6 24 24
+loop farmstrip_tree_silverbark_day_20 905 46 6 24 24
+loop farmstrip_tree_silverbark_day_motes 0 10 6 24 6
+loop farmstrip_tree_silverbark_day_motes 320 10 6 24 6
+loop farmstrip_tree_silverbark_day_motes 640 10 6 24 6

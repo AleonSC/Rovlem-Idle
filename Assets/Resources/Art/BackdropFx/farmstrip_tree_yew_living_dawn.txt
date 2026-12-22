@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_yew_living_dawn.
+scene 960 72
+loop farmstrip_tree_yew_dawn 0 0 6 1 1
+loop farmstrip_tree_yew_dawn_gust 0 2 2 8 2

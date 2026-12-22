@@ -6,7 +6,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
-    /// (<see cref="WorkScene"/>, each at its own place: art/farm_chores.py, <see cref="ShowLand"/>): the sky at the two
+    /// and Woodcutting's trees (<see cref="WorkScene"/>, each at its own place: art/farm_chores.py, art/wood_strip.py,
+    /// <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows
     /// <see cref="DayLight"/> like every scene; day and night off: noon. Scene px are the plots' own (2x), 960x72, centred.
@@ -68,7 +69,10 @@ namespace Lemrov.Unity.UI
             ShowLand("farmstrip");
         }
 
-        /// <summary>The place shown: "farmstrip" (your plots) or "farmstrip_&lt;chore&gt;", made the first time it shows.
+        /// <summary>Whether a place has its land drawn.</summary>
+        public static bool HasLand(string id) { return Resources.Load<TextAsset>("Art/BackdropFx/" + id + "_living_day") != null; }
+
+        /// <summary>The place shown: "farmstrip" (your plots) or "farmstrip_&lt;chore or tree&gt;", made the first time it shows.
         /// One without art leaves the land as it is.</summary>
         public void ShowLand(string id)
         {
