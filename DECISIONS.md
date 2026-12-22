@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Shop Skills tab is shelves of tiles with a card (mockups/shop-skills-fit)
+- Decision: build option B: a shelf of small tiles per group (Upgrades, Crew, Gear) and the picked one's card at the right, like the Sell tab.
+- Why: the owner asked for a layout "so it doesnt have to scroll down", then picked B ("this one"); no reason given for B over A.
+- Rejected: A, a grid of same-size cards that keeps every Buy button on the page. Claude had suggested A, as B takes two clicks to buy.
+- Details (Claude's choice): it opens on the first thing you can buy, and training gear keeps its amounts (×1 to ×500) on the card. Upright phones keep the folding list.
+
 ## 2026-12-22: Shop Supplies start folded
 - Decision: every header on the shop's Supplies tab starts collapsed.
 - Why: not given ("make supplies start with every header collapsed").

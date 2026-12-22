@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Shop: on a wide screen, the Skills tab fits on one page. Upgrades, Crew and Gear are shelves of small tiles, and the tile you pick shows in full at the right: bigger picture, every tier, the bars it needs and one large Buy button. It opens on the first thing you can buy. Only near-square 4:3 screens can still scroll a little. Upright phones keep the folding list
 - Shop: the Supplies tab starts with every skill's header folded, so all of them fit on one page. Click one to open it: the ones you open stay open next time. Buy in shop on a pen still takes you to the animals with that header open, and the tutorial points at the header before the hen
 - Settings are rearranged into six tabs (General, Graphics, Sound, Alerts, Saves, Help), and every row says what it does without tapping it. The title screen has a gear for them too, so you can mute the game or import a save before opening a profile
 - New settings: Text size (Small, Normal, Large), a graphics Preset (Low, Normal, Full), Reduce motion, and Battery saver on phones. Proficiency, daily task and new area messages can each be turned off

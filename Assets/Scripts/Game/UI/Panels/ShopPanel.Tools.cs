@@ -6,14 +6,13 @@ namespace Lemrov.Unity.UI
     public sealed partial class ShopPanel : Panel
     {
         // ---------------- Held tools (Cartography's spyglass) ----------------
-        // One box in the Gear column, laid out like the Tools tier box: a head ("Spyglass", "2 / 5 bought"), the tier to
-        // buy next as an offer card with its bars, then a strip of every tier (check = bought, WORN tag = in the gear
-        // set's weapon slot, gold = next). The box rebuilds with the upgrades (RefreshUpgrades' signature holds what
-        // you own and wear); coins and bars only refresh the Buy state.
+        // Portrait: one box in the Gear group: a head ("Spyglass", "2 / 5 bought"), the tier to buy next as an offer card
+        // with its bars, then a strip of every tier (check = bought, WORN tag = in the gear set's weapon slot, gold =
+        // next). Landscape: a tile and its card (ShopPanel.Shelves.cs, HeldLine). Both rebuild with the upgrades
+        // (RefreshUpgrades' signature holds what you own and wear); coins and bars only refresh the Buy state.
 
         Offer heldOffer;
         ItemDef heldNext;
-        Label heldBars;
         long heldStamp;
 
         /// <summary>Folded into RefreshUpgrades' rebuild signature: which tiers you own, and which one the set holds.</summary>
@@ -40,7 +39,7 @@ namespace Lemrov.Unity.UI
             }
             bool all = heldNext == null;
             var cur = all ? list[list.Count - 1] : heldNext;
-            string kind = cur.Name.Substring(cur.Name.IndexOf(' ') + 1); // "Spyglass"
+            string kind = HeldToolKind(cur);
             bool locked = game.State.Level(skillId) < cur.Equip.Level;
             var sec = MakeSection("HeldTool", Art.Item(cur.Id), kind, "Worn in the weapon slot of your " + skill.Name + " gear set", true);
             HoverCard.Attach(sec.Title, WikiKind.Item, cur.Id);
@@ -58,44 +57,29 @@ namespace Lemrov.Unity.UI
             root.Insert(0, head);
             var name = FindByClass(root, "shop-tile-name");
             if (name != null) name.parent.Insert(name.parent.IndexOf(name), Ui.Text(all ? "ALL BOUGHT" : "NEXT", "shop-tier-kicker"));
-            if (name != null) HoverCard.Hint(name, "Only the spyglass you wear counts, so each tier holds its whole bonus. Buying one that beats "
-                + "what your " + skill.Name + " gear set holds puts it straight in.");
-            heldBars = null;
-            if (!all)
-            {
-                // The bars it costs, at the left of the bottom row (where an upgrade's materials go).
-                var mats = Ui.Div("upgrade-mats", "shop-tile-mats");
-                var row = Ui.Div("row", "upgrade-mat", "shop-tile-mat-row");
-                string bar = "bar_" + cur.HeldTool.Material;
-                row.Add(HoverCard.Attach(Art.Sprite(Art.Item(bar), 0, game.Content.ItemName(bar), "shop-mat-icon"), WikiKind.Item, bar));
-                heldBars = Ui.Text("", "shop-tile-mat");
-                row.Add(heldBars);
-                row.Add(Ui.Text(Format.Plural(game.Content.ItemName(bar), cur.HeldTool.Bars), "shop-tile-mat-name"));
-                mats.Add(row);
-                root.Insert(root.IndexOf(heldOffer.Status), mats);
-            }
+            if (name != null) HoverCard.Hint(name, HeldToolNote(skill));
+            // The bars it costs go where an upgrade's materials go.
+            if (!all) root.Insert(root.IndexOf(heldOffer.Status), MatRows(new[] { new ItemStack("bar_" + cur.HeldTool.Material, cur.HeldTool.Bars) }));
 
             var strip = Ui.Div("shop-tier-strip");
             for (int i = 0; i < list.Count; i++)
             {
                 var it = list[i];
                 if (i > 0) strip.Add(Ui.Div("shop-tier-line"));
-                bool has = game.OwnedCount(it.Id) > 0;
-                bool on = it.Id == worn;
-                var pip = Ui.Div("shop-tier-pip");
-                pip.EnableInClassList("owned", has);
-                pip.EnableInClassList("next", !all && it == heldNext);
-                pip.EnableInClassList("locked", !has && it != heldNext);
-                var well = Ui.Div("shop-well", "shop-tier-well");
-                well.Add(HoverCard.Attach(Art.Sprite(Art.Item(it.Id), 0, it.Name, "shop-tier-icon"), WikiKind.Item, it.Id));
-                if (has) well.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Bought", "shop-tier-check"));
-                pip.Add(well);
-                var m = it.HeldTool.Material;
-                pip.Add(Ui.Text(char.ToUpperInvariant(m[0]) + m.Substring(1), "shop-tier-label"));
-                if (on) pip.Add(Banner.Tag("WORN", "small", "shop-tier-worn"));
+                var pip = TierPip(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id, MetalName(it.HeldTool.Material), game.OwnedCount(it.Id) > 0, it == heldNext);
+                if (it.Id == worn) pip.Add(Banner.Tag("WORN", "small", "shop-tier-worn"));
                 strip.Add(pip);
             }
             root.Add(strip);
+        }
+
+        /// <summary>"Spyglass" for "Bronze Spyglass".</summary>
+        static string HeldToolKind(ItemDef it) { return it.Name.Substring(it.Name.IndexOf(' ') + 1); }
+
+        static string HeldToolNote(SkillDef skill)
+        {
+            return "Only the spyglass you wear counts, so each tier holds its whole bonus. Buying one that beats what your "
+                + skill.Name + " gear set holds puts it straight in.";
         }
 
         /// <summary>The first element under <paramref name="root"/> (two levels down) with the class, or null.</summary>
@@ -117,12 +101,6 @@ namespace Lemrov.Unity.UI
             string bar = "bar_" + t.Material;
             long have = game.State.Bank.Count(bar);
             if (!new Stamp().Add(game.State.Coins).Add(System.Math.Min(have, t.Bars)).Add(game.State.Level(skillId)).Changed(ref heldStamp)) return;
-            if (heldBars != null)
-            {
-                Ui.SetText(heldBars, Format.Compact(System.Math.Min(have, t.Bars)) + " / " + Format.Whole(t.Bars));
-                heldBars.EnableInClassList("good-text", have >= t.Bars);
-                heldBars.EnableInClassList("danger-text", have < t.Bars);
-            }
             bool locked = game.State.Level(skillId) < heldNext.Equip.Level;
             bool can = game.CanBuyHeldToolNow(heldNext.Id);
             SetOffer(heldOffer, "BUY " + Format.Compact(t.Cost) + "g", locked ? "Needs " + game.Content.Skill(skillId).Name + " " + heldNext.Equip.Level : null,

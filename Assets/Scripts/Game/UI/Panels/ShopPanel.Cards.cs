@@ -33,14 +33,10 @@ namespace Lemrov.Unity.UI
             var row = Ui.Div("shop-offer-row");
             o.Root = Ui.Div("shop-tile", "shop-offer");
             o.Root.Add(art);
-            // Landscape rows: the text stacks beside the art, and the explanation is the name's hover text.
-            var text = columns ? Ui.Div("shop-tile-text") : o.Root;
-            if (columns) o.Root.Add(text);
-            var nameLabel = Ui.Text(name, "shop-tile-name");
-            text.Add(nameLabel);
-            text.Add(Ui.Text(effect, "shop-tile-desc"));
+            o.Root.Add(Ui.Text(name, "shop-tile-name"));
+            o.Root.Add(Ui.Text(effect, "shop-tile-desc"));
             o.State = Ui.Text("", "shop-offer-state");
-            text.Add(o.State);
+            o.Root.Add(o.State);
             o.Root.Add(Ui.Div("shop-tile-spacer"));
             o.Status = Banner.Tag("", "small", "shop-tile-status");
             o.Root.Add(o.Status);
@@ -49,8 +45,7 @@ namespace Lemrov.Unity.UI
             o.Root.Add(o.Wrap);
             if (note == null) { sec.Body.Add(o.Root); return o; }
             row.Add(o.Root);
-            if (columns) HoverCard.Hint(nameLabel, note);
-            else row.Add(Ui.Text(note, "dim", "small", "shop-offer-note"));
+            row.Add(Ui.Text(note, "dim", "small", "shop-offer-note"));
             sec.Body.Add(row);
             return o;
         }
@@ -71,12 +66,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(o.Wrap, status == null);
             if (status != null) { Ui.SetText(o.Status, status); return; }
             Ui.SetText(o.Buy, buyText);
-            bool can = why == null;
-            o.Buy.SetEnabled(can);
-            o.Buy.EnableInClassList("btn-primary", can);
-            o.Buy.EnableInClassList("btn-secondary", !can);
-            o.Wrap.EnableInClassList("off", !can); // brown rolls while it can't be bought
-            HoverCard.Hint(o.Wrap, why); // on the wrapper: a disabled button gets no pointer events
+            SetBuy(o.Buy, o.Wrap, why);
         }
 
         // Skilling outfit: one item that fills head, body and legs and adds XP in this skill (Outfits.cs). Bought into
@@ -91,13 +81,18 @@ namespace Lemrov.Unity.UI
             if (outfitItem == null || !HitFor(skillId, outfitItem.Name)) return;
             var it = outfitItem;
             var skill = game.Content.Skill(skillId);
-            string effect = "+" + Format.Percent(it.Outfit.XpBonus) + " " + skill.Name + " XP while worn";
+            string effect = OutfitEffect(skill, it);
             outfitSection = MakeSection("Outfit", Art.Item(it.Id), it.Name, effect, true);
             HoverCard.Attach(outfitSection.Title, WikiKind.Item, it.Id);
-            outfit = MakeOffer(outfitSection, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, effect,
-                "One item that fills your head, body and legs; taking any of them off sends the whole outfit back to the bank. "
-                + "Wear it in your " + skill.Name + " gear set and it goes on whenever you train it.",
-                BuyOutfit);
+            outfit = MakeOffer(outfitSection, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, effect, OutfitNote(skill), BuyOutfit);
+        }
+
+        static string OutfitEffect(SkillDef skill, ItemDef it) { return "+" + Format.Percent(it.Outfit.XpBonus) + " " + skill.Name + " XP while worn"; }
+
+        static string OutfitNote(SkillDef skill)
+        {
+            return "One item that fills your head, body and legs; taking any of them off sends the whole outfit back to the bank. "
+                + "Wear it in your " + skill.Name + " gear set and it goes on whenever you train it.";
         }
 
         void RefreshOutfit()
@@ -129,17 +124,20 @@ namespace Lemrov.Unity.UI
             var it = glovesItem;
             var skill = game.Content.Skill(skillId);
             bool locked = game.State.Level(skillId) < Gloves.Level;
-            string effect = Gloves.Describe(it.Glove) + " while worn";
+            string effect = GlovesEffect(it);
             glovesSection = MakeSection("Gloves", Art.Item(it.Id), it.Name, effect, true);
             glovesSection.Root.AddToClassList("gloves-card");
             glovesSection.Root.EnableInClassList("locked", locked);
             HoverCard.Attach(glovesSection.Title, WikiKind.Item, it.Id);
             var art = OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id);
             if (locked) art.Add(Ui.LevelBadge(Gloves.Level));
-            gloves = MakeOffer(glovesSection, art, it.Name, effect,
-                "Wear them in your " + skill.Name + " gear set and they go on whenever you train it.", BuyGloves);
+            gloves = MakeOffer(glovesSection, art, it.Name, effect, GlovesNote(skill), BuyGloves);
             gloves.Root.EnableInClassList("locked", locked);
         }
+
+        static string GlovesEffect(ItemDef it) { return Gloves.Describe(it.Glove) + " while worn"; }
+
+        static string GlovesNote(SkillDef skill) { return "Wear them in your " + skill.Name + " gear set and they go on whenever you train it."; }
 
         void RefreshGloves()
         {
@@ -181,7 +179,7 @@ namespace Lemrov.Unity.UI
         // Supplies (ItemDef.ShopPrice, e.g. Herblore's vials): the Supplies tab, one section per skill (ShopSkill) in
         // skill order, one card each, bought by the lot (Buy ×10 on the ribbon, ×100 beside it), straight into the
         // bank. Husbandry animals go one at a time (Buy ×1, ×10 beside it). Shop items you wear (Equip, e.g. the combat
-        // training sets) aren't supplies: they sit in their skill's Gear column on the Skills tab (BuildShopGear).
+        // training sets) aren't supplies: they sit with their skill's gear on the Skills tab (BuildShopGear, TrainingLines).
         sealed class Supply { public ItemDef Item; public BuyCard Card; }
         readonly List<Supply> supplies = new List<Supply>();
         /// <summary>The picked skill's shop gear on the Skills tab (rebuilt with it).</summary>
@@ -206,10 +204,7 @@ namespace Lemrov.Unity.UI
         {
             supplies.Clear();
             suppliesStamp = 0;
-            bool wasColumns = columns;
-            columns = false;
             groupBody = supplyBody;
-            currentGroup = null;
             foreach (var skill in game.Content.SkillList)
             {
                 Section sec = null;
@@ -229,38 +224,44 @@ namespace Lemrov.Unity.UI
             }
             if (supplies.Count == 0) supplyBody.Add(Ui.Text("Nothing for sale yet.", "dim"));
             groupBody = null;
-            columns = wasColumns;
         }
 
-        /// <summary>A supply's card in <paramref name="sec"/> (<see cref="BuyCard"/>): ×1 starts picked when
-        /// <paramref name="single"/>, else ×10.</summary>
+        /// <summary>A supply's card in <paramref name="sec"/> (<see cref="MakeSupply"/>).</summary>
         Supply SupplyOffer(Section sec, ItemDef item, bool single)
+        {
+            var sup = MakeSupply(item, single);
+            sec.Body.Add(sup.Card.Root);
+            return sup;
+        }
+
+        /// <summary>A <see cref="BuyCard"/> for an item: ×1 starts picked when <paramref name="single"/>, else ×10.</summary>
+        Supply MakeSupply(ItemDef item, bool single)
         {
             var sup = new Supply { Item = item };
             sup.Card = new BuyCard(item.Id, item.Name, single ? 0 : 1, n => BuySupply(item, (int)Math.Min(n, int.MaxValue)),
                 () => RefreshSupply(sup), "shop-supply-card");
-            sec.Body.Add(sup.Card.Root);
             RefreshSupply(sup);
             return sup;
         }
 
-        /// <summary>Whether the shop sells gear (ItemDef.ShopPrice with Equip) for this skill: it gets a Skills tab chip.</summary>
-        static bool HasShopGear(GameContent c, string skillId)
+        /// <summary>The gear the shop sells for a skill (ItemDef.ShopPrice with Equip: the combat training sets); a skill with
+        /// some gets a Skills tab chip.</summary>
+        static List<ItemDef> ShopGear(GameContent c, string skillId)
         {
-            foreach (var it in c.ItemList) if (it.ShopPrice > 0 && it.Equip != null && it.ShopSkill == skillId) return true;
-            return false;
+            var list = new List<ItemDef>();
+            foreach (var it in c.ItemList) if (it.ShopPrice > 0 && it.Equip != null && it.ShopSkill == skillId) list.Add(it);
+            return list;
         }
 
-        /// <summary>The picked skill's shop gear (the combat training sets) in its Gear column: one section, a card per
-        /// piece, bought one at a time (×1, ×10 beside it).</summary>
+        /// <summary>Portrait: the picked skill's shop gear, one section, a card per piece, ×1 picked at first.</summary>
         void BuildShopGear()
         {
             gearSupplies.Clear();
             gearStamp = 0;
             Section sec = null;
-            foreach (var it in game.Content.ItemList)
+            foreach (var it in ShopGear(game.Content, skillId))
             {
-                if (it.ShopPrice <= 0 || it.Equip == null || it.ShopSkill != skillId || !HitFor(skillId, it.Name)) continue;
+                if (!HitFor(skillId, it.Name)) continue;
                 if (sec == null)
                 {
                     sec = MakeSection("TrainingGear", Art.Item(it.Id), "Training gear", "Starter gear, weaker than tier 1", true);

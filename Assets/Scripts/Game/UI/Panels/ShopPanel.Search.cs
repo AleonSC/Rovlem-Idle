@@ -116,8 +116,7 @@ namespace Lemrov.Unity.UI
             if (worn != null && Hit(worn.Name)) return true;
             worn = Gloves.For(c, sid);
             if (worn != null && Hit(worn.Name)) return true;
-            foreach (var it in c.ItemList)
-                if (it.ShopPrice > 0 && it.Equip != null && it.ShopSkill == sid && Hit(it.Name)) return true;
+            foreach (var it in ShopGear(c, sid)) if (Hit(it.Name)) return true;
             return false;
         }
 

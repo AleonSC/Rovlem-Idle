@@ -280,7 +280,7 @@ namespace UnityEngine.UIElements
     public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
-    public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
+    public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { public Rect oldRect { get; } public Rect newRect { get; } }
     public class CustomStyleResolvedEvent : EventBase<CustomStyleResolvedEvent> { public ICustomStyle customStyle; }
     public struct CustomStyleProperty<T> { public CustomStyleProperty(string name) { } }
     public interface ICustomStyle { bool TryGetValue(CustomStyleProperty<Color> p, out Color c); }
