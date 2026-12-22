@@ -132,7 +132,6 @@ namespace Lemrov.Unity.UI
                     // the tall one (skills.uss, .has-tall-backdrop) still applies.
                     if (on == 1) backdrop.style.visibility = Visibility.Hidden;
                     else backdrop.style.visibility = StyleKeyword.Null;
-                    if (craftCat != null) craftCat.MoveTo(on == 1 ? livingLayer : backdrop); // Crafting's cat walks on over the loop
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
                 }
                 else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
@@ -177,50 +176,78 @@ namespace Lemrov.Unity.UI
             catch (Exception e) { UiRoot.Report(e); }
         }
 
-        VisualElement sailTallHost;
+        VisualElement sailTallHost, sailTallOld;
         LivingLooks sailTallLooks;
+        /// <summary>The scene the portrait shows (SailingBackdrop.SceneOf), and how far it has faded in over the last one.</summary>
+        string sailTallScene;
+        float sailTallFade = 1f;
         int sailTallShown = -1;
 
-        /// <summary>Sailing in portrait: the open sea with its skiff, a loop per look ("sailing_living_&lt;look&gt;_portrait",
-        /// living_sailing.py) over the tall still, swapped with the setting (the wide scene is SailingBackdrop's).</summary>
+        /// <summary>Sailing in portrait: the harbour or the voyage's own sea with its vessel, a loop per look
+        /// ("sailing_&lt;scene&gt;_living_&lt;look&gt;_portrait", living_sailing.py) over the tall still, swapped with the setting;
+        /// a voyage's scene fades in over the last (the wide scenes are SailingBackdrop's).</summary>
         void RefreshSailingTall()
         {
-            if (livingCanBuild && Settings.LivingBackdrops)
+            if (livingCanBuild && Settings.LivingBackdrops && tallBackdrop != null)
             {
                 livingCanBuild = false;
-                if (tallBackdrop != null)
-                {
-                    var host = Ui.Div("living-tall-host");
-                    host.pickingMode = PickingMode.Ignore;
-                    sailTallLooks = LivingLooks.For(host, skill.Id, "_portrait");
-                    if (sailTallLooks != null)
-                    {
-                        sailTallHost = host;
-                        tallBackdrop.Add(host);
-                        stillTallTex = livingTallArt;
-                        stillTallBlurTex = tallBlurTex;
-                        livingTallBlurTex = Art.Load("LivingBackdrops", skill.Id + "_tall_blur");
-                        if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
-                    }
-                }
+                stillTallTex = livingTallArt;
+                stillTallBlurTex = tallBlurTex;
                 livingTallArt = null;
             }
-            if (sailTallLooks == null) return;
+            if (stillTallTex == null) return;
             int on = Settings.LivingBackdrops ? 1 : 0;
+            bool shown = on == 1 && backdropShown == 1;
+            if (shown && TallShown) ShowSailingTall();
+            if (sailTallLooks == null) return;
             if (on != sailTallShown)
             {
                 sailTallShown = on;
                 tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
-                tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
-                foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
+                BlurSailingTall();
             }
-            bool shown = on == 1 && backdropShown == 1;
             Ui.Show(sailTallHost, shown);
-            if (shown && TallShown)
+            if (sailTallOld != null) Ui.Show(sailTallOld, shown);
+            if (!shown || !TallShown) return;
+            float dt = UnityEngine.Time.unscaledDeltaTime;
+            if (sailTallFade < 1f)
             {
-                try { sailTallLooks.Tick(UnityEngine.Time.unscaledDeltaTime); }
-                catch (Exception e) { UiRoot.Report(e); }
+                sailTallFade = Math.Min(1f, sailTallFade + Math.Min(dt, 0.1f) / SceneFadeSeconds);
+                sailTallHost.style.opacity = sailTallFade * sailTallFade * (3f - 2f * sailTallFade);
+                if (sailTallFade >= 1f && sailTallOld != null) { sailTallOld.RemoveFromHierarchy(); sailTallOld = null; }
             }
+            try { sailTallLooks.Tick(dt); }
+            catch (Exception e) { UiRoot.Report(e); }
+        }
+
+        /// <summary>Builds the scene of what you're doing now, over the one shown, when it changes.</summary>
+        void ShowSailingTall()
+        {
+            var doing = game.CurrentAction as SkillAction;
+            var n = doing != null && doing.Skill == skill && doing.Node.Group != ContentDb.DockChores ? doing.Node : null;
+            string scene = SailingBackdrop.SceneOf(n);
+            if (scene == sailTallScene) return;
+            sailTallScene = scene;
+            var host = Ui.Div("living-tall-host");
+            host.pickingMode = PickingMode.Ignore;
+            var looks = LivingLooks.For(host, skill.Id + "_" + scene, "_portrait");
+            if (looks == null) return; // no art: keep what shows
+            if (sailTallOld != null) sailTallOld.RemoveFromHierarchy();
+            sailTallOld = sailTallHost;
+            sailTallHost = host;
+            sailTallLooks = looks;
+            sailTallFade = sailTallOld == null ? 1f : 0f;
+            host.style.opacity = sailTallFade;
+            tallBackdrop.Add(host);
+            livingTallBlurTex = Art.Load("LivingBackdrops", skill.Id + "_" + scene + "_tall_blur");
+            if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
+            BlurSailingTall();
+        }
+
+        void BlurSailingTall()
+        {
+            tallBlurTex = Settings.LivingBackdrops && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
+            foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
         }
 
         /// <summary>Herblore: the brewing loop fades in over the idle one while a recipe of this skill is worked, and

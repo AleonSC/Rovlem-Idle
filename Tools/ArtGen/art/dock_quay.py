@@ -1,34 +1,33 @@
 """Sailing's dock chores on the backdrop (mockups/dock-chores-backdrop): while you work one, the vessel moored at the
-pier is the merchant ship, the quay is busy (a gangplank up to its deck, kegs and crates: quay) and a deckhand in a red
+pier is the merchant ship, the quay is busy (a gangplank up to its deck, more crates: quay) and a deckhand in a red
 cap (you) does the chore, a loop of FRAMES (chore_<node>_<f>). Drawn in daylight colours over the full scene (W x H,
-in place over the moored merchant): SailingBackdrop tints them for the hour. Positions follow voyage.py's merchant
-moored at SailingBackdrop.MooredX/MooredWl."""
+in place over the moored merchant): SailingBackdrop tints them for the hour. Positions follow
+sail_vessels.py's merchant moored at voyage.MOORED."""
 
 from PIL import Image, ImageDraw, ImageFilter
 
 from .backdrop_kit import H, W
 from .core import hexc
 
-CX, WL, PIER_TOP = 90, 100, 124  # voyage.py CX, WL, PIER_TOP (it imports this module, so not from there)
-
 FRAMES = 8  # each chore loops through these (SailingBackdrop.ChoreFrames)
-OUT = (26, 18, 12, 255)
+OUTLINE = (40, 26, 20, 150)
 SKIN, SHIRT, TROUSERS, CAP = hexc("#e0b088"), hexc("#3f6fa8"), hexc("#4a3a2a"), hexc("#c2384a")
 WOOD, WOOD_L, ROPE = hexc("#8a5a32"), hexc("#a8784a"), hexc("#c9b88a")
 ALE, FOAM, TAR = hexc("#e0a838"), hexc("#fff4d8"), hexc("#2a201a")
-# Where the moored merchant sits (SailingBackdrop MooredX/MooredWl; voyage.py merchant): scene px.
-VX, VY = 130 - CX, 118 - WL
-DECK = VY + WL - 12          # 106: the merchant's deck
-HULL_X0, HULL_X1 = VX + CX - 52, VX + CX + 48   # 78..178
-MAST = VX + CX + 20          # its mainmast (the yard the crates are hoisted on)
-PIER = PIER_TOP              # 124
+# Where the moored merchant sits (voyage.MOORED; sail_vessels.merchant): scene px.
+VX, WL = 130, 118
+DECK = WL - 15               # her deck
+HULL_X0, HULL_X1 = VX - 56, VX + 58
+MAST = VX + 21               # her mainmast, and the yard the crates are hoisted on
+YARD = WL - 58
+PIER = 124                   # voyage.PIER_TOP
 
 
 def outlined(layer):
-    """A dark 1px outline round everything drawn on the layer (as artgen's sprites)."""
+    """A faint dark 1px outline round everything drawn on the layer, so the deckhand stands out from the hull."""
     a = layer.getchannel("A").point(lambda x: 255 if x else 0).filter(ImageFilter.MaxFilter(3))
     out = Image.new("RGBA", layer.size, (0, 0, 0, 0))
-    out.paste(Image.new("RGBA", layer.size, OUT), (0, 0), a)
+    out.paste(Image.new("RGBA", layer.size, OUTLINE), (0, 0), a)
     out.alpha_composite(layer)
     return out
 
@@ -66,16 +65,13 @@ def crate(d, x, y, s=7):
 
 
 def busy_quay(d):
-    """Always there while on dock chores: the gangplank, a stack of kegs and crates, a hand cart."""
+    """Always there while on dock chores: the gangplank and a stack of crates (the pier has its own besides: sail_places.pier)."""
     gx0, gx1 = HULL_X1 - 30, HULL_X1 - 12  # a narrow plank from the deck down to the pier
     d.line([(gx0, DECK - 1), (gx1, PIER - 3)], fill=WOOD_L, width=2)
     d.line([(gx0, DECK - 5), (gx0, DECK - 1)], fill=ROPE)
     d.line([(gx0, DECK - 5), (gx1, PIER - 7)], fill=ROPE)  # its hand rope
     d.line([(gx1, PIER - 7), (gx1, PIER - 3)], fill=ROPE)
-    for x in (40, 47):
-        keg(d, x, PIER - 2)
-    keg(d, 43, PIER - 9)
-    for x, y in ((186, PIER - 2), (194, PIER - 2), (190, PIER - 9)):
+    for x, y in ((179, PIER - 2), (187, PIER - 2), (183, PIER - 9)):
         crate(d, x, y)
 
 
@@ -99,7 +95,7 @@ def scrub(d, f):
 
 def coil(d, f):
     """On the pier by a bollard: the rope comes in hand over hand and the coil at your feet grows."""
-    x, bx = 162, 150
+    x, bx = 147, 134
     k = f // 2  # coil size
     d.line([(bx + 2, PIER - 7), (x - 3, PIER - 6 - (f % 2))], fill=ROPE)
     for r in range(k + 1):
@@ -110,31 +106,30 @@ def coil(d, f):
 
 def kegs(d, f):
     """By the keg stack: you tip a jug into an open keg, ale pouring, foam rising over the top."""
-    x = 66
-    keg(d, 56, PIER - 2)
+    x = 106
+    keg(d, 96, PIER - 2)
     tilt = min(f, 3)
-    jx, jy = 60, PIER - 17 + (0 if tilt else 2)
+    jx, jy = 100, PIER - 17 + (0 if tilt else 2)
     d.polygon([(jx, jy), (jx + 5, jy - 1 - tilt), (jx + 6, jy + 3 - tilt), (jx + 1, jy + 4)], fill=hexc("#b0b4bc"))
     if 1 <= f <= 6:
-        d.line([(jx, jy + 1), (59, PIER - 10)], fill=ALE)
+        d.line([(jx, jy + 1), (99, PIER - 10)], fill=ALE)
     foam = min(max(f - 1, 0), 3)
     for k in range(foam):
-        d.point((57 + k * 2, PIER - 10 - (k % 2)), fill=FOAM)
+        d.point((97 + k * 2, PIER - 10 - (k % 2)), fill=FOAM)
     person(d, x, PIER - 2, [(jx + 5, jy), (jx + 3, jy + 3)])
 
 
 def load(d, f):
     """At the mainmast's yard a tackle swings a crate up off the pier and over the deck; you haul on the line."""
     x = 140
-    yard = DECK - 40
     t = (f % FRAMES) / (FRAMES - 1)
     cx = 120 + (MAST - 3 - 120) * max(0, (t - 0.4) / 0.6)
     cy = PIER - 2 - (PIER - 2 - (DECK - 12)) * min(1, t / 0.6) + (3 * max(0, (t - 0.85) / 0.15))
-    d.line([(MAST, yard), (cx + 3, cy - 10)], fill=ROPE)  # from the yard down to the sling
+    d.line([(MAST, YARD), (cx + 3, cy - 10)], fill=ROPE)  # from the yard down to the sling
     d.line([(cx + 3, cy - 10), (cx, cy - 7)], fill=ROPE)
     d.line([(cx + 3, cy - 10), (cx + 7, cy - 7)], fill=ROPE)
     crate(d, int(cx), int(cy))
-    d.line([(MAST, yard), (x - 3, PIER - 10 + (f % 2))], fill=ROPE)  # the hauling line down to you
+    d.line([(MAST, YARD), (x - 3, PIER - 10 + (f % 2))], fill=ROPE)  # the hauling line down to you
     pull = f % 2 == 0
     person(d, x, PIER - 2, [(x - 3, PIER - 10 if pull else PIER - 8), (x - 2, PIER - 7 if pull else PIER - 9)], bend=1)
 
@@ -142,7 +137,7 @@ def load(d, f):
 def tar(d, f):
     """On the pier against the hull: the tar line creeps along the planks above the waterline; the pot steams."""
     x = 98
-    done = 84 + int(f * 2.2)
+    done = 80 + int(f * 2.2)
     d.rectangle([HULL_X0 + 4, DECK + 5, done, DECK + 8], fill=TAR)  # tarred so far (the seams above the pier)
     d.rectangle([x + 4, PIER - 6, x + 9, PIER - 2], fill=hexc("#4a4e56"))
     d.line([(x + 4, PIER - 6), (x + 9, PIER - 6)], fill=TAR)
@@ -159,10 +154,10 @@ CHORES = {"dock_scrub_deck": scrub, "dock_coil_rope": coil, "dock_top_off_kegs":
 
 
 def quay():
-    """The busy quay behind every dock chore: the gangplank up to the merchant's deck, kegs and crates (Art/Voyage/quay)."""
+    """The busy quay behind every dock chore: the gangplank up to the merchant's deck, crates (Art/Voyage/quay)."""
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     busy_quay(ImageDraw.Draw(layer))
-    return outlined(layer)
+    return layer
 
 
 def chore(node_id, f):
@@ -170,12 +165,3 @@ def chore(node_id, f):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     CHORES[node_id](ImageDraw.Draw(layer), f)
     return outlined(layer)
-
-
-def still(look, node_id, f):
-    """The moored merchant with the quay and a chore, as one picture at a look (mockups, the sheet)."""
-    from . import voyage as v
-    img = v.still(look, "merchant")
-    img.alpha_composite(v.tinted(quay(), v.TINT[look]))
-    img.alpha_composite(v.tinted(chore(node_id, f), v.TINT[look]))
-    return img

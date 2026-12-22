@@ -608,8 +608,12 @@ namespace Lemrov.Unity.UI
                         backdrop.Insert(i, windowLayers[i]); // under BackdropFx's flying books
                     }
                 }
-                if (skill.Id == "crafting") craftCat = new CraftingCat(backdrop); // over the window light
                 nodeArea.Add(backdrop);
+                if (skill.Id == "crafting") // on its own layer, over the window light and the living loop (added between)
+                {
+                    craftCat = new CraftingCat();
+                    nodeArea.Add(craftCat.Layer);
+                }
                 if (NodeScenes(skill.Id) || LivingNodeScenes(skill.Id) || skill.Id == Devotion.SkillId)
                 {
                     var twin = Ui.Div("node-backdrop");
@@ -787,6 +791,13 @@ namespace Lemrov.Unity.UI
                 // Landscape: foreman and tea sit above the list.
                 Root.Insert(Root.IndexOf(nodeArea), el);
             }
+        }
+
+        /// <summary>Shows a proficiency milestone as a banner over the work scene; false when it can't (<see cref="WorkScene.ShowMilestone"/>).</summary>
+        public bool ShowMilestone(string nodeId, int level)
+        {
+            var work = pickScene ?? scene as WorkScene;
+            return work != null && work.ShowMilestone(nodeId, level);
         }
 
         public override void Unbind()
@@ -1158,6 +1169,7 @@ namespace Lemrov.Unity.UI
             backdropShown = on;
             if (backdrop != null) Ui.Show(backdrop, on == 1);
             if (sceneLayers != null) Ui.Show(sceneLayers[1], on == 1);
+            if (craftCat != null) Ui.Show(craftCat.Layer, on == 1);
             nodeArea.EnableInClassList("themed", on == 1);
             if (eyeBtn != null) { Ui.Show(eyeBtn, on == 1); ApplyEye(); }
         }
