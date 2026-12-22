@@ -16,6 +16,10 @@ Entry format:
 - Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.
 - Why: the owner asked for Fletching's bar "to match the recent upgrades", adding "it doesnt need to be in many settings, only one", then approved the mockup ("Build it in game").
 
+## 2026-12-22: Devotion's scene is a living shrine per god (mockups/devotion-strip)
+- Decision: build the mockup: the place follows the patron god, not the pyre. Laying a log, swinging the censer and throwing on the offering; the fire grows over five burns and the god answers on the fifth. Incense is made at a stone bench there. As close up as the other scenes.
+- Why: the owner asked for Devotion's bar "to match the recent upgrades", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Inscription's scene is one magical library (mockups/inscription-strip)
 - Decision: build the second mockup: one tower library for every recipe, magic over desk work (open hands conduct, the work hangs over an altar, the quill writes by itself).
 - Why: the owner: "it only needs to be in one place, not many settings", then of the first version "i want inscription to be more magical", then approved the second ("Build it in game").
