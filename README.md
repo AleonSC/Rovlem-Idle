@@ -778,13 +778,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`LineChart`) for values at a time. XP lists skills below (share, total, rate; click to hide).
 
 ### Guidance
-- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
+- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialOffer`, `TutorialTracker`,
   `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
-  8 steps (chop logs, mine copper, smelt copper bars, catch and cook shrimp, beat straw dummies, sell something, buy
+  9 steps (chop logs, mine copper, smelt copper bars, catch and cook shrimp, smith a sword, beat straw dummies, sell something, buy
   a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
   counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
-  the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
+  the dialog's button. Its lines show one at a time (Next). The dialogs play in scenes
+  (`Scenes/TutorialScene.cs`, mockups/first-day-living): `TutorialStep.Scene` names a `firstday_<scene>` loop at a fixed hour (`Tools/ArtGen/art/first_day.py`:
+  cut from the strips, the yard and the shop, Hale's camp drawn there; stills and his poses in `Art/FirstDay`), `Place` is its tag, `Icon` its picture on
+  the trail (`Widgets/TutorialTrail.cs`); the tracker shows the still. Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
   wants gets a gold edge; during a monster step the combat list shows only that step's monsters (`Tutorial.ShowsMonster`). The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
   next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait

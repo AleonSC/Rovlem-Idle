@@ -433,6 +433,12 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
   again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
+  It looks like a day passing: each step's dialog shows its place at its own hour, whatever the real time is, with Hale and
+  you standing in it: the offer at his camp at dawn, logs in the forest at dawn, ore in the mine and bars at the forge in the
+  morning, shrimp at the shore at noon, the sword at the forge in the afternoon, the dummies in the Training Yard and the
+  sale in the shop in the evening, the hen at your pen at dusk, the farewell at the camp at night under the tear. Whoever
+  speaks is lit; lines show one at a time in one box; at a hand-in what you made flies over to Hale. A trail of nine
+  pictures from sun to moon shows how far you are, and the sidebar card shows the step's place (Hale waves when he's waiting).
 - **UI tour**: once First Day is over (finished, skipped or declined), Hale asks "Want a tour? I'll make it
   quick, I promise." (No thanks / Sure). Three quick stops, each lighting up part of a skill page with the rest dimmed
   and a line from Hale (Skip, Next, Got it): the animation bar ("This animation bar. Character do thing here."), the

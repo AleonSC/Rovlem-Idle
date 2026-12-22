@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/firstday_camp.
+scene 320 72
+loop firstday_camp 0 0 6 24 6
+loop firstday_fire 144 17 12 24 24

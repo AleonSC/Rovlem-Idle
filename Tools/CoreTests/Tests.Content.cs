@@ -268,6 +268,21 @@ static partial class Tests
             foreach (var clip in new[] { "idle", "attack", "hit", "death" })
                 if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
         }
+        // First Day's scenes (ArtGen first_day.py, TutorialScene): the offer's and each step's loop and still, its picture on
+        // the trail, and Hale's poses.
+        var stages = new List<string> { content.Tutorial.Scene };
+        foreach (var st in content.Tutorial.Steps)
+        {
+            stages.Add(st.Scene);
+            if (!File.Exists(art + st.Icon + ".png")) missing.Add(st.Icon);
+        }
+        foreach (var st in stages)
+        {
+            if (!File.Exists(art + "BackdropFx/firstday_" + st + ".txt")) missing.Add("BackdropFx/firstday_" + st);
+            if (!File.Exists(art + "FirstDay/" + st + ".png")) missing.Add("FirstDay/" + st);
+        }
+        foreach (var f in new[] { "hale_ledger", "hale_point", "hale_take", "hale_wave", "sun", "moon" })
+            if (!File.Exists(art + "FirstDay/" + f + ".png")) missing.Add("FirstDay/" + f);
         // Skill tree talents share one icon per effect.
         foreach (var t in content.TalentList)
             if (!File.Exists(art + "Talents/" + Talents.IconId(t.Effect) + ".png") && !missing.Contains("Talents/" + Talents.IconId(t.Effect))) missing.Add("Talents/" + Talents.IconId(t.Effect));

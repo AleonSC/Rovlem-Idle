@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- First Day, the opening quest, now plays out in scenes. Each step's dialog shows the place it happens in, with Foreman Hale and you standing in it, and the day passes as you work: the forest at dawn, the mine, the forge, the shore at noon, the Training Yard, the shop, your pen at dusk, and the camp at night under the tear. Lines show one at a time in one box, what you made flies over to Hale when you hand it in, and a trail of nine pictures from sun to moon shows how far you are. Hale's offer and the sidebar card have the new look too. Words, goals and rewards are the same
 - Living light backdrops now include the Reaper's Hall and the Trading Post, on PC and phones held upright. In the Hall the Reaper stands before the glowing tear while souls stream into his jars, scales and hourglass. The Trading Post is an open-air market with striped stalls, a horse and wagon and a windmill, and it follows the time of day (lanterns and fireflies after dark). The cards show the scene through frosted glass
 - Trading Post: the picked stall's card has its thin inner line again, like the other cards
 - Questing with living light backdrops on: the guild hall behind your quests is no longer cut off at the sides on PC. The room is redrawn taller, so the whole quest board and the whole hearth show, and its top fades out softly, on phones too

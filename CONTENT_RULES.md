@@ -435,6 +435,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `ContentDb.TutorialContent`: steps via `TStep(...)` (id, objective, button, the sidebar key it opens, coins,
       Hale's lines); goals via `Goal(...)` (a `Stat` key, a count, a label, and the item, node or monster it shows:
       `Validate()` checks they exist). The last step is a Talk step (no goals).
+- [ ] Each step's `Stage(...)`: its scene (a row in `SCENES`, `Tools/ArtGen/art/first_day.py`; rebuild the art), the place and
+      hour on its tag, and its picture on the trail (`ContentWiredIn` checks the art).
 - [ ] `Reveals` / `Start` use skill ids or `Tutorial.Keys` (`Validate()` checks). A new sidebar entry or top-bar button
       that should wait for the player needs a key in `Tutorial.Keys`, a rule in `Tutorial.Reached` and a line in
       `GameScreen.Tutorial.cs`; a new skill shows after the tutorial on its own.

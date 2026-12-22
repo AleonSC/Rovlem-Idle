@@ -1,19 +1,22 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The tutorial's tracker card (sidebar, above the Gains tray; portrait: over the tab bar): Hale's portrait,
-    /// "FIRST DAY · 2/7", the objective, the goals as a checklist (done green, the guide's one gold), a bar and the count. Click to reopen the step's dialog. Hidden once the
+    /// The tutorial's tracker card (sidebar, above the Gains tray; portrait: over the tab bar): the step's place
+    /// with Hale in it and "FIRST DAY 2/9", the objective, the goals as a checklist (done green, the guide's one gold), a bar and the count. He waves and the card glows gold
+    /// while he waits for you. Click to reopen the step's dialog. Hidden once the
     /// tutorial is over.
     /// </summary>
     public sealed class TutorialTracker
     {
         public readonly VisualElement Root;
-        readonly VisualElement portrait;
+        readonly VisualElement scene;
+        readonly AnimSprite hale;
         readonly Label kicker, objective, note, count;
         readonly Bar bar;
         readonly VisualElement goals;
@@ -24,26 +27,26 @@ namespace Lemrov.Unity.UI
         public TutorialTracker(Action onClick)
         {
             Root = Banner.Card("tutorial-tracker");
-            var head = Ui.Div("row", "tutorial-tracker-head");
-            portrait = Art.Slot(Art.Px1, "tutorial-tracker-portrait");
-            head.Add(Banner.Well(portrait, "tutorial-tracker-well"));
-            var col = Ui.Div("tutorial-tracker-col");
+            scene = Ui.Div("tutorial-tracker-scene");
+            hale = new AnimSprite(48, "tutorial-tracker-hale");
+            scene.Add(hale);
             kicker = Ui.Text("", "tutorial-tracker-kicker");
+            scene.Add(kicker);
+            Root.Add(scene);
+            var body = Ui.Div("tutorial-tracker-body");
             objective = Ui.Text("", "tutorial-tracker-objective");
-            col.Add(kicker);
-            col.Add(objective);
-            head.Add(col);
-            Root.Add(head);
+            body.Add(objective);
             goals = Ui.Div("tutorial-tracker-goals");
-            Root.Add(goals);
+            body.Add(goals);
             bar = new Bar("tutorial-tracker-bar");
-            Root.Add(bar);
+            body.Add(bar);
             var foot = Ui.Div("row", "tutorial-tracker-foot");
             note = Ui.Text("", "tutorial-tracker-note");
             count = Ui.Text("", "tutorial-tracker-count");
             foot.Add(note);
             foot.Add(count);
-            Root.Add(foot);
+            body.Add(foot);
+            Root.Add(body);
             HoverCard.Hint(Root, "First Day: click to see what Foreman Hale said");
             Ui.OnClick(Root, e => onClick());
             Ui.Show(Root, false);
@@ -61,11 +64,13 @@ namespace Lemrov.Unity.UI
             bool unseen = Tutorial.DialogDue(c, s);
             bool met = Tutorial.StepMet(c, s); // done: waiting for you to hand it in
             long key = (s.Tutorial.Step * 1000003L + done) * 4 + (unseen ? 1 : 0) + (met ? 2 : 0);
+            var pose = TutorialScene.Pose(unseen || met || step.IsTalk ? TutorialScene.Wave : TutorialScene.Ledger);
+            if (pose != null) hale.Show(pose, TutorialScene.IdleFrame(Time.unscaledTime));
             if (key == stamp) return;
             stamp = key;
             var def = c.Tutorial;
-            Art.Set(portrait, Art.Load("Quests", "npc_" + def.NpcId));
-            Ui.SetText(kicker, def.Name.ToUpperInvariant() + " · " + (s.Tutorial.Step + 1) + "/" + def.Steps.Count);
+            Art.Set(scene, TutorialScene.Still(step.Scene));
+            Ui.SetText(kicker, def.Name.ToUpperInvariant() + " " + (s.Tutorial.Step + 1) + "/" + def.Steps.Count);
             Ui.SetText(objective, step.Objective);
             RefreshGoals(c, s, step);
             bar.Set(goal > 0 ? (double)done / goal : 1);
