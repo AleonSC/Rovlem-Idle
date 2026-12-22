@@ -317,7 +317,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `art/cartography.py` (sprite and scene clips).
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
-      (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
+      (`Validate()` checks). Each is a place on the map: its
+      tile in `SITES` and its drawing (`clearings`) in `Tools/ArtGen/art/worldland.py`, which makes `Art/Sites/<id>`
+      (a core test checks both). It shows once its tile is charted.
 - [ ] A Construction repair of the Abandoned Shack (`NodeDef.Repair`, `Shack.RepairIds`) is the only node allowed no
       outputs (`Validate()`); it needs a sprite in `REPAIRS` (`art/construction.py`) and a stage of `room_shack`.
 - Automatic: a node's main output (a Resource, Bar or Food with a value) shows at its skill's Trading Post stall, for

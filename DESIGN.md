@@ -167,7 +167,8 @@ the rest) stay landscape-only.
   button brings Homeland back; a minimap (bottom right) shows the whole world. The header counts land charted ("171 / ?":
   how much there is stays a mystery) and sea charted. Charted land opens richer nodes in other skills; points of
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
-  camp, Homeland tile 12,11, Cartography 10). Draws treasure maps, scouting reports and sea charts.
+  camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
+  with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
   it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting

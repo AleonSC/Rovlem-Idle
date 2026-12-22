@@ -1,6 +1,7 @@
 # Cartography: a more detailed map (mockup)
 
-Asked 2026-12-22: "a more detailed version of the current cartography map". Not approved or built yet.
+Asked 2026-12-22: "a more detailed version of the current cartography map". Approved and built the
+same day (`Tools/ArtGen/art/worldland.py`, `MapScene`; see DECISIONS.md).
 
 - Same 60x45 grid, tiles, levels and clicks; only the picture changes. `gen.py` reads the grid from `Cartography.cs`
   and paints it at 32 px a tile (today: 10), 1920x1440. A tile's centre is always its own terrain; edges are rounder.
@@ -11,7 +12,7 @@ Asked 2026-12-22: "a more detailed version of the current cartography map". Not 
 - Fixes a glitch in today's picture: the crater bowl is drawn once, at the average spot of all three craters, so it
   smears across the northern land.
 
-To settle when building:
+Settled when building (both done; places are `Art/Sites/<poi id>`):
 - Sites are painted into this one picture, so uncharted ones show faintly through the tint. In the game they should be
   separate sprites that appear once their tile is charted.
 - `MapScene.TilePx` (10) also sizes the rim, fog and overlays: keep it and stretch the picture to fit. Zoomed out, the

@@ -468,7 +468,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   survey node when the land changes (`MapMoveOn`, after each chart or explore); once the queue is empty, Auto explore
   decides as before. A queued tile that can't be worked stops the survey with the reason. The camera, fog and minimap
   (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
-  fog is a soft texture (8 px a tile, bilinear, cloud noise). Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
+  fog is a soft texture (8 px a tile, bilinear, cloud noise). Art: `Tools/ArtGen/art/worldland.py` paints the map from the grid at 32 px a tile (`Ui/world_map`, mipmapped) and each
+  point of interest's own sprite (`Art/Sites/<id>`, shown once found; `Ui/map_poi` is the sign on an open one);
+  `worldmap.py` the rest (`map_marker`, the rim and the sky).
   **Links to other skills** (`ContentDb.CartographyLinks`):
   - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
     tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
