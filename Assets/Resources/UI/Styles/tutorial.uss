@@ -6,7 +6,7 @@
 .gem-tag-text { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold-bright); padding: 0; margin: 0; }
 
 /* The card the tutorial wants: a gold glow. */
-.node-card.tutorial-target, .monster-card.tutorial-target { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.node-card.tutorial-target, .monster-card.tutorial-target { border-color: var(--gold-bright); background-color: var(--panel-3); -unity-background-image-tint-color: var(--border); }
 
 /* Sidebar: the dim line under the nav list while the tutorial runs. */
 .nav-more-soon { font-size: 11px; -unity-font-style: italic; color: var(--text-dim); margin: 8px 0 4px 8px; }

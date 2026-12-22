@@ -267,7 +267,12 @@
 
 /* Monster cards: banner cards, dim until you fight one (then gold, with a glow ring behind). */
 .monster-card { width: 316px; margin: 0 14px 14px 0; padding: 10px 12px; }
-.monster-card.fighting { border-color: var(--gold); }
+/* The equipment slots' gradient (cosmetics.uss .loadout-slot), brighter on the one you fight. */
+.monster-card {
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
+}
+.monster-card.fighting { border-color: var(--gold); -unity-background-image-tint-color: var(--border); }
 .monster-glow {
     display: none; position: absolute; left: -24px; top: -24px; right: -24px; bottom: -24px;
     background-image: resource("Art/Ui/glow_ring"); -unity-background-image-tint-color: var(--tier-gold-halo-bar);
