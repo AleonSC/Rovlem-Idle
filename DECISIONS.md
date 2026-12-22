@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Shop Supplies start folded
+- Decision: every header on the shop's Supplies tab starts collapsed.
+- Why: not given ("make supplies start with every header collapsed").
+- Details (Claude's choice): one you open stays open next time, like the game's other folds; open or closed choices from before are dropped, so everyone starts folded.
+
 ## 2026-12-22: The audit's three design questions
 - Decision: finished daily tasks not claimed by midnight pay out automatically ("pay auto"); an animal taken out of a pen and put back keeps its needs ("keep stats"); short actions' daily amounts stay as they are ("leave be").
 - Why: not given.

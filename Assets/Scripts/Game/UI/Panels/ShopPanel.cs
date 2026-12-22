@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, open until folded: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button), a Cosmetics tab (ShopPanel.Cosmetics.cs) and a Sell
+    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon at its left), a big tab bar under it, a Supplies tab (first: every skill's shop consumables, one section per skill, folded until opened), a Skills tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, open until folded: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves, shop gear such as the combat training sets); a collapsible section for each, each tile a card with its own materials and Buy button), a Cosmetics tab (ShopPanel.Cosmetics.cs) and a Sell
     /// tab (ShopPanel.Sell.cs: sort chips and a grid of item tiles; the picked tile's sell card at the right, or under the grid in
     /// portrait, with an amount field, slider, quick picks and one Sell button; a footer with the bank's worth and "Sell all unlocked", which asks
     /// first unless turned off in Settings). Upgrade tiles rebuild only when owned upgrades or the skill's level change (coins only update the Buy
@@ -70,10 +70,10 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A collapsible shop section: big header (icon, title, "N new", hint, progress, caret) over a body.
-        /// Open/closed is kept per skill and section (Settings.IsOpen); open until toggled.</summary>
+        /// Open/closed is kept per skill and section (Settings.IsOpen); open until toggled, but closed on the Supplies tab.</summary>
         sealed class Section
         {
-            public VisualElement Root, Body;
+            public VisualElement Root, Head, Body;
             public Label Title, Progress, New;
             public readonly List<Tile> Tiles = new List<Tile>();
         }
@@ -204,10 +204,12 @@ namespace Lemrov.Unity.UI
             upgradeStamp = 0;
         }
 
-        /// <summary>Show the Supplies tab scrolled to a skill's section (the pens' Buy in shop).</summary>
+        /// <summary>Show the Supplies tab scrolled to a skill's section, opened (the pens' Buy in shop).</summary>
         public void OpenSupplies(string skillId)
         {
             SetTab(ShopView.Supplies);
+            Section sec;
+            if (supplySections.TryGetValue(skillId, out sec)) sec.Root.AddToClassList("open"); // at once, not saved: the player didn't unfold it
             supplyJump = skillId;
         }
 
@@ -340,13 +342,20 @@ namespace Lemrov.Unity.UI
             RefreshNew();
             // The tutorial's sale: GameScreen's guide glows the Sell tab until you're on it.
             sellTab.EnableInClassList("tutorial-guide", !selling && Tutorial.GuidesSale(game.Content, game.State));
-            // The tutorial's hen: the Supplies tab, then its Buy button.
+            // The tutorial's hen: the Supplies tab, then its section's header while folded, then its Buy button.
             string buy = Tutorial.GuidedBuy(game.Content, game.State);
             TutorialGuide.Mark(suppliesTab, buy != null && view != ShopView.Supplies, "OPEN SUPPLIES");
+            string guided = null; // the skill whose section holds it
             foreach (var sup in supplies)
             {
                 bool on = sup.Item.Id == buy && view == ShopView.Supplies;
                 TutorialGuide.Mark(sup.Card.Buy, on, on ? "BUY A " + sup.Item.Name.ToUpperInvariant() : null);
+                if (on) guided = sup.Item.ShopSkill;
+            }
+            foreach (var kv in supplySections)
+            {
+                bool on = kv.Key == guided && query.Length == 0 && !kv.Value.Root.ClassListContains("open");
+                TutorialGuide.Mark(kv.Value.Head, on, on ? "OPEN " + game.Content.Skill(kv.Key).Name.ToUpperInvariant() : null);
             }
         }
 
@@ -583,6 +592,7 @@ namespace Lemrov.Unity.UI
             sec.Progress = Ui.Text("", "shop-section-progress");
             head.Add(sec.Progress);
             head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, "", "shop-section-caret"));
+            sec.Head = head;
             sec.Root.Add(head);
             sec.Body = Ui.Div("shop-section-body");
             sec.Root.Add(sec.Body);

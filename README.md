@@ -804,7 +804,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   wants gets a gold edge; during a monster step the combat list shows only that step's monsters (`Tutorial.ShowsMonster`). The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
   next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait
   tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`; a folded group's header first), the Shop's Sell tab for the sale,
-  the hen's Supplies tab and Buy button (a goal's `Place` sends it to the Shop; `Tutorial.GuidedBuy`), the pen's hen
+  the hen's Supplies tab, its folded section's header and Buy button (a goal's `Place` sends it to the Shop; `Tutorial.GuidedBuy`), the pen's hen
   chip, Tend and Play (`Tutorial.GuidesCare`; panels mark targets with `TutorialGuide.Mark`, which also sets the
   pointer's words), and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
   only what it opened shows (sidebar, portrait tabs and tiles, Gear/Potions buttons, and in a skill only
@@ -1059,7 +1059,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
   at its left, a search box at its right, under it in portrait), four big square tabs
   (Supplies, Skills, Cosmetics, Sell items; the selected one a banner card). The search (`ShopPanel.Search.cs`) filters
-  every tab by name, dims tabs with no match and says where matches are; it clears when the shop opens. Supplies (consumables only): one section per skill, each item a `BuyCard` (×1 to ×500 or Custom; ×10 picked at first, animals ×1) bought straight
+  every tab by name, dims tabs with no match and says where matches are; it clears when the shop opens. Supplies (consumables only): one section per skill, folded until opened (kept per profile; the pens' Buy in shop opens Husbandry's), each item a `BuyCard` (×1 to ×500 or Custom; ×10 picked at first, animals ×1) bought straight
   into the bank, opening on the skill being trained. Skills: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
   (`ShopPanel.Boxes.cs`): three columns, Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman) and
   Gear (outfit, gloves, training gear as `BuyCard`s, ×1 picked at first), each a stack of full boxes; tools and workers are one tier box each that shows the next tier

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Shop: the Supplies tab starts with every skill's header folded, so all of them fit on one page. Click one to open it: the ones you open stay open next time. Buy in shop on a pen still takes you to the animals with that header open, and the tutorial points at the header before the hen
 - Daily tasks: finished tasks you haven't claimed (and the bonus, if that was all three) are paid by themselves at midnight instead of being lost. The new-day message and the Welcome back report say how much
 - Husbandry: an animal taken out of a pen keeps its needs until it goes back in, instead of coming back at 75%
 - Saves are about half the size: the statistics graphs' history only records the skills that gained XP. The graphs look the same and old saves load as before

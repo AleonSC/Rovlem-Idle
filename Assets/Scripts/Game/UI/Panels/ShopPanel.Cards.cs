@@ -188,7 +188,7 @@ namespace Lemrov.Unity.UI
         readonly List<Supply> gearSupplies = new List<Supply>();
         long gearStamp;
         /// <summary>Each skill's Supplies section, so the tab can open on the skill being trained.</summary>
-        readonly Dictionary<string, VisualElement> supplySections = new Dictionary<string, VisualElement>();
+        readonly Dictionary<string, Section> supplySections = new Dictionary<string, Section>();
         /// <summary>The skill whose Supplies section to scroll to once laid out (null = none).</summary>
         string supplyJump;
         long suppliesStamp;
@@ -201,7 +201,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Built once into <see cref="supplyBody"/> as stacked section cards (the portrait layout in both
-        /// orientations), open until folded.</summary>
+        /// orientations), folded until opened. Kept under a key of its own: "Supplies" holds choices from when they started open.</summary>
         void BuildSupplies()
         {
             supplies.Clear();
@@ -220,9 +220,9 @@ namespace Lemrov.Unity.UI
                     if (it.ShopPrice <= 0 || it.ShopSkill != skill.Id || it.Equip != null) continue;
                     if (sec == null)
                     {
-                        sec = MakeSection(skill.Id, "Supplies", Art.Skill(skill.Id), skill.Name, "Bought here, sent to your bank, used up as you work", true);
+                        sec = MakeSection(skill.Id, "SuppliesOpened", Art.Skill(skill.Id), skill.Name, "Bought here, sent to your bank, used up as you work", false);
                         sec.Body.AddToClassList("shop-supply-grid");
-                        supplySections[skill.Id] = sec.Root;
+                        supplySections[skill.Id] = sec;
                     }
                     supplies.Add(SupplyOffer(sec, it, animals.Contains(it.Id))); // animals come one at a time
                 }
@@ -273,9 +273,11 @@ namespace Lemrov.Unity.UI
         /// <summary>Scroll the Supplies tab to <see cref="supplyJump"/>'s section, retried each frame until laid out.</summary>
         void ApplySupplyJump()
         {
-            VisualElement root;
+            Section sec;
             if (supplyJump == null || view != ShopView.Supplies) return;
-            if (!supplySections.TryGetValue(supplyJump, out root) || supplyScroll.ScrollToChild(root)) supplyJump = null;
+            if (!supplySections.TryGetValue(supplyJump, out sec)) { supplyJump = null; return; }
+            if (sec.Root.ClassListContains("open") && !(sec.Body.layout.height > 0)) return; // just opened: not laid out yet
+            if (supplyScroll.ScrollToChild(sec.Root)) supplyJump = null;
         }
 
         void RefreshSupplies() { RefreshSupplyOffers(supplies, ref suppliesStamp); }

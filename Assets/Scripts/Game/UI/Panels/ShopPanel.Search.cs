@@ -84,7 +84,7 @@ namespace Lemrov.Unity.UI
                 Ui.Show(sup.Card.Root, hit);
                 if (hit) shown.Add(sup.Item.ShopSkill);
             }
-            foreach (var kv in supplySections) Ui.Show(kv.Value, shown.Contains(kv.Key));
+            foreach (var kv in supplySections) Ui.Show(kv.Value.Root, shown.Contains(kv.Key));
         }
 
         /// <summary>Hides the chips of skills with no match, and picks the first match when the picked skill has none.
