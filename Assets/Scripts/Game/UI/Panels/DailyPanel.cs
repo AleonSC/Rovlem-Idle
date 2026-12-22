@@ -10,15 +10,18 @@ namespace Lemrov.Unity.UI
     /// Daily tasks page (sidebar → Activity): a banner head with the time until new tasks under it, then today's three tasks as dim banner cards (well icon, bar, progress and reward; Claim is a ribbon once
     /// ready, a dim button until then, "Done" once claimed), then the bonus for finishing all three.
     /// Rules are in <see cref="Dailies"/>. With Settings.LivingBackdrops on, the adventurers' guild hall in living light
-    /// shows behind it (Tools/ArtGen living_daily.py, "daily_living_&lt;look&gt;", upright in portrait), the cards on its
-    /// notice board; otherwise the page is plain.
+    /// shows behind it (Tools/ArtGen living_daily.py, "daily_living_&lt;look&gt;", upright in portrait) and the tasks are
+    /// parchments pinned to its notice board (Styles/cosmetics.uss ".daily-living"; <see cref="PlaceNotes"/>): no button
+    /// until a task is ready, a DONE stamp once claimed, the bonus on a plank with a wax seal per task claimed. Otherwise
+    /// the page is plain.
     /// </summary>
     public sealed class DailyPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly Label resetText, bonusText;
-        readonly VisualElement list;
+        readonly Label resetText, bonusText, bonusPay;
+        readonly VisualElement list, body, seals, bonusRibbon;
+        readonly Carousel scroll;
         readonly Button bonusBtn;
         readonly List<Row> rows = new List<Row>();
         int builtDay = -2;
@@ -28,6 +31,18 @@ namespace Lemrov.Unity.UI
         readonly VisualElement hall, hallWide, hallTall;
         LivingLooks wideLooks, tallLooks;
         bool portrait, wideTried, tallTried;
+        /// <summary>The guild hall is showing, so the cards are notices on its board; side by side when they fit.</summary>
+        bool living, columns;
+        /// <summary>The free cork in the scenes (Tools/ArtGen living_daily.py WIDE and TALL), scene px: the wide one from
+        /// under its painted notices, the tall one's top is the page's.</summary>
+        static readonly Rect CorkWide = new Rect(74, 53, 333, 153), CorkTall = new Rect(12, 0, 120, 156);
+        /// <summary>UI px three notices side by side need, their bonus plank included (cosmetics.uss .daily-columns), and
+        /// the widest a stacked one gets.</summary>
+        const float ColumnsWidth = 930f, ColumnsHeight = 400f, StripMax = 560f;
+        float bodyWidth = -1f, bodyTop = -1f;
+        /// <summary>The paper's tint at each look (DayLight.Night .. Dusk): only a little, so it stays easy to read.</summary>
+        static readonly Color[] PaperTint = { new Color(0.92f, 0.9f, 0.89f), new Color(0.98f, 0.95f, 0.93f), Color.white, new Color(1f, 0.94f, 0.88f) };
+        Color paper = Color.white;
 
         sealed class Row
         {
@@ -35,7 +50,7 @@ namespace Lemrov.Unity.UI
             public Bar Bar;
             public Label Progress, Reward, Missing;
             public Button Claim, Ribbon;
-            public VisualElement RibbonBox;
+            public VisualElement RibbonBox, Pay, Stamp;
         }
 
         public DailyPanel(Game game, Toasts toasts) : base("panel", "daily-panel")
@@ -56,8 +71,8 @@ namespace Lemrov.Unity.UI
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("daily"), 0, "Daily tasks"), "Daily tasks", out titleRow, out col));
             resetText = Ui.Text("", "dim", "small", "daily-reset");
             col.Add(resetText);
-            var scroll = new Carousel("panel-scroll");
-            var body = Ui.Div("daily-body");
+            scroll = new Carousel("panel-scroll");
+            body = Ui.Div("daily-body");
             scroll.Add(body);
             Root.Add(scroll);
 
@@ -66,10 +81,16 @@ namespace Lemrov.Unity.UI
 
             var bonus = Ui.Div("row", "daily-bonus");
             bonus.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "daily-bonus-icon"));
+            seals = Ui.Div("daily-seals");
+            bonus.Add(seals);
             bonusText = Ui.Text("", "daily-bonus-text");
             bonus.Add(bonusText);
             bonusBtn = Ui.Btn("Claim bonus", ClaimBonus, "btn-small", "daily-claim");
             bonus.Add(bonusBtn);
+            bonusPay = Ui.Text("", "daily-bonus-pay");
+            bonus.Add(bonusPay);
+            bonusRibbon = Banner.Ribbon(Ui.Btn("CLAIM", ClaimBonus, "btn-primary"), "daily-ribbon");
+            bonus.Add(bonusRibbon);
             body.Add(bonus);
         }
 
@@ -87,12 +108,71 @@ namespace Lemrov.Unity.UI
             var looks = portrait ? tallLooks : wideLooks;
             on = on && looks != null;
             Ui.Show(hall, on);
-            Root.EnableInClassList("daily-living", on);
+            if (on != living)
+            {
+                living = on;
+                Root.EnableInClassList("daily-living", on);
+                if (!on) UnplaceNotes();
+                stamp = 0;
+                nextCheck = 0;
+            }
             if (!on) return;
             Ui.Show(hallWide, !portrait);
             Ui.Show(hallTall, portrait);
             try { looks.Tick(Time.unscaledDeltaTime); }
             catch (Exception e) { UiRoot.Report(e); }
+            PlaceNotes();
+            TintPaper();
+        }
+
+        /// <summary>Keeps the notices inside the board as the scene draws it (USS cover, bottom-aligned): side by side
+        /// when the cork has room, else stacked, centred between the page's head and the board's foot. Checked per frame,
+        /// restyled only on a change.</summary>
+        void PlaceNotes()
+        {
+            float s, ox, oy;
+            var cork = portrait ? CorkTall : CorkWide;
+            if (!SceneKit.Fit(portrait ? hallTall : hallWide, portrait ? 144 : 480, portrait ? 256 : 270, out s, out ox, out oy)) return;
+            float foot = oy + cork.yMax * s, room = cork.width * s;
+            bool side = !portrait && room >= ColumnsWidth && cork.height * s >= ColumnsHeight;
+            if (side != columns)
+            {
+                columns = side;
+                Root.EnableInClassList("daily-columns", side);
+            }
+            float width = Mathf.Round(side ? ColumnsWidth : Mathf.Min(room - 16f, StripMax));
+            if (width != bodyWidth) { bodyWidth = width; body.style.width = width; }
+
+            float height = body.layout.height;
+            if (float.IsNaN(height) || height <= 0) return; // not laid out yet
+            float listTop = scroll.worldBound.yMin - hall.worldBound.yMin;
+            float from = portrait ? listTop : Mathf.Max(listTop, oy + cork.yMin * s);
+            float top = Mathf.Round(from - listTop + Mathf.Max(0f, (foot - from - height) / 2f));
+            if (Mathf.Abs(top - bodyTop) < 1.5f) return;
+            bodyTop = top;
+            body.style.marginTop = top;
+        }
+
+        /// <summary>Back to the plain page: its USS sizes, untinted cards.</summary>
+        void UnplaceNotes()
+        {
+            columns = false;
+            Root.EnableInClassList("daily-columns", false);
+            bodyWidth = bodyTop = -1f;
+            body.style.width = StyleKeyword.Null;
+            body.style.marginTop = StyleKeyword.Null;
+        }
+
+        /// <summary>The papers take a little of the hour's light, like the scene.</summary>
+        void TintPaper()
+        {
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
+            var c = Color.Lerp(PaperTint[a], PaperTint[b], Mathf.Round(t * 16f) / 16f);
+            if (c == paper) return;
+            paper = c;
+            foreach (var r in rows) r.Root.style.unityBackgroundImageTintColor = c;
         }
 
         public override void Refresh()
@@ -116,12 +196,16 @@ namespace Lemrov.Unity.UI
             builtDay = game.State.Daily.Day;
             list.Clear();
             rows.Clear();
+            seals.Clear();
             var c = game.Content;
             for (int i = 0; i < game.State.Daily.Tasks.Count; i++)
             {
                 var t = game.State.Daily.Tasks[i];
                 int index = i;
                 var r = new Row { Root = Banner.Card("daily-task", "dim") };
+                r.Root.style.unityBackgroundImageTintColor = paper;
+                r.Root.EnableInClassList("daily-task-mid", i == 1); // hangs a little lower, side by side
+                r.Root.Add(Art.Sprite(Art.Load("Ui", "note_pin_" + i % 3), 0, "", "daily-pin"));
                 var tex = t.Kind == DailyKind.Kill ? Art.Monster(t.TargetId)
                     : t.Kind == DailyKind.Sell ? Art.Item(ItemIds.Coins)
                     : t.Kind == DailyKind.Train ? Art.Skill(t.SkillId) : Art.Item(t.TargetId);
@@ -149,6 +233,15 @@ namespace Lemrov.Unity.UI
                 r.Claim = Ui.Btn("Claim", null, "btn-secondary", "btn-small", "daily-claim");
                 r.Claim.SetEnabled(false);
                 r.Root.Add(r.Claim);
+                // On the board: the pay until it is ready, and the DONE stamp once claimed.
+                r.Pay = Ui.Div("daily-pay");
+                r.Pay.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "daily-pay-icon"));
+                r.Pay.Add(Ui.Text("+" + Format.Compact(t.RewardCoins), "daily-pay-text"));
+                r.Root.Add(r.Pay);
+                r.Stamp = Ui.Text("DONE", "daily-stamp");
+                r.Stamp.pickingMode = PickingMode.Ignore;
+                r.Root.Add(r.Stamp);
+                seals.Add(Ui.Div("daily-seal"));
                 rows.Add(r);
                 list.Add(r.Root);
             }
@@ -171,7 +264,11 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(r.Reward, "  ·  " + (t.Claimed ? "claimed " : "+") + Format.Compact(t.RewardCoins) + " coins");
                 bool ready = done && !t.Claimed;
                 Ui.Show(r.RibbonBox, ready);
-                Ui.Show(r.Claim, !ready);
+                Ui.Show(r.Claim, !ready && !living);
+                Ui.Show(r.Pay, living && !done);
+                Ui.Show(r.Reward, !living || done);
+                Ui.Show(r.Stamp, living && t.Claimed);
+                seals[i].EnableInClassList("on", t.Claimed);
                 Ui.SetText(r.Claim, t.Claimed ? "Done" : "Claim");
                 r.Claim.EnableInClassList("done", t.Claimed);
                 string missing = Dailies.MissingMaterials(game, t);
@@ -182,11 +279,14 @@ namespace Lemrov.Unity.UI
             }
 
             bool can = Dailies.CanClaimBonus(st);
-            Ui.SetText(bonusText, d.BonusClaimed ? "Bonus claimed. See you tomorrow!" : "Finish all " + d.Tasks.Count + " for a bonus of " + Format.Compact(Dailies.BonusFor(game)) + " coins");
+            Ui.SetText(bonusText, d.BonusClaimed ? "Bonus claimed. See you tomorrow!" : living && can ? "All " + d.Tasks.Count + " done" : "Finish all " + d.Tasks.Count + (living ? " for a bonus" : " for a bonus of " + Format.Compact(Dailies.BonusFor(game)) + " coins"));
+            Ui.SetText(bonusPay, "+" + Format.Compact(Dailies.BonusFor(game)) + " coins");
+            Ui.Show(bonusPay, living && !d.BonusClaimed);
+            Ui.Show(bonusRibbon, living && can);
             bonusBtn.SetEnabled(can);
             bonusBtn.EnableInClassList("btn-primary", can);
             bonusBtn.EnableInClassList("btn-secondary", !can);
-            Ui.Show(bonusBtn, !d.BonusClaimed);
+            Ui.Show(bonusBtn, !living && !d.BonusClaimed);
         }
 
         void Claim(int index)
