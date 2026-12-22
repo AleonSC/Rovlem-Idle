@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Workers and foremen get the floating hands too
+- Decision: the hired workers, the foreman and the First Mate lose their arms for the player's big floating hands, bare. Townsfolk keep their look.
+- Why: not given ("rework the foremen and workers to have the same type of hands"). Replaces "workers keep their look for now" in the floating hands entry below.
+
 ## 2026-12-22: Thieving's scene is a living strip (mockups/thieving-strip)
 - Decision: build the mockup: ten living places shared by the 25 jobs, a motion for each kind of job (creep, pick, pry, spin), and a loot sack. Every break-in and heist gets its own front. It is as close up as Woodcutting, Farming and Fishing (entry below), not at the mockup's 2x.
 - Why: the owner asked for "a living plot strip for thieving", then approved the mockup ("Build it in game").

@@ -54,7 +54,7 @@ def pose(player_pose, i, bob=0, who="player", metal=None, idle=False, steel=None
         hx, hy, deg = IDLE_HAND if idle else HAND[i]
         hy += k + b
         sx, sy = 0.36, 0.60 + k + b
-        arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
+        arms.arm(c, [(sx, sy), (hx, hy)], skin)
         a = math.radians(deg)
         ca, sa = math.cos(a), math.sin(a)
         px, py = sa, ca
@@ -64,5 +64,5 @@ def pose(player_pose, i, bob=0, who="player", metal=None, idle=False, steel=None
         pts = [(gx, gy), (gx + ca * 0.08 - px * 0.03, gy - sa * 0.08 - py * 0.03), (tx, ty), (tx + px * 0.07, ty + py * 0.07)]
         c.line(pts, shade(steel, 0.7), 0.04)
         c.line(pts, steel, 0.022)
-        arms.hand(c, hx, hy, skin, cloth)
+        arms.hand(c, hx, hy, skin)
     return draw
