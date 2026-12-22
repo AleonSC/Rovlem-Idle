@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lemrov title screen</title><meta name="claude:search" content="Interactive mockup of the Lemrov title screen and loading screen. Switch between today and new, dawn to night, desktop and phone; pick adventurers and replay the loading screen. Pixel art with a gold wordmark, wooden name planks and a firelit castle gate.">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lemrov title screen</title><meta name="claude:search" content="Interactive mockup of the Lemrov title screen and loading screen. Switch between today and new, dawn to night, desktop and phone; pick adventurers and replay the loading screen. Pixel art with a gold wordmark, wooden name planks and the city's gate seen from the road.">
 <link rel="stylesheet" href="menu.css">
 <style>
 html,body{height:100%;background:#060504;color:#efe3cc;font-family:Inter,system-ui,sans-serif}
@@ -15,7 +15,7 @@ main{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:0
 <div id="dev"><button data-v="0" class="on">Desktop</button><button data-v="1">Phone</button></div>
 <div><button id="again">Play the loading screen</button></div></nav>
 <main><div id="fit"><div id="r"></div></div></main>
-<script src="assets.js"></script><script src="scene.js"></script><script src="keep.js"></script><script src="menu.js"></script>
+<script src="assets.js"></script><script src="scene.js"></script><script src="city.js"></script><script src="menu.js"></script>
 <script>
 const O = { ver: 1, hour: 3, dev: innerWidth < 700 ? 1 : 0 }, $i = i => document.getElementById(i); let M, last = 0;
 const fit = () => { const w = O.dev ? 480 : 1600, h = O.dev ? 1040 : 900, nav = document.querySelector('nav').offsetHeight, s = Math.min((innerWidth - 32) / w, Math.max(O.dev ? 560 : 200, innerHeight - nav - 18) / h); $i('fit').style.width = w * s + 'px'; $i('fit').style.height = h * s + 'px'; $i('r').style.transform = `scale(${s})`; };

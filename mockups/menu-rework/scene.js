@@ -80,7 +80,7 @@ function drawToday(c, place, look, t) {
 function disc(g, x, y, r, look, halo) {
   const [a, b, c] = ORBC[look], R = r * 6;
   for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
-    const d = Math.hypot(i, j); if (d <= r + .3) { if (look == 0 && Math.hypot(i - 2.4, j + 1.4) < r - .2) continue; g.fillStyle = `rgb(${a},${b},${c})`; g.fillRect(x + i, y + j, 1, 1); continue; }
+    const d = Math.hypot(i, j); if (d > R) continue; if (d <= r + .3) { if (look == 0 && Math.hypot(i - 2.4, j + 1.4) < r - .2) continue; g.fillStyle = `rgb(${a},${b},${c})`; g.fillRect(x + i, y + j, 1, 1); continue; }
     const k = (1 - d / R) ** 2 * halo * 5, n = Math.floor(k + bay(x + i, y + j)); if (n > 0) { g.fillStyle = `rgba(${a},${b},${c},${n * .16})`; g.fillRect(x + i, y + j, 1, 1); }
   }
 }

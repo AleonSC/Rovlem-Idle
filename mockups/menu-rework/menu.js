@@ -24,8 +24,8 @@ function Menu(root, o) {
       : `<div class="load"><div class="em px" style="background-image:url(${ART.embers})"></div>${word()}<div class="bar"><i></i></div></div>`);
   const $ = q => root.querySelector(q), bg = $('canvas.bg'), man = $('.man'), slots = $('.slots'), load = $('.load');
   const scene = N && new Scene(bg, ph ? { shift: 0, feet: 17, heroX: 48, left: 0, phone: true } : { shift: -8, feet: 15, heroX: 133, left: .40 });
-  const keep = N && new Keep($('.load canvas'), ph ? { floor: .80, brazier: 66, pillar: 80, cap: 0, gate: 58, arch: 52, bands: [96, 232], spread: .34, reach: 88 }
-    : { floor: .80, brazier: 86, pillar: 86, cap: 14, gate: 62, arch: 12, bands: [44, 122], spread: .8, reach: 70, banner: 128, bannerY: 20, bannerH: 78 });
+  const city = N && new City($('.load canvas'), ph ? { floor: 282, horizon: 128, wall: 156, house: 136, arch: 160, rise: 34, gate: 50, tower: 60, tr: 22, crown: 116, cone: 38, bands: [226, 262], ring: 240, grate: 178, crest: 0, castle: 92, roofs: [[52, 16, 24, 'gable'], [70, 14, 30, 'spire']], slits: [[-11, 152, 9], [-11, 196, 9]], bushes: [[78, 7]], spread: .5, brazier: 65, reach: 74, rise2: 150, guard: 40, guardY: 12, orb: [.76, 60] }
+    : { floor: 150, horizon: 66, wall: 88, house: 48, arch: 60, rise: 28, gate: 62, tower: 74, tr: 25, crown: 46, cone: 32, bands: [80, 124], ring: 110, grate: 76, crest: 0, castle: 27, roofs: [[122, 18, 12, 'gable'], [139, 16, 20, 'spire'], [155, 20, 14, 'gable']], slits: [], banner: 68, bannerH: 42, ivy: 46, bushes: [[122, 7], [148, 9]], spread: 1.5, brazier: 80, reach: 58, rise2: 110, guard: 106, guardY: 9, orb: [.88, 26] });
   let strips = [];
   function build() {
     slots.innerHTML = ''; strips = [];
@@ -56,7 +56,7 @@ function Menu(root, o) {
     load.style.display = t < 0 || t >= LOAD ? 'none' : ''; if (t < 0 || t >= LOAD) return;
     load.querySelectorAll('.gly img').forEach((g, i) => { const k = clamp((t - .25 - .1 * i) / .45); g.style.opacity = k; g.style.transform = `translateY(${(1 - back(k)) * -40}px)`; });
     const bar = clamp((t - .9) / 1.5), n = N ? 24 : 12, w = Math.floor(bar * n) / n * 100; $('.bar').style.opacity = clamp((t - .8) / .2); $('.bar .f,.bar i').style.width = w + '%';
-    if (N) { const h = $('.hd'); h.style.left = w + '%'; h.style.opacity = w > 0 && w < 100 ? 1 : 0; keep.draw(now); }
+    if (N) { const h = $('.hd'); h.style.left = w + '%'; h.style.opacity = w > 0 && w < 100 ? 1 : 0; city.draw(now, S.look); }
     load.style.opacity = 1 - clamp((t - (LOAD - .4)) / .4);
   }
   function tick(t) {

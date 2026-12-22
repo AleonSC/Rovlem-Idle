@@ -68,8 +68,8 @@ for c in ("clouds_light", "clouds_shade"):
 for i in range(7):
     add("glyph%d" % i, op("Ui/title_glyph_%d" % i))
 for n, p in dict(plank="Ui/plank_wood", tail="Ui/ribbon_tail", trash="Ui/icon_trash", close="Ui/icon_close", embers="Backgrounds/bg_embers",
-                 wall="Backgrounds/bg_keep_wall", woodcutting="Skills/woodcutting", smithing="Skills/smithing", fishing="Skills/fishing",
-                 p_knight="Outfits/knight/Characters/player_axe", p_hooded="Outfits/hooded/Characters/player", p_ranger="Outfits/ranger/Characters/player_bow",
+                 woodcutting="Skills/woodcutting", smithing="Skills/smithing", fishing="Skills/fishing",
+                 guard="Anim/npc_guard_idle", p_knight="Outfits/knight/Characters/player_axe", p_hooded="Outfits/hooded/Characters/player", p_ranger="Outfits/ranger/Characters/player_bow",
                  chop="Outfits/knight/Anim/player_chop_duskite", smith="Outfits/hooded/Anim/player_smith_strip_steel", cast="Outfits/ranger/Anim/player_cast_strip_bronze").items():
     add(n, op(p), "PNG")
 for n in ["tree_royal_oak_" + k for k in ("tall", "shake0", "shake1", "shake2", "shake3", "shake4", "fell", "stump", "grow", "burst")] \
