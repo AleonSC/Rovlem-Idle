@@ -43,7 +43,7 @@ namespace Lemrov.Unity.UI
     /// are "&lt;spot&gt;_work", and the catch ("_find") flies into a creel by the worker that fills over five ("_creel").
     ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): everyone at 2x, evenly
-    /// spread, and a plate under each with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
+    /// spread, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -126,7 +126,7 @@ namespace Lemrov.Unity.UI
         readonly FarmStripSky strip;
         readonly Label caption;
         readonly MineStrip mine; // Mining's mine behind (null for every other skill)
-        /// <summary>Everyone at 2x with their swing on a plate (Farming's chores, Woodcutting, Mining), not a thin bar at their feet.</summary>
+        /// <summary>Everyone at 2x, each hired worker's swing on a plate (Farming's chores, Woodcutting, Fishing, Mining), not a thin bar at their feet.</summary>
         bool Plates { get { return strip != null || mine != null; } }
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
         Clip creelClip; // the shown spot's creel with 0-5 fish in it (null: no creel)
