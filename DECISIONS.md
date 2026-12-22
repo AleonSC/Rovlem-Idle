@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Achievements, pets and proficiency milestones are announced once
+- Decision: no "Achievement" or "Pet found" banner over the skill scene. Achievements keep the plaque at the bottom; pets keep the full-screen moment (or the toast with it off). The scene banner (2026-12-21) now only shows proficiency milestones, and a milestone is a toast only when that scene isn't on screen.
+- Why: the owner noticed achievements popping up twice in two different ways, then chose to remove the pet banner and to show milestones once too.
+
 ## 2026-12-22: Crafting's cat is solid and livelier, its rug redrawn
 - Decision: the workshop cat must not be see-through, must look better as it moves and walk a little faster; the red rug on the floor is redrawn. Built as a grey tabby on its own solid layer, walking 14 px a second instead of 9, with a patterned, fringed rug; the scene above the recipes matches.
 - Why: the owner: the cat "is semi transparent", "needs to look better during its animations and it needs to walk a little faster", and the red carpet "looks bad".

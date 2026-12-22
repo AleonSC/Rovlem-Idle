@@ -41,12 +41,16 @@ namespace Lemrov.Unity.UI
             toasts.Show(GearSets.Name(game.Content, key) + " gear: " + GearWindow.MissingText(game, missing), "toast-danger", null, Art.Skill("gear"));
         }
 
+        /// <summary>A milestone shows once: as a banner over the skill's scene when you're looking at it, else as a toast.</summary>
         void OnProficiencyLevelUp(string skillId, string nodeId, int level)
         {
-            if (game.IsSimulating) return;
+            if (game.IsSimulating || !Proficiency.WorthAnnouncing(level)) return;
+            var page = shown as SkillPanel;
+            Panel open;
+            bool looking = page != null && panels.TryGetValue(skillId, out open) && open == shown;
+            if (looking && System.Array.IndexOf(Proficiency.Milestones, level) >= 0 && page.ShowMilestone(nodeId, level)) return;
             var node = game.Content.Node(skillId, nodeId);
-            if (Proficiency.WorthAnnouncing(level))
-                toasts.Show((node != null ? node.Name : nodeId) + " proficiency " + level, "toast-proficiency", Theme.Skill(skillId));
+            toasts.Show((node != null ? node.Name : nodeId) + " proficiency " + level, "toast-proficiency", Theme.Skill(skillId));
         }
 
         /// <summary>A combat style's proficiency: a toast for each ability it unlocks and each rotation slot it opens.</summary>

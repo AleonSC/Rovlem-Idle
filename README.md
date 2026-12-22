@@ -753,7 +753,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Total level and proficiency milestones.
   - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
-    announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
+    announced once, by the plaque (`AchievementFx`) or the welcome-back window. The panel's "Next up" shows the closest ones.
 - **Daily tasks** (`Core/Daily/Dailies.cs`, sidebar → Activity → `DailyPanel`; the entry reads "2 ready" and, in portrait, the More tab carries the count): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
@@ -1198,11 +1198,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses over the shoulder. The fist and the basket are drawn empty: what's picked is in the
     plant's own clips (above).
-  - Pet and achievements (`WorkScene.SyncPet` / `Announce`): once the skill's pet is found it sits left of the player
+  - Pet and proficiency (`WorkScene.SyncPet` / `ShowMilestone`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
-    and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
+    and now and then on its own; hover it for its card. Reaching a proficiency milestone
     shows a banner across the top of the scene (`.scene-banner`, banner kit: framed icon, "◆ HEADING ◆", the name on a
-    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up.
+    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up. When
+    the scene isn't on screen the milestone is a toast instead (`GameScreen.OnProficiencyLevelUp`), never both. Pets and
+    achievements don't: `RareFindFx` (or a toast) and `AchievementFx`'s plaque already announce them.
   - Tool heads show the best tool tier bought (Cartography: the worn spyglass, `SkillBoosts.ToolMaterial`). Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
