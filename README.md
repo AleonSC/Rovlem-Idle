@@ -1079,7 +1079,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
     (`PenField.Shown`), a paddock per slot on Farming's strip (`FarmStripSky.ShowLand` "farmstrip_pen_<pen>", `art/pen_strip.py`).
     An animal plays its own strip of moves (`Art/PenStrip/<animal>`, stand, walk, eat, sleep, sad: `MOVES` there and `ActFrom` here
-    must match; `<animal>_dirt` is the mud on it, frame for frame). Tending shows you beside it with a Feed (grain from a pail),
+    must match; `<animal>_dirt` is the mud on it, frame for frame). The title screen shows the one you tend in its pen (`MenuScene`). Tending shows you beside it with a Feed (grain from a pail),
     Play (feather wand) or Groom (brush) clip (`player_feed` / `_play` / `_groom`, anim.py `CARE_VERBS`). A click on a paddock tends
     its lowest need, speeds up the one you're tending or opens an empty slot's Choose popup.
     Sailing: a dock chore shows the job on the quay (`art/sailing.py` `DOCK_CHORES`, clips as a farm chore's); a
