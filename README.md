@@ -1081,6 +1081,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     over to swing the hoe, and farmhands stand at their own plots (on phones, behind them). You and the plots are at 3x, farmhands at 2x (phones: plots at 2x so five fit). The farm behind is `FarmStripSky.cs`
     (art `art/farm_strip.py`): sky, stars, sun, moon and drifting clouds from `Art/FarmStrip` on the day/night clock, the lit land
     cross-faded by `LivingLooks` ("farmstrip"; shown whatever the Living light backdrops setting is).
+    Husbandry's barn chores: strip mode too, each its own place (`art/barn_strip.py`, "farmstrip_<chore>"). `art/barn_poses.py`: the worker's motion with what they
+    hold (`player_<chore>_strip`, 64 px frames so a tool has room to swing) and `<chore>_job`, a job of five goes on one sheet (`WorkScene.JobFrame`: 40 frames a go,
+    the first 24 with the hands, the rest by the clock with the go done), 90 x 48 px from 8 units into the worker's frame. `_burst` is a click's puff. The title screen
+    shows the same (`MenuScene.job`); `_idle`, `_hit` and `player_tend` are the fallback.
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
     (`PenField.Shown`), a paddock per slot on Farming's strip (`FarmStripSky.ShowLand` "farmstrip_pen_<pen>", `art/pen_strip.py`).
     An animal plays its own strip of moves (`Art/PenStrip/<animal>`, stand, walk, eat, sleep, sad: `MOVES` there and `ActFrom` here

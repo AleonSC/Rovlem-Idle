@@ -254,9 +254,9 @@ def ground(k):
     return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
-def _light(near, pen, look):
+def light(near, spec, look):
     """An unlit place (RGBA, the sky see-through) lit for the look: the low sun or moon, its lamps and windows."""
-    _, _, _, lamps, windows = PLACES[pen]
+    _, _, _, lamps, windows = spec
     _, amb, (sx, sc, strength), on = fs.LOOKS[look]
     px = np.asarray(near).astype(np.float64)
     light = np.array(amb) + np.array(sc) * strength * np.clip(1 - fs._dist(sx, 26, 1.6) / 420, 0, 1)[..., None]
@@ -284,22 +284,28 @@ def _place(pen, land, grass, t):
     return near
 
 
+def loops(land_id, spec, nears):
+    """Spec name -> its BackdropFx loops for one place: its unlit frames (nears) in every look."""
+    out = {}
+    for look in fs.LOOKS:
+        frames = [light(n, spec, look) for n in nears]
+        a = np.stack([np.asarray(f) for f in frames])
+        moving = (a.max(axis=0) != a.min(axis=0)).any(axis=2)
+        still = a[0].copy()
+        still[a[..., 3].min(axis=0) == 0] = 0  # where the sky ever shows through, only the loops draw
+        name = "%s_%s" % (land_id, look)
+        made = [(name, 0, 0, FPS, [Image.fromarray(still, "RGBA")])]
+        made += [("%s_%d" % (name, i), b[0], b[1], FPS, [f.crop(b) for f in frames]) for i, b in enumerate(fc._boxes(moving))]
+        out["%s_living_%s" % (land_id, look)] = {"scene_w": W, "scene_h": H, "loops": made}
+    return out
+
+
 def fx():
     """Spec name -> its BackdropFx loops, as farm_chores.fx()."""
     out = {}
-    for pen, (_, (seed, phase), tint, _, _) in PLACES.items():
-        land, grass = fs.land(seed, phase, 5000), ground(tint)  # 5000: the farm's own buildings stay out of sight
-        nears = [_place(pen, land, grass, i / N) for i in range(N)]
-        for look in fs.LOOKS:
-            frames = [_light(n, pen, look) for n in nears]
-            a = np.stack([np.asarray(f) for f in frames])
-            moving = (a.max(axis=0) != a.min(axis=0)).any(axis=2)
-            still = a[0].copy()
-            still[a[..., 3].min(axis=0) == 0] = 0  # where the sky ever shows through, only the loops draw
-            name = "farmstrip_pen_%s_%s" % (pen, look)
-            loops = [(name, 0, 0, FPS, [Image.fromarray(still, "RGBA")])]
-            loops += [("%s_%d" % (name, i), b[0], b[1], FPS, [f.crop(b) for f in frames]) for i, b in enumerate(fc._boxes(moving))]
-            out["farmstrip_pen_%s_living_%s" % (pen, look)] = {"scene_w": W, "scene_h": H, "loops": loops}
+    for pen, spec in PLACES.items():
+        land, grass = fs.land(*spec[1], 5000), ground(spec[2])  # 5000: the farm's own buildings stay out of sight
+        out.update(loops("farmstrip_pen_" + pen, spec, [_place(pen, land, grass, i / N) for i in range(N)]))
     return out
 
 

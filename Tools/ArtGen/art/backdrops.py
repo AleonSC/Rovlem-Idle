@@ -38,6 +38,7 @@ from . import mine_strip
 from . import fish_strip
 from . import thief_strip
 from . import forage_strip
+from . import barn_strip
 from . import pen_strip
 from . import wood_strip
 from . import forage_scenes
@@ -289,7 +290,8 @@ def backdrops():
     # Foraging's (a place per plant), Thieving's (ten places its jobs share) and Husbandry's (a place per pen, PenScene.cs)
     for made in jobs.run([(pen_strip.fx,)] + [(m.fx, (one,)) for m, ids in (
             (farm_chores, farm_chores.PLACES), (wood_strip, wood_strip.TREES), (fish_strip, fish_strip.SPOTS),
-            (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES)) for one in ids]):
+            (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES),
+            (barn_strip, barn_strip.PLACES)) for one in ids]):
         style_fx.update(made)
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")

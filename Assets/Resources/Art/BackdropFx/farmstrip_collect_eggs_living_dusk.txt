@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_collect_eggs_living_dusk.
+scene 960 72
+loop farmstrip_collect_eggs_dusk 0 0 12 1 1
+loop farmstrip_collect_eggs_dusk_0 283 43 12 24 24
+loop farmstrip_collect_eggs_dusk_1 331 45 12 24 24
+loop farmstrip_collect_eggs_dusk_2 357 27 12 24 24
+loop farmstrip_collect_eggs_dusk_3 372 27 12 24 24
+loop farmstrip_collect_eggs_dusk_4 427 27 12 24 24
+loop farmstrip_collect_eggs_dusk_5 446 27 12 24 24
+loop farmstrip_collect_eggs_dusk_6 461 27 12 24 24
+loop farmstrip_collect_eggs_dusk_7 475 43 12 24 24
+loop farmstrip_collect_eggs_dusk_8 523 22 12 24 24
+loop farmstrip_collect_eggs_dusk_9 571 43 12 24 24
+loop farmstrip_collect_eggs_dusk_10 587 27 12 24 24
+loop farmstrip_collect_eggs_dusk_11 602 27 12 24 24
+loop farmstrip_collect_eggs_dusk_12 617 27 12 24 24
+loop farmstrip_collect_eggs_dusk_13 667 43 12 24 24

@@ -1,0 +1,9 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_carry_hay_living_night.
+scene 960 72
+loop farmstrip_carry_hay_night 0 0 12 1 1
+loop farmstrip_carry_hay_night_0 284 16 12 24 24
+loop farmstrip_carry_hay_night_1 351 20 12 24 24
+loop farmstrip_carry_hay_night_2 417 23 12 24 24
+loop farmstrip_carry_hay_night_3 483 17 12 24 24
+loop farmstrip_carry_hay_night_4 549 20 12 24 24
+loop farmstrip_carry_hay_night_5 615 23 12 24 24
