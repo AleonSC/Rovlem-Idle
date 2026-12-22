@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: No coin counter in the shop
+- Decision: the shop's header loses its coin counter; the top bar's stays.
+- Why: "its at the top of the game window now".
+
+## 2026-12-22: Cosmetics tab and a search box in the shop
+- Decision: the shop gets a Cosmetics tab with every cosmetic that has to be bought, and a search bar at its top right. Only the shop sells them; Appearance equips.
+- Why: not given ("add a cosmetics tab to the shop and put all the current cosmetics from the appearance menu in there if they need to be bought").
+- Rejected: selling them in Appearance as well ("Shop only").
+
 ## 2026-12-22: Appearance is one window with Character and UI tabs
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).
@@ -52,6 +61,10 @@ Entry format:
 - Decision: build the mockup: a sleeve, cuff and hand on every arm, per-outfit hands (gauntlets, gloves, bone hands), arms and a gripping hand in the portrait, a trimmer tunic with longer legs and boots. The workers get the same arms and body, so the crew matches.
 - Why: the owner asked to "rework the player character designs", as with no weapon "the arms look really long and detatched", then approved the mockup ("Build it in game").
 - Rejected: fixing only the arms.
+
+## 2026-12-22: Picked quest can be closed
+- Decision: the picked quest's box beside the quest log has a close button, which leaves the right side empty again.
+- Why: not given ("make it so we can close quest description boxes").
 
 ## 2026-12-22: Quest log folds, no quest picked by default
 - Decision: the quest log folds from its title, and no quest is selected when the page opens, so the right side starts empty.

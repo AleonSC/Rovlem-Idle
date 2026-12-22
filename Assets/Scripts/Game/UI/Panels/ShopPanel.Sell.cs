@@ -6,7 +6,7 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The Sell tab (mockups/shop-sell, option A): a filter box and sort chips over a grid of item tiles; the picked
+    // The Sell tab (mockups/shop-sell, option A): sort chips over a grid of item tiles; the picked
     // tile's sell card (big portrait, have / each / all worth, amount field with −/+, a slider, quick picks, one red
     // SELL button and a lock toggle) at the right; under the grid in portrait, compacted (no slider, lock beside SELL); then a footer with what the unlocked items are worth and
     // "Sell all unlocked".
@@ -23,8 +23,6 @@ namespace Lemrov.Unity.UI
         enum SellSort { Found, Name, Worth, Count, Category }
         SellSort sellSort;
         VisualElement sellSortRow;
-        TextField sellFilter;
-        string sellFilterText = "";
         KeyedRows<SellTile> sellTiles;
         readonly List<ItemStack> sellStacks = new List<ItemStack>();
         readonly List<SellTile> liveTiles = new List<SellTile>();
@@ -47,18 +45,8 @@ namespace Lemrov.Unity.UI
             var body = Ui.Div("sell-body");
             var left = Ui.Div("sell-left");
 
-            // Tools: filter box (the bank's look) and sort chips.
+            // Tools: sort chips (the header's search box filters).
             var tools = Ui.Div("row", "sell-tools");
-            var searchBox = Ui.Div("bank-search", "sell-search");
-            sellFilter = new TextField { value = "" };
-            sellFilter.AddToClassList("bank-search-input");
-            sellFilter.textEdition.placeholder = "Filter items…";
-            sellFilter.textEdition.hidePlaceholderOnFocus = true;
-            searchBox.Add(sellFilter);
-            var glass = Art.Sprite(Art.Skill("magnifier"), 0, "Filter", "bank-search-icon");
-            glass.pickingMode = PickingMode.Ignore;
-            searchBox.Add(glass);
-            tools.Add(searchBox);
             sellSortRow = Ui.Div("chip-row", "bank-sort", "sell-sort");
             sellSortRow.Add(Ui.Text("Sort", "dim", "bank-sort-label", "sell-sort-label"));
             foreach (SellSort ss in Enum.GetValues(typeof(SellSort)))
@@ -252,6 +240,11 @@ namespace Lemrov.Unity.UI
 
         void MarkSellSort() { Ui.MarkSelected(sellSortRow, sellSort); }
 
+        static bool Sellable(ItemDef item, long count)
+        {
+            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && count > 0;
+        }
+
         /// <summary>Sellable stacks in the chosen order; ties keep first-found order so tiles don't jump.</summary>
         void SortedSellStacks()
         {
@@ -260,7 +253,7 @@ namespace Lemrov.Unity.UI
             foreach (var stack in game.State.Bank.Items)
             {
                 var item = c.Item(stack.ItemId);
-                if (item == null || item.Category == ItemCategory.Currency || item.SellValue <= 0 || stack.Count <= 0) continue;
+                if (!Sellable(item, stack.Count)) continue;
                 sellStacks.Add(stack);
             }
             if (sellSort == SellSort.Found) return;
@@ -285,7 +278,6 @@ namespace Lemrov.Unity.UI
             if (!sellDirty) return;
             sellDirty = false;
             SortedSellStacks();
-            string q = sellFilterText.Trim().ToLowerInvariant();
             sellTiles.Begin();
             liveTiles.Clear();
             int lockedKinds = 0, kinds = 0;
@@ -296,7 +288,7 @@ namespace Lemrov.Unity.UI
                 kinds++;
                 bool locked = game.State.LockedItems.Contains(item.Id);
                 if (locked) lockedKinds++;
-                if (q.Length > 0 && !item.Name.ToLowerInvariant().Contains(q)) continue;
+                if (!Hit(item.Name)) continue;
                 var t = sellTiles.Get(item.Id);
                 Ui.SetText(t.Count, Format.Compact(stack.Count));
                 Ui.SetText(t.Worth, Format.Compact(game.SellPrice(item.Id, stack.Count)) + "g");
@@ -318,8 +310,8 @@ namespace Lemrov.Unity.UI
             }
             else UpdateSellCard();
 
-            Ui.Show(sellEmpty, liveTiles.Count == 0);
-            Ui.SetText(sellEmpty, kinds == 0 ? "Nothing to sell yet. Gather something first." : "Nothing matches \"" + sellFilterText.Trim() + "\".");
+            Ui.Show(sellEmpty, kinds == 0 && query.Length == 0); // a search with no match: the note under the tabs
+            Ui.SetText(sellEmpty, "Nothing to sell yet. Gather something first.");
             Ui.SetText(sellWorth, Format.Whole(game.ValueOfSellAll()) + "g");
             Ui.SetText(sellSummary, kinds + (kinds == 1 ? " kind" : " kinds")
                 + (lockedKinds > 0 ? "  ·  " + lockedKinds + " locked (kept)" : "") + CoinBlessingNote());
@@ -403,11 +395,9 @@ namespace Lemrov.Unity.UI
             Ui.SetText(sellLockLabel, locked ? "Unlock" : "Lock so Sell all keeps it");
         }
 
-        /// <summary>Read the filter and the typed amount (digits only). Clamping waits for focus-out or Sell, so typing isn't fought.</summary>
+        /// <summary>Read the typed amount (digits only). Clamping waits for focus-out or Sell, so typing isn't fought.</summary>
         void PollSell()
         {
-            string f = sellFilter.value ?? "";
-            if (f != sellFilterText) { sellFilterText = f; sellDirty = true; }
             if (sellPick == null) return;
             string t = sellAmountField.value ?? "";
             if (t == sellLastText) return;

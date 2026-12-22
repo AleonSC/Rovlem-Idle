@@ -175,15 +175,14 @@
     -unity-background-image-tint-color: var(--panel-2);
 }
 
-/* Header: [icon frame, coins, gold rule ◆] [SHOP on a wooden plank] [◆ gold rule]; the plank stays centred. */
-/* The coins (GameScreen's twin counter) in a banner card: a big gold number. Not a button: no hover. */
-.shop-coin-slot { flex-shrink: 0; margin-left: 12px; padding: 8px 14px; flex-direction: row; align-items: center; }
-.shop-coin-slot .coin-box {
-    height: auto; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0);
-}
-.shop-coin-slot .coin-box:hover { scale: 1 1; }
-.shop-coin-slot .coin-box.pulse { scale: 1.06 1.06; }
-.shop-coin-slot .coin-text { margin-left: 8px; font-size: 22px; }
+/* Header: [icon frame, gold rule ◆] [SHOP on a wooden plank] [◆ gold rule, search]; the plank stays centred. */
+
+/* Search (ShopPanel.Search.cs): the bank's field at the header's right end; a line of its own under it in portrait. */
+.bank-search.shop-search { width: 220px; margin: 0; }
+.shop-search .bank-search-input:focus .unity-base-text-field__input, .shop-search .bank-search-input:focus .unity-text-field__input { border-color: var(--gold); }
+.shop-search-note { margin: 0 0 12px 0; flex-shrink: 0; -unity-text-align: middle-center; white-space: normal; }
+.shop-tab.no-match { opacity: 0.45; }
+.searching .shop-section > .shop-section-body, .searching .shop-group > .shop-group-body { display: flex; }
 
 /* Big tabs: wide square boxes (icon, name, second line, NEW tag at the right); selected = a banner card. */
 .shop-tabs { flex-direction: row; justify-content: center; margin: 0 0 12px 0; flex-shrink: 0; }
@@ -338,8 +337,6 @@
 .sell-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 12px; }
 .sell-left { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 16px; }
 .sell-tools { align-items: center; flex-shrink: 0; margin-bottom: 10px; }
-.sell-search { width: 220px; height: 32px; margin-right: 14px; }
-.sell-search .bank-search-icon { top: 8px; }
 .sell-grid { flex-direction: row; flex-wrap: wrap; align-content: flex-start; padding-bottom: 12px; }
 .sell-empty { margin-top: 12px; font-size: 13px; }
 
@@ -451,12 +448,11 @@
 /* Portrait: smaller header and tabs, two tiles a row, and sell rows in two lines (ShopPanel.PlaceSellButton: name,
    count, total and Sell on top; the counter fills a line of its own; ±50 is dropped so the rest fit). */
 .app.portrait .btn.tab.shop-tab { width: auto; flex-grow: 1; flex-basis: 0; }
-.portrait .shop-coin-slot { padding: 6px 10px; }
-.portrait .shop-coin-slot .coin-text { font-size: 18px; }
-.app.portrait .btn.tab.shop-tab { padding: 4px 8px; margin-right: 8px; min-height: 0; height: 42px; }
+.portrait .bank-search.shop-search { width: auto; flex-basis: auto; align-self: stretch; margin: 8px 0 0 0; }
+.app.portrait .btn.tab.shop-tab { justify-content: center; padding: 4px 6px; margin-right: 6px; min-height: 0; height: 42px; }
 .app.portrait .btn.tab.shop-tab.last { margin-right: 0; }
-.portrait .shop-tab-icon { width: 24px; height: 24px; margin-right: 8px; }
-.portrait .shop-tab-label { font-size: 14px; white-space: nowrap; }
+.portrait .shop-tab-icon { display: none; } /* four tabs: words only */
+.portrait .shop-tab-label { font-size: 13px; white-space: nowrap; }
 /* Portrait: the "NEW" tag sits on the tab's top-right corner so the tab stays one line tall. */
 .portrait .shop-tab > .shop-tab-new { position: absolute; top: -7px; right: 4px; margin-left: 0; }
 .portrait .shop-section { padding: 8px 10px; }
@@ -472,7 +468,6 @@
 .portrait .sell-body { flex-direction: column; margin-bottom: 8px; }
 .portrait .sell-left { margin-right: 0; }
 .portrait .sell-tools { flex-wrap: wrap; }
-.portrait .sell-search { width: 100%; margin: 0 0 6px 0; }
 .portrait .sell-tile { width: 31%; margin-right: 2%; }
 .portrait .sell-card { width: auto; margin-top: 8px; padding: 8px 10px; }
 .portrait .sell-card-body { flex-direction: row; flex-wrap: wrap; align-items: center; }
@@ -507,6 +502,16 @@
 .shop-section-body.shop-supply-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
 .shop-columns .shop-section-body.shop-supply-grid { flex-direction: row; }
 .portrait .shop-supply-grid > .buy-card { width: 48.4%; margin: 0 1.5% 10px 0; }
+
+/* Cosmetics (ShopPanel.Cosmetics.cs): buy cards with Appearance's live preview; the worn one has a gold edge and a tag. */
+.shop-cosmetic.equipped { border-color: var(--gold); }
+.shop-cosmetic .cosmetic-preview { height: 68px; padding: 6px; margin-top: 8px; }
+.shop-cosmetic .frame-swatch { width: 100px; height: 46px; padding: 8px; }
+.shop-cosmetic .frame-swatch-line { height: 4px; margin-bottom: 5px; }
+.shop-cosmetic .bg-swatch { width: 100%; height: 56px; border-radius: 0; }
+.shop-cosmetic .cursor-swatch { width: 40px; height: 40px; }
+.shop-cosmetic .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 8px; font-size: 11px; }
+.shop-cosmetic-tag { align-self: center; margin: 4px 0; }
 
 /* Landscape Upgrades: the groups are open columns side by side (ShopPanel.GroupColumn; upgrade-body gets .shop-columns,
    portrait never does). Equal widths, stretched to the same height; they wrap to a new line when the panel is narrow.
