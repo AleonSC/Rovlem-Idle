@@ -1,0 +1,11 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_pick_vegetables_living_day.
+scene 960 72
+loop farmstrip_pick_vegetables_day 0 0 12 1 1
+loop farmstrip_pick_vegetables_day_0 49 25 12 24 24
+loop farmstrip_pick_vegetables_day_1 169 25 12 24 24
+loop farmstrip_pick_vegetables_day_2 319 25 12 24 24
+loop farmstrip_pick_vegetables_day_3 380 6 12 24 24
+loop farmstrip_pick_vegetables_day_4 539 25 12 24 24
+loop farmstrip_pick_vegetables_day_5 669 25 12 24 24
+loop farmstrip_pick_vegetables_day_6 720 1 12 24 24
+loop farmstrip_pick_vegetables_day_7 789 25 12 24 24

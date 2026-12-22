@@ -1,0 +1,25 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sift_weeds_living_dusk.
+scene 960 72
+loop farmstrip_sift_weeds_dusk 0 0 12 1 1
+loop farmstrip_sift_weeds_dusk_0 46 47 12 24 24
+loop farmstrip_sift_weeds_dusk_1 75 44 12 24 24
+loop farmstrip_sift_weeds_dusk_2 148 39 12 24 24
+loop farmstrip_sift_weeds_dusk_3 200 6 12 24 24
+loop farmstrip_sift_weeds_dusk_4 236 47 12 24 24
+loop farmstrip_sift_weeds_dusk_5 278 42 12 24 24
+loop farmstrip_sift_weeds_dusk_6 331 43 12 24 24
+loop farmstrip_sift_weeds_dusk_7 379 46 12 24 24
+loop farmstrip_sift_weeds_dusk_8 406 40 12 24 24
+loop farmstrip_sift_weeds_dusk_9 431 38 12 24 24
+loop farmstrip_sift_weeds_dusk_10 461 41 12 24 24
+loop farmstrip_sift_weeds_dusk_11 508 38 12 24 24
+loop farmstrip_sift_weeds_dusk_12 540 1 12 24 24
+loop farmstrip_sift_weeds_dusk_13 606 47 12 24 24
+loop farmstrip_sift_weeds_dusk_14 666 47 12 24 24
+loop farmstrip_sift_weeds_dusk_15 749 42 12 24 24
+loop farmstrip_sift_weeds_dusk_16 778 42 12 24 24
+loop farmstrip_sift_weeds_dusk_17 810 40 12 24 24
+loop farmstrip_sift_weeds_dusk_18 834 45 12 24 24
+loop farmstrip_sift_weeds_dusk_19 856 47 12 24 24
+loop farmstrip_sift_weeds_dusk_20 880 47 12 24 24
+loop farmstrip_sift_weeds_dusk_21 931 38 12 24 24

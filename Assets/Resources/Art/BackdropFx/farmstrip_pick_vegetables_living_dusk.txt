@@ -1,0 +1,20 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_pick_vegetables_living_dusk.
+scene 960 72
+loop farmstrip_pick_vegetables_dusk 0 0 12 1 1
+loop farmstrip_pick_vegetables_dusk_0 49 25 12 24 24
+loop farmstrip_pick_vegetables_dusk_1 148 39 12 24 24
+loop farmstrip_pick_vegetables_dusk_2 169 25 12 24 24
+loop farmstrip_pick_vegetables_dusk_3 278 42 12 24 24
+loop farmstrip_pick_vegetables_dusk_4 319 25 12 24 24
+loop farmstrip_pick_vegetables_dusk_5 379 6 12 24 24
+loop farmstrip_pick_vegetables_dusk_6 431 38 12 24 24
+loop farmstrip_pick_vegetables_dusk_7 461 41 12 24 24
+loop farmstrip_pick_vegetables_dusk_8 508 38 12 24 24
+loop farmstrip_pick_vegetables_dusk_9 539 25 12 24 24
+loop farmstrip_pick_vegetables_dusk_10 669 25 12 24 24
+loop farmstrip_pick_vegetables_dusk_11 720 1 12 24 24
+loop farmstrip_pick_vegetables_dusk_12 749 42 12 24 24
+loop farmstrip_pick_vegetables_dusk_13 778 42 12 24 24
+loop farmstrip_pick_vegetables_dusk_14 789 25 12 24 24
+loop farmstrip_pick_vegetables_dusk_15 880 47 12 24 24
+loop farmstrip_pick_vegetables_dusk_16 931 38 12 24 24

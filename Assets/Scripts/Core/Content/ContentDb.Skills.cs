@@ -1003,6 +1003,12 @@ namespace Lemrov
             Chore(farming, "pick_vegetables", "Picking Vegetables", 35, 5.0, 33,
                 Drop.Random("Random vegetable", 1, 1, 1.0, "potato", "onion", "cabbage", "wheat", "pumpkin"));
             SiftWeeds(farming);
+            // Each chore has its own motion over the list (chore_poses.py); tilling swings Farming's hoe.
+            foreach (var v in new[] { "pull_weeds:weed", "sift_weeds:sift", "gather_water:haul", "plant_seeds:sow", "mend_fences:build", "pick_vegetables:pluck" })
+            {
+                var parts = v.Split(':');
+                farming.Node(parts[0]).SceneVerb = parts[1];
+            }
             // Vegetable beds (tier 0, from Farmhand). Their level is the planting level; 40+ needs the Farmer rank too.
             Plot(farming, "potato_patch", "Potato Patch", 0, 1, 600, 160, "potato", "potato_seed", 4, 6);
             CharcoalPatch(c, farming);

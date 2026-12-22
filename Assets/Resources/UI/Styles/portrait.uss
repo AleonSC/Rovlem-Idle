@@ -355,6 +355,23 @@
 .farm-plate-locked > .farm-plate-text { color: var(--text-dim); }
 .farm-caption { flex-direction: row; align-items: center; }
 .farm-caption-text { margin: 0 0 0 8px; padding: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Farming's chores (WorkScene.cs strip mode): everyone at 2x on the plots' ground line, the swing on a plate under each. */
+.chore-scene .scene-lane { bottom: 18px; }
+.chore-scene .scene-lane.lane-barred { padding-bottom: 0; }
+.chore-scene .scene-lane > .lane-bar { /* C# sets left and width */
+    bottom: -16px; height: 20px; flex-direction: row; align-items: center; justify-content: center;
+    padding: 0 3px; overflow: hidden; border-color: var(--gold-dark); background-color: var(--bg-deep);
+}
+.chore-scene .lane-main > .lane-bar { border-color: var(--gold); }
+.chore-scene .lane-bar > .lane-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; height: auto; border-top-width: 0; opacity: 0.45; }
+.chore-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 0; }
+.chore-burst { position: absolute; bottom: 0; }
+.chore-caption-text { font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; color: var(--gold-bright); }
+.chore-scene .scene-popup { top: -8px; }
+.chore-scene .scene-popup-xp { top: 10px; }
+.chore-scene .level-ring { left: 48px; top: 48px; }
+.chore-scene .level-spark { left: 45px; top: 45px; }
+.chore-scene .level-pop { top: -30px; width: 96px; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 /* Square and dark with a --border-light edge; the text field inside drops its own box. */

@@ -271,7 +271,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       waits ripe, and is harvested with `Game.Harvest(plot)` (never `StartSkill`). A tree sets `Perennial`: it regrows
       after each harvest. Its seed is a new item (`<crop>_seed`, or `<fruit>_sapling` for a tree) that is **loot**: give
       monsters or pickpocket targets the drop (`Validate()` checks it has a source). Its level is the planting level, so
-      it may sit below the rank's. A Farmhand's chore is a plain node from `Chore(...)` (its drops: a wage and a small
+      it may sit below the rank's. A Farmhand's chore is a plain node from `Chore(...)`, with its place in `art/farm_chores.py` `PLACES` and its motion and target in `art/chore_poses.py` (its drops: a wage and a small
       seed chance), with art from `CHORES` in `art/farming.py` (node icon and the colours its clips throw). The skill's
       workers are its farmhands (they work the last plots); no foreman, overtime or dailies. Art: the ripe plot as
       `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py`
