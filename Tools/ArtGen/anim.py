@@ -29,7 +29,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import arcana, care_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
+from art import arcana, care_poses, chore_poses, craft_poses, forage_bars, forage_pose, forge, library, mine_walls, pantry, stiff_poses, stun, tree_scenes, wardrobe
 from art.fight_gear import FIGHT_LOOKS, kite_shield, melee_elbow, melee_grip, sword as held_sword
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -859,7 +859,8 @@ def boat_clips(node_id):
 SMELT_ORE = {"smelt_copper": "#d0844a", "smelt_bronze": "#c9ccd2", "smelt_iron": "#a5624d", "smelt_silver": "#d4dae2", "smelt_steel": "#a5624d",
              "smelt_titanium": "#e4e0d8", "smelt_gold": "#f0c848", "smelt_duskite": "#8a68c0", "smelt_starsteel": "#7fe3e0",
              "smelt_starforged": "#7fe3e0", "smelt_aurorite": "#8ff0b0", "smelt_astralite": "#c9c4ff"}
-NODE_VERBS = {"sail_coastal_run": "steer", "sail_chart_waters": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer", **{n: "smelt" for n in SMELT_ORE}}
+NODE_VERBS = {"sail_coastal_run": "steer", "sail_chart_waters": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer", **{n: "smelt" for n in SMELT_ORE},
+              "mend_fences": "build", **{n: v for v, n in chore_poses.VERBS.items()}}  # Farming's chores (tilling: its own hoe)
 SW = 48 - 26 + 48  # one lane: the worker frame plus the target TREE_OFFSET in (WorkScene.LaneUnits)
 BOW = (42, 31)  # where the bow meets the water, in the node's frame (TREE_OFFSET right of the boat's frame)
 
@@ -922,7 +923,7 @@ def target_clips(skill, node_id):
     if skill == "foraging":
         return plant_clips(node_id)
     if skill == "farming":
-        return chore_clips(node_id) if node_id in artgen.CHORES else plot_clips(node_id)
+        return chore_poses.target_clips(node_id) if node_id in artgen.CHORES else plot_clips(node_id)
     if skill == "husbandry":
         return chore_clips(node_id)
     if skill == "cartography":
@@ -1418,7 +1419,27 @@ def scene_verbs(skill, nodes):
     return [SKILL_VERB[skill]] + sorted(set(NODE_VERBS[x] for x in nodes if x in NODE_VERBS)) + EXTRA_VERBS.get(skill, [])
 
 
+def hand_clips(who, verb):
+    """A farm chore done by hand (art/chore_poses.py): no tool, so no tiers."""
+    look = LOOKS[who]
+    cloth = wardrobe.sleeve(hexc(look["cloth"])) if who == "player" else hexc(look["cloth"])
+
+    def body(dy, kneel):
+        drop = forage_pose.KNEEL if kneel else 0
+        stand = player_pose(0, dy + drop, who, None, "harvest", arm=False)
+
+        def draw(c):
+            stand(c)
+            if kneel:
+                forage_pose.knee(c, who, cloth, dy / F)
+        return render48(draw)
+    return {verb: [chore_poses.worker(verb, i, body, hexc(look["skin"]), cloth) for i in range(chore_poses.FRAMES)],
+            verb + "_idle": [chore_poses.worker(verb, 0, body, hexc(look["skin"]), cloth, bob, True) for bob in (0, 1)]}
+
+
 def player_clips(who="player", metal=None, verb="chop"):
+    if verb in chore_poses.VERBS:
+        return hand_clips(who, verb) if metal is None else {}
     if verb == "steer":
         return steer_clips(who, metal)
     if verb == "forage":  # kneeling at the plant, a basket on the back (art/forage_pose.py)

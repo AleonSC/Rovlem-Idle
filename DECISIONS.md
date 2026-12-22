@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Each farm chore has its own bar (mockups/farm-chores)
+- Decision: the seven chores take the plot strip's look, each at its own place with its own motion, and a plate with their progress under you and each worker.
+- Why: the owner asked for "animation bars for the other farming actions" after approving the plot strip, then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Daily tasks are notices on the guild board (mockups/daily-notices)
 - Decision: with living light backdrops on, each task is a parchment pinned inside the notice board (three side by side, stacked in portrait), with the pay shown until it is ready, a gold ribbon to claim and a DONE stamp after; the bonus is a wooden plank with a wax seal per task claimed. Portrait loses its painted notices and the title's icon. Backdrops off, the page stays as it was.
 - Why: the owner said the page "doesnt sit well with the background in either orientation", then approved the mockup ("Build it in game").

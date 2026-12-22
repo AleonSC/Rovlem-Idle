@@ -48,18 +48,19 @@ def pine(d, x, base, h):
         d.line((x - w, base - h + i, x - w * 0.3, base - h + i), fill=(52, 104, 74))
 
 
-def land():
-    """Everything that doesn't move, unlit."""
-    r = random.Random(5)
+def land(seed=5, phase=0, x0=X0):
+    """Everything that doesn't move, unlit. Another farm along the valley: its own trees (seed), stretch of hills (phase) and
+    place for its buildings (x0)."""
+    r = random.Random(seed)
     im = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(im)
     for x in range(W):  # far hills, near fields in strips that follow the slope
-        y = int(HILL_Y(x))
+        y = int(HILL_Y(x + phase))
         d.line((x, y, x, H), fill=(104, 146, 152))
         if (x * 7 + y) % 11 < 4:
             d.point((x, y), fill=(128, 168, 164))
     for x in range(W):
-        y0 = int(LAND_Y(x))
+        y0 = int(LAND_Y(x + phase))
         for y in range(y0, GRASS + 2):
             field = int((x + (y - y0) * 3 + 20 * math.sin(x / 50)) // 74) % 4
             c = [(112, 160, 70), (92, 142, 64), (150, 166, 78), (82, 130, 62)][field]
@@ -71,9 +72,9 @@ def land():
     greens = [((44, 92, 52), (66, 122, 60), (104, 156, 74)), ((52, 104, 50), (80, 136, 58), (124, 170, 76)),
               ((150, 78, 36), (196, 108, 44), (232, 150, 66))]
     for x in range(4, W, 9):
-        if r.random() < 0.62 and not (352 < x - X0 < 432 or 74 < x - X0 < 112):
+        if r.random() < 0.62 and not (352 < x - x0 < 432 or 74 < x - x0 < 112):
             x += r.randint(-3, 3)
-            b = int(LAND_Y(x)) + r.randint(1, 4)
+            b = int(LAND_Y(x + phase)) + r.randint(1, 4)
             if r.random() < 0.3:
                 pine(d, x, b, r.randint(8, 12))
             else:
@@ -108,7 +109,7 @@ def land():
     d.rectangle((414, 33, 417, 39), fill=(96, 60, 42))
     d.rectangle((409, 32, 411, 34), fill=(70, 62, 66))
     d.rectangle((420, 32, 422, 34), fill=(70, 62, 66))
-    far.paste(im, (X0, 0), im)
+    far.paste(im, (x0, 0), im)
     return far
 
 
@@ -221,34 +222,33 @@ LAND, GROUND = land(), ground()
 FLIES = [(random.Random(70 + i).randrange(W), 38 + i * 5 % 11, i * 0.37 % 1) for i in range(26)]
 
 
-def _land_frame(look, t):
-    """Everything under the sky at loop time t, lit (RGBA, the sky see-through)."""
-    stops, amb, (sx, sc, strength), lamps = LOOKS[look]
-    near = LAND.copy()
-    d = ImageDraw.Draw(near)
-    for k in range(4):  # sails: a quarter turn a loop
+def sails(d, t, x0=X0):
+    """The windmill's sails: a quarter turn a loop."""
+    for k in range(4):
         a = (t + k) * TAU / 4 + 0.35
         ca, sa = math.cos(a), math.sin(a)
-        hx, hy = X0 + 93, 19
+        hx, hy = x0 + 93, 19
         d.polygon([(hx + ca * 3, hy + sa * 3), (hx + ca * 12, hy + sa * 12), (hx + ca * 12 - sa * 2.6, hy + sa * 12 + ca * 2.6),
                    (hx + ca * 3 - sa * 2.6, hy + sa * 3 + ca * 2.6)], fill=(240, 230, 208))
         d.line((hx, hy, hx + ca * 13, hy + sa * 13), fill=(110, 72, 50))
-    wheat(d, t)
-    fence(d)
-    near.alpha_composite(GROUND)
+
+
+def light_land(near, look, t, x0=X0):
+    """An unlit land (RGBA, the sky see-through) lit for the look at loop time t: lamps, fireflies, chimney smoke."""
+    stops, amb, (sx, sc, strength), lamps = LOOKS[look]
     px = np.asarray(near).astype(np.float64)
     pool = np.clip(1 - _dist(sx, 26, 1.6) / 420, 0, 1)[..., None]
     light = np.array(amb) + np.array(sc) * strength * pool
     light = light * (1 - 0.14 * np.clip((YY - 62) / 10, 0, 1))[..., None]
     for lx, ly, rad in ((376, 22, 26), (410, 33, 22), (421, 33, 22)):  # lit windows
-        g = np.clip(1 - _dist(X0 + lx, ly) / rad, 0, 1)[..., None]
+        g = np.clip(1 - _dist(x0 + lx, ly) / rad, 0, 1)[..., None]
         light = light + np.array((1.0, 0.66, 0.3)) * lamps * 1.1 * g * g
     lit = px[..., :3] * light
     k = (np.clip((36 - YY) / 12, 0, 1) * 0.16)[..., None]  # the far land sinks into the horizon's colour
     lit = lit + (np.array(stops[2], np.float64) - lit) * k
     if lamps > 0.3:
-        for x0, y0, x1, y1 in ((409, 32, 411, 34), (420, 32, 422, 34), (374, 21, 378, 23)):
-            lit[y0:y1 + 1, X0 + x0:X0 + x1 + 1] = (255, 214, 120)
+        for wx, y0, x1, y1 in ((409, 32, 411, 34), (420, 32, 422, 34), (374, 21, 378, 23)):
+            lit[y0:y1 + 1, x0 + wx:x0 + x1 + 1] = (255, 214, 120)
     if lamps > 0.7:
         for x, y, ph in FLIES:
             b = math.sin(((t + ph) % 1) * math.pi)
@@ -258,10 +258,21 @@ def _land_frame(look, t):
     out[out[..., 3] == 0] = 0
     for i in range(5):  # chimney smoke
         p = (t + i / 5) % 1
-        m = (_dist(X0 + 420 + p * 9 + math.sin(p * 7), 17 - p * 14) < 1 + p * 2) & (out[..., 3] == 0)
+        m = (_dist(x0 + 420 + p * 9 + math.sin(p * 7), 17 - p * 14) < 1 + p * 2) & (out[..., 3] == 0)
         c = [int(v * a) for v, a in zip((214, 212, 216), amb)]
         out[m] = c + [int(130 * (1 - p))]
     return Image.fromarray(out, "RGBA")
+
+
+def _land_frame(look, t):
+    """Everything under the sky at loop time t, lit (RGBA, the sky see-through)."""
+    near = LAND.copy()
+    d = ImageDraw.Draw(near)
+    sails(d, t)
+    wheat(d, t)
+    fence(d)
+    near.alpha_composite(GROUND)
+    return light_land(near, look, t)
 
 
 # Where something moves: the sails, the smoke and the wheat behind the fence (x, y, right, bottom).

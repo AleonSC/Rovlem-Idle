@@ -1045,7 +1045,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     and wall candles kept above the hired workers' heads, nothing on the floor but a lava vent. Cooking (`art/pantry.py`): pan over a cast-iron range, the plate flares and steams.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
-    Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the five plots of one tier (the one you last harvested in, else your best) at five fixed spots, growing through their
+    Farming's chores: `WorkScene`'s strip mode, the plot strip's look at the chore's own place (`art/farm_chores.py`, `FarmStripSky.ShowLand`
+    "farmstrip_<node>"), everyone at 2x with their swing on a plate. Each has its own motion (`art/chore_poses.py`; the node's `SceneVerb`: weed,
+    sift, haul, sow, pluck, build; tilling keeps the hoe): clips done by hand have 24 wind-up frames spread over the progress, then impact and
+    recovery (`WorkScene.Pose`); `<node>_work` is what they work, frame for frame, and `<node>_burst` what flies off (`_find`: a sift with a seed).
+    Farming: while you do a chore, that; otherwise `FarmScene.cs` takes its place: the five plots of one tier (the one you last harvested in, else your best) at five fixed spots, growing through their
     `_grow` frames and swaying ripe in a glow with sparkles; an empty plot is its `_untilled` clip (dry, weedy soil), an unopened one
     staked-out long grass. A plate under each says PLANT, the time left, HARVEST, or the level or coins that open it. A harvest walks you
     over to swing the hoe, and farmhands stand at their own plots (on phones, behind them). The farm behind is `FarmStripSky.cs`

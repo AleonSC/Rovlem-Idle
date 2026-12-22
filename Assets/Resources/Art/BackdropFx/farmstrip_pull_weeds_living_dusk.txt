@@ -1,0 +1,21 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_pull_weeds_living_dusk.
+scene 960 72
+loop farmstrip_pull_weeds_dusk 0 0 12 1 1
+loop farmstrip_pull_weeds_dusk_0 75 44 12 24 24
+loop farmstrip_pull_weeds_dusk_1 148 39 12 24 24
+loop farmstrip_pull_weeds_dusk_2 204 39 12 24 24
+loop farmstrip_pull_weeds_dusk_3 278 6 12 24 24
+loop farmstrip_pull_weeds_dusk_4 331 43 12 24 24
+loop farmstrip_pull_weeds_dusk_5 379 46 12 24 24
+loop farmstrip_pull_weeds_dusk_6 407 40 12 24 24
+loop farmstrip_pull_weeds_dusk_7 431 38 12 24 24
+loop farmstrip_pull_weeds_dusk_8 461 41 12 24 24
+loop farmstrip_pull_weeds_dusk_9 508 38 12 24 24
+loop farmstrip_pull_weeds_dusk_10 559 48 12 24 24
+loop farmstrip_pull_weeds_dusk_11 620 1 12 24 24
+loop farmstrip_pull_weeds_dusk_12 749 42 12 24 24
+loop farmstrip_pull_weeds_dusk_13 778 42 12 24 24
+loop farmstrip_pull_weeds_dusk_14 810 40 12 24 24
+loop farmstrip_pull_weeds_dusk_15 834 45 12 24 24
+loop farmstrip_pull_weeds_dusk_16 880 47 12 24 24
+loop farmstrip_pull_weeds_dusk_17 931 38 12 24 24

@@ -1,6 +1,6 @@
 # Farming: a bar for each chore
 
-Mockup, not built. The plot strip's living farm (`mockups/farm-strip`) for the seven chores. Each gets its own place and
+Approved 2026-12-22 and built (`WorkScene.cs` strip mode, `art/farm_chores.py`, `art/chore_poses.py`). The plot strip's living farm (`mockups/farm-strip`) for the seven chores. Each gets its own place and
 its own motion; today all seven stand on one backdrop and swing the hoe.
 
 | Chore | Place | Motion |
@@ -17,3 +17,4 @@ Plates under each worker are their own swing (gold = you). The sun and clouds wo
 plot strip; they stand still here. Render: `python3 make.py`.
 
 - `1-before-after.png`, `2-all-seven.png`, `3-full-crew.png` (you and 4 workers), `4-phone.png`, `5-all-moving.gif`
+- `6-built.png`: the built art at the game's own layout numbers (`python3 mockups/farm-chores/built.py` from the root).
