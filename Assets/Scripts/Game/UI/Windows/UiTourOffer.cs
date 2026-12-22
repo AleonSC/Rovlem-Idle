@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Hale's offer of the UI tour, once First Day is finished (UiTour.OfferDue): his line typed out, "No thanks" and
-    /// SURE. Closing it counts as No thanks; Settings → General replays the tour later either way.
+    /// SURE. Closing it counts as No thanks; Settings → Help replays the tour later either way.
     /// </summary>
     public static class UiTourOffer
     {
@@ -24,7 +24,7 @@ namespace Lemrov.Unity.UI
             var yes = Ui.Btn("SURE", () => { Popup.Dismiss(layer); if (sure != null) sure(); }, "btn-primary", "tour-offer-yes");
             foot.Add(Banner.Ribbon(yes, "small", "tour-ribbon"));
             body.Add(foot);
-            body.Add(Ui.Text("You can take it again any time: Settings, General.", "dim", "small", "tour-offer-note"));
+            body.Add(Ui.Text("You can take it again any time: Settings, Help.", "dim", "small", "tour-offer-note"));
             layer = Popup.Open(from, null, "UI TOUR", null, body, "tour-offer");
             UiRoot.After(0.2f, () => typing[0].Play());
             return layer;

@@ -19,6 +19,17 @@ namespace Lemrov.Unity
             }
         }
 
+        /// <summary>Phones default to 30 fps, which makes scrolling feel laggy, so they run at 60 unless Battery saver is on.
+        /// Desktop keeps vsync. Call at startup and when settings change.</summary>
+        public static void ApplyFrameRate()
+        {
+            if (!Application.isMobilePlatform) return;
+            int fps = Settings.BatterySaver ? 30 : 60;
+            if (Application.targetFrameRate == fps) return;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = fps;
+        }
+
         static bool? applied;
 
         /// <summary>Phones play in landscape (either way round). With <see cref="Settings.AllowPortrait"/> on they also

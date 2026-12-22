@@ -54,7 +54,7 @@ namespace Lemrov.Unity.UI
             if (box.ClassListContains("open") == open) return;
             int run = ++nextRun;
             runs[body] = run;
-            bool onScreen = box.panel != null && box.layout.width > 0;
+            bool onScreen = box.panel != null && box.layout.width > 0 && !Settings.ReduceMotion;
             float from = body.layout.height; // where it is now (mid-fold or open); 0 when closed
             box.EnableInClassList("open", open);
             if (!onScreen) { End(box, body, run, false); return; }
@@ -87,7 +87,7 @@ namespace Lemrov.Unity.UI
         {
             int run = ++nextRun;
             runs[el] = run;
-            bool onScreen = el.panel != null && el.layout.width > 0;
+            bool onScreen = el.panel != null && el.layout.width > 0 && !Settings.ReduceMotion;
             float from = el.layout.height;
             change();
             el.style.height = StyleKeyword.Null;

@@ -307,7 +307,7 @@ namespace Lemrov.Unity.UI
 
         void Drift()
         {
-            float wave = -Mathf.Cos(time * Mathf.PI / DriftSeconds);
+            float wave = Settings.ReduceMotion ? 0f : -Mathf.Cos(time * Mathf.PI / DriftSeconds);
             float s = DriftScale + Push + Settle;
             foreach (var b in backdrops)
             {
