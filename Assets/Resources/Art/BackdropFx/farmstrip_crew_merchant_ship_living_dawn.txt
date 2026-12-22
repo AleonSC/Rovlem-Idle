@@ -9,3 +9,4 @@ slide farmstrip_crew_merchant_ship_dawn_mirror0_0 160 36 6 24 3 1.10
 loop farmstrip_crew_merchant_ship_dawn_front_0 321 19 6 24 24
 loop farmstrip_crew_merchant_ship_dawn_front_1 577 19 6 24 24
 loop farmstrip_crew_merchant_ship_dawn_front 0 0 6 1 1
+top top_crew_merchant_ship_dawn 280 -48 1 1 1

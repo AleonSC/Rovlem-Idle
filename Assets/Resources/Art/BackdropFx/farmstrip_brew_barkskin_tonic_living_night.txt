@@ -27,3 +27,4 @@ loop farmstrip_brew_deepwood_night_22 806 18 6 24 24
 loop farmstrip_brew_deepwood_night_23 835 19 6 24 24
 loop farmstrip_brew_deepwood_night_24 864 19 6 24 24
 loop farmstrip_brew_deepwood_night_25 893 18 6 24 24
+roof top_brew_barkskin_tonic_night 280 -48 1 1 1

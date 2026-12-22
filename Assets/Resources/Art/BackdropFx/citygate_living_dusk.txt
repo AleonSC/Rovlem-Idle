@@ -1,0 +1,7 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/citygate_living_dusk.
+scene 480 180
+loop citygate_dusk 0 0 12 1 1
+loop citygate_dusk_flag0 147 0 12 48 48
+loop citygate_dusk_banner0 136 65 12 48 48
+loop citygate_dusk_flag1 333 0 12 48 48
+loop citygate_dusk_banner1 322 65 12 48 48

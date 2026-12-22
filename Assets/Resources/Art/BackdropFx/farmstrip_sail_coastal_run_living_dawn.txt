@@ -8,3 +8,4 @@ loop farmstrip_sail_coastal_run_dawn_water_0 0 36 6 24 2
 slide farmstrip_sail_coastal_run_dawn_mirror0_0 160 36 6 24 3 0.70
 slide farmstrip_sail_coastal_run_dawn_mirror1_0 160 36 6 24 3 0.90
 slide farmstrip_sail_coastal_run_dawn_float0 356 37 6 1 1 1.30
+top top_sail_coastal_run_dawn 280 -48 1 1 1

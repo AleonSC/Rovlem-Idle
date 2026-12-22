@@ -68,6 +68,16 @@
     --home-dark: rgba(10, 8, 6, 0.82); /* Home: over a room that isn't open */
     --home-unfound: #6e6860; /* Home: the picture before the shack is found */
     --brand-shadow: #5a3f14;
+    --outline: #0a0706; /* the dark line round the title screen's card and the loading bar */
+    --menu-shade: #0a0709; /* the title screen: dark behind the column, the wordmark and each slot's place */
+    --menu-row: #17120f; /* a slot's own dark, over which its place fades in */
+    --menu-free: rgba(13, 10, 9, 0.55); /* a free slot */
+    --menu-sepia: #8a6844; /* the light behind a portrait */
+    --fire-warmth: rgba(255, 160, 60, 0.32); /* fire light behind the wordmark */
+    --fire-glow: #ff9a3c; /* the city gate's braziers */
+    --gold-shadow: #a87c33; /* the loading bar's underside */
+    --ruby: #c44830; /* the stones at the loading bar's ends */
+    --mote-fly: #d8f08a; /* fireflies */
     --shine: rgba(255, 240, 196, 0.18);
     --tooltip-bg: rgba(24, 20, 17, 0.97);
     --chart-grid: rgba(255, 255, 255, 0.08);
@@ -156,5 +166,4 @@
     --book-tab-node: #885555; --book-tab-monster: #7a2f27; --book-tab-pet: #5b4279; --book-tab-upgrade: #2f5670;
     --book-tab-quest: #80602a; --book-tab-topic: #4a4a46;
     /* Background cosmetics: the colour under each tile (shows while it loads). */
-    --bg-ember: #1a0f0b;
 }

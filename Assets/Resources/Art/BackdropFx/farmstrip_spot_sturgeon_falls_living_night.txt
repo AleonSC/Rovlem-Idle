@@ -6,3 +6,4 @@ loop farmstrip_spot_sturgeon_falls_night_0 0 9 6 24 2
 loop farmstrip_spot_sturgeon_falls_night_motes 0 10 6 24 6
 loop farmstrip_spot_sturgeon_falls_night_motes 320 10 6 24 6
 loop farmstrip_spot_sturgeon_falls_night_motes 640 10 6 24 6
+top top_spot_sturgeon_falls_night 280 -48 1 1 1

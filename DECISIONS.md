@@ -21,6 +21,11 @@ Entry format:
 - Rejected: the busy first version (every surface textured, 11 baskets, props overlapping); showing it at 20% (option A).
 - Details (Claude's choice): the still tent (setting off) and each plant's own place are unchanged, and the tent takes half
   the hour's tint, as the trees' places do, since it has a sunset of its own.
+## 2026-12-22: Title screen and loading screen redrawn (mockups/menu-rework)
+- Decision: build the mockup: the title screen keeps its parts and places but shows more of the scene on one pixel size, and each slot shows its adventurer's place and skill; the loading screen is the city's gate at the time of day.
+- Why: the owner asked for "a visual rework of the existing main menu and loading screen that is mostly just a better looking version of what already exists", had the loading screen's gates redrawn to "look more like city gates from the outside instead", then approved it ("Build it in game").
+- Rejected: the first loading screen, which looked at the gates from inside the keep.
+- Details (Claude's choice): the planks, ribbon and settings gear are the ones built since the mockup. An idle or fighting adventurer stands in front of the keep's bricks, as before. Paved places, rooms and boats get no grass in front.
 
 ## 2026-12-22: Settings rearranged, with new options (mockups/settings-layout)
 - Decision: build the whole mockup: six tabs (General, Graphics, Sound, Alerts, Saves, Help) with explanations always showing, a gear on the title screen, and the new settings (text size, graphics preset, reduce motion, battery saver, proficiency, daily and area alerts, import from a file, sharing the save file on phones). The preset only sets the scene switches. Text size scales the whole UI, not just the text. Android gets its own "save to" screen where iOS gets the share sheet.

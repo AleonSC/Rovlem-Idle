@@ -358,6 +358,7 @@ static partial class Tests
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
                 if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places, Crafting's workshop and Smithing's forge, checked below
+                if (id == "citygate") continue; // the launch screen's gate, checked below
                 bool page = id == "daily" || id == "bank" || id == "shop"; // whole pages (living_daily.py, living_rooms.py): solid cards, no still scene, so no blurs
                 if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still; the cards' blurs per look
                 {
@@ -376,6 +377,30 @@ static partial class Tests
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/" + id + "_living_" + look + "_portrait.txt");
                 if (!page && !File.Exists(art + "LivingBackdrops/" + id + "_tall_blur.png")) missing.Add("LivingBackdrops/" + id + "_tall_blur.png");
             }
+        // The title screen (menu_scene.py; MenuScene.cs) and the launch screen (city_gate.py; CityGate.cs): the tall sky, what's in
+        // front, and the city's gate at every look, wide and upright.
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            foreach (var need in new[] { "FarmStrip/skytall_" + look + ".png", "BackdropFx/citygate_living_" + look + ".txt", "BackdropFx/citygate_living_" + look + "_portrait.txt" })
+                if (!File.Exists(art + need)) missing.Add(need);
+        foreach (var need in new[] { "MenuScene/birds.png", "MenuScene/rays_0.png", "MenuScene/rays_1.png", "MenuScene/shadow.png", "MenuScene/shadow_wide.png", "MenuScene/corners.png",
+            "BackdropFx/menu_grass.txt", "BackdropFx/menu_grass_portrait.txt", "BackdropFx/citygate_fire0.txt", "BackdropFx/citygate_fire1.txt",
+            "BackdropFx/citygate_fire0_portrait.txt", "BackdropFx/citygate_fire1_portrait.txt", "Anim/npc_guard_idle.png" })
+            if (!File.Exists(art + need)) missing.Add(need);
+        // ...what rises over a place's top edge there ("top" and "roof" lines) has its picture, and MenuScene.Bare (no grass in front) names real places.
+        int risers = 0;
+        foreach (var f in Directory.GetFiles(art + "BackdropFx", "*.txt"))
+            foreach (var line in File.ReadAllLines(f))
+            {
+                if (!line.StartsWith("top ") && !line.StartsWith("roof ")) continue;
+                risers++;
+                string riser = "BackdropFx/" + line.Split(' ')[1] + ".png";
+                if (!File.Exists(art + riser)) missing.Add(riser);
+            }
+        Check(risers > 0, "some places go on over the strip's top");
+        var bare = System.Text.RegularExpressions.Regex.Match(File.ReadAllText("Assets/Scripts/Game/UI/Scenes/MenuScene.cs"), @"string\[\] Bare = \{([^}]*)\}");
+        Check(bare.Success, "MenuScene.Bare found");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(bare.Groups[1].Value, "\"(\\w+)\""))
+            Check(Directory.GetFiles(art + "BackdropFx", "farmstrip_" + m.Groups[1].Value + "*_living_day.txt").Length > 0, "MenuScene.Bare names a place without a land: " + m.Groups[1].Value);
         // Farming's plot strip (farm_strip.py; FarmScene.cs, FarmStripSky.cs): its land and sky at every look, and its sprites.
         foreach (var look in new[] { "night", "dawn", "day", "dusk" })
             foreach (var need in new[] { "BackdropFx/farmstrip_living_" + look + ".txt", "FarmStrip/sky_" + look + ".png" })

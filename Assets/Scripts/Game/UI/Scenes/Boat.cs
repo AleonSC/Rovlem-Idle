@@ -40,7 +40,8 @@ namespace Lemrov.Unity.UI
         Clip sails, load, wake, rest;
         Kind kind;
         string nodeId;
-        int scale, kept, bobShown = int.MinValue, pitchShown = int.MinValue;
+        float scale;
+        int kept, bobShown = int.MinValue, pitchShown = int.MinValue;
         float clock, since = 99f, fly = 99f, bob, pitch;
 
         /// <param name="clock">Where on the swell she starts, so boats side by side aren't in step.</param>
@@ -70,7 +71,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The node's boat at this size and scale; a new node starts with an empty hold.</summary>
-        public void Show(string node, Kind k, int s)
+        public void Show(string node, Kind k, float s)
         {
             if (node == nodeId && k == kind && s == scale) return;
             if (node != nodeId) { kept = 0; since = fly = 99f; Ui.Show(spray, false); Ui.Show(cargo, false); }

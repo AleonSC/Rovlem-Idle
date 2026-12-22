@@ -28,3 +28,4 @@ loop farmstrip_brew_deepwood_dusk_23 835 19 6 24 24
 loop farmstrip_brew_deepwood_dusk_24 864 19 6 24 24
 loop farmstrip_brew_deepwood_dusk_25 893 18 6 24 24
 loop farmstrip_brew_deepwood_dusk_26 915 18 6 24 24
+roof top_brew_mushroom_might_dusk 280 -48 1 1 1

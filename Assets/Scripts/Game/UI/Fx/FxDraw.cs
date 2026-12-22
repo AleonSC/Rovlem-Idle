@@ -55,7 +55,6 @@ namespace Lemrov.Unity.UI
                     break;
                 }
                 case FxKind.Aurora: Aurora(p, box, r, t, clipped); break;
-                case FxKind.Embers: Embers(p, box, t, a, b, c); break;
             }
         }
 
@@ -261,30 +260,6 @@ namespace Lemrov.Unity.UI
                     var col = Hue(0.45f + 0.5f * Mathf.Sin((float)i / n * Mathf.PI * 2f + t * 0.6f) * 0.5f + t * 0.03f);
                     StrokeRange(p, total * i / n, total * (i + 1) / n + 0.5f, Theme.With(col, ring == 1 ? 0.22f : 0.35f), ring == 1 ? 5f : 3f);
                 }
-            }
-        }
-
-        // ---------------------------------------------------------------- the splash
-
-        static void Embers(Painter2D p, Rect box, float t, Color a, Color b, Color c)
-        {
-            // Warm light along the bottom, in steps (pixel bands).
-            for (int i = 0; i < 6; i++)
-            {
-                float top = Mathf.Max(box.y, box.y + box.height - (i + 1) * 14f), h = box.y + box.height - i * 14f - top;
-                if (h > 0) Rect(p, box.x, top, box.width, h, Theme.With(b, 0.06f * (6 - i) / 6f));
-            }
-            int n = Mathf.Clamp((int)(box.width * box.height / 9000f), 12, 120);
-            for (int i = 0; i < n; i++)
-            {
-                float speed = 18f + H(i, 1) * 30f;
-                float y = box.y + box.height - ((t * speed + H(i, 2) * box.height) % (box.height + 10f));
-                float x = box.x + H(i, 3) * box.width + Mathf.Sin(t * (0.6f + H(i, 4)) + i) * 8f;
-                float life = Mathf.Clamp01((y - box.y) / box.height);
-                var col = i % 3 == 0 ? c : i % 3 == 1 ? a : b;
-                float size = H(i, 5) > 0.7f ? 3f : 2f;
-                if (x < box.x || y < box.y || x + size > box.xMax || y + size > box.yMax) continue;
-                Square(p, x, y, size, Theme.With(col, life * 0.9f));
             }
         }
 

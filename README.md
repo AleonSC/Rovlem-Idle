@@ -886,6 +886,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `Banner.Tag`, buttons); a square bar and the subtitle centred under it.
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
     in a square box with a thin `--gold-dark` edge (row and card icons). `gold-tag dim`: a gold-dark tag for facts.
+  - `Banner.Corners`: a card with a dark outline and a gold diamond on each corner, for the one main thing on a screen (the title
+    screen's adventurer). `Banner.Crest`: three diamonds between fading gold lines, under a title.
   - `Banner.Portrait`: a square gold frame around a sprite with a `Banner.Tag` centred on its top edge (the level).
     It keeps a 14 px top margin (`.framed-portrait-tagged`) so clipping containers never cut the tag; a screen that
     juts the portrait over its card sets its own `margin-top` and leaves the room in the card.
@@ -1023,6 +1025,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   reads it from the profile once) draws each slot's portrait in its own profile's look (`PlayerLook.Portrait(id, look)`,
   a copy per profile that `Apply` leaves alone). The large adventurer and its scene follow the selected profile
   (`PlayerLook.Menu`, used by `Apply` while no game is open).
+- Title screen (`ProfileScreen`, moved by `MenuFx`, look in `profile.uss`): the selected adventurer at work in their activity's place
+  (`Scenes/MenuScene.cs`). A living place shows 108 of its rows (116 upright), more than the 72 the strips are drawn with, so everything in it shares one
+  pixel size: `FarmStripSky` and `MineStrip` take a `View` (how much shows, how high the sun climbs, rays, birds), the sky is `FarmStrip/skytall_<look>`
+  and what rises past a strip's top edge (crowns, rafters, a cave roof) is `BackdropFx/top_<place>_<look>` ("top"/"roof" lines in its spec). Dark
+  grass (`menu_grass`) grows in front, except indoors, at sea and in `MenuScene.Bare`: add a new land with a paved or wet front there.
+  Idle or fighting: the keep's bricks. Each slot shows its own adventurer's place (`PlaceStrip`, one kept per profile). Art: `Tools/ArtGen/art/menu_scene.py`.
+- Launch screen (`Transitions`): `Scenes/CityGate.cs`, the city's gate at the hour over the game's own sky, with braziers and guards; wide and upright
+  sets (`Tools/ArtGen/art/city_gate.py`, `citygate_living_<look>` and `..._portrait`; `PLACES` there and the numbers in `CityGate.cs` go together). Dropped after the
+  fade, so its sheets leave memory. The wordmark on both screens is `Kit/Wordmark.cs`.
 - Colour scheme (Appearance → Colours tab, `Core/Cosmetics/ThemeColors.cs`): free. A colour wheel (`ColorWheel.cs`) per
   `ThemePart` (Background, Borders (unset = follows Background), Text, Accent), plus presets (Emberforge, Frostvale, Elder Grove, Duskveil) and Default.
   UI Toolkit can't set USS variables at runtime, so the wheel is a grid (24 hues × 4 rings + grey) and each cell is a
@@ -1179,7 +1190,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Mining: `MineStrip.cs` is behind the crew, and on the title screen (`MenuScene`) (`Tools/ArtGen/art/mine_strip.py`, 960x72, close up as Woodcutting's in the work scene, the same at every hour): a still
     per rock (`MineStrip/<rockId>`, `_glow` breathing over it for ores that shine), the lanterns' flicker (`lamp`), what moves in
     every mine (`BackdropFx/minestrip`: lanterns, tunnels, drips, dust, the ore cart) and glints on the ore
-    (`minestrip_<rockId>`). You're at 3x, hired workers at 2x, a plate under each hired worker (you have none) with the ore, their swing and the seconds left (`SkillAction.MemberSecondsLeft`; a crowded phone: just the ore).
+    (`minestrip_<rockId>`; "roof": its ceiling on the title screen). You're at 3x, hired workers at 2x, a plate under each hired worker (you have none) with the ore, their swing and the seconds left (`SkillAction.MemberSecondsLeft`; a crowded phone: just the ore).
     Elsewhere (profile, title screen) each rock has its own wall `bg_<rockId>` showing its ore in the stone as it really sits (copper veins gone
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in

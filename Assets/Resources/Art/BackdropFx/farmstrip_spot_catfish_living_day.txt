@@ -3,3 +3,4 @@ scene 960 72
 loop farmstrip_spot_catfish_day 0 0 6 1 1
 loop farmstrip_spot_catfish_day_water 0 36 6 24 2
 loop farmstrip_spot_catfish_day_0 0 3 6 24 2
+roof top_spot_catfish_day 280 -48 1 1 1

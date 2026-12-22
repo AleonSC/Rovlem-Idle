@@ -62,7 +62,6 @@
 .fx-frame_scanline { color: var(--neon-violet-pale); }
 .fx-frame_double_tube { color: var(--neon-pink); border-left-color: var(--neon-cyan); }
 .fx-frame_gilded_trail { color: var(--gold); border-left-color: var(--gold-pale); }
-.fx-splash_embers { color: var(--neon-amber); border-left-color: var(--flame); border-right-color: var(--gold-pale); }
 
 /* Cursor cosmetics: the sprite is the hardware cursor (CursorSkin); this is its effect overlay over everything.
    "color" and "border-left-color" colour the trail and click puffs. */
