@@ -18,6 +18,11 @@ Entry format:
 - The unlock sizes (+2% at 5%, +3% at 25%, +5% at 40, 50 and 75%, +10% at 100%) were picked by Claude; easy to change (Proficiency.QuestUnlocks).
 - Rejected: splitting 100% over the quests that exist (everyone's percent would shrink with each new quest).
 
+## 2026-12-22: Questing gets a living light guild hall
+- Decision: the Questing page, which had no backdrop, shows a guild hall loop (mockups/questing-living) behind the quest list and quest with Living light backdrops on; off, the page stays as it was.
+- Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-22: Equipment box gradient on skill nodes
 - Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.
 - Why: the owner asked to "apply this to skill nodes" after picking it for the shop.

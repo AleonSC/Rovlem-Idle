@@ -46,6 +46,7 @@ namespace Lemrov.Unity.UI
             Root.Add(BuildHeader());
 
             var body = Ui.Div("quest-body");
+            questBody = body;
             var listScroll = new Carousel("quest-list-scroll");
             list = Ui.Div("quest-list");
             list.Add(Banner.Section("Quest log", out doneText, "quest-list-head"));
@@ -90,6 +91,7 @@ namespace Lemrov.Unity.UI
             ClosePopup();
             portrait = p;
             Ui.Show(sideScroll, !p);
+            livingShown = -1; // wide or tall loop
             sideDetail.Clear();
             live.Clear();
             detail = p ? null : sideDetail;
@@ -169,6 +171,7 @@ namespace Lemrov.Unity.UI
             var c = game.Content;
             var st = game.State;
             RefreshHeader();
+            RefreshLiving();
             // Closed by its close box or the backdrop.
             if (layer != null && (layer.parent == null || layer.ClassListContains("ui-closing"))) ClosePopup();
             if (!portrait && picked == null) picked = DefaultPick();
