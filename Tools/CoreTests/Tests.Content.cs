@@ -133,8 +133,8 @@ static partial class Tests
         Check(full == "12,345,678", "full numbers: " + full);
     }
 
-    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Fletching's bowstring, art/fletch_bench.py; Inscription's open hands, art/scribe_altar.py; Devotion's incense, art/rite_poses.py): one clip per worker, no tool tiers.</summary>
-    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow", "scribe_glyph", "scribe_staff", "scribe_sheet", "incense" };
+    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Fletching's bowstring, art/fletch_bench.py; Cooking's kettle, art/cook_station.py TIERED; Inscription's open hands, art/scribe_altar.py; Devotion's incense, art/rite_poses.py): one clip per worker, no tool tiers.</summary>
+    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow", "cook_tea", "scribe_glyph", "scribe_staff", "scribe_sheet", "incense" };
 
     /// <summary>A PNG's width, from its header.</summary>
     static int PngWidth(string path)
@@ -383,6 +383,23 @@ static partial class Tests
             if (File.Exists(hands)) Check(PngWidth(hands) == 26 * 64, n.SceneVerb + ": 26 frames of 64 px");
             if (File.Exists(full)) Check(PngWidth(full) == 6 * 40, n.Id + ": its rack holds 0 to 5");
         }
+        // Cooking's strip (cook_strip.py, cook_station.py; WorkScene.cs): one kitchen at every look, and each recipe at its station: the
+        // food in 5 steps and the station empty, 6 frames of movement each, the dish's hop and its table; one burnt dish for all.
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            if (!File.Exists(art + "BackdropFx/farmstrip_kitchen_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_kitchen_living_" + look + ".txt");
+        if (!File.Exists(art + "Anim/cook_burnt.png")) missing.Add("Anim/cook_burnt");
+        foreach (var n in content.Skill("cooking").Nodes)
+        {
+            Check(n.SceneVerb != null && n.SceneVerb.StartsWith("cook_"), n.Id + ": cooked at one of the kitchen's stations (ContentDb.CookVerb)");
+            foreach (var need in new[] { n.Id + "_work", n.Id + "_find", n.Id + "_creel", "player_" + n.SceneVerb, "player_" + n.SceneVerb + "_idle" })
+                if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
+            string station = art + "Anim/" + n.Id + "_work.png", cook = art + "Anim/player_" + n.SceneVerb + ".png";
+            if (File.Exists(station)) Check(PngWidth(station) == 48 * 36, n.Id + ": its food cooks in 5 steps, then the station is empty (WorkScene.CookPart)");
+            if (File.Exists(cook)) Check(PngWidth(cook) == 48 * 12, n.SceneVerb + ": the hands loop over 12 frames (WorkScene.CraftSteps)");
+        }
+        foreach (var at in new[] { "cook_trout:cook_pan", "cook_beef_steak:cook_pan", "cook_omelette:cook_pan", "cook_fish_stew:cook_pot", "cook_goat_curry:cook_pot",
+                                   "cook_cheese:cook_pot", "cook_starbread:cook_oven", "cook_fish_pie:cook_oven", "brew_mint_tea:cook_tea", "butcher_hen:cook_block" })
+            Check(content.Node("cooking", at.Split(':')[0]).SceneVerb == at.Split(':')[1], "its station: " + at);
         // Inscription's strip (scribe_strip.py, scribe_altar.py; WorkScene.cs): one library at every look, and each recipe's piece
         // over the altar in 5 parts of the hands' 12 frames, the spell with it, its flight and its case.
         foreach (var look in new[] { "night", "dawn", "day", "dusk" })

@@ -69,8 +69,8 @@ namespace Lemrov.Unity.UI
         // Herblore: the brew by its own light, the fire and bubbles, and the rack (WorkScene.Brew); null for everything else.
         Clip glowClip, simmerClip;
         bool Brew { get { return glowClip != null; } }
-        // Crafting's and Inscription's strips: the hands loop by the clock, the crate stands right of the bench.
-        bool craft;
+        // Crafting's, Inscription's and Cooking's strips: the hands loop by the clock, the crate stands right of the bench.
+        bool craft, cook;
         Clip spellClip; // Inscription: over the scribe, by its own light (WorkScene.Scribe); null for everything else
         float stroke;
         // Fletching's strip: a roomy frame, and the rack or barrel right of the bench.
@@ -188,6 +188,7 @@ namespace Lemrov.Unity.UI
                 craft = strip && nodeWork != null && WorkScene.IsCraft(node);
                 fletch = strip && nodeWork != null && WorkScene.IsFletch(node);
                 if (fletch) burstClip = Clip.Load(node.Id + "_find0"); // Land picks the place
+                cook = craft && WorkScene.IsCook(node);
                 round = theft && node.Theft.Kind != TheftKind.Pickpocket;
                 workerInFront = ship == null && beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
@@ -299,6 +300,7 @@ namespace Lemrov.Unity.UI
             if (craft)
             {
                 int hand = WorkScene.CraftHand(stroke);
+                if (cook && clip == nodeWork) return WorkScene.CookPart(progress, hand, sinceImpact);
                 return clip == nodeWork || clip == spellClip ? WorkScene.CraftPart(clip, progress, hand) : hand;
             }
             return round ? WorkScene.RoundPose(clip, sinceImpact) : WorkScene.Pose(clip, sinceImpact, progress);

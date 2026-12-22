@@ -255,6 +255,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       an arrow's row in `ARROWS`. The group "Arrows" is whittled, any other strung (`ContentDb.FletchScenes`; a core test checks the art is there).
 - [ ] Crafting recipe: its work scene is made from the item's sprite. If it isn't carved from wood, name its kind of bench work in
       both `ContentDb.CraftVerb` and `kind()` (`Tools/ArtGen/art/craft_bench.py`; a core test checks the art is there).
+- [ ] Cooking recipe: its work scene is made from the items' sprites. If it isn't fried in a pan, name its station in both
+      `ContentDb.CookVerb` and `recipe()` (`Tools/ArtGen/art/cook_station.py`); a pan dish that isn't made from `raw_<dish>` goes in `RAW` there.
 - [ ] Inscription recipe: its work scene is made from the item's sprite; add the light it is made in to `LIGHT` and the glyphs it uses to `USES`
       (`Tools/ArtGen/art/scribe_altar.py`). A new kind of thing written needs a kind in both `ContentDb.ScribeVerb` and `kind()` there (a core test checks).
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene

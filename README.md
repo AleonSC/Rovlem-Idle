@@ -134,7 +134,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
     `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
     (totem charges are spent at the same share). Each one appears in the work scene with their own target
-    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
+    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`). In portrait a crew
+    that doesn't fit shows only you (or the foreman) and the first worker, with a "+3 WORKERS" tag for the rest (`WorkScene.ShowLanes`).
   - **Tools**: bronze (level 10, 500 + 25 bronze bars), iron (level 20, 2.5K + 50 iron bars), steel (level 40, 10K +
     100 steel bars), duskite (level 60, 50K + 200 bars) and starsteel (level 80, 200K + 400 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
@@ -1076,6 +1077,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     two motions (`NodeDef.SceneVerb` from `ContentDb.FletchScenes`: `fletch_bow`, and `fletch_arrow`, whose knife has tool tiers) in 64 px frames, 24 over the
     progress, then impact and recovery (`WorkScene.Pose`). Per recipe, coloured by its wood, head and feathers: `<recipe>_work` (the piece and what the hands hold,
     frame for frame), `_creel` (the rack or barrel, 0-5) and `_find0` to `_find4` (the piece going to its place). The title screen shows the same; `_idle`, `_hit` and `player_fletch` are the fallback.
+    Cooking: the same bench work (`WorkScene.IsCook`) in one kitchen (`art/cook_strip.py`, "farmstrip_kitchen", lit by `craft_strip.back` as another `Indoors` room).
+    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
+    `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto
+    the serving table (`_creel`, 0-5); a burnt one plays `cook_burnt` instead and isn't served. `_idle`, `_hit` and `player_cook` are the fallback.
     Inscription: Crafting's way (`WorkScene.IsCraft`), every recipe in one library (`art/scribe_strip.py`, "farmstrip_library", opaque; `FarmStripSky.LibraryTints`).
     `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
     item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),
@@ -1111,7 +1116,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Herblore: strip mode too, six places shared by the potions (`art/brew_strip.py` `BREWED`). `art/brew_poses.py`: `player_brew_strip` (one
     motion for all, 64 px frames), and per potion `_work` (cauldron and herbs), `_glow` and `_simmer` (brew, fire and what rises: never tinted by the
     hour), `_creel` (0-5 potions on `brew_rack`) and `_find0-4` (the new one flies to its place, `WorkScene.Shelve`). Hired workers have a rack only
-    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback, and Cooking's teas.
+    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback.
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
     (`PenField.Shown`), a paddock per slot on Farming's strip (`FarmStripSky.ShowLand` "farmstrip_pen_<pen>", `art/pen_strip.py`).
     An animal plays its own strip of moves (`Art/PenStrip/<animal>`, stand, walk, eat, sleep, sad: `MOVES` there and `ActFrom` here
