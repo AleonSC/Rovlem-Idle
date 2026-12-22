@@ -1,5 +1,5 @@
-"""Mockup: Crafting's workshop in living light, redrawn at the detail of Sailing's and Woodcutting's places. Writes a loop per time
-of day, wide and upright, and today against new. Run: python3 mockups/crafting-fancy/make.py, then node shot.js, then
+"""Mockup (built): Crafting's workshop in living light, redrawn at the detail of Sailing's and Woodcutting's places. Writes a loop
+per time of day, wide and upright, and the old one (kept in today-all*.png) against the new. Run: python3 mockups/crafting-fancy/make.py, then node shot.js, then
 python3 make.py grid."""
 
 import os
@@ -10,12 +10,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [os.path.join(HERE, "..", "..", "Tools", "ArtGen"), HERE]
+from art.living_crafting import N, Room  # noqa: E402 (built: the scene lives there now)
 from cat import cat  # noqa: E402
-from room import LOOKS, N, Room, feather  # noqa: E402
 
 BG = (18, 16, 14)
 STILL = 6
+LOOKS = ("dawn", "day", "dusk", "night")
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 DIM, GOLD = (168, 151, 126), (243, 205, 117)
 
@@ -39,11 +40,11 @@ def gif(fr, path):
 
 def one(a):
     look, tall = a
-    r = Room(tall).ready()
-    fr = []
-    for i in range(N):
-        k = None if tall else cat("look", i, 6, 92, 72, 432, 150) if look == "day" else cat("sleep", i, 4, 338, 128, 432, 150, True)
-        fr.append(feather(r.frame(look, i, k)))
+    r = Room(tall)
+    fr = [r.frame(look, i) for i in range(N)]
+    if not tall:
+        for i, f in enumerate(fr):
+            cat(f, look, *(("look", i, 6, 92, 72) if look == "day" else ("sleep", i, 4, 338, 128, True)))
     if not tall or look == "dusk":
         z = 3 if tall else 2  # whole pixels, so it stays sharp when shown bigger
         gif([flat(f).resize((f.width * z, f.height * z), 0) for f in fr], os.path.join(HERE, "%s%s.gif" % (look, "-tall" if tall else "")))
@@ -51,8 +52,11 @@ def one(a):
 
 
 def today(look, tall):
-    from art import living_crafting, living_tall
-    return living_tall.frames("crafting", look)[STILL] if tall else living_crafting.frame(look, STILL)
+    """The scene before this, kept in today-all*.png."""
+    j = LOOKS.index(look)
+    if tall:
+        return Image.open(os.path.join(HERE, "today-all-tall.png")).crop((j * 144, 0, j * 144 + 144, 256))
+    return Image.open(os.path.join(HERE, "today-all.png")).crop((0, j * 150, 432, j * 150 + 150))
 
 
 def main():

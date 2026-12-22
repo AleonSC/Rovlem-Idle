@@ -1,6 +1,7 @@
-"""Mockup kit: a canvas whose every pixel knows its colour, the way it faces, how far it stands out from the wall, how it
-shines and how much it glows, so lamps light the props' real shapes and throw their shadows (they swing with the lantern).
-Only + - * / sqrt floor on numpy arrays, so it could go into the art build as it is."""
+"""The canvas Crafting's living light workshop is drawn on (living_crafting.py): every pixel knows its colour, the way it
+faces, how far it stands out from the wall, how it shines and how much it glows, so lamps light the props' real shapes and
+throw their shadows (they swing with the lantern). Only + - * / sqrt floor on numpy arrays, so the art check matches on any
+CPU."""
 
 import math
 import random

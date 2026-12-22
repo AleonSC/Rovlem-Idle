@@ -1,9 +1,14 @@
-"""The workshop's props, each drawn from an origin so the wide and the upright room can both place it."""
+"""The props of Crafting's living light workshop (living_crafting.py), each drawn from an origin so the wide and the upright
+room can both place it, on living_crafting_kit.py's canvas."""
 
 import math
 import random
 
-from kit import TAU, grain, np, pick, ramp, vn
+import numpy as np
+from PIL import Image
+
+from . import workshop
+from .living_crafting_kit import TAU, grain, pick, ramp, vn
 
 WALL = ramp("341a16 4c281c 683c24 85522f a36c3d bf8850")
 TIMBER = ramp("2c1510 4a271a 6e4026 925c34 b57d48 d6a264")
@@ -252,7 +257,8 @@ def apron(c, x, y, w=22, h=38):
     c.tube([(cx - 5, y + 6), (cx - 2, y - 1), (cx + 2, y - 1), (cx + 5, y + 6)], 1.4, HIDE, 6, .4)
     def folds(X, Y):
         k = np.clip((Y - y - 12) / 20, 0, 1)
-        return .20 * k * np.sin((X - cx) * .95 + 1) + (vn(X * .5, Y * .4, 6) - .5) * .32
+        wave = np.array([math.sin((v - cx) * .95 + 1) for v in X[0]])
+        return .20 * k * wave + (vn(X * .5, Y * .4, 6) - .5) * .32
     c.poly([(cx - 5, y + 5), (cx + 5, y + 5), (cx + 6, y + 14), (x + w, y + 18), (x + w + 1, y + h - 1), (cx, y + h + 1), (x - 1, y + h - 1), (x, y + 18), (cx - 6, y + 14)], HIDE, 5, .76, None, 0, 0, .26, .22, 0, (0, 0, 1), folds)
     c.box(cx - 7, y + 20, cx + 6, y + 30, HIDE, 7, .84, None, 0, 0, .28, .2)  # its pocket
     for q in range(0, 13, 2):
@@ -452,9 +458,8 @@ def ringbox(c, x, y):
 
 # ------------------------------------------------------------------------------------------------ the bench
 
-def bench(c, x0, x1, y, fl, drawers=3):
-    """y: where things stand on it (its top is seen from a little above)."""
-    w = x1 - x0
+def bench(c, x0, x1, y, fl):
+    """What is behind the things under it. y: where things stand on it (its top is seen from a little above)."""
     c.tone(x0 + 4, y + 8, x1 - 4, fl - 3, .80)  # it is dark under there
     for x in (x0 + 14, x1 - 20):  # the back legs
         c.box(x, y + 8, x + 5, fl - 3, DARK, 6, .30, "v", .4, x, .2)
@@ -463,6 +468,7 @@ def bench(c, x0, x1, y, fl, drawers=3):
 
 
 def bench_front(c, x0, x1, y, fl, drawers=3):
+    """Its near legs, drawers and top, over what is under it."""
     w = x1 - x0
     for x in (x0 + 5, x1 - 12):
         c.box(x, y + 8, x + 7, fl, OAK, 22, .46, "v", .6, x, .34, .12)
@@ -562,7 +568,6 @@ def bow(c, x0, x1, y, rise=8):
         c.dots([(px, py - .6)], PALE[5]); c.dots([(px + 1, py + .6)], PALE[1])
         if r.random() < .5:
             c.dots([(px + 2, py - 2)], PALE[4])
-    m = n // 2
     for k in range(-4, 5):  # its grip, wound in leather
         px = (x0 + x1) / 2 + k
         c.tube([(px, y - rise - 2), (px + .5, y - rise + 2)], 1.2, HIDE, 25, .62 if k % 2 else .34, .2)
@@ -605,7 +610,7 @@ def totem(c, x, y, h=27):
     c.box(x - 4, t + 8, x + 4, t + 9, DARK, 23, .1, None, 0, 0, 0)
     c.dots([(x + k, t + 8) for k in (-4, -2, 0, 2, 4)], LINEN[3])
     for s in (-1, 1):  # folded wings
-        c.poly([(x + s * 4, t + 10), (x + s * 8, t + 11), (x + s * 8, t + 18), (x + s * 5, t + 20), (x + s * 4, t + 16)], BLUE if s < 0 else BLUE, 26, .56 - .1 * s, None, 0, 0, .34, .15)
+        c.poly([(x + s * 4, t + 10), (x + s * 8, t + 11), (x + s * 8, t + 18), (x + s * 5, t + 20), (x + s * 4, t + 16)], BLUE, 26, .56 - .1 * s, None, 0, 0, .34, .15)
         for k in (12, 14, 16):
             c.dots([(x + s * 6, t + k), (x + s * 7, t + k), (x + s * 5, t + k + 1)], BLUE[4 if s < 0 else 3])
     c.ball(x, t + 15, 3, 3, TEAL, 27, .72, 1, .35)
@@ -622,7 +627,7 @@ def gems(c, x, y):
 
 # ------------------------------------------------------------------------------------------------ on the floor
 
-def wheel_still(c, x, y, r, fl):
+def wheel_still(c, x, y, fl):
     """The spinning wheel but for what turns: hub at (x, y)."""
     for a, b in (((x - 14, fl - 13), (x - 19, fl)), ((x + 20, fl - 18), (x + 25, fl - 1)), ((x + 12, fl - 16), (x + 9, fl - 3))):  # splayed legs
         c.tube([a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), b], [2.4, 3.6, 2.2], OAK, 12, .46, .1)
@@ -717,7 +722,7 @@ def barrel(c, x, y, w=15, h=28):
     s = c.reg(x - w, top + 1, x + w, y)
     sl, X, Y = s
     b = 1 - .10 * (2 * (Y - top) / h - 1) ** 2
-    u = np.arcsin(np.clip((X - x) / (w * b), -1, 1)) * 5 / math.pi * 2 if False else (X - x) / (w * b) * (1 + .25 * ((X - x) / w) ** 2) * 4.2
+    u = (X - x) / (w * b) * (1 + .25 * ((X - x) / w) ** 2) * 4.2  # the staves narrow towards its sides
     seam = np.abs((u + 20.5) % 1 - .5) < .10
     on = np.abs(X - x) < w * b - 1
     c.a[sl][seam & on] *= .52
@@ -745,8 +750,6 @@ def cushion(c, x, y, r=21):
 
 def rug(c, cx, y0, y1, back, front):
     """workshop.py's rug (the owner's), with its weave catching the light."""
-    from PIL import Image
-    from art import workshop
     im = Image.new("RGBA", (c.w, c.h))
     workshop.rug(im, (cx, y0, y1, back, front))
     a = np.asarray(im).astype(float)
@@ -774,7 +777,7 @@ def lantern(c, x, y, a, chain):
     q = np.clip(1 - np.sqrt(((X - lx) / 7) ** 2 + ((Y - ly - 14) / 9) ** 2), 0, 1)
     c.put(sl, np.ones(X.shape, bool), pick(ramp("c86a1e f09a34 ffc45a ffe08a fff6c8"), .10 + q * 1.1), (0, 0, 1), 15, 0, .95)
     for k in (-6, 0, 6):
-        c.box(lx + k, ly + 8, lx + k + (0 if k else 0), ly + 20, IRON, 17, .34, None, 0, 0, 0)
+        c.box(lx + k, ly + 8, lx + k, ly + 20, IRON, 17, .34, None, 0, 0, 0)
     c.dots([(lx - 4, ly + 9 + j) for j in range(5)], (255, 252, 226), None, 1)
     c.box(lx - 7, ly + 21, lx + 7, ly + 22, BRASS, 17, .46, None, 0, 0, .3, 1)
     c.box(lx - 5, ly + 23, lx + 5, ly + 24, IRON, 16, .4, None, 0, 0, .3, .8)
