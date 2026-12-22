@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Skill node cards, farm plots and pens have the equipment boxes' soft gradient too, a little brighter while hovered or being worked
+- The shop's tabs, section boxes and item cards have the same soft top-to-bottom gradient as the equipment boxes (Trading Post cards too)
 - Living light backdrops now include the Daily tasks page: your tasks hang on the adventurers' guild notice board, with a tall window showing the time of day, a coat rack with a swaying cloak, scarf and satchel, and a clerk's desk with a sleeping cat, flickering candles, an hourglass and a quill that writes by itself; portrait too
 - Daily tasks: login streaks and their bonus are gone, so tasks always pay their base coins; the page is simpler, with the time until new tasks right under the title
 - Cartography: zoomed right out, the fog and the starry sky past the ice wall now run to the edges of the map screen instead of stopping at plain blue bars

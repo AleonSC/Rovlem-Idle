@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Equipment box gradient on skill nodes
+- Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.
+- Why: the owner asked to "apply this to skill nodes" after picking it for the shop.
+- Rejected: none given.
+
+## 2026-12-22: Equipment box gradient in the shop (mockups/shop-gradient)
+- Decision: option B: the shop's item cards, section boxes and tabs all get the equipment slots' gradient, the section boxes a step darker. The Skills and Sell tabs' boxes and the Trading Post's shared cards follow.
+- Why: the owner asked for shop backgrounds with "the gradient like the equipment boxes", then picked B ("do b, merge after").
+- Rejected: A, the gradient on item cards only.
+
 ## 2026-12-22: Daily tasks page in living light, the guild hall (mockups/daily-living)
 - Decision: with living light backdrops on, the page shows the adventurers' guild hall at full strength, the tasks on its notice board, a loop per time of day. A coat rack stands where the mockup first had a grandfather clock, and it and the barrel stand on a floor.
 - Why: the owner asked for the background, then "can you make the barrel and clock look like theyre on the floor" and "turn the clock into a coatraock", then approved ("Build the background", "merge after").
