@@ -142,7 +142,7 @@ namespace Lemrov
 
         /// <summary>Unlocked achievements: id -> when.</summary>
         public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();
-        /// <summary>Today's daily tasks and the login streak (Dailies.cs).</summary>
+        /// <summary>Today's daily tasks (Dailies.cs).</summary>
         public readonly DailyState Daily = new DailyState();
         /// <summary>The tutorial's progress and the tips already shown (Tutorial.cs). Finished unless Tutorial.Begin ran.</summary>
         public readonly TutorialState Tutorial = new TutorialState();

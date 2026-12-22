@@ -478,7 +478,7 @@
 /* ---- Thieving (SkillPanel) ---- */
 /* Thieving page: the tea card (FoodBox in tea mode) with your Stature bar. */
 .tea-box { margin-bottom: 8px; }
-.node-card.caught { border-color: var(--danger); background-color: var(--danger-wash); }
+.node-card.caught { border-color: var(--danger); background-color: var(--danger-wash); -unity-background-image-tint-color: var(--danger-wash); }
 .node-card.stunned .node-sprite { opacity: 0.55; }
 .node-card.stunned .node-status { color: var(--danger-light); }
 .caught-pop {
