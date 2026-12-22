@@ -18,6 +18,7 @@ namespace Lemrov.Unity.UI
 
         string setStyle; // the combat set's style (read inside its preview), for the header
         readonly CombatScene scene;
+        readonly CombatBackdrop backdrop;
         readonly FoodBox foodBox;
         readonly ReaperCard reaper;
         readonly List<FightView> fightViews = new List<FightView>();
@@ -177,7 +178,11 @@ namespace Lemrov.Unity.UI
             plates.Add(scene.MonsterPlate); // the enemy's, top right
             sceneFrame.Add(plates);
             Root.Add(sceneFrame);
-            Root.Add(scroll);
+            // The list over the picked area's scene, as a skill page's node list (CombatBackdrop).
+            var listArea = Ui.Div("combat-list-area");
+            backdrop = new CombatBackdrop(listArea);
+            listArea.Add(scroll);
+            Root.Add(listArea);
 
             // The Reaper's claim (he waits, his Keep, the Mark) first: it's what stops you fighting.
             reaper = new ReaperCard(game, toasts);
@@ -747,6 +752,8 @@ namespace Lemrov.Unity.UI
             RefreshStances(style);
         }
 
+        public override void SetPortrait(bool portrait) { backdrop.SetPortrait(portrait); }
+
         public override void Refresh()
         {
             var st = game.State;
@@ -785,6 +792,7 @@ namespace Lemrov.Unity.UI
             RefreshRoute(ca);
             scene.IdleArea = selectedArea;
             scene.Refresh();
+            backdrop.Refresh(selectedArea != null ? selectedArea.Id : null, UnityEngine.Time.unscaledDeltaTime);
             foreach (var v in fightViews)
             {
                 bool fighting = ca != null && ca.Monster == v.Monster;

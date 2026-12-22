@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- The Combat page has a scene behind its list, like the skill pages: the area you pick on the route, fading over when you pick another (Settings → Effects → Skill backdrops turns it off)
+- Living light backdrops now include Combat: all 11 areas come alive behind the fight and behind the Combat page, each with its own light, which also falls on you and the monster; portrait too
 - Farming: the scene above your plots is redrawn: a detailed farm with a turning windmill, rippling wheat and a smoking chimney that follows the time of day, with the sun, moon and clouds moving across the sky. All five plots always have their spot (ones you haven't opened are staked-out grass with the level or coins they need), and a plate under each reads PLANT, the time left (filling as it grows) or a gold HARVEST. Ripe plots glow and sparkle. On phones all five fit side by side, with you and the farmhands behind them
 - Questing's page has the same top as the other skills: a badge with your level, the XP and proficiency bars, About and Proficiency buttons, and a fold button. The number of quests done is now beside "Quest log", and the picked quest's box lines up with the top quest in the list
 - Questing has proficiency: each quest you finish adds a set amount, more for longer quests with higher requirements (The Hen Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%). It unlocks bonus Questing XP, up to +30% at 100%. Quests you have already finished count

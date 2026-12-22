@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The fight at the top of the Combat panel, drawn like a skill's <see cref="WorkScene"/>: the area's backdrop
-    /// ("bg_area_&lt;areaId&gt;") tiled at 3x, you on the left and the monster on the right, both 48px clips at 3x
+    /// ("bg_area_&lt;areaId&gt;") tiled at 3x (or its living light loop, <see cref="CombatLight"/>), you on the left and the monster on the right, both 48px clips at 3x
     /// (Tools/ArtGen/anim.py <c>build_combat</c>). The enemy's nameplate (a small banner card, top right) carries its HP
     /// and swing bars (yours are in the Combat panel's bar under the scene), the kill streak is a gold tag at the top centre; damage splats float over each fighter.
     ///
@@ -61,7 +61,11 @@ namespace Lemrov.Unity.UI
         public AreaDef IdleArea;
 
         AreaDef shownArea;
-        bool shownBg;
+        bool shownBg, shownLiving;
+        /// <summary>The area in living light, in place of the still strip while the setting is on; it lights the fighters.</summary>
+        readonly CombatLight light = new CombatLight();
+        readonly VisualElement still;
+        Color youLit = Color.white, monsterLit = Color.white;
         long monsterStamp, captionStamp;
         string monsterId;
         Clip mIdle, mAttack, mHit, mDeath;
@@ -86,7 +90,9 @@ namespace Lemrov.Unity.UI
         public CombatScene(Game game) : base("work-scene", "combat-scene")
         {
             this.game = game;
-            Root.Add(SceneKit.BgStrip(tiles));
+            still = SceneKit.BgStrip(tiles);
+            Root.Add(still);
+            Root.Add(light.El);
 
             stage = Ui.Div("scene-stage", "combat-stage");
             Root.Add(stage);
@@ -346,11 +352,33 @@ namespace Lemrov.Unity.UI
 
         void ShowArea(AreaDef area)
         {
-            if (area == shownArea && shownBg) return;
+            bool living = Settings.LivingBackdrops;
+            if (area == shownArea && shownBg && living == shownLiving) return;
             shownArea = area;
             shownBg = true;
+            shownLiving = living;
+            bool lit = light.Show(living && area != null ? area.Id : null);
+            Ui.Show(still, !lit);
+            if (lit) return;
             var tex = (area != null ? Art.Load("Anim", "bg_area_" + area.Id) : null) ?? Art.Load("Anim", "bg_woodcutting");
             SceneKit.SetTiles(tiles, tex);
+        }
+
+        /// <summary>The scene's light on you and the monster (living light; white otherwise). Restyled only when it changes.</summary>
+        void LightFighters()
+        {
+            if (light.You != youLit)
+            {
+                youLit = light.You;
+                playerSprite.style.unityBackgroundImageTintColor = youLit;
+                armSprite.style.unityBackgroundImageTintColor = youLit;
+                foreach (var g in gearSprites) g.style.unityBackgroundImageTintColor = youLit;
+            }
+            if (light.Monster != monsterLit)
+            {
+                monsterLit = light.Monster;
+                monsterSprite.style.unityBackgroundImageTintColor = monsterLit;
+            }
         }
 
         /// <summary>Look the layers up again when the worn gear (or the style) changes. Gear with no fight look shows nothing.</summary>
@@ -413,6 +441,8 @@ namespace Lemrov.Unity.UI
             var c = game.Content;
             var ca = game.CurrentAction as CombatAction;
             ShowArea(ca != null ? c.AreaOf(ca.Monster.Id) ?? IdleArea : IdleArea);
+            light.Tick(Time.unscaledDeltaTime); // runs on through a crit's freeze
+            LightFighters();
             Root.EnableInClassList("idle", ca == null);
             bool alive = ca != null && ca.MonsterAlive;
 

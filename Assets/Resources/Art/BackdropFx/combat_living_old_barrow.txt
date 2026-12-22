@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/combat_living_old_barrow.
+loop living_combat_old_barrow 0 0 12 48 4

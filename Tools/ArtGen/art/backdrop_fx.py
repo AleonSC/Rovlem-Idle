@@ -19,6 +19,7 @@ Spec lines (coordinates are backdrop pixels, 432x150 unless a scene line says ot
   step <until> <x0> <y0> <x1> <y1> <arc> <first> <n> <fps>  up to <until> (0..1 of the round) it goes from (x0, y0) to
                             (x1, y1) playing frames first..first+n-1 at fps (0: just the first); arc > 0: a jump that
                             climbs arc px above the higher end; n 0: hidden
+  light <#you> <#monster>   one per frame of a fight backdrop's loop: the light on each fighter (CombatLight.cs)
   daytint <#night> <#dawn> <#day> <#dusk>  the loops and walkers take the time of day's light as this tint, blended at
                             DayLight's key hours (the scene itself changes by BackdropLight frames)
 """
@@ -141,6 +142,7 @@ def build(fx):
             cols = min(len(frames), MAX_TEX // frames[0].width)
             _grid(frames, cols).save(os.path.join(FXDIR, name + ".png"))  # already finished like the scene
             lines.append("loop %s %d %d %d %d %d" % (name, x, y, fps, len(frames), cols))
+        lines += ["light %s %s" % tuple(l) for l in f.get("lights", [])]
         if f.get("loops"):  # a cart on a whole-scene loop (Mining's living light) rolls in front of it
             lines += cart
         for name, frames, secs, (ax, ay), steps in f.get("walkers", []):
