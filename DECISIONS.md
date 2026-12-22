@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Sailing in living light, every scene (mockups/sailing-living)
+- Decision: with the setting on, Sailing's harbour and each voyage's sea become lit loops per time of day (sky, land and water), with the vessel, pier, lamps, beam and gulls still drawn over them; portrait gets an open sea with a skiff per time of day.
+- Why: the owner asked for Sailing and all its alternate scenes, then approved the mockup ("Build and merge").
+- Rejected: none given.
+
 ## 2026-12-21: Construction in living light, built up as you level (mockups/construction-living)
 - Decision: Construction's living backdrop is an outdoor building site that grows in 8 stages with your Construction level (ruins at 1, foundation 10, frame 20, walls 35, roof timbers 50, cottage 65, wing 80, manor 99), lit by a low evening sun; it replaces the indoor workshop when the setting is on. Only the current stage loads.
 - Why: the owner asked for one that "builds the background as your level grows", then approved the mockup ("Build and merge").

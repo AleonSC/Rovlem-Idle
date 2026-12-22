@@ -16,6 +16,8 @@ namespace Lemrov.Unity.UI
     /// While you work a dock chore (mockups/dock-chores-backdrop) the merchant ship stays moored, the quay is busy (a
     /// gangplank, kegs and crates) and a deckhand does the chore over and over (Art/Voyage quay, chore_&lt;node&gt;_&lt;f&gt;:
     /// art/dock_quay.py).
+    /// With Settings.LivingBackdrops on, each scene is a lit loop per look instead (sailing_living_&lt;scene&gt;_&lt;look&gt;:
+    /// Tools/ArtGen living_sailing.py), its sky, land and water in one, blended and slid as the layers are.
     /// Built inside SkillPanel's backdrop element, so its opacity and cropping apply. Display only, on UI time.
     /// </summary>
     public sealed class SailingBackdrop
@@ -90,6 +92,12 @@ namespace Lemrov.Unity.UI
             public string Scene;
             public readonly VisualElement[] Sky = new VisualElement[2], Ground = new VisualElement[2], Pier = new VisualElement[2];
             public readonly VisualElement[] Crests = new VisualElement[2]; // two tiles side by side, scrolled
+            // Living light: the scene's loop at the two looks (BackdropFx "sailing_living_<scene>_<look>"), in place
+            // of the sky, ground and crests; its id, so a look or scene change loads only what changed.
+            public readonly VisualElement[] Live = new VisualElement[2];
+            public readonly BackdropFx[] LiveFx = new BackdropFx[2];
+            public readonly string[] LiveId = new string[2];
+            public float Weight; // how much the slot shows now (Draw)
         }
 
         enum Phase { Harbour, Departing, Settling, AtSea, Swapping }
@@ -140,7 +148,7 @@ namespace Lemrov.Unity.UI
         {
             host = backdrop;
             host.style.backgroundImage = new StyleBackground(StyleKeyword.None); // the layers draw the scene
-            foreach (var s in slots) { s.Sky[0] = Layer(); s.Sky[1] = Layer(); }
+            foreach (var s in slots) { s.Sky[0] = Layer(); s.Sky[1] = Layer(); s.Live[0] = Layer(); s.Live[1] = Layer(); }
             sunHalo = Layer(); sun = Layer(); moonHalo = Layer(); moon = Layer();
             sunHalo.style.backgroundImage = new StyleBackground(DayNight.Halo());
             moonHalo.style.backgroundImage = new StyleBackground(DayNight.Halo());
@@ -345,6 +353,8 @@ namespace Lemrov.Unity.UI
             t = Mathf.Round(t * 32f) / 32f;
             tint = Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], t);
             lamps = Mathf.Round(Mathf.Lerp(Lamps[a], Lamps[b], t) * 16f) / 16f;
+            bool live = Settings.LivingBackdrops && LiveArt;
+            if (live != living) { living = live; slotShown0 = slotShown1 = "?"; lookA = -1; }
             if (a == lookA && b == lookB && t == lookT) return;
             bool looks = a != lookA || b != lookB;
             lookA = a; lookB = b; lookT = t;
@@ -356,17 +366,50 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>Living light (Settings.LivingBackdrops, with the art built): each scene is a lit loop per look
+        /// (Tools/ArtGen living_sailing.py) holding its sky, land and water, so the drawn sky, ground, swell, clouds, sun
+        /// and moon hide; the vessel, pier, lamps, beam and gulls stay over it.</summary>
+        bool living;
+        float liveClock;
+        const float LiveLoopSeconds = 4f; // 48 frames at 12 fps (living_sailing.py)
+        static int hasLiveArt = -1;
+
+        static bool LiveArt
+        {
+            get
+            {
+                if (hasLiveArt < 0) hasLiveArt = Resources.Load<TextAsset>("Art/BackdropFx/sailing_living_moored_day") != null ? 1 : 0;
+                return hasLiveArt == 1;
+            }
+        }
+
+        /// <summary>Loads a slot's living loops for the two looks (only those that changed), or drops them while off.</summary>
+        void DressLive(Slot s)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                string id = null;
+                if (living && s.Scene != null && (i == 0 || lookB != lookA))
+                    id = "sailing_living_" + (s.Scene == Harbour ? "moored" : s.Scene) + "_" + Looks[i == 0 ? lookA : lookB];
+                if (id == s.LiveId[i]) continue;
+                s.LiveId[i] = id;
+                s.Live[i].Clear();
+                s.LiveFx[i] = id != null ? BackdropFx.For(s.Live[i], id) : null;
+            }
+        }
+
         /// <summary>Loads a slot's textures for the two looks.</summary>
         void Dress(Slot s)
         {
+            DressLive(s);
             if (s.Scene == null) return;
             bool harbour = s.Scene == Harbour;
             string sky = s.Scene == "edge" ? "sky_storm_" : "sky_";
             for (int i = 0; i < 2; i++)
             {
                 string look = Looks[i == 0 ? lookA : lookB];
-                Tex(s.Sky[i], Art.Load("Voyage", sky + look));
-                Tex(s.Ground[i], Art.Load("Voyage", harbour ? "harbour_" + look : "sea_" + s.Scene + "_" + look));
+                Tex(s.Sky[i], living ? null : Art.Load("Voyage", sky + look));
+                Tex(s.Ground[i], living ? null : Art.Load("Voyage", harbour ? "harbour_" + look : "sea_" + s.Scene + "_" + look));
                 Tex(s.Pier[i], harbour ? Art.Load("Voyage", "pier_" + look) : null);
             }
         }
@@ -391,6 +434,7 @@ namespace Lemrov.Unity.UI
                     Place(sl.Ground[i], 0, 0, SceneW, SceneH);
                     Place(sl.Pier[i], 0, 0, SceneW, SceneH);
                     Place(sl.Crests[i], 0, 0, SceneW, SceneH);
+                    Place(sl.Live[i], 0, 0, SceneW, SceneH);
                 }
             Place(vignette, 0, 0, SceneW, SceneH);
             Place(quay, 0, 0, SceneW, SceneH);
@@ -492,10 +536,12 @@ namespace Lemrov.Unity.UI
                 bool harbour = s.Scene == Harbour;
                 if (harbour) { harbourW += weight; harbourX = x; }
                 if (s.Scene == "edge") stormW += i == on ? k : 1f - k; // the storm's clouds fade in
-                Pair(s.Sky, weight);
-                Pair(s.Ground, weight);
+                Pair(s.Sky, living ? 0f : weight);
+                Pair(s.Ground, living ? 0f : weight);
+                Pair(s.Live, living ? weight : 0f);
+                s.Weight = weight;
                 Pair(s.Pier, harbour ? weight : 0f);
-                float cw = harbour ? 0f : weight;
+                float cw = harbour || living ? 0f : weight;
                 for (int c = 0; c < 2; c++) Opacity(s.Crests[c], cw);
                 Slide(i, x);
             }
@@ -525,7 +571,8 @@ namespace Lemrov.Unity.UI
                 choreLayer.style.unityBackgroundImageTintColor = tint;
             }
             Orbs();
-            Clouds(stormW);
+            Clouds(living ? -1f : stormW);
+            PlayLive();
             Beam(harbourW);
             Gulls(slots[on].Scene == "edge" ? 0f : 1f - lamps);
             // The vessel and its wake.
@@ -580,6 +627,7 @@ namespace Lemrov.Unity.UI
                 s.Ground[j].style.translate = t;
                 s.Pier[j].style.translate = t;
                 s.Crests[j].style.translate = t;
+                s.Live[j].style.translate = t;
             }
         }
 
@@ -643,7 +691,7 @@ namespace Lemrov.Unity.UI
             {
                 float x = ((cl.X0 + CloudMargin - cl.Speed * time) % span + span) % span - CloudMargin;
                 float edge = Ease((Mathf.Min(x, SceneW - x) + 30f) / 70f);
-                float a = (cl.Storm ? stormW : 1f - stormW) * edge;
+                float a = stormW < 0f ? 0f : (cl.Storm ? stormW : 1f - stormW) * edge; // -1: living light, its own clouds
                 Opacity(cl.Body, a);
                 if (cl.Rim != null) Opacity(cl.Rim, a);
                 if (a <= 0f) continue;
@@ -653,6 +701,21 @@ namespace Lemrov.Unity.UI
                 Move(cl.Body, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
                 if (cl.Rim != null) Move(cl.Rim, x - CloudW / 2, cl.Y - CloudH / 2, CloudW, CloudH);
             }
+        }
+
+        /// <summary>Plays the shown living loops on one clock, so the two looks being blended line up.</summary>
+        void PlayLive()
+        {
+            if (!living) return;
+            liveClock = (liveClock + dtShown) % LiveLoopSeconds;
+            foreach (var s in slots)
+                for (int i = 0; i < 2; i++)
+                {
+                    var fx = s.LiveFx[i];
+                    if (fx == null || s.Weight <= 0f || (i == 1 && lookA == lookB)) continue;
+                    fx.Tick(dtShown);
+                    fx.SeekLoops(liveClock);
+                }
         }
 
         /// <summary>A layer at two looks: the first at the weight, the second over it at the weight times the blend.</summary>
@@ -676,7 +739,7 @@ namespace Lemrov.Unity.UI
         void Arc(VisualElement disc, VisualElement halo, float hour, float up, float down, int size, int haloSize)
         {
             float x, y;
-            bool visible = DayLight.OrbAt(hour, up, down, SceneW, Horizon, out x, out y);
+            bool visible = DayLight.OrbAt(hour, up, down, SceneW, Horizon, out x, out y) && !living; // living: in the loop
             Ui.Show(disc, visible);
             Ui.Show(halo, visible);
             if (!visible) return;

@@ -16,6 +16,7 @@ from . import backdrop_styles as styles
 from . import living_backdrops as living
 from . import living_construction
 from . import living_forage
+from . import living_sailing
 from . import living_herblore
 from . import living_looks
 from . import living_tall
@@ -125,6 +126,22 @@ def backdrops():
             style_fx["construction_living_s%d%s" % (k, "_portrait" if tall else "")] = spec
             if not tall and k in (0, 7):
                 imgs.append(("construction lv%d (living)" % living_construction.STAGES[k], frames[0]))
+    # Sailing's scenes, each a loop per look (living_sailing.py): "sailing_living_<scene>_<look>", played by
+    # SailingBackdrop under its vessel and pier; portrait "sailing_living_<look>_portrait" (LivingLooks), its blur
+    # "sailing_tall_blur".
+    for scene in living_sailing.SCENES:
+        for look in living_sailing.LOOKS:
+            frames = living_sailing.frames(scene, look)
+            style_fx["sailing_living_%s_%s" % (scene, look)] = {"loops": [("living_sailing_%s_%s" % (scene, look), 0, 0, living_sailing.FPS, frames)]}
+            if look == "day" and scene in ("moored", "edge"):
+                imgs.append(("sailing %s (living)" % scene, frames[0]))
+    for look in living_sailing.LOOKS:
+        frames = living_sailing.frames("tall", look)
+        tw, th = frames[0].size
+        if look == "day":
+            frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "sailing_tall_blur.png"))
+        style_fx["sailing_living_%s_portrait" % look] = {
+            "loops": [("living_sailing_%s_tall" % look, 0, 0, living_sailing.FPS, frames)], "scene_w": tw, "scene_h": th}
     # Herblore's brewing loop (living_herblore.py): the same cellar with the brew alive, cross-faded in while you brew.
     for tall in (False, True):
         frames = living_herblore.frames(tall, brew=True)
