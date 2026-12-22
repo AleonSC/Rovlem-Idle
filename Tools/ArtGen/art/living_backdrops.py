@@ -1,12 +1,10 @@
 """"Living light" backdrops (Settings → Living light backdrops; mockups/woodcutting-detailed, mockups/foraging-detailed):
 a skill's base scene redrawn so the whole of it is lit and moving, as one 4 s loop. Light and fog are summed in colour
-and ordered-dithered (Woodcutting onto a forest palette; Foraging per channel, so the tent's colours keep their hue),
-the light comes from a source you can point to, and something always moves.
+and ordered-dithered per channel, so the colours keep their hue, the light comes from a source you can point to, and
+something always moves.
 
-- woodcutting: a pine forest (no round trees, no foreground trunks: the owner's call). Hazy far pines and fog behind,
-  mid pines with lit edges, light shafts that breathe with dust drifting in them, a gust that leans the pine tops and
-  grass as it rolls across, falling leaves, fireflies, a bird over the canopy, ferns in the corners, mushrooms and a
-  mossy floor.
+- woodcutting: a clearing in the pines, as detailed as each tree's own place (living_forest.py; no round trees, no
+  foreground trunks: the owner's call): a brook falling into a pool, a fox asleep by a felled pine, beams in the haze.
 - foraging: the forager's tent (forage_tent.py, same layout and rng as the still): the lantern's flickering warm pool,
   the lantern swinging with a moth round it, herb bundles swaying on the rope, the dusk through the flap (clouds,
   first stars, swaying grass, fireflies), dust in the lamplight, the glowcaps and starblooms pulsing, a breeze on the
@@ -39,6 +37,7 @@ from PIL import Image, ImageDraw
 
 from . import forage_tent as ft
 from . import living_arcana
+from . import living_forest
 from . import living_herblore
 from . import living_smithing
 from . import living_thieving
@@ -345,168 +344,6 @@ class _Water:
                 d.point((x + w + 2 + p * 6, bed + 1 - p * 4), fill="#4c5250" if p < 0.6 else "#3a4042")
 
 
-# ---------------------------------------------------------------------------------------------------------- woodcutting
-
-FOREST = np.array([_rgb(c) for c in [
-    "#0c120c", "#121c12", "#18261a", "#1e3020", "#263c28", "#2e4a30", "#38583a", "#446a44", "#527c4c", "#64904e",
-    "#7ca458", "#9cbc68", "#c4d488", "#e8eab4",            # greens up to sunlit
-    "#3e5a48", "#4e6c58", "#62806a", "#7a9680",             # fog
-    "#1a120c", "#2a1c12", "#3c2a1a", "#523a22", "#6a4c2c",  # bark and earth
-]])
-
-
-def _pine(d, x, base, h, lean=0.0):
-    """Four stacked tiers; lean shifts the upper tiers sideways (sway)."""
-    w = h // 3
-    for i in range(4):
-        y0 = base - h + i * h // 5
-        ww = w * (i + 2) // 5
-        dx = lean * (3 - i) / 3
-        d.polygon([(x + dx, y0), (x + dx - ww, y0 + h // 3), (x + dx + ww, y0 + h // 3)], fill=255)
-    d.rectangle([x - 1, base - h // 5, x + 1, base], fill=255)
-
-
-class _Forest:
-    def __init__(self, w, h):
-        g = self.g = _Grid(w, h)
-        wide = w > h
-        self.gy = h - 22                       # the forest floor's edge
-        hs = h / 150                           # trees grow with the canvas's height
-        rng = random.Random("woodcutting-living-%dx%d" % (w, h))
-        self.far = [(rng.randint(-10, w + 10), self.gy - int(rng.randint(44, 58) * hs), int(rng.randint(40, 62) * hs))
-                    for _ in range(max(10, 34 * w // 432))]
-        n = max(6, 16 * w // 432)
-        self.mid = [(i * w // (n - 1) + rng.randint(-10, 10), self.gy - rng.randint(10, 16), int(rng.randint(62, 92) * hs),
-                     rng.uniform(0, TAU)) for i in range(n)]
-        self.shafts = ([(60, 26, 0.0), (150, 20, 0.3), (232, 30, 0.55), (318, 22, 0.15), (392, 18, 0.75)] if wide
-                       else [(14, 16, 0.0), (64, 20, 0.3), (108, 16, 0.55)])
-        self.slant = 0.28 if wide else 0.14
-        self.mushrooms = [rng.randint(20, w - 20) for _ in range(max(3, 9 * w // 432))]
-        self.grass = [(x, rng.randint(2, 5), rng.choice(["#446a44", "#527c4c", "#64904e"])) for x in range(4, w - 4, 3)]
-        self.fog_y = self.gy - (36 if wide else 70)
-        self.fly_top = self.gy - (58 if wide else 110)
-        self.sun = (w * 0.69, -10, max(w, h) * 0.53)
-        self.ground = None
-
-    def gust(self, x, t):
-        """A wave of wind rolling left to right twice a loop: 0 calm .. 1 full lean."""
-        s = math.sin(x * 0.012 - TAU * t * 2)
-        return s * s if s > 0 else 0.0
-
-    def _mask(self, fn):
-        img = Image.new("L", (self.g.w, self.g.h), 0)
-        fn(ImageDraw.Draw(img))
-        return np.asarray(img).astype(np.float64)[..., None] / 255
-
-    def frame(self, t):
-        g, W, H, gy = self.g, self.g.w, self.g.h, self.gy
-        k = (g.yy / (H - 1))[..., None]
-        rgb = _rgb("#18261a") * (1 - k) + _rgb("#2e4a30") * k
-        sx, sy, sr = self.sun
-        sun = np.clip(1 - np.sqrt((g.xx - sx) ** 2 + (g.yy - sy) ** 2 * 2.5) / sr, 0, 1)
-        rgb += (sun * sun)[..., None] * _rgb("#7ca458") * (0.55 + 0.05 * math.sin(TAU * t))
-
-        def over(base, m, col, a=1.0):
-            return base * (1 - m * a) + _rgb(col) * m * a
-
-        far = self._mask(lambda d: [_pine(d, x, b, h) for x, b, h in self.far])
-        rgb = over(rgb, far, "#2e4a40")
-        rgb = over(rgb, far * (g.yy[..., None] < gy * 0.47), "#38583a", 0.4)  # their lit tips
-        fog = np.clip(dsin(g.xx * 0.03 + dsin(g.xx * 0.011 + 1.3) * 2 - TAU * t) * 0.5 + 0.5, 0, 1)
-        band = np.clip(1 - ((g.yy - self.fog_y) / 24) ** 2, 0, 1) ** 2
-        rgb = over(rgb, (fog * band * 0.55)[..., None], "#62806a")
-        for x, base, h, ph in self.mid:
-            lean = 1.2 * math.sin(TAU * t + ph) + 2.5 * self.gust(x, t)
-            body = self._mask(lambda d: _pine(d, x, base, h, lean))
-            rgb = over(rgb, body, "#1e3020")
-            rgb = over(rgb, body * (g.xx[..., None] > x + 1), "#2e4a30", 0.6)
-            edge = body * (1 - self._mask(lambda d: _pine(d, x - 1, base, h, lean)))
-            rgb = over(rgb, edge, "#527c4c")
-        shafts = np.zeros((H, W))
-        for x0, sw, ph in self.shafts:
-            a = np.sqrt(np.clip(1 - np.abs(g.xx - (x0 + g.yy * self.slant) - sw / 2) / (sw / 2), 0, 1))
-            shafts += a * (0.22 + 0.10 * math.sin(TAU * (t + ph))) * np.clip(1.15 - g.yy / H * 0.7, 0, 1)
-        rgb += shafts[..., None] * _rgb("#c4d488") * 0.9
-        kg = np.clip((g.yy - gy) / (H - 1 - gy), 0, 1)[..., None]
-        floor = _rgb("#2a3a20") * (1 - kg) + _rgb("#1a120c") * kg + shafts[..., None] * 60
-        rgb = np.where((g.yy >= gy)[..., None], floor, rgb)
-        rgb = over(rgb, ((g.yy >= gy - 1) & (g.yy < gy + 1))[..., None].astype(np.float64), "#38583a")
-        x = np.clip(rgb, 0, 255) + g.dither * 12
-        dist = ((x[..., None, :] - FOREST[None, None]) ** 2).sum(-1)
-        img = Image.fromarray(FOREST[dist.argmin(-1)].astype(np.uint8), "RGB").convert("RGBA")
-        d = ImageDraw.Draw(img)
-        self._details(d, t)
-        return img
-
-    def _details(self, d, t):
-        W, H, gy = self.g.w, self.g.h, self.gy
-        gr = random.Random(5)
-        for _ in range(90 * W // 432):  # moss, pebbles and roots on the floor
-            x, y = gr.randint(4, W - 4), gr.randint(gy + 3, H - 4)
-            k = gr.random()
-            if k < 0.5:
-                d.point((x, y), fill="#2e4a30")
-                d.point((x + 1, y), fill="#38583a")
-            elif k < 0.8:
-                d.rectangle([x, y, x + 1, y], fill="#523a22")
-                d.point((x, y - 1), fill="#6a4c2c")
-            else:
-                d.line([x, y, x + gr.randint(4, 9), y + gr.randint(-1, 1)], fill="#2a1c12")
-        for x, h, c in self.grass:  # grass leans as the gust passes
-            tip = x + 1.5 * self.gust(x, t) + 0.5 * math.sin(TAU * t * 2 + x)
-            d.line([x, gy, tip, gy - h], fill=c)
-        for x in self.mushrooms:
-            d.line([x, gy - 1, x, gy + 2], fill="#e8dcc0")
-            d.rectangle([x - 2, gy - 3, x + 2, gy - 2], fill="#c83a2a")
-            d.point((x - 1, gy - 3), fill="#ffffff")
-        for fx, sgn in ((8, 1), (W - 8, -1)):  # ferns in the corners
-            for k in range(5):
-                a = -math.pi / 2 + sgn * (0.25 + k * 0.28) + 0.06 * math.sin(TAU * t * 2 + k)
-                for s in range(0, 26 - k * 2):
-                    x, y = fx + math.cos(a) * s, H + math.sin(a) * s
-                    d.point((x, y), fill="#264a28")
-                    if s % 3 == 0:
-                        d.point((x + sgn, y - 1), fill="#38583a")
-        r = random.Random(7)
-        for x0, sw, ph in self.shafts:  # dust drifting down the shafts
-            for _ in range(9):
-                y0, dx, sp = r.uniform(0, gy), r.uniform(0, sw), r.choice([1, 2])
-                y = (y0 + sp * gy * t) % gy
-                x = x0 + y * self.slant + dx + 2 * math.sin(TAU * t * sp + y0)
-                tw = 0.5 + 0.5 * math.sin(TAU * (t * 3 + y0))
-                if tw > 0.3:
-                    d.point((x, y), fill="#e8eab4" if tw > 0.8 else "#c4d488")
-        r = random.Random(11)
-        for _ in range(max(5, 14 * W // 432)):  # leaves falling and tumbling
-            x0, y0, sp = r.uniform(30, W - 30), r.uniform(0, gy), r.choice([1, 1, 2])
-            col = r.choice(["#c4a040", "#9cbc68", "#d88a3a"])
-            y = (y0 + sp * (gy + 12) * t) % (gy + 12) - 6
-            x = x0 + 10 * math.sin(TAU * t * 2 * sp + x0) + 4 * self.gust(x0, t)
-            if y > gy - 1:
-                continue
-            flip = math.sin(TAU * (t * 4 * sp) + x0) > 0
-            d.point((x, y), fill=col)
-            d.point((x + 1, y) if flip else (x, y + 1), fill=col)
-        r = random.Random(13)
-        for _ in range(max(8, 22 * W // 432)):  # fireflies wander and blink
-            cx, cy = r.uniform(40 if W > 200 else 20, W - (40 if W > 200 else 20)), r.uniform(self.fly_top, gy - 4)
-            rx, ry, ph, laps = r.uniform(3, 9), r.uniform(2, 5), r.uniform(0, 1), r.choice([1, -1])
-            x = cx + rx * math.cos(TAU * (laps * t + ph))
-            y = cy + ry * math.sin(TAU * (laps * 2 * t + ph))
-            b = math.sin(TAU * (t * 2 + ph))
-            if b > 0.2:
-                d.point((x, y), fill="#f0f0a0")
-                if b > 0.75:
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        d.point((x + dx, y + dy), fill="#9cbc68")
-        bx = -20 + (W + 40) * ((t + 0.3) % 1.0)  # a bird over the canopy
-        by = H * 0.15 + 6 * math.sin(TAU * t * 2)
-        up = int(t * N) % 4 < 2
-        d.point((bx, by), fill="#0c120c")
-        d.line([bx - 3, by - (2 if up else -1), bx - 1, by], fill="#0c120c")
-        d.line([bx + 1, by, bx + 3, by - (2 if up else -1)], fill="#0c120c")
-
-
 # ------------------------------------------------------------------------------------------------------------- foraging
 
 _KEY = (255, 0, 255, 255)
@@ -705,8 +542,8 @@ def frames(sid, tall=False):
     """The loop's N frames (edges feathered) for a skill in SKILLS, wide or tall."""
     w, h = TALL if tall else WIDE
     if sid == "woodcutting":
-        scene = _Forest(w, h)
-    elif sid == "foraging":
+        return living_forest.frames(tall)  # feathered already
+    if sid == "foraging":
         scene = _Tent(w, h, 196, 2) if tall else _Tent(w, h, 118, 1)
     elif sid == "fishing":
         scene = _Water(w, h)
