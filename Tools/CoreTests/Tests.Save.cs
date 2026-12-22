@@ -160,6 +160,20 @@ static partial class Tests
         store.Files["profiles"] = store.Files["profiles"].Replace("\"acrew\"", "\"old_acrew\"").Replace("\"acare\"", "\"old_acare\"");
         var pm5 = new ProfileManager(store, content, new FakeClock(T0));
         Check(pm5.List()[0].ActivityCare == (int)CareKind.Groom, "old index: care read from the profile");
+
+        // Devotion: the patron and what their pyre burns, so the title screen shows their shrine; an older index is filled in.
+        s.CurrentAction = new ActionSave { Kind = ActionSave.KindSkill, SkillId = Devotion.SkillId, NodeId = "pyre_normal" };
+        pm5.Save(s);
+        Check(pm5.List()[0].ActivityGod == null && pm5.List()[0].ActivityOffering == null, "no patron: no shrine");
+        s.Patron = "korrath";
+        s.Bank.Add("iron_sword", 1);
+        pm5.Save(s);
+        Check(pm5.List()[0].ActivityGod == "korrath" && pm5.List()[0].ActivityOffering == "iron_sword", "the patron and the best offering held");
+        store.Files["profiles"] = store.Files["profiles"].Replace("\"agod\"", "\"old_agod\"").Replace("\"aoffer\"", "\"old_aoffer\"");
+        var pm6 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm6.List()[0].ActivityGod == "korrath" && pm6.List()[0].ActivityOffering == "iron_sword", "old index: the god read from the profile");
+        pm6.Save(s);
+        Check(new ProfileManager(store, content, new FakeClock(T0)).List()[0].ActivityOffering == "iron_sword", "god and offering persisted in index");
     }
 
     static void ProfileLooks()
