@@ -1,0 +1,3 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/sailing_river_living_night_portrait.
+scene 144 256
+loop living_sailing_river_tall_night 0 0 8 32 14

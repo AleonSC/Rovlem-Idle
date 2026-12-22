@@ -1,2 +1,0 @@
-# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/sailing_living_lane_dawn.
-loop living_sailing_lane_dawn 0 0 12 48 4
