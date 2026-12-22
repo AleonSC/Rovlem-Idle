@@ -48,6 +48,7 @@ namespace Lemrov.Unity.UI
         {
             foreach (var u in OfKind(kind))
             {
+                if (!HitFor(skillId, u.Name)) continue;
                 var root = MakeTile(u);
                 // The encyclopedia's hover shows where the skill's speed comes from.
                 if (kind == UpgradeKind.Efficiency)
@@ -65,7 +66,7 @@ namespace Lemrov.Unity.UI
         void TierBox(string title, string verb, UpgradeKind kind)
         {
             var list = OfKind(kind);
-            if (list.Count == 0) return;
+            if (!list.Exists(u => HitFor(skillId, u.Name))) return; // none, or none the search matches
             int owned = 0;
             UpgradeDef current = null;
             foreach (var u in list)
