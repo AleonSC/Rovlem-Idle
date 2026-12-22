@@ -5,7 +5,7 @@ Letters: 1 2 3 the tunic colour (full, darker, darkest), 4 5 6 the helm's, 7 8 9
 shade (0.50-1.00) of the part's default colour, so the customizer (PlayerLook.cs) recolours it. The rest are fixed
 colours, never equal to such a shade (check(), run by build_outfits), except z, the glow (its own look part).
 """
-from . import wardrobe as w
+from . import mastery_art, wardrobe as w
 from .core import hexc, shade
 
 BASE = {"cloth": w.CLOTH, "hat": w.HAT, "legs": w.TROUSERS, "skin": hexc("#e0b48e")}
@@ -644,13 +644,19 @@ z...PPPPPPuzHz....
 }
 
 
-def _dot(c, x, y, ch):
+def _dot(c, x, y, ch, colour=COLOUR):
     if ch != "." and 0 <= x < c.n and 0 <= y < c.n:
-        c.img.putpixel((x, y), COLOUR[ch])
+        c.img.putpixel((x, y), colour[ch])
 
 
 def front(c):
     """The portrait: legs, body and head in the current outfit (no hands, no weapon)."""
+    m = w.mastery()
+    if m:
+        for i, row in enumerate(m.front[1]):
+            for x, ch in enumerate(row):
+                _dot(c, x, m.front[0] + i, ch, m.colour)
+        return
     y0, rows, extra = FRONT[w.current()]
     if w.sentinel():  # the ring on the back
         c.d.ellipse([6, 5, 25, 24], outline=w.GLOW)
@@ -663,10 +669,11 @@ def front(c):
 
 
 def _side(c, part, dx, dy):
-    y0, rows = SIDE[w.current()][part]
+    m = w.mastery()
+    y0, rows = (m.side if m else SIDE[w.current()])[part]
     for i, row in enumerate(rows):
         for j, ch in enumerate(row):
-            _dot(c, 6 + j + dx, y0 + i + dy, ch)
+            _dot(c, 6 + j + dx, y0 + i + dy, ch, m.colour if m else COLOUR)
 
 
 def side_head(c, dx=0, dy=0):
@@ -682,4 +689,11 @@ def side_body(c, dx=0, dy=0):
 def check(fixed):
     """The fixed colours (these and fixed, letter -> colour) that the customizer would recolour by mistake."""
     keys = {shade(b, f / 100)[:3] for b in BASE.values() for f in range(50, 101)}
-    return [k for k, v in list(FIXED.items()) + list(fixed.items()) if v[:3] in keys]
+    bad = [k for k, v in list(FIXED.items()) + list(fixed.items()) + list(mastery_art.TOOL_COLOURS.items()) if v[:3] in keys]
+    skin = {shade(BASE["skin"], f / 100)[:3] for f in range(50, 101)}
+    for s, m in mastery_art.OUTFITS.items():  # their skin alone may be recoloured
+        bad += ["%s %s" % (s, k) for k, v in m.colour.items() if v[:3] in keys and k not in "ab"]
+        gloves = {shade(v, f)[:3] for v in (m.hand, m.rim) for f in (1.0, 0.75, 0.7, 0.53)}
+        bad += ["%s glove" % s for v in gloves if v in keys and v not in skin]
+        bad += ["%s leg" % s for f in (0.75,) if shade(m.legs, f)[:3] in keys]
+    return bad

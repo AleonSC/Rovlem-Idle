@@ -193,6 +193,7 @@ static partial class Tests
         Run("Shop: new items in the Sell tab", SellNewItems);
         Run("Bank: new items", BankNewItems);
         Run("Bank: custom tabs", BankCustomTabs);
+        Run("Mastery outfits: one per skill, unlocked at 99, their tools, told once, saved", MasteryOutfitRules);
         Run("Bank: skilling filter", BankSkillingFilter);
         Run("Bank: slot order and placeholders", BankSlotsAndPlaceholders);
         Run("Loop: every product feeds something", LoopUses);

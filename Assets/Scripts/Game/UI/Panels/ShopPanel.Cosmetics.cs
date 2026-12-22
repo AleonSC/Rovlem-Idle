@@ -97,7 +97,11 @@ namespace Lemrov.Unity.UI
         void RefreshCosmetics()
         {
             var stamp = new Stamp().Add(game.State.Coins).Add((long)game.State.Cosmetics.Owned.Count);
-            foreach (var kv in cosmeticSections) stamp = stamp.Add(game.EquippedCosmetic(kv.Key).Id);
+            foreach (var kv in cosmeticSections)
+            {
+                var worn = game.EquippedCosmetic(kv.Key); // null: what a mastery outfit brings
+                stamp = stamp.Add(worn != null ? worn.Id : "");
+            }
             if (!stamp.Changed(ref cosmeticStamp)) return;
             foreach (var kv in cosmeticSections)
             {

@@ -1776,6 +1776,8 @@ def _outfit(oid):
         for w in wardrobe.WEAPONS:  # the portrait per look weapon (the default outfit's sword is Characters/player)
             if oid == wardrobe.IDS[0] and w == wardrobe.WEAPONS[0]:
                 continue
+            if w == "tool" and not (wardrobe.mastery() and wardrobe.mastery().holds == w):
+                continue  # only a mastery outfit has its own tool
             wardrobe.WEAPON[0] = w
             name = "player" if w == wardrobe.WEAPONS[0] else "player_" + w
             render(artgen.SUBJECTS["player"][1], STYLES["pixel"]).save(os.path.join(char_dir, name + ".png"))

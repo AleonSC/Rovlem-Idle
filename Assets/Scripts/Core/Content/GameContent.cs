@@ -467,6 +467,7 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(s.HowTo), s.Id + ": skill needs HowTo (its rules in detail, for the wiki)");
                 foreach (var f in s.Feeds) need(Skill(f.SkillId) != null && f.SkillId != s.Id && !string.IsNullOrEmpty(f.What), s.Id + ": Feeds names an unknown skill or no goods: " + f.SkillId);
                 need(PetForSkill(s.Id) != null, s.Id + ": skill needs a pet (ContentDb.Pet)");
+                need(MasteryOutfits.For(s.Id) != null, s.Id + ": skill needs a mastery outfit (CharacterLooks.Outfits)");
                 need(HasAchievement("lvl_" + s.Id + "_99"), s.Id + ": no level achievements (add skills before Achievements.AddDefaults)");
                 if (s.Kind == SkillKind.Quest)
                 {
@@ -863,14 +864,17 @@ namespace Lemrov
                 if (defaults != 1) need(false, "cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
 
-            // An outfit or weapon is worn only through its cosmetic, so each needs one, and the first is the default.
+            // An outfit or weapon is worn only through its cosmetic, so each needs one, and the first is the default. Not the
+            // mastery outfits and their tools: level 99 unlocks those (MasteryOutfits).
             foreach (var o in CharacterLooks.Outfits)
             {
+                if (o.IsMastery) continue;
                 var c = Cosmetic(CosmeticDef.OutfitPrefix + o.Id);
                 need(c != null && c.Slot == CosmeticSlot.Outfit && c.IsDefault == (o == CharacterLooks.Outfits[0]), "outfit " + o.Id + " needs its cosmetic (ContentDb.Shop.cs)");
             }
             foreach (var w in CharacterLooks.Weapons)
             {
+                if (w.Id == CharacterLooks.ToolWeapon) continue;
                 var c = Cosmetic(CosmeticDef.WeaponPrefix + w.Id);
                 need(c != null && c.Slot == CosmeticSlot.Weapon && c.IsDefault == (w == CharacterLooks.Weapons[0]), "look weapon " + w.Id + " needs its cosmetic (ContentDb.Shop.cs)");
             }

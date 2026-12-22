@@ -539,10 +539,10 @@ static partial class Tests
         // Outfits: unique ids, the first is the default, colours kept, saved, bad data falls back, Reset clears it.
         var outfitIds = new HashSet<string>();
         foreach (var o in CharacterLooks.Outfits)
-            Check(outfitIds.Add(o.Id) && (o.Uses(LookPart.Tunic) || o.Uses(LookPart.Glow)), "outfit " + o.Id + ": unique, shows a tunic (or glow)");
-        foreach (var id in new[] { "knight", "gravecloth", "circuit", "sentinel" }) // gauntlets, bone hands, gloves: no skin to colour
+            Check(outfitIds.Add(o.Id) && (o.IsMastery || o.Uses(LookPart.Tunic) || o.Uses(LookPart.Glow)), "outfit " + o.Id + ": unique, shows a tunic (or glow)");
+        foreach (var id in new[] { "knight", "gravecloth", "circuit", "sentinel", "mastery_arcana", "mastery_thieving", "mastery_melee" }) // gauntlets, bone hands, gloves: no skin to colour
             Check(!Array.Find(CharacterLooks.Outfits, o => o.Id == id).Uses(LookPart.Skin), "outfit " + id + " covers the skin");
-        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Uses(LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 4, "the others show their hands");
+        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Uses(LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 7, "the others show their hands");
         Check(CharacterLooks.Outfits[0].Id == "adventurer", "the default outfit is the art as drawn");
         Check(g.OutfitOf() == CharacterLooks.Outfits[0], "starts in the default outfit");
         g.SetLook(LookPart.Skin, "umber");
@@ -597,11 +597,76 @@ static partial class Tests
         foreach (var o in CharacterLooks.Outfits)
             foreach (var w in CharacterLooks.Weapons)
             {
+                if (w.Id == CharacterLooks.ToolWeapon && o.ToolName == null) continue; // only some mastery outfits have one
                 bool asDrawn = o == CharacterLooks.Outfits[0] && w == CharacterLooks.Weapons[0];
                 string file = asDrawn ? art + "Characters/player.png"
                     : art + "Outfits/" + o.Id + "/Characters/player" + (w == CharacterLooks.Weapons[0] ? "" : "_" + w.Id) + ".png";
                 Check(File.Exists(file), o.Id + " portrait with " + w.Id);
             }
+    }
+
+    static void MasteryOutfitRules()
+    {
+        // One per skill, each with a weapon that exists and (for a tool) a name and an icon.
+        Check(MasteryOutfits.All(content).Count == content.SkillList.Count, "a mastery outfit per skill");
+        int mastery = 0;
+        foreach (var o in CharacterLooks.Outfits)
+        {
+            if (!o.IsMastery) { Check(o.Holds == null, o.Id + ": an everyday outfit holds the picked weapon"); continue; }
+            mastery++;
+            Check(content.Skill(o.SkillId) != null && o.Id == CharacterLooks.MasteryPrefix + o.SkillId, o.Id + ": named after a skill");
+            Check(CharacterLooks.FindWeapon(o.Holds) != null, o.Id + " holds a known weapon");
+            Check((o.Holds == CharacterLooks.ToolWeapon) == (o.ToolName != null), o.Id + ": a tool has a name");
+            Check(o.ToolName == null || File.Exists("Assets/Resources/Art/Ui/look_tool_" + o.SkillId + ".png"), o.Id + ": the tool has an icon");
+        }
+        Check(mastery == content.SkillList.Count, "and no others");
+
+        // Locked below 99, announced once.
+        var g = NewGame();
+        Check(MasteryOutfits.Unlocked(g.State) == 0 && !g.SetOutfit("mastery_mining"), "locked in a new game");
+        g.DevSetLevel("mining", 98);
+        Check(!g.SetOutfit("mastery_mining") && MasteryOutfits.Unseen(g.State).Count == 0, "still locked at 98");
+        g.DevSetLevel("mining", 99);
+        Check(MasteryOutfits.Unlocked(g.State) == 1 && MasteryOutfits.Unseen(g.State).Count == 1, "unlocked at 99, not announced yet");
+        MasteryOutfits.MarkSeen(g.State);
+        Check(MasteryOutfits.Unseen(g.State).Count == 0, "announced once");
+        Check(!g.SetWeapon(CharacterLooks.ToolWeapon), "no mastery tool in an everyday outfit");
+
+        // It comes with its tool; another weapon you own can stand in; the everyday pick is kept.
+        Check(g.State.Cosmetics.Owned.Count == 0, "nothing bought");
+        foreach (var id in new[] { "weapon_bow", "weapon_staff", "outfit_robe" }) g.UnlockCosmetic(id);
+        g.SetWeapon("bow");
+        Check(g.SetOutfit("mastery_mining") && g.WeaponOf().Id == CharacterLooks.ToolWeapon && g.State.Look.WeaponName() == "Golden pickaxe", "worn with its pickaxe");
+        Check(g.State.Look.Shows(LookPart.Skin) && !g.State.Look.Shows(LookPart.Tunic), "only the skin can be recoloured");
+        Check(g.SetOutfit("robe") && g.WeaponOf().Id == "bow", "the everyday weapon is back in an everyday outfit");
+        g.SetOutfit("mastery_mining");
+        Check(g.SetWeapon("staff") && g.WeaponOf().Id == "staff", "another weapon in a mastery outfit");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Look.WeaponShown().Id == "staff" && back.Look.OutfitWorn().Id == "mastery_mining" && back.MasterySeen.Contains("mining"), "saved");
+        Check(CharacterLook.FromJson(g.State.Look.ToJson()).Signature() == g.State.Look.Signature() && g.State.Look.Clone().Signature() == g.State.Look.Signature(), "a profile's portrait copies it");
+        Check(g.SetOutfit("mastery_mining") && g.WeaponOf().Id == "staff", "picking the worn outfit again changes nothing");
+        Check(g.SetWeapon(CharacterLooks.ToolWeapon) && g.WeaponOf().Id == CharacterLooks.ToolWeapon, "and the tool again");
+        g.DevSetLevel(SkillIds.Melee, 99);
+        Check(g.SetOutfit("mastery_melee") && g.WeaponOf().Id == "sword" && !g.SetWeapon(CharacterLooks.ToolWeapon), "Warlord holds the sword, no tool");
+        g.ResetLook();
+        Check(g.OutfitOf() == CharacterLooks.Outfits[0] && g.WeaponOf() == CharacterLooks.Weapons[0] && !g.State.Look.OwnWeapon, "reset clears it all");
+
+        // With weapons for sale: what an outfit holds is free with it, and only with it.
+        var h = NewGame();
+        h.DevSetLevel(SkillIds.Magic, 99);
+        Check(h.SetOutfit("mastery_magic") && h.WeaponOf().Id == "staff" && !h.OwnsCosmetic("weapon_staff"), "Stormcaller's staff needs no buying");
+        Check(h.EquippedCosmetic(CosmeticSlot.Outfit) == null && h.EquippedCosmetic(CosmeticSlot.Weapon) == null, "the shop doesn't call them equipped");
+        Check(!h.SetWeapon("axe") && h.WeaponOf().Id == "staff", "another weapon must be bought");
+        Check(h.SetWeapon("sword") && h.WeaponOf().Id == "sword" && h.SetWeapon("staff") && h.WeaponOf().Id == "staff", "a free one and back");
+        Check(h.SetOutfit("adventurer") && h.WeaponOf().Id == "sword" && !h.SetWeapon("staff"), "the staff goes with the outfit");
+        h.SetOutfit("mastery_magic");
+        var e = Json.ParseObject(SaveSerializer.ToJson(h.State));
+        e["version"] = 26L;
+        e["lookWeapon"] = "bow"; // free when it was picked
+        var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+        Check(v.OutfitOf().Id == "mastery_magic" && v.State.Cosmetics.Owned.Count == 1 && v.OwnsCosmetic("weapon_bow"), "an older save keeps the mastery outfit on, and owns only its everyday weapon");
+        var bad = new CharacterLook { Weapon = CharacterLooks.ToolWeapon };
+        Check(bad.WeaponShown() == CharacterLooks.Weapons[0], "a saved tool with no outfit for it reads as the default");
     }
 
     static void BankSkillingFilter()

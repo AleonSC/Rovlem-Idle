@@ -152,6 +152,9 @@ pass. Finish the content instead.
 - [ ] At least one node, and at least one node at level 1.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
 - [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
+- [ ] A mastery outfit (the level 99 look): a `Mastery(...)` line in `CharacterLooks.Outfits`, its pixels in `OUTFITS`
+      (and its tool in `TOOLS`) in `Tools/ArtGen/art/mastery_art.py`, same order, gold trim as the 99 mark.
+      `Validate()` checks every skill has one, a core test its sprites. Combat skills and Questing need one too.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
       `Upgrades/<upgradeId>`. A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
@@ -317,7 +320,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `art/cartography.py` (sprite and scene clips).
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
-      (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
+      (`Validate()` checks). Each is a place on the map: its
+      tile in `SITES` and its drawing (`clearings`) in `Tools/ArtGen/art/worldland.py`, which makes `Art/Sites/<id>`
+      (a core test checks both). It shows once its tile is charted.
 - [ ] A Construction repair of the Abandoned Shack (`NodeDef.Repair`, `Shack.RepairIds`) is the only node allowed no
       outputs (`Validate()`); it needs a sprite in `REPAIRS` (`art/construction.py`) and a stage of `room_shack`.
 - Automatic: a node's main output (a Resource, Bar or Food with a value) shows at its skill's Trading Post stall, for
@@ -497,7 +502,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
     `resource("Art/Backgrounds/Thumbs/bg_<name>")`, and `.portrait.bg_<name> .bg-scene { left: 0 / -200% }` if its left
     or right third is the one to show upright.
   - Outfit, Weapon: no USS class. The cosmetic's id is `outfit_` / `weapon_` + the id in `CharacterLooks` (`Validate`
-    checks both ways); the art rules are in README "Outfits" and "Look weapon".
+    checks both ways; not mastery outfits and their tools, which level 99 unlocks); the art rules are in README "Outfits" and "Look weapon".
   - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `art/cursors.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.

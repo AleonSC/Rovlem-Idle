@@ -188,6 +188,19 @@
 .char-outfit-art { width: 96px; height: 96px; }
 .char-outfit:hover { border-color: var(--border-light); }
 .char-outfit.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.char-outfit-seg { margin-left: 10px; }
+.char-outfit-seg > .seg-btn { height: 26px; padding: 0 14px; font-size: 12px; }
+/* Mastery outfits (level 99), eight across: the art at 2x, the skill's icon, the name (or the level and a bar until then). */
+.char-mastery-tile { width: 11.6%; margin: 0 0.8% 8px 0; height: 104px; padding: 5px 0 0 0; }
+.char-mastery-tile > .char-outfit-art { width: 64px; height: 64px; }
+.char-mastery-tile.locked > .char-outfit-art { -unity-background-image-tint-color: var(--mastery-locked); }
+.banner-well.char-mastery-skill { position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-color: var(--border); }
+.char-mastery-skill > .banner-well-sprite { width: 16px; height: 16px; }
+.char-mastery-text { padding: 0; margin-top: 6px; font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); white-space: nowrap; }
+.char-mastery-tile.locked > .char-mastery-text { color: var(--text-dim); }
+.bar.char-mastery-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-width: 0; border-radius: 0; }
+.char-mastery-bar > .bar-fill { border-radius: 0; }
+.char-hero-outfit { margin-top: 12px; color: var(--gold-bright); }
 /* Look weapon: a .seg toggle of icons (Art/Ui/look_weapon_*) on one line. */
 .char-weapon { flex-grow: 1; flex-basis: 0; padding: 4px 2px; align-items: center; justify-content: center; }
 .char-weapon-art { width: 64px; height: 64px; }
@@ -198,6 +211,17 @@
     font-size: 11px; -unity-font-style: bold; color: var(--gold); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 .char-outfit.look-locked:hover > .char-price, .char-weapon.look-locked:hover > .char-price { color: var(--gold-bright); }
+
+/* Level 99 pop-up (MasteryUnlock.cs): the new outfit's portrait at 8x. */
+.popup.mastery-popup { width: 460px; max-width: 96%; }
+.mastery-body { align-items: center; }
+.mastery-portrait { width: 268px; height: 268px; margin-top: 4px; }
+.mastery-portrait > .framed-portrait-sprite { width: 256px; height: 256px; }
+.mastery-name { margin-top: 12px; color: var(--gold-bright); -unity-text-align: middle-center; }
+.mastery-line { font-size: 13px; -unity-text-align: middle-center; white-space: normal; }
+.mastery-rule { align-self: stretch; margin: 12px 0; }
+.mastery-foot { flex-direction: row; align-items: center; justify-content: center; }
+.ribbon.mastery-ribbon { width: 220px; margin: 0 18px 4px 8px; flex-shrink: 1; }
 
 /* Colour scheme (AppearancePanel.ColorsCard): a box per part (title, state tag, the wheel; ColorWheel.cs draws the
    cells, `color` is its marker), then preset tiles (a strip of their four colours) with Default. */
@@ -246,6 +270,8 @@
 .portrait .char-row { margin-bottom: 12px; }
 .portrait .char-outfit { margin: 0 2% 8px 0; width: 23%; padding: 0; }
 .portrait .char-outfit-art { width: 64px; height: 64px; }
+.portrait .char-outfit-seg > .seg-btn { height: 32px; }
+.portrait .char-outfit.char-mastery-tile { height: 100px; padding: 5px 0 0 0; }
 .portrait .char-weapon { padding: 6px 2px; }
 .portrait .char-weapon-art { width: 32px; height: 32px; }
 .portrait .char-buttons .btn { padding: 8px 18px; font-size: 14px; }

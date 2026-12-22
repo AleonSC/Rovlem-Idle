@@ -25,7 +25,7 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 | Other (1) | Questing (quests only) |
 
 Levels go to 99. Every skill drops a pet. Each gathering and processing skill also has a skilling outfit (+5% XP)
-and, at 99, gloves with a perk of their own.
+and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks its mastery outfit, a free look (see Looks).
 
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
@@ -167,7 +167,8 @@ the rest) stay landscape-only.
   button brings Homeland back; a minimap (bottom right) shows the whole world. The header counts land charted ("171 / ?":
   how much there is stays a mystery) and sea charted. Charted land opens richer nodes in other skills; points of
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
-  camp, Homeland tile 12,11, Cartography 10). Draws treasure maps, scouting reports and sea charts.
+  camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
+  with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
   it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting
@@ -453,6 +454,15 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   again next visit. Settings → Notifications turns each one on or off, per profile. Times are worked out when you
   leave by running a copy of your profile forward with the same rules as offline progress, so a death time is a likely
   time; coming back cancels the rest.
+
+## Looks
+Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
+- **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
+- **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
+- **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
+  Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
+  tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
+  (Hitpoints) nothing. What an outfit holds is free with it; you can show another weapon you own instead. A pop-up tells you when you earn one.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,

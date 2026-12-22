@@ -270,14 +270,14 @@ namespace Lemrov.Save
         }
 
         /// <summary>v26 -> v27: the outfit and look weapon worn when they became cosmetics to buy are owned. (Gravecloth is the
-        /// Reaper's Hall's relic, and the defaults are always owned.)</summary>
+        /// Reaper's Hall's relic, a mastery outfit comes with level 99, and the defaults are always owned.)</summary>
         static void KeepWornLook(Dictionary<string, object> d)
         {
             var worn = new List<object>();
             var outfit = CharacterLooks.FindOutfit(Json.GetString(d, "outfit"));
             var weapon = CharacterLooks.FindWeapon(Json.GetString(d, "lookWeapon"));
-            if (outfit != null && outfit.Id != ReaperHall.HoodOutfit) worn.Add(CosmeticDef.OutfitPrefix + outfit.Id);
-            if (weapon != null) worn.Add(CosmeticDef.WeaponPrefix + weapon.Id);
+            if (outfit != null && !outfit.IsMastery && outfit.Id != ReaperHall.HoodOutfit) worn.Add(CosmeticDef.OutfitPrefix + outfit.Id);
+            if (weapon != null && weapon.Id != CharacterLooks.ToolWeapon) worn.Add(CosmeticDef.WeaponPrefix + weapon.Id);
             if (worn.Count == 0) return;
             var cos = Json.GetObject(d, "cosmetics");
             if (cos == null) d["cosmetics"] = cos = new Dictionary<string, object>();

@@ -752,15 +752,24 @@ static partial class Tests
         foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
         foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_chop_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
-        // Cartography's map scene (MapScene.cs): the world map, 10 px a tile of WorldMap (art/worldmap.py), and the marker.
+        // Cartography's map scene (MapScene.cs): the world map, 32 px a tile of WorldMap, the points of interest's own
+        // sprites (both art/worldland.py), and the marker.
         if (content.Skill(Cartography.SkillId) != null)
         {
-            foreach (var id in new[] { "Ui/world_map", "Ui/world_rim", "Ui/world_sky", "Ui/map_marker", "Ui/map_poi", "Ui/map_poi_done" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
+            foreach (var id in new[] { "Ui/world_map", "Ui/world_rim", "Ui/world_sky", "Ui/map_marker", "Ui/map_poi" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
             if (File.Exists(art + "Ui/world_map.png"))
             {
                 var png = File.ReadAllBytes(art + "Ui/world_map.png");
                 int pw = png[16] << 24 | png[17] << 16 | png[18] << 8 | png[19], ph = png[20] << 24 | png[21] << 16 | png[22] << 8 | png[23];
-                Check(pw == WorldMap.Cols * 10 && ph == WorldMap.Rows * 10, "world map is 10 px a tile of WorldMap: " + pw + "x" + ph);
+                Check(pw == WorldMap.Cols * 32 && ph == WorldMap.Rows * 32, "world map is 32 px a tile of WorldMap: " + pw + "x" + ph);
+            }
+            // The painter clears a spot (and leads roads) to each point of interest's tile: its table must match PoiList.
+            string painter = File.ReadAllText("Tools/ArtGen/art/worldland.py");
+            foreach (var p in content.PoiList)
+            {
+                if (!File.Exists(art + "Sites/" + p.Id + ".png")) missing.Add("Sites/" + p.Id);
+                string row = "\"" + p.Id + "\": home(" + (WorldMap.Col(p.Tile) - WorldMap.HomeCol) + ", " + (WorldMap.Row(p.Tile) - WorldMap.HomeRow) + ")";
+                Check(painter.Contains(row), "worldland.py SITES needs " + row);
             }
         }
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));

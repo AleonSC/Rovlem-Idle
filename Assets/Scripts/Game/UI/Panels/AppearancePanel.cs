@@ -41,9 +41,14 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<LookPart, Label> pickedNames = new Dictionary<LookPart, Label>();
         readonly Dictionary<LookPart, VisualElement> partRows = new Dictionary<LookPart, VisualElement>();
         readonly List<LookTile> lookTiles = new List<LookTile>();
-        /// <summary>An outfit tile or a weapon chip: its cosmetic, and the price over it until it's bought.</summary>
+        /// <summary>An everyday outfit's tile or a weapon chip: its cosmetic, and the price over it until it's bought.</summary>
         sealed class LookTile { public CosmeticDef Def; public VisualElement Root; public Label Price; }
-        Label outfitName, weaponName, heroName, heroLevel;
+        Label outfitName, weaponName, heroName, heroLevel, heroOutfit, heroMastery;
+        sealed class MasteryTile { public Outfit Outfit; public VisualElement Root; public Label Text; public Bar Bar; }
+        readonly List<MasteryTile> masteries = new List<MasteryTile>();
+        VisualElement everydayTiles, masteryTiles, toolChip;
+        Button everydayBtn, masteryBtn;
+        Outfit toolShown;
         static readonly System.Random dice = new System.Random();
 
         // Colour scheme: a wheel and a "Default / Custom" label per part (unset Borders says "Background": it follows it).
@@ -138,7 +143,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Opens on the character editor.</summary>
-        public override void OnShow() { SetPage(true); }
+        public override void OnShow() { SetPage(true); SetMastery(game.OutfitOf().IsMastery); }
 
         void SetPage(bool character)
         {
@@ -176,9 +181,13 @@ namespace Lemrov.Unity.UI
             var hero = Ui.Div("char-hero");
             hero.Add(Banner.Portrait(Art.Sprite(Art.Character("player"), 0, "Player"), "", out heroLevel, "char-portrait"));
             hero.Add(Banner.Plank("", true, out heroName, "char-plank"));
+            heroOutfit = Ui.Text("", "h2", "char-hero-outfit");
+            heroMastery = Ui.Text("", "dim", "small");
+            hero.Add(heroOutfit);
+            hero.Add(heroMastery);
             var buttons = Ui.Div("char-buttons");
             buttons.Add(Ui.Btn("Random", Randomize, "btn-small"));
-            buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-ghost", "btn-small"));
+            buttons.Add(Ui.Btn("Reset", () => { game.ResetLook(); SetMastery(false); }, "btn-ghost", "btn-small"));
             hero.Add(buttons);
             page.Add(hero);
 
@@ -216,28 +225,70 @@ namespace Lemrov.Unity.UI
             return page;
         }
 
-        /// <summary>One tile per outfit shape: the portrait wearing it in your colours. Click to wear, or to see it in the shop.</summary>
+        /// <summary>The outfits, with a switch: Everyday (a tile per shape, the portrait wearing it in your colours; a click on
+        /// one you don't own shows it in the shop) or Mastery (one per skill, unlocked at level 99 in it: name, or your level
+        /// and a bar until then). Click to wear.</summary>
         VisualElement OutfitRow()
         {
             var row = Ui.Div("char-row", "char-outfits-row");
-            row.Add(Banner.Section("Outfit", out outfitName));
-            var tiles = Ui.Div("char-outfits");
+            var head = Banner.Section("Outfit", out outfitName);
+            var seg = Banner.Seg("char-outfit-seg");
+            everydayBtn = Ui.Btn("Everyday", () => SetMastery(false), "seg-btn");
+            masteryBtn = Ui.Btn("", () => SetMastery(true), "seg-btn");
+            seg.Add(everydayBtn);
+            seg.Add(masteryBtn);
+            head.Add(seg);
+            row.Add(head);
+            everydayTiles = Ui.Div("char-outfits");
             foreach (var o in CharacterLooks.Outfits)
             {
+                if (o.IsMastery) continue;
                 var tile = Ui.Div("char-outfit");
                 tile.Add(Art.Sprite(PlayerLook.Preview(o), 0, o.Name, "char-outfit-art"));
                 tile.Add(Banner.Diamond());
                 var def = game.Content.Cosmetic(CosmeticDef.OutfitPrefix + o.Id);
                 Ui.OnClick(tile, e => WearLook(def));
                 AddLookTile(tile, def);
-                tiles.Add(tile);
+                everydayTiles.Add(tile);
             }
-            row.Add(tiles);
+            row.Add(everydayTiles);
+            masteryTiles = Ui.Div("char-outfits", "char-mastery");
+            foreach (var o in MasteryOutfits.All(game.Content))
+            {
+                string skill = game.Content.Skill(o.SkillId).Name;
+                var tile = Ui.Div("char-outfit", "char-mastery-tile");
+                tile.Add(Art.Sprite(PlayerLook.Preview(o), 0, o.Name, "char-outfit-art"));
+                tile.Add(Banner.Well(Art.Sprite(Art.Skill(o.SkillId), 0, skill), "char-mastery-skill"));
+                var m = new MasteryTile { Outfit = o, Root = tile, Text = Ui.Text("", "char-mastery-text"), Bar = new Bar("char-mastery-bar") };
+                m.Bar.SetColor(Theme.Skill(o.SkillId));
+                tile.Add(m.Text);
+                tile.Add(m.Bar);
+                masteries.Add(m);
+                tile.Add(Banner.Diamond());
+                var opt = o;
+                Ui.OnClick(tile, e =>
+                {
+                    if (charPage.Dragged) return;
+                    if (!game.SetOutfit(opt.Id)) toasts.Show(opt.Name + ": reach level " + MasteryOutfits.Level + " " + skill, "toast-danger");
+                });
+                HoverCard.Hint(tile, o.Name + ", for level " + MasteryOutfits.Level + " " + skill);
+                masteryTiles.Add(tile);
+            }
+            row.Add(masteryTiles);
             return row;
         }
 
+        void SetMastery(bool on)
+        {
+            Ui.Show(everydayTiles, !on);
+            Ui.Show(masteryTiles, on);
+            everydayBtn.EnableInClassList("selected", !on);
+            masteryBtn.EnableInClassList("selected", on);
+        }
+
         /// <summary>A .seg toggle, one icon button per look weapon (Art/Ui/look_weapon_&lt;id&gt;; None = an open hand),
-        /// its name on hover and in the section title. Look only: combat still shows the real gear.</summary>
+        /// its name on hover and in the section title; last, the worn mastery outfit's own tool, if it has one
+        /// (Art/Ui/look_tool_&lt;skill&gt;). Look only: combat still shows the real gear.</summary>
         VisualElement WeaponRow()
         {
             var row = Ui.Div("char-row");
@@ -245,10 +296,19 @@ namespace Lemrov.Unity.UI
             var chips = Banner.Seg("char-weapons");
             foreach (var w in CharacterLooks.Weapons)
             {
-                var def = game.Content.Cosmetic(CosmeticDef.WeaponPrefix + w.Id);
-                var chip = Ui.Btn("", () => WearLook(def), "seg-btn", "char-weapon");
-                chip.Add(Art.Sprite(Art.Load("Ui", "look_weapon_" + w.Id), 0, w.Name, "char-weapon-art"));
-                AddLookTile(chip, def);
+                VisualElement chip;
+                if (w.Id == CharacterLooks.ToolWeapon) // free with its outfit; the icon follows the outfit (RefreshCharacter)
+                {
+                    chip = toolChip = Ui.Btn("", () => { if (!charPage.Dragged) game.SetWeapon(CharacterLooks.ToolWeapon); }, "seg-btn", "char-weapon");
+                    HoverCard.Hint(chip, "This outfit's own tool. Only changes how your character looks: combat shows the gear you wear.");
+                }
+                else
+                {
+                    var def = game.Content.Cosmetic(CosmeticDef.WeaponPrefix + w.Id);
+                    chip = Ui.Btn("", () => WearLook(def), "seg-btn", "char-weapon");
+                    chip.Add(Art.Sprite(Art.Load("Ui", "look_weapon_" + w.Id), 0, w.Name, "char-weapon-art"));
+                    AddLookTile(chip, def);
+                }
                 chips.Add(chip);
             }
             row.Add(chips);
@@ -268,15 +328,17 @@ namespace Lemrov.Unity.UI
         void WearLook(CosmeticDef def)
         {
             if (charPage.Dragged || game.EquipCosmetic(def.Id)) return;
+            if (def.Slot == CosmeticSlot.Weapon && game.SetWeapon(def.LookId)) return; // free with the mastery outfit worn
             if (def.HallOnly) toasts.Show(def.Name + ": bought with souls in the Reaper's Hall", "toast-danger");
             else if (OpenShop != null) OpenShop(def);
         }
 
         void Randomize()
         {
-            // Among the owned ones: a locked pick is refused, and the defaults are always owned.
-            while (!game.SetWeapon(CharacterLooks.Weapons[dice.Next(CharacterLooks.Weapons.Length)].Id)) { }
+            // Among the unlocked ones: a locked pick is refused, and the defaults are always owned.
             while (!game.SetOutfit(CharacterLooks.Outfits[dice.Next(CharacterLooks.Outfits.Length)].Id)) { }
+            while (!game.SetWeapon(CharacterLooks.Weapons[dice.Next(CharacterLooks.Weapons.Length)].Id)) { } // and a tool the outfit hasn't got
+            SetMastery(game.OutfitOf().IsMastery);
             foreach (var part in CharacterLooks.Parts)
             {
                 var options = CharacterLooks.Options(part);
@@ -295,18 +357,46 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(pickedNames[kv.Key], look.Name);
                 foreach (var chip in kv.Value) chip.Value.EnableInClassList("picked", chip.Key == look);
             }
-            var outfit = game.EquippedCosmetic(CosmeticSlot.Outfit);
-            var weapon = game.EquippedCosmetic(CosmeticSlot.Weapon);
+            var outfit = game.OutfitOf();
+            var weapon = game.WeaponOf();
             Ui.SetText(outfitName, outfit.Name);
-            Ui.SetText(weaponName, weapon.Name);
+            Ui.SetText(weaponName, st.Look.WeaponName());
             foreach (var t in lookTiles)
             {
-                bool owned = game.OwnsCosmetic(t.Def.Id);
-                t.Root.EnableInClassList(t.Def.Slot == CosmeticSlot.Outfit ? "picked" : "selected", t.Def == outfit || t.Def == weapon);
-                t.Root.EnableInClassList("look-locked", !owned);
-                Ui.Show(t.Price, !owned);
+                bool isOutfit = t.Def.Slot == CosmeticSlot.Outfit;
+                // A weapon the mastery outfit worn comes with is free with it.
+                bool open = game.OwnsCosmetic(t.Def.Id) || (!isOutfit && t.Def.LookId == outfit.Holds);
+                t.Root.EnableInClassList(isOutfit ? "picked" : "selected", t.Def.LookId == (isOutfit ? outfit.Id : weapon.Id));
+                t.Root.EnableInClassList("look-locked", !open);
+                Ui.Show(t.Price, !open);
+            }
+            Ui.SetText(masteryBtn, "Mastery " + MasteryOutfits.Unlocked(st) + " / " + masteries.Count);
+            foreach (var m in masteries)
+            {
+                int level = st.Level(m.Outfit.SkillId);
+                bool open = !MasteryOutfits.Locked(st, m.Outfit);
+                m.Root.EnableInClassList("picked", m.Outfit == outfit);
+                m.Root.EnableInClassList("locked", !open);
+                Ui.SetText(m.Text, open ? m.Outfit.ShortName : "LV " + level + " / " + MasteryOutfits.Level);
+                m.Bar.Set((double)level / MasteryOutfits.Level);
+                Ui.Show(m.Bar, !open);
+            }
+            Ui.Show(heroOutfit, outfit.IsMastery);
+            Ui.Show(heroMastery, outfit.IsMastery);
+            if (outfit.IsMastery)
+            {
+                Ui.SetText(heroOutfit, outfit.Name);
+                Ui.SetText(heroMastery, "Mastery outfit  ·  " + MasteryOutfits.Level + " " + game.Content.Skill(outfit.SkillId).Name);
             }
             foreach (var kv in partRows) Ui.Show(kv.Value, st.Look.Shows(kv.Key)); // a hood hides the helm; Blade only with the blade
+            toolChip.EnableInClassList("selected", weapon.Id == CharacterLooks.ToolWeapon);
+            Ui.Show(toolChip, outfit.ToolName != null);
+            if (outfit.ToolName != null && outfit != toolShown)
+            {
+                toolShown = outfit;
+                toolChip.Clear();
+                toolChip.Add(Art.Sprite(Art.Load("Ui", "look_tool_" + outfit.SkillId), 0, outfit.ToolName, "char-weapon-art"));
+            }
         }
 
         // ---------------- Colours ----------------
