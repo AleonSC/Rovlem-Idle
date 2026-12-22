@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Your character has a new look: big floating hands instead of arms, and all eleven outfits redrawn in finer detail, from the wizard's starry robe and white beard to the pirate's skull hat and eyepatch. Outfits show as gloves (leather for the Ranger, plate for the Knight, glowing rims on circuit armour). The Appearance weapons and their icons are redrawn too: a gemmed sword, a steel-rimmed shield, a tasselled spear, a pronged staff. Your colours still apply. Workers keep their look
 - The equipment boxes' soft gradient reaches Combat (monster cards, the loadout bar, ability tiles), the altar, god and offering cards, and the Bank (item slots and the item card)
 - Farming chores: each of the seven has its own animated scene in the style of the plot strip, at its own spot on the farm and with its own motion (pulling weeds up by the roots, shaking a sieve, hauling a bucket up the well, casting seed, hammering a rail level, tossing vegetables in a crate) instead of everyone swinging a hoe. It follows the time of day, and a plate under you and each worker fills with their own progress
 - Daily tasks with living light backdrops on: the title sits on the notice board, below its wooden frame, instead of overlapping the frame
