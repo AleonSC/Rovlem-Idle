@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Herblore: the cauldron in the backdrop behind the recipes is taller and round-bellied instead of squashed, on PC and phones
 - Crafting: the scene above the recipe list is redrawn in the style of the farm, forest and mine scenes. Everything is made in one living workshop that follows the time of day (lanterns, a kiln fire, a windmill outside, the cat). The piece takes shape on the bench from a rough blank to the real item, by knife, hammer, needle, potter's wheel or blowpipe, then hops into a crate that fills up. The title screen shows it too
 - Workers and foremen now have the same big floating hands as you, in every job, aboard the boats and ships too. The foreman holds the clipboard in both hands and lets go with one to point
 - Husbandry: each barn chore has its own scene in the style of the farm, forest, mine and thieving ones, in place of the one barn wall, and it follows the time of day: a stable yard with horses looking out, a hay barn with ricks, painted hen coops, a white-railed paddock with horses running, and a stone sheepfold. Each has its own motion, and every fifth go finishes the job: the barrow fills, the cart is loaded, the basket fills with eggs, a muddy horse ends up shining, a sheep loses its fleece. The title screen shows it too
