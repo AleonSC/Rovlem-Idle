@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Crafting's cat is solid and livelier, its rug redrawn
+- Decision: the workshop cat must not be see-through, must look better as it moves and walk a little faster; the red rug on the floor is redrawn. Built as a grey tabby on its own solid layer, walking 14 px a second instead of 9, with a patterned, fringed rug; the scene above the recipes matches.
+- Why: the owner: the cat "is semi transparent", "needs to look better during its animations and it needs to walk a little faster", and the red carpet "looks bad".
+
 ## 2026-12-22: A more detailed Cartography map (mockups/detailed-map)
 - Decision: build the mockup: the same world painted at 32 px a tile instead of 10. Points of interest are drawn as places, with a small corner sign while open and none once explored, and show only once their tile is charted. The ice wall and the sky keep their old art.
 - Why: the owner asked for "a more detailed version of the current cartography map", then approved the mockup ("Build detailed map").
