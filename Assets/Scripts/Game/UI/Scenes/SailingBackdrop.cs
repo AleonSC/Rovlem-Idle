@@ -386,7 +386,7 @@ namespace Lemrov.Unity.UI
             on = 1 - on;
             slideDir = dir;
             slots[on].Scene = scene;
-            fade = now ? 1f : 0f;
+            fade = now || Settings.ReduceMotion ? 1f : 0f;
             lookA = -1; // reload the slot's textures
             BlurId = scene == Harbour ? "sailing" : "sailing_" + scene;
         }

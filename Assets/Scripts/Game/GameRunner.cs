@@ -41,10 +41,10 @@ namespace Lemrov.Unity
             Instance = this;
             DontDestroyOnLoad(gameObject);
             ErrorLog.Install();
-            // Phones default to 30 fps, which makes scrolling feel laggy. Desktop keeps vsync.
-            if (Application.isMobilePlatform) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; }
             Settings.Load();
+            Device.ApplyFrameRate();
             Device.ApplyOrientation();
+            Settings.Changed += Device.ApplyFrameRate;
             Settings.Changed += Device.ApplyOrientation;
 
             Content = ContentDb.CreateDefault();
@@ -120,14 +120,36 @@ namespace Lemrov.Unity
         /// <summary>Adds a save code (or raw save file) as a new profile; see <see cref="ProfileManager.Import"/>.</summary>
         public Lemrov.GameState ImportCode(string code) { return Profiles.Import(code); }
 
-        /// <summary>The open profile as a save code, after saving it; records the export for the backup reminder.</summary>
+        /// <summary>The open profile as a save code, after saving it. Call <see cref="MarkExported"/> once the player has it.</summary>
         public string ExportCode()
         {
             if (Game == null) return null;
-            Game.State.LastExportUtc = clock.UtcNow;
             Save();
             return ProfileManager.Export(Game.State);
         }
+
+        /// <summary>The player has a copy of <paramref name="game"/> elsewhere: the backup reminder waits. Not called for a
+        /// phone's save screen that was cancelled.</summary>
+        public void MarkExported(Lemrov.Game game)
+        {
+            if (game == null) return;
+            game.State.LastExportUtc = clock.UtcNow;
+            if (game == Game) Save();
+        }
+
+        /// <summary>"3d ago", "never": when the open profile was last copied somewhere else.</summary>
+        public string LastExport
+        {
+            get
+            {
+                if (Game == null || Game.State.LastExportUtc == DateTime.MinValue) return "never";
+                return Lemrov.Util.Format.Ago(Game.State.LastExportUtc, clock.UtcNow);
+            }
+        }
+
+        /// <summary>The phone's file screens answer here by name (<see cref="SaveFiles.Receiver"/>).</summary>
+        [UnityEngine.Scripting.Preserve]
+        public void OnFilePicker(string message) { SaveFiles.Answer(message); }
 
         /// <summary>A file name for a downloaded save: "Lemrov-Name-2026-12-13.txt".</summary>
         public string ExportFileName()
@@ -261,7 +283,7 @@ namespace Lemrov.Unity
         static void Boot()
         {
             if (GameRunner.Instance != null) return;
-            var go = new GameObject("Lemrov");
+            var go = new GameObject(SaveFiles.Receiver);
             go.AddComponent<GameRunner>();
             go.AddComponent<AudioManager>();
             go.AddComponent<UI.UiRoot>();
