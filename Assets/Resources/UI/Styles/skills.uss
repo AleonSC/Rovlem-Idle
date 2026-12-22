@@ -927,7 +927,6 @@
 .btn.pen-care-item.short .pen-care-name, .btn.pen-care-item.short .pen-care-info { color: var(--text-faint); }
 .app .btn.pen-buy { margin: 0; border-radius: 0; background-image: none; letter-spacing: 1.5px; }
 
-.farm-plant-badge { position: absolute; left: 25px; bottom: 30px; width: 22px; height: 22px; }
 .node-art {
     height: 112px;
     background-color: var(--well);

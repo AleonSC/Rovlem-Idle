@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Farming's plot strip redrawn (mockups/farm-strip)
+- Decision: build the mockup: a living light farm at the plots' own pixel size, five fixed plot spots (unopened ones staked out with their level), a plate under each plot instead of the floating "+", and workers behind the plots on phones. The sun, moon and clouds move on the day/night cycle (the Sailing decision below), not fixed as in the mockup.
+- Why: the owner asked for "a better look" for the bar that "looks good with all 5", then approved the mockup ("Build it in game").
+- Rejected: none given.
+
 ## 2026-12-22: Sailing's living light: no loop resets in the sky
 - Decision: the wide loops hold only the land and water (sky see-through, even in the storm), so the game's own clouds, sun and moon drift continuously on the day/night cycle; what stays in the loops rocks or wraps exactly once per loop. Portrait's clouds bob in place.
 - Why: the owner said "the clouds and sun reset, they should be on a day/night cycle".

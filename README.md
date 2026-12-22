@@ -1044,9 +1044,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     and wall candles kept above the hired workers' heads, nothing on the floor but a lava vent. Cooking (`art/pantry.py`): pan over a cast-iron range, the plate flares and steams.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
-    Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the open plots of one tier (the one you last harvested in, else your best) in a row on farmland, growing through its
-    `_grow` frames and swaying ripe; an empty plot is its `_untilled` clip (dry, weedy soil) with a green "+" badge
-    when a click would plant it; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
+    Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the five plots of one tier (the one you last harvested in, else your best) at five fixed spots, growing through their
+    `_grow` frames and swaying ripe in a glow with sparkles; an empty plot is its `_untilled` clip (dry, weedy soil), an unopened one
+    staked-out long grass. A plate under each says PLANT, the time left, HARVEST, or the level or coins that open it. A harvest walks you
+    over to swing the hoe, and farmhands stand at their own plots (on phones, behind them). The farm behind is `FarmStripSky.cs`
+    (art `art/farm_strip.py`): sky, stars, sun, moon and drifting clouds from `Art/FarmStrip` on the day/night clock, the lit land
+    cross-faded by `LivingLooks` ("farmstrip"; shown whatever the Living light backdrops setting is).
     Husbandry: tending shows a Feed (grain from a pail), Play (feather wand) or Groom (brush) clip (`player_feed` /
     `_play` / `_groom`, anim.py `CARE_VERBS`) instead of the pitchfork.
     Sailing: a dock chore shows the job on the quay (`art/sailing.py` `DOCK_CHORES`, clips as a farm chore's); a

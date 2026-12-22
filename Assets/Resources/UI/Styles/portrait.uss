@@ -329,9 +329,32 @@
 .lane-helper .lane-bar-fill { border-top-width: 1px; }
 .lane-bar-stun > .lane-bar-fill { background-color: var(--danger); border-color: var(--danger-bright); }
 .lane-bar-ko > .lane-bar-fill { background-color: var(--stature); border-color: rgb(184, 166, 240); }
-/* Farming (FarmScene.cs): plots in a row, farmhands at theirs, you walking between them. */
-.farm-plot:hover { opacity: 0.85; }
-.farm-player { position: absolute; left: 0; bottom: 0; }
+/* Farming (FarmScene.cs): five plots in a row, farmhands at theirs, you walking between them; a plate under each plot. */
+.farm-scene > .scene-stage { left: 0; right: 0; }
+.farm-scene .farm-plot { bottom: 20px; }
+.farm-scene .farm-plot:hover { opacity: 0.85; }
+.farm-scene .farm-plot.farm-plot-locked:hover { opacity: 1; }
+.farm-player { position: absolute; left: 0; bottom: 20px; }
+.farm-hand { position: absolute; bottom: 20px; }
+.farm-narrow > .farm-player, .farm-narrow .farm-hand { bottom: 34px; } /* phones: behind the plots */
+.farm-ripe-fx { position: absolute; left: 0; top: 0; }
+.farm-plate {
+    position: absolute; bottom: -16px; height: 20px; flex-direction: row; align-items: center; justify-content: center;
+    padding: 0 3px; overflow: hidden; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep);
+}
+.farm-plate-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--good); opacity: 0.45; }
+.farm-plate-icon { width: 16px; height: 16px; margin-right: 4px; flex-shrink: 0; }
+.farm-narrow .farm-plate-icon { margin-right: 2px; }
+.farm-plate-bare > .farm-plate-icon { display: none; }
+.farm-plate-text { margin: 0; padding: 0; font-size: 11px; -unity-font-style: bold; color: var(--text); white-space: nowrap; }
+.farm-plate-ripe { border-color: var(--gold-pale); background-color: var(--gold); }
+.farm-plate-ripe > .farm-plate-text { color: var(--on-gold); }
+.farm-plate-plant { border-color: var(--good); background-color: var(--good-wash); }
+.farm-plate-plant > .farm-plate-text { color: var(--good-bright); }
+.farm-plate-locked { border-color: var(--border-light); }
+.farm-plate-locked > .farm-plate-text { color: var(--text-dim); }
+.farm-caption { flex-direction: row; align-items: center; }
+.farm-caption-text { margin: 0 0 0 8px; padding: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 /* Square and dark with a --border-light edge; the text field inside drops its own box. */
