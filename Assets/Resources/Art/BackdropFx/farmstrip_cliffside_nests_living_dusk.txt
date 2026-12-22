@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_cliffside_nests_living_dusk.
+scene 960 72
+loop farmstrip_cliffside_nests_dusk 0 0 6 1 1
+loop farmstrip_cliffside_nests_dusk_gust 0 3 2 8 2
+loop farmstrip_cliffside_nests_dusk_0 2 29 6 24 24
+loop farmstrip_cliffside_nests_dusk_1 50 44 6 24 24
+loop farmstrip_cliffside_nests_dusk_2 87 37 6 24 24
+loop farmstrip_cliffside_nests_dusk_3 139 1 6 24 6
+loop farmstrip_cliffside_nests_dusk_4 469 26 6 24 23
+loop farmstrip_cliffside_nests_dusk_5 592 36 6 24 24
+loop farmstrip_cliffside_nests_dusk_6 671 27 6 24 24
+loop farmstrip_cliffside_nests_dusk_7 777 24 6 24 24
+loop farmstrip_cliffside_nests_dusk_8 829 8 6 24 24
+loop farmstrip_cliffside_nests_dusk_9 910 43 6 24 24

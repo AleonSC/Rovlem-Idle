@@ -1062,7 +1062,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     sparks and cools to its colours. The forge behind (`forge.background`, also each `bg_smelt_*`): no hearth, shelves
     and wall candles kept above the hired workers' heads, nothing on the floor but a lava vent. Cooking (`art/pantry.py`): pan over a cast-iron range, the plate flares and steams.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
-    Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
+    Foraging: strip mode too, as close up, each plant its own place (`art/forage_strip.py`, "farmstrip_<plant>"). The plant (`art/forage_plants.py`) is a tall
+    target like a tree: `<plant>_tall` (0-4 picked), `_sway<n>` at rest, `_shake<n>`, every 5th pick `_fell` (bare), `_stump`, `_grow`. `_find` is the pick
+    flying from the fist into the basket on the worker's back (`_creel`, 0-5 of the real item, drawn behind them), `_weed` a weed thrown past it,
+    `_burst` only leaves; these frames start 24 units left of the worker's (`WorkScene.TossAt`). The title screen shows the same (`MenuScene.Plant`); `_idle` and `_hit` are only a fallback.
     Farming's chores: `WorkScene`'s strip mode, the plot strip's look at the chore's own place (`art/farm_chores.py`, `FarmStripSky.ShowLand`
     "farmstrip_<node>"), close up (you at 3x, workers at 2x) each hired worker's swing on a plate (you have none). Each has its own motion (`art/chore_poses.py`; the node's `SceneVerb`: weed,
     sift, haul, sow, pluck, build; tilling keeps the hoe): clips done by hand have 24 wind-up frames spread over the progress, then impact and
@@ -1099,7 +1102,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     forest behind the node list too (`TreeBackdrops/<treeId>`, cross-faded in while you chop it like Fishing's water).
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
-    It forages in that place in the work scene too (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`).
+    Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
   - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging, fishing and sailing; not mining, which is underground): the backdrop's drawn
     colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,
     the sun's or moon's path on water, and fireflies in front; the sprites on stage take its tint. Clock from
@@ -1126,8 +1129,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     The node list's scene for Fishing (underwater) and Woodcutting (the tree's forest) is tinted and lit from above
     too (`SkillPanel.LightWater`).
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
-    back, reaches in, cuts and tosses the pick over the shoulder; the plant's hit squashes and springs back. The picks
-    fill the basket: `forage_basket_<1..4>` over the worker's frame, a level every 3 picks (`WorkScene.SyncBasket`).
+    back, reaches in, cuts and tosses over the shoulder. The fist and the basket are drawn empty: what's picked is in the
+    plant's own clips (above).
   - Pet and achievements (`WorkScene.SyncPet` / `Announce`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
