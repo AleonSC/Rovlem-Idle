@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Mining strip mockup: no boarded-off spots (mockups/mining-strip)
+- Decision: in the Mining strip mockup, workers you haven't hired leave no mark: no boards, locks or HIRE plates. The rest of the mockup is still awaiting approval.
+- Why: "the other spots dont need to be visually boarded off or anything".
+- Rejected: boarded-off spots with the level that opens each hire. (Claude then spread the miners evenly, as today, so one alone stands in the middle.)
+
 ## 2026-12-22: Player characters redrawn with real arms (mockups/character-rework)
 - Decision: build the mockup: a sleeve, cuff and hand on every arm, per-outfit hands (gauntlets, gloves, bone hands), arms and a gripping hand in the portrait, a trimmer tunic with longer legs and boots. The workers get the same arms and body, so the crew matches.
 - Why: the owner asked to "rework the player character designs", as with no weapon "the arms look really long and detatched", then approved the mockup ("Build it in game").

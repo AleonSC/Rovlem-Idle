@@ -17,8 +17,6 @@ h3{font-size:12px;letter-spacing:2.5px;color:#d9ad55;margin:16px 0 7px}h3:first-
 .plate b{position:relative;font-weight:600}
 .plate img{position:relative;width:16px;height:16px;margin-right:4px;image-rendering:pixelated}
 .plate.you{border-color:#f3cd75}
-.plate.hire{border-color:#79a85a;background:rgba(34,42,28,.94);color:#92c46e}.plate.hire b{font-weight:800;letter-spacing:1.2px}
-.plate.locked{border-color:#5a4b3c;color:#a8977e}
 .narrow .plate{min-width:68px;padding:0 3px;font-size:10.5px}.narrow .plate img{margin-right:2px}
 .bar{position:absolute;background:#1b1510;border:1px solid #000}.bar i{display:block;height:100%;background:#d9ad55;border-top:1px solid #f3cd75}
 .pop{position:absolute;display:flex;align-items:center;font-size:18px;font-weight:700;color:#f3cd75;text-shadow:0 2px 2px #000;transform:translateX(-50%)}
@@ -27,7 +25,7 @@ h3{font-size:12px;letter-spacing:2.5px;color:#d9ad55;margin:16px 0 7px}h3:first-
 const ART='../../Assets/Resources/Art/',cache={},T=36,TOTAL=108; // a swing is 36 frames; three to the loop
 const ITEM={copper:'ore_copper',gold:'ore_gold',coal:'coal',ruby:'ruby',aurorite:'ore_aurorite',rift_vein:'ore_astralite'};
 const SECS={copper:2.9,gold:5.8,coal:2.9,ruby:5.8,aurorite:10.1,rift_vein:10.8};
-const WHO=['player','worker2','worker3','worker4','worker5'],PH=[0,22,9,29,15],LV=['','Lv 60','Lv 70','Lv 80','Lv 90'];
+const WHO=['player','worker2','worker3','worker4','worker5'],PH=[0,22,9,29,15];
 function img(p){return cache[p]||(cache[p]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{console.error('missing '+p);no(p)};i.src=p}))}
 const el=(p,c,h)=>{const e=document.createElement('div');e.className=c;if(h)e.innerHTML=h;p.appendChild(e);return e};
 async function sprite(g,name,f,x,y,k=1,tint){
@@ -61,23 +59,21 @@ async function scene(o,fr=0){
  // the ore cart rolls past behind the crew (two, half a loop's run apart, so the loop has no seam)
  const cart=await img(ART+'BackdropFx/minecart.png');
  for(let j=0;j<2;j++)g.drawImage(cart,((fr/4|0)%2)*26,0,26,26,Math.round(((fr/TOTAL+j)*360+(o.cart||0))%720-40),31,26,26);
- const step=w/5,cx=i=>step*(i+.5),// phones: the lanes overlap evenly from edge to edge (all of you in view), every other miner a step back
-  order=narrow?[4,3,2,1,0].filter(i=>i>=n).concat([1,3,0,2,4].filter(i=>i<n)):[0,1,2,3,4],L=i=>narrow?Math.round(-2+i*(w/2-60)/4):Math.round((cx(i)-70)/2),Y=i=>narrow&&i<n?(i%2?8:14):13;
+ // everyone there spreads evenly; a phone's 4 or 5 overlap evenly from edge to edge, every other miner a step back
+ const tight=w/n<116,cx=i=>w/n*(i+.5),order=[1,3,0,2,4].filter(i=>i<n),L=i=>tight?Math.round(-2+i*(w/2-60)/(n-1)):Math.round((cx(i)-64)/2),Y=i=>tight?(i%2?8:14):13;
  for(const i of order){
-  if(i>=n){const b=await img(narrow?'spot_locked_phone.png':'spot_locked.png');g.drawImage(b,Math.round((cx(i)-b.width)/2),Y(i)-1);continue}
   const[a,p]=st(i),r=rock(id,fr,PH[i],i==1||i==3),x=L(i);
   await sprite(g,r[0],r[1],x+22,Y(i),1,TINT);await sprite(g,WHO[i]+'_mine'+metal,pose(a,p),x,Y(i),1,TINT)}
- for(let i=0;i<5;i++){const[a,p]=st(i),left=((1-p)*SECS[ore]).toFixed(1)+'s';
-  const kind=i>=n?(i==n&&o.hire?'hire':'locked'):i?'':'you';
-  el(s,'plate '+kind,i<n?`<i style="width:${p*100}%"></i><img src="${ART}Items/${ITEM[ore]}.png"><b>${left}</b>`:kind=='hire'?`<img src="${ART}Ui/icon_plus.png"><b>HIRE</b>`:`<img src="${ART}Ui/lock.png"><b>${LV[i]}</b>`).style.left=cx(i)+'px';
-  if(i<n)popup(i,L(i)*2+88,narrow?26:34)}
+ for(let i=0;i<n;i++){const[a,p]=st(i),left=((1-p)*SECS[ore]).toFixed(1)+'s';
+  el(s,'plate'+(i?'':' you'),`<i style="width:${p*100}%"></i><img src="${ART}Items/${ITEM[ore]}.png"><b>${left}</b>`).style.left=cx(i)+'px';
+  popup(i,L(i)*2+88,narrow?26:34)}
  return s}
 async function add(host,o,title,fr){if(title){const h=document.createElement('h3');h.textContent=title;host.appendChild(h)}
  const c=el(host,'card');c.style.width=(o.w+12)+'px';c.appendChild(await scene(o,fr));return c}
 const W=1250,sheets={
- '1-before-after':async h=>{await add(h,{w:W,metal:'bronze',old:1},'TODAY · JUST YOU',11);await add(h,{w:W,metal:'bronze'},'NEW · JUST YOU (the other four spots are boarded off, with the level that opens each hire)',11);
+ '1-before-after':async h=>{await add(h,{w:W,metal:'bronze',old:1},'TODAY · JUST YOU',11);await add(h,{w:W,metal:'bronze'},'NEW · JUST YOU',11);
   await add(h,{w:W,n:5,metal:'steel',old:1},'TODAY · FULL CREW',11);await add(h,{w:W,n:5,metal:'steel'},'NEW · FULL CREW',11)},
- '2-ores':async h=>{await add(h,{w:W,n:2,ore:'gold',metal:'steel',hire:1},'GOLD · 1 WORKER, THE NEXT READY TO HIRE',20);await add(h,{w:W,n:3,ore:'coal',metal:'iron'},'COAL · 2 WORKERS',31);
+ '2-ores':async h=>{await add(h,{w:W,n:2,ore:'gold',metal:'steel'},'GOLD · 1 WORKER',20);await add(h,{w:W,n:3,ore:'coal',metal:'iron'},'COAL · 2 WORKERS',31);
   await add(h,{w:W,n:4,ore:'ruby',metal:'duskite',cart:200},'RUBY · 3 WORKERS',5);await add(h,{w:W,n:5,ore:'aurorite',metal:'starsteel'},'AURORITE · FULL CREW (glows)',16);await add(h,{w:W,n:5,ore:'rift_vein',metal:'starsteel',cart:90},'RIFT VEIN · FULL CREW (glows)',26)},
  '3-phone':async h=>{h.classList.add('phone');for(const [t,row] of [['TODAY',[[1,'copper','bronze',1],[3,'coal','iron',1],[5,'aurorite','starsteel',1]]],['NEW',[[1,'copper','bronze'],[3,'coal','iron'],[5,'aurorite','starsteel']]]]){
   const t3=document.createElement('h3');t3.textContent=t;h.appendChild(t3);const r=el(h,'phones');for(const [n,ore,metal,old] of row)await add(r,{w:374,n,ore,metal,old},'',11)}},

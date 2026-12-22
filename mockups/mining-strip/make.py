@@ -1,7 +1,7 @@
 """Mockup: Mining's work scene as a "living plot strip" (mockups/farm-strip's recipe): the mine in living light at the
-sprites' own 2x pixels, the ore you're mining in the wall, a fixed spot for each of the crew of five.
+sprites' own 2x pixels, the ore you're mining in the wall, the crew spread evenly along it.
 
-Draws the backdrop loops (bg_<rock>.png: 24 frames stacked, 640x72 art px each) and an unhired worker's spot.
+Draws the backdrop loops (bg_<rock>.png: 24 frames stacked, 640x72 art px each).
 Unlit colours first, then lit per pixel by the lanterns, then ordered-dithered.
 Run: python3 mockups/mining-strip/make.py, then: node mockups/mining-strip/shot.js   (Pillow + numpy; Playwright)
 """
@@ -260,45 +260,8 @@ def frame(rock_id, parts, t):
     return np.clip(np.round(img / 11) * 11, 0, 255).astype(np.uint8)
 
 
-def locked(w=70):
-    """A spot with nobody on it yet: a boarded-off bay, a helmet waiting on its post (w x 48; phones use a narrow one)."""
-    im = Image.new("RGBA", (w, 48))
-    d = ImageDraw.Draw(im)
-    wood, hi, lo, ink = (120, 82, 52), (158, 114, 72), (72, 48, 34), (28, 20, 18)
-    edge = 7 if w > 50 else 1
-    left, right = edge + 5, w - edge - 9
-    d.ellipse((edge, 43, w - edge - 1, 47), fill=(0, 0, 0, 120))
-    for x in (left, right):
-        d.rectangle((x - 1, 19, x + 4, 46), fill=ink)
-        d.rectangle((x, 20, x + 3, 45), fill=wood)
-        d.line((x, 20, x, 45), fill=hi)
-        d.line((x + 3, 20, x + 3, 45), fill=lo)
-    for y, s in ((25, 1), (35, -1)):
-        tilt = lambda x: round(s * (x - w / 2) / 18)
-        for x in range(edge, w - edge):
-            yy = y + tilt(x)
-            d.line((x, yy - 1, x, yy + 5), fill=ink)
-            if x in (edge, w - edge - 1):
-                continue
-            d.line((x, yy, x, yy + 4), fill=wood)
-            d.point((x, yy), fill=hi)
-            d.point((x, yy + 4), fill=lo)
-            if (x * 5 + y) % 13 < 4:
-                d.point((x, yy + 2), fill=(100, 66, 42))
-        for x in (left + 2, right + 2):
-            d.point((x, y + 2 + tilt(x)), fill=(206, 200, 196))
-    x = right + 2                                  # a miner's helmet hung on the post, its candle unlit
-    d.pieslice((x - 6, 12, x + 6, 24), 180, 360, fill=(136, 134, 142), outline=ink)
-    d.line((x - 7, 18, x + 7, 18), fill=ink)
-    d.line((x - 4, 15, x - 2, 14), fill=(196, 194, 202))
-    d.rectangle((x - 1, 11, x, 14), fill=(222, 210, 180))
-    return im
-
-
 if __name__ == "__main__":
     for rid in ROCKS:
         parts = scene(rid)
         out = np.concatenate([frame(rid, parts, i / N) for i in range(N)])
         Image.fromarray(out).quantize(128, dither=Image.Dither.NONE).save(os.path.join(OUT, "bg_%s.png" % rid[5:]), optimize=True)
-    locked().save(os.path.join(OUT, "spot_locked.png"))
-    locked(36).save(os.path.join(OUT, "spot_locked_phone.png"))
