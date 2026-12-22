@@ -607,8 +607,8 @@
    edge; LV badge and "+ Queue" top-left, fold top-right, "◆ WORKING" bottom-right), then the centred name, the compact
    time / xp timer, Needs, Loot and the Proficiency bar. */
 /* The equipment slots' slight top-to-bottom gradient (cosmetics.uss .loadout-slot; the shop's cards have it too) on
-   node cards, farm plots and pens. The image covers the background colour, so states that light the card change the tint. */
-.node-card, .plot-card {
+   node cards, farm plots, pens, and the altar, god and offering cards. The image covers the background colour, so states that light the card change the tint. */
+.node-card, .plot-card, .altar-card, .devotion-god, .devotion-offering {
     background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--panel-3);
 }
@@ -1313,7 +1313,7 @@
 .devotion-god-bar { width: 100%; height: 6px; margin: 6px 0 6px 0; }
 .devotion-god-bar > .devotion-tier-mark { width: 1px; }
 .devotion-god-state { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
-.devotion-god.picked { border-color: var(--gold-bright); }
+.devotion-god.picked { border-color: var(--gold-bright); -unity-background-image-tint-color: var(--border); }
 .devotion-god.picked .devotion-god-state { color: var(--gold-bright); }
 .devotion-god.locked > .banner-well { opacity: 0.4; }
 .devotion-god.locked .devotion-god-name { color: var(--text-dim); }
@@ -1336,7 +1336,7 @@
 .devotion-offering-favor { color: var(--gold-bright); font-size: 12px; margin-top: 4px; }
 .devotion-offering-count { color: var(--text-dim); font-size: 10px; }
 .devotion-offering.empty > .banner-well { opacity: 0.4; }
-.devotion-offering.picked { border-color: var(--gold-bright); }
+.devotion-offering.picked { border-color: var(--gold-bright); -unity-background-image-tint-color: var(--border); }
 .devotion-relic-box { align-items: center; padding: 10px 12px; }
 .devotion-relic-well { width: 56px; height: 56px; margin-right: 12px; }
 .devotion-relic-well > .banner-well-sprite { width: 48px; height: 48px; }

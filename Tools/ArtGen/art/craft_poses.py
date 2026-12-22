@@ -18,6 +18,7 @@ from artgen import hexc, shade
 from art import arms
 
 VERBS = ["carve", "fletch", "inscribe", "brew", "cast"]
+NEARER = {"carve": 3, "fletch": 7, "inscribe": 5, "brew": 8, "cast": 5}  # px the player steps in (arms.nearer)
 X0 = 8  # the worker frame's x in the lane (mockups/craft-anims): every position below is lane px
 WOOD, CURL, CURL2 = hexc("#7a5130"), hexc("#f4e2b8"), hexc("#d9b77c")
 QUILL, INK, HERB = hexc("#efe8da"), hexc("#1c2340"), hexc("#5fa84a")
@@ -80,6 +81,7 @@ def pose(verb, i, body, look, steel, bob=0, idle=False):
     """Frame i's drawing (for anim.render48). body: the worker without the arm, already at bob px (anim.player_pose
     arm=False). The far arm is drawn behind the body, the near arm and the tool over it."""
     skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
+    body = arms.nearer(body, cloth, NEARER[verb])
     if idle:
         i = 0
 

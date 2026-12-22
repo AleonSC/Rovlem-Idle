@@ -958,14 +958,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
 - Outfits (same card, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
   Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
-  ArtGen `art/wardrobe.py` draws each shape; `anim.build_outfits` redraws every player clip and the portrait per
+  ArtGen `art/outfit_art.py` holds each as pixel rows, front and side (letters = shades of the part colours, plus fixed
+  trims); `anim.build_outfits` redraws every player clip and the portrait per
   outfit into `Art/Outfits/<id>/<Folder>/` (same names and sizes). `PlayerLook` paints its copies from the worn
   outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
-  it in `wardrobe.py`, rebuild (a core test checks every player sprite has a copy).
-- Arms: every pose draws them with `art/arms.py` (`arm` from shoulder to hand, `hand` to close over a tool), never a bare
-  skin line. `arms.kit` holds each outfit's sleeve, cuff and hand colours (a new outfit that differs needs a row); an
-  outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
+  its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), rebuild (a core test checks every player
+  sprite has a copy). Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
+- Hands: the player has no arms, only big floating hands; the workers keep arms. Every pose calls `art/arms.py` the same
+  way for both (`arm` from shoulder to hand, `hand` to close over a tool), never a bare skin line; `arms.nearer` steps the
+  player in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
+  that differs needs a row); an outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
   `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a soft 2 px halo of its colour
@@ -976,8 +979,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Blade while the Blade is held).
 - Look weapon (same card): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
   `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive), picked from icons (`Ui/look_weapon_<id>`,
-  `wardrobe.weapon_icon`; a new look weapon needs one). Look only: the portrait
-  (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `wardrobe.front_weapon`) and the Appearance preview clip
+  `look_weapons.ICONS`). ArtGen `art/look_weapons.py` holds each as pixel rows, used by all three. Look only: the portrait
+  (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `look_weapons.front`) and the Appearance preview clip
   (`Anim/player_look_<weapon>`); combat still shows the real gear. The character card is kept at least as tall as the
   column (`AppearancePanel.MatchHeights`) so it lines up with the cosmetics card.
 - Title screen looks: `ProfileSummary.Look` (copied on save, stored in the profile index as `"look"`; an older index
