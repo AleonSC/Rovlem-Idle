@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arcana_poses, arms, barn_poses, brew_poses, care_poses, chore_poses, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, brew_poses, care_poses, chore_poses, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -924,7 +924,8 @@ def target_clips(skill, node_id):
         return dict(bench_clips(node_id[len("fletch_"):]), **fletch_bench.node_clips(node_id))  # small (the fallback), and the work scene's
     if skill == "inscription":
         made = node_id[len("inscribe_"):]
-        return desk_clips(made if made.startswith("staff_") or made == "parchment" else "glyph_" + made)
+        small = desk_clips(made if made.startswith("staff_") or made == "parchment" else "glyph_" + made)  # the fallback
+        return dict(small, **scribe_altar.clips(made, item_small))  # and the work scene's
     if skill == "thieving":  # small (the fallback), and the work scene's
         small = npc_clips(node_id)
         return dict(small, **thief_poses.job_clips(node_id, small["idle"][0]))
@@ -1412,7 +1413,7 @@ def ship_clips(node_id):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB]}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB]}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1491,6 +1492,12 @@ def player_clips(who="player", metal=None, verb="chop"):
         body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
         pose = lambda f, bob=0, idle=False: fletch_bench.worker(verb, f, body, LOOKS[who], hexc(AXE_METALS[metal]), render48, bob, idle)
         return {verb: [pose(f) for f in range(fletch_bench.HANDS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
+    if verb in scribe_altar.VERBS:  # strip mode's scribe: open hands, so no tiers
+        if metal is not None:
+            return {}
+        body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
+        pose = lambda f, bob=0, idle=False: scribe_altar.worker(verb, f, body, LOOKS[who], render48, bob, idle)
+        return {verb: [pose(f) for f in range(scribe_altar.STEPS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb == "steer":
         return steer_clips(who, metal)
     if verb == "forage":  # kneeling at the plant, a basket on the back (art/forage_pose.py)

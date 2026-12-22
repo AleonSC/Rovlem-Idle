@@ -789,6 +789,14 @@ namespace Lemrov
             return "craft_wood";
         }
 
+        /// <summary>How each recipe is worked over Inscription's altar (Tools/ArtGen art/scribe_altar.py kind() says the same): runes
+        /// climbing a staff, bark bleached into a sheet, else a sign burned into bark.</summary>
+        static string ScribeVerb(NodeDef n)
+        {
+            if (n.Id == "inscribe_parchment") return "scribe_sheet";
+            return n.Id.StartsWith("inscribe_staff_", StringComparison.Ordinal) ? "scribe_staff" : "scribe_glyph";
+        }
+
         /// <summary>Crafting's Pottery & Glass: the cooking dish from clay, and vials from sand.</summary>
         static void PotteryRecipes(GameContent c, SkillDef crafting)
         {

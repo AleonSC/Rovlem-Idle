@@ -69,8 +69,9 @@ namespace Lemrov.Unity.UI
         // Herblore: the brew by its own light, the fire and bubbles, and the rack (WorkScene.Brew); null for everything else.
         Clip glowClip, simmerClip;
         bool Brew { get { return glowClip != null; } }
-        // Crafting's strip: the hands loop by the clock, the crate stands right of the bench.
+        // Crafting's and Inscription's strips: the hands loop by the clock, the crate stands right of the bench.
         bool craft;
+        Clip spellClip; // Inscription: over the scribe, by its own light (WorkScene.Scribe); null for everything else
         float stroke;
         // Fletching's strip: a roomy frame, and the rack or barrel right of the bench.
         bool fletch;
@@ -135,7 +136,7 @@ namespace Lemrov.Unity.UI
         /// or no art.</summary>
         public bool Set(GameContent content, ProfileSummary p)
         {
-            swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null;
+            swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = spellClip = null;
             workerInFront = strip = theft = round = craft = fletch = false;
             bool mine = false;
             Texture2D bg = null;
@@ -169,6 +170,7 @@ namespace Lemrov.Unity.UI
                     creelClip = Clip.Load(node.Id + "_creel");
                     glowClip = Clip.Load(node.Id + "_glow");
                     simmerClip = Clip.Load(node.Id + "_simmer");
+                    spellClip = Clip.Load(node.Id + "_spell");
                     // Every cast here lands a fish; other finds (a seed in the sieve) are the odd ones out.
                     burstClip = (creelClip != null ? Clip.Load(node.Id + "_find") : null) ?? Clip.Load(node.Id + "_burst");
                 }
@@ -183,7 +185,7 @@ namespace Lemrov.Unity.UI
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
             }
             bool ok = (strip || mine || bg != null) && swing != null && nodeIdle != null;
-            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null; strip = mine = theft = round = craft = fletch = false; }
+            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = spellClip = null; strip = mine = theft = round = craft = fletch = false; }
             var l = layers[front];
             l.Living = strip;
             l.Mining = mine;
@@ -212,7 +214,8 @@ namespace Lemrov.Unity.UI
             Ui.Show(burst, false);
             Ui.Show(creel, creelClip != null);
             Ui.Show(straw, beast != null);
-            foreach (var e in new[] { rack, glow, simmer }) Ui.Show(e, Brew);
+            foreach (var e in new[] { rack, glow, simmer }) Ui.Show(e, Brew || e == glow && spellClip != null);
+            if (spellClip != null) glow.Show(spellClip, 0);
             if (Brew)
             {
                 rack.Show(Clip.Load("brew_rack"), 0);
@@ -270,6 +273,7 @@ namespace Lemrov.Unity.UI
                 Land();
             }
             worker.Show(swing, Math.Min(swing.Count - 1, PoseOf(swing)));
+            if (spellClip != null) glow.Show(spellClip, PoseOf(spellClip));
             if (beast != null)
             {
                 beastClock = (beastClock + dt) % 60f;
@@ -286,7 +290,7 @@ namespace Lemrov.Unity.UI
             if (craft)
             {
                 int hand = WorkScene.CraftHand(stroke);
-                return clip == nodeWork ? WorkScene.CraftPart(clip, progress, hand) : hand;
+                return clip == nodeWork || clip == spellClip ? WorkScene.CraftPart(clip, progress, hand) : hand;
             }
             return round ? WorkScene.RoundPose(clip, sinceImpact) : WorkScene.Pose(clip, sinceImpact, progress);
         }
@@ -345,6 +349,7 @@ namespace Lemrov.Unity.UI
             foreach (var e in Figure.Children()) e.style.unityBackgroundImageTintColor = c;
             if (Brew) foreach (var e in new[] { glow, simmer, creel, burst }) e.style.unityBackgroundImageTintColor = Color.white;
             if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(shown, c);
+            if (spellClip != null) foreach (var e in new[] { target, glow, burst }) e.style.unityBackgroundImageTintColor = Color.white;
         }
 
         /// <summary>Sizes the worker and node in whole-pixel scale, as large as the stage around them allows.</summary>
@@ -395,6 +400,7 @@ namespace Lemrov.Unity.UI
             if (craft)
             {
                 Put(target, nodeWork.Size, targetAt);
+                Put(glow, Frame, targetAt);
                 Put(creel, creelClip != null ? creelClip.Size : Frame, WorkScene.CraftCrateAt);
                 Put(burst, burstClip != null ? burstClip.Size : Frame, targetAt);
                 return;

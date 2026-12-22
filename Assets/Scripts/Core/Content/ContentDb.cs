@@ -51,6 +51,7 @@ namespace Lemrov
 
             Descriptions.Apply(c);
             FletchScenes(c.Skill("fletching"));
+            foreach (var n in c.Skill("inscription").Nodes) n.SceneVerb = ScribeVerb(n);
             CraftScenes(c.Skill("crafting")); // every recipe is in by now (the workplaces of other skills too)
             return c;
         }
