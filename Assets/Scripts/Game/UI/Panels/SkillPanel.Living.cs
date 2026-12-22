@@ -107,6 +107,7 @@ namespace Lemrov.Unity.UI
         void RefreshLiving()
         {
             if (livingStage >= 0 && HasLiving && LivingStageNow() != livingStage) TearDownLiving(); // Construction built a stage further
+            if (sailing != null) { RefreshSailingTall(); return; } // wide: SailingBackdrop plays its own loops
             if (livingCanBuild && Settings.LivingBackdrops)
             {
                 livingCanBuild = false;
@@ -174,6 +175,52 @@ namespace Lemrov.Unity.UI
                 if (WideShown) TickSpotLoops(dt);
             }
             catch (Exception e) { UiRoot.Report(e); }
+        }
+
+        VisualElement sailTallHost;
+        LivingLooks sailTallLooks;
+        int sailTallShown = -1;
+
+        /// <summary>Sailing in portrait: the open sea with its skiff, a loop per look ("sailing_living_&lt;look&gt;_portrait",
+        /// living_sailing.py) over the tall still, swapped with the setting (the wide scene is SailingBackdrop's).</summary>
+        void RefreshSailingTall()
+        {
+            if (livingCanBuild && Settings.LivingBackdrops)
+            {
+                livingCanBuild = false;
+                if (tallBackdrop != null)
+                {
+                    var host = Ui.Div("living-tall-host");
+                    host.pickingMode = PickingMode.Ignore;
+                    sailTallLooks = LivingLooks.For(host, skill.Id, "_portrait");
+                    if (sailTallLooks != null)
+                    {
+                        sailTallHost = host;
+                        tallBackdrop.Add(host);
+                        stillTallTex = livingTallArt;
+                        stillTallBlurTex = tallBlurTex;
+                        livingTallBlurTex = Art.Load("LivingBackdrops", skill.Id + "_tall_blur");
+                        if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
+                    }
+                }
+                livingTallArt = null;
+            }
+            if (sailTallLooks == null) return;
+            int on = Settings.LivingBackdrops ? 1 : 0;
+            if (on != sailTallShown)
+            {
+                sailTallShown = on;
+                tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
+                tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
+                foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
+            }
+            bool shown = on == 1 && backdropShown == 1;
+            Ui.Show(sailTallHost, shown);
+            if (shown && TallShown)
+            {
+                try { sailTallLooks.Tick(UnityEngine.Time.unscaledDeltaTime); }
+                catch (Exception e) { UiRoot.Report(e); }
+            }
         }
 
         /// <summary>Herblore: the brewing loop fades in over the idle one while a recipe of this skill is worked, and

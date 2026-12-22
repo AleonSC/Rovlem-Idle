@@ -298,6 +298,16 @@ static partial class Tests
                     if (!File.Exists(art + "BackdropFx/" + id + "_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/" + id + "_living_" + look + "_portrait.txt");
                 if (!File.Exists(art + "LivingBackdrops/" + id + "_tall_blur.png")) missing.Add("LivingBackdrops/" + id + "_tall_blur.png");
             }
+        // Sailing's scenes in living light (living_sailing.py): every scene at every look, and portrait's per look.
+        if (File.Exists(art + "BackdropFx/sailing_living_moored_day.txt"))
+        {
+            foreach (var scene in new[] { "moored", "harbour", "fishing", "lane", "coastal", "island", "river", "isles", "edge" })
+                foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                    if (!File.Exists(art + "BackdropFx/sailing_living_" + scene + "_" + look + ".txt")) missing.Add("BackdropFx/sailing_living_" + scene + "_" + look + ".txt");
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/sailing_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/sailing_living_" + look + "_portrait.txt");
+            if (!File.Exists(art + "LivingBackdrops/sailing_tall_blur.png")) missing.Add("LivingBackdrops/sailing_tall_blur.png");
+        }
         // Construction's site in living light, a loop per stage of the build (living_construction.py): every stage has
         // its tall loop and both blurs, and all eight stages are there (SkillPanel.Living ConstructionStages).
         if (File.Exists(art + "BackdropFx/construction_living_s0.txt"))

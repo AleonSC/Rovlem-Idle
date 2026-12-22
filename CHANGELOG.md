@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-22
+
+- Living light backdrops now include Sailing: the harbour and every voyage's sea are lit by the sun or moon at each time of day, with a glittering path on the water, rolling swell, reflections, lit windows shimmering after dark, drifting mist at the far isles and rain and lightning at the edge of the map; portrait shows a skiff on the open sea
+
 ## 2026-12-21
 
 - Living light backdrops now include Construction: a building site that grows with your level, from the ruined shack at level 1 through the foundation, frame, walls and roof to a finished cottage at 65, a new wing at 80 and a manor with a flagged tower at 99, with builders at work, a swinging hoist, drifting clouds, chimney smoke and glowing windows; portrait too
