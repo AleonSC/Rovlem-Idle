@@ -75,19 +75,19 @@ HOLD = {"wood": (32, 31), "jewel": (34, 30), "leather": (34, 30), "cloth": (34, 
 
 
 def worker(verb, f, body, look, steel, render, bob=0, idle=False):
-    """A crafter's frame f. body(bob): the worker without arms (anim.player_pose); render: anim.render48."""
+    """A crafter's frame f. body(bob): the worker without hands (anim.player_pose); render: anim.render48."""
     kind = verb[len("craft_"):]
     hx, hy, tx, ty, dip = [round(v) for v in lerp(STROKE[kind], 0 if idle else f)]
     bob = bob if idle else dip
-    skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
-    body = arms.nearer(body(bob), cloth, 5)
+    skin = hexc(look["skin"])
+    body = arms.nearer(body(bob), 5)
     n = lambda p: (p[0] / 48.0, p[1] / 48.0)
 
     def limb(c, h, far=False):
-        arms.arm(c, [(.36, .60 + bob / 48), n(h)], skin, cloth, far=far)
+        arms.arm(c, [(.36, .60 + bob / 48), n(h)], skin, far=far)
 
     def fist(c, h, far=False):
-        arms.hand(c, h[0] / 48, h[1] / 48, skin, cloth, far)
+        arms.hand(c, h[0] / 48, h[1] / 48, skin, far)
 
     def draw(c):
         hold = HOLD[kind] or (hx + 1, hy - 1)

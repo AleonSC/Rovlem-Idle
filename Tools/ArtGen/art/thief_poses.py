@@ -121,20 +121,10 @@ def _figure(im, body, x=0, up=0, duck=0):
     im.alpha_composite(body, (OX + x, OY - up))
 
 
-def _hand(im, x, y, skin, cloth, sx=17, sy=29):
+def _hand(im, x, y, skin, sx=17, sy=29):
     x, y = round(x), round(y)
-    if arms.floats(cloth):  # the player: only the hand
-        px = arms.hand_pixels(OX + x, OY + y, skin, way=(x - sx, y - sy))
-        _outlined(im, lambda d: [d.point(q, fill=c) for q, c in px.items()])
-        return
-    at = lambda t: (OX + sx + (x - sx) * t, OY + sy + (y - sy) * t)
-
-    def draw(d):
-        d.line(at(0) + at(1), fill=skin, width=2)
-        d.line(at(0) + at(.70), fill=cloth, width=3)
-        d.line(at(.58) + at(.70), fill=arms.tone((cloth, .6)), width=3)
-        d.rectangle((OX + x - 1, OY + y - 1, OX + x + 1, OY + y + 1), fill=skin)
-    _outlined(im, draw)
+    px = arms.hand_pixels(OX + x, OY + y, skin, way=(x - sx, y - sy))
+    _outlined(im, lambda d: [d.point(q, fill=c) for q, c in px.items()])
 
 
 def _tool(im, x, y, a, long):
@@ -148,40 +138,40 @@ def _tool(im, x, y, a, long):
     _outlined(im, draw)
 
 
-def worker(v, f, body, skin, cloth, bob=0, idle=False):
+def worker(v, f, body, skin, bob=0, idle=False):
     """One 48 px frame. body: the thief without arms."""
     im = _blank()
     done = f >= IMPACT
     if idle:
         _figure(im, body, 0, -bob)
-        _hand(im, 20, 33 + bob, skin, cloth)
+        _hand(im, 20, 33 + bob, skin)
     elif v == VERBS[0]:
         x, duck, up, h = creeping(f)
         _figure(im, body, x, up, duck)
-        _hand(im, h[0], h[1], skin, cloth, 17 + x)
+        _hand(im, h[0], h[1], skin, 17 + x)
     elif v == VERBS[1]:
         _figure(im, body, 3, 0, 2 if done and f < FRAMES - 3 else 5)
         if not done or f >= FRAMES - 3:
             w = _wave(f, 5)
             _tool(im, 30, 38 + w * .5, .1 + w * .16, False)
-            _hand(im, 28, 38 + w * .5, skin, cloth, 20, 33)
+            _hand(im, 28, 38 + w * .5, skin, 20, 33)
         else:  # scooping it out
             k = f - IMPACT
-            _hand(im, 29 - (k if k < 6 else max(0, 12 - k)) * .8, 31 if k < 6 else 33, skin, cloth, 20, 31)
+            _hand(im, 29 - (k if k < 6 else max(0, 12 - k)) * .8, 31 if k < 6 else 33, skin, 20, 31)
     else:
         s = _wave(f, 2)
         if done:
             _figure(im, body, 5, 0, 1)
-            _hand(im, 30 - min(f - IMPACT, 6) * 1.2, 28, skin, cloth, 22)
+            _hand(im, 30 - min(f - IMPACT, 6) * 1.2, 28, skin, 22)
         else:
             lean = round(1.4 * s)
             _figure(im, body, 5 + lean, 0, 1 if s > 0 else 0)
             if v == VERBS[2]:
                 _tool(im, 31 + lean, 27, .25 + .3 * s, True)
-                _hand(im, 30 + lean, 27, skin, cloth, 22 + lean)
+                _hand(im, 30 + lean, 27, skin, 22 + lean)
             else:
                 for y, q in ((25, 4), (33, 3)):
-                    _hand(im, 33 + lean, y + q * s, skin, cloth, 22 + lean)
+                    _hand(im, 33 + lean, y + q * s, skin, 22 + lean)
     return im.crop((OX, OY, OX + 48, OY + 48))
 
 
