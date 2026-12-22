@@ -75,7 +75,8 @@
 
 /* Ribbon: the main action (Continue, Collect) as a banner whose ends curl into rolls (ArtGen signs.py, at 2x). The button
    is the cloth between the rolls (Art/Ui/ribbon_roll, tinted, the right one mirrored). Its sprite is only light and
-   shade over the button's own colour, with the hem tiled. */
+   shade over the button's own colour, with the hem tiled. Size the .ribbon (even heights, 40 px or more; less takes
+   "small"). */
 .ribbon { width: 260px; max-width: 100%; height: 52px; flex-shrink: 0; }
 .ribbon-roll {
     position: absolute; top: 0; bottom: 0; width: 20px; background-image: resource("Art/Ui/ribbon_roll");
