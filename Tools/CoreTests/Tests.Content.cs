@@ -133,8 +133,8 @@ static partial class Tests
         Check(full == "12,345,678", "full numbers: " + full);
     }
 
-    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Inscription's open hands, art/scribe_altar.py): one clip per worker, no tool tiers.</summary>
-    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "scribe_glyph", "scribe_staff", "scribe_sheet" };
+    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Cooking's kettle, art/cook_station.py TIERED; Inscription's open hands, art/scribe_altar.py; Devotion's incense, art/rite_poses.py): one clip per worker, no tool tiers.</summary>
+    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "cook_tea", "scribe_glyph", "scribe_staff", "scribe_sheet", "incense" };
 
     /// <summary>A PNG's width, from its header.</summary>
     static int PngWidth(string path)
@@ -389,6 +389,23 @@ static partial class Tests
                 if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
             if (File.Exists(smith)) Check(PngWidth(smith) == 64 * 5 * 12, verb + ": a 12-frame loop of the hands per part (WorkScene.CraftWorker)");
         }
+        // Cooking's strip (cook_strip.py, cook_station.py; WorkScene.cs): one kitchen at every look, and each recipe at its station: the
+        // food in 5 steps and the station empty, 6 frames of movement each, the dish's hop and its table; one burnt dish for all.
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            if (!File.Exists(art + "BackdropFx/farmstrip_kitchen_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_kitchen_living_" + look + ".txt");
+        if (!File.Exists(art + "Anim/cook_burnt.png")) missing.Add("Anim/cook_burnt");
+        foreach (var n in content.Skill("cooking").Nodes)
+        {
+            Check(n.SceneVerb != null && n.SceneVerb.StartsWith("cook_"), n.Id + ": cooked at one of the kitchen's stations (ContentDb.CookVerb)");
+            foreach (var need in new[] { n.Id + "_work", n.Id + "_find", n.Id + "_creel", "player_" + n.SceneVerb, "player_" + n.SceneVerb + "_idle" })
+                if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
+            string station = art + "Anim/" + n.Id + "_work.png", cook = art + "Anim/player_" + n.SceneVerb + ".png";
+            if (File.Exists(station)) Check(PngWidth(station) == 48 * 36, n.Id + ": its food cooks in 5 steps, then the station is empty (WorkScene.CookPart)");
+            if (File.Exists(cook)) Check(PngWidth(cook) == 48 * 12, n.SceneVerb + ": the hands loop over 12 frames (WorkScene.CraftSteps)");
+        }
+        foreach (var at in new[] { "cook_trout:cook_pan", "cook_beef_steak:cook_pan", "cook_omelette:cook_pan", "cook_fish_stew:cook_pot", "cook_goat_curry:cook_pot",
+                                   "cook_cheese:cook_pot", "cook_starbread:cook_oven", "cook_fish_pie:cook_oven", "brew_mint_tea:cook_tea", "butcher_hen:cook_block" })
+            Check(content.Node("cooking", at.Split(':')[0]).SceneVerb == at.Split(':')[1], "its station: " + at);
         // Inscription's strip (scribe_strip.py, scribe_altar.py; WorkScene.cs): one library at every look, and each recipe's piece
         // over the altar in 5 parts of the hands' 12 frames, the spell with it, its flight and its case.
         foreach (var look in new[] { "night", "dawn", "day", "dusk" })
@@ -514,6 +531,33 @@ static partial class Tests
                 if (!File.Exists(art + "Anim/" + clip + ".png")) missing.Add("Anim/" + clip);
             string job = art + "Anim/" + n.Id + "_job.png";
             if (File.Exists(job)) Check(PngWidth(job) == 20 * 90, n.Id + ": its job sheet is 20 frames of 90 px wide");
+        }
+        // Devotion's strip (shrine_strip.py, rite_poses.py; WorkScene.cs, RiteFx.cs): a shrine per god (and one for no patron) at every
+        // look, the rite's sheet (none to five goes done, 26 frames of the hands each) and fire, every offering and each god's answer.
+        var shrines = new List<string> { "none" };
+        string riteFx = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/RiteFx.cs");
+        foreach (var g in content.GodList)
+        {
+            shrines.Add(g.Id);
+            if (!File.Exists(art + "Anim/answer_" + g.Id + ".png")) missing.Add("Anim/answer_" + g.Id);
+            else Check(PngWidth(art + "Anim/answer_" + g.Id + ".png") == 12 * 56, g.Id + ": their answer's sheet is 12 frames of 56 px wide");
+            Check(riteFx.Contains("{ \"" + g.Id + "\", Rgb("), g.Id + ": the colour their offering burns in (RiteFx.Flash)");
+            foreach (var o in g.Offerings)
+                if (!File.Exists(art + "Anim/offer_" + o.ItemId + ".png")) missing.Add("Anim/offer_" + o.ItemId);
+                else Check(PngWidth(art + "Anim/offer_" + o.ItemId + ".png") == 13 * 112, o.ItemId + ": 13 frames of 112 px from the belt to the pyre");
+        }
+        foreach (var id in shrines)
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_shrine_" + id + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_shrine_" + id + "_living_" + look + ".txt");
+        if (!File.Exists(art + "Anim/rite_light.png")) missing.Add("Anim/rite_light");
+        foreach (var n in content.Skill(Devotion.SkillId).Nodes)
+        {
+            Check(n.SceneVerb == (n.Pyre != null ? "pyre" : "incense"), n.Id + ": worked at the shrine (ContentDb.DevotionSkill SceneVerb)");
+            foreach (var clip in new[] { "burst", "job", "fire" })
+                if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            string rite = art + "Anim/" + n.Id + "_job.png", blaze = art + "Anim/" + n.Id + "_fire.png";
+            if (File.Exists(rite)) Check(PngWidth(rite) == 26 * 90, n.Id + ": its sheet is the hands' 26 frames of 90 px wide");
+            if (File.Exists(blaze)) Check(PngWidth(blaze) == 12 * 56, n.Id + ": its fire's sheet is 12 frames of 56 px wide");
         }
         // Arcana's spells the same (arcana_strip.py, arcana_poses.py), at 104 x 48 px; one motion for all, its wand in each metal.
         string poses = File.ReadAllText("Tools/ArtGen/art/arcana_poses.py");

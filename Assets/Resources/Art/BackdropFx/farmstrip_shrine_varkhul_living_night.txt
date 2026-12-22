@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_shrine_varkhul_living_night.
+scene 960 72
+loop farmstrip_shrine_varkhul_night 0 0 6 1 1
+loop farmstrip_shrine_varkhul_night_0 0 8 6 24 8
+loop farmstrip_shrine_varkhul_night_1 276 13 6 24 24
+loop farmstrip_shrine_varkhul_night_2 345 0 6 24 20
+loop farmstrip_shrine_varkhul_night_3 464 12 6 24 24
+loop farmstrip_shrine_varkhul_night_4 489 12 6 24 24
+loop farmstrip_shrine_varkhul_night_5 605 10 6 24 24
+loop farmstrip_shrine_varkhul_night_6 690 14 6 24 24
+loop farmstrip_shrine_varkhul_night_7 727 11 6 24 10
+loop farmstrip_shrine_varkhul_night_8 934 13 6 24 24

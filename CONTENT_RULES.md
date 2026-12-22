@@ -255,6 +255,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       both `ContentDb.CraftVerb` and `kind()` (`Tools/ArtGen/art/craft_bench.py`; a core test checks the art is there).
 - [ ] Smithing recipe: its id starts with `smelt_` or `smith_`, and its work scene is made from the item's sprite. If the id doesn't name its metal,
       add it to `raw()` (`Tools/ArtGen/art/forge_bench.py`), the bar it starts as; if its sprite has a painted shadow, add it to `SHADOWED` there.
+- [ ] Cooking recipe: its work scene is made from the items' sprites. If it isn't fried in a pan, name its station in both
+      `ContentDb.CookVerb` and `recipe()` (`Tools/ArtGen/art/cook_station.py`); a pan dish that isn't made from `raw_<dish>` goes in `RAW` there.
 - [ ] Inscription recipe: its work scene is made from the item's sprite; add the light it is made in to `LIGHT` and the glyphs it uses to `USES`
       (`Tools/ArtGen/art/scribe_altar.py`). A new kind of thing written needs a kind in both `ContentDb.ScribeVerb` and `kind()` there (a core test checks).
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
@@ -418,7 +420,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       light, flames, window sky, statue, hangings, floor props) that makes `Backdrops/devotion_<id>`. It shows behind
       the node list while the god is your patron. The same theme makes the statue's pulsing glow
       (`BackdropGlow/devotion_<id>`). `ContentWiredIn` checks both exist.
-- [ ] A new pyre: a row in `pyres` (log, `Scale`), a wood in `PYRE_WOODS` (sprite and scene clips).
+- [ ] Work scene: their shrine, a function in `PLACES` (`Tools/ArtGen/art/shrine_strip.py`); in `art/rite_poses.py` their colour in
+      `FLASH` (the same in `RiteFx.Flash`, `Game/UI/Scenes/RiteFx.cs`) and every item they take in `OFFERINGS`. A new offering
+      for an old god needs its line in `OFFERINGS` too. `ContentWiredIn` checks all of it.
+- [ ] A new pyre: a row in `pyres` (log, `Scale`), a wood in `PYRE_WOODS` (sprite and scene clips). A new incense: its colours in `INCENSE`
+      (both in `art/devotion.py`; the work scene is drawn from them).
 
 ## Tutorial
 - [ ] `ContentDb.TutorialContent`: steps via `TStep(...)` (id, objective, button, the sidebar key it opens, coins,

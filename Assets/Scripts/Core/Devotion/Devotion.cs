@@ -162,6 +162,22 @@ namespace Lemrov
 
         public static GodDef Patron(GameContent c, GameState s) { return s.Patron == null ? null : c.God(s.Patron); }
 
+        /// <summary>The offering a god's pyres burn now: the player's pick, else the best one the bank holds, else the
+        /// worst (so the pyre shows what it needs). Null without a god.</summary>
+        public static OfferingDef Offering(GameState s, GodDef g)
+        {
+            if (g == null || g.Offerings.Count == 0) return null;
+            string id;
+            if (s.Offerings.TryGetValue(g.Id, out id))
+            {
+                var picked = g.Offering(id);
+                if (picked != null) return picked;
+            }
+            for (int i = g.Offerings.Count - 1; i >= 0; i--)
+                if (s.Bank.Count(g.Offerings[i].ItemId) > 0) return g.Offerings[i];
+            return g.Offerings[0];
+        }
+
         /// <summary>The art behind Devotion's node list (Art/Backdrops): the bare temple with no patron, else the temple
         /// dressed for that god ("devotion_&lt;god id&gt;", Tools/ArtGen backdrop_devotion.py).</summary>
         public static string BackdropId(GodDef patron) { return patron == null ? SkillId : SkillId + "_" + patron.Id; }

@@ -134,7 +134,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
     `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
     (totem charges are spent at the same share). Each one appears in the work scene with their own target
-    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
+    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`). In portrait a crew
+    that doesn't fit shows only you (or the foreman) and the first worker, with a "+3 WORKERS" tag for the rest (`WorkScene.ShowLanes`).
   - **Tools**: bronze (level 10, 500 + 25 bronze bars), iron (level 20, 2.5K + 50 iron bars), steel (level 40, 10K +
     100 steel bars), duskite (level 60, 50K + 200 bars) and starsteel (level 80, 200K + 400 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
@@ -1076,10 +1077,20 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
     Per recipe, all made from the item's own sprite: `<recipe>_work` (the piece on the bench in 5 parts of the progress), `_find` (it hops into the crate) and
     `_creel` (the crate, 0-5 pieces). The title screen shows the same (`MenuScene`); `_idle`, `_hit` and `player_craft` are the fallback.
+    Cooking: the same bench work (`WorkScene.IsCook`) in one kitchen (`art/cook_strip.py`, "farmstrip_kitchen", lit by `craft_strip.back` as another `Indoors` room).
+    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
+    `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto
+    the serving table (`_creel`, 0-5); a burnt one plays `cook_burnt` instead and isn't served. `_idle`, `_hit` and `player_cook` are the fallback.
     Inscription: Crafting's way (`WorkScene.IsCraft`), every recipe in one library (`art/scribe_strip.py`, "farmstrip_library", opaque; `FarmStripSky.LibraryTints`).
     `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
     item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),
     `_find` (it floats into the case) and `_creel` (the case, 0-5 pieces). All but the case and the scribe are untinted by the hour. `_idle`, `_hit`, `player_inscribe` and `bg_inscription` are the fallback.
+    Devotion: strip mode too, as close up, at the patron god's shrine whatever is burned (`art/shrine_strip.py` on `thief_strip.py`'s kit, "farmstrip_shrine_<god>",
+    "none" before there is one; `WorkScene.SyncShrine` follows a change). `art/rite_poses.py`: the worker (`player_pyre`, the censer in the tool's metal; `player_incense`),
+    `<node>_job` (26 hand frames of 90 x 48 px, a row per go done, 0-5), and what `RiteFx.cs` lays over it for each worker: `<node>_fire` (by the clock, never tinted by
+    the hour), `answer_<god>` (the flare in their colour, and the sign on the fifth), `offer_<item>` (the offering burned next, `Devotion.Offering`: held, then thrown) and
+    `rite_light` (the fire's light, stronger after dark: `FarmStripSky.FireGlow`). A finished rite stands `RiteFx.Linger` seconds. `MenuScene` shows the same from
+    `ProfileSummary.ActivityGod` and `ActivityOffering`. `player_pray` and the small clips are the fallback.
     Foraging: strip mode too, as close up, each plant its own place (`art/forage_strip.py`, "farmstrip_<plant>"). The plant (`art/forage_plants.py`) is a tall
     target like a tree: `<plant>_tall` (0-4 picked), `_sway<n>` at rest, `_shake<n>`, every 5th pick `_fell` (bare), `_stump`, `_grow`. `_find` is the pick
     flying from the fist into the basket on the worker's back (`_creel`, 0-5 of the real item, drawn behind them), `_weed` a weed thrown past it,
@@ -1105,7 +1116,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Herblore: strip mode too, six places shared by the potions (`art/brew_strip.py` `BREWED`). `art/brew_poses.py`: `player_brew_strip` (one
     motion for all, 64 px frames), and per potion `_work` (cauldron and herbs), `_glow` and `_simmer` (brew, fire and what rises: never tinted by the
     hour), `_creel` (0-5 potions on `brew_rack`) and `_find0-4` (the new one flies to its place, `WorkScene.Shelve`). Hired workers have a rack only
-    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback, and Cooking's teas.
+    when every lane fits with one. `_idle`, `_hit` and `player_brew` are the fallback.
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
     (`PenField.Shown`), a paddock per slot on Farming's strip (`FarmStripSky.ShowLand` "farmstrip_pen_<pen>", `art/pen_strip.py`).
     An animal plays its own strip of moves (`Art/PenStrip/<animal>`, stand, walk, eat, sleep, sad: `MOVES` there and `ActFrom` here

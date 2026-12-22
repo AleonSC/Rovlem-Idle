@@ -16,6 +16,19 @@ Entry format:
 - Decision: build the mockup: one forge for every recipe, a furnace and pallet for bars, an anvil and crate for gear. Still no hearth, tool rack or weapon wall behind the smiths (2026-12-18).
 - Why: the owner asked for Smithing's animation bar "to match the recent upgrades", with "only one" location, then approved the mockup ("Build it in game").
 
+## 2026-12-22: Cooking's scene is one living kitchen (mockups/cook-strip)
+- Decision: build the mockup: one kitchen for every recipe, following the time of day, where only the station changes (range, cauldron, brick oven, tea table, butcher's block). The food cooks with the action, then hops onto a serving table; burnt dishes go up in smoke.
+- Why: the owner asked for Cooking's animation bar art "to match the recent upgrades" and "it doesnt need to be in many locations, only one", then approved the mockup ("Build it in game").
+
+## 2026-12-22: Upright phones show one worker and a "+3 WORKERS" tag (mockups/crew-portrait)
+- Decision: in portrait only, a crew that doesn't fit the work scene shows you and the first worker, and a "+3 WORKERS" tag counts the rest. Landscape keeps the whole crew.
+- Why: the owner asked how to fix the crowded crew on portrait, then: "do the +3 workers but only on portrait".
+- Rejected: the crew sharing your target (Claude's pick), two rows, everyone at 2x.
+
+## 2026-12-22: Devotion's scene is a living shrine per god (mockups/devotion-strip)
+- Decision: build the mockup: the place follows the patron god, not the pyre. Laying a log, swinging the censer and throwing on the offering; the fire grows over five burns and the god answers on the fifth. Incense is made at a stone bench there. As close up as the other scenes.
+- Why: the owner asked for Devotion's bar "to match the recent upgrades", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Inscription's scene is one magical library (mockups/inscription-strip)
 - Decision: build the second mockup: one tower library for every recipe, magic over desk work (open hands conduct, the work hangs over an altar, the quill writes by itself).
 - Why: the owner: "it only needs to be in one place, not many settings", then of the first version "i want inscription to be more magical", then approved the second ("Build it in game").

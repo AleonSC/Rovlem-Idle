@@ -60,7 +60,8 @@ and, at 99, gloves with a perk of their own.
   after Surplus 10): +1% double output a level, from 2M, ×1.2. A first level costs about 1-5 hours of late earnings.
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP; each swings on their own, so a thieving worker who
   gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
-  keeps gathering at 25% speed on one node while you do something else (wells and skilling potions don't help a foreman: a trip uses none).
+  keeps gathering at 25% speed on one node while you do something else (wells and skilling potions don't help a foreman: a trip uses none). On a phone held upright the scene shows
+  you and one worker, and a "+3 WORKERS" tag counts the rest (they still work).
 - **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
@@ -206,10 +207,11 @@ the rest) stay landscape-only.
   Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Bison also give a hide). The meat comes double 10% of the
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
-  Its scene: the cook works a cast-iron range (glowing firebox, a stew pot steaming at the back); each action flares
-  the plate under the pan and puffs steam. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
+  The scene above the recipes is one living inn kitchen for them all, following the time of day; only the station changes:
+  a pan on the range, a cauldron, a brick oven, a tea table or a butcher's block. The food cooks as the action runs, then
+  hops onto a serving table that five dishes fill; a burnt one goes up in black smoke. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
   shelves of preserves, wine, cheese and bread either side of bare wallpaper, with only the window between them, kept
-  as dark and calm as the forest and the mine so the cards read over it. In both, one small round window high up follows the
+  as dark and calm as the forest and the mine so the cards read over it. One small round window high up follows the
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
@@ -243,6 +245,7 @@ the rest) stay landscape-only.
   dust drifts in the light, the hangings sway, smoke curls up, and each god adds their own (Solenne's drifting chaff,
   Aurel's glinting coins, Meridane's rippling water light, Varkhul's glowing cracks and embers, Pellwick's lanterns
   and fireflies, Korrath's streaming banners and sparks, Morvaine's cold candles and falling ash).
+  The scene above the list is your patron's living shrine at the time of day (a forgotten one in the woods before you choose). Five burns finish a rite: each lays a log and throws on the offering, which flashes in the god's colour, the fire grows, and on the fifth their sign rises from it before it burns down. Incense is made at a bench there, five to a bowl.
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
   LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
   hidden from the sidebar's Activity section until then. The shack is a Cartography point of interest on the fields
