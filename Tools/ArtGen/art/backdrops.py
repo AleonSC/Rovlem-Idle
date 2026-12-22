@@ -108,7 +108,7 @@ def _loops():
     calls += [(living_hall.frames, tall) for tall in both]
     calls += [(living_market.frames, look, tall) for look in living_market.LOOK_NAMES for tall in both]
     calls += [(living_spots.frames, look) for look in living_spots.SCENES.values()]
-    calls += [(living_trees.frames, key) for key in living_trees.ts.TREE_IDS]
+    calls += [(living_trees.frames, key) for key in tree_scenes.TREE_IDS]
     calls += [(living_forage.frames, node) for node in forage_scenes.NODES]
     calls += [(living_thieving.frames, place) for place in living_thieving.SCENES.values()]
     return calls
@@ -268,11 +268,19 @@ def backdrops():
         frames = draw(living_spots.frames, look)
         style_fx["fishing_living_" + name] = {"loops": [("living_fishing_" + look, 0, 0, living_spots.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "fishing_" + name + "_blur.png"))
-    # Woodcutting's tree scenes in living light (living_trees.py): one loop per tree, played the same way, and its blur.
-    for key in living_trees.ts.TREE_IDS:
+    # Woodcutting's trees, each one's own place (living_trees.py; shown behind the node list while you chop it, SkillPanel):
+    # a still (Art/TreeBackdrops) and, in living light, a loop played the same way; each with its blur.
+    td, tdb = os.path.join(ART, "TreeBackdrops"), os.path.join(ART, "TreeBackdropBlur")
+    os.makedirs(td, exist_ok=True)
+    os.makedirs(tdb, exist_ok=True)
+    for key in tree_scenes.TREE_IDS:
         frames = draw(living_trees.frames, key)
         style_fx["woodcutting_living_" + key] = {"loops": [("living_" + key, 0, 0, living_trees.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "woodcutting_" + key + "_blur.png"))
+        still = frames[living_trees.STILL]
+        still.save(os.path.join(td, key + ".png"))
+        still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, key + ".png"))
+        imgs.append((key, still))
     # Foraging's plant scenes in living light (living_forage.py): one loop per plant, played the same way, and its blur.
     for node in forage_scenes.NODES:
         frames = draw(living_forage.frames, node)
@@ -337,15 +345,6 @@ def backdrops():
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
         style_fx[sid + "_portrait"] = {"scene_w": tw, "scene_h": th,
                                       "loops": [("style_" + sid + "_tall", 0, 0, styles.FPS, frames)]}
-    # Each tree's own forest (shown behind the node list while you chop it, SkillPanel): Art/TreeBackdrops + blur.
-    td, tdb = os.path.join(ART, "TreeBackdrops"), os.path.join(ART, "TreeBackdropBlur")
-    os.makedirs(td, exist_ok=True)
-    os.makedirs(tdb, exist_ok=True)
-    for tid in tree_scenes.TREE_IDS:
-        img = finish(tree_scenes.backdrop(tid))
-        img.save(os.path.join(td, tid + ".png"))
-        img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, tid + ".png"))
-        imgs.append((tid, img))
     # Each Foraging plant's own place (forage_scenes.py; shown while you forage it, SkillPanel): Art/ForageBackdrops + blur.
     fd, fdb = os.path.join(ART, "ForageBackdrops"), os.path.join(ART, "ForageBackdropBlur")
     os.makedirs(fd, exist_ok=True)

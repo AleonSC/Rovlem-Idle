@@ -37,14 +37,11 @@
 .portrait .empty-diamond { width: 16px; height: 16px; margin: 0 10px; }
 .portrait .slot-empty-plus { font-size: 12px; }
 .portrait .empty-label { font-size: 11px; letter-spacing: 2px; margin-right: 10px; }
-/* Banner kit in portrait: planks at 3x, ribbon tails at 3x, a smaller tag. */
-.portrait .wood-plank { height: 39px; padding: 0 16px; -unity-slice-scale: 3px; }
+/* Banner kit in portrait: lower planks (their own sprite), a smaller tag. */
+.portrait .wood-plank { height: 40px; padding: 0 16px; background-image: resource("Art/Ui/plank_wood_mid"); }
 .portrait .wood-plank-text { font-size: 18px; letter-spacing: 2px; }
-.portrait .wood-plank.small { height: 26px; -unity-slice-scale: 2px; }
-.portrait .ribbon-tail { width: 30px; height: 36px; }
-.portrait .ribbon-tail.left { left: -6px; }
-.portrait .ribbon-tail.right { right: -6px; }
-.portrait .ribbon > .btn { left: 12px; right: 12px; font-size: 15px; }
+.portrait .wood-plank.small { height: 26px; background-image: resource("Art/Ui/plank_wood_small"); }
+.portrait .ribbon > .btn { font-size: 15px; }
 .portrait .gold-tag { font-size: 11px; padding: 1px 8px; }
 .portrait .framed-portrait-tag-row { top: -12px; }
 /* Hero card: a smaller portrait. margin-top = portrait jut (22) + tag rise (12) + 1, so the tag is not clipped. */

@@ -21,6 +21,12 @@ Entry format:
 - Decision: the statistics graphs save only the skills whose XP moved between samples, with old saves still loading, and the clear bugs from the code audit are fixed. The audit's three design questions (unclaimed daily rewards at midnight, needs of an animal taken out and put back, daily amounts for short actions) are still open.
 - Why: the owner asked "the graphs take that much info?" (two thirds of a save), then: "yes, fix the graph storage and the clear bugs".
 
+## 2026-12-22: Hewn oak title planks and rolled banner buttons (mockups/plank-ribbon)
+- Decision: build plank A (one hewn oak board, rough sawn ends, nails) and ribbon B (a banner whose ends curl into rolls, no tails) for every plank and ribbon in the game.
+- Why: not given. The owner asked for mockups of the plank title bar and the ribbon button, then picked "plank a ribbon b".
+- Rejected: planks B (iron-bound) and C (walnut guild sign, gold rim), ribbons A (folded satin, tails) and C (pointed pennant). Claude had suggested plank C with ribbon A.
+- Details (Claude's choice): sizes stay as they were (the mockup's ribbons were a little taller).
+
 ## 2026-12-22: First Day plays out in scenes, dawn to night (mockups/first-day-living)
 - Decision: build the mockup: every step's dialog is set in its own place at its own hour, with Hale and you in it, one talk box, and a trail of nine pictures in place of "STEP 1 OF 9". The offer is at his camp at dawn, the farewell there at night under the tear, and the sidebar card shows the step's place. Words, goals and rewards unchanged.
 - Why: the owner asked for "a visual rework for the intro quest", then approved the mockup ("Build it in game").
@@ -41,6 +47,13 @@ Entry format:
 ## 2026-12-22: A more detailed Cartography map (mockups/detailed-map)
 - Decision: build the mockup: the same world painted at 32 px a tile instead of 10. Points of interest are drawn as places, with a small corner sign while open and none once explored, and show only once their tile is charted. The ice wall and the sky keep their old art.
 - Why: the owner asked for "a more detailed version of the current cartography map", then approved the mockup ("Build detailed map").
+
+## 2026-12-22: Woodcutting's trees each get a fancy place, at 45%
+- Decision: build the 11 redrawn scenes behind the tree list (`mockups/tree-scenes-fancy`) as shown, at 45% strength
+  (option B: the cards' own frosted glass stays at 20%).
+- Why: the owner asked for the tree backgrounds to be made fancy; no reason given for the brightness (Claude had
+  recommended 45%, as 20% hid most of the new detail).
+- Rejected: keeping them at 20% (option A).
 
 ## 2026-12-22: A mastery outfit for level 99 in each skill (mockups/mastery-outfits)
 - Decision: build the mockup: 23 outfits, one per skill, free and unlocked at 99 (skills already there count). Look only. Colours are fixed except the skin, gold trim is the shared 99 mark, and the trade's tool is an extra weapon choice while the outfit is worn.

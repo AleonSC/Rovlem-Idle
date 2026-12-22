@@ -890,9 +890,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     It keeps a 14 px top margin (`.framed-portrait-tagged`) so clipping containers never cut the tag; a screen that
     juts the portrait over its card sets its own `margin-top` and leaves the room in the card.
     A card's hero portrait juts above the card's top edge (negative top margin).
-  - `Banner.Plank`: a name on the wooden plank (`Art/Ui/plank_wood`, 9-sliced; `small` for list rows).
-  - `Banner.Ribbon`: the ONE main action of a card (Continue, Collect) as a gold ribbon with tails
-    (`Art/Ui/ribbon_tail`). Other buttons stay plain.
+  - `Banner.Plank`: a name on the hewn oak plank (9-sliced, `small` for list rows; planks and ribbons are drawn by
+    ArtGen `signs.py`). One sprite per height: `Art/Ui/plank_wood` 52 px, `plank_wood_mid` 36-48, `plank_wood_small` 22-26; USS that
+    sets another height sets the sprite too.
+  - `Banner.Ribbon`: the ONE main action of a card (Continue, Collect) as a gold banner whose ends curl into rolls
+    (`Art/Ui/ribbon_roll`, tinted); the button is the cloth between them (`ribbon_face`: light and shade over its own
+    colour). Other buttons stay plain.
   - `Banner.Tag` / `IconTag`: square gold tags for levels ("LV 217") and short facts ("8m 46s away"); never pills.
   - `Banner.Kicker`: "── WELCOME BACK ──" small gold caps over a title. `Banner.Rule`: gold line with a ◆, between
     a card's header and body. `Banner.Section`: section titles inside a card (gold caps, fading line).
@@ -904,7 +907,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     gems ("◆ NEW TO YOU ◆" on tips).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
-    greys the tails while it can't be done.
+    turns the rolls brown while it can't be done.
     `.banner-chip`: a square pick-one-of-N chip on a plain Button (no `.btn`, so skins leave it alone), gold when
     `selected`. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
@@ -1175,7 +1178,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
     Woodcutting: each tree has its own strip `bg_<treeId>` for the profile (`Tools/ArtGen/art/tree_scenes.py`), and its own
-    forest behind the node list too (`TreeBackdrops/<treeId>`, cross-faded in while you chop it like Fishing's water).
+    place behind the node list too (`TreeBackdrops/<treeId>` and its loop, `Tools/ArtGen/art/living_trees.py`), cross-faded in while you
+    chop it like Fishing's water, at 45% with the cards' blurs still at 20% (`SkillPanel.PlaceOpacity`).
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
     Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
@@ -1203,7 +1207,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     frames cut down to the pixels that change, two layers over it: `SkillPanel.LightWindows`; the card blurs keep the
     noon look). Off: noon.
     The node list's scene for Fishing (underwater) and Woodcutting (the tree's forest) is tinted and lit from above
-    too (`SkillPanel.LightWater`).
+    too (`SkillPanel.LightWater`); a tree's own place has its own light, so it takes half.
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses over the shoulder. The fist and the basket are drawn empty: what's picked is in the
     plant's own clips (above).

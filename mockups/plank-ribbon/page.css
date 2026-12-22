@@ -1,0 +1,46 @@
+/* The options as skins over the shared mockup kit (../bank-skilling/kit.css). Sprites are 2x; ends fixed, middles tile. */
+.X .plank{border:0;padding:0 16px;height:26px;border-image:none;position:relative}
+.X .plank::before{content:'';position:absolute;inset:0;image-rendering:pixelated;border-style:solid;border-width:0 32px;border-image-repeat:repeat}
+.X .plank span,.X .plank.big span{margin:0;position:relative}
+.X .plank.big{border:0;border-image:none;height:52px;padding:0 48px}
+.X .plank.big::before{border-width:0 44px}
+.X .plank.big span{font-size:25px;text-shadow:0 2px 0 rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.35)}
+.PA .plank::before{border-image-source:url(plank_a_s.png);border-image-slice:0 16 fill}.PA .plank.big::before{border-image-source:url(plank_a.png);border-image-slice:0 22 fill}
+.PB .plank::before{border-image-source:url(plank_b_s.png);border-image-slice:0 16 fill}.PB .plank.big::before{border-image-source:url(plank_b.png);border-image-slice:0 22 fill}
+.PC .plank::before{border-image-source:url(plank_c_s.png);border-image-slice:0 16 fill}.PC .plank.big::before{border-image-source:url(plank_c.png);border-image-slice:0 22 fill}
+.X .hd .plank{box-shadow:none}
+/* ribbons */
+.X .ribbon img,.X .rib-s img{display:none}
+.X .ribbon{height:60px}.X .rib-s,.X .buy .rib-s{height:36px}
+.X .ribbon::before,.X .rib-s::before{content:'';position:absolute;top:0;bottom:0;left:-8px;right:-8px;image-rendering:pixelated;border-style:solid;border-width:0 44px;border-image-repeat:repeat;border-image-slice:0 22 fill}
+.X .rib-s::before{left:-5px;right:-5px;border-width:0 28px;border-image-slice:0 14 fill}
+.X .ribbon button,.X .rib-s button,.X .buy .rib-s button{background:none;box-shadow:none;left:0;right:0;top:2px;height:44px;padding:0;font-weight:800;text-shadow:0 1px 0 rgba(255,240,196,.45)}
+.X .rib-s button,.X .buy .rib-s button{height:28px;top:2px}
+.RB .ribbon button{top:6px}.RB .rib-s button,.RB .buy .rib-s button{top:4px}
+.X .off button{color:#a8977e!important;text-shadow:0 1px 0 #000!important}
+.X .press button{translate:0 2px}.X .press::before{top:2px;bottom:-2px;filter:brightness(.9)}
+.RA .ribbon::before{border-image-source:url(ribbon_a_ready.png)}.RA .rib-s::before{border-image-source:url(ribbon_a_s_ready.png)}
+.RB .ribbon::before{border-image-source:url(ribbon_b_ready.png)}.RB .rib-s::before{border-image-source:url(ribbon_b_s_ready.png)}
+.RC .ribbon::before{border-image-source:url(ribbon_c_ready.png)}.RC .rib-s::before{border-image-source:url(ribbon_c_s_ready.png)}
+.RA .hov .ribbon::before{border-image-source:url(ribbon_a_hover.png)}.RB .hov .ribbon::before{border-image-source:url(ribbon_b_hover.png)}.RC .hov .ribbon::before{border-image-source:url(ribbon_c_hover.png)}
+.RA .off .ribbon::before{border-image-source:url(ribbon_a_off.png)}.RB .off .ribbon::before{border-image-source:url(ribbon_b_off.png)}.RC .off .ribbon::before{border-image-source:url(ribbon_c_off.png)}
+.RA .off .rib-s::before{border-image-source:url(ribbon_a_s_off.png)}.RB .off .rib-s::before{border-image-source:url(ribbon_b_s_off.png)}.RC .off .rib-s::before{border-image-source:url(ribbon_c_s_off.png)}
+/* today's ribbon in its states, tinted and edged as in the game (banner.uss, controls.uss) */
+.now .tl{content:url(now_tail_ready.png)}.now .tr{content:url(now_tail_ready_r.png)}
+.now .ribbon button,.now .rib-s button{box-shadow:inset 0 0 0 1px #f3cd75}
+.now .hov button{background:#f3cd75;box-shadow:inset 0 0 0 1px #fff0c4!important}.now .press button{translate:0 2px}
+.now .off button{background:#312922;color:#a8977e;box-shadow:inset 0 0 0 1px #5a4b3c!important}
+.now .off .tl{content:url(now_tail_off.png)}.now .off .tr{content:url(now_tail_off_r.png)}
+/* sheet */
+.sheet{width:1440px;background:#12100e;padding:28px 32px 34px}
+.opt{display:grid;grid-template-columns:120px 1fr;align-items:center;padding:20px 0;border-top:1px solid #3e342b}
+.opt h2{font-size:34px;color:#f3cd75;line-height:1}.opt h2 small{display:block;font-size:13px;color:#a8977e;font-weight:600;margin-top:6px}
+.line{display:flex;align-items:center;gap:34px}
+.state{display:flex;flex-direction:column;align-items:center;gap:8px}.state>small{font-size:11px;color:#a8977e}
+.sheet h1{font-size:22px;margin-bottom:16px}
+.pop{width:440px;padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.pophd{display:flex;align-items:center;align-self:stretch;gap:12px}
+.pops{display:grid;grid-template-columns:1fr 1fr;gap:26px 30px;width:max-content;padding:24px;background:#0b0907}
+.X .buy .plank{height:26px;padding:0 6px}.buy{height:190px}
+.now .plank{image-rendering:pixelated}
+.lbl2{text-align:center;font-size:14px;font-weight:700;color:#f3cd75;margin-bottom:10px}
