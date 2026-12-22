@@ -17,3 +17,4 @@ loop farmstrip_glowcap_hollow_dusk_11 944 37 6 24 24
 loop farmstrip_glowcap_hollow_dusk_motes 0 10 6 24 6
 loop farmstrip_glowcap_hollow_dusk_motes 320 10 6 24 6
 loop farmstrip_glowcap_hollow_dusk_motes 640 10 6 24 6
+roof top_glowcap_hollow_dusk 280 -48 1 1 1

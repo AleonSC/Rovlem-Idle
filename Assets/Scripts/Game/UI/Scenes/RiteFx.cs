@@ -90,7 +90,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Sizes and places the layers: this many px to a unit, the worker's frame starting at <paramref name="at"/> units.</summary>
-        public void Place(int scale, int at = 0)
+        public void Place(float scale, int at = 0)
         {
             Put(light, LightW, LightH, at + FireX - LightW / 2, FireUp - LightH / 2, scale);
             Put(fire, FireW, High, at + FireAt, 0, scale);
@@ -98,7 +98,7 @@ namespace Lemrov.Unity.UI
             Put(gift, OfferW, High, at + OfferAt, 0, scale);
         }
 
-        static void Put(VisualElement e, int w, int h, int left, int bottom, int scale)
+        static void Put(VisualElement e, int w, int h, int left, int bottom, float scale)
         {
             e.style.width = w * scale;
             e.style.height = h * scale;

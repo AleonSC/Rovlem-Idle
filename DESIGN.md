@@ -461,6 +461,13 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   leave by running a copy of your profile forward with the same rules as offline progress, so a death time is a likely
   time; coming back cancels the rest.
 
+## Title screen and loading screen
+- **Loading**: the city's gate seen from the road outside, at the real time of day: two towers, a raised portcullis over oak doors, the
+  town and its castle behind, two guards and two burning braziers. The wordmark drops in over the doors and a bar fills under it.
+- **Title**: the adventurer you picked is at work in their own place, at the time of day (idle or in combat: standing in front of the keep's
+  bricks). Their card shows that place, their level, name and what they were doing; the others show their place, skill and level. Up to 5
+  adventurers.
+
 ## Settings
 Six tabs, each row saying what it does. The title screen's gear opens them too, without what needs an open profile.
 - **General**: full numbers, text size (Small, Normal, Large: about 10% each way, and text, buttons and pictures grow

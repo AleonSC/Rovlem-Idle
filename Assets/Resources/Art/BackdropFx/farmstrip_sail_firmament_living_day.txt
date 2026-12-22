@@ -14,3 +14,4 @@ loop farmstrip_sail_firmament_day_water_0 0 36 6 24 2
 slide farmstrip_sail_firmament_day_float0_0 250 37 6 24 24 1.20
 slide farmstrip_sail_firmament_day_float0_1 410 40 6 24 24 1.20
 slide farmstrip_sail_firmament_day_float0_2 640 43 6 24 24 1.20
+roof top_sail_firmament_day 280 -48 1 1 1

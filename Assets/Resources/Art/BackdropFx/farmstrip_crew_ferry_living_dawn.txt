@@ -6,3 +6,4 @@ loop farmstrip_crew_ferry_dawn_water_0 0 36 6 24 2
 slide farmstrip_crew_ferry_dawn_mirror0_0 160 36 6 24 3 0.60
 loop farmstrip_crew_ferry_dawn_front_0 250 22 6 24 4
 loop farmstrip_crew_ferry_dawn_front 0 0 6 1 1
+roof top_crew_ferry_dawn 280 -48 1 1 1

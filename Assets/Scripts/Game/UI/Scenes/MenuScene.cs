@@ -12,6 +12,9 @@ namespace Lemrov.Unity.UI
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
     /// with the straw and its own moves (<see cref="PenScene"/>); the others their still backdrop and a target that shakes.
+    /// A living place fills the screen on one pixel grid: 108 rows of it (116 upright), its sky or ceiling going on over the
+    /// strip's 72 (ArtGen menu_scene.py), the adventurer at the same scale, their feet on it, with a shadow at a trunk's or
+    /// bench's foot, grass close to the camera (<see cref="Grass"/>) and dark corners (<see cref="Corners"/>).
     /// <see cref="ProfileScreen"/> owns it; <see cref="MenuFx"/> moves the layers. Display only.
     /// </summary>
     public sealed class MenuScene
@@ -23,6 +26,11 @@ namespace Lemrov.Unity.UI
         /// <summary>The swing takes the node's base action time, kept between these so it neither blurs nor drags.</summary>
         const float MinSwing = 1.2f, MaxSwing = 4f;
 
+        /// <summary>A living place: the rows shown, and how far up them the adventurer stands; upright, the tall ones.</summary>
+        const int Rows = 108, TallRows = 116, Feet = 15, TallFeet = 17, GrassRows = 22, ShadowH = 5; // menu_scene.py GRASS_H
+        /// <summary>Lands with bare stone, planks, sand or water in front, where no grass would grow ("farmstrip_" and this).</summary>
+        static readonly string[] Bare = { "breakin_", "chest_", "npc_", "heist_", "dock_", "crew_", "sail_", "cast_kindle_forge", "cast_scrying", "shrine_aurel", "shrine_varkhul", "spot_moonray" };
+
         /// <summary>A backdrop: a still picture, or a strip's living place (made the first time one shows).</summary>
         sealed class Layer
         {
@@ -33,6 +41,8 @@ namespace Lemrov.Unity.UI
             public bool Living, Mining;
 
             public Color Tint { get { return Living ? Strip.Tint : Mining ? MineStrip.Tint : Color.white; } }
+            /// <summary>px to a scene px in a living place, as last drawn.</summary>
+            public float Scale { get { return Living ? Strip.Scale : Mining ? Mine.Scale : 0f; } }
 
             public void Tick(float dt)
             {
@@ -43,11 +53,23 @@ namespace Lemrov.Unity.UI
 
         /// <summary>The backdrops: one shows, the other holds the previous adventurer's while it fades out.</summary>
         public readonly VisualElement[] Layers = new VisualElement[2];
-        /// <summary>The worker and what they work, in whole-pixel scale.</summary>
+        /// <summary>The worker and what they work: in a living place at its scale, else as large as whole pixels allow.</summary>
         public readonly VisualElement Figure;
+        /// <summary>Grass close to the camera, over the adventurer, and the picture's dark corners (living places only).</summary>
+        public readonly VisualElement Grass = Ui.Div("menu-grass"), Corners = Ui.Div("menu-corners");
 
         readonly Layer[] layers = new Layer[2];
         int front;
+        readonly FarmStripSky.View view = new FarmStripSky.View { Climb = 28, Rays = true, Birds = true };
+        bool upright;
+        // The grass per layout (made the first time it shows), whether it should show, and how far it has grown in.
+        readonly VisualElement[] grassEls = new VisualElement[2];
+        readonly BackdropFx[] grassFx = new BackdropFx[2];
+        bool grassy;
+        float grassIn;
+        readonly float[] grassTall = new float[2];
+        string landId;
+        readonly VisualElement shadow;
         readonly AnimSprite worker, target, creel, burst, rack, glow, simmer;
         readonly VisualElement straw;
 
@@ -96,7 +118,9 @@ namespace Lemrov.Unity.UI
         float stumpLeft;
         // The worker is drawn over the node for verbs whose tool lands on top of it (WorkScene.WorkerInFront), and in strips.
         bool workerInFront;
-        int scale;
+        float scale;
+        /// <summary>A living place's scale the figure was last sized for.</summary>
+        float grid;
         Color tintShown = Color.white;
         // The worker clip's frame size and where the node stands in from its left (units): a Captain's ship is bigger,
         // its bow spray at the right end, as in WorkScene's lanes.
@@ -114,7 +138,11 @@ namespace Lemrov.Unity.UI
                 l.Root.Add(l.MineHost);
                 Layers[i] = l.Root;
             }
+            Grass.pickingMode = Corners.pickingMode = PickingMode.Ignore;
+            Corners.style.backgroundImage = new StyleBackground(Art.Load("MenuScene", "corners"));
+            SetView();
             Figure = Ui.Div("hero-figure");
+            Figure.Add(shadow = Ui.Div("hero-part"));
             Figure.Add(boat.Root);
             for (int i = 0; i < crew.Length; i++) Figure.Add(crew[i] = new AnimSprite(Frame, "hero-part"));
             Figure.Add(straw = Ui.Div("hero-part"));
@@ -131,6 +159,46 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Whether an activity's scene is up.</summary>
         public bool Showing { get { return swing != null; } }
+        /// <summary>...and it's a living place (or the mine), not a still picture.</summary>
+        public bool Living { get { return swing != null && (layers[front].Living || layers[front].Mining); } }
+
+        /// <summary>What floats about in a living place ("menu-motes" classes): sparks by a fire or a lamp, fireflies in the dark
+        /// and under deep leaves, else specks of light.</summary>
+        public string Motes
+        {
+            get
+            {
+                var l = layers[front];
+                if (l.Mining || landId == FarmStripSky.Forge || landId == FarmStripSky.Kitchen || landId == FarmStripSky.Workshop || landId == FarmStripSky.Fletchery) return "sparks";
+                return l.Living && landId != FarmStripSky.Library && (l.Strip.Dark || l.Strip.Roofed) ? "flies" : "specks";
+            }
+        }
+
+        /// <summary>The place a profile's adventurer works at, or null: a living one's id for <see cref="FarmStripSky.ShowLand"/>, or
+        /// (<paramref name="mine"/>) the rock whose wall <see cref="MineStrip"/> shows.</summary>
+        public static string PlaceOf(GameContent content, ProfileSummary p, out bool mine)
+        {
+            mine = false;
+            var node = p != null ? content.Node(p.ActivitySkillId, p.ActivityNodeId) : null;
+            if (node == null) return null;
+            string land = Tended(p, node) ? PenScene.PlaceOf(node.PenTier) : WorkScene.LandId(node, p.ActivityGod);
+            if (FarmStripSky.HasLand(land)) return land;
+            mine = MineStrip.Has(node.Id);
+            return mine ? node.Id : null;
+        }
+
+        static bool Tended(ProfileSummary p, NodeDef node)
+        {
+            return node.Animal && p.ActivityCare >= 0 && p.ActivityCare < WorkScene.CareVerbs.Length && Art.Load("PenStrip", node.Id) != null;
+        }
+
+        /// <summary>How the living places are framed: lying, the sun keeps right of the column.</summary>
+        void SetView()
+        {
+            view.Rows = upright ? TallRows : Rows;
+            view.SetsAt = upright ? 0f : 0.42f;
+            foreach (var l in layers) if (l != null && l.Mine != null) l.Mine.Rows = view.Rows;
+        }
 
         /// <summary>Before <see cref="Set"/> for another adventurer: keeps the scene shown now on the other layer, over the new
         /// one, and returns it to be faded out.</summary>
@@ -165,12 +233,11 @@ namespace Lemrov.Unity.UI
             {
                 nodeId = node.Id;
                 shown = node;
-                if (node.Animal && p.ActivityCare >= 0 && p.ActivityCare < WorkScene.CareVerbs.Length) beast = Clip.Load("PenStrip", node.Id);
+                land = PlaceOf(content, p, out mine);
+                strip = land != null && !mine && StripFor(layers[front]) != null;
+                mine = mine && MineFor(layers[front]) != null;
+                if (strip && Tended(p, node)) beast = Clip.Load("PenStrip", node.Id);
                 beastCare = p.ActivityCare;
-                land = beast != null ? PenScene.PlaceOf(node.PenTier) : WorkScene.LandId(node, p.ActivityGod);
-                strip = FarmStripSky.HasLand(land) && StripFor(layers[front]) != null;
-                if (!strip) beast = null;
-                mine = !strip && MineStrip.Has(node.Id) && MineFor(layers[front]) != null;
                 bg = Art.Load("Anim", "bg_" + node.Id);
                 if (bg == null) bg = Art.Load("Anim", "bg_" + skill.Id); // not ??: Unity's null check
                 var cares = WorkScene.CareVerbs;
@@ -216,7 +283,9 @@ namespace Lemrov.Unity.UI
             Ui.Show(l.MineHost, mine);
             l.Root.style.backgroundImage = ok && !strip && !mine ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
             if (strip) l.Strip.ShowLand(land);
+            landId = strip ? land : null;
             if (mine) l.Mine.Show(nodeId);
+            grassy = strip && boatKind == null && !Array.Exists(Bare, b => land.StartsWith("farmstrip_" + b));
             if (!ok)
             {
                 units = Frame;
@@ -237,6 +306,9 @@ namespace Lemrov.Unity.UI
             Ui.Show(burst, false);
             Ui.Show(creel, creelClip != null);
             Ui.Show(straw, beast != null);
+            bool trunk = tall != null && !Plant, bench = craft || fletch;
+            Ui.Show(shadow, strip && (trunk || bench));
+            shadow.style.backgroundImage = new StyleBackground(Art.Load("MenuScene", trunk ? "shadow" : "shadow_wide"));
             Ui.Show(target, boatKind == null);
             Ui.Show(boat.Root, boatKind != null);
             for (int i = 0; i < crew.Length; i++)
@@ -266,22 +338,44 @@ namespace Lemrov.Unity.UI
             return true;
         }
 
-        static FarmStripSky StripFor(Layer l)
+        FarmStripSky StripFor(Layer l)
         {
-            return l.Strip ?? (l.Strip = FarmStripSky.For(l.Host));
+            return l.Strip ?? (l.Strip = FarmStripSky.For(l.Host, view));
         }
 
-        static MineStrip MineFor(Layer l)
+        MineStrip MineFor(Layer l)
         {
-            return l.Mine ?? (l.Mine = MineStrip.For(l.MineHost));
+            return l.Mine ?? (l.Mine = MineStrip.For(l.MineHost, view.Rows));
+        }
+
+        /// <summary>The grass grows in where there should be some; upright it's drawn for that.</summary>
+        void TickGrass(float dt)
+        {
+            bool on = Living && grassy && grid > 0f && !layers[front].Strip.Roofed;
+            grassIn = Mathf.MoveTowards(grassIn, on ? 1f : 0f, dt / 0.3f);
+            SceneKit.Opacity(Grass, grassIn);
+            if (grassIn <= 0f || grid <= 0f) return;
+            int i = upright ? 1 : 0;
+            if (grassEls[i] == null)
+            {
+                Grass.Add(grassEls[i] = Ui.Div("menu-grass-strip"));
+                grassFx[i] = BackdropFx.For(grassEls[i], upright ? "menu_grass_portrait" : "menu_grass");
+            }
+            if (grassEls[1 - i] != null) Ui.Show(grassEls[1 - i], false);
+            Ui.Show(grassEls[i], true);
+            if (grassTall[i] != GrassRows * grid) grassEls[i].style.height = grassTall[i] = GrassRows * grid;
+            if (grassFx[i] != null) grassFx[i].Tick(dt);
         }
 
         /// <param name="fading">The previous scene is still on its way out: keep it moving.</param>
         public void Tick(float dt, bool fading)
         {
             if (fading) layers[1 - front].Tick(dt);
+            if (upright != UiRoot.Portrait) { upright = UiRoot.Portrait; SetView(); }
+            if (swing != null) layers[front].Tick(dt);
+            TickGrass(dt);
             if (swing == null) return;
-            layers[front].Tick(dt);
+            if (Living && layers[front].Scale > 0f && layers[front].Scale != grid) Size();
             Tint(layers[front].Tint);
             target.Tick(dt);
             burst.Tick(dt);
@@ -407,20 +501,30 @@ namespace Lemrov.Unity.UI
             if (spellClip != null) foreach (var e in new[] { target, glow, burst }) e.style.unityBackgroundImageTintColor = Color.white;
         }
 
-        /// <summary>Sizes the worker and node in whole-pixel scale, as large as the stage around them allows.</summary>
+        /// <summary>Sizes the worker and node: in a living place at its own scale (smaller only if the stage can't hold them), else in
+        /// whole pixels, as large as the stage around them allows. Stands the stage on the ground.</summary>
         public void Size()
         {
-            if (Figure.parent == null) return;
-            var r = Figure.parent.contentRect;
+            var stage = Figure.parent;
+            if (stage == null) return;
+            var r = stage.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
+            if (Living && layers[front].Scale > 0f) grid = layers[front].Scale;
+            bool onGrid = Living && grid > 0f;
+            StandOn(stage, onGrid);
             int at = theft ? SackRoom : job != null ? Math.Max(0, -WorkScene.JobAt(shown)) : 0; // where the worker stands in the figure
             int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : fletch ? WorkScene.FletchRoom : Math.Max(units, targetAt + Frame);
             int high = boatKind != null ? boatKind.H : job != null || Brew || craft || fletch ? Frame : units; // a stablehand's, brewer's, smith's or fletcher's frame is only bigger for room to swing
-            int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
+            float s = onGrid ? Math.Min(grid, r.width / wide) : Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
             scale = s;
             Figure.style.width = wide * s;
             Figure.style.height = high * s;
+            bool bench = craft || fletch;
+            shadow.style.width = (bench ? 41 : 31) * s; // menu_scene.py's shadows, 20 and 15 px either side of the middle
+            shadow.style.height = ShadowH * s;
+            shadow.style.left = (bench ? targetAt + Frame / 2 - 20 : WorkScene.TrunkAt - 15) * s;
+            shadow.style.bottom = -2 * s;
             Put(worker, units, Ship ? HelmAt : boatKind != null ? WorkScene.SkiffAt : at);
             worker.style.bottom = (Ship ? HelmUp : 0) * s;
             if (boatKind != null)
@@ -482,8 +586,18 @@ namespace Lemrov.Unity.UI
             Put(burst, Plant ? WorkScene.TossPx : Frame, Plant ? WorkScene.TossAt : targetAt);
         }
 
+        /// <summary>In a living place the stage's floor is its ground, however far the picture reaches below the stage's box (a phone's
+        /// home bar); elsewhere the USS places it.</summary>
+        void StandOn(VisualElement stage, bool onGrid)
+        {
+            if (!onGrid) { stage.style.bottom = StyleKeyword.Null; return; }
+            float under = stage.parent != null ? layers[front].Root.layout.yMax - stage.parent.layout.height : 0f;
+            if (float.IsNaN(under)) under = 0f;
+            stage.style.bottom = Mathf.Round((upright ? TallFeet : Feet) * grid - under);
+        }
+
         /// <summary>A sprite of this frame size, this far into the figure (units); its feet on the ground (profile.uss).</summary>
-        void Put(VisualElement e, int size, int at)
+        void Put(VisualElement e, float size, float at)
         {
             e.style.width = size * scale;
             e.style.height = size * scale;
@@ -491,6 +605,6 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The standing sprite's size beside this scale: 32 px art as tall as a 48 px worker, in whole pixels.</summary>
-        public int StandingSize { get { return 32 * Math.Max(1, Frame * scale / 32); } }
+        public int StandingSize { get { return 32 * Math.Max(1, (int)(Frame * scale / 32)); } }
     }
 }

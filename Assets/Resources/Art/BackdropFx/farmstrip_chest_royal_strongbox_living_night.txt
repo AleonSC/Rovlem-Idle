@@ -10,3 +10,4 @@ loop farmstrip_palace_night_5 552 7 6 24 24
 loop farmstrip_palace_night_6 721 7 6 24 24
 loop farmstrip_palace_night_7 781 1 6 24 24
 loop farmstrip_palace_night_8 886 7 6 24 24
+top top_chest_royal_strongbox_night 280 -48 1 1 1

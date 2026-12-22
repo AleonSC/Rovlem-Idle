@@ -10,3 +10,4 @@ loop farmstrip_grove_dawn_5 518 17 12 24 24
 loop farmstrip_grove_dawn_6 579 18 12 24 24
 loop farmstrip_grove_dawn_7 668 20 12 24 24
 loop farmstrip_grove_dawn_8 692 20 12 24 24
+top top_cast_quicken_roots_dawn 280 -48 1 1 1
