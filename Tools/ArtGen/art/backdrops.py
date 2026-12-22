@@ -100,7 +100,7 @@ def _loops():
     calls += [(living.frames, sid, tall) for sid in living.SKILLS for tall in both]
     calls += [(living_devotion.frames, god, tall) for god in living_devotion.GODS for tall in both]
     calls += [(living_construction.frames, k, tall) for k in range(len(living_construction.STAGES)) for tall in both]
-    calls += [(living_sailing.frames, scene, look) for scene in list(living_sailing.SCENES) + ["tall"] for look in living_sailing.LOOKS]
+    calls += [(living_sailing.frames, scene, tall) for scene in living_sailing.SCENES for tall in both]
     calls += [(living_questing.frames, tall) for tall in both] + [(living_herblore.frames, tall, True) for tall in both]
     calls += [(m.frames, sid, look) for m in (living_looks, living_tall) for sid in living_looks.SKILLS for look in looks]
     calls += [(living_daily.frames, look, tall) for look in living_daily.LOOK_NAMES for tall in both]
@@ -190,22 +190,25 @@ def backdrops():
             style_fx["construction_living_s%d%s" % (k, "_portrait" if tall else "")] = spec
             if not tall and k in (0, 7):
                 imgs.append(("construction lv%d (living)" % living_construction.STAGES[k], frames[0]))
-    # Sailing's scenes, each a loop per look (living_sailing.py): "sailing_living_<scene>_<look>", played by
-    # SailingBackdrop under its vessel and pier; portrait "sailing_living_<look>_portrait" (LivingLooks), its blur
-    # "sailing_tall_blur".
+    # Sailing's scenes, each a loop per look (living_sailing.py): "sailing_living_<scene>_<look>", played by SailingBackdrop
+    # under its vessel and pier (its stills go to voyage.build below); portrait "sailing_<scene>_living_<look>_portrait"
+    # (LivingLooks), its blur "sailing_<scene>_tall_blur".
+    seas = {}
     for scene in living_sailing.SCENES:
-        for look in living_sailing.LOOKS:
-            frames = draw(living_sailing.frames, scene, look)
-            style_fx["sailing_living_%s_%s" % (scene, look)] = {"loops": [("living_sailing_%s_%s" % (scene, look), 0, 0, living_sailing.FPS, frames)]}
-            if look == "day" and scene in ("moored", "edge"):
-                imgs.append(("sailing %s (living)" % scene, frames[0]))
-    for look in living_sailing.LOOKS:
-        frames = draw(living_sailing.frames, "tall", look)
-        tw, th = frames[0].size
-        if look == "day":
-            frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "sailing_tall_blur.png"))
-        style_fx["sailing_living_%s_portrait" % look] = {
-            "loops": [("living_sailing_%s_tall" % look, 0, 0, living_sailing.FPS, frames)], "scene_w": tw, "scene_h": th}
+        for tall in (False, True):
+            for look, frames in draw(living_sailing.frames, scene, tall).items():
+                spec = {"loops": [("living_sailing_%s%s_%s" % (scene, "_tall" if tall else "", look), 0, 0, living_sailing.FPS, frames)]}
+                still = frames[living_sailing.STILL]
+                if not tall:
+                    seas[scene, look] = still
+                else:
+                    tw, th = still.size
+                    spec.update({"scene_w": tw, "scene_h": th})
+                    if look == "day":
+                        still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "sailing_%s_tall_blur.png" % scene))
+                        if scene == "moored":
+                            sail_tall = still
+                style_fx[("sailing_%s_living_%s_portrait" if tall else "sailing_living_%s_%s") % (scene, look)] = spec
     # Questing's guild hall (living_questing.py): "questing_living" (+ "_portrait"), behind the Questing page
     # (QuestsPanel.Living); it has no still scene or card blurs.
     for name, spec, frames in living_questing.specs(draw):
@@ -297,11 +300,9 @@ def backdrops():
         tall[living_combat.STILL].save(os.path.join(cd, area + "_tall.png"))
         imgs.append(("combat " + area, wide[living_combat.STILL]))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
-    img = voyage.still("day")
+    img = voyage.build(BLUR, seas)
     img.save(os.path.join(d, "sailing.png"))
-    voyage.still("day", None).filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, "sailing.png"))  # no vessel
     imgs.append(("sailing", img))
-    voyage.build(BLUR)
     # Farming: a living farm in layers (Art/Farm, farm_backdrop.py; FarmBackdrop.cs moves them), and it by day as a still.
     img = farm_backdrop.still("day")
     img.save(os.path.join(d, "farming.png"))
@@ -327,6 +328,8 @@ def backdrops():
         img = finish(fn(random.Random(sid)))
         img.save(os.path.join(pd, sid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
+    sail_tall.save(os.path.join(pd, "sailing.png"))  # Sailing's harbour, held still
+    sail_tall.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, "sailing.png"))
     for sid in styles.STYLES:  # the abstract loops drawn tall: an empty still, played by its own BackdropFx ("_portrait")
         frames = draw(styles.frames, sid, True)
         tw, th = frames[0].size
@@ -397,8 +400,7 @@ def backdrops():
     path = os.path.join(OUT, "backdrops_sheet.png")
     sheet.save(path)
     print(path)
-    path = os.path.join(OUT, "voyage_sheet.png")
-    voyage.sheet().save(path)
+    path = os.path.join(OUT, "voyage_sheet.png")  # voyage.build
     print(path)
     path = os.path.join(OUT, "workshop_sheet.png")
     workshop.sheet().save(path)

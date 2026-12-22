@@ -16,6 +16,15 @@ Entry format:
 - Decision: build the mockup: every step's dialog is set in its own place at its own hour, with Hale and you in it, one talk box, and a trail of nine pictures in place of "STEP 1 OF 9". The offer is at his camp at dawn, the farewell there at night under the tear, and the sidebar card shows the step's place. Words, goals and rewards unchanged.
 - Why: the owner asked for "a visual rework for the intro quest", then approved the mockup ("Build it in game").
 
+## 2026-12-22: Sailing's backdrop redrawn in living light (mockups/sailing-backdrop)
+- Decision: the harbour and every voyage get a redrawn place of their own, with new vessels, pier and mirrored water; portrait shows each voyage's place. The moving clouds, sun and moon, casting off and the slide between places stay. With the setting off the same places show, held still, since the redrawn vessels wouldn't match the old scenes.
+- Why: the owner asked for "background art rework in living light style for sailing as well", then approved the mockup ("Build it in game").
+- Rejected: none given.
+
+## 2026-12-22: Achievements, pets and proficiency milestones are announced once
+- Decision: no "Achievement" or "Pet found" banner over the skill scene. Achievements keep the plaque at the bottom; pets keep the full-screen moment (or the toast with it off). The scene banner (2026-12-21) now only shows proficiency milestones, and a milestone is a toast only when that scene isn't on screen.
+- Why: the owner noticed achievements popping up twice in two different ways, then chose to remove the pet banner and to show milestones once too.
+
 ## 2026-12-22: Crafting's cat is solid and livelier, its rug redrawn
 - Decision: the workshop cat must not be see-through, must look better as it moves and walk a little faster; the red rug on the floor is redrawn. Built as a grey tabby on its own solid layer, walking 14 px a second instead of 9, with a patterned, fringed rug; the scene above the recipes matches.
 - Why: the owner: the cat "is semi transparent", "needs to look better during its animations and it needs to walk a little faster", and the red carpet "looks bad".

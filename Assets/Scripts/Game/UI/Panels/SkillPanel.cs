@@ -788,6 +788,13 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>Shows a proficiency milestone as a banner over the work scene; false when it can't (<see cref="WorkScene.ShowMilestone"/>).</summary>
+        public bool ShowMilestone(string nodeId, int level)
+        {
+            var work = pickScene ?? scene as WorkScene;
+            return work != null && work.ShowMilestone(nodeId, level);
+        }
+
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
