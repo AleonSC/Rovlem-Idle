@@ -33,6 +33,13 @@
 }
 /* Banner card (Banner kit): kicker, name plank, subtitle, time tag and a ◆ rule; Collect is a ribbon. */
 .card.away { flex-shrink: 1; min-height: 0; padding: 0; overflow: hidden; border-radius: 0; background-color: var(--panel); border-color: var(--gold); }
+/* The equipment slots' gradient (cosmetics.uss .loadout-slot): the report a step darker than the boxes on it. The image
+   covers the background colour, so a coloured box changes the tint. */
+.card.away, .away-alert, .away-stat, .away-highlight, .away-prof-chip, .away-card, .away-tile {
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-3);
+}
+.card.away { -unity-background-image-tint-color: var(--panel-2); }
 .away-header { flex-shrink: 0; align-items: center; padding: 22px 24px 0 24px; }
 .away-doors .away-header { padding-top: 72px; }
 .away-plank { margin-top: 8px; }
@@ -93,7 +100,7 @@
 .away-play .away-ribbon .ribbon-tail.right { translate: -22px 0; }
 .away-play .away-ribbon.collect-in .ribbon-tail { opacity: 1; translate: 0 0; }
 .away-play .away-ribbon.collect-flash { scale: 1.08 1.08; }
-.away-tile.away-tile-rare { border-color: var(--gold-bright); background-color: var(--panel-active); }
+.away-tile.away-tile-rare { border-color: var(--gold-bright); background-color: var(--panel-active); -unity-background-image-tint-color: var(--border); }
 .away-tile-rare .away-tile-count { color: var(--gold-bright); }
 
 .away-grow { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 10px; }
@@ -133,9 +140,9 @@
 .away-highlight-text { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
 .away-highlight.tone-gold { background-color: var(--panel-3); border-color: var(--gold-dark); }
 .away-highlight.tone-gold .away-highlight-kind { color: var(--gold-bright); }
-.away-highlight.tone-pet { background-color: var(--pet-bg); border-color: var(--pet); }
+.away-highlight.tone-pet { background-color: var(--pet-bg); border-color: var(--pet); -unity-background-image-tint-color: var(--pet-bg); }
 .away-highlight.tone-pet .away-highlight-kind { color: var(--pet); }
-.away-highlight.tone-good { background-color: var(--good-wash); border-color: var(--good); }
+.away-highlight.tone-good { background-color: var(--good-wash); border-color: var(--good); -unity-background-image-tint-color: var(--good-wash); }
 .away-highlight.tone-good .away-highlight-kind { color: var(--good); }
 
 /* Proficiency strip (AwayReport.ProficiencyStrip): a steel-blue chip per node that gained proficiency. */
