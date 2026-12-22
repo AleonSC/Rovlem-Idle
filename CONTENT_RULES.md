@@ -152,6 +152,9 @@ pass. Finish the content instead.
 - [ ] At least one node, and at least one node at level 1.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
 - [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
+- [ ] A mastery outfit (the level 99 look): a `Mastery(...)` line in `CharacterLooks.Outfits`, its pixels in `OUTFITS`
+      (and its tool in `TOOLS`) in `Tools/ArtGen/art/mastery_art.py`, same order, gold trim as the 99 mark.
+      `Validate()` checks every skill has one, a core test its sprites. Combat skills and Questing need one too.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
       `Upgrades/<upgradeId>`. A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
@@ -317,7 +320,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `art/cartography.py` (sprite and scene clips).
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
-      (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
+      (`Validate()` checks). Each is a place on the map: its
+      tile in `SITES` and its drawing (`clearings`) in `Tools/ArtGen/art/worldland.py`, which makes `Art/Sites/<id>`
+      (a core test checks both). It shows once its tile is charted.
 - [ ] A Construction repair of the Abandoned Shack (`NodeDef.Repair`, `Shack.RepairIds`) is the only node allowed no
       outputs (`Validate()`); it needs a sprite in `REPAIRS` (`art/construction.py`) and a stage of `room_shack`.
 - Automatic: a node's main output (a Resource, Bar or Food with a value) shows at its skill's Trading Post stall, for
@@ -476,9 +481,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A plain Misc item with `Furniture = new FurnitureDef { Kind, Width, Pegs, Opens }`, made by a Construction recipe
       (`BuildRows` in `ContentDb.Construction.cs`, in level order). `Width` 1-17 cells; `Pegs` only on Wall pieces
       (Displays that hold ribbons); a Door has `Opens` = a room whose `Door` is this item (`Home.Rooms`).
-- [ ] Sprite `Items/<id>`, drawn side-on and sized for its width (artgen); a description.
+- [ ] Sprite `Items/<id>`, drawn side-on and sized for its width (artgen); a description. A rug also needs
+      `Home/flat_<id>`, seen from above, 16 px a cell and 32 deep (`rug_flat` in `construction.py`).
 - [ ] A new room: add it to `Home.Rooms` (after the room its door stands in), a door piece, and its backdrop
-      `Home/room_<id>` (272x48). `ValidateHome` checks all of this.
+      `Home/room_<id>` (272x208), its place in the house (`house.py`'s `ROOM_AT`, `HomePanel.BuildRoomView`). `ValidateHome` checks all of this.
 
 ## Achievement
 - [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.

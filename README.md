@@ -468,7 +468,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   survey node when the land changes (`MapMoveOn`, after each chart or explore); once the queue is empty, Auto explore
   decides as before. A queued tile that can't be worked stops the survey with the reason. The camera, fog and minimap
   (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
-  fog is a soft texture (8 px a tile, bilinear, cloud noise). Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
+  fog is a soft texture (8 px a tile, bilinear, cloud noise). Art: `Tools/ArtGen/art/worldland.py` paints the map from the grid at 32 px a tile (`Ui/world_map`, mipmapped) and each
+  point of interest's own sprite (`Art/Sites/<id>`, shown once found; `Ui/map_poi` is the sign on an open one);
+  `worldmap.py` the rest (`map_marker`, the rim and the sky).
   **Links to other skills** (`ContentDb.CartographyLinks`):
   - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
     tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
@@ -715,15 +717,21 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for Crafting XP.
 
 - **Construction and the Home** (`Core/Home/Home.cs`, `Game.Home.cs`, `ContentDb.Construction.cs`,
-  `SaveSerializer.Home.cs`, `HomePanel.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
-  `HomeState` keeps each room's placed pieces (item, column, ribbons on its pegs); placing takes the item out of the
+  `SaveSerializer.Home.cs`, `HomePanel*.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
+  `HomeState` keeps each room's placed pieces (item, column, row, facing, ribbons on its pegs); placing takes the item out of the
   bank and taking it down puts it back (`OwnedCount` counts placed pieces). Rooms open through door pieces
-  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
+  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit. A room is 17 columns by 6 wall
+  rows and 7 floor rows (`Home.Cells`, `RowRange`; a piece's row is its top on the wall and for rugs, its foot on the
+  floor); a save from before rows gets each piece's `UsualRow`. Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
   against that monster. `Home.Normalize` cleans a loaded house. The player's
   character walks the open room (`HomePanel.Hero.cs`, display only: `Anim/player_walk` and `player_look_none`, mirrored
-  to face left; it watches the pointer and, in Edit mode, dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
-  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
+  to face left; it watches the pointer and dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
+  Its stage (`HomePanel.Stage.cs`) is one picture, `Art/Home/outside` (`Tools/ArtGen/art/house.py`, whose sizes match the
+  constants there), dragged and zoomed like the map: elements are kept in art pixels with `Put` and laid out again when
+  the zoom changes. The side window (`HomePanel.Drawer.cs`) reuses the map's drawer; holding, placing and dragging are
+  in `HomePanel.Hold.cs`. Building there starts the real Construction action.
+  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Drawer.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
   The Abandoned Shack (`Core/Home/Shack.cs`, `HomePanel.Shack.cs`): Construction is learned by exploring its point of
@@ -951,7 +959,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
 - Appearance layout (`AppearancePanel.cs`): one `Banner.Card` with two page tabs, Character (always what the page opens
   on) and UI. Character: the hero (the front portrait, `Characters/player`, which `PlayerLook` keeps in the worn look;
-  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles and a `.seg` of weapon
+  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles (Everyday or Mastery) and a `.seg` of weapon
   icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
   line), a grid of small tiles (preview, name, Equipped / Owned / price; click to pick) and one detail bar with the picked
   tile's description and Equip / Buy in shop (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
@@ -973,6 +981,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
   its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), rebuild (a core test checks every player
   sprite has a copy). Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
+- Mastery outfits (same page, the Everyday / Mastery switch): one per skill, free at level 99 in it
+  (`Core/Cosmetics/MasteryOutfits.cs`: `Locked`, `Unseen`; `CharacterLooks.Outfits` with a `SkillId`, ids `mastery_<skill>`).
+  Colours are fixed except the skin. Each `Holds` a weapon: `"tool"` is its own golden one (`ToolName`, icon
+  `Ui/look_tool_<skill>`), offered only while it is worn. Picking another sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`);
+  the everyday weapon is kept for when the outfit comes off. `MasteryUnlock` (Windows/) pops up once per outfit
+  (`GameState.MasterySeen`, saved as `"masterySeen"`), from the state, so offline levels and older profiles count too.
+  Art: `Tools/ArtGen/art/mastery_art.py`, a palette and pixel rows (front, side) per outfit, and the tools.
 - Hands: nobody has arms, only big floating hands (the player's gloved by outfit; workers', the foreman's and the First
   Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
   tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
@@ -1288,10 +1303,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   with a `.backdrop-veil` (80% of `--bg`): UI Toolkit fades each child by its parent's opacity on its own, so layers at
   the backdrop's 0.2 would show through each other and wash the scene out. Farming's shows brighter (`.farm-backdrop`
   on the node area: a lighter veil and stronger card blurs).
-  Crafting's backdrop is a workshop with window light (above) and a cat (`Scenes/CraftingCat`, over the light layers;
-  `Art/Workshop/cat_<pose>_<l|r>` and `z` from `art/workshop.py`, its props traced from the approved mockup into
-  `art/workshop_props.py`): `CraftingCat.Routine` is its walk round the room (nap by the barrel with z's, stretch, sniff
-  the bench leg and the rug, the bench, the window sill to look out and nap, and back), tinted for the hour.
+  Crafting's backdrop is a workshop with window light (above) and a cat (`Scenes/CraftingCat`; the room from
+  `art/workshop.py`, its props traced from the approved mockup into `art/workshop_props.py`). The cat's clips are one grid,
+  `Art/Workshop/cat` with its list `cat.txt`, from a small rig in `art/workshop_cat.py` (hip, chest, head, paws, tail:
+  poses blend, so every move has in-betweens); `craft_strip.py` bakes the same cat into the work scene. It has its own
+  layer over the backdrop and the living loop: its shape in the page's colour (`cat_solid`) under the cat at 30%, so the
+  room doesn't show through it. `CraftingCat.Routine` is its walk round the room (nap by the barrel with z's, stretch,
+  sniff the bench leg and the rug, the bench, the window sill to look out and nap, and back), tinted for the hour.
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
   `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes
@@ -1314,8 +1332,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 - Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a
-  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`; the shack's stages
-  `room_shack_0..3` by `room_shack`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
+  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x208, made by `rooms()`; the shack's stages
+  `room_shack_0..3` by `room_shack`), a rug seen from above (`flat_<item>`), the house and its hill (`house.py`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
 
 ## Adding things
 **New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,

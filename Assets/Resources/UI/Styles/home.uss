@@ -1,56 +1,139 @@
-/* ---------------- The Home (HomePanel.cs, mockups/homestead): rooms, furniture, the Ribbon Board ---------------- */
-/* The room is a strip in the room art's 272x48 shape (HomePanel sets its height from its width, and places the pieces
-   in pixels from it). Edit mode shows the 17 columns, the piece under the pointer in green or red, the
-   tray of furniture in the bank and the edit bar. */
+/* ---------------- The Home (HomePanel*.cs, mockups/home-window) ---------------- */
+/* A header strip over the stage: the house cut open on its hill, dragged and zoomed like the map (it borrows the map's
+   caption, zoom buttons and drawer, skills.uss). Everything inside .home-world is placed in pixels from C# (Put), at the
+   zoom: no sizes for those here. */
 .home-panel { flex-grow: 1; }
-.home-count { margin: 0 8px; }
-.home-tabs { margin: 6px 0 8px -6px; flex-wrap: wrap; flex-shrink: 0; }
-.home-tab.locked { opacity: 0.55; }
-.home-scroll { flex-grow: 1; }
-.home-body { flex-direction: column; }
-.home-body > * { flex-shrink: 0; }
-.home-stage { padding: 10px; margin-bottom: 10px; }
-.home-room {
-    height: 160px; flex-shrink: 0; position: relative; overflow: hidden;
-    -unity-background-scale-mode: stretch-to-fill; background-color: var(--panel-2);
-    border-width: 2px; border-color: var(--gold-dark);
-}
-.home-piece { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
-.home-piece.board:hover, .home-room.editing .home-piece:hover { -unity-background-image-tint-color: var(--home-hover); }
-.home-piece.picked { border-width: 2px; border-color: var(--gold); background-color: var(--home-picked); }
-/* Ribbons hang from the board's pegs (artgen RIBBON_PEGS: one row at y 6 of 32; the grand board two rows, y 5 and 14). */
-.home-piece-ribbons { position: absolute; left: 14%; right: 14%; top: 16%; height: 40%; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; }
-.home-piece-ribbons.grand { top: 13%; height: 62%; }
-.home-piece-ribbons.grand > * { height: 45%; margin-bottom: 4%; }
-.home-ribbon { width: 30%; height: 100%; -unity-background-scale-mode: scale-to-fit; }
-.home-peg { width: 6px; height: 6px; margin-top: 2px; background-color: var(--gold-dark); rotate: 45deg; }
-.home-peg-big { width: 12px; height: 12px; margin: 26px 0 26px 0; }
-.home-grid { flex-direction: row; }
-.home-cell { flex-grow: 1; flex-basis: 0; border-right-width: 1px; border-color: var(--home-cell-line); }
-.home-ghost { position: absolute; -unity-background-scale-mode: stretch-to-fill; opacity: 0.75; border-width: 2px; }
-.home-ghost.fits { border-color: var(--good); background-color: var(--home-fits); }
-.home-ghost.blocked { border-color: var(--danger); background-color: var(--home-blocked); }
-.home-status { margin-top: 6px; -unity-text-align: middle-center; }
-.home-edit-bar { margin-top: 8px; align-items: center; min-height: 34px; }
-.home-picked { align-items: center; }
-.home-picked > * { margin-right: 8px; }
-.home-picked-name { -unity-font-style: bold; }
 .home-fill { flex-grow: 1; }
-.home-tray-card, .home-effects-card { padding: 12px; margin-bottom: 10px; }
-.home-tray { flex-wrap: wrap; }
-.home-tray-item { width: 52px; height: 52px; margin: 0 8px 8px 0; align-items: center; justify-content: center; }
-.home-tray-item .banner-well-sprite { width: 40px; height: 40px; }
-.home-tray-item.selected { border-color: var(--gold); border-width: 2px; background-color: var(--gold-dark); }
-.home-tray-count { position: absolute; right: 2px; bottom: 0; font-size: 11px; -unity-font-style: bold; }
-.home-effect { align-items: center; margin-top: 4px; }
-.home-effect-icon { margin-right: 8px; }
-.home-board { min-width: 320px; }
-.home-board-pegs { flex-wrap: wrap; margin-bottom: 10px; }
-.home-board-peg { width: 104px; margin: 0 8px 8px 0; padding: 8px; align-items: center; }
-.home-board-name { white-space: normal; -unity-text-align: middle-center; margin: 4px 0; }
-.home-board-row { align-items: center; margin-bottom: 6px; }
-.home-board-row-name { flex-grow: 1; margin-left: 8px; }
-.home-board-found { margin-top: 10px; white-space: normal; }
+.home-head { flex-direction: row; align-items: center; padding: 8px 14px; margin-bottom: 10px; flex-shrink: 0; }
+.home-head-frame { width: 44px; height: 44px; margin-right: 12px; flex-shrink: 0; }
+.home-head-who { margin-right: 18px; flex-shrink: 0; }
+.home-head-title { font-size: 18px; letter-spacing: 3px; -unity-font-style: bold; color: var(--gold-bright); margin: 0; padding: 0; }
+.home-head-sub { font-size: 12px; color: var(--text-dim); margin: 0; padding: 0; }
+.home-tabs { flex-shrink: 1; }
+.app .btn.home-tab { flex-direction: row; align-items: center; }
+.home-tab.locked { opacity: 0.6; }
+.home-tab-lock { width: 14px; height: 14px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
+.home-tab-name { margin: 0; padding: 0; }
+.app .btn.home-furnish { min-width: 110px; margin: 0; }
+
+.home-stage { flex-grow: 1; flex-shrink: 1; min-height: 260px; }
+.home-world { position: absolute; }
+.home-art, .home-piece-sprite, .home-hero { -unity-background-scale-mode: stretch-to-fill; }
+.home-room { overflow: hidden; background-color: var(--panel-2); }
+.home-shadow { background-color: var(--home-shadow); border-radius: 4px; }
+.home-shadow.wall { border-radius: 0; }
+.home-dark { align-items: center; justify-content: center; background-color: var(--home-dark); }
+.home-dark-lock { width: 40px; height: 40px; -unity-background-scale-mode: scale-to-fit; }
+.home-world.home-unfound .home-art { -unity-background-image-tint-color: var(--home-unfound); }
+.home-piece.held { opacity: 0.9; }
+.home-line { background-color: var(--home-cell-line); }
+.home-cells { border-width: 2px; }
+.home-cells.fits { border-color: var(--good); background-color: var(--home-fits); }
+.home-cells.blocked { border-color: var(--danger); background-color: var(--home-blocked); }
+.home-mark { border-width: 2px; border-color: var(--gold); background-color: var(--home-picked); }
+.home-mark.hot { border-width: 1px; border-color: var(--home-hover); background-color: transparent; }
+.home-room-tag {
+    position: absolute; translate: -50% -50%; padding: 3px 10px;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
+}
+.home-room-tag-text { font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--gold-bright); margin: 0; padding: 0; white-space: nowrap; }
+.home-room-tag.locked .home-room-tag-text { color: var(--text-dim); }
+.home-caption.bad { border-color: var(--danger); }
+.home-caption.bad .map-caption-text { color: var(--danger-bright); }
+
+/* The plan of the house, bottom right while the side window is shut. */
+.home-plan {
+    position: absolute; right: 12px; bottom: 12px; width: 161px; height: 179px;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
+}
+.map-scene.drawer-open .home-plan { display: none; }
+.home-plan-room { position: absolute; width: 70px; height: 51px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); }
+.home-plan-room:hover { border-color: var(--gold-bright); }
+.home-plan-room.selected { border-width: 2px; border-color: var(--gold); }
+.home-plan-room.locked { opacity: 0.6; }
+.home-plan-dots { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.home-plan-dot { position: absolute; background-color: var(--gold); }
+.home-plan-dot.wall { background-color: var(--steel-light); }
+.home-plan-dot.rug { background-color: var(--danger); }
+.home-plan-dot.door { background-color: var(--good); }
+.home-plan-lock { position: absolute; left: 26px; top: 16px; width: 18px; height: 18px; -unity-background-scale-mode: scale-to-fit; display: none; }
+.home-plan-room.locked .home-plan-lock { display: flex; }
+
+/* The side window: what's picked, over the list. Tile sizes match HomePanel.Drawer.cs (BuildList's row heights). */
+.home-detail { flex-shrink: 0; }
+.home-info-top { align-items: flex-start; margin: 10px 0 8px 0; }
+.home-info-portrait { width: 84px; height: 84px; margin-right: 12px; flex-shrink: 0; }
+.home-info-portrait > .framed-portrait-sprite { width: 68px; height: 68px; }
+.home-info-portrait .gold-tag { padding: 0 6px; font-size: 11px; letter-spacing: 1px; }
+.home-info-portrait .home-decor-swatch { width: 68px; height: 68px; }
+.home-info-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.home-info-name { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); white-space: normal; margin: 0; padding: 0; }
+.home-info-kind { font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--gold); white-space: normal; margin: 2px 0 4px 0; padding: 0; }
+.home-info-text { font-size: 12px; color: var(--text); white-space: normal; margin: 0; padding: 0; }
+.ribbon.home-ribbon { height: 46px; }
+.home-why { margin: 0 0 4px 0; }
+.home-small { justify-content: center; margin: 2px 0 6px 0; }
+.home-mats { flex-wrap: wrap; justify-content: center; margin-bottom: 6px; }
+.home-mat { align-items: center; margin: 0 6px 2px 6px; }
+.home-mat-icon { width: 22px; height: 22px; margin-right: 4px; -unity-background-scale-mode: scale-to-fit; }
+.home-mat-need { font-size: 13px; -unity-font-style: bold; margin: 0; padding: 0; }
+.home-mat-have { font-size: 12px; color: var(--text-dim); margin: 0 0 0 4px; padding: 0; }
+.home-mat-have.short { color: var(--danger-bright); }
+.home-pegs { justify-content: center; margin-bottom: 8px; }
+.home-peg-slot { width: 42px; height: 42px; margin: 0 3px; align-items: center; justify-content: center; }
+.home-peg-slot .banner-well-sprite { width: 32px; height: 32px; }
+.home-peg-slot .home-peg { width: 10px; height: 10px; }
+.home-peg-slot.clickable:hover { border-color: var(--gold-bright); }
+.home-list-tabs { margin: 4px 0 6px 0; flex-shrink: 0; }
+.app .btn.home-list-tab { font-size: 11px; padding: 4px 8px; margin: 0 4px 0 0; }
+.home-chips { flex-wrap: wrap; margin-bottom: 4px; flex-shrink: 0; }
+.home-chip { margin: 0 4px 4px 0; padding: 2px 7px; }
+.home-chip .chip-label { font-size: 11px; margin: 0; }
+.home-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 58px; overflow: hidden; }
+.home-tile-row { flex-shrink: 0; }
+.home-tile, .home-tile-gap { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 6px 6px 0; }
+.home-tile { height: 58px; align-items: center; justify-content: center; }
+.home-tile-row > .last { margin-right: 0; }
+.home-tile .banner-well-sprite { width: 40px; height: 40px; }
+.home-tile:hover { border-color: var(--gold-bright); }
+.home-tile.selected { border-color: var(--gold); border-width: 2px; background-color: var(--gold-dark); }
+.home-tile.none .banner-well-sprite { opacity: 0.55; }
+.home-tile.locked .banner-well-sprite { opacity: 0.25; }
+.home-tile-tag { position: absolute; right: 3px; bottom: 1px; margin: 0; padding: 0; font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
+.home-tile.none .home-tile-tag { font-size: 9px; color: var(--text-dim); }
+.home-tile.home-decor-tile { height: 92px; padding: 5px; align-items: stretch; justify-content: flex-start; }
+.home-decor-swatch { height: 40px; flex-shrink: 0; -unity-background-scale-mode: scale-and-crop; border-width: 1px; border-color: var(--gold-dark); }
+.home-decor-name { font-size: 11px; -unity-text-align: middle-center; white-space: normal; margin: 3px 0 0 0; padding: 0; }
+.home-decor-cost { font-size: 10px; color: var(--gold); -unity-text-align: middle-center; margin: 0; padding: 0; }
+.home-list-note { font-size: 12px; color: var(--text-dim); white-space: normal; margin: 4px 0 0 0; padding: 0; }
+.home-pager { align-items: center; min-height: 32px; margin-top: 4px; flex-shrink: 0; }
+.home-page { font-size: 12px; color: var(--text-dim); margin: 0 8px; }
+/* Dragging a piece in from the list: it follows the pointer until it's over the picture, which then shows its spot. */
+.home-drag-ghost { position: absolute; width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; opacity: 0.9; }
+
+/* Upright phones: the side window is the lower half, so its text and filters make room for the list. */
+.portrait .home-head { flex-wrap: wrap; padding: 6px 8px; margin-bottom: 6px; }
+.portrait .home-head-frame, .portrait .home-head-title { display: none; }
+.portrait .home-head-who { display: none; }
+.portrait .home-ruins .home-head-who { display: flex; } /* no tabs then: the repairs done */
+.app.portrait .btn.home-tab { padding: 4px 7px; font-size: 12px; }
+.app.portrait .btn.home-furnish { min-width: 84px; }
+.portrait .home-info-top { margin: 6px 0 4px 0; }
+.portrait .home-info-portrait { width: 54px; height: 54px; }
+.portrait .home-info-portrait > .framed-portrait-sprite, .portrait .home-info-portrait .home-decor-swatch { width: 42px; height: 42px; }
+.portrait .home-info-name { font-size: 15px; }
+.portrait .home-info-text, .portrait .home-chips { display: none; }
+.portrait .ribbon.home-ribbon { height: 38px; }
+.portrait .home-small { margin: 0 0 2px 0; }
+.portrait .home-mats { margin-bottom: 2px; }
+.portrait .home-list-tabs { margin: 2px 0 4px 0; }
+.portrait .home-pager { margin-top: 0; }
+.portrait .home-stage.drawer-open .map-zoom { right: 12px; } /* the side window is below, not beside */
+.portrait .home-stage.drawer-open .map-caption { left: 50%; }
+.portrait .home-tile { height: 48px; }
+.portrait .home-tile.home-decor-tile { height: 92px; }
+.portrait .map-scene .home-plan { display: none; } /* the header's tabs do its job */
+
 .wip-note { flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 8px; flex-shrink: 0; }
 /* Construction before the Abandoned Shack (SkillPanel): a card saying where to learn it. */
 .skill-shack-lock { padding: 10px 14px; margin-bottom: 8px; flex-shrink: 0; }
@@ -59,28 +142,12 @@
 .skill-shack-text { white-space: normal; margin: 6px 0 8px 0; }
 .skill-shack-ribbon { align-self: flex-start; width: 240px; }
 .wip-tag { margin-right: 10px; }
-/* Dragging a piece from the tray (HomePanel.Drag.cs): it follows the pointer, and fades over the room, where the
-   green or red outline shows the spot. */
-.home-tray-item.drag-source { opacity: 0.4; }
-.home-drag-ghost { position: absolute; width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; opacity: 0.9; }
-.home-drag-ghost.over-room { opacity: 0.25; }
-.home-effects Label, .home-status, .home-board Label { white-space: normal; }
-/* Decor (HomePanel.Decor.cs): wallpaper and floor layers over the room art, and the Decor card in Edit mode. */
-.home-decor-layer { -unity-background-scale-mode: stretch-to-fill; }
-.home-decor-card { padding: 12px; margin-bottom: 10px; }
-.home-decor-row { flex-wrap: wrap; margin-bottom: 6px; }
-.home-decor-tile { width: 112px; margin: 0 8px 8px 0; padding: 6px; align-items: stretch; }
-.home-decor-tile.selected { border-color: var(--gold); border-width: 2px; }
-.home-decor-swatch { height: 40px; -unity-background-scale-mode: scale-and-crop; border-width: 1px; border-color: var(--gold-dark); }
-.home-decor-swatch.floor { height: 18px; }
-.home-decor-name { margin: 4px 0; -unity-text-align: middle-center; white-space: normal; }
 
 /* ---------------- The Abandoned Shack (HomePanel.Shack.cs, mockups/construction-unlock) ---------------- */
-/* Before it's found the room is the shack, dimmed; while it's in ruins a card lists the steps or the four repairs. */
-.home-room.home-room-unfound { -unity-background-image-tint-color: rgb(110, 104, 96); }
-.home-shack-card { padding: 12px 14px; margin-bottom: 10px; }
-.home-shack-note { white-space: normal; margin: 8px 0 10px 0; font-size: 13px; }
-.home-shack-steps { flex-direction: column; }
+/* Before it's found the picture is dimmed; while it's in ruins this card, in the side window's place, lists the steps or
+   the four repairs. */
+.home-shack-note { white-space: normal; margin: 8px 0 10px 0; font-size: 13px; flex-shrink: 0; }
+.home-shack-steps { flex-grow: 1; flex-shrink: 1; }
 .home-shack-step {
     align-items: center; padding: 8px 10px; margin-bottom: 6px;
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
@@ -94,8 +161,4 @@
 .home-shack-step.done .home-shack-num { background-color: var(--gold); color: var(--on-gold); border-color: var(--gold-bright); }
 .home-shack-col { flex-grow: 1; flex-shrink: 1; }
 .home-shack-title { font-size: 13px; white-space: normal; }
-.home-shack-ribbon { align-self: center; margin-top: 10px; width: 260px; }
-
-/* Your character in the room (HomePanel.Hero.cs): sized and placed in pixels from the room's width, mirrored to face
-   left; never takes a tap. */
-.home-hero { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.home-shack-ribbon { align-self: center; margin-top: 10px; width: 260px; flex-shrink: 0; }

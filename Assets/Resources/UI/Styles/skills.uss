@@ -175,7 +175,10 @@
 .map-bar { display: none; position: absolute; left: 12%; right: 12%; bottom: 8%; height: 4px; background-color: var(--scrim-panel); border-width: 1px; border-color: var(--gold-dark); }
 .map-tile.surveyed .map-bar { display: flex; }
 .map-bar-fill { height: 100%; width: 0; background-color: var(--gold-bright); }
-.map-poi { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
+.map-sites { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.map-site { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+/* An open point of interest's sign: small, in the tile's corner, so the place shows. */
+.map-poi { position: absolute; right: -8%; top: -8%; width: 40%; height: 40%; min-width: 12px; min-height: 12px; -unity-background-scale-mode: stretch-to-fill; }
 .map-poi.locked { opacity: 0.55; }
 .map-tile.poi-open { border-color: var(--gold-bright); }
 .map-tile.poi-open:hover { background-color: var(--map-target); }
@@ -688,6 +691,11 @@
    own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
    veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
 .backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
+/* Crafting's cat (Scenes/CraftingCat.cs): its layer is at full strength, with the cat's shape filled in the page's colour
+   under the cat itself at the scene's strength, so it is as calm as the room but nothing shows through it. */
+.craft-cat { opacity: 1; }
+.craft-cat-solid { -unity-background-image-tint-color: var(--bg); }
+.craft-cat-coat { opacity: 0.3; } /* a little over the room's 0.2, so it's easy to spot */
 /* Sailing's scene shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
 .bright-backdrop .backdrop-veil { opacity: 0.55; }
 .bright-backdrop .node-blur { opacity: 0.45; }

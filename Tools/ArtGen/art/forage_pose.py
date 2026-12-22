@@ -33,6 +33,8 @@ def knee(c, who, cloth, b):
     k, lg = KNEEL / 48, hexc("#4a3423")
     if who == "player" and wardrobe.circuit():
         lg = wardrobe.SUIT
+    elif who == "player" and wardrobe.mastery():
+        lg = wardrobe.mastery().skirt()
     elif who == "player" and wardrobe.robed():
         lg = cloth
     c.line([(0.37, 0.83 + k + b), (0.49, 0.80 + k)], lg, 0.08)  # the front knee up, shin down to the foot

@@ -606,11 +606,12 @@ namespace Lemrov
         /// <summary>The outfit the character wears (the default when unset or unknown).</summary>
         public Outfit OutfitOf() { return State.Look.OutfitWorn(); }
 
-        /// <summary>Wear an outfit. Free; false if the id is unknown. Colours are kept.</summary>
+        /// <summary>Wear an outfit. Free; false if the id is unknown or it is locked. Colours are kept.</summary>
         public bool SetOutfit(string id)
         {
             var o = CharacterLooks.FindOutfit(id);
-            if (o == null || ReaperHall.OutfitLocked(State, o.Id)) return false; // Gravecloth: bought in the Reaper's Hall
+            if (o == null || MasteryOutfits.Locked(State, o)) return false; // 99 in its skill; Gravecloth: bought in the Reaper's Hall
+            if (o != OutfitOf()) State.Look.OwnWeapon = false; // a mastery outfit is put on with what it holds
             State.Look.Outfit = o == CharacterLooks.Outfits[0] ? null : o.Id;
             return true;
         }
@@ -618,16 +619,21 @@ namespace Lemrov
         /// <summary>The weapon the character shows (the default when unset or unknown). Look only.</summary>
         public LookWeapon WeaponOf() { return State.Look.WeaponShown(); }
 
-        /// <summary>Show a weapon ("none": empty-handed). Free, look only; false if the id is unknown.</summary>
+        /// <summary>Show a weapon ("none": empty-handed). Free, look only; false if the id is unknown,
+        /// or the outfit worn has no tool of its own. In a mastery outfit the pick stands in for what it comes with.</summary>
         public bool SetWeapon(string id)
         {
             var w = CharacterLooks.FindWeapon(id);
             if (w == null) return false;
+            string holds = OutfitOf().Holds;
+            if (holds == w.Id) { State.Look.OwnWeapon = false; return true; } // back to what the outfit comes with
+            if (w.Id == CharacterLooks.ToolWeapon) return false;
+            State.Look.OwnWeapon = holds != null;
             State.Look.Weapon = w == CharacterLooks.Weapons[0] ? null : w.Id;
             return true;
         }
 
         /// <summary>Back to the default outfit, weapon and colours.</summary>
-        public void ResetLook() { State.Look.Picked.Clear(); State.Look.Outfit = null; State.Look.Weapon = null; }
+        public void ResetLook() { State.Look.Picked.Clear(); State.Look.Outfit = null; State.Look.Weapon = null; State.Look.OwnWeapon = false; }
     }
 }

@@ -36,6 +36,8 @@ namespace Lemrov.Unity.UI
         int seenCatchUps = -1;
         /// <summary>His popup opened by itself for this wait (once; after that, Combat's "Face the Reaper").</summary>
         bool reaperOpened;
+        /// <summary>A level went up (or a profile opened): look for new mastery outfits once nothing is in the way.</summary>
+        bool masteryDue;
         string shownSaveError;
         long totalStamp, totemStamp;
         int lastClaim = -1;
@@ -466,7 +468,7 @@ namespace Lemrov.Unity.UI
         {
             foreach (var w in new Window[] { potionWindow, gearWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
-            return false;
+            return shown != null && shown.Back();
         }
 
         /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on the last set visited or
@@ -777,6 +779,7 @@ namespace Lemrov.Unity.UI
             if (new Stamp().Add(total).Changed(ref totalStamp))
             {
                 Ui.SetText(totalLevel, "Total level " + total);
+                masteryDue = true;
                 int max = game.Content.SkillList.Count * XpTable.MaxLevel;
                 totalBar.Set(max > 0 ? (double)total / max : 0);
             }
@@ -785,6 +788,7 @@ namespace Lemrov.Unity.UI
             RefreshCoins(st.Coins);
             RefreshTotems(st);
             RefreshReaper();
+            RefreshMastery();
             RefreshTutorial();
             if (runner.SaveError != shownSaveError)
             {
