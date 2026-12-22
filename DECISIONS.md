@@ -73,6 +73,11 @@ Entry format:
 - Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
 - Rejected: none given.
 
+## 2026-12-22: Equipment box gradient on the Welcome back report
+- Decision: the report and its boxes (stats, highlights, proficiency, action, foreman, loot) get the gradient, the report a step darker than its boxes; pet and good-news highlights keep their colours.
+- Why: the owner asked to "add it to the welcome back screens".
+- Rejected: none given.
+
 ## 2026-12-22: Equipment box gradient in Combat, Devotion, the altar and the Bank
 - Decision: monster cards, the loadout bar, ability tiles, god, offering and altar cards, bank slots and the bank's item card get the gradient; bank slots a step darker, as there are many.
 - Why: the owner asked where else it fits, then picked the first three groups offered ("do 1-3").
