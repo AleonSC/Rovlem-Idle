@@ -7,7 +7,6 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
   <who>_steal_stunned[_<metal>] (4)            a caught thief, dazed (art/stun.py)
-  forage_basket_<1..4> (1)                     what the forager has picked, over the basket on their back (art/forage_pose.py)
                                                steer: a node's own verb (NODE_VERBS), frames SW x SW: the whole skiff
   <node>_ship<k>[_idle]  <node>_mate<k>[_idle]  Captain voyages (SHIPS): the ship with k hired sailors (SHIP_W frames)
   bg_<skill> (1)                               128x48, tiles horizontally
@@ -29,7 +28,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arms, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -670,6 +669,12 @@ PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c238
           "marsh_herb_beds": ("#3f6a4a", "#a080d0")}
 
 
+# What each gives (its first output in ContentDb), tossed into the basket in the work scene.
+PLANT_GIVES = {"flax_patch": "flax", "berry_bush": "wild_berries", "nesting_hedge": "feather", "mushroom_ring": "mushroom", "flax_field": "flax",
+               "cotton_bush": "cotton", "sunfruit_bush": "sunfruit", "cliffside_nests": "bird_nest", "glowcap_hollow": "glowcap",
+               "silverbark_thicket": "bark_silver", "starbloom_glade": "starbloom", "henhouse": "feather", "marsh_herb_beds": "mint"}
+
+
 def plant_clips(plant_id):
     """Foraging: the plant sways in the breeze; the cut squashes it, it springs up past rest and settles, and leaves and
     bits fly up (mockups/forage-rework)."""
@@ -923,7 +928,8 @@ def target_clips(skill, node_id):
         small = npc_clips(node_id)
         return dict(small, **thief_poses.job_clips(node_id, small["idle"][0]))
     if skill == "foraging":
-        return plant_clips(node_id)
+        # small (the profile), and the work scene's
+        return dict(plant_clips(node_id), **forage_plants.clips(node_id, lambda item, px: item_small(item or PLANT_GIVES[node_id], px)))
     if skill == "farming":
         return chore_poses.target_clips(node_id) if node_id in artgen.CHORES else plot_clips(node_id)
     if skill == "husbandry":
@@ -2761,10 +2767,6 @@ def _skill_clips(skill, nodes):
     """A skill's targets, ships and backgrounds. Returns the clips written."""
     names = [_save("%s_%s" % (node_id, name), frames) for node_id in nodes for name, frames in target_clips(skill, node_id).items()]
     names += [_save(name, frames) for node_id in nodes if node_id in SHIPS for name, frames in ship_clips(node_id).items()]
-    if "forage" in scene_verbs(skill, nodes):  # what's been picked, filling the forager's basket (WorkScene.SyncBasket)
-        for level in range(1, forage_pose.LEVELS + 1):
-            render48(forage_pose.basket(level)).save(os.path.join(ANIM, "forage_basket_%d.png" % level))
-            names.append("forage_basket_%d" % level)
     BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
     if skill in BAR_LIGHT:  # its window every half hour (WindowLight.cs cross-fades them)
         base = BAR_LIGHT[skill][1]()

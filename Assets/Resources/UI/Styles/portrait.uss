@@ -402,7 +402,7 @@
 .chore-scene .level-ring { left: 48px; top: 48px; }
 .chore-scene .level-spark { left: 45px; top: 45px; }
 .chore-scene .level-pop { top: -30px; width: 96px; }
-/* Woodcutting, Fishing and Farming, close up: the 960x72 place at 3x (216px, its top and bottom cut off), you at 3x, workers at 2x further back. */
+/* Woodcutting, Fishing, Foraging and Farming, close up: the 960x72 place at 3x (216px, its top and bottom cut off), you at 3x, workers at 2x further back. */
 .close-scene > .scene-daynight { top: auto; bottom: -21px; height: 216px; }
 .close-scene .scene-lane.lane-helper { bottom: 26px; }
 .close-scene .lane-main > .chore-target { width: 144px; }

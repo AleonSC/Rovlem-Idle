@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_nesting_hedge_living_night.
+scene 960 72
+loop farmstrip_nesting_hedge_night 0 0 6 1 1
+loop farmstrip_nesting_hedge_night_gust 0 19 2 8 2
+loop farmstrip_nesting_hedge_night_0 11 16 6 24 24
+loop farmstrip_nesting_hedge_night_1 68 16 6 24 24
+loop farmstrip_nesting_hedge_night_2 140 5 6 24 20
+loop farmstrip_nesting_hedge_night_3 291 11 6 24 24
+loop farmstrip_nesting_hedge_night_4 394 7 6 24 7
+loop farmstrip_nesting_hedge_night_5 689 31 6 24 24
+loop farmstrip_nesting_hedge_night_6 747 7 6 24 12
+loop farmstrip_nesting_hedge_night_7 933 17 6 24 24

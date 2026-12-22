@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_berry_bush_living_dawn.
+scene 960 72
+loop farmstrip_berry_bush_dawn 0 0 6 1 1
+loop farmstrip_berry_bush_dawn_gust 0 3 2 8 2
+loop farmstrip_berry_bush_dawn_0 0 27 6 24 4
+loop farmstrip_berry_bush_dawn_1 438 30 6 24 21
+loop farmstrip_berry_bush_dawn_2 548 25 6 24 6
+loop farmstrip_berry_bush_dawn_3 870 33 6 24 23

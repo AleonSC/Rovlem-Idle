@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_starbloom_glade_living_day.
+scene 960 72
+loop farmstrip_starbloom_glade_day 0 0 6 1 1
+loop farmstrip_starbloom_glade_day_gust 0 0 2 8 2
+loop farmstrip_starbloom_glade_day_0 9 3 6 24 24
+loop farmstrip_starbloom_glade_day_1 73 0 6 24 18
+loop farmstrip_starbloom_glade_day_2 196 0 6 24 15
+loop farmstrip_starbloom_glade_day_3 344 0 6 24 24
+loop farmstrip_starbloom_glade_day_4 391 0 6 24 12
+loop farmstrip_starbloom_glade_day_5 569 0 6 24 24
+loop farmstrip_starbloom_glade_day_6 615 5 6 24 24
+loop farmstrip_starbloom_glade_day_7 647 1 6 24 24
+loop farmstrip_starbloom_glade_day_8 683 1 6 24 24
+loop farmstrip_starbloom_glade_day_9 717 4 6 24 24
+loop farmstrip_starbloom_glade_day_10 759 0 6 24 10
+loop farmstrip_starbloom_glade_day_motes 0 10 6 24 6
+loop farmstrip_starbloom_glade_day_motes 320 10 6 24 6
+loop farmstrip_starbloom_glade_day_motes 640 10 6 24 6

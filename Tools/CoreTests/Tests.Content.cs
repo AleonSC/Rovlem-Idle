@@ -478,6 +478,14 @@ static partial class Tests
             if (!File.Exists(art + "ForageBackdrops/" + n.Id + ".png")) missing.Add("ForageBackdrops/" + n.Id);
             if (!File.Exists(art + "ForageBackdropBlur/" + n.Id + ".png")) missing.Add("ForageBackdropBlur/" + n.Id);
             if (!File.Exists(art + "Anim/bg_" + n.Id + ".png")) missing.Add("Anim/bg_" + n.Id);
+            // The work scene (forage_strip.py, forage_plants.py; WorkScene.cs strip mode): its place at every look, the plant
+            // picked bare part by part, the toss (and a weed's) and the basket.
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt");
+            foreach (var clip in new[] { "tall", "sway0", "sway4", "shake0", "shake4", "fell", "stump", "grow", "burst", "find", "weed", "creel" })
+                if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            string gives = "\"" + n.Id + "\": \"" + n.Outputs[0].ItemId + "\"";
+            Check(File.ReadAllText("Tools/ArtGen/anim.py").Contains(gives), n.Id + ": anim.py PLANT_GIVES tosses what it gives (" + gives + ")");
         }
         // Fishing's underwater backdrops (ArtGen underwater.py, UnderwaterFish.cs): every spot has its water (its own scene or
         // its Group's) with a blurred copy, and catches at least one raw fish to swim in it.

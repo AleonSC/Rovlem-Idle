@@ -1,0 +1,30 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_marsh_herb_beds_living_dusk.
+scene 960 72
+loop farmstrip_marsh_herb_beds_dusk 0 0 6 1 1
+loop farmstrip_marsh_herb_beds_dusk_gust 0 8 2 8 2
+loop farmstrip_marsh_herb_beds_dusk_0 8 32 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_1 31 33 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_2 52 34 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_3 93 33 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_4 155 37 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_5 184 33 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_6 228 31 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_7 243 32 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_8 258 22 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_9 327 33 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_10 361 33 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_11 400 38 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_12 429 35 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_13 453 33 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_14 512 22 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_15 577 32 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_16 595 35 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_17 614 33 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_18 638 33 6 24 22
+loop farmstrip_marsh_herb_beds_dusk_19 743 42 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_20 805 38 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_21 823 37 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_22 858 22 6 24 24
+loop farmstrip_marsh_herb_beds_dusk_motes 0 10 6 24 6
+loop farmstrip_marsh_herb_beds_dusk_motes 320 10 6 24 6
+loop farmstrip_marsh_herb_beds_dusk_motes 640 10 6 24 6

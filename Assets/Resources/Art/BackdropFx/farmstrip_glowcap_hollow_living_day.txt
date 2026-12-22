@@ -1,0 +1,19 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_glowcap_hollow_living_day.
+scene 960 72
+loop farmstrip_glowcap_hollow_day 0 0 6 1 1
+loop farmstrip_glowcap_hollow_day_gust 0 32 2 8 2
+loop farmstrip_glowcap_hollow_day_0 0 3 6 24 13
+loop farmstrip_glowcap_hollow_day_1 164 45 6 24 24
+loop farmstrip_glowcap_hollow_day_2 195 10 6 24 24
+loop farmstrip_glowcap_hollow_day_3 232 1 6 24 24
+loop farmstrip_glowcap_hollow_day_4 266 2 6 24 18
+loop farmstrip_glowcap_hollow_day_5 389 0 6 24 13
+loop farmstrip_glowcap_hollow_day_6 577 45 6 24 24
+loop farmstrip_glowcap_hollow_day_7 601 3 6 24 24
+loop farmstrip_glowcap_hollow_day_8 674 4 6 24 24
+loop farmstrip_glowcap_hollow_day_9 704 12 6 24 24
+loop farmstrip_glowcap_hollow_day_10 756 1 6 24 12
+loop farmstrip_glowcap_hollow_day_11 944 37 6 24 24
+loop farmstrip_glowcap_hollow_day_motes 0 10 6 24 6
+loop farmstrip_glowcap_hollow_day_motes 320 10 6 24 6
+loop farmstrip_glowcap_hollow_day_motes 640 10 6 24 6
