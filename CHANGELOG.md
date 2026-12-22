@@ -4,7 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
-- Questing's page has the same top as the other skills: a badge with your level, the XP and proficiency bars, About and Proficiency buttons, and a fold button. The number of quests done is now beside "Quest log"
+- Questing's page has the same top as the other skills: a badge with your level, the XP and proficiency bars, About and Proficiency buttons, and a fold button. The number of quests done is now beside "Quest log", and the picked quest's box lines up with the top quest in the list
 - Questing has proficiency: each quest you finish adds a set amount, more for longer quests with higher requirements (The Hen Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%). It unlocks bonus Questing XP, up to +30% at 100%. Quests you have already finished count
 - Skill page badge: the corner dots (level 40+) and gold corner brackets (level 80+) no longer cover the skill's name tag
 - Skill node cards, farm plots and pens have the equipment boxes' soft gradient too, a little brighter while hovered or being worked

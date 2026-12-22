@@ -808,6 +808,9 @@
 .quest-list-scroll { width: 280px; flex-grow: 0; flex-shrink: 0; margin-right: 16px; }
 .quest-detail-scroll { flex-grow: 1; }
 .quest-list { padding-top: 6px; }
+/* The picked quest's card starts level with the first row: 6 (list) + 13 (its title) + 8 (the title's margin). */
+.quest-list-head { height: 13px; flex-shrink: 0; }
+.quest-detail-scroll .quest-detail { padding-top: 27px; }
 /* List rows: dim banner cards; the picked one gets a gold edge and its ◆ (Banner.Diamond). */
 .quest-row { flex-direction: row; align-items: center; padding: 10px; margin-bottom: 8px; }
 .quest-row:hover { border-color: var(--gold); }
