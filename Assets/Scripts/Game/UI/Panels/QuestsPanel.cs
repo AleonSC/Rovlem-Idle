@@ -31,7 +31,8 @@ namespace Lemrov.Unity.UI
         bool portrait;
         readonly Dictionary<QuestDef, VisualElement> rows = new Dictionary<QuestDef, VisualElement>();
         readonly Dictionary<QuestDef, Label> rowStatus = new Dictionary<QuestDef, Label>();
-        /// <summary>The quest shown (beside the list, or in the popup), or null.</summary>
+        /// <summary>The quest shown (beside the list, or in the popup), or null: none until you click one, so the side
+        /// starts empty.</summary>
         QuestDef picked;
         long detailStamp, listStamp;
         // Live parts of the detail, filled in by the builders.
@@ -49,7 +50,16 @@ namespace Lemrov.Unity.UI
             questBody = body;
             var listScroll = new Carousel("quest-list-scroll");
             list = Ui.Div("quest-list");
-            list.Add(Banner.Section("Quest log", out doneText, "quest-list-head"));
+            // The title folds the list (chevron, saved, open at first).
+            var listHead = Banner.Section("Quest log", out doneText, "quest-list-head");
+            var caret = Ui.Div("quest-list-caret"); // turns down while open (USS)
+            Art.Set(caret, Art.Load("Ui", "chevron_right"));
+            listHead.Insert(0, caret);
+            HoverCard.Hint(listHead, "Show or hide the quest log");
+            list.Add(listHead);
+            var listBody = Ui.Div("quest-list-body");
+            list.Add(listBody);
+            FoldMotion.Bind(list, listHead, listBody, "fold.questlog", true);
             listScroll.Add(list);
             body.Add(listScroll);
             var detailScroll = new Carousel("quest-detail-scroll");
@@ -76,15 +86,15 @@ namespace Lemrov.Unity.UI
                 Ui.OnClick(row, e => Pick(quest));
                 rows[q] = row;
                 rowStatus[q] = status;
-                list.Add(row);
+                listBody.Add(row);
             }
-            if (game.Content.QuestList.Count == 0) list.Add(Ui.Text("No quests yet.", "dim", "empty-text"));
+            if (game.Content.QuestList.Count == 0) listBody.Add(Ui.Text("No quests yet.", "dim", "empty-text"));
         }
 
         public override void OnShow() { detailStamp = 0; listStamp = 0; headStamp = 0; }
         public override void OnHide() { ClosePopup(); }
 
-        /// <summary>Landscape: the quest list beside the picked quest. Portrait: the list only, a quest opens in a popup.</summary>
+        /// <summary>Landscape: the quest list beside the picked quest (empty until one is picked). Portrait: the list only, a quest opens in a popup.</summary>
         public override void SetPortrait(bool p)
         {
             if (p == portrait) return;
@@ -95,7 +105,7 @@ namespace Lemrov.Unity.UI
             sideDetail.Clear();
             live.Clear();
             detail = p ? null : sideDetail;
-            picked = null; // landscape picks the default again in Refresh
+            picked = null;
             detailStamp = 0;
             listStamp = 0;
         }
@@ -125,15 +135,6 @@ namespace Lemrov.Unity.UI
             picked = null;
             live.Clear();
             listStamp = 0;
-        }
-
-        QuestDef DefaultPick()
-        {
-            // The quest in progress, else the first you can start, else the first.
-            var c = game.Content;
-            foreach (var q in c.QuestList) if (Quests.Status(c, game.State, q) == QuestStatus.InProgress) return q;
-            foreach (var q in c.QuestList) if (Quests.Status(c, game.State, q) == QuestStatus.Ready) return q;
-            return c.QuestList.Count > 0 ? c.QuestList[0] : null;
         }
 
         /// <summary>"giver, title ◆ area".</summary>
@@ -174,7 +175,6 @@ namespace Lemrov.Unity.UI
             RefreshLiving();
             // Closed by its close box or the backdrop.
             if (layer != null && (layer.parent == null || layer.ClassListContains("ui-closing"))) ClosePopup();
-            if (!portrait && picked == null) picked = DefaultPick();
             // A quest's status (and so the done count) moves only with a level, a quest step (both move StatVersion)
             // or an area opening: the list is looked at again only then.
             bool listChanged = new Stamp().Add(picked).Add((long)game.StatVersion).Add((long)st.Areas.Count).Changed(ref listStamp);
