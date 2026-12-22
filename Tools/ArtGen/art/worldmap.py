@@ -459,10 +459,34 @@ def world_rim():
     return img
 
 
+def world_sky():
+    """Art/Ui/world_sky: the far firmament past world_rim's edge, a seamless 180x180 tile (MapScene repeats it out to
+    the card's edges when zoomed right out)."""
+    S = 180
+    img = Image.new("RGBA", (S, S), FIRMAMENT[0])
+    px = img.load()
+    for y in range(S):
+        for x in range(S):
+            if (x + y) % 90 < 2 and _hash(x // 15, y // 15, 33) > 0.72:
+                px[x, y] = hexc("#5a78b0")  # glass glints
+            s = _hash(x, y, 36)
+            if s > 0.993:
+                px[x, y] = hexc("#fff6d8")
+            elif s > 0.985:
+                px[x, y] = hexc("#9db4e8")
+    rnd = random.Random(11)
+    for _ in range(8):  # a few bigger stars
+        x, y = rnd.randrange(S), rnd.randrange(S)
+        for ox, oy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            px[(x + ox) % S, (y + oy) % S] = hexc("#fff6d8") if (ox, oy) == (0, 0) else hexc("#b8c8f0")
+    return img
+
+
 def build_map(d):
     os.makedirs(d, exist_ok=True)
     world_map().save(os.path.join(d, "world_map.png"))
     world_rim().save(os.path.join(d, "world_rim.png"))
+    world_sky().save(os.path.join(d, "world_sky.png"))
     map_marker().save(os.path.join(d, "map_marker.png"))
     map_poi().save(os.path.join(d, "map_poi.png"))
     map_poi(True).save(os.path.join(d, "map_poi_done.png"))

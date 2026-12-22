@@ -168,7 +168,7 @@ the rest) stay landscape-only.
   sighted to the south!"): Cartography can then survey that island.
   **The edge of the world** (a flat-earth joke): an ice wall rings the whole map, just outside it, and past it lies the
   firmament, a starry glass dome. Fog hides both until the map's border near them is charted; the camera can pan out
-  over them. Click the wall: the drawer shows The Ice Wall (THE EDGE, LV ?, SURVEYS 0 / ?) and SURVEY ANYWAY tries it
+  over them, and zoomed right out they fill the screen to its edges. Click the wall: the drawer shows The Ice Wall (THE EDGE, LV ?, SURVEYS 0 / ?) and SURVEY ANYWAY tries it
   (Cartography 70, Surveyor; open once anything on the map's border is charted; 8s, 64 XP, 10-18 coins). It never
   charts. Each try you say something in a speech bubble over the pennant (a new line each time, never the same twice
   running; a toast when the map isn't on screen). The first try gives a Suspiciously Flat Pebble and the Edge of the
