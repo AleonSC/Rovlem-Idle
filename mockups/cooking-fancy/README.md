@@ -1,5 +1,8 @@
 # Cooking: the pantry (mockup)
 
+**Built** on 2026-12-22 at 45% (option B): `Tools/ArtGen/art/living_pantry.py`, `living_pantry_goods.py` and
+`living_pantry_kit.py`, shown by `SkillPanel.Living`. "Today" in the pictures is from before it (`today*.png`).
+
 The living light backdrop behind the Cooking recipes, redrawn at the detail of Sailing's and Woodcutting's places. The same
 room as today: two dressers of preserves, the round window, candles, the rail of herbs, garlic and a ham, the counter with a
 loaf, a bowl of apples and a pie. Same sizes (432x150, upright 144x256), same 4 s loops, same four looks through the day.

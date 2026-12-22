@@ -1,11 +1,11 @@
-"""What the pantry holds. Each thing is drawn on its own pad standing on `b` (the row below its foot) with its left at x."""
+"""What Cooking's living pantry (living_pantry.py) holds. Each thing is drawn on its own pad standing on `b` (the row below its foot) with its left at x."""
 
 import math
 import random
 
 import numpy as np
 
-from kit import c, grain, mix
+from .living_pantry_kit import c, grain, mix
 
 CREAM, INK, STRING = "#efe4c8", "#6a5238", "#c9a876"
 FRUIT = {  # what is in the glass: juice, pieces (dark, light), how they lie

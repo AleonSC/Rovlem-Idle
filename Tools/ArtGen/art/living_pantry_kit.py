@@ -1,17 +1,14 @@
-"""Kit for scene.py: a canvas whose pixels know their colour, which way they face, how glossy they are and how much light
+"""Kit for living_pantry.py: a canvas whose pixels know their colour, which way they face, how glossy they are and how much light
 of their own they give, so the window, the candles and the lanterns light every jar from the right side at any hour.
 Only + - * / sqrt floor on numpy arrays, as the game's art check wants (sines go through living_combat.dsin)."""
 
 import math
-import os
-import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools", "ArtGen"))
-from art.backdrop_styles import BAYER  # noqa: E402
-from art.living_combat import dsin  # noqa: E402,F401
+from .backdrop_styles import BAYER
+from .living_combat import dsin  # noqa: F401 (used by living_pantry.py)
 
 TAU, LEVELS = math.tau, 15
 

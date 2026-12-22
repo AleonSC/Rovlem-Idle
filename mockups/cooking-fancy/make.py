@@ -1,5 +1,5 @@
-"""Mockup: Cooking's pantry in living light, redrawn (scene.py). Writes today's against the new at each time of day, wide and
-upright, a loop per look and one through the day.
+"""Mockup (built): Cooking's pantry in living light, redrawn. Writes the old one (kept in today-all*.png) against the new at each
+time of day, wide and upright, a loop per look and one through the day.
 Run: python3 mockups/cooking-fancy/make.py, then node shot.js, then python3 make.py grid."""
 
 import os
@@ -10,8 +10,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import scene  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_pantry as scene  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
 STILL = 6
@@ -42,12 +42,9 @@ def save(q, path):
 
 def one(a):
     look, tall = a
-    if tall:
-        from art import living_tall
-        was = living_tall.Cooking().frame(look, STILL)
-    else:
-        from art import living_pantry
-        was = living_pantry.frame(look, STILL)
+    k = LOOKS.index(look)
+    was = Image.open(os.path.join(HERE, "today-all-tall.png" if tall else "today-all.png"))
+    was = was.crop((k * 144, 0, k * 144 + 144, 256) if tall else (0, k * 150, 432, k * 150 + 150))
     fr = scene.frames(look, tall)
     if not tall or look == "dusk":
         rgb = [flat(f) for f in fr]

@@ -1205,8 +1205,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Woodcutting: each tree has its own strip `bg_<treeId>` for the profile (`Tools/ArtGen/art/tree_scenes.py`), and its own
     place behind the node list too (`TreeBackdrops/<treeId>` and its loop, `Tools/ArtGen/art/living_trees.py`), cross-faded in while you
     chop it like Fishing's water, at 45% with the cards' blurs still at 20% (`SkillPanel.PlaceOpacity`). The skill's own living forest
-    (`living_forest.py`, on the same kit, `living_trees_kit.py`), Foraging's living tent (`living_tent.py`) and Construction's house
-    (`living_construction.py`) show as strong (`SkillPanel.LivingStrength`).
+    (`living_forest.py`, on the same kit, `living_trees_kit.py`), Foraging's living tent (`living_tent.py`), Construction's house
+    (`living_construction.py`) and Cooking's pantry (`living_pantry.py`) show as strong (`SkillPanel.LivingStrength`).
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
     Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
@@ -1295,7 +1295,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
   `SkillPanel.Living.cs` builds them the first time a page shows with the setting on (off, the default, loads none of
   their textures) and plays them on their own layer over the per-node scenes, clears the still while it's on and
-  tints them by the hour with `BackdropFx.Tint`; a skill without node scenes (Mining, Fletching) hides its still and the still's fx instead, and its living spec carries the cart, after the loop so it rolls in front), `living_looks.py` (the same setting for Farming, Husbandry, Cooking (`living_pantry.py`) Crafting (`living_crafting.py`; `CraftingCat.MoveTo` puts the cat over the loop) and Inscription (`living_inscription.py`, library.py's library, wide and tall): the scene redrawn from its own art, unlit, and lit
+  tints them by the hour with `BackdropFx.Tint`; a skill without node scenes (Mining, Fletching) hides its still and the still's fx instead, and its living spec carries the cart, after the loop so it rolls in front), `living_looks.py` (the same setting for Farming, Husbandry, Cooking (`living_pantry.py`, wide and tall, redrawn whole: what's on the shelves in `living_pantry_goods.py`, its canvas and light in `living_pantry_kit.py`), Crafting (`living_crafting.py`; `CraftingCat.MoveTo` puts the cat over the loop) and Inscription (`living_inscription.py`, library.py's library, wide and tall): the scene redrawn from its own art, unlit, and lit
   per pixel at each look, `<skill id>_living_<night|dawn|day|dusk>`, cross-faded by the hour by `Scenes/LivingLooks.cs` on
   one clock; Husbandry's cat and swallow in `husbandry_living_extra`; the still scene, its fx and the farm's layers hide; portrait
   has its own upright set, `living_tall.py`, `<skill id>_living_<look>_portrait`, played by a second `LivingLooks` on the tall backdrop),

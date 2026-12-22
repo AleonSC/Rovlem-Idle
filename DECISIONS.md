@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Cooking's living light pantry redrawn, at 45% (mockups/cooking-fancy)
+- Decision: build the redrawn pantry into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%).
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting" and "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): a garden view in the window, tiles behind the counter, a lantern in each
+  dresser and a copper pan on the rail; upright, three copper pans and no lanterns. The still pantry (setting off) is unchanged.
+
 ## 2026-12-22: Foraging's living light tent redrawn at Arcana's level of detail, at 45% (mockups/forage-tent-fancy)
 - Decision: build a redrawn forager's tent into the living light setting, wide and upright, at 45% strength (option B: the
   cards' own frosted glass stays at 20%), with the detail lowered from the approved mockup to "something like arcana".
