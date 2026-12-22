@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_cast_fair_winds_living_dusk.
+scene 960 72
+loop farmstrip_cape_dusk 0 0 12 1 1
+loop farmstrip_cape_dusk_0 230 5 12 24 4
