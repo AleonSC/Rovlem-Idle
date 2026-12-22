@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Woodcutting's scene in the farm strips' style (mockups/wood-strip)
+- Decision: Woodcutting's animation bar takes the farm strips' look: a place per tree at 2x pixels in the game's time of day, plates under the crew, and a tall tree with a deepening notch that falls on the 5th cut.
+- Why: the owner asked for "a similar style for the woodcutting animation bar" after the farm chores, then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Each farm chore has its own bar (mockups/farm-chores)
 - Decision: the seven chores take the plot strip's look, each at its own place with its own motion, and a plate with their progress under you and each worker.
 - Why: the owner asked for "animation bars for the other farming actions" after approving the plot strip, then approved the mockup ("Build it in game").

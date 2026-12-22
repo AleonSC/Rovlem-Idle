@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_maple_living_dusk.
+scene 960 72
+loop farmstrip_tree_maple_dusk 0 0 6 1 1
+loop farmstrip_tree_maple_dusk_gust 0 3 2 8 2
+loop farmstrip_tree_maple_dusk_leaves 0 4 12 48 8
+loop farmstrip_tree_maple_dusk_leaves 240 4 12 48 8
+loop farmstrip_tree_maple_dusk_leaves 480 4 12 48 8
+loop farmstrip_tree_maple_dusk_leaves 720 4 12 48 8

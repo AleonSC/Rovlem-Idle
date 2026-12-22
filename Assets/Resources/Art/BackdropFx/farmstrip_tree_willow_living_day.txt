@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_willow_living_day.
+scene 960 72
+loop farmstrip_tree_willow_day 0 0 6 1 1
+loop farmstrip_tree_willow_day_gust 0 4 2 8 2
+loop farmstrip_tree_willow_day_0 211 38 6 24 24
+loop farmstrip_tree_willow_day_1 256 42 6 24 24
+loop farmstrip_tree_willow_day_2 325 46 6 24 24
+loop farmstrip_tree_willow_day_3 356 37 6 24 24
+loop farmstrip_tree_willow_day_4 531 38 6 24 24
+loop farmstrip_tree_willow_day_5 562 47 6 24 24
+loop farmstrip_tree_willow_day_6 581 42 6 24 24
+loop farmstrip_tree_willow_day_7 635 46 6 24 24
+loop farmstrip_tree_willow_day_8 676 37 6 24 24
+loop farmstrip_tree_willow_day_9 811 38 6 24 24
+loop farmstrip_tree_willow_day_10 839 50 6 24 24
+loop farmstrip_tree_willow_day_11 868 42 6 24 24
+loop farmstrip_tree_willow_day_12 902 45 6 24 24
+loop farmstrip_tree_willow_day_13 929 37 6 24 24

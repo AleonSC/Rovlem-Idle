@@ -37,6 +37,8 @@ namespace Lemrov.Unity.UI
     /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
     /// right. What they work moves with their hands ("&lt;node&gt;_work", the worker clip's frames) and what flies off is
     /// drawn over both ("&lt;node&gt;_burst"; a sift that finds a seed: "_find").
+    /// Woodcutting is a strip too (mockups/wood-strip, art/wood_strip.py), each tree in its own forest: the tree towers over
+    /// the worker ("&lt;tree&gt;_tall", a notch deeper with every cut), shakes at a cut, and on the 5th falls and regrows.
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -95,6 +97,8 @@ namespace Lemrov.Unity.UI
             public bool Bursting;
             public Action BurstDone; // built once per lane
             public VisualElement BarIcon;
+            /// <summary>Strip mode: where the pointer finds the target (its frame can be far bigger than what's drawn in it).</summary>
+            public VisualElement Hover;
             public int BarShown = -1;
         }
 
@@ -112,6 +116,10 @@ namespace Lemrov.Unity.UI
         readonly FarmStripSky strip;
         readonly Label caption;
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
+        Clip tallClip; // the shown tree with 0-4 cuts in it (null: an ordinary 48 px target)
+        /// <summary>The trunk's middle: in a tall tree's frame (wood_strip.py TRUNK), and where it stands in the worker's (the
+        /// axe's reach), in units.</summary>
+        const int TallTrunk = 32, TrunkAt = 43;
         /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
         readonly int mainScale = MainScale;
         // The plates' widths (yours, a worker's), their middle in the lane, and where a strip counts as narrow (a phone).
@@ -150,14 +158,17 @@ namespace Lemrov.Unity.UI
             Available = bg != null && verb != null && Clip.Load("player_" + verb) != null && FirstNodeWithArt() != null;
             if (!Available) return;
 
-            if (skill.HasPlots && Art.Load("FarmStrip", "sky_day") != null)
+            if (skill.HasPlots || FarmStripSky.HasLand(LandId(FirstNodeWithArt())))
             {
-                Root.AddToClassList("chore-scene");
-                mainScale = HelperScale;
                 var back = Ui.Div("scene-daynight");
                 back.pickingMode = PickingMode.Ignore;
                 Root.Add(back);
                 strip = FarmStripSky.For(back);
+            }
+            if (strip != null)
+            {
+                Root.AddToClassList("chore-scene");
+                mainScale = HelperScale;
             }
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
@@ -209,6 +220,9 @@ namespace Lemrov.Unity.UI
             game.AchievementUnlocked -= OnAchievement;
             game.ActiveClicked -= OnActiveClicked;
         }
+
+        /// <summary>Strip mode: a node's own place behind the scene.</summary>
+        static string LandId(NodeDef n) { return "farmstrip_" + n.Id; }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
         bool HasArt(NodeDef n)
@@ -362,11 +376,15 @@ namespace Lemrov.Unity.UI
                 l.Worker.style.height = px;
                 // Mining, woodcutting and smithing land the tool on the front of the target, so the worker is drawn over it (target first,
                 // then the worker pulled back over it); other verbs keep the target in front.
-                int at = l.TargetAt * l.Scale;
+                // A tall tree's frame is bigger, its trunk standing where the axe lands.
+                int at = (tallClip != null ? TrunkAt - TallTrunk : l.TargetAt) * l.Scale;
+                int treePx = (tallClip != null ? tallClip.Size : 48) * l.Scale;
+                l.Tree.style.width = treePx;
+                l.Tree.style.height = treePx;
                 bool front = !aboard && (strip != null || WorkerInFront.Contains(v));
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
                 l.Tree.style.marginLeft = front ? at : at - px;
-                l.Worker.style.marginLeft = front ? -(at + px) : 0;
+                l.Worker.style.marginLeft = front ? -(at + treePx) : 0;
                 l.Worker.pickingMode = front ? PickingMode.Ignore : PickingMode.Position; // the rock keeps its hover card
             }
             ApplyVisibility();
@@ -534,7 +552,14 @@ namespace Lemrov.Unity.UI
             l.Worker.Add(l.Basket);
             l.Tree = new AnimSprite(frame, "scene-tree");
             // Hovering a target (tree, rock, spot, anvil, fire, NPC) shows the node's card.
-            HoverCard.Attach(l.Tree, () => node != null ? new HoverRef(WikiKind.Node, node.Id) : new HoverRef());
+            var hover = l.Tree as VisualElement;
+            if (strip != null)
+            {
+                l.Hover = hover = Ui.Div("chore-target");
+                hover.style.left = (48 - 26) * scale;
+                l.Root.Add(hover);
+            }
+            HoverCard.Attach(hover, () => node != null ? new HoverRef(WikiKind.Node, node.Id) : new HoverRef());
             l.Tree.style.marginLeft = (48 - 26) * scale - frame; // anim.py TREE_OFFSET
             l.Popups = Ui.Div("scene-popups");
             l.Popups.pickingMode = PickingMode.Ignore;
@@ -743,15 +768,16 @@ namespace Lemrov.Unity.UI
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
                 if (!node.SiftsSeeds && Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), lane.Popups);
-            if (strip != null || lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
+            if (workClip != null || lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
             bool deplete = lane.Logs % FellEvery == 0 && Clip.Load(node.Id + "_deplete") != null;
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
             if (deplete)
             {
-                // Dust rolls out as it comes down (the deplete clip lands about half a second in).
+                // Dust rolls out as it comes down (the deplete clip lands about half a second in; a tall tree takes longer
+                // and lies further out).
                 var layer = lane.Popups;
-                float x = (lane.TargetAt + 24) * lane.Scale, ground = 46 * lane.Scale;
-                UiRoot.After(0.45f, () => { if (layer.panel != null) particles.Dust(layer, x, ground); });
+                float x = (tallClip != null ? TrunkAt + 30 : lane.TargetAt + 24) * lane.Scale, ground = 46 * lane.Scale;
+                UiRoot.After(tallClip != null ? 0.7f : 0.45f, () => { if (layer.panel != null) particles.Dust(layer, x, ground); });
             }
         }
 
@@ -780,7 +806,7 @@ namespace Lemrov.Unity.UI
         {
             var e = lane.Streak;
             Ui.SetText(e, "SESSION STREAK: " + sessionLogs);
-            e.style.left = (lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
+            e.style.left = (tallClip != null ? TrunkAt + 10 : lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
             e.style.top = 24 * lane.Scale;                     // half way up the frame (USS shifts it up by half its height)
             if (lane.StreakLeft > 0) Ui.Pulse(e, "scene-streak-pop", 0.1f); // renewed while still out
             lane.StreakLeft = StreakHold;
@@ -820,14 +846,17 @@ namespace Lemrov.Unity.UI
             // Show the hit even if it didn't finish the action.
             var main = lanes[0];
             if (main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
-            if (strip != null) { if (!main.Bursting) BurstOff(main, false); }
-            else if (main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
+            if (strip != null && !main.Bursting) BurstOff(main, false);
+            if (workClip == null && main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
+
+        /// <summary>Where the popups rise: over the target, or left of a tall tree's crown.</summary>
+        float PopAt(Lane lane) { return tallClip != null ? 0 : lane.TargetAt * lane.Scale; }
 
         /// <summary>The loot rising off the target; a doubled roll adds a gold "x2" badge and a sparkle.</summary>
         void Popup(Lane lane, ItemStack gained, bool doubled)
         {
-            lane.Pops.Loot(gained, lane.TargetAt * lane.Scale + 20 + (lane.Logs % 3) * 14, doubled ? 1.3f : 1.0f, doubled);
+            lane.Pops.Loot(gained, PopAt(lane) + 20 + (lane.Logs % 3) * 14, doubled ? 1.3f : 1.0f, doubled);
         }
 
         /// <summary>A faint "+7 xp" rising beside the loot, so skilling shows its xp like combat shows damage.</summary>
@@ -835,7 +864,7 @@ namespace Lemrov.Unity.UI
         {
             if (!Settings.XpPopups) return;
             lane.Pops.Text("+" + Format.Whole(xp) + " xp", "scene-popup-xp-text", null, "scene-popup-xp",
-                lane.TargetAt * lane.Scale - 18 + (lane.Logs % 3) * 10, 1.0f);
+                Math.Max(0, PopAt(lane) - 18) + (lane.Logs % 3) * 10, 1.0f);
         }
 
         // ---------------- Tree state machine ----------------
@@ -847,11 +876,14 @@ namespace Lemrov.Unity.UI
             if (l.ToIdle == null) { l.ToIdle = () => SetTree(l, TreeState.Idle); l.ToEmpty = () => SetTree(l, TreeState.Empty); }
             switch (s)
             {
-                case TreeState.Idle: l.Tree.Play(IdleClip(), TargetIdleFps, true); break;
-                case TreeState.Hit: l.Tree.Play(TreeClip("hit"), TargetHitFps, false, l.ToIdle); break;
-                case TreeState.Deplete: l.Tree.Play(TreeClip("deplete"), 12f, false, l.ToEmpty); break;
-                case TreeState.Empty: l.Tree.Play(TreeClip("empty"), 0f, false); break;
-                case TreeState.Respawn: l.Tree.Play(TreeClip("respawn"), 8f, false, l.ToIdle); break;
+                case TreeState.Idle:
+                    if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);
+                    else l.Tree.Play(IdleClip(), TargetIdleFps, true);
+                    break;
+                case TreeState.Hit: l.Tree.Play(TreeClip(tallClip != null ? "shake" + l.Logs % FellEvery : "hit"), TargetHitFps, false, l.ToIdle); break;
+                case TreeState.Deplete: l.Tree.Play(TreeClip(tallClip != null ? "fell" : "deplete"), 12f, false, l.ToEmpty); break;
+                case TreeState.Empty: l.Tree.Play(TreeClip(tallClip != null ? "stump" : "empty"), 0f, false); break;
+                case TreeState.Respawn: l.Tree.Play(TreeClip(tallClip != null ? "grow" : "respawn"), tallClip != null ? 10f : 8f, false, l.ToIdle); break;
                 case TreeState.Alert: l.Tree.Play(TreeClip("alert"), 6f, false, l.ToIdle); break;
             }
         }
@@ -891,13 +923,14 @@ namespace Lemrov.Unity.UI
                 if (nodeBg != null) SetBackground(nodeBg, node.Id); else SetBackground(skillBg, skill.Id); // not ??: Unity's null check
                 SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
                 hits = sessionLogs = 0;
-                foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); }
                 if (strip != null && node != null)
                 {
                     workClip = Clip.Load(node.Id + "_work");
-                    strip.ShowLand("farmstrip_" + node.Id);
+                    tallClip = Clip.Load(node.Id + "_tall");
+                    strip.ShowLand(LandId(node));
                     Ui.SetText(caption, node.Name.ToUpperInvariant());
                 }
+                foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); }
             }
             if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
             if (working != (active != null || fm))
@@ -1027,6 +1060,7 @@ namespace Lemrov.Unity.UI
                 l.Worker.style.unityBackgroundImageTintColor = tint;
                 l.Basket.style.unityBackgroundImageTintColor = tint;
                 l.Tree.style.unityBackgroundImageTintColor = tint;
+                if (l.Burst != null) l.Burst.style.unityBackgroundImageTintColor = tint;
             }
             if (foremanLane != null) foremanLane.Worker.style.unityBackgroundImageTintColor = tint;
             if (petSprite != null) petSprite.style.unityBackgroundImageTintColor = tint;

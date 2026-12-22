@@ -1,0 +1,9 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_birch_living_day.
+scene 960 72
+loop farmstrip_tree_birch_day 0 0 6 1 1
+loop farmstrip_tree_birch_day_gust 0 4 2 8 2
+loop farmstrip_tree_birch_day_0 92 29 6 24 24
+loop farmstrip_tree_birch_day_1 118 34 6 24 24
+loop farmstrip_tree_birch_day_2 452 29 6 24 24
+loop farmstrip_tree_birch_day_3 692 34 6 24 24
+loop farmstrip_tree_birch_day_4 718 29 6 24 24

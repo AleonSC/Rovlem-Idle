@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_elderwood_living_dawn.
+scene 960 72
+loop farmstrip_tree_elderwood_dawn 0 0 6 1 1
+loop farmstrip_tree_elderwood_dawn_gust 0 4 2 8 2
+loop farmstrip_tree_elderwood_dawn_0 15 28 6 24 24
+loop farmstrip_tree_elderwood_dawn_1 155 28 6 24 24
+loop farmstrip_tree_elderwood_dawn_2 255 28 6 24 24
+loop farmstrip_tree_elderwood_dawn_3 455 28 6 24 24
+loop farmstrip_tree_elderwood_dawn_4 615 28 6 24 24
+loop farmstrip_tree_elderwood_dawn_5 755 28 6 24 24
+loop farmstrip_tree_elderwood_dawn_6 855 28 6 24 24
+loop farmstrip_tree_elderwood_dawn_motes 0 10 6 24 6
+loop farmstrip_tree_elderwood_dawn_motes 320 10 6 24 6
+loop farmstrip_tree_elderwood_dawn_motes 640 10 6 24 6

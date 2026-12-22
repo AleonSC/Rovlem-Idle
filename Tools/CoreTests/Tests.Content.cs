@@ -323,7 +323,7 @@ static partial class Tests
             {
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
-                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, checked below
+                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, checked below
                 bool page = id == "daily"; // the Daily tasks page (living_daily.py): solid cards, no still scene, so no blurs
                 Check(page || File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
                 foreach (var look in new[] { "night", "dawn", "dusk" })
@@ -426,6 +426,11 @@ static partial class Tests
             if (!File.Exists(art + "TreeBackdrops/" + n.Id + ".png")) missing.Add("TreeBackdrops/" + n.Id);
             if (!File.Exists(art + "TreeBackdropBlur/" + n.Id + ".png")) missing.Add("TreeBackdropBlur/" + n.Id);
             if (!File.Exists(art + "Anim/bg_" + n.Id + ".png")) missing.Add("Anim/bg_" + n.Id);
+            // The work scene (wood_strip.py; WorkScene.cs strip mode): its forest at every look and the tall tree's clips.
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt");
+            foreach (var clip in new[] { "tall", "shake0", "shake1", "shake2", "shake3", "shake4", "fell", "stump", "grow", "burst" })
+                if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
         }
         // Foraging's plant scenes (ArtGen forage_scenes.py, forage_bars.py): every plant has its own place behind the node
         // list (with its blur) and behind the work scene (Anim/bg_<plant>, with a DayLight spec for day and night).
