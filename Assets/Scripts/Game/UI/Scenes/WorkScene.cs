@@ -39,6 +39,7 @@ namespace Lemrov.Unity.UI
     /// drawn over both ("&lt;node&gt;_burst"; a sift that finds a seed: "_find").
     /// Woodcutting is a strip too (mockups/wood-strip, art/wood_strip.py), each tree in its own forest: the tree towers over
     /// the worker ("&lt;tree&gt;_tall", a notch deeper with every cut), shakes at a cut, and on the 5th falls and regrows.
+    /// It is seen as close as Mining (<see cref="close"/>): you at 3x in the middle, hired workers at 2x further back.
     /// So is Fishing (mockups/fishing-strip, art/fish_strip.py, fish_poses.py), each spot its own water: the line and float
     /// are "&lt;spot&gt;_work", and the catch ("_find") flies into a creel by the worker that fills over five ("_creel").
     /// </summary>
@@ -127,8 +128,10 @@ namespace Lemrov.Unity.UI
         const int TallTrunk = 32, TrunkAt = 43;
         /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
         readonly int mainScale = MainScale;
-        // The plates' widths (yours, a worker's), their middle in the lane, and where a strip counts as narrow (a phone).
-        const int PlateYou = 104, PlateHelper = 72, PlateMiddle = 64, PlateIconFrom = 66, NarrowUnder = 700;
+        /// <summary>A strip with tall trees: the place and you at 3x like the scenes that aren't strips (".close-scene").</summary>
+        readonly bool close;
+        // The plates' widths (yours, a worker's), their middle in the lane (units), and where a strip counts as narrow (a phone).
+        const int PlateYou = 104, PlateHelper = 72, PlateMiddle = 32, PlateIconFrom = 66, NarrowUnder = 700;
 
         // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
         const float HopSeconds = 0.35f, IdleHopEvery = 5f;
@@ -173,7 +176,8 @@ namespace Lemrov.Unity.UI
             if (strip != null)
             {
                 Root.AddToClassList("chore-scene");
-                mainScale = HelperScale;
+                close = Clip.Load(FirstNodeWithArt().Id + "_tall") != null;
+                if (close) Root.AddToClassList("close-scene"); else mainScale = HelperScale;
             }
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
@@ -386,6 +390,8 @@ namespace Lemrov.Unity.UI
                 int treePx = (tallClip != null ? tallClip.Size : 48) * l.Scale;
                 l.Tree.style.width = treePx;
                 l.Tree.style.height = treePx;
+                // The lane is as tall as the tree, reaching past the scene's top: keep the pop-ups on the worker's frame.
+                l.Popups.style.top = Math.Max(0, treePx - px);
                 bool front = !aboard && (strip != null || WorkerInFront.Contains(v));
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
                 l.Tree.style.marginLeft = front ? at : at - px;
@@ -494,9 +500,9 @@ namespace Lemrov.Unity.UI
             float x = fits ? gap : petRoom;
             if (strip != null)
             {
-                if (n == 1 && w >= NarrowUnder) x = Mathf.Round(w * 0.36f - PlateMiddle); // left of the middle, as on your plots
-                float step = n == 1 ? w : total / n + gap;
-                foreach (var l in shown) PlacePlate(l, step);
+                if (n == 1 && w >= NarrowUnder && !close) x = Mathf.Round(w * 0.36f - PlateMiddle * HelperScale); // left of the middle, as on your plots
+                foreach (var l in shown) // the way to the next worker's middle (they all stand at 2x)
+                    PlacePlate(l, n == 1 ? w : LaneWidth(l) + gap - PlateMiddle * (l.Scale - HelperScale));
             }
             // A single lane wider than the stage (a Captain's ship on a portrait phone): shrink it to fit, from its
             // bottom-left corner (.scene-lane transform-origin), instead of cutting off the stern and the bow spray.
@@ -517,7 +523,7 @@ namespace Lemrov.Unity.UI
             if (l.Bar == null) return;
             float width = Mathf.Floor(Mathf.Min(l == lanes[0] ? PlateYou : PlateHelper, step - 4));
             l.Bar.style.width = width;
-            l.Bar.style.left = PlateMiddle - Mathf.Floor(width / 2f);
+            l.Bar.style.left = PlateMiddle * l.Scale - Mathf.Floor(width / 2f);
             l.Bar.EnableInClassList("farm-plate-bare", l == lanes[0] && width < PlateIconFrom); // a phone: just "YOU"
         }
 
@@ -878,8 +884,8 @@ namespace Lemrov.Unity.UI
             if (workClip == null && main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
 
-        /// <summary>Where the popups rise: over the target, or left of a tall tree's crown.</summary>
-        float PopAt(Lane lane) { return tallClip != null ? 0 : lane.TargetAt * lane.Scale; }
+        /// <summary>Where the popups rise: over the target.</summary>
+        float PopAt(Lane lane) { return lane.TargetAt * lane.Scale; }
 
         /// <summary>The loot rising off the target; a doubled roll adds a gold "x2" badge and a sparkle.</summary>
         void Popup(Lane lane, ItemStack gained, bool doubled)
@@ -892,7 +898,7 @@ namespace Lemrov.Unity.UI
         {
             if (!Settings.XpPopups) return;
             lane.Pops.Text("+" + Format.Whole(xp) + " xp", "scene-popup-xp-text", null, "scene-popup-xp",
-                Math.Max(0, PopAt(lane) - 18) + (lane.Logs % 3) * 10, 1.0f);
+                Math.Max(0, PopAt(lane) + (close ? 8 : -18)) + (lane.Logs % 3) * 10, 1.0f);
         }
 
         // ---------------- Tree state machine ----------------

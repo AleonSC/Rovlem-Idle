@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Woodcutting's scene as close as Mining (mockups/wood-strip/8-closer.png)
+- Decision: Woodcutting's bar is drawn at Mining's size: you at 3x in the centre, moving over as workers are added. It keeps its places, plates and tall trees (your crown runs off the top).
+- Why: the owner: "its far too zoomed out. i want it to follow the other nodes like mining where it starts with you in the center and alters as workers are added".
+- Rejected: the 2x view with you left of the middle, from the entry below.
+
 ## 2026-12-22: Fishing's scene in the farm strips' style (mockups/fishing-strip)
 - Decision: Fishing's animation bar takes the same look: a living water per spot, a cast, a bite that bends the rod, and the catch swung into a creel that fills over five. The Shrimp Spot hauls a pot.
 - Why: the owner asked to "mockup fishing ones" after Woodcutting's bar, then approved the mockup ("Build it in game").

@@ -355,7 +355,7 @@
 .farm-plate-locked > .farm-plate-text { color: var(--text-dim); }
 .farm-caption { flex-direction: row; align-items: center; }
 .farm-caption-text { margin: 0 0 0 8px; padding: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Farming's chores and Woodcutting (WorkScene.cs strip mode): everyone at 2x on the plots' ground line, the swing on a plate under each. */
+/* Farming's chores and Fishing (WorkScene.cs strip mode): everyone at 2x on the plots' ground line, the swing on a plate under each. */
 .chore-scene .scene-lane { bottom: 18px; }
 .chore-scene .scene-lane.lane-barred { padding-bottom: 0; }
 .chore-scene .scene-lane > .lane-bar { /* C# sets left and width */
@@ -373,6 +373,18 @@
 .chore-scene .level-ring { left: 48px; top: 48px; }
 .chore-scene .level-spark { left: 45px; top: 45px; }
 .chore-scene .level-pop { top: -30px; width: 96px; }
+/* Woodcutting: as close as Mining. The 960x72 place at 3x (216px, its top and bottom cut off), you at 3x, workers at 2x further back. */
+.close-scene > .scene-daynight { top: auto; bottom: -21px; height: 216px; }
+.close-scene .scene-lane.lane-helper { bottom: 26px; }
+.close-scene .lane-main > .chore-target { width: 144px; }
+.close-scene .lane-main .scene-popup { top: 54px; } /* from the worker's frame: 144px for you, 96px for a worker */
+.close-scene .lane-main .scene-popup-xp { top: 74px; }
+.close-scene .lane-helper .scene-popup { top: 14px; }
+.close-scene .lane-helper .scene-popup-xp { top: 34px; }
+.close-scene .level-ring { left: 72px; top: 72px; }
+.close-scene .level-spark { left: 69px; top: 69px; }
+.close-scene .level-pop { top: 40px; width: 144px; }
+.portrait .close-scene > .scene-caption { display: none; } /* it would cover your head */
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 /* Square and dark with a --border-light edge; the text field inside drops its own box. */

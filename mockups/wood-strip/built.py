@@ -35,16 +35,17 @@ def tree(tid, cuts, since):
     return "tall", cuts % 5
 
 
-def bar(w, tid, name, crew, look, t):
-    H, portrait = 144, w < 700
+def bar(w, tid, name, crew, look, t, OFF=17):
+    """You at 3x in the middle, workers at 2x a little further back, the forest behind at 3x (its top OFF rows cut off)."""
+    H, portrait, Z = 144, w < 700, 3
     im = Image.new("RGBA", (w, H))
-    ox = (w - 1920) // 2
+    ox = (w - 960 * Z) // 2
 
     def put(a, x, y):
-        a = a.resize((a.width * 2, a.height * 2), 0)
-        X = ox + x * 2
-        if X < w and X + a.width > 0:
-            im.alpha_composite(a, (max(0, X), y * 2), (max(0, -X), 0))
+        a = a.resize((a.width * Z, a.height * Z), 0)
+        X, Y = ox + x * Z, (y - OFF) * Z
+        if X < w and X + a.width > 0 and Y < H and Y + a.height > 0:
+            im.alpha_composite(a, (max(0, X), max(0, Y)), (max(0, -X), max(0, -Y)))
     put(op("FarmStrip/sky_%s.png" % look), 0, 0)
     if look == "night":
         put(op("FarmStrip/stars_0.png"), 0, 0)
@@ -59,17 +60,16 @@ def bar(w, tid, name, crew, look, t):
         put(g.crop((i % cols * cw, i // cols * ch, i % cols * cw + cw, i // cols * ch + ch)), int(q[2]), int(q[3]))
     pad = 4 if portrait else 12
     W = w - 2 * pad
-    total = 140 * crew
+    scales = [3] + [2] * (crew - 1)
+    total = sum(70 * s for s in scales)
     spare = W - total
     fits = spare >= 0 or crew == 1
     gap = spare / (crew + 1) if fits else spare / (crew - 1)
     x = gap if fits else 0
-    if crew == 1 and W >= 700:
-        x = round(W * .36 - 64)
-    step = W if crew == 1 else total / crew + gap
     d = ImageDraw.Draw(im)
-    for i in range(crew):
-        X, floor = int(pad + x), 144 - 18
+    for i, sc in enumerate(scales):
+        X, floor = int(pad + x), 144 - (18 if i == 0 else 26)
+        step = W if crew == 1 else 70 * sc + gap - 32 * (sc - 2)
         at = t + i * 1.7 * SECS
         cuts, since = int(at / SECS), at % SECS
         p = since / SECS
@@ -77,17 +77,17 @@ def bar(w, tid, name, crew, look, t):
         def al(name, k, left):
             a = op("Anim/%s.png" % name)
             s = a.height
-            a = m.tinted(a.crop((k * s, 0, k * s + s, s)).resize((s * 2, s * 2), 0), look)
-            y, l = floor - s * 2, X + left
-            if l < w and l + s * 2 > 0:
+            a = m.tinted(a.crop((k * s, 0, k * s + s, s)).resize((s * sc, s * sc), 0), look)
+            y, l = floor - s * sc, X + left * sc
+            if l < w and l + s * sc > 0:
                 im.alpha_composite(a, (max(0, l), max(0, y)), (max(0, -l), max(0, -y)))
         clip, k = tree(tid, cuts, since)
-        al("%s_%s" % (tid, clip), k, (43 - 32) * 2)
+        al("%s_%s" % (tid, clip), k, 43 - 32)
         al("%s_chop_iron" % m.WHO[i], pose(since, p), 0)
         if cuts and since * 14 < 9:
-            al(tid + "_burst", int(since * 14), 44)
+            al(tid + "_burst", int(since * 14), 22)
         pw = math.floor(min(104 if i == 0 else 72, step - 4))
-        px, y = X + 64 - pw // 2, floor - 4
+        px, y = X + 32 * sc - pw // 2, floor - 4
         d.rectangle((px, y, px + pw - 1, y + 19), fill=(13, 11, 9), outline=(217, 173, 85) if i == 0 else (138, 106, 44))
         d.rectangle((px + 1, y + 1, px + 1 + int((pw - 3) * p), y + 18), fill=(110, 88, 45))
         loot = LOOT[tid]
@@ -98,14 +98,18 @@ def bar(w, tid, name, crew, look, t):
             gx += 20
         if i == 0:
             d.text((gx, y + 3), "YOU", font=m.font(11), fill=(239, 227, 204))
-        top = floor - 96 - 8 - 44 * since
-        if cuts and since < .9 and top > -20:
-            g = m.item(loot, 28)
-            im.paste(g, (X + 20 + cuts % 3 * 14, int(top)), g)
-        x += 140 + gap
+        if cuts and since < 1:  # the "+n", up off the tree (portrait.uss .close-scene)
+            k = 1 - (1 - min(1, since / .9)) ** 2
+            top, left = 36 - 44 * k, X + 22 * sc + 20 + cuts % 3 * 14
+            g = m.item(loot, 20)
+            im.paste(g, (left, int(top)), g)
+            d.text((left + 24, int(top)), "+3", font=m.font(18), fill=(243, 205, 117), stroke_width=1, stroke_fill=(0, 0, 0))
+        x += 70 * sc + gap
+    if portrait:
+        return m.frame_card(im.convert("RGB"), 1)
     f, tx = m.font(11), name.upper()
     tw = d.textlength(tx, font=f) + 34
-    x1 = 8 + tw if portrait else w - 54
+    x1 = w - 54
     d.rectangle((x1 - tw, 16, x1, 40), fill=(13, 11, 9), outline=(138, 106, 44))
     gx = x1 - tw + 13
     d.polygon([(gx - 4, 28), (gx, 24), (gx + 4, 28), (gx, 32)], fill=(217, 173, 85))
@@ -116,6 +120,7 @@ def bar(w, tid, name, crew, look, t):
 if __name__ == "__main__":
     src = open("mockups/wood-strip/make.py").read()
     LOOT = dict(re.findall(r'"(tree_\w+)": \("[^"]+", "(\w+)"', src))
+    
     looks = ["day", "dawn", "day", "dusk", "dawn", "night", "day", "day", "dusk", "day", "night"]
     crew = [1, 3, 5, 1, 2, 5, 1, 3, 1, 5, 2]
     rows = [bar(1250, *t, c, l, 5 * SECS + .3 + i * 2.55) for i, (t, l, c) in enumerate(zip(TREES, looks, crew))]
@@ -125,4 +130,4 @@ if __name__ == "__main__":
         im.paste(r, (12, 12 + i * (r.height + 10)))
     for i, r in enumerate(ph):
         im.paste(r, (12 + i * (r.width + 40), 12 + 11 * (rows[0].height + 10)))
-    im.save("mockups/wood-strip/7-built.png")
+    im.save("mockups/wood-strip/8-closer.png")

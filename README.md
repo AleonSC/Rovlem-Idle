@@ -1046,7 +1046,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for the foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
   the loot pops up. Click the scene to push your own swing (the workers keep their pace), or to start. A caught
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
-  - Woodcutting: `WorkScene`'s strip mode (as Farming's chores, below), each tree in its own forest at 2x (`art/wood_strip.py`, "farmstrip_<tree>").
+  - Woodcutting: `WorkScene`'s strip mode (as Farming's chores, below), each tree in its own forest (`art/wood_strip.py`, "farmstrip_<tree>"),
+    seen as close as Mining (`WorkScene.close`, `.close-scene`): the place and you at 3x, you in the middle until workers join at 2x, a little further back.
     The tree towers over the worker in 96px frames, its trunk where the axe lands (`WorkScene.TrunkAt`): `<tree>_tall` (a frame per cut, 0-4),
     `_shake<cuts>`, every 5th log `_fell`, `_stump`, `_grow`; `_burst` is the chips and leaves. The 48px clips (`_idle`, `_hit`...) are the profile's.
     Mining: pickaxe in a lantern-lit tunnel;
