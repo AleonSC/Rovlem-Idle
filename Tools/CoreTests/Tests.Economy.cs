@@ -557,7 +557,7 @@ static partial class Tests
             Check(missing == 0, "outfit " + CharacterLooks.Outfits[i].Id + " has all " + playerArt.Count + " player sprites (" + missing + " missing)");
         }
         Check(Directory.GetDirectories(art + "Outfits").Length == CharacterLooks.Outfits.Length, "no outfit art without an outfit");
-        // Every outfit has a portrait per look weapon, and the Appearance preview has a clip per weapon.
+        // Every outfit has a portrait per look weapon (the Appearance page shows it).
         foreach (var o in CharacterLooks.Outfits)
             foreach (var w in CharacterLooks.Weapons)
             {
@@ -566,7 +566,6 @@ static partial class Tests
                     : art + "Outfits/" + o.Id + "/Characters/player" + (w == CharacterLooks.Weapons[0] ? "" : "_" + w.Id) + ".png";
                 Check(File.Exists(file), o.Id + " portrait with " + w.Id);
             }
-        foreach (var w in CharacterLooks.Weapons) Check(File.Exists(art + "Anim/player_look_" + w.Id + ".png"), "preview clip for " + w.Id);
     }
 
     static void BankSkillingFilter()

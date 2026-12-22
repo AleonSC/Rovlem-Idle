@@ -1,5 +1,5 @@
-"""The look weapons (Appearance -> Weapon; wardrobe.WEAPONS), pixel by pixel: held in the portrait, in the Appearance
-preview, and on their own as the picker's icons. Approved in mockups/floating-hands. Fights show the real gear instead.
+"""The look weapons (Appearance -> Weapon; wardrobe.WEAPONS), pixel by pixel: held in the portrait
+and on their own as the picker's icons. Approved in mockups/floating-hands. Fights show the real gear instead.
 """
 from .core import hexc, shade
 from .wardrobe import BLADE, CORE, WEAPON, WEAPONS
@@ -35,9 +35,8 @@ ART = {
     "blade": (["....B....", "...BCB..."] + ["...BCB..."] * 13 + ["..mMMMm..", "...MHm...", "...KKK...", "...MRm...", "...KKK...", "...MHm...", "...mmm..."],
               (4, 18)),
 }
-# Portrait: the pixel the grip sits on (32 px); side view: the same (48 px).
+# The pixel of the portrait (32 px) the grip sits on.
 FRONT = {"sword": (27, 22), "axe": (26, 21), "spear": (26, 21), "staff": (26, 20), "bow": (28, 19), "blade": (27, 22)}
-SIDE = {"sword": (22, 30), "axe": (23, 32), "spear": (23, 33), "staff": (23, 32), "bow": (24, 32), "blade": (23, 32)}
 
 
 def _put(c, k, at, colours=PAL):
@@ -75,13 +74,6 @@ def front(c):
         _shield(c)
     if k != "none":
         _put(c, k, FRONT[k])
-
-
-def side(c, k, bob=0):
-    """The preview's weapon. Returns where the hand holds it (a part of the frame): under the guard of a sword."""
-    x, y = SIDE[k][0], SIDE[k][1] + bob
-    _put(c, k, (x, y))
-    return (x + 0.5) / c.n, (y + (2.5 if k in ("sword", "blade") else 0.5)) / c.n
 
 
 # ---- the Weapon picker's icons (Ui/look_weapon_<id>)
