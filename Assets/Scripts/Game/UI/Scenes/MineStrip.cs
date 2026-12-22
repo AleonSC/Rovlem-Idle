@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// The mine behind Mining's crew (<see cref="WorkScene"/>; Tools/ArtGen art/mine_strip.py, mockups/mining-strip), in
+    /// layers: a still per rock with its ore in the wall, its glow breathing in and out if the ore shines
+    /// ("&lt;rock&gt;_glow"), each lantern's light flickering over the wall, then what moves in every mine
+    /// (<see cref="BackdropFx"/> "minestrip": lanterns, side tunnels, drips, dust, the ore cart) and the glints on this
+    /// rock's ore ("minestrip_&lt;rock&gt;"). Underground: no day and night. Scene px are the miners' own (2x), 960x72,
+    /// centred. Display only, on UI time.
+    /// </summary>
+    public sealed class MineStrip
+    {
+        const int SceneW = 960, SceneH = 72, LampY = 22, LampPx = 156; // mine_strip.py W, H, LAMP_Y + 5, 2 * LAMP_R
+        const float BreathSeconds = 4f, FlickerMean = 0.16f;
+
+        /// <summary>Lantern light on the crew and their rocks.</summary>
+        public static readonly Color Tint = new Color(246 / 255f, 228 / 255f, 210 / 255f, 1f);
+
+        readonly VisualElement host, still, glow;
+        readonly VisualElement[] lamps;
+        readonly BackdropFx moving;
+        readonly Dictionary<string, KeyValuePair<VisualElement, BackdropFx>> glints = new Dictionary<string, KeyValuePair<VisualElement, BackdropFx>>();
+        KeyValuePair<VisualElement, BackdropFx> shown;
+        string rock;
+        bool shines;
+        float time;
+
+        /// <summary>Null when the strip's art is missing.</summary>
+        public static MineStrip For(VisualElement host)
+        {
+            return Art.Load("MineStrip", "lamp") != null ? new MineStrip(host) : null;
+        }
+
+        /// <summary>Whether a rock has its wall drawn.</summary>
+        public static bool Has(string rockId) { return Art.Load("MineStrip", rockId) != null; }
+
+        MineStrip(VisualElement host)
+        {
+            this.host = host;
+            still = Add("backdrop-fx");
+            glow = Add("backdrop-fx");
+            var under = Add("living-look");
+            moving = BackdropFx.For(Add("living-look"), "minestrip");
+            lamps = new VisualElement[moving != null ? moving.Lamps.Count : 0];
+            for (int i = 0; i < lamps.Length; i++)
+            {
+                lamps[i] = Ui.Div("mine-lamp");
+                lamps[i].pickingMode = PickingMode.Ignore;
+                lamps[i].style.backgroundImage = new StyleBackground(Art.Load("MineStrip", "lamp"));
+                under.Add(lamps[i]);
+            }
+        }
+
+        VisualElement Add(string cls)
+        {
+            var e = Ui.Div(cls);
+            e.pickingMode = PickingMode.Ignore;
+            host.Add(e);
+            return e;
+        }
+
+        /// <summary>The rock being mined: its ore in the wall. One without art leaves the wall as it is.</summary>
+        public void Show(string rockId)
+        {
+            if (rockId == rock) return;
+            var tex = Art.Load("MineStrip", rockId);
+            if (tex == null) return;
+            rock = rockId;
+            still.style.backgroundImage = new StyleBackground(tex);
+            var bright = Art.Load("MineStrip", rockId + "_glow");
+            shines = bright != null;
+            glow.style.backgroundImage = shines ? new StyleBackground(bright) : new StyleBackground(StyleKeyword.None);
+            if (shown.Key != null) Ui.Show(shown.Key, false);
+            if (!glints.TryGetValue(rockId, out shown))
+            {
+                var e = Add("living-look");
+                glints[rockId] = shown = new KeyValuePair<VisualElement, BackdropFx>(e, BackdropFx.For(e, "minestrip_" + rockId));
+            }
+            Ui.Show(shown.Key, true);
+        }
+
+        public void Tick(float dt)
+        {
+            float s, ox, oy;
+            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return;
+            time += Mathf.Min(dt, 0.25f);
+            Place(still, ox, oy, SceneW * s, SceneH * s);
+            Place(glow, ox, oy, SceneW * s, SceneH * s);
+            SceneKit.Opacity(glow, shines ? 0.5f - 0.5f * Mathf.Cos(time / BreathSeconds * 2f * Mathf.PI) : 0f);
+            for (int i = 0; i < lamps.Length; i++)
+            {
+                // Each lantern flickers on its own beat, in step with nothing else.
+                float a = FlickerMean + 0.07f * Mathf.Sin(time * 6.3f + i * 2.3f) + 0.05f * Mathf.Sin(time * 15.1f + i * 4.1f);
+                SceneKit.Opacity(lamps[i], a);
+                Place(lamps[i], ox + (moving.Lamps[i] - LampPx / 2) * s, oy + (LampY - LampPx / 2) * s, LampPx * s, LampPx * s);
+            }
+            if (moving != null) moving.Tick(dt);
+            if (shown.Value != null) shown.Value.Tick(dt);
+        }
+
+        static void Place(VisualElement e, float x, float y, float w, float h)
+        {
+            SceneKit.Size(e, w, h);
+            SceneKit.Move(e, x, y);
+        }
+    }
+}

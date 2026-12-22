@@ -10,7 +10,7 @@ namespace Lemrov.Unity.UI
     /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, farming
     /// chores: a node with a "farmstrip_&lt;node&gt;" land) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
-    /// creel that fills and what flies off; the others their still backdrop and a target that shakes.
+    /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>); the others their still backdrop and a target that shakes.
     /// <see cref="ProfileScreen"/> owns it; <see cref="MenuFx"/> moves the layers. Display only.
     /// </summary>
     public sealed class MenuScene
@@ -23,9 +23,19 @@ namespace Lemrov.Unity.UI
         /// <summary>A backdrop: a still picture, or a strip's living place (made the first time one shows).</summary>
         sealed class Layer
         {
-            public VisualElement Root, Host;
+            public VisualElement Root, Host, MineHost;
             public FarmStripSky Strip;
-            public bool Living;
+            public MineStrip Mine;
+            /// <summary>Which of the two shows (neither: the still picture).</summary>
+            public bool Living, Mining;
+
+            public Color Tint { get { return Living ? Strip.Tint : Mining ? MineStrip.Tint : Color.white; } }
+
+            public void Tick(float dt)
+            {
+                if (Living) Strip.Tick(dt);
+                if (Mining) Mine.Tick(dt);
+            }
         }
 
         /// <summary>The backdrops: one shows, the other holds the previous adventurer's while it fades out.</summary>
@@ -58,10 +68,12 @@ namespace Lemrov.Unity.UI
         {
             for (int i = 0; i < 2; i++)
             {
-                var l = layers[i] = new Layer { Root = Ui.Div("menu-scene"), Host = Ui.Div("scene-daynight") };
+                var l = layers[i] = new Layer { Root = Ui.Div("menu-scene"), Host = Ui.Div("scene-daynight"), MineHost = Ui.Div("scene-daynight") };
                 l.Root.pickingMode = PickingMode.Ignore;
                 l.Host.pickingMode = PickingMode.Ignore;
+                l.MineHost.pickingMode = PickingMode.Ignore;
                 l.Root.Add(l.Host);
+                l.Root.Add(l.MineHost);
                 Layers[i] = l.Root;
             }
             Figure = Ui.Div("hero-figure");
@@ -95,6 +107,7 @@ namespace Lemrov.Unity.UI
         {
             swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = null;
             workerInFront = strip = false;
+            bool mine = false;
             Texture2D bg = null;
             string land = null;
             var skill = p != null ? content.Skill(p.ActivitySkillId) : null;
@@ -104,6 +117,7 @@ namespace Lemrov.Unity.UI
                 nodeId = node.Id;
                 land = WorkScene.LandId(node);
                 strip = FarmStripSky.HasLand(land) && StripFor(layers[front]) != null;
+                mine = !strip && MineStrip.Has(node.Id) && MineFor(layers[front]) != null;
                 bg = Art.Load("Anim", "bg_" + node.Id);
                 if (bg == null) bg = Art.Load("Anim", "bg_" + skill.Id); // not ??: Unity's null check
                 var cares = WorkScene.CareVerbs;
@@ -125,13 +139,16 @@ namespace Lemrov.Unity.UI
                 workerInFront = ship == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)node.ActionSeconds));
             }
-            bool ok = (strip || bg != null) && swing != null && nodeIdle != null;
-            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = null; strip = false; }
+            bool ok = (strip || mine || bg != null) && swing != null && nodeIdle != null;
+            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = null; strip = mine = false; }
             var l = layers[front];
             l.Living = strip;
+            l.Mining = mine;
             Ui.Show(l.Host, strip);
-            l.Root.style.backgroundImage = ok && !strip ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
+            Ui.Show(l.MineHost, mine);
+            l.Root.style.backgroundImage = ok && !strip && !mine ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
             if (strip) l.Strip.ShowLand(land);
+            if (mine) l.Mine.Show(nodeId);
             if (!ok)
             {
                 units = Frame;
@@ -155,7 +172,7 @@ namespace Lemrov.Unity.UI
             if (workerInFront) target.PlaceBehind(worker); else worker.PlaceBehind(target);
             TargetRests();
             worker.Show(swing, 0);
-            Tint(strip ? l.Strip.Tint : Color.white);
+            Tint(l.Tint);
             scale = 0; // sized again for this clip
             Size();
             return true;
@@ -166,21 +183,23 @@ namespace Lemrov.Unity.UI
             return l.Strip ?? (l.Strip = FarmStripSky.For(l.Host));
         }
 
+        static MineStrip MineFor(Layer l)
+        {
+            return l.Mine ?? (l.Mine = MineStrip.For(l.MineHost));
+        }
+
         /// <param name="fading">The previous scene is still on its way out: keep it moving.</param>
         public void Tick(float dt, bool fading)
         {
-            var old = layers[1 - front];
-            if (fading && old.Living) old.Strip.Tick(dt);
+            if (fading) layers[1 - front].Tick(dt);
             if (swing == null) return;
-            if (strip)
-            {
-                layers[front].Strip.Tick(dt);
-                Tint(layers[front].Strip.Tint);
-            }
+            layers[front].Tick(dt);
+            Tint(layers[front].Tint);
             target.Tick(dt);
             burst.Tick(dt);
             if (stumpLeft > 0f && (stumpLeft -= dt) <= 0f)
-                target.Play(Clip.Load(nodeId + "_grow"), WorkScene.TallGrowFps, false, () => { felling = false; TargetRests(); });
+                target.Play(Clip.Load(nodeId + (tall != null ? "_grow" : "_respawn")) ?? nodeIdle, tall != null ? WorkScene.TallGrowFps : WorkScene.RespawnFps,
+                    false, () => { felling = false; TargetRests(); });
 
             sinceImpact += dt;
             progress += dt / cycle;
@@ -206,18 +225,20 @@ namespace Lemrov.Unity.UI
                 burst.Play(burstClip, WorkScene.TargetHitFps, false, () => { Ui.Show(burst, false); FillCreel(); });
             }
             if (strip && nodeWork != null || felling) return;
-            if (tall == null) target.Play(nodeHit, WorkScene.TargetHitFps, false, TargetRests);
-            else if (landed % WorkScene.FellEvery != 0)
-                target.Play(Clip.Load(nodeId + "_shake" + landed % WorkScene.FellEvery), WorkScene.TargetHitFps, false, TargetRests);
-            else
+            // Trees and rocks are used up every 5th go, and come back.
+            var spent = landed % WorkScene.FellEvery == 0 ? Clip.Load(nodeId + (tall != null ? "_fell" : "_deplete")) : null;
+            if (spent != null)
             {
                 felling = true;
-                target.Play(Clip.Load(nodeId + "_fell"), WorkScene.FellFps, false, () =>
+                target.Play(spent, WorkScene.FellFps, false, () =>
                 {
-                    target.Show(Clip.Load(nodeId + "_stump"), 0);
+                    target.Show(Clip.Load(nodeId + (tall != null ? "_stump" : "_empty")), 0);
                     stumpLeft = WorkScene.StumpSeconds;
                 });
+                return;
             }
+            var hit = tall != null ? Clip.Load(nodeId + "_shake" + landed % WorkScene.FellEvery) : nodeHit;
+            target.Play(hit, WorkScene.TargetHitFps, false, TargetRests);
         }
 
         void TargetRests()

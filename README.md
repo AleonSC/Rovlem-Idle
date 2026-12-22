@@ -127,8 +127,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   is saved (`item`, `onlyNew` on each step).
 
 ### Economy
-- **Money & shop**: coins come from selling items (Shop → Sell items only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter sits at the
-  left of the shop header, beside its icon. Shop → Skills sells, per skill (combat skills: Training and their training gear), in three groups (`ShopPanel.Group`): **Skill upgrades**
+- **Money & shop**: coins come from selling items (Shop → Sell items only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter is in the
+  top bar only. Shop → Skills sells, per skill (combat skills: Training and their training gear), in three groups (`ShopPanel.Group`): **Skill upgrades**
   ("Upgrades" in landscape: tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves, training gear). Supplies holds only consumables (things used up); gear always sits with its skill:
   - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
@@ -917,7 +917,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
   needs a tile in `BuildSidebar` too. Skill panels fold the foreman bar to one line,
   and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`); ranks are a popup from the header's Ranks icon. The
-  shop's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
+  top bar's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
@@ -946,7 +946,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles and a `.seg` of weapon
   icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
   line), a grid of small tiles (preview, name, Equipped / Owned / price; click to pick) and one detail bar with the picked
-  tile's description and Buy / Equip (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
+  tile's description and Equip / Buy in shop (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
   `Carousel`. Portrait is USS only: the character page stacks and scrolls, wheels and presets go two by two (wheels big
   enough to drag with a thumb) and the detail bar's ribbon goes full width under the text.
 - Character customizer (`AppearancePanel.CharacterEditor`): a free colour per `LookPart` (Skin,
@@ -994,7 +994,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Saved as `"themeColors"` (part → `h05r3`; none = the default `theme_stone` palette). The paid themes were removed
   in v17: owned ones refunded, the worn one became its preset.
 - Cosmetics (top bar → Appearance; ☰ menu in portrait; `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
-  default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
+  default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`; only in Shop → Cosmetics; Appearance equips and links there) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in USS (frames in `base.uss`, the rest in `Styles/cosmetics.uss`): a
   **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
@@ -1025,16 +1025,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - The top-bar action box's icon square opens the current skill (or Combat); the rest of the box is an active click.
 - Active play: click the top-bar action, the active node card, the tended pen animal or the fight scene to work faster.
 - Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
-  and the coins in a banner card at its left), three big square tabs (Supplies, Skills, Sell items; the selected one
-  a banner card). Supplies (consumables only): one section per skill, each item a `BuyCard` (×1 to ×500 or Custom; ×10 picked at first, animals ×1) bought straight
+  at its left, a search box at its right, under it in portrait), four big square tabs
+  (Supplies, Skills, Cosmetics, Sell items; the selected one a banner card). The search (`ShopPanel.Search.cs`) filters
+  every tab by name, dims tabs with no match and says where matches are; it clears when the shop opens. Supplies (consumables only): one section per skill, each item a `BuyCard` (×1 to ×500 or Custom; ×10 picked at first, animals ×1) bought straight
   into the bank, opening on the skill being trained. Skills: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
   (`ShopPanel.Boxes.cs`): three columns, Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman) and
   Gear (outfit, gloves, training gear as `BuyCard`s, ×1 picked at first), each a stack of full boxes; tools and workers are one tier box each that shows the next tier
   and a strip checking off the owned ones. Portrait: a dim speed strip,
   group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Encyclopedia, Yield, Workers,
   Foreman, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square
-  tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Sell (`ShopPanel.Sell.cs`):
-  a filter box and sort chips over a grid of item tiles (count, name, worth, padlock if locked); the picked tile's sell
+  tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Cosmetics (`ShopPanel.Cosmetics.cs`): every
+  cosmetic with a coin price, a section per slot, each card with Appearance's live preview and Buy (buys and equips), Equip or EQUIPPED. Sell (`ShopPanel.Sell.cs`):
+  sort chips over a grid of item tiles (count, name, worth, padlock if locked); the picked tile's sell
   card at the right (under the grid in portrait): portrait, have / each / all worth, amount field with −/+, a slider,
   quick picks (1, 10, 100, Half, Keep 1, All), one red SELL with the coins you get, and Lock/Unlock; a footer with the
   unlocked worth and the red "Sell all unlocked".
@@ -1079,7 +1081,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate
     in your place; the whole crew lands every trip, the first hired takes the wheel). While a boat node is worked the
     backdrop scrolls past, faster on each trip's gust (`WorkScene.ScrollBackground`).
-    Mining: each rock has its own wall `bg_<rockId>` showing its ore in the stone as it really sits (copper veins gone
+    Mining: `MineStrip.cs` is behind the crew, and on the title screen (`MenuScene`) (`Tools/ArtGen/art/mine_strip.py`, 960x72 at 2x, the same at every hour): a still
+    per rock (`MineStrip/<rockId>`, `_glow` breathing over it for ores that shine), the lanterns' flicker (`lamp`), what moves in
+    every mine (`BackdropFx/minestrip`: lanterns, tunnels, drips, dust, the ore cart) and glints on the ore
+    (`minestrip_<rockId>`). Everyone is at 2x, spread evenly (`WorkScene.PlaceMiners`: a crowded phone overlaps them, every
+    other one a step back), a plate under each hired worker (you have none) with the ore, their swing and the seconds left (`SkillAction.MemberSecondsLeft`).
+    Elsewhere (profile, title screen) each rock has its own wall `bg_<rockId>` showing its ore in the stone as it really sits (copper veins gone
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).

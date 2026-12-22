@@ -88,7 +88,7 @@ namespace Lemrov.Unity.UI
             outfitSection = null;
             outfitStamp = 0;
             outfitItem = Outfits.For(game.Content, skillId);
-            if (outfitItem == null) return;
+            if (outfitItem == null || !HitFor(skillId, outfitItem.Name)) return;
             var it = outfitItem;
             var skill = game.Content.Skill(skillId);
             string effect = "+" + Format.Percent(it.Outfit.XpBonus) + " " + skill.Name + " XP while worn";
@@ -125,7 +125,7 @@ namespace Lemrov.Unity.UI
             glovesSection = null;
             glovesStamp = 0;
             glovesItem = Gloves.For(game.Content, skillId);
-            if (glovesItem == null) return;
+            if (glovesItem == null || !HitFor(skillId, glovesItem.Name)) return;
             var it = glovesItem;
             var skill = game.Content.Skill(skillId);
             bool locked = game.State.Level(skillId) < Gloves.Level;
@@ -260,7 +260,7 @@ namespace Lemrov.Unity.UI
             Section sec = null;
             foreach (var it in game.Content.ItemList)
             {
-                if (it.ShopPrice <= 0 || it.Equip == null || it.ShopSkill != skillId) continue;
+                if (it.ShopPrice <= 0 || it.Equip == null || it.ShopSkill != skillId || !HitFor(skillId, it.Name)) continue;
                 if (sec == null)
                 {
                     sec = MakeSection("TrainingGear", Art.Item(it.Id), "Training gear", "Starter gear, weaker than tier 1", true);

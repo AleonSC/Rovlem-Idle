@@ -29,8 +29,8 @@ namespace Lemrov.Unity.UI
         Label profileName;
         Label totalLevel;
         Bar totalBar;
-        VisualElement coinBox, shopCoinBox;
-        Label coinText, shopCoinText;
+        VisualElement coinBox;
+        Label coinText;
         long shownCoins = -1;
         int shownFormat = -1;
         int seenCatchUps = -1;
@@ -141,8 +141,6 @@ namespace Lemrov.Unity.UI
             // in. Clicking it opens the shop.
             coinBox = CoinBox(out coinText);
             HoverCard.Hint(coinBox, "Coins. Click to open the shop.");
-            shopCoinBox = CoinBox(out shopCoinText); // a twin in the shop's header (ShopPanel.CoinSlot)
-            HoverCard.Hint(shopCoinBox, "Coins");
             Ui.OnClick(coinBox, e =>
             {
                 if (game == null) return;
@@ -157,6 +155,13 @@ namespace Lemrov.Unity.UI
                 Select(ShopKey);
                 var shop = panels[ShopKey] as ShopPanel;
                 if (shop != null) shop.OpenSupplies(sid);
+            };
+            AppearancePanel.OpenShop = c =>
+            {
+                Select(ShopKey);
+                Panel p; // missing if the shop couldn't open
+                var shop = panels.TryGetValue(ShopKey, out p) ? p as ShopPanel : null;
+                if (shop != null) shop.OpenCosmetics(c);
             };
             top.Add(coinBox);
 
@@ -712,10 +717,8 @@ namespace Lemrov.Unity.UI
             if (show == rolledText) return;
             rolledText = show;
             coinBox.EnableInClassList("coin-rolling", show != coins);
-            shopCoinBox.EnableInClassList("coin-rolling", show != coins);
             // Portrait: compact (12.3K) so a big purse never squeezes the action name out of the one-row top bar.
             Ui.SetText(coinText, portrait ? Format.Compact(show) : Format.Whole(show));
-            Ui.SetText(shopCoinText, Format.Whole(show));
         }
 
         /// <summary>Upgrades flagged NEW in the shop (the sidebar's "N new"), counted twice a second and shared with the shop.</summary>
