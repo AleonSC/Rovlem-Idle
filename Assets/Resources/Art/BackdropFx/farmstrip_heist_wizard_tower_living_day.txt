@@ -12,3 +12,4 @@ loop farmstrip_tower_day_7 879 14 6 24 24
 loop farmstrip_tower_day_motes 0 10 6 24 6
 loop farmstrip_tower_day_motes 320 10 6 24 6
 loop farmstrip_tower_day_motes 640 10 6 24 6
+top top_heist_wizard_tower_day 280 -48 1 1 1

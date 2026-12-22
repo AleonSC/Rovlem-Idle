@@ -10,3 +10,4 @@ loop farmstrip_palace_day_5 552 7 6 24 24
 loop farmstrip_palace_day_6 721 7 6 24 24
 loop farmstrip_palace_day_7 781 1 6 24 24
 loop farmstrip_palace_day_8 886 7 6 24 24
+top top_chest_royal_strongbox_day 280 -48 1 1 1

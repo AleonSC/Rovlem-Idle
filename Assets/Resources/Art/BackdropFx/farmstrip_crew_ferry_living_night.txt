@@ -10,3 +10,4 @@ slide farmstrip_crew_ferry_night_mirror0_3 745 39 6 24 24 0.60
 slide farmstrip_crew_ferry_night_mirror0 224 36 6 1 1 0.60
 loop farmstrip_crew_ferry_night_front_0 250 22 6 24 4
 loop farmstrip_crew_ferry_night_front 0 0 6 1 1
+roof top_crew_ferry_night 280 -48 1 1 1

@@ -9,7 +9,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Full-screen transitions drawn over the app (last child of <c>.app</c>, so themes reach it):
     /// <list type="bullet">
-    /// <item>Launch splash: embers, the "LEMROV." wordmark dropping in glyph by glyph, a blocky loading bar, then a fade to the profile screen.</item>
+    /// <item>Launch splash: the city gate at the hour (<see cref="CityGate"/>), the "LEMROV." wordmark dropping in letter by letter over it, a
+    /// notched loading bar, then a fade to the profile screen.</item>
     /// <item>Keep doors: on Continue / Begin the two halves of a stone wall close (grinding, then a thud and a small
     /// shake; an iron-banded seam where they meet), the profile loads behind them, a seal and "Welcome back" show
     /// (with the offline report, if there is one), then the doors open on the game (latch clank, grind).</item>
@@ -26,8 +27,10 @@ namespace Lemrov.Unity.UI
 
         // Splash
         const float SplashLength = 2.9f;
-        readonly VisualElement splash, splashBar, splashBarFill;
-        readonly List<VisualElement> letters = new List<VisualElement>();
+        const int BarSteps = 24;
+        readonly VisualElement splash, splashBg, splashBar, splashBarFill;
+        readonly VisualElement[] letters;
+        CityGate gate; // only while the splash is up
         const float SplashSkipSpeed = 6f; // a click plays the rest this much faster (a jump to the end looked frozen)
         float splashT = -1, splashSpeed = 1, splashLast;
 
@@ -75,24 +78,34 @@ namespace Lemrov.Unity.UI
             // ---- Splash ----
             splash = Ui.Div("splash");
             // The backdrop reaches past the safe-area insets, so the screen behind never shows in the bars.
-            var splashBg = Ui.Div("splash-bg");
+            splashBg = Ui.Div("splash-bg");
             UiRoot.Bleed(splashBg);
-            var embers = Ui.Div("splash-embers");
-            CosmeticFx.Pin(embers, CosmeticFx.SplashEmbers);
-            splashBg.Add(embers);
             splash.Add(splashBg);
             var center = Ui.Div("splash-center");
-            var word = Ui.Div("splash-title");
-            for (int i = 0; i < 7; i++) // Art/Ui/title_glyph_0..6: L E M R O V and the seal
-            {
-                var l = Ui.Div("splash-letter", "splash-glyph-" + i);
-                letters.Add(l);
-                word.Add(l);
-            }
-            center.Add(word);
+            center.Add(Ui.Div("splash-shade")); // the wall darkened behind the letters, and the fires' warmth on it
+            center.Add(Ui.Div("splash-warmth"));
+            var word = new Wordmark("splash-title");
+            letters = word.Letters;
+            center.Add(word.Root);
+            // The bar: a gold frame with a diamond at each end; its fill steps from notch to notch, bright at the head.
             splashBar = Ui.Div("splash-bar");
+            var track = Ui.Div("splash-bar-track");
             splashBarFill = Ui.Div("splash-bar-fill");
-            splashBar.Add(splashBarFill);
+            foreach (var part in new[] { "splash-bar-light", "splash-bar-dark", "splash-bar-glow", "splash-bar-head" }) splashBarFill.Add(Ui.Div(part));
+            track.Add(splashBarFill);
+            for (int i = 1; i < BarSteps; i++)
+            {
+                var notch = Ui.Div("splash-bar-notch");
+                notch.style.left = Length.Percent(100f * i / BarSteps);
+                track.Add(notch);
+            }
+            splashBar.Add(track);
+            foreach (var side in new[] { "left", "right" })
+            {
+                var end = Ui.Div("splash-bar-end", side);
+                end.Add(Ui.Div("splash-bar-stone"));
+                splashBar.Add(end);
+            }
             center.Add(splashBar);
             splash.Add(center);
             splash.RegisterCallback<PointerDownEvent>(e => { if (splashT >= 0) splashSpeed = SplashSkipSpeed; });
@@ -170,7 +183,9 @@ namespace Lemrov.Unity.UI
 
         void TickSplash(float t)
         {
-            for (int i = 0; i < letters.Count; i++)
+            if (gate == null || !gate.Fits) gate = new CityGate(splashBg);
+            gate.Tick(Time.unscaledDeltaTime);
+            for (int i = 0; i < letters.Length; i++)
             {
                 float k = Clamp01((t - 0.25f - 0.1f * i) / 0.45f);
                 letters[i].style.opacity = k;
@@ -178,12 +193,14 @@ namespace Lemrov.Unity.UI
             }
             float bar = Clamp01((t - 0.9f) / 1.5f);
             splashBar.style.opacity = Clamp01((t - 0.8f) / 0.2f);
-            splashBarFill.style.width = Length.Percent(Mathf.Floor(bar * 12f) / 12f * 100f); // 12 blocky steps
+            splashBarFill.style.width = Length.Percent(Mathf.Floor(bar * BarSteps) / BarSteps * 100f);
             splash.style.opacity = 1f - Clamp01((t - (SplashLength - 0.4f)) / 0.4f);
             if (t >= SplashLength)
             {
                 splashT = -1;
                 Ui.Show(splash, false);
+                splashBg.Clear(); // the gate's pictures go once nothing shows them
+                gate = null;
                 if (doors == Doors.Idle) Root.pickingMode = PickingMode.Ignore;
             }
         }

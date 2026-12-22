@@ -154,6 +154,9 @@ def build(fx):
             sheets[name] = (frames, cols)
             slides = k and k[0] is not None  # past a boat under way, at this much of her speed (sail_strip.py)
             lines.append("%s %s %d %d %d %d %d" % ("slide" if slides else "loop", name, x, y, fps, len(frames), cols) + (" %.2f" % k[0] if slides else ""))
+        for kind, name, x, y, frames in f.get("tops", []):  # over the scene's top edge, for a taller view (menu_scene.py)
+            sheets[name] = (frames, 1)
+            lines.append("%s %s %d %d 1 1 1" % (kind, name, x, y))
         lines += ["light %s %s" % tuple(l) for l in f.get("lights", [])]
         if f.get("loops"):  # a cart on a whole-scene loop (Mining's living light) rolls in front of it
             lines += cart

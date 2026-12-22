@@ -1,3 +1,4 @@
 # Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_workshop_living_dawn.
 scene 960 72
 loop farmstrip_workshop_dawn 0 0 6 24 2
+roof top_workshop_dawn 280 -48 1 1 1

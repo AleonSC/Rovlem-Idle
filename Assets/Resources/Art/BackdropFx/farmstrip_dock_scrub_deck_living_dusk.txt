@@ -8,3 +8,4 @@ loop farmstrip_dock_scrub_deck_dusk_back_4 630 22 6 24 24
 loop farmstrip_dock_scrub_deck_dusk_back 0 0 6 1 1
 loop farmstrip_dock_scrub_deck_dusk_water_0 0 36 6 24 2
 loop farmstrip_dock_scrub_deck_dusk_front 0 0 6 1 1
+top top_dock_scrub_deck_dusk 280 -48 1 1 1

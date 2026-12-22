@@ -10,3 +10,4 @@ loop farmstrip_sift_weeds_dawn_5 540 1 12 24 24
 loop farmstrip_sift_weeds_dawn_6 606 47 12 24 24
 loop farmstrip_sift_weeds_dawn_7 666 47 12 24 24
 loop farmstrip_sift_weeds_dawn_8 856 47 12 24 24
+top top_sift_weeds_dawn 280 -48 1 1 1

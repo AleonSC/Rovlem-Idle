@@ -27,6 +27,18 @@
     border-width: 1px; border-color: var(--border-light);
 }
 
+/* Crowned card (Banner.Corners): a thicker gold edge with a dark line round it and a gold diamond on each corner. */
+.banner-card.banner-crowned { border-width: 2px; }
+.banner-outline { position: absolute; left: -4px; top: -4px; right: -4px; bottom: -4px; border-width: 2px; border-color: var(--outline); }
+.banner-corner {
+    position: absolute; width: 12px; height: 12px; rotate: 45deg;
+    background-color: var(--gold); border-width: 2px; border-color: var(--outline);
+}
+.banner-corner.tl { left: -8px; top: -8px; }
+.banner-corner.tr { right: -8px; top: -8px; }
+.banner-corner.bl { left: -8px; bottom: -8px; }
+.banner-corner.br { right: -8px; bottom: -8px; }
+
 /* Gold tag: "LV 217", "8m 46s away". Square, gold edge, bold small caps. */
 .gold-tag {
     flex-direction: row; align-items: center; padding: 2px 12px; flex-shrink: 0;
@@ -110,6 +122,62 @@
 .banner-rule { flex-direction: row; align-items: center; flex-shrink: 0; }
 .banner-rule-line { flex-grow: 1; height: 2px; background-color: var(--gold-dark); }
 .banner-rule-diamond { width: 8px; height: 8px; margin: 0 8px; rotate: 45deg; background-color: var(--gold); }
+
+/* Crest (Banner.Crest): under a title, three diamonds between gold lines fading out to the sides. */
+.banner-crest { flex-direction: row; align-items: center; }
+.banner-crest-line {
+    flex-grow: 1; height: 2px; background-image: resource("Art/Ui/fade_right"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--gold);
+}
+.banner-crest-line.right { background-image: resource("Art/Ui/fade_left"); }
+.banner-gem.banner-crest-gem { width: 10px; height: 10px; margin: 0 8px; border-width: 1px; border-color: var(--gold-pale); }
+.banner-gem.banner-crest-gem.small { width: 6px; height: 6px; margin: 0 2px; border-width: 0; background-color: var(--gold-dark); }
+
+/* Wordmark (Kit/Wordmark.cs): "LEMROV." on the title and launch screens, a letter each (Art/Ui/title_glyph_<i>, 16 px tall,
+   1 px apart), here at 6x; the screens' other sizes follow. The sprites carry their own colours. */
+.wordmark { flex-direction: row; align-items: flex-start; }
+.wordmark-letter { height: 96px; margin-right: 6px; flex-shrink: 0; }
+.wm-0, .wm-1 { width: 66px; }
+.wm-2 { width: 90px; }
+.wm-3, .wm-4, .wm-5 { width: 78px; }
+.wordmark-letter.wm-6 { width: 54px; margin-right: 0; }
+.wordmark-face, .wordmark-glint { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.wordmark-shade { position: absolute; left: 0; top: 6px; right: 0; bottom: -6px; -unity-background-image-tint-color: rgba(0, 0, 0, 0.5); }
+.wordmark-glint { opacity: 0; -unity-background-image-tint-color: var(--gold-pale); }
+.wm-art-0 { background-image: resource("Art/Ui/title_glyph_0"); }
+.wm-art-1 { background-image: resource("Art/Ui/title_glyph_1"); }
+.wm-art-2 { background-image: resource("Art/Ui/title_glyph_2"); }
+.wm-art-3 { background-image: resource("Art/Ui/title_glyph_3"); }
+.wm-art-4 { background-image: resource("Art/Ui/title_glyph_4"); }
+.wm-art-5 { background-image: resource("Art/Ui/title_glyph_5"); }
+.wm-art-6 { background-image: resource("Art/Ui/title_glyph_6"); }
+/* 5x: the title screen's slimmer column. */
+.narrow .brand-title .wordmark-letter { height: 80px; margin-right: 5px; }
+.narrow .brand-title .wm-0, .narrow .brand-title .wm-1 { width: 55px; }
+.narrow .brand-title .wm-2 { width: 75px; }
+.narrow .brand-title .wm-3, .narrow .brand-title .wm-4, .narrow .brand-title .wm-5 { width: 65px; }
+.narrow .brand-title .wm-6 { width: 45px; margin-right: 0; }
+/* 4x: an upright phone's title screen. */
+.portrait .brand-title .wordmark-letter { height: 64px; margin-right: 4px; }
+.portrait .brand-title .wm-0, .portrait .brand-title .wm-1 { width: 44px; }
+.portrait .brand-title .wm-2 { width: 60px; }
+.portrait .brand-title .wm-3, .portrait .brand-title .wm-4, .portrait .brand-title .wm-5 { width: 52px; }
+.portrait .brand-title .wm-6 { width: 36px; margin-right: 0; }
+.portrait .brand-title .wordmark-shade { top: 4px; bottom: -4px; }
+/* 3x: its launch screen. */
+.portrait .splash-title .wordmark-letter { height: 48px; margin-right: 3px; }
+.portrait .splash-title .wm-0, .portrait .splash-title .wm-1 { width: 33px; }
+.portrait .splash-title .wm-2 { width: 45px; }
+.portrait .splash-title .wm-3, .portrait .splash-title .wm-4, .portrait .splash-title .wm-5 { width: 39px; }
+.portrait .splash-title .wm-6 { width: 27px; margin-right: 0; }
+.portrait .splash-title .wordmark-shade { top: 3px; bottom: -3px; }
+/* 2x: the title screen on short upright screens. */
+.portrait.short-screen .brand-title .wordmark-letter { height: 32px; margin-right: 2px; }
+.portrait.short-screen .brand-title .wm-0, .portrait.short-screen .brand-title .wm-1 { width: 22px; }
+.portrait.short-screen .brand-title .wm-2 { width: 30px; }
+.portrait.short-screen .brand-title .wm-3, .portrait.short-screen .brand-title .wm-4, .portrait.short-screen .brand-title .wm-5 { width: 26px; }
+.portrait.short-screen .brand-title .wm-6 { width: 18px; margin-right: 0; }
+.portrait.short-screen .brand-title .wordmark-shade { top: 2px; bottom: -2px; }
 
 /* Section title: gold caps, an optional dim note, a line fading out to the right. */
 .banner-section { flex-direction: row; align-items: center; margin-bottom: 8px; }

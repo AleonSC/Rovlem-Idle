@@ -7,3 +7,4 @@ loop farmstrip_mushroom_ring_dawn_1 576 33 6 24 24
 loop farmstrip_mushroom_ring_dawn_motes 0 10 6 24 6
 loop farmstrip_mushroom_ring_dawn_motes 320 10 6 24 6
 loop farmstrip_mushroom_ring_dawn_motes 640 10 6 24 6
+roof top_mushroom_ring_dawn 280 -48 1 1 1

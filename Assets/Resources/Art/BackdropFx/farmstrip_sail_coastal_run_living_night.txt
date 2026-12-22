@@ -12,3 +12,4 @@ slide farmstrip_sail_coastal_run_night_mirror0_3 591 36 6 24 9 0.70
 slide farmstrip_sail_coastal_run_night_mirror1_0 276 43 6 24 24 0.90
 slide farmstrip_sail_coastal_run_night_mirror1_1 536 41 6 24 24 0.90
 slide farmstrip_sail_coastal_run_night_float0 356 37 6 1 1 1.30
+top top_sail_coastal_run_night 280 -48 1 1 1

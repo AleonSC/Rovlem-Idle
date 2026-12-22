@@ -34,6 +34,7 @@ from . import living_trees
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
+from . import city_gate
 from . import farm_backdrop
 from . import farm_chores
 from . import cook_strip
@@ -42,6 +43,7 @@ from . import fletch_strip
 from . import forge_strip
 from . import sail_strip
 from . import farm_strip
+from . import menu_scene
 from . import mine_strip
 from . import fish_strip
 from . import first_day
@@ -327,6 +329,15 @@ def backdrops():
             (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES),
             (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES)) for one in ids]):
         style_fx.update(made)
+    menu_scene.build()  # The title screen (MenuScene.cs): what goes over each place (its view is taller), and what's in front
+    menu_scene.tops(style_fx)
+    style_fx["minestrip"]["tops"] = [menu_scene.mine_top(Image.open(os.path.join(ART, "MineStrip", "rock_copper.png")))]
+    style_fx.update(menu_scene.fx())
+    for made in jobs.run(city_gate.calls()):  # the launch screen's city gate (CityGate.cs)
+        style_fx.update(made)
+    for look in city_gate.LOOKS:
+        sky = Image.fromarray(farm_strip.tall_sky(look), "RGB").convert("RGBA")
+        imgs.append(("city gate " + look, city_gate.preview(look, False, sky.crop((240, 164, 720, 344)))))
     style_fx.update(first_day.fx(style_fx))  # First Day's scenes (TutorialScene.cs), cut from the strips above; also Art/FirstDay
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")

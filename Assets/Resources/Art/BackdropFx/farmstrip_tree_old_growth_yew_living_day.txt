@@ -12,3 +12,4 @@ loop farmstrip_tree_old_growth_yew_day_6 940 30 6 24 24
 loop farmstrip_tree_old_growth_yew_day_motes 0 10 6 24 6
 loop farmstrip_tree_old_growth_yew_day_motes 320 10 6 24 6
 loop farmstrip_tree_old_growth_yew_day_motes 640 10 6 24 6
+top top_tree_old_growth_yew_day 280 -48 1 1 1

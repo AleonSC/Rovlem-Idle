@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/menu_grass_portrait.
+scene 160 22
+loop menu_grass_portrait 0 0 6 24 12
+daytint #111b3c #4a3a50 #235230 #4c2234

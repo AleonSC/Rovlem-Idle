@@ -4,7 +4,7 @@ Drawn unlit, lit per pixel for each look (DayLight: night, dawn, day, dusk), the
 see-through, so the game's own sun, moon, stars and drifting clouds show behind it (FarmStripSky.cs).
 - fx(): the land per look, "farmstrip_living_<look>" (BackdropFx, cross-faded by LivingLooks): a still plus small loops
   over it where something moves (the windmill's sails, the chimney's smoke, the wheat with a gust rolling through).
-- build(): Art/FarmStrip: the sky per look, stars, clouds (white parts, tinted in game), a locked plot, a ripe plot's
+- build(): Art/FarmStrip: the sky per look (and with 200 more rows on top for the taller views: skytall_), stars, clouds (white parts, tinted in game), a locked plot, a ripe plot's
   glow and sparkles.
 Only + - * / sqrt floor on numpy (as living_looks.py), so the art check matches on any CPU."""
 import math
@@ -201,6 +201,26 @@ def _sky(look):
     return _dither(np.where(y < 0.5, a + (b - a) * y * 2, b + (c - b) * (y * 2 - 1)))
 
 
+TALL = 200  # rows of sky over the strip's own, for the title and launch screens (FarmStripSky.View)
+DEEP = {"night": (5, 6, 20), "dawn": (62, 74, 138), "day": (38, 104, 176), "dusk": (34, 24, 78)}
+
+
+def tall_sky(look):
+    """The strip's sky with TALL more rows on top: down to its deep colour 72 rows up, then slowly darker."""
+    top, second = (np.array(s, np.float64) for s in LOOKS[look][0][:2])
+    deep, own = np.array(DEEP[look], np.float64), _sky(look)
+    start = top + (second - top) * .22  # the strip's darkest rows go: one gradient all the way up
+    up = np.arange(TALL, 0, -1)[:, None, None]
+    near, far = np.clip(up / 72.0, 0, 1), np.clip((up - 72) / (TALL - 72), 0, 1)
+    near = near * (1.6 - .6 * near)
+    img = np.broadcast_to((start * (1 - near) + deep * near) * (1 - .3 * far), (TALL, W, 3))
+    img = np.clip(img + np.tile(DITHER, (TALL // H + 1, 1, 1))[:TALL] * 13, 0, 255)
+    img = np.clip(np.floor(img / 6.5 + .5) * 6.5, 0, 255).astype(np.uint8)
+    k = np.clip(YY / 8.0, 0, 1)[..., None]
+    join = _dither(start * (1 - k) + (top + (second - top) * .5) * k)
+    return np.vstack([img, join[:9], own[9:]])
+
+
 def _stars(k):
     r = random.Random(40 + k)
     im = Image.new("RGBA", (W, H))
@@ -351,6 +371,7 @@ def build():
         if old.endswith(".png"):
             os.remove(os.path.join(d, old))
     out = {"sky_" + look: Image.fromarray(_sky(look), "RGB") for look in LOOKS}
+    out.update({"skytall_" + look: Image.fromarray(tall_sky(look), "RGB") for look in LOOKS})
     out.update({"stars_%d" % k: _stars(k) for k in range(2)})
     out["clouds_light"], out["clouds_shade"] = _clouds()
     out.update(plot_locked=_locked(), ripe_glow=_glow(), ripe_spark=_sparkles())
