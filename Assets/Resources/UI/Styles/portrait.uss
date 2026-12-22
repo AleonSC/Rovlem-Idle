@@ -402,7 +402,7 @@
 .chore-scene .level-ring { left: 48px; top: 48px; }
 .chore-scene .level-spark { left: 45px; top: 45px; }
 .chore-scene .level-pop { top: -30px; width: 96px; }
-/* Woodcutting, Fishing, Foraging and Farming, close up: the 960x72 place at 3x (216px, its top and bottom cut off), you at 3x, workers at 2x further back. */
+/* Woodcutting, Fishing, Foraging, Mining and Farming, close up: the 960x72 place at 3x (216px, its top and bottom cut off), you at 3x, workers at 2x further back. */
 .close-scene > .scene-daynight { top: auto; bottom: -21px; height: 216px; }
 .close-scene .scene-lane.lane-helper { bottom: 26px; }
 .close-scene .lane-main > .chore-target { width: 144px; }
@@ -414,13 +414,8 @@
 .close-scene .level-spark { left: 69px; top: 69px; }
 .close-scene .level-pop { top: 40px; width: 144px; }
 .portrait .chore-scene > .scene-caption { display: none; } /* it would cover your head */
-/* Mining (WorkScene.cs, MineStrip.cs): plates too, but everyone at 2x; every plate with its ore and the seconds left. On a phone every other
-   miner stands a step back (C# "lane-back"), their plate still in line. */
-.mine-scene .scene-lane { bottom: 22px; }
-.mine-scene .scene-lane > .lane-bar { bottom: -18px; }
+/* Mining (WorkScene.cs, MineStrip.cs): close up too, every plate with its ore and the seconds left. */
 .mine-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 4px; }
-.mine-scene .scene-lane.lane-back { bottom: 34px; }
-.mine-scene .scene-lane.lane-back > .lane-bar { bottom: -30px; }
 .mine-lamp { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
