@@ -252,7 +252,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
       each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
 - [ ] Tree (Woodcutting): a theme in `THEMES` (`Tools/ArtGen/art/tree_scenes.py`) and a row in `TREES` (`anim.py`). That
-      draws its own forest behind the node list (`TreeBackdrops/<id>` + blur) and behind the work scene (`Anim/bg_<id>`).
+      draws its own forest behind the node list (`TreeBackdrops/<id>` + blur) and in the profile (`Anim/bg_<id>`). For the
+      work scene, a row in `TREES` and a place of its own in `place()` (`Tools/ArtGen/art/wood_strip.py`).
       Its bar's sky bands and moon also go in `DayLight.Trees` (`DayLight.cs`) so day and night work on it: the art
       build fails if the two differ, and a core test checks the art.
 - [ ] Rock (Mining): its ore in the wall in `WALLS` or `ORE` (`Tools/ArtGen/art/mine_walls.py`). That draws its wall

@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_willow_living_night.
+scene 960 72
+loop farmstrip_tree_willow_night 0 0 6 1 1
+loop farmstrip_tree_willow_night_gust 0 4 2 8 2
+loop farmstrip_tree_willow_night_0 211 38 6 24 24
+loop farmstrip_tree_willow_night_1 256 42 6 24 24
+loop farmstrip_tree_willow_night_2 325 46 6 24 24
+loop farmstrip_tree_willow_night_3 356 37 6 24 24
+loop farmstrip_tree_willow_night_4 531 38 6 24 24
+loop farmstrip_tree_willow_night_5 562 47 6 24 24
+loop farmstrip_tree_willow_night_6 581 42 6 24 24
+loop farmstrip_tree_willow_night_7 635 46 6 24 24
+loop farmstrip_tree_willow_night_8 676 37 6 24 24
+loop farmstrip_tree_willow_night_9 811 38 6 24 24
+loop farmstrip_tree_willow_night_10 839 50 6 24 24
+loop farmstrip_tree_willow_night_11 868 42 6 24 24
+loop farmstrip_tree_willow_night_12 902 45 6 24 24
+loop farmstrip_tree_willow_night_13 929 37 6 24 24

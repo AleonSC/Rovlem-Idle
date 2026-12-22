@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_ironwood_living_night.
+scene 960 72
+loop farmstrip_tree_ironwood_night 0 0 6 1 1
+loop farmstrip_tree_ironwood_night_gust 0 3 2 8 2

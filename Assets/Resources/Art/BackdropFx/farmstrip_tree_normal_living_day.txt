@@ -1,0 +1,6 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_normal_living_day.
+scene 960 72
+loop farmstrip_tree_normal_day 0 0 6 1 1
+loop farmstrip_tree_normal_day_gust 0 5 2 8 2
+loop farmstrip_tree_normal_day_0 1 0 6 24 24
+loop farmstrip_tree_normal_day_1 601 0 6 24 24
